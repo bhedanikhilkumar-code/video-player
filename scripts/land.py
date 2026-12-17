@@ -286,11 +286,12 @@ def prep_for_files(files):
     return PREP_FLOOR
 LOCK_RESERVE = int(os.environ.get('VP_LOCK_RESERVE', '25'))  # what the commit and the merge need once the lock is ours
 MIN_WAIT = int(os.environ.get('VP_MIN_WAIT', '20'))
-# Round 8934, from main: one landing carrying two small rounds halves the arrival rate at refs/locks/land without lengthening
-# the hold, and at 0.67 utilisation that is the only lever left that changes the arithmetic rather than moving the same work
-# around. The stack is capped at two while the blast radius is being proved: one red guard refuses every round in it, where a
-# single landing loses one.
-STACK_MAX = int(os.environ.get('VP_STACK_MAX', '2'))          # Round 8583: what the wait keeps when someone else holds the lock
+# Round 8934, from main: one landing carrying several small rounds cuts the arrival rate at refs/locks/land without
+# lengthening the hold, and at 0.88 utilisation that is the only lever left that changes the arithmetic rather than moving the
+# same work around. Round 8951 raised the cap from two to three after the two-round case was proved under real contention, with
+# the shared-file blob read back for each commit. The cap is the blast radius: one red guard refuses every round in the stack,
+# where a single landing loses one.
+STACK_MAX = int(os.environ.get('VP_STACK_MAX', '3'))          # Round 8583: what the wait keeps when someone else holds the lock
 CALL_STARTED = time.monotonic()                              # when this landing began, for the wait's own budget
 
 
@@ -1888,7 +1889,7 @@ def main():
     ap.add_argument('--stack', action='store_true',
                     help='land several rounds as one stack: a separate commit per round on one branch, one gate, one pull '
                          'request and one merge. Opt-in, so a fault in the stack path cannot reach a single-round landing, '
-                         'and capped at two rounds. A lane that hits a fault here falls back to single landings.')
+                         'and capped at three rounds. A lane that hits a fault here falls back to single landings.')
     ap.add_argument('--round', action='append', default=[], metavar='JSON',
                     help='one round of a --stack, as a JSON file naming {"message_file","title_file","body_file","files",'
                          '"patch","delete","test","prep"}. `prep` is a shell command that produces that round\'s tree, and a round '
