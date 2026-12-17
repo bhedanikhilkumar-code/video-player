@@ -3232,3 +3232,30 @@ stands aside when a local file or a link video is open so the player's handler k
 | three rows, nothing playing | nothing | "Not playing from the queue - here it is." |
 | typing in the library search box | q typed, nothing | q typed, nothing (unchanged) |
 | empty queue (fresh page) | nothing | "The queue is empty." |
+
+## Round 10260 (w5, queue progress component): the bar is the target for what Q does
+
+The queue's progress strip was read-only: `role="img"`, a count ("0 / 3"), a fill, and nothing to press. The one thing a
+person wants from it - where the playing video sits in a long queue - was reachable only by knowing the Q shortcut that
+round 10250 fixed. It is a button now.
+
+What changed:
+
+* `#qProg` is `role="button" tabindex="0"` in the page, not `role="img"`
+* `.qprog` carries `min-height:44px`, a pointer cursor, a hover background and a `:focus-visible` outline
+* click, Enter and Space call `qFindPlaying()` - the same code path as Q, so the queue is scrolled and the row rung, and
+  the queue itself is still never changed
+* the accessible name is `T("Find the playing video in the queue") + " (" + txt + ")"`, with Hindi and Gujarati rows, and
+  it is repainted on a language change through `__relang`
+
+Measured (390x844), three titled rows:
+
+| state | measured |
+| --- | --- |
+| rest | `role=button`, `tabindex=0`, height 44px, `cursor:pointer`, no hover background |
+| hover | background `rgba(127,127,127,.12)` |
+| keyboard | takes focus, one `:focus-visible` rule with an outline defined |
+| press | click and Enter both answer "Not playing from the queue - here it is." |
+| languages | en "Find the playing video in the queue (0 / 3)", hi "\u0915\u0924\u093e\u0930 ... (0 / 3)", gu "\u0a95\u0aa4\u0abe\u0ab0 ... (0 / 3)" |
+
+The test fails on the tree before this round (`role="img"`), which is what makes it a round rather than a note.
