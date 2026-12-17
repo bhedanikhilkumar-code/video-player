@@ -1351,6 +1351,11 @@
   }
   var lastPosState = 0;
   function updatePosState(force) {
+    // Round 9876 (lane 13): a file dragged to its very end while paused sets `ended` without firing an "ended" event,
+    // so the only thing that had written the card's state was the pause, and a finished file read "paused" - while
+    // the same file played to its end read "none". The end is the end however the person got there, and this runs on
+    // every time update and every seek.
+    if (localSessionOwned443 && session && vid.ended) session.playbackState = "none";
     if (!localSessionOwned443 || !session || !session.setPositionState) return;
     var now = Date.now();
     if (!force && now - lastPosState < 900) return;
