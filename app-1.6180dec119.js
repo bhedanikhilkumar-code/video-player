@@ -16397,7 +16397,19 @@
     // saved videos sat one chip away, and the way out stayed hidden. The chip covers them
     // now, names what is in the way, and appears only when turning those chips off would
     // actually show something (the round 5557 rule, which the length chips missed too).
-    var deadEnd5556 = !!q && !shown && (libLenFilterOn5556() || libRowFilterOn5626() || qfHid5634 > 0 || qfHidAny5673 > 0) && (libWouldMatchScope8432(q) || qfHid5634 > 0);
+    // Round 10280 (w5): the way out of a filter dead end began with `!!q`, so it only ever appeared with text in the search
+// box. Favourites with three known lengths and the length chip on "over 30 min" hid every row and left the card saying
+// "No favourite is in this length range - turn the length filter off to see the full list" with no chip to do it with.
+// A filter that hides every row is a dead end whether or not the box has a word in it, so the chip now appears for
+// that state too, and still only when turning the filters off would really show something: total counts the rows in
+// scope whether the filter hides them or not.
+var filtersHid5556 = libLenFilterOn5556() || libRowFilterOn5626() || qfHid5634 > 0 || qfHidAny5673 > 0;
+// total counts the rows this pass walked, and a list whose filter hid everything is drawn with no rows to walk - so
+// "would turning them off show something" is asked of the store, list by list, in the scope on screen.
+var savedInScope5556 = (inScope("queue") && lib.queue.length) || (inScope("favs") && lib.favs.length)
+  || (inScope("later") && lib.later.length) || (inScope("hist") && lib.hist.length);
+var deadEndNoQ5556 = !q && !shown && !!savedInScope5556 && filtersHid5556;
+var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWouldMatchScope8432(q) || qfHid5634 > 0));
     // Round 5673: the way-out chip below only turns filters off inside the lists this scope shows, so a
     // match the queue filter hides from another scope is answered by the "Search all lists" chip, whose
     // tap clears that box; the line still stops blaming the word.

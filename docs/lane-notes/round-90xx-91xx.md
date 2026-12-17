@@ -3616,3 +3616,35 @@ line still counts 36 videos, and "zzz" leaves no favourite row on screen.
 
 **A stale row under the second query.** The painter does not re-run per keystroke, so the DOM can still hold the previous
 query's matches. The identity match covers that too: the one row left over from "clip 12" hides under "zzz".
+
+## Round 10280 (w5, filter chips): a length filter dead end offers the chip that clears it
+
+Favourites with three rows whose lengths are known, and the length chip cycled to "over 30 min": every row goes, the card
+says "No favourite is in this length range - turn the length filter off to see the full list", and the chip that turns it
+off never appeared. Its condition began with `!!q`, so it only ever fired with text in the search box:
+
+    var deadEnd5556 = !!q && !shown && (libLenFilterOn5556() || ...) && (libWouldMatchScope8432(q) || ...)
+
+So the app told the person to turn a filter off and gave them no control to do it with. The row filter chips ("Hide
+shorts", "Only unwatched", "Only rated") hide rows the same way and were in the same hole.
+
+Measured (390x844, English, three favourites at 30 s, 5 min and 20 min, seeded straight into `vp-library.v1` because the
+backup import writes favourites as {id, title, pin} and drops the rest):
+
+| state | rows on screen | way-out chip |
+| --- | --- | --- |
+| "Length: All" | 3 | hidden |
+| "Length: over 30 min" | 0 | hidden, label already read "Turn off length filters" |
+
+Fixed by giving the no-query dead end its own condition: no word in the box, nothing on screen, a length or row filter on,
+and at least one list in the scope holding rows in the store. The last part is asked of the store rather than of `total`,
+because a list whose filter hid everything is drawn with no rows for this pass to walk - the first attempt used `total >
+0` and still showed nothing, which the guard caught.
+
+Re-measured after the fix: "over 30 min" hides all three and offers "Turn off length filters"; the tap brings back three
+rows and the length chip reads "Length: All"; the chip goes away again once there is nothing to escape. The search-box
+case is untouched: the old condition is still the second half of the same test.
+
+The guard is `tests/round@N@-a-length-filter-dead-end-offers-the-chip-to-clear-it.browser.cjs`. The library panel is
+collapsed at boot and the harness has no network, so it opens the panel with the app's own `window.vpExpandSection`, and
+it proves the length chip is the hit target before it taps.
