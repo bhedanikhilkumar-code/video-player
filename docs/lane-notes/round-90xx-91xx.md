@@ -3416,3 +3416,9 @@ three titled rows:
 No defect found. The empty state is the one that matters - a filter that finds nothing says so rather than leaving a blank
 list that looks like lost data - and clearing the query brings every row back. The line is `role="status"`, so the change is
 announced; that was measured rather than assumed, and it is why this is a guard rather than a fix.
+
+**A round's keys, including `prep`.** A `--round` file may carry `message_file`, `title_file`, `body_file`, `files`, `patch`,
+`delete`, `test` and `prep`. `prep` is a shell command that produces that round's tree; without it the round is built from the
+working tree, which is why a stack refuses a dirty tree and why two rounds that share a file need a `prep` each. The dirty-tree
+refusal names the files it means, untracked ones included - a probe file left in the tree counts, and that is what costs a lane its
+first two attempts if it reads the refusal as being about tracked changes only.
