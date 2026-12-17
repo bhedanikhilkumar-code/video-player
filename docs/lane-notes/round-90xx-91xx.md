@@ -3128,3 +3128,29 @@ be read. Use a backup file made by this app." The rows are in the store; the sen
 The import handler is one `try` around the whole merge, and its `catch` sets that sentence, so a throw in any later
 section (settings restore, ledger, practice loops) reports the file unreadable after the queue already landed. A file
 with no rows imports cleanly, so the throw only happens when rows are merged.
+
+## Round 10002 (w5): the length chip, on lengths a backup really carried
+
+Round 10001 found that a queue row's own `dur` is dropped by the import - the merge rebuilds `{id, title, pin, why}` - so
+a seed with durations in the queue imports as rows with no length and the chip correctly refuses. The field question is
+answered: `queueRowDur` reads `infoCache[id].dur`, then `lib.hist[].dur`, then the row's own `dur` on queue/favs/later,
+and the import keeps only the last of those three from a file.
+
+Where a backup does carry a length is its history. The export writes `history: lib.hist.map(...)` with `dur` floored onto
+each row, and the import rebuilds it (`lib.hist.push(o)` with the same fields). So a file with three queue rows plus a
+history row for each is the state a phone is in after those videos were played here, and it is the state the length sort
+is for.
+
+Measured (390x844, English), seed `Zebra 300 / Apple 120 / Mango 600`:
+
+| click | queue | said |
+| --- | --- | --- |
+| shortest first | `Apple, Zebra, Mango` | toast "Queue sorted: shortest first" + Undo; chip "Sort: shortest first · after current"; no refusal line |
+| longest first | `Mango, Zebra, Apple` | toast "Queue sorted: longest first"; chip "Sort: longest first · after current" |
+
+The guard also pins the provenance: after the import the queue rows themselves carry no `dur` (`[null, null, null]`), so
+nothing in the test rests on a field the import would have to keep.
+
+Answer to the desk's question about `notIncluded`: it names offline shelf copies and nothing else, and that is honest -
+learned lengths do travel, inside the history rows the export already writes and the import already rebuilds. Nothing in
+the export sentence needed changing.
