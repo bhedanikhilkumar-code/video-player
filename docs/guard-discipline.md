@@ -1550,3 +1550,96 @@ interval created before `clock.install()` keeps real time and no amount of fast-
 in units the interval can actually see - four one-minute steps for a three-second interval - with a short wait between
 steps so the page can paint. Say in a comment why the steps are there, or the next person will simplify them back into
 one jump and believe the result.
+
+## 53. A wait on an English status line hangs on a page with three languages
+
+Two lanes lost several green runs to the same line: a browser guard waited for `Saved: 2.` before it read the page, and on a
+Hindi or Gujarati page that sentence never appears, so the wait ran to its timeout and the report read as the app failing to
+save. The save had worked.
+
+Wait on state, never on words. The button that appears, the row the save produces, the count that changes, the element that
+goes from absent to present - each of those is true in every language the page speaks. A sentence is a fact about one
+locale, and this page speaks three.
+
+The same rule covers the reverse: a guard that asserts a status line is asserting the translation, so it goes red when the
+wording changes and green when the wording is wrong but present. Assert the state the wording is about.
+
+## 54. A newline inside a replacement string in a generated apply script gets its escape doubled
+
+A generated apply script that carries a replacement containing a newline is a trap: written as `"\\n"` inside the generated
+source, the file ends up with a literal backslash-n instead of a line break, so the line the script inserts lands inside the
+comment above it. The failure shows up as a ReferenceError from the line below, several steps away from the cause, and it
+cost two prep cycles.
+
+Write the replacement without a newline where the shape allows it, or build it with `chr(10)` in the generator so the
+escape is decided once, in the code that runs, rather than twice - once by the generator and once by the file it writes.
+
+## 55. A call that stops after the commit and the pull request is finished with `--resume`, not with a fresh landing
+
+A landing can stop short of its merge in more than one place, and the place is not always the merge line. On round 11238 the
+call committed, pushed and opened the pull request, then aborted while waiting on the "Cloudflare Pages" check - so there was
+a verified commit, an open pull request and no merge. The first move there is `--resume <PR>`, which waits the check out,
+merges and proves the merge; a fresh landing would build a second commit for work that is already pushed.
+
+Read the line the call printed before it died. "MERGED" means the merge happened and only the cleanup is owed. A pull
+request number in the abort text means the commit is on the branch and `--resume` finishes it. "starting branch" with no
+commit means nothing was pushed and the round is re-applied. The marker line names the round, so `git log origin/main
+--grep` answers which of those is true when the output is gone.
+
+Since round 11236 the resume path also clears the round's claim, so a resumed landing leaves nothing behind on the remote.
+
+## 56. A guard that needs longer than the sweep's cap reads red forever
+
+Three of w6's guards read red in a batch and passed alone: round8458-panel-floor needs about 52 s, round9391 needs more than
+45, and round8739 failed only because the worktree was two commits behind the tip. The first two are the same failure class
+as the reds that turned out to be instruments - a guard is not wrong, it is slow - and the sweep is where that class hides,
+because a timeout reads exactly like a failure.
+
+The sweep already honours a budget in the guard's own source: `// GUARD-BUDGET: <n> s` at the top, default five seconds. So
+a guard that needs longer declares it, with the measurement in the same line ("GUARD-BUDGET: 30 s - measured 18.4 s in a
+parallel sweep at jobs 6 on 2026-12-17"), and the sweep gives it that much. A guard that needs more than any cap it declares
+is a guard that has to be made faster or split, because a red nobody can clear costs every lane a re-gate.
+
+The third is not a budget at all: a guard that reads the worktree answers a question about whatever is checked out, so a
+sweep two commits behind the tip reports a defect that main does not have. Sweep at the tip, and when a red appears, re-run
+it alone at the tip before believing it.
+
+## 57. A generated apply script derives its base hashes from origin/main and refuses to run off the base
+
+Two of w12's 10721 attempts were refused by its prep, not by the round: a patch module has to declare the base hash of every
+file it touches, and on an already-prepped tree the prep was declaring the hash of the patched file instead of the base one,
+so the module described a tree the gate had never seen.
+
+The prep derives every base hash from `origin/main` - `git show origin/main:<path>` - rather than from the worktree, and
+refuses to run when the tree is not at that base. That is the right shape for two reasons: the hash is a fact about the base
+and not about whatever the last attempt left behind, and a refusal from the prep costs seconds where the same mistake costs
+a gate.
+
+If the desk's own apply-script generator can derive the hashes that way by default and refuse off-base, it should: the
+generator knows the base it was told to build against, so the correct hash is available to it and a lane should not have to
+remember which of two trees a hash describes.
+
+## 58. A scan that knows one quoting of a key reports a missing row that is present
+
+Two guards read red on main for two literal keys the built page would supposedly show in English. The keys were translated:
+switching the shipped page to Hindi with the app's own button returned Hindi for exactly those two. The scan was blind - it
+searched only the double-quoted spelling of a key, and both keys carry a double quote inside them, so they are written
+single-quoted in the source. A row was there and the search could not see it.
+
+A source scan is a second implementation of the thing it checks, and it has to accept every spelling the source is allowed
+to use: both quote characters, and the escaped double quote inside a double-quoted string. Otherwise it reports a defect
+that does not exist, and a red nobody can clear costs every lane a re-gate.
+
+The same round also shows why `git log -S` is not an attribution: it pointed at the round that renamed the bundle, not the
+round that added the keys, because the bundle's path changed and the search followed the path.
+
+## 59. A translated string composed from the app's own words uses their exact code points
+
+A Hindi sentence assembled out of words the app already carries is only the same string if it is the same code points. w14
+wrote "फ़" as U+095E plus a separate nukta, which renders as a double nukta and is a different string from the "फ़" the app
+uses - U+092B plus U+093C - even though both read the same to a person looking at them.
+
+So a composed string is built from the exact sequences the app already ships, and a bundle should carry no character that is
+twice-composed. This is the kind of defect a reader cannot see and a byte comparison can, which makes it a scan's job rather
+than a reviewer's: the translation scan that already knows every key can also know every composed sequence, and refuse one
+that appears in a spelling the app never uses.
