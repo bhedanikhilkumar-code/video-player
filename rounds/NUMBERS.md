@@ -716,3 +716,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10809 | w17 | 2026-12-18 | Round 10809 (w17): an over-budget guard is a budget failure, not a skip |
 | 10282 | w5/10282-finder-count | 2026-12-18 | Round 10282 (w5, finder): the finder count line steps aside when nothing matches |
 | 11309 | w16 | 2026-12-18 | Round 11309: the two recap cards give the focus back to their own toggle |
+| 11017 | round11017-every-chip-asks-the-store | 2026-12-18 | A pin: every per-channel chip asks the store before it says remembered |
