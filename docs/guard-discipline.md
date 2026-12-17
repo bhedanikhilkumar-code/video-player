@@ -1286,3 +1286,20 @@ That is the argument for keeping the gate outside the lock, and it is arithmetic
 0.67 is about 25 s, the order of the 10 s and 30 s waits measured on held locks, and the **40-to-90 s waits lanes report are the
 busy minutes**: the busiest single minute in that window took 8 merges, 3.3x oversubscribed at today's hold and 6.4x at the hold
 the gate would add. So the lever is the arrival rate, not the hold: a stack of two rounds halves arrivals and leaves the hold alone.
+
+## Three habits that each cost a lane an evening
+
+**A landing's output goes to a file, never a pipe.** `python3 scripts/land.py ... | tee /tmp/land.log` loses everything when the call
+is killed, and the kill is exactly when the output matters: a pipe's reader dies with the writer, so the file you meant to read ends
+up empty and an unlanded call is indistinguishable from a landed one. `> /tmp/land.log` survives the kill, and the landing already
+prints the branch and base you need to recover the rest from git.
+
+**When a prep cannot find the string it means to replace, check whether the round already landed before calling it an edit error.**
+The anchor is missing for two reasons, and only one of them is a defect: the tree has moved past the change, or the change is already
+in it. Read `git log origin/main --grep 'Round <n>'` first - a re-run of a round that landed looks exactly like a prep whose anchor
+went stale.
+
+**A page that waits for a person looks like silence to a harness that never answers.** An import that appeared dead in two runs out of
+three was a preview dialog waiting for an answer; the third run's "Import cancelled - nothing changed" was that dialog timing out. If a
+step is silent in some runs and not others, ask whether something on the page is waiting for a click before asking what is wrong with
+the code.
