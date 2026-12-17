@@ -5,7 +5,7 @@
 // "Imported 2 queued, 1 favourite and 1 playlist." while nothing was saved, and the lists
 // were gone at the next open. A refused write now says so instead of counting.
 const assert = require('node:assert/strict');
-require('/downloads/vp/tests/round538-harness.cjs')(async ({ p, errors }) => {
+require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.evaluate(() => {
     const orig = Storage.prototype.setItem;
     Storage.prototype.setItem = function (k, v) { if (k === 'vp-library.v1') throw new Error('QuotaExceededError'); return orig.call(this, k, v); };

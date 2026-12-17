@@ -6,7 +6,7 @@
 // compute (the lower of a playlist's two positions, ties by name), so the copies become identical and the
 // tabs stop writing. Identity is the playlist name; items merge by video id.
 const assert = require('node:assert/strict');
-const { chromium } = require('/downloads/node_modules/playwright');
+const { chromium } = require('playwright');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
