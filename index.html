@@ -11596,7 +11596,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   var host301 = document.createElement("div"); host301.className = "row"; host301.id = "takeBreakRow301"; host301.style.marginTop = "8px";
   host301.appendChild(btn301);
   chips301.parentNode.appendChild(host301);
-  var card301 = null, tick301 = null, end301 = 0, wasPlaying301 = false, pausedMedia301 = null;
+  var card301 = null, tick301 = null, end301 = 0, wasPlaying301 = false, pausedMedia301 = null, userPlayed301 = false, playWatch301 = null;
   function paint301() {
     btn301.textContent = "\u2615 " + T("Take a break");
     btn301.setAttribute("aria-label", T("Take a break") + " - " + T("Take a break now - the video pauses and a rest card counts down"));
@@ -11604,12 +11604,17 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   }
   function clearCard301() {
     clearInterval(tick301); tick301 = null;
+    if (playWatch301) { try { playWatch301.video.removeEventListener("play", playWatch301.fn); } catch (e) {} playWatch301 = null; }
     if (card301) { card301.remove(); card301 = null; }
   }
-  function closeCard301(resume) {
-    var snapshot = pausedMedia301;
-    clearCard301(); wasPlaying301 = false; pausedMedia301 = null;
-    if (resume && window.__vpResumePlayback346) window.__vpResumePlayback346(snapshot);
+  // Round 10734 (w12): the card resumes the snapshot it took when the break began, which is the rule its own comment
+  // states - but a pause the person makes during the break is theirs, and what the app does on their behalf loses to
+  // what they did themselves. So the automatic end of a break leaves the file alone when the person started it in the
+  // meantime; the I'm back chip still resumes, because that tap is the person asking for it.
+  function closeCard301(resume, auto) {
+    var snapshot = pausedMedia301, person = userPlayed301;
+    clearCard301(); wasPlaying301 = false; pausedMedia301 = null; userPlayed301 = false;
+    if (resume && !(auto && person) && window.__vpResumePlayback346) window.__vpResumePlayback346(snapshot);
   }
   function openCard301(mins) {
     // Round 367 fix 2: the break reminder's card and this card both used the id vpBreak
@@ -11627,11 +11632,17 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     back301.textContent = T("I'm back");
     back301.addEventListener("click", function () { closeCard301(true); });
     document.body.append(card301);
+    userPlayed301 = false;
+    var snapV301 = pausedMedia301 && pausedMedia301.local && pausedMedia301.local.video;
+    if (snapV301) { var onPlay301 = function () { userPlayed301 = true; }; snapV301.addEventListener("play", onPlay301); playWatch301 = { video: snapV301, fn: onPlay301 }; }
     function left() {
       var s = Math.max(0, Math.ceil((end301 - Date.now()) / 1000));
       var m = Math.floor(s / 60), ss = s % 60;
       card301.querySelector("h3").textContent = T("Break time") + " - " + m + ":" + (ss < 10 ? "0" : "") + ss;
-      if (s <= 0) { closeCard301(true); window.toast(T("Break over - welcome back!")); }
+      // The YouTube player reports nothing to a listener here, so the tick watches it as well: anything playing during
+      // the break is the person's doing, because the card paused everything it found when the break began.
+      if (!userPlayed301) { var v301 = pausedMedia301 && pausedMedia301.local && pausedMedia301.local.video; if ((v301 && !v301.paused) || (window.__vpIsPlaying && window.__vpIsPlaying())) userPlayed301 = true; }
+      if (s <= 0) { closeCard301(true, true); window.toast(T("Break over - welcome back!")); }
     }
     left(); tick301 = setInterval(left, 1000);
   }
