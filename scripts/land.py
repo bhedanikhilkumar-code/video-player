@@ -440,12 +440,40 @@ def ledger_numbers(root):
             and line.split('|')[1].strip().isdigit()}
 
 
-def highest_round(root, git=None):
-    """The highest round number on main, from the merge subjects rather than a hand-kept counter."""
+ROUND_GAP = 1000   # a round number this far above the one below it is a defect, not a lane that has not landed yet
+
+
+def highest_round(root, git=None, ledger=None):
+    """The highest round number on main, from the ledger and the merge subjects, with a lone outlier not believed.
+
+    Round 11279 (w4), from w6's allocator handing out 227939 on 2026-12-17. This read the last 4000 subjects and took the
+    maximum, so one subject carrying a six-digit number raised the ceiling for every lane from then on - and the round that
+    took that number wrote it into rounds/NUMBERS.md, which made the mistake permanent and moved every lane's next number
+    with it. No subject in this repository carries the number below it (227938 appears in no commit on any ref), so the
+    value came from something that was not this main; the defect that let it through is that nothing cross-checked it.
+
+    The ledger is the record of what landed and every landed round writes a row, so it is read with the subjects now, and a
+    number that sits more than ROUND_GAP above the one below it is dropped and named on stderr: round numbers are
+    sequential, and a gap of a thousand is not a lane that has not landed yet.
+    """
     git = git or (lambda *a: subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
     out = git('log', 'origin/main', '--format=%s', '-n', '4000').stdout or ''
-    numbers = [int(n) for n in re.findall(r'Round (\d{4,6})', out)]
-    return max(numbers) if numbers else 0
+    numbers = {int(n) for n in re.findall(r'Round (\d{4,6})', out)}
+    if ledger is None:
+        try:
+            ledger = ledger_numbers_at(root)
+        except Exception:
+            ledger = set()
+    numbers |= {int(n) for n in ledger if str(n).isdigit()}
+    ignored = []
+    ordered = sorted(numbers)
+    while len(ordered) >= 2 and ordered[-1] - ordered[-2] > ROUND_GAP:
+        ignored.append(ordered.pop())
+    if ignored:
+        print('land: number - not believing %s: it sits more than %d above the round below it, and rounds are sequential. '
+              'Report it to the desk; the next number comes from the run below it.'
+              % (', '.join(str(n) for n in ignored), ROUND_GAP), file=sys.stderr)
+    return ordered[-1] if ordered else 0
 
 
 def ledger_numbers_at(root, ref='origin/main'):
