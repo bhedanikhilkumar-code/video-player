@@ -14971,7 +14971,15 @@
     // when it changes - so a queue advancing said nothing to a screen reader. A quiet status region inside the bar carries
     // the same count and is announced on every change; it is sr-only, so nothing new appears on screen.
     var qProgSr = $("qProgSr");
-    if (qProgSr) qProgSr.textContent = txt;
+    if (qProgSr) {
+      // Round 11201 (w16): the region spoke on every change of the count, so removing a row from the queue announced
+      // "0 / 9" - a state - and it arrived before the answer to the press ("Removed from queue"). Only a change in
+      // where the playing video sits is progress; a change in the queue's length is bookkeeping the removal note
+      // already answers. The line is still written either way, so it reads correctly when someone goes to it.
+      qProgSr.setAttribute("aria-live", cur === qProgSr._cur11201 ? "off" : "polite");
+      qProgSr._cur11201 = cur;
+      qProgSr.textContent = txt;
+    }
   }
   // Round 10260 (w5, queue progress component): the bar was a read-only strip - role="img", a count, no target at all -
   // while the one thing a person wants from it is where the playing video sits. It is a 44px button now, in both pointer
