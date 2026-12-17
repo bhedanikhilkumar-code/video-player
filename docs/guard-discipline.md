@@ -1059,3 +1059,54 @@ lane's improvisation:
 **Not `--no-guards`.** That leaves no trace of what did not run and no obligation afterwards; round 8553's rule is that an escape hatch
 which leaves no trace is how a good check gets switched off. A reduced sample with a named number and a mandatory sweep afterwards is the
 same trade with the trace intact.
+
+## A browser-test round names a shape test for the landing and its pixel test for the tip
+
+The desk runs a landing's test twice: once before the commit, and again on the merged tip. A browser test that takes 45 s
+therefore costs 90 s on top of a 22 s gate, and a call on this box cannot hold it - round 8922 lost five attempts to exactly
+that before it landed. The shape that works:
+
+- **The landing names a cheap shape test** (`--test`), one that reads the tree in a second: the rule is present, it comes
+  after the rule it overrides, its offsets are negative, and the pixel test ships in the same commit. That test runs twice
+  without costing anything.
+- **The pixel test ships in the same commit** and is run by hand against the merged tip, where its result is the evidence
+  for the round. It is not the test the landing runs, and the landing's message says which is which.
+
+## A prep that applies a substitution must regenerate the module and say so
+
+The patch module declares each touched file's base hash, so a round re-applied onto a moved base needs the module rebuilt
+against the base it was just applied to. A prep that applies its edit and stops leaves the gate reading hashes from the old
+tree, and the refusal names nothing that points at the module.
+
+The prep prints the contract `land.py` reads - `base`, `files`, `delete`, and `patch` when it regenerated the module:
+
+```
+base 403b01a2...
+files index.html scripts/prep-8922.py tests/...browser.cjs tests/...test.cjs
+delete
+patch /tmp/pRing.py
+```
+
+Round 8922's prep regenerates with `scripts/mkpatch.py` after applying, and prints the path. Before that line existed the
+landing died on "the gate refused the re-prepped tree" with no last lines at all, which is the same defect class as
+everything else here: a refusal that does not name its cause.
+
+## A pushed commit with no pull request prints its own recovery
+
+The commit and push happen before the pull request is created, so a failed PR call leaves a pushed commit on a branch with no
+pull request. `--resume` only finishes a landing whose PR exists, and re-landing the round would push a second commit for it,
+so round 8923 makes `land.py` print what it knows instead of a dead end:
+
+```
+land: the commit is pushed and there is no pull request for it. Nothing was lost and nothing is merged.
+land:   branch w9-round10142
+land:   commit deadbeefcafe
+land:   GitHub said: missing_field title
+land: create the pull request for that branch, then finish this landing with the number it gets:
+land:   gh pr create --head w9-round10142 --fill
+land:   python3 scripts/land.py --resume <number>
+land: --resume waits out a pending check, merges and proves the merge; it commits and pushes nothing.
+```
+
+The line that matters most is the first: "nothing was lost and nothing is merged" is what stops a lane re-landing the same
+round and pushing a second commit for it, which is what w10 was deciding between when it asked.
