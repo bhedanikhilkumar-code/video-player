@@ -3681,3 +3681,18 @@ on All.
 The guard is `tests/round@N@-the-count-follows-a-length-filter.browser.cjs`. The library panel is collapsed at boot and the
 harness has no network, so it opens the panel with the app's own `window.vpExpandSection`, and it proves the length chip is
 the hit target before it taps.
+
+## Round 10277 (w5, smallest phone): the queue keeps every chip inside 320px
+
+The narrowest phone this app is used on is 320px wide. A row of chips that fits at 390 can push its last chip off the edge at
+320, and that failure is quiet - the page still scrolls vertically, the chip is simply unreachable sideways. Measured
+(320x568, English), three rows seeded through the backup import:
+
+| reading | value |
+| --- | --- |
+| document scrollWidth / clientWidth | 320 / 320 - no sideways scroll |
+| widest queue chip right edge | 294 of 320 |
+| chips rendered | 27 across three rows |
+
+The feature band's chips do extend past 320, but they live in a strip that scrolls sideways on purpose, so the guard reads
+the queue's own chips rather than every element on the page. No defect found.
