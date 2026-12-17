@@ -12458,6 +12458,10 @@
           lib.queue.push({ id: cand.id, title: cand.title || "" });
           feedCount272++; feedIds272[cand.id] = 1;
           var okLib7437_5 = saveLib(); renderLib();
+          // Round 11009 (worker 11): this wrapper was added after qFeedPull's four branches and never got 11004's rollback,
+          // so a device that refused the write kept the pulled row in the queue, the pull counted and the video marked, and
+          // the pull answered "a video is playing" over a queue the device does not have - the fifth branch of the family.
+          if (okLib7437_5 === false) return feedPullRollback11004(cand.id);
           if (okLib7437_5 !== false) toast(T("Next up from search") + " \u201C" + cand.term + "\u201D: " + (cand.title || cand.id));
           return true;
         }
