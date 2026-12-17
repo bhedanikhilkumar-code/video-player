@@ -1992,6 +1992,10 @@
       toastEl.id = "vpToast";
       toastEl.setAttribute("role", "status");
       toastEl.setAttribute("aria-live", "polite");
+      // Round 10264 (w5, toast component): role="status" and aria-live alone let a reader announce only the part of the
+      // region that changed, and a note that replaces another can be read as a fragment. The app's own sr-only regions
+      // already say aria-atomic="true"; the toast is the last one that did not.
+      toastEl.setAttribute("aria-atomic", "true");
       // Tap to dismiss (round 212 new 3): a confirmation can sit over the bottom controls
       // for seconds, and an Undo toast for ten. A tap anywhere on the note that is not the
       // Undo button closes it right away; the Undo button itself still works as before.

@@ -3309,3 +3309,14 @@ Measured (390x844), three titled rows then one removed:
 
 The region is 1px wide, so nothing new appears on screen, and the test asserts it matches the visible count at both steps
 so the two cannot drift apart.
+
+## Round 10264 (w5, toast component): the toast announces the whole sentence
+
+`#vpToast` was `role="status"` with `aria-live="polite"`, so a note is announced - but with no `aria-atomic` a reader is
+allowed to announce only the part of the region that changed, and a note that replaces another can be read as a fragment.
+The app's own sr-only regions already set `aria-atomic="true"` (the queue progress region from 10263, `switchLive431`), so
+the toast was the odd one out. One attribute, on the element the toast code creates.
+
+Measured (390x844, English): at boot and after a real toast - which recreates the element - `role=status`,
+`aria-live=polite`, `aria-atomic=true`, and the region holds the whole sentence. The test fails on the tree before this
+round at `the whole sentence is announced, not a changed fragment: null`.
