@@ -1694,3 +1694,18 @@ measurement of the wrong element, not a defect in the page.
 
 The reachability claim is per destination, not at the end: scrolled to its end, the strip has its first nine chips outside it,
 which is what a scroller does. Each link is scrolled to and then read inside the box.
+
+## 64. A wall cut kills the shell, not the child - kill the stray before the next attempt
+
+When a landing call is killed at the shell's wall, the timeout kills the shell and not the python it started. `land.py` is
+still alive: it holds the landing lock, it is still gating the tree it was given, and it will still push and merge. A second
+attempt started straight after it runs on the same branch name, writes the same log file and reads the same lock - and one
+of the two then aborts after the other has already merged, which reads as a failure on a round that landed.
+
+Tonight's evidence: four attempts on one bundle round, two of them killed at the 120 s wall. The first kept working after its
+call returned, and the retry's log was overwritten by the run that was still going - so the log showed an abort while
+`origin/main` held the round.
+
+The shape that avoids it: after a wall cut, `pkill -f "scripts/land.py"` before anything else, then read the log for
+`MERGED` and grep `origin/main` for the round's marker line before deciding whether to retry at all. A round that merged and
+lost only its cleanup is finished with `land.py --resume <pr>`, not landed again.
