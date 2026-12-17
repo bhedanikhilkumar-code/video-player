@@ -708,3 +708,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11293 | w19 | 2026-12-18 | Round 11293 (w19): the Move to end undo keeps a row another tab queued, and the ratchet drops to 48 |
 | 10808 | w17 | 2026-12-18 | Round 10808 (w17): a guard on the page's automatic-direction elements |
 | 11015 | round11015-every-feed-pull-reads-the-save | 2026-12-18 | A pin: every feed pull reads what the save said |
+| 10725 | w12 | 2026-12-18 | Round 10725 (w12): the break reminder waits a full interval after Keep watching |
