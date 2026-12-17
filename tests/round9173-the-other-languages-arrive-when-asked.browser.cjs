@@ -57,6 +57,18 @@ const ENGLISH = '📊 Stats';
       const asked = [];
       const errors = [];
       p.on('request', (r) => { if (/\/lang-[a-z]{2}\./.test(r.url())) asked.push(r.url()); });
+      // Round 10491 (w2): "asks for nothing" was measured as "fires no request event", and a request event fires even
+      // when the service worker answers it from its own cache - so a correct offline load was counted as network egress.
+      // The sentence means the pack came from the worker, and that is what this reads now: the pack the cold load used
+      // is in the worker's cache, and the page is in Hindi with the network down. A response listener cannot say this -
+      // Playwright reports no response event for a request the worker answers - so the cache is asked directly.
+      const inWorkerCache = (path) => p.evaluate(async (pth) => {
+        for (const name of await caches.keys()) {
+          const c = await caches.open(name);
+          if (await c.match(pth)) return true;
+        }
+        return false;
+      }, path);
       p.on('pageerror', (e) => errors.push(e.message.slice(0, 140)));
 
       await p.goto(origin + '/');
@@ -117,7 +129,12 @@ const ENGLISH = '📊 Stats';
       await p.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 60000 });
       const offlineBoot = await label(p);
       assert.match(offlineBoot, /[\u0900-\u097F]/, 'offline the page boots in Hindi from the cached pack: ' + offlineBoot);
-      assert.equal(asked.length, before, 'and asks for nothing');
+      // Round 10491 (w2): the sentence this asserts is "no network egress", so it reads where the pack came from
+      // rather than whether a request happened. A cache hit is the worker doing its job; a pack that is not cached
+      // offline is the failure the original line was reaching for.
+      const packPath = new URL(asked[asked.length - 1]).pathname;
+      assert.equal(await inWorkerCache('/lang-zz.not-a-pack.js'), false, 'the check reports a pack that is not cached');
+      assert.equal(await inWorkerCache(packPath), true, 'and finds the pack the cold load used: ' + packPath);
       steps.push('network down, cold load with Hindi saved: boots in "' + offlineBoot + '" from the worker cache');
       assert.deepEqual(errors, [], 'no page errors');
       await context.close();
