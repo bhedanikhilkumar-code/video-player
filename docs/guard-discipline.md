@@ -1325,3 +1325,13 @@ arrivals, would be **0.34 then 0.44**.
 0.88 is what a lane sees as "held every time I looked": four consecutive polls can all find the lock busy, and waits of 42 s stop
 being surprising. That is the model agreeing with the field rather than contradicting it, and it is why the rate, not the hold, is
 the number to quote when a lane asks why the lock feels worse than it did.
+
+## A count from a shallow clone is a floor, and it has to be labelled as one
+
+`git rev-list --count --since=... origin/main` answers only over the commits the clone actually has. The same repository read from a
+depth-400 clone and from a full clone gave **918 and 1,033** commits since the same midnight - neither wrong, but the shallow one is
+a floor and the full one is the count. Say which clone the number came from, and if the number is going to a person, take it from a
+full clone.
+
+The related trap is the one that made this visible: a lane's own round count and the repo's commit count are different claims, and
+the commit count moves with the clone's depth while the lane count does not move at all.
