@@ -204,7 +204,13 @@ except Exception:
 
 LOCK_REF = os.environ.get('VP_LOCK_REF', 'refs/locks/land')            # the name in the POST body
 LOCK_PATH = LOCK_REF[5:] if LOCK_REF.startswith('refs/') else LOCK_REF  # the same ref in a URL: no refs/ prefix there
-LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', '90'))  # Round 8518: ninety seconds, not five minutes.
+# Round 8589, from main through three aborts in a row: the wait and the staleness age contradicted each other. The wait was capped
+# at 60 s and the lock only went stale at 90 s, so a lane could not outlast a holder that was 73 s in - and the hold has grown since
+# the numbers were written (a re-prep inside the lock, the in-lock gate from 8578, the round's own tests). Measured on one night:
+# holders 71 s, 73 s and 85 s old when three landings gave up at 46 s, 48 s and 61 s of waiting, and a stale break at 93 s. So the age
+# is 150 s - a 60 s margin over the longest legitimate hold seen - and the wait is 180 s, which is above the age so a waiting lane can
+# actually see the break happen. A lane's own call is still the tighter limit; this only stops the parameters guaranteeing a loss.
+LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', '150'))
 # A landing holds the lock for about thirty seconds (commit, merge, release), so ninety is three times the honest
 # holding time - long enough that a slow landing is never broken under itself, short enough that a killed caller parks
 # the queue for a minute and a half instead of five. Measured over one evening: every stale hold was a killed caller,
@@ -213,7 +219,7 @@ LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', '90'))  # Round 8518: ninet
 # Round 8546, from main: the lock waits instead of aborting. A lane that aborts and re-invokes pays a whole round trip, a
 # fresh gate and a new chance to lose its base; a lane waiting inside the call is one idle process. Worker 3 needed five
 # attempts for 9471 and every abort was the lock or the base, never a conflict in its own change.
-LOCK_WAIT = int(os.environ.get('VP_LOCK_WAIT', '60'))        # the longest a lane waits for a held lock
+LOCK_WAIT = int(os.environ.get('VP_LOCK_WAIT', '180'))       # the longest a lane waits: above LOCK_MAX_AGE, so a break is reachable
 LOCK_POLL = float(os.environ.get('VP_LOCK_POLL', '3'))       # sleep between polls of a held lock
 CALL_BUDGET = int(os.environ.get('VP_CALL_BUDGET', '105'))   # the wall a lane's shell allows, less a small margin
 LOCK_RESERVE = int(os.environ.get('VP_LOCK_RESERVE', '25'))  # what the commit and the merge need once the lock is ours
