@@ -23413,7 +23413,19 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // "Channel restored" over a restore that never happened. Round 10090 fixed the chip row; this is that fix on the star,
       // with the row the import already uses for this cap and round 8851's gate told not to print the done message.
       toastUndo(T("Channel removed"), function () {
-        if (chanFind(goneC.n) < 0 && vpChans.length < 30) { vpChans.splice(Math.min(i, vpChans.length), 0, goneC); vpChansSave(); chanRowRender(); chanStarRender(); return; }
+        // Round 11011 (worker 11): this branch ignored what the save returned, so a device that refused the write put the
+        // channel back on the card and let "Channel restored" be said over a store that does not hold it - 11010's fix on the
+        // chip row, one surface over: the star removes the same channel and offers the same Undo.
+        if (chanFind(goneC.n) < 0 && vpChans.length < 30) {
+          vpChans.splice(Math.min(i, vpChans.length), 0, goneC);
+          if (vpChansSave() === false) {
+            var back11011 = chanFind(goneC.n); if (back11011 >= 0) vpChans.splice(back11011, 1);
+            chanRowRender(); chanStarRender();
+            if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true);
+            return;
+          }
+          chanRowRender(); chanStarRender(); return;
+        }
         if (chanFind(goneC.n) >= 0) return; // it is already back, so the done message is true
         if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true);
         try { window.toastFail9064(T("Some did not fit - saved channels stop at 30.")); } catch (e) {}
