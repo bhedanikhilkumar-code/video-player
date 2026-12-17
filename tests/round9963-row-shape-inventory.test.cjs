@@ -33,7 +33,6 @@ const SENTENCE = [
   ['app-*', '$("laterNudgeText").textContent = "\\ud83d\\udd52 " + T("Waiting in Watch later: ")', 'a sentence: the name inside prose'],
   ['app-*', 'btn.textContent = "\\u{1F570} " + T("Longest unwatched")', 'a sentence: the name inside prose'],
   ['app-*', 's.textContent=\'"\'+p.small.name+\'" + "\'+p.big.name+\'": \'', 'a sentence: two playlist names and a share count'],
-  ['app-*', 's.textContent=g.title+\' - \'+g.order.length', 'a heading that continues with a list of names'],
   ['app-*', 'li.textContent=T(r.ok?\'Matched\':\'Missing or ambiguous\')+\': \'+r.name', 'a label and a name, prose framing'],
   ['app-*', '$(\'offlineRepairTitle437\').textContent=T(\'Repair saved session\')', 'a sentence: the name inside prose'],
   ['app-*', 'label.textContent=T(\'Original file\')+\': \'+f.name', 'a label and a name, prose framing'],
@@ -51,7 +50,8 @@ const FIXED = [
   ['app-*', "var fNm9968=document.createElement('bdi')", 'round 9968: the import preview row, the name split from the size'],
   ['app-*', "var nNm9969=document.createElement('bdi')", 'round 9969: the mix preview row, the name split from its ordinal and length'],
   ['app-*', "var cNm10081 = document.createElement('bdi')", 'round 10081: the YouTube cue row, the name split from its time and action'],
-  ['app-*', "t.textContent=T('Today')+': '+'\\u2068'", 'round 10084: the weekly plan line, the name edges isolated so the count after it stays put']
+  ['app-*', "t.textContent=T('Today')+': '+'\\u2068'", 'round 10084: the weekly plan line, the name edges isolated so the count after it stays put'],
+  ['app-*', "s.textContent='\\u2068'+g.title", 'round 10085: the repeat-titles row, the title edges isolated so the count after it stays put']
 ];
 
 // Round 10080: the scan reads a " : " as a separator, and a ternary has one. This line is the tuner's reading - the note
