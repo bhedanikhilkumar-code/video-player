@@ -95,9 +95,11 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.evaluate(() => { Storage.prototype.setItem = window.__realSet9825; });
   await press('By length');
   assert.ok(/sorted/i.test(await msg()), 'with the store working again the same chip says what it did: ' + JSON.stringify(await msg()));
-  // the two videos with a known length sort shortest first; the one the refused Add queue put in memory has no length
-  // here, so it stays at the end - and this save writes all three, which is what the refused save held back
-  assert.deepEqual((await store())[0].items.map((x) => x.title), ['Short one', 'Long one', 'Queued one'],
+  // The two videos the playlist holds sort shortest first. This line used to expect a third row - the queue's video,
+  // which a refused Add queue left in memory when this guard was written. Round 10092 made a refused add take its row
+  // back, so the playlist still holds two videos here and the allowed save writes two. The app is right; the old
+  // expectation described the lie that round removed.
+  assert.deepEqual((await store())[0].items.map((x) => x.title), ['Short one', 'Long one'],
     'and the order really is written: ' + JSON.stringify((await store())[0].items.map((x) => x.title)));
   console.log('PASS a refused save is not announced by a chip');
 }).catch((e) => { console.error(e); process.exitCode = 1; });
