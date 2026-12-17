@@ -30,7 +30,6 @@ const ROW = [
 const SENTENCE = [
   ['app-*', '$("resumeText").textContent = T("Continue where you left off")', 'a sentence: the name inside prose'],
   ['app-*', '$("laterNudgeText").textContent = "\\ud83d\\udd52 " + T("Waiting in Watch later: ")', 'a sentence: the name inside prose'],
-  ['app-*', 'btn.textContent = "\\u{1F570} " + T("Longest unwatched")', 'a sentence: the name inside prose'],
   ['app-*', 'li.textContent=T(r.ok?\'Matched\':\'Missing or ambiguous\')+\': \'+r.name', 'a label and a name, prose framing'],
   ['app-*', '$(\'offlineRepairTitle437\').textContent=T(\'Repair saved session\')', 'a sentence: the name inside prose'],
   ['app-*', 'label.textContent=T(\'Original file\')+\': \'+f.name', 'a label and a name, prose framing'],
@@ -51,7 +50,8 @@ const FIXED = [
   ['app-*', "t.textContent=T('Today')+': '+'\\u2068'", 'round 10084: the weekly plan line, the name edges isolated so the count after it stays put'],
   ['app-*', "s.textContent='\\u2068'+g.title", 'round 10085: the repeat-titles row, the title edges isolated so the count after it stays put'],
   ['app-*', "s.textContent='\"'+'\\u2068'+p.small.name", 'round 10086: the overlapping-playlists row, both name edges isolated so the names keep their order and the count stays after them'],
-  ['app-*', "laterOldLine.textContent = T(\"Oldest parked\") + \": \" + '\\u2068'", 'round 10088: the oldest-parked line, the name edges isolated so the separator and the age stay after it']
+  ['app-*', "laterOldLine.textContent = T(\"Oldest parked\") + \": \" + '\\u2068'", 'round 10088: the oldest-parked line, the name edges isolated so the separator and the age stay after it'],
+  ['app-*', "btn.textContent = \"\\u{1F570} \" + T(\"Longest unwatched\") + \": \" + '\\u2068'", 'round 10131: the longest-unwatched chip, the name edges isolated so the separator and the age stay after it']
 ];
 
 // Round 10080: the scan reads a " : " as a separator, and a ternary has one. This line is the tuner's reading - the note
@@ -91,7 +91,7 @@ function sites() {
       const st = s.slice(start, semi + 1).replace(/\s+/g, ' ').trim();
       from = semi + 1;
       const sep = /['"]\s*[-·]\s*['"]|['"]\s*:\s*['"]/.test(st);
-      const name = /\.title\b|\.name\b|titleOf\(|hostOf\(|customName/.test(st);
+      const name = /\.title\b|\.name\b|titleOf\(|hostOf\(|customName|\bnm\d{3,}\b/.test(st);
       const label = /\bT\(|TR\[/.test(st);
       if (!(sep && name && label)) continue;
       found.push({ file, st });
