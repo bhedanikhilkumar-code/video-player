@@ -619,6 +619,7 @@
    "Backup saved": ["बैकअप सेव हुआ", "બેકઅપ સેવ થયું"],
    " queued, ": [" कतार में, ", " કતારમાં, "],
    "Nothing new was added to your lists - this library already held every row in that file.": ["आपकी सूचियों में कुछ नया नहीं जुड़ा - इस लाइब्रेरी के पास पहले से ही उस फ़ाइल की हर पंक्ति थी.", "તમારી યાદીઓમાં કંઈ નવું ઉમેરાયું નહીં - આ લાઇબ્રેરી પાસે પહેલેથી જ એ ફાઇલની દરેક પંક્તિ હતી."],
+   "Some of the lists in that file could not be read.": ["उस फ़ाइल की कुछ सूचियाँ पढ़ी नहीं जा सकीं.", "એ ફાઇલની કેટલીક યાદીઓ વાંચી શકાઈ નહીં."],
    "Your settings could not be read from that file.": ["उस फ़ाइल से आपकी सेटिंग्स पढ़ी नहीं जा सकीं.", "એ ફાઇલમાંથી તમારી સેટિંગ્સ વાંચી શકાઈ નહીં."],
    "Nothing new was added to your lists - the rows it carried did not fit.": ["आपकी सूचियों में कुछ नया नहीं जुड़ा - फ़ाइल में जो पंक्तियाँ थीं वे जगह न होने से नहीं जुड़ीं.", "તમારી યાદીઓમાં કંઈ નવું ઉમેરાયું નહીં - ફાઇલમાં જે પંક્તિઓ હતી તે જગ્યા ન હોવાથી ઉમેરાઈ નહીં."],
    "Nothing new to import - use a backup file made by this app.": ["इम्पोर्ट के लिए कुछ नया नहीं - इसी ऐप की बनाई बैकअप फ़ाइल इस्तेमाल करें.", "ઇમ્પોર્ટ કરવા કંઈ નવું નથી - આ જ એપની બનાવેલી બેકઅપ ફાઇલ વાપરો."],
@@ -18892,6 +18893,13 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         // reader of this store shares - but they skipped it in silence, so a damaged backup restored "Queue +2"
         // and never said that a third row was refused. Counted here, without changing what any merge does.
         var badRows8223 = leftOutRows8225(d);
+        /* Round 10115: the list half of the merge - queue, favourites, Watch later, history, playlists, the recently
+           removed list - shared the one try that wraps the whole import, so a throw in any of them lost the sections
+           after it and the write itself: saveLib() never ran and nothing landed. It has its own try now, and the
+           counters it fills are set to zero first so a failure leaves numbers behind, not undefined ones. */
+        var listsBad10115 = false;
+        qn = 0; fn = 0; pn = 0; capN = 0; ln = 0; hn = 0; mn = 0; nn = 0; nl = 0; nSyn = 0; cn = 0; csn = 0; cqn = 0; cvn = 0; ccc = 0; rtn = 0; dn = 0; sn = 0; hcapN3319 = 0; pcapN3320 = 0; ncapN3323 = 0; ccapN3324 = 0; lcapN3325 = 0; mcapN3325 = 0; binN3316 = 0; binDrop7332 = 0; plItemDrop8228 = 0; vmN7642 = 0; vmTotal8259 = 0; chN7642 = 0; chTotal8258 = 0; pnLoops3317 = 0; pnLoopsDrop3327 = 0; gotSettings = false; prefOk7426 = true; s = null;
+        try {
         var qn = 0, fn = 0, capN = 0;
         // Round 9484: the later loop runs in its own closure, so the count it drops has to live somewhere both halves can see.
         try { window.__vpLaterDrop9484 = 0; } catch (e) {}
@@ -19124,6 +19132,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         var binN3316 = 0;
         var binDrop7332 = 0;
         if (Array.isArray(d.bin) && typeof window.__vpBinMerge === "function") { binN3316 = window.__vpBinMerge(d.bin) || 0; binDrop7332 = window.__vpBinMerge.lastDropped || 0; if (binN3316) gotSettings = true; }
+        } catch (eLists10115) { listsBad10115 = true; }
         /* Round 10114: this block is the settings half of the merge and it used to run inside the one try that
            wraps the whole import, so a throw anywhere in it took the write with it - the rows merged in memory but
            saveLib() never ran, so nothing landed and every clause after it was lost. It has its own try now: a bad
@@ -19353,6 +19362,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
           ledger7650.push(text);
           if (matters) libBackupMsg.textContent += " " + text; else more7650++;
         };
+        if (listsBad10115) add7650(T("Some of the lists in that file could not be read."), true);
         if (settingsBad10114) add7650(T("Your settings could not be read from that file."), true);
         if (ln) add7650(T("Watch later restored: ") + ln + ".", true);
         if (hn) add7650(T("History restored: ") + hn + ".", true);
