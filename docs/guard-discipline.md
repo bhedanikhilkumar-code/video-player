@@ -833,3 +833,22 @@ app's own `vpExpandSection` was not enough: `rcAttach261` lives in `<details id=
 details element hides its body whatever its ancestors do. Both have to open - the section through the app's expander, the card
 through its own summary - and then a tap 36 px into the row, clear of the 24x24 box, flips it. A probe that reports "element is not
 visible" for a control it has just counted has found an unopened ancestor, not a missing control.
+
+## A guard's cost is the boot, not the assertions
+
+`tests/round10034-the-phone-states-in-one-session.browser.cjs` (worker 8) runs eight phone scenarios in one browser session: one
+boot, one player load, then each scenario changes only the viewport, the font size, the safe-area insets and the root classes. It
+measured 14.2 s for all eight against 125 s for the five separate files it consolidates, with the numbers matching theirs exactly -
+landscape 520x152, zoom 304x168 and 82x193, notch 448x152 with 60/60 gaps, keyboard reservation 118-138, larger text 398 and 447.
+Its own landing's gate then ran the consolidated guard, so the gate proves all eight inside the wall instead of one of the five.
+
+The generalization is the useful part: **when a lane's guards share a boot and a player load, the cost is the boot, and the
+assertions are nearly free.** A gate that fits more inside the budget is worth more than a budget that grows to hold it.
+
+Two traps it hit, both of which produce numbers that look plausible and are wrong:
+
+- **Put the dock in its mini state once, before the scenarios start.** Otherwise the first reading is the inline dock and every
+  scenario after it inherits the wrong starting shape.
+- **Undo a faked keyboard before the later scenarios.** A scenario that leaves a keyboard emulated makes the following reservations
+  read the keyboard rule instead of the safe-area one. This one only surfaced because the consolidated numbers disagreed with the
+  individual guards - which is the reason to run the originals once after consolidating rather than deleting them on the spot.
