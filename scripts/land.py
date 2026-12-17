@@ -1186,7 +1186,7 @@ def landing_files(files, delete):
     return sorted(set(files + delete))
 
 
-def preflight(root, base, patches, touched, markers_path, trust_plan=False):
+def preflight(root, base, patches, touched, markers_path, trust_plan=False, committing=True):
     """Refuse a patch written against a file that has moved, and a tree that lost another lane's work.
 
     Round 8739: round 9388 rewrote app-1 from a copy taken before round 8738 merged and took that change out of the tree,
@@ -1195,6 +1195,12 @@ def preflight(root, base, patches, touched, markers_path, trust_plan=False):
     the tree must still carry one marker from each lane's most recent landing.
     """
     declared = _declared_hashes(patches)
+    if not committing:
+        # Round 8687, from a lane that could not ask "is main's tip green under the gate": --gate-only still demanded a patch module
+        # declaring the base hash of every file it named, so a clean tree could not be gated without manufacturing a change. Nothing is
+        # committed here, so there is nothing for a stale copy to land in - the declaration guards a commit, and this path makes none.
+        print('land: --gate-only commits nothing, so the patch module is not asked to declare base hashes for this tree')
+        touched = []
     if trust_plan:
         # Round 8576, from main through w2's five refusals: --reapply exists to carry a round onto a base that moved, and the
         # module's BASEFILE hash exists to stop a stale file landing unnoticed - two mechanisms protecting against the same thing,
@@ -1849,7 +1855,7 @@ def main():
     # worth running; the base-hash declaration follows only the files this landing writes, because those are the only ones a stale
     # copy could land through.
     touched = sorted(set(args.files + args.delete + [c for c in changed if not c.endswith('/')]))
-    preflight(root, args.base, args.patch, landing_files(args.files, args.delete), args.markers)
+    preflight(root, args.base, args.patch, landing_files(args.files, args.delete), args.markers, committing=not args.gate_only)
     if args.check_only:
         print('land: check-only - preflight passed, nothing committed')
         return
