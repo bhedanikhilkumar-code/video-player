@@ -1277,6 +1277,28 @@ Nothing was changed this round. The test that carries the measurement is landed 
 name match made case-sensitive (a one-line mutation on plFind) the case-only file becomes a separate playlist and the
 last block fails. A pinning test that can be made to fail is worth having where a measurement is worth having.
 
+## Round 10174 - the save-toast guard rewritten: the sentence is the identity, the wrapper is free
+
+Round 10172 taught the guard a second shape and said plainly that a list of shapes is the wrong instrument. This is the
+rewrite that note described.
+
+What it does now, over every savePlaylists() call site in the page source:
+
+- the sentence is the identity, not the wrapper: any of the app's note functions counts (toast, toastUndo, toastFail9064);
+- a write inside an undo callback is not a site: it is a restore, and the toast that owns it is checked at its own site
+  (16 of the 78 lines are that shape and are skipped by name in the rule);
+- the refusal branch may speak too - it is announcing the failure - so it is taken out before counting, and whether it
+  returns is read from the branch that was removed;
+- the refusal may be a block or a bare statement ("if (X === false) return;"), which two sites on this card use;
+- one site is named as an exception with its reason: the speed chip writes pl.lastPlay and speaks about the speed, gated
+  by its own savePrefs. Named rather than pattern-matched, so a new site cannot hide behind it.
+
+62 sites and 38 sentences behind them, all guarded.
+
+The two proofs, run: remove the refusal branch at one site and it goes red with that line; change that same site's
+success sentence from toast( to window.toastFail9064( and it stays green - the claim is the sentence, and the wrapper is
+free, which is the whole point of the rewrite.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
