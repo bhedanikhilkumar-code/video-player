@@ -18,6 +18,24 @@ stops before committing.
 Every lane uses the same script; the lane-specific parts are arguments, not code. The GitHub token is read from
 $VP_GH_TOKEN_FILE when set, otherwise from the vault path this box uses.
 
+The canonical invocation, in the order the gates fire. Five separate refusals reached one lane one at a time on 2026-12-17, each
+one a fire to discover, so the whole shape is written here and on the guard page:
+
+    # 1. the files the round writes or deletes, named exactly (a file the commit does not carry needs no base hash)
+    python3 scripts/land.py --branch LANE/round-N --base "$(git rev-parse HEAD)" \
+        --message-file M --title-file T --body-file B \
+        --files index.html app-1.NEW.js tests/roundN-....browser.cjs --delete app-1.OLD.js \
+    # 2. how the round re-applies: --prep for a bundle round (its script resets, applies, relinks, prints the plan), or
+    #    --no-prep when this landing path re-applies from scratch, or --reapply SCRIPT for a round whose files must all
+    #    hold still at once (it runs inside the lock, on the base the lock holds)
+        --prep 'sh ./scripts/round-N-prep.sh' \
+    # 3. the tree must BE the base: land.py refuses when HEAD is not --base, so commit nothing and reset to it
+    # 4. the round's own test, and it must be among --files: "this landing changes tests/..., so it needs --test"
+        --test tests/roundN-....browser.cjs \
+    # 5. the module declares the base hash of every file it writes (mkpatch does it); with --reapply the plan is
+    #    authoritative instead, because the script has just written those files on the tree the lock holds
+        --patch /tmp/module-N.py --with-load
+
 Steps, each of which stops the run on failure:
   1. gate     scripts/prepush-check.sh --repo DIR --base SHA [patches...]; a NO line or a non-zero exit stops here.
   1b. test    every file named by --test, run with node in the repo; a non-zero exit stops here with its last lines.
@@ -830,7 +848,7 @@ def landing_files(files, delete):
     return sorted(set(files + delete))
 
 
-def preflight(root, base, patches, touched, markers_path):
+def preflight(root, base, patches, touched, markers_path, trust_plan=False):
     """Refuse a patch written against a file that has moved, and a tree that lost another lane's work.
 
     Round 8739: round 9388 rewrote app-1 from a copy taken before round 8738 merged and took that change out of the tree,
@@ -839,6 +857,18 @@ def preflight(root, base, patches, touched, markers_path):
     the tree must still carry one marker from each lane's most recent landing.
     """
     declared = _declared_hashes(patches)
+    if trust_plan:
+        # Round 8576, from main through w2's five refusals: --reapply exists to carry a round onto a base that moved, and the
+        # module's BASEFILE hash exists to stop a stale file landing unnoticed - two mechanisms protecting against the same thing,
+        # which between them could refuse a round forever. w2's fifth refusal demanded a BASEFILE_0 for index.html computed from the
+        # base it had reset to; had the base moved again before the lock, that hash would have been stale for the base the lock
+        # holds and the same refusal would have fired again. The plan is the stronger evidence: the script has just written those
+        # files on the tree the lock holds and printed them. So when --reapply produced the plan, the plan is authoritative for the
+        # base hashes and the module is not asked to declare them. The markers check below still runs - that one is about other
+        # lanes' work surviving, not about this round's own files.
+        print('land: the --reapply plan is authoritative for the base hashes of %d file(s); the patch module is not asked to '
+              'declare them, because it was regenerated on the tree the plan produced' % len(set(touched)))
+        touched = []
     for path in sorted(set(touched)):
         want = _sha_of_blob(root, base, path)
         if want is None:
@@ -1638,7 +1668,7 @@ def main():
             args.delete = plan_rp['delete']
         if plan_rp['patch'] is not None:
             args.patch = plan_rp['patch']
-        preflight(root, args.base, args.patch, landing_files(args.files, args.delete), args.markers)
+        preflight(root, args.base, args.patch, landing_files(args.files, args.delete), args.markers, trust_plan=True)
 
         def _run_one_rp(test):
             run = subprocess.run(['node', test], cwd=root, capture_output=True, text=True, env=env)

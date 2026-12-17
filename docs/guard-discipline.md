@@ -537,3 +537,19 @@ It needs `p.setInputFiles('#libImportFile', { name: 'backup.json', mimeType: 'ap
 plus `window.vpConfirm = () => Promise.resolve(true)` set before the interaction. Worker 3 spent two fires rebuilding that, and every
 empty measurement it reported that night came from not having it - so when a file import reports nothing, the first question is whether
 the harness reached the reader at all, not whether the app had anything to show.
+
+## The canonical invocation, in the order the gates fire
+
+Five refusals reached one lane one at a time on 2026-12-17 - files, prep, tree at base, test among files, base hashes - and each cost a
+fire to discover. The whole shape, in the order land.py checks it:
+
+1. **The files**, named exactly: `--files` the ones the round writes, `--delete` the ones it removes. A file the commit does not carry
+   needs no base hash, which is why a dirty worktree no longer asks for one.
+2. **How the round re-applies**: `--prep 'sh ./scripts/round-N-prep.sh'` for a bundle round (the script resets to the tip, applies,
+   relinks and prints the plan), `--no-prep` when this landing path re-applies from scratch, or `--reapply 'sh ./script.sh'` for a round
+   whose files must all hold still at once - that one runs inside the lock, on the base the lock holds, and its plan is what commits.
+3. **The tree must be the base**: land.py refuses when HEAD is not `--base`. Commit nothing; reset to the base and re-apply.
+4. **The round's own test**, which must also be among `--files`: "this landing changes tests/..., so it needs --test".
+5. **The base hashes**: the module declares one per file it writes, and `scripts/mkpatch.py` writes them. With `--reapply` the plan is
+   authoritative instead, because the script has just written those files on the tree the lock holds - two mechanisms guarding the same
+   thing could otherwise refuse a round forever.
