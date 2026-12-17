@@ -3320,3 +3320,20 @@ the toast was the odd one out. One attribute, on the element the toast code crea
 Measured (390x844, English): at boot and after a real toast - which recreates the element - `role=status`,
 `aria-live=polite`, `aria-atomic=true`, and the region holds the whole sentence. The test fails on the tree before this
 round at `the whole sentence is announced, not a changed fragment: null`.
+
+## Round 10265 (w5, queue row component): no pair of row chips is tighter than its neighbours
+
+Measured on the tree before this round (390x844, three rows), every chip's box read from the live DOM:
+
+| line | chips | gaps |
+| --- | --- | --- |
+| 1 | open 324x60, then Remove 70x44, Lock 44x44, Play next 76x44, Favourite 44x44, Rename 44x44 | 8px between each pair |
+| 2 | Drag 44x44, Move up 44x44, Move down 44x44 | **4px** between each pair |
+
+So all nine targets held 44px, and the destructive one - Remove - was not the crowded one: it has 8px on its right and
+starts its line. The thin pairs were the reorder trio, where a slip moves a video to the wrong place rather than deleting
+it. Polish, not a defect, but a row whose spacing changes halfway is a row with no rule.
+
+`.q-move{gap:8px}` gives the whole row one spacing. After it, every adjacent pair on both lines measures 8px (min gap 8px
+across three rows), which the guard asserts along with the 44px floor. The screenshot of a row was inspected before the
+round was called done: five chips on the first line, three on the second, even spacing on both.
