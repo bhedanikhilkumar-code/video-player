@@ -592,6 +592,23 @@ origin/<branch>` shows the commit, and the PR list shows nothing for it. Round 1
     python3 scripts/land.py --repo-dir . --branch w3-storage --resume <number>
 
 That merges the existing commit and prints the same two proofs, and it deletes the branch. Do not re-run the original
+Resume as many times as it takes. Round 10123's first resume came back `http 405` with `mergeable=True
+mergeable_state=unstable` and GitHub's "Base branch was modified. Review and try the merge again." - that is main moving
+under the merge, not a broken pull request, and the second resume merged it. The two commands that did the work:
+
+    python3 - <<'PY'
+    import json, urllib.request
+    tok = open('/home/sandbox/.vault/github-video-player-repo-token-fa21ce/password').read().strip()
+    data = json.dumps({'title': open('/tmp/t10123').read().strip(), 'body': open('/tmp/b10123').read().strip(),
+                       'head': 'w3-storage', 'base': 'main'}).encode()
+    r = urllib.request.Request('https://api.github.com/repos/bhedanikhilkumar-code/video-player/pulls', data=data,
+                               headers={'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json',
+                                        'Content-Type': 'application/json'})
+    print(json.load(urllib.request.urlopen(r, timeout=30))['number'])
+    PY
+    python3 scripts/land.py --repo-dir . --branch w3-storage --resume <number>
+
+A 405 here costs a wait, not the round: the commit and the PR are untouched, and the same resume finishes it.
 landing command: it would commit the round a second time on top of the first.
 
 ## 39. The stray-bundle refusal names the last commit, not the stray file
