@@ -31866,7 +31866,11 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
           toastUndo(T("Removed from the playlist."), function () {
             var at = Math.min(i, pl.items.length);
             pl.items.splice(at, 0, gone);
-            savePlaylists(); renderPlaylists();
+            /* Round 10145: this Undo wrote the row back and did not read the write, so a refused save left the row on the
+               page and not in the store - the same lie the removal itself had before round 10002, one press later. The
+               button that promises "Back in the playlist." now keeps it true or says why it could not. */
+            var okUndo10145 = savePlaylists(); renderPlaylists();
+            if (okUndo10145 === false) { pl.items.splice(at, 1); renderPlaylists(); window.toastFail9064(T("Could not save. Device storage may be full.")); }
           }, T("Back in the playlist."));
         });
         ac.appendChild(rm);
