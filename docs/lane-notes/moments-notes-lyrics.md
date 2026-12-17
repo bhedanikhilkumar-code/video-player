@@ -1588,3 +1588,21 @@ re-runs when one is standing, so an empty box stays empty.
 
 Red first: on the bundle without this round the guard fails at "the finder recounts once another tab has added a note holding
 the word", reading "Showing 1 of 1". With the call it reads "Showing 2 of 2" and the second chip is there.
+
+## Round 10419 - the Clear lyrics undo does not put the old words back over another tab's
+
+The undo-toast shape, asked the question w19 asked of the queue undos: what happens when another tab writes between the clear
+and the Undo.
+
+Measured, with lyrics "old line one / old line two" on the open video: Clear lyrics empties the box and the store and offers
+Undo. Another tab then writes "new words from the other tab" for the same video, and this tab shows them - the adoption from
+round 10415 works. Pressing Undo puts the old words back over them, and the store now holds "old line one / old line two"
+with the other tab's write gone and nothing said about it.
+
+The fix reads the store at the moment the Undo runs and restores only when the store still holds nothing for that video. When
+it holds words another tab wrote, the undo leaves them and says so in the app's own words - "These lyrics changed in another
+tab. Try again.", the sentence the practice-loop editor already uses for the same situation, with the lyrics word this card
+already uses ("बोल" / "બોલ") in place of the loop's.
+
+Red first: on the bundle without this round the guard fails at "the other tab's newer words survive the Undo", reading a store
+that holds the old words. With the read it passes, the old words are not put back, and the toast says why.
