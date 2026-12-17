@@ -331,6 +331,8 @@ def prep_for_files(files):
     return PREP_FLOOR
 LOCK_RESERVE = int(os.environ.get('VP_LOCK_RESERVE', '25'))  # what the commit and the merge need once the lock is ours
 MIN_WAIT = int(os.environ.get('VP_MIN_WAIT', '20'))
+# Round 11340 (w4), from w19: the estimate added a guard pass to every round, including the ones that say --no-guards.
+GUARD_COST = int(os.environ.get('VP_GUARD_COST', '30'))  # the sampled guard pass the wall includes
 # Round 8934, from main: one landing carrying several small rounds cuts the arrival rate at refs/locks/land without
 # lengthening the hold, and at 0.88 utilisation that is the only lever left that changes the arithmetic rather than moving the
 # same work around. Round 8951 raised the cap from two to three after the two-round case was proved under real contention, with
@@ -950,7 +952,7 @@ def claim_check(root, tok, number, lane):
             ('%d h' % (age // 3600)) if age else 'recently'))
 
 
-def wall_note(budget=None, wall=None, prep=None, wait=None):
+def wall_note(budget=None, wall=None, prep=None, wait=None, guards=True, lock_free=False):
     """The one line a lane needs when its call is shorter than the work a round of this shape needs. Empty when it fits.
 
     Round 8602 wrote the wall; 8607, from w5's three attempts killed after the gate, the smoke load and the test had all passed,
@@ -962,6 +964,13 @@ def wall_note(budget=None, wall=None, prep=None, wait=None):
     wall = REQUIRED_WALL if wall is None else int(wall)
     prep = PREP_FLOOR if prep is None else int(prep)
     wait = LOCK_WAIT_TYPICAL if wait is None else int(wait)
+    # Round 11340 (w4), from w19: a round that passes --no-guards does not pay the guard pass, and a lane that
+    # already holds a free lock does not pay a wait for it. Adding both to every round made the estimate say a landing
+    # would not fit when it would: the fetch fix landed in 68 s of a 118 s call under an estimate of 151.
+    if not guards:
+        wall = max(0, wall - GUARD_COST)
+    if lock_free:
+        wait = 0
     if budget >= prep + wall + wait:
         return ''
     if budget < wall:
@@ -3095,7 +3104,7 @@ def main():
         marker = open(args.message_file, encoding='utf8').read().strip().split('\n')[0][:110]
     except Exception:
         marker = ''
-    _wall = wall_note(prep=prep_for_files(args.files))
+    _wall = wall_note(prep=prep_for_files(args.files), guards=not args.no_guards)
     if _wall:
         print(_wall)
     print('land: starting branch %s from %s with %d file(s), %d deletion(s) and %d test(s)'

@@ -728,3 +728,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11333 | w19 | 2026-12-18 | Round 11333 (w19): the Keep only picked undo keeps a row another tab queued |
 | 10284 | w5/10284-pointer-rest | 2026-12-18 | Round 10284 (w5, pointer rest): every chip answers the pointer |
 | 11338 | w4 | 2026-12-18 | Round 11338 (w4): the gap report runs with the lock back, so it never fetches under the lock |
+| 11340 | w4 | 2026-12-18 | Round 11340 (w4): the wall estimate counts only what the round pays |
