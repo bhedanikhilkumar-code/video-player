@@ -718,3 +718,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11309 | w16 | 2026-12-18 | Round 11309: the two recap cards give the focus back to their own toggle |
 | 11017 | round11017-every-chip-asks-the-store | 2026-12-18 | A pin: every per-channel chip asks the store before it says remembered |
 | 11330 | w17 | 2026-12-18 | Round 11330 (w17): round9692 fits the gate's default budget |
+| 11308 | w6 | 2026-12-18 | Round 11308: a refused clear says where the entry can still be cleared |
