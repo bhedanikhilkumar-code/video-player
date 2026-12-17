@@ -612,15 +612,26 @@
     // must not come back on the next language pass.
     qCameBack922 = 0;
     qRun = true; it.status = "running"; it.progress = 0; qRender(); queueLine9061();
+    // Round 10160 (w2): this row said "Downloading 0%" from the moment it started, before its start request had been
+    // answered - the card's Download button had the same fault and Round 10130 gave it the two waking lines. Measured
+    // with a start request that never answers: at 0 s, 7 s and 63 s the row still read "Downloading 0%", and the row's
+    // own onWake only fires after a failed start request, so a cold server had no line here at all. The same two lines
+    // now go on the row as plain text, and the first progress report gives the row back.
+    var clearWakeQ = (function (el) {
+      if (!el) return function () {};
+      var w6 = setTimeout(function () { if (it.status === "running" && el.isConnected) el.textContent = T("Waking up the free server. This can take up to a minute, please wait."); }, 6000);
+      var w60 = setTimeout(function () { if (it.status === "running" && el.isConnected) el.textContent = T("Still waking the free server - this is taking longer than a minute."); }, 60000);
+      return function () { clearTimeout(w6); clearTimeout(w60); };
+    })(it._st);
     // Round 204 fix: progress ticks rebuilt the whole queue list many times a second - churning
     // the DOM, dropping keyboard focus and re-reading every row to screen-reader users. Now only
     // the running row's status text updates between full renders (state changes still render fully).
-    runTask(it.body, function (p) { it.progress = p; if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = T("Downloading ") + p + "%"; else qRender(); }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }, function () { it.started8878 = Date.now(); it.saveOk8878 = 0; }).then(function (s) {
-      it.status = "done"; it.file = API + s.file; it.name = s.name; batchResults8873.set(it.id, "done");
+    runTask(it.body, function (p) { clearWakeQ(); it.progress = p; if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = T("Downloading ") + p + "%"; else qRender(); }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }, function () { it.started8878 = Date.now(); it.saveOk8878 = 0; }).then(function (s) {
+      clearWakeQ(); it.status = "done"; it.file = API + s.file; it.name = s.name; batchResults8873.set(it.id, "done");
       histAdd({ url: it.body.url, title: it.title || hostOf(it.body.url), kind: it.body.kind, t: Date.now() });
       var a = document.createElement("a"); a.href = it.file; a.download = it.name || ""; document.body.appendChild(a); a.click(); a.remove();
     }).catch(function (e) {
-      it.status = "error"; var c = e && e.code;
+      clearWakeQ(); it.status = "error"; var c = e && e.code;
       batchResults8873.set(it.id, "error");
       it.err = ERR[c] || (c === "net" || e instanceof TypeError ? "Could not reach the server." : "Failed");
     }).then(function () {
