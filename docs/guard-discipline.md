@@ -952,3 +952,41 @@ app.
   been shown able to print anything else.
 - **Do not land the guard until this holds.** The round that wrote this page left the sampler's test out on purpose: it had been wrong
   three ways and its answers moved between runs, and a guard that is believed but wrong costs more than the missing guard it replaced.
+
+## A check that cannot tell whose object it is looking at calls someone else's state its own
+
+The landing lock is a ref. When a landing gives it back, the release deletes the ref and then reads it to prove the delete took. My round
+8693 printed:
+
+```
+land: THE LOCK IS STILL HELD after the release call - every lane will wait on it until it goes stale
+```
+
+The lock was gone. The read-back had found **another lane's** lock, taken in the second between my delete and my read: its commit said
+`land lock 2026-12-17T03:30:50Z by w5/10264-toast-atomic`, a timestamp inside my own landing. So the check reported a stall that would
+have made every lane wait on a lock that was not there - a lie in the direction that costs the most.
+
+- **The id you think you have may be rewritten by a mechanism you also built.** The obvious fix is to compare the ref's sha with the one
+  the acquisition returned, and it cannot work: the heartbeat re-points that same ref at a fresh commit every `LOCK_BEAT` seconds while a
+  landing is alive. Ask which field survives the mechanism - here the lane name in the lock commit's message did.
+- **An unproven answer must not default to the loudest one.** The read-back now has three verdicts: this round's own lane (still held,
+  the loud line), another lane (theirs, named, and this round is not called held), and a message that names no lane (unproven, with
+  `git ls-remote origin refs/locks/land` to settle it). Only the first is a fault.
+- **Prove the new reading can fail.** Put the old behaviour back in a scratch copy - any surviving ref is this round's lock - and three
+  of the five cases go red. A case that cannot tell the two readings apart would have kept the false line green.
+
+### Waiting on a lock is measurable, so do not wait for a busy minute to find out
+
+The contended case is the one figure a lane cannot get from a quiet tree: what a landing costs when the lock is held. It is available on
+demand. The second process is a short `python3` that imports `scripts/land.py`, creates a lock commit against `main`'s tree and POSTs it to
+`refs/locks/land` under a lane name that is **not** the branch being landed (a name equal to it is treated as this lane's own killed
+caller and reclaimed at once), sleeps, then deletes the ref. The real landing then prints the two lines that make up the measurement:
+
+```
+land: the landing lock is held (refs/locks/land, held N s ago by <probe lane>); waiting up to M s for it rather than re-rolling this round
+land: took the landing lock after waiting W s (refs/locks/land)
+```
+
+`W` is the wait term in the budget arithmetic, and until it is measured it is a guess sitting inside a number lanes size their calls
+from. Keep the probe's hold inside `LOCK_MAX_AGE`, or the landing will break the lock as stale instead of waiting for it - and give the
+probe a lane name that says what it is, because the next lane reads it in the wait line.
