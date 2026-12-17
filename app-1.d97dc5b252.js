@@ -569,6 +569,7 @@
    "Could not make the QR code in this browser. Copy link at this time still works.": ["इस ब्राउज़र में QR कोड नहीं बन सका. इसी समय से शेयर फिर भी काम करता है.", "આ બ્રાઉઝરમાં QR કોડ ન બની શક્યો. આ સમયથી શેર કરો છતાં કામ કરે છે."],
    "Reading the playlist...": ["प्लेलिस्ट पढ़ी जा रही है...", "પ્લેલિસ્ટ વાંચાઈ રહી છે..."],
    "Waking up the free server. This can take up to a minute, please wait.": ["फ्री सर्वर जग रहा है. इसमें एक मिनट तक लग सकता है, कृपया रुकें.", "ફ્રી સર્વર જાગી રહ્યો છે. તેમાં એક મિનિટ લાગી શકે, કૃપા કરી રાહ જુઓ."],
+   "Still waking the free server - this is taking longer than a minute.": ["फ्री सर्वर अब भी जग रहा है - एक मिनट से ज़्यादा लग रहा है.", "ફ્રી સર્વર હજી જાગી રહ્યો છે - એક મિનિટથી વધુ લાગી રહી છે."],
    "YouTube blocked the free server for this playlist. Try again later.": ["इस प्लेलिस्ट के लिए YouTube ने फ्री सर्वर को रोक दिया. बाद में फिर कोशिश करें.", "આ પ્લેલિસ્ટ માટે YouTubeએ ફ્રી સર્વરને રોક્યો. પછી ફરી પ્રયાસ કરો."],
    "Could not read that playlist. Check the link is a public playlist.": ["वह प्लेलिस्ट नहीं पढ़ी जा सकी. देखें कि लिंक सार्वजनिक प्लेलिस्ट का है.", "તે પ્લેલિસ્ટ વાંચી ન શકાઈ. જુઓ કે લિંક જાહેર પ્લેલિસ્ટની છે."],
    "Could not reach the server. Check your connection or try again in a minute (the free server may be asleep).": ["सर्वर तक नहीं पहुंच सके. कनेक्शन जांचें या एक मिनट में फिर कोशिश करें (फ्री सर्वर सोया हो सकता है).", "સર્વર સુધી પહોંચી ન શકાય. કનેક્શન જુઓ અથવા એક મિનિટમાં ફરી પ્રયાસ કરો (ફ્રી સર્વર સૂતો હોઈ શકે)."],
