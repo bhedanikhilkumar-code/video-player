@@ -14727,6 +14727,11 @@
     // Round 10260 (w5, queue progress component): the bar is a target now, so its name says what pressing it does
     // and still carries the count. The count alone named a picture, not an action.
     qProg.setAttribute("aria-label", T("Find the playing video in the queue") + " (" + txt + ")");
+    // Round 10263 (w5, queue progress component): the count is the bar's own text, and a button's name is not announced
+    // when it changes - so a queue advancing said nothing to a screen reader. A quiet status region inside the bar carries
+    // the same count and is announced on every change; it is sr-only, so nothing new appears on screen.
+    var qProgSr = $("qProgSr");
+    if (qProgSr) qProgSr.textContent = txt;
   }
   // Round 10260 (w5, queue progress component): the bar was a read-only strip - role="img", a count, no target at all -
   // while the one thing a person wants from it is where the playing video sits. It is a 44px button now, in both pointer
