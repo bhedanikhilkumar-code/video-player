@@ -2396,6 +2396,25 @@ def load_stack(args):
     print('land: stack of %d rounds, one gate and one merge - %s' % (len(rounds), ' / '.join(headlines)))
 
 
+def carry_ledger_row(root, base, files):
+    """Add rounds/NUMBERS.md to the committed list when this tree carries a row the base does not.
+
+    Round 11215, from 11214: the desk writes the round's line before the gate, so the gate sees the file it will commit -
+    and in the two-call path the finish commits the file list the gate wrote down, which was built before that line
+    existed. 11214 landed with its line still in the worktree, so main had the round and no record of it. The line is the
+    record of what landed, so a landing that carries one and does not commit it is a landing with no record; the list is
+    corrected here, immediately before the push, rather than in the report where the two paths differ.
+    """
+    files = list(files or [])
+    if LEDGER in files:
+        return files
+    diff = subprocess.run(['git', 'diff', '--name-only', base, '--', LEDGER], cwd=root, capture_output=True, text=True)
+    if (diff.stdout or '').strip():
+        files.append(LEDGER)
+        print('land: %s carries a row this landing wrote, so the commit carries it too' % LEDGER)
+    return files
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--branch')
@@ -3188,6 +3207,8 @@ def main():
     # prep time can be taken by the time the lock is ours - which is how w5 lost 10006 and how w10 landed on top of another lane.
     for _msg_file in ([r['message_file'] for r in args.rounds] or [args.message_file]):
         check_round_number(root, open(_msg_file, encoding='utf8').read(), allow=args.allow_taken_round)
+    # Round 11215: the row this landing wrote has to travel with the landing, in both paths.
+    args.files = carry_ledger_row(root, args.base, args.files)
     sha, pr, title, stack_shas = push_and_merge(args.base, args.files, args.delete, args.patch)
     try:
         merge = merge_once(pr, title)
