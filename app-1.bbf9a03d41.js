@@ -7133,7 +7133,10 @@
         var rwGap = Date.now() - rwPausedAt; rwPausedAt = 0;
         if (prefs.rwPause > 0 && rwGap >= 30000 && curTime > prefs.rwPause + 2) {
           send("seekTo", [Math.max(0, curTime - prefs.rwPause), true]);
-          toast(T("Went back {n} seconds after the break.").replace("{n}", prefs.rwPause));
+          // Round 10701 (w12, timers lane): the rewind sentence explains something that just happened to the video, and
+  // the person may act on it in the next second, so it takes the line at once instead of queueing behind a badge
+  // earned in the same moment. toast() puts the note it displaces back on the line, so both are still read.
+  toast(T("Went back {n} seconds after the break.").replace("{n}", prefs.rwPause), 4000, { now: true });
         }
       } else if (data.info === 0 || data.info === 5) rwPausedAt = 0;
       if (playing && prefs.dataSaver && curId && dsAppliedFor !== curId) { dsAppliedFor = curId; send("setPlaybackQuality", ["large"]); markActive(qualityChips, "large"); }
@@ -8515,7 +8518,7 @@
       var gap306 = rwLpAt306 ? Date.now() - rwLpAt306 : 0; rwLpAt306 = 0;
       if (prefs.rwPause > 0 && gap306 >= 30000 && rwLp306.currentTime > prefs.rwPause + 2) {
         try { rwLp306.currentTime = Math.max(0, rwLp306.currentTime - prefs.rwPause); } catch (e) {}
-        toast(T("Went back {n} seconds after the break.").replace("{n}", prefs.rwPause));
+        toast(T("Went back {n} seconds after the break.").replace("{n}", prefs.rwPause), 4000, { now: true });
       }
     });
     rwLp306.addEventListener("ended", function () { rwLpAt306 = 0; });
