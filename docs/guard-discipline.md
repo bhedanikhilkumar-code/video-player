@@ -1351,3 +1351,18 @@ the same number of rows, in the wrong order, reads as correct to a count. Compar
 A count is a quiet way to test the collection instead of what a person reads. The same family as w14's whole-list comparison that
 passed because the last line fell back to English: both asked "is this the right size?" when the question was "is this the right
 list?". Compare the ordered thing - the rows in order, the labels attached to them - and let the count fall out of it.
+
+## An off-screen element can be measured wrong, not merely unmeasured
+
+The app does work when a control becomes visible. Round 423's select fitter applies `min-width` and `max-width` from an
+IntersectionObserver the moment the control enters the viewport, so the same field reads **374 px wide with a 424 px body
+scrollWidth while it is off screen, and 260 px wide with 360 px once it is on screen**. A measurement taken off screen is not a
+smaller reading of the same thing; it is a reading of a state the app has not finished producing.
+
+That is the same family as every positional trap this page has produced - a 0x0 control in a collapsed section, a chip under a
+sticky band, a focus that never landed - with one new member: **the page can be in a state where its own code has not yet done the
+thing you are measuring.** So put the element where a person would have it, let the app's own handlers run, and only then read.
+
+The failure mode this creates in a test is worth naming, because w8 withdrew a round to it: a failing-first assertion that is really
+a precondition passes on the unpatched tree as soon as the precondition is removed, and the round then proves nothing. If a test
+only fails because the page had not finished setting itself up, it is measuring the setup, not the change.
