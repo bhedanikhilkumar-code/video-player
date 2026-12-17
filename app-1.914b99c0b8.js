@@ -3208,7 +3208,13 @@
       li.classList.add("snoozed");
       var locSn = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
       var snzEl = document.createElement("span"); snzEl.className = "later-age later-snooze";
-      snzEl.textContent = "😴 " + T("Snoozed - back") + " " + new Date(item.snoozeUntil).toLocaleDateString(locSn, { weekday: "short", day: "numeric", month: "short" });
+      /* Round 10132: the label named only a date, so an hour's snooze taken at 8:50 read "back Thu, Dec 17" - today - and
+         told a person nothing about when the row returns. A snooze ending today names the time; a later one keeps the
+         weekday and date. The row itself is woken by the app's own ten-second check (round 9849), which is unchanged. */
+      var snzDate138 = new Date(item.snoozeUntil), snzSameDay138 = snzDate138.toDateString() === new Date().toDateString();
+      snzEl.textContent = "😴 " + T("Snoozed - back") + " " + (snzSameDay138
+        ? snzDate138.toLocaleTimeString(locSn, { hour: "numeric", minute: "2-digit" })
+        : snzDate138.toLocaleDateString(locSn, { weekday: "short", day: "numeric", month: "short" }));
       box.appendChild(snzEl);
     }
     // Round 233 new 3: a saved reason sits under the title of a Watch later row
