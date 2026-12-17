@@ -2126,6 +2126,22 @@ def stale_base(root, base, git=None):
     return (upstream, behind)
 
 
+def ledger_only_move(root, base, upstream, git=None):
+    """Whether the only thing origin/main moved in, since this landing's base, is the ledger.
+
+    Round 11501 (w4), from main and w16: every round edits the ledger to record its row, so two concurrent landings
+    always touch that file and the base moves under whichever loses. A move that touched nothing else is not a
+    conflict - the round can be re-applied on the new tip and its row rebuilt on top of everyone else's. Anything
+    else that moved is a real conflict and still refuses.
+
+    `git` is injectable, the way stale_base takes it, so the two cases can be proved without building them in a repo.
+    """
+    git = git or (lambda *a: subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
+    out = git('diff', '--name-only', '%s..%s' % (base, upstream))
+    paths = [l.strip() for l in (out.stdout or '').splitlines() if l.strip()]
+    return bool(paths) and all(p == LEDGER for p in paths)
+
+
 def stale_base_sentence(base, upstream, behind):
     """The refusal a landing gets when its base is already behind origin/main."""
     return ('this landing is written against %s and origin/main is at %s, %s commit(s) further on: fetch, reset the '
@@ -3231,6 +3247,19 @@ def main():
     head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=root, capture_output=True, text=True).stdout.strip()
     if head != args.base:
         stop(2, 'the tree is at %s, not at the base this landing was written against (%s)' % (head, args.base))
+    # Round 11501 (w4), from main and w16: a base that moved ONLY in the ledger is not a conflict. Every round writes a
+    # row there, so two landings always touch it, and refusing that cost w16 two attempts tonight. The round is
+    # re-applied on the new tip and its row is rebuilt on top; anything else that moved still refuses below.
+    _stale = stale_base(root, args.base)
+    if _stale and args.prep and ledger_only_move(root, args.base, _stale[0]):
+        print('land: origin/main moved %s commit(s) and only in %s, so this round is re-applied on the new tip and its '
+              'row goes back on top of the rows that landed in between' % (_stale[1], LEDGER))
+        subprocess.run(['git', 'reset', '--hard', '-q', _stale[0]], cwd=root, check=False)
+        _again = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True, env=dict(os.environ))
+        if _again.returncode != 0:
+            stop(2, 'origin/main moved only in %s, so this round could be re-applied, but the prep failed on the new tip: %s'
+                    % (LEDGER, ((_again.stderr or _again.stdout).strip()[-300:] or 'no output')))
+        args.base = _stale[0]
     # Round 8980: a base that was already behind origin/main when the prep ran lands work the repo has moved past.
     stale = stale_base(root, args.base)
     if stale:

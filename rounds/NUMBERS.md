@@ -761,3 +761,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10735 | w12 | 2026-12-18 | Round 10735 (w12): "I'm back" starts nothing when the break paused nothing |
 | 11325 | w15 | 2026-12-18 | Round 11325 (w15): the search answered "Nothing matches" for a favourite past row 150 |
 | 11327 | w3-storage | 2026-12-18 | Round 11327: a backup that could not read a store says so |
+| 11501 | w4 | 2026-12-18 | Round 11501 (w4): a base that moved only in the ledger still lands |
