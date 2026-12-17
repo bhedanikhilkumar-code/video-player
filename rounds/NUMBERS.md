@@ -98,5 +98,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11245 | w19 | 2026-12-17 | Round 11245 (w19): the Clear queue undo keeps a row another tab queued, and the ratchet drops to 49 |
 | 11250 | w19 | 2026-12-17 | Round 11250 (w19): the Pick many chips ask by id, so Move to top moves the row it names |
 | 11290 | w3-storage | 2026-12-17 | Round 11290: a refused import write for any saved store does not say the library already held it |
-| 11295 | w9 | 2026-12-18 | Round 11282 (playlists lane): Queue playlist next and Sort by length answer once |
-| 11295 | w9 | 2026-12-18 | Round 11295 (playlists lane): Queue playlist next and Sort by length answer once |
+| 11297 | w4 | 2026-12-17 | Round 11297 (w4): the day count starts at midnight in IST, from the clock |
+| 11296 | w9 | 2026-12-18 | Round 11296 (playlists lane): Shuffle play and By rating answer once |
+| 11300 | w9 | 2026-12-18 | Round 11300 (playlists lane): Shuffle play and By rating answer once |

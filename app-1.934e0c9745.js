@@ -18006,8 +18006,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         // saveLib() puts every list back to what the store holds when the write is refused (round 8773) and says one
         // sentence for it, so this chip was announcing a shuffled queue the device had refused and then playing from
         // the queue the rollback had left behind. It reads the save first, like the undo beside it already did.
-        if (okLib7443_1 !== false) plSay(T("Playing in shuffled order:") + " \"" + pl.name + "\" - " + pl.items.length + " " + (pl.items.length === 1 ? T("video") : T("videos")) + ".");
-        if (okLib7443_1 !== false) toastUndo(T("Queue replaced with the shuffled playlist"), function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
+        if (okLib7443_1 !== false) toastUndo(T("Playing in shuffled order:") + " \"" + pl.name + "\" - " + pl.items.length + " " + (pl.items.length === 1 ? T("video") : T("videos")) + ". " + T("Queue replaced with the shuffled playlist"), function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
         if (okLib7443_1 !== false) playQueueAt(0);
         if (okLib7443_1 !== false && frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
       });
@@ -18563,8 +18562,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         /* Round 10096: a refused write only returned, so the card kept the new order while the store held the old one.
            The snapshot the Undo uses puts it back exactly, and the refusal is named. */
         if (okQ57469 === false) { pl.items = snap254; renderPlaylists(); plSay(T("Could not save. Device storage may be full.")); return; }
-        plSay(T("Playlist sorted: best rated first") + " \"" + pl.name + "\".");
-        toastUndo(T("Playlist sorted: best rated first") + " " + pl.name, function () {
+        toastUndo(T("Playlist sorted: best rated first") + " \"" + pl.name + "\".", function () {
           /* Round 10154: same read-and-return shape as To top beside it - the card showed the old order over a store that kept
              the sort. A refused restore puts the sorted order back and says why. */
           var afterR10154 = pl.items.slice();
@@ -42670,6 +42668,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
      card's status line and a toast carrying the Undo. The toast is the answer wherever it carries the Undo, and for the
      sort it now takes the whole sentence the card line had, including the note about the videos whose length is not known.
      The static count drops from 5 doubles to 3. */
+  /* Round 11300 (playlists lane): the last three of the family. Shuffle play said half its answer on the card line and
+     half in the toast that carries the Undo, so the toast says both now. By rating said the same sentence twice. The static
+     count drops from 3 doubles to 1. Music saved is left for its own round: its toast exists only when there is a playlist
+     to undo, and I have not yet driven the press that shows it. */
   // Copied link prompt (round 259 new 5): a link copied in another app or tab had to be pasted
   // by hand. With this switched on (off by default), coming back to the app checks the
   // clipboard once per return, and if it holds a YouTube video link that has not been offered
