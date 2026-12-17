@@ -3422,6 +3422,10 @@ def main():
                     % (int(_budget), WAIT_RESERVE, ROUND_TEST))
         acquire_lock(tok, args.branch)
         _held_early = True
+        # Round 11508 (w4), from my own leaked lock: the atexit that gives the lock back was registered only at the
+        # main-flow acquire below, so a call that stopped between the two - a prep that fails, any refusal in that window
+        # - exited still holding it. One leaked at 04:26:38 and every lane would have waited out the stale threshold.
+        atexit.register(release_lock, tok)
         print('land: took the landing lock before the prep after %.1f s of waiting, leaving %.0f s for the prep, a %d s'
               ' round test and the merge' % (time.time() - _wait_from, CALL_BUDGET - (time.time() - _wait_from), ROUND_TEST))
     if args.prep and not args.check_only:
@@ -3720,7 +3724,7 @@ def main():
     # stop(), and goes stale in ninety seconds if the lane dies mid-landing.
     if not _held_early:
         acquire_lock(tok, args.branch)
-    atexit.register(release_lock, tok)
+        atexit.register(release_lock, tok)  # once: the early block registered its own release when it took the lock
 
     # Round 8563, from main: the lock is ours, so the base the prep applied to is checked now, before anything is committed.
     # A prep that ran outside the lock can be a whole lock wait and a test run stale by the time it gets here, and a commit
