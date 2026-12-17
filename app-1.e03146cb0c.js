@@ -24033,7 +24033,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#notesCopyAllBtn", "📋 Copy all notes", "📋 सभी नोट्स कॉपी करें"],
     ["#queueTxtBtn", "Save queue as text file", "कतार को टेक्स्ट फ़ाइल में सेव करें"],
     ["#queueM3uBtn300", "Save queue as .m3u", "कतार को .m3u में सेव करें"],
-    ["#queueTxtImportBtn", "Add links from a text file", "टेक्स्ट फ़ाइल से लिंक जोड़ें"],
+    /* Round 10118: this picker accepts .txt, .md, .csv, .m3u and .m3u8, so its label says which links it can use
+       before the person picks a file - the only place that said YouTube was the paste box, shown after the pick. */
+    ["#queueTxtImportBtn", "Add YouTube links from a text file", "टेक्स्ट फ़ाइल से YouTube लिंक जोड़ें"],
     ["#plPasteAdd", "Add to queue", "कतार में जोड़ें"],
     ["#plPasteCancel", "Close", "बंद करें"],
     ["#notesH", "Notes for this video", "इस वीडियो के नोट्स"],
@@ -24245,7 +24247,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
  "#notesCopyAllBtn": "📋 બધી નોંધો કોપી કરો",
  "#queueTxtBtn": "કતારને ટેક્સ્ટ ફાઇલમાં સાચવો",
  "#queueM3uBtn300": "કતારને .m3uમાં સાચવો",
- "#queueTxtImportBtn": "ટેક્સ્ટ ફાઇલમાંથી લિંક ઉમેરો",
+ "#queueTxtImportBtn": "ટેક્સ્ટ ફાઇલમાંથી YouTube લિંક ઉમેરો",
  "#plPasteAdd": "કતારમાં ઉમેરો",
  "#plPasteCancel": "બંધ કરો",
  "#notesH": "આ વીડિયોની નોંધો",
