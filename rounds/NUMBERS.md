@@ -61,3 +61,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11246 | w6 | 2026-12-17 | Round 11246 (w6): the passport import says which refusal it was |
 | 11247 | w6 | 2026-12-17 | Round 11247 (w6): a subscriptions file that was read but empty no longer claims it could not be read |
 | 11248 | w6 | 2026-12-17 | Round 11248 (w6): a bookmarks file that was read but empty no longer claims it could not be read |
+| 11238 | w3-storage | 2026-12-17 | Round 11238: the export names the archive it carries |
