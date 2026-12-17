@@ -1414,3 +1414,18 @@ The same round carries the second half: a menu item is clicked inside the row wh
 taking the first matching item in the document. Clicking the first "To top" hit another playlist's menu and answered
 "already first", which reads exactly like a broken feature. A guard that reaches the wrong element reports the wrong
 defect, and the report costs more than the guard saves.
+
+## 43. A fixture can only prove a refusal if it prints the state it built
+
+Round 8980, from main through a guard that took three attempts: to prove that a landing refuses a base already behind
+origin/main, the state has to be "the tree is at the base, and origin/main has moved on". Three fixtures were built and
+none of them was in that state - a clone whose origin was the worktree itself, so its fetch put origin/main straight
+back at the base; a ref pointed at an object the clone did not have; and a reset that did not take, leaving the run to
+reach the gate with the base reading origin/main itself. Each attempt cost a clone and a gate run, and each assertion
+was written against output from a state nobody had printed.
+
+The habit that ends it is one line before the assertion: print what the fixture built - HEAD, origin/main, the counts -
+and check those numbers. A fixture that cannot say what state it is in proves nothing about a refusal, and the failure
+looks like the change under test being wrong. When the state is hard to build, make the check a function with its input
+injectable and call it with the state written in the test; that is what round 8980 ended up doing, and it needs no
+fixture at all.
