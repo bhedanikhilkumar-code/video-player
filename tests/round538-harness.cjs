@@ -77,7 +77,45 @@ if(e&&/intercepts pointer events|not stable/.test(String(e.message))){try{const 
  // readiness check - and it is measured from the wait's start on a box where four concurrent browsers took the
  // document to load from 2.6 s to 16 s and the flag itself to 3.8 s. The signal gets its own ceiling and the
  // wait reports how long it took, so contention is visible instead of hidden behind a longer timeout.
- const boot=async()=>{const t0=Date.now();await p.goto(origin+'/?cb=538-tests',{waitUntil:'domcontentloaded',timeout:60000});await p.waitForFunction(()=>window.__vpMainOk325,null,{timeout:120000});await p.addStyleTag({content:'html{scroll-behavior:auto!important}'});const ms=Date.now()-t0;if(process.env.VP_BOOT_REPORT)console.log('BOOT '+ms+'ms');return ms;};
+ // Round 10497 (w2): a dead boot used to report as "page.goto: Timeout 60000ms exceeded", which is the least useful
+ // sentence the suite can produce - it names neither what the page was doing nor what stopped it. Round 10493 found a
+ // boot that dies with no pageerror at all (three why-card declarations sharing one reason key wrote into each other's
+ // watched line until the tab was killed), and every guard in the repo would have reported it the same way. This runs
+ // only when the boot has already failed: it asks the page what it knows and fails with a sentence built from that.
+ const bootDiagnosis=async()=>{
+   const parts=[];
+   try{
+     const st=await p.evaluate(()=>({rs:document.readyState,ok:!!window.__vpMainOk325,scripts:document.scripts.length,body:!!document.body}));
+     parts.push('readyState='+st.rs+(st.ok?' (ready flag set)':' (ready flag never set)')+', '+st.scripts+' script(s) in the page');
+   }catch(e){parts.push('the page could not be asked: '+String(e.message||e).split('\n')[0]);}
+   try{
+     const mut=await p.evaluate(()=>new Promise((res)=>{let n=0;const o=new MutationObserver(ms=>{n+=ms.length;});o.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true});setTimeout(()=>{o.disconnect();res(n);},1000);}));
+     parts.push(mut+' mutation(s) in the second after the failure'+(mut>200?' - the page is still writing to itself, which is a loop, not a slow boot':''));
+   }catch(e){parts.push('mutation count unavailable: '+String(e.message||e).split('\n')[0]);}
+   try{
+     if(errors.length)parts.push('page error(s): '+errors.slice(0,3).join(' | '));
+     else parts.push('no page error was raised');
+   }catch(e){}
+   try{
+     const pageSource=require('./page-source.cjs');
+     const byKey=new Map();
+     const src=pageSource();
+     const re=/vpWhyCard\(\s*[A-Za-z_$][\w$]*\s*,\s*("(?:[^"\\]|\\.)*"|function\b)/g;
+     let m;
+     while((m=re.exec(src))){
+       const rest=src.slice(m.index,m.index+4000);
+       const key=/,\s*"([\w-]+)"\s*,/.exec(rest.slice(m[1].length));
+       if(!key)continue;
+       const said=m[1]==='function'?'<a function>':m[1];
+       if(!byKey.has(key[1]))byKey.set(key[1],new Set());
+       byKey.get(key[1]).add(said);
+     }
+     const split=[...byKey.entries()].filter(([,v])=>v.size>1).map(([k,v])=>k+': '+[...v].join(' | '));
+     if(split.length)parts.push('reason key(s) carrying more than one sentence: '+split.join(' ;; '));
+   }catch(e){}
+   return parts.join('; ');
+ };
+ const boot=async()=>{const t0=Date.now();try{await p.goto(origin+'/?cb=538-tests',{waitUntil:'domcontentloaded',timeout:60000});await p.waitForFunction(()=>window.__vpMainOk325,null,{timeout:120000});}catch(e){const why=await bootDiagnosis();throw new Error('the page did not boot: '+why+' ['+String(e.message||e).split('\n')[0]+']');}await p.addStyleTag({content:'html{scroll-behavior:auto!important}'});const ms=Date.now()-t0;if(process.env.VP_BOOT_REPORT)console.log('BOOT '+ms+'ms');return ms;};
  await boot();await p.evaluate(()=>{localStorage.clear();localStorage.setItem('vp-tour.v1','1');localStorage.setItem('vp-prefs.v1',JSON.stringify({lang:'en',langPick360:true,lowFxHinted:true}));});await boot();
  const open=async()=>{if(await p.locator('#help').evaluate(e=>e.classList.contains('sec-collapsed')))await p.locator('#help .sec-toggle').click();if(!await p.locator('#themeLab538').evaluate(e=>e.open))await p.locator('#themeLab538 > summary').click();};
  const pref=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('vp-prefs.v1')));
