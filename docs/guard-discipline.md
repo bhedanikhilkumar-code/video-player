@@ -1385,3 +1385,29 @@ The second half is what makes the first half expensive to notice. The gate repor
 the same shape came up from a stale copy restored onto a moved base, the line named a lane's bundle rename on main and
 the report went to the desk as a repo-wide blocker - fourteen lanes held while w3 checked a clean main. Before
 reporting a gate line as someone else's defect, reproduce it from a fresh clone of `origin/main` at its tip.
+
+## 41. Detach-and-poll is a race a lane wins by sleeping longer than the work
+
+A landing that does not fit one shell call can be launched detached with its output in a file and polled. That works,
+and it is not a guarantee: the runtime terminates detached children after the bash call returns, and it says so in the
+call's own output - "detached child processes were terminated after bash returned; use wait to collect background jobs
+before the command exits". A lane that reads "detach and poll" as a way to outlive a call will lose a landing it
+believed was running.
+
+Round 8976, from main through my own two claims an hour apart. I reported two landings as having outlived their calls,
+because I read the merge out of the log in a later call; both had in fact finished inside the sleep before the call
+returned, and the runtime's termination line was in the output I had already read. What a lane can rely on is: sleep
+longer than the work, then read the file. If the sleep ends first, the child is gone and the log says where it stopped -
+before the commit, in which case nothing landed and the tree holds the round.
+
+## 42. A guard can only catch a lie on a surface that can show it
+
+From w10, and it generalises past its card: a mutation that moved the stored order passed, because the surface sorted
+A-Z by name and the storage order was invisible there - the guard was green on a real lie it could not display. Before
+writing the assertion, check that the surface a person sees can show the difference at all; if it cannot, the guard has
+to run on the surface that can, and say in its own name which order it is reading.
+
+The same round carries the second half: a menu item is clicked inside the row whose own label names the thing, not by
+taking the first matching item in the document. Clicking the first "To top" hit another playlist's menu and answered
+"already first", which reads exactly like a broken feature. A guard that reaches the wrong element reports the wrong
+defect, and the report costs more than the guard saves.
