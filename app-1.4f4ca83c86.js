@@ -18267,6 +18267,10 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     if (!name) { plSay(T("Type a name first, for example Study.")); plName.focus(); return; }
     if (!lib.queue.length) { plSay(T("The queue is empty. Add some videos to the queue first.")); return; }
     var f = plFind(name);
+    /* Round 10142: the sentence under this form claimed the save whether or not the device took it, and a new playlist
+       stayed on the card after a refused write. The list is put back as it was and the refusal is the one savePlaylists
+       already names - the same repair the popover's create got, on its neighbour path. */
+    var plSnap10142 = f >= 0 ? playlists[f].items.slice() : null;
     if (f >= 0) {
       if (!await vpConfirm(T("A playlist named") + " \"" + playlists[f].name + "\"" + T(" already exists. Replace it with the current queue?"), T("Replace"))) return;
       playlists[f].items = lib.queue.map(function (x) { return { id: x.id, title: x.title || "" }; });
@@ -18274,7 +18278,13 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       if (playlists.length >= PL_MAX) { plSay(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
       playlists.push({ name: name, items: lib.queue.map(function (x) { return { id: x.id, title: x.title || "" }; }) });
     }
-    /* Round 7425: savePlaylists() reports a refused write (round 7345); only claim the save when it went through. */var qSaveOk7425 = savePlaylists(); renderPlaylists(); plName.value = ""; if (qSaveOk7425 !== false) toast(T("Playlist saved")); plSay(T("Saved") + " \"" + name + "\"" + T(" with ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".");
+    /* Round 7425: savePlaylists() reports a refused write (round 7345); only claim the save when it went through. */var qSaveOk7425 = savePlaylists(); renderPlaylists(); plName.value = "";
+    if (qSaveOk7425 === false) {
+      if (plSnap10142) playlists[f].items = plSnap10142; else playlists.pop();
+      renderPlaylists();
+      return;
+    }
+    toast(T("Playlist saved")); plSay(T("Saved") + " \"" + name + "\"" + T(" with ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".");
   });
   plName.addEventListener("keydown", function (e) { if (e.key === "Enter") $("plSaveBtn").click(); });
   /* Import one playlist from a file made by the Export button (per-playlist, lighter than a full backup). */
