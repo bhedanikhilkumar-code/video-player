@@ -1220,6 +1220,34 @@ def stop(code, msg, extra=None):
 
 
 
+def stale_base(root, base, git=None):
+    """(upstream sha, commits ahead) when origin/main is not the base, or None.
+
+    Round 8980, from main through 8978: a landing written against a base that was already behind origin/main lands work
+    on a tree the rest of the repo has moved past - 8978 landed two commits behind because its prep ran from a stale
+    fetch, and nothing in the output said so. This runs before the lock on purpose: a base that moves AFTER the check is
+    the contended case the lock already handles, and refusing that would make landing impossible when lanes are busy.
+
+    `git` is injectable so the check can be proved without building the state in a real repository - three attempts at
+    that fixture each measured something other than what they meant to.
+    """
+    git = git or (lambda *a: subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
+    git('fetch', '-q', 'origin')
+    upstream = (git('rev-parse', 'origin/main').stdout or '').strip()
+    if not upstream or upstream == base:
+        return None
+    behind = (git('rev-list', '--count', '%s..%s' % (base, upstream)).stdout or '').strip()
+    return (upstream, behind)
+
+
+def stale_base_sentence(base, upstream, behind):
+    """The refusal a landing gets when its base is already behind origin/main."""
+    return ('this landing is written against %s and origin/main is at %s, %s commit(s) further on: fetch, reset the '
+            'tree to origin/main and re-apply the change before landing. Nothing was committed. A base that was already '
+            'behind when the prep ran lands work the rest of the repo has moved past; a base that moves after this '
+            'check is the contended case the lock handles.' % (base[:8], upstream[:8], behind or '?'))
+
+
 def round_number(text):
     """The round number in a landing's message subject, or None. The convention is "Round 8610: ..." on the first line.
 
@@ -2081,6 +2109,10 @@ def main():
     head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=root, capture_output=True, text=True).stdout.strip()
     if head != args.base:
         stop(2, 'the tree is at %s, not at the base this landing was written against (%s)' % (head, args.base))
+    # Round 8980: a base that was already behind origin/main when the prep ran lands work the repo has moved past.
+    stale = stale_base(root, args.base)
+    if stale:
+        stop(2, stale_base_sentence(args.base, stale[0], stale[1]))
 
     # Patch values go onto the gate's command line, so a value that starts with '-' is a flag in disguise. Refuse it
     # here rather than letting a landing smuggle --with-load (or anything else) past the gate's own rules.
