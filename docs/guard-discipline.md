@@ -773,6 +773,13 @@ gate another 21 s, and the rest is the smoke load, the test file, the commit, th
 carries `REQUIRED_WALL = 120` and prints one line when the call's budget is under it, naming what gets dropped when the call dies
 after the merge: the branch deletion and the cleanup, because those run last.
 
+**The wall is one of three terms, and the line says which one you are short on.** A lane spends work before it can even wait for the
+lock, so the number to size a call from is `PREP_FLOOR + REQUIRED_WALL + LOCK_WAIT_TYPICAL`: under the wall, the wall is covered but
+the round's own preparation is not, or both are covered and a lock wait is not. w5 lost three attempts to the third case - the gate,
+the smoke load and the test had all passed and there was nothing left to wait with. `PREP_FLOOR` is 1 s because it was measured here
+(fetch 0.2 s, reset 0.0 s, `mkpatch` 0.0 s for a doc and for index.html); `BUNDLE_PREP` is w5's 105 s for a bundle round's reset, prep,
+relink and smoke load, carried as a figure a lane can pass in, and it is not a measurement of this box.
+
 **Two things follow from a killed call.** A merged branch left on origin is a real leftover - the merge is in, the branch ref is not,
 and nothing in the round notices. `python3 scripts/resume-tail.py <branch>` finishes that tail, and its rule is the merge rather than
 the name: the branch's head has to be `behind` or `identical` to main in a compare before anything is deleted, `ahead` or `diverged`
