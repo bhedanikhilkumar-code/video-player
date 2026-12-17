@@ -9,5 +9,10 @@
 
 # The app's script files carry a content hash in their name, so a given name never changes and a repeat visit can
 # reuse it without asking. The page itself stays no-cache, so a new deploy is picked up on the next load.
-/*.js
+# Round 11307 (worker 14): this rule named every root .js, which is not the same set - sw.js carries no content hash,
+# and it is the one file whose change makes a browser install a new worker. Served with a year of immutable caching,
+# the worker is never asked for again. The two hashed families are named instead.
+/app-*.js
+  Cache-Control: public, max-age=31536000, immutable
+/lang-*.js
   Cache-Control: public, max-age=31536000, immutable
