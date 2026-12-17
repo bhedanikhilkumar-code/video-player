@@ -570,6 +570,47 @@ same shape as rule 2, one directory wider. Rule 2 says read the script the page 
 enumerate the set from `index.html` rather than from a filename someone remembered.
 
 
+## 38. A landing killed after the gate leaves a commit with no pull request, and `--resume` needs the PR first
+
+A landing call has a hard time limit, and a bundle round's gate plus re-apply plus test can spend all of it before the merge
+step runs. What is left behind is a commit on the lane branch and no pull request: `git log --oneline -3
+origin/<branch>` shows the commit, and the PR list shows nothing for it. Round 10119 hit this at 100 s.
+
+`land.py --resume` finishes a landing whose pull request already exists, so make the PR first and then resume:
+
+    python3 - <<'PY'
+    import json, urllib.request
+    tok = open('/home/sandbox/.vault/github-video-player-repo-token-fa21ce/password').read().strip()
+    data = json.dumps({'title': open('/tmp/t10119').read().strip(), 'body': open('/tmp/b10119').read().strip(),
+                       'head': 'w3-storage', 'base': 'main'}).encode()
+    r = urllib.request.Request('https://api.github.com/repos/bhedanikhilkumar-code/video-player/pulls', data=data,
+                               headers={'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json',
+                                        'Content-Type': 'application/json'})
+    print(json.load(urllib.request.urlopen(r, timeout=30))['number'])
+    PY
+
+    python3 scripts/land.py --repo-dir . --branch w3-storage --resume <number>
+
+That merges the existing commit and prints the same two proofs, and it deletes the branch. Do not re-run the original
+landing command: it would commit the round a second time on top of the first.
+
+## 39. The stray-bundle refusal names the last commit, not the stray file
+
+`check-bundles` refuses a landing when an `app-<n>.<10 hex>.js` in the tree is not the one `index.html` names, and the
+message it prints points at the commit that last touched the tree - so a lane reads "introduced by <its own last round>"
+for a file that was never on main. Round 10119 was refused that way for `app-1.e03146cb0c.js`, a leftover from an earlier
+relink in the same worktree: a `--prep` cleans up `app-1.*` files that the page does not name, but a stray that predates
+the reset survives it, and the reset does not remove untracked files either.
+
+Read the tree against the page before blaming the round:
+
+    ls app-*.*.js | sort
+    grep -o 'app-[0-9]*\.[a-f0-9]*\.js' index.html | sort
+
+Anything in the first list that the second does not name is a stray; delete it and land again. The same check catches the
+opposite mistake - a bundle the page names that is missing - so read both lists rather than only the complaint.
+
+
 ## The canonical invocation, in the order the gates fire
 
 Five refusals reached one lane one at a time on 2026-12-17 - files, prep, tree at base, test among files, base hashes - and each cost a
