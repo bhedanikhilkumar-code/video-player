@@ -19462,6 +19462,21 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         // was practice loops read "Imported 0 queued, 0 favourites and 0 playlists." with no
         // sign the loops came back. The count is carried to the result line below.
         var pnLoops3317 = mergePracticeLoops(d.practiceLoops);
+        /* Round 11242: the count was what this merge added, so a file whose loops this device already held - the settings
+           block restores the same store from the file's raw keys before this line runs - counted 0 and the ledger behind
+           the result line never named them. It counts the loops the file carried, the way round 10153 counts the shelf:
+           a row is counted for being in the file, not for this pass having added it. */
+        var pnLoopsFile11242 = 0;
+        try {
+          var pl11242 = d.practiceLoops;
+          if (pl11242 && typeof pl11242 === "object") Object.keys(pl11242).forEach(function (k11242) {
+            var arr11242 = pl11242[k11242];
+            if (!Array.isArray(arr11242)) return;
+            var ok11242 = typeof validPracticeLoop === "function" ? arr11242.filter(validPracticeLoop) : arr11242;
+            pnLoopsFile11242 += ok11242.length;
+          });
+        } catch (ePl11242) { pnLoopsFile11242 = 0; }
+        if (!pnLoops3317) pnLoops3317 = pnLoopsFile11242;
         var pnLoopsDrop3327 = mergePracticeLoops.lastDropped || 0;
         if (pnLoops3317) { savePracticeLoops(); renderPracticeLoops(); }
         // Round 8223: the merges below skip a row whose id is not an 11-character id, which is the one rule every
@@ -19473,7 +19488,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
            after it and the write itself: saveLib() never ran and nothing landed. It has its own try now, and the
            counters it fills are set to zero first so a failure leaves numbers behind, not undefined ones. */
         var listsBad10115 = false;
-        qn = 0; fn = 0; pn = 0; capN = 0; ln = 0; hn = 0; mn = 0; nn = 0; nl = 0; nSyn = 0; cn = 0; csn = 0; cqn = 0; cvn = 0; ccc = 0; rtn = 0; dn = 0; sn = 0; hcapN3319 = 0; pcapN3320 = 0; ncapN3323 = 0; ccapN3324 = 0; lcapN3325 = 0; mcapN3325 = 0; binN3316 = 0; binDrop7332 = 0; plItemDrop8228 = 0; vmN7642 = 0; vmTotal8259 = 0; chN7642 = 0; chTotal8258 = 0; pnLoops3317 = 0; pnLoopsDrop3327 = 0; gotSettings = false; prefOk7426 = true; s = null;
+        qn = 0; fn = 0; pn = 0; capN = 0; ln = 0; hn = 0; mn = 0; nn = 0; nl = 0; nSyn = 0; cn = 0; csn = 0; cqn = 0; cvn = 0; ccc = 0; rtn = 0; dn = 0; sn = 0; hcapN3319 = 0; pcapN3320 = 0; ncapN3323 = 0; ccapN3324 = 0; lcapN3325 = 0; mcapN3325 = 0; binN3316 = 0; binDrop7332 = 0; plItemDrop8228 = 0; vmN7642 = 0; vmTotal8259 = 0; chN7642 = 0; chTotal8258 = 0; /* Round 11242: the practice-loop count is not this block's to clear - its merge ran above this line, and zeroing it here emptied the ledger clause that names the loops, which is why round 7664 went red. */ gotSettings = false; prefOk7426 = true; s = null;
         try {
         var qn = 0, fn = 0, capN = 0;
         // Round 9484: the later loop runs in its own closure, so the count it drops has to live somewhere both halves can see.
@@ -20072,7 +20087,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
            no longer says "in that file", and one row reads as one row. */
         if (archDrop10147 === 1) add7650(T("The archive holds 200 videos at most, so one parked row was left out."), true);
         else if (archDrop10147 > 1) add7650(T("The archive holds 200 videos at most, so {n} parked rows were left out.").replace("{n}", archDrop10147), true);
-        if (pnLoops3317) add7650(T("Practice loops restored: ") + pnLoops3317 + ".", false);
+        if (pnLoops3317) add7650(T("Practice loops restored: ") + pnLoops3317 + ".", true); /* Round 11242: it matters now - the clause was counted as one more unnamed kind, which is the sentence 3317 set out to stop */
         // Round 7662: with exactly one kind left over the line read "1 more kinds of saved data restored."
         if (more7650) libBackupMsg.textContent += " " + (more7650 === 1 ? T("One more kind of saved data restored.") : T("{n} more kinds of saved data restored.").replace("{n}", more7650));
         /* Round 10111: re-importing the app's own export into a library that already held every row in it read
