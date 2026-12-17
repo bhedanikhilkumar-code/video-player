@@ -7155,6 +7155,8 @@
       // count is the same rule the app already had (one per start, not one per resume), and the
       // player's ended state clears the mark so the next start counts.
       if (data.info === 0) vpPlayEnded7539();
+      // Round 9872 (lane 13): the end is not a pause, and the card says so.
+      if (data.info === 0 && typeof window.__vpMsState273 === "function") window.__vpMsState273(false, true);
       if (vpCountPlay7539(curId, playing)) { if (typeof window.__vpAutoFav338 === "function") window.__vpAutoFav338(curId); }
       if (!playing && statsDirty) { statsDirty = false; saveStats(); renderStats(); }
       if (tpPlayLast === null) tpPlayLast = playing;
@@ -44440,9 +44442,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Round 9865 (lane 13): the card was never told whether a link was playing, so the OS could not choose between the
   // play and pause affordance and held the position it was given either way. A local file sets this on the session
   // it claims; the link sets it from the state its own chip shows.
-  window.__vpMsState273 = function (playing) {
+  // Round 9872 (lane 13): a link that reached its end told the card "paused", because the only thing reporting was
+  // the playing/not-playing line and at the end that line is false. A file reads "none" when it finishes, so a link
+  // does too; the flag keeps a later delivery from turning it back into "paused".
+  var msEnded273 = false;
+  window.__vpMsState273 = function (playing, ended) {
+    if (ended) msEnded273 = true; else if (playing) msEnded273 = false;
     if (!msOwn273 || !("mediaSession" in navigator)) return;
-    try { navigator.mediaSession.playbackState = playing ? "playing" : "paused"; } catch (e) {}
+    try { navigator.mediaSession.playbackState = playing ? "playing" : (msEnded273 ? "none" : "paused"); } catch (e) {}
   };
   function msActions273(on) {
     if (!("mediaSession" in navigator) || typeof navigator.mediaSession.setActionHandler !== "function") return;
