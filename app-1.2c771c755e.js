@@ -34257,7 +34257,11 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     "Update check needs a secure (https) page.": ["\u0905\u092a\u0921\u0947\u091f \u091c\u093e\u0902\u091a \u0915\u0947 \u0932\u093f\u090f \u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924 (https) \u092a\u0947\u091c \u091a\u093e\u0939\u093f\u090f.", "\u0a85\u0aaa\u0aa1\u0ac7\u0a9f \u0aa4\u0aaa\u0abe\u0ab8 \u0aae\u0abe\u0a9f\u0ac7 \u0ab8\u0ac1\u0ab0\u0a95\u0acd\u0ab7\u0abf\u0aa4 (https) \u0aaa\u0ac7\u0a9c \u0a9c\u0acb\u0a88\u0a8f."],
     "The update is still downloading - it will finish on its own. Check again in a minute.": ["\u0905\u092a\u0921\u0947\u091f \u0905\u092d\u0940 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0939\u094b \u0930\u0939\u093e \u0939\u0948 - \u092f\u0939 \u0905\u092a\u0928\u0947 \u0906\u092a \u092a\u0942\u0930\u093e \u0939\u094b \u091c\u093e\u090f\u0917\u093e. \u090f\u0915 \u092e\u093f\u0928\u091f \u092e\u0947\u0902 \u092b\u093f\u0930 \u0926\u0947\u0916\u0947\u0902.", "\u0a85\u0aaa\u0aa1\u0ac7\u0a9f \u0ab9\u0a9c\u0ac0 \u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0aa5\u0a88 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7 - \u0aa4\u0ac7 \u0a86\u0aaa\u0aa3\u0ac7 \u0a86\u0aaa \u0aaa\u0ac2\u0ab0\u0ac1\u0a82 \u0aa5\u0ab6\u0ac7. \u0a8f\u0a95 \u0aae\u0abf\u0aa8\u0abf\u0a9f\u0aae\u0abe\u0a82 \u0aab\u0ab0\u0ac0 \u0a9c\u0ac1\u0a93."],
     "The update could not finish. Try again.": ["अपडेट पूरा नहीं हो सका. फिर कोशिश करें.", "અપડેટ પૂરું થઈ શક્યું નહીં. ફરી પ્રયાસ કરો."],
-    "Could not check. Try again.": ["\u091c\u093e\u0902\u091a \u0928\u0939\u0940\u0902 \u0939\u094b \u0938\u0915\u0940. \u092b\u093f\u0930 \u0915\u094b\u0936\u093f\u0936 \u0915\u0930\u0947\u0902.", "\u0aa4\u0aaa\u0abe\u0ab8 \u0aa5\u0a88 \u0aa8\u0ab9\u0ac0\u0a82. \u0aab\u0ab0\u0ac0 \u0aaa\u0acd\u0ab0\u0aaf\u0abe\u0ab8 \u0a95\u0ab0\u0acb."]
+    "Could not check. Try again.": ["\u091c\u093e\u0902\u091a \u0928\u0939\u0940\u0902 \u0939\u094b \u0938\u0915\u0940. \u092b\u093f\u0930 \u0915\u094b\u0936\u093f\u0936 \u0915\u0930\u0947\u0902.", "\u0aa4\u0aaa\u0abe\u0ab8 \u0aa5\u0a88 \u0aa8\u0ab9\u0ac0\u0a82. \u0aab\u0ab0\u0ac0 \u0aaa\u0acd\u0ab0\u0aaf\u0abe\u0ab8 \u0a95\u0ab0\u0acb."],
+    // Round 11289: with no service worker registration the chip said "Could not check. Try again." - advice that cannot
+    // work, because there is nothing to check against until the page has a saved copy, and trying again does not make one.
+    // The app registers /sw.js at boot, so this state means that registration has not happened or has failed.
+    "Could not check - this page has no saved copy to update yet. Reload it and try again.": ["\u091c\u093e\u0901\u091a \u0928\u0939\u0940\u0902 \u0939\u094b \u0938\u0915\u0940 - \u0907\u0938 \u092a\u0947\u091c \u0915\u0940 \u0905\u092d\u0940 \u0915\u094b\u0908 \u0938\u0947\u0935 \u0915\u0949\u092a\u0940 \u0928\u0939\u0940\u0902 \u0939\u0948. \u0907\u0938\u0947 \u092b\u093f\u0930 \u0938\u0947 \u0932\u094b\u0921 \u0915\u0930\u0947\u0902 \u0914\u0930 \u0926\u094b\u092c\u093e\u0930\u093e \u0926\u0947\u0916\u0947\u0902.", "\u0aa4\u0aaa\u0abe\u0ab8 \u0aa5\u0a88 \u0ab6\u0a95\u0ac0 \u0aa8\u0ab9\u0ac0\u0a82 - \u0a86 \u0aaa\u0ac7\u0a9c\u0aa8\u0ac0 \u0ab9\u0a9c\u0ac0 \u0a95\u0acb\u0a88 \u0ab8\u0ac7\u0ab5 \u0a95\u0ac9\u0aaa\u0ac0 \u0aa8\u0aa5\u0ac0. \u0aa4\u0ac7\u0aa8\u0ac7 \u0aab\u0ab0\u0ac0 \u0ab2\u0acb\u0aa1 \u0a95\u0ab0\u0acb \u0a85\u0aa8\u0ac7 \u0aab\u0ab0\u0ac0 \u0a9c\u0ac1\u0a93."],
   });
   (function () {
     var uBtn = $("updateCheckBtn"), uMsg = $("updateCheckMsg");
@@ -34278,7 +34282,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         // /sw.js leaves the page with none, and the chip answered "You have the latest version." for a check
         // that never ran - on the page that was not even saved for offline. The app already has the honest
         // sentence for a check that could not run.
-        if (!reg) { uDone(T("Could not check. Try again.")); return; }
+        if (!reg) { uDone(T("Could not check - this page has no saved copy to update yet. Reload it and try again.")); return; }
         var found = false, settled = false;
         function fin(t) { if (settled) return; settled = true; uDone(t); }
         reg.addEventListener("updatefound", function () {

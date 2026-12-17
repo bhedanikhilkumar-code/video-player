@@ -105,3 +105,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 9884 | 13 | 2026-12-18 | Round 9884 (lane 13): a finished song reads Ended on the full-screen surface |
 | 9885 | 13 | 2026-12-18 | Round 9885 (lane 13): a video opened under the song surface puts the surface away |
 | 11320 | w4 | 2026-12-18 | Round 11320 (w4): a landing writes the tip's ledger plus its own row, so a stale snapshot cannot delete one |
+| 11289 | w6 | 2026-12-18 | Round 11289: the update chip says there is no saved copy yet, and to reload |
