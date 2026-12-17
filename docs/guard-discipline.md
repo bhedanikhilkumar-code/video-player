@@ -594,6 +594,11 @@ throw before it signals boot, so a browser test never fails - it sits in its boo
 test or a wall kill. w17 lost two runs to one dropped `+` in a string concatenation. After any hand edit to a bundle, run
 `node --check <bundle>` before booting anything.
 
+**Editing a bundle means relinking it, and the patch module has to carry the rename.** `node scripts/vp-relink.cjs <file>` renames
+the bundle to the hash of its new content and rewrites index.html to point at it. The module then needs the renamed file, the deletion of
+the old one, index.html, and a `BASEFILE_n` line for the deleted file - which `mkpatch` does not write for a delete, so it has to be added
+by hand or the gate refuses the removal. w16 lost two refusals to that.
+
 **And do not pin a bundle name from memory.** The bundle is named for the hash of its own content and index.html points at it, so the
 name changes whenever any lane relinks: `app-1.f9650543da.js` is already a name the page no longer loads. Read the name out of
 index.html at the moment you need it, or glob it, rather than pasting one you saw an hour ago.
@@ -649,6 +654,40 @@ every ten seconds while it works, so the stamp on the lock is the last time its 
 is "no heartbeat for 30 s", which means a lane that dies mid-landing is breakable in half a minute instead of at a guessed age, and a
 lane that is genuinely slow is never broken under itself however long it takes. The wait is therefore as long as the call allows: the
 call's own budget is the limit, not a fixed number of seconds.
+
+## The first run is two overlays, and clicking through them does not stick
+
+The first visit shows the welcome tour (`#tourOverlay`, three steps, Skip and Next), and behind it a language picker with English,
+हिंदी and ગુજરાતી. Both cover the page and swallow clicks, and **driving them with clicks does not work**: a probe that clicks Skip and
+then Keep English reads them gone and then finds the tour up again on the next interaction. That has now cost three probes here.
+
+Set the flags before the page boots instead. `localStorage['vp-tour.v1']` is what `tourAlreadySeen()` reads, so any value suppresses
+the tour, and `localStorage['vp-prefs.v1']` carrying `{"lang":"en"}` keeps the language picker from appearing:
+
+    await p.addInitScript(() => {
+      localStorage.setItem('vp-tour.v1', '1');
+      localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en' }));
+    });
+
+And whatever the state a probe wants, assert it is up before reading anything - the tour gone, the panel visible, the video loaded -
+rather than assuming a click through onboarding worked. Two of tonight's probes measured a veil and called it the app.
+
+## A stray bundle refuses the gate, and the gate blames the wrong commit
+
+A probe run that leaves an `app-1.<hash>.js` behind - untracked, and a name index.html does not point at - makes `check-bundles.sh`
+refuse the landing with "in the tree and index.html does not name it", and the refusal blames the last commit that renamed a bundle
+rather than the file nobody meant to leave. w9 lost a landing to it. w12's prep already deletes any bundle index.html does not name;
+every bundle round should do the same, before the gate rather than after it:
+
+    git ls-files --others --exclude-standard | grep -E '^app-1\.[0-9a-f]+\.js$' | while read f; do grep -q "$f" index.html || rm -f "$f"; done
+
+## A service worker tested with service workers blocked passes for the wrong reason
+
+The ordinary harness launches with `serviceWorkers: 'block'`, so the app's service worker never installs - and any offline sentence a
+guard checks there passes because there is no worker to fail, not because the app works offline. w6 built the harness that does work:
+a real https origin with a self-signed certificate, a real worker, and a server that refuses every request once the shell is cached. On
+that, `faq10` was proved with a 2.8 s cold boot and 221 sections while every request answered 503. Use w6's test as the pattern; do not
+claim an offline behaviour from a run that blocked the worker.
 
 ## The first-run coachmark covers the page, and it is what a measurement of the veil looks like
 
