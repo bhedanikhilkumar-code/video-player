@@ -37036,7 +37036,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var card=document.createElement('details');card.id='repeatCard';card.className='r239-card';
   card.innerHTML='<summary></summary><p class="hint r239-desc"></p><div id="rtRows"></div><p class="hint" id="rtMsg" role="status"></p>';
   host.parentNode.insertBefore(card,host);
-  function norm(t){return String(t||'').toLowerCase().replace(/[^a-z0-9\u0900-\u0dff]+/g,'');}
+  function norm(t){return String(t||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu,'');}
   function groups(){var by={};function add(x,w){if(!validItem(x)||!x.title)return;var k=norm(x.title);if(k.length<6)return;var g=by[k]||(by[k]={title:x.title,ids:{},order:[]});if(!g.ids[x.id]){g.ids[x.id]=[];g.order.push(x.id);}if(g.ids[x.id].indexOf(w)<0)g.ids[x.id].push(w);}
     lib.favs.forEach(function(x){add(x,'Favourites');});playlists.forEach(function(p){(p.items||[]).forEach(function(x){add(x,'Playlists');});});lib.later.forEach(function(x){add(x,'Watch later');});lib.queue.forEach(function(x){add(x,'Queue');});
     return Object.keys(by).map(function(k){return by[k];}).filter(function(g){return g.order.length>1;});}
