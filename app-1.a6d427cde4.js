@@ -19457,6 +19457,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         var mn = 0;
         // Round 3325 fix 2: moments beyond the device 200 videos were dropped in silence.
         var mcapN3325 = 0;
+        var mnSnap10013 = JSON.parse(JSON.stringify(marks));
         if (d.moments && typeof d.moments === "object" && !Array.isArray(d.moments)) {
           Object.keys(d.moments).forEach(function (id) {
             if (!/^[a-zA-Z0-9_-]{11}$/.test(id) || !Array.isArray(d.moments[id])) return;
@@ -19472,11 +19473,13 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
             });
             if (!arr.length) delete marks[id];
           });
-          if (mn) { marksSave(); renderMarks(); }
+          /* Round 10413: a refused save left the rows this block added in memory and the summary line still counted them. */
+          if (mn) { if (marksSave() === false) { marks = mnSnap10013; mn = 0; } renderMarks(); }
         }
         var nn = 0;
         // Round 3323 fix 1: notes beyond the device 200 were dropped in silence.
         var ncapN3323 = 0;
+        var nnSnap10013 = JSON.parse(JSON.stringify(notes));
         if (d.notes && typeof d.notes === "object" && !Array.isArray(d.notes) && typeof notes === "object" && notes) {
           Object.keys(d.notes).forEach(function (id) {
             if (!/^[a-zA-Z0-9_-]{11}$/.test(id) || typeof d.notes[id] !== "string") return;
@@ -19485,11 +19488,12 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
             if (Object.keys(notes).length >= 200) { ncapN3323++; return; }
             notes[id] = v; nn++;
           });
-          if (nn) { notesSave(); renderNotes(); }
+          if (nn) { if (notesSave() === false) { notes = nnSnap10013; nn = 0; } renderNotes(); }
         }
         var nl = 0;
         // Round 3325 fix 1: lyrics beyond the device 100 were dropped in silence.
         var lcapN3325 = 0;
+        var nlSnap10013 = JSON.parse(JSON.stringify(lyrics));
         if (d.lyrics && typeof d.lyrics === "object" && !Array.isArray(d.lyrics) && typeof lyrics === "object" && lyrics) {
           Object.keys(d.lyrics).forEach(function (id) {
             if (!/^[a-zA-Z0-9_-]{11}$/.test(id) || typeof d.lyrics[id] !== "string") return;
@@ -19498,9 +19502,10 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
             if (Object.keys(lyrics).length >= 100) { lcapN3325++; return; }
             lyrics[id] = v; nl++;
           });
-          if (nl) { lyricsSave(); renderLyrics(); }
+          if (nl) { if (lyricsSave() === false) { lyrics = nlSnap10013; nl = 0; } renderLyrics(); }
         }
         var nSyn = 0;
+        var nSynSnap10013 = JSON.parse(JSON.stringify(lyrSync));
         if (d.lyricSync && typeof d.lyricSync === "object" && !Array.isArray(d.lyricSync) && typeof lyrSync === "object" && lyrSync) {
           Object.keys(d.lyricSync).forEach(function (id) {
             if (!/^[a-zA-Z0-9_-]{11}$/.test(id) || !Array.isArray(d.lyricSync[id])) return;
@@ -19510,7 +19515,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
             if (Object.keys(lyrSync).length >= 100) return;
             lyrSync[id] = a; nSyn++;
           });
-          if (nSyn) { lyrSyncSave(); renderLyrics(); }
+          if (nSyn) { if (lyrSyncSave() === false) { lyrSync = nSynSnap10013; nSyn = 0; } renderLyrics(); }
         }
         // History in backups (round 201): Recently watched (with the spot each video stopped at) and the
         // watch stats come back too. History from the file is added below what is already here and never
@@ -27705,7 +27710,8 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   var LYR_SYNC_KEY = "vp-lyr-sync.v1", lyrSync = {};
   try { var lsIn = JSON.parse(localStorage.getItem(LYR_SYNC_KEY) || "null"); if (lsIn && typeof lsIn === "object" && !Array.isArray(lsIn)) lyrSync = lsIn; } catch (e) {}
   var lyrSyncBase467 = vpSnap467(lyrSync);
-  function lyrSyncSave() { lyrSync = vpMergeSave467(LYR_SYNC_KEY, lyrSync, lyrSyncBase467, 0); lyrSyncBase467 = vpSnap467(lyrSync); }
+  /* Round 10413: this save answered nothing, so a refused write could not be told from a stored one. */
+  function lyrSyncSave() { try { lyrSync = vpMergeSave467(LYR_SYNC_KEY, lyrSync, lyrSyncBase467, 0); lyrSyncBase467 = vpSnap467(lyrSync); return true; } catch (e) { storageWarn(); return false; } }
   window.addEventListener("storage", function (e) {
     if (e.key !== LYR_SYNC_KEY && e.key !== null) return;
     lyrSync = vpReadObj467(LYR_SYNC_KEY); lyrSyncBase467 = vpSnap467(lyrSync);

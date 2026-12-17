@@ -1437,3 +1437,31 @@ Red first, and the guard reads all four cases so neither half can rot: on the ba
 "🔖 1 moments across 1 video" and the guard fails there; with the fix it reads "🔖 1 moment across 1 video", two moments on two
 videos still read "🔖 2 moments across 2 videos", and the same sentence in Hindi and in Gujarati carries the digit and the
 language's own word for a moment. The bundle was restored byte-identically after the red run.
+
+## Round 10413 - a restore the device refuses does not print a count of rows it did not keep
+
+Four blocks in the backup import add rows and then say how many came back - moments ("Moments restored: N"), notes ("Notes
+restored: N"), lyrics ("Lyrics restored: N") and lyrics sync ("Lyrics sync restored: N") - and each printed its count whether
+or not the save took. The channels lane closed five blocks of this shape; these are the four in this lane, and one lane taking
+all four is the right split because they are one shape in one function.
+
+The worst of the four could not have been right at any time, refused or not: the lyrics sync block's save, `lyrSyncSave`,
+returned no value at all, so a refused write was indistinguishable from a stored one even in principle. That block's sentence
+was not occasionally false, it was unfalsifiable by the code that wrote it.
+
+Measured with all four stores refusing every write: the import answered "Imported 0 queued, 0 favourites and 0 playlists.
+Moments restored: 1. Notes restored: 1. 2 more kinds of saved data restored." over four stores that still held nothing. Every
+one of those sentences was false, and one of them had no way of knowing.
+
+The fix is the channels lane's shape: the block keeps its save's answer, and a refused write puts the map back the way it was
+before the block ran and leaves the count at zero, so the line is never printed. `lyrSyncSave` now answers true or false like
+the other three, with the app's own storage warning on the refusal. Nothing new is said to the person: the warning the save
+already raises is the only thing they hear.
+
+Red first: on the base bundle the guard fails at the first sentence, reading "Moments restored: 1. Notes restored: 1. 2 more
+kinds of saved data restored." over the refused stores; with the fix none of the four lines appears, the four stores still hold
+nothing, and the storage warning is said instead. The bundle was restored byte-identically after the red run.
+
+The count, the way the finders were counted: four blocks in this lane printed a count without asking the store, and all four
+are closed here. The two lyrics blocks shared one save that could not answer, which is why the fix touches the save as well as
+the four call sites.
