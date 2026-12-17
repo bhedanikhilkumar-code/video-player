@@ -88,3 +88,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11277 | w4 | 2026-12-17 | Round 11277 (w4): the merge line names the pull request, and a resume finishes the cleanup even without a merge commit |
 | 227939 | w6 | 2026-12-17 | Round 227939 (w6): a passport file that cannot be read says so (the number came from an allocator outlier - a lone six-digit subject - and round 11279 made the allocator stop believing one) |
 | 11279 | w4 | 2026-12-17 | Round 11279 (w4): the allocator reads the ledger with the merge subjects and does not believe a lone six-digit outlier |
+| 11280 | w4 | 2026-12-17 | Round 11280 (w4): the tips toast names the section that holds the button that undoes it |
