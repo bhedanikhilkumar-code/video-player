@@ -768,3 +768,33 @@ filter sentence is still right there - and a note that has it, which still count
 through its own input handler because it sits inside the notes card. Red on the base at the empty case with the message
 "No notes match."; green with the branch; the branch mutated back to always say the filter sentence goes red again, and
 the bundle was restored byte-identically (sha256 69bfc9ec53a7a952a8c4b2d00c9a766f1b64415f45f2b64a9c52d60eb5d7707a).
+
+## Round 10064 - a store broken while the page is open says so (the seam's last open question)
+
+Round 10056 closed the damaged reason at load and said plainly what it did not cover: a damage path that only runs on a
+save, like another tab truncating a store mid-session. Measured now, with a second page in the same browser context
+writing unparseable bytes while the first page sat open - the app's own cross-tab path, not a hand-built store.
+
+What was false: the notes library card read "No notes yet. Write one while a video plays." about notes that exist, and the
+voice notes and photo notes cards did the same. Nothing anywhere said a store had been damaged: no toast, no line. That is
+the empty reason standing where the damaged one belongs, which is the worst direction to be wrong in.
+
+The three cards read their stores through their own readers, and each reader caught the parse error and returned an empty
+map. Each now keeps the bytes first (`vp-corrupt-<key>`, the same 100 KB limit the load scan uses), says it once through
+the app's own damage sentence, and hands the card that sentence to show in place of the empty line: "Could not read your
+saved Notes. Starting fresh. A copy was kept." The three stores also join STORE_WORDS9931 so a Hindi or Gujarati notice
+names the surface rather than spelling out a key; "Notes" and "Photo notes" already existed as words and "Voice notes" is
+the one new row, written in the app's own words.
+
+Test: `tests/round10064-a-store-broken-while-the-page-is-open-says-so.browser.cjs` seeds three notes, a voice note and a
+photo note, boots, checks each card draws its rows, then a second page writes garbage into all three stores and the first
+page is read again: each card must name the damage and must not say "No notes yet", and the broken bytes must be at
+`vp-corrupt-vp-notes.v1`. Red on the base at the notes case with "No notes yet. Write one while a video plays."; green with
+the readers; all three reader guards mutated back to swallowing the error go red again, and the bundle was restored
+byte-identically (sha256 881295d42020d397d40237e73e3be12e7a254b990496f7b147a4a8afd70d71b0).
+
+Where the seam stands now: empty (the default sentence, and the finder fixed in 10063), filter (library choosers, 10054's
+playlist chips, 10063's notes finder), damaged (announced at load for eleven stores in 10056 and now mid-session for these
+three), cap (10055, 10057, 10060, 10061). The moments card was not changed: its store's save path already keeps the bytes
+and says it once (round 9402), so a broken moments store is announced when it is written to, and the card shows the rows
+this tab still holds rather than an empty line.
