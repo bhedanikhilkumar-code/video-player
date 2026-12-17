@@ -3374,6 +3374,11 @@ The gate runs once, on the final tree, so the module it reads is the one generat
 module declares round one's tree and would fail preflight against the final tree by construction. Each round's own
 module exists for replaying that round alone, and the two are never interchangeable.
 
+**What a stack costs.** A stack's marginal cost is whatever its preps have to do - about a second when they append a section to
+one note, about twenty when they regenerate a patch module over three files - while the saving is fixed at one gate and one
+merge. Measured on two landings: 29 s for a two-round stack whose preps append a section, against 28 s for the single-round
+landings either side of it, and 47 s for a pair whose preps regenerate a module over three files.
+
 **Status of the shared-file case: unproved.** The landing that claimed it (8939/8940) had round one's commit carrying round
 two's section, because a refused first attempt left both rounds in the tree and the idempotent preps then did nothing. Round
 8941 adds the two refusals that make that impossible to repeat: a stack refuses unless the working tree is clean against the
