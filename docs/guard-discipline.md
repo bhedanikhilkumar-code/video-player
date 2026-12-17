@@ -1189,3 +1189,21 @@ will inflate every guard) and rounds that touch several files at once, which mul
 The way to settle it is the line the gate already prints - `land: the gate took X s` - quoted with the box load at the time.
 Compare a measurement with a measurement; an estimate of "about 90 s" against a measured 24 s has already cost one lane six
 attempts and one policy its credibility.
+
+## A zombie browser is already dead: it costs a PID, not a CPU
+
+Counted on this box at 10:09 IST: **0 live chromium processes and 86 zombie ones** (52 `chrome`, 34 `chrome_crashpad`), plus 34 zombie
+`cat` processes, every one of them with parent PID 1. The only runnable process on the box was the one doing the counting, and the load
+average still read 1.60 - the decay of work that had already finished.
+
+- **A zombie cannot inflate a timing.** It has already exited; the kernel keeps its exit status until a parent collects it. It holds no
+  CPU, so it cannot make a guard slower, and trimming the count buys nothing.
+- **Nothing in user space can reap it.** Its parent is PID 1, and only a parent can `wait()` on a child. In this container PID 1 does not
+  reap, so the pile only grows; a "reaper" in the harness would have nothing to collect.
+- **The harness already closes its own browser.** `tests/round538-harness.cjs` closes the browser and the server in a `finally`, so a run
+  that exits, passes or fails, leaves nothing behind. The zombies come from runs killed mid-flight, whose parent then died.
+- **What does inflate a number is the load average and the runnable count at the time**, so that is what the box line should be read for -
+  the zombie count next to it is a symptom of killed runs, not a cause of slow ones.
+
+The practical rule stands from round 8577: a time taken while other work runs is the box, not the guard - re-run every red and every slow
+guard alone. The correction here is what to look at: `/proc/loadavg` and how many processes are in state R, not how many are in state Z.
