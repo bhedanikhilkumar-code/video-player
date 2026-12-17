@@ -2212,7 +2212,6 @@
     toastTimer = setTimeout(hideToast3449, backMs9062);
   }
   function toastPaint9263(msg, ms, keep, kind) {
-    try { window.__p9385 = window.__p9385 || []; } catch (e) {}
 
     if (!msg) return;
     toastKind9263 = kind || "";
@@ -2275,7 +2274,6 @@
     try { text3391._key8743 = noteKey8743(msg); } catch (e) {}
     toastMsg9263 = String(msg);
     toastEl.replaceChildren(text3391);
-    try { window.__p9385.push({ k: 'TEXTSET2', at: Math.round(performance.now()), msg: String(msg).slice(0,30), all: Array.prototype.map.call(document.querySelectorAll('#vpToast'), function (n) { return { parent: n.parentNode ? (n.parentNode.id || n.parentNode.tagName) : 'none', cls: n.className, txt: (n.textContent || '').slice(0,30), same: n === toastEl }; }) }); } catch (e) {}
     toastEl._undo = null;
     carry.forEach(function (cb) { toastEl.appendChild(cb); });
     toastHasUndo9263 = false;
