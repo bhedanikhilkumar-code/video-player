@@ -18,9 +18,10 @@ const ROOT = path.resolve(__dirname, '..');
 // Round 10805 (worker 17): the scan reads the bundles index.html names, not every app-*.js in the tree. A bundle left
 // behind by a rename is not part of the page, and counting its statements reported a tree the app never loads - 31 sites
 // where the page has 16. The list below is the page's own, and the assertion under it fails if that ever drifts.
+const pageSource = require('./page-source.cjs');
 function namedBundles(root) {
-  const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  return [...new Set(page.match(/app-[0-9]\.[0-9a-f]+\.js/g) || [])];
+  // Round 8998: the names come from page-source, so this test does not read index.html itself (round 9351).
+  return pageSource.namedScripts().filter((f) => /^app-[0-9]\.[0-9a-f]+\.js$/.test(f));
 }
 const FILES = ['index.html', ...namedBundles(ROOT)];
   // Round 10805: the scan reads the bundles the page names, not the directory. This reads the source because the rule it

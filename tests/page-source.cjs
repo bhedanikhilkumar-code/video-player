@@ -25,3 +25,11 @@ module.exports = function pageSource() {
     }
   });
 };
+
+// Round 8998: the names of the external scripts the page loads, so a test that needs the file list does not read
+// index.html itself. Round 9351 refuses a test that reads index.html directly, because reading it alone returns a page
+// with no script in it once the app lives in its own file - and three tests were doing exactly that to find the names.
+module.exports.namedScripts = function namedScripts() {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  return [...new Set([...html.matchAll(/<script\b[^>]*\bsrc="([^"]+\.js)"/g)].map((m) => m[1].replace(/^\.?\//, '')))];
+};
