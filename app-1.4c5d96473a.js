@@ -56253,6 +56253,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Import this pack? It adds the moments, note and loops saved in it to this video on this device.": ["\u092f\u0939 \u092a\u0948\u0915 \u0906\u092f\u093e\u0924 \u0915\u0930\u0947\u0902? \u0907\u0938\u092e\u0947\u0902 \u0938\u0947\u0935 \u092a\u0932, \u0928\u094b\u091f \u0914\u0930 \u0932\u0942\u092a \u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u092a\u0930 \u0907\u0938 \u0935\u0940\u0921\u093f\u092f\u094b \u092e\u0947\u0902 \u091c\u0941\u0921\u093c\u0947\u0902\u0917\u0947.", "\u0a86 \u0aaa\u0ac7\u0a95 \u0a86\u0aaf\u0abe\u0aa4 \u0a95\u0ab0\u0ab6\u0acb? \u0a86\u0aae\u0abe\u0a82 \u0ab8\u0abe\u0a9a\u0ab5\u0ac7\u0ab2\u0abe \u0a95\u0acd\u0ab7\u0aa3\u0acb, \u0aa8\u0acb\u0a82\u0aa7 \u0a85\u0aa8\u0ac7 \u0ab2\u0ac2\u0aaa \u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8 \u0aaa\u0ab0 \u0a86 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aae\u0abe\u0a82 \u0a89\u0aae\u0ac7\u0ab0\u0ab6\u0ac7."],
     "Import": ["\u0906\u092f\u093e\u0924 \u0915\u0930\u0947\u0902", "\u0a86\u0aaf\u0abe\u0aa4 \u0a95\u0ab0\u0acb"],
     "Pack imported.": ["\u092a\u0948\u0915 \u0906\u092f\u093e\u0924 \u0939\u0941\u0906.", "\u0aaa\u0ac7\u0a95 \u0a86\u0aaf\u0abe\u0aa4 \u0aa5\u0aaf\u0ac1\u0a82."],
+    // Round 8920: one sentence covered two different refusals - a link that would not decode at all, and a link that
+    // decoded fine and carried nothing this app could add - and neither said what to do next. Measured: both said
+    // "That pack link could not be read.", so a person whose pack was empty was told to suspect the link.
+    "That pack link is incomplete - copy the whole link again, from the start to the end.": ["वह पैक लिंक अधूरा है - पूरा लिंक शुरु से अंत तक फिर से कॉपी करें.", "એ પેક લિંક અધૂરી છે - આખી લિંક શરૂઅથી અંત સુધી ફરી કોપી કરો."],
+    "That pack link carries nothing this app can add - no moment, note or loop. Ask for a new link.": ["उस पैक लिंक में ऐसा कुछ नहीं जो यह ऐप जोड़ सके - कोई पल, नोट या लूप नहीं. नया लिंक मांगें.", "એ પેક લિંકમાં એવું કંઈ નથી જે આ ઐપ ઉમેરી શકે - કોઈ ક્ષણ, નોંધ કે લૂપ નહીં. નવી લિંક માંગો."],
     "That pack link could not be read.": ["\u0935\u0939 \u092a\u0948\u0915 \u0932\u093f\u0902\u0915 \u0928\u0939\u0940\u0902 \u092a\u0922\u093c\u0940 \u091c\u093e \u0938\u0915\u0940.", "\u0a8f \u0aaa\u0ac7\u0a95 \u0ab2\u0abf\u0a82\u0a95 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0aaf \u0aa8\u0aa5\u0ac0."]
   });
   (function () {
@@ -56277,12 +56282,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var q = /[?&]pack=([^&]+)/.exec(location.search || ""); if (!q) return;
       var vq = /[?&]v=([a-zA-Z0-9_-]{11})/.exec(location.search || ""); if (!vq) return;
       var data = dec315(q[1]);
-      if (!data || typeof data !== "object") { toast(T("That pack link could not be read.")); return; }
+      if (!data || typeof data !== "object") { toast(T("That pack link is incomplete - copy the whole link again, from the start to the end.")); return; }
       var id = vq[1];
       var mm = Array.isArray(data.m) ? data.m.filter(function (x) { return x && typeof x.t === "number" && isFinite(x.t) && x.t >= 0 && x.t <= 604800; }).slice(0, 30).map(function (x) { return { t: Math.floor(x.t), name: typeof x.name === "string" ? x.name.slice(0, 40) : "" }; }) : [];
       var nt = typeof data.n === "string" ? data.n.slice(0, 600) : "";
       var lp = Array.isArray(data.l) ? data.l.filter(function (x) { return typeof validPracticeLoop === "function" ? validPracticeLoop(x) : false; }).slice(0, 12) : [];
-      if (!mm.length && !nt.trim() && !lp.length) { toast(T("That pack link could not be read.")); return; }
+      if (!mm.length && !nt.trim() && !lp.length) { toast(T("That pack link carries nothing this app can add - no moment, note or loop. Ask for a new link.")); return; }
       if (!(await window.vpConfirm(T("Import this pack? It adds the moments, note and loops saved in it to this video on this device."), T("Import")))) return;
       if (mm.length) { var cur = marks[id] || []; mm.forEach(function (x) { if (cur.length < 30 && !cur.some(function (y) { return y.t === x.t; })) cur.push(x); }); if (cur.length) marks[id] = cur; marksSave(); if (curId === id && typeof renderMarks === "function") renderMarks(); }
       if (nt.trim()) { notes[id] = nt; notesSave(); if (curId === id && typeof renderNotes === "function") renderNotes(); }
