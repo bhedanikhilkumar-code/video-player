@@ -57301,12 +57301,22 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       });
       if (locked.length) toast(T("Skipped locked playlists:") + " " + locked.join(", "), 2600);
       if (!byPl.length) return;
+      var pickedBefore10107 = plPicked333.slice();
       var gone = 0;
       byPl.forEach(function (g) {
         g.pl.items = g.pl.items.filter(function (x) { return g.ids.indexOf(x.id) < 0; });
         gone += g.snap.length - g.pl.items.length;
       });
-      plPicked333 = []; var okP47467 = savePlaylists(); renderPlaylists(); if (okP47467 === false) return;
+      plPicked333 = []; var okP47467 = savePlaylists(); renderPlaylists();
+      /* Round 10107: a refused write only returned, so the picked rows were gone from every Videos box while the store
+         still held them, and the picks the person had made were cleared too. The rows go back from their own snapshots,
+         the picks come back, the box repaints, and the refusal is the one savePlaylists already names. */
+      if (okP47467 === false) {
+        byPl.forEach(function (g) { g.pl.items = g.snap; });
+        plPicked333 = pickedBefore10107;
+        renderPlaylists();
+        return;
+      }
       toastUndo(T("Removed from the playlists.") + (gone ? " (" + gone + ")" : ""), function () {
         byPl.forEach(function (g) { g.pl.items = g.snap; });
         savePlaylists(); renderPlaylists();
