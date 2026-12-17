@@ -44912,7 +44912,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           // changing their mind, so it stays silent. NotAllowedError is the browser blocking what this button
           // promised, and the fix lives in the browser's own settings, so it gets a sentence that says where.
           if (err && err.name === "NotFoundError") return;
-          if (err && err.name === "NotAllowedError") { toast(T("This tab's sound could not be moved there. Allow it in the browser settings.")); return; }
+          // Round 10130 (w2): the answer to this press queued behind whatever note was on the line, so a person
+          // who pressed the speaker chip and was blocked by the browser read an older note first - switching
+          // language and pressing again showed "Language: Hindi" for its whole turn, then the sentence about
+          // the block. The other answers to a press (watch stats, the stats file) take the line at once for the
+          // same reason; this one does now too, and Round 9385 hands what it displaces back to the queue.
+          if (err && err.name === "NotAllowedError") { toast(T("This tab's sound could not be moved there. Allow it in the browser settings."), 2200, { now: true }); return; }
           toast(T("This tab's sound could not be moved there."));
         });
         return;
