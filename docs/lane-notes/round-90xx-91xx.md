@@ -3453,3 +3453,9 @@ produced, and the commits are built from those snapshots in order. A third round
 A stack of N rounds is proved by reading all N commits back: each one must carry its own section and none of the sections that
 come after it. Reading only the last commit proves nothing, because the last commit is the final tree by construction - it is
 the first commit that would carry everything if the snapshots were wrong.
+
+## What to watch when a stack grows past two (round 8954)
+
+Two things get worse as a stack grows: one red guard refuses every round in it, and the landing holds the lock for the length
+of every prep plus one gate and one merge. So a longer stack is worth it when the rounds are small and independent, and is not
+worth it when a single prep is slow - the arrival rate is what the stack buys, and the lock hold is what it spends.
