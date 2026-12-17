@@ -33548,7 +33548,8 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   // big for session storage, no chip is shown rather than a promise that cannot be kept.
   Object.assign(TR_MSG, {
     "Undo last import": ["पिछला इम्पोर्ट वापस लें", "છેલ્લું ઇમ્પોર્ટ પાછું લો"],
-    "Put everything back as it was before the last import": ["पिछले इम्पोर्ट से पहले की स्थिति वापस लाएं", "છેલ્લા ઇમ્પોર્ટ પહેલાની સ્થિતિ પાછી લાવો"],
+    "Put back what the last import changed and keep what was saved since": ["पिछले इम्पोर्ट ने जो बदला वही वापस लाएं और उसके बाद जो सेव हुआ वह रखें", "છેલ્લા ઇમ્પોર્ટે જે બદલ્યું તે પાછું લાવો અને પછી જે સેવ થયું તે રાખો"],
+    "Import undone, but what was saved after it was kept.": ["इम्पोर्ट वापस लिया, पर उसके बाद जो सेव हुआ वह रहने दिया।", "ઇમ્પોર્ટ પાછું લીધું, પણ પછી જે સેવ થયું તે રહેવા દીધું."],
     "Import undone - reloading\u2026": ["इम्पोर्ट वापस लिया - फिर से लोड हो रहा है\u2026", "ઇમ્પોર્ટ પાછું લીધું - ફરી લોડ થાય છે\u2026"],
     "Could not undo the import.": ["इम्पोर्ट वापस नहीं लिया जा सका.", "ઇમ્પોર્ટ પાછું લઈ શકાયું નહીં."]
   });
@@ -33558,24 +33559,48 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     function has() { try { return !!sessionStorage.getItem(UK); } catch (e) { return false; } }
     function uPaint() {
       uBtn.textContent = T("Undo last import");
-      uBtn.setAttribute("aria-label", T("Put everything back as it was before the last import"));
+      uBtn.setAttribute("aria-label", T("Put back what the last import changed and keep what was saved since"));
       uBtn.hidden = !has();
     }
     (window.__relang = window.__relang || []).push(uPaint);
+    // Round 9915 (w18): the record held the device as it was before the import and nothing else, so the restore had no
+    // way to tell a store the import wrote from a store another tab wrote after it - it wrote the record back whole and
+    // removed every key it did not carry, which is how a favourite saved in another tab after the import disappeared.
+    // The record carries both sides now: the values before the import and the values the import left.
     window.__vpImportSnap = function (snap) {
-      try { sessionStorage.removeItem(UK); if (snap) sessionStorage.setItem(UK, JSON.stringify(snap)); } catch (e) { try { sessionStorage.removeItem(UK); } catch (e2) {} }
+      try {
+        sessionStorage.removeItem(UK);
+        if (snap) {
+          var post = null;
+          try { post = {}; for (var pi = 0; pi < localStorage.length; pi++) { var pk = localStorage.key(pi); post[pk] = localStorage.getItem(pk); } } catch (ePost) { post = null; }
+          sessionStorage.setItem(UK, JSON.stringify(post ? { pre: snap, post: post } : snap));
+        }
+      } catch (e) { try { sessionStorage.removeItem(UK); } catch (e2) {} }
       uPaint();
     };
     uBtn.addEventListener("click", function () {
       try {
         var snap = JSON.parse(sessionStorage.getItem(UK) || "null"); if (!snap) { uPaint(); return; }
-        if(typeof snap!=="object"||Array.isArray(snap)||!Object.keys(snap).every(function(k){return typeof snap[k]==="string";}))throw Error("snapshot");
+        var isPair = snap && typeof snap === "object" && !Array.isArray(snap) && snap.pre && snap.post && typeof snap.pre === "object" && typeof snap.post === "object" && !Array.isArray(snap.pre) && !Array.isArray(snap.post) && Object.keys(snap.pre).every(function (k) { return typeof snap.pre[k] === "string"; }) && Object.keys(snap.post).every(function (k) { return typeof snap.post[k] === "string"; });
+        if(!isPair && (typeof snap!=="object"||Array.isArray(snap)||!Object.keys(snap).every(function(k){return typeof snap[k]==="string";})))throw Error("snapshot");
         sessionStorage.setItem("vp-import-restore435",JSON.stringify(snap));
         uBtn.disabled=true;
         toast(T("Import undone - reloading\u2026"));
         setTimeout(function () { location.reload(); }, 700);
       } catch (e) { window.toastFail9064(T("Could not undo the import.")); }
     });
+    // Round 9915 (w18): the restore leaves a store alone when something was written there after the import, and keeps
+    // the names it left for one line after the reload it forces. One use, like vp-lastrestore.v1.
+    try {
+      var leftRaw = sessionStorage.getItem("vp-import-left435");
+      if (leftRaw) {
+        sessionStorage.removeItem("vp-import-left435");
+        var leftKeys = JSON.parse(leftRaw);
+        // The line goes where the import's own result goes - the Library card's message line, which stays readable -
+        // rather than a toast that the reload's own notes would queue behind or that would be gone in two seconds.
+        if (leftKeys && leftKeys.length) { var lm9915 = $("libBackupMsg"); if (lm9915) lm9915.textContent = T("Import undone, but what was saved after it was kept."); }
+      }
+    } catch (eLeft) {}
     uPaint();
   })();
 
