@@ -808,6 +808,7 @@
    "Nothing was added. Skipped 1 YouTube link (not downloadable).": ["कुछ नहीं जोड़ा गया. 1 YouTube लिंक (डाउनलोड नहीं हो सकता) छोड़ा.", "કંઈ ઉમેરાયું નથી. 1 YouTube લિંક (ડાઉનલોડ થઈ શકતી નથી) છોડી."],
    // Round 9312a: the state that was printed as a zero count, and its singular.
    "All {failed} downloads failed.": ["सभी {failed} डाउनलोड विफल हुए.", "બધા {failed} ડાઉનલોડ નિષ્ફળ થયા."],
+    "The download finished.": ["डाउनलोड पूरा हुआ।", "ડાઉનલોડ પૂર્ણ થયું."],
    "The download failed.": ["डाउनलोड विफल हुआ.", "ડાઉનલોડ નિષ્ફળ થયું."],
    "Added {n} to the queue.": ["कतार में {n} जोड़े.", "કતારમાં {n} ઉમેર્યા."],
    // Round 9826 (playlists lane): the plural key above was the only one this line had, so one pasted link said

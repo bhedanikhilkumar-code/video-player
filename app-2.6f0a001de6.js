@@ -607,7 +607,12 @@
     statusEl.textContent = failed
       ? (done ? T("{done} finished, {failed} failed.").replace("{done}", done).replace("{failed}", failed)
         : failed === 1 ? T("The download failed.") : T("All {failed} downloads failed.").replace("{failed}", failed))
-      : T("{done} downloads finished.").replace("{done}", done);
+      // Round 10200 (w2): the failure side has had a singular since Round 9312a - one failed download says "The
+      // download failed." rather than "All 1 downloads failed." - and the success side never did, so a single
+      // queued download that finished left the card reading "1 downloads finished.": a plural on a count of one,
+      // in all three languages, because the Hindi and Gujarati rows are plurals too. The singular is its own
+      // sentence, with its own rows, and it is used when the batch is exactly one.
+      : done === 1 ? T("The download finished.") : T("{done} downloads finished.").replace("{done}", done);
   }
   function qNext() {
     if (qRun) return;
