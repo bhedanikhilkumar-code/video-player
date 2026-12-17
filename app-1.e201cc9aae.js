@@ -619,6 +619,7 @@
    "Backup saved": ["बैकअप सेव हुआ", "બેકઅપ સેવ થયું"],
    " queued, ": [" कतार में, ", " કતારમાં, "],
    "Nothing new was added to your lists - this library already held every row in that file.": ["आपकी सूचियों में कुछ नया नहीं जुड़ा - इस लाइब्रेरी के पास पहले से ही उस फ़ाइल की हर पंक्ति थी.", "તમારી યાદીઓમાં કંઈ નવું ઉમેરાયું નહીં - આ લાઇબ્રેરી પાસે પહેલેથી જ એ ફાઇલની દરેક પંક્તિ હતી."],
+   "Your settings could not be read from that file.": ["उस फ़ाइल से आपकी सेटिंग्स पढ़ी नहीं जा सकीं.", "એ ફાઇલમાંથી તમારી સેટિંગ્સ વાંચી શકાઈ નહીં."],
    "Nothing new was added to your lists - the rows it carried did not fit.": ["आपकी सूचियों में कुछ नया नहीं जुड़ा - फ़ाइल में जो पंक्तियाँ थीं वे जगह न होने से नहीं जुड़ीं.", "તમારી યાદીઓમાં કંઈ નવું ઉમેરાયું નહીં - ફાઇલમાં જે પંક્તિઓ હતી તે જગ્યા ન હોવાથી ઉમેરાઈ નહીં."],
    "Nothing new to import - use a backup file made by this app.": ["इम्पोर्ट के लिए कुछ नया नहीं - इसी ऐप की बनाई बैकअप फ़ाइल इस्तेमाल करें.", "ઇમ્પોર્ટ કરવા કંઈ નવું નથી - આ જ એપની બનાવેલી બેકઅપ ફાઇલ વાપરો."],
    "Imported ": ["इम्पोर्ट किए ", "ઇમ્પોર્ટ થયા "],
@@ -19123,6 +19124,12 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         var binN3316 = 0;
         var binDrop7332 = 0;
         if (Array.isArray(d.bin) && typeof window.__vpBinMerge === "function") { binN3316 = window.__vpBinMerge(d.bin) || 0; binDrop7332 = window.__vpBinMerge.lastDropped || 0; if (binN3316) gotSettings = true; }
+        /* Round 10114: this block is the settings half of the merge and it used to run inside the one try that
+           wraps the whole import, so a throw anywhere in it took the write with it - the rows merged in memory but
+           saveLib() never ran, so nothing landed and every clause after it was lost. It has its own try now: a bad
+           settings section loses only itself, and the line says which part could not be read. */
+        var settingsBad10114 = false;
+        try {
         if (s) {
           if (s.prefs && typeof s.prefs === "object") { Object.keys(s.prefs).forEach(function (k) { if (Object.prototype.hasOwnProperty.call(prefs, k) && typeof s.prefs[k] === typeof prefs[k]) prefs[k] = s.prefs[k]; });
             // Round 214 fix: imported settings were saved after only a type check, so a hand-edited or
@@ -19293,6 +19300,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
             });
           }
         }
+        } catch (eSet10114) { settingsBad10114 = true; }
         /* Round 10113 (found by w11): this exit returned before the shared cap block, and it read only the queue and
            recently-removed counters - so a file whose rows were all refused for a full list said "Nothing new to import
            - use a backup file made by this app.": false twice, since the file is one of this app's own backups and it
@@ -19345,6 +19353,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
           ledger7650.push(text);
           if (matters) libBackupMsg.textContent += " " + text; else more7650++;
         };
+        if (settingsBad10114) add7650(T("Your settings could not be read from that file."), true);
         if (ln) add7650(T("Watch later restored: ") + ln + ".", true);
         if (hn) add7650(T("History restored: ") + hn + ".", true);
         /* Round 10112 (found by w11): s is null when the file carries no settings block, which a hand-made, older or
