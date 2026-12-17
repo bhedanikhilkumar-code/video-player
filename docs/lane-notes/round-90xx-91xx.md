@@ -3337,3 +3337,20 @@ it. Polish, not a defect, but a row whose spacing changes halfway is a row with 
 `.q-move{gap:8px}` gives the whole row one spacing. After it, every adjacent pair on both lines measures 8px (min gap 8px
 across three rows), which the guard asserts along with the 44px floor. The screenshot of a row was inspected before the
 round was called done: five chips on the first line, three on the second, even spacing on both.
+
+## Landing two rounds as a stack (round 8934)
+
+`land.py` can land two rounds as two commits on one branch, with one gate, one pull request and one merge. It is opt-in, so a
+fault in it cannot reach a single-round landing:
+
+```
+python3 scripts/land.py --stack --branch w4/two-rounds --base <sha> \
+  --round /tmp/round-a.json --round /tmp/round-b.json --no-prep --no-watch
+```
+
+Each `--round` file names its own round - `message_file`, `title_file`, `body_file`, `files`, `patch`, `delete`, `test`. What to
+know before using it: it is **capped at two rounds**, because one red guard refuses every round in the stack where a single
+landing loses one; the rounds must **touch different files**, because each commit is built from the working tree, which holds the
+final content; every module is **regenerated against the final tree**, because the gate reads whole-file hashes against the tree
+that gets committed; and the proof **names every commit**, so `git merge-base --is-ancestor` has to pass for each of them. If the
+stack path fails at any point, land the rounds one at a time and say so - do not retry the stack.

@@ -1270,3 +1270,19 @@ Both go in one call: the holder in the background of that call, beating the ref 
 being landed, and the landing in the foreground of the same call, which then prints its own two lines. Measured that way, the
 landing behind a held lock waited 10 s and finished in 41 s - the second sample of the wait term, against the 30 s the first one
 gave.
+
+## The landing lock is a queue, and utilisation is what explains the wait
+
+Measured on 2026-12-17: origin/main took **190 merges in the 117.5 minutes before 10:15 IST**, 1.62 landings a minute. The
+hold times are measured too - 25 s for the commit and the merge, 48 s if a round also pays the gate inside the lock - and
+utilisation is the arrival rate times the hold:
+
+| hold | utilisation | what it means |
+| --- | --- | --- |
+| 25 s (commit + merge, gate outside the lock) | **0.67** | a lane waits about 25 s on average, and the queue drains |
+| 48 s (re-apply + gate + merge, gate inside the lock) | **1.29** | above one: arrivals outrun service and the queue has no steady state |
+
+That is the argument for keeping the gate outside the lock, and it is arithmetic rather than preference. The expected wait at
+0.67 is about 25 s, the order of the 10 s and 30 s waits measured on held locks, and the **40-to-90 s waits lanes report are the
+busy minutes**: the busiest single minute in that window took 8 merges, 3.3x oversubscribed at today's hold and 6.4x at the hold
+the gate would add. So the lever is the arrival rate, not the hold: a stack of two rounds halves arrivals and leaves the hold alone.
