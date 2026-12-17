@@ -91,3 +91,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11280 | w4 | 2026-12-17 | Round 11280 (w4): the tips toast names the section that holds the button that undoes it |
 | 11281 | w9 | 2026-12-17 | Round 11281 (playlists lane): Save as playlist, the two imports and the queue save answer once |
 | 11283 | w3-storage | 2026-12-17 | Round 11283: a refused archive import does not say the library already held it |
+| 11287 | w3-storage | 2026-12-17 | Round 11287: the Gujarati line for a file that could not be read uses the real verb |
