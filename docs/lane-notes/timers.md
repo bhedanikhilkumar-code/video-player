@@ -1,0 +1,121 @@
+# Lane notes: the timers and the reminders - what each one does when its time arrives
+
+What this lane owns: the sleep timer, the break reminder (the "Eye rest" overlay and the "Break reminder" card),
+the "Take a break" chip, the stall watch, and the snooze that parks a Watch later video. The question for every
+one of them is the same: when the time it promises arrives, is what it says and does what it promised?
+
+## Driven as a person drives them, on 3049a0a (2026-12-16)
+
+- **Sleep timer, restored from `vp-sleep-end.v1`.** The card counts "Pauses in 0:06 (06:27 PM)", the file plays
+  through it, and at the end: the file is paused, the store key is gone, the label reads "Sleep timer finished -
+  paused. Press Play to continue.", Off is the lit chip, and "Keep watching 10 more min" appears. Pressing it
+  resumes the file and restarts the countdown at "Pauses in 9:59 (06:37 PM)" with the note "Sleep timer: 10 min".
+  All of that holds. What did not hold is in round 9810 below.
+- **Eye rest (20 min of watching).** The tick opens the overlay: "Rest your eyes" / "Look at something far away
+  for 20 seconds. The video continues by itself.", with a live countdown. It counted 20 down to 1, closed at 0,
+  resumed the device file by itself and said "Eyes rested - carrying on." The tick the interval calls is
+  `window.__vpEyeTick268`, so a test drives 20 minutes of watching in one pass.
+- **Take a break (the chip).** It pauses what is playing, asks for the minutes ("Break time"), and shows
+  "Break time - 0:59" counting down with "I'm back". I'm back resumes the file. The card's own sentence, "Rest a
+  little - the video waits paused.", is what happens.
+- **Break reminder (`vp-break.v1`, 15 minutes).** The card appears after fifteen minutes of active watching and not
+  before fourteen: "Time for a short break?" / "Rest your eyes for a minute." with "Pause for a break" and "Keep
+  watching". It does not pause anything by itself - it suggests, and the file keeps playing while it is up. Keep
+  watching closes it and leaves the video playing; the next card arrives a full stretch later, not early. Pause for a
+  break closes it and pauses the file. Round 9840 named its tick, so this is measured rather than assumed.
+- **Stall watch.** Driven through the harness's fake player, which answers on the player's own origin: the frame
+  posts `onStateChange` state 3 (buffering) and holds it. At 24 s the app reloads the video and says "Buffering for
+  a long time - reloading the video once...". A second held stall, posted again after the reload, lowered the
+  quality to 480p at 22 s, said "Still buffering - quality lowered once to 480p to keep it playing." and reloaded
+  once more. Both halves of the chip's hint are true, and this is the first time they have been measured: nothing
+  in `tests/` drove the stall watch before.
+
+## Not measured yet, named so the next round starts here
+
+- **The snooze on a Watch later row** ("Snoozed for a day" / 3 days / a week, and the wake-up pass inside
+  `renderLib`). The wake-up sentence, "A snoozed video is back in Watch later", has not been read at the moment a
+  snooze expires.
+
+## Round 9810: the +10 min and -10 min chips stayed after the timer fired
+
+`checkSleep` writes the finished sentence straight into the label instead of going through `sleepRender`, and
+`sleepRender` is the only place that hides `#sleepExtend` and `#sleepShrink`. So the card that said "Sleep timer
+finished - paused. Press Play to continue." with Off lit still carried "+10 min" (84x48, on screen) and "-10 min"
+beside it, and both handlers open with `if (!sleepEnd) return;` - each press did nothing and said nothing. A visible
+control for a timer that is off.
+
+The fix paints the two chips in the path that turns the timer off, so they leave with the timer they belong to.
+`tests/round9810-the-sleep-chips-leave-with-the-timer.browser.cjs` holds both directions: both chips are visible
+while the timer counts, and both are gone once it fires. Making the fix hide them unconditionally fails the first
+half ("while a timer runs, +10 min is there to press").
+
+## Two traps this lane paid for
+
+- **The sleep card lives inside `#controls`, which the app hides while only a device file is loaded.** Measuring
+  the card with a local file playing reads a card no one can see (every chip reports a 0x0 box). Load a YouTube
+  video - the harness's fake player is enough - before reading anything in it.
+- **The note keeps its last text after it hides** (the same trap w6 and history.md record), so a reading of
+  `#vpToast` alone shows a sentence that is no longer on screen. Read its class with it.
+
+## Round 9840: the break reminder's own minute, reachable at last
+
+The card's clock was a bare 5-second interval nothing could call, and its shortest choice is 15 minutes, so its
+promise - "Suggests a rest after this much active watching." - had never been measured. The tick is a named function
+now, `window.__vpBreakTick`, the way round 8820 named the eye-rest tick, and the guard drives it: `Date.now` is stubbed
+inside one synchronous evaluate and stepped 5 seconds per call, so 180 calls is 15 minutes of watching with no real
+waiting. It requires no card at 14 minutes, the card by 15.5 with its own words and both answers, the file still
+playing while it is up, Keep watching closing it with the video still playing, the next card a full stretch later, and
+Pause for a break closing it with the file paused. Doubling the threshold to 30 minutes fails it ("the card is up by
+fifteen and a half minutes").
+
+## Round 9842: the snooze that expires while the app is closed
+
+Measured on the tip, with a store holding one expired snooze and one still in the future: at load the expired stamp is
+cleared, the row comes back undimmed with its "Snoozed - back" line gone, the future row is untouched, and the app
+says "A snoozed video is back in Watch later" 1.1 s after the page starts. Two expired rows say "2 snoozed videos are
+back in Watch later". So the wake-up is computed from the stamp at load, not only in a live ticker - no defect here,
+and the round is the first guard for the promise
+(tests/round9842-the-snooze-wakes-at-load-and-says-so.browser.cjs).
+
+Instrument trap, paid for twice: the note is built lazily by `toastBuild` and replaces `#vpToast`'s node, so a
+MutationObserver attached to that element at boot watches a detached copy and reports silence for a sentence that was
+said. Record what the note says by polling its text from the page's own start (an init script), not by observing the
+element and not by reading it after the boot's readiness flag, which lands after the sentence is gone. Suppressing the
+sentence makes the guard fail waiting for it.
+
+## Round 9841: the snooze chip named the opposite of what two of its taps do
+
+A snoozed Watch later row's chip carried the accessible name "Snoozed - tap to wake it sooner" in every snoozed
+state, while `laterSnoozeCycle` cycles a day -> three days -> a week -> awake: the first two taps put the video
+further away and only the third wakes it. Driven through the chip itself, the name read
+"Snoozed - tap to wake it sooner: Snoozed video" with a day left, and tapping it answered "Snoozed for 3 days".
+
+What one tap will do is one function now, `snoozeStep9841`, read by both the cycle and the name, and each name is a
+sentence the app already says out loud ("Snoozed for 3 days", "Snoozed for a week", "Back in Watch later",
+"Snooze this video for later"), so nothing new is translated. The guard walks all three taps: the name of each is the
+sentence that tap produces, the store moves with it (a day, three days, a week, no snooze), and the tap that wakes it
+says "Back in Watch later". Putting the old name back fails it with the old name in the message.
+
+Trap: the chip helper composes the accessible name as "<visible label> - <aria>: <row title>", so a guard on the name
+must read the half it owns (endsWith) rather than the whole string, and the note keeps its last text after it hides -
+poll for the sentence instead of sampling it.
+
+## Landing a bundle round: the numbers (measured on round 9871)
+
+A bundle round renames `app-1` whenever the bundle's content changes, so it lands through `scripts/prep-<round>.py`
+with `--no-prep --reapply "python3 scripts/prep-<round>.py"` and the `--files`/`--delete` lines that prep prints. Run
+prep on the same fresh base in the same call as the landing, and let prep remove any `app-1.<hash>.js` that
+`index.html` does not name: a bundle left behind by an earlier attempt makes the gate refuse the whole tree with "the
+page does not name it", and the name changes again whenever the tip moves under the lock.
+
+Measured at a busy tip on 2026-12-17 between 06:30 and 06:40 IST, inside one 118 s call:
+
+- prep, the smoke load and the round's test before the lock: about 45 s (the test itself 17 s)
+- the landing lock: 0 to 25 s of waiting, and sometimes a refusal outright when another lane holds it
+- the re-apply inside the lock: 1 s, and the round's test again on that tree: 17 s
+- the gate on the re-applied tree: 28 s (10 OK lines, no NO line)
+- commit, push, pull request, merge and the merge proof: about 35 to 40 s
+
+That is about 140 s of work, so a bundle round carrying a browser test does not fit one call while the tip is busy.
+`--no-guards --no-watch` and one test claim instead of four are what brought it from 160 s to 140 s. A test-only round
+touches no bundle, so it lands in about half the time, and that is where extra claims belong.

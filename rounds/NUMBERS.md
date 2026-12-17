@@ -1,0 +1,48 @@
+# Round numbers
+
+One line per number, added by the landing that took it. The live claim is the ref `refs/claims/<number>`;
+this file is the record of what landed. A claim older than six hours is reported as stale and broken
+deliberately with `--break-claim N --why`, never swept away by a machine.
+
+| number | lane | date | round |
+| --- | --- | --- | --- |
+| 9876 | w13 | 2026-12-17 | a file at its end says it finished, however it got there |
+| 9877 | w13 | 2026-12-17 | one writer for the file card state |
+| 9878 | w13 | 2026-12-17 | pressing play stops the up-next countdown |
+| 10169 | w3 | 2026-12-17 | the storage check hears every store, not one |
+| 10412 | ? | 2026-12-17 | the moments finder stops listing a moment that was cleared |
+| 10413 | ? | 2026-12-17 | a refused restore does not count the rows it did not keep |
+| 10493 | w2 | 2026-12-17 | the lyrics hint names the missing step |
+| 10494 | w2 | 2026-12-17 | one reason key, one sentence |
+| 10496 | w2 | 2026-12-17 | the page reaches its ready flag or says so |
+| 10507 | w14 | 2026-12-17 | the update chip says what the check found, and the wait is longer than its comment |
+| 10508 | w14 | 2026-12-17 | the shelf count names a real size, and the twenty-first file is refused in words |
+| 11007 | w11 | 2026-12-17 | the import counts the channel stores the device kept, not the rows it added |
+| 11106 | w16 | 2026-12-17 | a move with the chips says where the row landed |
+| 11107 | w16 | 2026-12-17 | the lane note carries the two queue rounds and the ordering lesson |
+| 11109 | w16 | 2026-12-17 | the Play next note names the video it moved |
+| 11130 | w4 | 2026-12-17 | the sweep names the lane that owns each red, and my three guards stop pinning a word |
+| 11132 | w4 | 2026-12-17 | the sweep runs the guards in the landing environment, names owners from the notes, and reports coverage |
+| 11134 | w4 | 2026-12-17 | the sweep stops calling a signal-killed guard red |
+| 11136 | w4 | 2026-12-17 | the desk notes for what pins a tree, a killed landing and a no-bundle round; round8592 unpinned |
+| 11138 | w4 | 2026-12-17 | a resume finishes a landing that was killed after its merge line |
+| 11144 | w4 | 2026-12-17 | Round 11144 (w4): a round number is claimed with a ref, and the file is only the record |
+| 8994 | lane4/gate-split-probe | 2026-12-17 | The gate split probe |
+| 906 | w4/probe-stack | 2026-12-17 | probe 6 |
+| 11146 | w4 | 2026-12-17 | Round 11146 (w4): the gate records its phases, so a killed call resumes instead of paying again |
+| 11210 | w19 | 2026-12-17 | Round 11210 (w19): the Clear watched undo keeps a row another tab removed |
+| 11214 | w4 | 2026-12-17 | Round 11214 (w4): the allocator claims what it prints, reads the tip, and hands out the next free number |
+| 11215 | w4 | 2026-12-17 | Round 11215 (w4): the ledger row a landing writes is committed with the landing |
+| 8565 | w4/8565-probe-never-lands | 2026-12-17 | A landing killed mid-flight leaves its identifiers |
+| 10908 | w15 | 2026-12-17 | Round 10908 (w15): twenty-one thousand options in two closed cards |
+| 11216 | w4 | 2026-12-17 | Round 11216 (w4): the ledger and the bytecode cache are out of the gated hash |
+| 11205 | w3-storage | 2026-12-17 | Round 11205: the archive store announces itself, so both cards follow it |
+| 9879 | 13 | 2026-12-17 | Round 9879 (lane 13): the still-watching gate, measured |
+| 10715 | round10715-the-fifteen-more-minutes-are-really-fifteen | 2026-12-17 | The fifteen more minutes are really fifteen |
+| 10717 | round10717-the-snoozed-alarm-rings-ten-minutes-later | 2026-12-17 | The snoozed alarm really rings ten minutes later |
+| 11220 | w3-storage | 2026-12-17 | Round 11220: the storage card can show and clear the rows it hides |
+| 11227 | w4 | 2026-12-17 | Round 11227 (w4): a stack can start from a tree whose only change is the ledger line the desk wrote |
+| 903 | w4/probe-stack | 2026-12-17 | probe |
+| 11218 | w4 | 2026-12-17 | Round 11218 (w4): the guard that starts a landing runs it in a copy, so it cannot write into the gated tree |
+| 11235 | w4 | 2026-12-17 | Round 11235 (w4): a claim names the lane that lands, and the landing matches its own claim |
+| 11226 | w4 | 2026-12-17 | Round 11226 (w4): the claim goes with the landing, and the allocator reads the claims on every call |
