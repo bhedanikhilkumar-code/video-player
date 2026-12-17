@@ -34,4 +34,10 @@ assert.ok(/## 43\. A fixture can only prove a refusal if it prints the state it 
 assert.ok(/clone whose origin was the worktree itself/.test(page),
   'rule 43 should carry the three failed fixtures as its example');
 
-console.log('round 8974: the page names rule 40, its worked example, the gate-line half, and rules 41 to 43');
+for (const n of ['44', '45', '46', '47']) {
+  assert.ok(new RegExp('^## ' + n + '\\.', 'm').test(page), 'rule ' + n + ' should be on the page');
+}
+assert.ok(/tip's marker/.test(page),
+  'rule 44 should say a bundle landing checks the tip marker as well as its own');
+
+console.log('round 8974: the page names rules 40 to 47, including the tip-marker rule');

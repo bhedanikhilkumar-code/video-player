@@ -1429,3 +1429,51 @@ and check those numbers. A fixture that cannot say what state it is in proves no
 looks like the change under test being wrong. When the state is hard to build, make the check a function with its input
 injectable and call it with the state written in the test; that is what round 8980 ended up doing, and it needs no
 fixture at all.
+
+## 44. A bundle landing greps the named bundle for the tip's marker as well as its own
+
+From main, on the night a stray bundle blocked every lane. A lane relinks `app-1.*.js` from its own copy of the file, so
+a lane that relinks from a copy taken before the last merge ships a bundle without the last round's work - and its own
+tests all pass, because its tree never had that work to lose. Round 10157 landed while two lanes were preparing against
+the previous tip; either of them would have rolled its fix back silently.
+
+Two commands, in this order, before the relink rather than after it:
+
+    git fetch origin && git reset --hard origin/main     # rebase first: land.py refuses a base behind the tip (8980)
+    grep -c "<a distinctive string from the round on the tip>" app-1.<the name index.html uses>.js
+
+Your own marker proves you are shipping your change. The tip's marker proves you are not shipping a rollback of someone
+else's. A green gate proves neither, which is why this lives in the prep and not in the gate.
+
+The one shape 8980 does not catch is a lane that rebases correctly and then relinks from a stale local copy: the base is
+right and the bytes are old. That is the case this rule exists for.
+
+## 45. A deletion-only round needs three things, and none of them is discoverable
+
+A round whose only change is a removed file used to be impossible to land, and each requirement announced itself only
+after the previous one was satisfied - three runs to find all three (round 8990):
+
+- `--files` must name the deleted path, even though it is being deleted, or the landing refuses to start.
+- The patch module must declare `WHOLEFILE_n = "<path> <base sha256> absent"`, or the gate refuses with "a removed line
+  is not authored by any patch script".
+- A bundle change still needs `--test`, so a deletion of a bundle needs a test that proves the tree is right without it.
+
+Round 8990 also fixed the fourth: the commit step read the bytes of every path in `--files` and raised `FileNotFoundError`
+on the file that had just been deleted, after the gate and the round's test had passed and the PR had been made. A path
+in the delete list is a deletion, not an addition.
+
+## 46. An instrument that globs the bundles measures files the page never loads
+
+`app-1.*.js` matched two files while a stray sat in the tree, so w17's row scan reported 31 sites where the page has 16.
+The page loads the single file `index.html` names; every scan, grep and count reads that file and no other. Same rule as
+the marker check, and the same lesson as the stray itself: a glob is a claim that every match is live.
+
+## 47. `app-1` defines `loadVideo` three times, and only the last runs
+
+A declaration followed by two wrappers that reassign it. w6 patched the first declaration, measured no change, and lost a
+run to dead code. A gate cannot catch a shadowed definition, so it belongs here: before patching a named function in the
+bundle, count its definitions -
+
+    grep -c "loadVideo" app-1.<the name index.html uses>.js
+
+- and patch the one that runs.
