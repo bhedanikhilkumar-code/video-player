@@ -25,7 +25,6 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 
 const ROW = [
-  ['app-*', 'li.textContent = (row.c.name || T(\'Cue name\') + \' \' + (n + 1)) + \' · \'', 'a cue row: the name, then time and action']
 ];
 
 const SENTENCE = [
@@ -51,7 +50,8 @@ const FIXED = [
   ['index.html', "opt.textContent='\\u2068'", "round 9965: the saved-frame option isolates the name's edges, because an option cannot hold an element"],
   ['app-*', 'var wNm9966=document.createElement(\'bdi\')', 'round 9966: the unavailable-video row, the name split from the lists it is in'],
   ['app-*', "var fNm9968=document.createElement('bdi')", 'round 9968: the import preview row, the name split from the size'],
-  ['app-*', "var nNm9969=document.createElement('bdi')", 'round 9969: the mix preview row, the name split from its ordinal and length']
+  ['app-*', "var nNm9969=document.createElement('bdi')", 'round 9969: the mix preview row, the name split from its ordinal and length'],
+  ['app-*', "var cNm10081 = document.createElement('bdi')", 'round 10081: the YouTube cue row, the name split from its time and action']
 ];
 
 // Round 10080: the scan reads a " : " as a separator, and a ternary has one. This line is the tuner's reading - the note
