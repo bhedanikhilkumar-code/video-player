@@ -17237,7 +17237,7 @@
     });
   }
   plBase7473 = plSnap7473();
-  function savePlaylists() { try {
+  function savePlaylistsInner() { try {
       var raw7473 = localStorage.getItem(PL_KEY), stored7473 = null;
       try { stored7473 = raw7473 ? JSON.parse(raw7473) : null; } catch (eS7473) { stored7473 = null; }
       if (Array.isArray(stored7473) && plBase7473) {
@@ -17281,6 +17281,15 @@
       plBase7473 = plSnap7473();
       return true;
     } catch (e) { plMsg.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); storageWarn(); return false; }
+  }
+  /* Round 10167: savePlaylists wrote the store and told nobody. Every other store a person builds announces its changes -
+     saveLib dispatches vp-lib-change, the ratings vp-rate-changed, the media shelf and queue their own - so a surface that
+     wants to follow playlists had nothing to listen to. The same shape saveLib uses: the write stays where it is, and one
+     wrapper announces a save that landed. */
+  function savePlaylists() {
+    var okPl10167 = savePlaylistsInner();
+    if (okPl10167 !== false) { try { document.dispatchEvent(new Event("vp-playlists-change")); } catch (ePl10167) {} }
+    return okPl10167;
   }
   Object.assign(TR_MSG, {
     "Save as text file": ["\u091f\u0947\u0915\u094d\u0938\u094d\u091f \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902", "\u0a9f\u0ac7\u0a95\u0acd\u0ab8\u0acd\u0a9f \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0ab8\u0abe\u0a9a\u0ab5\u0acb"],
