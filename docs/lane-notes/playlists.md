@@ -870,6 +870,20 @@ rename of the same length needs no new room, so filling cannot refuse it - round
 showing "Fresh name", the reload control, and the mutation that drops the take-back going red on the same assertion. The
 question is driven through `#vpAskBg input` and its own ok button, the same way round 349 drives the collection rename.
 
+## Round 10091 - mutate shape, sites 6 and 7: Duplicate and Make a copy
+
+Two chips that make a copy of a playlist. Duplicate never read the verdict at all; Make a copy read it and only returned.
+Either way a refused write left the copy on the card, so the card showed a playlist the store did not hold and a reload
+lost it. Taking the copy back out is exact: it is one object, and the code already holds the reference it inserted.
+
+Now both remove their copy, repaint and name the refusal; with room again Duplicate writes "Seed copy" and Make a copy
+writes "Seed (2)", and the store holds both.
+
+Test: `tests/round10091-a-refused-copy-leaves-no-row.browser.cjs`, a block per site, refusal injected on the playlists key
+(round 10087's rule), the reload control between the refusals and the happy paths, and the mutation that drops Duplicate's
+take-back going red on Duplicate's own assertion. The card reader is anchored (`^Seed copy`, `^Seed (2)`) because the
+chip labels themselves contain "copy" and a loose regex reads them as rows.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
