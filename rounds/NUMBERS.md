@@ -64,4 +64,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11238 | w3-storage | 2026-12-17 | Round 11238: the export names the archive it carries |
 | 11242 | w3-storage | 2026-12-17 | Round 11242: the restore names the practice loops the file carried |
 | 10721 | w12 | 2026-12-17 | Round 10721 (w12): a rest that ends after the sleep timer does not undo the stop |
-| 11251 | w3-storage | 2026-12-17 | Round 11251: a damaged backup is not called someone else s file |
+| 11232 | w9 | 2026-12-17 | Round 11232 (playlists lane): one press, one answer, is counted now instead of hunted |
+| 11233 | w9 | 2026-12-17 | Round 11233 (playlists lane): Remove watched answers once, on the toast that carries its Undo |

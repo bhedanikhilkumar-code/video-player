@@ -16,15 +16,11 @@
 // HOW THE NUMBER GOES DOWN: fixing a handler makes its entry stale, and a stale entry fails this guard until it is
 // deleted. So the fix and the smaller number land in the same commit, and nobody has to remember to update a count.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-
-const root = process.cwd();
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const named = html.match(/app-1\.[0-9a-f]+\.js/);
-assert.ok(named, 'index.html names the app-1 bundle this scans');
-const bundle = named[0];
-const lines = fs.readFileSync(path.join(root, bundle), 'utf8').split('\n');
+// Round 11254: the page as a browser assembles it, through tests/page-source.cjs, not index.html on its own - round 9351's
+// guard refuses a test that reads the page itself, because once the app lives in its own file index.html is a page with no
+// script in it, and a scan of that returns nothing to find. The scan below runs over the same text either way.
+const pageSource = require('./page-source.cjs');
+const lines = pageSource().split('\n');
 
 // The first quoted sentence a statement carries, so an entry survives the code around it changing. A statement with no
 // literal falls back to its own trimmed text, and a sentence that appears more than once is numbered in file order.
