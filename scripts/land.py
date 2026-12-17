@@ -2094,6 +2094,16 @@ def main():
     # no longer exist on disk and a commit is built from bytes. The gate still runs once, on the final tree, with the last
     # round's module; the snapshots are what make a shared file (one lane-note file, two rounds) stackable at all.
     if args.rounds:
+        # Round 8941, from main: a stack starts from the base, not from whatever a refused attempt left in the tree. On
+        # 8939/8940 the first attempt refused at the round-number check after both preps had run, so the retry began with both
+        # rounds already in the tree, the idempotent preps did nothing, and round one's commit carried round two's work. One
+        # git command catches that, and it catches every dirty retry rather than only the shared-file shape.
+        dirty = subprocess.run(['git', 'status', '--porcelain'], cwd=root, capture_output=True, text=True).stdout.strip()
+        if dirty:
+            stop(2, 'a stack must start from the base and this tree is not clean: %s. Nothing was committed. A refused attempt '
+                    'leaves its rounds in the tree, an idempotent prep then does nothing, and the commit built from that tree '
+                    'carries the other round\'s work with every test green. Commit, stash or reset the tree, then land the stack.'
+                 % ', '.join(dirty.splitlines()[:5]))
         args.round_blobs = []
         last_plan = None
         for n, rnd in enumerate(args.rounds, 1):
@@ -2111,6 +2121,21 @@ def main():
             for path in rnd['files']:
                 with open(os.path.join(root, path), 'rb') as fh:
                     blobs.append((path, fh.read()))
+            # Round 8941, from main: a round whose prep leaves a shared file byte-identical to the previous round's snapshot has
+            # changed nothing there, and its commit would carry the other round's work - every commit verified, every test green,
+            # which is the failure the snapshot exists to stop. It happened for real on 8939/8940: the first attempt refused at
+            # the round-number check after both preps had run, and the retry's idempotent preps left the tree holding both
+            # rounds, so round one's commit carried round two's section.
+            if args.round_blobs:
+                earlier = dict((path, blob) for prev in args.round_blobs for path, blob in prev)
+                for path, blob in blobs:
+                    if path in earlier and earlier[path] == blob:
+                        stop(2, 'round %d of the stack left %s byte-identical to what round %d\'s snapshot held, so its prep '
+                                'changed nothing there. Nothing was committed. A round whose prep changes nothing produces a commit '
+                                'that carries the other round\'s work - every commit verified and every test green - which is the '
+                                'failure the snapshot exists to stop. Give the round a prep that applies its own change onto the '
+                                'previous round\'s tree, and start the first round from a clean base.'
+                             % (n, path, n - 1))
             args.round_blobs.append(blobs)
         if last_plan:
             args.base = last_plan['base']
