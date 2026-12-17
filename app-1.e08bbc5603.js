@@ -18184,7 +18184,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         if (gone === snap.length) { plSay(T("Everything here is watched, so nothing was removed. Delete the playlist instead if you are done with it.")); return; }
         pl.items = snap.filter(function (x) { return !isDone(x); });
         var okPl17465 = savePlaylists(); renderPlaylists();
-        if (okPl17465 !== false) { plSay(T("Removed watched videos:") + " " + gone + " (\"" + pl.name + "\")."); toastUndo(T("Removed watched videos:") + " " + gone, function () { plUndoItems10148(pl, snap); }, T("Playlist restored")); }
+        if (okPl17465 !== false) { toastUndo(T("Removed watched videos:") + " " + gone + " (\"" + pl.name + "\").", function () { plUndoItems10148(pl, snap); }, T("Playlist restored")); }
       });
       btn(T("Remove duplicates"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -18196,7 +18196,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         if (!gone) { plSay(T("No duplicate videos in this playlist.")); return; }
         pl.items = keep;
         var okPl27465 = savePlaylists(); renderPlaylists();
-        if (okPl27465 !== false) { plSay(T("Duplicates removed:") + " " + gone + " (\"" + pl.name + "\")."); toastUndo(T("Duplicates removed:") + " " + gone, function () { plUndoItems10148(pl, snap); }, T("Playlist restored")); }
+        if (okPl27465 !== false) { toastUndo(T("Duplicates removed:") + " " + gone + " (\"" + pl.name + "\").", function () { plUndoItems10148(pl, snap); }, T("Playlist restored")); }
       });
       btn(T("Reverse order"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -18386,8 +18386,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         var oldAt = idx;
         playlists.splice(idx, 1); playlists.unshift(pl);
         var okQ47469 = savePlaylists(); renderPlaylists(); if (okQ47469 === false) return;
-        plSay(T("Moved to the top:") + " \"" + pl.name + "\"." + (plSortAZ ? " " + T("Sort is A to Z, so the new order shows when you switch Sort back to Newest.") : ""));
-        toastUndo(T("Moved to the top:") + " " + pl.name, function () {
+        toastUndo(T("Moved to the top:") + " " + pl.name + "." + (plSortAZ ? " " + T("Sort is A to Z, so the new order shows when you switch Sort back to Newest.") : ""), function () {
           var at = playlists.indexOf(pl);
           if (at >= 0) {
             /* Round 10154: this Undo read the write and only returned on a refusal, so the card showed the old order while
@@ -42406,6 +42405,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     } catch (err) {}
   });
 
+  /* Round 11233 (playlists lane): three chips on this card answered one press on both channels - Remove watched, Remove
+     duplicates and To top - the card's status line and a toast carrying the Undo. The toast is the answer wherever it
+     carries the Undo, and it takes the facts the card line added, so one press says one thing and says all of it. The
+     static count in tests/round11232 drops from 19 doubles to 16 with this round. */
   // Copied link prompt (round 259 new 5): a link copied in another app or tab had to be pasted
   // by hand. With this switched on (off by default), coming back to the app checks the
   // clipboard once per return, and if it holds a YouTube video link that has not been offered
