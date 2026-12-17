@@ -9970,6 +9970,36 @@
       if (typeof fadeLenPaint507 === "function") fadeLenPaint507();
     } catch (err) {}
   });
+  // Round 9871 (timers lane): the timer itself did not ride the storage listener above, so a second tab kept showing
+  // "Off" while the first counted down - the app knew a timer was running and did not say so in the tab the person was
+  // looking at. The second tab adopts the stored end and paints it from that same absolute time, so the two numbers
+  // cannot drift apart. It only paints: the tab that armed the timer owns firing it, because a tab with nothing to pause
+  // must never win that race and clear the end before the playing tab has stopped.
+  var sleepPeerTick = 0, sleepPeerOn = function () { return sleepPeerTick !== 0; };
+  window.addEventListener("storage", function (e) {
+    if (e.key !== "vp-sleep-end.v1" && e.key !== null) return;
+    try {
+      var adopted = Number(localStorage.getItem("vp-sleep-end.v1")) || 0;
+      if (adopted && !(adopted > Date.now() - 86400000 && adopted < Date.now() + 90000000)) adopted = 0;
+      if (adopted === sleepEnd) return;
+      sleepEnd = adopted;
+      if (!sleepEnd) {
+        if (sleepPeerOn()) { clearInterval(sleepPeerTick); sleepPeerTick = 0; }
+        if (!sleepTick) sleepRender();
+        return;
+      }
+      if (sleepTick) return;
+      sleepRender();
+      if (!sleepPeerOn()) {
+        sleepPeerTick = setInterval(function () {
+          if (!sleepEnd) { clearInterval(sleepPeerTick); sleepPeerTick = 0; sleepRender(); return; }
+          // painted from the same end, and clamped at 0:00: this tab says the time has arrived rather than freezing on
+          // the last second it saw, and it still does not clear the end - the tab that armed it does that
+          sleepRender();
+        }, 1000);
+      }
+    } catch (err) {}
+  });
   // Round 226 follow-up: What's new and finder names of this round's additions
   Object.assign(TR_MSG, { "Shorter sleep timer": ["छोटा स्लीप टाइमर", "ટૂંકું સ્લીપ ટાઈમર"], "Keep watching 10 more minutes": ["10 मिनट और देखें", "10 મિનિટ વધુ જુઓ"], "Sleep timer from the page link": ["पेज लिंक से स्लीप टाइमर", "પેજ લિંકથી સ્લીપ ટાઈમર"] });
   Object.assign(TR_MSG, { "Count down only while playing": ["सिर्फ़ प्ले होते समय गिनें", "ફક્ત ચાલતી વખતે ગણો"] });
