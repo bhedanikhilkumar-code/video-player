@@ -1350,12 +1350,24 @@
     try { if (session.setPositionState) session.setPositionState(); } catch(e) {}
   }
   var lastPosState = 0;
+  // Round 9877 (lane 13): one writer for the card's state, fed by the element itself. Four rounds each found a route
+  // that wrote this state its own way - claiming the session said "playing", the pause said "paused", the ended path
+  // said "none" in some branches only, and a seek to the end while paused said nothing at all - so the same file could
+  // read two different things depending on how the person got there. Every route now calls this, and it asks the
+  // element: nothing loaded is "none", ended is "none", paused is "paused", and otherwise it is "playing".
+  function msSync443() {
+    if (!localSessionOwned443 || !session) return;
+    try {
+      if (!vid.currentSrc && !vid.getAttribute("src")) { session.playbackState = "none"; return; }
+      session.playbackState = vid.ended ? "none" : (vid.paused ? "paused" : "playing");
+    } catch (e) {}
+  }
   function updatePosState(force) {
     // Round 9876 (lane 13): a file dragged to its very end while paused sets `ended` without firing an "ended" event,
     // so the only thing that had written the card's state was the pause, and a finished file read "paused" - while
     // the same file played to its end read "none". The end is the end however the person got there, and this runs on
     // every time update and every seek.
-    if (localSessionOwned443 && session && vid.ended) session.playbackState = "none";
+    msSync443();
     if (!localSessionOwned443 || !session || !session.setPositionState) return;
     var now = Date.now();
     if (!force && now - lastPosState < 900) return;
@@ -1391,7 +1403,7 @@
     mediaAction("seekto",function(d){if(isFinite(d.seekTime) && isFinite(vid.duration))vid.currentTime=Math.max(0,Math.min(vid.duration,d.seekTime));});
     var artworkSource445 = vid.getAttribute("src");
     setTimeout(function () { if (localSessionOwned443 && vid.getAttribute("src") === artworkSource445) captureArtwork(); }, 1200);
-    session.playbackState = "playing";
+    msSync443();
     document.dispatchEvent(new Event("vp-local-playing"));
   }
   // Round 3320 fix: the lock-screen title was only written when playback started, so after choosing another file
@@ -1402,9 +1414,10 @@
     try { session.metadata = new MediaMetadata({ title: localFiles[localIndex].name, artist: "HD Video Player" }); } catch (e) {}
   });
   vid.addEventListener("play",claimLocalSession);
+  vid.addEventListener("emptied",function(){msSync443();});
   vid.addEventListener("timeupdate", function () { updatePosState(false); });
   ["seeked", "ratechange", "durationchange", "play", "pause"].forEach(function (ev) { vid.addEventListener(ev, function () { updatePosState(true); }); });
-  vid.addEventListener("pause",function(){if(localSessionOwned443 && session)session.playbackState="paused";});
+  vid.addEventListener("pause",function(){msSync443();});
   vid.addEventListener("ended",function(){if(window.__vpSleepStopped300){window.__vpSleepStopped300=false;if(session)session.playbackState="none";return;}if(typeof loopB!=="undefined" && loopB!==null)return;if(lp.lrepeat===2&&localFiles.length&&localIndex>=0){vid.currentTime=0;localPlay();}else if(lp.lshuffle&&localFiles.length>1)localStep(1);else if(localIndex>=0&&localIndex<localFiles.length-1)localStep(1);else if(lp.lrepeat&&localFiles.length)playLocalAt(0,true);else { if(session)session.playbackState="none"; if(typeof window.__vpFsExitAtEnd9853==="function" && window.__vpFsExitAtEnd9853() && document.fullscreenElement && document.exitFullscreen){ var pfs9853=document.exitFullscreen(); if(pfs9853&&pfs9853.catch)pfs9853.catch(function(){}); } }});
   // Round 5553: these failure lines were written once, in whatever language was on screen
   // when the file failed, and never repainted. Switching language afterwards left the one
