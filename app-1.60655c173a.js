@@ -25811,6 +25811,15 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     el.onload = function () {
       if (!(window.__vpLangPacks && window.__vpLangPacks[lang])) return cb(false);
       Object.assign(TR_MSG, window.__vpLangPacks[lang]);
+      // Round 11323 (worker 14): a pack that arrived before the worker controlled this page was never saved, so a
+      // language used on the first visit was the one that stopped working with the network down. Ask for it again
+      // through the worker once it controls the page; the worker's own branch saves what it serves.
+      (function warm11323() {
+        if (!navigator.serviceWorker) return;
+        function ask11323() { try { fetch(src).catch(function () {}); } catch (e) {} }
+        if (navigator.serviceWorker.controller) ask11323();
+        else navigator.serviceWorker.addEventListener("controllerchange", ask11323, { once: true });
+      })();
       cb(true);
     };
     el.onerror = function () { cb(false); };

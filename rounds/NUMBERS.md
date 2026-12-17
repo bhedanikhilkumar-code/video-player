@@ -702,3 +702,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11321 | w4 | 2026-12-18 | Round 11321 (w4): every round that landed since the ledger's first day has a row |
 | 99001 | w4 | 2026-12-18 | Round 99001 (w4): a probe round |
 | 99103 | w4 | 2026-12-18 | Round 99103 (w4): a probe landing for the seam |
+| 11323 | w14-round-11323 | 2026-12-18 | Round 11323: a language pack used on the first visit is saved for offline |
