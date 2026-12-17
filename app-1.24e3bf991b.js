@@ -702,6 +702,7 @@
    "Open a video, then type the lyrics.": ["वीडियो खोलें, फिर बोल लिखें.", "વિડિયો ખોલો, પછી બોલ લખો."],
    "Lyrics saved": ["बोल सेव हुए", "બોલ સેવ થયા"],
    "Lyrics cleared": ["बोल मिटाए गए", "બોલ ભૂંસાયા"],
+   "These lyrics changed in another tab. Try again.": ["ये बोल दूसरे टैब में बदल गए. फिर कोशिश करें.", "આ બોલ બીજા ટૅબમાં બદલાયા છે. ફરી પ્રયાસ કરો."],
    "Lyrics shown": ["बोल दिख रहे हैं", "બોલ દેખાય છે"],
    "Lyrics hidden": ["बोल छिपे", "બોલ છુપાયા"],
    "No lyrics saved for this video yet.": ["इस वीडियो के लिए अभी बोल सेव नहीं हैं.", "આ વીડિયો માટે હજુ બોલ સેવ નથી."],
@@ -28308,7 +28309,16 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         return;
       }
       renderLyrics();
-      toastUndo(T("Lyrics cleared"), function () { if (curId === id) { b.value = old; lyricsShown = id; lyricsFlush(); renderLyrics(); } else { lyrics[id] = old; lyricsSave(); } });
+      toastUndo(T("Lyrics cleared"), function () {
+        /* Round 10419: the undo put the cleared words back over whatever the store held - measured: Clear lyrics, another tab
+           writes new words for the same video, Undo, and the other tab's words are gone from the store with nothing said. It
+           restores only when the store still has nothing for that video, and says so in the app's own words when it does. */
+        var live1019 = null;
+        try { live1019 = JSON.parse(localStorage.getItem(LYR_KEY) || "null"); } catch (e1019) {}
+        var held1019 = live1019 && typeof live1019[id] === "string" ? live1019[id].trim() : "";
+        if (held1019) { toast(T("These lyrics changed in another tab. Try again.")); return; }
+        if (curId === id) { b.value = old; lyricsShown = id; lyricsFlush(); renderLyrics(); } else { lyrics[id] = old; lyricsSave(); }
+      });
     });
     if (window.MutationObserver && controls) new MutationObserver(function () { lyricsPaintOv(); }).observe(controls, { attributes: true, attributeFilter: ["hidden"] });
   })();
