@@ -15,7 +15,19 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const FILES = ['index.html', ...fs.readdirSync(ROOT).filter((f) => /^app-[0-9]\.[0-9a-f]+\.js$/.test(f))];
+// Round 10805 (worker 17): the scan reads the bundles index.html names, not every app-*.js in the tree. A bundle left
+// behind by a rename is not part of the page, and counting its statements reported a tree the app never loads - 31 sites
+// where the page has 16. The list below is the page's own, and the assertion under it fails if that ever drifts.
+function namedBundles(root) {
+  const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  return [...new Set(page.match(/app-[0-9]\.[0-9a-f]+\.js/g) || [])];
+}
+const FILES = ['index.html', ...namedBundles(ROOT)];
+  // Round 10805: the scan reads the bundles the page names, not the directory. This reads the source because the rule it
+  // guards is where the file list comes from; a leftover bundle in the tree then cannot inflate what this test reports.
+  assert.ok(!/readdirSync\(ROOT\)\.filter\(\(f\) => \/\^app-/.test(fs.readFileSync(__filename, 'utf8')),
+    'the scan reads the bundles the page names, not the directory');
+
 const NAME_EXPR = /\.title\b|\.name\b|customName|hostOf|it\.url|\bnm\d{3,}\b/;
 const SEPARATOR = /['"][^'"]*[-·][^'"]*['"]/;
 

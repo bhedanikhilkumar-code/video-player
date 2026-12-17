@@ -68,8 +68,20 @@ const EXEMPT = [
 // up to 400 characters with no ; or brace in it, the property, whitespace, =, then up to 400 characters with no ; and
 // the ; that ends the statement. A probe compared the two scans over the whole tree - 5073 statements across six files -
 // and found them identical, so this is a faster reading of the same rule, not a looser one.
+// Round 10805 (worker 17): the scan reads the bundles index.html names, not every app-*.js in the tree. A bundle left
+// behind by a rename is not part of the page, and counting its statements reported a tree the app never loads - 31 sites
+// where the page has 16. The list below is the page's own, and the assertion under it fails if that ever drifts.
+function namedBundles(root) {
+  const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  return [...new Set(page.match(/app-[0-9]\.[0-9a-f]+\.js/g) || [])];
+}
 function sites() {
-  const files = ['index.html', ...fs.readdirSync(ROOT).filter((f) => /^app-[0-9]\.[0-9a-f]+\.js$/.test(f))];
+  const files = ['index.html', ...namedBundles(ROOT)];
+  // Round 10805: the scan reads the bundles the page names, not the directory. This reads the source because the rule it
+  // guards is where the file list comes from; a leftover bundle in the tree then cannot inflate what this test reports.
+  assert.ok(!/readdirSync\(ROOT\)\.filter\(\(f\) => \/\^app-/.test(fs.readFileSync(__filename, 'utf8')),
+    'the scan reads the bundles the page names, not the directory');
+
   const found = [];
   for (const f of files) {
     const s = fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -126,7 +138,7 @@ assert.deepEqual(missing, [], 'every inventory entry is still a site in the tree
 for (const [cls, list] of [['ROW', ROW], ['SENTENCE', SENTENCE], ['FIXED', FIXED], ['EXEMPT', EXEMPT]]) {
   for (const e of list) assert.ok(e[2] && e[2].length > 10, cls + ' entry carries a reason: ' + e[1]);
 }
-const tree = ['index.html', ...fs.readdirSync(ROOT).filter((f) => /^app-[0-9]\.[0-9a-f]+\.js$/.test(f))]
+const tree = ['index.html', ...namedBundles(ROOT)]
   .map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
 for (const [, marker, why] of FIXED) assert.ok(tree.includes(marker), 'still split: ' + why);
 
