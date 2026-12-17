@@ -1018,3 +1018,38 @@ wait, stop-and-save) in both cases above. It passes on the base because the prom
 the refusal sentence removed from the failure path it goes red at "the refusal is said", which is the proof that the guard
 can fail; the bundle was restored byte-identically (sha256
 d3ad1aea0f7a89c8530f70523d8caf91854587b747f333d17b7d89bab1472ac1).
+
+## The save-path seam, closed - ten writers, three fixed, seven clean
+
+The seam asked three questions of every writer in this lane: does the person hear it when the device refuses, is their text
+kept, and does the app avoid claiming a save that did not happen. Every writer below was measured with its own store
+refusing every write, not read off the code.
+
+Fixed in this seam: tags (10067 - nothing at the card's own line and the typed tag cleared), photo notes (10068 - the
+refused capture was deleted and the photo already saved looked gone), playlists (10069 - the unsaved playlist stayed listed
+with no word).
+
+Clean, measured: notes and lyrics (their own status line, text kept), moments (the app-wide sentence, nothing added), the
+library store (a refused favourite does not flip the star, "Could not save. Device storage may be full."), recall cards
+("Not saved. Your text is still here.", both boxes kept), the scratch pad (text kept, the app-wide sentence), and voice
+notes (10073 - the refusal is said and the memo already saved stays, because vnSave puts the store's copy back).
+
+Two things this seam taught that outlive it. A writer that only ever speaks through the app-wide sentence is the one that
+fails, because the person is looking at the card, not the toast. And a refused write that deletes the entry leaves the card
+claiming a deletion that did not happen - the same shape round 9815 fixed on the note box, met again on photo notes and
+playlists.
+
+Not measurable here, said rather than implied: the practice loop's per-file memory, because setting A and B writes no store
+at all (10072 settled that and corrected the comment), and anything that needs a real network rather than the harness's
+local file.
+
+## New seam: undo - every Undo puts back what it took, and says so
+
+The same stores, one step later. The bundle carries 225 `toastUndo(` call sites, and each one promises the same thing: the
+thing you just removed comes back if you tap Undo. The questions for each are the ones the save-path seam asked, turned
+around: does the Undo write what it claims to restore (and what happens when that write is refused), does it restore the
+same rows in the same order, and does it say when it could not. Two rounds of this lane already live here - 9911's ordered
+undo and 9912's row undo - so the shape is partly known and the count is not.
+
+Shape first, as before: round 10075 counts this lane's undo paths per store - notes, moments, tags, photo notes, voice notes,
+playlists, loops - and says for each whether the undo reads its own write. The rounds after take one group each.
