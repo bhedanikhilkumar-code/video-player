@@ -783,3 +783,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11360 | w15 | 2026-12-18 | Round 11360 (w15): round 10910's guard reads the note while its own word is in the box |
 | 11602 | w4 | 2026-12-18 | Round 11602 (w4): a claim from another box is not yours |
 | 11603 | w4 | 2026-12-18 | Round 11603 (w4): only a contended round takes the lock |
+| 11022 | round11022-every-chip-names-what-the-cap-dropped | 2026-12-18 | A pin: every per-channel chip names what the 30-cap dropped |
