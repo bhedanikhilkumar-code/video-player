@@ -3506,3 +3506,23 @@ reported it as a missing hover state, once because the library section was colla
 the chips sat at document y 28210 in a 11358px document) and once because a sticky `featBand` covered the chip's centre at
 that scroll offset. The test opens the library the way a person does, lands each control in the middle of the viewport, and
 refuses to speak about a control it could not touch.
+
+## Round 10273 (w5, toast ordering): five notes at once, and the queue that holds them
+
+The toast is one element and one queue. Five notes fired in one task (Probe Alpha, Bravo, Charlie, Delta, Echo, 1.2s each),
+reading the element every 400ms:
+
+| order seen | line |
+| --- | --- |
+| 1 | "Probe Alpha" |
+| 2 | "Probe Charlie - 1 earlier update skipped" |
+| 3 | "Probe Delta" |
+| 4 | "Probe Echo" |
+
+So one note is dropped rather than queued behind the others, the following line counts it, and the notes after it keep the
+order they were raised in. Bravo never appears on its own. That is the rule this round pins: a queue that showed all five
+would make a person wait, and one that showed only Alpha and Echo would lose three without a word.
+
+No defect found. Worth noting the app's own Low-end-mode note arrived after the five, and a test that reads the element
+without filtering for its own prefix would call that a failure - the guard filters to `Probe ` lines for exactly that
+reason.
