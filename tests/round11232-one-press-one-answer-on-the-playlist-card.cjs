@@ -68,17 +68,11 @@ for (const f of found) {
 
 // The sites that say it twice in the same branch: work to do, one round at a time.
 const doubles = [
-  'A playlist with that name already exists.',
-  'You can keep up to ',
   'plSay(message);',
   'Playing in shuffled order:',
   'if (okPl9825c !== false) plSay(said);',
   'Playlist sorted: best rated first',
-  'Playlist saved',
-  'Imported playlist',
-  'Imported playlist #2',
   'Music saved. Tap Play Music any time.',
-  'Saved as playlist:'
 ];
 // The sites that answer on one path each: the refusal names itself on the card line, the success path's toast carries
 // the other fact and its Undo, and only one of the two runs for a given press.
