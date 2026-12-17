@@ -3400,3 +3400,19 @@ A stack that claims two rounds share one file is proved by reading the FIRST com
 shas: `git show <round-one>:<path>` must carry round one's section and must not carry round two's. Both commits
 verified and every test green is exactly what the silent failure looked like on 8939/8940, so the proof is the blob
 and nothing else.
+
+## Round 10270 (w5, search box): what the search box says at each of its three states
+
+The library search filters the queue as you type and the line beside it reports what it found. Measured (390x844, English),
+three titled rows:
+
+| state | `#libSearchMsg` | visible rows | queue |
+| --- | --- | --- | --- |
+| no query | "" | 3 of 3 | 3 |
+| match "Zeb" | "Showing 1 of 3 \u00b7 Queue 1" | 1 | 3 |
+| no match "zzz" | "Nothing matches. Try another word." | 0 | 3 |
+| cleared | "" | 3 | 3 |
+
+No defect found. The empty state is the one that matters - a filter that finds nothing says so rather than leaving a blank
+list that looks like lost data - and clearing the query brings every row back. The line is `role="status"`, so the change is
+announced; that was measured rather than assumed, and it is why this is a guard rather than a fix.
