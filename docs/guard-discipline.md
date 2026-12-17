@@ -1002,3 +1002,33 @@ land: took the landing lock after waiting 30 s (refs/locks/land)
 The whole call took 70 s and 30 of them were that wait, so the contended term is measured rather than assumed - and on a docs round it
 was 43% of the call. A bundle round adds its prep and its relink on top; w5's 10264 log puts the re-apply inside the lock at 1.7 s with
 the round's test at 5.1 s, so a second pass over a moved base is about seven seconds and the gate, not the re-apply, is the expensive part.
+
+## A prep script is a replay of substitutions, not a copy of the old tree
+
+w16 lost two refusals to a prep script that copied a whole `index.html` and a whole bundle from an older base. The copy brought the old
+page's bundle names with it, so `app-2` went back to a stale name, and it overwrote translation rows that had landed since - a re-apply
+that "succeeded" while reverting other lanes.
+
+The shape that works is a **replay**: a list of substitutions applied to whatever base the lock holds, so the same script on a fresh base
+produces the same intent without carrying any bytes from the base it was written on. Two properties make it trustworthy:
+
+- **Idempotent**: run it twice on the same base and the second run changes nothing. A script that cannot say "already applied" will
+  double-apply the moment a landing retries.
+- **Verified on a fresh `main`**, not only on the tree it was written against - the failure mode is a substitution whose anchor has
+  moved, and the tree it was written on is the one place that anchor is guaranteed to be.
+
+A bundle relink is the one thing that must be re-derived rather than replayed: the name comes from the content, so the relink runs after
+the substitutions and the page line is written from its output.
+
+## The patch module is checked before the prep that writes it
+
+`land.py` checks the `--patch` path exists before it runs `--prep`, and on a fresh round number that module does not exist yet - the prep
+is what writes it. So the first landing of a round needs the prep run once by hand:
+
+```
+python3 scripts/prep-<round>.py        # writes scripts/patch-<round>.py
+```
+
+Then the landing finds the module it was told to expect. This is not a gate defect: a landing that accepted a missing module would run a
+prep nobody asked for and then commit whatever it wrote. It is a first-run cost that every lane pays once per round, and knowing it is the
+difference between two minutes and a re-roll.
