@@ -839,3 +839,29 @@ others are held to.
 Shape first, before any fix: the bundle has 139 `localStorage.setItem(` call sites, and the count that matters is how many
 of the lane's writers answer all three questions. Round 10066 counts them per store - write site, what it says on failure,
 whether the typed text survives, whether a confirmation is still shown - and the rounds after it take one group each.
+
+## Round 10066 - the save path, counted: notes, lyrics and moments measured against the three questions
+
+The save-path seam asks three things of every writer: does the person hear it, is their text kept, and does the app avoid
+claiming the save happened. Three writers measured this round, on a device where every `vp-` write throws
+QuotaExceededError.
+
+Method first, because it decides what the numbers mean. The note and lyrics boxes are disabled until a video is loaded, and
+a local file does not give them one - only a queue row with a real video id does (`#noteBox.disabled` true after
+openSource, false after clicking a seeded queue row). A probe that dispatches `input` into the disabled box measures the
+probe, not the app: it shows "Saving..." forever, because the flush returns early with no note to save. Every number below
+comes from the enabled controls.
+
+| writer | hears it? | keeps the text? | claims success? |
+| --- | --- | --- | --- |
+| notes (`#noteBox` -> vp-notes.v1) | yes - "Not saved - export a backup before closing." in its own status line | yes, the text stays in the box | no |
+| lyrics (`#lyricsBox` -> vp-lyrics.v1) | yes - the same sentence in `#lyricsStatus` | yes | no |
+| moments (`#markAddBtn` -> vp-marks.v1) | yes, but only through the app-wide sentence "Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup." | nothing is added, so nothing is lost | no |
+
+So: three writers measured, none fails any of the three questions, and the two that own a status line say it in that line
+rather than only in a toast. The app-wide sentence is the floor every writer already sits on; the question for the rest is
+whether they say it where the person is looking.
+
+Not measured this round, named rather than implied: photo notes and voice notes (both need media the harness cannot
+produce without a file input path I have not driven), tags, practice loops per video, playlist rows, and the library store
+itself. Each is a writer in this lane and each gets the same three questions in the rounds that follow.
