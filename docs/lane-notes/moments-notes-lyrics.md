@@ -1751,3 +1751,26 @@ and a refusal still says "Not saved - export a backup before closing." No new wo
 
 Red first: on the bundle without this round the guard fails at "the card says the note was cleared", reading "Note saved" over
 an empty store. With it the store is still empty and the line says "Note cleared".
+
+## Round 11328 - the Shift moments undo restores by name, and says so when it cannot
+
+11318's rule (a list overwrites, a row joins) applied to the last undo-toast in the moments card, the Shift all moments one.
+
+Measured with two moments on the open video: "Moments +5s" moves them to 0:10 and 0:45 and offers Undo. Another tab saves a
+third moment, this tab shows it, and pressing Undo leaves both times exactly where they were - while the toast says "Moments
+back in place". The undo restored by position and returned early, without a word, when the list had grown; the person is told
+the moments are back and they are not.
+
+The fix matches each moment by its name instead of by its place, restores the ones still there, and leaves anything another
+tab added alone. When none of the moved moments are left to restore it says the app's sentence for this situation - "These
+moments changed in another tab. Try again.", the practice-loop editor's shape with this card's own word for moments - rather
+than claiming a restore that did not happen.
+
+Red first: on the bundle without this round the guard fails at "the undo put the shifted moments back", reading times 0:10 and
+0:45. With the name match both times are back, the other tab's moment is untouched, and the toast is true.
+
+Second half, from the same round: the sentence has to match the set it could reach. When another tab has removed one of the
+moved moments, the undo restores the ones still there, never resurrects the removed one, and says "These moments changed in
+another tab. Try again." rather than "Moments back in place" - the latter is false about the set even when every time it could
+reach is back. The guard reads both cases: with an added moment the toast is "back in place" and the added moment is untouched,
+and with a removed moment the toast is the sentence and the removed moment stays gone.

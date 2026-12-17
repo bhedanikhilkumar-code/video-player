@@ -26748,6 +26748,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     "Moments moved 5s earlier": ["\u092a\u0932 5 \u0938\u0947\u0915\u0902\u0921 \u092a\u0939\u0932\u0947 \u0939\u0941\u090f", "\u0a95\u0acd\u0ab7\u0aa3\u0acb 5 \u0ab8\u0ac7\u0a95\u0aa8\u0acd\u0aa1 \u0ab5\u0ab9\u0ac7\u0ab2\u0ac0 \u0aa5\u0a88"],
     "Moments moved 5s later": ["\u092a\u0932 5 \u0938\u0947\u0915\u0902\u0921 \u092c\u093e\u0926 \u0939\u0941\u090f", "\u0a95\u0acd\u0ab7\u0aa3\u0acb 5 \u0ab8\u0ac7\u0a95\u0aa8\u0acd\u0aa1 \u0aae\u0acb\u0aa1\u0ac0 \u0aa5\u0a88"],
     "Moments back in place": ["\u092a\u0932 \u0905\u092a\u0928\u0940 \u091c\u0917\u0939 \u0932\u094c\u091f\u0947", "\u0a95\u0acd\u0ab7\u0aa3\u0acb \u0aaa\u0acb\u0aa4\u0abe\u0aa8\u0ac0 \u0a9c\u0a97\u0acd\u0aaf\u0abe\u0a8f \u0aaa\u0abe\u0a9b\u0ac0 \u0a86\u0ab5\u0ac0"],
+    "These moments changed in another tab. Try again.": ["ये पल दूसरे टैब में बदल गए. फिर कोशिश करें.", "આ ક્ષણો બીજા ટૅબમાં બદલાયા છે. ફરી પ્રયાસ કરો."],
     "Cannot move earlier: the first moment is within 5s of the start.": ["\u092a\u0939\u0932\u0947 \u0928\u0939\u0940\u0902 \u0915\u0930 \u0938\u0915\u0924\u0947: \u092a\u0939\u0932\u093e \u092a\u0932 \u0936\u0941\u0930\u0941\u0906\u0924 \u0915\u0947 5 \u0938\u0947\u0915\u0902\u0921 \u0915\u0947 \u092d\u0940\u0924\u0930 \u0939\u0948.", "\u0ab5\u0ab9\u0ac7\u0ab2\u0ac0 \u0aa8 \u0aa5\u0a88 \u0ab6\u0a95\u0ac7: \u0aaa\u0ab9\u0ac7\u0ab2\u0ac0 \u0a95\u0acd\u0ab7\u0aa3 \u0ab6\u0ab0\u0ac2\u0a86\u0aa4\u0aa8\u0abe 5 \u0ab8\u0ac7\u0a95\u0aa8\u0acd\u0aa1\u0aae\u0abe\u0a82 \u0a9b\u0ac7."],
     "Cannot move later: the last moment would pass the end of the video.": ["\u092c\u093e\u0926 \u092e\u0947\u0902 \u0928\u0939\u0940\u0902 \u0915\u0930 \u0938\u0915\u0924\u0947: \u0906\u0916\u093c\u093f\u0930\u0940 \u092a\u0932 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u0947 \u0905\u0902\u0924 \u0938\u0947 \u0906\u0917\u0947 \u091a\u0932\u093e \u091c\u093e\u090f\u0917\u093e.", "\u0aae\u0acb\u0aa1\u0ac0 \u0aa8 \u0aa5\u0a88 \u0ab6\u0a95\u0ac7: \u0a9b\u0ac7\u0ab2\u0acd\u0ab2\u0ac0 \u0a95\u0acd\u0ab7\u0aa3 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0abe \u0a85\u0a82\u0aa4\u0aa5\u0ac0 \u0a86\u0a97\u0ab3 \u0a9c\u0ab6\u0ac7."],
     "Shift all moments by 5 seconds": ["\u0938\u092d\u0940 \u092a\u0932 5 \u0938\u0947\u0915\u0902\u0921 \u0916\u093f\u0938\u0915\u093e\u090f\u0902", "\u0aac\u0aa7\u0ac0 \u0a95\u0acd\u0ab7\u0aa3\u0acb 5 \u0ab8\u0ac7\u0a95\u0aa8\u0acd\u0aa1 \u0a96\u0ab8\u0ac7\u0aa1\u0acb"]
@@ -26765,15 +26766,26 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     function shift(d) {
       var vid = curId, arr = vid && marks[vid];
       if (!arr || !arr.length) { window.toastFail9064(T("No moments to clear for this video.")); return; }
-      var snap = arr.map(function (m) { return m.t; });
-      var lo = Math.min.apply(null, snap), hi = Math.max.apply(null, snap);
+      var snap = arr.map(function (m) { return { t: m.t, name: m.name }; });
+      var snapTimes = snap.map(function (x) { return x.t; });
+      var lo = Math.min.apply(null, snapTimes), hi = Math.max.apply(null, snapTimes);
       if (d < 0 && lo + d < 0) { window.toastFail9064(T("Cannot move earlier: the first moment is within 5s of the start.")); return; }
       if (d > 0 && duration > 0 && hi + d > Math.floor(duration)) { window.toastFail9064(T("Cannot move later: the last moment would pass the end of the video.")); return; }
       arr.forEach(function (m) { m.t = m.t + d; });
       marksSave(); renderMarks();
       toastUndo(T(d < 0 ? "Moments moved 5s earlier" : "Moments moved 5s later"), function () {
-        var a = marks[vid]; if (!a || a.length !== snap.length) return;
-        a.forEach(function (m, i) { m.t = snap[i]; }); marksSave(); if (curId === vid) renderMarks();
+        /* Round 11328: the undo restored by position and gave up silently when the list had changed - measured: shift, another
+           tab adds a moment, Undo, and the moments stayed moved while the toast said "Moments back in place". It matches each
+           moment by its name now, leaves anything another tab added alone, and says the app's sentence when it restored none. */
+        var a1019 = marks[vid] || [];
+        var done1019 = 0;
+        snap.forEach(function (s1019) {
+          var m1019 = null;
+          for (var i1019 = 0; i1019 < a1019.length; i1019++) { if (a1019[i1019].name === s1019.name) { m1019 = a1019[i1019]; break; } }
+          if (m1019) { m1019.t = s1019.t; done1019++; }
+        });
+        marksSave(); if (curId === vid) renderMarks();
+        if (done1019 < snap.length) { window.libWriteRefused8851 = true; toast(T("These moments changed in another tab. Try again.")); return; }
       }, T("Moments back in place"));
     }
     bb.addEventListener("click", function () { shift(-5); });
