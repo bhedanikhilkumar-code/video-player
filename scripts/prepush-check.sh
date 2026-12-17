@@ -8,6 +8,9 @@
 #   --repo DIR        work tree to check (default: the current directory)
 #   --base SHA        the commit the patch was applied on; fails if origin/main is no longer that commit
 #   --base-file FILE  the same, with the sha recorded in a file (one line)
+#   --ref SHA|REF     compare the working tree against this commit instead of origin/main. For gating a tree prepared on a base
+#                     main has since moved past: the comparison is then against the base the tree was built from, which is the
+#                     only base whose files it actually has. A moved main is reported, not refused.
 #   --with-load       also load the page in a browser (tests/round8513-inline-scripts-parse.browser.cjs) and prove the
 #                     offline shell (tests/round9156-the-offline-shell-carries-the-app-script.browser.cjs): the worker
 #                     installs against the document this repo serves, saves every app script the page names, and the
@@ -132,6 +135,7 @@ while [ $# -gt 0 ]; do
     --repo) [ $# -ge 2 ] || badarg "--repo needs a directory"; REPO=$2; shift 2 ;;
     --base) [ $# -ge 2 ] || badarg "--base needs a sha"; BASE=$2; shift 2 ;;
     --base-file) [ $# -ge 2 ] || badarg "--base-file needs a path"; BASEFILE=$2; shift 2 ;;
+    --ref) [ $# -ge 2 ] || badarg "--ref needs a sha or a ref"; REF=$2; REFGIVEN=1; shift 2 ;;
     --with-load) WITH_LOAD=1; shift ;;
     -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
     --commit) shift; COMMIT=$(printf '%s' "${1:-}" | tr -d '[:space:]'); shift ;;
@@ -150,6 +154,11 @@ git rev-parse --git-dir >/dev/null 2>&1 || no "not a git work tree: $REPO"
 git rev-parse --verify -q origin/main >/dev/null 2>&1 || no "no origin/main in $REPO - fetch it first"
 CUR=$(git rev-parse origin/main)
 HEAD=$(git rev-parse HEAD)
+# Round 8580: the ref the working tree is compared to. origin/main unless the caller names the base the tree was built from.
+REF=${REF:-origin/main}
+REFGIVEN=${REFGIVEN:-}
+REFSHA=$(git rev-parse --verify -q "$REF^{commit}" 2>/dev/null) || no "the --ref given ($REF) is not a commit in $REPO"
+REFLABEL=$REF
 
 if [ -n "$BASEFILE" ]; then
   [ -s "$BASEFILE" ] || no "base file missing or empty: $BASEFILE"
@@ -160,10 +169,22 @@ if [ -n "$BASE" ]; then
   if [ ${#REC} -lt 7 ]; then
     no "the base given is '$REC' - give at least 7 characters of the sha, or the whole one"
   fi
-  case "$CUR" in
-    "$REC"*) say "ok base: patched on $REC, and origin/main $CUR is that commit" ;;
-    *) no "main moved since the patch was applied: patched on $REC, origin/main is $CUR - reset and re-apply" ;;
-  esac
+  if [ -n "$REFGIVEN" ]; then
+    # Round 8580, from main through w2's diagnosis. The gate compares the working tree to a ref, and the ref was always
+    # origin/main. A lane that prepared its tree for 45 s and lost the race was then told its tree removed another lane's
+    # bundle - a removal it never authored, because the comparison was against a main its tree never had. With --ref the
+    # comparison is against the base the tree was built from, and a moved main is reported as the fact it is.
+    [ "$(git rev-parse --verify -q "$REF^{commit}" 2>/dev/null)" = "$REC" ] || no "the --ref given ($REF) is not the base the patch was applied on ($REC)"
+    case "$CUR" in
+      "$REC"*) say "ok base: patched on $REC, and origin/main $CUR is that commit" ;;
+      *) say "ok base: gating against $REF ($REC), the base this tree was built from; origin/main is now $CUR" ;;
+    esac
+  else
+    case "$CUR" in
+      "$REC"*) say "ok base: patched on $REC, and origin/main $CUR is that commit" ;;
+      *) no "main moved since the patch was applied: patched on $REC, origin/main is $CUR - reset and re-apply" ;;
+    esac
+  fi
 fi
 
 # 1b. the tree has to be the commit. The gate inspects the working tree, so a file the run depends on that was never
@@ -220,8 +241,8 @@ fi
 say "OK - identity: this landing commits as <$EXPECT_EMAIL>"
 
 {
-  git diff --name-only origin/main
-  if [ "$HEAD" != "$CUR" ]; then git diff --name-only origin/main...HEAD; fi
+  git diff --name-only "$REFSHA"
+  if [ "$HEAD" != "$REFSHA" ]; then git diff --name-only "$REFSHA"...HEAD; fi
   git ls-files --others --exclude-standard
 } | sed '/^$/d' | sort -u > "$TMPD/changed.all"
 drop_node_modules < "$TMPD/changed.all" > "$TMPD/changed"
@@ -230,7 +251,7 @@ KEEPN=$(wc -l < "$TMPD/changed" | tr -d ' ')
 if [ "$ALLN" -ne "$KEEPN" ]; then
   say "ignored $((ALLN - KEEPN)) path(s) under node_modules"
 fi
-[ -s "$TMPD/changed" ] || no "nothing changed against origin/main in the working tree or this branch"
+[ -s "$TMPD/changed" ] || no "nothing changed against $REFLABEL in the working tree or this branch"
 # 8. relinked  every app bundle is named by the hash of its own content and pointed at by index.html. The worker serves
 # app-*.js cache-first under the name in the URL, so an edit without a rename keeps the old name and a returning visitor
 # keeps the older bytes: the fix ships and never reaches them. The check itself is scripts/check-bundles.sh, and it has
@@ -279,13 +300,13 @@ if [ "$WITH_LOAD" -eq 0 ]; then
   fi
 fi
 if [ "$HEAD" != "$CUR" ]; then
-  say "note: the worktree is at $HEAD and origin/main is $CUR - the changed set is the difference, not this lane's commits alone"
+  say "note: the worktree is at $HEAD and $REFLABEL is $REFSHA - the changed set is the difference, not this lane's commits alone"
 fi
-say "files changed against origin/main:"
+say "files changed against $REFLABEL:"
 while IFS= read -r f; do
-  if git cat-file -e "origin/main:$f" 2>/dev/null; then
-    ns=$(git diff --numstat origin/main -- "$f" | head -1)
-    if [ -z "$ns" ]; then ns=$(git diff --numstat origin/main...HEAD -- "$f" 2>/dev/null | head -1); fi
+  if git cat-file -e "$REFSHA:$f" 2>/dev/null; then
+    ns=$(git diff --numstat "$REFSHA" -- "$f" | head -1)
+    if [ -z "$ns" ]; then ns=$(git diff --numstat "$REFSHA"...HEAD -- "$f" 2>/dev/null | head -1); fi
     say "  $f  +$(printf '%s' "$ns" | cut -f1) -$(printf '%s' "$ns" | cut -f2)"
   else
     say "  $f  new file (untracked), $(wc -l < "$f" | tr -d ' ') lines"
@@ -330,7 +351,7 @@ delbad=0
 checked=0
 fileswith=0
 while IFS= read -r f; do
-  if ! git cat-file -e "origin/main:$f" 2>/dev/null; then
+  if ! git cat-file -e "$REFSHA:$f" 2>/dev/null; then
     continue
   fi
   # a file the patch declared a hash pair for: both hashes have to hold, or it is checked line by line as before
@@ -341,7 +362,7 @@ while IFS= read -r f; do
     if [ -n "$want" ]; then
       wantbase=$(printf '%s' "$want" | awk '{print $1}')
       wantwork=$(printf '%s' "$want" | awk '{print $2}')
-      gotbase=$(git cat-file blob "origin/main:$f" 2>/dev/null | sha256sum | awk '{print $1}')
+      gotbase=$(git cat-file blob "$REFSHA:$f" 2>/dev/null | sha256sum | awk '{print $1}')
       gotwork=$(sha256sum "$f" 2>/dev/null | awk '{print $1}')
       # A file the patch removes entirely: the base hash must hold and the file must really be gone from the tree.
       # Round 9369 (worker 3): a 2 MB file was deleted with its hash pair verified and the landing was still refused,
@@ -354,7 +375,7 @@ while IFS= read -r f; do
           checked=$((checked+1))
           continue
         fi
-        echo "  the deletion of $f is not authorised: the patch declares it started at ${wantbase%"${wantbase#????????}"} and origin/main has it at ${gotbase%"${gotbase#????????}"}" >&2
+        echo "  the deletion of $f is not authorised: the patch declares it started at ${wantbase%"${wantbase#????????}"} and $REFLABEL has it at ${gotbase%"${gotbase#????????}"}" >&2
         delbad=$((delbad+1))
         continue
       fi
@@ -366,8 +387,8 @@ while IFS= read -r f; do
     fi
   fi
   {
-    git diff origin/main -- "$f"
-    if [ "$HEAD" != "$CUR" ]; then git diff origin/main...HEAD -- "$f"; fi
+    git diff "$REFSHA" -- "$f"
+    if [ "$HEAD" != "$REFSHA" ]; then git diff "$REFSHA"...HEAD -- "$f"; fi
   } | awk '/^--- (a\/|\/dev\/null)/ { next } /^-/ { print substr($0, 2) }' | sort -u > "$TMPD/removed.txt"
   : > "$TMPD/unauth.txt"
   while IFS= read -r line; do
