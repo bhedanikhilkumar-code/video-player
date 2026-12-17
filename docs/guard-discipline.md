@@ -544,6 +544,10 @@ refusal that only needs the old room is injected on the key itself (`Storage.pro
 the save path catches), with the real setItem restored for the happy path. Filling to full is the right instrument only for writes that
 grow.
 
+And a store the app reads conditionally needs the whole shape it asks for, not the part the test cares about: a `vp-stats.v1` whose
+`total` is not a number is ignored entirely (`sIn && typeof sIn.total === "number" && sIn.videos`), so a seed holding only `videos`
+reads as no stats at all and every surface that counts plays answers as if nothing had been watched.
+
 ## The canonical invocation, in the order the gates fire
 
 Five refusals reached one lane one at a time on 2026-12-17 - files, prep, tree at base, test among files, base hashes - and each cost a
