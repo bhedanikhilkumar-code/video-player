@@ -1465,3 +1465,39 @@ nothing, and the storage warning is said instead. The bundle was restored byte-i
 The count, the way the finders were counted: four blocks in this lane printed a count without asking the store, and all four
 are closed here. The two lyrics blocks shared one save that could not answer, which is why the fix touches the save as well as
 the four call sites.
+
+## Round 10412 - the moments finder stops listing a moment that was cleared
+
+The same defect round 10409 fixed in the lyrics finder, in its sibling: Find in all moments built its results only when the
+query changed, so a write underneath a standing query left the list pointing at moments that no longer exist.
+
+Measured: search "chorus" and the finder says "Showing 1 of 1" with the row "▶ vid one - 0:30 chorus"; press Clear all for that
+video, the store goes to `{}`, and the row and its count stayed exactly as they were. The card beside it said "No moments
+saved for this video yet." at the same moment, so the page contradicted itself in one view - the shape the seam keeps finding.
+
+The fix rebuilds the list whenever the moments list repaints, which is where a delete, a clear and a new moment all arrive, and
+only while a query is standing. `run()` moves no focus and no scroll - it rebuilds the result rows - so re-running it cannot
+interfere with typing, and the guard proves that rather than assuming it: the query box keeps its text, its focus and its caret
+across a rebuild triggered by adding a moment.
+
+Red first: on the base bundle the guard fails at "the finder stops listing the moment that was cleared", reading
+"▶ vid one - 0:30 chorus" after the store had gone to `{}`; with the fix it says "No moments match." and the row is gone. The
+bundle was restored byte-identically after the red run.
+
+## The family, counted
+
+Every surface in this app with a query box and a count or result line, found by grepping the page for its search and find ids
+rather than from memory, and each one driven with a write underneath a standing query:
+
+| surface | the store under it | does the result follow a write? |
+| --- | --- | --- |
+| Find in all notes (`#noteFindIn`) | `vp-notes.v1` | yes - measured at 10407, the result line changes with the write and the delete |
+| The lyrics finder (`#lyrFindQ`) | `vp-lyrics.v1` | no until 10409 - fixed, and the caret is guarded |
+| Find in all moments (`#markFindIn`) | `vp-marks.v1` | no until 10412 - fixed, and the query box is guarded |
+| The library search (`#libSearch`) | `vp-library.v1` | yes - removing the matching video turns "Showing 1 of 2" into "Nothing matches. Try another word." |
+| The recall card search (`#rcSearch261`) | `vp-recall.v1` | yes - deleting the matching card turns the count into "No cards yet." |
+| The FAQ search and the shortcut search | none, both are static text in the page | nothing to go stale |
+
+So the family is five finders over a store and two static searches, and the count is the closure: two of the five were broken
+(lyrics, moments), three were already right (notes, library, recall cards), and both static boxes cannot be wrong about a store
+they do not read.

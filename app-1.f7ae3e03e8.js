@@ -27364,6 +27364,13 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     }
     (window.__relang = window.__relang || []).push(mfLang);
     mfLang();
+    /* Round 10412: the results were only ever built when the query changed, so clearing a video's moments under a standing
+       query left the finder listing a moment that no longer exists - measured: search "chorus", "Showing 1 of 1", Clear all,
+       and the row and its count stayed. The same defect round 10409 fixed in the lyrics finder. The list is rebuilt whenever
+       the moments list repaints, which is where a delete, a clear and a new moment all arrive. */
+    if (typeof renderMarks === "function") renderMarks = (function (orig) {
+      return function () { var r = orig.apply(this, arguments); try { if (inp.value.trim()) run(); } catch (e) {} return r; };
+    })(renderMarks);
   })();
 
   // Saved moments library (round 378 new 1): the spot you marked - a wicket, a formula,
