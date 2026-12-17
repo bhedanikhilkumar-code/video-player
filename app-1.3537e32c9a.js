@@ -3627,9 +3627,12 @@
     /* Round 8918: this wrote the playing video's bare id into the link box every time a queued video started,
        so anything the person had typed or pasted was replaced the moment Add to queue began playing. Found by
        recording the box's setter and reading the stack: the writer is here, not the queue button's handler.
-       An empty box still shows the id, which is what this line was for. */
+       An empty box still shows the id, which is what this line was for.
+       Round 8965: 8918 stopped that write whenever the box already held text, and loadVideo learns what to play by
+       reading the box - so with a link typed in it, the queue's Next played the typed link instead of the row. The
+       row now travels as an argument, through both wrappers, and the box is no longer load-bearing for it. */
     if (!linkInput.value.trim()) linkInput.value = lib.queue[i].id;
-    loadVideo(null, null, i, true);
+    loadVideo(null, null, i, true, lib.queue[i].id);
   }
   // Round 465 fix 2: under Shuffle, "Play next" and "Queue as next" inserted the row
   // right after the playing one and toasted "Will play next", but the next playNext()
@@ -7995,12 +7998,14 @@
     if (typeof t === "number" && isFinite(t) && t >= 20) { rwExact = Math.round(t); var rb279 = (typeof window.__vpRewBack279 === "function") ? window.__vpRewBack279() : 10; return Math.max(0, Math.round(t) - rb279); }
     return t;
   }
-  function loadVideo(startSec, endSec, queueIndex, autoplay) {
+  function loadVideo(startSec, endSec, queueIndex, autoplay, queueId8965) {
     if (playbackCovered345()) return;
     if (typeof picCompareReset266 === "function" && typeof compare266 !== "undefined" && compare266) picCompareReset266();
     if (vidRepN !== 0) { vidRepN = 0; renderVidRep(); }
     if (typeof upnextCancel === "function") upnextCancel(true);
-    var id = parseVideoId(linkInput.value);
+    // Round 8965: a queue row is named by its caller, so a box holding someone's typed link cannot decide which row
+    // plays. Every other caller still sets the box first and keeps reading it here.
+    var id = queueId8965 || parseVideoId(linkInput.value);
     // Round 3265 fix: parseVideoIdOne refuses a bare all-lowercase 11-letter string as a
     // typed word, but library rows store bare ids and play them back through this same
     // box - a real video whose id is all lowercase (about 1 in 20,000; the watch?v= URL
@@ -20183,14 +20188,14 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   window.addEventListener("online", netState);
   netState();
   var baseLoadVideo = loadVideo;
-  loadVideo = function (startSec, endSec, queueIndex, autoplay) {
+  loadVideo = function (startSec, endSec, queueIndex, autoplay, queueId8965) {
     if (navigator.onLine === false) {
       linkError.hidden = true;
       playerError.textContent = T("You're offline. Playing videos needs internet - everything works again when you're back online.");
       playerError.hidden = false;
       return;
     }
-    return baseLoadVideo(startSec, endSec, queueIndex, autoplay);
+    return baseLoadVideo(startSec, endSec, queueIndex, autoplay, queueId8965);
   };
 
   // ---- Accessibility options (saved on this device) ----
@@ -63695,7 +63700,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       });
     }
     var baseLoad470 = loadVideo;
-    loadVideo = function (startSec, endSec, queueIndex, autoplay) {
+    loadVideo = function (startSec, endSec, queueIndex, autoplay, queueId8965) {
       if (navigator.onLine === false) {
         var id470 = parseVideoId(linkInput.value);
         if (id470) {
@@ -63705,7 +63710,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
           paintOff470();
         }
       }
-      return baseLoad470(startSec, endSec, queueIndex, autoplay);
+      return baseLoad470(startSec, endSec, queueIndex, autoplay, queueId8965);
     };
     window.addEventListener("online", function () { if (offRead().length) toast(T("Back online - saved links are waiting.")); paintOff470(); });
     window.addEventListener("offline", paintOff470);
