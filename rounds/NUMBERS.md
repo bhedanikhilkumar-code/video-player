@@ -726,3 +726,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10728 | w12 | 2026-12-18 | Round 10728 (w12): a rest with nothing playing still counts down |
 | 10283 | w5, single-switch | 2026-12-18 | Round 10283 (w5, single-switch): every chip the keyboard reaches shows a ring |
 | 11333 | w19 | 2026-12-18 | Round 11333 (w19): the Keep only picked undo keeps a row another tab queued |
+| 10284 | w5/10284-pointer-rest | 2026-12-18 | Round 10284 (w5, pointer rest): every chip answers the pointer |
+| 11338 | w4 | 2026-12-18 | Round 11338 (w4): the gap report runs with the lock back, so it never fetches under the lock |

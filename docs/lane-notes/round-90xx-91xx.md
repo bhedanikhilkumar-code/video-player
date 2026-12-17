@@ -3742,3 +3742,29 @@ storage cards and the Continue watching row.
 No defect found. The guard is `tests/round@N@-every-chip-the-keyboard-reaches-shows-a-ring.browser.cjs`: it asserts the walk
 reached every Tab, that it covered at least ten distinct controls, and that each one shows an outline of at least a pixel or
 a coloured shadow. A chip that took focus with nothing to show for it would fail it, and so would a walk that stalled.
+
+## Round 10284 (w5, pointer rest): every chip answers the pointer
+
+A chip that looks the same under the pointer as beside it is a chip a person has to press to find out about. The app's chips
+lift and tint on hover; this walks a spread of them across the library cards.
+
+Measured (390x844, English, one row in each of queue, favourites, Watch later and history, the library panel opened with
+`window.vpExpandSection` because it is collapsed at boot and this harness has no network):
+
+| reading | value |
+| --- | --- |
+| chips hovered | 15 |
+| chips that changed under the pointer | 15 |
+| chips the probe could not reach | 0 |
+
+The chips were `libExport`, `libCopyBackup`, `spoilerBtn`, `libNotesBtn`, `dimWatchedBtn481`, `sortLenQueueBtn`,
+`sortAzQueueBtn`, `mixQueueBtn`, `reverseQueueBtn`, `qDropLongBtn`, `queueToFavBtn`, `laterQueueBtn`, `histTrimBtn`,
+`favShufBtn`, `clearQueueBtn` - the tools row, the search row, and the queue, Watch later, history and favourites head rows.
+Each changed border, shadow, transform or colour.
+
+No defect found, and the two readings that look like defects and are not: a chip the probe cannot reach is a probe that is
+measuring empty space, so the guard scrolls each chip into view and proves it is the element under its own centre before it
+hovers, and it fails if fewer than twelve chips were reachable. Three earlier "missing hover" findings tonight were probes
+measuring space.
+
+The guard is `tests/round@N@-every-chip-answers-the-pointer.browser.cjs`.
