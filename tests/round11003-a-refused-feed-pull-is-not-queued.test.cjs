@@ -19,7 +19,15 @@ for (; i < html.length; i++) {
   else if (html[i] === '}') { depth--; if (depth === 0) { i++; break; } }
 }
 const body = html.slice(start, i);
-const code = 'function __pull(fi) {' + body + '\n  return false;\n}';
+const hStart = html.indexOf('  function feedPullRollback11004(');
+assert.ok(hStart > 0, 'the shared rollback helper is where this test expects it');
+let hi = html.indexOf('{', hStart), hd = 0;
+for (; hi < html.length; hi++) {
+  if (html[hi] === '{') hd++;
+  else if (html[hi] === '}') { hd--; if (hd === 0) { hi++; break; } }
+}
+const helper = html.slice(hStart, hi);
+const code = helper + '\nfunction __pull(fi) {' + body + '\n  return false;\n}';
 
 function pull(saveOk) {
   const said = [];
