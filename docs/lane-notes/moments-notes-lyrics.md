@@ -1712,3 +1712,27 @@ shape to look for is not "does this card offer Undo" but "does its undo write a 
 
 Measured, not remembered: the two that were right were probed in this round with the same three steps as the two that were
 broken, and the numbers above are what those runs printed.
+
+## Round 11353 - how a landing fits the wall tonight, written down for the next reader
+
+Four things cost this lane a landing attempt each tonight, and none of them is about the app. They are worth a paragraph because
+the next reader will meet all four in their first hour.
+
+A prep must not fetch. Every prep in this lane opened with `git fetch -q origin`; when a landing call re-applies a round inside
+the lock, that fetch moves the local `origin/main` past the tree the lock holds, and the in-lock gate then reads the tree as
+removing other lanes' commits. The prep takes its base from the local `origin/main` the landing call already fetched, resets to
+it, cleans and applies. Fetching belongs in the shell before the call, never inside it.
+
+A stack needs the whole window. `--stack --gate-only` then `--from-gate` does not work: the stack gate records the union of the
+rounds' files plus `rounds/NUMBERS.md`, and the finish call cannot name that list to match it. The direct `--stack` call - prep,
+gate, commit, merge in one call - is the path, and it needs the tip still for about forty seconds.
+
+A stack's patch module must declare `rounds/NUMBERS.md`. The stack commits that line, so a module that declares only the round's
+own files is refused with "the patch does not declare the base hash of rounds/NUMBERS.md". The hash has to be computed inside
+the prep, because the prep rewrites the module on every run.
+
+When the wall cuts a landing, the shell dies and the python child does not. A second attempt then races the first on the same
+branch name and log. After a cut, `pkill -f scripts/land.py`, then read the log for MERGED before trying again.
+
+None of this is a defect in the app, and all of it is a defect in how a lane lands - which is the same lesson round 10414 wrote
+down about a fix that did not travel: the rule has to live where the next reader meets it.
