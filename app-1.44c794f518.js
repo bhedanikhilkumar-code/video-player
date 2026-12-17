@@ -20315,14 +20315,20 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   function plPickRender() {
     if (!plPick) return;
     var keep = plPick.value;
+    /* Round 10179 (playlists lane): the picker remembered the chosen playlist as a position, so another tab saving a
+       playlist moved the choice without a word - measured, "hindi" chosen, the other tab added "news" above it, and the
+       select went on to say news while the person had chosen hindi. The name is what was chosen; the position is not. */
+    var keepName = "";
+    try { var kOpt = plPick.options[Number(keep)]; if (kOpt) keepName = kOpt.getAttribute("data-pl-name") || ""; } catch (e) {}
     plPick.textContent = "";
     if (!playlists.length) {
       var o0 = document.createElement("option"); o0.value = ""; o0.textContent = T("No saved playlists yet"); plPick.appendChild(o0);
       plPick.disabled = true;
     } else {
-      playlists.forEach(function (p, i) { var o = document.createElement("option"); o.value = String(i); o.textContent = p.name + " (" + p.items.length + ")"; plPick.appendChild(o); });
+      playlists.forEach(function (p, i) { var o = document.createElement("option"); o.value = String(i); o.textContent = p.name + " (" + p.items.length + ")"; o.setAttribute("data-pl-name", p.name); plPick.appendChild(o); });
       plPick.disabled = false;
-      if (keep !== "" && playlists[Number(keep)]) plPick.value = keep;
+      if (keepName) { for (var k = 0; k < playlists.length; k++) { if (playlists[k].name === keepName) { plPick.value = String(k); break; } } }
+      else if (keep !== "" && playlists[Number(keep)]) plPick.value = keep;
     }
     if (plAddCurBtn) plAddCurBtn.disabled = !playlists.length;
   }
