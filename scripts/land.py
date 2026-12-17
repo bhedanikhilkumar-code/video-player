@@ -3765,8 +3765,6 @@ def main():
         # before the watch, and before any verification that needs the network. The base is named with it, because a commit on its
         # own does not say what it was built on, and the command beside it is the proof a lane can run when this line is all it has.
         print(merge_line(args.base, sha, merge['sha'], pr.get('number'), stack_shas))
-        # Round 11321, from main and w13: the merged tip is the only place a row lost in the merge can be seen.
-        report_ledger_gaps(root)
         # Round 11226: the claim this landing took goes with the landing. It is cleared here, before the lock goes back,
         # because a claim that outlives its round is a number no other lane can ever use and nothing later in this call
         # would have noticed.
@@ -3774,6 +3772,10 @@ def main():
         # Round 8503: the lock exists to protect the commit and the merge. Once the merge is accepted the tree is no
         # longer contended by this lane, so the lock goes back before anything waits on the merged head.
         release_lock(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
+        # Round 11338 (w4), from main and w12: the fetch that reads the merged tip must not run while the lock is held. It
+        # moves the local origin/main past the tree the lock holds, and an in-lock gate then reads this lane's tree as
+        # removing another lane's commits. Here the lock is already back and the merged head is what the report wants.
+        report_ledger_gaps(root)
         if not args.no_watch:
             watch_pages(merge['sha'], tok)
     except urllib.error.HTTPError as e:
