@@ -1544,3 +1544,28 @@ handler and looped).
 Red first: on the bundle without this round, the test fails at "the finder stops claiming a match once Clear lyrics has emptied
 them: \"1 of 1 matches\"". With the wrapper it passes, and the other three writers were checked by reading the callers of
 `lyricsSave` rather than by remembering them.
+
+## Round 10417 - another tab's note does not replace the note being typed in this one
+
+Round 10415 asked this of the lyrics box: a store adopted from another tab has to reach the box, and it must not reach it
+while the person is typing there. The notes box has the first half and not the second. Its storage handler adopts the other
+tab's write and calls `renderNotes()`, which repaints the box unconditionally.
+
+Measured, with a video open and an empty note: another tab writes a note for that video and the box shows it, which is
+right. Then, with the box focused and "half typed here" in it, another tab writes again, and the box reads "from the other
+tab, second" - the words being typed are gone from the screen without a word.
+
+The fix is 10415's rule in the other card: the store is still adopted, and the box is repainted only when the person is not
+in it. While they are, the library repaints and the box keeps their words; the next save carries them, so the person who is
+typing is the newer truth.
+
+Red first: on the bundle without this round the guard fails at "another tab's write leaves the words being typed in this tab
+alone", reading "from the other tab, second". The idle half of the guard passes on both bundles, so the round fixes the
+clobber and does not break the adoption.
+
+The habit this round and 10416 both came from, written down so the next reader does not need the luck: when a fix lands in one
+card, ask who else does this before calling it closed. 10416 came from asking it of Clear lyrics after 10409 hooked the box's
+input; this round came from asking it of the notes box after 10415 taught the lyrics box to leave a person's typing alone. Both
+answers were defects, and neither was visible from the card that had just been fixed. The question is cheap - name the store,
+list every writer and every reader of it, and check each one against the sentence it shows - and it has now found a stale count,
+a clobbered sentence and two ways to lose what someone was typing.
