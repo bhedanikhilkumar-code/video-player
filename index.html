@@ -4081,6 +4081,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
     </section>
     <section id="backgroundHelp" class="listen-card" aria-labelledby="listenHeading">
       <div class="listen-top"><span class="listen-icon" aria-hidden="true">&#9835;</span><div><p class="listen-eyebrow">LISTENING HELP</p><h2 id="listenHeading">Want to listen with the screen off?</h2></div></div>
+      <div class="sec-body" id="backgroundHelp-body"><div class="sec-body-in">
       <p class="listen-intro" id="listenIntro">To listen here, keep the video visible: leave this app open and your screen on. This app asks your phone to stay awake; your phone and browser decide whether it does.</p>
       <p class="listen-limit"><strong>Screen-off YouTube playback isn't available in this app.</strong> You can keep watching here with the video visible, or use YouTube's own background-play feature with an eligible Premium membership.</p>
       <ol class="listen-steps">
@@ -4090,6 +4091,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       <div class="listen-current"><span class="hint">YOUR VIDEO</span><p id="backgroundVideo" aria-live="polite">No video selected yet. Load one above.</p></div>
       <div class="listen-actions"><a class="chip" href="#link">Choose a video</a></div>
       <details class="listen-trouble"><summary>Still stops when you lock your phone?</summary><p>In the YouTube app, check Settings &gt; Background &amp; Downloads &gt; Background Play. Make sure it is on and you're signed in to the right Premium account. Background play is not available in the Shorts player.</p><p><a href="https://support.google.com/youtube/answer/6308116" target="_blank" rel="noopener noreferrer">Read YouTube's official help &#8599;</a></p><p>Availability depends on YouTube, your membership and your device. This card is help only; it doesn't unlock background playback.</p></details>
+      </div></div>
     </section>
     <script>
     // Round 9399 (w2): the listening card's YOUR VIDEO line is written for YouTube links only, so with a file from the
@@ -4123,6 +4125,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
     </script>
     <section id="dl" aria-labelledby="dlHeading">
       <h2 id="dlHeading">Downloader (non-YouTube sites)</h2>
+      <div class="sec-body" id="dl-body"><div class="sec-body-in">
       <div class="input-row">
         <input id="dlUrl" type="text" inputmode="url" enterkeyhint="go" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://site.com/video-link" aria-label="Video link from another site">
       </div>
@@ -4163,16 +4166,20 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <ul class="lib-list" id="dlHist"></ul>
       </div>
       <details class="dl-more"><summary>About downloads</summary><p class="hint">The server is on a free plan, so the first request can take up to a minute. Some sites (such as Vimeo and Facebook) block free servers. Only download content you have the right to download.</p></details>
+      </div></div>
     </section>
 
     <section id="study261" aria-labelledby="studyHeading261">
       <h2 id="studyHeading261">Study workspace</h2>
+      <div class="sec-body" id="study261-body"><div class="sec-body-in">
       <p class="hint" id="studyHint261">Turn watching into practice. Your cards stay on this device; subtitle files stay in this tab.</p>
       <div id="studyAnchor261" hidden></div>
+      </div></div>
     </section>
 
     <section id="lp" aria-labelledby="lpHeading">
       <h2 id="lpHeading">Play a file with volume boost</h2>
+      <div class="sec-body" id="lp-body"><div class="sec-body-in">
       <input id="lpFile" type="file" multiple accept="video/*,audio/*" aria-label="Choose a video or audio file from your device" hidden>
       <input id="lpFolder" type="file" multiple webkitdirectory directory hidden>
       <div class="row" id="lpPickRow"><button class="chip" id="lpPickBtn" type="button">📁 Choose files</button><button class="chip" id="lpFolderBtn" type="button">📂 Choose a folder</button><span class="hint" id="lpPickName" role="status">No file chosen</span></div>
@@ -4251,10 +4258,12 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <p class="hint" id="lpBalHint">Move the sound towards the left or right ear - handy when one earphone sounds louder. Works on files you open here.</p>
       </div>
       <p class="hint" id="lpPipHint">This plays a file from your device, or the file you just downloaded. The YouTube player's volume cannot go above 100% (a YouTube limit). The PiP button appears where your browser allows it, and works for local files - for YouTube videos use the player's own controls (a site cannot detach YouTube's player).</p>
+      </div></div>
     </section>
 
     <section id="help" aria-labelledby="helpHeading">
       <h2 id="helpHeading">Help and FAQ</h2>
+      <div class="sec-body" id="help-body"><div class="sec-body-in">
       <div class="ctl-card wide" id="greetCard296" hidden>
         <h3 id="greetH296">Welcome back</h3>
         <p class="hint" id="greetLine296"></p>
@@ -4344,6 +4353,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         </div>
         <span class="hint" id="reportMsg" role="status"></span>
       </div>
+      </div></div>
     </section>
       <div id="upnextBar" class="upnext-bar" hidden>
         <img id="upnextImg" alt="" hidden>
@@ -4355,6 +4365,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
   <aside class="side" aria-label="Queue, favourites and recent videos">
     <section id="library" aria-labelledby="libHeading">
       <h2 id="libHeading">Your videos</h2>
+      <div class="sec-body" id="library-body"><div class="sec-body-in">
       <p class="error" id="libError" role="alert" hidden></p>
       <p class="hint" id="backupLead9499">A backup is one file with your queue, favourites, playlists and settings. Export backup saves it; Import backup brings it back.</p>
       <div class="row lib-tools">
@@ -4532,12 +4543,15 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       <p class="hint" id="statsTimeNote">Counts watch time while a video plays. On this device only.</p></div>
       <div class="goal-row" id="storRow"><p class="hint" id="storInfo" role="status"></p><button class="chip" id="storBtn" type="button">Refresh</button><button class="chip" id="storKeepBtn" type="button">Protect my data</button></div>
       <p class="hint" id="storKeepInfo" role="status" hidden></p>
+      </div></div>
     </section>
 
     <section id="about">
       <div class="note">
         <strong id="aboutNoteTitle">Good to know</strong>
+        <div class="sec-body" id="about-body"><div class="sec-body-in">
         <span id="aboutNoteText">Quality is a request - YouTube chooses the closest option based on your network. Volume in the official player goes up to 100% (YouTube's limit); raise your phone volume if you need it louder. This app adds no ads, banners, or pop-ups of its own. YouTube may still show its own ads inside videos; those are controlled by YouTube and cannot be turned off here.</span>
+        </div></div>
       </div>
       <div class="lib-head" style="margin-top:8px"><button class="chip" id="tellFriendBtn" type="button">Tell a friend</button></div>
     </section>
@@ -8550,14 +8564,30 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     var sec = document.getElementById(id); if (!sec) return;
     var keep = sec.querySelector(keepSel); if (!keep) return;
     keeps[id] = keep;
-    var body = document.createElement("div");
-    body.className = "sec-body"; body.id = id + "-body";
-    var inner = document.createElement("div");
-    inner.className = "sec-body-in";
-    body.appendChild(inner);
-    var n = keep.nextSibling;
-    while (n) { var nx = n.nextSibling; inner.appendChild(n); n = nx; }
-    keep.parentNode.insertBefore(body, keep.nextSibling);
+    // Round 11260 (w4): the wrapper is in the markup, so the shape the reader first sees is the settled shape and
+    // nothing moves when this runs. Adopt it when it is there; a section added later without one is still wrapped,
+    // which is why the old path stays.
+    var body = null, inner = null, found = sec.querySelector(".sec-body");
+    if (found) {
+      body = found;
+      inner = body.querySelector(".sec-body-in");
+      if (!inner) {
+        inner = document.createElement("div");
+        inner.className = "sec-body-in";
+        while (body.firstChild) inner.appendChild(body.firstChild);
+        body.appendChild(inner);
+      }
+      if (!body.id) body.id = id + "-body";
+    } else {
+      body = document.createElement("div");
+      body.className = "sec-body"; body.id = id + "-body";
+      inner = document.createElement("div");
+      inner.className = "sec-body-in";
+      body.appendChild(inner);
+      var n = keep.nextSibling;
+      while (n) { var nx = n.nextSibling; inner.appendChild(n); n = nx; }
+      keep.parentNode.insertBefore(body, keep.nextSibling);
+    }
     var btn = document.createElement("button");
     btn.type = "button"; btn.className = "sec-toggle";
     btn.setAttribute("aria-controls", body.id);
