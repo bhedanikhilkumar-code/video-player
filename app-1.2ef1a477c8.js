@@ -60794,7 +60794,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Archive - hide from Watch later, keep it saved": ["संग्रहित करें - बाद में देखें से हटाएं, सेव रखें", "સંગ્રહિત કરો - પછી જુઓ માંથી હટાવો, સાચવેલું રહે"],
     "Unarchive": ["वापस लाएं", "પાછું લાવો"],
     "Archived.": ["संग्रहित किया.", "સંગ્રહિત કર્યું."],
-    "Back in Watch later": ["बाद में देखें में वापस", "પછી જુઓ માં પાછું"],
+    "Could not bring it back - the browser refused the save, so it is still in the archive.": ["\u0935\u093e\u092a\u0938 \u0928\u0939\u0940\u0902 \u0932\u093e \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0928\u0947 \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u094b\u0928\u0947 \u0926\u0940, \u0907\u0938\u0932\u093f\u090f \u092f\u0939 \u0905\u092d\u0940 \u092d\u0940 \u0938\u0902\u0917\u094d\u0930\u0939 \u092e\u0947\u0902 \u0939\u0948.", "\u0aaa\u0abe\u0a9b\u0ac1\u0a82 \u0ab2\u0abe\u0ab5\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0\u0ac7 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ab5\u0abe \u0aa6\u0ac0\u0aa7\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82, \u0a8f\u0aa4\u0ab2\u0ac7 \u0aa4\u0ac7 \u0ab9\u0a9c\u0ac0 \u0aaa\u0aa3 \u0ab8\u0a82\u0a97\u0acd\u0ab0\u0ab9\u0aae\u0abe\u0a82 \u0a9b\u0ac7."],
+   "Back in Watch later": ["बाद में देखें में वापस", "પછી જુઓ માં પાછું"],
     "Watch later row brought back": ["बाद में देखें की पंक्ति वापस आई", "પછી જુઓ ની પંક્તિ પાછી આવી"],
     "Remove from the archive for good": ["संग्रह से हमेशा के लिए हटाएं", "સંગ્રહમાંથી કાયમ માટે કાઢો"],
     "Could not remove it - the browser refused the save, so it is still in the archive.": ["\u0939\u091f\u093e \u0928\u0939\u0940\u0902 \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0928\u0947 \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u094b\u0928\u0947 \u0926\u0940, \u0907\u0938\u0932\u093f\u090f \u092f\u0939 \u0905\u092d\u0940 \u092d\u0940 \u0938\u0902\u0917\u094d\u0930\u0939 \u092e\u0947\u0902 \u0939\u0948.", "\u0a95\u0abe\u0aa2\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0\u0ac7 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ab5\u0abe \u0aa8\u0aa5\u0ac0, \u0a8f\u0aa4\u0ab2\u0ac7 \u0aa4\u0ac7 \u0ab9\u0a9c\u0ac0 \u0aaa\u0aa3 \u0ab8\u0a82\u0a97\u0acd\u0ab0\u0ab9\u0aae\u0abe\u0a82 \u0a9b\u0ac7."],
@@ -60831,7 +60832,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     fillList(ul, archData388, T("Nothing archived yet. Tap 📥 on a Watch later row to park a video here."), T("Unarchive"), function (item) {
       var i = archIdx388(item.id); if (i < 0) return;
       if (findIn(lib.later, item.id) < 0 && lib.later.length >= 50) { window.toastFail9064(T("Watch later is full (50 videos). Remove one first.")); return; }
-      var it = archData388.splice(i, 1)[0]; delete it.archTs; var okArch7449a = saveArch388();
+      var it = archData388.splice(i, 1)[0]; var archTsWas11258 = it.archTs; delete it.archTs; var okArch7449a = saveArch388();
+      /* Round 11258: the row left the shelf in memory, the archive write was allowed to fail under it, and the video was
+         pushed into Watch later anyway - so the next load showed one parked video in two lists, and the person was told
+         nothing because "Back in Watch later" only fires when both writes succeed. A refused archive write puts the row
+         back with the timestamp it came in with, before anything touches Watch later. */
+      if (okArch7449a === false) {
+        it.archTs = archTsWas11258;
+        archData388.splice(Math.min(i, archData388.length), 0, it);
+        renderArch388(); paintArch388();
+        setTimeout(function () { try { window.toastFail9064(T("Could not bring it back - the browser refused the save, so it is still in the archive.")); } catch (eU11258) {} }, 1000);
+        return;
+      }
       if (findIn(lib.later, it.id) < 0) { lib.later.push(it); var okLib7443_3 = saveLib(); }
       renderLib(); renderArch388(); paintArch388();
       if (okLib7443_3 !== false && okArch7449a !== false) toast(T("Back in Watch later"));
