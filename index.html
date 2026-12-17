@@ -4358,11 +4358,13 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <button class="chip" id="libCopyBackup" type="button">Copy backup to clipboard</button>
         <button class="chip" id="libImport" type="button">Import backup</button><button class="chip" id="libUndoImport" type="button" hidden>Undo last import</button>
         <button class="chip" id="libCheck" type="button">Check backup</button>
-        <button class="chip" id="spoilerBtn" type="button" aria-pressed="false">🙈 Spoiler-free: off</button>
+        
         <input id="libImportFile" type="file" accept="application/json,.json" hidden>
         <input id="libCheckFile" type="file" accept="application/json,.json" hidden>
         <span class="hint lib-tools-msg" id="libBackupMsg" role="status"></span>
       </div>
+      <p class="hint" id="listToolsLead9503">List tools</p>
+      <div class="row lib-tools" id="listToolsRow9503"><button class="chip" id="deadChkBtn328" type="button">Find dead videos</button><button class="chip" id="spoilerBtn" type="button" aria-pressed="false">🙈 Spoiler-free: off</button><button class="chip" id="galBtn288" type="button" aria-pressed="false">Gallery view: off</button></div>
       <p class="hint" id="backupAge" role="status"></p>
       <div class="row" id="autoBkRow296" style="margin-top:6px;align-items:center;gap:8px;flex-wrap:wrap"><span class="label" id="autoBkLab296">Automatic backup</span><span class="chips" id="autoBkChips296"></span></div>
       <p class="hint" id="autoBkHint9501">When the last backup is that old, the app downloads a new backup file by itself. It waits until you have saved at least three videos.</p>
@@ -4616,7 +4618,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.0e8cb306d5.js"></script>
+<script src="app-1.e0dd80779d.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -12673,7 +12675,16 @@ html.gal288 .lib-item > .chip {
   if (!libChk || !libChk.parentNode) return;
   var row = libChk.parentNode;
   if (!row || !/lib-tools/.test(row.className || "")) return;
-  if (document.getElementById("listToolsRow9503")) return;
+  var existing = document.getElementById("listToolsRow9503");
+  if (existing) {
+    // Round 11124, from main: the row and its three chips are in the markup, so this script has nothing to move and
+    // the backup row above it does not lose a line when it runs. Only the heading's text needs wiring.
+    var lead = document.getElementById("listToolsLead9503");
+    function repaint() { if (lead) lead.textContent = (typeof window.T === "function") ? window.T("List tools") : "List tools"; }
+    repaint();
+    (window.__relang = window.__relang || []).push(repaint);
+    return;
+  }
   var tools = document.createElement("div");
   tools.className = "row lib-tools"; tools.id = "listToolsRow9503";
   ["deadChkBtn328", "spoilerBtn", "galBtn288"].forEach(function (id) {

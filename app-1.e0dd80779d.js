@@ -49636,8 +49636,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // Hindi and Gujarati text in the main closure, What's new and feature finder included.
   (function () {
     var spoil = $("spoilerBtn"); if (!spoil || !spoil.parentNode) return;
-    var btn = document.createElement("button"); btn.type = "button"; btn.className = "chip"; btn.id = "galBtn288"; btn.setAttribute("aria-pressed", "false");
-    spoil.parentNode.insertBefore(btn, spoil.nextSibling);
+    var btn = $("galBtn288") || document.createElement("button"); btn.type = "button"; btn.className = "chip"; btn.id = "galBtn288"; btn.setAttribute("aria-pressed", "false");
+    if (!btn.parentNode) spoil.parentNode.insertBefore(btn, spoil.nextSibling);
     var hint = document.createElement("p"); hint.className = "hint"; hint.id = "galHint288"; hint.hidden = true;
     spoil.parentNode.parentNode.insertBefore(hint, spoil.parentNode.nextSibling);
     var stl = document.createElement("style");
@@ -56747,9 +56747,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (function () {
     var libChk = $("libCheck");
     if (!libChk || !libChk.parentNode) return;
-    var btn328 = document.createElement("button");
+    var btn328 = $("deadChkBtn328") || document.createElement("button");
     btn328.type = "button"; btn328.className = "chip"; btn328.id = "deadChkBtn328";
-    libChk.parentNode.insertBefore(btn328, libChk.nextSibling);
+    if (!btn328.parentNode) libChk.parentNode.insertBefore(btn328, libChk.nextSibling);
     var box328 = document.createElement("div");
     box328.className = "q-pick-bar"; box328.id = "deadChkBox328"; box328.hidden = true;
     box328.style.alignItems = "flex-start";
