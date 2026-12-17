@@ -23347,16 +23347,24 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // clear of several keeps the count.
     var said10028 = cleared10020 === 1 ? T("Channel speed forgotten for {c}.").replace("{c}", keys[0]) : T("Forgot {n} channel speeds.").replace("{n}", cleared10020);
     toastUndo(said10028, function () {
+      // Round 11006 (worker 11): the restore only fills the gaps - a channel the person set again inside the toast
+      // window keeps their newer value - so the channels this Undo can bring back are the ones missing now, recorded
+      // before the write. Round 10021 asked only whether the channel existed afterwards, which a channel the person
+      // had already re-set satisfied with their own value: the Undo said "Channel speed restored." over a speed the
+      // store never put back, and a refused write over such a channel said nothing at all.
+      var gone11006 = Object.keys(snap).filter(function (k) { return !chSpeedFind(k); });
       Object.keys(snap).forEach(function (k) { if (!(k in chSpeed)) chSpeed[k] = snap[k]; });
       chSpeedSave(); chSpeedRender(); chSpeedClearPaint();
       // Round 10021 (worker 11): ask the store whether the restore landed. A refused write leaves the channels
       // gone, and "Channel speeds restored." must not be said over that - the same question 9334-9336 asked one
       // channel at a time and 10020 asked of the clear. Round 8851 built the gate for this; it only reads the
       // library flag, so the channel stores have to report through its hook.
-      var back10021 = Object.keys(snap).every(function (k) { return chSpeedFind(k); });
+      // Round 11006: the question is now what the store holds for each channel this Undo put back. Nothing was gone
+      // means nothing was restored, and the sentence stays unsaid without a warning - no write was refused.
+      var back10021 = gone11006.length > 0 && gone11006.every(function (k) { var f11006 = chSpeedFind(k); return !!f11006 && chSpeed[f11006] === snap[k]; });
       if (!back10021) {
         if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true);
-        try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (e) {}
+        if (gone11006.length) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (e) {} }
       }
     }, cleared10020 === 1 ? T("Channel speed restored.") : T("Channel speeds restored."));
   });
@@ -23509,16 +23517,20 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // clear of several keeps the count.
     var said10028 = cleared10020 === 1 ? T("Channel quality forgotten for {c}.").replace("{c}", keys[0]) : T("Forgot {n} channel qualities.").replace("{n}", cleared10020);
     toastUndo(said10028, function () {
+      // Round 11006 (worker 11): the same Undo as the speed chip's - the channels it can bring back are the ones
+      // missing now, and the sentence waits for the store to hold them at the values this Undo wrote.
+      var gone11006 = Object.keys(snap).filter(function (k) { return !chQualFind(k); });
       Object.keys(snap).forEach(function (k) { if (!(k in chQual)) chQual[k] = snap[k]; });
       chQualSave(); chQualRender();
       // Round 10021 (worker 11): ask the store whether the restore landed. A refused write leaves the channels
       // gone, and "Channel qualities restored." must not be said over that - the same question 9334-9336 asked one
       // channel at a time and 10020 asked of the clear. Round 8851 built the gate for this; it only reads the
       // library flag, so the channel stores have to report through its hook.
-      var back10021 = Object.keys(snap).every(function (k) { return chQualFind(k); });
+      // Round 11006: nothing gone means nothing restored, and no warning either - no write was refused.
+      var back10021 = gone11006.length > 0 && gone11006.every(function (k) { var f11006 = chQualFind(k); return !!f11006 && chQual[f11006] === snap[k]; });
       if (!back10021) {
         if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true);
-        try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (e) {}
+        if (gone11006.length) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (e) {} }
       }
     }, cleared10020 === 1 ? T("Channel quality restored.") : T("Channel qualities restored."));
   });
