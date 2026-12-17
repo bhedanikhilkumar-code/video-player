@@ -6116,13 +6116,11 @@
     });
     if (!removed) { showLibErr(T("No duplicates in the queue.")); return; }
     lib.queue = nq; qPos = nqPos; qAfter = qAfterNew; var okLib7435_6 = saveLib(); renderLib(); showLibErr("");
-    if (okLib7435_6 !== false) toastUndo(removed === 1 ? T("1 duplicate removed") : removed + " " + T("duplicates removed"), function () {
-      // Round 9981 (w18): this undo wrote the whole queue snapshot back, so a row another tab removed in between came
-      // back with it. It puts back exactly the duplicate copies this action took, at the places they held, and leaves
-      // every other row where it is.
-      dupGone9981.slice().reverse().forEach(function (x) { lib.queue.splice(Math.min(x.i, lib.queue.length), 0, x.r); });
-      qPos = sp; qAfter = sa; saveLib(); renderLib();
-    }, T("Queue restored"));
+    // Round 9982 (w18): this chip offered an Undo it could not keep. The queue's own write merges one entry per id, so a
+    // duplicate put back on screen is dropped by the next save - measured: the row came back, the store kept two, and a
+    // reload lost it while the toast said "Queue restored". A queue can only hold one copy of each video, so removing a
+    // duplicate is final and the chip says what it did instead of promising a restore.
+    if (okLib7435_6 !== false) toast(removed === 1 ? T("1 duplicate removed") : removed + " " + T("duplicates removed"));
   });
   var clearPlayedBtn = $("clearPlayedBtn");
   if (clearPlayedBtn) clearPlayedBtn.addEventListener("click", function () {
