@@ -17694,9 +17694,14 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         if (pl.lock === true) { plSay(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist.")); return; }
         // Round 7352: the fifty-video cap cut this add short with no word, so a playlist at 45 that took
         // five of the queue's ten said only "5 videos added". The rows left out are counted and named.
+        /* Round 10092: this one never kept what the playlist held before it pushed the queue's rows in, so a refused
+           write left them on the card. The rows are only appended, so the list as it was is the exact restore. */
+        var snap10092 = pl.items.slice();
         var n = 0, full7352 = 0; lib.queue.forEach(function (x) { if (findIn(pl.items, x.id) >= 0) return; if (pl.items.length >= 50) { full7352++; return; } pl.items.push({ id: x.id, title: x.title || "" }); n++; });
         if (!n) { plSay(T("Nothing new to add. The queue is empty, or those videos are already in this playlist, or it is full at 50.")); return; }
-        var okPl9825b = savePlaylists(); renderPlaylists(); if (okPl9825b !== false) plSay(T("Added from the queue to") + " \"" + pl.name + "\": " + window.__vpCountLine("1 video added.", "{n} videos added.", n, { n: n }) + (full7352 ? " " + full7352 + " " + T("left out - a playlist holds 50 videos.") : ""));
+        var okPl9825b = savePlaylists(); renderPlaylists();
+        if (okPl9825b === false) { pl.items = snap10092; renderPlaylists(); plSay(T("Could not save. Device storage may be full.")); return; }
+        plSay(T("Added from the queue to") + " \"" + pl.name + "\": " + window.__vpCountLine("1 video added.", "{n} videos added.", n, { n: n }) + (full7352 ? " " + full7352 + " " + T("left out - a playlist holds 50 videos.") : ""));
       });
       btn(T("Remove watched"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
