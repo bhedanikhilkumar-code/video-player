@@ -792,3 +792,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11608 | w4 | 2026-12-18 | Round 11608 (w4): a free round never waits for the lock |
 | 11354 | w6 | 2026-12-18 | Round 11354: a rule for the trap that makes a landed round read as a failed one |
 | 11329 | moments-notes-lyrics | 2026-12-18 | Round 11329: a refused shift says it could not save, and the moments stay where they were |
+| 11609 | w5 | 2026-12-18 | Round 11609 (w5, refusals): a refusal lands beside the chip that caused it |
