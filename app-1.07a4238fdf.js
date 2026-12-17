@@ -35160,7 +35160,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     }
     (window.__relang = window.__relang || []).push(paint);
     btn.addEventListener("click", function () { panel.hidden = !panel.hidden; btn.setAttribute("aria-expanded", String(!panel.hidden)); if (!panel.hidden) { paint(); if (window.vpExpandSection) window.vpExpandSection("library"); } });
-    closeB.addEventListener("click", function () { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); });
+    closeB.addEventListener("click", function () { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); try { btn.focus(); } catch (e) {} });
     pick.addEventListener("click", function () { fi.value = ""; fi.click(); });
     rng.addEventListener("change", refresh); folderSel.addEventListener("change", refresh); dest.addEventListener("change", refresh);
     function parseHx(text) {
@@ -35559,7 +35559,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     };
     window.__vpBinPaint = paint; (window.__relang = window.__relang || []).push(paint);
     btn.addEventListener("click", function () { panel.hidden = !panel.hidden; btn.setAttribute("aria-expanded", String(!panel.hidden)); paint(); if (!panel.hidden && window.vpExpandSection) window.vpExpandSection("library"); });
-    closeB.addEventListener("click", function () { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); });
+    closeB.addEventListener("click", function () { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); try { btn.focus(); } catch (e) {} });
     // Round 7359: emptying the bin was the one destructive list action with no Undo - up to 20 recoverable
     // videos went on a single tap. The rows are kept and the usual Undo puts them back.
     emptyB.addEventListener("click", function () {
@@ -35630,7 +35630,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     function pickRows() { var out = []; var l = listObj(src.value); ids().forEach(function (id) { var i = findIn(l, id); if (i >= 0) out.push(l[i]); }); return out; }
     function open(on) { panel.hidden = !on; btn.setAttribute("aria-expanded", String(on)); chosen = {}; paint(); decorate(); if (on) { var u = ul(); if (window.vpExpandSection) window.vpExpandSection("library"); try { u.scrollIntoView({ block: "start", behavior: "auto" }); } catch (e) {} } }
     btn.addEventListener("click", function () { open(panel.hidden); });
-    doneB.addEventListener("click", function () { open(false); });
+    doneB.addEventListener("click", function () { open(false); try { btn.focus(); } catch (e) {} });
     src.addEventListener("change", function () { chosen = {}; paint(); decorate(); try { ul().scrollIntoView({ block: "start" }); } catch (e) {} });
     allB.addEventListener("click", function () { ul().querySelectorAll("li[data-vid]").forEach(function (li) { chosen[li.getAttribute("data-vid")] = true; }); decorate(); count(); });
     noneB.addEventListener("click", function () { chosen = {}; decorate(); count(); });
@@ -35877,7 +35877,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       });
       if (!any) { var p = document.createElement("p"); p.className = "hint"; p.textContent = T("Nothing to tidy - Watch later is clean. Pinned videos are never listed."); panel.appendChild(p); }
       var cr = document.createElement("div"); cr.className = "row"; var cb = document.createElement("button"); cb.type = "button"; cb.className = "chip"; cb.textContent = T("Close");
-      cb.addEventListener("click", function () { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); }); cr.appendChild(cb); panel.appendChild(cr);
+      cb.addEventListener("click", function () { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); try { btn.focus(); } catch (e) {} }); cr.appendChild(cb); panel.appendChild(cr);
     }
     (window.__relang = window.__relang || []).push(paint); paint();
     btn.addEventListener("click", function () { panel.hidden = !panel.hidden; btn.setAttribute("aria-expanded", String(!panel.hidden)); paint(); if (!panel.hidden && window.vpExpandSection) window.vpExpandSection("library"); });
@@ -36218,7 +36218,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         }
       } catch (eLr7650) {}
       var cr = document.createElement("div"); cr.className = "row"; var cb = document.createElement("button"); cb.type = "button"; cb.className = "chip"; cb.textContent = T("Close");
-      cb.addEventListener("click", function () { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); }); cr.appendChild(cb); panel.appendChild(cr);
+      cb.addEventListener("click", function () { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); try { btn.focus(); } catch (e) {} }); cr.appendChild(cb); panel.appendChild(cr);
     }
     (window.__relang = window.__relang || []).push(paint); paint();
     // Round 8201: the panel measured the device once, when it was opened. Clearing a list while it was open left
@@ -36301,7 +36301,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       if (!panel.hidden) { box.value = build(); }
     }
     cp.addEventListener("click", function () { box.value = build(); vpCopySafe(box.value, function (ok) { toast(ok ? T("Recap copied") : T("Could not copy - select the text and copy it by hand.")); }); });
-    cl.addEventListener("click", function () { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); });
+    cl.addEventListener("click", function () { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); try { btn.focus(); } catch (e) {} });
     (window.__relang = window.__relang || []).push(paint); paint();
     btn.addEventListener("click", function () { panel.hidden = !panel.hidden; btn.setAttribute("aria-expanded", String(!panel.hidden)); paint(); if (!panel.hidden && window.vpExpandSection) window.vpExpandSection("library"); });
   })();
@@ -36380,7 +36380,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       if (!panel.hidden) { box.value = build(); }
     }
     cp.addEventListener("click", function () { box.value = build(); vpCopySafe(box.value, function (ok) { toast(ok ? T("Recap copied") : T("Could not copy - select the text and copy it by hand.")); }); });
-    cl.addEventListener("click", function () { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); });
+    cl.addEventListener("click", function () { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); try { btn.focus(); } catch (e) {} });
     (window.__relang = window.__relang || []).push(paint); paint();
     btn.addEventListener("click", function () { panel.hidden = !panel.hidden; btn.setAttribute("aria-expanded", String(!panel.hidden)); paint(); if (!panel.hidden && window.vpExpandSection) window.vpExpandSection("library"); });
   })();
