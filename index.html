@@ -24,6 +24,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VideoPlayer">
 <script>
+// Round 9915 (w18): the record carries the values before the import and the values it left, and a store is put back
+// only while it still holds what the import left. A store that changed since is left alone, and the app says so once.
 // Round 435: finish an import Undo before any app state is read on the new page.
 // Restoring in the old page let its still-running player/pagehide hooks overwrite
 // the snapshot before reload. The one-use record survives a blocked reload safely.
@@ -31,6 +33,25 @@
   var key='vp-import-restore435',raw;
   try{
     raw=sessionStorage.getItem(key);if(!raw)return;var snap=JSON.parse(raw);
+    if(snap&&typeof snap==='object'&&!Array.isArray(snap)&&snap.pre&&snap.post&&typeof snap.pre==='object'&&typeof snap.post==='object'&&!Array.isArray(snap.pre)&&!Array.isArray(snap.post)){
+      // Round 9915 (w18): the record was the whole device and the restore wrote it back whole, removing every key it
+      // did not carry - so a store another tab wrote after the import was gone, even one the import never touched.
+      // A store is put back only while it still holds what the import left; a store that changed since is left alone
+      // and its name is kept for the one line the app shows after this reload.
+      var pre=snap.pre,post=snap.post,cur={},seen={},left=[],k,i;
+      for(i=0;i<localStorage.length;i++){k=localStorage.key(i);cur[k]=localStorage.getItem(k);}
+      Object.keys(pre).forEach(function(n){seen[n]=1;});
+      Object.keys(post).forEach(function(n){seen[n]=1;});
+      Object.keys(seen).forEach(function(n){
+        var now=Object.prototype.hasOwnProperty.call(cur,n)?cur[n]:null;
+        var was=Object.prototype.hasOwnProperty.call(post,n)?post[n]:null;
+        if(now!==was){if(Object.prototype.hasOwnProperty.call(cur,n))left.push(n);return;}
+        if(Object.prototype.hasOwnProperty.call(pre,n))localStorage.setItem(n,pre[n]);else localStorage.removeItem(n);
+      });
+      if(left.length){try{sessionStorage.setItem('vp-import-left435',JSON.stringify(left));}catch(eLeft){}}
+      sessionStorage.removeItem(key);sessionStorage.removeItem('vp-import-undo');
+      return;
+    }
     if(!snap||typeof snap!=='object'||Array.isArray(snap)||!Object.keys(snap).every(function(k){return typeof snap[k]==='string';}))throw Error('snapshot');
     var keys=[];for(var i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
     keys.forEach(function(k){if(!Object.prototype.hasOwnProperty.call(snap,k))localStorage.removeItem(k);});
@@ -4529,7 +4550,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.7436a88107.js"></script>
+<script src="app-1.6726e29604.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
