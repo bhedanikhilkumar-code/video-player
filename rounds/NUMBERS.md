@@ -712,3 +712,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11016 | round11016-both-channel-undos-ask-the-store | 2026-12-18 | A pin: both channel Undos read the save and gate the sentence |
 | 10726 | w12 | 2026-12-18 | Round 10726 (w12): Keep it paused means the rest waits for you |
 | 10727 | w12 | 2026-12-18 | Round 10727 (w12): stop at the end of the video, and both chips say so |
+| 10277 | w5/10277-smallest-phone | 2026-12-18 | Round 10277 (w5, smallest phone): every queue chip stays inside 320px |
