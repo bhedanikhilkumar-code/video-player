@@ -97,3 +97,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11274 | w19 | 2026-12-17 | Round 11274 (w19): the soak fixture builds itself, so a missing file stops reading as a store that never recovers |
 | 11245 | w19 | 2026-12-17 | Round 11245 (w19): the Clear queue undo keeps a row another tab queued, and the ratchet drops to 49 |
 | 11250 | w19 | 2026-12-17 | Round 11250 (w19): the Pick many chips ask by id, so Move to top moves the row it names |
+| 11290 | w3-storage | 2026-12-17 | Round 11290: a refused import write for any saved store does not say the library already held it |
