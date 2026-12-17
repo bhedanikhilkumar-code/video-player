@@ -6444,6 +6444,9 @@
     // chips' own labels, so the card and the chips read the same words.
     "No saved videos match these filters: ": ["\u0907\u0928 \u092b\u093c\u093f\u0932\u094d\u091f\u0930\u094b\u0902 \u0938\u0947 \u0915\u094b\u0908 \u0938\u0947\u0935 \u0935\u0940\u0921\u093f\u092f\u094b \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0924\u093e: ", "\u0a86 \u0aab\u0abf\u0ab2\u0acd\u0a9f\u0ab0\u0acd\u0a9d \u0ab8\u0abe\u0aa5\u0ac7 \u0a95\u0acb\u0a88 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0abe \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0aae\u0ab3\u0aa4\u0acb \u0aa8\u0aa5\u0ac0: "],
     ". Turn one off to see the full list.": [" \u092a\u0942\u0930\u0940 \u0938\u0942\u091a\u0940 \u0926\u0947\u0916\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u090f\u0915 \u092c\u0902\u0926 \u0915\u0930\u0947\u0902.", " \u0a86\u0a96\u0ac0 \u0aaf\u0abe\u0aa6\u0ac0 \u0a9c\u0acb\u0ab5\u0abe \u0aae\u0abe\u0a9f\u0ac7 \u0a8f\u0a95 \u0aac\u0a82\u0aa7 \u0a95\u0ab0\u0acb."],
+    // Round 10094 (worker 11): the line over an emptied list can name a single filter, so it needs the singular pair.
+    "No saved videos match this filter: ": ["\u0907\u0938 \u092b\u093c\u093f\u0932\u094d\u091f\u0930 \u0938\u0947 \u0915\u094b\u0908 \u0938\u0947\u0935 \u0935\u0940\u0921\u093f\u092f\u094b \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0924\u093e: ", "\u0a86 \u0aab\u0abf\u0ab2\u0acd\u0a9f\u0ab0 \u0ab8\u0abe\u0aa5\u0ac7 \u0a95\u0acb\u0a88 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0acb \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0aae\u0ab3\u0aa4\u0acb \u0aa8\u0aa5\u0ac0: "],
+    ". Turn it off to see the full list.": [" \u092a\u0942\u0930\u0940 \u0938\u0942\u091a\u0940 \u0926\u0947\u0916\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0907\u0938\u0947 \u092c\u0902\u0926 \u0915\u0930\u0947\u0902.", " \u0a86\u0a96\u0ac0 \u0aaf\u0abe\u0aa6\u0ac0 \u0a9c\u0acb\u0ab5\u0abe \u0aae\u0abe\u0a9f\u0ac7 \u0a86\u0aa8\u0ac7 \u0aac\u0a82\u0aa7 \u0a95\u0ab0\u0acb."],
     " and ": [" \u0914\u0930 ", " \u0a85\u0aa8\u0ac7 "]
   });
   Object.assign(TR_MSG, {
@@ -6571,12 +6574,17 @@
   function filterCardSpeaks8994() {
     return [[lib.favs, favEmptyMsg5608], [lib.later, laterEmptyMsg], [lib.hist, histEmptyMsg5607]].some(function (pr8994) {
       var txt = pr8994[1]();
-      return !!txt && txt.indexOf(T("No saved videos match these filters: ")) === 0;
+      return !!txt && (txt.indexOf(T("No saved videos match these filters: ")) === 0 || txt.indexOf(T("No saved videos match this filter: ")) === 0);
     });
   }
   function filterSentence8993(rows, active) {
     var names = filterNames8993(rows, active.slice().sort(chipOrder8993));
     var list = names.length > 1 ? names.slice(0, -1).join(", ") + T(" and ") + names[names.length - 1] : names[0];
+    // Round 10094 (worker 11): a list can be emptied by one filter while two are on - the one whose removal would let a row
+    // through - and the line still read "these filters" and "Turn one off" about a single chip. It speaks of one when one is
+    // named, the shape rounds 10028 and 10029 set for the same break. The card check below knows the singular line too, so
+    // round 8994's rule - one sentence about one fact per screen - still holds.
+    if (names.length === 1) return T("No saved videos match this filter: ") + list + T(". Turn it off to see the full list.");
     return T("No saved videos match these filters: ") + list + T(". Turn one off to see the full list.");
   }
   function laterEmptyMsg() {
