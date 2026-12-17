@@ -949,6 +949,16 @@ Test: `tests/round10096-a-refused-rating-sort-leaves-the-order.browser.cjs`, ref
 needs no new room), red first on the cover mosaic, the reload control, the mutation that drops the take-back going red on
 the same assertion.
 
+## Round numbers: renumber before the landing, not after
+
+Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
+Q-shortcut round under, so w5 lost its label. Nothing on main is broken - the merge sha is the handle - but the number is
+what the next lane will quote, and a number with two owners is what the unique-numbers rule exists to prevent.
+
+The rule from here: grep the merge side as well as `docs/lane-notes` and `tests/` for the number before the landing, and
+if it is already on main under a different title, renumber before the landing rather than after. A round that lands and is
+then renumbered has left a second, wrong number in every commit message that mentions it.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
