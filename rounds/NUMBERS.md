@@ -779,3 +779,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 9888 | 13 | 2026-12-18 | Round 9888 (lane 13): the song surface slider is named in the chosen language |
 | 11522 | w4 | 2026-12-18 | Round 11522 (w4): the real entry path releases the lock |
 | 11600 | w3-storage | 2026-12-18 | Round 11600: a refused one-word setting import is named, and the family is pinned |
+| 11601 | w4 | 2026-12-18 | Round 11601 (w4): a live lock is not reclaimed by name |
