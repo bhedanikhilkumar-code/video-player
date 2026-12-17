@@ -2763,6 +2763,14 @@ def main():
         print('land: check-only - preflight passed, nothing committed')
         return
     flags = ['--with-load'] if with_load else []
+    # Round 11146, from main through w15's six lost attempts: the gate's expensive phases record themselves as they finish,
+    # keyed by a hash of the tree, so a call killed at the wall resumes at the first phase it has not proved instead of
+    # paying for the static checks again. The path travels with the gate report, so the finish call finds it.
+    phase_log = None
+    if args.gate_report:
+        phase_log = args.gate_report + '.phases'
+        flags = flags + ['--phase-log', phase_log]
+        print('land: gate phases are recorded in %s, so a call killed mid-gate resumes rather than restarts' % phase_log)
     why = 'asked for explicitly' if args.with_load else ('changed set touches the boot path: ' + ', '.join(boot[:3]) if boot else 'no boot file in the changed set')
     print('land: page load %s (%s)' % ('on' if with_load else 'off', why))
 
@@ -2854,7 +2862,8 @@ def main():
                 json.dump({'base': args.base, 'tree_hash': digest, 'gate': gate,
                            'files': args.files, 'delete': args.delete, 'patch': args.patch, 'test': args.test,
                            'message_file': args.message_file, 'title_file': args.title_file, 'body_file': args.body_file,
-                           'branch': args.branch, 'smoke_ok': True, 'smoke_line': smoke_line}, fh)
+                           'branch': args.branch, 'smoke_ok': True, 'smoke_line': smoke_line,
+                           'phase_log': phase_log}, fh)
             print(gate_report_sentence(args.gate_report, digest, smoke_line))
         else:
             print('land: --gate-only, so nothing was committed')

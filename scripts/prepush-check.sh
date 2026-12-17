@@ -119,6 +119,19 @@ no() { echo "prepush-check: $*" >&2; exit 1; }
 # can name - an empty stub does exactly that, and the gate used to answer "OK - the offline shell: " with nothing after
 # the colon. A step states its own proof, or the gate says it did not.
 proven() { grep -q '^PASS' "$1" 2>/dev/null; }
+# Round 11146, from main through w15's six lost attempts and w19's two: a bundle round's gate is about 34 s of work on an
+# idle box and four to five times that on a contended one, so a call killed at the 120 s wall used to pay for the static
+# checks again to get back to where it was. With --phase-log the expensive phases record themselves as they finish, keyed by
+# a hash of the tree they ran against, and a later run skips the ones already proved FOR THIS TREE. A log that could be
+# handed another tree's results would be worse than no log, so the hash is part of every line.
+PHASE_LOG=""
+TREE_HASH=""
+phase_hash() {
+  TREE_HASH=$( (git -C "$REPO" diff HEAD 2>/dev/null; git -C "$REPO" status --porcelain 2>/dev/null) | sha256sum | cut -d' ' -f1)
+}
+phase_done() { [ -n "$PHASE_LOG" ] && [ -n "$TREE_HASH" ] && grep -qxF "phase $1 ok $TREE_HASH" "$PHASE_LOG"; }
+phase_mark() { if [ -n "$PHASE_LOG" ] && [ -n "$TREE_HASH" ]; then printf 'phase %s ok %s\n' "$1" "$TREE_HASH" >> "$PHASE_LOG"; fi; }
+
 badarg() { echo "prepush-check: $*" >&2; echo "usage: scripts/prepush-check.sh --repo DIR [--base SHA | --base-file FILE] [--with-load] [PATCH...]" >&2; exit 2; }
 
 # One definition of "a change this gate cares about". A lane keeps its modules in node_modules, either a real
@@ -137,6 +150,8 @@ while [ $# -gt 0 ]; do
     --base-file) [ $# -ge 2 ] || badarg "--base-file needs a path"; BASEFILE=$2; shift 2 ;;
     --ref) [ $# -ge 2 ] || badarg "--ref needs a sha or a ref"; REF=$2; REFGIVEN=1; shift 2 ;;
     --with-load) WITH_LOAD=1; shift ;;
+    --phase-log) PHASE_LOG=$2; shift 2 ;;
+    --phase-log=*) PHASE_LOG=${1#--phase-log=}; shift ;;
     -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
     --commit) shift; COMMIT=$(printf '%s' "${1:-}" | tr -d '[:space:]'); shift ;;
     --) shift; while [ $# -gt 0 ]; do printf '%s\n' "$1" >> "$TMPD/patches"; NPATCH=$((NPATCH+1)); shift; done ;;
@@ -504,6 +519,10 @@ else
   say "no $CARD_TOASTS in this repo - the card-toast check is skipped"
 fi
 if [ "$WITH_LOAD" -eq 1 ]; then
+  phase_hash
+  if phase_done load; then
+    say "OK - the page also loads: already proved for this tree in $PHASE_LOG (phase load)"
+  else
   # The guard is named .browser.cjs in this repository and was named .test.cjs when the gate was written. Both are
   # looked for, the repository's own name first.
   LOAD_TEST=""
@@ -544,6 +563,11 @@ if [ "$WITH_LOAD" -eq 1 ]; then
   # the page opens; this proves the service worker can save it and boot it with the network down, against the
   # document this repo really serves. A gate that skips the offline path entirely is how a regression lived an
   # afternoon: the worker stopped installing, and every test that stubbed the page stayed green.
+  phase_mark load
+  fi
+  if phase_done shell; then
+    say "OK - the offline shell: already proved for this tree in $PHASE_LOG (phase shell)"
+  else
   SHELL_TEST="tests/round9156-the-offline-shell-carries-the-app-script.browser.cjs"
   if [ -f "$SHELL_TEST" ]; then
     if node "$SHELL_TEST" > "$TMPD/shell.log" 2>&1; then
@@ -561,6 +585,8 @@ if [ "$WITH_LOAD" -eq 1 ]; then
     fi
   else
     no "NO - --with-load was asked for and the offline shell guard ($SHELL_TEST) is not in this repo, so the offline path was not checked"
+  fi
+  phase_mark shell
   fi
 fi
 

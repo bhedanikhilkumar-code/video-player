@@ -29,3 +29,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11144 | w4 | 2026-12-17 | Round 11144 (w4): a round number is claimed with a ref, and the file is only the record |
 | 8994 | lane4/gate-split-probe | 2026-12-17 | The gate split probe |
 | 906 | w4/probe-stack | 2026-12-17 | probe 6 |
+| 11146 | w4 | 2026-12-17 | Round 11146 (w4): the gate records its phases, so a killed call resumes instead of paying again |
