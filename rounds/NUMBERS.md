@@ -78,3 +78,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11266 | w4 | 2026-12-17 | Round 11266 (w4): the folded Help section hides the five cards its own scripts add to it |
 | 11268 | w3-storage | 2026-12-17 | Round 11268: the check can show the kinds it hides |
 | 11269 | w6 | 2026-12-17 | Round 11269 (w6): both text imports say what to do with a file over the cap |
+| 11257 | w14-round-11257 | 2026-12-17 | Round 11257: a shelf that cannot save says why |
