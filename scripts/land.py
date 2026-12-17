@@ -1599,13 +1599,25 @@ def tree_hash(root):
     hash of a different tree would pass the check the hash exists to make.
     """
     h = hashlib.sha256()
-    diff = subprocess.run(['git', 'diff', 'HEAD'], cwd=root, capture_output=True)
+    # Round 11216, from w19's report: rounds/NUMBERS.md is the record of what landed, and the desk writes this round's
+    # line itself, at a point that differs between the one-call and the two-call path - and a bundle round's --prep
+    # resets the tree, wiping a line written before it. So the ledger is not part of the gated hash: the bytes the gate
+    # approves are the round's own files, and the line travels with the landing through carry_ledger_row() whatever the
+    # tree looked like when the gate ran. Without this, --gate-only then --from-gate refused its own hash on every split
+    # landing whose line was written between the two calls.
+    # __pycache__ is the same class of noise: the desk imports itself, python writes the cache next to the source, and the
+    # untracked walk below counted it - so a hash taken before a call and one taken after it disagreed with nothing in
+    # between having changed. Nobody commits a bytecode cache; it is excluded for the same reason as the ledger.
+    diff = subprocess.run(['git', 'diff', 'HEAD', '--', '.', ':(exclude)' + LEDGER, ':(exclude)*__pycache__*'],
+                          cwd=root, capture_output=True)
     h.update(diff.stdout)
     st = subprocess.run(['git', 'status', '--porcelain', '-z'], cwd=root, capture_output=True)
     for entry in sorted(st.stdout.split(b'\x00')):
         if not entry.startswith(b'?? '):
             continue
         rel = entry[3:].decode('utf8', 'replace')
+        if rel == LEDGER or '__pycache__' in rel:
+            continue
         h.update(rel.encode('utf8'))
         try:
             with open(os.path.join(root, rel), 'rb') as fh:
