@@ -122,6 +122,17 @@ function ringEdges(focused, baseline) {
       // fullPage:true stitched the capture by scrolling a 23,000 px page, and on libSearch that returned a frame without
       // the ring on one pass and with it on the next - with the element focused, :focus-visible true and a 3 px
       // rgb(58,138,119) outline in every one of six samples. The ring was never missing; the clip was landing elsewhere.
+      // Round 8920, from toTop: a control that refuses focus has no ring to find, and reporting "no ring" for it reads as a
+      // defect in the page. The sampler asks first whether focus landed, and a control the page keeps out of the tab order
+      // (inert / tabindex=-1 / aria-hidden) is a named skip carrying that state, not a measurement.
+      const landed = await p.evaluate((i) => {
+        const el = document.getElementById(i);
+        const a = document.activeElement;
+        return { on: a === el, active: a && (a.id || a.tagName), inert: el.hasAttribute('inert'),
+                 tabindex: el.getAttribute('tabindex'), ariaHidden: el.getAttribute('aria-hidden'),
+                 opacity: getComputedStyle(el).opacity };
+      }, id);
+      if (!landed.on) return { reachable: false, why: landed };
       const box = await p.evaluate((i) => {
         const r = document.getElementById(i).getBoundingClientRect();
         return { x: r.left, y: r.top, w: r.width, h: r.height, vw: window.innerWidth, vh: window.innerHeight };
@@ -136,7 +147,7 @@ function ringEdges(focused, baseline) {
       const baseline = decodePng(await p.screenshot({ clip }));
       await baselineOff();
       await p.waitForTimeout(SETTLE_MS);
-      return ringEdges(focused, baseline);
+      return Object.assign({ reachable: true }, ringEdges(focused, baseline));
     };
 
     const controls = ['libSearch', 'lpPlayPauseBtn', 'libExport'];
@@ -154,19 +165,55 @@ function ringEdges(focused, baseline) {
         + ' pass2=' + second[id].edges.join(',') + ' ' + JSON.stringify(second[id].share));
     }
 
+    // A control the page keeps out of the tab order is reported as such, and is not compared: there is nothing to compare.
+    const unreachable = controls.filter((id) => !first[id].reachable || !second[id].reachable);
+    for (const id of unreachable) {
+      console.log('FOCUS-RING ' + id + ' not reachable: ' + JSON.stringify(first[id].why || second[id].why));
+    }
+
     // The bar: the same control, same viewport, same commit, twice, and both answers the same.
-    for (const id of controls) {
+    for (const id of controls.filter((i) => !unreachable.includes(i))) {
       assert.deepEqual(second[id].edges, first[id].edges,
         id + ' gave two different answers from one state (pass1 ' + first[id].edges.join(',') + ', pass2 '
         + second[id].edges.join(',') + '), so the number belongs to the run and not to the app');
     }
 
     // What the ring is: every control sampled carries at least two ring edges once the baseline is taken this way.
-    for (const id of controls) {
+    for (const id of controls.filter((i) => !unreachable.includes(i))) {
       assert.ok(first[id].edges.length >= 2,
         id + ' showed ' + first[id].edges.length + ' ring edge(s) (' + JSON.stringify(first[id].share) + '), so either the '
         + 'control does not paint a ring or this sampler cannot see it');
     }
+
+    // toTop, both states: at the top of the page the page keeps it inert and out of the tab order, so the sampler must say
+    // "not reachable" rather than "no ring"; scrolled down it becomes focusable, and then it must paint a ring. This is the
+    // case that would have caught the false defect: without the focus assertion the first state reads as zero edges.
+    const toTopState = async () => p.evaluate(() => {
+      const el = document.getElementById('toTop');
+      return { inert: el.hasAttribute('inert'), tabindex: el.getAttribute('tabindex'),
+               ariaHidden: el.getAttribute('aria-hidden'), opacity: getComputedStyle(el).opacity,
+               scrollY: Math.round(window.scrollY) };
+    });
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.waitForTimeout(400);
+    const topState = await toTopState();
+    const atTop = await capture('toTop');
+    console.log('FOCUS-RING toTop at-top ' + JSON.stringify(topState) + ' -> reachable=' + atTop.reachable
+      + (atTop.reachable ? ' edges=' + atTop.edges.join(',') : ' (' + atTop.why.active + ' had focus)'));
+    assert.equal(atTop.reachable, false,
+      'at the top of the page toTop is inert and out of the tab order, so a ring measurement of it is not a measurement');
+    assert.equal(String(topState.tabindex), '-1', 'and the state it carries says why: ' + JSON.stringify(topState));
+
+    await p.evaluate(() => window.scrollTo(0, 4000));
+    await p.waitForTimeout(600);
+    const shownState = await toTopState();
+    const shown = await capture('toTop');
+    console.log('FOCUS-RING toTop scrolled ' + JSON.stringify(shownState) + ' -> reachable=' + shown.reachable
+      + (shown.reachable ? ' edges=' + shown.edges.join(',') + ' ' + JSON.stringify(shown.share) : ''));
+    assert.equal(shown.reachable, true, 'scrolled down the page makes it focusable: ' + JSON.stringify(shownState));
+    assert.ok(shown.edges.length >= 2,
+      'and then it paints a ring on at least two edges, which is the measurement the first one was not: '
+      + JSON.stringify(shown.edges) + ' ' + JSON.stringify(shown.share));
 
     // The negative control, on one control: remove both mechanisms the way a theme change would and the same sampler must
     // report no ring at all. A sampler that can only ever say "ring" has not been shown able to say anything else.
