@@ -1238,6 +1238,25 @@ Red first: with the take-back removed, the target box read three rows over a sto
 attempt added nothing because the refused rows were still in memory. Both runs are in the round's report.
 
 This closes the popover: create, single add, picked add, and the row's own remove all read their write now.
+## Round 10159 - measured, nothing changed: a queue-writing chip is already honest, and why
+
+The next candidate after the popover was the playlist card's "Queue playlist unwatched" chip. Its shape looked the same:
+it appends the unwatched videos to the queue, saves, and gates only its toast - so the suspect was that a refused write
+leaves the queue card showing a batch the device never took.
+
+Measured, it does not. With the library key refusing, the stored queue still reads the one video it held, the queue card
+still draws that same video, and the refusal is on the page. Two things do that work and neither is in the handler:
+saveLib merges the stored list with this tab's and the merged list is what the card draws, so the pushed rows never reach
+the page; and saveLib's own catch raises the storage warning, so the sentence is there without the chip saying it.
+
+That is the same finding as round 10143 on the play-from-a-row path, and it is worth stating once as a rule for this
+surface: a chip that writes the library is already protected by saveLib's merge and its warning, and a take-back added on
+top of it is a second restore of a list that was never wrong - and, in this chip's case, a second sentence over the one
+saveLib already raised. The playlists store has no such merge on the failure path, which is why every round in this lane
+that touched savePlaylists did need one.
+
+No test is landed with this round: the test written for it passes on unmodified main, which proves nothing about main. The
+measurement above is the result.
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
