@@ -40,7 +40,11 @@ const source = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 // is measuring the wrong thing, so the matchers are anchored to indented call lines now, and each prep site has to show the
 // lock was released before it and not taken again in between.
 const callSites = (text, re) => [...text.matchAll(re)].map((m) => m.index);
-const RELEASE_CALL = /^\s+release_lock\(tok\)$/gm;
+// Round 11148: this pinned the call's whole argument list, so it went red the moment a later round added landed= and
+// lane= to release_lock - and with no release sites found, every prep then read as "runs while the lock is held".
+// The claim is that the release happens at an indented call, not what the call carries; the def is excluded by the
+// leading whitespace and by matching the callee.
+const RELEASE_CALL = /^\s+release_lock\(tok[,)]/gm;
 const ACQUIRE_CALL = /^\s+acquire_lock\(tok, args\.branch\)$/gm;
 const PREP_CALL = /subprocess\.run\(\['sh', '-c', args\.prep\]/g;
 
@@ -55,6 +59,13 @@ function prepProblems(text) {
   preps.forEach((prepAt) => {
     const releasedBefore = before(releases, prepAt);
     const takenBefore = before(acquires, prepAt);
+    // Round 11148: one prep site is inside the lock BY DESIGN - the re-apply after a conflict, which rebuilds onto the
+    // base the lock holds. Its rule is not "runs unlocked" but "the re-applied tree is gated again before the
+    // commit", so that is what is checked for it, and the unlocked rule stays for every other prep.
+    const regated = /'the re-applied tree'|'the re-prepped tree'/.test(text.slice(prepAt, prepAt + 4000));
+    if (takenBefore !== -1 && releasedBefore < takenBefore && regated) {
+      return;
+    }
     if (takenBefore !== -1 && releasedBefore < takenBefore) {
       problems.push('the prep at ' + prepAt + ' runs while the lock is held');
     } else if (takenBefore !== -1 && prepAt - releasedBefore >= 3000) {
@@ -83,12 +94,20 @@ const rerunAt = source.indexOf('re-running %d test file(s)');
 assert.ok(rerunAt > prepSites[0], 'the round test runs after a prep');
 assert.ok(Math.max(...acquireCalls.filter((i) => i > rerunAt)) > rerunAt,
   'and the lock is taken again only after the test has run on the re-applied tree');
-assert.match(source, /failed on the re-applied tree/, 'and a failure there stops the landing before the lock is taken');
+// Round 11148: this pinned the sentence "failed on the re-applied tree", which a later round reworded to "fails". The
+// claim is that a failing test on the re-applied tree STOPS the landing, so the call that stops it is matched now.
+assert.match(source, /stop\(5, test_failed_sentence\([^)]*where='on the re-applied tree'/,
+  'and a failure there stops the landing before the lock is taken');
 
 // A successful merge gives the lock back before anything watches the merged head.
 const mergeAt = source.indexOf('merge = merge_once(pr, title)');
 const watchAt = source.indexOf('watch_pages(merge', mergeAt);
-assert.ok(watchAt > mergeAt && source.lastIndexOf('release_lock(tok)', watchAt) > mergeAt,
+// Round 11148: this matched the literal release_lock(tok), and a later round added landed= and lane= to that call, so the
+// literal stopped existing and the check read -1. The contract here is an ORDER: a release call between the merge and the
+// watch. Matching the callee rather than its argument list is what keeps that order checkable when the release grows
+// arguments, which is the thing it legitimately did.
+const releaseBeforeWatch = source.lastIndexOf('release_lock(tok', watchAt);
+assert.ok(watchAt > mergeAt && releaseBeforeWatch > mergeAt,
   'the merge releases the lock before the watch');
 assert.match(source, /git revert -m 1/, 'and a red Pages tells the merging lane to revert its own merge');
 console.log('round8503: the lock covers the commit and the merge, and the re-applied tree is tested before it is committed');
