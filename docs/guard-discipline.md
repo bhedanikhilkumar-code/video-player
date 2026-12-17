@@ -1032,3 +1032,30 @@ python3 scripts/prep-<round>.py        # writes scripts/patch-<round>.py
 Then the landing finds the module it was told to expect. This is not a gate defect: a landing that accepted a missing module would run a
 prep nobody asked for and then commit whatever it wrote. It is a first-run cost that every lane pays once per round, and knowing it is the
 difference between two minutes and a re-roll.
+
+## The gate stays outside the lock, and a heavy round states its sample size
+
+w18 spent six attempts on a round whose touched file is named by many guards. Measured on this box: that gate costs about 90 s (24
+sampled guards, the page smoke, then the round's own 25 s test), the call wall arrives at about 105 s, and the lock, commit, push, pull
+request and merge need about 30 s after the gate. 90 + 30 does not fit in 105, and it fails differently each time depending on whether
+another lane holds the lock when the gate ends.
+
+**The policy: the gate stays outside the lock.** Moving it inside would serialise the slowest step in the repo - sixteen lanes holding one
+ref for 90 s each - and the waits are already real: measured on my own landings tonight, 5 s, 12 s, 30 s, 39 s and 50 s of wait for the
+lock, with one call cut at 110 s while waiting. The lock exists to protect the commit and the merge, not the gate, and a lock held for the
+gate would make every other lane pay for it. That is a computed cost, not a measured one - if anyone wants to adopt it, measure the queue
+first.
+
+**A heavy round may land with a stated sample size, and owes a full sweep against the merged tip.** The shape, as policy rather than as a
+lane's improvisation:
+
+- Set `VP_GUARD_SAMPLE` to a stated number when the gate would otherwise not fit, and **say the number and the reason in the landing's
+  message**. A reduced sample is a measurement with a denominator, not a quiet skip.
+- **In the same wake, after the merge, run the full sampled sweep against the merged tip** - `scripts/sweep-guards.py` over the guards that
+  name the touched file - and report the numbers.
+- **If anything is red, fix it or revert in that same wake.** A round that lands on a reduced sample and leaves a red guard behind has
+  moved the cost onto every lane, which is the thing the sample was supposed to avoid.
+
+**Not `--no-guards`.** That leaves no trace of what did not run and no obligation afterwards; round 8553's rule is that an escape hatch
+which leaves no trace is how a good check gets switched off. A reduced sample with a named number and a mandatory sweep afterwards is the
+same trade with the trace intact.
