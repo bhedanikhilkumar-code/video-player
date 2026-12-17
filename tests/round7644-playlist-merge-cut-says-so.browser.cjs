@@ -1,9 +1,11 @@
 // Run: node tests/round7644-playlist-merge-cut-says-so.browser.cjs
+// Round @N@ (playlists lane): this file required playwright by an absolute path from another machine, so it could not
+// load at all; made loadable it then failed because it wiped the toast list it was measuring. Both fixed here.
 // Round 7644: two tabs adding playlists can together hold more than the 30 this device keeps. Each tab's own add
 // was allowed (29 + 1 is 30), and the merge that followed cut the extra off in silence, so the tab that added the
 // last one found it gone at the next open with nothing said. The cut is named now.
 const assert = require('node:assert/strict');
-const { chromium } = require('/downloads/node_modules/playwright');
+const { chromium } = require('playwright');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -53,15 +55,10 @@ const root = path.resolve(__dirname, '..');
       return JSON.parse(localStorage.getItem('vp-playlists.v1') || '[]').length;
     })()`;
     await Promise.all([A.evaluate(add('FromA')), B.evaluate(add('FromB'))]);
+    // Round @N@ (playlists lane): this block used to empty __toasts7644 and attach a second observer right here - after
+    // the two adds it was measuring - so the toast the cut raised was thrown away before it was read and the guard failed
+    // on an app that had done what it promised. Read what the observers above collected; do not reset them.
     const toasts = [];
-    for (const p of [A, B]) await p.evaluate(() => {
-      window.__toasts7644 = [];
-      new MutationObserver(() => {
-        const el = document.getElementById('vpToast');
-        const t = (el && el.textContent) || '';
-        if (t && window.__toasts7644.indexOf(t) < 0) window.__toasts7644.push(t);
-      }).observe(document.body, { childList: true, characterData: true, subtree: true });
-    });
     for (const p of [A, B]) for (const t of await p.evaluate(() => window.__toasts7644 || [])) if (toasts.indexOf(t) < 0) toasts.push(t);
     const kept = await A.evaluate(() => JSON.parse(localStorage.getItem('vp-playlists.v1') || '[]').map(p => p.name));
     assert.equal(kept.length, 30, 'the device still keeps 30 playlists; it holds ' + JSON.stringify(kept));
