@@ -3648,3 +3648,36 @@ case is untouched: the old condition is still the second half of the same test.
 The guard is `tests/round@N@-a-length-filter-dead-end-offers-the-chip-to-clear-it.browser.cjs`. The library panel is
 collapsed at boot and the harness has no network, so it opens the panel with the app's own `window.vpExpandSection`, and
 it proves the length chip is the hit target before it taps.
+
+## Round 10281 (w5, filter chips): the count beside a heading follows a length filter
+
+Round 5651 made the count beside each list heading follow the search box: "Favourites (3)" became "(1)" when a word narrowed
+the list. A length or row filter narrows the same list the same way, and the count kept counting the store.
+
+Measured (390x844, English, three favourites at 30 s, 5 min and 20 min, seeded straight into `vp-library.v1` because the
+backup import writes favourites as {id, title, pin} and drops the rest):
+
+| length chip | rows on screen | count beside the heading |
+| --- | --- | --- |
+| "Length: All" | 3 | "(3)" |
+| "Length: over 30 min" | 0 | "(3)" |
+
+So the heading claimed three videos over a list the card below said had none in that range.
+
+Fixed where the count is written: the same expression that already asked `q` now asks whatever narrowed the list - the
+search box, a length filter, or one of the row filters - and reads the count the pass computed for the rows on screen.
+Nothing else changed: the store count is still what the heading shows when nothing is narrowing it.
+
+**The badge beside it was already right.** `#unwFav280` ("1 unwatched · 20 min") hides itself for this state, because
+round 8984 made it count the rows on screen. Reading `textContent` of the heading showed that sentence still in the text
+and made it look like a second defect; it is `hidden`, with no rects, and only a textContent read can see it. That is the
+reason to read a rendered box and not a node's text: `textContent` includes the children that are hidden, so a badge
+doing exactly the right thing reads as a badge that is wrong. `getClientRects().length` plus the `hidden` flag is what
+says whether a person can see it, and a finding about what is on screen has to be built on that.
+
+Re-measured after the fix: "(3)" with three rows, no count with none under "over 30 min", "(3)" again once the chip is back
+on All.
+
+The guard is `tests/round@N@-the-count-follows-a-length-filter.browser.cjs`. The library panel is collapsed at boot and the
+harness has no network, so it opens the panel with the app's own `window.vpExpandSection`, and it proves the length chip is
+the hit target before it taps.
