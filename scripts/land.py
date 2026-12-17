@@ -1073,8 +1073,14 @@ def stop(code, msg, extra=None):
 
 
 def round_number(text):
-    """The round number in a landing's message, or None. The convention is "Round 8610: ..." on the first line."""
-    m = re.search(r'\bRound\s+(\d{3,6})\b', text or '')
+    """The round number in a landing's message subject, or None. The convention is "Round 8610: ..." on the first line.
+
+    Round 8689, from w12's refusal: only the subject counts. A round's body legitimately names earlier rounds - that is how a lane
+    explains what it is repairing - and the first version searched the whole message, so a body that mentioned a taken round refused
+    a landing whose own subject carried a free one. The number a landing is refused for has to be the number it is taking.
+    """
+    subject = (text or '').strip().split('\n')[0]
+    m = re.search(r'\bRound\s+(\d{3,6})\b', subject)
     return m.group(1) if m else None
 
 
