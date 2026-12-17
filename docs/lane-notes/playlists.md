@@ -1257,6 +1257,27 @@ that touched savePlaylists did need one.
 
 No test is landed with this round: the test written for it passes on unmodified main, which proves nothing about main. The
 measurement above is the result.
+## Round 10168 - two guards that were true about a bug that no longer exists
+
+Two guards on this card went red on a clean tip: round 9825's "and the order really is written" and round 9827's "the
+pinned chip is on the card". Both were the instrument, not the app, and both were stale in the same way.
+
+9825 ended by letting the store work again, pressing By length and expecting three rows - the third being the queue's
+video, which a refused Add queue used to leave in the playlist in memory. Round 10092 made a refused add take its row
+back, so the playlist holds two videos there and the allowed save writes two. 9827 pinned with the store refusing and
+then pressed "📌 Pinned" to take it off, because a refused pin used to leave the chip toggled in memory; round 10085 made
+a refused pin take itself back, so the chip still reads "📌 Pin" and that press finds nothing.
+
+Both are repaired to ask their real question of the state the app is now in: 9825 expects the two videos the playlist
+holds; 9827 asserts the chip still reads "📌 Pin" after the refusal, then, with the store working, presses Pin and expects
+"Pinned" announced and pinned: true written.
+
+The lesson, which is worth more than the two edits: when a round changes what a refused write leaves behind, the guards
+that encoded the old aftermath go red, and they belong to that round. 10085 and 10092 were good fixes that left a red
+behind because nobody searched for the assertions that depended on the behaviour they removed. The search is cheap: grep
+the tests for the chip or the sentence the round changes, and run the ones that name it. Six reds were on main at once
+for this reason - each of them a true statement about a bug that had since been fixed.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a

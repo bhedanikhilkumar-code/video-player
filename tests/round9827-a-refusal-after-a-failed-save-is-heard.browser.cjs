@@ -79,11 +79,14 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     catch (e) { return 'ERR ' + String(e.message); }
   });
   assert.equal(probe, 'writable', 'the store is writable again: ' + probe);
-  // the refused pin still turned the chip into "📌 Pinned" in memory, so this press is the one that takes it back off
-  const pin2 = await press('Solo', '📌 Pinned');
-  assert.equal(pin2.found, true, 'the pinned chip is on the card: ' + JSON.stringify(pin2.chips));
-  assert.match(await msg(), /^Unpinned:/, 'with the store working the pin is announced: ' + JSON.stringify(await msg()));
+  // A refused pin now takes itself back (round 10085), so the chip still reads "📌 Pin" - this guard used to press
+  // "📌 Pinned" here, on the premise that the refused pin had left the chip toggled in memory. That premise is the lie
+  // 10085 removed. What the guard is asking - does the chip speak once the store works - is asked of the state the app
+  // is actually in: press Pin again, and it pins.
+  const pin2 = await press('Solo', '📌 Pin');
+  assert.equal(pin2.found, true, 'the pin chip is still the one the card offers: ' + JSON.stringify(pin2.chips));
+  assert.match(await msg(), /^Pinned/, 'with the store working the pin is announced: ' + JSON.stringify(await msg()));
   assert.equal((await p.evaluate(() => JSON.parse(localStorage.getItem('vp-playlists.v1'))
-    .filter((x) => x.name === 'Solo')[0].pinned)), undefined, 'and the unpin is really written');
+    .filter((x) => x.name === 'Solo')[0].pinned)), true, 'and the pin is really written');
   console.log('PASS a refusal after a failed save is heard');
 }).catch((e) => { console.error(e); process.exitCode = 1; });
