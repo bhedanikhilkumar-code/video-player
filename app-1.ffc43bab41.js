@@ -51659,6 +51659,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   // lists. Hindi/Gujarati in the main closure; What's new and feature finder included.
   Object.assign(TR_MSG, {
     "Manage app storage": ["\u090f\u092a \u0938\u094d\u091f\u094b\u0930\u0947\u091c \u0938\u0902\u092d\u093e\u0932\u0947\u0902", "\u0a8f\u0aaa \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0ac7\u0a9c \u0ab8\u0a82\u0aad\u0abe\u0ab3\u0acb"],
+    "Nearly full: a browser gives this app about 5 MB and this device is close to it. Clear an entry or export a backup first.": ["लगभग भर गया: ब्राउज़र इस ऐप को करीब 5 MB देता है और यह डिवाइस उसके पास है. कोई एंट्री हटाएं या पहले बैकअप एक्सपोर्ट करें.", "લગભગ ભરાઈ ગયું: બ્રાઉઝર આ એપને આશરે 5 MB આપે છે અને આ ડિવાઇસ એની નજીક છે. કોઈ એન્ટ્રી હટાવો અથવા પહેલાં બેકઅપ એક્સપોર્ટ કરો."],
     "The biggest entries, biggest first. Clearing is permanent - export a backup first.": ["\u0938\u092c\u0938\u0947 \u092c\u0921\u093c\u0940 \u090f\u0902\u091f\u094d\u0930\u0940, \u0938\u092c\u0938\u0947 \u092c\u0921\u093c\u0940 \u092a\u0939\u0932\u0947. \u0939\u091f\u093e\u0928\u093e \u0939\u092e\u0947\u0936\u093e \u0915\u0947 \u0932\u093f\u090f \u0939\u0948 - \u092a\u0939\u0932\u0947 \u092c\u0948\u0915\u0905\u092a \u0928\u093f\u0915\u093e\u0932 \u0932\u0947\u0902.", "\u0ab8\u0acc\u0aa5\u0ac0 \u0aae\u0acb\u0a9f\u0ac0 \u0a8f\u0aa8\u0acd\u0a9f\u0acd\u0ab0\u0ac0, \u0ab8\u0acc\u0aa5\u0ac0 \u0aae\u0acb\u0a9f\u0ac0 \u0aaa\u0ab9\u0ac7\u0ab2\u0abe. \u0a95\u0abe\u0aa2\u0ab5\u0ac1\u0a82 \u0a95\u0abe\u0aaf\u0aae\u0ac0 \u0a9b\u0ac7 - \u0aaa\u0ab9\u0ac7\u0ab2\u0abe \u0aac\u0ac7\u0a95\u0a85\u0aaa \u0a95\u0abe\u0aa2\u0ac0 \u0ab2\u0acb."],
     "Clear": ["\u0939\u091f\u093e\u090f\u0902", "\u0a95\u0abe\u0aa2\u0acb"],
     "Clear {k}": ["\u0939\u091F\u093E\u090F\u0902 {k}", "\u0A95\u0ABE\u0AA2\u0ACB {k}"],
@@ -51709,6 +51710,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         }
       } catch (e) {}
       items.sort(function (a, b) { return b[1] - a[1]; });
+      /* Round 10123: the card named what is stored and never how close the app is to the browser's limit, so the first word
+         a person got about a full device was a write that failed. The cap measured on this browser is 5,200,000 characters
+         (round 9420), so from 80% of it the card says so, with the one action that helps; with room to spare it says what
+         it always said. */
+      if (hint) hint.textContent = total >= 4160000
+        ? T("Nearly full: a browser gives this app about 5 MB and this device is close to it. Clear an entry or export a backup first.")
+        : T("The biggest entries, biggest first. Clearing is permanent - export a backup first.");
       // Round 9489 (w2): at phone width the separator before the size dangled at the line break - "8 entries ·" then
       // "7.8 KB" alone - and a dot at the end of a line reads like a cut-off list. The count and the size are one
       // unit in brackets now, and the unit wraps whole rather than splitting at its own dot.
