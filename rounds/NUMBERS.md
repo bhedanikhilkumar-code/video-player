@@ -56,3 +56,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10509 | w14-round-10509 | 2026-12-17 | Round 10509: a restored bundle names a real size |
 | 11243 | w14-round-11243 | 2026-12-17 | Round 11243: a copy you cannot open is not a copy, so the numbers stop counting it |
 | 11221 | w14-round-11221 | 2026-12-17 | Round 11221: the broken copies clear in one action |
+| 11234 | w14-round-11234 | 2026-12-17 | Round 11234: a one-file bundle says one file |
