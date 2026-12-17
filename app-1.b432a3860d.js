@@ -20561,6 +20561,18 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       showHit();
     }
     q.addEventListener("input", run);
+    /* Round 10409: the finder reads the box, but its message was only ever written when the query changed. Editing the
+       lyrics under a standing query left the card claiming a match that no longer exists - measured: search "chorus",
+       1 of 1 matches, then replace the lyrics with text that has no "chorus", and the card still says 1 of 1. The box
+       now recounts on its own edits, without moving the caret or the selection. */
+    box.addEventListener("input", function () {
+      if (!q.value.trim() || box.disabled) return;
+      var needle = q.value.trim().toLowerCase(), v = box.value.toLowerCase(), i = 0;
+      hits = []; hi = 0;
+      while ((i = v.indexOf(needle, i)) >= 0) { hits.push(i); i += needle.length; }
+      msg.hidden = false;
+      msg.textContent = hits.length ? T("{a} of {n} matches").replace("{a}", "1").replace("{n}", hits.length) : T("No match in these lyrics.");
+    });
     q.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && hits.length) { e.preventDefault(); hi = (hi + 1) % hits.length; showHit(); }
     });

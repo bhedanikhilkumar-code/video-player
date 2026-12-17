@@ -1395,3 +1395,28 @@ One behaviour recorded because it looks like a loss and is not: an import closes
 disabled afterwards. Measured directly - the box is `disabled` and the store still holds the note - which is the app's "load a
 video first" state, not a lost note. It is worth knowing because the empty box is the first thing a person sees after an
 import, and the honest reading of it is that the player closed, not that the note went.
+
+## Round 10409 - the lyrics finder's count follows the lyrics, not only the query
+
+The same reader question as round 10407, on `vp-lyrics.v1`. The lyrics finder reads the box, and the box is what the person
+edits - but its message was only ever written when the query changed.
+
+Measured: search "chorus" in a two-line lyric and the card says "1 of 1 matches". Edit the lyrics so the word is gone, and the
+card still says "1 of 1 matches" about a text with no match in it, until the person types in the query box again. The count
+line beside the box (`32 / 4000`) does follow the edit, so the card contradicts itself for as long as the stale sentence stands.
+
+The fix is the smallest one that makes the sentence true: the box recounts on its own edits while a query is standing, and
+writes the same sentence the finder already uses - "1 of n matches", or "No match in these lyrics." - without moving the caret
+or the selection, which a full re-run would do (it focuses the box and selects the hit).
+
+Red first: on the base bundle the guard fails at "the card stops claiming a match once the lyrics no longer hold the word",
+reading "1 of 1 matches" after the edit that removed the word. With the recount it reads "No match in these lyrics.", and a
+second edit that puts the word back twice brings the count back to "1 of 2 matches" with no new query. The bundle this round
+measured was restored byte-identically after the red run.
+
+The caret is guarded too, because the obvious version of this fix is worse than the defect: calling the finder's own `run()`
+from the box would recount and also focus the box and select the hit, moving the person's caret while they type. The guard
+reads the caret and the focus BEFORE the edit event is dispatched - read after it, the handler has already moved them and the
+comparison proves nothing, which is how the first version of this guard passed on the mutation. With that corrected, the
+mutation (re-running the finder instead of recounting) is red at "the recount leaves the caret and the focus where the person
+had them", with the caret moved from (2,7) to (6,10).
