@@ -1264,3 +1264,25 @@ measures the open paint alone - and with the call removed the guard fails every 
 
 With this landed the pair is whole: the source shape says where the paint is called from, and this says what the row reads on
 a page that has just come back.
+
+## Round 10403 - the video-open path paints the photo-note row
+
+The photo-note row is the same shape the voice-note row was in 10401: it is painted when it is built, and the only other
+paint that fires on its own is a 1500 ms interval guarded by `curId !== lastPaintId`. So it lags the video the person just
+opened.
+
+Measured first, with a photo note on one video and none on the next: open the video that has one, then open the one that has
+none, and the row still says "Replace the photo note" with the view and delete buttons showing, and only after the interval
+does it read "Add a photo note". Nothing is lost by it - a tap inside the window acts on the video that is open, and the
+other video's photo stays in the store, measured by tapping Delete inside the window and finding the first video's entry
+untouched - but the row tells the person the wrong thing about the video in front of them, which is the defect the seam has
+been chasing all night.
+
+The fix is the one that worked on the voice row: the row exposes its paint (`window.__vpPhotoPaint298`) and the open path
+calls it, with the 1500 ms interval left in place as the net. One call site, added beside the voice-note call.
+
+This round lands the fix with a source-shape guard, and the browser guard follows as its own round, the same split as
+10401/10402 and for the same reason: a bundle landing has to fit the landing tool's per-call ceiling. The source guard holds
+the shape - the row exposes the paint, the open path calls it, the interval is still there - and it is red without the call,
+green with it. The browser guard, which reads the row inside the window with the interval silenced so its red cannot depend on
+where the timer is in its cycle, comes next.

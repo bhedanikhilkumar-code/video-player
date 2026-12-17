@@ -7993,6 +7993,7 @@
     dsAppliedFor = null; qlAppliedFor = null;
     if (typeof renderMarks === "function") renderMarks();
     if (typeof window.__vpVnotePaint294 === "function") window.__vpVnotePaint294();
+    if (typeof window.__vpPhotoPaint298 === "function") window.__vpPhotoPaint298();
     if (typeof renderNotes === "function") renderNotes();
     if (typeof renderLyrics === "function") renderLyrics();
     miniDismissed = false; if (typeof updateMini === "function") requestAnimationFrame(updateMini);
@@ -51886,6 +51887,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       sheetImg.src = m.d; sheetImg.alt = T("Photo note"); sheet.style.display = "flex";
     };
     delB.addEventListener("click", function () { if (!curId || !vphotos[curId]) return; delete vphotos[curId]; vpSave(); closeSheet(); toast(T("Photo note deleted.")); paint298p(); });
+    window.__vpPhotoPaint298 = paint298p;
     setInterval(function () { if (curId !== lastPaintId) paint298p(); }, 1500);
     (window.__relang = window.__relang || []).push(paint298p); paint298p();
   })();
