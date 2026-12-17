@@ -44409,7 +44409,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       pause: function () { if (typeof window.__vpPauseForBreak === "function") window.__vpPauseForBreak(); },
       seekto: function (d) { if (d && typeof d.seekTime === "number" && typeof window.__vpSeek273 === "function") window.__vpSeek273(d.seekTime); },
       seekbackward: function (d) { if (typeof window.__vpSeekBy273 === "function") window.__vpSeekBy273(-(d && d.seekOffset || 10)); },
-      seekforward: function (d) { if (typeof window.__vpSeekBy273 === "function") window.__vpSeekBy273(d && d.seekOffset || 10); }
+      seekforward: function (d) { if (typeof window.__vpSeekBy273 === "function") window.__vpSeekBy273(d && d.seekOffset || 10); },
+      // Round 9871 (lane 13): next and previous are the page's own two chips, clicked - the card cannot then
+      // disagree with the page about what "next" means at the end of a queue, or about previous restarting the
+      // video first when that setting is on.
+      previoustrack: function () { var b = document.getElementById("prevQueueBtn"); if (b) b.click(); },
+      nexttrack: function () { var b = document.getElementById("nextBtn"); if (b) b.click(); }
     };
     if (!on) { if (wasOwn273) { try { if (navigator.mediaSession.setPositionState) navigator.mediaSession.setPositionState(); } catch (e) {} try { navigator.mediaSession.playbackState = "none"; } catch (e) {} } msPosAt273 = 0; }
     for (var k in acts) { try { navigator.mediaSession.setActionHandler(k, on ? acts[k] : null); } catch (e) {} }
