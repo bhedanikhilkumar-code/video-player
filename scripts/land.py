@@ -1158,6 +1158,22 @@ def pages_verdict(runs):
     return True, red, states
 
 
+def merge_line(base, sha, merge_sha, pr_number, stack_shas):
+    """The one line a landing prints the moment its merge returns - the only thing a killed call leaves behind.
+
+    Round 11277 (w4), from two rounds killed at the sandbox wall AFTER the merge tonight: the line named the base, the
+    commit and the merge, and carried the git command that proves them, but not the pull request. A lane reading it had
+    nothing to pass to --resume, so the branch stayed on the remote and the Pages read never happened - the two things
+    the resume path exists to finish. It names the PR now, and prints the command that finishes the landing, so the gap
+    closes from the line itself.
+    """
+    proof = ' && '.join('git cat-file -t %s && git merge-base --is-ancestor %s origin/main' % (s, s)
+                        for s in (stack_shas or [sha]))
+    return ('land: MERGED PR #%s base=%s commit=%s merge=%s - prove it with: %s; if this call died before the cleanup, '
+            'finish it with: python3 scripts/land.py --resume %s'
+            % (pr_number, base, sha, merge_sha, proof, pr_number))
+
+
 def watch_pages(merge_sha, tok, limit=150):
     """Watch the Pages check on a merged head, OUTSIDE the landing lock.
 
@@ -2027,6 +2043,10 @@ def resume(pr_number):
 
     if pull.get('merged') or pull.get('merged_at'):
         merge_sha = pull.get('merge_commit_sha') or ''
+        # Round 11277 (w4): a pull request can read merged with no merge commit recorded, and then the Pages read below
+        # asked GitHub about an empty sha and answered "could not read the Pages check". The merged head is the commit to
+        # read when there is no merge commit, so the cleanup is never skipped for the want of one.
+        pages_on = merge_sha or sha
         print('land: PR #%s was already merged as %s - the call that merged it died before it could finish, so this one '
               'does the two things it left: delete the branch and read the Pages check' % (pr_number, merge_sha[:8] or '?'))
         print('LANDED commit=%s merge=%s' % (sha, merge_sha))
@@ -2034,7 +2054,7 @@ def resume(pr_number):
         # Round 11236: the claim goes with the round on this path too, not only on the merge path.
         clear_claim_after_resume(tok, title)
         drop_branch(tok, pull['head']['ref'], os.environ.get('VP_REPO_DIR') or os.getcwd())
-        watch_pages(merge_sha, tok)
+        watch_pages(pages_on, tok)
         return
 
     def runs_now():
@@ -3383,10 +3403,7 @@ def main():
         # process does is the thing nobody sees, so the proof is printed the moment the merge returns: before the lock goes back,
         # before the watch, and before any verification that needs the network. The base is named with it, because a commit on its
         # own does not say what it was built on, and the command beside it is the proof a lane can run when this line is all it has.
-        print('land: MERGED base=%s commit=%s merge=%s - prove it with: %s'
-              % (args.base, sha, merge['sha'],
-                 ' && '.join('git cat-file -t %s && git merge-base --is-ancestor %s origin/main' % (s, s)
-                             for s in (stack_shas or [sha]))))
+        print(merge_line(args.base, sha, merge['sha'], pr.get('number'), stack_shas))
         # Round 11226: the claim this landing took goes with the landing. It is cleared here, before the lock goes back,
         # because a claim that outlives its round is a number no other lane can ever use and nothing later in this call
         # would have noticed.

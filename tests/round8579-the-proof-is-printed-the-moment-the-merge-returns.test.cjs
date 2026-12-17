@@ -17,8 +17,14 @@ const lineOf = (needle, from = 0) => {
 };
 
 const mergeCall = lineOf('merge = merge_once(pr, title)');
-const proof = lineOf("print('land: MERGED base=%s commit=%s merge=%s");
-const release = lineOf('release_lock(tok)', mergeCall);
+// Round 11277 (w4): the line itself moved into merge_line(), so what this guard pins is the ORDER it is printed in, and
+// what it says is asserted by driving merge_line() in the round's own guard. The claim here is unchanged: printed after
+// the merge returns, before the lock goes back and before the watch.
+const proof = lineOf('print(merge_line(');
+// Round 11277 (w4): the needle was 'release_lock(tok)', and the call gained arguments (landed=..., lane=...) in a later
+// round, so this guard has been reading red on main for a while - the line is there, the search could not see it. The
+// needle stops at the call now, and the claim is unchanged: the proof line is printed before the lock goes back.
+const release = lineOf('release_lock(tok', mergeCall);
 const watch = lineOf("watch_pages(merge['sha'], tok)", mergeCall);
 
 assert.ok(mergeCall > 0, 'the merge call is where it was');
@@ -28,8 +34,6 @@ assert.ok(release > proof, 'and before the lock goes back, so a kill after it st
 assert.ok(watch > proof, 'and before the watch, which is the slow part that gets cut: proof ' + proof + ', watch ' + watch);
 
 const text = src.slice(proof - 1, proof + 1).join('\n');
-assert.match(text, /base=%s commit=%s merge=%s/, 'it names the base, the commit and the merge');
-assert.match(text, /git merge-base --is-ancestor %s/, 'and carries the command that proves it');
-assert.match(text, /args\.base, sha, merge\['sha'\]/, 'with the base it was committed onto');
+assert.match(text, /merge_line\(args\.base, sha, merge\['sha'\]/, 'it is given the base, the commit and the merge');
 
 console.log('round8579: the proof line is printed the moment the merge returns, before the release and the watch');

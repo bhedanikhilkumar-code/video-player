@@ -85,3 +85,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10909 | w15 | 2026-12-17 | Round 10909 (w15): the page does not grow with the library, and a guard that says so |
 | 11272 | w4 | 2026-12-17 | Round 11272 (w4): three rules for browser guards - pixels at a named viewport, the accept case, and the surface proved m |
 | 11275 | w14-round-11275 | 2026-12-17 | Round 11275: the update that cannot install says so, instead of promising it will finish on its own |
+| 11277 | w4 | 2026-12-17 | Round 11277 (w4): the merge line names the pull request, and a resume finishes the cleanup even without a merge commit |
