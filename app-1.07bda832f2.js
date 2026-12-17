@@ -18731,6 +18731,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     // Round 9484: the one cap sentence that named no list, split into one per list. It was used for the queue, for
     // Watch later, for the queue and Watch later together, and for a playlist's own dropped videos, so "the list"
     // was whichever was nearest - and the queue and Watch later both cap at 50, so a person could not tell which.
+    "Your lists were restored, but something later in the file could not be read.": ["आपकी सूचियाँ वापस आ गईं, पर फ़ाइल में इसके बाद का कुछ हिस्सा पढ़ा नहीं जा सका.", "તમારી યાદીઓ પાછી આવી, પણ ફાઇલમાં એના પછીનો કંઈક ભાગ વાંચી શકાયો નહીં."],
     "Not added because the queue is full at {n}: ": ["जोड़े नहीं गए क्योंकि कतार भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે કતાર ભરાઈ ગઈ છે ({n} સુધી): "],
     "Not added because Watch later is full at {n}: ": ["जोड़े नहीं गए क्योंकि बाद में देखें सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે પછી જુઓ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
     "Not added because the playlist holds {n} videos at most: ": ["जोड़े नहीं गए क्योंकि एक प्लेलिस्ट में {n} वीडियो तक आते हैं: ", "ઉમેર્યા નથી કારણ કે એક પ્લેલિસ્ટમાં {n} વીડિયો સુધી આવે છે: "]
@@ -18798,6 +18799,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     var rd = new FileReader();
     rd.onload = function () {
       var impSnap = null; try { impSnap = {}; for (var si = 0; si < localStorage.length; si++) { var sk = localStorage.key(si); impSnap[sk] = localStorage.getItem(sk); } } catch (e) { impSnap = null; }
+      var qBefore10110 = lib.queue.length, lBefore10110 = lib.later.length;
       try {
         var d = parseBackupSecurity(rd.result);
         // Round 8246: a single-playlist export is not a backup, and importing one here said "Nothing new to import" -
@@ -19358,7 +19360,17 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         /* Round 9413: an import that restored settings reloads the page 1.2 s later, and that reload is what erased the one sentence a person needs most - what came back, right after they replaced their data. The line is kept here, in the words already assembled for this import, and the boot path shows it once after the reload. The condition now also writes when only settings came back: there is no ledger entry then, but the sentence still existed and the reload still erased it. */
         if (ledger7650.length || gotSettings) { if (!impSet3314("vp-lastrestore.v1", JSON.stringify({ at: Date.now(), text: ledger7650.join(" "), line: gotSettings ? libBackupMsg.textContent : "" }))) prefOk7426 = false; }
         if (gotSettings) { if (!prefOk7426) { libBackupMsg.textContent += " " + T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); } else { libBackupMsg.textContent += " " + T("Settings restored. Reloading to apply\u2026"); setTimeout(function () { location.reload(); }, 1200); } }
-      } catch (e) { libBackupMsg.textContent = T("That file could not be read. Use a backup file made by this app."); }
+      } catch (e) {
+        /* Round 10110: this catch is one try around the whole merge, so a throw in any section after the rows landed
+           reported the file unreadable over a library that had in fact been restored - a sentence false about the app's
+           own work. When rows did land it says what is true: the lists came back and something after them did not. */
+        var landed10110 = lib.queue.length > qBefore10110 || lib.later.length > lBefore10110;
+        var unreadable10110 = "That file could not be read. Use a backup file made by this app.";
+        if (landed10110) {
+          var had10110 = (libBackupMsg.textContent || "").trim();
+          libBackupMsg.textContent = (had10110 && had10110.indexOf(T(unreadable10110)) !== 0 ? had10110 + " " : "") + T("Your lists were restored, but something later in the file could not be read.");
+        } else libBackupMsg.textContent = T(unreadable10110);
+      }
     };
     rd.readAsText(f);
   });
