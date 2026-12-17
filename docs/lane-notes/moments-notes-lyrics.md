@@ -1218,3 +1218,28 @@ button carries its label in `textContent` whether or not the store holds a memo,
 and the length is what makes the sentence mean something. The bundle `app-1.1af3620ce3.js` was restored byte-identically (sha256
 d900cfa049a2821e88297f5dbd1538268f5b05bb1ae7b3ea4ee563ea4a469fe4); the mutation makes the row never read the store, and the
 test then times out waiting for a play button that never appears.
+
+## Round 10401 - the video-open path paints the voice-note row
+
+Round 10152 measured the memo surviving a reload and named the late paint. This round answers what the late paint costs and
+moves it.
+
+What it costs, measured first because the answer decides the fix: tapping Record inside those two seconds does not touch the
+memo. The store is byte-identical while the recording runs (23799 bytes before the tap, 23799 during), and only when the new
+recording is stopped and saved does it hold the new memo (29823 bytes). So the mispainted row costs a recording - the person
+records a second memo believing there is none, and the save replaces the first, which is what the card's own line already
+says - but it never deletes one by itself. That is why the fix is a paint and not a guard around the save.
+
+The cause, read off the code: the row is painted when it is built, at which point no video is open, and the only other paint
+that fires on its own is a 2500 ms interval. The open path (`curId = id`, then `renderMarks`, `renderNotes`, `renderLyrics`)
+never painted this row, so a reloaded page showed "Record a voice note" until the interval caught up. The open path paints the
+row now, through the hook the row's own module exposes (`window.__vpVnotePaint294`), and the interval stays as the net it was.
+Fixing the interval would have hidden the same defect behind a shorter wait.
+
+This round lands the fix with a source-shape guard, and the browser guard follows as its own round. That is a decision about
+the tool, not about the fix: a bundle landing has to fit the landing tool's per-call ceiling, and a round that carries the
+slow guard loses the lock race and the fix never lands. So this guard holds the shape the fix gives the source - the open path
+calls the hook, the module exposes it, the interval is still there - and it fails without the call (measured: red in under a
+second without it, green with it). The guard that measures what a person sees is written and measured already: the play
+button readable 600 ms after an open, shorter than the interval, so only the open path can have painted it; red on the base
+bundle, green with the call. It lands next.
