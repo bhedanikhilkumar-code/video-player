@@ -934,6 +934,21 @@ The snapshot group is closed: pin, lock, by length, sort by most played, rename,
 into - nine sites, each with its own assertion and the reload control. What is left in the mutate shape is the six that
 need a snapshot added: by rating, delete, add current, move row, remove row, remove picked.
 
+## Round 10096 - mutate shape, site 10: By rating (a snapshot site the inventory had miscounted)
+
+By rating sorts the playlist from `snap254` and, on a refused write, only returned - so the card's cover mosaic showed an
+order the store did not hold. Now the snapshot goes back, the card repaints and the refusal is named; with room again the
+best rated video comes first and the store holds it.
+
+Correction to round 10084's inventory: By rating DOES hold a snapshot (`snap254`), so it belongs to the nine, not to the
+six that need one added. The count that missed it came from a fixed 40-line window; the right question is whether the
+handler reads a snapshot anywhere before it mutates, not whether one appears just above the save. The six that really have
+no snapshot are delete, add current, move row, remove row and remove picked - five, not six.
+
+Test: `tests/round10096-a-refused-rating-sort-leaves-the-order.browser.cjs`, refusal injected on the playlists key (a sort
+needs no new room), red first on the cover mosaic, the reload control, the mutation that drops the take-back going red on
+the same assertion.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not

@@ -17974,7 +17974,10 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         var snap254 = pl.items.slice();
         rated254.sort(function (a, b) { return vpRateOf(b.id) - vpRateOf(a.id); });
         pl.items = rated254.concat(unrated254);
-        var okQ57469 = savePlaylists(); renderPlaylists(); if (okQ57469 === false) return;
+        var okQ57469 = savePlaylists(); renderPlaylists();
+        /* Round 10096: a refused write only returned, so the card kept the new order while the store held the old one.
+           The snapshot the Undo uses puts it back exactly, and the refusal is named. */
+        if (okQ57469 === false) { pl.items = snap254; renderPlaylists(); plSay(T("Could not save. Device storage may be full.")); return; }
         plSay(T("Playlist sorted: best rated first") + " \"" + pl.name + "\".");
         toastUndo(T("Playlist sorted: best rated first") + " " + pl.name, function () { pl.items = vpOrderedUndo9911(snap254, pl.name); var okQ57469 = savePlaylists(); renderPlaylists(); if (okQ57469 === false) return; }, T("Playlist restored"));
       });
