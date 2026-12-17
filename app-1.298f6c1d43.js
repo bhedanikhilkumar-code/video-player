@@ -23446,6 +23446,21 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // no room is not forced in (9913: an undo that cannot happen says so rather than evicting the newest row).
   // Returns the list, how many rows went back, whether any was refused for room, and where the playing row now sits
   // (-1 with the place it held, for the caller's qAfter, when another tab removed it).
+  // Round 11240 (worker 19): a restored row belongs at the place it held, and the library merge cannot express that - it
+  // gives every row the lower of its current and stored position, so a row queued after the trim (stored position 11)
+  // beats a row restored to position 11 (current only). Measured on "Keep next 10": the restore built [..., v11, v12, D]
+  // and the merge wrote [..., D, v11, v12]. So the queue is written as the restore placed it, with the store's other keys
+  // kept and the merge base re-snapshotted - round 11212's decision at this site, 9982's precedent behind it.
+  function vpQueueOrderWrite11240(list) {
+    try {
+      var raw11240 = localStorage.getItem("vp-library.v1");
+      var st11240 = raw11240 ? JSON.parse(raw11240) : null;
+      if (st11240 && typeof st11240 === "object" && !Array.isArray(st11240)) {
+        st11240.queue = list.slice(0, 50);
+        localStorage.setItem("vp-library.v1", JSON.stringify(st11240));
+      }
+    } catch (eW11240) { try { if (typeof storageWarn === "function") storageWarn(); } catch (e2) {} }
+  }
   function vpRemovedUndo11210(removed, playingRow, afterPlace) {
     var cur = vpLibList9912("queue");
     if (!cur) cur = lib.queue.slice();
@@ -34850,13 +34865,33 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       // Next then played nothing. The pointer now moves with its row (and clears when that
       // row is trimmed away), and Undo restores it.
       var cut = lib.queue.slice(start + KEEP), qAfterNew = qAfter, keptPin = [];
+      // Round 11240 (worker 19): the Undo wrote the whole queue snapshot back, so a row another tab queued between the
+      // trim and the undo was dropped while the note said "Queue restored". The rows this chip takes are recorded with
+      // the places they held (9912's shape for a removal) and the undo puts exactly those back into the queue the store
+      // has then - a row queued since stays.
+      var playing11240 = lib.queue[qPos >= 0 ? qPos : -1], gone11240 = [];
+      cut.forEach(function (x, ci) { if (x && !x.pin) gone11240.push({ at: start + KEEP + ci, row: x }); });
       // Round 297 new 3: pinned queue rows survive clean-up chips, and the qAfter pointer
       // follows a pinned row that stays.
       cut.forEach(function (x, ci) { if (x && x.pin) { if (sa === start + KEEP + ci) qAfterNew = start + KEEP + keptPin.length; keptPin.push(x); } });
       if (sa >= start + KEEP && qAfterNew === qAfter) qAfterNew = -1;
       if (extra - keptPin.length <= 0) { toast(T("Only pinned videos past the kept ten - pinned rows stay.")); return; }
       lib.queue = lib.queue.slice(0, start + KEEP).concat(keptPin); qAfter = qAfterNew; resetShuffle(); var okLib7438_12 = saveLib(); renderLib(); showLibErr("");
-      if (okLib7438_12 !== false) toastUndo(T("Queue trimmed: kept the next 10, removed") + " " + (extra - keptPin.length), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
+      if (okLib7438_12 !== false) toastUndo(T("Queue trimmed: kept the next 10, removed") + " " + (extra - keptPin.length), function () {
+        var back11240 = vpRemovedUndo11210(gone11240, playing11240, 0);
+        lib.queue = back11240.list;
+        if (back11240.pos >= 0) { qPos = back11240.pos; qAfter = -1; }
+        else {
+          qPos = -1;
+          var rowSa11240 = (sa >= 0 && sa < snap.length) ? snap[sa] : null;
+          qAfter = (rowSa11240 && rowSa11240.id) ? findIn(back11240.list, rowSa11240.id) : -1;
+        }
+        vpQueueOrderWrite11240(back11240.list);
+        libBase7472 = libSnap7472();
+        saveLib(); renderLib();
+        // Round 9913's rule at this site: an undo with no room says so with the queue's own cap row and withholds the note.
+        if (back11240.refused) { if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true); try { window.toastFail9064(T("The queue is full (50 videos).")); } catch (e11240) {} }
+      }, T("Queue restored"));
     });
   })();
 

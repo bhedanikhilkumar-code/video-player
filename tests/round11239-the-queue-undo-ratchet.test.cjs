@@ -13,7 +13,9 @@ const assert = require('node:assert/strict');
 const html = require('./page-source.cjs')();
 
 // The number measured on main when this landed. Lower it in the round that removes a site; never raise it.
-const RATCHET = 54;
+// Round 11240 lowered this from 54 to 50: three reorder chips (round 11228) and "Keep next 10" stopped writing the
+// snapshot back. Lower it in the round that removes a site; never raise it.
+const RATCHET = 50;
 
 const sites = [...html.matchAll(/lib\.queue = snap\w*/g)].map((m) => m[0]);
 const by = {};
@@ -25,8 +27,8 @@ if (sites.length) console.log('  ' + named);
 
 assert.ok(sites.length > 0, 'the ratchet found no sites at all, so it is reading the wrong page: a count of zero is the '
   + 'instrument failing, not the family finished - check page-source.cjs and the pattern before lowering this to 0');
-assert.ok(sites.length <= RATCHET,
-  'no new undo may restore the queue by assigning the snapshot: ' + sites.length + ' > ' + RATCHET + ' (' + named + '). '
+assert.equal(sites.length, RATCHET,
+  'the queue undo ratchet must be lowered in the round that removes a site and raised never - this tree has ' + sites.length + ' and the ratchet says ' + RATCHET + ' (' + named + '). '
   + 'An undo that writes a snapshot back loses a row another tab wrote in between - rounds 9910-9980, 11105, 11210 and '
   + '11212 are the shapes: filter for an add, re-insert for a removal, merge for a reorder.');
 console.log('round11239 ok');
