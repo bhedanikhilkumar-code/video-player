@@ -17945,7 +17945,14 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         if (okQ27469 === false) { tgt.items = snap; renderPlaylists(); plSay(T("Could not save. Device storage may be full.")); return; }
         var outM7410 = fullM7410 ? " " + fullM7410 + " " + T("left out - a playlist holds 50 videos.") : "";
         plSay(T("Videos merged:") + " " + n + " (\"" + pl.name + "\" > \"" + tgt.name + "\")." + outM7410);
-        toastUndo(T("Videos merged:") + " " + n + " > " + tgt.name + outM7410, function () { tgt.items = snap; var okQ27469 = savePlaylists(); renderPlaylists(); if (okQ27469 === false) return; }, T("Playlist restored"));
+        toastUndo(T("Videos merged:") + " " + n + " > " + tgt.name + outM7410, function () {
+          /* Round 10151: this Undo read the write and only returned on a refusal, so the card showed the merge undone while
+             the store still held it - the same lie as the five in round 10148, with the read in place and nothing done with it.
+             A refused restore puts the merge back and says why. */
+          var afterM10151 = tgt.items.slice();
+          tgt.items = snap; var okQ27469 = savePlaylists(); renderPlaylists();
+          if (okQ27469 === false) { tgt.items = afterM10151; renderPlaylists(); window.toastFail9064(T("Could not save. Device storage may be full.")); }
+        }, T("Playlist restored"));
       });
       btn(T("Split"), "", async function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -17965,7 +17972,19 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         playlists.splice(idx + 1, 0, np);
         var okQ37469 = savePlaylists(); renderPlaylists(); if (okQ37469 === false) return;
         plSay(T("Playlist split:") + " \"" + pl.name + "\" " + keepN + " + \"" + nm + "\" " + np.items.length + ".");
-        toastUndo(T("Playlist split:") + " " + pl.name, function () { var at = playlists.indexOf(np); if (at >= 0) playlists.splice(at, 1); pl.items = snap; var okQ37469 = savePlaylists(); renderPlaylists(); if (okQ37469 === false) return; }, T("Playlist restored"));
+        toastUndo(T("Playlist split:") + " " + pl.name, function () {
+          /* Round 10151: same shape as the merge beside it - the write was read and a refusal only returned, so the card
+             showed one playlist while the store still held two. A refused restore puts the split back and says why. */
+          var atS10151 = playlists.indexOf(np), afterS10151 = pl.items.slice();
+          if (atS10151 >= 0) playlists.splice(atS10151, 1); pl.items = snap;
+          var okQ37469 = savePlaylists(); renderPlaylists();
+          if (okQ37469 === false) {
+            pl.items = afterS10151;
+            if (atS10151 >= 0 && playlists.indexOf(np) < 0) playlists.splice(Math.min(atS10151, playlists.length), 0, np);
+            renderPlaylists();
+            window.toastFail9064(T("Could not save. Device storage may be full."));
+          }
+        }, T("Playlist restored"));
       });
       btn(T("Keep first"), "", async function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
