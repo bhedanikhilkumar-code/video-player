@@ -3046,3 +3046,30 @@ Audited this lane's eleven guards for size, tap-target, hover, drag and long-pre
 Measured across the two pointer states at 390 wide, the chips are the same size - 44/46/44/44/44/44/44/73 at 20px root and
 44/51/44/44/44/44/44/83 at 24px - because the coarse-only rules land on the queue's move buttons and the activity calendar
 rather than on chips. That is worth knowing before anyone reads a chip measurement in this harness as a phone measurement.
+
+## Round 9999 - the elements behind round 9998's "chips are the same in both states"
+
+Round 9998 said the chips measured the same in both pointer states. That sentence is only true of the elements it measured,
+so here they are by id, at 390 wide with a 20px root, mouse pointer and touch pointer side by side:
+
+| id | label | fine | coarse |
+| --- | --- | --- | --- |
+| `palBtn` | Search | 44 | 44 |
+| `installBtn` | Install app | 46 | 46 |
+| `simpleModeBtn` | Simple mode: off | 44 | 44 |
+| `carBtn287` | Car mode: off | 44 | 44 |
+| `langBtn` | हिंदी | 44 | 44 |
+| `themeBtn` | Theme: Auto | 44 | 44 |
+| `secAllBtn` | Collapse all | 44 | 44 |
+| `queueBtn` | + Add to queue | 73 | 73 |
+| `queueNextBtn` | + Play next | 73 | 73 |
+| `pasteBtn` | Paste | 44 | 44 |
+
+The coarse block does change sizes elsewhere, and those elements were not in this sweep: `.q-mv` and `.q-grip` (the queue's
+move and grip buttons, 40-44px under `(hover:none) and (pointer:coarse)`) and `#actCalCard .ac-d` (`min-height:44px` under
+`(pointer:coarse)`). So both readings stand and they are about different elements - "chips are the same in both states" must
+not be read as "the coarse block changes nothing".
+
+Open for a later round, not done here: when w3's file-import pattern lands in the shared harness note, the one-line reason
+this lane's guards are pointer-aware belongs beside it - an assertion that cannot fail when the state is wrong is not an
+assertion about that state.
