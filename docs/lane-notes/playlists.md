@@ -1361,12 +1361,16 @@ then renumbered has left a second, wrong number in every commit message that men
 
 ## Traps for the next person
 
-- The count after round 11300 is 7 sites, 3 doubles and 4 branch pairs: Shuffle play now says both facts in its toast
-  and By rating says its one sentence once. The scan found a THIRD "Could not save" branch pair when the By rating
-  merge put a refusal and a success toast in one span - a new signature is a question for a person, not a double.
-- Music saved is still open: its toast exists only when there is a Music playlist to undo, so the card line answers
-  only when the toast cannot. #saveMusicBtn did not save in the harness with a queue of one, so the press needs
-  driving properly before that one is changed.
+- The count after round 11303 is 5 sites, 0 doubles and 5 branch pairs: Music saved answers on the card line only when
+  there is no Music playlist to undo, and on the toast when there is. The tail of this family is closed - every press
+  on the playlist surface now says one thing, on one channel, or is a branch pair with its reason written down.
+- The trick that made three rounds landable in a row: each round carries the static guard PROJECTED FORWARD - the file
+  as it will stand after that round, not as it stands on the tip it was built from. Copied forward, each landing
+  resurrects the entries the previous one removed and main goes red on its own guard; projected forward, main is
+  green after every landing and the number only ever falls.
+- A guard that presses #saveMusicBtn must wait for the answer: the boot after a reload takes longer than the 600 ms a
+  first version allowed, and a press that lands before the handlers are attached looks exactly like a press that did
+  nothing.
 - The count after round 11281 is 8 sites and 5 doubles: Save as playlist, the two playlist imports and the queue save
   answer once now. Round 11281 also deleted two entries 11270 left behind - the same /tmp copy mistake, twice - so the
   prep scripts copy the guard out of the tree with `git show origin/main:...` and never out of a saved copy.

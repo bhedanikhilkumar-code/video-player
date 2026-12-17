@@ -18975,11 +18975,15 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       plSay(T("Could not save. Device storage may be full."));
       return;
     }
-    plSay(T("Music saved. Tap Play Music any time."));
+    if(!hadMusic)plSay(T("Music saved. Tap Play Music any time."));
     if(hadMusic)toastUndo(T("Music saved. Tap Play Music any time."),function(){
       var at=plFind("Music");if(at>=0&&playlists[at]===p){playlists[at]=oldMusic;savePlaylists();renderPlaylists();}
     },T("Playlist restored"));
   });
+  /* Round 11303 (playlists lane): Music saved answered on both channels whenever there was a Music playlist to replace -
+     the card line and the toast that carries the Undo - and on the card line alone when there was not. The card line now
+     answers only when the toast cannot, so one press says one thing in both cases. The static guard moves this site from
+     the doubles list to the branch list, with that reason. */
   renderPlaylists();
 
   // Save a list as a playlist (round 201): Favourites could be queued or copied, but not kept as a
