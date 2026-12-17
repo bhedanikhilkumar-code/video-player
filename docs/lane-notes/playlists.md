@@ -1365,7 +1365,17 @@ then renumbered has left a second, wrong number in every commit message that men
   scans the bundle for a `plSay` whose handler also raises a toast and refuses a site it has not seen. Its first
   number is 22 sites, 19 real doubles and 3 branch pairs (a refusal on the card line, a success toast with the Undo,
   only one of which runs). Fixing a handler makes its entry stale and the guard red until the entry is deleted, so a
-  fix and the smaller number land together. Quote the number going down; do not re-derive it by eye.
+  fix and the smaller number land together. Quote the number going down; do not re-derive it by eye. It stood at 22
+  sites and 19 doubles when the guard landed (round 11232) and at 19 and 16 after round 11233 took three chips -
+  Remove watched, Remove duplicates and To top.
+- OPEN QUESTION, its own round after the tail: an Undo that restores in one guard and not in another on the same
+  tree. Case A: `tests/round11233-...` with three presses in one file - the click on `#vpToast .vp-undo` finds no
+  button and the restore never happens. Case B: the same press, the same click, as the only press in the file - it
+  clicks and the list comes back. Both on the same tree, same base, 1280x720. The toast's outerHTML printed the
+  button present immediately before the miss, so it is not a missing Undo: either the app drops the button under a
+  second press, or the harness's second pass differs. A restore that only works when it is the only thing you did is
+  the kind of bug a one-action test can never see. Until it is settled, guards pin the Undo's presence at the moment
+  of the answer, not its restore.
 - A selection is a playlist, not a position. `plPick` restored the chosen playlist by index, so another tab saving a
   playlist moved the choice without a word - round 10179 measured "hindi" chosen and the select saying "news" after the
   other tab saved. Options carry `data-pl-name` and the selection is restored by name; do the same for any new control
