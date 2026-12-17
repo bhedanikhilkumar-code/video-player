@@ -99,3 +99,23 @@ says "Back in Watch later". Putting the old name back fails it with the old name
 Trap: the chip helper composes the accessible name as "<visible label> - <aria>: <row title>", so a guard on the name
 must read the half it owns (endsWith) rather than the whole string, and the note keeps its last text after it hides -
 poll for the sentence instead of sampling it.
+
+## Landing a bundle round: the numbers (measured on round 9871)
+
+A bundle round renames `app-1` whenever the bundle's content changes, so it lands through `scripts/prep-<round>.py`
+with `--no-prep --reapply "python3 scripts/prep-<round>.py"` and the `--files`/`--delete` lines that prep prints. Run
+prep on the same fresh base in the same call as the landing, and let prep remove any `app-1.<hash>.js` that
+`index.html` does not name: a bundle left behind by an earlier attempt makes the gate refuse the whole tree with "the
+page does not name it", and the name changes again whenever the tip moves under the lock.
+
+Measured at a busy tip on 2026-12-17 between 06:30 and 06:40 IST, inside one 118 s call:
+
+- prep, the smoke load and the round's test before the lock: about 45 s (the test itself 17 s)
+- the landing lock: 0 to 25 s of waiting, and sometimes a refusal outright when another lane holds it
+- the re-apply inside the lock: 1 s, and the round's test again on that tree: 17 s
+- the gate on the re-applied tree: 28 s (10 OK lines, no NO line)
+- commit, push, pull request, merge and the merge proof: about 35 to 40 s
+
+That is about 140 s of work, so a bundle round carrying a browser test does not fit one call while the tip is busy.
+`--no-guards --no-watch` and one test claim instead of four are what brought it from 160 s to 140 s. A test-only round
+touches no bundle, so it lands in about half the time, and that is where extra claims belong.
