@@ -22,4 +22,11 @@ assert.ok(/fresh clone/.test(section), 'rule 40 should say how to check before r
 assert.ok(/a restore whose own first line raises is a restore that has never run/.test(section),
   'rule 40 should carry the sentence that says why: a restore that raises has never run');
 
-console.log('round 8974: the page names rule 40, its worked example, and the gate-line half');
+const detach = page.indexOf('## 41. Detach-and-poll is a race a lane wins by sleeping longer than the work');
+assert.ok(detach > -1, 'rule 41 should say what detach-and-poll is and is not');
+assert.ok(/terminates detached children after the bash call returns/.test(page),
+  'rule 41 should name the runtime\'s termination line, so a lane can tell which happened');
+assert.ok(/## 42\. A guard can only catch a lie on a surface that can show it/.test(page),
+  'rule 42 should say a guard needs a surface that can display the difference');
+
+console.log('round 8974: the page names rule 40, its worked example, the gate-line half, and rules 41 and 42');
