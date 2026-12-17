@@ -35948,7 +35948,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     // Round 9151 (w2): the line under the biggest-items list read "and 1 more kinds of saved data" - the
     // same singular round 7662 fixed on the restore line, in the sentence written after it. The two
     // words are the ones that line already uses.
-    "and one more kind of saved data": ["और एक तरह का सेव डेटा", "અને એક પ્રકારનો સાચવેલો ડેટા"],
+    "Show {n} more kinds of saved data": ["\u0914\u0930 {n} \u0924\u0930\u0939 \u0915\u093e \u0938\u0947\u0935 \u0921\u0947\u091f\u093e \u0926\u093f\u0916\u093e\u090f\u0902", "\u0a85\u0aa8\u0ac7 {n} \u0aaa\u0acd\u0ab0\u0a95\u0abe\u0ab0\u0aa8\u0acb \u0ab8\u0abe\u0a9a\u0ab5\u0ac7\u0ab2\u0acb \u0aa1\u0ac7\u0a9f\u0abe \u0aac\u0aa4\u0abe\u0ab5\u0acb"],
+    "Show one more kind of saved data": ["\u0914\u0930 \u090f\u0915 \u0924\u0930\u0939 \u0915\u093e \u0938\u0947\u0935 \u0921\u0947\u091f\u093e \u0926\u093f\u0916\u093e\u090f\u0902", "\u0a85\u0aa8\u0ac7 \u0a8f\u0a95 \u0aaa\u0acd\u0ab0\u0a95\u0abe\u0ab0\u0aa8\u0acb \u0ab8\u0abe\u0a9a\u0ab5\u0ac7\u0ab2\u0acb \u0aa1\u0ac7\u0a9f\u0abe \u0aac\u0aa4\u0abe\u0ab5\u0acb"],
+    "Show only the biggest 5": ["\u0938\u093f\u0930\u094d\u092b\u093c 5 \u0938\u092c\u0938\u0947 \u092c\u0921\u093c\u0947 \u0926\u093f\u0916\u093e\u090f\u0902", "\u0aab\u0a95\u0acd\u0aa4 5 \u0ab8\u0acc\u0aa5\u0ac0 \u0aae\u0acb\u0a9f\u0abe \u0aac\u0aa4\u0abe\u0ab5\u0acb"],
+   "and one more kind of saved data": ["और एक तरह का सेव डेटा", "અને એક પ્રકારનો સાચવેલો ડેટા"],
     "Other data": ["अन्य डेटा", "અન્ય ડેટા"],
     "Per-video memory": ["हर वीडियो की याददाश्त", "દરેક વીડિયોની યાદદાસ્ત"],
     "Archive": ["आर्काइव", "આર્કાઇવ"],
@@ -36156,16 +36159,17 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       return { tot: tot, items: items };
     }
     function kb(n) { return n >= 1048576 ? (n / 1048576).toFixed(2) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+    var showAll7668 = false;
     function paint() {
       btn.textContent = T("Storage check");
-      if (panel.hidden) return;
+      if (panel.hidden) { showAll7668 = false; return; }
       var m = measure(), pct = Math.min(100, Math.round(m.tot / (5 * 1048576) * 100));
       panel.innerHTML = "";
       var h = document.createElement("p"); h.className = "hint"; h.textContent = T("Used by this app") + ": " + kb(m.tot) + " (" + pct + "%) " + T("of about 5 MB"); panel.appendChild(h);
       var bar = document.createElement("div"); bar.className = "qprog-track"; var fill = document.createElement("i"); fill.className = "qprog-fill"; fill.style.width = Math.max(2, pct) + "%"; bar.appendChild(fill); panel.appendChild(bar);
       var s = document.createElement("p"); s.className = "hint"; s.textContent = pct >= 70 ? T("Getting full - export a backup and trim notes, history or downloads.") : T("Plenty of room."); panel.appendChild(s);
       var t = document.createElement("p"); t.className = "hint"; t.textContent = T("Biggest items") + ":"; panel.appendChild(t);
-      m.items.slice(0, 5).forEach(function (it) {
+      m.items.slice(0, showAll7668 ? m.items.length : 5).forEach(function (it) {
         // (the five rows below, and the line after them says how many more stores the card is not showing)
         var r = document.createElement("div"); r.className = "row bin-row";
         var a = document.createElement("span"); a.className = "hint bin-t"; a.textContent = T(NAMES[it.k] || "Other data") + (NAMES[it.k] ? "" : " (" + it.k + ")");
@@ -36174,10 +36178,17 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       });
       // Round 7668: the list stops at five rows and said nothing about the rest, so a device holding forty stores
       // looked like it held five. The count of what is not shown comes from the same measure() the rows use.
-      if (m.items.length > 5) { var more7668 = document.createElement("p"); more7668.className = "hint"; more7668.id = "storMore7668";
-        // Round 9151 (w2): with exactly one kind left over this read "and 1 more kinds of saved data".
+      if (m.items.length > 5) { /* Round 11268: this was a sentence telling a person there is more, with nothing to press.
+           The storage card grew the control that opens its hidden rows in round 11220; this is the same control here, so
+           the two surfaces answer the same question the same way. */
+        var more7668 = document.createElement("button"); more7668.type = "button"; more7668.className = "chip"; more7668.id = "storMore7668";
+        more7668.setAttribute("aria-expanded", String(!!showAll7668));
+        more7668.style.cssText = "margin-top:6px;min-height:44px";
         var left9151 = m.items.length - 5;
-        more7668.textContent = left9151 === 1 ? T("and one more kind of saved data") : T("and {n} more kinds of saved data").replace("{n}", left9151); panel.appendChild(more7668); }
+        more7668.textContent = showAll7668 ? T("Show only the biggest 5")
+          : (left9151 === 1 ? T("Show one more kind of saved data") : T("Show {n} more kinds of saved data").replace("{n}", left9151));
+        more7668.addEventListener("click", function () { showAll7668 = !showAll7668; paint(); });
+        panel.appendChild(more7668); }
       // Round 7650: the restore line names the lists and the stores a person would miss; the full ledger of what
       // the last restore brought back lives here, where the curious can read it.
       try {
