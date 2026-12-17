@@ -623,6 +623,14 @@ with a sleep between attempts, because each attempt costs seconds and the queue 
 re-prep, a round whose gate and tests together approach the call's wall - takes one retry and then hands the work back with its numbers,
 rather than burning a fire on the queue.
 
+**Read the lock before you start, and do not start behind a holder.** One command, no API and no cost:
+
+    git ls-remote origin refs/locks/land
+
+A sha means someone holds it. A lane that reads this before an expensive round starts when the lock is free instead of spending its
+gate and then waiting for a queue it could have skipped; that is the only thing that worked for w12 after three aborts, and it is
+cheaper than any retry policy. The ref is empty - no line - when nobody holds it, so an empty answer is the good one.
+
 **The lock has a heartbeat now, so a dead holder is visible in seconds.** The holder re-points `refs/locks/land` at a fresh commit
 every ten seconds while it works, so the stamp on the lock is the last time its owner was alive rather than when it started. Staleness
 is "no heartbeat for 30 s", which means a lane that dies mid-landing is breakable in half a minute instead of at a guessed age, and a
