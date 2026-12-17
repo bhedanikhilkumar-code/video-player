@@ -11827,11 +11827,18 @@
   }
   // Index of the first pullable Watch later video, or -1: feed off, none saved, or every
   // row watched, snoozed, already queued, or the queue full.
-  var feedCount272 = 0, feedIds272 = {}, feedStopped272 = false;
+  var feedCount272 = 0, feedIds272 = {}, feedStopped272 = false, feedStoppedQ10092 = false;
   function feedMax272() { return (prefs.r271 && [3, 5, 10].indexOf(prefs.r271.feedMax) >= 0) ? prefs.r271.feedMax : 0; }
   document.addEventListener("vp-video-loaded", function () { if (!feedIds272[curId]) { feedCount272 = 0; feedIds272 = {}; feedStopped272 = false; } });
   function qFeedPeek() {
-    if (lib.queue.length >= 50) return -1;
+    if (lib.queue.length >= 50) {
+      // Round 10092 (worker 11): the feed stopped when the queue filled and said nothing, while every other add path in the
+      // app names the full queue. It says it once per stop, the way the limit does, and is re-armed as soon as the queue has
+      // room again. No new strings - this is the row the library add paths already use for the same 50.
+      if (!feedStoppedQ10092) { feedStoppedQ10092 = true; setTimeout(function () { toast(T("The queue is full (50 videos).")); }, 300); }
+      return -1;
+    }
+    feedStoppedQ10092 = false;
     if (feedMax272() && feedCount272 >= feedMax272()) {
       if (!feedStopped272) { feedStopped272 = true; setTimeout(function () { toast(T("Feed stopped after {n} videos.").replace("{n}", feedMax272())); }, 300); }
       return -1;
