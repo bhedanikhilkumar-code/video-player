@@ -26574,7 +26574,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     inp.addEventListener("change", function () {
       var f = inp.files && inp.files[0]; if (!f) return;
       if (!curId) { msg.textContent = T("Load a video first, then add chapters."); return; }
-      if (f.size > 102400) { msg.textContent = T("That file is too big (100 KB at most)."); return; }
+      if (f.size > 102400) { msg.textContent = T("That file is too big (100 KB at most) - pick a smaller text file."); return; }
       var rd = new FileReader();
       rd.onload = function () {
         var part = window.__vpPickMomentBlock(String(rd.result || ""));
@@ -27308,7 +27308,11 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   // and offers one Undo.
   Object.assign(TR_MSG, {
     "📂 Import notes from file": ["📂 फ़ाइल से नोट्स लाएं", "📂 ફાઇલમાંથી નોંધો લાવો"],
-    "That file is too big (100 KB at most).": ["वह फ़ाइल बहुत बड़ी है (अधिकतम 100 KB).", "તે ફાઇલ ઘણી મોટી છે (વધુમાં વધુ 100 KB)."],
+    // Round 11269: both text imports named the cap and stopped - no next step, and nothing about whether the import
+    // had happened. The chapters file has a smaller-file answer; the notes file cannot be made smaller by the app, so
+    // its answer is the split the parser already understands (blocks separated by a line of dashes).
+    "That file is too big (100 KB at most) - pick a smaller text file.": ["वह फ़ाइल बहुत बड़ी है (अधिकतम 100 KB) - छोटी टेक्स्ट फ़ाइल चुनें.", "તે ફાઇલ ઘણી મોટી છે (વધુમાં વધુ 100 KB) - નાની ટેક્સ્ટ ફાઇલ પસંદ કરો."],
+    "That file is too big (100 KB at most) - nothing was imported; split it into smaller files.": ["वह फ़ाइल बहुत बड़ी है (अधिकतम 100 KB) - कुछ आयात नहीं हुआ; इसे छोटी फ़ाइलों में बाँटें.", "તે ફાઇલ ઘણી મોટી છે (વધુમાં વધુ 100 KB) - કંઈ આયાત થયું નથી; તેને નાની ફાઇલોમાં વહેંચો."],
     "That file has no notes to import.": ["उस फ़ाइल में लाने लायक नोट्स नहीं हैं.", "તે ફાઇલમાં લાવવા જેવી નોંધો નથી."],
     // Round 9317: nothing imported is a state, and the count lives inside its own sentence.
     "No notes were imported.": ["कोई नोट्स नहीं लाए गए.", "કોઈ નોંધો લાવી નથી."],
@@ -27331,7 +27335,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     b.addEventListener("click", function () { inp.value = ""; inp.click(); });
     inp.addEventListener("change", function () {
       var f = inp.files && inp.files[0]; if (!f) return;
-      if (f.size > 102400) { toast(T("That file is too big (100 KB at most).")); return; }
+      if (f.size > 102400) { toast(T("That file is too big (100 KB at most) - nothing was imported; split it into smaller files.")); return; }
       var rd = new FileReader();
       rd.onload = function () {
         var items = window.__vpParseNotesFile(String(rd.result || ""));
