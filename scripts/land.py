@@ -648,8 +648,22 @@ def release_claim(tok, number, lane, why):
              lane, why))
 
 
+def now_ist():
+    """The current instant in IST - the zone the ledger's date column and the day count both read.
+
+    Round 11313 (w4), from main: the column took the UTC date, so a round landing at 01:05 IST was dated the day before the
+    day the count says it belongs to. One boundary, one clock.
+    """
+    return datetime.datetime.now(IST)
+
+
 def ledger_line(number, lane, title, today=None):
-    today = today or datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')
+    # astimezone, not strftime on whatever the clock handed back: an instant given in UTC is the IST day it falls in.
+    today = today or now_ist().astimezone(IST).strftime('%Y-%m-%d')
+    clean = ' '.join((title or '').split())[:120].replace('|', '/')
+    return '| %s | %s | %s | %s |' % (number, lane, today, clean)
+
+
     clean = ' '.join((title or '').split())[:120].replace('|', '/')
     return '| %s | %s | %s | %s |' % (number, lane, today, clean)
 

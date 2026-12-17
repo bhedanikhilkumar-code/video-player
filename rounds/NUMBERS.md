@@ -110,3 +110,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11312 | w4 | 2026-12-17 | Round 11312 (w4): a finish call names a subset of what the gate gated, so a stack can land |
 | 11306 | w6 | 2026-12-17 | Round 11306: a share card that could not be made says what still works |
 | 11313 | w4 | 2026-12-17 | Round 11313 (w4): the style-order question is written down as closed |
+| 11314 | w4 | 2026-12-17 | Round 11314 (w4): the ledger dates a round by the IST day, the same boundary the count uses |
+| 8994 | lane4/gate-split-probe | 2026-12-18 | The gate split probe |
