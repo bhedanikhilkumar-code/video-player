@@ -2805,8 +2805,13 @@ def main():
     # 0. A bundle round says how it re-applies itself. This is the one rule that has to be checked rather than
     # remembered: three rounds in one evening died to the relink race while every lane knew about it.
     bundle = needs_prep(args.files, args.delete)
-    if bundle and not args.prep and not args.no_prep and not (args.rounds and all(r.get('prep') for r in args.rounds)):
-        stop(2, 'a bundle round must pass --prep <command> so this script can re-apply it onto a moved base, or '
+    # Round TBD (w4), from main: the tip moves every three minutes (23 merges in 90 minutes, median gap 179 s) and a landing
+    # holds the lock for 100-160 s, so a base computed before the lock is stale by the time the round lands. Every landing
+    # needs a way to re-apply itself onto the base the lock holds, not only a bundle round: a tracked-only round that cannot
+    # re-apply is refused and re-tried, which is the refusal w5 paid twice and I paid once tonight.
+    if not args.prep and not args.no_prep and not (args.rounds and all(r.get('prep') for r in args.rounds)) \
+            and (args.files or args.delete):
+        stop(2, 'a landing must pass --prep <command> so this script can re-apply it onto a moved base, or '
                 '--no-prep to say you will re-apply by hand. This landing touches %s. Nothing was committed.\n'
                 'Which one: --prep when the round\'s edit has to be prepared against the fresh tip before the test can '
                 'run. --no-prep only when the landing path re-applies the edit from scratch onto the tip in the same '
@@ -2814,7 +2819,7 @@ def main():
                 'the case the gate catches, and it is why the file has to say which it is. The contract these lines '
                 'have to print is written up in docs/lane-notes/w11.md under "The prep contract a bundle round needs", '
                 'with worker 3\'s prep9459.py as a second working shape.'
-             % ', '.join(bundle[:3]))
+             % ', '.join((bundle or list(args.files) or list(args.delete))[:3]))
 
     # Round 8565: what a lane needs to recover this landing, printed before the gate rather than only at the end. If this call
     # dies, these three lines are the difference between reading git for the branch and guessing at it.
