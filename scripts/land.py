@@ -1115,6 +1115,26 @@ def holding_check(runs):
     return None
 
 
+def pr_failure_recovery(branch, sha, detail=''):
+    """The lines a lane gets when the commit and push worked and the pull request did not.
+
+    Round 8923, from w10: its PR call failed with 422 "missing_field title" (its own empty title file), which left a pushed
+    commit on a branch with no pull request. --resume only finishes a landing whose PR exists, and re-landing the same round
+    would push a second commit for it - so the lane had to invent the recovery. The script knows the branch, the sha and the
+    command; it prints them rather than leaving a dead end.
+    """
+    lines = ['land: the commit is pushed and there is no pull request for it. Nothing was lost and nothing is merged.',
+             'land:   branch %s' % branch,
+             'land:   commit %s' % sha]
+    if detail:
+        lines.append('land:   GitHub said: %s' % detail)
+    lines += ['land: create the pull request for that branch, then finish this landing with the number it gets:',
+              'land:   gh pr create --head %s --fill' % branch,
+              'land:   python3 scripts/land.py --resume <number>',
+              'land: --resume waits out a pending check, merges and proves the merge; it commits and pushes nothing.']
+    return lines
+
+
 def stop(code, msg, extra=None):
     print('ABORT: ' + msg)
     for line in (extra or []):
@@ -2248,7 +2268,8 @@ def main():
                 existing = []
             if not existing:
                 stop(5, 'the pull request was not created (http %s, after %d attempts) and no open PR exists for %s. '
-                        'GitHub said: %s' % (e.code, len(PR_RETRY_PAUSES), args.branch, detail))
+                        'GitHub said: %s' % (e.code, len(PR_RETRY_PAUSES), args.branch, detail),
+                     pr_failure_recovery(args.branch, new_sha, detail))
             pull = existing[0]
             print('land: reused the open PR #%s after http %s' % (pull['number'], e.code))
         return new_sha, pull, pr_title
