@@ -3389,14 +3389,15 @@
   // person who pasted sixty links learns how many are still waiting in the box rather than that some were.
   function queueLeftOut9414(n) { return n + " " + T("left out - the queue holds 50 videos."); }
   var queueAddLastOk7455 = true;
+  var queueAddLeftText = [];
   function queueAdd(text) {
     var tokens = text.split(/[\s,]+/).filter(Boolean), added = 0, seen = {};
-    queueAddLastSkipped = 0; queueAddLastFull = 0;
+    queueAddLastSkipped = 0; queueAddLastFull = 0; queueAddLeftText = [];
     tokens.forEach(function (t) {
       var id = parseVideoId(t);
       if (!id) return;
       if (seen[id] || findIn(lib.queue, id) >= 0) { queueAddLastSkipped++; return; }
-      if (lib.queue.length >= 50) { queueAddLastFull++; return; }
+      if (lib.queue.length >= 50) { queueAddLastFull++; queueAddLeftText.push(t); return; }
       seen[id] = 1; lib.queue.push({ id: id, title: titleFor(id) }); added++; fetchTitle(id);
     });
     queueAddLastOk7455 = saveLib(); renderLib();
@@ -3617,7 +3618,11 @@
     if (advancing === true) pushQHistory(qPos);
     if (!advancing && stopAfter) { stopAfter = false; renderStopAfter(); }
     if (!advancing) { resetShuffle(); failedQueueCount = 0; }
-    linkInput.value = lib.queue[i].id;
+    /* Round 8918: this wrote the playing video's bare id into the link box every time a queued video started,
+       so anything the person had typed or pasted was replaced the moment Add to queue began playing. Found by
+       recording the box's setter and reading the stack: the writer is here, not the queue button's handler.
+       An empty box still shows the id, which is what this line was for. */
+    if (!linkInput.value.trim()) linkInput.value = lib.queue[i].id;
     loadVideo(null, null, i, true);
   }
   // Round 465 fix 2: under Shuffle, "Play next" and "Queue as next" inserted the row
@@ -5753,7 +5758,10 @@
       linkError.textContent = queueAddLastFull ? queueLeftOut9414(queueAddLastFull) : queueAddLastSkipped ? T("Already in the queue - nothing new was added.") : T("No valid YouTube link found to add. Paste one or more full YouTube links.");
       linkError.hidden = false;
     } else {
-      linkError.hidden = true; showLibErr(""); linkInput.value = "";
+      linkError.hidden = true; showLibErr("");
+      /* Round 8918: the box was cleared on any add that added something, so the links the cap turned away were lost.
+         9417's comment promised they were "still waiting in the box"; now they are. */
+      linkInput.value = (queueAddLeftText && queueAddLeftText.length) ? queueAddLeftText.join(" ") : "";
       /* Round 8913: pasting more links than the queue can take said "50 videos added to queue" and nothing else - the
        count of what did not fit went to showLibErr, a line this path never makes visible. Measured: 55 links into an
        empty queue left 50 rows and a toast reading "50 videos added to queue", with no line anywhere naming the 5.
