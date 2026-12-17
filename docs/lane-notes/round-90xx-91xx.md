@@ -3442,3 +3442,20 @@ VP_WORKTREE=/home/sandbox/vp VP_TOOLS=/home/sandbox/vp-test-tools sh setup-vp.sh
 
 It reads the token from the vault file rather than carrying one, and stops with a sentence when the token is gone. Run it
 once from a clean start to prove it, then run tests with NODE_PATH pointing at VP_TOOLS/node_modules.
+
+## Three rounds share one file the same way two do (round 8952)
+
+Nothing about the mechanism changes when a stack grows: each round carries its own prep, the landing reads the bytes that prep
+produced, and the commits are built from those snapshots in order. A third round is a third snapshot, not a third rule.
+
+## The blob proof scales by reading every commit, not the last one (round 8953)
+
+A stack of N rounds is proved by reading all N commits back: each one must carry its own section and none of the sections that
+come after it. Reading only the last commit proves nothing, because the last commit is the final tree by construction - it is
+the first commit that would carry everything if the snapshots were wrong.
+
+## What to watch when a stack grows past two (round 8954)
+
+Two things get worse as a stack grows: one red guard refuses every round in it, and the landing holds the lock for the length
+of every prep plus one gate and one merge. So a longer stack is worth it when the rounds are small and independent, and is not
+worth it when a single prep is slow - the arrival rate is what the stack buys, and the lock hold is what it spends.
