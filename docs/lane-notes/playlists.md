@@ -1376,6 +1376,40 @@ Test: `tests/round11348-a-playlist-import-guard-that-cannot-load-guards-nothing.
 require it resolves (the absolute path), green after the two edits. The revived guard itself, run on the patched tree:
 `PASS a refused playlist save never toasts Playlist saved`.
 
+## Round 11371 - three of this lane's guards could not load, so they guarded nothing
+
+**What was false.** Three guards for this lane's own surfaces named the machine they were written on:
+
+- `round7422-locked-backup-iter-cap` required the harness as `/downloads/vp/tests/round538-harness.cjs`
+- `round7424-import-lists-write-failure` required the harness the same way
+- `round7473-cross-tab-playlists` required playwright as `/downloads/node_modules/playwright`
+
+Each died at `require()` with `Cannot find module` before a single assertion. So the locked-backup iteration cap, a
+refused list write, and two tabs saving a playlist in the same instant were all unmeasured, and had been for as long as
+the files have been in this tree. Round 11348 found the first of the family (round7425); this is the rest of this lane's.
+
+**What is true now.** All three require what every sibling requires - `./round538-harness.cjs`, and `playwright` by name -
+and all three pass on the tip:
+
+- `PASS` (silent, exit 0) - `round7422-locked-backup-iter-cap`
+- `PASS a refused list write is not reported as imported` - `round7424-import-lists-write-failure`
+- `PASS two tabs saving a playlist in the same instant keep both and settle (writes A/B [2,2])` -
+  `round7473-cross-tab-playlists`
+
+**Left switched off, on purpose, and this is the important part.** `round7644-playlist-merge-cut-says-so` is the fourth
+file with the same absolute playwright path. Made loadable it does not pass: it fails at `the tab whose playlist was cut
+must say so; toasts were []`. Turning its require on before the behaviour is fixed would put a red on main, so the file
+is left exactly as it is and named here as the next candidate in this family. Its subject - a merge that cuts a playlist
+at the cap, and whether the tab that lost rows says so - is a bundle round.
+
+Test: `tests/round11371-three-playlist-guards-that-could-not-load.test.cjs` - red on the base (the first guard names an
+absolute path), green after the three one-line edits. It refuses an absolute require and refuses a relative require this
+tree does not hold, so none of the three can go quiet the same way again.
+
+**Also found, not this lane's:** `round6096-probe-missing`, `round7426-import-settings-refused-no-reload`,
+`round7427-moment-save-refused-toast` and `round7472-cross-tab-same-instant` carry the same absolute harness path. Left
+alone and reported rather than touched.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a

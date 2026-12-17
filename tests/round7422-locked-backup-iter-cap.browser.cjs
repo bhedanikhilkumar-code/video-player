@@ -16,7 +16,7 @@ async function makeLocked(pass, text, iter) {
   const ct = await webcrypto.subtle.encrypt({ name: 'AES-GCM', iv }, dk, ENC.encode(text));
   return JSON.stringify({ vpLocked322: 1, kdf: 'PBKDF2-SHA256', iter, salt: b64(salt), iv: b64(iv), data: b64(ct) }, null, 2);
 }
-require('/downloads/vp/tests/round538-harness.cjs')(async ({ p }) => {
+require('./round538-harness.cjs')(async ({ p }) => {
   const backup = JSON.stringify({ queue: [{ id: 'aaaaaaaaaaa', title: 'A' }], favourites: [], playlists: [], settings: {} });
   const feed = (sel, text) => p.evaluate(([sel, text]) => {
     const i = document.querySelector(sel);
