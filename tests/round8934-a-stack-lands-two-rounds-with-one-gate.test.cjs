@@ -23,7 +23,7 @@ const round = (n, extra = {}) => write('r' + n + '.json', JSON.stringify(Object.
   body_file: write('b' + n + '.txt', 'body ' + n + '\n'),
   files: ['docs/guard-discipline.md'],
 }, extra)));
-const r1 = round(1), r2 = round(2), r3 = round(3);
+const r1 = round(1), r2 = round(2), r3 = round(3), r4 = round(4);
 const rbad = write('rbad.json', JSON.stringify({ title_file: '/tmp/t', body_file: '/tmp/b', files: ['x'] }));
 
 // a real base, because the clean-tree precondition sits behind the base check: a dummy sha would stop the run before
@@ -58,11 +58,12 @@ check('--round without --stack refuses, so a single-round landing is untouched',
   assert.match(r.text, /--round is the stack path and needs --stack/, r.text);
 });
 
-check('three rounds refuse on the cap and name every file that was offered', () => {
-  const r = run(['--stack', '--round', r1, '--round', r2, '--round', r3]);
+check('four rounds refuse on the cap and name every file that was offered', () => {
+  // Round 8951: the cap is three now, so four is what has to refuse.
+  const r = run(['--stack', '--round', r1, '--round', r2, '--round', r3, '--round', r4]);
   assert.equal(r.code, 2, 'exit code: ' + r.code);
-  assert.match(r.text, /capped at 2 rounds and this one names 3/, r.text);
-  assert.ok(r.text.includes(r3), 'the refusal does not name the third file: ' + r.text);
+  assert.match(r.text, /capped at 3 rounds and this one names 4/, r.text);
+  assert.ok(r.text.includes(r4), 'the refusal does not name the fourth file: ' + r.text);
   assert.match(r.text, /[Nn]othing was committed/, r.text);
 });
 
