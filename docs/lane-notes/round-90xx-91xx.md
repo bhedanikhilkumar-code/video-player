@@ -3380,3 +3380,11 @@ two's section, because a refused first attempt left both rounds in the tree and 
 base before the first prep runs, and a round whose prep leaves a named file byte-identical to the previous snapshot is
 refused, because its commit would carry the other round's work. The case is proved once a stack lands from a genuinely clean
 start and the first commit's blob is read back without the second round's text.
+
+## Two of the stack test's checks read the source rather than run it (round 8942)
+
+The clean-tree precondition fires on the landing's own dirty tree, so two of the stack test's checks assert what the
+source says rather than what a run does: the byte-identical refusal, and that the commits are built from the snapshots.
+That limit is worth more on the page than another green check, because a lane reading a green suite should know which
+of its checks are reading code and which are running it. The refusal itself is proved by the clean-tree landing the
+next section records the procedure for.
