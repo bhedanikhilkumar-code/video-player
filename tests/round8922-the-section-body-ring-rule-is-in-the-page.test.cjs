@@ -12,9 +12,13 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+// Round 8925: the page is read the way every other source reader reads it - tests/page-source.cjs, which assembles
+// index.html with the scripts the page loads inlined. Reading index.html directly is what round 9351 exists to stop, and
+// this file was the reader that turned it red within the hour.
+const pageSource = require('./page-source.cjs');
 
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = pageSource();
 
 const GLOBAL = ':focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }';
 const RULE = 'html .sec-body-in :focus-visible { outline-offset: -4px; }';
