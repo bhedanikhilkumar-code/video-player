@@ -38862,7 +38862,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   host.parentNode.insertBefore(card,host);
   var stL=document.createElement('style');stL.textContent='#favLetGoCard .lg-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}#favLetGoCard .lg-t{flex:1 1 100%;font-size:0.875rem;overflow-wrap:anywhere}#favLetGoCard .lg-w{font-size:0.75rem;opacity:.75}';document.head.appendChild(stL);
   function cands(){return (lib.favs||[]).filter(function(x){if(!validItem(x)||x.pin)return false;var r=vpRateOf(x.id);if(r>=1&&r<=2)return true;var h=findIn(lib.hist,x.id);return h<0;});}
-  function paint(){card.querySelector('summary').textContent=T('Let go of favourites');card.querySelector('.r239-desc').textContent=T('Candidates to remove: rated 1-2 stars or never played. Tick them off and remove them, with Undo.');
+  /* Round 10905 (w15): this card is a closed <details> whose rows were built at load anyway - one label, checkbox and
+   two lines per candidate, and every favourite that was never played is a candidate. At 10,000 favourites that is 9,800
+   rows and about 69,000 DOM nodes built before anyone asked for the card (measured: 84,583 nodes in the page against
+   15,983 on a 200-favourite store). The head - the title and the one-line description the summary shows - is what a
+   closed card needs; the rows are built when it is opened, and again when a list changes while it is open. */
+  function paintHead(){card.querySelector('summary').textContent=T('Let go of favourites');card.querySelector('.r239-desc').textContent=T('Candidates to remove: rated 1-2 stars or never played. Tick them off and remove them, with Undo.');}
+  function paint(){paintHead();
     var L=$('lgList'),T2=$('lgTools'),M=$('lgMsg');L.textContent='';T2.textContent='';M.textContent='';
     var c=cands();
     if(!c.length){var p=document.createElement('p');p.className='hint';p.textContent=T('Your favourites look loved - nothing to let go of.');L.appendChild(p);return;}
@@ -38878,7 +38884,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var rt=vpRateOf(x.id);var why=document.createElement('div');why.className='lg-w';why.textContent=(rt>=1&&rt<=2)?T('Rated 1-2 stars'):T('Never played');w.appendChild(why);r.appendChild(w);L.appendChild(r);});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   var oldRL10=renderLib;renderLib=function(){oldRL10();if(card.open&&!(document.activeElement&&document.activeElement.closest('#favLetGoCard')))paint();};
-  (window.__relang=window.__relang||[]).push(paint);paint();
+  (window.__relang=window.__relang||[]).push(function(){paintHead();if(card.open)paint();});paintHead();
   })();
   // Most played (round 249 new 5): the stats know how often every video was played, but the
   // answer to "what do I keep coming back to?" was nowhere. This card lists your ten most played
