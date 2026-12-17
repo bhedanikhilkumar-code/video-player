@@ -2788,6 +2788,10 @@
       local: v && v.src && !v.hidden && !v.paused && !v.ended ? { video: v, src: v.currentSrc || v.src } : null };
   };
   window.__vpResumePlayback346 = function (snapshot) {
+    // Round 10721 (w12): a rest card's own end resumes what it paused - and it used to resume a video the sleep timer
+    // had stopped a moment earlier, so the timer said it had stopped playback and playback carried on. sleepPaused is
+    // the app's own record of that stop, and only the person pressing play clears it.
+    if (sleepPaused) return;
     if (!snapshot || playbackCovered345()) return;
     if (snapshot.youtube && snapshot.youtube.frame === iframe && snapshot.youtube.id === curId && ready) send("playVideo");
     var l = snapshot.local;
@@ -43997,9 +44001,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     var did = eyeBreak268; eyeBreak268 = null; eyePlayed268 = 0;
     if (window.__vpPlayHold) window.__vpPlayHold.eye = false;
-    if (resume && did && ready && iframe) send("playVideo");
+    if (resume && did && ready && iframe && !sleepPaused) send("playVideo");
     // Round 8820: the local file carries on by itself after the break, as the overlay's own sentence says.
-    if (resume && did && eyeLocalPlayed268) {
+    if (resume && did && eyeLocalPlayed268 && !sleepPaused) {
       var lpR8820 = $("lpVideo");
       if (lpR8820) { try { var pr8820 = lpR8820.play(); if (pr8820 && pr8820.catch) pr8820.catch(function () {}); } catch (e) {} }
     }
