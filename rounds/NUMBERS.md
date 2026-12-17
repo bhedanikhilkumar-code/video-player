@@ -67,3 +67,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11232 | w9 | 2026-12-17 | Round 11232 (playlists lane): one press, one answer, is counted now instead of hunted |
 | 11233 | w9 | 2026-12-17 | Round 11233 (playlists lane): Remove watched answers once, on the toast that carries its Undo |
 | 10723 | w12 | 2026-12-17 | Round 10723 (w12): the shipped-page scan can see a row whose key carries a quote |
+| 10722 | w12 | 2026-12-17 | Round 10722 (w12): the repeat chip is offered when the timer ends, and arms the same length |
