@@ -1154,6 +1154,29 @@ store. Both mutation runs are in the round's report.
 
 With this the Undo sweep of the playlist card closes: two rounds (10145, 10147) on the two Removes, one group round
 (10148) on five, and this one on the last two. Nine Undos, one shape, and one place to look for the next one.
+## Round 10151 - Merge into and Split: the Undos that read the write and did nothing with it
+
+The nine Undos before these never read the save at all. These two read it and only returned on a refusal, which looks
+like the repair and is not: the card showed the merge undone (the target back to its own rows) or the split undone (one
+playlist where the store held two), while the store kept the operation, and nothing was said. The action's own refusal
+path was already right in both - round 10095 did the merge, and the split got the same treatment.
+
+Now a refused restore puts the operation back exactly and names the refusal in the app's existing words. For the merge
+that is the target's rows as the merge left them; for the split it is the first part's rows plus the new playlist back at
+the index it was taken from, which is the part a snapshot alone would have missed.
+
+The test drives each through its own menu item (the app's own ask box for the target name and for the split count) and
+asserts each under its own name: with room the action lands and its Undo puts the store back; with the store refusing,
+the action lands, the Undo leaves the store where the action left it, the refusal is named, and the surface the action
+changed shows what the store holds - the target playlist's own Videos box for the merge, the card's playlist list for the
+split. The card check is what makes the merge site red on main; its store check passes there, because a refused write
+leaves the store alone either way.
+
+Red first: on main the merge's target box showed one row over a store holding four, and the split's card listed two
+playlists over a store holding three. Mutation proof: each take-back removed on its own, each site fails the same way.
+
+Two sites in this menu still hold the same read-and-return shape and are not in this round: To top and By rating. They are
+the next round.
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
