@@ -35,8 +35,8 @@ def run(branch_exists, compare_status, delete_ok=True):
     return {'ok': ok, 'printed': buf.getvalue(), 'calls': calls}
 
 print(json.dumps({
-    'merged': run(True, 'behind'),
-    'ahead': run(True, 'ahead'),
+    'merged': run(True, 'ahead'),
+    'behind': run(True, 'behind'),
     'diverged': run(True, 'diverged'),
     'gone': run(False, None),
     'delete_fails': run(True, 'identical', delete_ok=False),
@@ -51,13 +51,15 @@ assert.ok(/now deleted/.test(r.merged.printed), 'the deletion is not reported: '
 console.log('PASS a merged branch is deleted and read back: ' + r.merged.printed.trim());
 
 // 2. Not merged: refused, and nothing deleted.
-for (const status of ['ahead', 'diverged']) {
+// Round 8682: the compare is BRANCH...main, so "ahead" means main is ahead of the branch - merged. "behind" and "diverged" are the
+// unmerged shapes. The first version had these the wrong way round and this test agreed with it; a real leftover caught both.
+for (const status of ['behind', 'diverged']) {
   const one = r[status];
   assert.strictEqual(one.ok, false, status + ' was treated as done');
   assert.ok(!one.calls.some((c) => c.startsWith('DELETE')), status + ' issued a delete: ' + one.calls.join(', '));
-  assert.ok(new RegExp(status + ' main').test(one.printed), 'the refusal does not name the compare status: ' + one.printed);
+  assert.ok(new RegExp('compares as ' + status).test(one.printed), 'the refusal does not name the compare status: ' + one.printed);
 }
-console.log('PASS a branch that is ahead or diverged from main is refused and left alone');
+console.log('PASS a branch that is behind or diverged from main is refused and left alone');
 
 // 3. The accepting cases: already gone, and a delete that answers 422.
 assert.strictEqual(r.gone.ok, true, 'a branch that is already gone was not treated as nothing to do');
