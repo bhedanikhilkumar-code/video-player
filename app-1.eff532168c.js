@@ -27416,7 +27416,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     // Round 116: refresh the library rows only when the note's empty/full state flipped,
     // so the Note pill appears or disappears without rebuilding the lists on every keystroke.
     if ((hadNote !== !!v.trim() || libSearchNotes202) && typeof renderLib === "function") renderLib();
-    if (st) st.textContent = T(stored ? "Note saved" : "Not saved - export a backup before closing.");
+    /* Round 11337: the line said "Note saved" over a store that no longer held the note - measured: empty the box to spaces and
+       leave it, the note is dropped, and the card claims a save. It picks the sentence from what the write did, using the word
+       the Clear note chip already says. */
+    if (st) st.textContent = T(stored ? (v.trim() ? "Note saved" : (hadNote ? "Note cleared" : "Note saved")) : "Not saved - export a backup before closing.");
     return stored; // Round 9813: a caller that claims something about this write can read what the store answered.
   }
   function renderNotes() {
