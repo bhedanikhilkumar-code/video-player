@@ -1736,3 +1736,18 @@ branch name and log. After a cut, `pkill -f scripts/land.py`, then read the log 
 
 None of this is a defect in the app, and all of it is a defect in how a lane lands - which is the same lesson round 10414 wrote
 down about a fix that did not travel: the rule has to live where the next reader meets it.
+
+## Round 11337 - emptying a note by hand says the note was cleared, not that it was saved
+
+The note card's own status line, asked the question this seam asks of every counted sentence: is it true about the store?
+
+Measured on a video holding the note "a real note": replace the box with spaces and leave it, and the store drops the note -
+`vp-notes.v1` is `{}` - while the card's line under the box says "Note saved". Nothing was saved; the note was removed. The card
+already has the true word for that, the "Note cleared" the Clear note chip says, and it was simply not used on the path where a
+person empties the box themselves.
+
+The fix picks the sentence from what the write did: text saved says "Note saved", a note that is now gone says "Note cleared",
+and a refusal still says "Not saved - export a backup before closing." No new words.
+
+Red first: on the bundle without this round the guard fails at "the card says the note was cleared", reading "Note saved" over
+an empty store. With it the store is still empty and the line says "Note cleared".
