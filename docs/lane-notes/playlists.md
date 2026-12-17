@@ -1299,6 +1299,32 @@ The two proofs, run: remove the refusal branch at one site and it goes red with 
 success sentence from toast( to window.toastFail9064( and it stays green - the claim is the sentence, and the wrapper is
 free, which is the whole point of the rewrite.
 
+## Round 10176 - one press, one answer: measured across the card, and the split between the two channels
+
+The instrument: press a control once, count the announcements, and check the answer names what changed. Measured on the
+playlist card with a three-video playlist, a loaded video and an empty queue, reading both channels the app speaks on -
+the card's own line (plMsg) and the toast.
+
+Result: nothing is silent and nothing is said twice in the same words. But the channel a press answers on is not
+consistent between neighbours:
+
+- card line only: Pin, Lock, Add to queue, Add current video's failure lines, Export, Update, Remove duplicates, the
+  "already in the queue" answer;
+- toast only: Queue playlist unwatched ("Added 3 videos to the queue."), Copy list ("Playlist list copied"), Make a copy
+  ("Copy made: "Mix (2)""), All watched ("Marked as watched: 2 videos");
+- both, in different words: Reverse order, Sort A-Z, To Watch later ("Parked in Watch later: 3 (Mix)." against "Parked in
+  Watch later: 3"), Play ("Playing "Mix". The queue now holds its 2 videos." against "Playing the playlist: Mix").
+
+So the promise "one press, one answer" holds on this surface, and the answer always names what changed. What does not hold
+is that a person can learn where to look: a reader who watches the card line gets nothing from Copy list or Make a copy,
+and a reader who listens for the toast misses Pin and Lock entirely. Both channels are live regions, so a screen reader
+hears every answer once - the split is a reading habit problem, not an accessibility one.
+
+Nothing was changed: which channel a press should answer on is a product decision for this card, not a defect to fix at
+the end of a shift. The measurement is the round, and the shape it names - card line for the playlist's own state, toast
+for anything with an Undo, and never both for one press - is the smallest rule that would make the card predictable. It is
+written here so the next person can decide it once, in daylight, with the list in hand.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
