@@ -17766,7 +17766,10 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         // the cap kept out are counted and named now.
         pl.items.forEach(function (x) { if (findIn(tgt.items, x.id) >= 0) return; if (tgt.items.length >= 50) { fullM7410++; return; } tgt.items.push({ id: x.id, title: x.title || "" }); n++; });
         if (!n) { plSay(T("Nothing new to merge. Those videos are already there, or the playlist is full at 50.")); return; }
-        var okQ27469 = savePlaylists(); renderPlaylists(); if (okQ27469 === false) return;
+        var okQ27469 = savePlaylists(); renderPlaylists();
+        /* Round 10095: a refused write only returned, so the target playlist kept the merged rows on the card while the
+           store still held the old list. The snapshot the Undo uses puts them back exactly, and the refusal is named. */
+        if (okQ27469 === false) { tgt.items = snap; renderPlaylists(); plSay(T("Could not save. Device storage may be full.")); return; }
         var outM7410 = fullM7410 ? " " + fullM7410 + " " + T("left out - a playlist holds 50 videos.") : "";
         plSay(T("Videos merged:") + " " + n + " (\"" + pl.name + "\" > \"" + tgt.name + "\")." + outM7410);
         toastUndo(T("Videos merged:") + " " + n + " > " + tgt.name + outM7410, function () { tgt.items = snap; var okQ27469 = savePlaylists(); renderPlaylists(); if (okQ27469 === false) return; }, T("Playlist restored"));

@@ -919,6 +919,21 @@ an earlier attempt look like an unreachable control), asserts the row text and a
 export's blob and asserts the file too. The mutation that puts the export back to the stored title goes red on the file
 assertion.
 
+## Round 10095 - mutate shape, site 9: Merge into (the snapshot group closes)
+
+The last of the nine sites that already held a snapshot. Merge into pushes one playlist's videos into another and, on a
+refused write, only returned - so the target kept the merged rows on the card while the store still held the old list. The
+snapshot the Undo uses puts them back exactly, and the refusal is named. This write grows the store, so a real fill refuses
+it, like Add queue.
+
+Test: `tests/round10095-a-refused-merge-leaves-the-target.browser.cjs`. Two playlists seeded, the target's cover mosaic is
+the surface (it read two rows for a store holding one), the merge question driven through `#vpAskBg`, the reload control,
+the happy path, and the mutation that drops the take-back going red on the same assertion.
+
+The snapshot group is closed: pin, lock, by length, sort by most played, rename, duplicate, make a copy, add queue, merge
+into - nine sites, each with its own assertion and the reload control. What is left in the mutate shape is the six that
+need a snapshot added: by rating, delete, add current, move row, remove row, remove picked.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
