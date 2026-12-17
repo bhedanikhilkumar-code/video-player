@@ -611,6 +611,8 @@
    "No previous video in queue order.": ["कतार के क्रम में पिछला वीडियो नहीं है.", "કતારના ક્રમમાં પાછળનો વીડિયો નથી."],
    "No previous video in shuffle history.": ["शफ़ल इतिहास में पिछला वीडियो नहीं है.", "શફલ ઇતિહાસમાં પાછળનો વીડિયો નથી."],
    "Move up": ["ऊपर ले जाएं", "ઉપર લઈ જાઓ"],
+   "Moved up": ["ऊपर ले जाया गया", "ઉપર લઈ જવાયું"],
+   "Moved down": ["नीचे ले जाया गया", "નીચે લઈ જવાયું"],
    "Move down": ["नीचे ले जाएं", "નીચે લઈ જાઓ"],
    "No video selected yet. Load one above.": ["अभी कोई वीडियो नहीं चुना. ऊपर से एक चलाएं.", "હજુ કોઈ વીડિયો પસંદ નથી. ઊપરથી એક ચલાવો."],
    "No Music playlist yet. Add videos to your queue, then tap Save queue as Music.": ["अभी \u092e\u094d\u092f\u0942\u091c\u093c\u093f\u0915 प्लेलिस्ट नहीं है. कतार में वीडियो डालें, फिर \"कतार को \u092e\u094d\u092f\u0942\u091c\u093c\u093f\u0915 में सेव करें\" दबाएं.", "હજી \u0aae\u0acd\u0aaf\u0ac1\u0a9d\u0abf\u0a95 પ્લેલિસ્ટ નથી. કતારમાં વીડિયો નાખો, પછી \"કતારને \u0aae\u0acd\u0aaf\u0ac1\u0a9d\u0abf\u0a95 માં સેવ કરો\" દબાવો."],
@@ -14208,6 +14210,16 @@
     else if (from < qAfter && to >= qAfter) qAfter--;
     else if (from > qAfter && to <= qAfter) qAfter++;
     saveLib(); renderLib();
+    // Round 11106 (w16): a person moving a row with the chips heard nothing about the move - the chip's own name does
+    // not change, the row's name does not change, and the drag path's "Queue order updated." is not written here at
+    // all. The queue's own status line now says which row moved and where it landed, in the app's existing position
+    // words ("Video {n} of {t}"), so a screen reader user knows both that it moved and where it now sits.
+    var mm11106 = document.getElementById("queueModeMsg");
+    if (mm11106) {
+      var nm11106 = (customName480(it && it.id) || (it && it.title) || T("video"));
+      mm11106.textContent = T(to < from ? "Moved up" : "Moved down") + ": " + nm11106 + " - " +
+        T("Video {n} of {t}").replace("{n}", String(to + 1)).replace("{t}", String(lib.queue.length));
+    }
   }
   function decorateQueue() {
     Array.prototype.forEach.call(queueList.children, function (li, idx) {
