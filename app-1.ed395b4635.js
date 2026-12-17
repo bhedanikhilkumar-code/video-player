@@ -40053,9 +40053,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!list.length) { var li0 = document.createElement("li"); li0.className = "hint"; li0.textContent = T("All your favourites were played recently (or are queued)."); ul.appendChild(li0); return; }
       list.forEach(function (x) {
         var li = document.createElement("li"); li.style.cssText = "display:flex;gap:8px;align-items:center;padding:6px 0";
-        var t = document.createElement("span"); t.dir = "auto"; t.textContent = customName480(x.id) || x.title || x.id; t.style.cssText = "flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+        // Round 10121 (worker 11): the row prints the person's own name for the video and the button beside it labelled from
+        // title || id alone - a renamed favourite was announced under a name they never gave it. One name, computed once.
+        var nm10121 = customName480(x.id) || x.title || x.id;
+        var t = document.createElement("span"); t.dir = "auto"; t.textContent = nm10121; t.style.cssText = "flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
         var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = T("+ Queue");
-        b.setAttribute("aria-label", T("+ Queue") + ": " + (x.title || x.id));
+        b.setAttribute("aria-label", T("+ Queue") + ": " + nm10121);
         b.addEventListener("click", function () { add([x]); });
         li.appendChild(t); li.appendChild(b); ul.appendChild(li);
       });
