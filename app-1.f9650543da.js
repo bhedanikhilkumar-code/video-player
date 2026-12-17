@@ -39390,7 +39390,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // "Rated 1 stars". The same comment holds: Hindi and Gujarati need no separate form, so only the English row is new.
     "Rated 1 star": ["1 स्टार दिए", "1 સ્ટાર આપ્યા"],
     "of your favourites are rated": ["आपके पसंदीदा रेटेड हैं", "તમારા પસંદીદા રેટેડ છે"],
-    "Rated {n} stars": ["{n} स्टार दिए", "{n} સ્ટાર આપ્યા"]
+    "Rated {n} stars": ["{n} स्टार दिए", "{n} સ્ટાર આપ્યા"],
+    // Round 10093 (worker 11): the counter above this list read "1/1 of your favourites are rated" for a person
+    // with a single favourite - the plural row driven with one item, the same break rounds 9830 and 10026 fixed for
+    // the star buttons in this card. Only English needed the second form; the other two rows carry their own words.
+    "of your favourite is rated": ["आपका पसंदीदा रेटेड है", "તમારો પસંદીદો રેટેડ છે"]
   });
   (function () {
     var host = $("listsCsv"); if (!host || !host.parentNode) return;
@@ -39410,7 +39414,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var m = ratings(), seen = {}, todo = [], favN = 0, favR = 0;
       lib.favs.forEach(function (x) { if (!x || !x.id) return; favN++; if (m[x.id] >= 1) favR++; });
       lib.favs.concat(lib.hist).forEach(function (x) { if (!x || !x.id || seen[x.id]) return; seen[x.id] = 1; if (!(m[x.id] >= 1)) todo.push(x); });
-      $("rbCount").textContent = favN ? favR + "/" + favN + " " + T("of your favourites are rated") : "";
+      $("rbCount").textContent = favN ? favR + "/" + favN + " " + T(favN === 1 ? "of your favourite is rated" : "of your favourites are rated") : "";
       var ul = $("rbList"); ul.textContent = "";
       if (!todo.length) { var li0 = document.createElement("li"); li0.className = "hint"; li0.textContent = T("Everything in your favourites and history is rated."); ul.appendChild(li0); return; }
       todo.slice(0, 5).forEach(function (x) {
