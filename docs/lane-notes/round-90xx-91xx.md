@@ -3154,3 +3154,25 @@ nothing in the test rests on a field the import would have to keep.
 Answer to the desk's question about `notIncluded`: it names offline shelf copies and nothing else, and that is honest -
 learned lengths do travel, inside the history rows the export already writes and the import already rebuilds. Nothing in
 the export sentence needed changing.
+
+## Round 10003 (w5): what a sort's Undo leaves behind
+
+Both sort chips offer an undo in the toast ("Queue sorted: A to Z" + "Undo (Alt+Z)") and both relabel themselves to the
+sort they applied. The length chip's mode is remembered in `vp-qsort5648.v1`, so the chip's claim outlives the page. The
+place those two meet is the undo: after Alt+Z the order is back, and a chip still claiming a sort - now, or after the
+next reload - would be a label with no effect behind it.
+
+Measured (390x844, English), queue seeded through the backup import with history lengths:
+
+| step | queue | chips | said |
+| --- | --- | --- | --- |
+| seed | `Zebra, Apple, Mango` | "Sort A to Z" / "Sort by length" | - |
+| A-Z | `Apple, Mango, Zebra` | "Sort: A to Z · after current" | "Queue sorted: A to Z" + Undo |
+| Alt+Z | `Zebra, Apple, Mango` | back to "Sort A to Z" | "Queue restored" |
+| length | `Apple, Zebra, Mango` | "Sort: shortest first · after current" | "Queue sorted: shortest first" |
+| Alt+Z | `Zebra, Apple, Mango` | back to "Sort by length" | "Queue restored"; `vp-qsort5648.v1` back to `{}` |
+| reload | unchanged | still "Sort by length" | - |
+
+So the undo withdraws the claim as well as the order, and the remembered mode is cleared rather than left to be repainted
+after the next reload. No defect found on this path; the guard is here so a future chip that forgets to withdraw its label
+fails instead of shipping.
