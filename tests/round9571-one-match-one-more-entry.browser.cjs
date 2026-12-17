@@ -56,14 +56,15 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     document.getElementById('storageCard298').open = true;
   });
   await p.waitForTimeout(700);
+  // Round 11220: the leftover line is the control that opens the rest now, so the sentence under test lives on the
+  // button. The intent is unchanged: nine entries read as one, ten read as two.
   const readLine = () => p.evaluate(() => {
-    const rows = document.getElementById('storageRows298');
-    const last = [...rows.querySelectorAll('p.hint')].pop();
-    return { count: localStorage.length, text: (last ? last.textContent : '').replace(/\s+/g, ' ').trim() };
+    const btn = document.getElementById('storageAll298');
+    return { count: localStorage.length, text: (btn ? btn.textContent : '').replace(/\s+/g, ' ').trim() };
   });
   const line = await readLine();
   assert.equal(line.count, 9, 'nine entries are stored');
-  assert.ok(/^\+ 1 more entry ·/.test(line.text), 'the ninth entry reads as one more entry, got "' + line.text + '"');
+  assert.ok(/^Show 1 more entry ·/.test(line.text), 'the ninth entry reads as one more entry, got "' + line.text + '"');
 
   // Ten entries: plural.
   await p.evaluate(() => {
@@ -74,7 +75,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForTimeout(700);
   const line2 = await readLine();
   assert.equal(line2.count, 10, 'ten entries are stored');
-  assert.ok(/^\+ 2 more entries ·/.test(line2.text), 'ten entries read as two more entries, got "' + line2.text + '"');
+  assert.ok(/^Show 2 more entries ·/.test(line2.text), 'ten entries read as two more entries, got "' + line2.text + '"');
 
   assert.deepEqual(errors, []);
   console.log('PASS one match and one more entry read as one');
