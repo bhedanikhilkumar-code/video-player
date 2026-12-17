@@ -14977,7 +14977,11 @@
     qPos = cur ? lib.queue.indexOf(cur) : -1;
     if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
     qPicked = []; resetShuffle(); var okLib7437_8 = saveLib(); renderLib();
-    if (okLib7437_8 !== false) toastUndo(T("Moved to the end of the queue."), function () { lib.queue = snapQ; qPos = snapP; qAfter = sa; qPicked = snapSel; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
+    if (okLib7437_8 !== false) toastUndo(T("Moved to the end of the queue."), function () {
+      // Round 11293 (worker 19): the Undo wrote the queue snapshot back, so a row another tab queued between the move
+      // and the undo was dropped. 9911's answer at this site: the snapshot's order put onto the queue as it is now, so a
+      // row queued since stays.
+      vpOrderedUndoQueue11228(snapQ, snapP, sa); qPicked = snapSel; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
   });
   // Play picked next (round 170): Move to top sends picked videos to the very start of
   // the queue, where they wait behind the video playing now; Move to end sends them last.

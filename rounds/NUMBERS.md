@@ -705,3 +705,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11323 | w14-round-11323 | 2026-12-18 | Round 11323: a language pack used on the first visit is saved for offline |
 | 10724 | w12 | 2026-12-18 | Round 10724 (w12): the drift-off sound runs the thirty minutes it promises |
 | 11292 | w19 | 2026-12-18 | Round 11292 (w19): no test names the soak fixture path directly |
+| 11293 | w19 | 2026-12-18 | Round 11293 (w19): the Move to end undo keeps a row another tab queued, and the ratchet drops to 48 |
