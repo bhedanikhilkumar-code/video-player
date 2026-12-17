@@ -751,3 +751,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11348 | w9 | 2026-12-18 | Round 11348 (playlists lane): the playlist import guard could not load, and pinned a sentence the import no longer prints |
 | 11324 | w15 | 2026-12-18 | Round 11324 (w15): the sentence that says the search is capped was in the page and hidden |
 | 11020 | round11020-every-apply-path-restores | 2026-12-18 | A pin: every per-channel apply path restores the previous value |
+| 11370 | w2 | 2026-12-18 | Round 11370: pin the reminder card's limits to the numbers its sentences state |
