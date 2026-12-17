@@ -11897,7 +11897,15 @@
     }
     feedStoppedQ10092 = false;
     if (feedMax272() && feedCount272 >= feedMax272()) {
-      if (!feedStopped272) { feedStopped272 = true; setTimeout(function () { toast(T("Feed stopped after {n} videos.").replace("{n}", feedMax272())); }, 300); }
+      // Round 10095 (worker 11): the message substituted the limit it found when the timer fired, so turning the Feed limit
+      // chip off inside the 300 ms window printed "Feed stopped after 0 videos." - a limit that was no longer set, over a stop
+      // the chip click had already undone. It keeps the number the stop happened at, and a stop that no longer stands - the
+      // chip clears feedStopped272 - is not worth a word.
+      if (!feedStopped272) {
+        feedStopped272 = true;
+        var max10095 = feedMax272();
+        setTimeout(function () { if (feedStopped272) toast(T("Feed stopped after {n} videos.").replace("{n}", max10095)); }, 300);
+      }
       return -1;
     }
     if (prefs.laterFeed !== true) return qNext272();
