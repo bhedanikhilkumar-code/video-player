@@ -1677,3 +1677,20 @@ would have called that page correct.
 The proof is cheap and it goes first: the element is in the markup the server sent, `getClientRects().length` is not zero, and
 the thing the guard is about to read is inside the container the guard believes it is inside. Rule 3 is the same instinct for
 the accessibility tree - scroll it in before asking about it - and this is the layout half of it.
+
+## 63. A measurement names the element that owns the behaviour, not the wrapper that draws it
+
+The feature strip is two elements: the glass band that draws the pill (`.feat-nav.feat-band`, 1200 px at 1280) and the nav
+inside it (`#featNav.feat-scroll`, 1132 px) which is the scroller. I measured the band, read its box as the strip's, found
+nine chips outside it, and told main the strip was broken at 1280 - with a screenshot of a half-cut chip as the proof. It was
+not broken: the band does not scroll by design, the nav inside does (scrollWidth 1869, scrollLeft moving, scroll-snap, a
+hidden scrollbar), and the cut chip is the `fn-more-r` fade saying there is more that way.
+
+What caught it was applying the fix and watching the same number come back unchanged. So a guard or a probe names the element
+it measures, in the code and in its failure message, and it measures that element's own `scrollWidth`, `scrollLeft` or box
+rather than a parent's. When two elements carry the same look, the one with the behaviour is the one to query, and the failure
+message should say which one it read - "scrollWidth 1198 against clientWidth 1198" on a band that never scrolls is a
+measurement of the wrong element, not a defect in the page.
+
+The reachability claim is per destination, not at the end: scrolled to its end, the strip has its first nine chips outside it,
+which is what a scroller does. Each link is scrolled to and then read inside the box.
