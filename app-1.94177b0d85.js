@@ -20116,7 +20116,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
           if (s.rawKeys && typeof s.rawKeys === "object" && !Array.isArray(s.rawKeys)) {
             Object.keys(VP_RAW_KEYS).forEach(function (k) {
               var v = s.rawKeys[k];
-              if (typeof v === "string" && VP_RAW_KEYS[k].test(v)) { if (impSet3314(k, v)) { gotSettings = true; pvCount7646(k, v); } }
+              if (typeof v === "string" && VP_RAW_KEYS[k].test(v)) { if (impSet3314(k, v)) { gotSettings = true; pvCount7646(k, v); } else rawRefused11288++; }
             });
           }
         }
