@@ -26,8 +26,19 @@ function harnessRoot(){
   }
   return want;
 }
+// Round 8577, from w14. A killed run leaves its browser behind and the next run pays for it: measured on this box, 970 chrome
+// processes, every one a zombie nobody collected, 1,457 processes in total on one CPU. A reaper would reap nothing - they are
+// already dead - so every run states the box it measured before it measures anything, and a time from a loaded run cannot be
+// read as the guard's.
+function boxState(){
+ const os=require('node:os');let live=0,zombie=0;
+ try{for(const n of fs.readdirSync('/proc')){if(!/^[0-9]+$/.test(n))continue;try{if(!fs.readFileSync('/proc/'+n+'/comm','utf8').includes('chrome'))continue;const st=fs.readFileSync('/proc/'+n+'/stat','utf8').slice(fs.readFileSync('/proc/'+n+'/stat','utf8').lastIndexOf(')')+1).trim();if(st[0]==='Z')zombie++;else live++;}catch(e){}}}catch(e){}
+ const load=os.loadavg()[0];
+ return 'round538-harness: box - '+os.cpus().length+' CPU(s), load '+load.toFixed(2)+', '+live+' live and '+zombie+' zombie chrome process(es). A time from this run is the box, not the guard.';
+}
 module.exports=async function(test){
- const root=harnessRoot();let origin=process.env.VP_TEST_ORIGIN||'http://localhost:8538';let s,b;
+ const root=harnessRoot();
+ console.log(boxState());let origin=process.env.VP_TEST_ORIGIN||'http://localhost:8538';let s,b;
  if(!process.env.VP_TEST_ORIGIN){s=http.createServer((q,r)=>{try{const f=path.join(root,new URL(q.url,'http://local').pathname.replace(/^\//,'')||'index.html');r.setHeader('Content-Type',f.endsWith('.html')?'text/html':f.endsWith('.js')?'application/javascript':'application/octet-stream');r.end(fs.readFileSync(f.endsWith('/index.html') && process.env.VP_TEST_HTML ? process.env.VP_TEST_HTML : f));}catch{r.writeHead(404);r.end();}});await new Promise(function(res,rej){function bad(e){if(e&&e.code==='EADDRINUSE'){s.removeListener('error',bad);s.listen(0,res);}else{rej(e);}}s.once('error',bad);s.listen(8538,function(){s.removeListener('error',bad);res();});});origin='http://localhost:'+s.address().port;}
  // Round 9423: a run that cannot boot and a run that fails an assertion printed the same thing to a person reading the
  // log - often nothing at all, because a killed or timed-out process writes no last line. The phase is named now, and a
