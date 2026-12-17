@@ -1278,6 +1278,45 @@ behind because nobody searched for the assertions that depended on the behaviour
 the tests for the chip or the sentence the round changes, and run the ones that name it. Six reds were on main at once
 for this reason - each of them a true statement about a bug that had since been fixed.
 
+## Round 10170 - the round-7430 guard read only one of the two shapes a guarded toast has
+
+The sweep found tests/round7430-playlist-save-toasts-guarded.test.cjs red on main, failing inside its own claims: "9017: 1
+toast(s) not guarded by plOk7430d". The site it names is the new-playlist writer's single branch, which reads its save,
+handles the refusal with a return, and then speaks:
+
+    var plOk7430d = savePlaylists(); renderPlaylists();
+    if (plOk7430d === false) { playlists.pop(); ... return; }
+    toast(T("Added to ") + name + ".");
+
+The toast is guarded there - by the return - but the guard only knew the other shape, "if (X !== false) toast(", which is
+what these sites used when it was written. A later round moved several of them to the refusal-first form, and the guard
+went red on a card that had got better, not worse.
+
+It now accepts both: the "!== false" form, and a refusal branch that returns before the first toast in the same window.
+Nothing else about the check changed - every savePlaylists() site still has to keep its result, and every success toast
+still has to be behind one of the two.
+
+Teeth, since a guard that only ever passes is worth nothing: remove the refusal branch from that one site in the bundle
+and the guard goes red with the same line, "9017: 1 toast(s) not guarded by plOk7430d". Put it back and it is green over
+all 78 savePlaylists() sites.
+
+The known weakness, stated so the next person does not have to discover it: the property wanted is "no success toast is
+reachable when the save refuses", and a static check can only approximate it by listing the shapes it recognises. It now
+knows two, so a round that writes the same thing a third way will break this guard again on a card that is still right. The
+list is meant to stay at two: a new site copies one of these - refusal-first (`if (X === false) { ...; return; }` then the
+sentence) or gated (`if (X !== false) toast(`).
+
+The better rule was offered while this was being written: pin the sentence, let the wrapper be free. A ratchet in another
+lane had pinned `toastUndo(` in front of a sentence when a later round changed the wrapper to a plain `toast(` - the claim
+was kept and the guard accused the page of losing it. Pinning the sentence as the identity means the guard never has to
+learn a third wrapper, and a site that lost its sentence entirely takes its own guard with it, where a count would not move.
+
+Measured here, before adopting it: a wrapper-free count over these same 78 sites flags 23 of them, and every one of those
+23 is guarded - the guard sits in front of a `plSay` and the sentence comes after it, or the sentence lives in an undo
+callback two lines down. So on this surface the sentence is not adjacent to its guard, and "the sentence is the identity"
+is a rewrite of the check (it has to find where a sentence begins and whether the same result gates it), not a patch. It is
+the right next step for this guard and it is written here so the next person does not have to measure it again.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
