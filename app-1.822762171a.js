@@ -14293,11 +14293,13 @@
     // not change, the row's name does not change, and the drag path's "Queue order updated." is not written here at
     // all. The queue's own status line now says which row moved and where it landed, in the app's existing position
     // words ("Video {n} of {t}"), so a screen reader user knows both that it moved and where it now sits.
+    // Round 11224 (w16): the name in the note is a person's own text and the count follows it, so its edges are
+    // isolated below - a Hindi or Arabic title in this line had the " - Video 3 of 12" pulled into its run. Round
+    // 9963's inventory caught this as a new instance of the shape it was landed to stop.
     var mm11106 = document.getElementById("queueModeMsg");
     if (mm11106) {
       var nm11106 = (customName480(it && it.id) || (it && it.title) || T("video"));
-      mm11106.textContent = T(to < from ? "Moved up" : "Moved down") + ": " + nm11106 + " - " +
-        T("Video {n} of {t}").replace("{n}", String(to + 1)).replace("{t}", String(lib.queue.length));
+      mm11106.textContent = T(to < from ? "Moved up" : "Moved down") + ": " + '\u2068' + nm11106 + '\u2069' + " - " + T("Video {n} of {t}").replace("{n}", String(to + 1)).replace("{t}", String(lib.queue.length));
     }
   }
   function decorateQueue() {
