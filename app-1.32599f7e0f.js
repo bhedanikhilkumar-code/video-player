@@ -4301,11 +4301,21 @@
     var pl = playlists[i]; if (!pl) { plPopClose(); return; }
     if (item.multi) {
       var okN = 0, skN = 0;
+      /* Round 10157: the picked batch had the same shape as the single row beside it - the pushes stayed on the card when
+         the write was refused and only the toast was gated, so the playlist drew rows the store did not hold. The list goes
+         back to the copy taken before the first push, and the refusal is named. */
+      var plSnapM10157 = pl.items.slice();
       item.multi.forEach(function (m) {
         if (findIn(pl.items, m.id) >= 0 || pl.items.length >= 50) { skN++; return; }
         pl.items.push({ id: m.id, title: m.title || titleFor(m.id) || "" }); okN++;
       });
       if (okN) { var plOk7430a = savePlaylists(); renderPlaylists(); }
+      if (okN && plOk7430a === false) {
+        pl.items = plSnapM10157; renderPlaylists();
+        window.toastFail9064(T("Could not save. Device storage may be full."));
+        if (keepOpen333) { plRowTick333(i, pl); return; }
+        plPopClose(); return;
+      }
       if (plOk7430a !== false) toast(plMultiMsg(pl.name, okN, skN));
       if (keepOpen333) { plRowTick333(i, pl); return; }
       plPopClose(); return;

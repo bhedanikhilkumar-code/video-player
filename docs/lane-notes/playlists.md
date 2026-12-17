@@ -1219,6 +1219,25 @@ fails the same way.
 
 The multi branch of the same function (`item.multi`, the picked rows) still has the shape: it pushes what fits, saves, and
 gates only its toast, so a refused write leaves the picked rows in the playlist. It is the next round.
+## Round 10157 - the picked batch into an existing playlist: the branch beside last round's
+
+The popover's row has two branches. The single one was repaired in round 10156; the picked batch beside it pushed what
+fitted, saved, and gated only its toast, so a refused write left the pushed rows in the playlist the card draws while
+the store kept them out - and, worse, the next attempt then saw them as already there and added nothing at all. A failed
+save poisoned the retry, which is the part a person would feel as "it worked the second time and then it did not".
+
+Now a refused write puts the list back to the copy taken before the first push and names the refusal in the app's existing
+words. The single branch's repair from last round is untouched.
+
+The test picks two videos in one playlist's Videos box and adds them to a different playlist through the bar's Add to
+playlist and the popover's own row - the first version of it picked rows from the target playlist itself, so every row was
+already there, `okN` was 0 and no write was attempted; the round looked green because nothing ran. The seed now has a
+Source and a Mix, and the assertions read the target's own box.
+
+Red first: with the take-back removed, the target box read three rows over a store holding one, and the "with room"
+attempt added nothing because the refused rows were still in memory. Both runs are in the round's report.
+
+This closes the popover: create, single add, picked add, and the row's own remove all read their write now.
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
