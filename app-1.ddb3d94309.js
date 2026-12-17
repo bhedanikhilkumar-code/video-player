@@ -19294,6 +19294,14 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     // read "Imported 0 queued, 0 favourites and 0 playlists." - the same gap round 526 closed
     // for Watch later.
     if (data.bin.length) libBackupMsg.textContent += " " + T("Recently removed included: ") + data.bin.length + ".";
+    /* Round 11238: the file carries the archived shelf - since round 10153 an import merges those rows back into the
+       shelf - and this summary named the queue, the favourites, the history, Watch later, the bin, the moments, the notes,
+       the media shelf and a dozen other stores, and never the shelf. A person saving a backup could not read whether the
+       videos they had parked went into it, and the shelf holds up to 200 of them. Counted from the file itself, the way
+       the import line counts it (8253, 10155), so the two sides name the same store. */
+    var nArch11238 = 0;
+    try { var a11238 = data.settings && data.settings["vp-archive388.v1"]; if (Array.isArray(a11238)) nArch11238 = a11238.length; } catch (eArch11238) { nArch11238 = 0; }
+    if (nArch11238) libBackupMsg.textContent += " " + T("Archive") + " " + T("included: ") + nArch11238 + ".";
     /* Round 9462: the backup carries the media shelf, the saved media positions and the media collections, and this
        line named none of them - a person saving a backup could not read whether their shelf went into it. The import
        result names the same three stores since round 9460; this is the same three on the way out. */
