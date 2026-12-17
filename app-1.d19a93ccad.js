@@ -7311,6 +7311,10 @@
       if (!playing && statsDirty) { statsDirty = false; saveStats(); renderStats(); }
       if (tpPlayLast === null) tpPlayLast = playing;
       else if (tpPlayLast !== playing) { tpPlayLast = playing; tpPop(); }
+      // Round 9878 (lane 13): a person who pressed play again during the up-next countdown is watching THIS video, not
+      // the next one. The countdown kept running and replaced the video they had just restarted; starting playback is
+      // the plainest way to say "not the next one", so it stops the countdown.
+      if (playing && typeof upnextCancel === "function") upnextCancel(true);
       playBtn.textContent = playing ? T("⏸ Pause") : T("▶ Play");
       // Round 9865 (lane 13): the same state the chip shows is the state the card is told.
       if (typeof window.__vpMsState273 === "function") window.__vpMsState273(playing);
