@@ -52108,7 +52108,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!u) { toast(T("Nothing unfinished right now.")); return; }
       playAt(u.id, Math.max(0, Math.floor(u.t) - 2));
     });
-    $("greetCloseBtn296").addEventListener("click", function () { card.hidden = true; });
+    // Round 11244 (w16): the cross hides the card while it holds the focus, so the focus fell to the page body. The
+    // heading of the card that takes the greeting's place is where the person lands - it is always on screen in Help,
+    // and the greeting's own resume chip is not (it hides when nothing is unfinished).
+    $("greetCloseBtn296").addEventListener("click", function () {
+      card.hidden = true;
+      var next = $("whatsNewH") || $("helpHeading");
+      try { if (next && !next.hasAttribute("tabindex")) next.setAttribute("tabindex", "-1"); next.focus(); } catch (e) {}
+    });
     (window.__relang = window.__relang || []).push(paint296);
     paint296(); card.hidden = false;
     try { localStorage.setItem(KEY296, today296); } catch (e) {}
