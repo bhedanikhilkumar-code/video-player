@@ -38,10 +38,15 @@ def resume_tail(tok, branch, api=None):
             return True
         print('resume-tail: could not read %s (http %s), so nothing was deleted.' % (branch, e.code))
         return False
+    # Round 8682, found by running this on a real leftover: the compare direction was read backwards. The call is
+    # compare/BRANCH...main, so GitHub's "ahead" means MAIN is ahead of the branch - the branch is behind and therefore merged - and
+    # "behind" means main is behind it, which is unmerged work. The first version had those two the wrong way round, and its own test
+    # encoded the same mistake, so the test agreed with the bug. A real branch that was already on main is what caught it.
     cmp = api('GET', '/repos/%s/compare/%s...main' % (land.REPO, head), tok=tok)
     status = cmp.get('status')
-    if status not in ('identical', 'behind'):
-        print('resume-tail: %s is at %s and is %s main, so it is not merged and it stays.' % (branch, head[:8], status))
+    if status not in ('identical', 'ahead'):
+        print('resume-tail: %s is at %s and compares as %s against main, so it carries work main does not have and it stays.'
+              % (branch, head[:8], status))
         return False
     try:
         api('DELETE', '/repos/%s/git/refs/heads/%s' % (land.REPO, branch), tok=tok)
