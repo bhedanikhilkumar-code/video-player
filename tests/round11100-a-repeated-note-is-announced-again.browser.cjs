@@ -16,6 +16,10 @@ require('./round538-harness.cjs')(async ({ p }) => {
     window.__ann = [];
     const el = document.getElementById('vpToast');
     let last = (el.textContent || '').trim();
+    // Round 11202 changed how a repeated note is re-armed: a zero-width space after the words instead of a cleared
+    // line, because the cleared line let an Undo chip be announced alone. The words a person hears are the same, so
+    // the comparison strips zero-width characters - the guard is about the sentence, not about an invisible marker.
+    // The counter reads the RAW text, because a change is what a reader announces; the words are checked after it.
     const note = () => {
       const now = (el.textContent || '').trim();
       if (now && now !== last) window.__ann.push(now);
@@ -32,10 +36,11 @@ require('./round538-harness.cjs')(async ({ p }) => {
   await p.evaluate(() => window.toast('Queue sorted'));
   await p.waitForTimeout(4000);
   const twice = await announced();
-  const words = await p.evaluate(() => (document.getElementById('vpToast').textContent || '').trim());
+  const words = await p.evaluate(() => (document.getElementById('vpToast').textContent || '').replace(/\u200b/g, '').trim());
 
   assert.equal(words, 'Queue sorted', 'the note still says its own words: ' + JSON.stringify(words));
   assert.ok(twice.length >= 2, 'a note raised twice is announced twice; announcing writes were ' + JSON.stringify(twice));
+  twice.forEach((w) => assert.equal(w.replace(/\u200b/g, ''), 'Queue sorted', 'and every write says the note\'s own words: ' + JSON.stringify(w)));
 
   // The other half: one note is still announced exactly once, not twice.
   await p.evaluate(() => { document.getElementById('vpToast').classList.remove('show'); document.getElementById('vpToast').textContent = ''; });
