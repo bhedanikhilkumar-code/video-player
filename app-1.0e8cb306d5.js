@@ -52431,6 +52431,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // only when card.open left the hint and every Clear chip in the language they were written in.
     // The card repaints with the rest now.
     (window.__relang = window.__relang || []).push(function () { paint298s(); });
+    /* Round 10165: the card repainted for another tab's write (9807) and never for this tab's own - so unarchiving three
+       videos from the shelf left it reading "Archive 0.2 KB" until it was closed and reopened, in the one place a person
+       looks to see what this device is holding. The paint is exposed for the writes that happen elsewhere on the page. */
+    window.__vpStoragePaint298 = paint298s;
     // Round 9901: the tail above depends on the width the card has, so a rotate or a resized window repaints it.
     var paint298rsz = 0;
     window.addEventListener("resize", function () {
@@ -60340,6 +60344,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function archIdx388(id) { for (var ai = 0; ai < archData388.length; ai++) if (archData388[ai].id === id) return ai; return -1; }
   var archOpen388 = false;
   function paintArch388() {
+    /* Round 10165: every shelf change (archive, unarchive, remove, an import's merge) lands here, so the storage card is
+       told here too rather than only on its own toggle. */
+    try { if (window.__vpStoragePaint298) window.__vpStoragePaint298(); } catch (eSt10165) {}
     var b = $("laterArchBtn388"); if (b) { b.textContent = "📥 " + T("Archived") + (archData388.length ? " (" + archData388.length + ")" : ""); b.setAttribute("aria-label", T("Show or hide the archived shelf")); b.setAttribute("aria-pressed", archOpen388 ? "true" : "false"); }
     var h = $("lhArch388"); if (h) h.textContent = T("Archived") + (archData388.length ? " (" + archData388.length + ")" : "");
   }
