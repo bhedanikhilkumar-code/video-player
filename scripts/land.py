@@ -1242,7 +1242,7 @@ def head_short(root):
         return 'not a git tree'
 
 
-def gate_tree(root, base, flags, patches, env, where='the tree'):
+def gate_tree(root, base, flags, patches, env, where='the tree', ref=None):
     """Run the pre-push gate on the tree at `root`, against `base`, and say which tree met which base.
 
     Round 8578, from main through w2's diagnosis. The gate ran once, before the lock, on the tree prepared from an older base -
@@ -1254,9 +1254,15 @@ def gate_tree(root, base, flags, patches, env, where='the tree'):
     the lock on whatever --prep or --reapply has just produced, before the commit. The line names the commit the tree is on and
     the base it was compared to, in one line, because half of tonight's confusion was not knowing which tree met which.
     """
-    print('land: gating the tree at %s (%s) against %s' % (head_short(root), where, base[:8]))
+    # Round 8580, from main through w2's diagnosis: without --ref the gate compares the working tree to a freshly read
+    # origin/main, so a tree prepared on a base main has since moved past is reported as removing another lane's files - a
+    # removal it never authored. The prepared-tree call names the base that tree was built from; the in-lock calls do not need
+    # to, because the tree there was just re-applied onto the base the lock holds.
+    print('land: gating the tree at %s (%s) against %s%s' % (head_short(root), where, base[:8],
+                                                             ' as the base it was built from' if ref else ''))
     started = time.time()
-    run = subprocess.run(['sh', 'scripts/prepush-check.sh', '--repo', root, '--base', base] + flags + list(patches or []),
+    run = subprocess.run(['sh', 'scripts/prepush-check.sh', '--repo', root, '--base', base]
+                         + (['--ref', ref] if ref else []) + flags + list(patches or []),
                          cwd=root, capture_output=True, text=True, env=env)
     with open('/tmp/land-gate.log', 'w') as fh:
         fh.write(run.stdout + run.stderr)
@@ -1550,7 +1556,7 @@ def main():
 
     # 1. The gate. Its verdict is the condition for everything after it. Round 8578: it gates a tree it is handed, and it says
     # which tree, because a tree produced later inside the lock has to be gated again before it is committed.
-    gate, gate_seconds = gate_tree(root, args.base, flags, args.patch, env, 'the prepared tree')
+    gate, gate_seconds = gate_tree(root, args.base, flags, args.patch, env, 'the prepared tree', ref=args.base)
     if args.gate_only:
         for l in gate.splitlines():
             if l.startswith('prepush-check: OK') or 'page load' in l or 'offline shell' in l:
