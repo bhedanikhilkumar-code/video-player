@@ -69,6 +69,7 @@ import glob
 import hashlib
 import importlib.util
 import json
+import fnmatch
 import os
 import re
 import subprocess
@@ -2222,6 +2223,40 @@ def stale_base(root, base, git=None):
     return (upstream, behind)
 
 
+# Round 11603 (w4), from main: the lock is only needed by rounds that can collide. A bundle round rewrites index.html and
+# an app-*.js file, and every bundle round relinks the script tag there, so those queue. The landing script itself is the
+# other contended path: a round that edits it changes how the next landing behaves. Everything else - a test, a note, a
+# doc, the ledger - runs free beside a bundle round, and the ledger is safe because the union rebuilds it from the tip.
+CONTENDED = ('index.html', 'scripts/land.py')
+CONTENDED_GLOB = 'app-*.js'
+
+
+def is_contended(path):
+    """Whether a path is one only one round at a time may rewrite."""
+    path = (path or '').strip()
+    return bool(path) and (path in CONTENDED or fnmatch.fnmatch(os.path.basename(path), CONTENDED_GLOB))
+
+
+def round_contends(files, override=None):
+    """Whether this round has to take the landing lock: its declared files reach a contended path.
+
+    The decision has to be made before the prep, because the lock is taken before the prep, so it can only read what the
+    call declares. A lane that declares nothing contended and then moves one is caught by moved_contended() below, which
+    refuses instead of re-applying - one lost call, never two bundle swaps on one base.
+    """
+    if override is not None:
+        return bool(override)
+    return any(is_contended(f) for f in (files or []))
+
+
+def moved_contended(root, base, upstream, git=None):
+    """The contended paths origin/main moved in since this base, if any."""
+    git = git or (lambda *a: subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
+    out = git('diff', '--name-only', '%s..%s' % (base, upstream))
+    moved = [l.strip() for l in (out.stdout or '').splitlines() if l.strip()]
+    return [m for m in moved if is_contended(m)]
+
+
 def move_touches_ours(root, base, upstream, ours, git=None):
     """Whether anything origin/main moved in, since this landing's base, is a path this round also touches.
 
@@ -3093,6 +3128,10 @@ def main():
                          "Required whenever --files names a tests/ path or a boot file. Repeat the flag to name more "
                          "than one: a second --test used to replace the first, so a landing could prove half of what "
                          "it was asked to prove and still report success.")
+    ap.add_argument('--contends', dest='contends', action='store_true', default=None,
+                    help='take the landing lock even though no declared file is contended')
+    ap.add_argument('--no-contends', dest='contends', action='store_false',
+                    help='run free even though a declared file is contended, for a lane that knows the move cannot collide')
     ap.add_argument('--no-guards', dest='no_guards', action='store_true',
                     help='do not run the node guards that name a file this landing touches. They cost a few seconds '
                          'each and catch the rot the gate does not: a guard that names a file you changed and no longer '
@@ -3350,6 +3389,9 @@ def main():
     # that will be committed, and only then carry on. Dropping the re-test would land an untested tree.
     _stale = stale_base(root, args.base)
     _ours = list(args.files or []) + list(args.delete or [])
+    _moved_contended = moved_contended(root, args.base, _stale[0]) if _stale else []
+    if _stale and not _held_early and _moved_contended:
+        stop(2, 'origin/main moved %s under this round while it ran free of the landing lock, and that is a path a round of this kind must not re-apply on top of: %s. Nothing was committed. This is the same refusal a contended round gets; the lock only decides who waits first.' % (_stale[1], ', '.join(_moved_contended[:3])))
     if _stale and args.prep and not move_touches_ours(root, args.base, _stale[0], _ours):
         print('land: origin/main moved %s commit(s) in files this round does not touch, so this round is re-applied on the new '
               'tip, its test is run again on that tree, and its row goes back on top' % _stale[1])
@@ -3474,7 +3516,8 @@ def main():
     # onto a base that had already moved; w14 lost a landing to a second move inside one call. Waiting for the lock is
     # ls-remote reads, which are free, and a lane that cannot get it inside its budget does no prep at all.
     _held_early = False
-    if not args.check_only and not args.gate_only and not args.from_gate:
+    _contends = round_contends(args.files, args.contends)
+    if _contends and not args.check_only and not args.gate_only and not args.from_gate:
         # Round 11507 (w4), from main: 11506 acquired the lock here, above the line that builds the token, and every
         # lane's landing died with UnboundLocalError before any lock, commit or push. token() is a file read, not a call.
         tok = token()
@@ -3493,6 +3536,9 @@ def main():
         atexit.register(release_lock, tok)
         print('land: took the landing lock before the prep after %.1f s of waiting, leaving %.0f s for the prep, a %d s'
               ' round test and the merge' % (time.time() - _wait_from, CALL_BUDGET - (time.time() - _wait_from), ROUND_TEST))
+    if not _contends and not args.check_only:
+        print('land: this round declares nothing contended, so it runs free of the landing lock and the re-apply '
+              'rule is what keeps it honest')
     if args.prep and not args.check_only:
         print('land: running --prep before the first attempt, so the plan and the base it lands on come from one run')
         prep_first = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True,

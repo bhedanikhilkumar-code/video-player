@@ -782,3 +782,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11601 | w4 | 2026-12-18 | Round 11601 (w4): a live lock is not reclaimed by name |
 | 11360 | w15 | 2026-12-18 | Round 11360 (w15): round 10910's guard reads the note while its own word is in the box |
 | 11602 | w4 | 2026-12-18 | Round 11602 (w4): a claim from another box is not yours |
+| 11603 | w4 | 2026-12-18 | Round 11603 (w4): only a contended round takes the lock |
