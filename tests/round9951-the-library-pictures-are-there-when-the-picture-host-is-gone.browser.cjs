@@ -7,10 +7,11 @@
 // What the source says the card does (app-1, the card's own handler):
 //   source = lib[sel.value] filtered to /^[a-zA-Z0-9_-]{11}$/ ids, first 100 only;
 //   for each id, for each of ["mqdefault.jpg", "default.jpg"]:
-//     if caches.open("vp-thumbs-v1").match("https://i.ytimg.com/vi/<id>/<size>") is empty,
+//     if caches.open("vp-thumbs-prepared-v1").match("https://i.ytimg.com/vi/<id>/<size>") is empty,   // round 9954
 //       fetch(url, {mode:"cors", cache:"reload", credentials:"omit"}) and keep it only when res.ok and the
 //       content-type starts with "image/", then cache.put(url, res);
 //   then trim the cache to 400 keys and report "Picture preparation finished." in #offlineMsg342.
+// (Round 9954 moved the prepared set into its own cache, which the worker asks first; this test reads that cache.)
 // The library rows ask for those same two sizes (thumbSet(img, id, "mqdefault.jpg") in the queue and the favourites
 // row, "default.jpg" in the history row), and the service worker serves i.ytimg.com from vp-thumbs-v1 when the
 // network does not answer.
@@ -174,7 +175,7 @@ function serve(req, res) {
 
     // What the card saved: both sizes for both ids, readable copies, the served bytes.
     const saved = await page.evaluate(async () => {
-      const cache = await caches.open('vp-thumbs-v1');
+      const cache = await caches.open('vp-thumbs-prepared-v1');
       const keys = await cache.keys();
       const out = [];
       for (const k of keys) {
