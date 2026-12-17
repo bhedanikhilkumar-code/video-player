@@ -548,6 +548,11 @@ And a store the app reads conditionally needs the whole shape it asks for, not t
 `total` is not a number is ignored entirely (`sIn && typeof sIn.total === "number" && sIn.videos`), so a seed holding only `videos`
 reads as no stats at all and every surface that counts plays answers as if nothing had been watched.
 
+And a panel built on demand needs its own wait, not the one that worked for a simpler one: the playlist Videos box is empty at 500 ms
+after the click and built by 900 ms, so a probe that read it early reported "no container" and the control looked unreachable when it
+was only slow. When a panel "does not exist", wait for the element the panel would create rather than for a fixed time - and if a fixed
+time is what the harness gives you, say the number in the note so the next lane does not read the same absence as a fact.
+
 ## 37. The page names five scripts, so a search of app-1 alone is not a search of the app
 
 Round 10116 probed the download queue's text export by grepping `app-1.*.js` alone, found no handler for `#dlQTxtBtn`,
