@@ -23,10 +23,18 @@
    is never drawn while the app is working. It cannot prove an error sentence is never drawn, because the
    circumstances that draw one - a deleted video, a file the reader cannot parse, a control pressed in the wrong
    order - are exactly what a driven walk does not produce. So every sentence in the set below is a label or a
-   description on a control the walk reached, and five sentences about something going wrong were held back and keep
-   their rows: "Could not read that circuit file.", "Not found on YouTube - removed or made private?", "Set B after A -
-   play a little more first.", "Queue reversed - last is next now." and "queued, already in or full skipped". "Never
-   shown while I drove it" is a weaker claim than "never shown", and for an error sentence it is all this walk has.
+   description on a control the walk reached, and five sentences about something going wrong were held back: "Could
+   not read that circuit file.", "Not found on YouTube - removed or made private?", "Set B after A - play a little more
+   first.", "Queue reversed - last is next now." and "queued, already in or full skipped". "Never shown while I drove
+   it" is a weaker claim than "never shown", and for an error sentence it is all this walk has.
+
+   Round 9999 (w2): those five are no longer in the table. Round 9711 answered the question this round left open - the
+   situation each one describes still happens and the app says something else now - and retired them against a named
+   replacement sentence the code calls today. This test still said they must be present, so it went red on a page that
+   was right, and it could not have gone green again except by putting dead rows back. The list below is now the pair:
+   each old sentence absent, and the sentence that replaced it present. A later round that drops a replacement without
+   putting the behaviour back breaks the second half, which is what this list is for. The instrument itself was never
+   the problem: page-source still reads the whole page, and the fourteen rows this round removed are still absent.
 
    What this test can see: a row coming back, or a copy of one of these keys appearing anywhere in the page. What it
    cannot see: a build that assembles a key from pieces shorter than four characters, or a key that arrives as data
@@ -51,24 +59,25 @@ const gone = [
   'Watch something between 5 and 9 in the morning',
 ];
 
-// The five the same measurement cleared and this round deliberately kept: an error or refusal sentence is drawn by a
-// circumstance, not by a control, and a driven walk cannot produce the circumstance. They are named here so the next
-// pass does not have to rediscover why they are still in the table.
-const keptOnPurpose = [
-  'Could not read that circuit file.',
-  'Not found on YouTube - removed or made private?',
-  'Set B after A - play a little more first.',
-  'Queue reversed - last is next now.',
-  'queued, already in or full skipped',
+// The five this round held back, with the sentence each was retired against in Round 9711. Both halves are checked:
+// an old key that comes back is a dead row returning, and a replacement that disappears is the behaviour going
+// unaccounted for. The table of replacements is Round 9711's lane note, and Round 9711's own guard pins the same pairs.
+const retiredIn9711 = [
+  ['Could not read that circuit file.', 'This is not a valid circuit file. Nothing was added.'],
+  ['Not found on YouTube - removed or made private?', 'This video is private, deleted, or the link is incomplete. It cannot be played.'],
+  ['Set B after A - play a little more first.', 'Set A and B first.'],
+  ['Queue reversed - last is next now.', 'Queue order reversed'],
+  ['queued, already in or full skipped', 'Already in the queue, or the queue is full at 50.'],
 ];
 
 let bad = 0;
 for (const k of gone) {
   if (page.indexOf(k) >= 0) { console.error('round 9703: "' + k.slice(0, 60) + '" is in the page again - either the row came back or something now spells it, and either way it is no longer a row nothing can reach'); bad++; }
 }
-// The held-back rows are still there: if one of them disappears, the removal was wider than the evidence.
-for (const k of keptOnPurpose) {
-  if (page.indexOf(k) < 0) { console.error('round 9703: "' + k.slice(0, 60) + '" is gone - that is an error or refusal sentence, and the walk that cleared the rest cannot clear it'); bad++; }
+// The five held-back rows, as the pair each one is now: retired, with the sentence that replaced it still called.
+for (const [was, now] of retiredIn9711) {
+  if (page.indexOf(was) >= 0) { console.error('round 9703: "' + was.slice(0, 60) + '" is back in the table - Round 9711 retired it against a sentence the code calls, so this row is dead again'); bad++; }
+  if (page.indexOf(now) < 0) { console.error('round 9703: the sentence that replaced "' + was.slice(0, 60) + '" is gone too - the behaviour is unaccounted for, not retired'); bad++; }
 }
 // A control, so a page that lost its whole table cannot make the loops above pass by having nothing to find: the row
 // beside the ones removed, and the shape every row keeps.
@@ -76,4 +85,4 @@ if (page.indexOf('"Auto-dim": ["ऑटो-डिम", "ઓટો-ડિમ"]') <
 const rows = page.match(/":\s*\["[^"]*",\s*"[^"]*"\]/g) || [];
 if (rows.length < 11400) { console.error('round 9703: only ' + rows.length + ' two-language rows in the page - the table is not the one this round measured'); bad++; }
 if (bad) process.exit(1);
-console.log('round 9703: 14 rows nothing can spell are gone, 5 error sentences kept on purpose, ' + rows.length + ' two-language rows still in the page');
+console.log('round 9703: 14 rows nothing can spell are gone, the 5 held-back rows are retired with their replacements in place, ' + rows.length + ' two-language rows still in the page');
