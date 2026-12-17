@@ -1689,14 +1689,25 @@ def gate_refusal_sentence(where, code, patches=()):
     hashes of that tree. A prep that applies its edit and does not regenerate the module leaves the gate reading hashes
     from the tree the module was written on, and the refusal named nothing that pointed at the module - a silent refusal,
     the same defect class as everything else in this desk. This names it.
+
+    Round 8932, from main: 8929 named the module only for the re-prepped tree, and the guard it landed asserted that the
+    prepared-tree refusal stays short "because there is no re-prep to explain". That reasoning is wrong at all three gates:
+    every one of them reads the patch module, the module is what declares the whole-file hashes a change may move, and a
+    module written on another tree refuses on hashes this tree does not have. The first-attempt refusal is the one a lane
+    sees most often, so it is the last place to leave the cause unnamed. All three name the module now, and the re-applied
+    tree gets the same sentence as the re-prepped one, because a re-apply regenerates the module for the same reason.
     """
+    mods = ', '.join(patches or ()) or '(no --patch was given)'
     line = 'the gate refused %s (exit %d), so nothing was committed.' % (where, code)
-    if where == 'the re-prepped tree':
-        mods = ', '.join(patches or ()) or '(no --patch was given)'
-        line += (' A re-prepped tree is gated against the base it was just applied to, so the patch module must have been '
+    if where in ('the re-prepped tree', 'the re-applied tree'):
+        line += (' A %s tree is gated against the base it was just applied to, so the patch module must have been '
                  'regenerated for that base: %s. A prep that applies its edit without regenerating the module leaves the '
                  'gate reading hashes from the tree the module was written on - print "patch <path>" after regenerating '
-                 '(docs/guard-discipline.md).' % mods)
+                 '(docs/guard-discipline.md).' % (where[4:-5], mods))
+    else:
+        line += (' The patch module %s is what declares the whole-file hashes this change may move, and a module written '
+                 'on another tree declares hashes this one does not have - so read a refusal here as "regenerate the '
+                 'module against this base" before reading it as a defect in the change (docs/guard-discipline.md).' % mods)
     return line + ' Its last lines:'
 
 

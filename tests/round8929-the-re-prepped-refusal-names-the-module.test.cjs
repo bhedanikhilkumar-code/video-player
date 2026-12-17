@@ -39,8 +39,15 @@ check('a re-prepped refusal with no module named says so rather than trailing of
   assert.match(r.reprepped_none, /\(no --patch was given\)/, r.reprepped_none);
 });
 
-check('a first-attempt refusal stays short, because there is no re-prep to explain', () => {
-  assert.equal(r.prepared, 'the gate refused the prepared tree (exit 1), so nothing was committed. Its last lines:');
+// Round 8932 (worker 4), from main: this check used to assert the prepared-tree refusal was exactly the short sentence,
+// on the reasoning that there is no re-prep to explain. That is wrong - the first gate reads the patch module too, and a
+// module written on another tree is the most common cause of a first-attempt refusal. The module is named there now, so
+// the check asserts what the sentence has to carry instead of how short it is.
+check('a first-attempt refusal names the module too, because the module is what refused', () => {
+  assert.match(r.prepared, /the gate refused the prepared tree \(exit 1\), so nothing was committed\./, r.prepared);
+  assert.match(r.prepared, /\/tmp\/pRing\.py/, 'the module: ' + r.prepared);
+  assert.match(r.prepared, /whole-file hashes/, r.prepared);
+  assert.match(r.prepared, /Its last lines:$/, r.prepared);
 });
 
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
