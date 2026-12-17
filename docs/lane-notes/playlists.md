@@ -1361,8 +1361,12 @@ then renumbered has left a second, wrong number in every commit message that men
 
 ## Traps for the next person
 
-- The count after round 11295 is 6 sites and 3 doubles: Queue playlist next and Sort by length answer once now, and
-  the length sort's toast carries the whole sentence the card line had, including the note about unknown lengths.
+- The count after round 11300 is 7 sites, 3 doubles and 4 branch pairs: Shuffle play now says both facts in its toast
+  and By rating says its one sentence once. The scan found a THIRD "Could not save" branch pair when the By rating
+  merge put a refusal and a success toast in one span - a new signature is a question for a person, not a double.
+- Music saved is still open: its toast exists only when there is a Music playlist to undo, so the card line answers
+  only when the toast cannot. #saveMusicBtn did not save in the harness with a queue of one, so the press needs
+  driving properly before that one is changed.
 - The count after round 11281 is 8 sites and 5 doubles: Save as playlist, the two playlist imports and the queue save
   answer once now. Round 11281 also deleted two entries 11270 left behind - the same /tmp copy mistake, twice - so the
   prep scripts copy the guard out of the tree with `git show origin/main:...` and never out of a saved copy.
