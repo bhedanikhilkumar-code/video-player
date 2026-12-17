@@ -1203,6 +1203,31 @@ def run_tests_inside_lock(tests, run_one, say=print):
     return ('passed', None, time.time() - started, '')
 
 
+def run_reapply(cmd, root, env, budget):
+    """Run a round's re-apply script inside the lock, bounded, and return (plan, seconds, error).
+
+    Round 8574, from main. A round that needs several files to hold still - two bundles and index.html - cannot win a window that is
+    under twenty seconds while other lanes relink app-1; w2's 9707 tried against three relinks in three minutes. The landing lock is
+    the only place that window exists, so the script runs there, after the lock is held and before the commit and the merge, on the
+    base the lock holds: it recomputes its whole-file hashes from the tree it is standing on and applies there.
+
+    It is bounded the way the prep is. A script that fails, or one still running at its budget, returns an error and the landing
+    refuses with the lock released - a held lock with nothing coming is the thing every other lane pays for.
+    """
+    started = time.time()
+    try:
+        r = subprocess.run(['sh', '-c', cmd], cwd=root, capture_output=True, text=True, env=env, timeout=budget)
+    except subprocess.TimeoutExpired:
+        return (None, time.time() - started, 'the --reapply script was still running at %d s and was killed' % budget)
+    if r.returncode != 0:
+        return (None, time.time() - started, 'the --reapply script failed (exit %d)' % r.returncode)
+    plan = parse_prep_output(r.stdout)
+    if not plan['base'] or not plan['files']:
+        return (None, time.time() - started,
+                'the --reapply script did not print the "base <sha>" and "files <paths>" lines this script needs')
+    return (plan, time.time() - started, None)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--branch')
@@ -1228,6 +1253,14 @@ def main():
     ap.add_argument('--no-watch', dest='no_watch', action='store_true',
                     help='do not wait for the Pages check on the merged head. The merge and the proof are unaffected; '
                          'the lane still owns the result, it just does not watch it here.')
+    ap.add_argument('--reapply', help='a script that re-applies the round inside the landing lock, on the base the lock holds, '
+                                      'and prints the same base/files/delete/patch lines --prep prints. For a round whose files '
+                                      'must all hold still at once: it runs after the lock is taken and before the commit, its '
+                                      'plan replaces the one on the command line, and the round\'s tests run on what it produced. It is a shell command, so '
+                                      'write it as sh ./script.sh unless the script is executable')
+    ap.add_argument('--reapply-budget', type=int, default=int(os.environ.get('VP_REAPPLY_BUDGET', '60')),
+                    help='kill the --reapply script after this many seconds (default 60, or VP_REAPPLY_BUDGET); a script that '
+                         'runs past it refuses the landing and releases the lock')
     ap.add_argument('--no-prep', dest='no_prep', action='store_true',
                     help='this bundle round will be re-applied by hand, so do not require --prep. A landing that '
                          'touches index.html or any app-<n>.<10 hex>.js bundle, in --files or in --delete, without '
@@ -1588,6 +1621,35 @@ def main():
             print('land: re-applied inside the lock in %.1f s onto %s, and the round\'s %d test file(s) passed on that tree '
                   'in %.1f s. The gate ran on the pre-move tree; the merged head runs the tests again.'
                   % (spent, args.base[:8], len(args.test), test_seconds))
+
+    # Round 8574, from main: --reapply is the wider door than --prep. The prep re-applies a round whose base moved; this runs a
+    # round's own script on the base the lock holds, so a round whose files must all move together - two bundles and index.html -
+    # gets the lock's window instead of racing it. It runs after the lock, before the commit, and its plan is what gets committed;
+    # the round's own tests then run on the tree it produced, the same rule a re-prep follows.
+    if args.reapply and not args.check_only:
+        env_rp = dict(os.environ)
+        env_rp['VP_BASE'] = main_tip(tok) or args.base
+        plan_rp, spent_rp, err_rp = run_reapply(args.reapply, root, env_rp, args.reapply_budget)
+        if err_rp:
+            stop(5, err_rp + ', so nothing was committed. The landing lock is released.', [])
+        args.base = plan_rp['base']
+        args.files = plan_rp['files']
+        if plan_rp['delete'] is not None:
+            args.delete = plan_rp['delete']
+        if plan_rp['patch'] is not None:
+            args.patch = plan_rp['patch']
+        preflight(root, args.base, args.patch, landing_files(args.files, args.delete), args.markers)
+
+        def _run_one_rp(test):
+            run = subprocess.run(['node', test], cwd=root, capture_output=True, text=True, env=env)
+            return run.returncode, (run.stdout + run.stderr)
+
+        verdict_rp, failed_rp, test_seconds_rp, out_rp = run_tests_inside_lock(args.test, _run_one_rp)
+        if verdict_rp != 'passed':
+            stop(5, test_failed_sentence(failed_rp, 1, where='on the re-applied tree'),
+                 out_rp.strip().splitlines()[-12:])
+        print('land: --reapply re-applied the round inside the lock in %.1f s onto %s, and the round\'s %d test file(s) passed '
+              'on that tree in %.1f s' % (spent_rp, args.base[:8], len(args.test), test_seconds_rp))
 
     # 2. The commit, the PR and the merge, as one step, so a conflicted round can be re-applied and this same step run
     # again inside the same call.
