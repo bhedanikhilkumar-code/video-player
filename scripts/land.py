@@ -217,6 +217,7 @@ LOCK_WAIT = int(os.environ.get('VP_LOCK_WAIT', '60'))        # the longest a lan
 LOCK_POLL = float(os.environ.get('VP_LOCK_POLL', '3'))       # sleep between polls of a held lock
 CALL_BUDGET = int(os.environ.get('VP_CALL_BUDGET', '105'))   # the wall a lane's shell allows, less a small margin
 LOCK_RESERVE = int(os.environ.get('VP_LOCK_RESERVE', '25'))  # what the commit and the merge need once the lock is ours
+MIN_WAIT = int(os.environ.get('VP_MIN_WAIT', '20'))          # Round 8583: what the wait keeps when someone else holds the lock
 CALL_STARTED = time.monotonic()                              # when this landing began, for the wait's own budget
 
 
@@ -261,6 +262,28 @@ def lock_sentence(holder, age, waited=0, max_age=LOCK_MAX_AGE):
 def spell_seconds(seconds):
     """A wait, in the words the messages use: whole seconds once it is a second, tenths below that."""
     return ('%d s' % seconds) if seconds >= 1 else ('%.1f s' % seconds)
+
+
+def gate_share(lock_held, budget=None, min_wait=None, reserve=None):
+    """How much of this call the gate may spend, given whether anyone is holding the lock.
+
+    Round 8583, from main through w6's five attempts on one bundle round. The gate takes 60 to 90 s on this box and the wait had its
+    own 60 s budget, so the two competed for one call and the gate always won: a bundle round arrived at the lock with nothing left to
+    wait with and aborted with a sentence about its own budget. They share one budget now, and the split follows the only fact that
+    matters - whether there is anything to wait for. Nobody holds the lock: the gate may use the whole call, because there is no wait
+    to protect. Someone holds it: the gate gets what is left after the wait's floor and the commit's reserve, and is killed past it, so
+    the wait always has MIN_WAIT to work with instead of whatever the gate happened to leave.
+
+    Returns None for "no cap", which is the free case rather than a zero-second one.
+    """
+    if not lock_held:
+        return None
+    budget = CALL_BUDGET if budget is None else budget
+    min_wait = MIN_WAIT if min_wait is None else min_wait
+    reserve = LOCK_RESERVE if reserve is None else reserve
+    # No floor on the gate's own share: a call too short for the gate, the wait and the commit together cannot be made to fit by
+    # promising each of them a minimum, so the gate takes what is left and the wait keeps its floor where the call can afford it.
+    return max(0, int(budget) - int(min_wait) - int(reserve))
 
 
 def lock_wait_budget(elapsed, wait=None, budget=None, reserve=None):
@@ -316,6 +339,26 @@ def own_corpse(holder, lane):
     own killed caller: reclaim it at once instead of waiting for it to go stale.
     """
     return bool(holder) and bool(lane) and holder.strip() == lane.strip()
+
+
+def lock_is_held(tok):
+    """Whether the landing lock is held right now, and by whom - one GET, no retries.
+
+    Round 8583. The gate has to know this before it runs, because it decides the split in gate_share. An unreadable answer is not a
+    refusal: None means unknown, and an unknown lock does not cap the gate, because capping a round for a lock that may be free costs
+    it its gate for nothing.
+    """
+    try:
+        held = api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok)
+    except urllib.error.HTTPError as e:
+        return (False, '') if e.code == 404 else (None, '')
+    except Exception:
+        return (None, '')
+    try:
+        info = api('GET', '/repos/%s/git/commits/%s' % (REPO, held['object']['sha']), tok=tok)
+        return True, (info['message'].split(' by ')[-1] if ' by ' in info['message'] else 'a lane that did not name itself')
+    except Exception:
+        return True, 'a lane that did not name itself'
 
 
 def acquire_lock(tok, lane):
@@ -1242,7 +1285,7 @@ def head_short(root):
         return 'not a git tree'
 
 
-def gate_tree(root, base, flags, patches, env, where='the tree', ref=None):
+def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeout=None):
     """Run the pre-push gate on the tree at `root`, against `base`, and say which tree met which base.
 
     Round 8578, from main through w2's diagnosis. The gate ran once, before the lock, on the tree prepared from an older base -
@@ -1261,9 +1304,13 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None):
     print('land: gating the tree at %s (%s) against %s%s' % (head_short(root), where, base[:8],
                                                              ' as the base it was built from' if ref else ''))
     started = time.time()
-    run = subprocess.run(['sh', 'scripts/prepush-check.sh', '--repo', root, '--base', base]
-                         + (['--ref', ref] if ref else []) + flags + list(patches or []),
-                         cwd=root, capture_output=True, text=True, env=env)
+    try:
+        run = subprocess.run(['sh', 'scripts/prepush-check.sh', '--repo', root, '--base', base]
+                             + (['--ref', ref] if ref else []) + flags + list(patches or []),
+                             cwd=root, capture_output=True, text=True, env=env, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        stop(3, 'the gate was still running at %d s and was killed, because the landing lock is held and the wait needs its share of '
+                'this call. Nothing was committed. Re-run when the lock is free, or with a longer wall.' % int(timeout or 0))
     with open('/tmp/land-gate.log', 'w') as fh:
         fh.write(run.stdout + run.stderr)
     seconds = time.time() - started
@@ -1556,7 +1603,18 @@ def main():
 
     # 1. The gate. Its verdict is the condition for everything after it. Round 8578: it gates a tree it is handed, and it says
     # which tree, because a tree produced later inside the lock has to be gated again before it is committed.
-    gate, gate_seconds = gate_tree(root, args.base, flags, args.patch, env, 'the prepared tree', ref=args.base)
+    # Round 8583: one budget, two claimants, and the split decided by whether anyone holds the lock.
+    tok = token()
+    held, holder = lock_is_held(tok)
+    share = gate_share(held)
+    if held:
+        print('land: the landing lock is held by %s, so the gate gets %d s of this %d s call and the wait keeps %d s'
+              % (holder or 'a lane that did not name itself', share, CALL_BUDGET, MIN_WAIT))
+    elif held is None:
+        print('land: could not read the landing lock, so the gate is not capped and the wait takes what is left')
+    else:
+        print('land: the landing lock is free, so the gate may use this whole %d s call - there is no wait to protect' % CALL_BUDGET)
+    gate, gate_seconds = gate_tree(root, args.base, flags, args.patch, env, 'the prepared tree', ref=args.base, timeout=share)
     if args.gate_only:
         for l in gate.splitlines():
             if l.startswith('prepush-check: OK') or 'page load' in l or 'offline shell' in l:
