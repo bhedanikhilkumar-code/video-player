@@ -37,13 +37,22 @@ ${body}
 
 // A claim by w9 on 10170, and the highest round on main two below it: the exact collision from tonight.
 const CLAIM = `
+# Round 11286 (w4): this fixture carried a fixed 2026-12-17T10:00:00Z, which was five minutes before the clock the night it
+# was written and eight hours before the clock the next time it ran - so the claim it means to be fresh aged into a stale
+# one and the refusal it pins stopped happening. The times are relative to the run now, which is what "fresh" and "seven
+# hours old" always meant.
+import datetime as _dt
+def _ago(hours):
+    return (_dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(hours=hours)).strftime('%Y-%m-%dT%H:%M:%SZ')
+FRESH = _ago(0.1)
+STALE_AT = _ago(7)
 def fake_api(method, p, body=None, tok=None):
     calls.append((method, p))
     if '/matching-refs/' in p:
         return [{'ref': 'refs/claims/10170', 'object': {'sha': 'aa11'}}]
     if '/git/commits/' in p and '/commits/main-sha' not in p:
-        return {'message': 'number 10170 claimed 2026-12-17T10:00:00Z by w9 - library shelf work',
-                'committer': {'date': '2026-12-17T10:00:00Z'}}
+        return {'message': 'number 10170 claimed %s by w9 - library shelf work' % FRESH,
+                'committer': {'date': FRESH}}
     if p.endswith('/git/ref/heads/main'):
         return {'object': {'sha': 'main-sha'}}
     if p.endswith('/commits/main-sha'):
@@ -104,7 +113,7 @@ print(json.dumps({'ok': True}))
 assert.equal(mine.ok, true, 'the holder can land on its own claim');
 
 // A claim older than six hours is reported, not obeyed, and never deleted automatically.
-const stale = py(CLAIM.replaceAll('2026-12-17T10:00:00Z', '2026-12-17T03:00:00Z') + `
+const stale = py(CLAIM.replaceAll('FRESH', 'STALE_AT') + `
 buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
     m.claim_check('.', 'tok', '10170', 'w4')

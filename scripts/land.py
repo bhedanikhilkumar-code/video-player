@@ -452,9 +452,15 @@ def highest_round(root, git=None, ledger=None):
     with it. No subject in this repository carries the number below it (227938 appears in no commit on any ref), so the
     value came from something that was not this main; the defect that let it through is that nothing cross-checked it.
 
-    The ledger is the record of what landed and every landed round writes a row, so it is read with the subjects now, and a
-    number that sits more than ROUND_GAP above the one below it is dropped and named on stderr: round numbers are
-    sequential, and a gap of a thousand is not a lane that has not landed yet.
+    The ledger is the record of what landed and every landed round writes a row, so it is read with the subjects now, and
+    the numbers are grouped into runs of neighbours closer than ROUND_GAP. The run the ledger lives in is the one holding
+    the most numbers, and every number in a run above that one is dropped and named on stderr: round numbers are
+    sequential, so a gap of a thousand is not a lane that has not landed yet.
+
+    Round 11287 (w4), from main: dropping only the number a thousand above the one below it was not enough. w6's 227939
+    was a real round and wrote its row, so 227940 sat one above a number the ledger records, 227941 above that, and w3 was
+    handed 227941 and then 227942 out of a run no round had ever reached. A single real row cannot lend its neighbours its
+    own legitimacy, so the refusal is about the run rather than the number.
     """
     git = git or (lambda *a: subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
     out = git('log', 'origin/main', '--format=%s', '-n', '4000').stdout or ''
@@ -465,15 +471,24 @@ def highest_round(root, git=None, ledger=None):
         except Exception:
             ledger = set()
     numbers |= {int(n) for n in ledger if str(n).isdigit()}
-    ignored = []
     ordered = sorted(numbers)
-    while len(ordered) >= 2 and ordered[-1] - ordered[-2] > ROUND_GAP:
-        ignored.append(ordered.pop())
+    runs = []
+    for n in ordered:
+        if runs and n - runs[-1][-1] <= ROUND_GAP:
+            runs[-1].append(n)
+        else:
+            runs.append([n])
+    # The run holding the most numbers is the one the ledger lives in; a tie goes to the higher run, because the most
+    # recent work is the higher one and a night's ledger is long enough that a run of rows nobody landed cannot outnumber it.
+    believed = max(runs, key=lambda r: (len(r), r[-1])) if runs else []
+    top = believed[-1] if believed else 0
+    ignored = [n for r in runs if r is not believed and r[0] > top for n in r]
     if ignored:
-        print('land: number - not believing %s: it sits more than %d above the round below it, and rounds are sequential. '
-              'Report it to the desk; the next number comes from the run below it.'
-              % (', '.join(str(n) for n in ignored), ROUND_GAP), file=sys.stderr)
-    return ordered[-1] if ordered else 0
+        print('land: number - not believing %s: they sit more than %d above the run the ledger is in (%s), and rounds are '
+              'sequential. Report it to the desk; the next number comes from the run below it.'
+              % (', '.join(str(n) for n in ignored), ROUND_GAP, ', '.join(str(n) for n in believed[-3:])),
+              file=sys.stderr)
+    return top
 
 
 def ledger_numbers_at(root, ref='origin/main'):
