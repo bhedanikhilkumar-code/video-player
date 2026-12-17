@@ -238,8 +238,22 @@ def run_one(root, name, timeout):
         # verdict. Counting it as red puts a guard that needs a browser in the same list as one whose assertion fails.
     seconds = time.time() - started
     tail = [l for l in out.strip().splitlines() if l.strip()][-1:] or ['']
+    # Round 8688, from w18's worktree and my own nightly red: the last line of a guard that dies in node's module loader is
+    # "Node.js v22.23.5", which names neither the module nor the path - so a sweep that dies "with no cause" was reporting the wrong
+    # line rather than hiding one. The cause is the most specific error line in the output, kept beside the last line rather than
+    # replacing it, because for an assertion failure the last line is often the useful one.
+    # The most specific line wins, not the last one that matches: node prints "Error: Cannot find module 'x'" and then, further down,
+    # "code: 'MODULE_NOT_FOUND'," - and the second names no module. Priority order, first hit for each pattern.
+    cause = ''
+    for pattern in (r'Cannot find module', r'Cannot find package', r'SyntaxError', r'TypeError:', r'ReferenceError:',
+                    r'Error:', r'MODULE_NOT_FOUND'):
+        hit = next((l.strip() for l in out.strip().splitlines() if re.search(pattern, l)), '')
+        if hit:
+            cause = hit[:200]
+            break
     record = {'guard': 'tests/' + name, 'ok': code == 0, 'code': code, 'seconds': round(seconds, 2),
-              'timed_out': code == 124, 'budget': declared_budget(path), 'last_line': tail[0][:200]}
+              'timed_out': code == 124, 'budget': declared_budget(path), 'last_line': tail[0][:200],
+              'cause': cause}
     record.update(before)
     return record
 
