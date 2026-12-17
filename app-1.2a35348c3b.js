@@ -11948,7 +11948,14 @@
   // row watched, snoozed, already queued, or the queue full.
   var feedCount272 = 0, feedIds272 = {}, feedStopped272 = false, feedStoppedQ10092 = false;
   function feedMax272() { return (prefs.r271 && [3, 5, 10].indexOf(prefs.r271.feedMax) >= 0) ? prefs.r271.feedMax : 0; }
-  document.addEventListener("vp-video-loaded", function () { if (!feedIds272[curId]) { feedCount272 = 0; feedIds272 = {}; feedStopped272 = false; } });
+  // Round 10140 (worker 11): the mark the feed puts on a video it pulled was never cleared, so the same video picked by hand
+  // later - from history, from a playlist, by replaying it - still counted as the feed's own and the count did not start again,
+  // against the sentence the Feed limit chip carries: "Picking a video yourself starts the count again." The mark is consumed
+  // when its video loads, so the next load of that video is the person's.
+  document.addEventListener("vp-video-loaded", function () {
+    if (!feedIds272[curId]) { feedCount272 = 0; feedIds272 = {}; feedStopped272 = false; return; }
+    delete feedIds272[curId];
+  });
   function qFeedPeek() {
     if (lib.queue.length >= 50) {
       // Round 10092 (worker 11): the feed stopped when the queue filled and said nothing, while every other add path in the
