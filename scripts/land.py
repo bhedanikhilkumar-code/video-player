@@ -1173,6 +1173,25 @@ def check_round_number(root, message_text, allow=None, git=None):
     return (number, taken)
 
 
+def round_warning(root, message_text, allow=None, git=None):
+    """The warning a landing prints at prep time when its round number is already on origin/main, or ''.
+
+    Round 8908, from main through three taken numbers in a row: the check lives inside the lock, immediately before the
+    push, because a number that is free at prep time can be taken while the lane waits - and that stays the authority.
+    What it costs is a gate: each of tonight's three refusals fired after the gate had already run, about twenty seconds
+    of work to learn something a single read at prep time could have said. This says it earlier and refuses nothing.
+    """
+    number = round_number(message_text)
+    if not number:
+        return ''
+    taken = taken_round_number(root, number, git=git)
+    if not taken or allow:
+        return ''
+    return ('land: WARNING round %s is already on origin/main (%s %s), so this number is taken. Pick the next free one '
+            'before the gate rather than after it - the check inside the lock stays the authority, because a number that '
+            'is free here can be taken while this lane waits.' % (number, taken[0][:8], taken[1]))
+
+
 def _declared_hashes(patch_paths):
     """Every base hash a patch declares: BASEFILE_n = "<path> <sha256>" and WHOLEFILE_n = "<path> <base> <result|absent>"."""
     import ast
@@ -1804,6 +1823,16 @@ def main():
         print('land: round marker %r' % marker)
     print('land: if this call dies before it prints a sha, read git: branch %s, base %s, and '
           'git log origin/main --grep for the marker line' % (args.branch, (args.base or 'unknown')[:8]))
+    # Round 8908: the round number is read here as well as inside the lock. A number already on main is worth knowing
+    # before the gate rather than after it, and this line is a warning only - the refusal that counts is still the one
+    # inside the lock, because this read can go stale while the lane waits.
+    try:
+        _message_text = open(args.message_file, encoding='utf8').read()
+    except Exception:
+        _message_text = ''
+    _warning = round_warning(root, _message_text, allow=args.allow_taken_round)
+    if _warning:
+        print(_warning)
 
     root = os.path.abspath(args.repo_dir)
     if len(args.base) != 40 or any(c not in '0123456789abcdef' for c in args.base.lower()):
