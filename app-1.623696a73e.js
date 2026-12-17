@@ -3422,6 +3422,14 @@
       if (act9008) { try { act9008.focus(); } catch (e) {} }
     }, onOpen ? function () { onOpen(item, idx); } : null, ul === queueList && idx === qPos, extraAction, showAge)); });
     if (ul === histList) histCapNote10059();
+    /* Round 10910 (w15): the search's own cap note, hooked the way history's cap note is - in the list, where a person
+       who has scrolled past the summary still reads it. */
+    if (ul === favList && favMatchTotal10014 > FAV_MATCH_CAP10014) {
+      var capLi10014 = document.createElement("li");
+      capLi10014.className = "hint fav-cap-10014";
+      capLi10014.textContent = T("Showing the first") + " " + FAV_MATCH_CAP10014 + " " + T("of") + " " + favMatchTotal10014 + " " + T("matches - type more of the title to narrow it.");
+      ul.appendChild(capLi10014);
+    }
   }
   // Round 10059: history is trimmed to the last N rows (HIST_MAX, or the size control), and a row leaving says so at the
   // moment it goes - but a person who comes back later saw twenty rows out of sixty and nothing said the other forty had
@@ -4121,6 +4129,12 @@
     var fvQ9882 = fvSearchOn219 ? libSearch.value.trim().toLowerCase() : "";
     var fvShow206 = fvQ9882 ? fvAll206.filter(function (x) { return libSearchHit202(x, fvQ9882); })
                             : (favFoldOpen || fvAll206.length <= 30) ? fvAll206 : fvAll206.slice(0, 30);
+    /* Round 10910 (w15): round 324 promised that a search renders every match, and at 10,000 favourites a common word
+       matches nearly all of them - one keystroke drew 10,000 rows and froze the page for twenty seconds (measured: "V"
+       20,093 ms, "Video 1" 3,365 ms, about 3 ms a row, then every drawn row walked again to highlight the word). The
+       count in the summary stays true; the list draws the first 150 matches and says so in the list itself. */
+    favMatchTotal10014 = fvQ9882 ? fvShow206.length : 0;
+    if (fvQ9882 && fvShow206.length > FAV_MATCH_CAP10014) fvShow206 = fvShow206.slice(0, FAV_MATCH_CAP10014);
     fillList(favList, fvShow206, favEmptyMsg5608(), T("Remove"), function (item) {
       // Round 118: removing a favourite row offers Undo too - the pin flag rides along in the snapshot.
       var fIdx = findIn(lib.favs, item.id); if (fIdx < 0) return;
@@ -15594,6 +15608,8 @@
   // or loses text while folded, the list re-renders once with the cap opened (renderLib
   // calls back into applyLibSearch; the flag then matches, so there is no loop).
   var favSearchOpen219 = false;
+  /* Round 10910 (w15): how many matching favourites a search draws. See the cap below. */
+  var FAV_MATCH_CAP10014 = 150, favMatchTotal10014 = 0;
   var archAutoOpen393 = false;
   var laterSearchOpen399 = false;
   // Round 5556 fix: the lists' length chips (Favourites, Watch later, Recently watched,
@@ -39422,6 +39438,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Favourites removed:": ["पसंदीदा हटाए:", "મનપસંદ કાઢ્યા:"],
     "Favourites restored": ["पसंदीदा वापस आए", "મનપસંદ પાછા આવ્યા"],
     "Select all": ["सब चुनें", "બધા પસંદ કરો"],
+    "Showing the first": ["पहले दिखा रहे हैं", "પહેલા બતાવી રહ્યા છિએ"],
+    "of": ["में से", "માંથી"],
+    "matches - type more of the title to narrow it.": ["मिलान - सीमित करने के लिए शीर्षक और लिखें।", "મેળ - મર્યાદિત કરવા માટે શીર્ષક વધુ લખો."],
     "Select none": ["कोई नहीं", "કોઈ નહીં"]
   });
   (function(){var host=$('plList');if(!host)return;

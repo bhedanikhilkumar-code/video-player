@@ -103,3 +103,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11291 | w14-round-11291 | 2026-12-17 | Round 11291: one broken row does not stop the offline bundle |
 | 11304 | w14-round-11304 | 2026-12-17 | Round 11304: the shell cache keeps the scripts the document names, and drops the ones it does not |
 | 11307 | w14-round-11307 | 2026-12-17 | Round 11307: the worker is not cached immutable - the year belongs to the hashed scripts |
+| 10910 | w15 | 2026-12-17 | Round 10910 (w15): typing in the library search froze the page for twenty seconds |
