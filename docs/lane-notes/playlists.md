@@ -727,6 +727,26 @@ own assertions, and the driving is the work: plRowCreate needs plPopItem set, wh
 a loaded video or for a multi pick, so the test has to get there through the player chip or the Videos box rather than by
 calling the function.
 
+## Round 10078 - plRowCreate's two branches stay open, with the driver attempts written down
+
+The two remaining create-shape sites are plRowCreate's branches (the "Create" chip inside the add-to-playlist popover,
+multi and single). The fix is three lines each - pop the new playlist, repaint, name the refusal - and it is NOT landed,
+because no test drives the site yet and a fix without one is a claim. Main's rule, and the right one.
+
+Driver attempts, all measured, so the next lane does not repeat them:
+- `.pl-add-chip` on a library row: no such element at boot.
+- The row's 📁 chip (aria "Add to playlist: <id>", found in #histList): an `evaluate` click opens nothing, and a trusted
+  Playwright click times out - the chip is not visible, and setting its card's `open` does not make it actionable.
+- `#linkInput` + `#loadBtn` with a YouTube link: the player-side "Add to playlist" chip does not appear afterwards, so
+  that path wants a playing video, not a loaded one.
+- The Videos box: the row's "🎬 Videos (n)" button (aria "Show the videos in this playlist") is reachable, but it did not
+  open a `.pl-box` container in the harness, and picking needs the "Pick many in a playlist" toggle turned on first
+  (its own control exists: aria "Pick many: off - Pick many in a playlist: off"). That toggle plus the box's pick
+  controls is the next thing to try, and it also reaches the multi branch.
+
+Until then the two branches are a known gap: they read savePlaylists()'s verdict, announce only on success, and leave the
+new playlist on the card when the store refuses it - the same defect rounds 10075 and 10077 fixed one site along.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
