@@ -3589,3 +3589,30 @@ Measured (390x844, English):
 60 of the 64 rows carry a rect in this state - the other four are hidden by the list itself - so the guard works from what is
 on screen and never from the total. The row assertions are the point: a finder that reported "one of 64" while showing the
 wrong row would pass every count-based test.
+
+## Round 10278 (w5, search box): the search hides the favourite rows it did not match
+
+The box filters every list as you type and the line beside it counts what it found. The favourites list is the one list
+whose painter draws only the matching rows (round 9882, for speed at 10,000 favourites), and that painter runs only when
+something re-renders the library - typing in the box does not. So the box's own pass met the full list while it held the
+matches alone, paired row i with match i, and returned early on every row whose index ran past the matches, leaving those
+rows untouched and on screen.
+
+Measured (390x844, English, three queue rows and two favourites, library panel opened with window.vpExpandSection):
+
+| query | line | favourite rows on screen |
+| --- | --- | --- |
+| "kite" | "Showing 1 of 5 \u00b7 Favourites 1" | both, Kite and Lamp |
+| "zzz" | "Nothing matches. Try another word." | both |
+| cleared | "" | both |
+
+Fixed by matching that list by the row's own video (data-vid) instead of by position: a row is shown when its video is
+one of the matches and hidden when it is not, whatever the painter last drew. The queue, Watch later, History and the
+playlists pass the list they drew and keep the positional pairing.
+
+Re-measured after the fix: "kite" leaves only Kite; "zzz" hides both rows and the favourites heading with them; clearing
+brings both rows and all three queue rows back. With 35 favourites and the fold closed, "clip 12" shows one row while the
+line still counts 36 videos, and "zzz" leaves no favourite row on screen.
+
+**A stale row under the second query.** The painter does not re-run per keystroke, so the DOM can still hold the previous
+query's matches. The identity match covers that too: the one row left over from "clip 12" hides under "zzz".
