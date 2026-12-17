@@ -285,7 +285,12 @@ def prep_for_files(files):
             return BUNDLE_PREP_HIGH
     return PREP_FLOOR
 LOCK_RESERVE = int(os.environ.get('VP_LOCK_RESERVE', '25'))  # what the commit and the merge need once the lock is ours
-MIN_WAIT = int(os.environ.get('VP_MIN_WAIT', '20'))          # Round 8583: what the wait keeps when someone else holds the lock
+MIN_WAIT = int(os.environ.get('VP_MIN_WAIT', '20'))
+# Round 8934, from main: one landing carrying two small rounds halves the arrival rate at refs/locks/land without lengthening
+# the hold, and at 0.67 utilisation that is the only lever left that changes the arithmetic rather than moving the same work
+# around. The stack is capped at two while the blast radius is being proved: one red guard refuses every round in it, where a
+# single landing loses one.
+STACK_MAX = int(os.environ.get('VP_STACK_MAX', '2'))          # Round 8583: what the wait keeps when someone else holds the lock
 CALL_STARTED = time.monotonic()                              # when this landing began, for the wait's own budget
 
 
@@ -1773,6 +1778,65 @@ def run_reapply(cmd, root, env, budget):
     return (plan, time.time() - started, None)
 
 
+def load_stack(args):
+    """Read a --stack's --round files, cap the stack, and put the union in the flags the rest of the file reads.
+
+    Round 8934, from main. A stack is two rounds landed as two commits on one branch, gated once on the final tree, with one
+    pull request and one merge - the arrival rate at the landing lock halves and the hold does not grow. Three rules make it
+    safe rather than convenient:
+
+    - It is opt-in behind --stack, so a fault here cannot reach a single-round landing, which is every lane's invocation
+      today. A lane that hits a fault in the stack path lands its rounds one at a time instead.
+    - It is capped at two while the blast radius is being proved. One red guard refuses every round in the stack, where a
+      single landing loses one round.
+    - The union of the rounds' files and modules goes into args.files and args.patch, because the gate reads whole-file
+      hashes against the final tree: every round's module has to be regenerated against the tree that gets committed, not
+      against its own base.
+    """
+    if not args.round:
+        if args.stack:
+            stop(2, '--stack needs --round, one JSON file per round, so nothing was committed')
+        return
+    if not args.stack:
+        stop(2, '--round is the stack path and needs --stack to say so. Nothing was committed. A stack lands two rounds as '
+                'two commits on one branch with one gate and one merge; a single round keeps the flags it has always had.')
+    if len(args.round) > STACK_MAX:
+        stop(2, 'a stack is capped at %d rounds and this one names %d (%s). Nothing was committed. The cap is the blast radius: '
+                'one red guard refuses every round in the stack, so %d is what has been proved - land %d single rounds instead, '
+                'or raise the cap in a round that measures the wider case.'
+                % (STACK_MAX, len(args.round), ', '.join(args.round), STACK_MAX, len(args.round)))
+    rounds = []
+    for path in args.round:
+        try:
+            with open(path, encoding='utf-8') as fh:
+                spec = json.load(fh)
+        except FileNotFoundError:
+            stop(2, 'the --round file %s does not exist, so nothing was committed' % path)
+        except ValueError as e:
+            stop(2, 'the --round file %s is not JSON (%s), so nothing was committed' % (path, e))
+        if not isinstance(spec, dict):
+            stop(2, 'the --round file %s must be a JSON object naming the round, not a %s, so nothing was committed'
+                 % (path, type(spec).__name__))
+        for key in ('message_file', 'title_file', 'body_file', 'files'):
+            if not spec.get(key):
+                stop(2, 'the --round file %s does not name %r, which every round in a stack needs (keys: message_file, '
+                        'title_file, body_file, files, patch, delete, test). Nothing was committed.' % (path, key))
+        rounds.append(spec)
+    args.rounds = rounds
+    args.message_file = rounds[0]['message_file']
+    args.title_file = rounds[0]['title_file']
+    args.body_file = rounds[0]['body_file']
+    args.files = [p for r in rounds for p in r['files']]
+    args.patch = [p for r in rounds for p in (r.get('patch') or [])]
+    args.delete = [p for r in rounds for p in (r.get('delete') or [])]
+    args.test = [p for r in rounds for p in (r.get('test') or [])]
+    headlines = []
+    for r in rounds:
+        with open(r['message_file'], encoding='utf-8') as fh:
+            headlines.append(fh.read().strip().split('\n')[0][:90])
+    print('land: stack of %d rounds, one gate and one merge - %s' % (len(rounds), ' / '.join(headlines)))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--branch')
@@ -1796,6 +1860,13 @@ def main():
                     help='do not run the node guards that name a file this landing touches. They cost a few seconds '
                          'each and catch the rot the gate does not: a guard that names a file you changed and no longer '
                          'passes.')
+    ap.add_argument('--stack', action='store_true',
+                    help='land several rounds as one stack: a separate commit per round on one branch, one gate, one pull '
+                         'request and one merge. Opt-in, so a fault in the stack path cannot reach a single-round landing, '
+                         'and capped at two rounds. A lane that hits a fault here falls back to single landings.')
+    ap.add_argument('--round', action='append', default=[], metavar='JSON',
+                    help='one round of a --stack, as a JSON file naming {"message_file","title_file","body_file","files",'
+                         '"patch","delete","test"}. Repeat it once per round. --stack is required with it.')
     ap.add_argument('--no-watch', dest='no_watch', action='store_true',
                     help='do not wait for the Pages check on the merged head. The merge and the proof are unaffected; '
                          'the lane still owns the result, it just does not watch it here.')
@@ -1839,9 +1910,13 @@ def main():
     if args.resume:
         resume(args.resume)
         return
-    for flag in ('branch', 'base', 'message_file', 'title_file', 'body_file', 'files'):
+    args.rounds = []
+    needed = ('branch', 'base') + (() if args.round else ('message_file', 'title_file', 'body_file', 'files'))
+    for flag in needed:
         if not getattr(args, flag):
-            stop(2, '--%s is required unless --resume names a pull request' % flag.replace('_', '-'))
+            stop(2, '--%s is required unless --resume names a pull request or --round names the rounds of a stack'
+                 % flag.replace('_', '-'))
+    load_stack(args)
 
     # 0. A bundle round says how it re-applies itself. This is the one rule that has to be checked rather than
     # remembered: three rounds in one evening died to the relink race while every lane knew about it.
@@ -2236,26 +2311,53 @@ def main():
     # 2. The commit, the PR and the merge, as one step, so a conflicted round can be re-applied and this same step run
     # again inside the same call.
     def push_and_merge(base, files, delete, patches):
-        msg = open(args.message_file, encoding='utf8').read().rstrip().split('\n')
-        additions = []
-        for path in files:
-            with open(os.path.join(root, path), 'rb') as fh:
-                additions.append({'path': path, 'contents': base64.b64encode(fh.read()).decode()})
+        def round_steps():
+            """One (message lines, additions, deletions) per commit, in the order the stack lands them.
+
+            Round 8934. A single round is one step and the path is the one this file has always taken. A stack is one step per
+            --round file, each committed on the previous commit as its expectedHeadOid, so the rounds stack on the branch
+            instead of collapsing into one commit that carries two rounds' files under one message.
+            """
+            if args.rounds:
+                steps = []
+                for rnd in args.rounds:
+                    with open(rnd['message_file'], encoding='utf8') as fh2:
+                        rmsg = fh2.read().rstrip().split('\n')
+                    radd = []
+                    for path in rnd['files']:
+                        with open(os.path.join(root, path), 'rb') as fh3:
+                            radd.append({'path': path, 'contents': base64.b64encode(fh3.read()).decode()})
+                    steps.append((rmsg, radd, rnd.get('delete') or []))
+                return steps
+            msg = open(args.message_file, encoding='utf8').read().rstrip().split('\n')
+            additions = []
+            for path in files:
+                with open(os.path.join(root, path), 'rb') as fh:
+                    additions.append({'path': path, 'contents': base64.b64encode(fh.read()).decode()})
+            return [(msg, additions, delete)]
+
         try:
             api('DELETE', '/repos/%s/git/refs/heads/%s' % (REPO, args.branch), tok=tok)
         except urllib.error.HTTPError:
             pass
         api('POST', '/repos/%s/git/refs' % REPO, {'ref': 'refs/heads/' + args.branch, 'sha': base}, tok=tok)
-        res = graphql(
-            'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }',
-            {'input': {'branch': {'repositoryNameWithOwner': REPO, 'branchName': args.branch},
-                       'message': {'headline': msg[0], 'body': '\n'.join(msg[1:]).strip() or ' '},
-                       'fileChanges': {'additions': additions,
-                                       'deletions': [{'path': p} for p in delete]},
-                       'expectedHeadOid': base}}, tok)
-        if 'errors' in res:
-            stop(4, 'the commit did not happen', [json.dumps(res['errors'])[:400]])
-        new_sha = res['data']['createCommitOnBranch']['commit']['oid']
+        shas = []
+        for step_no, (smsg, sadditions, sdelete) in enumerate(round_steps(), 1):
+            res = graphql(
+                'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }',
+                {'input': {'branch': {'repositoryNameWithOwner': REPO, 'branchName': args.branch},
+                           'message': {'headline': smsg[0], 'body': '\n'.join(smsg[1:]).strip() or ' '},
+                           'fileChanges': {'additions': sadditions,
+                                           'deletions': [{'path': p} for p in sdelete]},
+                           'expectedHeadOid': shas[-1] if shas else base}}, tok)
+            if 'errors' in res:
+                stop(4, 'the commit for %s did not happen, so nothing was merged'
+                     % (('round %d of %d of the stack' % (step_no, len(args.rounds))) if args.rounds else 'the round'),
+                     [json.dumps(res['errors'])[:400]])
+            shas.append(res['data']['createCommitOnBranch']['commit']['oid'])
+            if args.rounds:
+                print('land: round %d of %d committed %s on branch %s' % (step_no, len(args.rounds), shas[-1], args.branch))
+        new_sha = shas[-1]
         commit_info = api('GET', '/repos/%s/commits/%s' % (REPO, new_sha), tok=tok)
         ver = commit_info['commit']['verification']
         base_tree = api('GET', '/repos/%s/commits/%s' % (REPO, args.base), tok=tok)['commit']['tree']['sha']
@@ -2301,7 +2403,7 @@ def main():
                      pr_failure_recovery(args.branch, new_sha, detail))
             pull = existing[0]
             print('land: reused the open PR #%s after http %s' % (pull['number'], e.code))
-        return new_sha, pull, pr_title
+        return new_sha, pull, pr_title, shas
 
     def merge_once(pull, pr_title):
         return api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pull['number']),
@@ -2309,8 +2411,9 @@ def main():
 
     # Round 8610: the number is checked here, inside the lock and immediately before the push, because a number that was free at
     # prep time can be taken by the time the lock is ours - which is how w5 lost 10006 and how w10 landed on top of another lane.
-    check_round_number(root, open(args.message_file, encoding='utf8').read(), allow=args.allow_taken_round)
-    sha, pr, title = push_and_merge(args.base, args.files, args.delete, args.patch)
+    for _msg_file in ([r['message_file'] for r in args.rounds] or [args.message_file]):
+        check_round_number(root, open(_msg_file, encoding='utf8').read(), allow=args.allow_taken_round)
+    sha, pr, title, stack_shas = push_and_merge(args.base, args.files, args.delete, args.patch)
     try:
         merge = merge_once(pr, title)
         # Round 8579, from main: two rounds in a row were killed at the sandbox wall after the merge, and the part that got cut was
@@ -2318,8 +2421,10 @@ def main():
         # process does is the thing nobody sees, so the proof is printed the moment the merge returns: before the lock goes back,
         # before the watch, and before any verification that needs the network. The base is named with it, because a commit on its
         # own does not say what it was built on, and the command beside it is the proof a lane can run when this line is all it has.
-        print('land: MERGED base=%s commit=%s merge=%s - prove it with: git cat-file -t %s && git merge-base --is-ancestor %s '
-              'origin/main' % (args.base, sha, merge['sha'], sha, sha))
+        print('land: MERGED base=%s commit=%s merge=%s - prove it with: %s'
+              % (args.base, sha, merge['sha'],
+                 ' && '.join('git cat-file -t %s && git merge-base --is-ancestor %s origin/main' % (s, s)
+                             for s in (stack_shas or [sha]))))
         # Round 8503: the lock exists to protect the commit and the merge. Once the merge is accepted the tree is no
         # longer contended by this lane, so the lock goes back before anything waits on the merged head.
         release_lock(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
