@@ -1,5 +1,7 @@
-import { mkdir, readFile, writeFile, copyFile, rm, access } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, copyFile, rm, access, rename, stat } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -9,9 +11,74 @@ if (!/^\d+\.\d+\.\d+$/.test(pkg.version)) throw new Error('Use a stable semantic
 // rather than a half-written dist and a stack trace pointing at the stripper.
 const { stripJs, stripHtml, sourceMap, checkParser } = await import('./strip-script.mjs');
 checkParser();
-const out = path.join(root, 'dist', 'video-player');
-await rm(path.join(root, 'dist'), {recursive: true, force: true});
-await mkdir(out, {recursive: true});
+// Round 11108, from main through w11: this build used to `rm -rf dist` and then write into it file by file. Seven
+// guards build when dist/ is absent and the guard stage runs up to 24 at once, so the first landing after a clean tree
+// had several of them writing into the same directory: one build's page was read against another build's language
+// packs, and 9692 reported five keys that would reach a reader as English - a missing translation that was not missing.
+// The build now writes into .dist-build-<pid>/ and publishes by rename under a lock, so a reader sees either no dist or
+// a complete one, and a second builder waits for the first instead of writing over it. A build that finds a fresh
+// artifact of the same inputs does nothing and says `reused`.
+const finalDist = path.join(root, 'dist');
+const tmpRoot = path.join(root, '.dist-build-' + process.pid);
+const out = path.join(tmpRoot, 'video-player');
+const BUILD_LOCK = path.join(root, '.dist-lock');
+
+// A directory is the lock: mkdir either creates it or fails with EEXIST, which is atomic on every filesystem this
+// builds on. A build killed with SIGKILL leaves the directory behind, so a lock older than three minutes is taken as
+// dead and removed - the alternative is a tree nobody can build again until someone notices by hand.
+async function acquireBuildLock() {
+  const started = Date.now();
+  for (;;) {
+    try { await mkdir(BUILD_LOCK); break; }
+    catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      let age = 0;
+      try { age = Date.now() - (await stat(BUILD_LOCK)).mtimeMs; } catch (gone) { age = 0; }
+      if (age > 180000) { await rm(BUILD_LOCK, {recursive: true, force: true}); continue; }
+      if (Date.now() - started > 180000) {
+        throw new Error('another build held .dist-lock for three minutes, so this one did not start: ' +
+                        'remove the directory if no build is running');
+      }
+      await new Promise((r) => setTimeout(r, 120));
+    }
+  }
+  process.on('exit', () => { try { rmSync(BUILD_LOCK, {recursive: true, force: true}); } catch (e) {} });
+}
+
+// What the artifact is made of, so "is there already a build of this?" is answered by content and not by a clock. The
+// commit is in it because BUILD-INFO.json records it, and this script is in it because a change here changes the output
+// of the same inputs.
+async function inputKey() {
+  const h = createHash('sha256');
+  h.update(execFileSync('git', ['rev-parse', 'HEAD'], {cwd: root, encoding: 'utf8'}).trim());
+  const parts = [...new Set([...required, ...appScripts, 'package.json', 'PACKAGING.md',
+                             'scripts/strip-script.mjs', 'scripts/package-static.mjs'])];
+  for (const rel of parts) {
+    h.update('\u0000' + rel + '\u0000');
+    try { h.update(await readFile(path.join(root, rel))); } catch (missing) { h.update('absent'); }
+  }
+  return h.digest('hex');
+}
+
+async function freshBuildExists(key) {
+  const dir = path.join(finalDist, 'video-player');
+  if (!existsSync(path.join(dir, 'index.html'))) return false;
+  try {
+    const info = JSON.parse(await readFile(path.join(dir, 'BUILD-INFO.json'), 'utf8'));
+    return info.inputKey === key;
+  } catch (e) { return false; }
+}
+
+// Two renames, so the published path is never a half-written tree: the old artifact is moved aside, the new one takes
+// its place, and only then is the old one removed. A reader between the two renames finds dist/ absent, which is the
+// case the guards already handle by waiting for the lock rather than starting a build of their own.
+async function publishBuild() {
+  const old = path.join(root, '.dist-old-' + process.pid);
+  await rm(old, {recursive: true, force: true});
+  try { await rename(finalDist, old); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+  await rename(tmpRoot, finalDist);
+  await rm(old, {recursive: true, force: true});
+}
 // Round 9168: index.html names an image from a meta tag, and a crawler fetches it for a shared link's preview - a
 // visitor never does. It is a required file like the icons are, so the artifact a static host publishes carries every
 // local path the page advertises. The test beside this build (round9168-the-artifact-carries-every-reference) fails if
@@ -28,6 +95,14 @@ const appScripts = [...home.matchAll(/<script\b[^>]*\ssrc\s*=\s*["']([^"']+)["']
   .map(src => src.replace(/^\//, ''));
 if (!appScripts.length) throw new Error('index.html names no app-*.js file, so the package would ship a page that cannot run');
 for (const file of appScripts) await access(path.join(root, file));
+const key = await inputKey();
+await acquireBuildLock();
+if (await freshBuildExists(key)) {
+  console.log(JSON.stringify({reused: true, out: path.join(finalDist, 'video-player'), inputKey: key}, null, 2));
+  process.exit(0);
+}
+await rm(tmpRoot, {recursive: true, force: true});
+await mkdir(out, {recursive: true});
 included.push(...appScripts);
 for (const file of ['_headers', '_redirects']) {
   try { await access(path.join(root, file)); included.push(file); } catch {}
@@ -94,7 +169,7 @@ await writeFile(pagePath, page);
 const languages = { moved: movedRows, kept: keptRows, packs: packFiles };
 const sha = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: root, encoding: 'utf8'}).trim();
 const maps = stripped.filter(x => x.map).map(x => x.map);
-const info = {name: pkg.name, version: pkg.version, sourceCommit: sha, files: included, maps, stripped, languages};
+const info = {name: pkg.name, version: pkg.version, sourceCommit: sha, inputKey: key, files: included, maps, stripped, languages};
 await writeFile(path.join(out, 'BUILD-INFO.json'), JSON.stringify(info, null, 2) + '\n');
 const {scripts, devDependencies, ...published} = pkg;
 await writeFile(path.join(out, 'package.json'), JSON.stringify(published, null, 2) + '\n');
@@ -106,4 +181,6 @@ for (const file of [...included, 'package.json', 'README.md', 'BUILD-INFO.json']
     throw new Error('Credential-like content in distribution: ' + file);
   }
 }
-console.log(JSON.stringify({out, version: pkg.version, sourceCommit: sha, files: included}, null, 2));
+await publishBuild();
+console.log(JSON.stringify({reused: false, out: path.join(finalDist, 'video-player'), version: pkg.version,
+                            sourceCommit: sha, inputKey: key, files: included}, null, 2));
