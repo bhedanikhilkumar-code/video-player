@@ -15,6 +15,11 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 
+// Reading land.py means importing it, and an import writes scripts/__pycache__/ - an untracked directory, which refuses
+// the next gate for anyone in this tree. Round 8966 found the bytecode a minute after 8964 landed; every python call in
+// this file carries the switch, and the guard for it runs this file and checks the tree afterwards.
+const PY = { ...process.env, PYTHONDONTWRITEBYTECODE: '1' };
+
 const roundNumberFor = (text) => {
   const script = [
     'import importlib.util, json, sys',
@@ -23,18 +28,18 @@ const roundNumberFor = (text) => {
     'spec.loader.exec_module(m)',
     'print(json.dumps(m.round_number(sys.stdin.read())))',
   ].join('\n');
-  return JSON.parse(execFileSync('python3', ['-c', script], { cwd: ROOT, input: text, encoding: 'utf8' }).trim());
+  return JSON.parse(execFileSync('python3', ['-c', script], { cwd: ROOT, input: text, encoding: 'utf8', env: PY }).trim());
 };
 
 // 1. the page a lane reads says it: --help and the module docstring both carry the convention
-const help = execFileSync('python3', ['scripts/land.py', '--help'], { cwd: ROOT, encoding: 'utf8' });
+const help = execFileSync('python3', ['scripts/land.py', '--help'], { cwd: ROOT, encoding: 'utf8', env: PY });
 assert.ok(/first line/i.test(help), 'land.py --help should say the message file\'s first line is the subject');
 assert.ok(/one paragraph|one-paragraph/i.test(help), 'land.py --help should say a one-paragraph file makes its own prose the subject');
 
 const docstring = execFileSync('python3', ['-c',
   "import importlib.util; spec = importlib.util.spec_from_file_location('land', 'scripts/land.py'); "
   + "m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); print(m.__doc__)"],
-{ cwd: ROOT, encoding: 'utf8' });
+{ cwd: ROOT, encoding: 'utf8', env: PY });
 assert.ok(/first line is the subject/i.test(docstring), 'the landing page (module docstring) should carry the convention');
 
 // 2. the behaviour the convention describes: a one-paragraph message file hands its whole text to round_number()
