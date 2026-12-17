@@ -93,3 +93,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11283 | w3-storage | 2026-12-17 | Round 11283: a refused archive import does not say the library already held it |
 | 11286 | w4 | 2026-12-17 | Round 11286 (w4): the allocator refuses the whole run above the ledger's, and the claim test stops pinning a clock |
 | 11287 | w3-storage | 2026-12-17 | Round 11287: the Gujarati line for a file that could not be read uses the real verb |
+| 11285 | w14-round-11285 | 2026-12-17 | Round 11285: a small offline copy names its own size, not 0.0 MB |
