@@ -359,6 +359,14 @@ def main(argv=None):
         payload = {'ran': len(results), 'ok': len(ok), 'red': red, 'slow': slow, 'timed_out': timed_out,
                    'box': {'cpus': os.cpu_count() or 1, 'jobs': jobs, 'browser_jobs': browser_jobs},
                    'browser_guards_not_run': browser}
+        # Round 8686, from main: the JSON carried the names of the reds, the slow and the timed-out, and no times at all - so a lane
+        # reading a sweep could see that nothing was red and still not know which guard is the reason its gate does not fit inside the
+        # wall. A slow guard is exactly what makes a gate too big, and the sweep is the only place that sees every guard, so every
+        # guard's seconds travel with its name now. The red/slow/timed-out lists stay as they were for anything already reading them.
+        payload['guards'] = [{'guard': r['guard'], 'ok': r['ok'], 'seconds': r['seconds'], 'budget': r['budget'],
+                              'timed_out': bool(r.get('timed_out'))} for r in results]
+        payload['browser'] = [{'guard': r['guard'], 'ok': r['ok'], 'seconds': r['seconds'],
+                               'timed_out': bool(r.get('timed_out'))} for r in browser_results]
         payload.update(browser_numbers)
         print(json.dumps(payload, indent=2))
         return 1 if (red or b_red) else 0
