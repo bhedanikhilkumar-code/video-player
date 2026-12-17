@@ -43,3 +43,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11220 | w3-storage | 2026-12-17 | Round 11220: the storage card can show and clear the rows it hides |
 | 11227 | w4 | 2026-12-17 | Round 11227 (w4): a stack can start from a tree whose only change is the ledger line the desk wrote |
 | 903 | w4/probe-stack | 2026-12-17 | probe |
+| 11218 | w4 | 2026-12-17 | Round 11218 (w4): the guard that starts a landing runs it in a copy, so it cannot write into the gated tree |
