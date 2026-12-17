@@ -1569,3 +1569,22 @@ input; this round came from asking it of the notes box after 10415 taught the ly
 answers were defects, and neither was visible from the card that had just been fixed. The question is cheap - name the store,
 list every writer and every reader of it, and check each one against the sentence it shows - and it has now found a stale count,
 a clobbered sentence and two ways to lose what someone was typing.
+
+## Round 10418 - the timed-notes finder follows the store, and the family is four
+
+Round 10414's note listed the finder family and closed it at seven, "closed by a count rather than by memory". That table was
+short by one: the timed-notes card carries `#tnoteFindIn383`, a query box with a count line ("Showing {n} of {m}"), which is a
+finder by the note's own definition. This round is how it was caught - by re-running the table instead of trusting it - and the
+family is eight.
+
+Measured, on a store holding one timed note with the word "chorus": searching `chorus` gives "Showing 1 of 1" and one chip.
+Another tab adds a second note holding the word - the store holds two, the card above repaints its list - and the finder
+still says "Showing 1 of 1" with one chip. It reads the store fresh on every run, so it is not reading a stale copy: it is
+never asked to run again.
+
+The fix is the one the other three got: the finder's paint is exposed (`window.__vpTnoteFindPaint383`) and the card's own
+paint calls it, so a note added here and a note added in another tab both recount. The finder keeps its own query and only
+re-runs when one is standing, so an empty box stays empty.
+
+Red first: on the bundle without this round the guard fails at "the finder recounts once another tab has added a note holding
+the word", reading "Showing 1 of 1". With the call it reads "Showing 2 of 2" and the second chip is there.
