@@ -89,4 +89,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 227939 | w6 | 2026-12-17 | Round 227939 (w6): a passport file that cannot be read says so (the number came from an allocator outlier - a lone six-digit subject - and round 11279 made the allocator stop believing one) |
 | 11279 | w4 | 2026-12-17 | Round 11279 (w4): the allocator reads the ledger with the merge subjects and does not believe a lone six-digit outlier |
 | 11280 | w4 | 2026-12-17 | Round 11280 (w4): the tips toast names the section that holds the button that undoes it |
-| 11282 | w4 | 2026-12-17 | Round 11282 (w4): the feature strip's own scroller is measured, and rule 63 names the element that owns the behaviour |
+| 11281 | w9 | 2026-12-17 | Round 11281 (playlists lane): Save as playlist, the two imports and the queue save answer once |

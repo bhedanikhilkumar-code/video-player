@@ -1361,6 +1361,9 @@ then renumbered has left a second, wrong number in every commit message that men
 
 ## Traps for the next person
 
+- The count after round 11281 is 8 sites and 5 doubles: Save as playlist, the two playlist imports and the queue save
+  answer once now. Round 11281 also deleted two entries 11270 left behind - the same /tmp copy mistake, twice - so the
+  prep scripts copy the guard out of the tree with `git show origin/main:...` and never out of a saved copy.
 - One press, one answer, is counted now, not hunted: `tests/round11232-one-press-one-answer-on-the-playlist-card.cjs`
   scans the bundle for a `plSay` whose handler also raises a toast and refuses a site it has not seen. Its first
   number is 22 sites, 19 real doubles and 3 branch pairs (a refusal on the card line, a success toast with the Undo,
@@ -1368,7 +1371,9 @@ then renumbered has left a second, wrong number in every commit message that men
   fix and the smaller number land together. Quote the number going down; do not re-derive it by eye. It stood at 22
   sites and 19 doubles when the guard landed (round 11232), 19 and 16 after round 11233 took three chips (Remove
   watched, Remove duplicates, To top), 17 and 14 after round 11252 took two more (Shuffle order, Update), and 14 and
-  11 after round 11264 took the three that ask a question first (Merge into, Split, Keep first).
+  11 after round 11264 took the three that ask a question first (Merge into, Split, Keep first), and 12 and 9 after
+  round 11270 took the two refusals under Save matches as playlist, which answer on the toast because that press is
+  made in the library where the card line is not in view.
 - A round that fixes sites must carry the guard file as it is on the tip, not a copy taken earlier: round 11252
   fixed Shuffle order and Update but its patch copied a guard made before round 11254 repaired it, so the two entries
   stayed while the sites went, and main went red on its own guard. Round 11264 deleted them. Copy the file out of the

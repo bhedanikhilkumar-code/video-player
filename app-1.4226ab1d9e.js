@@ -16812,8 +16812,8 @@
     if (!pool.length) { toastFail9064(libMatchHidden5669(q, hit2, wantP5669) ? T("These filters are hiding every match.") : T("Nothing matches to save.")); return; }
     var nm = cleanName(await vpAsk(T("Name the playlist for these matches"), q.slice(0, 40)));
     if (!nm) return;
-    if (plFind(nm) >= 0) { plSay(T("A playlist with that name already exists.")); toastFail9064(T("A playlist with that name already exists.")); return; }
-    if (playlists.length >= PL_MAX) { plSay(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); toastFail9064(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
+    if (plFind(nm) >= 0) { toastFail9064(T("A playlist with that name already exists.")); return; }
+    if (playlists.length >= PL_MAX) { toastFail9064(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
     var items233 = pool.slice(0, 50).map(function (x) { return { id: x.id, title: x.title || titleFor(x.id) || "" }; });
     // Round 7394 fix: a search that matched more than 50 videos made a 50-video playlist and said nothing about the
     // rest, while the .m3u and JSON playlist imports next door have always named their cap drops.
@@ -18740,7 +18740,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       renderPlaylists();
       return;
     }
-    toast(T("Playlist saved")); plSay(T("Saved") + " \"" + name + "\"" + T(" with ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".");
+    plSay(T("Saved") + " \"" + name + "\"" + T(" with ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".");
   });
   plName.addEventListener("keydown", function (e) { if (e.key === "Enter") $("plSaveBtn").click(); });
   /* Import one playlist from a file made by the Export button (per-playlist, lighter than a full backup). */
@@ -18790,8 +18790,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
                the playlist back out and is named, in the words the app already uses for it. */
             if (mSaveOk7425 === false) { playlists.pop(); renderPlaylists(); plSay(T("Could not save. Device storage may be full.")); return; }
             plSay(T("Imported playlist") + " \"" + mName + "\"" + T(" with ") + mItems.length + " " + (mItems.length === 1 ? T("video") : T("videos")) + "." + (mOver489 ? " " + T("A playlist holds up to 50 videos - the other ") + mOver489 + T(" were left out.") : "") + (mSkip + mDup9821 ? " " + plSkipped9821(mSkip + mDup9821) : ""));
-            toast(T("Playlist saved"));
-            return;
+                    return;
           }
           var d = JSON.parse(rd.result);
           if (d && Array.isArray(d.playlists)) { plSay(T("That file is a full backup. Use Import backup above to restore it.")); return; }
@@ -18810,8 +18809,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
           playlists.push({ name: nm, items: items }); var jSaveOk7425 = savePlaylists(); renderPlaylists();
           if (jSaveOk7425 === false) { playlists.pop(); renderPlaylists(); plSay(T("Could not save. Device storage may be full.")); return; }
           plSay(T("Imported playlist") + " \"" + nm + "\"" + T(" with ") + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + "." + (over489 ? " " + T("A playlist holds up to 50 videos - the other ") + over489 + T(" were left out.") : "") + (skip489 ? " " + plSkipped9821(skip489) : ""));
-          toast(T("Playlist saved"));
-        } catch (e) { plSay(T("That file could not be read. Use a backup file made by this app.")); }
+              } catch (e) { plSay(T("That file could not be read. Use a backup file made by this app.")); }
       };
       rd.readAsText(f);
     });
@@ -18962,9 +18960,13 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     }
     renderPlaylists();
     var extra = list.length > 50 ? " " + T("Only the first 50 were saved.") : "";
-    plSay(T("Saved as playlist:") + " \"" + nm + "\" (" + items.length + ")." + extra);
-    toastUndo(T("Saved as playlist:") + " " + nm + " (" + items.length + ")." + extra, function () { var at = playlists.indexOf(pl); if (at >= 0) { playlists.splice(at, 1); var okP37467 = savePlaylists(); renderPlaylists(); } }, T("Playlist removed")); if (okP37467 === false) return;
+    toastUndo(T("Saved as playlist:") + " \"" + nm + "\" (" + items.length + ")." + extra, function () { var at = playlists.indexOf(pl); if (at >= 0) { playlists.splice(at, 1); var okP37467 = savePlaylists(); renderPlaylists(); } }, T("Playlist removed")); if (okP37467 === false) return;
   }
+  /* Round 11281 (playlists lane): one save and two imports answered one press on both channels. Save as playlist put the
+     sentence on the card line and the same sentence in the toast that carries the Undo, so the toast is the answer and the
+     card line was the extra. The two imports said "Imported playlist ... with N videos" on the card line and then a bare
+     "Playlist saved" in a toast - the card line carries more and no Undo is offered, so the toast was the extra. The static
+     count drops from 9 doubles to 5. */
   var favPlBtn = $("favPlBtn");
   function favPlPaint() { if (favPlBtn) favPlBtn.textContent = T("Save as playlist"); }
   // Round 238 fix 5: Save as playlist (Favourites) saved the raw list, so with Only unwatched or Only rated on
