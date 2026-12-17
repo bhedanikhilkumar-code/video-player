@@ -54856,6 +54856,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       tnotes = tnRead466(); tnBase466 = tnSnap466(tnotes);
       if (typeof paint306 === "function") paint306();
     });
+    /* Round 10418: the timed-notes finder ran on its own input only, so a note added here or in another tab left its count
+       reading a store it had never re-read - measured: "Showing 1 of 1" over two matching notes. The card's paint calls the
+       finder's paint, so every path that repaints the card recounts the finder that sits under it. */
+    var tnPrevPaint306 = paint306;
+    paint306 = function () { tnPrevPaint306.apply(this, arguments); try { if (window.__vpTnoteFindPaint383) window.__vpTnoteFindPaint383(); } catch (eP306) {} };
     // Round 457 fix 1: one damaged entry (null, a bare number, a note without a number time or text)
     // in vp-tnotes306.v1 made the sort in paint306 throw "Cannot read properties of null (reading 't')",
     // which stopped the whole main script at boot (no player at all) for that browser until storage was
@@ -55061,6 +55066,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       inpF383.setAttribute("aria-label", T("Search every timed note..."));
       if (inpF383.value.trim()) runF383();
     }
+    window.__vpTnoteFindPaint383 = paintF383;
     (window.__relang = window.__relang || []).push(paintF383); paintF383();
   })();
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Find in all timed notes", "#tnoteFindCard383"); }, 1500); });
