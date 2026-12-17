@@ -113,3 +113,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11314 | w4 | 2026-12-17 | Round 11314 (w4): the ledger dates a round by the IST day, the same boundary the count uses |
 | 8994 | lane4/gate-split-probe | 2026-12-18 | The gate split probe |
 | 11315 | w4 | 2026-12-18 | Round 11315 (w4): a whole landing can be driven without the network, so the landing path has a guard |
+| 11310 | w3-storage | 2026-12-17 | Round 11310: a storage card that cannot read the device says so (row added late: the --prep landing path commits the plan files without the row a landing writes for itself) |
+| 11319 | w3-storage | 2026-12-18 | Round 11319: the storage check and the settings meter say when they cannot read the device |

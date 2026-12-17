@@ -22731,8 +22731,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var n = 0;
     // Round 7659: same double count the Storage check had - the browser's 5 MB is 5 MB of characters, so
     // charging two per character made this line read double what the card reports for the same store.
-    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); n += k.length + (localStorage.getItem(k) || "").length; } } catch (e) {}
-    var base = T("Saved on this device:") + " " + storFmt(n) + " (" + T("settings, queue, playlists, history") + ")";
+    var storBlockedNEXT = false;
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); n += k.length + (localStorage.getItem(k) || "").length; } } catch (e) { storBlockedNEXT = true; }
+    var base = storBlockedNEXT ? T("Saved on this device:") + " " + T("Could not read this device's storage - the browser is blocking it.") : T("Saved on this device:") + " " + storFmt(n) + " (" + T("settings, queue, playlists, history") + ")";
     out.textContent = base;
     if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (est) {
       if (est && est.usage && est.usage >= n) out.textContent = base + " \u00b7 " + T("Browser total:") + " " + storFmt(est.usage);
@@ -36296,7 +36297,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       "Media collections": ["\u092e\u0940\u0921\u093f\u092f\u093e \u0938\u0902\u0917\u094d\u0930\u0939", "\u0aae\u0ac0\u0aa1\u0abf\u0aaf\u0abe \u0ab8\u0a82\u0a97\u0acd\u0ab0\u0ab9"]
     });
     function measure() {
-      var tot = 0, items = [];
+      var tot = 0, items = [], blockedNEXT = false;
       try {
         for (var i = 0; i < localStorage.length; i++) {
           var k = localStorage.key(i); if (!k || k.indexOf("vp-") !== 0) continue;
@@ -36306,9 +36307,11 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
           var v = localStorage.getItem(k) || ""; var n = k.length + v.length; tot += n;
           items.push({ k: k, n: n });
         }
-      } catch (e) {}
+        /* Round 11319: a browser that refuses access threw here and the catch swallowed it, so the check measured an
+           unreadable device as 0 characters and reported "1 KB (0%) - Plenty of room". */
+      } catch (e) { blockedNEXT = true; }
       items.sort(function (a, b) { return b.n - a.n; });
-      return { tot: tot, items: items };
+      return { tot: tot, items: items, blocked: blockedNEXT };
     }
     function kb(n) { return n >= 1048576 ? (n / 1048576).toFixed(2) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
     var showAll7668 = false;
@@ -36317,10 +36320,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       if (panel.hidden) { showAll7668 = false; return; }
       var m = measure(), pct = Math.min(100, Math.round(m.tot / (5 * 1048576) * 100));
       panel.innerHTML = "";
-      var h = document.createElement("p"); h.className = "hint"; h.textContent = T("Used by this app") + ": " + kb(m.tot) + " (" + pct + "%) " + T("of about 5 MB"); panel.appendChild(h);
-      var bar = document.createElement("div"); bar.className = "qprog-track"; var fill = document.createElement("i"); fill.className = "qprog-fill"; fill.style.width = Math.max(2, pct) + "%"; bar.appendChild(fill); panel.appendChild(bar);
-      var s = document.createElement("p"); s.className = "hint"; s.textContent = pct >= 70 ? T("Getting full - export a backup and trim notes, history or downloads.") : T("Plenty of room."); panel.appendChild(s);
-      var t = document.createElement("p"); t.className = "hint"; t.textContent = T("Biggest items") + ":"; panel.appendChild(t);
+      var h = document.createElement("p"); h.className = "hint"; h.textContent = m.blocked ? T("Could not read this device's storage - the browser is blocking it.") : T("Used by this app") + ": " + kb(m.tot) + " (" + pct + "%) " + T("of about 5 MB"); panel.appendChild(h);
+      if (!m.blocked) { var bar = document.createElement("div"); bar.className = "qprog-track"; var fill = document.createElement("i"); fill.className = "qprog-fill"; fill.style.width = Math.max(2, pct) + "%"; bar.appendChild(fill); panel.appendChild(bar); }
+      if (!m.blocked) { var s = document.createElement("p"); s.className = "hint"; s.textContent = pct >= 70 ? T("Getting full - export a backup and trim notes, history or downloads.") : T("Plenty of room."); panel.appendChild(s); }
+      if (!m.blocked) { var t = document.createElement("p"); t.className = "hint"; t.textContent = T("Biggest items") + ":"; panel.appendChild(t); }
       m.items.slice(0, showAll7668 ? m.items.length : 5).forEach(function (it) {
         // (the five rows below, and the line after them says how many more stores the card is not showing)
         var r = document.createElement("div"); r.className = "row bin-row";
@@ -61002,6 +61005,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Could not store the queue modes from that file - the browser refused the save.": ["\u0909\u0938 \u092b\u093c\u093e\u0907\u0932 \u0938\u0947 \u0906\u090f \u0915\u0924\u093e\u0930 \u0915\u0947 \u0924\u0930\u0940\u0915\u0947 \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u094b \u0938\u0915\u0947 - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0928\u0947 \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u094b\u0928\u0947 \u0926\u0940.", "\u0aa4\u0ac7 \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82\u0aa5\u0ac0 \u0a86\u0ab5\u0ac7\u0ab2\u0abe \u0a95\u0aa4\u0abe\u0ab0\u0aa8\u0abe \u0ab0\u0ac0\u0aa4\u0acb \u0ab8\u0ac7\u0ab5 \u0aa5\u0a88 \u0ab6\u0a95\u0acd\u0aaf\u0abe \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0\u0ac7 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ab5\u0abe \u0aa6\u0ac0\u0aa7\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82."],
     "Could not store the saved settings from that file - the browser refused the save.": ["\u0909\u0938 \u092b\u093c\u093e\u0907\u0932 \u0938\u0947 \u0906\u0908 \u0938\u0947\u0935 \u0915\u0940 \u0917\u0908 \u0938\u0947\u091f\u093f\u0902\u0917 \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u094b \u0938\u0915\u0940\u0902 - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0928\u0947 \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u094b\u0928\u0947 \u0926\u0940.", "\u0aa4\u0ac7 \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82\u0aa5\u0ac0 \u0a86\u0ab5\u0ac7\u0ab2\u0ac0 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0ac0 \u0ab8\u0ac7\u0a9f\u0abf\u0a82\u0a97 \u0ab8\u0ac7\u0ab5 \u0aa5\u0a88 \u0ab6\u0a95\u0ac0 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0\u0ac7 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ab5\u0abe \u0aa6\u0ac0\u0aa7\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82."],
     "Could not read this device's storage - the browser is blocking it. Nothing here can be cleared until it allows access.": ["\u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u0915\u093e \u0938\u094d\u091f\u094b\u0930\u0947\u091c \u092a\u0922\u093c\u093e \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0907\u0938\u0947 \u0930\u094b\u0915 \u0930\u0939\u093e \u0939\u0948. \u091c\u092c \u0924\u0915 \u092f\u0939 \u0905\u0928\u0941\u092e\u0924\u093f \u0928\u0939\u0940\u0902 \u0926\u0947\u0917\u093e, \u092f\u0939\u093e\u0901 \u0938\u0947 \u0915\u0941\u091b \u0938\u093e\u092b\u093c \u0928\u0939\u0940\u0902 \u0915\u093f\u092f\u093e \u091c\u093e \u0938\u0915\u0924\u093e.", "\u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8\u0aa8\u0ac1\u0a82 \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0ac7\u0a9c \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0 \u0aa4\u0ac7\u0aa8\u0ac7 \u0ab0\u0acb\u0a95\u0ac0 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7. \u0a9c\u0acd\u0aaf\u0abe\u0a82 \u0ab8\u0ac1\u0aa7\u0ac0 \u0aa4\u0ac7 \u0aaa\u0ab0\u0ab5\u0abe\u0aa8\u0a97\u0ac0 \u0aa8 \u0a86\u0aaa\u0ac7, \u0a85\u0ab9\u0ac0\u0a82\u0aa5\u0ac0 \u0a95\u0a82\u0a88 \u0ab8\u0abe\u0aab \u0a95\u0ab0\u0ac0 \u0ab6\u0a95\u0abe\u0ab6\u0ac7 \u0aa8\u0ab9\u0ac0\u0a82."],
+    "Could not read this device's storage - the browser is blocking it.": ["\u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u0915\u093e \u0938\u094d\u091f\u094b\u0930\u0947\u091c \u092a\u0922\u093c\u093e \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0907\u0938\u0947 \u0930\u094b\u0915 \u0930\u0939\u093e \u0939\u0948.", "\u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8\u0aa8\u0ac1\u0a82 \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0ac7\u0a9c \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0 \u0aa4\u0ac7\u0aa8\u0ac7 \u0ab0\u0acb\u0a95\u0ac0 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7."],
    "Could not bring it back - the browser refused the save, so it is still in the archive.": ["\u0935\u093e\u092a\u0938 \u0928\u0939\u0940\u0902 \u0932\u093e \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0928\u0947 \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u094b\u0928\u0947 \u0926\u0940, \u0907\u0938\u0932\u093f\u090f \u092f\u0939 \u0905\u092d\u0940 \u092d\u0940 \u0938\u0902\u0917\u094d\u0930\u0939 \u092e\u0947\u0902 \u0939\u0948.", "\u0aaa\u0abe\u0a9b\u0ac1\u0a82 \u0ab2\u0abe\u0ab5\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0\u0ac7 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ab5\u0abe \u0aa6\u0ac0\u0aa7\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82, \u0a8f\u0aa4\u0ab2\u0ac7 \u0aa4\u0ac7 \u0ab9\u0a9c\u0ac0 \u0aaa\u0aa3 \u0ab8\u0a82\u0a97\u0acd\u0ab0\u0ab9\u0aae\u0abe\u0a82 \u0a9b\u0ac7."],
    "Back in Watch later": ["बाद में देखें में वापस", "પછી જુઓ માં પાછું"],
     "Watch later row brought back": ["बाद में देखें की पंक्ति वापस आई", "પછી જુઓ ની પંક્તિ પાછી આવી"],
