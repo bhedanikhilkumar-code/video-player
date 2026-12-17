@@ -1022,6 +1022,9 @@
    "Note cleared": ["नोट मिटाया गया", "નોંધ ભૂંસાઈ"],
    "Note copied": ["नोट कॉपी हुआ", "નોંધ કૉપી થઈ"],
    "Load a video first, then write a note.": ["पहले वीडियो चलाएं, फिर नोट लिखें.", "પહેલા વીડિયો ચલાવો, પછી નોંધ લખો."],
+   // Round 10470 (w2): a file opened from this device is a loaded video. The notes card said "Load a video first, then
+   // write a note." to a person who had just opened one, because it keyed on the saved-video id alone.
+   "Notes are for saved videos, not for a file opened from this device.": ["नोट सहेजे गए वीडियो के लिए हैं, इस डिवाइस से खोली गई फ़ाइल के लिए नहीं.", "નોંધ સાચવેલા વિડિયો માટે છે, આ ડિવાઇસથી ખોલેલી ફાઇલ માટે નહીં."],
    "Write a note for this video...": ["इस वीडियो के लिए नोट लिखें...", "આ વીડિયો માટે નોંધ લખો..."],
    "Paste at least one YouTube link.": ["कम से कम एक YouTube लिंक पेस्ट करें.", "ઓછામાં ઓછી એક YouTube લિંક પેસ્ટ કરો."],
    "Moment saved": ["पल सेव हुआ", "ક્ષણ સેવ થઈ"],
@@ -26502,7 +26505,12 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     if (noteShown && noteShown !== curId) noteFlush();
     noteShown = curId || null;
     b.disabled = !curId;
-    b.placeholder = curId ? T("Write a note for this video...") : T("Load a video first, then write a note.");
+    // Round 10470 (w2): the same test isLocal() uses for "a file from this device is on screen". curId is set by the
+    // library path only, so a loaded file read as "nothing loaded" and the card asked for a video that was playing.
+    var lpV10470 = $("lpVideo"), fileOn10470 = !!(lpV10470 && !lpV10470.hidden && lpV10470.currentSrc);
+    b.placeholder = curId ? T("Write a note for this video...")
+      : (fileOn10470 ? T("Notes are for saved videos, not for a file opened from this device.")
+        : T("Load a video first, then write a note."));
     b.value = (curId && typeof notes[curId] === "string") ? notes[curId] : "";
     var has = !!b.value.trim();
     if ($("noteCopyBtn")) $("noteCopyBtn").disabled = !has;
@@ -26561,6 +26569,13 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   })();
   (window.__relang = window.__relang || []).push(renderNotes);
   renderNotes();
+  // Round 10470 (w2): nothing on the device-file path repainted this card, so its sentence stayed at the value it was
+  // painted with before any file was opened. loadstart and emptied are the two moments that state can change.
+  (function () {
+    var lpV = $("lpVideo"); if (!lpV) return;
+    lpV.addEventListener("loadstart", renderNotes);
+    lpV.addEventListener("emptied", renderNotes);
+  })();
   // A portable study sheet joins this video's own notes and moments, never video content.
   Object.assign(TR_MSG, {
     "Save study sheet (.md)": ["पढ़ाई शीट सेव करें (.md)", "અભ્યાસ શીટ સાચવો (.md)"],
