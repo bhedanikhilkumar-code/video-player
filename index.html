@@ -5113,7 +5113,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     go.click(); ta.value = "";
   }
   var doneFor = "", artUrl = "", posterSet = false;
-  function clear() { line.hidden = true; line.textContent = ""; box.hidden = true; body.textContent = ""; rows = []; if (artUrl) { URL.revokeObjectURL(artUrl); artUrl = ""; } if (posterSet) { vid.removeAttribute("poster"); posterSet = false; } }
+  function clear() { window.__vpAudioInfo = null; line.hidden = true; line.textContent = ""; box.hidden = true; body.textContent = ""; rows = []; if (artUrl) { URL.revokeObjectURL(artUrl); artUrl = ""; } if (posterSet) { vid.removeAttribute("poster"); posterSet = false; } }
   async function apply() {
     var src = vid.currentSrc || vid.getAttribute("src") || "";
     if (!src || src === doneFor) return;
@@ -5121,6 +5121,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var tags = null;
     try { var blob = await (await fetch(src)).blob(); tags = await window.vpReadId3(blob); } catch (e) {}
     if (!tags || (vid.currentSrc || vid.getAttribute("src") || "") !== src) return;
+    window.__vpAudioInfo = { src: src, title: tags.title || "", artist: tags.artist || "", album: tags.album || "", art: "" };
     var parts = [tags.title, tags.artist, tags.album].filter(Boolean);
     line.textContent = parts.join(" \u00b7 "); line.hidden = !parts.length;
     if (tags.art && !(vid.videoWidth > 0)) {
@@ -5128,6 +5129,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (!artUrl) artUrl = URL.createObjectURL(tags.art);
       vid.poster = artUrl; posterSet = true;
     }
+    if (window.__vpAudioInfo) window.__vpAudioInfo.art = artUrl || "";
     if (tags.lyrics) paintLyrics(tags.lyrics);
     if (tags.chapters && tags.chapters.length) addChapters(tags.chapters, src);
     var ns = navigator.mediaSession;
@@ -5152,6 +5154,124 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   }
   document.addEventListener("vp-local-playing", apply);
   vid.addEventListener("emptied", function () { doneFor = ""; clear(); });
+})();
+
+</script>
+<script>
+/* Round 9883 (lane 13): full screen on a song was a black screen with only the browser's own control bar on it. A song
+   has no picture, so the page's player had nothing to show. This gives it a surface of its own: the cover art large when
+   the file carries one, a deliberate glass panel with a note glyph when it does not, the file's name and its artist and
+   album, whether it is playing or paused, how far through it is, and the two controls a full screen needs - play or pause
+   and a bar you can seek on. The browser's own control bar is turned off while this surface is up, so the two are not
+   drawn on top of each other, and it is turned back on when the surface goes away. It only appears while the file's
+   player is the full screen and the open file has no picture, so a video is untouched. */
+(function () {
+  "use strict";
+  var vid = document.getElementById("lpVideo"), wrap = document.getElementById("lpFullWrap");
+  if (!vid || !wrap) return;
+  var T = window.T || function (x) { return x; };
+  // Every word this surface uses - Playing, Paused, Play, Pause, Seek - already has its Hindi and Gujarati row in
+  // the app's dictionary, so this block registers none of them: a second global row with different words is what the
+  // static rule in scripts/ci-static.test.cjs refuses.
+  var css = document.createElement("style");
+  css.textContent = [
+    "#lpAudioFs{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;",
+    "background:radial-gradient(120% 100% at 50% 0%,#1b2030 0%,#0c0f16 58%,#07090d 100%);color:#eef1f7;text-align:center;",
+    "padding:40px 24px;box-sizing:border-box;z-index:5}",
+    "#lpAudioFs.on{display:flex;animation:lpAudioFsIn .28s ease-out}",
+    "@keyframes lpAudioFsIn{from{opacity:.2;transform:scale(.98)}to{opacity:1;transform:none}}",
+    "#lpAudioFsArt,#lpAudioFsGlyph{width:min(38vh,300px);height:min(38vh,300px);border-radius:22px;",
+    "box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08);background:rgba(255,255,255,.06);",
+    "object-fit:cover;display:block}",
+    "#lpAudioFsGlyph{display:flex;align-items:center;justify-content:center;font-size:min(16vh,124px);color:rgba(255,255,255,.5)}",
+    "#lpAudioFsArt[hidden],#lpAudioFsGlyph[hidden]{display:none}",
+    "#lpAudioFsName{font-size:clamp(16px,2.4vh,22px);font-weight:600;max-width:min(82vw,760px);overflow-wrap:anywhere}",
+    "#lpAudioFsSub{font-size:clamp(12px,1.8vh,15px);opacity:.72;max-width:min(82vw,760px)}",
+    "#lpAudioFsState{font-size:clamp(11px,1.6vh,13px);letter-spacing:.1em;text-transform:uppercase;opacity:.82}",
+    "#lpAudioFsBar{width:min(70vw,520px);height:6px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden;cursor:pointer}",
+    "#lpAudioFsFill{height:100%;width:0;background:linear-gradient(90deg,#7aa2ff,#b98cff);transition:width .25s linear}",
+    "#lpAudioFsToggle{margin-top:6px;padding:10px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.22);",
+    "background:rgba(255,255,255,.08);color:#eef1f7;font:inherit;font-size:clamp(13px,1.9vh,16px);cursor:pointer;",
+    "backdrop-filter:blur(8px)}",
+    "#lpAudioFsToggle:hover{background:rgba(255,255,255,.14)}",
+    "@media (prefers-reduced-motion:reduce){#lpAudioFs.on{animation:none}}"
+  ].join("");
+  document.head.appendChild(css);
+  var box = document.createElement("div");
+  box.id = "lpAudioFs";
+  box.setAttribute("aria-hidden", "true");
+  box.innerHTML = '<img id="lpAudioFsArt" alt="" hidden><div id="lpAudioFsGlyph" aria-hidden="true">\u266a</div>' +
+    '<div id="lpAudioFsName"></div><div id="lpAudioFsSub" hidden></div><div id="lpAudioFsState"></div>' +
+    '<div id="lpAudioFsBar" role="slider" aria-label="Seek" tabindex="0"><div id="lpAudioFsFill"></div></div>' +
+    '<button id="lpAudioFsToggle" type="button"></button>';
+  wrap.appendChild(box);
+  var art = box.querySelector("#lpAudioFsArt"), glyph = box.querySelector("#lpAudioFsGlyph"),
+      nameEl = box.querySelector("#lpAudioFsName"), subEl = box.querySelector("#lpAudioFsSub"),
+      stateEl = box.querySelector("#lpAudioFsState"), fill = box.querySelector("#lpAudioFsFill"),
+      bar = box.querySelector("#lpAudioFsBar"), toggle = box.querySelector("#lpAudioFsToggle");
+  var controlsWere = null;
+  function fileName() {
+    var e = document.getElementById("miniTitleTxt") || document.querySelector(".pl-name");
+    var t = e && e.textContent ? e.textContent.trim() : "";
+    if (!t) t = String(document.title || "").replace(/\s+-\s+HD Video Player\s*$/, "");
+    return t;
+  }
+  function paint() {
+    var cur = vid.currentSrc || vid.getAttribute("src") || "";
+    var i = (window.__vpAudioInfo && window.__vpAudioInfo.src === cur) ? window.__vpAudioInfo : {};
+    nameEl.textContent = i.title || fileName();
+    var sub = [i.artist, i.album].filter(Boolean).join(" \u00b7 ");
+    subEl.textContent = sub; subEl.hidden = !sub;
+    var a = i.art || "";
+    if (a) { if (art.getAttribute("src") !== a) art.src = a; art.hidden = false; glyph.hidden = true; }
+    else { art.hidden = true; art.removeAttribute("src"); glyph.hidden = false; }
+    stateEl.textContent = T(vid.paused ? "Paused" : "Playing");
+    toggle.textContent = T(vid.paused ? "Play" : "Pause");
+    toggle.setAttribute("aria-label", T(vid.paused ? "Play" : "Pause"));
+    var d = vid.duration;
+    fill.style.width = (d > 0 && isFinite(d)) ? Math.max(0, Math.min(100, (vid.currentTime / d) * 100)) + "%" : "0%";
+  }
+  function isAudioOnScreen() {
+    var src = vid.currentSrc || vid.getAttribute("src");
+    return document.fullscreenElement === wrap && !!src && vid.videoWidth === 0;
+  }
+  function sync() {
+    var on = isAudioOnScreen();
+    box.classList.toggle("on", on);
+    box.setAttribute("aria-hidden", on ? "false" : "true");
+    if (on) {
+      if (controlsWere === null) controlsWere = vid.controls;
+      vid.controls = false;
+      paint();
+    } else if (controlsWere !== null) {
+      vid.controls = controlsWere; controlsWere = null;
+    }
+  }
+  toggle.addEventListener("click", function () {
+    if (vid.paused) { var q = vid.play(); if (q && q.catch) q.catch(function () {}); } else vid.pause();
+  });
+  function seekAt(clientX) {
+    var r = bar.getBoundingClientRect();
+    var d = vid.duration;
+    if (!(d > 0) || !isFinite(d) || r.width <= 0) return;
+    var f = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+    vid.currentTime = f * d;
+    paint();
+  }
+  bar.addEventListener("click", function (e) { seekAt(e.clientX); });
+  bar.addEventListener("keydown", function (e) {
+    var d = vid.duration;
+    if (!(d > 0) || !isFinite(d)) return;
+    if (e.key === "ArrowRight") { vid.currentTime = Math.min(d, vid.currentTime + 5); e.preventDefault(); paint(); }
+    else if (e.key === "ArrowLeft") { vid.currentTime = Math.max(0, vid.currentTime - 5); e.preventDefault(); paint(); }
+  });
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(function (e) { document.addEventListener(e, sync); });
+  ["play", "pause", "timeupdate", "loadedmetadata", "durationchange", "emptied"].forEach(function (e) {
+    vid.addEventListener(e, function () { if (box.classList.contains("on")) paint(); });
+  });
+  document.addEventListener("vp-local-playing", function () { if (box.classList.contains("on")) paint(); });
+  window.__vpAudioFsSync = sync;
+  sync();
 })();
 </script>
 <script>
