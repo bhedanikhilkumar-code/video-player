@@ -53,3 +53,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10718 | round10718-the-long-break-comes-every-fourth-round | 2026-12-17 | The long break comes every fourth round, and runs three times the break |
 | 10719 | w12 | 2026-12-17 | Round 10719 (w12): the timers lane note carries the three pins, the ledger fault and the count |
 | 11240 | w19 | 2026-12-17 | Round 11240 (w19): the Keep next 10 undo keeps a row another tab queued, and the ratchet asserts equality |
+| 10509 | w14-round-10509 | 2026-12-17 | Round 10509: a restored bundle names a real size |
