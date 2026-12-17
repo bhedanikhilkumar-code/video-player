@@ -27016,7 +27016,14 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   }
   window.addEventListener("storage", function (e) {
     if (e.key !== NOTES_KEY || noteTimer) return;
-    try { var incoming = JSON.parse(e.newValue || "{}"); if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) return; notes = incoming; notesBaseline239 = Object.assign({}, notes); renderNotes(); renderLib(); } catch (err) {}
+    try { var incoming = JSON.parse(e.newValue || "{}"); if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) return; notes = incoming; notesBaseline239 = Object.assign({}, notes);
+      /* Round 10417: the other tab's write was adopted and the box was repainted over whatever the person was typing -
+         measured: "half typed here" in a focused box, another tab writes for the same video, and the box reads the other
+         tab's text with the typing gone. Round 10415's rule for the lyrics box, in this card: adopt the store, and repaint
+         the box only when the person is not in it. While they are, the list repaints and their words stay. */
+      var nb1017 = $("noteBox");
+      if (nb1017 && document.activeElement === nb1017) { renderLib(); } else { renderNotes(); renderLib(); }
+    } catch (err) {}
   });
   // Times written in a note (1:23 or 1:02:03) become buttons that jump to that moment.
   function renderNoteTimes() {
