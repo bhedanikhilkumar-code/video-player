@@ -15819,8 +15819,16 @@
       }
       return false;
     }
-    function filt(ul, items, scope, label) {
+    function filt(ul, items, scope, label, byRowId) {
       if (!ul) return;
+      // Round 10278 (w5): the favourites list can hold rows this pass did not draw. Its painter draws only the
+      // matching rows (round 9882) but only runs when something re-renders the library, and typing in the box does
+      // not - so this pass met the full list while it held the matches alone, paired row i with match i, and left
+      // every row whose index ran past the matches on screen: "Nothing matches. Try another word." above two
+      // favourite rows, and "Favourites 1" above the two it had narrowed to one. Every row carries data-vid, so that
+      // list is matched by the row's own video instead of by position, which holds whatever the painter last drew.
+      var byId10278 = null;
+      if (byRowId) { byId10278 = {}; items.forEach(function (x) { if (x && x.id) byId10278[x.id] = x; }); }
       var scoped = typeof scope === "boolean" ? scope : inScope(scope), n = 0, vi = 0; // round 393 fix 2: the Archived shelf passes its computed scope as a boolean (its list answers to both the Watch later scope and the round-393 Archived chip, which inScope cannot name)
       Array.prototype.forEach.call(ul.children, function (li) {
         if (li.querySelector && li.querySelector(".lib-empty")) return;
@@ -15831,8 +15839,8 @@
         // search that hid every history row still showed Today / Yesterday / date labels
         // over nothing. Headings now hide while the search box has text and return when cleared.
         if (li.classList && (li.classList.contains("hist-day") || li.classList.contains("fav-fold-row"))) { li.style.display = q ? "none" : ""; return; }
-        var it = items[vi]; vi++;
-        if (!it) return;
+        var it = byId10278 ? byId10278[li.getAttribute("data-vid")] : items[vi]; vi++;
+        if (!it) { if (byId10278 && q) li.style.display = "none"; return; }
         if (scoped) { total++; countId9872(totalIds9872, it); }
         var hit5557 = !q || libSearchHit202(it, q);
         // Round 5634: a queue row the queue's Filter box is hiding is not a place the round
@@ -15893,7 +15901,7 @@
         if (libSearchHit202(fvAll9882[fi9882], qLow9882)) fvShow9882.push(fvAll9882[fi9882]); else fvNot9882.push(fvAll9882[fi9882]);
       }
     }
-    var favsShown5651 = filt(favList, fvShow9882, "favs", "Favourites") || 0;
+    var favsShown5651 = filt(favList, fvShow9882, "favs", "Favourites", true) || 0;
     if (fvNot9882.length && inScope("favs")) { for (var fn9882 = 0; fn9882 < fvNot9882.length; fn9882++) countId9872(totalIds9872, fvNot9882[fn9882]); }
     var histShown5651 = filt(histList, histView(), "hist", "History") || 0;
     if (plList && typeof playlists !== "undefined" && playlists) {
