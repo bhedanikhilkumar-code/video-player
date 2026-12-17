@@ -34354,7 +34354,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     "Put back what the last import changed and keep what was saved since": ["पिछले इम्पोर्ट ने जो बदला वही वापस लाएं और उसके बाद जो सेव हुआ वह रखें", "છેલ્લા ઇમ્પોર્ટે જે બદલ્યું તે પાછું લાવો અને પછી જે સેવ થયું તે રાખો"],
     "Import undone, but what was saved after it was kept.": ["इम्पोर्ट वापस लिया, पर उसके बाद जो सेव हुआ वह रहने दिया।", "ઇમ્પોર્ટ પાછું લીધું, પણ પછી જે સેવ થયું તે રહેવા દીધું."],
     "Import undone - reloading\u2026": ["इम्पोर्ट वापस लिया - फिर से लोड हो रहा है\u2026", "ઇમ્પોર્ટ પાછું લીધું - ફરી લોડ થાય છે\u2026"],
-    "Could not undo the import.": ["इम्पोर्ट वापस नहीं लिया जा सका.", "ઇમ્પોર્ટ પાછું લઈ શકાયું નહીં."]
+    // Round 9020: "Could not undo the import." said nothing about why or about the state the person was left in, and the
+    // record it failed on lives only in this tab's session. The refusal happens before anything is written, so the
+    // honest sentence says that too - the person clicking Undo is afraid a half-undo already happened.
+    "Could not undo the import - this tab's record of it cannot be read, and nothing was changed.": ["इम्पोर्ट वापस नहीं लिया जा सका - इस टैब में उसका रिकॉर्ड पढ़ा नहीं जा सकता, और कुछ नहीं बदला गया.", "ઇમ્પોર્ટ પાછું લઈ શકાયું નહીં - આ ટૅબમાં તેનો રેકોર્ડ વાંચી શકાતો નથી, અને કંઈ બદલાયું નથી."]
   });
   (function () {
     var uBtn = $("libUndoImport"); if (!uBtn) return;
@@ -34390,7 +34393,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         uBtn.disabled=true;
         toast(T("Import undone - reloading\u2026"));
         setTimeout(function () { location.reload(); }, 700);
-      } catch (e) { window.toastFail9064(T("Could not undo the import.")); }
+      } catch (e) { window.toastFail9064(T("Could not undo the import - this tab's record of it cannot be read, and nothing was changed.")); }
     });
     // Round 9915 (w18): the restore leaves a store alone when something was written there after the import, and keeps
     // the names it left for one line after the reload it forces. One use, like vp-lastrestore.v1.
