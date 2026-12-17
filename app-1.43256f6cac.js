@@ -3100,7 +3100,7 @@
     if (okFav8267 === false) { lib.favs.length = 0; snapFav8267.forEach(function (x) { lib.favs.push(x); }); renderLib(); }
     if (okFav8267 !== false) { if (i < 0) fetchTitle(id); vpPop(favBtn); if (i < 0 && typeof window.__vpSavePop === "function") window.__vpSavePop("fav", id); }
     // Round 10045 (w16): the favourite confirmation waited behind whatever note the app had raised on its own - a badge unlock, an offer - and measured ten seconds between the key press and the answer, which reads as a dead key. It is an answer to something the person just did, so it raises round 9062's flag and takes the line while a passive note is up; that path sets the showing note aside and puts it back afterwards, so nothing is dropped.
-    if (okFav8267 !== false) { var wasAnswer10045 = window.__vpPickAnswer9062; window.__vpPickAnswer9062 = true; try { toast(i >= 0 ? T("Removed from favourites") : T("Added to favourites")); } finally { window.__vpPickAnswer9062 = wasAnswer10045; } }
+    if (okFav8267 !== false) { var wasAnswer10045 = window.__vpPickAnswer9062; window.__vpPickAnswer9062 = true; try { toast((i >= 0 ? T("Removed from favourites") : T("Added to favourites")) + ": " + (titleFor(id) || T("video"))); } finally { window.__vpPickAnswer9062 = wasAnswer10045; } }
     else window.toastFail9064(T("Could not save. Device storage may be full."));
   }
   // Round 94: pin a favourite so it stays at the top of the list, whatever the sort.
@@ -52091,7 +52091,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var i = findIn(lib.queue, id); if (i < 0) return;
     if (lib.queue[i].pin) delete lib.queue[i].pin; else lib.queue[i].pin = true;
     var okLib7432_8 = saveLib(); renderLib();
-    if (okLib7432_8 !== false) toast(lib.queue[i].pin ? T("Locked in the queue - clean-up chips keep it.") : T("Unlocked."));
+    // Round 11200 (w16): the chip names the video ("Lock in the queue: Video A") and the note did not, so a person
+    // who moved focus to another row could not tell which video the answer was about. The name leads here because
+    // the locked sentence is a whole sentence with its own full stop - "Locked in the queue - clean-up chips keep
+    // it.: Video E" was the first attempt and it reads badly.
+    if (okLib7432_8 !== false) toast((titleFor(id) || T("video")) + ": " + (lib.queue[i].pin ? T("Locked in the queue - clean-up chips keep it.") : T("Unlocked.")));
   }
   // Video card (round 298 new 5): the moment card shares one saved second, but telling a
   // friend about the video itself - the song, the lecture, the recipe - had no picture,
