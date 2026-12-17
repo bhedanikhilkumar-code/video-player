@@ -19237,7 +19237,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
             });
           }
         }
-        if (!qn && !fn && !pn && !ln && !mn && !nn && !nl && !nSyn && !cn && !csn && !cqn && !cvn && !rtn && !dn && !hn && !sn && !gotSettings) { libBackupMsg.textContent = T("Nothing new to import - use a backup file made by this app.") + (capN ? " " + T("Not added because the queue is full at {n}: ").replace("{n}", 50) + capN + "." : "") + (binDrop7332 ? " " + T("Not added because the recently removed list is full at {n}: ").replace("{n}", 20) + binDrop7332 + "." : ""); return; }
+        var baseLine10112 = null; if (!qn && !fn && !pn && !ln && !mn && !nn && !nl && !nSyn && !cn && !csn && !cqn && !cvn && !rtn && !dn && !hn && !sn && !gotSettings) { baseLine10112 = T("Nothing new to import - use a backup file made by this app."); libBackupMsg.textContent = baseLine10112 + (capN ? " " + T("Not added because the queue is full at {n}: ").replace("{n}", 50) + capN + "." : "") + (binDrop7332 ? " " + T("Not added because the recently removed list is full at {n}: ").replace("{n}", 20) + binDrop7332 + "." : ""); return; }
         // Round 7424: the import counted and announced queue, favourites and playlists even when
         // the device refused to store them. Round 3314 routed every one-word setting through a
         // writer that reports a failed write, but the lists themselves were still written by bare
@@ -19250,7 +19250,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         if (!impLibOk7424 || !impPlOk7424) { libBackupMsg.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); return; }
         bkMark();
         if (typeof window.__vpImportSnap === "function") window.__vpImportSnap(impSnap);
-        libBackupMsg.textContent = T("Imported ") + qn + T(" queued, ") + fn + " " + (fn === 1 ? T("favourite") : T("favourites")) + T(" and ") + pn + " " + (pn === 1 ? T("playlist") : T("playlists")) + ".";
+        baseLine10112 = T("Imported ") + qn + T(" queued, ") + fn + " " + (fn === 1 ? T("favourite") : T("favourites")) + T(" and ") + pn + " " + (pn === 1 ? T("playlist") : T("playlists")) + "."; libBackupMsg.textContent = baseLine10112;
         // Round 8228: one sentence for one rule - a list holds 50 rows - now including the videos a playlist
         // had to leave behind, so the number a person reads covers every list the import trimmed.
         var capAll8228 = capN + plItemDrop8228;
@@ -19285,6 +19285,11 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         };
         if (ln) add7650(T("Watch later restored: ") + ln + ".", true);
         if (hn) add7650(T("History restored: ") + hn + ".", true);
+        /* Round 10112 (found by w11): s is null when the file carries no settings block, which a hand-made, older or
+           trimmed backup need not have, and these five reads dereferenced it. The throw landed mid-merge: the rows
+           were stored, then every clause after this point was lost (the queue cap, the Watch later cap, the notes
+           count, the "more kinds" line) and 10110's sentence blamed the file for a fault in the handler. A missing
+           settings block is not an error, so each read now checks s first and a file without one is read to the end. */
         /* Round 9460: the backup carries the media shelf, the saved media positions and the media collections, and
            the result line named none of them - a person restoring a backup could not read whether their shelf or a
            collection came back, and one that was dropped would not be named there either. Each is named with what
@@ -19292,9 +19297,9 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         (function () {
           var keys9460 = { shelf: "vp-media-shelf346.v1", pos: "vp-media-progress347.v1", coll: "vp-media-collections349.v1" };
           var n9460 = function (k) { try { var a = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(a) ? a.length : 0; } catch (e) { return 0; } };
-          if (s[keys9460.shelf] !== undefined && n9460(keys9460.shelf)) add7650(T("Media shelf restored: ") + n9460(keys9460.shelf) + ".", true);
-          if (s[keys9460.pos] !== undefined && n9460(keys9460.pos)) add7650(T("Saved media positions restored: ") + n9460(keys9460.pos) + ".", true);
-          if (s[keys9460.coll] !== undefined && n9460(keys9460.coll)) add7650(T("Media collections restored: ") + n9460(keys9460.coll) + ".", true);
+          if (s && s[keys9460.shelf] !== undefined && n9460(keys9460.shelf)) add7650(T("Media shelf restored: ") + n9460(keys9460.shelf) + ".", true);
+          if (s && s[keys9460.pos] !== undefined && n9460(keys9460.pos)) add7650(T("Saved media positions restored: ") + n9460(keys9460.pos) + ".", true);
+          if (s && s[keys9460.coll] !== undefined && n9460(keys9460.coll)) add7650(T("Media collections restored: ") + n9460(keys9460.coll) + ".", true);
         })();
         /* Round 9467: the backup carries the recent local files and the positions saved for them, and this line named
            neither - a person who restored two recent files and their positions read "Imported 0 queued, 0 favourites
@@ -19302,8 +19307,8 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
            file carried them, so a backup that held neither is not reported as zero. */
         (function () {
           var hist9467 = "vp-lphist.v1", pos9467 = "vp-lp-pos.v1";
-          if (s[hist9467] !== undefined && vpTotal8260(hist9467)) add7650(T("Recent local files restored: ") + vpTotal8260(hist9467) + ".", true);
-          if (s[pos9467] !== undefined && vpTotal8260(pos9467)) add7650(T("Saved positions for local files restored: ") + vpTotal8260(pos9467) + ".", true);
+          if (s && s[hist9467] !== undefined && vpTotal8260(hist9467)) add7650(T("Recent local files restored: ") + vpTotal8260(hist9467) + ".", true);
+          if (s && s[pos9467] !== undefined && vpTotal8260(pos9467)) add7650(T("Saved positions for local files restored: ") + vpTotal8260(pos9467) + ".", true);
         })();
         // Round 8228: the cap sentence goes into the ledger as well as the line, so a trimmed playlist is still
         // accounted for after the message has been replaced.
@@ -19376,7 +19381,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
            sound worthless when the library had simply matched it. The all-zero sentence above cannot cover this case
            because it also requires that no setting landed, and a backup carries settings. An empty ledger is the
            honest test: every list, cap and store writes a clause into it, so nothing in the file was new. */
-        if (!qn && !fn && !pn && !ledger7650.length && !more7650) libBackupMsg.textContent = T("Nothing new was added to your lists - this library already held every row in that file.");
+        if (!qn && !fn && !pn && !ledger7650.length && !more7650 && libBackupMsg.textContent === baseLine10112) libBackupMsg.textContent = T("Nothing new was added to your lists - this library already held every row in that file.");
         // Round 8252: the ledger is the record of what came back, written for the card to read after the reload. A
         // refused write left the card claiming a restore with nothing behind it, so a refusal takes the same line a
         // refused settings write takes and the page does not reload.

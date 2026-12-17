@@ -24,7 +24,9 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const msg = await p.evaluate(() => new Promise(resolve => {
     const el = document.getElementById('libBackupMsg'), seen = [];
     new MutationObserver(() => { seen.push(el.textContent); if (/history is full/.test(el.textContent)) resolve(el.textContent); }).observe(el, { childList: true, characterData: true, subtree: true });
-    setTimeout(() => resolve(seen.join(' | ')), 1800);
+    // Round 10112: a file that carries settings reloads the page 1.2 s after the import (round 9413 keeps the line
+    // across that reload), so this read has to settle before the navigation or the context is destroyed under it.
+    setTimeout(() => resolve(seen.join(' | ')), 900);
   }));
   assert.match(msg, /Not added because history is full at 20: 3/, 'the import result says the history rows were left out: ' + msg);
   await loaded; await p.waitForFunction(() => window.__vpMainOk325);
