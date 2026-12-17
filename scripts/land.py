@@ -1316,11 +1316,12 @@ def tree_hash(root):
     return h.hexdigest()
 
 
-def gate_report_sentence(report_path, digest):
+def gate_report_sentence(report_path, digest, smoke_line=None):
     """What the first half of a split landing prints, so the second half knows what to carry."""
     return ('land: --gate-only, so nothing was committed. The gate passed this tree and wrote %s: base, tree hash %s, '
-            'and the arguments it saw. Finish it with --from-gate %s, which recomputes the hash from the tree it is about '
-            'to commit and refuses if it is not this one.' % (report_path, digest[:12], report_path))
+            'the arguments it saw, the file list it approved and the smoke load it ran%s. Finish it with --from-gate %s, '
+            'which takes that file list, recomputes the hash from the tree it is about to commit and refuses if it is not '
+            'this one.' % (report_path, digest[:12], (' (%s)' % smoke_line) if smoke_line else '', report_path))
 
 
 def stale_base(root, base, git=None):
@@ -2160,12 +2161,46 @@ def main():
         resume(args.resume)
         return
     args.rounds = []
-    needed = ('branch', 'base') + (() if args.round else ('message_file', 'title_file', 'body_file', 'files'))
+    # Round 11128: --files is not required when --from-gate is given, because the report carries the list the gate
+    # approved and this call takes it from there. Requiring it here would have forced the caller to retype the very
+    # list the report exists to stop them retyping.
+    needed = ('branch', 'base') + (() if (args.round or args.from_gate) else ('message_file', 'title_file', 'body_file', 'files'))
     for flag in needed:
         if not getattr(args, flag):
-            stop(2, '--%s is required unless --resume names a pull request or --round names the rounds of a stack'
-                 % flag.replace('_', '-'))
+            stop(2, '--%s is required unless --resume names a pull request, --round names the rounds of a stack, or '
+                    '--from-gate reads it from the gate report' % flag.replace('_', '-'))
     load_stack(args)
+
+    # Round 11128, from main through w16's three refused finishes: the report already carries the exact file list the
+    # gate approved, including a bundle name the prep relinked while the caller was still naming the old one. So a
+    # caller that names none of these takes the report's list - the call that commits is told the bytes the gate approved
+    # instead of reconstructing them. A caller that names a different list is still refused, because that is a request for
+    # bytes the gate never saw. This happens here, before anything reads the lists, because needs_prep and the file count
+    # printed below both decide what this call is; the base and tree-hash checks stay in the block below, where the tree
+    # they are about has already been resolved.
+    rep = None
+    if args.from_gate:
+        try:
+            with open(args.from_gate, encoding='utf8') as fh:
+                rep = json.load(fh)
+        except (OSError, ValueError) as e:
+            stop(2, 'the --from-gate report %r could not be read (%s), so nothing was committed' % (args.from_gate, e))
+        took = []
+        for key in ('files', 'delete', 'patch', 'test'):
+            mine = list(getattr(args, key) or [])
+            if not mine:
+                setattr(args, key, list(rep.get(key) or []))
+                took.append(key)
+                continue
+            if sorted(rep.get(key) or []) != sorted(mine):
+                stop(2, 'the gate saw a different --%s than this call names, so it gated a different round. Nothing was '
+                        'committed.' % key)
+        if not args.files:
+            stop(2, 'the --from-gate report names no files, so there is nothing to commit. Nothing was committed.')
+        if took:
+            print('land: --from-gate - %s came from the report, which is the list the gate approved, not from this '
+                  'command line' % ', '.join('--' + k for k in took))
+            print('land:   files: %s' % ', '.join(args.files))
 
     # 0. A bundle round says how it re-applies itself. This is the one rule that has to be checked rather than
     # remembered: three rounds in one evening died to the relink race while every lane knew about it.
@@ -2221,27 +2256,23 @@ def main():
     if stale:
         stop(2, stale_base_sentence(args.base, stale[0], stale[1]))
 
+    smoke_from_gate = None
     if args.from_gate:
         # Round 8994: the second half of a split landing. The hash is recomputed from this tree, never taken from the
         # caller - a caller that passed the hash of a different tree would pass the check the hash exists to make.
-        try:
-            with open(args.from_gate, encoding='utf8') as fh:
-                rep = json.load(fh)
-        except (OSError, ValueError) as e:
-            stop(2, 'the --from-gate report %r could not be read (%s), so nothing was committed' % (args.from_gate, e))
+        if rep is None:
+            stop(2, 'the --from-gate report was not read, so nothing was committed')
         if rep.get('base') != args.base:
             stop(2, 'the gate passed a tree against %s and this call names %s as its base, so the two are not the same '
                     'landing. Nothing was committed.' % (str(rep.get('base'))[:8], args.base[:8]))
-        for key in ('files', 'delete', 'patch', 'test'):
-            if sorted(rep.get(key) or []) != sorted(getattr(args, key) or []):
-                stop(2, 'the gate saw a different --%s than this call names, so it gated a different round. Nothing was '
-                        'committed.' % key)
         now = tree_hash(root)
         if now != rep.get('tree_hash'):
             stop(2, 'the tree changed since the gate passed: the gate saw %s and this tree is %s, so the bytes the gate '
                     'approved are not the bytes that would be committed. Nothing was committed. Re-run the gate on this '
                     'tree.' % (str(rep.get('tree_hash'))[:12], now[:12]))
         gate = rep.get('gate') or ''
+        if rep.get('smoke_ok'):
+            smoke_from_gate = rep.get('smoke_line') or 'SMOKE-OK (no line in the report)'
         gate_seconds = 0.0
         print('land: --from-gate - the gate passed this tree at %s and the hash matches, so the gate is not run again'
               % str(rep.get('tree_hash'))[:12])
@@ -2484,13 +2515,24 @@ def main():
             if l.startswith('prepush-check: OK') or 'page load' in l or 'offline shell' in l:
                 print('  ' + l)
         if args.gate_report:
+            # Round 11128, from main: the finish call repeated this load, and the repeat cost about 15 s of a tip that
+            # holds for about 25. The load belongs in the call that has the time for it, so the gate call runs it and
+            # the report carries the result; the finish reads that result rather than loading the same bytes again.
+            print('land: loading the tree once here, so the finish call does not have to')
+            smoke = subprocess.run(['node', 'scripts/smoke-load.cjs', '--root', root],
+                                   cwd=root, capture_output=True, text=True, env=env)
+            smoke_line = ((smoke.stdout + smoke.stderr).strip().splitlines() or ['SMOKE-FAIL no output'])[-1]
+            print('land: ' + smoke_line)
+            if smoke.returncode != 0:
+                stop(5, 'the tree does not load cleanly, so no gate report was written and nothing will be committed. '
+                        + smoke_line)
             digest = tree_hash(root)
             with open(args.gate_report, 'w', encoding='utf8') as fh:
                 json.dump({'base': args.base, 'tree_hash': digest, 'gate': gate,
                            'files': args.files, 'delete': args.delete, 'patch': args.patch, 'test': args.test,
                            'message_file': args.message_file, 'title_file': args.title_file, 'body_file': args.body_file,
-                           'branch': args.branch}, fh)
-            print(gate_report_sentence(args.gate_report, digest))
+                           'branch': args.branch, 'smoke_ok': True, 'smoke_line': smoke_line}, fh)
+            print(gate_report_sentence(args.gate_report, digest, smoke_line))
         else:
             print('land: --gate-only, so nothing was committed')
         return
@@ -2532,13 +2574,17 @@ def main():
     # signal that never came, and the round read as a harness fault for two hours. Ten seconds of a plain load names it,
     # and a dirty load has to stop the landing before any test runs, because a test that boots a broken page measures
     # nothing. Round 8501.
-    print('land: loading the tree once, with the page errors captured')
-    smoke = subprocess.run(['node', 'scripts/smoke-load.cjs', '--root', root],
-                           cwd=root, capture_output=True, text=True, env=env)
-    smoke_line = ((smoke.stdout + smoke.stderr).strip().splitlines() or ['SMOKE-FAIL no output'])[-1]
-    print('land: ' + smoke_line)
-    if smoke.returncode != 0:
-        stop(5, 'the tree does not load cleanly, so nothing was committed and no test was run. ' + smoke_line)
+    if smoke_from_gate:
+        print('land: the gate call already loaded this tree and it passed, and the hash above is that tree, so it is '
+              'not loaded again: ' + smoke_from_gate)
+    else:
+        print('land: loading the tree once, with the page errors captured')
+        smoke = subprocess.run(['node', 'scripts/smoke-load.cjs', '--root', root],
+                               cwd=root, capture_output=True, text=True, env=env)
+        smoke_line = ((smoke.stdout + smoke.stderr).strip().splitlines() or ['SMOKE-FAIL no output'])[-1]
+        print('land: ' + smoke_line)
+        if smoke.returncode != 0:
+            stop(5, 'the tree does not load cleanly, so nothing was committed and no test was run. ' + smoke_line)
 
     # 1b. The round's own test, before anything is committed. Worker 4 ran it by hand through its ship.sh and that was
     # the only thing its ship.sh did that this script did not; a manual step is a step that gets skipped at 3am.

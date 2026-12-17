@@ -54,9 +54,20 @@ assert.equal(py('land.guard_budget(' + JSON.stringify(guard8501) + ')'), Number(
 // The wiring: after the gate, before the plain page load, with an escape and a named skip.
 const source = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 assert.match(source, /guards_naming\(root, list\(args\.files\) \+ list\(args\.delete\)/, 'the gate calls it with the touched files');
-assert.ok(source.indexOf('guards_naming(root, list(') < source.indexOf('smoke-load.cjs'),
-  'and it runs before the plain page load');
-// Round 8529: the skip line names the guard's own budget now, not a flat five seconds.
-assert.match(source, /SKIPPED %s - killed at %\.1f s/, 'a skipped guard is named with the time it ran');
+// Round 11128: this pinned "before the first smoke-load.cjs in the file", and that stopped meaning what it said when the
+// gate-only call began loading the tree too - that call runs before the guard block in the source and runs no guards at
+// all, so the first occurrence is no longer the load the guards have to precede. What the claim is about is the FINISH
+// call's load, which is the one under the "loading the tree once" line, and that is what is compared now.
+const guardAt = source.indexOf('guards_naming(root, list(');
+const finishLoadAt = source.indexOf("print('land: loading the tree once, with the page errors captured')");
+assert.ok(guardAt > 0 && finishLoadAt > 0 && guardAt < finishLoadAt,
+  'and it runs before the plain page load in the finish call');
+// Round 11128: and the finish call loads the tree only when the gate call did not already load it, because the second
+// load measured the same bytes and cost about 15 s of a tip that holds for about 25.
+assert.match(source, /if smoke_from_gate:/, 'and the finish call skips that load when the gate report carries it');
+// Round 8529: the skip line names the guard's own budget now, not a flat five seconds. Round 11108 renamed the line from
+// SKIPPED to DID NOT RUN and this pinned the old wording, so it went red on main and stayed red: the claim is that a
+// skipped guard is named with its own budget, and the wording is what the desk prints.
+assert.match(source, /DID NOT RUN %s - killed at its %\.1f s budget/, 'a skipped guard is named with the time it ran');
 assert.match(source, /--no-guards/, 'and there is an escape');
 console.log('round8508: the gate runs the guards that name a touched file, names the skips, and fails on a red one');
