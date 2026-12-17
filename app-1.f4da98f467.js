@@ -16315,7 +16315,11 @@
     [["lhQueue", queueShown5651, lib.queue], ["lhLater", laterShown5651, lib.later], ["lhFavs", favsShown5651, lib.favs], ["lhHist", histShown5651, lib.hist]].forEach(function (x) {
       var h = $(x[0]); if (!h || !h.parentNode) return;
       var c = h.parentNode.querySelector(".lib-count"); if (!c) return;
-      var n = q ? x[1] : (x[2] ? x[2].length : 0);
+      // Round 10281 (w5): round 5651 made these counts follow the search box. A length or row filter narrows the same
+      // list the same way - "Favourites (3)" sat over a list with no rows in it, with the card below saying no favourite
+      // is in that range - so the count follows whatever narrowed the list, and the chip that narrowed it says which.
+      var narrowed5556 = !!q || libLenFilterOn5556() || libRowFilterOn5626();
+      var n = narrowed5556 ? x[1] : (x[2] ? x[2].length : 0);
       c.textContent = n ? "(" + n + ")" : "";
     });
     // Round 5652: the heading beside these now counts what the search shows (round 5651), so the
