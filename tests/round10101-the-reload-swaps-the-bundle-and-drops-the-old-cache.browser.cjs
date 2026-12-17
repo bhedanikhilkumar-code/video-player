@@ -19,7 +19,10 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const assert = require('node:assert/strict');
-const root = '/downloads/vp';
+// Round 8927: this was a hardcoded '/downloads/vp', so the guard was red in every clone that is not that one box - the
+// worst kind of red, because it teaches every lane that red is normal. The tree is the one the test lives in, the same
+// rule the harness uses.
+const root = path.resolve(__dirname, '..');
 const T0 = Date.now();
 const say = (m) => console.log('[' + ((Date.now() - T0) / 1000).toFixed(1) + 's] ' + m);
 const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp', '.css': 'text/css' };
