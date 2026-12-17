@@ -5754,7 +5754,11 @@
       linkError.hidden = false;
     } else {
       linkError.hidden = true; showLibErr(""); linkInput.value = "";
-      toast((n === 1 ? T("Added to queue") : n + " " + T("videos added to queue")) + (queueAddLastSkipped ? " - " + (queueAddLastSkipped === 1 ? T("1 was already in the queue, skipped") : queueAddLastSkipped + " " + T("were already in the queue, skipped")) : ""));
+      /* Round 8913: pasting more links than the queue can take said "50 videos added to queue" and nothing else - the
+       count of what did not fit went to showLibErr, a line this path never makes visible. Measured: 55 links into an
+       empty queue left 50 rows and a toast reading "50 videos added to queue", with no line anywhere naming the 5.
+       The toast now carries the same words the rest of the queue uses for the cap. */
+      toast((n === 1 ? T("Added to queue") : n + " " + T("videos added to queue")) + (queueAddLastSkipped ? " - " + (queueAddLastSkipped === 1 ? T("1 was already in the queue, skipped") : queueAddLastSkipped + " " + T("were already in the queue, skipped")) : "") + (queueAddLastFull ? " - " + queueLeftOut9414(queueAddLastFull) : ""));
       if (!iframe) playQueueAt(firstNew);
       // Round 454 fix: the cap note fired on any add that merely LEFT the queue at 50, even when
       // nothing was dropped; it now fires only when links were actually skipped at the cap.
