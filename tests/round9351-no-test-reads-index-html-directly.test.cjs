@@ -38,6 +38,11 @@ for (const rel of files) {
   const buildsPathToPage = /(path\.join\([^)]*index\.html|__dirname[^;]{0,40}index\.html)/.test(src);
   if (!buildsPathToPage) continue;
   if (/createServer/.test(src)) continue;   // a harness that serves the page, not a test that reads it
+  // Round 8587: two landings of my own (8578, 8580) build a path to index.html in a temporary directory they made, to exercise a
+  // tool against a tree it did not write - the same shape as prepush-check.test.cjs, which had to be named in a list. A list of
+  // names is a rule that rots, so the exemption is the shape: a file that makes a temp directory and writes its own index.html
+  // into it is a fixture writer, and page-source.cjs cannot stand in for a page that has to be written first.
+  if (/mkdtempSync/.test(src) && /writeFileSync\([^)]*index\.html/.test(src)) continue;
   if (/page-source\.cjs/.test(src)) continue;
   offenders.push(rel);
 }
