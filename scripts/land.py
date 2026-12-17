@@ -249,25 +249,50 @@ CALL_BUDGET = int(os.environ.get('VP_CALL_BUDGET', '105'))   # the wall a lane's
 # pull request and the merge. w2 raised its own wrapper to 118 s and the fourth attempt finished. Written down once here so a lane
 # sizes its call from the sum instead of rediscovering it by losing a round.
 REQUIRED_WALL = int(os.environ.get('VP_REQUIRED_WALL', '120'))
+# Round 8607, from main through w5's three attempts killed after the gate, the smoke load and the test had all passed: the wall is
+# not the whole budget. A lane spends work BEFORE it can wait for the lock - its own reset, re-apply, relink and patch module - and a
+# bundle round's prep is the expensive kind. So the number a lane sizes its call from is prep + wall + a wait for the lock, and the
+# line it prints has to say which of the three it is short on, because "under the wall" and "covers the wall but not the prep" are
+# different sentences with different fixes.
+# Measured on this box tonight, so the terms are not taken from a message: fetch 0.2 s, reset --hard 0.0 s, mkpatch 0.0 s for a doc
+# and 0.0 s for index.html - a doc or style round's prep is under a second. w5 reported about 105 s for a bundle round's pre-lock path
+# (reset, prep, relink, patch module, smoke load); that is w5's number for a bundle and it is NOT reproduced here, so it is a figure a
+# lane can pass in rather than a claim about this one.
+PREP_FLOOR = int(os.environ.get('VP_PREP_FLOOR', '1'))            # a doc or style round's own preparation, measured here
+BUNDLE_PREP = int(os.environ.get('VP_BUNDLE_PREP', '105'))        # w5's bundle-round pre-lock path, reported and not reproduced
+LOCK_WAIT_TYPICAL = int(os.environ.get('VP_LOCK_WAIT_TYPICAL', '30'))  # a landing holds the lock for about half a minute
 LOCK_RESERVE = int(os.environ.get('VP_LOCK_RESERVE', '25'))  # what the commit and the merge need once the lock is ours
 MIN_WAIT = int(os.environ.get('VP_MIN_WAIT', '20'))          # Round 8583: what the wait keeps when someone else holds the lock
 CALL_STARTED = time.monotonic()                              # when this landing began, for the wait's own budget
 
 
-def wall_note(budget=None, wall=None):
+def wall_note(budget=None, wall=None, prep=None, wait=None):
     """The one line a lane needs when its call is shorter than the work a round of this shape needs. Empty when it fits.
 
-    Round 8602: the number is not a verdict, it is arithmetic, and it is the same arithmetic for every lane that lands a bundle
-    round. Printing it at the start costs one line and saves the round that dies after the merge, which is the expensive kind.
+    Round 8602 wrote the wall; 8607, from w5's three attempts killed after the gate, the smoke load and the test had all passed,
+    splits the budget into the three things it actually pays for and names the term a lane is short on. A lane whose budget covers
+    the wall but not its own preparation is told to shorten the prep or give the shell more time; a lane under the wall is told the
+    wall is what it is under. Same number, different sentence, different fix.
     """
     budget = CALL_BUDGET if budget is None else int(budget)
     wall = REQUIRED_WALL if wall is None else int(wall)
-    if budget >= wall:
+    prep = PREP_FLOOR if prep is None else int(prep)
+    wait = LOCK_WAIT_TYPICAL if wait is None else int(wait)
+    if budget >= prep + wall + wait:
         return ''
-    return ('land: this call allows %d s and a round of this shape needs about %d s - prepared-tree gate 21 s, guards about 30 s, '
-            're-applied gate another 21 s, and the rest is the smoke load, the test, the commit, the pull request and the merge. '
-            'If the call dies after the merge, the branch deletion and the cleanup are what get dropped; give the shell more time '
-            'or raise VP_CALL_BUDGET to at least %d.' % (budget, wall, wall))
+    if budget < wall:
+        short = ('the wall itself: prepared-tree gate 21-22 s, guards about 30 s, re-applied gate another 21 s, and the smoke load, '
+                 'the test, the commit, the pull request and the merge')
+    elif budget < wall + prep:
+        short = ('the wall is covered but this round\'s own preparation before it is not - reset, re-apply, relink and the patch '
+                 'module, which is under a second for a doc or style round and about %d s for a bundle round' % BUNDLE_PREP)
+    else:
+        short = ('the wall and the preparation are covered but a wait for the lock is not - a landing holds it for about %d s, so '
+                 'this call arrives at the lock with nothing left to wait with' % wait)
+    return ('land: this call allows %d s; a round of this shape needs about %d s of work (%d prep + %d wall) plus up to %d s '
+            'waiting for the lock. This call is short on %s. If it dies before the commit, nothing landed; if it dies after the '
+            'merge, the branch deletion and the cleanup are what get dropped. Give the shell more time or raise VP_CALL_BUDGET.'
+            % (budget, prep + wall, prep, wall, wait, short))
 
 
 def lock_stale(committer_iso, now=None, max_age=LOCK_MAX_AGE):

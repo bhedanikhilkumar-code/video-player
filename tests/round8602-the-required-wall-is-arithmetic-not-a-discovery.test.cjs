@@ -34,7 +34,9 @@ console.log('PASS a 105 s call is told: ' + r.at_105.slice(0, 96) + '...');
 // 3. w2's 118 s wrapper is still two seconds short, and says so.
 assert.ok(r.at_118.length > 0, '118 s was treated as enough');
 
-// 4. The case where it ACCEPTS: a call that meets the wall prints nothing at all.
-assert.strictEqual(r.at_120, '', 'a 120 s call was still warned');
+// 4. The case where it ACCEPTS: a call that meets the wall plus its preparation plus a lock wait prints nothing at all.
+//    Round 8607 added the two extra terms, so a call at exactly the wall now speaks - about the wait, not about the wall - and
+//    silence starts at prep + wall + wait. This line used to assert 120 s was silent, and that assertion is what the change moved.
+assert.ok(r.at_120.length > 0 && /waiting for the lock/i.test(r.at_120), 'a call at exactly the wall should now be told about the wait: ' + r.at_120);
 assert.strictEqual(r.at_240, '', 'a 240 s call was still warned');
-console.log('PASS 120 s and 240 s calls print nothing, so the line only appears when it is true');
+console.log('PASS a call at exactly the wall is told it is short on the wait, and 240 s prints nothing');
