@@ -1826,22 +1826,33 @@ def load_stack(args):
     # in a hurry breaks silently. Each commit is built from the working tree, which holds the final content of every file, so
     # two rounds that touch one file would put the final content in the first commit - both commits verified, both tests
     # green, and the first one carrying the second round's work. Nothing about that failure is visible afterwards.
+    # Round 8939, from main: the same-file refusal from 8937 stands for a stack whose rounds are built from the working tree,
+    # because there the final content would land in the first commit. It lifts when every round that shares a file carries its
+    # own prep: the prep produces that round's tree, the landing snapshots its bytes right after, and the commits are built
+    # from the snapshots instead of from the disk. That is what makes a shared lane-note file stackable at all.
     seen = {}
     for n, rnd in enumerate(rounds, 1):
         for path in list(rnd['files']) + list(rnd.get('delete') or []):
             if path in seen:
-                stop(2, 'round %d and round %d of this stack both name %s. Nothing was committed. Each commit in a stack is '
-                        'built from the working tree, which holds the final content of every file, so two rounds touching one '
-                        'file would put the final content in the first commit - both commits verified, both tests green, and the '
-                        'first one carrying the second round\'s work. Land the two rounds one at a time instead, or stack rounds '
-                        'that touch different files.' % (seen[path], n, path))
+                first = rounds[seen[path] - 1]
+                if rnd.get('prep') and first.get('prep'):
+                    continue
+                stop(2, 'round %d and round %d of this stack both name %s, and %s carries no prep. Nothing was committed. '
+                        'Each commit in a stack is built from the working tree unless the round carries its own prep, and the '
+                        'working tree holds the final content of every file - so two rounds touching one file would put the final '
+                        'content in the first commit, with both commits verified and both tests green. Give both rounds a prep so '
+                        'each one produces its own tree, or land the two rounds one at a time.'
+                     % (seen[path], n, path, ('round %d' % (seen[path] if not first.get('prep') else n))))
             seen[path] = n
     args.rounds = rounds
     args.message_file = rounds[0]['message_file']
     args.title_file = rounds[0]['title_file']
     args.body_file = rounds[0]['body_file']
     args.files = [p for r in rounds for p in r['files']]
-    args.patch = [p for r in rounds for p in (r.get('patch') or [])]
+    # Round 8939, from main: the gate runs once, on the final tree, so the module it reads is the one generated after the last
+    # prep. A round-one module declares round one's tree and would fail preflight against the final tree by construction; each
+    # round's own module is there for replaying that round alone, and the refusal names whichever module the gate read.
+    args.patch = list(rounds[-1].get('patch') or [])
     args.delete = [p for r in rounds for p in (r.get('delete') or [])]
     args.test = [p for r in rounds for p in (r.get('test') or [])]
     headlines = []
@@ -1935,7 +1946,7 @@ def main():
     # 0. A bundle round says how it re-applies itself. This is the one rule that has to be checked rather than
     # remembered: three rounds in one evening died to the relink race while every lane knew about it.
     bundle = needs_prep(args.files, args.delete)
-    if bundle and not args.prep and not args.no_prep:
+    if bundle and not args.prep and not args.no_prep and not (args.rounds and all(r.get('prep') for r in args.rounds)):
         stop(2, 'a bundle round must pass --prep <command> so this script can re-apply it onto a moved base, or '
                 '--no-prep to say you will re-apply by hand. This landing touches %s. Nothing was committed.\n'
                 'Which one: --prep when the round\'s edit has to be prepared against the fresh tip before the test can '
@@ -2077,6 +2088,33 @@ def main():
             args.patch = plan_first['patch']
         print('land: prep applied the round onto %s with %d file(s) and %d deletion(s)'
               % (args.base[:8], len(args.files), len(args.delete)))
+
+    # Round 8939, from main: a stack's rounds each produce their own tree. Each round's prep runs in order - on the previous
+    # round's tree - and the bytes of the files it produced are read right there, because after the last prep the earlier trees
+    # no longer exist on disk and a commit is built from bytes. The gate still runs once, on the final tree, with the last
+    # round's module; the snapshots are what make a shared file (one lane-note file, two rounds) stackable at all.
+    if args.rounds:
+        args.round_blobs = []
+        last_plan = None
+        for n, rnd in enumerate(args.rounds, 1):
+            cmd = rnd.get('prep')
+            if cmd:
+                print('land: round %d of %d - running its prep, then reading the bytes it produced' % (n, len(args.rounds)))
+                run = subprocess.run(['sh', '-c', cmd], cwd=root, capture_output=True, text=True, env=dict(os.environ))
+                if run.returncode != 0:
+                    stop(5, 'round %d of the stack: its prep failed (exit %d), so nothing was committed. Its last lines:'
+                         % (n, run.returncode), (run.stdout + run.stderr).strip().splitlines()[-12:])
+                plan_n = parse_prep_output(run.stdout)
+                if plan_n['base'] and plan_n['files']:
+                    last_plan = plan_n
+            blobs = []
+            for path in rnd['files']:
+                with open(os.path.join(root, path), 'rb') as fh:
+                    blobs.append((path, fh.read()))
+            args.round_blobs.append(blobs)
+        if last_plan:
+            args.base = last_plan['base']
+            print('land: the last prep applied onto %s, which is the base this stack lands on' % args.base[:8])
 
     # Round 8570: the guard sample still follows every file the tree shows as changed, because a guard that names a dirty file is
     # worth running; the base-hash declaration follows only the files this landing writes, because those are the only ones a stale
@@ -2334,13 +2372,13 @@ def main():
             """
             if args.rounds:
                 steps = []
-                for rnd in args.rounds:
+                for n, rnd in enumerate(args.rounds):
                     with open(rnd['message_file'], encoding='utf8') as fh2:
                         rmsg = fh2.read().rstrip().split('\n')
-                    radd = []
-                    for path in rnd['files']:
-                        with open(os.path.join(root, path), 'rb') as fh3:
-                            radd.append({'path': path, 'contents': base64.b64encode(fh3.read()).decode()})
+                    # the bytes read right after this round's prep, not the disk: after the last prep every earlier tree is
+                    # gone, and reading the disk here would put the final content of a shared file in the first commit.
+                    radd = [{'path': path, 'contents': base64.b64encode(blob).decode()}
+                            for path, blob in args.round_blobs[n]]
                     steps.append((rmsg, radd, rnd.get('delete') or []))
                 return steps
             msg = open(args.message_file, encoding='utf8').read().rstrip().split('\n')

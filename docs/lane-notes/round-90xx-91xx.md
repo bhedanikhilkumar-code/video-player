@@ -3359,3 +3359,17 @@ stack path fails at any point, land the rounds one at a time and say so - do not
 lane-note file, so in any lane two rounds share a file and a stack cannot be used as it stands. A lane whose two rounds both
 belong in one lane-note file puts the whole lane-note section in the second commit and says so in both messages, so the pair
 still leaves one record.
+
+## A stack's rounds each carry their own prep (round 8939)
+
+A stack no longer builds every commit from the working tree. Each round carries its own `prep`, which produces that
+round's tree, and the landing reads the bytes of the files that prep produced right there. That is what lets two
+rounds share a file - both halves of one lane note, say - because the first commit is built from the bytes as they
+were after round one, not from the final tree. Without the snapshot the first commit would carry the second round's
+work, with both commits verified and both tests green.
+
+## A stack's gate reads the last round's module (round 8939)
+
+The gate runs once, on the final tree, so the module it reads is the one generated after the last prep. A round-one
+module declares round one's tree and would fail preflight against the final tree by construction. Each round's own
+module exists for replaying that round alone, and the two are never interchangeable.

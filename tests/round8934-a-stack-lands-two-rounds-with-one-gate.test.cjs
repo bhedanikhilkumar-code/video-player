@@ -89,11 +89,25 @@ check('two rounds that name the same file are refused, with the reason', () => {
   assert.match(r.text, /one at a time/, r.text);
 });
 
+check('two rounds may share a file when each carries its own prep', () => {
+  // Round 8939, from main: a prep produces that round's tree and the landing snapshots its bytes, so a shared lane-note
+  // file stacks. The same-file refusal must lift for this pair and must NOT lift for the pair without preps above.
+  const shared = path.join(tmp, 'shared-note.md');
+  fs.writeFileSync(shared, 'note\n');
+  const a = round(6, { files: [shared], prep: 'true' });
+  const b = round(7, { files: [shared], prep: 'true' });
+  const r = run(['--stack', '--round', a, '--round', b]);
+  assert.ok(!/both name/.test(r.text), 'the same-file refusal fired for rounds that carry preps: ' + r.text);
+});
+
 check('the commits stack on each other rather than collapsing into one', () => {
   const src = fs.readFileSync(path.join(root, 'scripts/land.py'), 'utf8');
   assert.match(src, /'expectedHeadOid': shas\[-1\] if shas else base/, 'the stack does not chain expectedHeadOid');
   assert.match(src, /for step_no, \(smsg, sadditions, sdelete\) in enumerate\(round_steps\(\), 1\)/, 'there is no per-round commit loop');
-  assert.match(src, /args\.patch = \[p for r in rounds for p in \(r\.get\('patch'\) or \[\]\)\]/, 'the modules are not the union of the rounds');
+  // Round 8939: the gate runs once on the final tree, so it reads the LAST round's module - a round-one module declares
+  // round one's tree and would fail preflight against the final tree by construction.
+  assert.match(src, /args\.patch = list\(rounds\[-1\]\.get\('patch'\) or \[\]\)/, 'the gate does not read the last round\'s module');
+  assert.match(src, /for path, blob in args\.round_blobs\[n\]/, 'the commits are built from the disk, not from the snapshots');
 });
 
 check('the proof names every commit in the stack, not only the last', () => {
