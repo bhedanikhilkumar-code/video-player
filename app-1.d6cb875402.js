@@ -148,6 +148,28 @@
   var qPos = -1, qPlaceRestored = false;
   var favList = $("favList"), histList = $("histList"), clearHistBtn = $("clearHistBtn"), favBtn = $("favBtn");
   var curTime = 0, curId = null, abA = null, abB = null, abEnabled = true;
+  // Round 10490 (w2): a video opened from this device is a video, and the cards that hold what a person writes about it
+  // were keyed on the library id alone - so they stayed shut while a file played, and the panel itself was hidden. A
+  // device file gets an identity of its own from the File the person picked: name, size and lastModified. If the bytes
+  // change under the same name the identity changes with them, so an old note stays with the old file rather than
+  // following the name.
+  // Round 10490 (w2): the sentence for a control that still needs a saved video. With a file playing from this device
+  // "Load a video first" is false, so that state gets its own words instead of a request for a video already on screen.
+  window.__vpNoVideo10490 = function (fallback) {
+    var v = document.getElementById("lpVideo");
+    if (!curId && v && !v.hidden && v.currentSrc) return T("This needs a saved video, not a file opened from this device.");
+    return T(fallback);
+  };
+  window.__vpNoteKey10490 = function () {
+    if (curId) return curId;
+    var v = document.getElementById("lpVideo");
+    if (!v || v.hidden || !v.currentSrc) return null;
+    // The file list itself lives in the playback bundle, which publishes the same triple on the element for its own
+    // per-file memories: name, size and lastModified. Read from there rather than reaching into that bundle's scope.
+    var d = v.dataset || {}, n = d.fileName276;
+    if (!n) return null;
+    return "file:" + String(n) + "|" + String(d.fileSize5575 || "") + "|" + String(d.fileModified7544 || "");
+  };
   // Round 7548: the per-file memories used to be keyed by the file name alone (position, speed, boost,
   // EQ), so the rows an older build saved sit under the bare name and never match the new key. When a
   // file opens and no exact row exists, a single legacy row for that name is adopted: it is moved to the
@@ -1024,7 +1046,6 @@
    "Load a video first, then write a note.": ["पहले वीडियो चलाएं, फिर नोट लिखें.", "પહેલા વીડિયો ચલાવો, પછી નોંધ લખો."],
    // Round 10470 (w2): a file opened from this device is a loaded video. The notes card said "Load a video first, then
    // write a note." to a person who had just opened one, because it keyed on the saved-video id alone.
-   "Notes are for saved videos, not for a file opened from this device.": ["नोट सहेजे गए वीडियो के लिए हैं, इस डिवाइस से खोली गई फ़ाइल के लिए नहीं.", "નોંધ સાચવેલા વિડિયો માટે છે, આ ડિવાઇસથી ખોલેલી ફાઇલ માટે નહીં."],
    "Write a note for this video...": ["इस वीडियो के लिए नोट लिखें...", "આ વીડિયો માટે નોંધ લખો..."],
    "Paste at least one YouTube link.": ["कम से कम एक YouTube लिंक पेस्ट करें.", "ઓછામાં ઓછી એક YouTube લિંક પેસ્ટ કરો."],
    "Moment saved": ["पल सेव हुआ", "ક્ષણ સેવ થઈ"],
@@ -1060,6 +1081,9 @@
    "This video already has that moment.": ["यह पल इस वीडियो में पहले से है.", "આ ક્ષણ આ વીડિયોમાં પહેલેથી છે."],
    "No moments saved for this video yet.": ["इस वीडियो के लिए अभी कोई पल सेव नहीं है.", "આ વીડિયો માટે હજુ કોઈ ક્ષણ સેવ નથી."],
    "Load a video first, then save a moment.": ["पहले वीडियो चलाएं, फिर पल सेव करें.", "પહેલા વીડિયો ચલાવો, પછી ક્ષણ સેવ કરો."],
+   // Round 10490 (w2): the cards that still need a saved video now say which, in one sentence, instead of asking
+   // for a video that is playing in front of them.
+   "This needs a saved video, not a file opened from this device.": ["यह सहेजे गए वीडियो के लिए है, इस डिवाइस से खोली गई फ़ाइल के लिए नहीं.", "આ સાચવેલા વિડિયો માટે છે, આ ડિવાઇસથી ખોલેલી ફાઇલ માટે નહીં."],
    "Delete moment": ["पल हटाएं", "ક્ષણ હટાવો"],
    "Next in ": ["अगला ", "આગળ "],
    "a shuffled pick": ["शफ़ल से कोई भी", "શફલથી કોઈ પણ"],
@@ -10630,7 +10654,7 @@
     var miniMark320 = $("miniMark320");
     if (miniMark320) {
       miniMark320.addEventListener("click", function () {
-        if (!curId) { toastFail9064(T("Load a video first, then save a moment.")); return; }
+        if (!curId) { toastFail9064(window.__vpNoVideo10490("Load a video first, then save a moment.")); return; }
         var t = Math.floor(curTime || 0);
         var arr = marks[curId] = marks[curId] || [];
         if (arr.some(function (x) { return x.t === t; })) { toast(T("This video already has that moment.")); return; }
@@ -11382,7 +11406,7 @@
     var ctl = document.getElementById("controls");
     if (document.querySelector("iframe") && !(ctl && ctl.hidden)) return;  // a link video is open: S saves a moment
     e.preventDefault();
-    toastFail9064(T("Load a video first, then save a moment."));
+    toastFail9064(window.__vpNoVideo10490("Load a video first, then save a moment."));
   });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "d" && e.key !== "D") return;
@@ -25917,7 +25941,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     return null;
   }
   function momentLoop(m, next) {
-    if (!curId) { toastFail9064(T("Load a video first, then save a moment.")); return; }
+    if (!curId) { toastFail9064(window.__vpNoVideo10490("Load a video first, then save a moment.")); return; }
     var a = Math.floor(m.t), b = momentLoopB(m, next);
     if (b == null || b - a < 1) { window.toastFail9064(T("No room to loop after this moment.")); return; }
     if (abEnabled && abA === a && abB === b) { abEnabled = false; updateAB(); toast(T("Moment loop off.")); return; }
@@ -25944,7 +25968,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     setMarkBtns(items.length);
     if (!items.length) {
       var empty = document.createElement("span"); empty.className = "hint";
-      empty.textContent = curId ? T("No moments saved for this video yet.") : T("Load a video first, then save a moment.");
+      empty.textContent = curId ? T("No moments saved for this video yet.") : window.__vpNoVideo10490("Load a video first, then save a moment.");
       list.appendChild(empty); return;
     }
     items.forEach(function (m, mi) {
@@ -25994,7 +26018,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   (function () {
     var addB = $("markAddBtn");
     if (addB) addB.addEventListener("click", async function () {
-      if (!curId) { toastFail9064(T("Load a video first, then save a moment.")); return; }
+      if (!curId) { toastFail9064(window.__vpNoVideo10490("Load a video first, then save a moment.")); return; }
       var t = Math.floor(curTime || 0);
       var arr = marks[curId] = marks[curId] || [];
       if (arr.some(function (x) { return x.t === t; })) { toast(T("This video already has that moment.")); return; }
@@ -26725,27 +26749,26 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     // Round 224 fix: a repaint within 500 ms of typing (switching language, a list action) reset the box to the
     // saved text and the pending save then stored the empty box - the last words typed were lost.
     if (noteTimer) noteFlush();
-    if (noteShown && noteShown !== curId) noteFlush();
-    noteShown = curId || null;
-    b.disabled = !curId;
-    // Round 10470 (w2): the same test isLocal() uses for "a file from this device is on screen". curId is set by the
-    // library path only, so a loaded file read as "nothing loaded" and the card asked for a video that was playing.
-    var lpV10470 = $("lpVideo"), fileOn10470 = !!(lpV10470 && !lpV10470.hidden && lpV10470.currentSrc);
-    b.placeholder = curId ? T("Write a note for this video...")
-      : (fileOn10470 ? T("Notes are for saved videos, not for a file opened from this device.")
-        : T("Load a video first, then write a note."));
-    b.value = (curId && typeof notes[curId] === "string") ? notes[curId] : "";
+    // Round 10490 (w2): the key is the library id when there is one and the device file's own identity when there is
+    // not, so a file opened from this device writes a note like any other video. The two-state sentence this card had
+    // for a loaded file is gone with it: a loaded file is a key now, not a state the card has to explain.
+    var key = window.__vpNoteKey10490();
+    if (noteShown && noteShown !== key) noteFlush();
+    noteShown = key || null;
+    b.disabled = !key;
+    b.placeholder = key ? T("Write a note for this video...") : T("Load a video first, then write a note.");
+    b.value = (key && typeof notes[key] === "string") ? notes[key] : "";
     var has = !!b.value.trim();
     if ($("noteCopyBtn")) $("noteCopyBtn").disabled = !has;
     if ($("noteClearBtn")) $("noteClearBtn").disabled = !has;
     if ($("noteStatus")) $("noteStatus").textContent = "";
-    if ($("noteTimeBtn")) $("noteTimeBtn").disabled = !curId;
+    if ($("noteTimeBtn")) $("noteTimeBtn").disabled = !key;
     noteCounter(); renderNoteTimes();
   }
   (function () {
     var b = $("noteBox"); if (!b) return;
     $("noteTimeBtn").addEventListener("click", function () {
-      if (!curId || b.disabled) return;
+      if (b.disabled) return;
       var tag = "[" + fmt(Math.floor(curTime || 0)) + "] ";
       var a = typeof b.selectionStart === "number" ? b.selectionStart : b.value.length, e = typeof b.selectionEnd === "number" ? b.selectionEnd : a;
       if (b.value.length - (e - a) + tag.length > 600) return;
@@ -26796,8 +26819,18 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   // painted with before any file was opened. loadstart and emptied are the two moments that state can change.
   (function () {
     var lpV = $("lpVideo"); if (!lpV) return;
-    lpV.addEventListener("loadstart", renderNotes);
-    lpV.addEventListener("emptied", renderNotes);
+    // Round 10490 (w2): the control panel is shown by the library path alone, so a file opened from this device played
+    // with every card - notes, lyrics, study sheet, moments, the scratch pad - off screen. It comes up with the file,
+    // and goes back down when the file is emptied, which is the state the panel had before.
+    var panel = $("controls");
+    var paintPanel10490 = function () {
+      if (!panel) return;
+      if (window.__vpNoteKey10490()) panel.hidden = false;
+      else if (!curId) panel.hidden = true;
+    };
+    var repaint10490 = function () { paintPanel10490(); renderNotes(); if (typeof renderLyrics === "function") renderLyrics(); if (typeof renderMarks === "function") renderMarks(); };
+    lpV.addEventListener("loadstart", repaint10490);
+    lpV.addEventListener("emptied", repaint10490);
   })();
   // A portable study sheet joins this video's own notes and moments, never video content.
   Object.assign(TR_MSG, {
@@ -26811,7 +26844,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   function studyPaint202() { $("studySheetBtn").textContent = T("Save study sheet (.md)"); }
   function studyEscape202(v) { return String(v || "").replace(/[\\`*_{}\[\]()<>#!|]/g, "\\$&"); }
   $("studySheetBtn").addEventListener("click", function () {
-    if (!curId) { toastFail9064(T("Load a video first, then write a note.")); return; }
+    if (!curId) { toastFail9064(window.__vpNoVideo10490("Load a video first, then write a note.")); return; }
     noteFlush();
     var id = curId, note = typeof notes[id] === "string" ? notes[id].trim() : "";
     var moments = (Array.isArray(marks[id]) ? marks[id] : []).filter(function (m) { return m && typeof m.t === "number" && isFinite(m.t) && m.t >= 0; }).slice().sort(function (a,b) { return a.t-b.t; });
@@ -27039,7 +27072,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     });
     nb.addEventListener("input", paint);
     // Round 8435: Revert is off with no video, and again when the note is unchanged from what was loaded.
-    if (window.vpWhyCard && b.parentNode) window.vpWhyCard(b.parentNode, function () { return !curId ? "Load a video first." : "Edit the note first."; }, "note-revert", "#noteRevertBtn");
+    if (window.vpWhyCard && b.parentNode) window.vpWhyCard(b.parentNode, function () { return !window.__vpNoteKey10490() ? "Load a video first." : "Edit the note first."; }, "note-revert", "#noteRevertBtn");
     (window.__relang = window.__relang || []).push(paint);
     var rn2 = renderNotes; renderNotes = function () { var r = rn2.apply(this, arguments); base = nb.value; baseId = curId || null; paint(); return r; };
     base = nb.value; baseId = curId || null; paint();
@@ -27769,12 +27802,15 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     var b = $("lyricsBox"); if (!b || !lyrics) return; // guard: auto-load can call this before the lyrics store is set up
     // Round 224 fix: save pending typing first, a repaint within 500 ms of typing used to reset the box and lose it.
     if (lyricsTimer) lyricsFlush();
-    if (lyricsShown && lyricsShown !== curId) lyricsFlush();
+    // Round 10490 (w2): the same key the notes card uses, so a device file's lyrics are its own and the box is not
+    // shut while a file plays. The karaoke sync below stays keyed on the library id: it drives the video's own timeline.
+    var lkey = window.__vpNoteKey10490();
+    if (lyricsShown && lyricsShown !== lkey) lyricsFlush();
     if (lyrSyncState && lyrSyncState.id !== curId) lyrSyncStop(false);
-    lyricsShown = curId || null;
-    b.disabled = !curId;
-    b.placeholder = curId ? T("Paste or write the lyrics for this video...") : T("Load a video first, then add lyrics.");
-    b.value = (curId && typeof lyrics[curId] === "string") ? lyrics[curId] : "";
+    lyricsShown = lkey || null;
+    b.disabled = !lkey;
+    b.placeholder = lkey ? T("Paste or write the lyrics for this video...") : T("Load a video first, then add lyrics.");
+    b.value = (lkey && typeof lyrics[lkey] === "string") ? lyrics[lkey] : "";
     var st2 = $("lyricsStatus"); if (st2) st2.textContent = "";
     lyrForId = null; lyricsCounter(); lyricsPaintBtns(); lyricsPaintOv();
   }
@@ -36294,10 +36330,11 @@ Object.assign(TR_MSG, {"Video task checklist": ["वीडियो की क�
 /* Round 8431: the task box and Add task are off exactly while no video is loaded, so one sentence covers both. */
 if(window.vpWhyCard)window.vpWhyCard(card,'Load a video first.','task-video','#taskInput, #taskAdd');
 function taskLines(){var text=(curId&&notes[curId])||'';if(typeof text!=='string')text='';return text.split('\n').map(function(line,i){var m=/^(\s*[-*]\s+\[)([ xX])(\]\s*)(.*)$/.exec(line);return m?{index:i,done:m[2].toLowerCase()==='x',label:m[4],prefix:m[1],suffix:m[3]}:null;}).filter(Boolean);}
-function paint(){card.querySelector('summary').textContent=T('Video task checklist');card.querySelector('.r239-desc').textContent=T('Turn this video into a lesson: add tasks, tick them off, and keep your progress in its private note.');card.querySelector('.r239-foot').textContent=T('Checklist uses the same 600-character note and is included in your backup.');$('taskInput').placeholder=T('New task');$('taskInput').setAttribute('aria-label',T('New task'));$('taskInput').disabled=!curId;$('taskAdd').textContent=T('Add task');$('taskAdd').disabled=!curId;$('taskReset').textContent=T('Reopen completed tasks');var rows=taskLines(),done=rows.filter(function(t){return t.done;}).length;$('taskReset').hidden=!done;$('taskProgress').textContent=!curId?T('Load a video first.'):rows.length?T('Tasks completed')+': '+done+'/'+rows.length:T('No tasks yet. Add one below or write - [ ] in the note.');$('taskRows').textContent='';rows.forEach(function(t){var label=document.createElement('label');label.className='row hint';label.style.padding='8px 0';var cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;var span=document.createElement('span');span.textContent=t.label;span.style.textDecoration=t.done?'line-through':'none';label.append(cb,span);$('taskRows').appendChild(label);cb.onchange=function(){noteFlush();var latest=taskLines().filter(function(x){return x.index===t.index;})[0];if(!latest)return;var lines=notes[curId].split('\n');lines[t.index]=latest.prefix+(cb.checked?'x':' ')+latest.suffix+latest.label;write(lines.join('\n'));};});}
-function write(text){if(!curId)return;var b=$('noteBox');b.value=text;b.dispatchEvent(new Event('input'));noteFlush();renderNotes();paint();}
-$('taskForm').onsubmit=function(e){e.preventDefault();if(!curId)return;noteFlush();var text=$('taskInput').value.replace(/[\r\n]/g,' ').trim();if(!text)return;var old=notes[curId]||'',next=old+(old&&!old.endsWith('\n')?'\n':'')+'- [ ] '+text;if(next.length>600){window.toastFail9064(T('Task is too long for this note. Shorten it or make room first.'));return;}write(next);$('taskInput').value='';$('taskInput').focus();};
-$('taskReset').onclick=function(){if(!curId)return;noteFlush();var id=curId,old=notes[id]||'',next=old.replace(/^(\s*[-*]\s+\[)[xX](\])/gm,'$1 $2');write(next);toastUndo(T('Checklist reset'),function(){if(notes[id]!==next)return;notes[id]=old;notesSave();renderNotes();paint();});};
+function paint(){card.querySelector('summary').textContent=T('Video task checklist');card.querySelector('.r239-desc').textContent=T('Turn this video into a lesson: add tasks, tick them off, and keep your progress in its private note.');card.querySelector('.r239-foot').textContent=T('Checklist uses the same 600-character note and is included in your backup.');$('taskInput').placeholder=T('New task');$('taskInput').setAttribute('aria-label',T('New task'));$('taskInput').disabled=!window.__vpNoteKey10490();$('taskAdd').textContent=T('Add task');$('taskAdd').disabled=!window.__vpNoteKey10490();$('taskReset').textContent=T('Reopen completed tasks');var rows=taskLines(),done=rows.filter(function(t){return t.done;}).length;$('taskReset').hidden=!done;// Round 10490 (w2): the checklist reads its own key, so a device file's progress line is not stuck asking for a video.
+$('taskProgress').textContent=!window.__vpNoteKey10490()?T('Load a video first.'):rows.length?T('Tasks completed')+': '+done+'/'+rows.length:T('No tasks yet. Add one below or write - [ ] in the note.');$('taskRows').textContent='';rows.forEach(function(t){var label=document.createElement('label');label.className='row hint';label.style.padding='8px 0';var cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;var span=document.createElement('span');span.textContent=t.label;span.style.textDecoration=t.done?'line-through':'none';label.append(cb,span);$('taskRows').appendChild(label);cb.onchange=function(){noteFlush();var latest=taskLines().filter(function(x){return x.index===t.index;})[0];if(!latest)return;var lines=notes[curId].split('\n');lines[t.index]=latest.prefix+(cb.checked?'x':' ')+latest.suffix+latest.label;write(lines.join('\n'));};});}
+function write(text){if(!window.__vpNoteKey10490())return;var b=$('noteBox');b.value=text;b.dispatchEvent(new Event('input'));noteFlush();renderNotes();paint();}
+$('taskForm').onsubmit=function(e){e.preventDefault();var tk=window.__vpNoteKey10490();if(!tk)return;noteFlush();var text=$('taskInput').value.replace(/[\r\n]/g,' ').trim();if(!text)return;var old=notes[tk]||'',next=old+(old&&!old.endsWith('\n')?'\n':'')+'- [ ] '+text;if(next.length>600){window.toastFail9064(T('Task is too long for this note. Shorten it or make room first.'));return;}write(next);$('taskInput').value='';$('taskInput').focus();};
+$('taskReset').onclick=function(){var id=window.__vpNoteKey10490();if(!id)return;noteFlush();var old=notes[id]||'',next=old.replace(/^(\s*[-*]\s+\[)[xX](\])/gm,'$1 $2');write(next);toastUndo(T('Checklist reset'),function(){if(notes[id]!==next)return;notes[id]=old;notesSave();renderNotes();paint();});};
 var oldSave=notesSave;notesSave=function(){var result=oldSave();if(!busy){busy=true;paint();busy=false;}return result;};var oldRender=renderNotes;renderNotes=function(){oldRender();paint();};(window.__relang=window.__relang||[]).push(paint);paint();})();
 
 Object.assign(TR_MSG, {"Session run sheet": ["सत्र की समय सूची", "સત્રની સમય યાદી"], "Plan the whole queue or a saved playlist from a chosen start time. Nothing is queued or changed.": ["चुने हुए समय से पूरी कतार या सेव प्लेलिस्ट की योजना देखें. कुछ बदला नहीं जाता.", "પસંદ કરેલા સમયથી આખી કતાર કે સાચવેલી પ્લેલિસ્ટની યોજના જુઓ. કંઈ બદલાતું નથી."], "Session list": ["सत्र की सूची", "સત્રની યાદી"], "Start clock": ["शुरू होने का समय", "શરૂ થવાનો સમય"], "Unknown length": ["लंबाई पता नहीं", "લંબાઈ અજાણી"], "Start time unknown": ["शुरू होने का समय पता नहीं", "શરૂ થવાનો સમય અજાણ્યો"], "Copy run sheet": ["समय सूची कॉपी करें", "સમય યાદી કૉપી કરો"], "Save run sheet": ["समय सूची सेव करें", "સમય યાદી સાચવો"], "Times use known lengths at your current speed. After an unknown length, later start times are not estimated.": ["समय ज्ञात लंबाई और आपकी मौजूदा गति से बनता है. अज्ञात लंबाई के बाद शुरू होने के समय का अनुमान नहीं दिया जाता.", "સમય જાણીતી લંબાઈ અને હાલની સ્પીડથી બને છે. અજાણી લંબાઈ પછી શરૂઆતના સમયનો અંદાજ આપવામાં આવતો નથી."], "Run sheet copied": ["समय सूची कॉपी हुई", "સમય યાદી કૉપી થઈ"], "Nothing in this session yet.": ["इस सत्र में अभी कुछ नहीं.", "આ સત્રમાં હજી કંઈ નથી."], "day later": ["दिन बाद", "દિવસ પછી"]});
@@ -56576,7 +56613,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     row.appendChild(btn);
     function paint315d() { btn.textContent = T("\ud83d\udd16 Moment with the spoken line"); }
     btn.addEventListener("click", function () {
-      if (!curId) { toastFail9064(T("Load a video first, then save a moment.")); return; }
+      if (!curId) { toastFail9064(window.__vpNoVideo10490("Load a video first, then save a moment.")); return; }
       var ov = $("subOv314");
       var line = ov && !ov.hidden ? (ov.textContent || "").replace(/\s+/g, " ").trim() : "";
       if (!line) { window.toastFail9064(T("No subtitle line on screen - use Save this moment instead.")); return; }
