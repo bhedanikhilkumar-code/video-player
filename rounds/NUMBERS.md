@@ -105,3 +105,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11307 | w14-round-11307 | 2026-12-17 | Round 11307: the worker is not cached immutable - the year belongs to the hashed scripts |
 | 10910 | w15 | 2026-12-17 | Round 10910 (w15): typing in the library search froze the page for twenty seconds |
 | 11301 | w3-storage | 2026-12-17 | Round 11301: a refused import write for the ratings, the download history or the practice loops is named (row added late: its landing went through --prep and the commit carried no ledger row) |
+| 11294 | w6 | 2026-12-17 | Round 11294: a photo the browser cannot open says which format to pick |

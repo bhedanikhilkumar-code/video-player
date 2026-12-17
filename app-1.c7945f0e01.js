@@ -52737,7 +52737,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Delete the photo note": ["\u092b\u094b\u091f\u094b \u0928\u094b\u091f \u0939\u091f\u093e\u090f\u0902", "\u0aab\u0acb\u0a9f\u0acb \u0aa8\u0acb\u0a9f \u0a95\u0abe\u0aa2\u0acb"],
     "Photo note saved.": ["\u092b\u094b\u091f\u094b \u0928\u094b\u091f \u0938\u0947\u0935 \u0939\u0941\u0906.", "\u0aab\u0acb\u0a9f\u0acb \u0aa8\u0acb\u0a9f \u0ab8\u0abe\u0a9a\u0ab5\u0abe\u0aaf\u0acb."],
     "Photo note deleted.": ["\u092b\u094b\u091f\u094b \u0928\u094b\u091f \u0939\u091f\u093e\u092f\u093e \u0917\u092f\u093e.", "\u0aab\u0acb\u0a9f\u0acb \u0aa8\u0acb\u0a9f \u0a95\u0abe\u0aa2\u0ac0 \u0aa8\u0abe\u0a96\u0acd\u0aaf\u0acb."],
-    "Could not read that image.": ["\u0935\u0939 \u0924\u0938\u094d\u0935\u0940\u0930 \u0928\u0939\u0940\u0902 \u092a\u0922\u093c\u0940 \u091c\u093e \u0938\u0915\u0940.", "\u0aa4\u0ac7 \u0a9b\u0aac\u0ac0 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0a88 \u0aa8\u0ab9\u0ac0\u0a82."],
+    // Round 11294: the three branches that could not read a picked photo said only "Could not read that image." - true,
+    // and a dead end. A phone photo in a format this browser cannot open reaches the same branches as a damaged
+    // file, so the row now names the format as the thing it could not open and says what to pick instead.
+    "Could not read that image - this browser could not open that format. Pick a JPEG or PNG photo.": ["\u0935\u0939 \u0924\u0938\u094d\u0935\u0940\u0930 \u0928\u0939\u0940\u0902 \u092a\u0922\u093c\u0940 \u091c\u093e \u0938\u0915\u0940 - \u092f\u0939 \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0909\u0938 \u092b\u093c\u0949\u0930\u094d\u092e\u0948\u091f \u0915\u094b \u0928\u0939\u0940\u0902 \u0916\u094b\u0932 \u0938\u0915\u093e. JPEG \u092f\u093e PNG \u092b\u093c\u094b\u091f\u094b \u091a\u0941\u0928\u0947\u0902.", "\u0aa4\u0ac7 \u0a9b\u0aac\u0ac0 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0a88 \u0aa8\u0ab9\u0ac0\u0a82 - \u0a86 \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0 \u0aa4\u0ac7 \u0aab\u0ac9\u0ab0\u0acd\u0aae\u0ac7\u0a9f \u0a96\u0acb\u0ab2\u0ac0 \u0ab6\u0a95\u0acd\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82. JPEG \u0a95\u0ac7 PNG \u0aab\u0acb\u0a9f\u0acb \u0aaa\u0ab8\u0a82\u0aa6 \u0a95\u0ab0\u0acb."],
     "Could not save the photo note - this device is out of storage.": ["\u092b\u094b\u091f\u094b \u0928\u094b\u091f \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u094b \u0938\u0915\u093e - \u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u092e\u0947\u0902 \u0938\u094d\u091f\u094b\u0930\u0947\u091c \u092d\u0930 \u0917\u0908 \u0939\u0948.", "\u0aab\u0acb\u0a9f\u0acb \u0aa8\u0acb\u0a9f \u0ab8\u0abe\u0a9a\u0ab5\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0acb \u0aa8\u0aa5\u0ac0 - \u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8\u0aae\u0abe\u0a82 \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0ac7\u0a9c \u0aad\u0ab0\u0abe\u0a88 \u0a97\u0a88 \u0a9b\u0ac7."],
     "Load a video first - a photo note belongs to a video.": ["\u092a\u0939\u0932\u0947 \u0935\u0940\u0921\u093f\u092f\u094b \u0932\u094b\u0921 \u0915\u0930\u0947\u0902 - \u092b\u094b\u091f\u094b \u0928\u094b\u091f \u0915\u093f\u0938\u0940 \u0935\u0940\u0921\u093f\u092f\u094b \u0938\u0947 \u091c\u0941\u0921\u093c\u0924\u093e \u0939\u0948.", "\u0aaa\u0ab9\u0ac7\u0ab2\u0abe \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0ab2\u0acb\u0aa1 \u0a95\u0ab0\u0acb - \u0aab\u0acb\u0a9f\u0acb \u0aa8\u0acb\u0a9f \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0ab8\u0abe\u0aa5\u0ac7 \u0a9c\u0acb\u0aa1\u0abe\u0aaf \u0a9b\u0ac7."],
     "One photo per video, kept on this device - a textbook page, a whiteboard, a pose to copy.": ["\u0939\u0930 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u0947 \u0932\u093f\u090f \u090f\u0915 \u092b\u094b\u091f\u094b, \u0907\u0938\u0940 \u0921\u093f\u0935\u093e\u0907\u0938 \u092a\u0930 - \u0915\u093f\u0924\u093e\u092c \u0915\u093e \u092a\u0928\u094d\u0928\u093e, \u0935\u094d\u0939\u093e\u0907\u091f\u092c\u094b\u0930\u094d\u0921, \u092f\u093e \u0928\u0915\u0932 \u0915\u0947 \u0932\u093f\u090f \u0915\u094b\u0908 \u092e\u0941\u0926\u094d\u0930\u093e.", "\u0aa6\u0ab0\u0ac7\u0a95 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0aae\u0abe\u0a9f\u0ac7 \u0a8f\u0a95 \u0aab\u0acb\u0a9f\u0acb, \u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8 \u0aaa\u0ab0 - \u0aaa\u0ac1\u0ab8\u0acd\u0aa4\u0a95\u0aa8\u0ac1\u0a82 \u0aaa\u0abe\u0aa8\u0ac1\u0a82, \u0ab5\u0acd\u0ab9\u0abe\u0a87\u0a9f\u0aac\u0acb\u0ab0\u0acd\u0aa1, \u0a95\u0ac7 \u0aa8\u0a95\u0ab2 \u0aae\u0abe\u0a9f\u0ac7 \u0aaa\u0acb\u0a9d."],
@@ -52812,7 +52815,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     fileIn.addEventListener("change", function () {
       var f = this.files && this.files[0]; this.value = "";
       if (!f || !curId) return;
-      if (!/^image\//.test(f.type || "")) { window.toastFail9064(T("Could not read that image.")); return; }
+      if (!/^image\//.test(f.type || "")) { window.toastFail9064(T("Could not read that image - this browser could not open that format. Pick a JPEG or PNG photo.")); return; }
       var vid = curId, fr = new FileReader();
       fr.onload = function () {
         var img = new Image();
@@ -52836,12 +52839,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
               window.toastFail9064(T("Could not save the photo note - this device is out of storage."));
             }
             paint298p();
-          } catch (e) { window.toastFail9064(T("Could not read that image.")); }
+          } catch (e) { window.toastFail9064(T("Could not read that image - this browser could not open that format. Pick a JPEG or PNG photo.")); }
         };
-        img.onerror = function () { window.toastFail9064(T("Could not read that image.")); };
+        img.onerror = function () { window.toastFail9064(T("Could not read that image - this browser could not open that format. Pick a JPEG or PNG photo.")); };
         img.src = String(fr.result || "");
       };
-      fr.onerror = function () { window.toastFail9064(T("Could not read that image.")); };
+      fr.onerror = function () { window.toastFail9064(T("Could not read that image - this browser could not open that format. Pick a JPEG or PNG photo.")); };
       fr.readAsDataURL(f);
     });
     viewB.addEventListener("click", function () {
