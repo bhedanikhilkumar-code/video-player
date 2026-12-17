@@ -1831,6 +1831,18 @@ def load_stack(args):
     # because there the final content would land in the first commit. It lifts when every round that shares a file carries its
     # own prep: the prep produces that round's tree, the landing snapshots its bytes right after, and the commits are built
     # from the snapshots instead of from the disk. That is what makes a shared lane-note file stackable at all.
+    # Round 8960, from main through w9: a stack's rounds are cumulative - round two's prep applies to the tree round one left -
+    # so a prep that starts by resetting to main wipes the round before it. w9's preps reset, and it chose the single-landing
+    # path rather than rewrite them inside a window, which was right. This refuses the shape by name instead of letting the next
+    # lane discover it as a fix that vanished: the string is checked, not the tree, because the tree is what the prep is for.
+    for n, rnd in enumerate(rounds, 1):
+        cmd = (rnd.get('prep') or '')
+        if n > 1 and ('reset --hard' in cmd or 'reset -q --hard' in cmd or 'checkout -- .' in cmd):
+            stop(2, 'round %d of this stack has a prep that resets the tree (%s). Nothing was committed. A stack\'s rounds are '
+                    'cumulative: round %d\'s prep applies to the tree round %d left, so a prep that resets to main wipes the '
+                    'round before it and the stack lands one round and loses the other. Write the prep to apply its own change onto '
+                    'whatever tree it is given - no reset, no checkout - or land the rounds one at a time.'
+                 % (n, cmd.strip().splitlines()[0][:80], n, n - 1))
     seen = {}
     for n, rnd in enumerate(rounds, 1):
         for path in list(rnd['files']) + list(rnd.get('delete') or []):

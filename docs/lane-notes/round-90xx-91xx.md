@@ -3482,3 +3482,9 @@ empty list that looks like lost data.
 Worth recording for the next person: my first run of this probe used rows of 2, 5 and 10 minutes and `is:short` matched
 nothing, which looked like a defect for a minute - 2:00 is simply not a Short. The seed was the wrong instrument, not the
 app.
+
+**What a stack needs from a prep.** A stack's rounds are **cumulative**: round one's prep applies to the base, round two's prep
+applies to the tree round one left, and so on. A prep that starts by resetting to main wipes the round before it, and the stack then
+lands one round and silently loses the other. Write each prep to apply its own change onto whatever tree it is handed - no
+`git reset --hard`, no `git checkout -- .` - and the stack refuses a round-two prep that contains either, by name, rather than
+letting the loss be discovered later.
