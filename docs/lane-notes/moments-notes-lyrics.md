@@ -1774,3 +1774,24 @@ moved moments, the undo restores the ones still there, never resurrects the remo
 another tab. Try again." rather than "Moments back in place" - the latter is false about the set even when every time it could
 reach is back. The guard reads both cases: with an added moment the toast is "back in place" and the added moment is untouched,
 and with a removed moment the toast is the sentence and the removed moment stays gone.
+
+## Round 11329 - a refused shift says it could not save, and the moments stay where they were
+
+The save-path question this seam has asked since round 9815, put to the Shift all moments chips: does the card read what the
+store said?
+
+Measured with `vp-marks.v1` refusing every write: "Moments +5s" says "Moments moved 5s later", offers Undo, and the list shows
+0:10 - while the store still holds 0:05. The shift moved the moments in memory, called `marksSave()` without reading its
+answer, and told the person it worked. It is round 10413's shape on a path that was never asked.
+
+The fix reads the answer: on a refusal the times go back, the list repaints where they really are, the card says the app's own
+refusal sentence, and no Undo is offered for a move that did not happen.
+
+Red first: on the bundle without this round the guard fails at "the card says the save was refused", reading "Moments moved 5s
+later"; with the read it says the refusal, the store and the list both show 0:05, and there is no Undo.
+
+One assertion was dropped from this round's guard before it landed, and the reason belongs here. The first version also asserted
+that the list showed the moment where it still was after a refusal. Mutating the fix to revert the times without repainting the
+list still PASSED, because something else on the refusal path repaints the list - so that assertion could not fail. An assertion
+that cannot fail is worse than none: it makes the guard look stronger than it is. The guard's teeth here are the sentence and
+the store, and both go red when the refusal is ignored.
