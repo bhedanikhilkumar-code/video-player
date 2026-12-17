@@ -217,6 +217,14 @@
   // they cannot identify. When the box no longer shows the link the attempt is about, the line names its host.
   // While the box still shows it the line stays exactly as it was: naming it there would be repeating back
   // what is on screen two lines above.
+  // Round 9998 (w2): the two wake lines, in one place, so the lookup and the download say the same thing at the same
+  // moments. Six seconds is long enough that a warm server never shows it, and a minute is the promise the first line
+  // makes, so the second is what is true after that minute has passed. Returns one clear for both.
+  function armWakeLine(el) {
+    var w6 = setTimeout(function () { if (busy) el.innerHTML = '<span class="dl-spin"></span>' + T("Waking up the free server. This can take up to a minute, please wait."); }, 6000);
+    var w60 = setTimeout(function () { if (busy) el.innerHTML = '<span class="dl-spin"></span>' + T("Still waking the free server - this is taking longer than a minute."); }, 60000);
+    return function () { clearTimeout(w6); clearTimeout(w60); };
+  }
   function dlWakeMsg(el, isText, host7623) {
     var m = host7623
       ? T("Still waking the free server for {host} - trying again automatically...").replace("{host}", host7623)
@@ -251,14 +259,12 @@
     retryFn = function () { infoBtn.click(); };
     box.hidden = true; subsEl.innerHTML = "";
     setBusy(true, "Looking up formats...");
-    var wake = setTimeout(function () { if (busy) statusEl.innerHTML = '<span class="dl-spin"></span>' + T("Waking up the free server. This can take up to a minute, please wait."); }, 6000);
     // Round 9707 (w2): the six-second line promises "up to a minute" and never expires. The request is allowed ninety
     // seconds before it aborts, and the start is then retried up to three times, so between sixty seconds and the
     // first retry the card still told the person to wait for a minute that had already passed. Measured with a
     // request that never answers: at 7 s and again at 65 s the line read the same promise, and only the 90-second
     // abort changed it. The promise now expires at the minute it names, and what replaces it is true at that moment.
-    var wake60 = setTimeout(function () { if (busy) statusEl.innerHTML = '<span class="dl-spin"></span>' + T("Still waking the free server - this is taking longer than a minute."); }, 60000);
-    var clearWake = function () { clearTimeout(wake); clearTimeout(wake60); };
+    var clearWake = armWakeLine(statusEl);
     var wake7623 = function () {
       var cur = urlIn.value.trim(), same = (cur === u || "https://" + cur === u), host = "";
       if (!same) { try { host = new URL(u).hostname.replace(/^www\./i, ""); } catch (e) { host = ""; } }
@@ -303,8 +309,14 @@
     if (from !== null) body.from = from; if (to !== null) body.to = to;
     bar.hidden = false; fill.style.width = "3%";
     setBusy(true, kind === "mp3" ? "Making the MP3..." : kind === "audio" ? "Fetching the audio..." : "Downloading...");
-    runTask(body, function (p) { fill.style.width = Math.max(5, p) + "%"; statusEl.textContent = (kind === "mp3" ? T("Making the MP3... ") : kind === "audio" ? T("Fetching the audio... ") : T("Downloading... ")) + p + "%"; }, function () { dlWakeMsg(statusEl); })
-      .then(function (s) {
+    // Round 9998 (w2): this path set "Downloading..." and a 3% bar before the start request had been answered, and
+    // nothing changed that sentence until the task id came back. Measured with a start request that never answers: at
+    // 0 s, 7 s and 63 s the line still read "Downloading...". The lookup path has said what it is doing since its
+    // six-second line, and since Round 9707 that line expires; this path now arms the same two lines and clears them at
+    // the first real progress report, so the line names a download only once one exists.
+    var clearWake = armWakeLine(statusEl);
+    runTask(body, function (p) { clearWake(); fill.style.width = Math.max(5, p) + "%"; statusEl.textContent = (kind === "mp3" ? T("Making the MP3... ") : kind === "audio" ? T("Fetching the audio... ") : T("Downloading... ")) + p + "%"; }, function () { dlWakeMsg(statusEl); })
+      .then(function (s) { clearWake();
         fill.style.width = "100%"; setBusy(false, T("Done! Your download will start: ") + (s.name || "file"));
         histAdd({ url: info.url, title: info.title, kind: kind, t: Date.now() });
         // Round 920: the address carries the task's own id, so a second download of the same request was a
@@ -327,7 +339,7 @@
           localStorage.setItem("vp-dl-req.v1", JSON.stringify(rq920));
         } catch (e920) {}
         lastFile = API + s.file; $("dlPlayBtn").hidden = false; var a = document.createElement("a"); a.href = API + s.file; a.download = s.name || ""; document.body.appendChild(a); a.click(); a.remove();
-      }).catch(fail);
+      }).catch(function (e) { clearWake(); fail(e); });
   }
   // Round 922: a batch that was still waiting comes back once the page's own start-up has run, because the
   // queue it lives in is declared further down this block than this line.
