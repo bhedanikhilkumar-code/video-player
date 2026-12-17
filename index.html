@@ -5268,8 +5268,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     else if (e.key === "ArrowLeft") { vid.currentTime = Math.max(0, vid.currentTime - 5); e.preventDefault(); paint(); }
   });
   ["fullscreenchange", "webkitfullscreenchange"].forEach(function (e) { document.addEventListener(e, sync); });
+  // Round 9885 (lane 13): the surface asked whether the open file had a picture only when the full screen changed, so
+  // opening a video while it was up left it on - a song panel over a video, naming the video. Every event that can
+  // change which file is open now re-asks the question.
   ["play", "pause", "ended", "timeupdate", "loadedmetadata", "durationchange", "emptied"].forEach(function (e) {
-    vid.addEventListener(e, function () { if (box.classList.contains("on")) paint(); });
+    vid.addEventListener(e, function () { sync(); });
   });
   document.addEventListener("vp-local-playing", function () { if (box.classList.contains("on")) paint(); });
   window.__vpAudioFsSync = sync;
