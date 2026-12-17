@@ -1237,6 +1237,39 @@ def stop(code, msg, extra=None):
 
 
 
+def tree_hash(root):
+    """A hash of the working tree as the gate saw it: tracked changes against HEAD, plus every untracked file's bytes.
+
+    Round 8994, from main through the call budget: a landing that does not fit one call is run as two - the gate in the
+    first, the commit and merge in the second - and the thing that makes the split honest is that the second call proves
+    it is committing the tree the first one gated. It computes this hash itself from the tree it is about to commit and
+    compares it to the hash the gate wrote; the hash is never taken from the caller, because a caller that passes the
+    hash of a different tree would pass the check the hash exists to make.
+    """
+    h = hashlib.sha256()
+    diff = subprocess.run(['git', 'diff', 'HEAD'], cwd=root, capture_output=True)
+    h.update(diff.stdout)
+    st = subprocess.run(['git', 'status', '--porcelain', '-z'], cwd=root, capture_output=True)
+    for entry in sorted(st.stdout.split(b'\x00')):
+        if not entry.startswith(b'?? '):
+            continue
+        rel = entry[3:].decode('utf8', 'replace')
+        h.update(rel.encode('utf8'))
+        try:
+            with open(os.path.join(root, rel), 'rb') as fh:
+                h.update(hashlib.sha256(fh.read()).digest())
+        except OSError:
+            h.update(b'missing')
+    return h.hexdigest()
+
+
+def gate_report_sentence(report_path, digest):
+    """What the first half of a split landing prints, so the second half knows what to carry."""
+    return ('land: --gate-only, so nothing was committed. The gate passed this tree and wrote %s: base, tree hash %s, '
+            'and the arguments it saw. Finish it with --from-gate %s, which recomputes the hash from the tree it is about '
+            'to commit and refuses if it is not this one.' % (report_path, digest[:12], report_path))
+
+
 def stale_base(root, base, git=None):
     """(upstream sha, commits ahead) when origin/main is not the base, or None.
 
@@ -2057,6 +2090,10 @@ def main():
                     help='run the gate page-load guard even when no boot file changed; the offline shell lives behind '
                          'this flag, so a service-worker-only round needs it')
     ap.add_argument('--gate-only', action='store_true', help='run the gate with the flags this landing would use, then stop')
+    ap.add_argument('--gate-report', help='with --gate-only: write the verdict, the base and the tree hash here, so a '
+                                        'second call can finish the landing without gating the tree twice')
+    ap.add_argument('--from-gate', help='finish a landing whose gate already passed: read the report, recompute the tree '
+                                       'hash from this tree, and refuse if it is not the tree the gate saw')
     args = ap.parse_args()
 
     # Round 8544, and round 8545 for the resumed half: one place that keeps a lane's tooling current, rather than sixteen
@@ -2130,6 +2167,31 @@ def main():
     stale = stale_base(root, args.base)
     if stale:
         stop(2, stale_base_sentence(args.base, stale[0], stale[1]))
+
+    if args.from_gate:
+        # Round 8994: the second half of a split landing. The hash is recomputed from this tree, never taken from the
+        # caller - a caller that passed the hash of a different tree would pass the check the hash exists to make.
+        try:
+            with open(args.from_gate, encoding='utf8') as fh:
+                rep = json.load(fh)
+        except (OSError, ValueError) as e:
+            stop(2, 'the --from-gate report %r could not be read (%s), so nothing was committed' % (args.from_gate, e))
+        if rep.get('base') != args.base:
+            stop(2, 'the gate passed a tree against %s and this call names %s as its base, so the two are not the same '
+                    'landing. Nothing was committed.' % (str(rep.get('base'))[:8], args.base[:8]))
+        for key in ('files', 'delete', 'patch', 'test'):
+            if sorted(rep.get(key) or []) != sorted(getattr(args, key) or []):
+                stop(2, 'the gate saw a different --%s than this call names, so it gated a different round. Nothing was '
+                        'committed.' % key)
+        now = tree_hash(root)
+        if now != rep.get('tree_hash'):
+            stop(2, 'the tree changed since the gate passed: the gate saw %s and this tree is %s, so the bytes the gate '
+                    'approved are not the bytes that would be committed. Nothing was committed. Re-run the gate on this '
+                    'tree.' % (str(rep.get('tree_hash'))[:12], now[:12]))
+        gate = rep.get('gate') or ''
+        gate_seconds = 0.0
+        print('land: --from-gate - the gate passed this tree at %s and the hash matches, so the gate is not run again'
+              % str(rep.get('tree_hash'))[:12])
 
     # Patch values go onto the gate's command line, so a value that starts with '-' is a flag in disguise. Refuse it
     # here rather than letting a landing smuggle --with-load (or anything else) past the gate's own rules.
@@ -2353,7 +2415,8 @@ def main():
         print('land: could not read the landing lock, so the gate is not capped and the wait takes what is left')
     else:
         print('land: the landing lock is free, so the gate may use this whole %d s call - there is no wait to protect' % CALL_BUDGET)
-    gate, gate_seconds = gate_tree(root, args.base, flags, args.patch, env, 'the prepared tree', ref=args.base, timeout=share)
+    if not args.from_gate:
+        gate, gate_seconds = gate_tree(root, args.base, flags, args.patch, env, 'the prepared tree', ref=args.base, timeout=share)
     # Round 8584: the gate has just measured itself, so say what the rest of this round needs while there is still time to act on it.
     need = wall_needed(gate_seconds, bool(held))
     if need > CALL_BUDGET:
@@ -2367,7 +2430,16 @@ def main():
         for l in gate.splitlines():
             if l.startswith('prepush-check: OK') or 'page load' in l or 'offline shell' in l:
                 print('  ' + l)
-        print('land: --gate-only, so nothing was committed')
+        if args.gate_report:
+            digest = tree_hash(root)
+            with open(args.gate_report, 'w', encoding='utf8') as fh:
+                json.dump({'base': args.base, 'tree_hash': digest, 'gate': gate,
+                           'files': args.files, 'delete': args.delete, 'patch': args.patch, 'test': args.test,
+                           'message_file': args.message_file, 'title_file': args.title_file, 'body_file': args.body_file,
+                           'branch': args.branch}, fh)
+            print(gate_report_sentence(args.gate_report, digest))
+        else:
+            print('land: --gate-only, so nothing was committed')
         return
 
     # 1a. The node guards that name a file this landing touches. The gate runs ci-static, not the round tests, so a
