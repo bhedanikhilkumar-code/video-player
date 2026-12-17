@@ -14796,6 +14796,13 @@
   // objects - so the first pick after the panel opened was pruned away by the very next repaint, and every pick after it
   // survived only because the objects had settled. Measured: the first click on the pick chip OR the row's open chip left
   // the count at "Tap videos to pick them."; the second click worked. Ids are stable across a render; objects are not.
+  // Round 11250 (worker 19): the Pick many chips asked whether a queue row was picked with qPicked.indexOf(it), an
+  // identity test, and qPicked holds the row objects the list was decorated with - so once lib.queue was rebuilt (a merge
+  // in saveLib replaces every row object) the test found nothing, the chip did its work on no rows, and it still said
+  // "Moved to the top of the queue." over an unchanged queue. Measured on main: picked ["ccccccccccc"], lib.queue holding
+  // the same id, lib.queue.indexOf(picked) === -1, and Move to top changing neither the store nor the page. Every chip on
+  // that bar now asks by id, which is what qPickHas has always done: Keep only picked, Play next, Move to end, Remove,
+  // Copy picked and Move to top all shared the test.
   function qPickHas(item) { for (var k = 0; k < qPicked.length; k++) { if (qPicked[k] && item && qPicked[k].id === item.id) return k; } return -1; }
   function qPickPrune() { qPicked = qPicked.filter(function (it) { return it && lib.queue.some(function (x) { return x && x.id === it.id; }); }); }
   function qPickToggle(item) {
@@ -14908,13 +14915,13 @@
   if ($("qPickCopyBtn")) $("qPickCopyBtn").addEventListener("click", function () {
     qPickPrune();
     if (!qPickNeed()) return;
-    var pickedInOrder = lib.queue.filter(function (it) { return qPicked.indexOf(it) >= 0; });
+    var pickedInOrder = lib.queue.filter(function (it) { return qPickHas(it) >= 0; });
     copyLibList(pickedInOrder, "Pick some videos first.", "Picked videos copied", $("qPickCopyBtn"));
   });
   // Round 168: invert only the temporary picks, never the queue or current video.
   if ($("qPickInvertBtn")) $("qPickInvertBtn").addEventListener("click", function () {
     qPickPrune();
-    qPicked = lib.queue.filter(function (it) { return qPicked.indexOf(it) < 0; });
+    qPicked = lib.queue.filter(function (it) { return qPickHas(it) < 0; });
     renderLib();
   });
   if ($("qPickDoneBtn")) $("qPickDoneBtn").addEventListener("click", function () { prefs.qPick = false; qPicked = []; savePrefs(); renderLib(); });
@@ -14932,8 +14939,8 @@
     // remembered one. Track the pointer's row and re-aim it after the move, like the
     // round 292 Remove/Keep fixes do.
     var afterRow = (qPos < 0 && sa >= 0 && sa < lib.queue.length) ? lib.queue[sa] : null;
-    var sel = lib.queue.filter(function (it) { return qPicked.indexOf(it) >= 0; });
-    lib.queue = lib.queue.filter(function (it) { return qPicked.indexOf(it) < 0; });
+    var sel = lib.queue.filter(function (it) { return qPickHas(it) >= 0; });
+    lib.queue = lib.queue.filter(function (it) { return qPickHas(it) < 0; });
     lib.queue = sel.concat(lib.queue);
     qPos = cur ? lib.queue.indexOf(cur) : -1;
     if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
@@ -14949,8 +14956,8 @@
     var snapQ = lib.queue.slice(), snapP = qPos, snapSel = qPicked.slice(), sa = qAfter;
     var cur = qPos >= 0 ? lib.queue[qPos] : null;
     var afterRow = (qPos < 0 && sa >= 0 && sa < lib.queue.length) ? lib.queue[sa] : null;
-    var sel = lib.queue.filter(function (it) { return qPicked.indexOf(it) >= 0; });
-    lib.queue = lib.queue.filter(function (it) { return qPicked.indexOf(it) < 0; }).concat(sel);
+    var sel = lib.queue.filter(function (it) { return qPickHas(it) >= 0; });
+    lib.queue = lib.queue.filter(function (it) { return qPickHas(it) < 0; }).concat(sel);
     qPos = cur ? lib.queue.indexOf(cur) : -1;
     if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
     qPicked = []; resetShuffle(); var okLib7437_8 = saveLib(); renderLib();
@@ -14974,15 +14981,15 @@
     if (!qPickNeed()) return;
     var snapQ = lib.queue.slice(), snapP = qPos, snapSel = qPicked.slice(), sa = qAfter;
     var cur = qPos >= 0 ? lib.queue[qPos] : null;
-    var sel = lib.queue.filter(function (it) { return qPicked.indexOf(it) >= 0; });
+    var sel = lib.queue.filter(function (it) { return qPickHas(it) >= 0; });
     // Round 3274 fix: with the playing row removed (qAfter remembering the row that
     // took its place), the picked videos landed at the very top and the pointer never
     // moved - Next played the row the stale pointer landed on, not the picked videos.
     // They now land at the qAfter spot and become what Next plays, like the single
     // Play next (round 297) and Queue as next (round 3273).
     var goneBeforeAfter = 0;
-    if (!cur && sa >= 0) lib.queue.forEach(function (it, i) { if (i < sa && qPicked.indexOf(it) >= 0) goneBeforeAfter++; });
-    lib.queue = lib.queue.filter(function (it) { return qPicked.indexOf(it) < 0; });
+    if (!cur && sa >= 0) lib.queue.forEach(function (it, i) { if (i < sa && qPickHas(it) >= 0) goneBeforeAfter++; });
+    lib.queue = lib.queue.filter(function (it) { return qPickHas(it) < 0; });
     var at = cur ? lib.queue.indexOf(cur) + 1 : (sa >= 0 ? Math.min(sa - goneBeforeAfter, lib.queue.length) : 0);
     Array.prototype.splice.apply(lib.queue, [at, 0].concat(sel));
     qPos = cur ? lib.queue.indexOf(cur) : -1;
@@ -15034,7 +15041,7 @@
     qPickPrune();
     if (!qPickNeed()) return;
     var addedIds = [];
-    lib.queue.filter(function (it) { return qPicked.indexOf(it) >= 0; }).reverse().forEach(function (it) {
+    lib.queue.filter(function (it) { return qPickHas(it) >= 0; }).reverse().forEach(function (it) {
       if (findIn(lib.favs, it.id) >= 0) return;
       var itF7407 = { id: it.id, title: it.title || titleFor(it.id) };
       if (it.pin === true) itF7407.pin = true;
@@ -15063,7 +15070,7 @@
   if ($("qPickPlBtn")) $("qPickPlBtn").addEventListener("click", function () {
     qPickPrune();
     if (!qPickNeed()) return;
-    plRowOpen({ multi: lib.queue.filter(function (it) { return qPicked.indexOf(it) >= 0; }) }, $("qPickPlBtn"));
+    plRowOpen({ multi: lib.queue.filter(function (it) { return qPickHas(it) >= 0; }) }, $("qPickPlBtn"));
   });
   if ($("qPickRemoveBtn")) $("qPickRemoveBtn").addEventListener("click", function () {
     if (!qPickNeed()) return;
@@ -15077,8 +15084,8 @@
     var snapQ = lib.queue.slice(), snapP = qPos, snapSel = qPicked.slice(), sa = qAfter;
     var cur = qPos >= 0 ? lib.queue[qPos] : null;
     var goneBeforeCur = 0, goneBeforeAfter = 0;
-    lib.queue.forEach(function (it, i) { if (qPicked.indexOf(it) >= 0) { if (i < snapP) goneBeforeCur++; if (i < sa) goneBeforeAfter++; } });
-    lib.queue = lib.queue.filter(function (it) { return qPicked.indexOf(it) < 0; });
+    lib.queue.forEach(function (it, i) { if (qPickHas(it) >= 0) { if (i < snapP) goneBeforeCur++; if (i < sa) goneBeforeAfter++; } });
+    lib.queue = lib.queue.filter(function (it) { return qPickHas(it) < 0; });
     qPos = cur ? lib.queue.indexOf(cur) : -1;
     if (qPos < 0) qAfter = cur ? Math.max(0, snapP - goneBeforeCur) : Math.max(-1, sa - goneBeforeAfter);
     qPicked = []; resetShuffle(); var okLib7435_2 = saveLib(); renderLib();
@@ -15106,8 +15113,8 @@
     var snapQ = lib.queue.slice(), snapP = qPos, snapSel = qPicked.slice(), sa = qAfter;
     var cur = qPos >= 0 ? lib.queue[qPos] : null;
     var goneBeforeAfter = 0;
-    if (sa >= 0) lib.queue.forEach(function (it, i) { if (i < sa && qPicked.indexOf(it) < 0 && it !== cur) goneBeforeAfter++; });
-    lib.queue = lib.queue.filter(function (it) { return qPicked.indexOf(it) >= 0 || it === cur; });
+    if (sa >= 0) lib.queue.forEach(function (it, i) { if (i < sa && qPickHas(it) < 0 && it !== cur) goneBeforeAfter++; });
+    lib.queue = lib.queue.filter(function (it) { return qPickHas(it) >= 0 || it === cur; });
     qPos = cur ? lib.queue.indexOf(cur) : -1;
     if (qPos < 0 && sa >= 0) qAfter = Math.max(0, sa - goneBeforeAfter);
     qPicked = []; resetShuffle(); var okLib7437_9 = saveLib(); renderLib();
