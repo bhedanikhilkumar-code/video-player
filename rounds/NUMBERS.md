@@ -736,3 +736,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10285 | w5 | 2026-12-18 | Round 10285 (w5): round 10277's guard says which round it is |
 | 11019 | round11019-every-import-write-reads-the-setter | 2026-12-18 | A pin: every import write reads what the setter said |
 | 10730 | w12 | 2026-12-18 | Round 10730 (w12): the countdown pill warms in the last minute, and only then |
+| 10286 | w5/10286-empty-lists | 2026-12-18 | Round 10286 (w5, empty states): every empty list says why it is empty |

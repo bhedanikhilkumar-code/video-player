@@ -3781,3 +3781,28 @@ Fixed by writing 10277 into the header, and by teaching that prep to substitute 
 **The check that would have caught it.** The round's own test asserts on behaviour, and the header is a comment, so nothing
 in the guard reads it. A prep that writes a test file can assert the placeholder is gone before it prints the plan: the
 prep here refuses if the header does not change, which is what the next one of these will do.
+
+## Round 10286 (w5, empty states): every empty list says why it is empty
+
+A list that draws nothing and says nothing reads as a list that failed to load. Each card in this app has its own empty
+sentence, and a card with nothing to show should show exactly one of them rather than an empty box.
+
+Measured (390x844, English, an empty store written straight into `vp-library.v1`, the library panel opened with
+`window.vpExpandSection` because it is collapsed at boot and this harness has no network):
+
+| list | rows | sentence |
+| --- | --- | --- |
+| `#queueList` | 0 | "Queue is empty. Add links with Add to queue." |
+| `#favList` | 0 | "No favourites yet. Load a video and tap Add to favourites." |
+| `#laterList` | 0 | "Nothing saved for later yet. Load a video and tap Watch later." |
+| `#histList` | 0 | "Videos you play will show up here." |
+| `#plList` | 0 | "No saved playlists yet. Fill the queue, type a name above and tap Save..." |
+
+And the two shelves that have nothing to show are not drawn at all: `#archList388` and `#continueList` are both hidden
+rather than standing there empty.
+
+No defect found. The guard asserts, for each of the five lists, that the list is shown, that it holds no rows, that it
+shows exactly one non-stub sentence, and that the two empty shelves stay hidden - so a card that went blank would fail it
+rather than passing as "nothing to see".
+
+The guard is `tests/round@N@-every-empty-list-says-why.browser.cjs`.
