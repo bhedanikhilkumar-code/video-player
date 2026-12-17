@@ -3488,3 +3488,21 @@ applies to the tree round one left, and so on. A prep that starts by resetting t
 lands one round and silently loses the other. Write each prep to apply its own change onto whatever tree it is handed - no
 `git reset --hard`, no `git checkout -- .` - and the stack refuses a round-two prep that contains either, by name, rather than
 letting the loss be discovered later.
+
+## Round 10272 (w5, pointer rest): every queue chip a pointer can reach answers it
+
+The queue's chips lift on hover - `translateY(-2px)` and a deeper shadow - which is the only feedback a mouse gets before it
+commits to a press. Measured (390x844, library open, three rows seeded), and each reading taken only where
+`elementFromPoint` at the control's centre returned the control itself:
+
+| control | size | on hover |
+| --- | --- | --- |
+| `#sortLenQueueBtn` | 112x44 | translateY(-2px), shadow deepens |
+| `#qPickBtn` | 130x44 | translateY(-2px), shadow deepens |
+| row `Remove` chip | 70x44 | translateY(-2px), shadow deepens |
+
+No defect found. The precondition is the point of this round: three earlier probes in this lane measured empty space and
+reported it as a missing hover state, once because the library section was collapsed (its content laid out but clipped, so
+the chips sat at document y 28210 in a 11358px document) and once because a sticky `featBand` covered the chip's centre at
+that scroll offset. The test opens the library the way a person does, lands each control in the middle of the viewport, and
+refuses to speak about a control it could not touch.
