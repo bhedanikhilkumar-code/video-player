@@ -889,6 +889,10 @@ GUARD_SAMPLE = int(os.environ.get('VP_GUARD_SAMPLE', '24'))
 # sha1 sample empty. 8998 changed a test file whose name carries "round", and every guard in the tree is a round
 # test, so 1,677 guards ran where 24 were meant to and the landing looked slow instead of looking disengaged.
 CONVENTION_WORDS = frozenset({'round', 'test', 'tests', 'browser', 'node', 'the', 'and'})
+# Round 11108, from main: this set was the four web extensions, so a landing that changed scripts/land.py selected no
+# guards at all - 11104's own landing printed "0 guard(s) name a file this landing touches" and every guard that asserts
+# the desk's behaviour was invisible to the desk's own changes. That is how the log-line guards rotted.
+GUARDED_EXTENSIONS = ('.html', '.js', '.cjs', '.mjs', '.py')
 
 
 def names_the_file(guard_rel, touched):
@@ -977,6 +981,18 @@ def changed_seed(root, files):
     return digest.hexdigest()
 
 
+def skipped_sentence(rel, took):
+    """What a landing says about a guard it killed at its budget (round 11108, from main).
+
+    A guard that ran over is a hole, not a pass, and "skipped" reads as neither. The landing that landed 8998 reported
+    23 passed and one skipped, and the one was tests/round684-shape.test.cjs killed at its 30 s budget - the same shape
+    as the dist race, a budget set for an unloaded box. It says what did not run, why, and what to change.
+    """
+    return ('land: DID NOT RUN %s - killed at its %.1f s budget, so this check did not run on this landing. That is a hole '
+            'and not a pass: raise the GUARD-BUDGET line in the guard, or run it alone, before reading this landing as '
+            'having run it' % (rel, took))
+
+
 def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, report=None):
     """The node guards that name a file this landing touches, run inside a time budget.
 
@@ -994,7 +1010,7 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
 
     Returns (ran, skipped, failed).
     """
-    touched = {os.path.basename(f) for f in files if f.endswith(('.html', '.js', '.cjs', '.mjs'))}
+    touched = {os.path.basename(f) for f in files if f.endswith(GUARDED_EXTENSIONS)}
     ran, skipped, failed = [], [], []
     candidates = []
     for path in sorted(glob.glob(os.path.join(root, 'tests', '*.test.cjs'))):
@@ -2488,7 +2504,7 @@ def main():
         sample = {}
         ran, skipped, failed = guards_naming(root, list(args.files) + list(args.delete), env=env, report=sample)
         flaky = sample.get('flaky') or []
-        print('land: %d guard(s) name a file this landing touches - %d passed, %d over the 5 s budget, %d failed%s'
+        print('land: %d guard(s) name a file this landing touches - %d passed, %d did not run, %d failed%s'
               % (len(ran) + len(skipped) + len(failed), len(ran), len(skipped), len(failed),
                  (', %d passed only when re-run alone' % len(flaky)) if flaky else ''))
         said = sample_sentence(sample)
@@ -2497,7 +2513,7 @@ def main():
         for rel, took in skipped:
             # Round 8533: a skip is a hole, and a hole has to be visible - the name and the time it ran, so a lane sees
             # exactly which check did not run on its own landing rather than a count it has to go and look up.
-            print('land: SKIPPED %s - killed at %.1f s, so this check did not run on this landing' % (rel, took))
+            print(skipped_sentence(rel, took))
         # Round 8512: a guard this landing EDITS has to pass - that is the case the check exists for, and it blocks.
         # A guard that merely NAMES a touched file and was already red on the base is a different thing: it is rot
         # somewhere else, and blocking every landing in the tree on it is how a good check gets switched off. Those are
