@@ -60797,7 +60797,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Back in Watch later": ["बाद में देखें में वापस", "પછી જુઓ માં પાછું"],
     "Watch later row brought back": ["बाद में देखें की पंक्ति वापस आई", "પછી જુઓ ની પંક્તિ પાછી આવી"],
     "Remove from the archive for good": ["संग्रह से हमेशा के लिए हटाएं", "સંગ્રહમાંથી કાયમ માટે કાઢો"],
-    "Removed from the archive.": ["संग्रह से हटाया गया.", "સંગ્રહમાંથી કાઢી નાખ્યું."],
+    "Could not remove it - the browser refused the save, so it is still in the archive.": ["\u0939\u091f\u093e \u0928\u0939\u0940\u0902 \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0928\u0947 \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u094b\u0928\u0947 \u0926\u0940, \u0907\u0938\u0932\u093f\u090f \u092f\u0939 \u0905\u092d\u0940 \u092d\u0940 \u0938\u0902\u0917\u094d\u0930\u0939 \u092e\u0947\u0902 \u0939\u0948.", "\u0a95\u0abe\u0aa2\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0\u0ac7 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ab5\u0abe \u0aa8\u0aa5\u0ac0, \u0a8f\u0aa4\u0ab2\u0ac7 \u0aa4\u0ac7 \u0ab9\u0a9c\u0ac0 \u0aaa\u0aa3 \u0ab8\u0a82\u0a97\u0acd\u0ab0\u0ab9\u0aae\u0abe\u0a82 \u0a9b\u0ac7."],
+   "Removed from the archive.": ["संग्रह से हटाया गया.", "સંગ્રહમાંથી કાઢી નાખ્યું."],
     "The archive is full at 200 videos. Remove one first.": ["संग्रह 200 वीडियो पर भरा है. पहले एक हटाएँ.", "સંગ્રહ 200 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb પર ભરાઈ ગયો છે. પહેલા એક કાઢો."],
     "The archive holds 200 videos at most, so {n} parked rows were left out.": ["संग्रह में अधिकतम 200 वीडियो रहते हैं, इसलिए {n} पार्क की गई पंक्तियाँ छोड़ दी गईं.", "સંગ્રહમાં વધુમાં વધુ 200 વિડિયો રહે છે, તેથી {n} પાર્ક કરેલી પંક્તિઓ છોડી દેવાઈ."],
     "The archive holds 200 videos at most, so one parked row was left out.": ["संग्रह में अधिकतम 200 वीडियो रहते हैं, इसलिए एक पार्क की गई पंक्ति छोड़ दी गई.", "સંગ્રહમાં વધુમાં વધુ 200 વિડિયો રહે છે, તેથી એક પાર્ક કરેલી પંક્તિ છોડી દેવાઈ."],
@@ -60836,7 +60837,20 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (okLib7443_3 !== false && okArch7449a !== false) toast(T("Back in Watch later"));
     }, null, [{ label: "🗑", aria: function () { return T("Remove from the archive for good"); }, cls: "", fn: function (item) {
       var i = archIdx388(item.id); if (i < 0) return;
-      var it = archData388.splice(i, 1)[0]; var okArch7449b = saveArch388(); renderArch388(); paintArch388();
+      var it = archData388.splice(i, 1)[0]; var okArch7449b = saveArch388();
+      /* Round 11255: the row left the shelf in memory and the write was allowed to fail under it. The shelf and its chip
+         then showed one parked video fewer while the store still held both, and the next archive save persisted the
+         in-memory copy - so a video the person was told could not be removed was destroyed for good by the next archive
+         action. A refused write puts the row back where it was and says the removal did not happen. */
+      if (okArch7449b === false) {
+        archData388.splice(Math.min(i, archData388.length), 0, it);
+        renderArch388(); paintArch388();
+        /* the store's own refusal sentence is raised 900 ms after the failed write, so this one is raised after it: the
+           specific sentence has to be the last thing on screen, not the one it replaced. */
+        setTimeout(function () { try { window.toastFail9064(T("Could not remove it - the browser refused the save, so it is still in the archive.")); } catch (eR11255) {} }, 1000);
+        return;
+      }
+      renderArch388(); paintArch388();
       if (okArch7449b !== false) toastUndo(T("Removed from the archive."), function () { archData388.splice(Math.min(i, archData388.length), 0, it); saveArch388(); renderArch388(); paintArch388(); }, T("Archive entry restored"));
     } }, plRowAction(), favRowAction(), queueRowAction()], undefined, undefined, false);
   }

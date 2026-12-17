@@ -67,3 +67,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11232 | w9 | 2026-12-17 | Round 11232 (playlists lane): one press, one answer, is counted now instead of hunted |
 | 11233 | w9 | 2026-12-17 | Round 11233 (playlists lane): Remove watched answers once, on the toast that carries its Undo |
 | 11252 | w9 | 2026-12-17 | Round 11252 (playlists lane): Shuffle order and Update answer once, on the toast |
+| 11255 | w3-storage | 2026-12-17 | Round 11255: a refused remove keeps the parked video on the shelf |
