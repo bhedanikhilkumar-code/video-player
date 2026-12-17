@@ -3163,6 +3163,17 @@ html body #loadBtn { background-color: #347f6e; }
    already 126 to 264px wide, so height was the only missing dimension; min-height leaves every width alone. */
 label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-height: 44px; }
 </style>
+<style id="round8601-chip-fields">
+/* Round 8601 (worker 4): the 390 tap-floor census left one family under the floor, and it was not the family the count named.
+   The 24x24 checkboxes sit inside 44px label rows that are their own control (round 9120), so nothing was missing there.
+   What is actually short is five form fields that wear the chip class - the media-shelf name and link boxes, the sheet's
+   start date and its source select, and the HD date box - measured at 390 as 40 and 40.8 tall while the chip buttons beside
+   them are 44 and 48. The cause is the input/select floor rule, whose `input:not(...),select{min-height:40px}` carries six
+   :not() levels and outranks `.chip`'s 46px, so a field wearing the chip class still bottoms out at 40. A text field's tap
+   target is the field itself, so there is no label row to make up the difference. Raised to 44 by id, the same way round 3382
+   raised the clip fields. Widths, padding and font size are untouched, and the five ids are the ones the bundle creates. */
+#mediaShelfName346,#mediaShelfUrl346,#sheetStart,#hdIn,#sheetSource{min-height:44px}
+</style>
 <style id="w4-narrow-head">
 /* Round 8507 (worker 4): 400% zoom on a 390 px phone leaves a 98 CSS px viewport. Round 8497 kept every control inside
    it - measured, true - and the header still looked broken to a person: the wordmark wrapped to one character per line
