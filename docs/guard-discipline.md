@@ -538,6 +538,12 @@ plus `window.vpConfirm = () => Promise.resolve(true)` set before the interaction
 empty measurement it reported that night came from not having it - so when a file import reports nothing, the first question is whether
 the harness reached the reader at all, not whether the app had anything to show.
 
+And the same for a refused write: filling the device cannot refuse a rewrite that needs no new room. A sort, a reorder or an in-place
+flag writes the same number of bytes the store already held, so a fill down to a one-byte probe that throws still lets it through - a
+refusal that only needs the old room is injected on the key itself (`Storage.prototype.setItem` throwing for that key, the exception
+the save path catches), with the real setItem restored for the happy path. Filling to full is the right instrument only for writes that
+grow.
+
 ## The canonical invocation, in the order the gates fire
 
 Five refusals reached one lane one at a time on 2026-12-17 - files, prep, tree at base, test among files, base hashes - and each cost a
