@@ -865,3 +865,25 @@ whether they say it where the person is looking.
 Not measured this round, named rather than implied: photo notes and voice notes (both need media the harness cannot
 produce without a file input path I have not driven), tags, practice loops per video, playlist rows, and the library store
 itself. Each is a writer in this lane and each gets the same three questions in the rounds that follow.
+
+## Round 10067 - a refused tag keeps the typed tag and says why
+
+The save-path seam's three questions, asked of the tag writer with `vp-tags.v1` refusing every write. Heard it: only
+through the app-wide sentence, never at the card's own line. Kept the text: no - the box was cleared, so the typed tag was
+gone. Claimed success: not in words, but the card said "No tags yet." straight after a refused add, which reads as the empty
+reason rather than the refusal.
+
+Both questions failed together, and the fix is the pair: a refused add leaves the typed tag in the box and says why in the
+card's own line, in the app's one refusal sentence ("Could not save: browser storage is full or blocked. Your latest
+changes may be lost - export a backup."). A tag the device took still clears the box and still says "Tagged: {tag} -
+{title}". The card's other two write paths already read their own write - rename (round 9333) and delete (round 9331) both
+keep the old state and claim nothing when the store refused - so the add path was the one place in that card that did not
+ask the store what happened.
+
+Test: `tests/round10067-a-refused-tag-keeps-the-typed-tag-and-says-why.browser.cjs` loads a queue row so the tag card has
+a video, adds a tag with the store working (it lands, the box clears, "Tagged: guitar" is said), then adds one with
+`vp-tags.v1` refusing: the tag stays in the box, the card says the refusal, and nothing claims the tag was added. Red on
+the base at "the refused tag stays in the box" with an empty box and no message; green with the branch; the branch mutated
+to keep the box but say nothing goes red at "the card says why at its own line", so the two halves of the guard fail
+separately. Bundle restored byte-identically (sha256
+5f0859190aeaf9b6a9b93e57bcaa29e86a3a75e457df0d44ab9fa030bf774566). No new sentences.

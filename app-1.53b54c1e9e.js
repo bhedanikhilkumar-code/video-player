@@ -36932,10 +36932,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if(gone9331)toastUndo(T('Tag deleted:')+' '+name,function(){Object.keys(tags).forEach(function(k){delete tags[k];});Object.keys(snap).forEach(function(k){tags[k]=snap[k];});save();paint();},T('Tags restored'));});}
   $('tgAdd').addEventListener('click',function(){var id=$('tgVid').value,t=norm($('tgIn').value);if(!id){say(T('Pick a video first.'));return;}if(!t){say(T('Type a tag first.'));$('tgIn').focus();return;}
     var a=tags[id]||[];if(a.indexOf(t)>=0){say(T('Already has that tag.'));return;}if(a.length>=8){say(T('That video already has 8 tags.'));return;}if(!counts()[t]&&Object.keys(counts()).length>=40){say(T('You already use 40 different tags. Delete one first.'));return;}
-    a.push(t);tags[id]=a;save();$('tgIn').value='';sel=t;paint();
+    a.push(t);tags[id]=a;save();
     // Round 9324: the sentence says the tag is on the video only when the save left it there. A refused write puts
     // this store back to what the device holds, so the tag is gone from memory and the card shows it gone.
-    if((tags[id]||[]).indexOf(t)>=0)say(T('Tagged:')+' '+t+' - '+titleOf(id));});
+    // Round 10067: the box was cleared and the card said nothing on a refusal, so the typed tag was gone and the only
+    // word was the app-wide toast - the save-path seam's keep-the-text and hear-it questions failing together. A refused
+    // add now leaves the tag in the box and says why in the card's own line, in the app's one refusal sentence.
+    if((tags[id]||[]).indexOf(t)>=0){$('tgIn').value='';sel=t;paint();say(T('Tagged:')+' '+t+' - '+titleOf(id));}
+    else{paint();$('tgIn').value=t;say(T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.'));}});
   $('tgIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('tgAdd').click();}});
   card.addEventListener('toggle',function(){if(card.open)paint();});
   window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Tag from Recently watched","#tagsCard");},8120);});
