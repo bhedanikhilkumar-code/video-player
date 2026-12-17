@@ -36,9 +36,11 @@ require('./round538-harness.cjs')(async ({ p, c, boot, errors }) => {
     document.getElementById('linkInput').value = 'https://youtu.be/' + a + ' https://youtu.be/' + b;
     document.getElementById('queueBtn').click();
   }, [A, B]);
+  // the paste plays the first row on its own; clicking the row's container afterwards is NOT the way to start a
+  // queued video (measured 2026-12-17: it leaves the page's own Next a no-op), so the row's own open button is used
   await p.waitForTimeout(800);
   await p.evaluate(() => {
-    const row = document.querySelector('#queueList button, #queueList a');
+    const row = document.querySelector('#queueList li .lib-open');
     if (row) row.click();
   });
   await p.waitForTimeout(3500);
