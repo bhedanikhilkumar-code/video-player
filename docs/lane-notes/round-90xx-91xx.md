@@ -3388,3 +3388,10 @@ source says rather than what a run does: the byte-identical refusal, and that th
 That limit is worth more on the page than another green check, because a lane reading a green suite should know which
 of its checks are reading code and which are running it. The refusal itself is proved by the clean-tree landing the
 next section records the procedure for.
+
+## What a shared-file proof has to read back (round 8943)
+
+A stack that claims two rounds share one file is proved by reading the FIRST commit back, not by the landing printing two
+shas: `git show <round-one>:<path>` must carry round one's section and must not carry round two's. Both commits
+verified and every test green is exactly what the silent failure looked like on 8939/8940, so the proof is the blob
+and nothing else.
