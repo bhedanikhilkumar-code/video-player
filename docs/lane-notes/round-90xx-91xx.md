@@ -3290,3 +3290,22 @@ Measured (390x844), three titled rows, English then Hindi:
 
 The test fails on the tree before this round at `the count is a status region: null`, and would fail at the first-pick
 assertion and the 44px assertion behind it.
+
+## Round 10263 (w5, queue progress component): the count is announced when it changes
+
+Round 10260 made the bar a button whose accessible name carries the count ("Find the playing video in the queue (0 / 3)").
+That helps when someone reaches the bar, and it does nothing when the number changes: a button's name is not announced just
+because it changed, so the queue advancing - the one moment the count matters - was silent to a screen-reader user.
+
+A quiet status region inside the bar carries the same count now: `#qProgSr`, `sr-only`, `role="status"`, `aria-live="polite"`,
+`aria-atomic="true"`, written from the same `txt` that paints the visible count.
+
+Measured (390x844), three titled rows then one removed:
+
+| step | region | visible |
+| --- | --- | --- |
+| three rows | "0 / 3", 1px wide | "0 / 3" |
+| one removed | "0 / 2" | "0 / 2" |
+
+The region is 1px wide, so nothing new appears on screen, and the test asserts it matches the visible count at both steps
+so the two cannot drift apart.
