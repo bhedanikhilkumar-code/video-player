@@ -62371,6 +62371,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var css=document.createElement('style');css.textContent='#offlineShelf432{padding:16px;border:1px solid var(--hairline);border-radius:22px;background:var(--card);margin:14px 0;color:var(--ink);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}#offlineShelf432 .hint{color:var(--ink2);opacity:1}#offlineShelf432 .offline-row432,#offlineShelf432 .offline-panel435{padding:12px;margin:8px 0;border:1px solid var(--hairline);border-radius:16px;background:var(--soft);overflow-wrap:anywhere}#offlineShelf432 .offline-row432 strong,#offlineShelf432 .offline-panel435 strong{display:block;margin-bottom:6px}#offlineShelf432 .row{flex-wrap:wrap;gap:8px}#offlineShelf432 .chip{white-space:normal;overflow-wrap:anywhere;max-width:100%}#offlineShelf432 [hidden]{display:none!important}html.high-contrast #offlineShelf432,html.low-fx #offlineShelf432,html.calm-motion #offlineShelf432{backdrop-filter:none;-webkit-backdrop-filter:none}';document.head.appendChild(css);
     var session435=[],rows=[],busy=false,dbp=null,statusKey='',statusArgs=null,statusExtra='',revision=0;
     var input=$("offlineFiles432"),pick=$("offlinePick432"),list=$("offlineRows432");
+    // Round 11221: one chip clears the rows whose bytes are already gone, instead of one confirm per row. The words are
+    // the app's own: the health line's "missing or incomplete", Remove offline copy's verb, Saving offline copies' plural.
+    Object.assign(TR_MSG, {"Remove the broken copies": ["अधूरी कॉपियाँ हटाएँ", "અધૂરી નકલો દૂર કરો"], "Broken copies removed.": ["अधूरी कॉपियाँ हटा दी.", "અધૂરી નકલો દૂર કરી."]});
+    var brokenBtn10511=document.createElement('button');brokenBtn10511.type='button';brokenBtn10511.className='chip';brokenBtn10511.id='offlineClearBroken10511';brokenBtn10511.hidden=true;card.appendChild(brokenBtn10511);
     // Round 435: a deliberate ordered session, assembled from existing device-owned copies.
     // The draft is tab-only. Every blob is checked before the local queue is changed.
     var sessionCard=document.createElement('section');sessionCard.id='offlineSession435';sessionCard.className='offline-panel435';
@@ -62658,6 +62662,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       card.querySelector('summary').textContent=T("Offline file shelf");card.querySelector('.offline-intro432').textContent=T("Only files you choose from this device are copied here. Nothing is uploaded and no YouTube video is downloaded. Up to 20 files, 100 MB each and 250 MB total.");card.querySelector('.offline-warning432').textContent=T("Keep the originals. Clearing site data or browser cleanup can remove these copies. Video and audio files are not included in JSON backups.");
       paintBundle437();
       pick.textContent=T("Save device files offline");input.setAttribute('aria-label',T("Save device files offline"));pick.disabled=busy||!window.indexedDB;
+      var broken10511=rows.filter(function(x){return !x.usable437;});brokenBtn10511.textContent=T("Remove the broken copies")+(broken10511.length?" ("+broken10511.length+")":"");brokenBtn10511.hidden=!broken10511.length;brokenBtn10511.disabled=busy;
       $("offlineCount432").textContent=rows.length?(function(){var ok10510=rows.filter(function(x){return x.usable437;}),by10510=ok10510.reduce(function(n,x){return n+x.size;},0);return T("Offline files: {n} · {size} of 250 MB").replace('{n}',ok10510.length).replace('{size}',(typeof window.__vpSize9485==="function")?window.__vpSize9485(by10510):((by10510/1048576).toFixed(1)+" MB"));})():T("No offline files yet. Choose files you own from this device.");
       // Round 8129 (w2): removing copies was one at a time, each behind its own confirm, so a shelf at
       // its own limit of 20 files took twenty confirms to empty. One button, one confirm, and the
@@ -62683,6 +62688,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var health=document.createElement('p');health.className='hint offline-health437';health.hidden=!!row.usable437;health.textContent=T('Saved copy is missing or incomplete. Re-save the original file to repair it.');actions.append(open,download,del);article.append(name,size,health,label,actions);list.appendChild(article);
       });paintStatus();paintSession435();paintSaved435();
     }
+    brokenBtn10511.addEventListener('click',async function(){
+      if(busy)return;var gone=rows.filter(function(x){return !x.usable437;}).map(function(x){return x.id;});if(!gone.length)return;
+      busy=true;paint();
+      try{for(var i10511=0;i10511<gone.length;i10511++)await remove(gone[i10511]);session435=session435.filter(function(x){return gone.indexOf(x.id)<0;});status("Broken copies removed.");await refresh();}
+      catch(e10511){status("The offline copy could not be removed. Try again; nothing was reported as deleted.");}
+      finally{busy=false;paint();}
+    });
     pick.addEventListener('click',function(){if(!busy)input.click();});
     input.addEventListener('change',async function(){if(busy)return;var chosen=Array.from(input.files||[]);input.value='';if(!chosen.length)return;busy=true;status("Saving offline copies...");paint();var counts={saved:0,same:0,failed:Math.max(0,chosen.length-20)};
       for(var i=0;i<Math.min(chosen.length,20);i++){try{counts[await save(chosen[i])]++;}catch(e){counts.failed++;}}
