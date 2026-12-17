@@ -17484,6 +17484,9 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         var snapPS = pl.items.slice(), dir = sortPlaysDesc323 ? -1 : 1;
         played.sort(function (a, b) { var pa = (stats.videos[a.id] && stats.videos[a.id].plays) || 0, pb = (stats.videos[b.id] && stats.videos[b.id].plays) || 0; return dir * (pa - pb); });
         pl.items = played.concat(fresh); var okPl9824 = savePlaylists(); renderPlaylists();
+        /* Round 10088: a refused write left the new order in memory, so the card's cover mosaic showed an order the
+           store did not hold and a reload put the old one back. The snapshot the Undo uses puts the order back exactly. */
+        if (okPl9824 === false) { pl.items = snapPS; renderPlaylists(); plSay(T("Could not save. Device storage may be full.")); return; }
         if (okPl9824 !== false) toastUndo(dir === -1 ? T("Playlist sorted: most played first") : T("Playlist sorted: least played first"), function () { pl.items = vpOrderedUndo9911(snapPS, pl.name); savePlaylists(); renderPlaylists(); }, T("Playlist restored"));
         sortPlaysDesc323 = !sortPlaysDesc323;
       });

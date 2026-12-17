@@ -843,6 +843,21 @@ the next thing to solve.
 Test: `tests/round10086-a-refused-sort-leaves-the-order-as-it-was.browser.cjs`, red first on the cover mosaic, the reload
 control, and the mutation that drops the take-back going red on the same assertion.
 
+## Round 10088 - mutate shape, site 4: Sort by most played, and the stats seed
+
+The chip beside By length, same shape: it rewrites pl.items from `snapPS`, saves, and only speaks when the write lands, so a
+refusal left the card's cover mosaic showing an order the store did not hold. Now the snapshot goes back, the card repaints
+and the refusal is named; with room again the most played video comes first and the store holds it.
+
+The seed was the work round 10086 could not finish. The app ignores a `vp-stats.v1` whose `total` is not a number - the
+reader is `sIn && typeof sIn.total === "number" && sIn.videos` - so a store holding only `videos` reads as no stats at all
+and the chip answers "Play some videos in this playlist first". Seeding `{ total, plays, videos: { id: { plays } } }` is
+what makes it work; that is the app's own shape, not a hand-built one.
+
+Test: `tests/round10088-a-refused-play-count-sort-leaves-the-order.browser.cjs`, refusal injected on the playlists key
+(round 10087's rule: a sort needs no new room), red first on the cover mosaic, the reload control, and the mutation that
+drops the take-back going red on the same assertion.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
