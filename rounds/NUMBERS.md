@@ -745,3 +745,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10732 | w12 | 2026-12-18 | Round 10732 (w12): a paused video is not active watching |
 | 11343 | w4 | 2026-12-18 | Round 11343 (w4): the Pages poll backs off and the lock beats less often |
 | 11344 | w4 | 2026-12-18 | Round 11344 (w4): a landing that lost the lock stops before the commit |
+| 11324 | w15 | 2026-12-18 | Round 11324 (w15): the sentence that says the search is capped was in the page and hidden |
