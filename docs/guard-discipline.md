@@ -723,3 +723,40 @@ The "Welcome to Video Player!" card is shown on first load behind a dimming veil
 dismissing it measures the veil: every theme comes back the same dark colour, programmatic clicks on the header's theme button do
 nothing, and a focus ring that is drawn and visible reads as missing. Dismiss it with its own `Skip` button first, then check the
 thing you meant to measure actually changed state before trusting any per-state row.
+
+## The wall is arithmetic, and the round that dies after the merge is the expensive one
+
+A bundle round of the shape this repo produces needs about 120 s: the prepared-tree gate 21 s, 24 guards about 30 s, the re-applied
+gate another 21 s, and the rest is the smoke load, the test file, the commit, the pull request and the merge. A lane's shell allowed
+105 s, so w2 lost three attempts to the wall and finished the fourth after raising its own wrapper to 118 s. `scripts/land.py` now
+carries `REQUIRED_WALL = 120` and prints one line when the call's budget is under it, naming what gets dropped when the call dies
+after the merge: the branch deletion and the cleanup, because those run last.
+
+**Two things follow from a killed call.** A merged branch left on origin is a real leftover - the merge is in, the branch ref is not,
+and nothing in the round notices - so a resume step that finds the branch named on a merged landing and deletes it is what makes that
+tail recoverable without a person. And before re-running anything, prove the state first: `git cat-file -t <sha>`, then
+`git merge-base --is-ancestor <sha> origin/main`. A killed landing is not an unlanded one.
+
+**The module must be handed to land.py.** `--patch` is what carries it. A module regenerated after a base move but never passed reads
+as no declaration at all, and the refusal is the base-hash one - which looks like a bad patch rather than a missing argument.
+
+**When the base moves under a prepared tree, re-apply onto the live file.** A whole-file backup of `index.html` taken before the move
+carries the old bundle name, and the gate then refuses it with a bundle check that is not about your change: the page names
+`app-1.394ccd1ea7.js` while the tree holds `app-1.6726e29604.js`. Re-apply your block onto the base's own `index.html` and regenerate
+the module against the new base, rather than restoring the backup.
+
+## A rule that looks like a floor can outrank the one you set
+
+`.chip` declares `min-height: 46px`, and five form fields wearing that class measured 40 at 390. The winner was an app-wide
+`input:not([type=checkbox]):not([type=radio])...select{min-height:40px}`: six `:not()` levels count as six class-level selectors,
+which outranks `.chip`'s one, so every text field, date box and select bottomed out at 40 whatever class it carried. The fix is by id -
+`#mediaShelfName346,#mediaShelfUrl346,#sheetStart,#hdIn,#sheetSource{min-height:44px}` - the shape round 3382 used for the clip
+fields, and it leaves the global floor alone. When a class rule loses, dump the cascade and name the winner before adding a class.
+
+## Two openers, not one: a card inside a section
+
+The 390 tap-floor census counted 23 checkboxes at 24x24 and could not tap a single one. Opening every collapsible section through the
+app's own `vpExpandSection` was not enough: `rcAttach261` lives in `<details id="recallCard261">` inside `section#study261`, and a
+details element hides its body whatever its ancestors do. Both have to open - the section through the app's expander, the card
+through its own summary - and then a tap 36 px into the row, clear of the 24x24 box, flips it. A probe that reports "element is not
+visible" for a control it has just counted has found an unopened ancestor, not a missing control.
