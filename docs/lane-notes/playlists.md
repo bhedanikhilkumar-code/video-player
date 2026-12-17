@@ -1361,6 +1361,11 @@ then renumbered has left a second, wrong number in every commit message that men
 
 ## Traps for the next person
 
+- One press, one answer, is counted now, not hunted: `tests/round11232-one-press-one-answer-on-the-playlist-card.cjs`
+  scans the bundle for a `plSay` whose handler also raises a toast and refuses a site it has not seen. Its first
+  number is 22 sites, 19 real doubles and 3 branch pairs (a refusal on the card line, a success toast with the Undo,
+  only one of which runs). Fixing a handler makes its entry stale and the guard red until the entry is deleted, so a
+  fix and the smaller number land together. Quote the number going down; do not re-derive it by eye.
 - A selection is a playlist, not a position. `plPick` restored the chosen playlist by index, so another tab saving a
   playlist moved the choice without a word - round 10179 measured "hindi" chosen and the select saying "news" after the
   other tab saved. Options carry `data-pl-name` and the selection is restored by name; do the same for any new control
