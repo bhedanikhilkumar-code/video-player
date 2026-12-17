@@ -933,7 +933,15 @@ body:has(#vpBootWarn325) #lp360{display:none}
   .note { background: rgba(250,243,232,.55); border: 1px solid rgba(255,255,255,.4); }
   :root[data-theme="dark"] .note { background: rgba(43,38,32,.5); border-color: rgba(255,255,255,.07); }
   .resume[hidden] { display: none; }
-  #dl, #lp, #help, #library, #about { content-visibility: auto; contain-intrinsic-size: auto 480px; }
+  /* Round 8984: one placeholder of 480 px served five sections of very different size. Measured at 390 and 1280
+     wide, rendered heights were #dl 492/405 (close enough), #help 90/98 and #about 150/158 (five and three times
+     smaller than the placeholder), and #lp 12,785/5,774 and #library 16,825/17,343 - three hundred times larger, where
+     a fixed placeholder cannot be right and skipping the section buys nothing but a jump. So the two that are large
+     and variable are not skipped at all, and the small ones declare what they measure. */
+  #dl { content-visibility: auto; contain-intrinsic-size: auto 480px; }
+  #help { content-visibility: auto; contain-intrinsic-size: auto 96px; }
+  #about { content-visibility: auto; contain-intrinsic-size: auto 154px; }
+  #lp, #library { content-visibility: visible; }
 </style>
 <style>
   /* Liquid glass header + menu (iOS style): translucent, edge light, specular sheen */
@@ -11309,7 +11317,10 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
    reachable; the engine now skips layout and paint for the ones off screen. The intrinsic size is the
    height these rows actually take (150-177 px across the lists), and "auto" replaces it with the real
    height as each row is first rendered, so the scrollbar settles rather than lying. */
-.lib-list>li{content-visibility:auto;contain-intrinsic-size:auto 160px}
+/* Round 8984: a list row measures 73 px at 390 wide and 94 px from 700 up; the placeholder said 160, so every row
+   pulled the list up by ~87 px as it rendered - the card's mistake, smaller numbers, nine rows. */
+.lib-list>li{content-visibility:auto;contain-intrinsic-size:auto 73px}
+@media (min-width:700px){.lib-list>li{contain-intrinsic-size:auto 94px}}
 .vmem-note[hidden]{display:none}
 </style>
 <style id="r209-linkdrop">
