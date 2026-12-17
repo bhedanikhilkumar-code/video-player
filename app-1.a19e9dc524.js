@@ -619,6 +619,7 @@
    "Backup saved": ["बैकअप सेव हुआ", "બેકઅપ સેવ થયું"],
    " queued, ": [" कतार में, ", " કતારમાં, "],
    "Nothing new was added to your lists - this library already held every row in that file.": ["आपकी सूचियों में कुछ नया नहीं जुड़ा - इस लाइब्रेरी के पास पहले से ही उस फ़ाइल की हर पंक्ति थी.", "તમારી યાદીઓમાં કંઈ નવું ઉમેરાયું નહીં - આ લાઇબ્રેરી પાસે પહેલેથી જ એ ફાઇલની દરેક પંક્તિ હતી."],
+   "Nothing new was added to your lists - the rows it carried did not fit.": ["आपकी सूचियों में कुछ नया नहीं जुड़ा - फ़ाइल में जो पंक्तियाँ थीं वे जगह न होने से नहीं जुड़ीं.", "તમારી યાદીઓમાં કંઈ નવું ઉમેરાયું નહીં - ફાઇલમાં જે પંક્તિઓ હતી તે જગ્યા ન હોવાથી ઉમેરાઈ નહીં."],
    "Nothing new to import - use a backup file made by this app.": ["इम्पोर्ट के लिए कुछ नया नहीं - इसी ऐप की बनाई बैकअप फ़ाइल इस्तेमाल करें.", "ઇમ્પોર્ટ કરવા કંઈ નવું નથી - આ જ એપની બનાવેલી બેકઅપ ફાઇલ વાપરો."],
    "Imported ": ["इम्पोर्ट किए ", "ઇમ્પોર્ટ થયા "],
    "No backup yet.": ["अभी कोई बैकअप नहीं.", "હજી કોઈ બેકઅપ નહીં."],
@@ -19247,7 +19248,13 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
             });
           }
         }
-        var baseLine10112 = null; if (!qn && !fn && !pn && !ln && !mn && !nn && !nl && !nSyn && !cn && !csn && !cqn && !cvn && !rtn && !dn && !hn && !sn && !gotSettings) { baseLine10112 = T("Nothing new to import - use a backup file made by this app."); libBackupMsg.textContent = baseLine10112 + (capN ? " " + T("Not added because the queue is full at {n}: ").replace("{n}", 50) + capN + "." : "") + (binDrop7332 ? " " + T("Not added because the recently removed list is full at {n}: ").replace("{n}", 20) + binDrop7332 + "." : ""); return; }
+        /* Round 10113 (found by w11): this exit returned before the shared cap block, and it read only the queue and
+           recently-removed counters - so a file whose rows were all refused for a full list said "Nothing new to import
+           - use a backup file made by this app.": false twice, since the file is one of this app's own backups and it
+           did carry rows that were refused. It now says what happened, and falls through to the one block that names
+           every list and its cap instead of carrying a second copy of two of them. */
+        var refused10113 = capN + binDrop7332 + hcapN3319 + pcapN3320 + ncapN3323 + ccapN3324 + lcapN3325 + mcapN3325 + pnLoopsDrop3327;
+        var baseLine10112 = null; if (!qn && !fn && !pn && !ln && !mn && !nn && !nl && !nSyn && !cn && !csn && !cqn && !cvn && !rtn && !dn && !hn && !sn && !gotSettings) { baseLine10112 = refused10113 ? T("Nothing new was added to your lists - the rows it carried did not fit.") : T("Nothing new to import - use a backup file made by this app."); libBackupMsg.textContent = baseLine10112; }
         // Round 7424: the import counted and announced queue, favourites and playlists even when
         // the device refused to store them. Round 3314 routed every one-word setting through a
         // writer that reports a failed write, but the lists themselves were still written by bare
@@ -19260,7 +19267,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         if (!impLibOk7424 || !impPlOk7424) { libBackupMsg.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); return; }
         bkMark();
         if (typeof window.__vpImportSnap === "function") window.__vpImportSnap(impSnap);
-        baseLine10112 = T("Imported ") + qn + T(" queued, ") + fn + " " + (fn === 1 ? T("favourite") : T("favourites")) + T(" and ") + pn + " " + (pn === 1 ? T("playlist") : T("playlists")) + "."; libBackupMsg.textContent = baseLine10112;
+        if (baseLine10112 === null) baseLine10112 = T("Imported ") + qn + T(" queued, ") + fn + " " + (fn === 1 ? T("favourite") : T("favourites")) + T(" and ") + pn + " " + (pn === 1 ? T("playlist") : T("playlists")) + "."; libBackupMsg.textContent = baseLine10112;
         // Round 8228: one sentence for one rule - a list holds 50 rows - now including the videos a playlist
         // had to leave behind, so the number a person reads covers every list the import trimmed.
         var capAll8228 = capN + plItemDrop8228;
