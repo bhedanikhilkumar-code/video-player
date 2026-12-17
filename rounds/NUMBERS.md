@@ -723,3 +723,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11318 | ? | 2026-12-18 | Round 11318: the undo family in this lane, closed by count |
 | 11317 | ? | 2026-12-18 | Round 11317: four readers over the moments store agree in both directions |
 | 11331 | w17 | 2026-12-18 | Round 11331 (w17): round8476's probe passes --no-prep and reaches its warning |
+| 10728 | w12 | 2026-12-18 | Round 10728 (w12): a rest with nothing playing still counts down |
+| 10283 | w5, single-switch | 2026-12-18 | Round 10283 (w5, single-switch): every chip the keyboard reaches shows a ring |
