@@ -742,6 +742,12 @@ state first: `git cat-file -t <sha>`, then `git merge-base --is-ancestor <sha> o
 **The module must be handed to land.py.** `--patch` is what carries it. A module regenerated after a base move but never passed reads
 as no declaration at all, and the refusal is the base-hash one - which looks like a bad patch rather than a missing argument.
 
+**A test written, green and left untracked is a round without a test.** 8603 changed `release_lock` and landed with only its other
+test: the release test was written, passed in the run, and never reached `--files`, so main carried the change and none of its proof,
+and the next round had to carry it alone. `git status --short` shows the file a lane means to add and the file it forgot with the same
+`??`, so the check that works is reading the list back against the files the round actually wrote - not trusting either the memory of
+writing it or the fact that it went green.
+
 **When the base moves under a prepared tree, re-apply onto the live file.** A whole-file backup of `index.html` taken before the move
 carries the old bundle name, and the gate then refuses it with a bundle check that is not about your change: the page names
 `app-1.394ccd1ea7.js` while the tree holds `app-1.6726e29604.js`. Re-apply your block onto the base's own `index.html` and regenerate
