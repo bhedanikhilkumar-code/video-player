@@ -777,3 +777,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11337 | moments-notes-lyrics | 2026-12-18 | Round 11337: emptying a note by hand says the note was cleared, not that it was saved |
 | 11508 | w4 | 2026-12-18 | Round 11508 (w4): the early lock is given back on every exit |
 | 9888 | 13 | 2026-12-18 | Round 9888 (lane 13): the song surface slider is named in the chosen language |
+| 11522 | w4 | 2026-12-18 | Round 11522 (w4): the real entry path releases the lock |
