@@ -1243,3 +1243,24 @@ calls the hook, the module exposes it, the interval is still there - and it fail
 second without it, green with it). The guard that measures what a person sees is written and measured already: the play
 button readable 600 ms after an open, shorter than the interval, so only the open path can have painted it; red on the base
 bundle, green with the call. It lands next.
+
+## Round 10402 - the browser guard for the open paint, and the pair is whole
+
+Round 10401 landed the fix with a source-shape guard and named this guard as the one that follows. It measures what a person
+sees rather than what the source says: a memo is recorded, the page is reloaded, the video is opened, and the play button is
+read 600 ms later - shorter than the 2500 ms interval, so only the open path can have painted the row. With the open-path
+call it reads "▶ Play the voice note (2s)"; without it, a hidden button and no memo on the row.
+
+The guard is a regression witness now that the fix is on main, so its red is shown the same way the fix's was: by removing the
+open-path call from the bundle and watching it fail at "the play button is shown as soon as the video opens, not 2.5 s later",
+then restoring the bundle byte-identically (app-1.9fe67f4555.js, sha256
+d6441276b9ecfa0a11f924d7c6f1593ec70ab3763c53f60166c81d01b0173c8b). That is the mutation this guard exists to keep failing.
+
+The first version of this guard passed with the call removed, which is the round's own lesson. A 600 ms read is shorter than
+the 2500 ms interval on average, not always: the interval's phase is set at script init and the open lands wherever it lands,
+so once the net happened to fire inside the window and painted the row itself. A guard whose red depends on where a timer is
+in its cycle proves nothing on the runs where it is green. The page now silences that one interval for the test, so the read
+measures the open paint alone - and with the call removed the guard fails every time, not most of the time.
+
+With this landed the pair is whole: the source shape says where the paint is called from, and this says what the row reads on
+a page that has just come back.
