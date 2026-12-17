@@ -1134,3 +1134,37 @@ round: an empty shelf after a reload, and a cap that never fired. Both times the
 This is the sixth probe fault of the night and the first that was a fixture convention rather than a measurement - which makes it the
 cheapest one to avoid: when a probe seeds data, it seeds it the way the app would, and checks the app kept it before measuring anything
 about it.
+
+## Reaching a card that needs a real device file: set the files inside the page
+
+Two mechanisms that look like they should work and do not:
+
+- **Stubbing the queue API does not enable the card's build button.** The card decides from the state its own handler left behind.
+- **Playwright's `setInputFiles` on the hidden input leaves the queue empty.** The change handler never runs the way the page runs
+  it, so the app sees no file.
+
+What works is to set the input's `files` inside the page and dispatch the event the page listens for:
+
+```js
+await page.evaluate(async (b64) => {
+  const input = document.getElementById('<the input>');
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const file = new File([bytes], 'clip.webm', { type: 'video/webm' });
+  const dt = new DataTransfer();
+  dt.items.add(file);
+  input.files = dt.files;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}, BASE64_CLIP);
+```
+
+**The clip has to be really decodable** - a couple of kilobytes of a real WebM is enough - because the app refuses one the browser
+cannot decode, and a rejected clip looks exactly like a broken card. w17 and w9 each lost a run to this in one night.
+
+## Count what the page loads, not what the working tree holds
+
+A census that walks the working tree over-counts. w17's mixed-direction inventory read 31 sites on a tree holding bundle files that
+`index.html` does not name - leftovers from earlier relinks in the same clone - and the clean number was 16.
+
+The rule sits next to the page-source one: a census reads the page the app loads (`tests/page-source.cjs` assembles it), and a count
+taken from `app-*.js` files on disk is a count of the clone, not of the app. If a number moves between two lanes, the first question is
+which tree it walked.
