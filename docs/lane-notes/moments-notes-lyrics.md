@@ -1305,3 +1305,23 @@ paint the open itself causes, which is the same defect and does not depend on a 
 
 With this landed the pair is whole for the photo-note row: the source shape says where the paint is called from, and this says
 what the row reads when a video opens on a page that has just come back.
+
+## Round 10405 - the tags card and the voice-note library card do not lag the video, because neither is about the video
+
+The two surfaces the lane had left in the same family as the voice-note and photo-note rows, measured rather than assumed.
+Both were checked for the defect those rows had - a card painted at build time, repainted only by an interval, so it describes
+the previous video for a moment after an open - and neither has it, for the same reason: neither card is about the video in
+front of the person.
+
+The tags card is organised by tag, not by video. Its chips are every tag with a count, its list is the videos that carry the
+selected tag, and the video it is adding a tag to comes from its own `Video to tag` select, which lists the queue. Measured on
+a page with two videos and one tag on each: the select reads the first queue video before anything is opened and does not move
+when a video opens, and the list stays empty until a tag is chosen - there is no per-video state here to lag. The card's
+question is "what else carries this word", which is the same on any video.
+
+The voice-note library card lists every video that has a memo on this device, newest first, and is painted when the page loads
+and again after any save, replace or delete (`window.__vpVnoteLibPaint380`, called from the save path). Its content does not
+depend on which video is open, so an open cannot leave it describing the wrong one.
+
+So the family is closed at four surfaces: two rows that were about the open video and lagged it (voice notes, 10401/10402;
+photo notes, 10403/10404), and two cards that are about the whole device and cannot (tags, voice-note library, measured here).
