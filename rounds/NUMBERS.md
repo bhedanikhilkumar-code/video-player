@@ -758,3 +758,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11500 | w3-storage | 2026-12-18 | Round 11500: a pin that keeps the three storage surfaces honest about a device they cannot read |
 | 11350 | w4 | 2026-12-18 | Round 11350 (w4): the search answers from an index built once per store version |
 | 11356 | w16 | 2026-12-18 | Round 11356: a guard that no live region is written while it is hidden |
+| 11339 | w17 | 2026-12-18 | Round 11339 (w17): both notes-import sentences read their write |
