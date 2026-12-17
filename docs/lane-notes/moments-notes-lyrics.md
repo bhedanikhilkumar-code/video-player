@@ -698,3 +698,29 @@ the bundle was restored byte-identically (sha256 b69859fb31454361a9e7dc03cf56e90
 Translation rows read 11805 with no mixed script.
 
 This commit also carries round 10058's note, the measurement of the library panel's own cap surfaces.
+
+## Round 10060 - a breakdown that lists ten names says so
+
+The stats lists and the tag breakdown, measured rather than read (named as unmeasured in rounds 10058 and 10059). Store
+seeded through its own shape - fifteen videos, each with its own channel in vp-chanmap.v1 and its own tag in vp-tags.v1,
+watch time on every one - then the card read with both breakdowns open.
+
+What was already true: the watch insights list says "Top 5 of 15 videos. The spreadsheet has all of them." It names its cut
+and says where the rest are. That surface needed nothing.
+
+What was false: the channel breakdown drew ten rows and the tag breakdown drew ten rows, each followed only by the shares
+note. Fifteen channels and fifteen tags read as the whole story with five of each missing, and the only way to know was to
+count the rows and compare with the numbers the shares imply. Same defect as 10055 and 10057, on the card this time.
+
+Fixed in both, in the words the stats list already uses: "Top 10 of {n} channels." and "Top 10 of {n} tags.", Hindi and
+Gujarati built from the row that already says "{n} में से टॉप 5 वीडियो" / "{n} માંથી ટોપ 5 વીડિયો". The line sits after
+the rows and before the shares note, so the note about the column stays last. A breakdown of four names says nothing.
+
+Test: `tests/round10060-a-breakdown-that-lists-ten-says-so.browser.cjs` seeds four videos with four channels and four tags
+and asserts both lists draw every name and neither mentions a cut, then fifteen and asserts ten rows each and "Top 10 of 15
+channels." / "Top 10 of 15 tags.". Red on the base at the channel case; green with the lines; both guards mutated to false
+(`all.length > 10`, `rows.length > 10` -> `false`) go red again, and the bundle was restored byte-identically (sha256
+3e6e513502c7573b291d984372882864b79769aa701a20a51d2d3381a738b3fb). Translation rows read 11808 with no mixed script.
+
+Not fixed, named: the saved text file's Channel breakdown and Tag breakdown sections (round 3453) write the same ten rows
+and carry no cut line either. That is a different surface from the card and this round did not touch it.
