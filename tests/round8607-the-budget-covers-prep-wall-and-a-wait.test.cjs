@@ -11,7 +11,7 @@ sys.path.insert(0, 'scripts')
 import importlib.util
 spec = importlib.util.spec_from_file_location('land', 'scripts/land.py')
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-out = {'prep': m.PREP_FLOOR, 'wall': m.REQUIRED_WALL, 'wait': m.LOCK_WAIT_TYPICAL, 'bundle': m.BUNDLE_PREP}
+out = {'prep': m.PREP_FLOOR, 'wall': m.REQUIRED_WALL, 'wait': m.LOCK_WAIT_TYPICAL, 'bundle': m.BUNDLE_PREP, 'high': m.BUNDLE_PREP_HIGH, 'low': m.BUNDLE_PREP_LOW, 'contended': m.BUNDLE_CONTENDED}
 for b in (100, 119, 120, 125, 140, 155, 200):
     out[str(b)] = m.wall_note(b)
 print(json.dumps(out))
@@ -35,6 +35,11 @@ assert.strictEqual(r['155'], '', 'a 155 s call was still warned');
 assert.strictEqual(r['200'], '', 'a 200 s call was still warned');
 console.log('PASS 155 s and 200 s calls print nothing');
 
-assert.strictEqual(r.bundle, 105, 'the bundle prep is ' + r.bundle);
-assert.ok(/about 105 s for a bundle round/.test(r['120']), 'the short-on-prep sentence does not name the bundle figure: ' + r['120']);
+// Round 8680: the bundle figure is a range from w5's real landing, and the sentence says which end is which.
+assert.strictEqual(r.low, 105, 'the pre-lock lower bound is ' + r.low);
+assert.strictEqual(r.high, 118, 'the whole-landing figure is ' + r.high);
+assert.strictEqual(r.contended, 150, 'the contended figure is ' + r.contended);
+assert.ok(/under 118 s with the lock free/.test(r['120']), 'the sentence does not name the whole-landing figure: ' + r['120']);
+assert.ok(/at least 105 s measured only as a lower bound/.test(r['120']), 'the sentence does not label the lower bound: ' + r['120']);
+assert.ok(/above about 150 s/.test(r['120']), 'the sentence does not say what a contended lock needs: ' + r['120']);
 console.log('PASS the bundle prep figure travels with the sentence that needs it');
