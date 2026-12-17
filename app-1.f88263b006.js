@@ -7944,6 +7944,7 @@
     curId = id; curTime = startSec || 0; window.__vpLoadT = curTime; lastResumeSave = 0; clearAB(); mileFired = {}; if (typeof vinylApply === "function") vinylApply(); if (typeof wmapReset === "function") wmapReset(); if (typeof reflApply === "function") reflApply(); if ($("practiceName")) { $("practiceName").value = ""; renderPracticeLoops(); } if (typeof vmemNote === "function") vmemNote("");
     dsAppliedFor = null; qlAppliedFor = null;
     if (typeof renderMarks === "function") renderMarks();
+    if (typeof window.__vpVnotePaint294 === "function") window.__vpVnotePaint294();
     if (typeof renderNotes === "function") renderNotes();
     if (typeof renderLyrics === "function") renderLyrics();
     miniDismissed = false; if (typeof updateMini === "function") requestAnimationFrame(updateMini);
@@ -50275,6 +50276,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function memo() { return curId && vnotes[curId] && typeof vnotes[curId].d === "string" ? vnotes[curId] : null; }
     function stopVnPlayer() { if (vnPlayer) { try { vnPlayer.pause(); } catch (e) {} vnPlayer = null; } }
     window.__vpVnStop294 = stopVnPlayer;
+    window.__vpVnotePaint294 = function () { try { paint294(); } catch (e) {} };
     function paint294() {
       var m = memo();
       recB.textContent = (rec ? "⏹ " + T("Stop and save") : "🎙 " + T("Record a voice note"));
