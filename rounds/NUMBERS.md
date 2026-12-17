@@ -35,3 +35,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11215 | w4 | 2026-12-17 | Round 11215 (w4): the ledger row a landing writes is committed with the landing |
 | 8565 | w4/8565-probe-never-lands | 2026-12-17 | A landing killed mid-flight leaves its identifiers |
 | 10908 | w15 | 2026-12-17 | Round 10908 (w15): twenty-one thousand options in two closed cards |
+| 11216 | w4 | 2026-12-17 | Round 11216 (w4): the ledger and the bytecode cache are out of the gated hash |
