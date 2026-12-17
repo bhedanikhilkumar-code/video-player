@@ -6186,13 +6186,27 @@
     // "No watched videos" when earlier rows really did play.
     qAdoptPlaying292();
     if (!(qPos > 0)) { showLibErr(T("No watched videos before the current one.")); return; }
-    var snap = lib.queue.slice(), sp = qPos;
+    // Round 11210 (worker 19): the Undo wrote the queue snapshot back (lib.queue = snap; qPos = sp), so a row another
+    // tab removed between the clear and the undo came back with it while the note said "Queue restored". This is the
+    // removal-shaped member of the family 9910-9980/11105 fixed for the add-shaped undos, and a removal's take-back
+    // cannot filter - it has to re-insert. So the chip records the rows it takes with the places they held, and the
+    // undo puts exactly those back, on top of the queue as the store has it when Undo is pressed.
+    var sp = qPos, playing11210 = lib.queue[qPos];
     // Round 297 new 3: pinned queue rows survive clean-up chips.
     var keptPin = lib.queue.slice(0, qPos).filter(function (x) { return x.pin; });
-    var n = qPos - keptPin.length;
+    var gone11210 = [];
+    for (var g11210 = 0; g11210 < qPos; g11210++) if (!lib.queue[g11210].pin) gone11210.push({ at: g11210, row: lib.queue[g11210] });
+    var n = gone11210.length;
     if (n <= 0) { showLibErr(T("No watched videos before the current one.")); return; }
     lib.queue = keptPin.concat(lib.queue.slice(qPos)); qPos = keptPin.length; var okLib7438_4 = saveLib(); renderLib(); showLibErr("");
-    if (okLib7438_4 !== false) toastUndo(n === 1 ? T("1 watched video removed") : n + " " + T("watched videos removed"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+    if (okLib7438_4 !== false) toastUndo(n === 1 ? T("1 watched video removed") : n + " " + T("watched videos removed"), function () {
+      var back11210 = vpRemovedUndo11210(gone11210, playing11210, sp);
+      lib.queue = back11210.list; qPos = back11210.pos; if (back11210.pos < 0) qAfter = back11210.after;
+      saveLib(); renderLib();
+      // Round 9913's rule at this site: an undo that could not put every row back says so with the queue's own cap row,
+      // and round 8851's gate is told not to print "Queue restored" over it.
+      if (back11210.refused) { if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true); try { window.toastFail9064(T("The queue is full (50 videos).")); } catch (e11210) {} }
+    }, T("Queue restored"));
   });
   (window.__relang = window.__relang || []).push(function () { if (clearPlayedBtn) clearPlayedBtn.textContent = T("Clear watched"); });
   if (clearPlayedBtn) clearPlayedBtn.textContent = T("Clear watched");
@@ -23301,6 +23315,28 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var out9912 = cur.slice();
     out9912.splice(Math.min(pos, out9912.length), 0, item);
     return out9912;
+  }
+  // Round 11210 (worker 19): "Clear watched" takes every queue row before the playing one in one tap, and its Undo wrote
+  // the whole snapshot back - so a row another tab removed between the clear and the undo came back with it. 9912's
+  // answer for one row does not carry to a removal that takes several: each row goes back at the place it held, on top of
+  // the queue the store holds now, and a row that is already there is not added twice. A queue stops at 50, so a row with
+  // no room is not forced in (9913: an undo that cannot happen says so rather than evicting the newest row).
+  // Returns the list, how many rows went back, whether any was refused for room, and where the playing row now sits
+  // (-1 with the place it held, for the caller's qAfter, when another tab removed it).
+  function vpRemovedUndo11210(removed, playingRow, afterPlace) {
+    var cur = vpLibList9912("queue");
+    if (!cur) cur = lib.queue.slice();
+    var out = cur.slice(), put = 0, refused = false;
+    for (var i = 0; i < (removed || []).length; i++) {
+      var r = removed[i];
+      if (!r || !r.row || !r.row.id) continue;
+      if (findIn(out, r.row.id) >= 0) continue;
+      if (out.length >= 50) { refused = true; continue; }
+      out.splice(Math.min(r.at, out.length), 0, r.row);
+      put++;
+    }
+    var pos = playingRow && playingRow.id ? findIn(out, playingRow.id) : -1;
+    return { list: out, put: put, refused: refused, pos: pos, after: pos < 0 ? Math.min(afterPlace || 0, out.length) : -1 };
   }
   // Round 11005 (worker 11): the four per-channel chips said a value was remembered when the store had kept a different
   // one, and said nothing at all when it kept none. vpMergeSave467 returns what the store holds when a write is refused
