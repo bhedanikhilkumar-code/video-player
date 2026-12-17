@@ -366,7 +366,7 @@ def run_one(root, name, timeout):
             cause = hit[:200]
             break
     record = {'guard': 'tests/' + name, 'ok': code == 0, 'code': code, 'seconds': round(seconds, 2),
-              'timed_out': code == 124, 'budget': declared_budget(path), 'last_line': tail[0][:200],
+              'timed_out': code == 124, 'killed': code is not None and code < 0, 'budget': declared_budget(path), 'last_line': tail[0][:200],
               'cause': cause}
     record.update(before)
     return record
@@ -502,7 +502,12 @@ def main(argv=None):
                        'browser_red': b_red, 'browser_timed_out': b_timeout}
 
     timed_out = [r for r in results if r.get('timed_out')]
-    red = [r for r in results if not r['ok'] and not r.get('timed_out')]
+    # Round 11134, from main, through the first long resume run: three guards came back code -9 with no output and were
+    # reported RED - round647, round648, round656 - and all three pass when run alone. A negative exit code is a signal,
+    # not a verdict: the kernel or the group kill took the process, so the guard never said anything. Counting that as a
+    # red sends a lane to fix a guard that is fine, which is the same fault as the missing NODE_PATH one round earlier.
+    killed = [r for r in results if r.get('killed')]
+    red = [r for r in results if not r['ok'] and not r.get('timed_out') and not r.get('killed')]
     slow = [r for r in results if r['ok'] and r['seconds'] > r['budget']]
     ok = [r for r in results if r['ok'] and r['seconds'] <= r['budget']]
 
@@ -532,8 +537,8 @@ def main(argv=None):
     nodes = [r['node_procs'] for r in results if r.get('node_procs') is not None]
     # Round 8577, from main: the count line has to separate a guard that failed from one that never finished, because a
     # lane that reads "already-red" for something that never ran will route around a guard that may be fine.
-    print('sweep: %d guard(s) ran - %d fine, %d over budget, %d RED, %d did not finish in %ds'
-          % (len(results), len(ok), len(slow), len(red), len(timed_out), args.timeout))
+    print('sweep: %d guard(s) ran - %d fine, %d over budget, %d RED, %d did not finish in %ds, %d killed by a signal'
+          % (len(results), len(ok), len(slow), len(red), len(timed_out), args.timeout, len(killed)))
     if loads:
         print('sweep: provenance - jobs %d, load average %.2f to %.2f, %s to %s node processes alive. A time measured '
               'under load is the machine, not the guard.' % (jobs, min(loads), max(loads),
@@ -550,6 +555,9 @@ def main(argv=None):
               % (r['guard'], r['seconds'], args.timeout, jobs, os.cpu_count() or 1))
     for r in red:
         print('sweep: RED   %s exit %d: %s' % (r['guard'], r['code'], r['last_line']))
+    for r in killed:
+        print('sweep: KILLED %s after %.1fs with signal %d and no verdict - a signal is not a red, so re-run it alone '
+              'before believing anything about it' % (r['guard'], r['seconds'], -r['code']))
     for r in b_red:
         print('sweep: BROWSER RED %s exit %d: %s' % (r['guard'], r['code'], r['last_line']))
     for r in b_timeout:
