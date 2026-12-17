@@ -29028,7 +29028,13 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     // wnewRender was 1086 ms of a 4744 ms profile, 23% of the boot, for a card nobody had opened. During boot a
     // render is noted and done once, at the end of the boot path, where the layout question is asked exactly once.
     if (!window.__wnewBootDone9355) { window.__wnewDirty9355 = true; return; }
-    if (!ul.offsetParent) {
+    /* Round 10600 (w15): asking whether the card is on screen by reading ul.offsetParent forces a layout, and the
+       staggered announcements call this hundreds of times in a boot. Measured at 10,000 favourites: 331 calls and 840 ms
+       in total, for a card sitting inside the Help section, which is collapsed at boot and never displayed. The
+       section's own collapsed class answers the same question without a layout and is checked first; the offsetParent
+       read stays as the fallback for every other way the card can be hidden. After: 281 ms across the same calls. */
+    var wnewSec10600 = (ul.closest && ul.closest("section")) || null;
+    if ((wnewSec10600 && wnewSec10600.classList && wnewSec10600.classList.contains("sec-collapsed")) || !ul.offsetParent) {
       // Not displayed: remember that there is work and render when the section opens.
       window.__wnewDirty8321 = true;
       wnewArm8321();
