@@ -35261,7 +35261,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       }
     });
     src.addEventListener("change", paint);
-    $("calClose").addEventListener("click", function () { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); });
+    // Round 11237 (w16): the Close chip hides the card while it holds the focus, so the focus fell to the body and the
+    // next Tab started at the top of the page. The button that opened the card takes the focus back - it is on screen,
+    // and it is the thing that says the card is closed.
+    $("calClose").addEventListener("click", function () { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); try { btn.focus(); } catch (e) {} });
     go.addEventListener("click", function () {
       var p = plan(); if (!p.list.length) { window.toastFail9064(T("Nothing in that list to schedule.")); return; }
       var st = when.value ? new Date(when.value) : null; if (!st || isNaN(st.getTime())) { window.toastFail9064(T("Pick a start time first.")); return; }
