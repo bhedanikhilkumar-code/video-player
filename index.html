@@ -542,7 +542,12 @@ html.big-text .r239-card>summary{font-size:1.1875rem}
    lists, which the browser's find-in-page never searched. So every card is skipped except the reader, which is the
    one place a person reads and searches their captions. The intrinsic size stops the page height jumping while a
    card is skipped. Nothing about a card changes once it is on screen. */
-details.r239-card{content-visibility:auto;contain-intrinsic-size:auto 400px}
+/* Round 8968: the placeholder was 400 px, tuned for a card that is open, and the list is made of closed cards -
+   78 px at 390 wide and 66 px from 700 up. Every card that rendered pulled the list up by ~322 px under the
+   person's thumb. The placeholder now matches the closed card at each width; a card that is open is remembered
+   by `auto` once it has rendered once. */
+details.r239-card{content-visibility:auto;contain-intrinsic-size:auto 78px}
+@media (min-width:700px){details.r239-card{contain-intrinsic-size:auto 66px}}
 /* Round 9651 (w2): the reader is the one place a person reads and searches their own captions, so it is never
    skipped - its text stays findable to the browser's own find-in-page. Every other card holds its cue text in
    option lists, which find-in-page never searched, so skipping them protects nothing that was findable. */
