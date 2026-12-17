@@ -3354,3 +3354,8 @@ landing loses one; the rounds must **touch different files**, because each commi
 final content; every module is **regenerated against the final tree**, because the gate reads whole-file hashes against the tree
 that gets committed; and the proof **names every commit**, so `git merge-base --is-ancestor` has to pass for each of them. If the
 stack path fails at any point, land the rounds one at a time and say so - do not retry the stack.
+
+**Until the sequential build lands, the same-file rule has an interim form.** Every lane appends its own section to its own
+lane-note file, so in any lane two rounds share a file and a stack cannot be used as it stands. A lane whose two rounds both
+belong in one lane-note file puts the whole lane-note section in the second commit and says so in both messages, so the pair
+still leaves one record.
