@@ -1097,3 +1097,32 @@ mutation has to be aimed at the builder the test actually drives. With it aimed 
 the `dl(...)` call) the test goes red at "the notes file carries the first and the last note", which is the proof the pin
 can fail. The bundle was restored byte-identically (sha256
 e6d7fa863653f7ce33554b8aaf0056cbc1a248182fcb97f8489f81b9289433c4).
+
+## Round 10077 - the moments file with nothing to write, and with its store broken mid-session
+
+Two questions left open at the end of the export round, both about the moments file (`#markTxtBtn`), both measured on their
+own seeded store.
+
+With no moments at all - a video loaded, the moments store empty - the file is not written. The app says "No moments saved
+yet." in its own words, so nobody is handed an empty file that looks like a backup of nothing. That is the empty-state
+answer this lane has asked of every card, and the file keeps it.
+
+With the store broken by another tab while the page is open, the file is still written and it carries the two moments the
+card is showing ("0:05 intro", "0:30 chorus"). The card and the file agree, which is the whole point: the rows in this tab
+are the person's rows, and a file that went silent because another window wrote garbage would be the export lying about the
+list in front of them. The moments store already keeps the damaged bytes and says so on the next write (round 9402), and the
+boot scan announces a store that was already broken at load (round 9388), so the damage is not silent in either case.
+
+Both behaviours are pinned by a test with two phases, each phase starting from its own seeded store: the empty phase on the
+page the harness boots, the damage phase on a second page so it cannot inherit the first phase's memory.
+
+Two mutations, each aimed at the code the test drives, each going red at its own assertion. Removing the empty-list return
+in the file's own handler makes the empty phase red: "with no moments the file is not written at all" reads a written file
+containing one newline. Making the storage handler's damaged read hand back an empty map makes the damage phase red: "the
+moments file is still written when the store is broken mid-session" reads no file at all. The bundle this round measured, `app-1.e201cc9aae.js`, was restored
+byte-identically after each mutation (sha256 e6d7fa863653f7ce33554b8aaf0056cbc1a248182fcb97f8489f81b9289433c4); main has relinked
+its bundle since, so that hash names the tree this was measured on, not the file on main today.
+
+With that, the copy/export seam in this lane has no false sentence left to fix: four clipboard paths (10075), two text-file
+exports carrying every row (10076), and the two questions above. Nothing here was fixed, which is the honest result of
+measuring a seam that was already telling the truth - what the rounds bought is the proof, not a patch.
