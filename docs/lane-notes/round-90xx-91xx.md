@@ -3176,3 +3176,20 @@ Measured (390x844, English), queue seeded through the backup import with history
 So the undo withdraws the claim as well as the order, and the remembered mode is cleared rather than left to be repainted
 after the next reload. No defect found on this path; the guard is here so a future chip that forgets to withdraw its label
 fails instead of shipping.
+
+## Round 10004 (w5): what each sort chip says when there is nothing to sort
+
+A one-row queue cannot be sorted by either chip, and each refuses for its own reason: the A-Z chip needs rows with
+titles, the length chip needs rows with lengths. Two failures a sort test cannot catch - a chip that refuses with the
+other chip's sentence, and a chip that refuses while relabelling itself or leaving a "sorted" toast behind, which reads
+as a sort that happened.
+
+Measured (390x844, English), one titled row seeded through the backup import:
+
+| click | `#libError` | order | chips | toast |
+| --- | --- | --- | --- | --- |
+| A-Z | "Need at least 2 videos with known titles after the current one to sort." | unchanged | unchanged | unchanged |
+| length | "Need at least 2 more videos after the current one to sort." | unchanged | unchanged | unchanged |
+
+Both sentences are true for their own chip, and neither refusal moves anything. The guard asserts the absence of the
+other chip's word ("titles") in the length refusal, so the two sentences cannot quietly merge into one.
