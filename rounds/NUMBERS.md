@@ -709,3 +709,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10808 | w17 | 2026-12-18 | Round 10808 (w17): a guard on the page's automatic-direction elements |
 | 11015 | round11015-every-feed-pull-reads-the-save | 2026-12-18 | A pin: every feed pull reads what the save said |
 | 10725 | w12 | 2026-12-18 | Round 10725 (w12): the break reminder waits a full interval after Keep watching |
+| 11016 | round11016-both-channel-undos-ask-the-store | 2026-12-18 | A pin: both channel Undos read the save and gate the sentence |
