@@ -852,3 +852,32 @@ Two traps it hit, both of which produce numbers that look plausible and are wron
 - **Undo a faked keyboard before the later scenarios.** A scenario that leaves a keyboard emulated makes the following reservations
   read the keyboard rule instead of the safe-area one. This one only surfaced because the consolidated numbers disagreed with the
   individual guards - which is the reason to run the originals once after consolidating rather than deleting them on the spot.
+
+## A test built from the same understanding as the code cannot catch a misunderstanding
+
+`scripts/resume-tail.py` deletes branches that are already merged. It decides that by asking GitHub to compare the branch with
+main, and it read the direction backwards: `compare/BRANCH...main` answers `ahead` when **main** is ahead - the branch is behind and
+therefore merged - and `behind` when main is behind it, which is unmerged work. The script had those swapped, so it would have
+refused to clean merged branches and deleted unmerged ones. Its own test encoded the same inversion, so the test passed and the bug
+sat inside two green things.
+
+The same script then threw a raw traceback at a branch that shares no history with main, because the compare answers 404 rather than
+a status in that case. Neither fault was findable by reading the code against its test, because both had been written from one
+understanding.
+
+What found them was a real object, twice:
+
+- a **merged** branch a killed landing left on origin - the script said "is ahead main, so it is not merged" about a branch whose
+  commit was already on main, which is obviously wrong out loud;
+- a **throwaway unmerged** branch - one commit with no parent - which the script answered with a traceback.
+
+So the rule: **a tool that deletes or refuses needs one real object at least once, on each side of the decision.** Synthetic fixtures
+prove the wiring; only a real object proves the understanding. A throwaway branch costs a minute and risks nothing - create it, run
+the tool against it, check what it did, delete it by hand, read the ref back as gone.
+
+Two shapes worth naming because they hide best:
+
+- **direction** - an API that compares two things has a base and a head, and getting them the wrong way round produces a plausible
+  status that means the opposite of what the code assumes;
+- **the case that has no status at all** - a 404, an empty list, a missing field. Code written against the happy shape treats these as
+  "not a match" or crashes; both are wrong when the honest answer is "this object carries work I must not touch".
