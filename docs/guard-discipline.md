@@ -1110,3 +1110,27 @@ land: --resume waits out a pending check, merges and proves the merge; it commit
 
 The line that matters most is the first: "nothing was lost and nothing is merged" is what stops a lane re-landing the same
 round and pushing a second commit for it, which is what w10 was deciding between when it asked.
+
+## A guard that names a rule new work can break again is red within the hour, and the repair is the breaker's
+
+Round 9351 forbids a test from reading `index.html` directly: the app's script lives in its own bundle, so a direct read returns a
+page with no script in it and a guard measures a page nobody ships. Every source reader has to go through `tests/page-source.cjs`,
+which assembles the page the way a browser does.
+
+That rule went red twice in one night, both times because a new round added a reader rather than because the guard was wrong - w3's
+source test and w12's one, then my own 8922 shape test an hour later. The guard named the file each time, and each repair belonged to
+whoever added the reader.
+
+**"Stale clone" is the explanation that stops anyone looking.** When a guard is reported red on a base where someone else says it is
+green, the first question is whether the tip really carries the violation - run it and read the file it names - not whether the
+reporter's clone was old. Round 8924's audit found the one real defect (a docstring quoting a budget that had moved), and the 9351 red
+was real: my own new test, on main, within the hour.
+
+## A seeded fixture needs the app's own shape, or the app silently drops it
+
+`validItem` requires an eleven-character id, so a seeded id like `arch0` is dropped without an error. w3 lost two findings to it in one
+round: an empty shelf after a reload, and a cap that never fired. Both times the page was right and the probe was wrong.
+
+This is the sixth probe fault of the night and the first that was a fixture convention rather than a measurement - which makes it the
+cheapest one to avoid: when a probe seeds data, it seeds it the way the app would, and checks the app kept it before measuring anything
+about it.
