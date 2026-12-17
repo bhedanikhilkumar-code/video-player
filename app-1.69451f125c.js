@@ -5150,7 +5150,7 @@
     // the manual order first, so the sorted list is the one on screen.
     if (typeof favSortMode !== "undefined" && favSortMode !== "new") { favSortMode = "new"; try { vpSafeSet475("vp-favsort.v1", "new"); } catch (e) {} }
     lib.favs = named.concat(unnamed); var okLib7435_4 = saveLib(); renderLib();
-    if (okLib7435_4 !== false) toastUndo(dir === 1 ? T("Favourites sorted: A to Z") : T("Favourites sorted: Z to A"), function () { lib.favs = snap; saveLib(); renderLib(); favAzMode5646 = prevAz5646; if (prevAz5646) azSort5646.fav = prevAz5646; else delete azSort5646.fav; azSortSave5646(); favSortRestoreOthers8972(others8972); favSortAzPaint(); favSortRepaint8973(); }, T("Favourites restored"));
+    if (okLib7435_4 !== false) toastUndo(dir === 1 ? T("Favourites sorted: A to Z") : T("Favourites sorted: Z to A"), function () { favsRestore11001(snap); renderLib(); favAzMode5646 = prevAz5646; if (prevAz5646) azSort5646.fav = prevAz5646; else delete azSort5646.fav; azSortSave5646(); favSortRestoreOthers8972(others8972); favSortAzPaint(); favSortRepaint8973(); }, T("Favourites restored"));
     favAzMode5646 = nextAz5646 ? "az" : "za"; azSort5646.fav = favAzMode5646; azSortSave5646();
     favSortAzNext = !favSortAzNext; favSortAzPaint(); favSortRepaint8973();
   });
@@ -5689,6 +5689,17 @@
   // "Watch later restored" without asking the store. A refused write leaves the device holding the new order while the screen
   // shows the old one, and the sentence claims a restore that did not land - the shape rounds 10021 and 10090 fixed for the
   // channel list. saveLib already speaks the storage warning; this only withholds the claim.
+  // Round 11001 (worker 11): four Undo callbacks on the favourites card restored the list and let the done message claim it
+  // without asking the store - the other half of the family round 11000 closed for Watch later. A refused write leaves the
+  // device holding the new list while the screen shows the old one, and the sentence claims a restore that did not land.
+  function favsRestore11001(snap) {
+    lib.favs = snap;
+    if (saveLib() === false) {
+      try { if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true); } catch (e11001) {}
+      return false;
+    }
+    return true;
+  }
   function laterRestore11000(snap) {
     lib.later = snap;
     if (saveLib() === false) {
@@ -6881,7 +6892,7 @@
       if (lib.favs.length <= 10) { toast(T("Favourites already has 10 or fewer videos.")); return; }
       var snap = lib.favs.slice();
       lib.favs = lib.favs.slice(0, 10); var okLib7438_5 = saveLib(); renderLib();
-      if (okLib7438_5 !== false) toastUndo(T("Favourites kept to the first 10"), function () { lib.favs = snap; saveLib(); renderLib(); }, T("Favourites restored"));
+      if (okLib7438_5 !== false) toastUndo(T("Favourites kept to the first 10"), function () { favsRestore11001(snap); renderLib(); }, T("Favourites restored"));
     });
     r.appendChild(b);
     b.refresh = function () { b.textContent = T("✂️ Keep first 10"); b.setAttribute("aria-label", T("Keep first 10 in favourites")); b.title = T("Keep only the first 10 favourites; undo brings the rest back."); b.hidden = lib.favs.length <= 10; };
@@ -34135,7 +34146,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       if (typeof favSortMode !== "undefined" && favSortMode !== "new") { favSortMode = "new"; try { vpSafeSet475("vp-favsort.v1", "new"); } catch (e) {} }
       lib.favs = rated.concat(unrated); var okLib7439_1 = saveLib(); renderLib();
       var next5655 = dir === -1 ? "best" : "lowest";
-      if (okLib7439_1 !== false) toastUndo(dir === -1 ? T("Favourites sorted: best rated first") : T("Favourites sorted: lowest rated first"), function () { lib.favs = snap; saveLib(); renderLib(); nextBest = wasNext5655; favRate5655 = prev5655; favDirSet5655("rate", prev5655); favSortRestoreOthers8972(others8972); paint(); favSortRepaint8973(); }, T("Favourites restored"));
+      if (okLib7439_1 !== false) toastUndo(dir === -1 ? T("Favourites sorted: best rated first") : T("Favourites sorted: lowest rated first"), function () { favsRestore11001(snap); renderLib(); nextBest = wasNext5655; favRate5655 = prev5655; favDirSet5655("rate", prev5655); favSortRestoreOthers8972(others8972); paint(); favSortRepaint8973(); }, T("Favourites restored"));
       nextBest = !nextBest; favRate5655 = next5655; favDirSet5655("rate", next5655); paint(); favSortRepaint8973();
     });
     window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Sort favourites by rating", "#favSortRateBtn323"); }, 0); });
@@ -39786,7 +39797,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (typeof favSortMode !== "undefined" && favSortMode !== "new") { favSortMode = "new"; try { vpSafeSet475("vp-favsort.v1", "new"); } catch (e) {} }
       lib.favs = played.concat(fresh); var okLib7439_4 = saveLib(); renderLib();
       var next5655 = dir === -1 ? "most" : "least";
-      if (okLib7439_4 !== false) toastUndo(dir === -1 ? T("Favourites sorted: most played first") : T("Favourites sorted: least played first"), function () { lib.favs = snap; saveLib(); renderLib(); nextMost = wasNext5655; favPlays5655 = prev5655; favDirSet5655("plays", prev5655); favSortRestoreOthers8972(others8972); paint(); favSortRepaint8973(); }, T("Favourites restored"));
+      if (okLib7439_4 !== false) toastUndo(dir === -1 ? T("Favourites sorted: most played first") : T("Favourites sorted: least played first"), function () { favsRestore11001(snap); renderLib(); nextMost = wasNext5655; favPlays5655 = prev5655; favDirSet5655("plays", prev5655); favSortRestoreOthers8972(others8972); paint(); favSortRepaint8973(); }, T("Favourites restored"));
       nextMost = !nextMost; favPlays5655 = next5655; favDirSet5655("plays", next5655); paint(); favSortRepaint8973();
     });
   })();
