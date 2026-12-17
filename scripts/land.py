@@ -744,6 +744,39 @@ def report_ledger_gaps(root):
         print('ledger: every round that landed since %s has a row (%d checked)' % (started, len(landed)))
 
 
+def gap_rows(subjects, ledger):
+    """The rows for landed rounds the ledger has none of, one line each.
+
+    Round 11334 (w4), from main: a repair that has to be run again whenever the window opens is not a fix. The merge subjects on
+    main are the record of what landed, so the same write that unions the tip also fills every row a landed round has not got -
+    lane "?" where the subject carries none, the date the commit landed in IST. Rounds before the ledger's first day are left
+    alone: the record starts where the file starts.
+    """
+    days = sorted(m.group(1) for m in (re.search(r'\|\s*(\d{4}-\d{2}-\d{2})\s*\|', l) for l in ledger.splitlines()) if m)
+    if not days:
+        return []
+    started = days[0]
+    have = {l.split('|')[1].strip() for l in ledger.splitlines()
+            if l.startswith('|') and l.count('|') >= 4 and l.split('|')[1].strip().isdigit()}
+    out = []
+    for line in subjects.splitlines():
+        parts = line.split(' ', 1)
+        if len(parts) < 2:
+            continue
+        m = re.search(r'Round (\d{4,6})(?:\s*\(([^)]+)\))?:\s*(.*)', parts[1])
+        if not m or m.group(1) in have:
+            continue
+        day = datetime.datetime.fromtimestamp(int(parts[0]), IST).strftime('%Y-%m-%d')
+        if day < started:
+            continue
+        lane = (m.group(2) or '?').strip()
+        text = 'Round %s (%s): %s' % (m.group(1), lane, m.group(3).strip()) if m.group(2) else \
+               'Round %s: %s' % (m.group(1), m.group(3).strip())
+        out.append(ledger_line(m.group(1), lane, text, today=day))
+        have.add(m.group(1))
+    return out
+
+
 def merge_ledger_with_tip(root, number, lane, title):
     """Write the ledger as the tip has it plus this round's row, never the worktree copy as it stands.
 
@@ -781,6 +814,19 @@ def merge_ledger_with_tip(root, number, lane, title):
     if number and str(number) not in seen:
         body += ledger_line(number, lane, title) + '\n'
         added = True
+    # Round 11334 (w4), from main: a repair that has to be run again whenever the window opens is not a fix, so the same
+    # write that unions the tip fills every row a landed round has not got. The subjects are the record; the ledger
+    # starts at its own first day, so nothing before it is invented here.
+    log = subprocess.run(['git', 'log', 'origin/main', '--format=%ct %s', '-n', '600'],
+                         cwd=root, capture_output=True, text=True)
+    if log.returncode == 0:
+        for gap in gap_rows(log.stdout, body):
+            gap_number = gap.split('|')[1].strip()
+            if gap_number in seen:
+                continue
+            body += gap + '\n'
+            seen.add(gap_number)
+            added = True
     path = os.path.join(root, LEDGER)
     try:
         with open(path, encoding='utf-8') as fh:
