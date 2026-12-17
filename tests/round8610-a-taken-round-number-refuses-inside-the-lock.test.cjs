@@ -36,6 +36,7 @@ print(json.dumps({
     'allowed': run('Round 10006: the re-land', LOG, allow=True),
     'none': run('no number on this line at all', LOG),
     'prefix': run('Round 10006: a real round', OTHER),
+    'body_mentions': run('A subject with no round number in it' + chr(10) + chr(10) + 'This repairs what Round 10006 left behind, and Round 10006 is taken.', LOG),
 }))
 `;
 const r = JSON.parse(execFileSync('python3', ['-c', PY], {cwd: process.cwd(), encoding: 'utf8'}).trim().split('\n').pop());
@@ -62,4 +63,8 @@ assert.deepStrictEqual(r.none.result, [null, null], 'a message without a number 
 
 // 5. A longer number that merely starts the same way is a different number, not a collision.
 assert.strictEqual(r.prefix.exit, null, '10006 collided with 100060');
+// 6. Round 8689: the subject decides. A body that names a taken round is prose, not a claim on that number.
+assert.strictEqual(r.body_mentions.exit, null, 'a body mentioning a taken round refused the landing: ' + r.body_mentions.printed);
+assert.deepStrictEqual(r.body_mentions.result, [null, null], 'a number was read out of the body: ' + JSON.stringify(r.body_mentions.result));
+console.log('PASS a body that mentions a taken round passes when the subject carries a free one');
 console.log('PASS a fresh number is silent, the override is reported, no number is not a refusal, and 10006 does not collide with 100060');
