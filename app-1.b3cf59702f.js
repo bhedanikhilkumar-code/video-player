@@ -12240,6 +12240,18 @@
   // Round 10120 (worker 11): all four "Next up from ..." toasts named the video as title || id, while every list row, the
   // info card and the history lines print customName480(id) || title || id. A renamed video was announced by the feed under a
   // name the person never gave it - the same break round 10099 fixed in the rate backlog, one surface over.
+  // Round 11004 (worker 11): the playlist, favourites and Watch later branches of qFeedPull left the pulled row in the queue
+  // and the pull counted when the device refused the write - only the toast was withheld. The Watch later branch is worse: it
+  // splices the row out of its own list before the save, so a refused write lost it from Watch later for the session too.
+  // Round 11003 fixed the channel branch; one rollback now serves all four.
+  function feedPullRollback11004(id, laterIndex, laterRow) {
+    try { var qi11004 = findIn(lib.queue, id); if (qi11004 >= 0) lib.queue.splice(qi11004, 1); } catch (e11004) {}
+    feedCount272 = Math.max(0, feedCount272 - 1);
+    try { delete feedIds272[id]; } catch (e11004b) {}
+    if (laterRow) { try { lib.later.splice(Math.min(laterIndex || 0, lib.later.length), 0, laterRow); } catch (e11004c) {} }
+    renderLib();
+    return false;
+  }
   function qFeedPull() {
     var fi = qFeedPeek();
     if (fi < 0) return false;
@@ -12251,13 +12263,7 @@
       // Round 11003 (worker 11): a refused write is not a queued video - round 8724 set that rule for the channel list and
       // round 10096 applied it to the chip's removal. The row came out of the queue again, the pull was not counted, and the
       // video was not marked as the feed's own, so the queue never shows a row the device does not have.
-      if (okLib7437_1 === false) {
-        try { var qi11003 = findIn(lib.queue, cf320.id); if (qi11003 >= 0) lib.queue.splice(qi11003, 1); } catch (e11003) {}
-        feedCount272 = Math.max(0, feedCount272 - 1);
-        try { delete feedIds272[cf320.id]; } catch (e11003b) {}
-        renderLib();
-        return false;
-      }
+      if (okLib7437_1 === false) return feedPullRollback11004(cf320.id);
       // Round 10024 (worker 11): the sentence is built to name the channel, so an unknown name left a hole between two
       // spaces and a colon ("Next up from the channel : Title"). Drop the slot when there is no name; no new strings.
       var chn7437 = (typeof chanMap === "object" && chanMap && chanMap[curId]) || "";
@@ -12269,16 +12275,17 @@
       var pv311 = pl311.items[fi - 200000]; if (!pv311) return false;
       lib.queue.push({ id: pv311.id, title: pv311.title || "" });
       feedCount272++; feedIds272[pv311.id] = 1;
-      var okLib7437_2 = saveLib(); renderLib(); if (okLib7437_2 !== false) toast(T("Next up from playlist") + " " + pl311.name + ": " + (customName480(pv311.id) || pv311.title || pv311.id)); return true;
+      var okLib7437_2 = saveLib(); renderLib(); if (okLib7437_2 === false) return feedPullRollback11004(pv311.id); if (okLib7437_2 !== false) toast(T("Next up from playlist") + " " + pl311.name + ": " + (customName480(pv311.id) || pv311.title || pv311.id)); return true;
     }
     if (fi >= 100000) {
       var fv = lib.favs[fi - 100000]; lib.queue.push({ id: fv.id, title: fv.title || "" });
       feedCount272++; feedIds272[fv.id] = 1;
-      var okLib7437_3 = saveLib(); renderLib(); if (okLib7437_3 !== false) toast(T("Next up from Favourites") + ": " + (customName480(fv.id) || fv.title || fv.id)); return true;
+      var okLib7437_3 = saveLib(); renderLib(); if (okLib7437_3 === false) return feedPullRollback11004(fv.id); if (okLib7437_3 !== false) toast(T("Next up from Favourites") + ": " + (customName480(fv.id) || fv.title || fv.id)); return true;
     }
     var it = lib.later.splice(fi, 1)[0]; feedCount272++; feedIds272[it.id] = 1;
     lib.queue.push({ id: it.id, title: it.title || "" });
     var okLib7437_4 = saveLib(); renderLib();
+    if (okLib7437_4 === false) return feedPullRollback11004(it.id, fi, it);
     if (okLib7437_4 !== false) toast(T("Next up from Watch later") + ": " + (customName480(it.id) || it.title || it.id));
     return true;
   }
