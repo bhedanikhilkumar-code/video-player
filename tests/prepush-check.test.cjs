@@ -1,3 +1,7 @@
+// GUARD-BUDGET: 30 s - measured 18.4 s in a parallel sweep at jobs 6 on 2026-12-17 (slice A of the guard census), against a 5 s
+// default. The sweep's jobs number is part of that reading: at six at once the time is partly the box, so the declaration is the
+// measurement plus a margin rather than the measurement. Re-measure alone before trimming it.
+//
 // Round 9104 (worker 8): scripts/prepush-check.sh is the pre-push gate every lane runs before it pushes.
 // It used to follow index.html only, so a test-only round walked past the removal-authorship check. This
 // test is the gate's own five cases, plus the base-sha check and the short-line rule, run against
