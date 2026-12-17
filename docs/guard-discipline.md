@@ -515,3 +515,25 @@ one.
 
 This is rule 23 from the other side: rule 23 is about a condition the test creates and forgets to assert, this one is about a
 condition the test inherits and never varies.
+
+## 36. A media query the harness never enters is a state the app has and the guard does not
+
+The queue row's reorder chips measured 28x30 at 390 wide, so a round fixed them to 44 - and the app already had
+`@media (hover:none) and (pointer:coarse)` lifting those same chips to 40x44 and 44x40 on a touch screen. A mouse-driven harness never
+enters that state, so the measurement was of the fine-pointer branch, and the guard written from it asserted that branch as the phone
+truth. Every "at 390" claim made that night was measured the same way.
+
+The rule: a media query the harness never enters is a state the app has and the guard does not. Any guard that measures at a phone
+width runs in both pointer states, and the harness now does that for it - a second pass in a touch context (`hasTouch` and `isMobile`
+at 390x844), with `pointer` passed to the test so it can say what it measured. A guard that holds in one state and not the other has
+found something; a guard that never enters the second state has found nothing and cannot tell you which.
+
+The habit that catches the rest: when a measurement surprises you, ask which media queries the page would apply to that element under
+the conditions the test actually created, and which it would apply to a person's device. A cascade dump answers the first; only
+reading the queries answers the second.
+
+Beside it, the same lesson for file inputs: a backup import cannot be driven by a `DataTransfer` or a dispatched `change` event at all.
+It needs `p.setInputFiles('#libImportFile', { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(text, 'utf8') })`
+plus `window.vpConfirm = () => Promise.resolve(true)` set before the interaction. Worker 3 spent two fires rebuilding that, and every
+empty measurement it reported that night came from not having it - so when a file import reports nothing, the first question is whether
+the harness reached the reader at all, not whether the app had anything to show.
