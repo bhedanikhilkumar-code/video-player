@@ -14066,7 +14066,7 @@
       grp.className = "q-move";
       var grip = document.createElement("button");
       grip.type = "button"; grip.className = "chip q-grip"; grip.textContent = "\u283f";
-      grip.setAttribute("aria-label", T("Drag to reorder") + ": " + ((lib.queue[idx] && lib.queue[idx].title) || T("video")));
+      grip.setAttribute("aria-label", T("Drag to reorder") + ": " + (customName480(lib.queue[idx] && lib.queue[idx].id) || (lib.queue[idx] && lib.queue[idx].title) || T("video")));
       grip.addEventListener("keydown", function (e) {
         var cur = Number(li.dataset.qi);
         if (e.key === "ArrowUp") { e.preventDefault(); e.stopPropagation(); moveQueued(cur, cur - 1); }
@@ -14108,7 +14108,7 @@
       [["\u2191", -1, "Move up"], ["\u2193", 1, "Move down"]].forEach(function (o) { o[2] = T(o[2]);
         var b = document.createElement("button");
         b.type = "button"; b.className = "chip q-mv"; b.textContent = o[0];
-        b.setAttribute("aria-label", o[2] + ": " + ((lib.queue[idx] && lib.queue[idx].title) || T("video")));
+        b.setAttribute("aria-label", o[2] + ": " + (customName480(lib.queue[idx] && lib.queue[idx].id) || (lib.queue[idx] && lib.queue[idx].title) || T("video")));
         b.disabled = o[1] < 0 ? idx === 0 : idx === lib.queue.length - 1;
         b.addEventListener("click", function () { moveQueued(idx, idx + o[1]); });
         grp.appendChild(b);
@@ -14449,7 +14449,7 @@
       box.classList.toggle("on", on);
       box.textContent = on ? "\u2713" : "";
       box.setAttribute("aria-pressed", String(on));
-      box.setAttribute("aria-label", T("Pick") + ": " + (item.title || item.id));
+      box.setAttribute("aria-label", T("Pick") + ": " + (customName480(item.id) || item.title || item.id));
       box.addEventListener("click", function (e) { e.stopPropagation(); qPickToggle(item); });
       li.insertBefore(box, li.firstChild);
       li.classList.toggle("q-picked", on);
@@ -25134,7 +25134,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       // Hindi and Gujarati text, feature finder and What's new included.
       var so452 = document.createElement("button"); so452.className = "chip"; so452.type = "button";
       so452.textContent = "\u21BA " + T("Start over");
-      so452.setAttribute("aria-label", T("Start over") + ": " + (item.title || item.id));
+      so452.setAttribute("aria-label", T("Start over") + ": " + (customName480(item.id) || item.title || item.id));
       so452.addEventListener("click", function () {
         var hadSo = item.t; item.t = 0; saveLib(); renderLib();
         linkInput.value = "https://youtu.be/" + item.id;
@@ -25144,7 +25144,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       });
       var q452 = document.createElement("button"); q452.className = "chip"; q452.type = "button";
       q452.textContent = "+ " + T("Queue");
-      q452.setAttribute("aria-label", T("Queue") + ": " + (item.title || item.id));
+      q452.setAttribute("aria-label", T("Queue") + ": " + (customName480(item.id) || item.title || item.id));
       q452.addEventListener("click", function () {
         if (findIn(lib.queue, item.id) >= 0) { toast(T("Already in the queue")); return; }
         if (lib.queue.length >= 50) { window.toastFail9064(T("The queue is full at 50 videos.")); return; }
@@ -37379,12 +37379,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var all=list(),shown=all.slice(0,10),box=$('rdRows');box.textContent='';var act=$('rdAct');act.textContent='';
     if(!all.length){var e=document.createElement('p');e.className='hint';e.textContent=T('Nothing to rediscover - you played your favourites recently.');box.appendChild(e);return;}
     shown.forEach(function(c){var d=document.createElement('div');d.style.cssText='display:flex;gap:6px;align-items:center;margin:5px 0';var sp=document.createElement('span');sp.className='hint';sp.style.cssText='flex:1;min-width:0';var age=c.ts?Math.max(1,vpDayDiff8777(c.ts))+' '+T('days ago'):T('not in history');sp.textContent=c.title+' · '+age;
-      var pb=document.createElement('button');pb.type='button';pb.className='chip';pb.textContent=T('Play');pb.setAttribute('aria-label',T('Play')+': '+c.title);pb.addEventListener('click',function(){
+      var pb=document.createElement('button');pb.type='button';pb.className='chip';pb.textContent=T('Play');pb.setAttribute('aria-label',T('Play')+': '+(customName480(c.id)||c.title||c.id));pb.addEventListener('click',function(){
         // Round 246 fix 2: on a full queue (50) the video was not added, findIn returned -1 and
         // playQueueAt(-1) returned without a word - a tap on Play that looked dead. Say why instead.
         if(findIn(lib.queue,c.id)<0){if(lib.queue.length>=50){$('rdMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:c.id,title:c.title});}
         var i=findIn(lib.queue,c.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
-      var qb=document.createElement('button');qb.type='button';qb.className='chip';qb.textContent=T('Queue');qb.setAttribute('aria-label',T('Queue')+': '+c.title);qb.addEventListener('click',function(){if(findIn(lib.queue,c.id)<0&&lib.queue.length<50){lib.queue.push({id:c.id,title:c.title});saveLib();renderLib();}$('rdMsg').textContent=T('Added to the queue:')+' 1';});
+      var qb=document.createElement('button');qb.type='button';qb.className='chip';qb.textContent=T('Queue');qb.setAttribute('aria-label',T('Queue')+': '+(customName480(c.id)||c.title||c.id));qb.addEventListener('click',function(){if(findIn(lib.queue,c.id)<0&&lib.queue.length<50){lib.queue.push({id:c.id,title:c.title});saveLib();renderLib();}$('rdMsg').textContent=T('Added to the queue:')+' 1';});
       d.appendChild(sp);d.appendChild(pb);d.appendChild(qb);box.appendChild(d);});
     var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Queue them all')+' ('+Math.min(20,all.length)+')';b.addEventListener('click',function(){var n=0;all.slice(0,20).forEach(function(c){if(findIn(lib.queue,c.id)<0&&lib.queue.length<50){lib.queue.push({id:c.id,title:c.title});n++;}});saveLib();renderLib();$('rdMsg').textContent=T('Added to the queue:')+' '+n;});act.appendChild(b);}
   $('rdAge').addEventListener('change',function(){days=parseInt($('rdAge').value,10)||30;paint();});
@@ -38072,8 +38072,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
        all inside 60 s. The unwatched count is computed once and the pool is the same prefix as a slice, which is what
        the filter kept: cands() returns the unwatched first, so the first (length - unwatched) items are the pool. */
     var pool=c.slice(0,c.length-unP9879);if(!pool.length)pool=c;
-    var k=(dayNum()+off)%pool.length,p=pool[k];t.textContent=p.title;I.textContent=window.__vpCountLine('One of {t} candidates','{n} of {t} candidates',k+1,{n:k+1,t:pool.length});
-    function ab(tx,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(tx);b.setAttribute('aria-label',T(tx)+': '+p.title);A.appendChild(b);b.addEventListener('click',fn);}
+    var k=(dayNum()+off)%pool.length,p=pool[k];/* Round 10046 (w16): the card printed and announced p.title, the name the video arrived with, while every other row names it customName480(id) || title || id. The name is computed once here and both the line and its labels use it. */var nm10046=customName480(p.id)||p.title||p.id;t.textContent=nm10046;I.textContent=window.__vpCountLine('One of {t} candidates','{n} of {t} candidates',k+1,{n:k+1,t:pool.length});
+    function ab(tx,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(tx);b.setAttribute('aria-label',T(tx)+': '+nm10046);A.appendChild(b);b.addEventListener('click',fn);}
     ab('Play',function(){if(findIn(lib.queue,p.id)<0){if(lib.queue.length>=50){I.textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:p.id,title:p.title});}var i=findIn(lib.queue,p.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
     ab('Queue',function(){var add=findIn(lib.queue,p.id)<0&&lib.queue.length<50;if(add){lib.queue.push({id:p.id,title:p.title});saveLib();renderLib();}I.textContent=add?T('Added to the queue:')+' 1':T('Already in the queue, or the queue is full at 50.');});
     if(pool.length>1)ab('Another',function(){off+=1;paint();});}
@@ -38126,7 +38126,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       ab('Play champion',function(){var c=rk[0];if(findIn(lib.queue,c.id)<0){if(lib.queue.length>=50){$('duMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:c.id,title:c.title});}var i=findIn(lib.queue,c.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
       ab('Queue top four',function(){var n=0;rk.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<50){lib.queue.push({id:x.id,title:x.title});n++;}});saveLib();renderLib();$('duMsg').textContent=T('Top four queued:')+' '+n;});return;}
     var p=document.createElement('p');p.className='hint';p.textContent=T('Round {r} of {t} - match {m} of {n}').replace('{r}',st.round).replace('{t}',st.total).replace('{m}',st.i/2+1).replace('{n}',st.cur.length/2);R.appendChild(p);
-    [0,1].forEach(function(w){var x=st.cur[st.i+w],b=document.createElement('button');b.type='button';b.className='chip du-opt';b.textContent=x.title;b.setAttribute('aria-label',T('Pick')+': '+x.title);b.addEventListener('click',function(){pick(w);});R.appendChild(b);if(!w){var v=document.createElement('p');v.className='du-vs';v.textContent='vs';v.setAttribute('aria-hidden','true');R.appendChild(v);}});}
+    [0,1].forEach(function(w){var x=st.cur[st.i+w],b=document.createElement('button');b.type='button';b.className='chip du-opt';b.textContent=x.title;b.setAttribute('aria-label',T('Pick')+': '+(customName480(x.id)||x.title||x.id));b.addEventListener('click',function(){pick(w);});R.appendChild(b);if(!w){var v=document.createElement('p');v.className='du-vs';v.textContent='vs';v.setAttribute('aria-hidden','true');R.appendChild(v);}});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   (window.__relang=window.__relang||[]).push(paint);paint();
   })();
@@ -38261,7 +38261,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     try{var rv=JSON.parse(localStorage.getItem('vp-review.v1')||'{}');if(rv&&rv[id])w.push(T('In review reminders'));}catch(e){}return w;}
   function show(list,ex){var O=$('whOut');O.textContent='';var M=$('whMsg');M.textContent='';if(!list.length){M.textContent=T('No saved video matches.');return;}
     list.slice(0,5).forEach(function(v){var r=document.createElement('div');r.className='wh-r';var t=document.createElement('div');t.className='wh-t';t.dir='auto';t.textContent=v.title;r.appendChild(t);var g=document.createElement('div');g.className='wh-tags';(where(v.id)).forEach(function(x){var s=document.createElement('span');s.className='wh-tag';s.textContent=x;g.appendChild(s);});r.appendChild(g);
-      var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+v.title);b.addEventListener('click',function(){if(findIn(lib.queue,v.id)<0){if(lib.queue.length>=50){M.textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:v.id,title:v.title});}var i=findIn(lib.queue,v.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});r.appendChild(b);O.appendChild(r);});
+      var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+(customName480(v.id)||v.title||v.id));b.addEventListener('click',function(){if(findIn(lib.queue,v.id)<0){if(lib.queue.length>=50){M.textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:v.id,title:v.title});}var i=findIn(lib.queue,v.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});r.appendChild(b);O.appendChild(r);});
     if(list.length>5)M.textContent=T('Showing the first 5 matches.');}
   function go(){var q=$('whIn').value.trim();if(!q){$('whMsg').textContent=T('Type something first.');return;}var id=idOf(q),a=all(),lq=q.toLowerCase();var res=a.filter(function(v){return id?v.id===id:String(v.title).toLowerCase().indexOf(lq)>=0;});show(res);}
   function paint(){card.querySelector('summary').textContent=T('Where is this video?');card.querySelector('.r239-desc').textContent=T('Type part of a title or paste a link to see every place it is saved: queue, lists, history, playlists and reviews.');$('whIn').setAttribute('aria-label',T('Title or link'));$('whIn').placeholder=T('Title or link');$('whGo').textContent=T('Find');$('whCur').textContent=T('Use loaded video');}
@@ -38501,7 +38501,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // every other surface, where a video or a day with nothing watched says "No watching".
       var mpSecs7632 = Math.floor(x.secs || 0) > 0 ? fmtWatch(x.secs) : T('No watching');
       sEl.textContent=(x.plays>1?T('{n} plays · {m}'):T('1 play · {m}')).replace('{n}',x.plays).replace('{m}',mpSecs7632);r.appendChild(sEl);
-      var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+x.title);b.addEventListener('click',function(){if(findIn(lib.queue,x.id)<0){if(lib.queue.length>=50){$('mpMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:x.id,title:x.title});}var qi=findIn(lib.queue,x.id);saveLib();renderLib();playQueueAt(qi);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});r.appendChild(b);L.appendChild(r);});
+      var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+(customName480(x.id)||x.title||x.id));b.addEventListener('click',function(){if(findIn(lib.queue,x.id)<0){if(lib.queue.length>=50){$('mpMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:x.id,title:x.title});}var qi=findIn(lib.queue,x.id);saveLib();renderLib();playQueueAt(qi);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});r.appendChild(b);L.appendChild(r);});
     var q=document.createElement('button');q.type='button';q.className='chip';q.textContent=T('Queue top five');A.appendChild(q);
     q.addEventListener('click',function(){var n=0;t.slice(0,5).forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<50){lib.queue.push({id:x.id,title:x.title});n++;}});saveLib();renderLib();$('mpMsg').textContent=n?T('Top five queued:')+' '+n:T('Already in the queue, or the queue is full at 50.');});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
@@ -38541,10 +38541,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var t=document.createElement('div');t.className='due-t';t.dir='auto';t.textContent=x.title||titleFor(x.id)||x.id;
       if(x.due){var b=document.createElement('span');b.className='due-b'+(x.due<today?' over':'');b.textContent=prettyD(x.due)+(x.due<today?' · '+T('Overdue'):'');t.appendChild(b);}
       r.appendChild(t);
-      var inp=document.createElement('input');inp.type='date';inp.className='chip';inp.value=typeof x.due==='string'?x.due:'';inp.setAttribute('aria-label',T('Set a date')+': '+(x.title||x.id));r.appendChild(inp);
+      var inp=document.createElement('input');inp.type='date';inp.className='chip';inp.value=typeof x.due==='string'?x.due:'';inp.setAttribute('aria-label',T('Set a date')+': '+(customName480(x.id)||x.title||x.id));r.appendChild(inp);
       inp.addEventListener('change',function(){var v=inp.value;if(v&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return;if(v)x.due=v;else delete x.due;saveLib();renderLib();$('dueMsg').textContent=v?T('Date saved:')+' '+prettyD(v):T('Date cleared');paint();});
-      if(x.due){var c=document.createElement('button');c.type='button';c.className='chip';c.textContent=T('Clear date');c.setAttribute('aria-label',T('Clear date')+': '+(x.title||x.id));c.addEventListener('click',function(){delete x.due;saveLib();renderLib();$('dueMsg').textContent=T('Date cleared');paint();});r.appendChild(c);}
-      var pb=document.createElement('button');pb.type='button';pb.className='chip';pb.textContent=T('Play');pb.setAttribute('aria-label',T('Play')+': '+(x.title||x.id));pb.addEventListener('click',function(){playD(x.id,x.title);});r.appendChild(pb);
+      if(x.due){var c=document.createElement('button');c.type='button';c.className='chip';c.textContent=T('Clear date');c.setAttribute('aria-label',T('Clear date')+': '+(customName480(x.id)||x.title||x.id));c.addEventListener('click',function(){delete x.due;saveLib();renderLib();$('dueMsg').textContent=T('Date cleared');paint();});r.appendChild(c);}
+      var pb=document.createElement('button');pb.type='button';pb.className='chip';pb.textContent=T('Play');pb.setAttribute('aria-label',T('Play')+': '+(customName480(x.id)||x.title||x.id));pb.addEventListener('click',function(){playD(x.id,x.title);});r.appendChild(pb);
       L.appendChild(r);});
     if(rows.length>20){var m=document.createElement('p');m.className='hint';m.textContent=T('and {n} more').replace('{n}',rows.length-20);L.appendChild(m);}}
   card.addEventListener('toggle',function(){if(card.open)paint();});
@@ -38587,9 +38587,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     t.forEach(function(x){var r=document.createElement('div');r.className='pk-r';
       var n=document.createElement('div');n.className='pk-t';n.dir='auto';n.textContent=x.title;r.appendChild(n);
       var w=document.createElement('div');w.className='pk-w';w.textContent=x.reason;r.appendChild(w);
-      var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+x.title);
+      var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+(customName480(x.id)||x.title||x.id));
       b.addEventListener('click',function(){if(findIn(lib.queue,x.id)<0){if(lib.queue.length>=50){$('pkMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:x.id,title:x.title});}var qi=findIn(lib.queue,x.id);saveLib();renderLib();playQueueAt(qi);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});r.appendChild(b);
-      var q=document.createElement('button');q.type='button';q.className='chip';q.textContent=T('Queue');q.setAttribute('aria-label',T('Queue')+': '+x.title);
+      var q=document.createElement('button');q.type='button';q.className='chip';q.textContent=T('Queue');q.setAttribute('aria-label',T('Queue')+': '+(customName480(x.id)||x.title||x.id));
       q.addEventListener('click',function(){if(findIn(lib.queue,x.id)>=0){$('pkMsg').textContent=T('Already in the queue, or the queue is full at 50.');return;}if(lib.queue.length>=50){$('pkMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.push({id:x.id,title:x.title});saveLib();renderLib();$('pkMsg').textContent=T('Queued:')+' '+x.title;});r.appendChild(q);
       L.appendChild(r);});
     var rf=document.createElement('button');rf.type='button';rf.className='chip';rf.textContent=T('Refresh picks');rf.addEventListener('click',paint);A.appendChild(rf);}
@@ -38688,7 +38688,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     M.textContent=(items.length>1?T('{n} videos this day'):T('1 video this day')).replace('{n}',items.length)+(secs?' · '+fmtWatch(secs):'');
     items.slice(0,15).forEach(function(x){var r=document.createElement('div');r.className='hd-r';
       var t=document.createElement('div');t.className='hd-t';t.textContent=new Date(x.ts).toLocaleTimeString(locH(),{hour:'numeric',minute:'2-digit'})+' · '+(x.title||titleFor(x.id)||x.id);r.appendChild(t);
-      var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+(x.title||x.id));b.addEventListener('click',function(){playH(x.id,x.title);});r.appendChild(b);
+      var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+(customName480(x.id)||x.title||x.id));b.addEventListener('click',function(){playH(x.id,x.title);});r.appendChild(b);
       O.appendChild(r);});
     if(items.length>15){var m=document.createElement('p');m.className='hint';m.textContent=T('and {n} more').replace('{n}',items.length-15);O.appendChild(m);}
     var q=document.createElement('button');q.type='button';q.className='chip';q.textContent=T('Queue this day');
@@ -48099,7 +48099,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var lenSec = (typeof infoCache === "object" && infoCache && infoCache[item.id] && infoCache[item.id].dur) || 0;
         if (lenSec > 0) { var dd = document.createElement("span"); dd.className = "uq3-d"; dd.textContent = fmt(lenSec); tx.appendChild(dd); }
         b.appendChild(tx);
-        b.setAttribute("aria-label", (item.title || item.id));
+        b.setAttribute("aria-label", (customName480(item.id) || item.title || (T("Video ") + item.id)));
         b.addEventListener("click", function () {
           var row = queueList.querySelector('.lib-item[data-vid="' + item.id + '"] .lib-open');
           if (row) row.click();
@@ -57498,7 +57498,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           box.type = "button"; box.className = "q-pick-box cont-pick-box333";
           box.classList.toggle("on", on); box.textContent = on ? "\u2713" : "";
           box.setAttribute("aria-pressed", String(on));
-          box.setAttribute("aria-label", T("Pick") + ": " + (item.title || item.id));
+          box.setAttribute("aria-label", T("Pick") + ": " + (customName480(item.id) || item.title || item.id));
           box.addEventListener("click", function (e) { e.stopPropagation(); toggle333(item.id); });
           li.insertBefore(box, li.firstChild);
           li.classList.toggle("q-picked", on);
@@ -63889,6 +63889,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     var n = prefs.customNames480[id];
     return typeof n === "string" && n.trim() ? n : "";
   }
+  // Round 10046 (w16): the page's own inline scripts build labels for videos too and had no way to read the
+  // name the person gave one, so they announced the stored title. Exposed here, once, at load.
+  window.customName480 = customName480;
   async function renameVideo480(id) {
     if (!id) return;
     var cur480 = customName480(id) || titleFor(id) || "";
