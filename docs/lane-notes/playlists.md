@@ -999,6 +999,26 @@ and nothing else changed, the same assertion fails the same way.
 This closes site 12 of the mutate inventory. Three remain, all snapshot sites: add current, and plRowCreate's two
 branches (single and multi).
 
+## Round 10117 - mutate shape, site 13: Add current video (the card's own count is the surface)
+
+"Add current video" pushed the video onto the chosen playlist, saved, repainted, and on a refused write only skipped its
+two sentences. So the card drew one more video than the store held: the playlist's own Videos opener read "Videos (2"
+over a playlist holding one, and the second video was gone at the next open. This is the first site in the group whose
+lie is visible in a count rather than in a row, which is why the test reads both.
+
+Now: on `savePlaylists() === false` the list goes back to the copy taken before the push, the card repaints, and the
+refusal is the one `savePlaylists` already names. The two sentences ("Added to ...") now sit behind a single early
+return, so neither can be reached on a refused write. The happy path is asserted in the same test: with writes allowed
+the add lands, two ids in the store, two videos in the box and "Videos (2" on the opener.
+
+An add grows the store, so a fill could refuse it, but the refusal is injected on the key anyway so the test does not
+depend on how full the device is. Read surfaces: the Videos opener's own label (the card's count) and the box's own rows.
+
+Red first: on main's code the store read one id while the card counted two. Mutation proof: with the take-back removed
+and nothing else changed, the same assertion fails the same way.
+
+This closes site 13 of the mutate inventory. Two remain, both plRowCreate branches: single and multi.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a

@@ -19916,10 +19916,15 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     if (!pl) { plSay(T("Save a playlist first - type a name above and tap Save.")); return; }
     if (pl.items.length >= 50) { plSay("\"" + pl.name + "\" " + T("is full (50 videos).")); return; }
     if (findIn(pl.items, curId) >= 0) { plSay("\"" + pl.name + "\" " + T("already has this video.")); return; }
+    /* Round 10117: a refused write only skipped the two sentences, so the video stayed in the playlist the card drew -
+       one more video than the store held, gone at the next open. The list goes back to what it was before the push and the
+       card repaints; the refusal is the one savePlaylists already names. */
+    var plItems10117 = pl.items.slice();
     pl.items.push({ id: curId, title: titleFor(curId) || "" });
     var plOk7430g = savePlaylists(); renderPlaylists();
-    if (plOk7430g !== false) plSay(T("Added to ") + "\"" + pl.name + "\".");
-    if (plOk7430g !== false) toast(T("Added to ") + "\"" + pl.name + "\".");
+    if (plOk7430g === false) { pl.items = plItems10117; renderPlaylists(); return; }
+    plSay(T("Added to ") + "\"" + pl.name + "\".");
+    toast(T("Added to ") + "\"" + pl.name + "\".");
   });
   (window.__relang = window.__relang || []).push(plPickRender);
   window.__plPickRender = plPickRender;
