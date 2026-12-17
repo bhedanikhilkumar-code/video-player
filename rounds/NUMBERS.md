@@ -82,3 +82,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11273 | w14-round-11273 | 2026-12-17 | Round 11273: the two red picture-cache guards were stale instruments |
 | 11271 | w3-storage | 2026-12-17 | Round 11271: a refused setting does not claim the change |
 | 11276 | w4 | 2026-12-17 | Round 11276 (w4): round8476 drives land.py in a throwaway repository, so it stops depending on which commit the clone is |
+| 10909 | w15 | 2026-12-17 | Round 10909 (w15): the page does not grow with the library, and a guard that says so |
