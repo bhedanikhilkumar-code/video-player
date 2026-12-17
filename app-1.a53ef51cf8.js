@@ -145,6 +145,30 @@
   var infoCache = {};
   var queueList = $("queueList"), queueBtn = $("queueBtn"), nextBtn = $("nextBtn"), clearQueueBtn = $("clearQueueBtn"), libError = $("libError"), laterList = $("laterList");
   function showLibErr(m) { libError.textContent = m || ""; libError.hidden = !m; if (m && window.vpExpandSection) window.vpExpandSection("library"); }
+  // Round 11609 (w5): the library's refusals were all written to #libError at the top of the panel, and most of the controls
+  // that write them sit in cards thousands of pixels below it - measured, five of them landed between 6,963 and 7,395 px
+  // above the chip, off screen, with no scroll and nothing else changed on the tap, so a refusal read as a dead chip. The
+  // sentence lands beside the button that was pressed now. #libError keeps its copy, so a screen reader still hears the
+  // alert; the line beside the chip is marked presentation because the alert already carries it.
+  (function () {
+    var origSay = showLibErr, lastBtn = null;
+    document.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("button") : null;
+      if (b) lastBtn = b;
+      var old = document.getElementById("libSayNear");
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+    }, true);
+    showLibErr = function (m) {
+      origSay(m);
+      if (!m || !lastBtn || !lastBtn.parentNode) return;
+      var span = document.createElement("span");
+      span.id = "libSayNear";
+      span.className = "hint lib-say-near";
+      span.setAttribute("role", "presentation");
+      span.textContent = m;
+      lastBtn.insertAdjacentElement("afterend", span);
+    };
+  })();
   var qPos = -1, qPlaceRestored = false;
   var favList = $("favList"), histList = $("histList"), clearHistBtn = $("clearHistBtn"), favBtn = $("favBtn");
   var curTime = 0, curId = null, abA = null, abB = null, abEnabled = true;

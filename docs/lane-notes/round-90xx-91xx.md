@@ -3881,3 +3881,32 @@ The second word is "play" rather than "sort" for a measured reason: "sort" leave
 at all. "queue" leaves five and "play" nine, and a scored ordering disturbs both.
 
 The guard is `tests/round@N@-the-finder-keeps-the-list-order.browser.cjs`.
+
+## Round 11609 (w5, refusals): a refusal lands beside the chip that caused it
+
+The library's refusals were all written to `#libError` at the top of the panel, and the controls that write them sit in
+cards thousands of pixels below it. Measured before this round (390x844, English, an empty queue, the library opened with
+`window.vpExpandSection`, each chip scrolled into view and proved to be the element under its own centre before the tap):
+
+| chip | sentence | distance to it |
+| --- | --- | --- |
+| `queueToFavBtn` | "Queue is empty. Add links with Add to queue." | 7,343 px above, off screen |
+| `queueToLaterBtn` | same | 7,287 px |
+| `copyQueueBtn` | same | 6,963 px |
+| `dedupeQueueBtn` | "No duplicates in the queue." | 7,341 px |
+| `clearPlayedBtn` | "No watched videos before the current one." | 7,395 px |
+
+Nothing else happened on those taps - no toast, no scroll, no change to the list - so a refusal read as a chip that does
+nothing. Across the whole page, 31 of the 34 controls that write to `#libError` sit more than one screen from it, the
+farthest 32,340 px, about 38 screens.
+
+Fixed once, at the one place every one of them writes through: `showLibErr` is wrapped, and the sentence is inserted right
+after the button that was pressed, tracked by a capture listener on the document. `#libError` keeps its own copy, so a
+screen reader still hears the alert; the line beside the chip is `role="presentation"` because the alert already carries it,
+and the next tap anywhere takes it away.
+
+Re-measured after the fix: the same five refusals land 64, 66, 66, 70 and 64 px from their chips, all on screen.
+
+The guard is `tests/round@N@-a-refusal-lands-beside-the-chip-that-caused-it.browser.cjs`. It asserts the sentence each chip
+owns, that it is shown, that it is within 120 px of the chip and inside the viewport - and it would fail on the tree before
+this round at the first of those distances.
