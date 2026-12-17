@@ -1361,6 +1361,12 @@ then renumbered has left a second, wrong number in every commit message that men
 
 ## Traps for the next person
 
+- A popover or panel built once when it opens is a view that read the list once. Paint its rows in a function of its
+  own and call that from `renderPlaylists()`, the funnel every playlist write and the other tab's storage merge already
+  pass: the picker select has always repainted there and the Add to playlist popover did not. A row that carries the
+  position a playlist had at open writes to whatever now sits at that position - round 10178 measured a press on the
+  row named "hindi" putting the video into "news", a playlist the popover never showed, with the toast naming news.
+  Positions are only safe while every change repaints; do not capture one and trust it.
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
   imply it: the library's exports name the narrowing (rounds 9455, 9457) while a playlist's export writes the whole
   playlist (round 10004). Check which one you are editing before touching either.
