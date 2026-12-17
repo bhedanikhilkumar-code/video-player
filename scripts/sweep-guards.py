@@ -76,6 +76,62 @@ def box_state():
 MAX_JOBS = 6
 
 
+def box_width():
+    """How many jobs this box can run honestly: one per CPU, never more than MAX_JOBS.
+
+    Round 8577, from main. The defaults were a fixed 4, and the nightly call passed 6, on a box with one CPU - where this
+    harness's own header records four browsers at once taking boot from about 2.9 s to 31-32 s. A guard that passes alone in
+    3.4 s then hit a 30 s wall and was recorded as red at 3b44de0f, and lanes spent hours routing around a gate that had not
+    failed. One job per CPU makes the sweep slower and its reds mean something, which is the trade main asked for.
+    """
+    try:
+        cpus = os.cpu_count() or 1
+    except NotImplementedError:
+        cpus = 1
+    return max(1, min(MAX_JOBS, cpus))
+
+
+def live_and_zombie_browsers():
+    """How many chrome processes are alive and how many are dead and uncollected, from one pass over /proc.
+
+    Round 8577, from w14. A killed run leaves its browser behind: measured on this box, 970 chrome processes, every one of them
+    a zombie waiting for a parent that never collected it, 1,457 processes in total on one CPU. A reaper would reap nothing -
+    they are already dead - so what a lane needs is to see the number before it trusts a time it measures.
+    """
+    live = zombie = 0
+    try:
+        for name in os.listdir('/proc'):
+            if not name.isdigit():
+                continue
+            try:
+                with open('/proc/%s/comm' % name, 'rb') as fh:
+                    if b'chrome' not in fh.read(40):
+                        continue
+                with open('/proc/%s/stat' % name, 'rb') as fh:
+                    stat = fh.read(400).decode('ascii', 'replace').rsplit(')', 1)[-1].split()
+                if stat and stat[0] == 'Z':
+                    zombie += 1
+                else:
+                    live += 1
+            except OSError:
+                continue
+    except OSError:
+        return None, None
+    return live, zombie
+
+
+def box_line(jobs):
+    """One line naming the box a run is measuring, so no time from it is read as the guard's."""
+    try:
+        cpus = os.cpu_count() or 1
+    except NotImplementedError:
+        cpus = 1
+    live, zombie = live_and_zombie_browsers()
+    return ('sweep: box - %d CPU(s), %d job(s) at once, load %.2f, %s live and %s zombie chrome process(es). A time from '
+            'this run is the box, not the guard.' % (cpus, jobs, os.getloadavg()[0] if hasattr(os, 'getloadavg') else 0.0,
+                                                     '?' if live is None else live, '?' if zombie is None else zombie))
+
+
 def declared_budget(path):
     """The budget a guard declares for itself, or the default."""
     try:
@@ -196,7 +252,9 @@ def main(argv=None):
                          'else 5)')
     ap.add_argument('--limit', type=int, help='run at most this many guards')
     ap.add_argument('--after', type=int, default=0, help='skip the first N guards of the filtered list')
-    ap.add_argument('--jobs', type=int, default=4, help='run this many guards at once (default 4)')
+    ap.add_argument('--jobs', type=int, default=None,
+                    help='run this many guards at once (default: one per CPU, capped at %d - a wider sweep measures the box, '
+                         'not the guards)' % MAX_JOBS)
     ap.add_argument('--force', action='store_true',
                     help='run wider than %d at once anyway; the times will measure the box, not the guards' % MAX_JOBS)
     ap.add_argument('--timeout', type=int, default=180, help='kill a guard after this many seconds (default 180)')
@@ -205,8 +263,9 @@ def main(argv=None):
     ap.add_argument('--browser-sample', type=int, default=DEFAULT_BROWSER_SAMPLE,
                     help='run this many browser guards, newest first and then the sha1 rotation (default %d, or '
                          'VP_BROWSER_SAMPLE); 0 runs none' % DEFAULT_BROWSER_SAMPLE)
-    ap.add_argument('--browser-jobs', type=int, default=4,
-                    help='run this many browser guards at once (default 4; a browser launch is heavy, so this is capped)')
+    ap.add_argument('--browser-jobs', type=int, default=None,
+                    help='run this many browser guards at once (default: one per CPU, capped at %d; a browser launch is '
+                         'heavy, so this is capped)' % MAX_JOBS)
     ap.add_argument('--browser-timeout', type=int, default=120,
                     help='kill a browser guard after this many seconds (default 120)')
     ap.add_argument('--no-browser', action='store_true', help='skip the browser sample entirely')
@@ -217,12 +276,19 @@ def main(argv=None):
                                   'where N is the number of lines already in the log')
     args = ap.parse_args(argv)
 
+    # Round 8577, from main: the width is the box's, not a constant. One CPU gets one job, and the run says so before it
+    # starts rather than leaving a lane to infer it from a timeout.
+    jobs = args.jobs if args.jobs is not None else box_width()
+    browser_jobs = args.browser_jobs if args.browser_jobs is not None else box_width()
+    if not args.json:
+        print(box_line(jobs))
+
     # Round 8538: refuse to run wider than the box can honestly carry. Fifteen lanes share this machine, and at twenty
     # node processes a one-second guard took thirty - which the sweep then recorded as the guard's cost.
-    if args.jobs > MAX_JOBS and not args.force:
+    if jobs > MAX_JOBS and not args.force:
         print('sweep: --jobs %d is wider than this box can measure honestly (max %d). At twenty node processes a one '
               'second guard took thirty, and the sweep reported that as the guard being slow. Use --force if you only '
-              'want to know whether the guards pass, not what they cost.' % (args.jobs, MAX_JOBS))
+              'want to know whether the guards pass, not what they cost.' % (jobs, MAX_JOBS))
         return 2
     names = guards(args.root, args.only, args.limit, args.after)
     tdir = os.path.join(args.root, 'tests')
@@ -234,7 +300,7 @@ def main(argv=None):
     results = []
     done = 0
     log = open(args.log, 'a', encoding='utf8') if args.log else None
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         futures = [pool.submit(run_one, args.root, name, args.timeout) for name in names]
         for name, fut in zip(names, futures):
             r = fut.result()
@@ -248,8 +314,12 @@ def main(argv=None):
             if not args.quiet:
             # Round 8519: --json promises one JSON document on stdout, so the progress lines go to stderr when it is
             # set. A caller piping the result into a parser was getting "sweep: [1/1] ok ..." where the JSON should be.
-                print('sweep: [%d/%d] %s %s %.2fs' % (done, len(names), 'ok  ' if r['ok'] else 'RED ', r['guard'],
-                                                     r['seconds']), file=sys.stderr if args.json else sys.stdout)
+                # Round 8577, from main: a guard killed at the wall printed RED here, and a lane reading the progress line
+                # could not tell it from an assertion failure. It never reported a verdict, so it says TIME.
+                print('sweep: [%d/%d] %s %s %.2fs' % (done, len(names),
+                                                     'ok  ' if r['ok'] else ('TIME' if r.get('timed_out') else 'RED '),
+                                                     r['guard'], r['seconds']),
+                      file=sys.stderr if args.json else sys.stdout)
 
     # Round 8567: the browser sample runs after the node sweep, on its own small pool, because a browser launch is heavy and
     # twenty of them at once would measure the box rather than the guards.
@@ -262,7 +332,7 @@ def main(argv=None):
             print('sweep: running %d of %d browser guard(s) - %d newest by the commit that added each one, %d from the '
                   'sha1 rotation' % (len(bsample), len(all_browser), len(bnewest), len(brotation)),
                   file=sys.stderr if args.json else sys.stdout)
-        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.browser_jobs)) as pool:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, browser_jobs)) as pool:
             bfutures = [pool.submit(run_one, args.root, name, args.browser_timeout) for name in bsample]
             for name, fut in zip(bsample, bfutures):
                 r = fut.result()
@@ -287,6 +357,7 @@ def main(argv=None):
 
     if args.json:
         payload = {'ran': len(results), 'ok': len(ok), 'red': red, 'slow': slow, 'timed_out': timed_out,
+                   'box': {'cpus': os.cpu_count() or 1, 'jobs': jobs, 'browser_jobs': browser_jobs},
                    'browser_guards_not_run': browser}
         payload.update(browser_numbers)
         print(json.dumps(payload, indent=2))
@@ -294,10 +365,13 @@ def main(argv=None):
 
     loads = [r['load'] for r in results if r.get('load') is not None]
     nodes = [r['node_procs'] for r in results if r.get('node_procs') is not None]
-    print('sweep: %d guard(s) ran - %d fine, %d over budget, %d RED' % (len(results), len(ok), len(slow), len(red)))
+    # Round 8577, from main: the count line has to separate a guard that failed from one that never finished, because a
+    # lane that reads "already-red" for something that never ran will route around a guard that may be fine.
+    print('sweep: %d guard(s) ran - %d fine, %d over budget, %d RED, %d did not finish in %ds'
+          % (len(results), len(ok), len(slow), len(red), len(timed_out), args.timeout))
     if loads:
         print('sweep: provenance - jobs %d, load average %.2f to %.2f, %s to %s node processes alive. A time measured '
-              'under load is the machine, not the guard.' % (args.jobs, min(loads), max(loads),
+              'under load is the machine, not the guard.' % (jobs, min(loads), max(loads),
                                                              min(nodes) if nodes else '?', max(nodes) if nodes else '?'))
     # Round 8567: the five numbers main asked for, so a browser guard that rots is visible on a night nobody named it.
     print('sweep: browser guards - %d exist, %d ran (%d newest by add commit, %d by sha1 rotation), %d left to the next '
@@ -306,14 +380,17 @@ def main(argv=None):
     for r in slow:
         print('sweep: slow  %s %.2fs over a %.1fs budget' % (r['guard'], r['seconds'], r['budget']))
     for r in timed_out:
-        print('sweep: TIMEOUT %s was still running at %.0fs - slow, not red, and not counted as passing'
-              % (r['guard'], r['seconds']))
+        print('sweep: TIMEOUT %s was still running at %.0fs against the %ds wall, with %d job(s) on %d CPU(s) - it did not '
+              'finish, so it is not red and it is not passing. Re-run it alone before believing anything about it.'
+              % (r['guard'], r['seconds'], args.timeout, jobs, os.cpu_count() or 1))
     for r in red:
         print('sweep: RED   %s exit %d: %s' % (r['guard'], r['code'], r['last_line']))
     for r in b_red:
         print('sweep: BROWSER RED %s exit %d: %s' % (r['guard'], r['code'], r['last_line']))
     for r in b_timeout:
-        print('sweep: BROWSER TIMEOUT %s was still running at %.0fs' % (r['guard'], r['seconds']))
+        print('sweep: BROWSER TIMEOUT %s was still running at %.0fs against the %ds wall, with %d job(s) on %d CPU(s) - it '
+              'did not finish, so it is not red and it is not passing. Re-run it alone before believing anything about it.'
+              % (r['guard'], r['seconds'], args.browser_timeout, browser_jobs, os.cpu_count() or 1))
     if red:
         print('sweep: fix a red guard where it belongs - it is rot on main, not a landing\'s to route around')
     return 1 if (red or b_red) else 0
