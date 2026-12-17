@@ -1366,3 +1366,22 @@ thing you are measuring.** So put the element where a person would have it, let 
 The failure mode this creates in a test is worth naming, because w8 withdrew a round to it: a failing-first assertion that is really
 a precondition passes on the unpatched tree as soon as the precondition is removed, and the round then proves nothing. If a test
 only fails because the page had not finished setting itself up, it is measuring the setup, not the change.
+
+## 40. A fix to the landing path is tested on the path it sits on
+
+Two nights running, a round that made a refusal safer took the landing path down with it. Round 8960 made a stack's
+second prep cumulative; round 8962 made every refusal of a stack put the tree back, by setting the restore from a
+sorted set of the rounds' files. That line named `rounds`, which is a local of the single-round function, and the
+stack's rounds live on `args.rounds` - so every `--stack` landing raised `NameError` before its first prep ran, and
+round 8970 fixed it a round later.
+
+Both rounds were proved against the refusal they were written for, and neither test reached the line that broke the
+path. The rule is not "test the refusal" - 8962 did that - it is: when the change sits on a path, the test runs that
+path end to end, with a real invocation of the command a lane types. A test that calls the new function directly
+proves the function; it says nothing about whether the path reaches it.
+
+The second half is what makes the first half expensive to notice. The gate reports a whole-file mismatch as
+"introduced by <sha>", naming the commit that moved the file, which reads like an accusation against that commit. When
+the same shape came up from a stale copy restored onto a moved base, the line named a lane's bundle rename on main and
+the report went to the desk as a repo-wide blocker - fourteen lanes held while w3 checked a clean main. Before
+reporting a gate line as someone else's defect, reproduce it from a fresh clone of `origin/main` at its tip.
