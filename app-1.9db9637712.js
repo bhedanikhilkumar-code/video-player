@@ -14368,7 +14368,9 @@
     + ".q-pick-box.on{background:var(--teal);box-shadow:0 0 10px var(--teal)}"
     + ".lib-item.q-picked{outline:2px solid var(--teal);outline-offset:-2px;border-radius:14px}"
     + "#queueList.q-picking .q-move{display:none}"
-    + ".qprog{display:flex;align-items:center;gap:10px;margin:2px 0 10px}"
+    + ".qprog{display:flex;align-items:center;gap:10px;margin:2px 0 10px;min-height:44px;padding:0 6px;border-radius:12px;cursor:pointer;transition:background-color .15s ease}"
+    + ".qprog:hover{background:rgba(127,127,127,.12)}"
+    + ".qprog:focus-visible{outline:2px solid var(--accent,#7c5cff);outline-offset:2px}"
     + ".qprog[hidden]{display:none}"
     + ".qprog-track{flex:1;height:6px;border-radius:999px;background:var(--hairline);overflow:hidden}"
     + ".qprog-fill{display:block;height:100%;width:0;border-radius:999px;background:var(--accent,#7c5cff);box-shadow:0 0 8px var(--accent,#7c5cff);transition:width .45s ease}"
@@ -14711,8 +14713,22 @@
     qProgFill.style.width = Math.round(cur / n * 100) + "%";
     var txt = cur + " / " + n;
     qProgTxt.textContent = txt;
-    qProg.setAttribute("aria-label", T("Queue progress") + ": " + txt);
+    // Round 10260 (w5, queue progress component): the bar is a target now, so its name says what pressing it does
+    // and still carries the count. The count alone named a picture, not an action.
+    qProg.setAttribute("aria-label", T("Find the playing video in the queue") + " (" + txt + ")");
   }
+  // Round 10260 (w5, queue progress component): the bar was a read-only strip - role="img", a count, no target at all -
+  // while the one thing a person wants from it is where the playing video sits. It is a 44px button now, in both pointer
+  // states, and it does what Q does: scroll the queue to the playing row and ring it.
+  Object.assign(TR_MSG, {
+    "Find the playing video in the queue": ["\u0915\u0924\u093e\u0930 \u092e\u0947\u0902 \u091a\u0932 \u0930\u0939\u093e \u0935\u0940\u0921\u093f\u092f\u094b \u0922\u0942\u0901\u0922\u093c\u0947\u0902", "\u0a95\u0aa4\u0abe\u0ab0\u0aae\u0abe\u0a82 \u0a9a\u0abe\u0ab2\u0aa4\u0ac1\u0a82 \u0ab5\u0abf\u0aa1\u0abf\u0aaf\u0acb \u0ab6\u0acb\u0aa7\u0acb"]
+  });
+  if (qProg) {
+    var qProgHit10260 = function (e) { if (e) e.preventDefault(); qFindPlaying(); };
+    qProg.addEventListener("click", qProgHit10260);
+    qProg.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") qProgHit10260(e); });
+  }
+  (window.__relang = window.__relang || []).push(function () { try { updateQProg(); } catch (e) {} });
   var baseRenderLibQ109 = renderLib;
   renderLib = function () { baseRenderLibQ109(); qPickDecorate(); renderQPick(); updateQProg(); };
   (window.__relang = window.__relang || []).push(renderQPick, updateQProg);
