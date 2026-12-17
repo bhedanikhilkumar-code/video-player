@@ -4,7 +4,10 @@
 // aria-labelledby pointing at a duplicate describes the wrong control.
 // The probe is proved able to fail at the end of the run: a duplicate is planted and the same scan has to report it.
 const assert = require('node:assert/strict');
-const A = '/tmp/soak.mp4';
+// Round 11274 (worker 19): the fixture is built when the box does not have it. Before this, a box whose /tmp had been
+// reset failed here with a TimeoutError on readyState - which read as the store never recovering, the opposite of what
+// this guard proves. tests/soak-fixture.cjs says why it exists.
+const A = require('./soak-fixture.cjs')();
 require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   const scan = () => p.evaluate(() => {
     const counts = {};

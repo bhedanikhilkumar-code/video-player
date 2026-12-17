@@ -7,7 +7,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const A = process.env.VP_FILE || '/tmp/soak.mp4';
+const A = process.env.VP_FILE || require('./soak-fixture.cjs')();
 require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   assert.ok(fs.existsSync(A), 'the fixture exists: ' + A);
   const st = fs.statSync(A);

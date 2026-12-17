@@ -4,7 +4,10 @@
 // there and plays to ~90, then tab 1 plays on to ~70 and is the last person watching; the store ends up holding
 // tab 1's place, and a reloaded tab 2 lands there, not at its own 90.
 const assert = require('node:assert/strict');
-const A = '/tmp/soak.mp4';
+// Round 11274 (worker 19): the fixture is built when the box does not have it. Before this, a box whose /tmp had been
+// reset failed here with a TimeoutError on readyState - which read as the store never recovering, the opposite of what
+// this guard proves. tests/soak-fixture.cjs says why it exists.
+const A = require('./soak-fixture.cjs')();
 require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   const ct = (pg) => pg.evaluate(() => Number(document.getElementById('lpVideo').currentTime.toFixed(1)));
   const store = (pg) => pg.evaluate(() => { try { return JSON.parse(localStorage.getItem('vp-lp-pos.v1') || '{}'); } catch (e) { return {}; } });

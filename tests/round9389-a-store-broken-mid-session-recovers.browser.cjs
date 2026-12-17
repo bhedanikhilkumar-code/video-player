@@ -5,7 +5,10 @@
 // Now the save copies the raw bytes to vp-corrupt-<store> first (never over 100 KB), carries on with an empty map, and
 // says one sentence in the app's own words.
 const assert = require('node:assert/strict');
-const A = '/tmp/soak.mp4';
+// Round 11274 (worker 19): the fixture is built when the box does not have it. Before this, a box whose /tmp had been
+// reset failed here with a TimeoutError on readyState - which read as the store never recovering, the opposite of what
+// this guard proves. tests/soak-fixture.cjs says why it exists.
+const A = require('./soak-fixture.cjs')();
 require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   const raw = () => p.evaluate(() => { try { return localStorage.getItem('vp-lp-pos.v1'); } catch (e) { return 'ERR'; } });
   const note = () => p.evaluate(() => { const el = document.getElementById('vpToast'); return el ? (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120) : ''; });
