@@ -667,7 +667,59 @@ def acquire_lock(tok, lane):
             time.sleep(max(0.5, min(LOCK_POLL, wait_deadline - time.monotonic())))
 
 
-def release_lock(tok, landed=None):
+def lock_lane(message):
+    """The lane a lock commit's message names, or '' when it names none.
+
+    Round 8694, from my own 8693: the release read-back found a lock ref and printed "THE LOCK IS STILL HELD" on a
+    landing whose lock was gone - the ref was w5's, taken in the gap between the delete and the read. The lane in the
+    message is what tells the two apart, and it is the same field the waiting lane already prints.
+    """
+    message = message or ''
+    return message.split(' by ')[-1].strip() if ' by ' in message else ''
+
+
+def lock_holder(tok, sha):
+    """The lane named on the lock ref's commit, or '' when the commit cannot be read."""
+    try:
+        message = api('GET', '/repos/%s/git/commits/%s' % (REPO, sha), tok=tok).get('message') or ''
+    except Exception:
+        return ''
+    return lock_lane(message)
+
+
+def release_verdict(lane, holder, landed=None, release_error=None):
+    """(released, lines) for the release read-back, given this round's lane and the lane the surviving ref names.
+
+    Round 8694, from my own 8693. The read-back used to treat any surviving ref as this round's lock, which is a lie in
+    the direction that costs every lane a wait: "THE LOCK IS STILL HELD" on a lock that is another lane's normal landing.
+    Comparing the sha does not settle it either, because the heartbeat re-points that ref every LOCK_BEAT seconds while
+    a landing is alive, so the sha at the release is not the one acquire_lock returned. The lane named on the ref does
+    settle it: this round's own lane means the lock is mine, another lane's name means mine went and theirs is normal.
+    """
+    lines = []
+    if release_error is not None:
+        lines.append('land: the release call answered %s.' % release_error)
+    if holder and holder == lane:
+        if landed:
+            lines.append('land: the release call did not take, so the lock is still held - but %s is already in, so '
+                         'nothing was lost by this. It costs the next lane a wait of up to %d s, when the lock goes '
+                         'stale.' % (landed, LOCK_MAX_AGE))
+        else:
+            lines.append('land: THE LOCK IS STILL HELD after the release call - every lane will wait on it until it '
+                         'goes stale')
+        return False, lines
+    if holder:
+        lines.append('land: the lock this round took is gone, and %s holds it now - taken in the gap between the delete '
+                     'and this read, which is another lane landing, not a lock this round left behind.' % holder)
+        if landed:
+            lines.append('land: %s is already in, so nothing is waiting on this round.' % landed)
+        return True, lines
+    lines.append('land: the read-back found a lock ref whose commit message names no lane, so this round cannot say '
+                 'whether it is its own - check it with: git ls-remote origin refs/locks/land')
+    return False, lines
+
+
+def release_lock(tok, landed=None, lane=None):
     """Give the lock back. Round 8499's own landing could not: the URL carried the refs/ prefix that the POST body
     needs and the URL path must not, so the delete was built with the prefix twice, answered 422, and the lock stayed
     held. A held lock is not a neutral failure - every other lane's next landing waits on it - so this is fixed in the
@@ -694,17 +746,16 @@ def release_lock(tok, landed=None):
     # could see, so the call and the truth disagreed. The release is proved by reading the ref back: gone is success,
     # still there is a loud line, because every other lane waits on it.
     try:
-        api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok)
+        ref = api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok)
         # Round 8585, from w13: this printed a failure on a landing that had already committed, so a lane read the one line that
         # mattered as bad news when its round was in. The sentence now carries the state of the landing it belongs to.
-        if release_error:
-            print('land: the release call answered %s and the ref is still there.' % release_error)
-        if landed:
-            print('land: the release call did not take, so the lock is still held - but %s is already in, so nothing was lost by '
-                  'this. It costs the next lane a wait of up to %d s, when the lock goes stale.' % (landed, LOCK_MAX_AGE))
-        else:
-            print('land: THE LOCK IS STILL HELD after the release call - every lane will wait on it until it goes stale')
-        return False
+        # Round 8694: and it carries whose lock survived the release. A ref that names another lane is that lane's landing,
+        # not a lock this round left behind - the line for it said "still held" and would have made every lane wait on a
+        # lock that was gone.
+        released, lines = release_verdict(lane, lock_holder(tok, ref['object']['sha']), landed, release_error)
+        for line in lines:
+            print(line)
+        return released
     except urllib.error.HTTPError as e:
         if e.code == 404:
             if release_error:
@@ -2189,7 +2240,7 @@ def main():
               'origin/main' % (args.base, sha, merge['sha'], sha, sha))
         # Round 8503: the lock exists to protect the commit and the merge. Once the merge is accepted the tree is no
         # longer contended by this lane, so the lock goes back before anything waits on the merged head.
-        release_lock(tok, landed='commit %s and merge %s' % (sha, merge['sha']))
+        release_lock(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
         if not args.no_watch:
             watch_pages(merge['sha'], tok)
     except urllib.error.HTTPError as e:
@@ -2247,7 +2298,7 @@ def main():
                 # Round 8503: the prep is the slow half of a bundle landing - a fetch, an apply, a relink and a module
                 # regeneration - and it needs nothing the lock protects. It runs with the lock released, and the lock
                 # is taken again for the commit and the merge only.
-                release_lock(tok)
+                release_lock(tok, lane=args.branch)
                 prep = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True, env=env)
                 if prep.returncode != 0:
                     stop(5, 'the --prep command failed (exit %d), so the round was not re-applied. Its last lines:'
@@ -2286,7 +2337,7 @@ def main():
                 sha, pr, title = push_and_merge(plan['base'], files2, delete2, patches2)
                 try:
                     merge = merge_once(pr, title)
-                    release_lock(tok, landed='commit %s and merge %s' % (sha, merge['sha']))
+                    release_lock(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
                     verify_merged(root, merge['sha'], args.test, env)
                     if not args.no_watch:
                         watch_pages(merge['sha'], tok)
