@@ -574,6 +574,11 @@
     if (Q.length >= 20) { showErr(Q.some(function (q) { return q.status === "done" || q.status === "error"; }) ? "The queue is full (20 items). Clear finished items first." : "The queue is full (20 items). Remove an item to make room."); return false; }
     Q.push({ id: ++qSeq, body: body, title: title, status: "waiting", progress: 0 });
     if (!deferPaint && !qNext()) qRender();
+    // Round 10180 (w2): the card's count is written when a row starts, so a row that joined a running queue left the
+    // line saying "Downloading 1 / 1" while the list under it held two rows and the second read "Waiting" - measured
+    // at 7 s and again at 63 s on a held start request. The count is a fact about the list, so it is rewritten when
+    // the list grows; qNext has already written it correctly when this row started something.
+    if (qRun) queueLine9061();
     return true;
   }
   // Round 9061: the card's status line belongs to the interactive flow, so while the queue ran it still showed the last
