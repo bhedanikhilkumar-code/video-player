@@ -46,3 +46,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11218 | w4 | 2026-12-17 | Round 11218 (w4): the guard that starts a landing runs it in a copy, so it cannot write into the gated tree |
 | 11235 | w4 | 2026-12-17 | Round 11235 (w4): a claim names the lane that lands, and the landing matches its own claim |
 | 11226 | w4 | 2026-12-17 | Round 11226 (w4): the claim goes with the landing, and the allocator reads the claims on every call |
+| 11211 | w19 | 2026-12-17 | Round 11211 (w19): the round272 guard asks the save contract, and the feed context mirrors the helper it calls |

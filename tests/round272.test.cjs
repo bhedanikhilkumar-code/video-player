@@ -18,7 +18,19 @@ for (const [fn, key] of [['saveStats', 'STATS_KEY'], ['binSave', 'BIN_KEY'], ['v
 }
 // Round 474: lyrSyncSave routes through the round-467 merge helper; the warning contract
 // lives there (the empty catch in the helper was the regression this round fixed).
-assert.ok(html.includes('function lyrSyncSave() { lyrSync = vpMergeSave467('), 'lyrSyncSave must route through the merge helper');
+// Round 11211 (w19): this pinned the one-line shape `function lyrSyncSave() { lyrSync = vpMergeSave467(`. Round 10013
+// replaced that line with a try/catch that returns false when the write is refused - the contract got stronger and the
+// expression the guard looked for was gone. The contract is what is guarded: the save routes through the merge helper,
+// and a refused write is warned about rather than swallowed. tests/round10013-... drives the false return.
+{
+  const l0 = html.indexOf('function lyrSyncSave()');
+  assert.ok(l0 > 0, 'lyrSyncSave must exist');
+  const l1 = html.indexOf('\n  }', l0);
+  const lyr = html.slice(l0, l1 > l0 ? l1 : html.indexOf('\n', l0));
+  assert.ok(lyr.includes('vpMergeSave467('), 'lyrSyncSave must route through the merge helper');
+  assert.ok(lyr.includes('storageWarn()'), 'lyrSyncSave must warn on a failed save');
+  assert.ok(!/catch \(e\) \{\s*\}/.test(lyr), 'lyrSyncSave must not swallow the error');
+}
 // Round 9324 changed the helper's shape: it returns the value the store now holds, so the catch returns a value
 // instead of falling through to `return latest`. The round-474 contract this line guards is unchanged - a refused
 // write is warned about and not swallowed - so the guard asks that, not the old line's exact text.
@@ -83,7 +95,14 @@ console.log('round272 fix4 ok');
   // Round 322 fix, part 2: the same slice ends with round 320's chip-building IIFE, which
   // reads qPlBtn311 (declared in round 311's block, outside the slice). Mirroring it as
   // null makes the IIFE return early, exactly like a page without that chip.
-  const ctx = vm.createContext({ TR_MSG: {}, qPlBtn311: null, prefs: { r271: { favFeed: true, feedMax: 3 }, laterFeed: false, never316: [] }, neverHas316(id) { return ctx.prefs.never316.indexOf(id) >= 0; }, curId: 'x', lib: { favs: Array.from({ length: 8 }, (_, i) => ({ id: 'fav' + i + 'aaaaaaa'.slice(0, 7), title: 't' + i })), hist: [], queue: [], later: [] }, findIn(l, id) { return l.findIndex(x => x.id === id); }, saveLib() {}, renderLib() {}, toast(m) { toasts.push(m); }, T: x => x, laterSnoozed: () => false, setTimeout: f => f(), document: { addEventListener(n, f) { listener = f; }, createElement() { return elStub(); } }, qFeedBtn: elStub(), $: function () { return null; }, window: { __relang: [], addEventListener() {} } });
+  // Round 11211 (w19): round 11004's rollback path names the video it queued (customName480), so this bare context died
+  // with ReferenceError before asserting anything - the same class of harness break rounds 318, 322 and 474 patched. The
+  // app's helper returns a person's custom name for a video id or an empty string, which the callers fall back from.
+  // What the mirror costs, said plainly: with customName480 stubbed here, this test can no longer notice if the page
+  // loses that helper - it would return '' and pass. Its existence is not pinned by any static guard (nothing matches
+  // "function customName480" in tests/); what covers it is the browser path, tests/round10048-the-labels-name-the-video-
+  // the-row-names.browser.cjs, which renames a video through the app and reads the labels back.
+  const ctx = vm.createContext({ TR_MSG: {}, qPlBtn311: null, customName480: () => '', prefs: { r271: { favFeed: true, feedMax: 3 }, laterFeed: false, never316: [] }, neverHas316(id) { return ctx.prefs.never316.indexOf(id) >= 0; }, curId: 'x', lib: { favs: Array.from({ length: 8 }, (_, i) => ({ id: 'fav' + i + 'aaaaaaa'.slice(0, 7), title: 't' + i })), hist: [], queue: [], later: [] }, findIn(l, id) { return l.findIndex(x => x.id === id); }, saveLib() {}, renderLib() {}, toast(m) { toasts.push(m); }, T: x => x, laterSnoozed: () => false, setTimeout: f => f(), document: { addEventListener(n, f) { listener = f; }, createElement() { return elStub(); } }, qFeedBtn: elStub(), $: function () { return null; }, window: { __relang: [], addEventListener() {} } });
   vm.runInContext(html.slice(a, b), ctx);
   for (let i = 0; i < 3; i++) { assert.equal(ctx.qFeedPull(), true); ctx.curId = ctx.lib.queue[ctx.lib.queue.length - 1].id; listener(); }
   assert.equal(ctx.qFeedPull(), false); assert.ok(toasts.some(t => t === 'Feed stopped after {n} videos.'.replace('{n}', 3)));
