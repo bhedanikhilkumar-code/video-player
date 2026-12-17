@@ -38597,6 +38597,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   window.addEventListener("storage",function(e){if(e.key!==KEY&&e.key!==null)return;rv=cleanRv472(vpReadObj467(KEY));rvBase472=vpSnap467(rv);if(card.open)paint();});
   var card=document.createElement('details');card.id='reviewCard';card.className='r239-card';
   card.innerHTML='<summary></summary><p class="hint r239-desc"></p><div class="row" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0"><select id="rvPick" style="flex:1;min-width:0" aria-label="Pick a video"></select><button type="button" class="chip" id="rvAdd"></button></div><h4 class="rv-h" id="rvDueH"></h4><div id="rvDue"></div><h4 class="rv-h" id="rvNextH"></h4><div id="rvNext"></div><p class="hint" id="rvMsg" role="status"></p>';
+  /* Round 10908 (w15): this card is a closed <details> and its picker was filled at load with one option per favourite -
+     10,301 options in a 10,000-favourite library, in a select nobody could see. Measured on the page: 21,045 options in
+     total across this card and Today's list, 20,602 of the page's 34,583 nodes, and every tap on the page costs time in
+     proportion to the node count. The options are now built when the card is opened, and on focus or pointerdown of the
+     select, so a keyboard or screen-reader user who reaches the select still finds it full. */
+  function fillRvPick10008(){var s=$('rvPick'),keep=s.value;s.setAttribute('aria-label',T('Pick a video'));s.textContent='';var o0=document.createElement('option');o0.value='';o0.textContent=T('Pick a video');s.appendChild(o0);known().forEach(function(k){if(rv[k.id])return;var o=document.createElement('option');o.value=k.id;o.textContent=k.title;o.dataset.t=k.title;s.appendChild(o);});s.value=keep;if(s.value!==keep)s.value='';}
+  card.addEventListener('toggle',function(){if(card.open)fillRvPick10008();});
+  ['focus','pointerdown'].forEach(function(ev){var el=$('rvPick');if(el)el.addEventListener(ev,fillRvPick10008);});
   host.parentNode.insertBefore(card,host);
   var st=document.createElement('style');st.textContent='#reviewCard .rv-h{margin:12px 0 4px;font-size:0.875rem}#reviewCard .rv-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}#reviewCard .rv-t{flex:1 1 100%;font-size:0.875rem;overflow-wrap:anywhere}#reviewCard .rv-m{font-size:0.75rem;opacity:.75}';document.head.appendChild(st);
   function known(){var m={},o=[];[lib.favs,lib.later,lib.queue,lib.hist].forEach(function(l){(l||[]).forEach(function(x){if(x&&/^[\w-]{11}$/.test(x.id)&&!m[x.id]){m[x.id]=1;o.push({id:x.id,title:x.title||titleFor(x.id)||x.id});}});});return o;}
@@ -38614,7 +38622,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if(rv[id]&&rv[id].s===e.s)say(T('Next review in {n} days.').replace('{n}',GAPS[e.s]));});}
     ab('Stop',function(){delete rv[id];save();paint();});return r;}
   function paint(){card.querySelector('summary').textContent=T('Review reminders');card.querySelector('.r239-desc').textContent=T('Pick videos you want to remember. They come back for review after 1, 3, 7, 14 and 30 days.');
-    var s=$('rvPick'),keep=s.value;s.setAttribute('aria-label',T('Pick a video'));s.textContent='';var o0=document.createElement('option');o0.value='';o0.textContent=T('Pick a video');s.appendChild(o0);known().forEach(function(k){if(rv[k.id])return;var o=document.createElement('option');o.value=k.id;o.textContent=k.title;o.dataset.t=k.title;s.appendChild(o);});s.value=keep;if(s.value!==keep)s.value='';
+    if(card.open||document.activeElement===$('rvPick'))fillRvPick10008();
     $('rvAdd').textContent=T('Add for review');$('rvDueH').textContent=T('Due now');$('rvNextH').textContent=T('Coming up');
     var D=$('rvDue'),N=$('rvNext');D.textContent='';N.textContent='';var ids=Object.keys(rv).sort(function(a,b){return rv[a].d-rv[b].d;}),nd=0,nn=0,now=Date.now();
     ids.forEach(function(id){if(rv[id].d<=now){D.appendChild(row(id,true));nd++;}else{N.appendChild(row(id,false));nn++;}});
@@ -38909,12 +38917,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   });
   var card=document.createElement('details');card.id='todayCard';card.className='r239-card';
   card.innerHTML='<summary></summary><p class="hint r239-desc"></p><div class="row" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0"><select id="tdPick" style="flex:1;min-width:0"></select><button type="button" class="chip" id="tdAdd"></button></div><p class="hint" id="tdProg"></p><div id="tdList"></div><p class="hint" id="tdMsg" role="status"></p>';
+  /* Round 10908 (w15): same as the review card above - this card is closed and its picker held one option per favourite
+     from load. Built on open, and on focus or pointerdown of the select. */
+  function fillTdPick10008(){var s=$('tdPick'),keep=s.value;s.setAttribute('aria-label',T('Pick a video'));s.textContent='';var o0=document.createElement('option');o0.value='';o0.textContent=T('Pick a video');s.appendChild(o0);known().forEach(function(k){if(td.v.some(function(x){return x.id===k.id;}))return;var o=document.createElement('option');o.value=k.id;o.textContent=k.title;o.dataset.t=k.title;s.appendChild(o);});s.value=keep;if(s.value!==keep)s.value='';}
+  card.addEventListener('toggle',function(){if(card.open)fillTdPick10008();});
+  ['focus','pointerdown'].forEach(function(ev){var el=$('tdPick');if(el)el.addEventListener(ev,fillTdPick10008);});
   host.parentNode.insertBefore(card,host);
   var stT=document.createElement('style');stT.textContent='#todayCard .td-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}#todayCard .td-t{flex:1 1 100%;font-size:0.875rem;overflow-wrap:anywhere}#todayCard .td-ok{font-size:0.75rem;padding:3px 10px;border-radius:999px;background:rgba(58,180,152,.2);font-weight:650}';document.head.appendChild(stT);
   function known(){var m={},o=[];[lib.later,lib.favs,lib.queue,lib.hist].forEach(function(l){(l||[]).forEach(function(x){if(x&&validItem(x)&&!m[x.id]){m[x.id]=1;o.push({id:x.id,title:x.title||titleFor(x.id)||x.id});}});});return o;}
   function isDone(id){var h=findIn(lib.hist,id);if(h<0)return false;var x=lib.hist[h],s=new Date();s.setHours(0,0,0,0);return x.done===true&&typeof x.ts==='number'&&x.ts>=s.getTime();}
   function paint(){fresh();card.querySelector('summary').textContent=T("Today's list");card.querySelector('.r239-desc').textContent=T('Pick up to 5 videos for today. They tick off when you finish them. The list starts fresh every day.');
-    var s=$('tdPick'),keep=s.value;s.setAttribute('aria-label',T('Pick a video'));s.textContent='';var o0=document.createElement('option');o0.value='';o0.textContent=T('Pick a video');s.appendChild(o0);known().forEach(function(k){if(td.v.some(function(x){return x.id===k.id;}))return;var o=document.createElement('option');o.value=k.id;o.textContent=k.title;o.dataset.t=k.title;s.appendChild(o);});s.value=keep;if(s.value!==keep)s.value='';
+    if(card.open||document.activeElement===$('tdPick'))fillTdPick10008();
     $('tdAdd').textContent=T('Add to today');var L=$('tdList');L.textContent='';var nd=0;
     td.v.forEach(function(x){var d=isDone(x.id);if(d)nd++;var r=document.createElement('div');r.className='td-r';var t=document.createElement('div');t.className='td-t';t.textContent=x.t||titleFor(x.id)||x.id;r.appendChild(t);
       if(d){var k=document.createElement('span');k.className='td-ok';k.textContent='✓ '+T('Done');r.appendChild(k);}else{var p=document.createElement('button');p.type='button';p.className='chip';p.textContent=T('Play');p.setAttribute('aria-label',T('Play')+': '+(x.t||x.id));p.addEventListener('click',function(){if(findIn(lib.queue,x.id)<0){if(lib.queue.length>=50){$('tdMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:x.id,title:x.t||titleFor(x.id)||''});}var i=findIn(lib.queue,x.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});r.appendChild(p);}
