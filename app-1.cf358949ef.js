@@ -20111,7 +20111,18 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
            no longer says "in that file", and one row reads as one row. */
         if (archDrop10147 === 1) add7650(T("The archive holds 200 videos at most, so one parked row was left out."), true);
         else if (archDrop10147 > 1) add7650(T("The archive holds 200 videos at most, so {n} parked rows were left out.").replace("{n}", archDrop10147), true);
-        if (pnLoops3317) add7650(T("Practice loops restored: ") + pnLoops3317 + ".", true); /* Round 11242: it matters now - the clause was counted as one more unnamed kind, which is the sentence 3317 set out to stop */
+        if (pnLoops3317) add7650(T("Practice loops restored: ") + pnLoops3317 + ".", true);
+        /* Round 11283: the import's archive write reported its refusal into prefOk7426, which the line reads as a settings
+           failure, and the refused rows were counted nowhere - so every counter was zero, the ledger was empty, and round
+           10111's sentence treated that as proof the file matched what the device held. The shortfall is named instead:
+           the file carried parked videos and the device holds none of them. */
+        if (!qn && !fn && !pn) {
+          var archInFile11283 = 0;
+          try { var af11283 = d.settings && d.settings["vp-archive388.v1"]; if (Array.isArray(af11283)) archInFile11283 = af11283.length; } catch (eAf11283) { archInFile11283 = 0; }
+          var archHeld11283 = 0;
+          try { var ah11283 = JSON.parse(localStorage.getItem("vp-archive388.v1") || "[]"); archHeld11283 = Array.isArray(ah11283) ? ah11283.length : 0; } catch (eAh11283) { archHeld11283 = 0; }
+          if (archInFile11283 && !archHeld11283) add7650(T("Could not store the parked videos - the browser refused the save."), true);
+        } /* Round 11242: it matters now - the clause was counted as one more unnamed kind, which is the sentence 3317 set out to stop */
         // Round 7662: with exactly one kind left over the line read "1 more kinds of saved data restored."
         if (more7650) libBackupMsg.textContent += " " + (more7650 === 1 ? T("One more kind of saved data restored.") : T("{n} more kinds of saved data restored.").replace("{n}", more7650));
         /* Round 10111: re-importing the app's own export into a library that already held every row in it read
@@ -60894,7 +60905,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Archive - hide from Watch later, keep it saved": ["संग्रहित करें - बाद में देखें से हटाएं, सेव रखें", "સંગ્રહિત કરો - પછી જુઓ માંથી હટાવો, સાચવેલું રહે"],
     "Unarchive": ["वापस लाएं", "પાછું લાવો"],
     "Archived.": ["संग्रहित किया.", "સંગ્રહિત કર્યું."],
-    "Could not bring it back - the browser refused the save, so it is still in the archive.": ["\u0935\u093e\u092a\u0938 \u0928\u0939\u0940\u0902 \u0932\u093e \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0928\u0947 \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u094b\u0928\u0947 \u0926\u0940, \u0907\u0938\u0932\u093f\u090f \u092f\u0939 \u0905\u092d\u0940 \u092d\u0940 \u0938\u0902\u0917\u094d\u0930\u0939 \u092e\u0947\u0902 \u0939\u0948.", "\u0aaa\u0abe\u0a9b\u0ac1\u0a82 \u0ab2\u0abe\u0ab5\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0\u0ac7 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ab5\u0abe \u0aa6\u0ac0\u0aa7\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82, \u0a8f\u0aa4\u0ab2\u0ac7 \u0aa4\u0ac7 \u0ab9\u0a9c\u0ac0 \u0aaa\u0aa3 \u0ab8\u0a82\u0a97\u0acd\u0ab0\u0ab9\u0aae\u0abe\u0a82 \u0a9b\u0ac7."],
+    "Could not store the parked videos - the browser refused the save.": ["\u0938\u0902\u0917\u094d\u0930\u0939 \u092e\u0947\u0902 \u0930\u0916\u0947 \u0935\u0940\u0921\u093f\u092f\u094b \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u094b \u0938\u0915\u0947 - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0928\u0947 \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u094b\u0928\u0947 \u0926\u0940.", "\u0ab8\u0a82\u0a97\u0acd\u0ab0\u0ab9\u0aae\u0abe\u0a82 \u0ab0\u0abe\u0a96\u0ac7\u0ab2\u0abe \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0ab8\u0ac7\u0ab5 \u0aa5\u0a88 \u0ab6\u0a95\u0acd\u0aaf\u0abe \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0\u0ac7 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ab5\u0abe \u0aa6\u0ac0\u0aa7\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82."],
+   "Could not bring it back - the browser refused the save, so it is still in the archive.": ["\u0935\u093e\u092a\u0938 \u0928\u0939\u0940\u0902 \u0932\u093e \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0928\u0947 \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u094b\u0928\u0947 \u0926\u0940, \u0907\u0938\u0932\u093f\u090f \u092f\u0939 \u0905\u092d\u0940 \u092d\u0940 \u0938\u0902\u0917\u094d\u0930\u0939 \u092e\u0947\u0902 \u0939\u0948.", "\u0aaa\u0abe\u0a9b\u0ac1\u0a82 \u0ab2\u0abe\u0ab5\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0\u0ac7 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ab5\u0abe \u0aa6\u0ac0\u0aa7\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82, \u0a8f\u0aa4\u0ab2\u0ac7 \u0aa4\u0ac7 \u0ab9\u0a9c\u0ac0 \u0aaa\u0aa3 \u0ab8\u0a82\u0a97\u0acd\u0ab0\u0ab9\u0aae\u0abe\u0a82 \u0a9b\u0ac7."],
    "Back in Watch later": ["बाद में देखें में वापस", "પછી જુઓ માં પાછું"],
     "Watch later row brought back": ["बाद में देखें की पंक्ति वापस आई", "પછી જુઓ ની પંક્તિ પાછી આવી"],
     "Remove from the archive for good": ["संग्रह से हमेशा के लिए हटाएं", "સંગ્રહમાંથી કાયમ માટે કાઢો"],
