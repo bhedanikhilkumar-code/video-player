@@ -17717,7 +17717,8 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         var snap415 = lib.queue.slice(), sp415 = qPos, sa415 = qAfter;
         lib.queue = pl.items.map(function (x) { return { id: x.id, title: x.title }; }); qPos = -1; qAfter = -1;
         var okPl7441a = saveLib(); renderLib(); showLibErr("");
-        if (okPl7441a !== false) toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored")); plHookPlay246(pl); if (okPl7441a !== false) plSay(T("Playing") + " \"" + pl.name + "\". " + T("The queue now holds its") + " " + pl.items.length + " " + T(pl.items.length === 1 ? "video" : "videos") + "."); // round 258 fix: one video read "1 videos"
+        if (okPl7441a !== false) toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored")); plHookPlay246(pl); /* Round 10177: the toast carries this answer and its Undo; the card line said the same thing in other words, so one press
+           announced twice. The toast is the answer, per the card's stated rule. */
         playQueueAt(0);
         if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
       }
@@ -18007,8 +18008,9 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         });
         if (!nWL) { plSay(dupWL ? T("Those videos are already in Watch later (or the list is full at 50).") : T("Watch later is full at 50 videos.")); return; }
         var okLib7442_10 = saveLib(); renderLib();
-        if (okLib7442_10 !== false) plSay(T("Parked in Watch later:") + " " + nWL + " (" + pl.name + ")." + (fullWL ? " " + fullWL + " " + T("left out - Watch later is full at 50.") : ""));
-        if (okLib7442_10 !== false) toastUndo(T("Parked in Watch later:") + " " + nWL, function () { lib.later = snapWL; saveLib(); renderLib(); }, T("Watch later list restored"));
+        /* Round 10177: one answer, on the channel that carries the Undo - and it now carries what the card line used to add,
+           the playlist's name and the rows the 50-cap left out. */
+        if (okLib7442_10 !== false) toastUndo(T("Parked in Watch later:") + " " + nWL + " (" + pl.name + ")." + (fullWL ? " " + fullWL + " " + T("left out - Watch later is full at 50.") : ""), function () { lib.later = snapWL; saveLib(); renderLib(); }, T("Watch later list restored"));
       });
       btn(T("Queue playlist next"), "", function () { plQueueNext202(pl); });
       btn(T("Compare"), "", function () { plCompareOpen202(pl); });
@@ -18096,7 +18098,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         var snap = pl.items.slice();
         pl.items = snap.slice().reverse();
         var okPl37465 = savePlaylists(); renderPlaylists();
-        if (okPl37465 !== false) { plSay(T("Playlist order reversed:") + " \"" + pl.name + "\"."); toastUndo(T("Playlist order reversed:") + " " + pl.name, function () { plUndoItems10148(pl, snap); }, T("Playlist restored")); }
+        if (okPl37465 !== false) { toastUndo(T("Playlist order reversed:") + " " + pl.name, function () { plUndoItems10148(pl, snap); }, T("Playlist restored")); }
       });
       btn(T("Shuffle order"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -18239,7 +18241,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         if (srt.every(function (x, i) { return x === snap[i]; })) { plSay(T("This playlist is already in A to Z order.")); return; }
         pl.items = srt;
         var okPl67465 = savePlaylists(); renderPlaylists();
-        if (okPl67465 !== false) { plSay(T("Playlist sorted A to Z:") + " \"" + pl.name + "\"."); toastUndo(T("Playlist sorted A to Z:") + " " + pl.name, function () { plUndoItems10148(pl, snap); }, T("Playlist restored")); }
+        if (okPl67465 !== false) { toastUndo(T("Playlist sorted A to Z:") + " " + pl.name, function () { plUndoItems10148(pl, snap); }, T("Playlist restored")); }
       });
       btn(T("Duplicate"), "", function () {
         if (playlists.length >= PL_MAX) { plSay(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
