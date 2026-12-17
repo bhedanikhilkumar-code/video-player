@@ -3825,3 +3825,20 @@ the queue, and the line beside the filter says "1 of 2 shown", so the two togeth
 No defect found. The guard is `tests/round@N@-the-queue-filter-says-what-it-left.browser.cjs`: it asserts which row survives,
 the words of the line in all three states, and that clearing the box brings the rows back in their own order - a filter that
 hid everything and said nothing would fail it.
+
+## Round 10288 (w5, search box): a scope with no match points at the way out
+
+The library search can be narrowed to one list. A word that matches nothing in that list but matches something elsewhere has
+a way out, and the person should not have to find it. Measured (390x844, English, one queue row and one favourite, the
+library panel opened with `window.vpExpandSection` because it is collapsed at boot and this harness has no network):
+
+| state | line | way-out chip | rows |
+| --- | --- | --- | --- |
+| scope Queue, no word | empty | hidden | 1 queue row |
+| scope Queue, "kite" | "Nothing in this list. Use Search all lists to find the matches." | shown, "Search all lists" | 0 queue rows |
+| after the tap | "Showing 1 of 2 \u00b7 Favourites 1" | hidden again | 1 favourite row |
+
+No defect found: the line names the chip, the chip widens the scope to All, the match it promised is on screen, and the chip
+goes away once there is nothing to escape. The guard is
+`tests/round@N@-a-scope-with-no-match-points-at-the-way-out.browser.cjs`, and it asserts the scope each chip reports, the
+line's words, the chip's visibility and which row appears - a chip that led to another empty screen would fail it.
