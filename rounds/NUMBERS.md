@@ -775,3 +775,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11504 | w14-round-11504 | 2026-12-18 | Round 11504: a stalled network opens the saved app at four seconds, and the late answer still lands |
 | 10736 | w12 | 2026-12-18 | Round 10736 (w12): the break reminder's chips are the number the card counts |
 | 11337 | moments-notes-lyrics | 2026-12-18 | Round 11337: emptying a note by hand says the note was cleared, not that it was saved |
+| 9888 | 13 | 2026-12-18 | Round 9888 (lane 13): the song surface slider is named in the chosen language |

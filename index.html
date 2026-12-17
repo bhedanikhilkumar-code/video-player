@@ -5227,6 +5227,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     else { art.hidden = true; art.removeAttribute("src"); glyph.hidden = false; }
     // Round 9884 (lane 13): a song that has finished is not a song that is paused. The app already reads a finished
     // file as "none" on the lock screen (rounds 9872 and 9876); this surface said "Paused" over a file that was over.
+    bar.setAttribute("aria-label", T("Seek"));
     stateEl.textContent = T(vid.ended ? "Ended" : (vid.paused ? "Paused" : "Playing"));
     toggle.textContent = T(vid.paused ? "Play" : "Pause");
     toggle.setAttribute("aria-label", T(vid.paused ? "Play" : "Pause"));
@@ -5291,6 +5292,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     vid.addEventListener(e, function () { sync(); });
   });
   document.addEventListener("vp-local-playing", function () { if (box.classList.contains("on")) paint(); });
+  // Round 9888 (lane 13): the slider's accessible name was the English word "Seek" whatever language the person had
+  // chosen, so in Hindi every other word on the surface was Hindi and the one control a screen reader user has to
+  // find was not. It is named through the app's own dictionary, and a language switch repaints it.
+  if (window.vpTrAdd) window.vpTrAdd({ "Seek": ["\u0938\u0940\u0915 \u0938\u094d\u0932\u093e\u0907\u0921\u0930", "\u0ab8\u0ac0\u0a95 \u0ab8\u0acd\u0ab2\u0abe\u0a87\u0aa1\u0ab0"] });
+  (window.__relang = window.__relang || []).push(paint);
   window.__vpAudioFsSync = sync;
   sync();
 })();
