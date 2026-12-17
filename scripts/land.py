@@ -626,16 +626,20 @@ def release_lock(tok, landed=None):
     # Round 8590, from w2: two lanes reported a release that failed and left the lock held until it went stale. A failed release
     # costs every lane a wait, so it is retried once immediately - most of these are a transient or a race with another lane
     # reading the ref - and only then does the read-back below decide whether the lock is really still there.
+    # Round 8603, from main through w13 and my own 8602: the release's 422 does not say which fault it is. w13 saw the generic
+    # "Unprocessable Entity", 8592 saw "Reference does not exist", and w2's heartbeat saw "Reference cannot be updated" - three
+    # bodies for one status code, so the code cannot key on the text. What it can do is stop calling it a failure before the
+    # read-back has spoken: a delete that answers 422 and leaves no ref behind did what it was asked, and printing "failed"
+    # for it teaches every lane to ignore the one line that matters. The error is kept and printed only if the ref survives.
+    release_error = None
     for attempt in (1, 2):
         try:
             api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
             break
         except Exception as e:
+            release_error = e
             if attempt == 1:
-                print('land: the release call failed (%s) - retrying once before believing it' % e)
                 time.sleep(0.5)
-            else:
-                print('land: the release call failed twice (%s) - checking whether the ref is actually gone' % e)
     # Round 8502: a delete is not proof. Worker 11 saw a 422 "Reference does not exist" against a ref that git ls-remote
     # could see, so the call and the truth disagreed. The release is proved by reading the ref back: gone is success,
     # still there is a loud line, because every other lane waits on it.
@@ -643,6 +647,8 @@ def release_lock(tok, landed=None):
         api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok)
         # Round 8585, from w13: this printed a failure on a landing that had already committed, so a lane read the one line that
         # mattered as bad news when its round was in. The sentence now carries the state of the landing it belongs to.
+        if release_error:
+            print('land: the release call answered %s and the ref is still there.' % release_error)
         if landed:
             print('land: the release call did not take, so the lock is still held - but %s is already in, so nothing was lost by '
                   'this. It costs the next lane a wait of up to %d s, when the lock goes stale.' % (landed, LOCK_MAX_AGE))
@@ -651,7 +657,11 @@ def release_lock(tok, landed=None):
         return False
     except urllib.error.HTTPError as e:
         if e.code == 404:
-            print('land: released the landing lock (the ref is gone)')
+            if release_error:
+                print('land: the release call answered %s and the read-back shows the ref is gone, so the landing lock is '
+                      'released - the answer was the delete racing the ref, not a lock left held.' % release_error)
+            else:
+                print('land: released the landing lock (the ref is gone)')
             return True
         print('land: could not prove the lock was released (http %s). GitHub said: %s' % (e.code, http_detail(e)))
         return False
