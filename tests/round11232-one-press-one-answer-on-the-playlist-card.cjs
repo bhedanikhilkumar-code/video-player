@@ -68,7 +68,6 @@ for (const f of found) {
 
 // The sites that say it twice in the same branch: work to do, one round at a time.
 const doubles = [
-  'Music saved. Tap Play Music any time.',
 ];
 // The sites that answer on one path each: the refusal names itself on the card line, the success path's toast carries
 // the other fact and its Undo, and only one of the two runs for a given press.
@@ -76,7 +75,8 @@ const branches = [
   'Playing the playlist:',
   'Could not save. Device storage may be full.',
   'Could not save. Device storage may be full. #2',
-  'Could not save. Device storage may be full. #3'
+  'Could not save. Device storage may be full. #3',
+  'Music saved. Tap Play Music any time.'
 ];
 
 const keys = found.map(f => f.key);

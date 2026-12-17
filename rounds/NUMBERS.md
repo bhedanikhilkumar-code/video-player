@@ -99,5 +99,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11250 | w19 | 2026-12-17 | Round 11250 (w19): the Pick many chips ask by id, so Move to top moves the row it names |
 | 11290 | w3-storage | 2026-12-17 | Round 11290: a refused import write for any saved store does not say the library already held it |
 | 11297 | w4 | 2026-12-17 | Round 11297 (w4): the day count starts at midnight in IST, from the clock |
-| 11296 | w9 | 2026-12-18 | Round 11296 (playlists lane): Shuffle play and By rating answer once |
-| 11300 | w9 | 2026-12-18 | Round 11300 (playlists lane): Shuffle play and By rating answer once |
+| 11296 | w3-storage | 2026-12-17 | Round 11296: a refused queue-mode import is not counted as settings that came back |
+| 11291 | w14-round-11291 | 2026-12-17 | Round 11291: one broken row does not stop the offline bundle |
+| 11303 | w9 | 2026-12-18 | Round 11303 (playlists lane): Music saved answers once, and the tail closes |
