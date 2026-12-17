@@ -1365,8 +1365,10 @@ then renumbered has left a second, wrong number in every commit message that men
   playlist moved the choice without a word - round 10179 measured "hindi" chosen and the select saying "news" after the
   other tab saved. Options carry `data-pl-name` and the selection is restored by name; do the same for any new control
   that remembers which playlist it is pointed at.
-- The picker's Add answers twice: `plSay` on the card line and a toast for the same press, with no Undo on either. It
-  predates the card-line-or-toast convention in round 10177 and was not one of that round's four; it is still open.
+- The picker's Add answered twice: `plSay` on the card line and a toast for the same press, with no Undo on either.
+  Round 11219 gave it the card line alone - the fifth site of the round-10177 shape. The convention is the test: a
+  press that changes the playlist's own state answers on the card line, and a toast is only for an answer that carries
+  an Undo.
 - A popover or panel built once when it opens is a view that read the list once. Paint its rows in a function of its
   own and call that from `renderPlaylists()`, the funnel every playlist write and the other tab's storage merge already
   pass: the picker select has always repainted there and the Add to playlist popover did not. A row that carries the

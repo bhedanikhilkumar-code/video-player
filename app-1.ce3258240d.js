@@ -20351,8 +20351,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     pl.items.push({ id: curId, title: titleFor(curId) || "" });
     var plOk7430g = savePlaylists(); renderPlaylists();
     if (plOk7430g === false) { pl.items = plItems10117; renderPlaylists(); return; }
+    /* Round 11219 (playlists lane): the toast repeated the card line word for word, so one press answered twice in two
+       places - the same shape round 10177 fixed on four controls, on the fifth site the grep missed. This press changes the
+       playlist's own state, so the card line is its answer; there is no Undo for a toast to carry. */
     plSay(T("Added to ") + "\"" + pl.name + "\".");
-    toast(T("Added to ") + "\"" + pl.name + "\".");
   });
   (window.__relang = window.__relang || []).push(plPickRender);
   window.__plPickRender = plPickRender;
