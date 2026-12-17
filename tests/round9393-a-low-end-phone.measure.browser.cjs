@@ -3,7 +3,7 @@
 // worst main-thread stall, and whether the resume note still arrives before a person would have started watching.
 const fs = require('node:fs');
 const path = require('node:path');
-const A = process.env.VP_FILE || '/tmp/soak.mp4';
+const A = process.env.VP_FILE || require('./soak-fixture.cjs')();
 const RATE = Number(process.env.VP_RATE || 4);
 require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   const st = fs.statSync(A);

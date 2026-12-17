@@ -4,7 +4,10 @@
 // The place now carries the time of the playback activity that produced it, and a tab skips its own write when the
 // store holds activity newer than its own.
 const assert = require('node:assert/strict');
-const A = '/tmp/soak.mp4';
+// Round 11274 (worker 19): the fixture is built when the box does not have it. Before this, a box whose /tmp had been
+// reset failed here with a TimeoutError on readyState - which read as the store never recovering, the opposite of what
+// this guard proves. tests/soak-fixture.cjs says why it exists.
+const A = require('./soak-fixture.cjs')();
 require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   const ct = (pg) => pg.evaluate(() => Number(document.getElementById('lpVideo').currentTime.toFixed(1)));
   const store = (pg) => pg.evaluate(() => { try { return JSON.parse(localStorage.getItem('vp-lp-pos.v1') || '{}'); } catch (e) { return {}; } });

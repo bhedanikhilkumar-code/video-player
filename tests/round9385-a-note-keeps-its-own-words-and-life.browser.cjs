@@ -5,7 +5,10 @@
 // that explains the position was painted into an element nobody could see, and a note queued behind the visible one
 // never got its turn.
 const assert = require('node:assert/strict');
-const A = '/tmp/soak.mp4';
+// Round 11274 (worker 19): the fixture is built when the box does not have it. Before this, a box whose /tmp had been
+// reset failed here with a TimeoutError on readyState - which read as the store never recovering, the opposite of what
+// this guard proves. tests/soak-fixture.cjs says why it exists.
+const A = require('./soak-fixture.cjs')();
 require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   const snap = () => p.evaluate(() => {
     const el = document.getElementById('vpToast');

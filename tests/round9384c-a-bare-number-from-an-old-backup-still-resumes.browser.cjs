@@ -4,7 +4,10 @@
 // backup file made by the old version is imported with the Library's own importer, which copies each store row
 // as it finds it - so the number in the store after the import is the old code's number, not this test's.
 const assert = require('node:assert/strict');
-const A = '/tmp/soak.mp4';
+// Round 11274 (worker 19): the fixture is built when the box does not have it. Before this, a box whose /tmp had been
+// reset failed here with a TimeoutError on readyState - which read as the store never recovering, the opposite of what
+// this guard proves. tests/soak-fixture.cjs says why it exists.
+const A = require('./soak-fixture.cjs')();
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 require('./round538-harness.cjs')(async ({ p, c, boot }) => {
