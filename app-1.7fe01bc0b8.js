@@ -60847,21 +60847,34 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     fillList(ul, archData388, T("Nothing archived yet. Tap 📥 on a Watch later row to park a video here."), T("Unarchive"), function (item) {
       var i = archIdx388(item.id); if (i < 0) return;
       if (findIn(lib.later, item.id) < 0 && lib.later.length >= 50) { window.toastFail9064(T("Watch later is full (50 videos). Remove one first.")); return; }
-      var it = archData388.splice(i, 1)[0]; var archTsWas11258 = it.archTs; delete it.archTs; var okArch7449a = saveArch388();
-      /* Round 11258: the row left the shelf in memory, the archive write was allowed to fail under it, and the video was
-         pushed into Watch later anyway - so the next load showed one parked video in two lists, and the person was told
-         nothing because "Back in Watch later" only fires when both writes succeed. A refused archive write puts the row
-         back with the timestamp it came in with, before anything touches Watch later. */
-      if (okArch7449a === false) {
-        it.archTs = archTsWas11258;
-        archData388.splice(Math.min(i, archData388.length), 0, it);
-        renderArch388(); paintArch388();
-        setTimeout(function () { try { window.toastFail9064(T("Could not bring it back - the browser refused the save, so it is still in the archive.")); } catch (eU11258) {} }, 1000);
+      /* Round 11261: the archive store was written first and Watch later second, so a refused Watch later write left the row
+         gone from the archive and never in the list - the parked video existed nowhere on the device. Watch later is
+         written first now, and the archive only gives the row up once that write has landed. The other order is still
+         covered: if the archive write is the one refused, the video is taken back out of Watch later and the row stays
+         parked (round 11258). */
+      var it = archData388[i];
+      var copy11261 = {}; for (var k11261 in it) if (Object.prototype.hasOwnProperty.call(it, k11261)) copy11261[k11261] = it[k11261];
+      delete copy11261.archTs;
+      var okLib7443_3 = true;
+      if (findIn(lib.later, copy11261.id) < 0) { lib.later.push(copy11261); okLib7443_3 = saveLib(); }
+      if (okLib7443_3 === false) {
+        var jL11261 = findIn(lib.later, copy11261.id); if (jL11261 >= 0) lib.later.splice(jL11261, 1);
+        renderLib(); renderArch388(); paintArch388();
+        setTimeout(function () { try { window.toastFail9064(T("Could not bring it back - the browser refused the save, so it is still in the archive.")); } catch (eL11261) {} }, 1000);
         return;
       }
-      if (findIn(lib.later, it.id) < 0) { lib.later.push(it); var okLib7443_3 = saveLib(); }
+      archData388.splice(i, 1);
+      var okArch7449a = saveArch388();
+      if (okArch7449a === false) {
+        archData388.splice(Math.min(i, archData388.length), 0, it);
+        var jA11261 = findIn(lib.later, copy11261.id); if (jA11261 >= 0) lib.later.splice(jA11261, 1);
+        try { saveLib(); } catch (eR11261) {}
+        renderLib(); renderArch388(); paintArch388();
+        setTimeout(function () { try { window.toastFail9064(T("Could not bring it back - the browser refused the save, so it is still in the archive.")); } catch (eA11261) {} }, 1000);
+        return;
+      }
       renderLib(); renderArch388(); paintArch388();
-      if (okLib7443_3 !== false && okArch7449a !== false) toast(T("Back in Watch later"));
+      toast(T("Back in Watch later"));
     }, null, [{ label: "🗑", aria: function () { return T("Remove from the archive for good"); }, cls: "", fn: function (item) {
       var i = archIdx388(item.id); if (i < 0) return;
       var it = archData388.splice(i, 1)[0]; var okArch7449b = saveArch388();

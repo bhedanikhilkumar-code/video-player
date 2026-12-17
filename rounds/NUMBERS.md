@@ -70,3 +70,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11255 | w3-storage | 2026-12-17 | Round 11255: a refused remove keeps the parked video on the shelf |
 | 11258 | w3-storage | 2026-12-17 | Round 11258: a refused unarchive leaves one copy, in the archive |
 | 11260 | w4 | 2026-12-17 | Round 11260 (w4): mkpatch writes the WHOLEFILE pair for any file whose patch removes a line |
+| 11261 | w3-storage | 2026-12-17 | Round 11261: a refused unarchive loses no video |
