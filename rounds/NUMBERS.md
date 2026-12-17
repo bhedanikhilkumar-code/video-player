@@ -41,3 +41,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10715 | round10715-the-fifteen-more-minutes-are-really-fifteen | 2026-12-17 | The fifteen more minutes are really fifteen |
 | 10717 | round10717-the-snoozed-alarm-rings-ten-minutes-later | 2026-12-17 | The snoozed alarm really rings ten minutes later |
 | 11220 | w3-storage | 2026-12-17 | Round 11220: the storage card can show and clear the rows it hides |
+| 11227 | w4 | 2026-12-17 | Round 11227 (w4): a stack can start from a tree whose only change is the ledger line the desk wrote |
+| 903 | w4/probe-stack | 2026-12-17 | probe |

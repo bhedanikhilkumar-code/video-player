@@ -2408,6 +2408,37 @@ def load_stack(args):
     print('land: stack of %d rounds, one gate and one merge - %s' % (len(rounds), ' / '.join(headlines)))
 
 
+def module_missing_early(root, patches, is_stack):
+    """The patch modules that are missing at the point the single-round path demands them.
+
+    Round 11227, from w11's stack attempt: a stack's rounds each carry their own patch module, and a round's module is
+    usually produced by that round's own prep - so demanding every module before the first prep has run refuses a stack
+    whose later rounds are new. A stack answers "none missing" here and is checked again after the preps, immediately
+    before the gate that will read them; a single round answers the honest list, which is the check it has always had.
+    """
+    if is_stack:
+        return []
+    return [p for p in patches if not os.path.exists(os.path.join(root, p))]
+
+
+def stack_dirt(status_text):
+    """The lines of `git status --porcelain` that make a stack's starting tree dirty.
+
+    Round 11227, from w12: the desk writes the round's ledger line before the gate, and a stack's clean check ran after that
+    write - so a stack could never add its first round's line, and w12 landed three singles instead of saving two gates.
+    rounds/NUMBERS.md and the bytecode cache are the desk's own output rather than a lane's leftovers, and they are the same
+    two paths round 11216 took out of the gated hash; every other line still refuses the stack, including an untracked probe
+    file, because that is the case the check exists for.
+    """
+    out = []
+    for line in (status_text or '').splitlines():
+        path = line[3:].strip()
+        if path == LEDGER or '__pycache__' in path:
+            continue
+        out.append(line)
+    return out
+
+
 def carry_ledger_row(root, base, files):
     """Add rounds/NUMBERS.md to the committed list when this tree carries a row the base does not.
 
@@ -2679,7 +2710,9 @@ def main():
     for p in args.patch:
         if p.startswith('-'):
             stop(2, 'a --patch value may not start with "-" (got %r): that would put a flag on the gate command line' % p)
-        if not os.path.exists(os.path.join(root, p)):
+        # Round 11227: the stack path defers this to after its preps, because a round's module is usually written by that
+        # round's own prep. module_missing_early() holds that decision so it can be driven without a repository.
+        if p in module_missing_early(root, [p], bool(args.rounds)):
             stop(2, 'the patch module %r does not exist' % p)
 
     # A test named on --test but left out of --files runs before the commit and never reaches the repo, so the round's
@@ -2779,7 +2812,9 @@ def main():
         # 8939/8940 the first attempt refused at the round-number check after both preps had run, so the retry began with both
         # rounds already in the tree, the idempotent preps did nothing, and round one's commit carried round two's work. One
         # git command catches that, and it catches every dirty retry rather than only the shared-file shape.
-        dirty = subprocess.run(['git', 'status', '--porcelain'], cwd=root, capture_output=True, text=True).stdout.strip()
+        # Round 11227: the desk's own ledger line and bytecode cache are not a dirty tree. Everything else is.
+        dirty = '\n'.join(stack_dirt(subprocess.run(['git', 'status', '--porcelain'], cwd=root,
+                                                    capture_output=True, text=True).stdout)).strip()
         if dirty:
             stop(2, 'a stack must start from the base and this tree is not clean: %s. Nothing was committed. Untracked files '
                     'count - a probe file left in the tree is enough to refuse the stack. A refused attempt leaves its rounds in the '
@@ -2904,6 +2939,13 @@ def main():
         print('land: could not read the landing lock, so the gate is not capped and the wait takes what is left')
     else:
         print('land: the landing lock is free, so the gate may use this whole %d s call - there is no wait to protect' % CALL_BUDGET)
+    # Round 11227: the stack's modules exist by now, because the rounds prepared themselves above. This is the same check
+    # the single-round path makes early, moved to where a stack's modules can actually be there.
+    if args.rounds:
+        for p in args.patch:
+            if not os.path.exists(os.path.join(root, p)):
+                stop(2, 'the patch module %r does not exist after the rounds prepared themselves, so the gate has nothing '
+                        'to read for it. A stack round whose prep writes its module has to write it to this path.' % p)
     if not args.from_gate:
         gate, gate_seconds = gate_tree(root, args.base, flags, args.patch, env, 'the prepared tree', ref=args.base, timeout=share)
     # Round 8584: the gate has just measured itself, so say what the rest of this round needs while there is still time to act on it.
