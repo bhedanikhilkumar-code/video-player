@@ -4769,7 +4769,14 @@
     showLibErr("");
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7436_2 = saveLib(); renderLib();
-    if (okLib7436_2 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+    if (okLib7436_2 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () {
+      // Round 9978 (w18): this undo wrote the queue back as it was before the add, so a row another tab removed in
+      // between came back - "Queue restored" restored a queue that was never the person's. It takes out the rows this
+      // add put in and leaves everything else where it is. The same repair, for the same reason, as 9975-9977.
+      var added9978 = add.map(function (x) { return x.id; });
+      lib.queue = lib.queue.filter(function (x) { return added9978.indexOf(x.id) < 0; });
+      qPos = sp; saveLib(); renderLib();
+    }, T("Queue restored"));
     if (leftOut) showLibErr(queueLeftOut9414(leftOut));
   });
   (window.__relang = window.__relang || []).push(function () { if (laterQueueTopBtn) { laterQueueTopBtn.textContent = T("\u2b50 Queue top rated"); laterQueueTopBtn.setAttribute("aria-label", T("Add Watch later videos rated 4 or 5 stars to the queue, best first")); } });
@@ -4803,7 +4810,14 @@
     showLibErr("");
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7436_3 = saveLib(); renderLib();
-    if (okLib7436_3 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+    if (okLib7436_3 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () {
+      // Round 9978 (w18): this undo wrote the queue back as it was before the add, so a row another tab removed in
+      // between came back - "Queue restored" restored a queue that was never the person's. It takes out the rows this
+      // add put in and leaves everything else where it is. The same repair, for the same reason, as 9975-9977.
+      var added9978 = add.map(function (x) { return x.id; });
+      lib.queue = lib.queue.filter(function (x) { return added9978.indexOf(x.id) < 0; });
+      qPos = sp; saveLib(); renderLib();
+    }, T("Queue restored"));
     if (leftOut) showLibErr(queueLeftOut9414(leftOut));
   });
   (window.__relang = window.__relang || []).push(function () { if (favQueueUnwBtn) { favQueueUnwBtn.textContent = T("➕ Queue unwatched"); favQueueUnwBtn.setAttribute("aria-label", T("Add every unwatched favourite to the queue")); } });
@@ -4838,7 +4852,14 @@
     showLibErr("");
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7436_4 = saveLib(); renderLib();
-    if (okLib7436_4 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+    if (okLib7436_4 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () {
+      // Round 9978 (w18): this undo wrote the queue back as it was before the add, so a row another tab removed in
+      // between came back - "Queue restored" restored a queue that was never the person's. It takes out the rows this
+      // add put in and leaves everything else where it is. The same repair, for the same reason, as 9975-9977.
+      var added9978 = add.map(function (x) { return x.id; });
+      lib.queue = lib.queue.filter(function (x) { return added9978.indexOf(x.id) < 0; });
+      qPos = sp; saveLib(); renderLib();
+    }, T("Queue restored"));
     if (leftOut) showLibErr(queueLeftOut9414(leftOut));
   });
   function favQueueTopPaint() { if (favQueueTopBtn) { favQueueTopBtn.textContent = T("⭐ Queue top rated"); favQueueTopBtn.setAttribute("aria-label", T("Add favourites rated 4 or 5 stars to the queue, best first")); } }
