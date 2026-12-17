@@ -17,9 +17,10 @@ const path = require('node:path');
 const fs = require('node:fs');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<script\b[^>]*\bsrc="([^"]+\.js)"[^>]*><\/script>/g, function (whole, src) {
-  return '<script>\n' + fs.readFileSync(path.join(root, src.replace(/^\.?\//, '')), 'utf8') + '\n</script>';
-});
+// Round 11112 (w4): this file assembled the page by hand, which is what tests/page-source.cjs is for and what round 9351
+// forbids - a hand-rolled inliner is a copy of the helper that stops matching it. Same page, one reader.
+const pageSource = require('./page-source.cjs');
+const html = pageSource();
 
 function closeOf(src, from) {
   const open = src.indexOf('{', from);
