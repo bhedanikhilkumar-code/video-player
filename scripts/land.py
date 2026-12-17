@@ -2195,7 +2195,10 @@ def main():
                     'with every test green. Commit, stash or reset the tree, then land the stack.'
                  % '; '.join(dirty.splitlines()[:8]))
         # from here on, anything dirty in the tree is this stack's own output, so a refusal puts it back
-        globals()['_STACK_RESTORE'] = (root, sorted(set(p for r in rounds for p in list(r['files']) + list(r.get('delete') or []))))
+        # Round 8970, from main through w12: this line named `rounds`, which is a local in a different function, so
+        # every --stack landing raised NameError here before its first prep ran - a fix to the landing path that took
+        # the stack path down, one round after it landed. The stack's rounds live on args.
+        globals()['_STACK_RESTORE'] = (root, sorted(set(p for r in args.rounds for p in list(r['files']) + list(r.get('delete') or []))))
         args.round_blobs = []
         last_plan = None
         for n, rnd in enumerate(args.rounds, 1):
