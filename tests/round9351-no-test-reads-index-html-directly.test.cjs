@@ -37,6 +37,11 @@ for (const rel of files) {
   const src = fs.readFileSync(path.join(root, rel), 'utf8');
   const buildsPathToPage = /(path\.join\([^)]*index\.html|__dirname[^;]{0,40}index\.html)/.test(src);
   if (!buildsPathToPage) continue;
+  // Round 11110: a path through a dist directory is the packaged artifact, not the source page this guard is about. That
+  // is the same case round9170 is named in ALLOWED for, and it stopped being an exception and became a shape when a second
+  // reader appeared (round11108's build test, which reads dist/video-player/index.html to see what two builds left behind).
+  // page-source.cjs cannot stand in for it: the packaged copy is the thing under test. A list of names rots; this does not.
+  if (/path\.join\([^)]*dist[^)]*index\.html/.test(src)) continue;
   if (/createServer/.test(src)) continue;   // a harness that serves the page, not a test that reads it
   // Round 8587: two landings of my own (8578, 8580) build a path to index.html in a temporary directory they made, to exercise a
   // tool against a tree it did not write - the same shape as prepush-check.test.cjs, which had to be named in a list. A list of
