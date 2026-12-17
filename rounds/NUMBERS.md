@@ -738,3 +738,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10730 | w12 | 2026-12-18 | Round 10730 (w12): the countdown pill warms in the last minute, and only then |
 | 10286 | w5/10286-empty-lists | 2026-12-18 | Round 10286 (w5, empty states): every empty list says why it is empty |
 | 9887 | 13 | 2026-12-18 | Round 9887 (lane 13): the spoken position floors instead of rounding up to the end |
+| 10731 | w12 | 2026-12-18 | Round 10731 (w12): "-10 min" knows when it will not take ten more off |
