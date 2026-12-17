@@ -25243,7 +25243,15 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     if (!add.length) { window.toastFail9064(T("No continue watching videos to add - they are all queued (or the queue is full).")); return; }
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7442_2 = saveLib(); renderLib();
-    if (okLib7442_2 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full7404 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7404) : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+    if (okLib7442_2 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full7404 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7404) : ""), function () {
+      // Round 9976 (w18): this undo wrote the queue back as it was before the add, so a row another tab removed in
+      // between came back - "Queue restored" restored a queue that was never the person's. Measured: two half-watched
+      // rows queued here, one row removed in the other tab, the undo leaving all three. It takes out the rows this add
+      // put in and leaves everything else where it is.
+      var added9976 = add.map(function (x) { return x.id; });
+      lib.queue = lib.queue.filter(function (x) { return added9976.indexOf(x.id) < 0; });
+      qPos = sp; saveLib(); renderLib();
+    }, T("Queue restored"));
   });
 
   // Shuffle play Continue watching (round 221 new 2): the card could line every unfinished
