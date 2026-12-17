@@ -14398,6 +14398,10 @@
     + ".qprog{display:flex;align-items:center;gap:10px;margin:2px 0 10px;min-height:44px;padding:0 6px;border-radius:12px;cursor:pointer;transition:background-color .15s ease}"
     + ".qprog:hover{background:rgba(127,127,127,.12)}"
     + ".q-pick-box{width:44px;min-width:44px;min-height:44px}"
+    // Round 10265 (w5, queue row component): the reorder trio on a row's second line sat at 4px between chips while the
+    // rest of the row sat at 8px - measured 44x44 targets, Drag/Move up/Move down 4px apart. A slip there moves a video to
+    // the wrong place. The rule is now one spacing for the whole row.
+    + ".q-move{gap:8px}"
     + ".qprog:focus-visible{outline:2px solid var(--accent,#7c5cff);outline-offset:2px}"
     + ".qprog[hidden]{display:none}"
     + ".qprog-track{flex:1;height:6px;border-radius:999px;background:var(--hairline);overflow:hidden}"
