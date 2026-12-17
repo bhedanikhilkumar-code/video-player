@@ -62416,7 +62416,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       "Choose offline bundle": ["ऑफ़लाइन बंडल चुनें", "ઑફલાઇન બંડલ પસંદ કરો"],
       "Verify and preview another bundle": ["दूसरा बंडल जांचें और देखें", "બીજું બંડલ તપાસો અને જુઓ"],
       "Verifying bundle contents...": ["बंडल की फ़ाइलें जांची जा रही हैं...", "બંડલની ફાઇલો તપાસાઈ રહી છે..."],
-      "Bundle verified: {n} files, {size} MB. Review below, then restore when ready.": ["बंडल जांच लिया: {n} फ़ाइलें, {size} MB. नीचे देखें, फिर तैयार होने पर वापस लाएं.", "બંડલ તપાસ્યું: {n} ફાઇલો, {size} MB. નીચે જુઓ, પછી તૈયાર થાઓ ત્યારે પાછું લાવો."],
+      "Bundle verified: {n} files, {size}. Review below, then restore when ready.": ["बंडल जांच लिया: {n} फ़ाइलें, {size}. नीचे देखें, फिर तैयार होने पर वापस लाएं.", "બંડલ તપાસ્યું: {n} ફાઇલો, {size}. નીચે જુઓ, પછી તૈયાર થાઓ ત્યારે પાછું લાવો."],
       "This bundle is invalid, damaged or exceeds the 20-file / 250 MB limits. Nothing was restored.": ["यह बंडल अमान्य, खराब या 20 फ़ाइल / 250 MB सीमा से बड़ा है. कुछ वापस नहीं लाया गया.", "આ બંડલ અમાન્ય, ખરાબ કે 20 ફાઇલ / 250 MB મર્યાદાથી મોટું છે. કંઈ પાછું લાવવામાં આવ્યું નથી."],
       "Restore reviewed files": ["जांची फ़ाइलें वापस लाएं", "તપાસેલી ફાઇલો પાછી લાવો"],
       "Cancel bundle preview": ["बंडल पूर्वावलोकन रद्द करें", "બંડલનું પૂર્વાવલોકન રદ કરો"],
@@ -62455,7 +62455,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           var blob=file.slice(offset,offset+r.size,r.type);if(await digestBundle437(blob)!==r.sha256)throw Error('checksum');
           draft.push({meta:{id:r.id,name:r.name,size:r.size,type:r.type,modified:r.modified},blob:blob});offset+=r.size;
         }
-        if(offset!==file.size)throw Error('trailing');bundleDraft437=draft;bundleImportStatus437('Bundle verified: {n} files, {size} MB. Review below, then restore when ready.',{n:draft.length,size:(total/1048576).toFixed(1)});
+        if(offset!==file.size)throw Error('trailing');bundleDraft437=draft;bundleImportStatus437('Bundle verified: {n} files, {size}. Review below, then restore when ready.',{n:draft.length,size:(typeof window.__vpSize9485==="function")?window.__vpSize9485(total):((total/1048576).toFixed(1)+" MB")});
       }catch(e){bundleImportStatus437('This bundle is invalid, damaged or exceeds the 20-file / 250 MB limits. Nothing was restored.');}
       finally{busy=false;paint();}
     });
