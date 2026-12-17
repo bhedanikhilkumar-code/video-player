@@ -694,6 +694,57 @@ def ledger_line(number, lane, title, today=None):
     return '| %s | %s | %s | %s |' % (number, lane, today, clean)
 
 
+def merge_ledger_with_tip(root, number, lane, title):
+    """Write the ledger as the tip has it plus this round's row, never the worktree copy as it stands.
+
+    Round TBD (w4), from main and w10. A landing committed the ledger snapshot its prep had taken, so it deleted every row
+    that landed between that snapshot and its own commit: on 2026-12-18, 62 landed rounds had no row on main, five of them
+    this lane's own. The same hole wrote a row under a number the allocator had guessed before the round claimed its own.
+
+    The tip is the only copy every lane agrees on, so the tip's rows are the floor: the worktree's extra rows are kept on
+    top, and this round's row is added with the number the round actually claimed. A stale snapshot can then only add.
+    """
+    tip = subprocess.run(['git', 'show', 'origin/main:' + LEDGER], cwd=root, capture_output=True, text=True)
+    if tip.returncode != 0:
+        return False
+    body = tip.stdout
+    try:
+        with open(os.path.join(root, LEDGER), encoding='utf-8') as fh:
+            mine = fh.read()
+    except OSError:
+        mine = ''
+
+    def rows(text):
+        return [l for l in text.splitlines()
+                if l.startswith('|') and l.count('|') >= 4 and l.split('|')[1].strip().isdigit()]
+
+    seen = set()
+    for line in rows(body):
+        seen.add(line.split('|')[1].strip())
+    extra = [line for line in rows(mine) if line.split('|')[1].strip() not in seen]
+    if not body.endswith('\n'):
+        body += '\n'
+    for line in extra:
+        body += line + '\n'
+        seen.add(line.split('|')[1].strip())
+    added = False
+    if number and str(number) not in seen:
+        body += ledger_line(number, lane, title) + '\n'
+        added = True
+    path = os.path.join(root, LEDGER)
+    try:
+        with open(path, encoding='utf-8') as fh:
+            current = fh.read()
+    except OSError:
+        current = ''
+    if current == body:
+        return added
+    os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+    with open(path, 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write(body)
+    return True
+
+
 def record_in_ledger(root, number, lane, title):
     """Put this round's line in rounds/NUMBERS.md, before the gate, so the gate sees the file it will commit."""
     path = os.path.join(root, LEDGER)
@@ -2964,7 +3015,7 @@ def main():
         """
         if not _number:
             return files
-        if record_in_ledger(root, _number, _lane, _title):
+        if merge_ledger_with_tip(root, _number, _lane, _title):
             print('land: the prep reset the tree, so round %s\'s row in %s is written again before the commit'
                   % (_number, LEDGER))
         out = list(files)
@@ -3565,6 +3616,8 @@ def main():
         check_round_number(root, open(_msg_file, encoding='utf8').read(), allow=args.allow_taken_round)
     # Round 11215: the row this landing wrote has to travel with the landing, in both paths.
     args.files = carry_ledger_row(root, args.base, args.files)
+    if _number and merge_ledger_with_tip(root, _number, _lane, _title) and LEDGER not in args.files:
+        args.files = list(args.files) + [LEDGER]
     sha, pr, title, stack_shas = push_and_merge(args.base, args.files, args.delete, args.patch)
     try:
         merge = merge_once(pr, title)
