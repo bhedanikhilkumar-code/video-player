@@ -18002,7 +18002,9 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       // links .txt the other lists produce, named after the playlist.
       btn(T("Save as text file"), "", function () {
         if (!pl.items.length) { plSay(T("No videos in this playlist yet.")); return; }
-        var text = pl.name + "\n\n" + pl.items.map(function (x, i) { return (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n") + "\n";
+        /* Round 10093: this file wrote the stored title while the card shows the person's own name for a video, so an export
+       of a renamed playlist carried names the app itself no longer shows. The name is the same one the row uses. */
+    var text = pl.name + "\n\n" + pl.items.map(function (x, i) { return (i + 1) + ". " + (customName480(x.id) || x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n") + "\n";
         try {
           var safe = pl.name.replace(/[^\w -]+/g, "").trim().replace(/\s+/g, "-").slice(0, 40);
           var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-playlist-" + (safe || "list") + ".txt";
@@ -31616,11 +31618,15 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         var row = document.createElement("div"); row.className = "plv-row"; row.setAttribute("role", "listitem");
         row.dataset.vid = x.id; // round 305 new 5: Go to playing finds the row by id
         var num = document.createElement("span"); num.className = "plv-num"; num.textContent = (i + 1) + ".";
+        /* Round 10093: the row printed the person's own name for a video while its open button, its move arrows and its
+           remove button all announced x.title || x.id - a name they never gave it. The name is worked out once here and
+           every label uses it, so the row and its labels cannot drift apart again. */
+        var nm10093 = customName480(x.id) || x.title || (T("Video ") + x.id);
         var open = document.createElement("button");
         open.type = "button"; open.className = "plv-open";
-        open.setAttribute("aria-label", T("Play the playlist from this video") + ": " + (x.title || x.id));
+        open.setAttribute("aria-label", T("Play the playlist from this video") + ": " + nm10093);
         open.title = T("Play the playlist from this video");
-        var tt = document.createElement("span"); tt.className = "plv-title"; tt.textContent = customName480(x.id) || x.title || (T("Video ") + x.id);
+        var tt = document.createElement("span"); tt.className = "plv-title"; tt.textContent = nm10093;
         open.appendChild(tt);
         var d = infoCache[x.id] && infoCache[x.id].dur;
         if (!(typeof d === "number" && d > 0)) { var hi0 = findIn(lib.hist, x.id); if (hi0 >= 0 && lib.hist[hi0].dur > 0) d = lib.hist[hi0].dur; }
@@ -31641,7 +31647,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         [["▲", -1], ["▼", 1]].forEach(function (o) {
           var mv = document.createElement("button");
           mv.type = "button"; mv.className = "chip"; mv.textContent = o[0];
-          mv.setAttribute("aria-label", T(o[1] < 0 ? "Move up" : "Move down") + ": " + (x.title || x.id));
+          mv.setAttribute("aria-label", T(o[1] < 0 ? "Move up" : "Move down") + ": " + nm10093);
           // Round 9813 (playlists lane): the arrow moved a row to i + 1 whatever the filters were hiding, so with a
           // search, length or watched filter on, Move down on the first row a person could see swapped it with an
           // invisible row: the number went 1. to 2. and the list on screen did not change. The target is now the next
@@ -31682,7 +31688,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         });
         var rm = document.createElement("button");
         rm.type = "button"; rm.className = "chip"; rm.textContent = "✕";
-        rm.setAttribute("aria-label", T("Remove from playlist") + ": " + (x.title || x.id));
+        rm.setAttribute("aria-label", T("Remove from playlist") + ": " + nm10093);
         rm.addEventListener("click", function () {
           if (pl.lock === true) { toast(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist."), 2200); return; }
           // Round 10002 (playlists lane): the sentence was gated on the save but the row came off the page anyway, so
