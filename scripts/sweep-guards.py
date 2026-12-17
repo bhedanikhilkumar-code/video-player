@@ -132,6 +132,52 @@ def box_line(jobs):
                                                      '?' if live is None else live, '?' if zombie is None else zombie))
 
 
+def guard_owner(root, rel):
+    """The lane a guard says owns it, read from the guard's own first lines, or '' when it names none.
+
+    Round 11130, from main: a red on main is nobody's until it is somebody's, and the sweep printed reds to whichever lane
+    happened to run it. Guards here open with a header that names the round and the lane - "Round 8556 (worker 4, from
+    main)" - so the owner is in the file and does not need a second list to keep in step. No owner is a real answer and
+    prints as "unowned" rather than being guessed.
+    """
+    try:
+        with open(os.path.join(root, rel), encoding='utf-8', errors='replace') as fh:
+            head = ''.join(fh.readline() for _ in range(40))
+    except OSError:
+        return ''
+    m = re.search(r'\((?:worker|w)\s*(\d+)\b', head)
+    return ('w%s' % m.group(1)) if m else ''
+
+
+def by_owner(root, rows):
+    """{lane: [(guard, why)]} for a list of red or timed-out results, in a stable order."""
+    out = {}
+    for r in rows:
+        lane = guard_owner(root, r['guard']) or 'unowned'
+        why = ('timed out at %ss' % r['seconds']) if r.get('timed_out') else 'exit %s: %s' % (r.get('code'), r.get('last_line'))
+        out.setdefault(lane, []).append((r['guard'], why))
+    return {k: sorted(out[k]) for k in sorted(out)}
+
+
+def owner_lines(root, rows, kind='RED'):
+    """The sweep's reds grouped by the lane that owns them, one block per lane (round 11130).
+
+    A lane cannot message another lane, so the grouping is what a lane reports to main, and main hands each red to its
+    owner. A red printed with no owner is a red that stays on main until somebody trips over it, which is the night this
+    line exists for.
+    """
+    grouped = by_owner(root, rows)
+    if not grouped:
+        return []
+    lines = []
+    for lane, items in grouped.items():
+        lines.append('sweep: %s %s - %d guard(s), tell %s: %s'
+                     % (kind, lane, len(items), lane, ', '.join(g for g, _ in items)))
+        for guard, why in items:
+            lines.append('sweep:     %s  %s' % (guard, why))
+    return lines
+
+
 def declared_budget(path):
     """The budget a guard declares for itself, or the default."""
     try:
@@ -379,6 +425,12 @@ def main(argv=None):
         # guard's seconds travel with its name now. The red/slow/timed-out lists stay as they were for anything already reading them.
         payload['guards'] = [{'guard': r['guard'], 'ok': r['ok'], 'seconds': r['seconds'], 'budget': r['budget'],
                               'timed_out': bool(r.get('timed_out'))} for r in results]
+        # Round 11130, from main: a red is nobody's until it is somebody's, so every red and every guard that did not
+        # finish carries the lane its own header names, and the grouped form travels with it - the lane running the
+        # sweep reports this to main, who hands each red to its owner.
+        for r in red + timed_out:
+            r['owner'] = guard_owner(args.root, r['guard']) or 'unowned'
+        payload['by_owner'] = by_owner(args.root, red + timed_out)
         payload['browser'] = [{'guard': r['guard'], 'ok': r['ok'], 'seconds': r['seconds'],
                                'timed_out': bool(r.get('timed_out'))} for r in browser_results]
         payload.update(browser_numbers)
@@ -415,6 +467,15 @@ def main(argv=None):
               % (r['guard'], r['seconds'], args.browser_timeout, browser_jobs, os.cpu_count() or 1))
     if red:
         print('sweep: fix a red guard where it belongs - it is rot on main, not a landing\'s to route around')
+    # Round 11130, from main: the grouping is the part that gets acted on. A red that is named but unowned is the shape
+    # that kept five guards red on main for a day, so the block is printed whenever anything is red or unfinished, and
+    # the reach line says why a sweep is the only place most of these ever run.
+    for line in owner_lines(args.root, red + timed_out):
+        print(line)
+    if red or b_red or timed_out or b_timeout:
+        print('sweep: reach - %d node guard(s) and %d browser guard(s) exist, and a landing runs only the guards whose own '
+              'name mentions a file it touches plus a fixed sample, so the rest are run here and nowhere else'
+              % (len(results), len(all_browser)))
     return 1 if (red or b_red) else 0
 
 
