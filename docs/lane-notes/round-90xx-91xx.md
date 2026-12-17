@@ -3768,3 +3768,16 @@ hovers, and it fails if fewer than twelve chips were reachable. Three earlier "m
 measuring space.
 
 The guard is `tests/round@N@-every-chip-answers-the-pointer.browser.cjs`.
+
+## Round 10285 (w5): round 10277's guard says which round it is
+
+Round 10277 landed with its own name still a placeholder: the guard's header reads "Round @N@ (worker 5, smallest phone)"
+on main, because that round's prep substituted the literal 10277 while its template carried `@N@`, so the substitution
+matched nothing and the file went in unchanged. The guard passes and measures what it says; what is wrong is the record -
+a reader of main cannot tell which round the file belongs to.
+
+Fixed by writing 10277 into the header, and by teaching that prep to substitute `@N@` like every other prep in the lane.
+
+**The check that would have caught it.** The round's own test asserts on behaviour, and the header is a comment, so nothing
+in the guard reads it. A prep that writes a test file can assert the placeholder is gone before it prints the plan: the
+prep here refuses if the header does not change, which is what the next one of these will do.
