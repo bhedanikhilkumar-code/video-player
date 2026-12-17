@@ -7,6 +7,11 @@ const assert = require('node:assert/strict');
 require('./round445-harness.cjs')(async ({ p, c, boot }) => {
   const cdp = await c.newCDPSession(p);
   await cdp.send('Page.enable');
+  // Round 10033 (worker 8): this guard claims a phone, so it runs in the phone's pointer state. A mouse-driven
+  // harness reports (hover: hover) and (pointer: fine), which is not the device the claim is about; the numbers below
+  // were read in both states and are identical (dock box, body padding, time pill and all 25 dock buttons), so this
+  // states the state rather than changing the reading.
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   await c.route('**youtube-nocookie.com/embed/**', (route) => route.fulfill({ status: 200, contentType: 'text/html',
     body: '<script>var n=0,t=setInterval(function(){parent.postMessage(JSON.stringify({event:"onReady"}),"*");parent.postMessage(JSON.stringify({event:"infoDelivery",info:{currentTime:10,duration:100}}),"*");if(++n>=6)clearInterval(t);},300);</script>' }));
   const hitInStrip = (id) => p.evaluate(async (id) => {
