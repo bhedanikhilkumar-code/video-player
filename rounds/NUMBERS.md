@@ -102,3 +102,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11296 | w3-storage | 2026-12-17 | Round 11296: a refused queue-mode import is not counted as settings that came back |
 | 11291 | w14-round-11291 | 2026-12-17 | Round 11291: one broken row does not stop the offline bundle |
 | 11303 | w9 | 2026-12-18 | Round 11303 (playlists lane): Music saved answers once, and the tail closes |
+| 9884 | 13 | 2026-12-18 | Round 9884 (lane 13): a finished song reads Ended on the full-screen surface |

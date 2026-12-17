@@ -5225,7 +5225,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var a = i.art || "";
     if (a) { if (art.getAttribute("src") !== a) art.src = a; art.hidden = false; glyph.hidden = true; }
     else { art.hidden = true; art.removeAttribute("src"); glyph.hidden = false; }
-    stateEl.textContent = T(vid.paused ? "Paused" : "Playing");
+    // Round 9884 (lane 13): a song that has finished is not a song that is paused. The app already reads a finished
+    // file as "none" on the lock screen (rounds 9872 and 9876); this surface said "Paused" over a file that was over.
+    stateEl.textContent = T(vid.ended ? "Ended" : (vid.paused ? "Paused" : "Playing"));
     toggle.textContent = T(vid.paused ? "Play" : "Pause");
     toggle.setAttribute("aria-label", T(vid.paused ? "Play" : "Pause"));
     var d = vid.duration;
@@ -5266,7 +5268,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     else if (e.key === "ArrowLeft") { vid.currentTime = Math.max(0, vid.currentTime - 5); e.preventDefault(); paint(); }
   });
   ["fullscreenchange", "webkitfullscreenchange"].forEach(function (e) { document.addEventListener(e, sync); });
-  ["play", "pause", "timeupdate", "loadedmetadata", "durationchange", "emptied"].forEach(function (e) {
+  ["play", "pause", "ended", "timeupdate", "loadedmetadata", "durationchange", "emptied"].forEach(function (e) {
     vid.addEventListener(e, function () { if (box.classList.contains("on")) paint(); });
   });
   document.addEventListener("vp-local-playing", function () { if (box.classList.contains("on")) paint(); });
