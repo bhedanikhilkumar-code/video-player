@@ -23364,7 +23364,18 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         // clear-all undo. The list can refill between the removal and the Undo, so this says why with the row the import
         // already uses for the same cap, and tells round 8851's gate not to print the done message.
         toastUndo(T("Channel removed"), function () {
-          if (chanFind(gone.n) < 0 && vpChans.length < 30) { vpChans.push(gone); vpChansSave(); chanRowRender(); chanStarRender(); return; }
+          // Round 11010 (worker 11): this branch ignored what the save returned, so a device that refused the write put the
+          // channel back on the card and let "Channel restored" be said over a store that does not hold it - round 10090
+          // only ever asked the question about the list being full, and 11008 asked it of the import on the same store.
+          if (chanFind(gone.n) < 0 && vpChans.length < 30) {
+            vpChans.push(gone);
+            if (vpChansSave() === false) {
+              vpChans.splice(Math.max(0, vpChans.length - 1), 1); chanRowRender(); chanStarRender();
+              if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true);
+              return;
+            }
+            chanRowRender(); chanStarRender(); return;
+          }
           if (chanFind(gone.n) >= 0) return; // it is already back, so the done message is true
           if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true);
           try { window.toastFail9064(T("Some did not fit - saved channels stop at 30.")); } catch (e) {}
