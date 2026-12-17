@@ -35,10 +35,14 @@ process.chdir(path.join(__dirname, '..'));
     await p.waitForFunction(() => [...document.querySelectorAll('iframe')].some((f) => /youtube/.test(f.src)), null, { timeout: 30000 });
     assert.ok(await fake.waitForCommand(p, 'setVolume', 15000), 'the app is talking to the player');
 
-    const state = () => p.evaluate(() => ({
-      link: (document.querySelector('#url, #linkInput, input[type="url"]') || {}).value || '',
-      bar: !!(document.getElementById('upnextBar') && !document.getElementById('upnextBar').hidden),
-    }));
+    const state = () => p.evaluate(() => {
+      const f = [...document.querySelectorAll('iframe')].map((x) => x.src).filter((s) => /youtube/.test(s)).pop() || '';
+      const m = /embed\/([\w-]{11})/.exec(f);
+      return {
+        link: m ? m[1] : '',
+        bar: !!(document.getElementById('upnextBar') && !document.getElementById('upnextBar').hidden),
+      };
+    });
 
     const f = fake.playerFrame(p);
     await f.evaluate(() => { try { window.parent.postMessage(JSON.stringify({ event: 'onStateChange', info: 0 }), '*'); } catch (e) {} });
