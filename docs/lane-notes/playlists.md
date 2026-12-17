@@ -1019,6 +1019,26 @@ and nothing else changed, the same assertion fails the same way.
 
 This closes site 13 of the mutate inventory. Two remain, both plRowCreate branches: single and multi.
 
+## Round 10129 - the multi branch of plRowCreate gets its driving test (test only, no product change)
+
+Round 10078 gave `plRowCreate`'s multi branch the same take-back its single branch got in 10077, and nothing drove it. The
+single-branch test reaches `plRowCreate` through a loaded video, and the multi branch's item comes from somewhere else -
+a multi pick (a playlist's Videos box, or the queue's picked rows) - so a fix that covered one and not the other would
+have passed every test on main. That is the gap this round closes.
+
+The test drives the real entry point: a playlist's Videos box is opened, every row picked with the bar's own All, the
+bar's Add to playlist opens the popover, and the popover's own create form is used. With the playlists key refusing, no
+playlist row is left behind, the store is unchanged, the refusal is named, and the popover closes rather than leaving a
+dead form; after a reload the card agrees with the store. With writes allowed the same steps create the playlist and it
+holds both picked videos.
+
+There is no fix in this round, so there is no red-first: the proof is the mutation. Remove the multi branch's take-back
+and the test fails on the row it leaves behind (`["Mix","Batch"]` over a store holding `["Mix"]`). Put it back and it
+passes. Both runs are in the round's report.
+
+This closes the last open item of the mutate inventory: the ten snapshot sites fixed in rounds 10085-10117, the two
+branches of `plRowCreate`, and this driving test.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
