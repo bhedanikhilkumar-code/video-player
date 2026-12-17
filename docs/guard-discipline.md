@@ -933,3 +933,22 @@ Three failures of the instrument in one night - a rectangle, a colour, and a bas
 defects** so far: 22 controls reached by real Tab presses all carry a solid 3 px teal outline, and the five sampled at the pixel level
 show two or three ring edges each once the baseline is taken properly. The census may turn out to be the defect, and that is a result
 worth having: a measured "fine" is worth more than an unmeasured suspicion.
+
+## The instrument gives the same answer twice
+
+Three wrong versions of one pixel sampler in a night is not bad luck, it is an instrument with no stability requirement. So the bar a
+pixel sampler has to clear before anyone believes it: **run it twice on the same commit, the same viewport and the same control, and it
+must give the same answer both times.** The last run of the census's sampler failed exactly here - the same tree, the same control, and
+one capture came back without the ring at a 120 ms settle. Two answers from one state means the number belongs to the run, not to the
+app.
+
+- **The settle is part of the instrument.** A sample taken 120 ms after focus is measuring a transition, not a state. Whatever delay the
+  sampler uses goes in its output next to the answer, because "the ring is missing at 120 ms" and "the ring is missing" are different
+  claims.
+- **Every answer carries the capture it came from**: the screenshot's path and the commit it was taken on. Two answers that disagree are
+  then two pictures, and the disagreement is between them - not between a number and someone's memory of what the page looked like.
+- **Show it able to fail before you believe it pass.** Set the ring colour to transparent in a scratch copy (with `!important`, since the
+  ring rules are declared that way) and watch the sampler report a missing edge. A sampler that has only ever printed "complete" has not
+  been shown able to print anything else.
+- **Do not land the guard until this holds.** The round that wrote this page left the sampler's test out on purpose: it had been wrong
+  three ways and its answers moved between runs, and a guard that is believed but wrong costs more than the missing guard it replaced.
