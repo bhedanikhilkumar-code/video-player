@@ -194,6 +194,15 @@ window.vpReducedMotion = function () {
   .skip { position: absolute; left: -999px; top: 8px; background: var(--card); color: var(--ink); padding: 10px 14px; border-radius: 8px; z-index: 10; }
   .skip:focus { left: 8px; }
   :focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  /* Round 8922 (worker 4): measured with the census sampler, #dlUrl showed one of four ring edges - top 0.00, left 0.00,
+     right 0.00, bottom 0.25 - with a computed `outline: solid 3px ... off 1px`. The ring was painted and then clipped by
+     the section body (`.sec-body-in { overflow: hidden }`), which is exactly as wide as these controls (324 px), so a ring
+     drawn outside the box is cut off on every side that reaches the body's edge. Inside a section body the ring is drawn
+     INSIDE the control's own edge, the same rule round 8349 applied to the finder flash, where no ancestor clip can reach. */
+  html .sec-body-in :focus-visible { outline-offset: -4px; }
+  /* Round 8922: measured, a .btn inside .actions in a section body still lost its left edge at -4px, because that control
+     sits flush against the body's clipped edge. Two pixels further in puts the whole ring inside its own box. */
+  html .sec-body-in .actions .btn:focus-visible { outline-offset: -6px; }
   .wrap { max-width: 760px; margin: 0 auto; padding: 14px 14px calc(40px + env(safe-area-inset-bottom)); }
 
   /* Header */
