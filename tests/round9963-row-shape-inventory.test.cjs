@@ -34,7 +34,7 @@ const SENTENCE = [
   ['app-*', '$(\'offlineRepairTitle437\').textContent=T(\'Repair saved session\')', 'a sentence: the name inside prose'],
   ['app-*', 'label.textContent=T(\'Original file\')+\': \'+f.name', 'a label and a name, prose framing'],
   ['app-*', 'p.textContent=T(\'Replacement file\')+\': \'+(r?r.name', 'a label and a name, prose framing'],
-  ['app-*', '$(\'fiCompareStatus551\').textContent=other?T(', 'a translated sentence with a {name} placeholder'],
+  ['app-*', '$(\'fiCompareStatus551\').textContent=other?T(', 'a translated sentence with a {name} placeholder - measured in round 10802: the sentence carries on to the right of the file name because the name ends in an ASCII extension and the rest of the sentence is left-to-right text, while a bare number after a name with no Latin tail is pulled to its left'],
   ['app-*', '$(\'fiStatus551\').textContent=T(', 'a translated sentence with a {name} placeholder - measured in round 10138: the size stays right of the file name because the name ends in an ASCII extension and the tail carries the word "bytes", while a name with no Latin tail and a bare number in brackets pulls that number to its left']
 ];
 
