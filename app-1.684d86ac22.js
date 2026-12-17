@@ -3706,7 +3706,10 @@
     resetShuffle();
     queueForceNext465([item.id]);
     var okLib7432_2 = saveLib(); renderLib();
-    if (okLib7432_2 !== false) toast(T("Will play next"));
+    // Round 11109 (w16): the note said only "Will play next" - no video named, so a person who moved focus to
+    // another row between the press and the note could not tell which video it was about, while the chip that was
+    // pressed did name it. The note carries the name now, in the app's own colon shape ("Play next: Video A").
+    if (okLib7432_2 !== false) toast(T("Will play next") + ": " + (customName480(item && item.id) || (item && item.title) || T("video")));
   }
   // Queue total time (round 82): how long the whole queue runs, from the lengths the app
   // has learned for videos you played; unknown lengths are said so honestly.
