@@ -36,7 +36,9 @@ const page = fs.readFileSync(path.join(root, 'docs', 'guard-discipline.md'), 'ut
 for (const [re, what] of [
   [/A landing that will not fit in one call is resumed, not stripped/, 'the resume rule'],
   [/Never `--no-guards` for time/, 'the rule that --no-guards is not a way to save time'],
-  [/VP_CALL_BUDGET=240/, 'the detached fallback, with a budget that fits'],
+  [/Running it detached does not work, and this page said it did/, 'the correction: detached does not survive a lane shell'],
+  [/detached\s+child processes were terminated after bash returned/, 'with the runtime message that proves it'],
+  [/runtime is a\s+landing parameter/, 'and that a guard own runtime is a landing parameter'],
   [/24\.5 s and 24\.7 s/, 'the measured gate cost'],
   [/at load average 1\.70 to 1\.79/, 'with its provenance'],
   [/that finishes the merge with the guard\s+stage intact/, 'and the resume path keeping the guards'],

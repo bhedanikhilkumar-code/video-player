@@ -589,17 +589,25 @@ Measured on this box, on a tree with no bundle change: the gate alone, cold, wit
 runs at load average 1.70 to 1.79. A round that also relinks a bundle and carries a test costs more, and three lanes tonight lost
 rounds to a call that ran out before the lock was free.
 
-So, in the order a lane should reach for them:
+**Running it detached does not work, and this page said it did.** A lane's shell kills its children when the call returns - "detached
+child processes were terminated after bash returned; use wait to collect background jobs before the command exits" - so `nohup ... &`
+with a raised `VP_CALL_BUDGET` only makes the landing die later, at the wall, with the lock still held. In a lane, the call returning
+is the landing finishing. Two lanes lost a round each to that advice before it was corrected here.
 
-1. **Let it run long enough.** `VP_CALL_BUDGET` is the wall the call has, less a small margin. If the landing says the round needs
-   more than this call has, run it detached with a budget that fits:
-   `nohup env VP_CALL_BUDGET=240 python3 -u scripts/land.py ... > /tmp/land.log 2>&1 &` - and read the proof out of `/tmp/land.log`
-   afterwards, because the call returning is not the landing finishing.
-2. **Resume it.** A landing that committed and then could not merge prints `--resume <PR>`; that finishes the merge with the guard
+What actually works, in the order a lane should reach for it:
+
+1. **Make the round fit.** The gate, the round's own test and the lock wait all come out of the same call, so the test's runtime is a
+   landing parameter, not a detail: `land.py` refuses to land a change to a bundle or a boot file without `--test` naming its guard,
+   which puts that guard on the critical path of every attempt. A 30 s guard against a 25 s gate and a 118 s wall leaves nothing to
+   wait for the lock with. Size the guard to fit the round, or make the change smaller.
+2. **Land it in pieces that each fit.** Two rounds that each cost less than one call land; one round that costs more than a call
+   never does, however many times it is retried.
+3. **Resume it.** A landing that committed and then could not merge prints `--resume <PR>`; that finishes the merge with the guard
    stage intact.
-3. **Never `--no-guards` for time.** That flag is for a round with no guards to run. A round that skipped its guards because the
-   call was short has landed unguarded, and the next lane reads it as checked. If neither of the two above can finish a round, that
-   is a defect in the landing path and it belongs in a round, not in a habit.
+4. **Never `--no-guards` for time.** That flag is for a round with no guards to run. A round that skipped its guards because the call
+   was short has landed unguarded, and the next lane reads it as checked.
+
+If none of the first three can finish a round, that is a defect in the landing path and it belongs in a round, not in a habit.
 
 ## The first-run coachmark covers the page, and it is what a measurement of the veil looks like
 
