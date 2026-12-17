@@ -29,4 +29,9 @@ assert.ok(/terminates detached children after the bash call returns/.test(page),
 assert.ok(/## 42\. A guard can only catch a lie on a surface that can show it/.test(page),
   'rule 42 should say a guard needs a surface that can display the difference');
 
-console.log('round 8974: the page names rule 40, its worked example, the gate-line half, and rules 41 and 42');
+assert.ok(/## 43\. A fixture can only prove a refusal if it prints the state it built/.test(page),
+  'rule 43 should say a fixture has to print the state it built');
+assert.ok(/clone whose origin was the worktree itself/.test(page),
+  'rule 43 should carry the three failed fixtures as its example');
+
+console.log('round 8974: the page names rule 40, its worked example, the gate-line half, and rules 41 to 43');
