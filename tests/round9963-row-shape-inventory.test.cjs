@@ -28,7 +28,7 @@ const ROW = [
 ];
 
 const SENTENCE = [
-  ['app-*', '$("resumeText").textContent = T("Continue where you left off")', 'a sentence: the name inside prose'],
+  ['app-*', '$("resumeText").textContent = T("Continue where you left off")', 'a sentence: the name inside prose - measured in round 10132: the saved point stays right of the name because the left-to-right word between them holds the run, and with that word removed the time is pulled to the left of the name'],
   ['app-*', '$("laterNudgeText").textContent = "\\ud83d\\udd52 " + T("Waiting in Watch later: ")', 'a sentence: the name inside prose'],
   ['app-*', 'li.textContent=T(r.ok?\'Matched\':\'Missing or ambiguous\')+\': \'+r.name', 'a label and a name, prose framing'],
   ['app-*', '$(\'offlineRepairTitle437\').textContent=T(\'Repair saved session\')', 'a sentence: the name inside prose'],
