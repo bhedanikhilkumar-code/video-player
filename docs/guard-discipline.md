@@ -1245,3 +1245,28 @@ pre-lock path measured 29 s here, because the constant was taken from attempts m
 as the box, not the round. And **the contended gate cap never bites a bundle round**: `gate_share` gives the pre-lock gate 60 s when
 the lock is held (`CALL_BUDGET - MIN_WAIT - LOCK_RESERVE`), and a 23 s gate is nowhere near it - the constraint is the sum, not
 the cap.
+
+## A merge that answers 405 with a clean mergeable state is a pending check, and `--resume` is the answer
+
+Round 8932's landing committed, opened its pull request, and the merge call came back **405** while the pull request itself read
+`mergeable_state: 'clean'`. Nothing was wrong with the round and nothing was wrong with the tree: a required check had not finished
+yet. The landing stops there and leaves the pull request open with the command that finishes it, and that command took 5 s:
+
+```
+python3 scripts/land.py --resume <pr>
+```
+
+Read the mergeable state before reading the code. `dirty` is a conflict, and the answer is a re-apply onto the new base. `clean`
+with a 405 is a check to wait out, and the answer is `--resume`, which waits for the check, merges and proves the merge - not a new
+round, which would commit the same change a second time against a number that is already taken.
+
+## A probe that holds the lock has to sit in the same call as the landing it contends with
+
+The contended case needs two processes: one holding `refs/locks/land`, one landing behind it. The holder cannot be left running
+for the next call - a shell call kills its children when it returns, `nohup` included - so a holder started with `&` and a landing
+started later from a different call is not a contended landing, it is a landing against a lock that was already dead.
+
+Both go in one call: the holder in the background of that call, beating the ref every 5 s under a lane name that is not the branch
+being landed, and the landing in the foreground of the same call, which then prints its own two lines. Measured that way, the
+landing behind a held lock waited 10 s and finished in 41 s - the second sample of the wait term, against the 30 s the first one
+gave.
