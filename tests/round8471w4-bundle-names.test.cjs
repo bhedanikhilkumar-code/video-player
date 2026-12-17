@@ -103,5 +103,50 @@ check('inside a git work tree the refusal names the commit that introduced it', 
   assert.match(r.out, /introduced by [0-9a-f]+ Round 9999 \(test lane\)/, 'the refusal should name the commit and its subject: ' + r.out);
 });
 
+
+// Round 8692 (worker 4), from w17: the "index.html does not name it" refusal could not tell a file the lane has not
+// committed from one that is on main, and the two need different answers - a local leftover is that lane's own cleanup,
+// a committed one is what blocks every lane. These two cases hold the same tree state apart, and the first one fails on
+// the version of the check that had one sentence for both.
+check('a stray bundle the lane has not committed is named as a working-tree leftover', () => {
+  const body = 'console.log("one");\n';
+  const name = 'app-1.' + sha1_10(body) + '.js';
+  const dir = tree({ [name]: body });
+  const git = (args) => spawnSync('git', ['-C', dir].concat(args), { encoding: 'utf8' });
+  const ident = ['-c', 'user.name=Test lane', '-c', 'user.email=test@example.com'];
+  git(['init', '-q']);
+  git(['add', '-A']);
+  git(ident.concat(['commit', '-q', '-m', 'Round 9997 (test lane): the tree before the leftover']));
+  const body2 = 'console.log("two");\n';
+  const name2 = 'app-1.' + sha1_10(body2) + '.js';
+  fs.writeFileSync(path.join(dir, name2), body2);   // written and never added: a working-tree leftover
+  const r = run(dir);
+  assert.equal(r.code, 1, 'the uncommitted leftover passed: ' + r.out);
+  assert.match(r.out, /in your working tree, not on main/, 'the refusal should say the file is not committed: ' + r.out);
+  assert.ok(!/it is on main:/.test(r.out), 'a working-tree leftover must not be reported as being on main: ' + r.out);
+});
+
+check('a stray bundle that is on main is named as being on main', () => {
+  const body = 'console.log("one");\n';
+  const name = 'app-1.' + sha1_10(body) + '.js';
+  const dir = tree({ [name]: body });
+  const git = (args) => spawnSync('git', ['-C', dir].concat(args), { encoding: 'utf8' });
+  const ident = ['-c', 'user.name=Test lane', '-c', 'user.email=test@example.com'];
+  git(['init', '-q']);
+  git(['add', '-A']);
+  git(ident.concat(['commit', '-q', '-m', 'Round 9996 (test lane): the bundle before the relink']));
+  const body2 = 'console.log("two");\n';
+  const name2 = 'app-1.' + sha1_10(body2) + '.js';
+  fs.writeFileSync(path.join(dir, name2), body2);
+  fs.writeFileSync(path.join(dir, 'index.html'),
+    '<!doctype html><html><body><script src="' + name2 + '"></script></body></html>\n');
+  git(['add', '-A']);
+  git(ident.concat(['commit', '-q', '-m', 'Round 9995 (test lane): the rename that left the old file behind']));
+  git(['update-ref', 'refs/remotes/origin/main', 'HEAD']);
+  const r = run(dir);
+  assert.equal(r.code, 1, 'the committed orphan passed: ' + r.out);
+  assert.match(r.out, /it is on main: every lane/, 'the refusal should say the file is on main: ' + r.out);
+});
+
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
 console.log('all checks passed');
