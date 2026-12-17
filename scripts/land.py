@@ -1047,6 +1047,50 @@ def stop(code, msg, extra=None):
 
 
 
+def round_number(text):
+    """The round number in a landing's message, or None. The convention is "Round 8610: ..." on the first line."""
+    m = re.search(r'\bRound\s+(\d{3,6})\b', text or '')
+    return m.group(1) if m else None
+
+
+def taken_round_number(root, number, git=None):
+    """The commit on origin/main whose subject already carries this round number, as (sha, subject), or None.
+
+    Round 8610, from main through three collisions in one night: w10 grepped for its number, saw another lane's commit in the same
+    output, and landed anyway; w5 lost 10006 to a lane that took the number while it retried. The merge sha is the handle, so nothing
+    breaks - but a number with two owners makes every note and every message ambiguous. This runs inside the lock, immediately before
+    the push: a grep at prep time goes stale while the lane waits, which is exactly what happened to w10.
+    """
+    git = git or (lambda *a: subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
+    res = git('log', 'origin/main', '--format=%H %s', '-n', '400', '--grep=Round %s' % number)
+    if res.returncode != 0:
+        return None
+    for line in (res.stdout or '').splitlines():
+        sha, _, subject = line.partition(' ')
+        if re.search(r'\bRound\s+%s\b' % number, subject):
+            return (sha, subject)
+    return None
+
+
+def check_round_number(root, message_text, allow=None, git=None):
+    """Refuse a landing whose round number is already on origin/main. Returns (number, taken).
+
+    allow is the explicit override for a genuine re-land of the same round: a round whose first landing was closed as abandoned and
+    is being landed again carries its own number legitimately, and the lane says so rather than being told to renumber.
+    """
+    number = round_number(message_text)
+    if not number:
+        return (None, None)
+    taken = taken_round_number(root, number, git=git)
+    if taken and not allow:
+        stop(6, 'round %s is already on origin/main: %s %s. Pick the next free number, or pass --allow-taken-round if this is a '
+                'genuine re-land of that same round.' % (number, taken[0][:8], taken[1]))
+    if taken and allow:
+        print('land: round %s is already on origin/main (%s) and --allow-taken-round was passed, so this is treated as a re-land'
+              % (number, taken[0][:8]))
+    return (number, taken)
+
+
 def _declared_hashes(patch_paths):
     """Every base hash a patch declares: BASEFILE_n = "<path> <sha256>" and WHOLEFILE_n = "<path> <base> <result|absent>"."""
     import ast
@@ -1578,6 +1622,7 @@ def main():
     ap.add_argument('--branch')
     ap.add_argument('--base')
     ap.add_argument('--message-file')
+    ap.add_argument('--allow-taken-round', action='store_true', help='land a round whose number is already on origin/main (a genuine re-land)')
     ap.add_argument('--title-file')
     ap.add_argument('--body-file')
     ap.add_argument('--files', nargs='+')
@@ -2092,6 +2137,9 @@ def main():
         return api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pull['number']),
                    {'merge_method': 'merge', 'commit_title': 'Merge pull request: ' + pr_title}, tok=tok)
 
+    # Round 8610: the number is checked here, inside the lock and immediately before the push, because a number that was free at
+    # prep time can be taken by the time the lock is ours - which is how w5 lost 10006 and how w10 landed on top of another lane.
+    check_round_number(root, open(args.message_file, encoding='utf8').read(), allow=args.allow_taken_round)
     sha, pr, title = push_and_merge(args.base, args.files, args.delete, args.patch)
     try:
         merge = merge_once(pr, title)
