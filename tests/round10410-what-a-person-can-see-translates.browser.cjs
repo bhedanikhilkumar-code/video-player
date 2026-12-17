@@ -1,7 +1,8 @@
 /* Round 10410 (w2): the per-screen comparison, with the rule that makes it usable.
 
    Round 10400 found the format dropdown by reading the downloader card in English, switching to Hindi and comparing what
-   each screen said. The instrument needed one correction before it could be trusted: a comparison over every element
+   each screen said. Round 10420 runs the same comparison in Gujarati as well - one more loop over an instrument that
+   already worked, which doubles what the claim covers. The instrument needed one correction before it could be trusted: a comparison over every element
    reports text that no person can see. Run that way, the player section showed 24 identical strings and every one of them
    was inside a hidden panel - a chip painted once at load and never shown keeps its English, and that is not a defect
    until something shows it.
@@ -53,20 +54,22 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   const en = {};
   for (const id of ids) { const g = await grab(id); if (g) en[id] = g; }
   assert.ok(en.dl && en.dl.length > 5, 'the sections are on the page and visible');
-  await p.locator('#langBtn').click();
-  await p.waitForFunction(() => document.documentElement.lang === 'hi' && document.querySelector('#langBtn').getAttribute('aria-busy') === 'false', null, { timeout: 15000 });
-  await p.waitForTimeout(800);
   const same = [];
-  for (const id of ids) {
-    const hi = await grab(id);
-    if (!hi || !en[id]) continue;
-    for (const s of en[id]) if (hi.includes(s) && /[A-Za-z]{3}/.test(s) && !allowed.has(s)) same.push(id + ': ' + s.slice(0, 70));
+  for (const lg of ['hi', 'gu']) {
+    await p.locator('#langBtn').click();
+    await p.waitForFunction(l => document.documentElement.lang === l && document.querySelector('#langBtn').getAttribute('aria-busy') === 'false', lg, { timeout: 15000 });
+    await p.waitForTimeout(800);
+    for (const id of ids) {
+      const tr = await grab(id);
+      if (!tr || !en[id]) continue;
+      for (const s of en[id]) if (tr.includes(s) && /[A-Za-z]{3}/.test(s) && !allowed.has(s)) same.push(lg + ' ' + id + ': ' + s.slice(0, 70));
+    }
   }
   // the detector: a sentence with no row must survive the comparison, or the comparison proves nothing
   const sentinel = 'w2 sentinel - no row carries this sentence';
   const got = await p.evaluate(k => window.T(k), sentinel);
   assert.equal(got, sentinel, 'the comparison would see an untranslated sentence if one were there');
-  assert.deepEqual(same, [], 'every visible sentence on these sections answers in Hindi');
+  assert.deepEqual(same, [], 'every visible sentence on these sections answers in Hindi and Gujarati');
   assert.deepEqual(errors, []);
-  console.log('PASS every visible sentence on seven sections answers in Hindi, with ' + allowed.size + ' tokens allowed by name');
+  console.log('PASS every visible sentence on seven sections answers in Hindi and Gujarati, with ' + allowed.size + ' tokens allowed by name');
 });
