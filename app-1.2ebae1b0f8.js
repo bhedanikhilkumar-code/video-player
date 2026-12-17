@@ -15441,6 +15441,18 @@
   function applyLibSearch() {
     if (!libSearch) return;
     var qNow = libSearch.value.trim();
+    /* Round 10063 (w15): the boot pass walks every row in every list to hide nothing. With an empty box and the scope
+       on "all" it changes nothing a person can see - the lists are drawn visible, each header carries its own count and
+       the summary line is empty - and at 10,000 favourites it was 658 ms of the boot profile (round 10062), run again
+       on every repaint. It now waits for the first thing that actually asks a question of it: a word in the box, a
+       scope chip, the notes filter, or a length or row filter. */
+    if (!window.__vpLibSearchOn10063) {
+      var asked10063 = !!qNow || libScope !== "all" || !!libSearchNotes202
+        || (typeof libLenFilterOn5556 === "function" && libLenFilterOn5556())
+        || (typeof libRowFilterOn5626 === "function" && libRowFilterOn5626());
+      if (!asked10063) { window.__vpLibDirty10063 = true; return; }
+      window.__vpLibSearchOn10063 = true;
+    }
     if (!qNow && libQServed8970) { libQServed8970 = ""; renderLib(); return; }
     libQServed8970 = qNow;
     var wantFull = !!qNow && !favFoldOpen && lib.favs.length > 30;
