@@ -716,6 +716,13 @@
    "hr": ["घं", "કલાક"],
    "Load a video first, then add chapters.": ["पहले एक वीडियो लोड करें, फिर अध्याय जोड़ें.", "પહેલા વીડિયો લોડ કરો, પછી ચેપ્ટર ઉમેરો."],
    "Added ": ["जोड़े गए ", "ઉમેરાયા "],
+   // Round 11224 (w2): the playlist success sentence as one key per count. The fragments it was built from
+   // ("Added " + n + " video(s)" + ' from "' + title + '"' + " to the queue.") translated as fragments, so the
+   // name was carried by an English literal and the assembled line kept English word order in Hindi and Gujarati.
+   'Added 1 video from "{name}" to the queue.': ["\"{name}\" से 1 वीडियो कतार में जोड़ा गया.", "\"{name}\" માંથી 1 વિડિયો કતારમાં ઉમેરાયો."],
+   'Added {n} videos from "{name}" to the queue.': ["\"{name}\" से {n} वीडियो कतार में जोड़े गए.", "\"{name}\" માંથી {n} વિડિયો કતારમાં ઉમેરાયા."],
+   "Added 1 video to the queue.": ["1 वीडियो कतार में जोड़ा गया.", "1 વિડિયો કતારમાં ઉમેરાયો."],
+   "Added {n} videos to the queue.": ["{n} वीडियो कतार में जोड़े गए.", "{n} વિડિયો કતારમાં ઉમેરાયા."],
    " moment.": [" पल.", " ક્ષણ."],
    " moments.": [" पल.", " ક્ષણ."],
    "No new times found - write lines like 1:23 Chorus.": ["कोई नया समय नहीं मिला - 1:23 Chorus जैसी लाइनें लिखें.", "કોઈ નવો સમય ન મળ્યો - 1:23 Chorus જેવી લાઇન લખો."],
@@ -14242,9 +14249,20 @@
           }
         });
         saveLib(); renderLib();
-        var name = typeof d.title === "string" && d.title ? ' from "' + d.title + '"' : "";
+        // Round 11224 (w2): the playlist's own name was welded into the sentence by an English literal that never went
+        // through T() - ' from "' + title + '"' - so Hindi and Gujarati read "जोड़े गए 2 वीडियो from "Test List" कतार में.",
+        // an English word inside the sentence and the name where English puts it. The whole sentence is one key per
+        // count now, with {n} and {name} filled after the lookup, so each language puts the name and the count where its
+        // own grammar wants them and the verb agrees with the count.
+        var nm11224 = typeof d.title === "string" && d.title ? d.title : "";
         plStatus.textContent = added
-          ? T("Added ") + added + " " + (added === 1 ? T("video") : T("videos")) + name + T(" to the queue.")
+          ? (added === 1
+              ? (nm11224
+                  ? T('Added 1 video from "{name}" to the queue.').replace("{name}", nm11224)
+                  : T("Added 1 video to the queue."))
+              : (nm11224
+                  ? T('Added {n} videos from "{name}" to the queue.').replace("{n}", String(added)).replace("{name}", nm11224)
+                  : T("Added {n} videos to the queue.").replace("{n}", String(added))))
             + (d.partial ? T(" YouTube's free listing shows only the 15 newest.") : "")
             + (vids.length > added && room - added <= 0 ? T(" The queue is now full (50).") : "")
           : room <= 0 ? T("The queue is full (50 videos).") : dup ? T("Those videos are already in the queue.") : T("No videos found in that playlist.");
