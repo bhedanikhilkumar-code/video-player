@@ -498,7 +498,8 @@ def highest_round(root, git=None, ledger=None):
     ignored = [n for r in runs if r is not believed and r[0] > top for n in r]
     if ignored:
         print('land: number - not believing %s: they sit more than %d above the run the ledger is in (%s), and rounds are '
-              'sequential. Report it to the desk; the next number comes from the run below it.'
+              'sequential. That outlier is known and ignored, so there is nothing to report; the next number comes from the '
+              'run below it.'
               % (', '.join(str(n) for n in ignored), ROUND_GAP, ', '.join(str(n) for n in believed[-3:])),
               file=sys.stderr)
     return top
