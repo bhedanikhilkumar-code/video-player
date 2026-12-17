@@ -714,3 +714,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10727 | w12 | 2026-12-18 | Round 10727 (w12): stop at the end of the video, and both chips say so |
 | 10277 | w5/10277-smallest-phone | 2026-12-18 | Round 10277 (w5, smallest phone): every queue chip stays inside 320px |
 | 10809 | w17 | 2026-12-18 | Round 10809 (w17): an over-budget guard is a budget failure, not a skip |
+| 10282 | w5/10282-finder-count | 2026-12-18 | Round 10282 (w5, finder): the finder count line steps aside when nothing matches |
