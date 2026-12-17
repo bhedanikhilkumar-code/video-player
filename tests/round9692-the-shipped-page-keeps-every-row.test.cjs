@@ -70,9 +70,20 @@ const text = unescape(all);
 const DEV = /[\u0900-\u097F]/;
 const GUJ = /[\u0A80-\u0AFF]/;
 const rowFor = (key) => {
-  const q = '"' + key + '"';
+  // A key that carries a double quote in it - 'Added 1 video from "{name}" to the queue.' - is written in the source
+  // single-quoted, because inside a double-quoted string that quote would have to be escaped, so searching for the raw
+  // key found nothing and the row was reported missing although it is there and live (round 10723: measured in a Hindi
+  // session on the shipped page, T() returned the Hindi row for both of those keys). The escaped spelling and the
+  // single-quoted spelling are searched too; a row is still only accepted with its two halves in the two scripts, so
+  // this sees more rows and demands nothing less.
+  const forms = ['"' + key + '"'];
+  const esc = key.replace(/"/g, '\\"');
+  if (esc !== key) forms.push('"' + esc + '"');
+  if (key.indexOf("'") < 0) forms.push("'" + key + "'");
   const found = [];
-  let i = text.indexOf(q);
+  let i = -1, which = 0;
+  for (const q of forms) {
+  i = text.indexOf(q);
   while (i >= 0) {
     // 40 characters is all the row opener needs. Slicing the whole tail copied about 10 MB per occurrence of every key and took
     // 8.7 of the guard's 8.7 seconds, which put it over the landing gate's budget so it was skipped on every bundle landing.
@@ -90,6 +101,7 @@ const rowFor = (key) => {
       if (end > 0) found.push(text.slice(open, end + 1));
     }
     i = text.indexOf(q, i + 1);
+  }
   }
   return found;
 };
