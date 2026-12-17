@@ -233,6 +233,12 @@ Three harness facts that each cost a probe:
   the test passes against the file the page really loads (unpatched), and the landing carries an edit nobody can see.
   `python3 -c "import re;print(re.search(r'\"(app-1\.[0-9a-f]{10}\.js)\"',open('index.html').read()).group(1))"` is the
   whole fix, and it is worth applying to app-2 and every other bundle a lane touches.
+- and the one that follows from it, which cost round 9708 (w2) its first landing attempt: a blocked round leaves the tree
+  dirty, so reset onto origin/main *before* starting the next round, not after it fails. Round 9707 lost its land three
+  times in one run; the docs round written straight after it was committed on top of the blocked commit, so the landing
+  would have carried that round's two bundles and index.html inside a docs change. The gate refused it with "changed on
+  the boot path", which is what a lane sees when it inherits a blocked round's tree - and it reads like a mystery until
+  the reset-before-you-start habit is written down.
 
 ## 11. What a person types, round 9108
 
