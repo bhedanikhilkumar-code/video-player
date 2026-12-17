@@ -1667,3 +1667,27 @@ Correction, round 10418: the table was short by one. The timed-notes finder (`#t
 {m}" line) is a finder by this note's own definition and it was missing from the list, so the family is eight and the third
 broken one was found by re-running this table rather than by remembering it. That is the table working as intended - it can be
 re-run - and the count it closed at was one row short.
+
+## Round 11317 - four readers over the moments store, driven together, and they agree in both directions
+
+The last store in this lane with more than one live reader: `vp-marks.v1` is read by the moments card, the across-videos
+count, the copy chip and the text-file export, and written by the card's own add, the chapters import and Clear all. Every
+earlier round drove one of them at a time, which is the shape that produced the lyrics finder's stale sentence (10409).
+
+Measured with a moment on each of two videos, all four readings taken after each write rather than at the end:
+
+| after | across-videos count | the card | the text file |
+| --- | --- | --- | --- |
+| open | "2 moments across 2 videos" | "▶ 0:05 · intro" | both videos, `0:05 intro` and `0:10 other` |
+| chapters import adds `1:00 added` | "3 moments across 2 videos" | "▶ 0:05 · intro" and "▶ 1:00 · added" | both, plus `1:00 added` in time order |
+| Clear all on this video | "1 moments across 1 video" | "No moments saved for this video yet." | only the other video's moment |
+
+So a write through one reader changes what the others show, in both directions, with no stale reading anywhere. The copy chip
+was measured the same way in round 10075 and carries the card's content in the card's order.
+
+One flaw recorded rather than fixed, because fixing it is a language decision and not a code one: at one moment the count
+reads "1 moments across 1 video". The sentence is built as a count of moments plus "moments across" plus a count of videos,
+and only the video count has a singular pair in the app's translation table ("video" / "videos", "1 video" / "{n} videos").
+There is no "moment" / "moments" pair, so a correct singular needs a new key in all three languages - Hindi and Gujarati both
+already use the word elsewhere ("पल" in the moment buttons, "ક્ષણ" in Save this moment), but the pair is not in the table and
+adding it is the kind of change that belongs to whoever owns the language rules rather than to a lane at two in the afternoon.
