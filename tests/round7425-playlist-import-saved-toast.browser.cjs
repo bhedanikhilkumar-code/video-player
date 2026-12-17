@@ -1,10 +1,13 @@
 // Round 7425: saving a playlist claimed success even when the device refused the write.
+// Round @N@ (playlists lane): this file could not run at all until now - it required the harness by an absolute path
+// from another machine, so it died at require() before a single assertion, and the import half had drifted onto the save
+// half's sentence. Both are fixed here and round@N@ keeps it loadable.
 // Round 7345 made savePlaylists() report a failed write and swallow the card's next line, but
 // the "Playlist saved" toast was fired regardless - on a full device the card said the save
 // failed while the toast said it worked, and the list was gone at the next open. Both import
 // readers (JSON and .m3u) and Save queue as playlist had it.
 const assert = require('node:assert/strict');
-require('/downloads/vp/tests/round538-harness.cjs')(async ({ p, boot, errors }) => {
+require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const watch = async (ms) => {
     let hit = '', seen = [];
     for (let i = 0; i < ms / 50; i++) {
@@ -38,7 +41,10 @@ require('/downloads/vp/tests/round538-harness.cjs')(async ({ p, boot, errors }) 
   const two = await watch(1500);
   const msg2 = await p.evaluate(() => document.getElementById('plMsg').textContent);
   assert.equal(two.hit, '', 'Import playlist must not toast "Playlist saved" when the write was refused; saw ' + JSON.stringify(two.hit));
-  assert.match(msg2, /storage is full or blocked/, 'the card must keep the storage-full line after an import: ' + msg2);
+  // Round @N@ (playlists lane): this half pinned the SAVE path's sentence. The save half above says "Could not save:
+  // browser storage is full or blocked..." and the import half says "Could not save. Device storage may be full." - pinning
+  // one against the other's words is how a guard goes quiet, and nobody could see it because the file could not load.
+  assert.match(msg2, /Device storage may be full\./, 'the card must keep the storage-full line after an import: ' + msg2);
   assert.deepEqual(errors, []);
   console.log('PASS a refused playlist save never toasts Playlist saved');
 });
