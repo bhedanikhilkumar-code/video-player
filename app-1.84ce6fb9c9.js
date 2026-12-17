@@ -18705,7 +18705,14 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     "Downloads restored: ": ["डाउनलोड वापस मिले: ", "ડાઉનલોડ પાછા મળ્યા: "],
     "Downloads": ["डाउनलोड", "ડાઉનલોડ"]
   });
-  Object.assign(TR_MSG, { "Not added because the list holds 50 at most: ": ["जोड़े नहीं गए क्योंकि सूची में अधिकतम 50 आते हैं: ", "ઉમેર્યા નથી કારણ કે યાદીમાં વધુમાં વધુ 50 આવે છે: "] });
+  Object.assign(TR_MSG, {
+    // Round 9484: the one cap sentence that named no list, split into one per list. It was used for the queue, for
+    // Watch later, for the queue and Watch later together, and for a playlist's own dropped videos, so "the list"
+    // was whichever was nearest - and the queue and Watch later both cap at 50, so a person could not tell which.
+    "Not added because the queue is full at {n}: ": ["जोड़े नहीं गए क्योंकि कतार भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે કતાર ભરાઈ ગઈ છે ({n} સુધી): "],
+    "Not added because Watch later is full at {n}: ": ["जोड़े नहीं गए क्योंकि बाद में देखें सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે પછી જુઓ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
+    "Not added because the playlist holds {n} videos at most: ": ["जोड़े नहीं गए क्योंकि एक प्लेलिस्ट में {n} वीडियो तक आते हैं: ", "ઉમેર્યા નથી કારણ કે એક પ્લેલિસ્ટમાં {n} વીડિયો સુધી આવે છે: "]
+  });
   Object.assign(TR_MSG, {
     "Recently removed included: ": ["हाल में हटाए गए शामिल: ", "તાજેતરમાં હટાવેલા સામેલ: "],
     "Recently removed restored: ": ["हाल में हटाए गए वापस आए: ", "તાજેતરમાં હટાવેલા પાછા આવ્યા: "],
@@ -18788,6 +18795,8 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         // and never said that a third row was refused. Counted here, without changing what any merge does.
         var badRows8223 = leftOutRows8225(d);
         var qn = 0, fn = 0, capN = 0;
+        // Round 9484: the later loop runs in its own closure, so the count it drops has to live somewhere both halves can see.
+        try { window.__vpLaterDrop9484 = 0; } catch (e) {}
         // Round 3319 fix 1: a backup history rows beyond this device cap were dropped in
         // silence (the queue and Watch later have reported their 50-cap drops for years).
         var hcapN3319 = 0;
@@ -18821,7 +18830,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
           playlists.push({ name: nm, pinned: p.pinned === true ? true : undefined, lock: p.lock === true ? true : undefined, note: typeof p.note === "string" && p.note ? p.note.slice(0, 80) : undefined, group: typeof p.group === "string" && p.group ? p.group.slice(0, 30) : undefined, lastPlay: typeof p.lastPlay === "number" && p.lastPlay > 0 ? p.lastPlay : undefined, speed: typeof p.speed === "number" && p.speed >= 0.25 && p.speed <= 3 ? p.speed : undefined, vol: typeof p.vol === "number" && [25, 50, 75, 100].indexOf(p.vol) >= 0 ? p.vol : undefined, items: items }); pn++;
         });
         var ln = 0;
-        (Array.isArray(d.later) ? d.later : []).forEach(function (x) { if (validItem(x) && findIn(lib.later, x.id) < 0 && lib.later.length >= 50) capN++; if (validItem(x) && findIn(lib.later, x.id) < 0 && lib.later.length < 50) { var li2 = { id: x.id, title: typeof x.title === "string" ? x.title : "", ts: typeof x.ts === "number" ? x.ts : 0, pin: x.pin === true }; if (typeof x.snoozeUntil === "number" && x.snoozeUntil > Date.now() && x.snoozeUntil < Date.now() + 30 * 864e5) li2.snoozeUntil = x.snoozeUntil; if (typeof x.why === "string" && x.why.trim()) li2.why = x.why.slice(0, 200); if (typeof x.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x.due)) li2.due = x.due; lib.later.push(li2); ln++; } });
+        (Array.isArray(d.later) ? d.later : []).forEach(function (x) { if (validItem(x) && findIn(lib.later, x.id) < 0 && lib.later.length >= 50) { try { window.__vpLaterDrop9484 = (window.__vpLaterDrop9484 || 0) + 1; } catch (e) {} } if (validItem(x) && findIn(lib.later, x.id) < 0 && lib.later.length < 50) { var li2 = { id: x.id, title: typeof x.title === "string" ? x.title : "", ts: typeof x.ts === "number" ? x.ts : 0, pin: x.pin === true }; if (typeof x.snoozeUntil === "number" && x.snoozeUntil > Date.now() && x.snoozeUntil < Date.now() + 30 * 864e5) li2.snoozeUntil = x.snoozeUntil; if (typeof x.why === "string" && x.why.trim()) li2.why = x.why.slice(0, 200); if (typeof x.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x.due)) li2.due = x.due; lib.later.push(li2); ln++; } });
         var cn = 0;
         // Round 3324 fix 1: channels beyond the device 30 were dropped in silence.
         var ccapN3324 = 0;
@@ -19187,7 +19196,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
             });
           }
         }
-        if (!qn && !fn && !pn && !ln && !mn && !nn && !nl && !nSyn && !cn && !csn && !cqn && !cvn && !rtn && !dn && !hn && !sn && !gotSettings) { libBackupMsg.textContent = T("Nothing new to import - use a backup file made by this app.") + (capN ? " " + T("Not added because the list holds 50 at most: ") + capN + "." : "") + (binDrop7332 ? " " + T("Not added because the recently removed list is full at {n}: ").replace("{n}", 20) + binDrop7332 + "." : ""); return; }
+        if (!qn && !fn && !pn && !ln && !mn && !nn && !nl && !nSyn && !cn && !csn && !cqn && !cvn && !rtn && !dn && !hn && !sn && !gotSettings) { libBackupMsg.textContent = T("Nothing new to import - use a backup file made by this app.") + (capN ? " " + T("Not added because the queue is full at {n}: ").replace("{n}", 50) + capN + "." : "") + (binDrop7332 ? " " + T("Not added because the recently removed list is full at {n}: ").replace("{n}", 20) + binDrop7332 + "." : ""); return; }
         // Round 7424: the import counted and announced queue, favourites and playlists even when
         // the device refused to store them. Round 3314 routed every one-word setting through a
         // writer that reports a failed write, but the lists themselves were still written by bare
@@ -19257,7 +19266,13 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         })();
         // Round 8228: the cap sentence goes into the ledger as well as the line, so a trimmed playlist is still
         // accounted for after the message has been replaced.
-        if (capAll8228) add7650(T("Not added because the list holds 50 at most: ") + capAll8228 + ".", true);
+        // Round 9484: capAll8228 added the queue's drops to a playlist's drops, so one sentence naming one list would
+        // have been a new lie in the case where both happened. They are two clauses now, each naming its own list, and
+        // a backup that overflows only one of them says only that one.
+        if (capN) add7650(T("Not added because the queue is full at {n}: ").replace("{n}", 50) + capN + ".", true);
+        var laterDrop9484 = 0; try { laterDrop9484 = window.__vpLaterDrop9484 || 0; } catch (e) {}
+        if (laterDrop9484) add7650(T("Not added because Watch later is full at {n}: ").replace("{n}", 50) + laterDrop9484 + ".", true);
+        if (plItemDrop8228) add7650(T("Not added because the playlist holds {n} videos at most: ").replace("{n}", PL_MAX) + plItemDrop8228 + ".", true);
         // Round 8223: rows no reader could ever show were dropped in silence. Named in the same line as what
         // came back, and kept in the ledger the storage card shows, so the count survives the message.
         if (badRows8223) add7650(T("Left out saved rows it could not read: ") + badRows8223 + ".", true);
@@ -36150,9 +36165,10 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
       });
       var preText8224 = parts.length ? T('This backup file would add') + ': ' + parts.join(', ') + '.' : '';
       // Round 8232: the same sentences the restore line uses, said before the decision rather than after it.
-      if (dropQ8232 + dropL8232) preText8224 += (preText8224 ? ' ' : '') + T("Not added because the list holds 50 at most: ") + (dropQ8232 + dropL8232) + '.';
+      if (dropQ8232) preText8224 += (preText8224 ? ' ' : '') + T("Not added because the queue is full at {n}: ").replace("{n}", 50) + dropQ8232 + '.';
+      if (dropL8232) preText8224 += (preText8224 ? ' ' : '') + T("Not added because Watch later is full at {n}: ").replace("{n}", 50) + dropL8232 + '.';
       if (dropH8232) preText8224 += (preText8224 ? ' ' : '') + T("Not added because history is full at {n}: ").replace("{n}", histCapMax395()) + dropH8232 + '.';
-      if (plDrop8230) preText8224 += ' ' + T("Not added because the list holds 50 at most: ") + plDrop8230 + '.';
+      if (plDrop8230) preText8224 += ' ' + T("Not added because the playlist holds {n} videos at most: ").replace("{n}", 50) + plDrop8230 + '.';
       if (badPre8224) preText8224 += ' ' + T("Left out saved rows it could not read: ") + badPre8224 + '.';
       window.vpConfirm(preText8224 + ' ' + T('Nothing changes until you confirm.'), T('Import')).then(function(ok){
         if(ok){go();}else{var m=$('libBackupMsg');if(m)m.textContent=T('Import cancelled - nothing changed.');}
