@@ -798,3 +798,44 @@ playlist chips, 10063's notes finder), damaged (announced at load for eleven sto
 three), cap (10055, 10057, 10060, 10061). The moments card was not changed: its store's save path already keeps the bytes
 and says it once (round 9402), so a broken moments store is announced when it is written to, and the card shows the rows
 this tab still holds rather than an empty line.
+
+## The empty-states seam, closed - covered, measured and right, unmeasured
+
+The seam asked one thing of every place the app says nothing is here: tell the four reasons apart - the store is empty, a
+search or filter is hiding everything, the load failed or the store is damaged, or a cap took the rows. Ten rounds later,
+here is the whole account rather than the last round's slice.
+
+Covered, with a fix and a test that goes red without it: 10054 (two playlist chips said "No saved playlists yet." about
+playlists that were saved and empty), 10055 (the moments library promised every video and cut at forty), 10057 (the four
+other library cards did the same - saved words, voice notes, notes, photo notes - and the rule became one function all
+five cards ask), 10059 (history said nothing about the rows it keeps, so a returning person saw twenty of sixty), 10060
+(the channel and tag breakdowns listed ten of fifteen and said nothing), 10061 (the saved stats file wrote the same ten
+rows and said nothing either), 10063 (the notes finder said "No notes match." on a device with no notes at all), 10064 (a
+store another tab broke mid-session read as "nothing saved yet" in three cards).
+
+Measured and already right, so left alone: the library's queue line ("10 left out - the queue holds 50 videos."), the
+Watch later and Favourites folds ("Show all (N more)"), download history (its ten-row limit is a write-time trim, not a
+list cut), the stats list ("Top 5 of N videos. The spreadsheet has all of them."), Most watched in the saved file ("(top
+10)"), the moments finder and the library search line (both ask whether anything is saved before blaming the word), the
+loop library ("Showing {shown} of {total} loops", "Show 40 more"), the circuit library's count line, and the recall cards
+(refused at 200 rather than silently cut).
+
+Unmeasured, said rather than implied: the stats lists other than the top-videos list, the tag editor's own list, the
+playlist rows and the channels list (other lanes own those surfaces), Continue watching, the Archived shelf, the
+recently-removed list, and one thing measured this hour and left alone deliberately: the moments library card shows the
+rows this tab still holds when its store is broken mid-session and says nothing, because that store's save path already
+keeps the bytes and says it once (round 9402) - a person who never saves again is not told, and that is written here
+rather than fixed.
+
+## New seam: the save path - what a failed write says, keeps and claims
+
+The same stores, the other direction. Every place this lane writes - notes, photo notes, voice notes, lyrics, moments,
+tags, loops, the library - can fail on a full or blocked device, and three things matter at each one: does the person
+hear it, is their text kept rather than lost, and does the app avoid claiming the save happened? The app already carries
+sentences for some of them ("Could not save the note - this device is out of storage.", "Could not save the photo note -
+this device is out of storage.", "Could not save the voice note - this device is out of storage."), which is the model the
+others are held to.
+
+Shape first, before any fix: the bundle has 139 `localStorage.setItem(` call sites, and the count that matters is how many
+of the lane's writers answer all three questions. Round 10066 counts them per store - write site, what it says on failure,
+whether the typed text survives, whether a confirmation is still shown - and the rounds after it take one group each.
