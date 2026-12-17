@@ -26772,7 +26772,17 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       if (d < 0 && lo + d < 0) { window.toastFail9064(T("Cannot move earlier: the first moment is within 5s of the start.")); return; }
       if (d > 0 && duration > 0 && hi + d > Math.floor(duration)) { window.toastFail9064(T("Cannot move later: the last moment would pass the end of the video.")); return; }
       arr.forEach(function (m) { m.t = m.t + d; });
-      marksSave(); renderMarks();
+      /* Round 11329: the shift moved the moments in memory and told the person it worked without reading what the store said -
+         measured with the store refusing: "Moments moved 5s later", Undo offered, the list at 0:10, the store still at 0:05.
+         It reads the answer now, puts the times back on a refusal, and says the app own refusal sentence. */
+      var okShift1020 = marksSave();
+      if (okShift1020 === false) {
+        arr.forEach(function (m) { m.t = m.t - d; });
+        renderMarks();
+        window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
+        return;
+      }
+      renderMarks();
       toastUndo(T(d < 0 ? "Moments moved 5s earlier" : "Moments moved 5s later"), function () {
         /* Round 11328: the undo restored by position and gave up silently when the list had changed - measured: shift, another
            tab adds a moment, Undo, and the moments stayed moved while the toast said "Moments back in place". It matches each

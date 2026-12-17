@@ -791,3 +791,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10290 | w5 | 2026-12-18 | Round 10290 (w5, finder ranking): the finder keeps the list's order |
 | 11608 | w4 | 2026-12-18 | Round 11608 (w4): a free round never waits for the lock |
 | 11354 | w6 | 2026-12-18 | Round 11354: a rule for the trap that makes a landed round read as a failed one |
+| 11329 | moments-notes-lyrics | 2026-12-18 | Round 11329: a refused shift says it could not save, and the moments stay where they were |
