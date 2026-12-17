@@ -858,6 +858,18 @@ Test: `tests/round10088-a-refused-play-count-sort-leaves-the-order.browser.cjs`,
 (round 10087's rule: a sort needs no new room), red first on the cover mosaic, the reload control, and the mutation that
 drops the take-back going red on the same assertion.
 
+## Round 10090 - mutate shape, site 5: Rename
+
+The Rename chip sets pl.name, calls savePlaylists() and only speaks when the write lands, so a refused write left the card
+showing a name the store did not hold and a reload put the old one back. The restore is exact because the old name is one
+value: it goes back, and the plan rename that followed it (`window.__vpPlanRename(nv, oldNm247)`) goes back with it, then
+the card repaints and the refusal is named.
+
+Test: `tests/round10090-a-refused-rename-leaves-the-name.browser.cjs`. The refusal is injected on the playlists key (a
+rename of the same length needs no new room, so filling cannot refuse it - round 10087's rule); red first on the card
+showing "Fresh name", the reload control, and the mutation that drops the take-back going red on the same assertion. The
+question is driven through `#vpAskBg input` and its own ok button, the same way round 349 drives the collection rename.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
