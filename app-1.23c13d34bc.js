@@ -22564,7 +22564,13 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       x.textContent = "\u2715"; x.setAttribute("aria-label", T("Remove channel") + ": " + c.n);
       x.addEventListener("click", function () {
         var i = chanFind(c.n); if (i < 0) return;
-        var gone = vpChans.splice(i, 1)[0]; vpChansSave(); chanRowRender(); chanStarRender();
+        var gone = vpChans.splice(i, 1)[0];
+        // Round 10096 (worker 11): this path ignored what the save returned, so a device that refused the write lost the
+        // chip from the screen while the store still held the channel, said "Channel removed", and had the channel back at
+        // the next open. The star on the info card has checked this since round 223 fix 3; this is the same check here, and
+        // round 8724's rule for the add path - a refused write is not a saved channel.
+        if (vpChansSave() === false) { vpChans.splice(Math.min(i, vpChans.length), 0, gone); chanStarRender(); chanRowRender(); return; }
+        chanRowRender(); chanStarRender();
         // Round 10090 (worker 11): the Undo only puts the channel back while the list has room, and when it does not it
         // used to do nothing and still let "Channel restored" be said over it - the same shape round 10021 fixed for the
         // clear-all undo. The list can refill between the removal and the Undo, so this says why with the row the import
