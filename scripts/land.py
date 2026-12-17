@@ -1169,6 +1169,18 @@ def own_corpse(holder, lane):
     return bool(holder) and bool(lane) and holder.strip() == lane.strip()
 
 
+def corpse_reclaimable(holder, lane, age):
+    """Whether a held lock may be reclaimed as this lane's own dead hold.
+
+    Round 11601 (w4), from main and w9: the name alone was the test, so two lanes sharing a short name deleted each other's
+    live locks - the playlists lane passes --lane w9 while w9's own lane is moments-notes-lyrics, and w9's landing lost its
+    lock mid-flight. A live holder re-points the ref every LOCK_BEAT seconds, so a fresh stamp means somebody is working and
+    no name match makes it a corpse. Only a quiet lock under this lane's own name is reclaimed without waiting for the stale
+    threshold.
+    """
+    return own_corpse(holder, lane) and age >= LOCK_BEAT * 2
+
+
 def lock_is_held(tok):
     """Whether the landing lock is held right now, and by whom - one GET, no retries.
 
@@ -1191,6 +1203,7 @@ def lock_is_held(tok):
 
 _BEAT_STOP = None
 _BEAT_THREAD = None
+_LOCK_LOST = False  # set when a beat finds the lock ref gone: the landing stops before the commit
 
 
 def heartbeat_once(tok, lane, tree, previous=None):
@@ -1225,8 +1238,10 @@ def heartbeat_once(tok, lane, tree, previous=None):
             pass
         if e.code == 422 and 'Reference does not exist' in raw:
             print('land: the lock ref is gone (http 422 Reference does not exist), so this landing no longer holds it - someone '
-                  'released or broke it while a beat was in flight. The landing carries on; the read-back at the release is what '
-                  'proves the outcome.')
+                  'released or broke it while a beat was in flight. Round 11601 (w4), from main and w9: this landing now stops '
+                  'before the commit rather than carrying on, because another lane can be landing the same base at the same time.')
+            global _LOCK_LOST
+            _LOCK_LOST = True
             return 'gone'
         print('land: LOCK NOT BEATING - %s failed (http %s: %s). Other lanes will read this lock as stale within %d s and may break '
               'it, so this landing no longer has exclusivity. It stops before the commit; nothing is pushed.'
@@ -1318,6 +1333,19 @@ def wait_for_lock_free(root, budget, pause=LOCK_POLL_PAUSE):
     return not lock_ref_present(root)
 
 
+def lock_holder_now(tok):
+    """Who holds the lock now, and since when, for the lost-lock stop. Never raises."""
+    try:
+        held = api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok)
+        info = api('GET', '/repos/%s/git/commits/%s' % (REPO, held['object']['sha']), tok=tok)
+        who = info['message'].split(' by ')[-1] if ' by ' in info['message'] else 'a lane that did not name itself'
+        return '%s since %s' % (who, info['committer']['date'])
+    except urllib.error.HTTPError as e:
+        return 'nobody holds it now (http %s)' % e.code
+    except Exception as e:
+        return 'unknown (%s)' % e
+
+
 def acquire_lock(tok, lane):
     """Take the landing lock, atomically, on the server. Returns the lock commit sha, or stops.
 
@@ -1367,7 +1395,7 @@ def acquire_lock(tok, lane):
             except ValueError:
                 age = 0
             holder = info['message'].split(' by ')[-1] if ' by ' in info['message'] else ''
-            if own_corpse(holder, lane) and not reclaimed:
+            if corpse_reclaimable(holder, lane, age) and not reclaimed:
                 print('land: the landing lock is held by this lane\'s own branch (%s), so it is a killed caller and '
                       'not another lane working - reclaiming it now instead of waiting for it to go stale' % lane)
                 reclaimed = True
@@ -3930,6 +3958,9 @@ def main():
         stop(6, 'the lock could not be re-pointed while this landing held it, so another lane may have broken it as stale'
                 ' and this round would commit without exclusivity. Nothing was committed and nothing was pushed. Re-run the'
                 ' landing: it takes the lock again, and if the loss repeats, the lock path is the fault, not the round.')
+    if _LOCK_LOST:
+        stop(2, 'this landing lost the landing lock before the commit: a beat found the lock ref gone, so ''another lane may be landing the same base at the same time. Nothing was committed and nothing was pushed.'
+                ' The ref %s now says: %s.' % (LOCK_REF, lock_holder_now(tok)))
     sha, pr, title, stack_shas = push_and_merge(args.base, args.files, args.delete, args.patch)
     try:
         merge = merge_once(pr, title)
