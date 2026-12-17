@@ -18316,7 +18316,17 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     var nm = cleanName(base), root = nm, k = 2; while (plFind(nm) >= 0) { nm = root.slice(0, 34) + " (" + k + ")"; k++; }
     var items = list.slice(0, 50).map(function (x) { return { id: x.id, title: x.title || "" }; });
     var pl = { name: nm, items: items };
-    playlists.push(pl); var okP37467 = savePlaylists(); renderPlaylists(); if (okP37467 === false) return;
+    // Round 10069: a refused write returned here with the new playlist still in memory and already painted, so the card
+    // listed a playlist the device does not hold beside the ones it does, and said nothing. The card takes it back and
+    // says the refusal in the app's own sentence, the shape the note box has had since round 9815.
+    playlists.push(pl); var okP37467 = savePlaylists();
+    if (okP37467 === false) {
+      var at10069 = playlists.indexOf(pl); if (at10069 >= 0) playlists.splice(at10069, 1);
+      renderPlaylists();
+      window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
+      return;
+    }
+    renderPlaylists();
     var extra = list.length > 50 ? " " + T("Only the first 50 were saved.") : "";
     plSay(T("Saved as playlist:") + " \"" + nm + "\" (" + items.length + ")." + extra);
     toastUndo(T("Saved as playlist:") + " " + nm + " (" + items.length + ")." + extra, function () { var at = playlists.indexOf(pl); if (at >= 0) { playlists.splice(at, 1); var okP37467 = savePlaylists(); renderPlaylists(); } }, T("Playlist removed")); if (okP37467 === false) return;

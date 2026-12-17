@@ -911,3 +911,24 @@ The voice note writer has the same shape - line 49995 deletes the entry when the
 recording needs a microphone, and the harness launches Chrome without the fake-media flags. That is a harness change
 (`--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`), not a lane decision, and the note says so rather than
 guessing at the behaviour.
+
+## Round 10069 - a refused playlist is not listed as saved
+
+Two writers measured with their stores refusing every write. The library writer came out clean: a refused favourite is
+neither stored nor shown as saved, and it says "Could not save. Device storage may be full." The playlist writer did not -
+Save as playlist on the favourites card pushed the new playlist into the card, painted it, and returned on the refusal
+without a word, so the person saw a playlist that exists only in this tab, listed beside the ones the device really holds.
+
+The card takes the refused playlist back out of its list, repaints, and says the refusal in the app's own sentence. A save
+that lands is unchanged: "Saved as playlist: ..." with its Undo.
+
+Test: `tests/round10069-a-refused-playlist-is-not-listed.browser.cjs` runs the chip twice from a seeded favourites list: once
+with a healthy store (the playlist is stored and announced) and once from an empty playlists store with `vp-playlists.v1`
+refusing (nothing stored, the refusal said, no "Saved as playlist", and the card listing no playlist). Red on the base at
+the last assertion; green with the rollback; the rollback mutated to keep the entry goes red at the same assertion. Bundle
+restored byte-identically (sha256 671f7786a2cd1882f357fdb146f0aced3b2a696edbf831fd66f8758fc4070ac0).
+
+Method note for the next round in this seam: the first version of this test passed on the base because its control step had
+already stored a playlist named "Favourites", so the card's list held the name for a reason that had nothing to do with the
+refused save. Each phase now starts from its own seeded store, and the assertion names the playlist the refused save would
+have created.
