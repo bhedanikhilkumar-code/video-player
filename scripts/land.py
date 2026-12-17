@@ -259,8 +259,31 @@ REQUIRED_WALL = int(os.environ.get('VP_REQUIRED_WALL', '120'))
 # (reset, prep, relink, patch module, smoke load); that is w5's number for a bundle and it is NOT reproduced here, so it is a figure a
 # lane can pass in rather than a claim about this one.
 PREP_FLOOR = int(os.environ.get('VP_PREP_FLOOR', '1'))            # a doc or style round's own preparation, measured here
-BUNDLE_PREP = int(os.environ.get('VP_BUNDLE_PREP', '105'))        # w5's bundle-round pre-lock path, reported and not reproduced
+# Round 8680, from w5's measurement of a real bundle landing: the whole thing - prep, relink, gate, smoke load, the test, the lock,
+# the commit and the merge - completed inside a 118 s call with the lock free, and the kill came after the merge was on main. So the
+# range is the landing as a whole, not the pre-lock part of it: pre-lock is at least 105 s, measured only as a lower bound from
+# attempts that never got past the lock (108.6 s and 113.5 s with the gate, the smoke and the test already done), and 118 s is the
+# whole landing on a free lock. 120 s is therefore not enough once the lock is contended - a bundle round needs either a free lock or
+# a budget above about 150 s. w5 could not split pre-lock from lock wait because the kill ate land.py's own "took the landing lock
+# after waiting Ns" line; one attempt with that output kept would give the split, and that is the number to replace these with.
+BUNDLE_PREP_LOW = int(os.environ.get('VP_BUNDLE_PREP_LOW', '105'))    # pre-lock, a lower bound only
+BUNDLE_PREP_HIGH = int(os.environ.get('VP_BUNDLE_PREP_HIGH', '118'))  # the whole landing, lock free
+BUNDLE_CONTENDED = int(os.environ.get('VP_BUNDLE_CONTENDED', '150'))  # what a contended lock needs, from w5's three kills
+BUNDLE_PREP = BUNDLE_PREP_HIGH                                        # what a bundle round should size its call from
 LOCK_WAIT_TYPICAL = int(os.environ.get('VP_LOCK_WAIT_TYPICAL', '30'))  # a landing holds the lock for about half a minute
+BUNDLE_FILE = re.compile(r'^app-\d+\.[0-9a-f]{10}\.js$')
+
+
+def prep_for_files(files):
+    """The preparation a landing should size its call from: the bundle figure when it rewrites a bundle, else the floor.
+
+    Round 8680: land.py already knows what the round touches, so nobody has to declare it. A round that rewrites an app-*.js bundle
+    pays a bundle landing's cost; anything else pays the measured floor of about a second.
+    """
+    for path in files or []:
+        if BUNDLE_FILE.match(os.path.basename(str(path))):
+            return BUNDLE_PREP_HIGH
+    return PREP_FLOOR
 LOCK_RESERVE = int(os.environ.get('VP_LOCK_RESERVE', '25'))  # what the commit and the merge need once the lock is ours
 MIN_WAIT = int(os.environ.get('VP_MIN_WAIT', '20'))          # Round 8583: what the wait keeps when someone else holds the lock
 CALL_STARTED = time.monotonic()                              # when this landing began, for the wait's own budget
@@ -285,7 +308,9 @@ def wall_note(budget=None, wall=None, prep=None, wait=None):
                  'the test, the commit, the pull request and the merge')
     elif budget < wall + prep:
         short = ('the wall is covered but this round\'s own preparation before it is not - reset, re-apply, relink and the patch '
-                 'module, which is under a second for a doc or style round and about %d s for a bundle round' % BUNDLE_PREP)
+                 'module. That is under a second for a doc or style round. For a bundle round the whole landing took under %d s with '
+                 'the lock free, with pre-lock at least %d s measured only as a lower bound from attempts that never got past the '
+                 'lock, so a contended lock needs a budget above about %d s' % (BUNDLE_PREP_HIGH, BUNDLE_PREP_LOW, BUNDLE_CONTENDED))
     else:
         short = ('the wall and the preparation are covered but a wait for the lock is not - a landing holds it for about %d s, so '
                  'this call arrives at the lock with nothing left to wait with' % wait)
@@ -1707,7 +1732,7 @@ def main():
         marker = open(args.message_file, encoding='utf8').read().strip().split('\n')[0][:110]
     except Exception:
         marker = ''
-    _wall = wall_note()
+    _wall = wall_note(prep=prep_for_files(args.files))
     if _wall:
         print(_wall)
     print('land: starting branch %s from %s with %d file(s), %d deletion(s) and %d test(s)'
