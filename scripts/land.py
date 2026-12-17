@@ -402,6 +402,25 @@ def heartbeat_once(tok, lane, tree, previous=None):
                     {'message': 'land lock %s by %s' % (stamp, lane), 'tree': tree, 'parents': []}, tok=tok)['sha']
         api('PATCH', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), {'sha': fresh, 'force': True}, tok=tok)
         return fresh
+    except urllib.error.HTTPError as e:
+        # Round 8597, from main: read the API's own answer rather than guessing at the code. A 422 on this PATCH is
+        # {"message":"Reference does not exist"} - measured against the real repository - so it means the lock ref is GONE, not that
+        # the update was refused. That happens when the release deleted the ref while a beat was in flight (round 8596 joins the thread
+        # to stop that), or when another lane broke a lock it read as stale. Either way there is nothing left to beat, so the loop stops
+        # and the landing says what happened instead of printing a code and carrying on.
+        raw = ''
+        try:
+            raw = e.read().decode('utf8', 'replace')
+        except Exception:
+            pass
+        if e.code == 422 and 'Reference does not exist' in raw:
+            print('land: the lock ref is gone (http 422 Reference does not exist), so this landing no longer holds it - someone '
+                  'released or broke it while a beat was in flight. The landing carries on; the read-back at the release is what '
+                  'proves the outcome.')
+            return 'gone'
+        print('land: the lock heartbeat did not take (http %s: %s) - the lock will look quiet to other lanes, which is what it did '
+              'before there was a heartbeat. The landing carries on.' % (e.code, raw.strip()[:200] or 'no body'))
+        return None
     except Exception as e:
         print('land: the lock heartbeat did not take (%s) - the lock will look quiet to other lanes, which is what it did before '
               'there was a heartbeat. The landing carries on.' % e)
@@ -416,7 +435,8 @@ def start_heartbeat(tok, lane, tree):
 
     def loop():
         while not stop.wait(LOCK_BEAT):
-            heartbeat_once(tok, lane, tree)
+            if heartbeat_once(tok, lane, tree) == 'gone':
+                break
 
     global _BEAT_THREAD
     thread = threading.Thread(target=loop, name='lock-heartbeat', daemon=True)
