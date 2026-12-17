@@ -6101,19 +6101,25 @@
     // the pointer, so after a dedupe Next started a video late (seen as: remove the
     // playing row, dedupe away a duplicate above it, Next skips one). The pointer now
     // follows the row it remembered, and Undo restores it.
-    var seen = {}, nq = [], nqPos = -1, removed = 0, snap = lib.queue.slice(), sp = qPos, sa = qAfter, qAfterNew = qAfter;
+    var seen = {}, nq = [], nqPos = -1, removed = 0, snap = lib.queue.slice(), sp = qPos, sa = qAfter, qAfterNew = qAfter, dupGone9981 = [];
     lib.queue.forEach(function (it, i) {
       // Round 3271 fix: removing the pointer's own row left qAfter dangling past the
       // shorter queue, so Next played nothing with a real row waiting - the same hole
       // rounds 3269/3270 closed in Drop 30+ min and Drop Shorts. Clear it like they do.
-      if (seen[it.id] && !it.pin) { removed++; if (i < sa) qAfterNew--; else if (i === sa) qAfterNew = -1; return; }
+      if (seen[it.id] && !it.pin) { removed++; dupGone9981.push({ r: it, i: i }); if (i < sa) qAfterNew--; else if (i === sa) qAfterNew = -1; return; }
       seen[it.id] = true;
       if (i === qPos) nqPos = nq.length;
       nq.push(it);
     });
     if (!removed) { showLibErr(T("No duplicates in the queue.")); return; }
     lib.queue = nq; qPos = nqPos; qAfter = qAfterNew; var okLib7435_6 = saveLib(); renderLib(); showLibErr("");
-    if (okLib7435_6 !== false) toastUndo(removed === 1 ? T("1 duplicate removed") : removed + " " + T("duplicates removed"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
+    if (okLib7435_6 !== false) toastUndo(removed === 1 ? T("1 duplicate removed") : removed + " " + T("duplicates removed"), function () {
+      // Round 9981 (w18): this undo wrote the whole queue snapshot back, so a row another tab removed in between came
+      // back with it. It puts back exactly the duplicate copies this action took, at the places they held, and leaves
+      // every other row where it is.
+      dupGone9981.slice().reverse().forEach(function (x) { lib.queue.splice(Math.min(x.i, lib.queue.length), 0, x.r); });
+      qPos = sp; qAfter = sa; saveLib(); renderLib();
+    }, T("Queue restored"));
   });
   var clearPlayedBtn = $("clearPlayedBtn");
   if (clearPlayedBtn) clearPlayedBtn.addEventListener("click", function () {
