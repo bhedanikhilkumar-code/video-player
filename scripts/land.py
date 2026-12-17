@@ -421,10 +421,18 @@ def claims_now(tok):
         number = ref.rsplit('/', 1)[-1]
         if not number.isdigit():
             continue
-        try:
-            info = api('GET', '/repos/%s/git/commits/%s' % (REPO, r['object']['sha']), tok=tok)
-        except urllib.error.HTTPError:
-            info = {}
+        # Round 11374 (w4), from main and w14: this read is where a claim's lane lives, and a throttled read used
+        # to come back empty and make the holder look like a lane that named nobody - which refused w14 the two numbers
+        # the allocator had just given it. One retry, and a claim that still cannot be read is UNKNOWN rather than
+        # somebody else's.
+        info = {}
+        for _attempt in range(2):
+            try:
+                info = api('GET', '/repos/%s/git/commits/%s' % (REPO, r['object']['sha']), tok=tok)
+                if info.get('message'):
+                    break
+            except urllib.error.HTTPError:
+                info = {}
         date = (info.get('committer') or {}).get('date') or ''
         age = None
         try:
@@ -432,7 +440,8 @@ def claims_now(tok):
                        .replace(tzinfo=datetime.timezone.utc)).total_seconds())
         except (ValueError, TypeError):
             age = None
-        out[number] = {'sha': r['object']['sha'], 'message': info.get('message') or '', 'date': date, 'age': age}
+        out[number] = {'sha': r['object']['sha'], 'message': info.get('message') or '', 'date': date, 'age': age,
+                       'unknown': not (info.get('message') or '')}
     return out
 
 
@@ -590,7 +599,11 @@ def number_sentence(root, tok, lane='an unnamed lane'):
         # last " by " in the message - so the holder came back as the flag. The parse is fixed to the first " by ", and the
         # reason carries no " by " of its own, because two defences against one string is cheaper than finding out which one
         # a future message shape defeats.
-        claim_number(tok, number, lane, 'the allocator picked it and claims what it prints', quiet=True)
+        if claim_number(tok, number, lane, 'the allocator picked it and claims what it prints', quiet=True,
+                        race_ok=True) is False:
+            skipped.append('%s was taken between the read and the claim' % number)
+            candidate += 1
+            continue
         lines = [number,
                  'land: number - %s is claimed for %s now; the ref is %s and it goes when the round lands'
                  % (number, lane, claim_ref(number)),
@@ -603,7 +616,7 @@ def number_sentence(root, tok, lane='an unnamed lane'):
     stop(2, 'no free number in the next 200 candidates - that is a defect in the ledger, not a busy night')
 
 
-def claim_number(tok, number, lane, why, quiet=False):
+def claim_number(tok, number, lane, why, quiet=False, race_ok=False):
     """Take a number by creating its ref. The create IS the allocation: a second lane is refused by the server."""
     number = str(number)
     main = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
@@ -620,6 +633,11 @@ def claim_number(tok, number, lane, why, quiet=False):
         if same_lane(claim_lane(held), lane):
             print('land: %s already holds the claim on %s - nothing to do' % (lane, number))
             return
+        # Round 11374 (w4), from main, w15, w17 and w2: the allocator lost races here and the whole call stopped, so a
+        # lane that had done nothing wrong spent its probes on numbers it never got. A lost race is a skip: the caller
+        # moves to the next candidate.
+        if race_ok:
+            return False
         stop(2, 'number %s is already claimed by %s, so it is not yours to take. Run --number for the next free one, or '
                 'ask the desk to break the claim if that lane is gone.' % (number, claim_lane(held) or 'a lane that did '
                 'not name itself'))
@@ -937,6 +955,12 @@ def claim_check(root, tok, number, lane):
     claim = claims_now(tok).get(number)
     if not claim:
         return
+    # Round 11374 (w4): a claim whose message could not be read is unknown, and unknown is not another lane's.
+    # Stopping here refused w14 the numbers the allocator had given it, during the burst when every read was failing.
+    if claim.get('unknown'):
+        print('land: number %s is claimed, but the claim\'s message could not be read just now, so who holds it is '
+              'unknown - carrying on rather than refusing a number that may be this lane\'s.' % number)
+        return
     holder = claim_lane(claim) or ''
     age = claim.get('age')
     if same_lane(holder, lane):
@@ -946,10 +970,10 @@ def claim_check(root, tok, number, lane):
               '--break-claim %s --why. Carrying on, because a dead lane must not hold a number all night.'
               % (number, holder or 'an unnamed lane', age // 3600, number))
         return
-    stop(2, 'number %s is claimed by %s %s ago, so this round is not using it. Run --number for the next free one, or '
+    when = ('%d h ago' % (age // 3600)) if age else 'just now'
+    stop(2, 'number %s is claimed by %s %s, so this round is not using it. Run --number for the next free one, or '
             'ask the desk to break the claim. Nothing was committed.'
-         % (number, holder or 'a lane that did not name itself',
-            ('%d h' % (age // 3600)) if age else 'recently'))
+         % (number, holder or 'a lane that did not name itself', when))
 
 
 def wall_note(budget=None, wall=None, prep=None, wait=None, guards=True, lock_free=False):
