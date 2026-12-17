@@ -243,6 +243,8 @@
     "Name your loop first.": ["पहले लूप का नाम लिखें.", "પહેલા લૂપનું નામ લખો."],
     "This loop is already saved.": ["यह लूप पहले से सेव है.", "આ લૂપ પહેલેથી સાચવેલો છે."],
     "You can save 12 loops per video. Remove one first.": ["हर वीडियो में 12 लूप सेव कर सकते हैं. पहले एक हटाएं.", "દરેક વીડિયોમાં 12 લૂપ સાચવી શકો છો. પહેલા એક દૂર કરો."],
+  // Round 11265 (w2): the sentence for the video cap, so it stops borrowing the twelve-loop one.
+    "Loops are kept for 200 videos at most. Remove one video's loops first.": ["लूप अधिकतम 200 वीडियो के लिए रखे जाते हैं. पहले किसी एक वीडियो के लूप हटाएं.", "લૂપ વધુમાં વધુ 200 વિડિયો માટે રાખવામાં આવે છે. પહેલા કોઈ એક વિડિયોના લૂપ દૂર કરો."],
     "Practice loop saved": ["अभ्यास लूप सेव हुआ", "પ્રેક્ટિસ લૂપ સાચવ્યો"],
     "Practice loop removed": ["अभ्यास लूप हटाया", "પ્રેક્ટિસ લૂપ દૂર કર્યો"],
     "This range is outside the current video.": ["यह हिस्सा मौजूदा वीडियो से बाहर है.", "આ ભાગ હાલના વીડિયોની બહાર છે."],
@@ -9608,7 +9610,11 @@
           // Restore only this loop. Another tab may have edited this video's other loops.
           var live421 = (practiceLoops[id] || []).slice();
           if (live421.some(function (lp) { return lp.a === x.a && lp.b === x.b; })) { toast(T("This loop is already saved.")); return; }
-          if (live421.length >= 12 || (!practiceLoops[id] && Object.keys(practiceLoops).length >= 200)) { window.toastFail9064(T("You can save 12 loops per video. Remove one first.")); return; }
+          // Round 11265 (w2): two limits shared one sentence. This video holding 12 loops and the app holding loops for 200
+    // videos at all are different walls, and the second one told a person to remove one of twelve loops from a video
+    // that has none. Measured with loops seeded for 200 videos and a new video saved: the twelve-loop sentence answered.
+    if (live421.length >= 12) { window.toastFail9064(T("You can save 12 loops per video. Remove one first.")); return; }
+    if (!practiceLoops[id] && Object.keys(practiceLoops).length >= 200) { window.toastFail9064(T("Loops are kept for 200 videos at most. Remove one video's loops first.")); return; }
           var before421 = practiceLoops[id];
           live421.splice(Math.min(i, live421.length), 0, x); practiceLoops[id] = live421;
           if (!savePracticeLoops()) { if (before421) practiceLoops[id] = before421; else delete practiceLoops[id]; renderPracticeLoops(); return; }
@@ -9625,7 +9631,11 @@
     if (!name) { window.toastFail9064(T("Name your loop first.")); $("practiceName").focus(); return; }
     var arr = practiceLoops[curId] || [];
     if (arr.some(function (x) { return x.a === abA && x.b === abB; })) { toast(T("This loop is already saved.")); return; }
-    if (arr.length >= 12 || (!practiceLoops[curId] && Object.keys(practiceLoops).length >= 200)) { window.toastFail9064(T("You can save 12 loops per video. Remove one first.")); return; }
+    // Round 11265 (w2): two limits shared one sentence. This video holding 12 loops and the app holding loops for 200
+    // videos at all are different walls, and the second one told a person to remove one of twelve loops from a video
+    // that has none. Measured with loops seeded for 200 videos and a new video saved: the twelve-loop sentence answered.
+    if (arr.length >= 12) { window.toastFail9064(T("You can save 12 loops per video. Remove one first.")); return; }
+    if (!practiceLoops[curId] && Object.keys(practiceLoops).length >= 200) { window.toastFail9064(T("Loops are kept for 200 videos at most. Remove one video's loops first.")); return; }
     var next = arr.concat([{ name: name, a: abA, b: abB }]); practiceLoops[curId] = next;
     if (!savePracticeLoops()) { if (arr.length) practiceLoops[curId] = arr; else delete practiceLoops[curId]; return; }
     $("practiceName").value = ""; renderPracticeLoops(); toast(T("Practice loop saved"));
@@ -52058,7 +52068,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
             toastUndo(T("Practice loop removed"), function () {
               var back407 = (practiceLoops[id] || []).slice(), undoBefore419 = practiceLoops[id];
               if (back407.some(function (row) { return row.a === lp.a && row.b === lp.b; })) { toast(T("This loop is already saved.")); return; }
-              if (back407.length >= 12 || (!practiceLoops[id] && Object.keys(practiceLoops).length >= 200)) { window.toastFail9064(T("You can save 12 loops per video. Remove one first.")); return; }
+              // Round 11265 (w2): two limits shared one sentence. This video holding 12 loops and the app holding loops for 200
+    // videos at all are different walls, and the second one told a person to remove one of twelve loops from a video
+    // that has none. Measured with loops seeded for 200 videos and a new video saved: the twelve-loop sentence answered.
+    if (back407.length >= 12) { window.toastFail9064(T("You can save 12 loops per video. Remove one first.")); return; }
+    if (!practiceLoops[id] && Object.keys(practiceLoops).length >= 200) { window.toastFail9064(T("Loops are kept for 200 videos at most. Remove one video's loops first.")); return; }
               back407.splice(Math.min(ix407, back407.length), 0, lp); practiceLoops[id] = back407;
               if (!savePracticeLoops()) { if (undoBefore419) practiceLoops[id] = undoBefore419; else delete practiceLoops[id]; paint296(); renderPracticeLoops(); return; }
               renderPracticeLoops(); toast(T("Practice loop restored"));
