@@ -26561,7 +26561,15 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       }
       renderMarks();
       toastUndo(T("Moments cleared") + " (" + snap.length + ")", function () {
-        marks[vid] = snap; marksSave(); if (curId === vid) renderMarks();
+        /* Round 11299: the undo wrote the snapshot over the video's list, so a moment another tab saved after the clear was
+           gone - measured: Clear moments, another tab saves one, Undo, and the store held only the old list while the toast
+           said "Moments restored". It puts back only the moments that are not there now, so both tabs' moments survive. */
+        var live1020 = {};
+        try { var raw1020 = localStorage.getItem(MARKS_KEY); live1020 = raw1020 ? JSON.parse(raw1020) : {}; } catch (e1020) { live1020 = {}; }
+        var have1020 = (live1020 && Array.isArray(live1020[vid])) ? live1020[vid] : [];
+        var kept1020 = have1020.map(function (m) { return { t: m.t, name: m.name }; });
+        snap.forEach(function (m) { if (!kept1020.some(function (x) { return x.t === m.t; })) kept1020.push({ t: m.t, name: m.name }); });
+        marks[vid] = kept1020.slice(0, 30); marksSave(); if (curId === vid) renderMarks();
       }, T("Moments restored"));
     });
     renderMarks = (function (orig) { return function () { var r = orig.apply(this, arguments); paint(); return r; }; })(renderMarks);

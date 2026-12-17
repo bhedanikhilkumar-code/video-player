@@ -1606,3 +1606,20 @@ already uses ("बोल" / "બોલ") in place of the loop's.
 
 Red first: on the bundle without this round the guard fails at "the other tab's newer words survive the Undo", reading a store
 that holds the old words. With the read it passes, the old words are not put back, and the toast says why.
+
+## Round 11299 - the Clear moments undo keeps a moment another tab saved after the clear
+
+Round 10419's question, asked of the next undo-toast in this lane. Clear moments empties the open video's list and offers Undo
+with the snapshot in hand; the undo wrote that snapshot straight back.
+
+Measured, with one moment ("intro" at 0:05) on the open video: Clear moments empties the store and the list and offers Undo.
+Another tab then saves a moment for the same video, this tab shows it, and pressing Undo writes the snapshot over the list -
+the store holds only "intro", the other tab's moment is gone, and the toast says "Moments restored".
+
+The fix puts back only the moments that are not there now: the store is read at the moment the Undo runs, the snapshot's rows
+are added where their time is missing, and the list keeps both. That makes the sentence true rather than refused - nothing is
+lost from either tab - which is the difference from 10419, where two texts cannot both be the video's lyrics and the undo has
+to decline.
+
+Red first: on the bundle without this round the guard fails at "the other tab's moment survives the Undo", reading a store that
+holds only "intro". With the merge both moments are in the store and in the list.
