@@ -4,7 +4,8 @@
 // This measures the cap they actually hold, and what a full store costs the other stores on the same origin.
 //
 // From source (app-1, the card's handler; sw.js):
-//   card:  var keys = await cache.keys(); for (var j=0; j<keys.length-400; j++) await cache.delete(keys[j]);
+//   card:  writes to vp-thumbs-prepared-v1 (round 9954 split the prepared set out of the browsing cache) and trims it
+//          by its record of ids in vp-pics-prepared.v1, deleting both sizes of the oldest id once the record passes 200;
 //   worker: THUMBS = "vp-thumbs-v1", THUMB_MAX = 400, trimThumbs deletes keys.slice(0, keys.length - THUMB_MAX)
 //   Both delete from the FRONT of Cache.keys(), which is insertion order, so both drop the OLDEST pictures.
 //   Restore points are localStorage["vp-restorepoints.v1"]; the library is localStorage["vp-library.v1"]; the
@@ -146,17 +147,24 @@ function serve(req, res) {
     const before = await estimate();
 
     // Fill the store to 398 keys the way the card fills it: the same picture, put under the addresses the rows ask for.
+    // Round 9954 split the prepared pictures into their own cache (vp-thumbs-prepared-v1), which the worker asks
+    // first; the card writes there and trims by its record of ids, not by a key count. So the store to fill is the
+    // prepared one, both sizes per id, with the record the card trims by.
     const filled = await page.evaluate(async ({ n, sizes, picBytes }) => {
-      const cache = await caches.open('vp-thumbs-v1');
+      const cache = await caches.open('vp-thumbs-prepared-v1');
       const body = new Uint8Array(picBytes);
       let put = 0;
-      for (let i = 0; i < n; i++) {
+      const ids = [];
+      for (let i = 0; i < n / sizes.length; i++) {
         const id = 'p' + String(i).padStart(10, '0');
-        const size = sizes[i % sizes.length];
-        const url = 'https://i.ytimg.com/vi/' + id + '/' + size;
-        await cache.put(url, new Response(body, { headers: { 'content-type': 'image/png' } }));
-        put++;
+        ids.push(id);
+        for (const size of sizes) {
+          const url = 'https://i.ytimg.com/vi/' + id + '/' + size;
+          await cache.put(url, new Response(body, { headers: { 'content-type': 'image/png' } }));
+          put++;
+        }
       }
+      localStorage.setItem('vp-pics-prepared.v1', JSON.stringify(ids));
       return { put, keys: (await cache.keys()).length };
     }, { n: PRE, sizes: SIZES, picBytes: Array.from(PIC) });
     assert.equal(filled.put, PRE, 'the store must have taken every pre-filled picture: ' + JSON.stringify(filled));
@@ -175,7 +183,7 @@ function serve(req, res) {
     }, null, { timeout: 90000 });
 
     const afterCard = await page.evaluate(async () => {
-      const cache = await caches.open('vp-thumbs-v1');
+      const cache = await caches.open('vp-thumbs-prepared-v1');
       const keys = await cache.keys();
       return { count: keys.length, first: keys.slice(0, 3).map(k => k.url), last: keys.slice(-4).map(k => k.url) };
     });
@@ -184,7 +192,20 @@ function serve(req, res) {
     for (const u of newest) {
       assert.ok(afterCard.last.indexOf(u) >= 0, 'the pictures the card just saved must be the newest, so they survive the trim: ' + u + ' in ' + JSON.stringify(afterCard.last));
     }
-    assert.equal(afterCard.first[0], picUrl(preId(2), SIZES[2 % SIZES.length]), 'the trim must drop the OLDEST pictures, so the first key is the third one put: ' + JSON.stringify(afterCard.first));
+    assert.equal(afterCard.first[0], picUrl(preId(1), SIZES[0]), 'the trim must drop the OLDEST pictures, so the first key is the second id put: ' + JSON.stringify(afterCard.first));
+
+    // The browsing cache the worker trims is a different store now, so fill it here: 398 pictures the library
+    // happened to show, then three fresh ones through the worker take it past its own cap.
+    const browsing = await page.evaluate(async ({ n, sizes, picBytes }) => {
+      const cache = await caches.open('vp-thumbs-v1');
+      const body = new Uint8Array(picBytes);
+      for (let i = 0; i < n; i++) {
+        const id = 'b' + String(i).padStart(10, '0');
+        await cache.put('https://i.ytimg.com/vi/' + id + '/' + sizes[i % sizes.length], new Response(body, { headers: { 'content-type': 'image/png' } }));
+      }
+      return (await cache.keys()).length;
+    }, { n: PRE, sizes: SIZES, picBytes: Array.from(PIC) });
+    assert.equal(browsing, PRE, 'the browsing store must hold the pre-filled pictures before the worker runs: ' + browsing);
 
     // And the worker's own trim, on the path a library row takes: three fresh pictures through the worker.
     const worker = await page.evaluate(async ({ ids, sizes, picUrlFn }) => {
@@ -202,7 +223,7 @@ function serve(req, res) {
     }, { ids: ['w0000000001', 'w0000000002', 'w0000000003'], sizes: SIZES });
     assert.deepEqual(worker.loaded, [true, true, true], 'each picture the worker is asked for must arrive: ' + JSON.stringify(worker));
     assert.equal(worker.count, 400, 'the worker must also leave the store at 400 keys: ' + JSON.stringify(worker));
-    assert.equal(worker.first[0], picUrl(preId(5), SIZES[5 % SIZES.length]), 'the worker must drop the oldest pictures too: ' + JSON.stringify(worker.first));
+    assert.equal(worker.first[0], 'https://i.ytimg.com/vi/b' + pad10(1) + '/' + SIZES[1 % SIZES.length], 'the worker must drop the oldest picture too: ' + JSON.stringify(worker.first));
 
     const after = await estimate();
 
