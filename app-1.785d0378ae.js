@@ -4261,6 +4261,28 @@
   }
   function plPopOutside(e) { if (plPopEl && !plPopEl.contains(e.target)) plPopClose(); }
   function plPopKey(e) { if (e.key === "Escape") plPopClose(); }
+  /* Round 10178 (playlists lane): the popover was built once when it opened and its rows carried the position each
+     playlist had at that moment. Another tab saving a playlist reordered this tab's list under the open popover, so a row
+     still reading "hindi" sat where "news" now was: measured, pressing it put the video into news - a playlist the
+     popover never showed - and the toast named news. The rows are painted from the list here, and every path that
+     changes the list repaints them, through the same funnel that already repaints the picker. */
+  function plPopRowsPaint() {
+    if (!plPopEl) return;
+    var list = plPopEl.querySelector(".pl-pop-list"); if (!list) return;
+    var item = plPopItem; if (!item) return;
+    list.textContent = "";
+    (playlists || []).forEach(function (p, i) {
+      var row = document.createElement("button"); row.type = "button"; row.className = "pl-pop-row";
+      var has = item.multi ? item.multi.every(function (m) { return findIn(p.items, m.id) >= 0; }) : findIn(p.items, item.id) >= 0;
+      if (has) row.classList.add("on");
+      var nm = document.createElement("span"); nm.textContent = (has ? "\u2713 " : "") + p.name;
+      var nn = document.createElement("span"); nn.className = "pl-pop-n"; nn.textContent = p.items.length + "/50";
+      row.appendChild(nm); row.appendChild(nn);
+      row.addEventListener("click", function () { plRowAddTo(i, plPopEl && plPopEl.__keepMany333 === true); });
+      list.appendChild(row);
+    });
+  }
+  window.__plPopPaint = plPopRowsPaint;
   function plRowOpen(item, btn) {
     if (plPopEl && plPopItem === item) { plPopClose(); return; }
     plPopClose();
@@ -4284,23 +4306,13 @@
     keepBtn333.setAttribute("aria-pressed", "false");
     keepBtn333.setAttribute("aria-label", T("Keep the playlist picker open to add to several playlists"));
     keepBtn333.addEventListener("click", function () {
-      keepMany333 = !keepMany333;
+      keepMany333 = !keepMany333; pop.__keepMany333 = keepMany333;
       keepBtn333.textContent = T("Add to many") + ": " + T(keepMany333 ? "on" : "off");
       keepBtn333.setAttribute("aria-pressed", String(keepMany333));
       keepBtn333.classList.toggle("active", keepMany333);
     });
     head.appendChild(keepBtn333); head.appendChild(hx); pop.appendChild(head);
     var list = document.createElement("div"); list.className = "pl-pop-list";
-    (playlists || []).forEach(function (p, i) {
-      var row = document.createElement("button"); row.type = "button"; row.className = "pl-pop-row";
-      var has = item.multi ? item.multi.every(function (m) { return findIn(p.items, m.id) >= 0; }) : findIn(p.items, item.id) >= 0;
-      if (has) row.classList.add("on");
-      var nm = document.createElement("span"); nm.textContent = (has ? "✓ " : "") + p.name;
-      var nn = document.createElement("span"); nn.className = "pl-pop-n"; nn.textContent = p.items.length + "/50";
-      row.appendChild(nm); row.appendChild(nn);
-      row.addEventListener("click", function () { plRowAddTo(i, keepMany333 === true); });
-      list.appendChild(row);
-    });
     pop.appendChild(list);
     if (!playlists || !playlists.length) {
       var hint = document.createElement("p"); hint.className = "pl-pop-hint"; hint.textContent = T("No playlists yet - type a name to make one."); pop.appendChild(hint);
@@ -4316,6 +4328,7 @@
     document.body.appendChild(pop);
     if (pop.hasAttribute("popover")) { try { pop.showPopover(); } catch (e) { pop.removeAttribute("popover"); } }
     plPopEl = pop;
+    plPopRowsPaint();
     var r = btn.getBoundingClientRect ? btn.getBoundingClientRect() : { left: 8, right: 80, top: 80, bottom: 120 };
     var w = pop.offsetWidth, h = pop.offsetHeight;
     var left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
@@ -18581,6 +18594,8 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       li.appendChild(top); if (typeof pl.note === "string" && pl.note) { var plNoteEl = document.createElement("div"); plNoteEl.className = "pl-note"; plNoteEl.textContent = pl.note; li.appendChild(plNoteEl); } li.appendChild(acts); plList.appendChild(li);
     });
     if (window.__plPickRender) window.__plPickRender();
+    /* Round 10178: an open Add to playlist popover is a view of the list too, and it read the list once. */
+    if (window.__plPopPaint) window.__plPopPaint();
   }
   $("plSaveBtn").addEventListener("click", async function () {
     var name = cleanName(plName.value);
