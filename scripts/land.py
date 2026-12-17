@@ -3410,6 +3410,9 @@ def main():
     # ls-remote reads, which are free, and a lane that cannot get it inside its budget does no prep at all.
     _held_early = False
     if not args.check_only and not args.gate_only and not args.from_gate:
+        # Round 11507 (w4), from main: 11506 acquired the lock here, above the line that builds the token, and every
+        # lane's landing died with UnboundLocalError before any lock, commit or push. token() is a file read, not a call.
+        tok = token()
         _wait_from = time.time()
         _budget = max(0.0, CALL_BUDGET - WAIT_RESERVE)
         if not wait_for_lock_free(root, _budget):
