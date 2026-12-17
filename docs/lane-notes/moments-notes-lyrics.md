@@ -1,0 +1,1625 @@
+# Lane notes: moments, notes and lyrics
+
+What this lane owns: the moment list and the markers a person adds, the notes text, and the lyric lines - what each
+surface promises and whether it is true. Round numbers come from the shared list in `tests/` and these notes.
+
+## What each surface promises, driven on 2026-12-16
+
+Measured on the base `cbabf6c` with the embed stub round 3250 uses (a local file gives the app no video id, so every
+one of these cards stays disabled and says "Load a video first"), a seeded `vp-notes.v1`, `vp-lyrics.v1` and
+`vp-marks.v1` for `dQw4w9WgXcQ`, and one video loaded through `#linkInput` + `#loadBtn`.
+
+- The moment list (`#markList`) paints one row per saved moment as `▶ 0:12 · first moment` followed by its five chips
+  (`🔁` loop, `🔗` share, `🖼` picture, `✏` rename, `✕` remove). With no video loaded it says "Load a video first, then
+  save a moment." A moment's writers all read `marksSave()` (rounds 7427-7429), so the success lines are honest.
+- The Note card shows the saved note in `#noteBox` with an empty `#noteStatus`; typing writes "Saving..." and then
+  "Note saved" or "Not saved - export a backup before closing." (round 9332's shape, measured by round 9332).
+- The Lyrics card shows the saved words in `#lyricsBox`, and its status line does the same, because `lyricsFlush()`
+  asks the store (round 9332).
+- Both cards' single-item Clear buttons did **not** ask the store. That is round 9813 below.
+
+## Two instrument notes for anyone driving these cards
+
+- The toast keeps its last words after it hides. `#vpToast`'s text is still "Note cleared" long after the note is
+  gone, so a wait for "the text is empty" never returns. Wait for the `show` class to come off, and read the text
+  only while it is on.
+- One note at a time: the refusal sentence is raised for 6 s, so a second action taken straight after a refused one
+  waits behind it. Wait the line out rather than shortening the test.
+
+## Round 9813: a single note and a single set of lyrics claim the clear only when the device took it
+
+False before: the Note card's Clear emptied the box, wrote, and said "Note cleared" with an Undo without reading the
+write. On a device that refused it the store kept the note - measured, `vp-notes.v1` still held "a note a person
+wrote" under a toast that said the note was cleared - and the reload after that wrote the empty note over the store
+from the pagehide flush, so the note was gone with nothing having said the clear failed. The Lyrics card's Clear
+lyrics had the same shape and a worse reading: "Lyrics cleared" went up while the words were still in the store and
+had come back into the box, because the round-467 merge helper returns the stored value on a refusal.
+
+True now: `noteFlush()` and `lyricsFlush()` return what the store answered, and both clears read it. A refusal puts
+the words back on screen, offers no Undo for a clear that did not happen, and says the app's one refusal sentence
+("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.", round 9445).
+No new sentence and no new translation row: the sentence was already in `TR_MSG` with its Hindi and Gujarati.
+
+Before and after, measured by `tests/round9813-a-clear-claims-the-clear.browser.cjs`:
+
+| reading | before | after |
+| --- | --- | --- |
+| toast after a refused Note clear | `Note cleared` | `Could not save: ... export a backup.` |
+| `vp-notes.v1` after it | still holds the note | still holds the note |
+| the note on screen after it | gone | still there |
+| Undo offered | yes | no |
+| toast after a refused Lyrics clear | `Lyrics cleared` | `Could not save: ... export a backup.` |
+| `vp-lyrics.v1` after it | still holds the lyrics | still holds the lyrics |
+| toast after a clear that landed | `Note cleared` / `Lyrics cleared` | unchanged |
+
+Red-first: the test fails on the base at "a refused clear is not called cleared: Note cleared". Each guard was shown
+able to fail on its own path: with the Note guard mutated to `if (false)` the run stops at the Note assertion
+(`Note cleared`), and with only the Lyrics guard mutated it stops at the Lyrics one (`Lyrics cleared`).
+
+Still open on this seam, found while driving it and not fixed here:
+
+- The Note card's Clear-all chip (round 9322) says the short refusal sentence while the rest of the app now says the
+  long one (round 9445) - one failure read two ways, inside one card.
+- A note cleared with a refused write leaves the deletion in memory, so any later successful save from that page
+  writes the deletion over a store that still holds the note. Round 9813 restores memory at the clear; the same
+  window exists on every refused `notesSave()` call, and it is worth measuring before it is called a defect.
+
+## Round 9814: a cut ends on a whole letter
+
+Three cuts were made in UTF-16 units: the saved-lyrics row's first line (`firstLine.slice(0, 40)`) and the two share
+cards' title lines (the moment card's `lines[1]` and the video card's `lines[2]`, each `.replace(/.{0,2}$/, "")`). In
+Hindi and Gujarati a letter carries its virama and the letter under it as separate code units, so a cut can end a line
+on a base letter whose marks were thrown away - a different syllable from the one the person wrote. Measured on the
+base with `क्ष` repeated 20 times: the saved-lyrics row ended `…क` with the next character in the line a virama, and a
+moment card title line ended the same way.
+
+`vpGraphemes9814` / `vpCutGraphemes9814` / `vpDropGraphemes9814` now cut by grapheme, using round 5590's
+`Intl.Segmenter` shape with its `\P{M}\p{M}*` fallback, and all three sites use them. Test:
+`tests/round9814-a-cut-ends-on-a-whole-letter.browser.cjs` asserts the property rather than the wording - whatever a
+cut keeps, the next character in the source is not a combining mark - in the saved-lyrics row and on the moment card.
+Each guard was mutated back on its own and the run stopped at that site's assertion.
+
+Read while measuring, and worth recording: worker 17 reported the card cut as able to halve a surrogate pair. It does
+not - `.{0,2}$` is greedy and takes two whole units at the end of a line, so an emoji there is removed whole. The
+defect is the dangling letter, and that is what is fixed.
+
+## Round 9813 collided with worker 10's 9813
+
+Two rounds carried 9813 and both landed: this lane's note and clear fix (merge 10b1f744) and worker 10's playlist
+arrow round (merge d6179707). Nothing was renumbered afterwards; main allocates numbers centrally from 9813 on, and
+this lane's next number is 9814.
+
+## Round 9815: a refused note save does not stay armed
+
+Round 9813 restored the words at the Note card's Clear. Every other way into `noteFlush()` still left the deletion in
+memory: empty the box (select-all and Backspace) under a refused write and the store still held the note, but the
+deletion stayed armed, and the next save this page made - for a different video, so the note was the only other change
+in flight - deleted it from the store. Measured on the base: after the refused empty and one note typed on a second
+video, `vp-notes.v1` held `{"M7lc1UVf-VE":"a note on the other video"}` and the first note was gone with nothing said.
+
+Two changes in `notesSave()`'s refusal path and `noteFlush()`: on a refusal the store is the truth for anything this tab
+removed (text this tab added stays in memory, so the box keeps the person's words and a later save retries them), and an
+empty box whose save was refused is refilled from the store instead of being left showing a deletion that did not
+happen. Test: `tests/round9815-a-refused-note-save-does-not-stay-armed.browser.cjs`, red on the base at "it did not
+write the refused deletion over the first note".
+
+Read on the way, worth knowing before the next sweep of this seam: the Clear button's own path is already safe because
+of 9813, so a test that uses Clear proves nothing about the other paths - the box is the surface, not the button.
+
+## Round 9816: the moment list claims a clear only when the device took it
+
+Same shape as 9813, one card along: the Clear moments chip deleted this video's moments, saved, and said "Moments
+cleared (n)" with an Undo without reading what `marksSave()` answered - though that helper has reported a refused write
+since round 7427 and every other moment writer reads it. Measured on the base: with vp-marks.v1 refusing, the toast read
+"Moments cleared (2)" while the store still held both moments and the list emptied on screen.
+
+The clear now reads its write: a refusal puts the moments back, offers no Undo, and says the round-9445 sentence. Test:
+`tests/round9816-moments-cleared-reads-its-write.browser.cjs`, red on the base at "a refused clear is not called
+cleared: Moments cleared (2)".
+
+Measured and already true, so nothing was changed: the Clear-all notes chip no longer says the short refusal sentence -
+round 9445's unification reached it before this lane got there. Its test was written red-first anyway
+(`tests/round9816-the-clear-all-chip-says-the-one-sentence.browser.cjs`) and passes on the base, which is the record
+that the leftover was already closed.
+
+## Round 9817: the moment card's heading is in the person's language
+
+The moment card drew its heading as the literal `"SAVED MOMENT"` while the video card next to it drew
+`T("NOW PLAYING")`. Measured in Hindi with both cards drawn on one page: the video card said "अभी चल रहा है" and the
+moment card said "SAVED MOMENT", with the title, the moment name and the scan line around it all in Hindi. A share card
+is the most public sentence in this seam - it goes into someone else's chat as a picture - so a heading in English in a
+Hindi app is a hole the person cannot close by switching language.
+
+The heading now goes through `T("SAVED MOMENT")` with the app's own words for a moment, the same ones "My saved
+moments" already uses, minus the "my" (hi "सेव किए पल", gu "સાચવેલી ક્ષણો"). Test:
+`tests/round9817-the-moment-card-heading-is-in-the-persons-language.browser.cjs` draws the card in en, hi and gu,
+records what the canvas is asked to draw, and asserts the heading is the app's own table value and not the English
+literal. Red on the base at "the hi card does not say SAVED MOMENT".
+
+The test asks the page for `T("SAVED MOMENT")` instead of carrying the Hindi and Gujarati strings itself: a hand-copied
+Gujarati constant failed against a card that was already right, which is the instrument lying rather than the app.
+
+## Round 9818: the sync bar claims a sync only when the device took it
+
+The tap-to-sync bar stamped a second per line and, on the last line, wrote the times and said "Lyrics synced - lines now
+follow the song exactly." without reading what the write answered. `lyrSyncSave()` hands the write to the round-467
+merge helper, which returns the stored value when the device refused it, so on a refused write the person was told the
+lines follow the song exactly and the next reload had no sync at all.
+
+The completion path now compares what the store holds with the times it meant to write, and `lyrSyncStop` speaks either
+the synced sentence or the app's one refusal sentence. Test:
+`tests/round9818-lyrics-synced-reads-its-write.browser.cjs`.
+
+The instrument lesson, which cost this round its first version: sampling the toast once, 1200ms after the sync, read
+only the storage warning that the refusal queues 900ms later - so the test PASSED on the base while the false sentence
+was still being said. The test now records every sentence the toast carries through a MutationObserver and asserts the
+false one never appears. A toast that is replaced is not a toast that was never said.
+
+## Round 9819: "Note copied" is said only when the copy returned true
+
+The Note card's Copy button fell back to `document.execCommand("copy")` when the clipboard API refused, called its
+success handler whatever that returned, and said nothing at all when the fallback threw. Measured on the base: with the
+clipboard API rejecting and execCommand returning false, the card said "Note copied" over an empty clipboard. Round
+9230 settled this shape for another copy button and `momentLinkCopy` already reads its result; this one did not.
+
+The fallback now reads the result and names the failure in the app's existing words ("Could not copy. Try again."),
+including when it throws. Test: `tests/round9819-note-copied-reads-the-copy.browser.cjs`, red on the base at "a copy
+that failed is not called copied: [Note copied]".
+
+The moment list's own rows, swept the same way in the same pass and already honest: add (7427), rename (7429), the
+share-link copy (`momentLinkCopy` checks `done`), and the Clear chip (9816). The rows that remain unmeasured in this
+seam are the picture and loop chips, which belong to other lanes' surfaces.
+
+## Round 9820: the damaged-moments-store guard the note cited did not exist
+
+This note cited `tests/round9402-a-damaged-moments-store-keeps-its-bytes.browser.cjs` for the moments store's damaged-write
+fix, and no file by that name is in the tree: a grep for the store it names (`vp-corrupt-vp-marks`) found only round9428,
+which is the load-time count. A note that cites a test the tree does not have is worse than no note, because the next
+person trusts it and stops looking.
+
+The promise is real and it holds - the test now exists and passes: a store another tab leaves truncated mid-session
+(`{"dQw4w9WgXcQ":[{"t":12,"name":"first mo`) is copied to `vp-corrupt-vp-marks.v1` byte for byte, the save carries on from
+an empty map, the moment added through the app's own chip lands, and the person is told "Your saved marks could not be
+read and was reset." rather than that storage is full. Shown able to fail: with `if (damagedM9402)` mutated to
+`if (false)` the run stops at "the damaged bytes are kept byte for byte: null".
+
+Two instrument notes from writing it: the Add-moment chip asks for a name first (`#vpAskBg`), and the dialog's input has
+no id - it is `#vpAskBg input.vp-ask-in`; `#vpAskMessage` is the label, not a field.
+
+## Round 9821: the corrupt-store notice says it in every language and every number
+
+The notice read "Your saved {what} could not be read and was reset.", with the label filled from the store key - so it
+said "your saved marks ... was reset" (plural subject, singular verb) and "your saved library ... was reset" (correct).
+Main's ruling: remove the agreement instead of satisfying it. The sentence is now "Could not read your saved {what}.
+Starting fresh.", with the two "along with N other stores" variants reworded the same way, and the Hindi and Gujarati
+rows carry the same shape (hi "आपका सहेजा {what} पढ़ा नहीं जा सका। नए सिरे से शुरू।", gu "તમારું સાચવેલું {what} વાંચી
+શકાયું નહીં. નવેસરથી શરૂ."). The app's own voice says "Could not ..." rather than "Couldn't ...", so the sentence follows
+the app.
+
+The pins on the old sentence were restated in the same commit, which is the half that gets skipped: rounds 9388, 9389,
+9399 and 9436 (three matches) plus this lane's 9820. 9436 also pinned `/saved activity /` with a trailing space, which
+the new full stop breaks - it is `/saved activity\b/` now.
+
+Not verified in this run: 9389 needs /tmp/soak.mp4, a fixture the sandbox reset removed, so it could not be run here; its
+pin was restated by the same rule and the test needs a box where that fixture exists.
+
+## Round 9930: 9389's pin, run at last, and the second place it pinned the old words
+
+9389 was left unproven in 9821 because it opens /tmp/soak.mp4 and this box's reset had removed it. The fixture is a
+generated 120-second testsrc mp4 (`ffmpeg -f lavfi -i testsrc=size=160x120:rate=5 -t 120`), and the test then passes
+end to end: a store broken mid-session is copied byte for byte, repaired on the next save, announced once, and the place
+keeps working.
+
+Running it found a pin the 9821 sweep missed, which is the reason the rule says run them rather than restate them: the
+test found its sentence with `notes.find(t => /could not be read/.test(t))`, lowercase and without the new words, so it
+selected nothing and failed on a notice that was correct. It is `/Could not read your saved/` now. A grep for the
+sentence finds the assertions that quote it; it does not find the finders that look for it in their own words.
+
+Read while running it, and not fixed here: in Hindi and Gujarati the notice still names the store in English, because
+the label comes from the storage key - measured, "आपका सहेजा marks पढ़ा नहीं जा सका। नए सिरे से शुरू।" and "તમારું
+સાચવેલું marks વાંચી શકાયું નહીં. નવેસરથી શરૂ." Whether the store names should be translated is a copy decision for main,
+not something to invent here.
+
+## Round 9931: the notice names the store in the person's language
+
+The label came from the storage key, so a Hindi or Gujarati notice carried an English word inside a translated
+sentence: measured "आपका सहेजा marks पढ़ा नहीं जा सका।" and "તમારું સાચવેલું marks વાંચી શકાયું નહીં." A reader sees an
+unfinished translation.
+
+`STORE_WORDS9931` now maps the stores whose surface has a word of its own to that word - T("Moments") (पल / ક્ષણો),
+T("Continue watching"), T("Channels"), T("Lyrics"), T("Lyrics sync"), and "Library" (लाइब्रेरी / લાઇબ્રેરી, the word the
+app already prints inside its own sentences, added as a key so it goes through the same table). A store with no word of
+its own keeps its key name, and the note says so rather than inventing vocabulary. The map lives at the outer scope
+because the boot scan names its first store from the same map - the first attempt declared it inside the notice function
+and the boot notice then threw and said nothing, which the test caught as an empty toast.
+
+Test: `tests/round9931-the-notice-names-the-store-in-the-persons-language.browser.cjs` - the moments store in Hindi, the
+library store in Gujarati, and vmem (no word of its own) in Hindi, which must keep its key name. Red on the base at
+"and it does not carry the English store name".
+
+## The count sweep on this seam, measured and clean
+
+The class main asked for after 9931: a count interpolated into a sentence by a code path rather than by a plural rule.
+Measured here rather than argued.
+
+- The clear notices say their count in brackets - "All notes cleared (1)", "सभी नोट्स मिटाए (1)", "બધી નોંધો સાફ થઈ (1)" -
+  at 1 and at 5 in all three languages. That shape is round 9382's decision (put the verb first so the count needs no
+  agreement), so one note reading "(1)" is deliberate, not a miss.
+- `scripts/plural-sweep.py` lists five placeholder candidates in this seam. Each one answers "can the count be one?" with
+  no: "Notes imported: {n}" and "Notes/Moments/Lyrics: {n} videos on this device, {m} of them from the backup" only
+  appear when the device holds MORE than the backup brought, so n is at least 2, and "Not added because the notes list
+  is full at {n}" carries the cap, which is never 1.
+- The zero state speaks in each language's own words: "No saved lyrics yet. Paste a song's words in the Lyrics card
+  first." / "अभी कोई लिरिक्स सेव नहीं. ..." / "હજી કોઈ લિરિક્સ સાચવેલી નથી. ...", and both boxes say "Load a video first,
+  then ..." in their own language.
+
+The other 68 placeholder candidates the sweep lists are other lanes' surfaces (the queue's "Added {n} videos", the
+calendar's "{n} videos this day", the player's "{n} seconds"); they are named here so this seam's clean reading is not
+mistaken for the whole sweep being clean.
+
+## Round 9933: the count reading, turned into a guard
+
+9932 read this seam's counts and found them clean; a reading nothing holds stops being true the next time a sentence is
+edited, so the reading is a test now. `tests/round9933-the-clear-notices-keep-their-count-shape.browser.cjs` seeds one
+note and five notes in English, Hindi and Gujarati, clicks Clear all, and asserts the notice ends in "(n)" and that the
+sentence before the count is identical at one and at five - the property round 9382 bought, stated as a property rather
+than as three strings. It then reads the empty saved-lyrics state in all three languages and fails if either translated
+state falls back to English.
+
+Shown able to fail: with the clear's `" (" + ids.length + ")"` mutated to `" " + ids.length`, the run stops at "en: one
+note says its count in brackets: All notes cleared 1"; the mutation was in the file and on the path the test drives, then
+reverted byte-identically (no app file changed in this round).
+
+## Round 9934: a day that has not happened is counted by no figure
+
+A device whose clock runs ahead stamps a future day in `vp-stats.v1`, and the stats card read it into some figures and
+not others: "This month" counted it and the weekend/weekday split called it a weekend day ("weekends 1 min/day (1 day)"
+with the only weekend day still four days away), while "This week" and the daily average's span excluded it. The card
+describes what has happened, so a day that has not happened has no watching.
+
+The fix is one place, where the days are read: at load, a key later than today is dropped from `stats.days` and its
+seconds come off `stats.total` in the same step, so no surface can disagree again - the total and the day map cannot
+describe different worlds. The write path is untouched: the tick only ever stamps today.
+
+Test: `tests/round9934-a-day-that-has-not-happened-is-not-counted.browser.cjs` seeds the same two watched days with and
+without a day four days ahead and asserts every figure reads the same in both. Red on the base at "the month does not
+count a day that has not happened: This month: 1 hr 2 min"; with the drop mutated to a no-op it goes red again, and the
+mutation was reverted byte-identically.
+
+Two things this round does not settle, both measured and written down rather than guessed:
+- The `videos` map has no date, so a future day's seconds leave `stats.total` but its video entry stays until the next
+  save rewrites it; the per-video rows can still show a video whose only watch was on the dropped day.
+- "Yesterday: 1 min · usual day 1 min (2 days)" was read with the earlier days at 45 s and 60 s, where the arithmetic
+  says 52 s and `fmtWatch` floors - so the figure is not the plain mean of what I seeded. Worth a round of its own.
+## Round 9935 - a day that has not happened takes its per-video time with it
+
+9934 dropped the future day from `stats.days` and `stats.total`, but the per-video rows carried no date, so the time from
+that day stayed in them: measured on the base with a day four days ahead holding 1 hr of one video, "Average per play" read
+"30 min · 4 YouTube plays" where the card counts 15 min, and Most watched showed that video at "1 hr 40 min" against a total
+of "1 hr". The card counted the day away and a row still counted it - two numbers that cannot both be right.
+
+The fix records the day with the second: `stats.vday[day][videoId]` is written in the same `statsAdd` that bumps the day,
+the hour and the row, and the load-time drop now takes the day's own rows' seconds with it. The two-tab save carries the map
+the way it carries the days, so a tab's own day is not lost. A store written before this round has no such record, and the
+drop does not guess a split for it: the rows are held to the figure the card counts, so no per-video row claims more
+watching than the total has. That is a stated price, not a clean answer - for those stores the individual row numbers are
+scaled, and only the day that has not happened can make that path run.
+
+Test: `tests/round9935-a-day-that-has-not-happened-takes-its-per-video-time-with-it.browser.cjs` seeds three stores - no
+future day, a future day with its per-video record, and a future day without one - and asserts the dated store reads exactly
+like the control (15 min a play, rows of 40 and 20 min) and the undated store never shows a row above the total. Red on the
+base at "the day that has not happened is not in the per-play average: Average per play: 30 min". Two mutations, both
+reverted byte-identically: the attribution subtraction turned off (dated store reads "50 min" and "10 min"), and the
+row-to-total clamp turned off (undated store averages "30 min" a play).
+
+Still open, measured and written down rather than guessed:
+- `stats.hours` has no date either, and a future day's hour buckets survive the drop the same way the video rows did.
+- `stats.plays` has no date, so a play made on the dropped day stays in the count the per-play average divides by.
+- "Yesterday: 1 min · usual day 1 min (2 days)" was read with the earlier days at 45 s and 60 s, where the arithmetic says
+  52 s and `fmtWatch` floors - so the figure is not the plain mean of what I seeded. Worth a round of its own.
+
+## Round 9936 - the hour and the play carry the day they happened on
+
+9934 and 9935 took a future day out of the days, the total and the per-video seconds, but `stats.hours` and `stats.plays` had
+no date either. Measured on the base that carries 9935, with a day four days ahead holding 1 hr at 9am and two plays: the
+totals line read "1 hr watched · 6 YouTube plays · 2 YouTube videos" - the hour already gone from the total, the two plays
+still counted, so the line itself said a play happened on a day the card does not count. The per-play average divided by 6
+where it should divide by 4, the when-you-watch summary and the peak hour were shaped by the 9am hour that has not happened,
+and video b's row read "1 hr 40 min · 4 plays" against a total of "1 hr".
+
+The fix gives the hour and the play the day the same way the seconds have it: `stats.hday[day][hour]` is written beside the
+hour bucket, and the play is recorded in `stats.vday[day][videoId]` beside that day's seconds. The one load-time drop takes
+the day's hours, its plays (in the total and in each row) and its seconds together, so the totals line, the per-play average,
+the hour chart and the rows all come from the same world. The two-tab save carries both maps the way it carries the days.
+
+Test: `tests/round9936-the-hour-and-the-play-carry-their-day.browser.cjs` seeds the same store with and without the future
+day and asserts the totals line, the per-play average, the hour summary, the peak hour and the rows all read the same in
+both. A store written before these rounds has no record of which day an hour or a play came from, and the drop does not
+guess one: the same stated price as round 9935, the per-video seconds are held to the card's total and the hours and plays
+of such a store are left as they are rather than split by a guess.
+
+## Round 9937 - the day watching began is a day that happened
+
+Rounds 9934-9936 cleaned a day that has not happened out of the day map, the total, the per-video rows, the hours and the
+plays, but `stats.firstDay` kept the same forward-clock date, and the daily average reads its span from it. Measured on the
+base: "Daily average: 30 min · 2 days since Dec 20, 2026" on the 16th - the card named a day that has not happened as the
+day watching began, on the line whose two numbers multiply back to the total above it.
+
+The repair sits with the other one, in the load-time drop: a first day later than today falls back to the oldest day still
+held, and if no day is held it is dropped and pruneDays stamps one again, so the span always starts on a day that happened.
+
+Test: `tests/round9937-the-day-watching-began-is-a-day-that-happened.browser.cjs` seeds the same store with firstDay on
+yesterday and with firstDay four days ahead, and asserts the daily average and the watching-since line read the same in
+both. Red on the base at "the daily average does not name a day that has not happened: Daily average: 30 min · 2 days since
+Dec 20, 2026"; with the repair mutated to a no-op it goes red again, and the mutation was reverted byte-identically.
+
+Two notes for the record:
+- The round 7652 comment above the stats store still says a future day's time counts in "This month" and in the saved
+  file's By month row, and that the month report's total can exceed its own day rows. That stopped being true in 9934. The
+  comment is the next thing to correct in this seam - it is a sentence in the code that now makes a false claim.
+- This lane's clone was shallow until 23:33 tonight, its boundary at commit cbabf6c (18:20 IST on Dec 16), so every commit
+  count it reported before then was commits since 18:20, not since midnight. `git fetch --unshallow --filter=blob:none
+  origin` fixed it in 15 s. A lane that reports counts has to know where its history starts.
+- The round 7652 note above the store was corrected in this round's commit, not a later one: it said a future day's time
+  counts in "This month" and in the saved file's By month row, and that the month report's total can exceed its own day
+  rows. That was true when it was written and stopped being true in 9934, so the sentence now describes what the code does
+  and moves with it.
+
+## Round 9938 - the insights line reads the same store as the card
+
+9934-9937 cleaned a day that has not happened out of the panel's own copy of the store, but one line on the same card
+parses `vp-stats.v1` itself: the insights line. So the card answered twice. Measured on the base with a day four days ahead
+holding 2 hr and two plays: "Average per active day: 40 min · Most replayed: B (5 plays)" on a card whose five active days
+average 25 min and whose Most watched row showed B at 3 plays. Every other line had been cleaned; this one had not, because
+the rule lived inside the load path instead of in something a second reader could call.
+
+The rule is a function now, `window.__vpStatsClean9938(store)`, which returns a cleaned copy: the day that has not happened
+and its seconds, its per-video rows, its hours and its plays, the first-day fallback, and the row-to-total clamp all moved
+into it unchanged. The panel calls it on the store it loads, and the insights line calls it on the copy it parses, so one
+store has one answer. The four earlier tests in this seam (9934-9937) still pass against the moved code.
+
+Test: `tests/round9938-the-insights-line-reads-the-same-store.browser.cjs` seeds the same store with and without the future
+day and asserts the insights line, the totals line and the rows all read the same in both. Red on the base at "the insights
+line reads the same store as the card: Average per active day: 40 min · Most replayed: B (5 plays)". Two mutations, both
+reverted byte-identically: the insights call turned off (40 min, 5 plays again), and the plays subtraction in the cleaner
+turned off (average right, "Most replayed: B (5 plays)").
+
+The lesson worth keeping: a rule that lives in the one place that happens to read the store is not a rule for the store. Any
+other reader - and this app has at least one per card - re-implements it by accident, and the two answers look plausible
+side by side.
+
+## Round 9939 - the week card names a most-watched video from the store it counted
+
+The shared week card parses `vp-stats.v1` itself, and 9938 made the rule for a day that has not happened a function so any
+reader could call it - but this card did not. Its seven bars are drawn from the days it trims to the window, while its
+"Most watched" row was chosen from the raw per-video seconds. Measured on the base with a day four days ahead holding 2 hr
+of video Beta: the picture drew "1 hr 25 min watched in the last 7 days" and then named Beta, whose 2 hr sat on a day the
+picture does not draw, where the panel and the card's own bars hold Alpha with 1 hr. A picture that leaves the device
+naming a video from time it does not count.
+
+The card reads the cleaned store now, with the same one-line call the insights line uses, so the bars, the streak and the
+most-watched row all come from the days the card draws.
+
+Test: `tests/round9939-the-week-card-names-a-video-it-counted.browser.cjs` stubs the canvas text calls, presses the week
+card button, and reads every string the card draws: the control names Alpha, and the store with the future day must draw
+the identical list. Red on the base at "the card names the same video with and without a day it does not draw", whose diff
+is the single word Beta against Alpha. With the cleaned-store call mutated to a no-op it goes red again, and the mutation
+was reverted byte-identically.
+
+Worth noting for the seam: this is the second reader in two rounds, and both were found by asking who else parses the
+store rather than by looking at the panel. The remaining known raw reader is `stats8995` in the bundle, which feeds the
+library's played filter and its most-played sort - the same shape, one surface further out.
+
+## Round 9940 - the sort line counts the same plays the sort did
+
+The last raw reader of the store in this seam. With a plays sort on, the line under a list names the videos that could not
+be placed ("1 video has never been played - it sits at the end."). The sort itself orders by the cleaned per-video plays,
+but this line parsed `vp-stats.v1` itself, so a video whose plays all sat on a day that has not happened was counted as
+played: it sat at the end of the list while the line said nothing about it. Measured on the base - control store: "1 video
+has never been played - it sits at the end."; the same store with that day's two plays on the video: nothing at all.
+
+The line reads the cleaned store now, the same call the insights line and the week card use.
+
+Test: `tests/round9940-the-sort-line-counts-the-same-plays-the-sort-did.browser.cjs` seeds two saved videos with a plays
+sort on, one played and one whose only plays are on a day that has not happened, and asserts the line under the list reads
+the same in both stores. Red on the base at "the sort line counts the same plays the sort did: HIDDEN: vs 1 video has never
+been played - it sits at the end."; with the cleaned-store call mutated to a no-op it goes red again, and the mutation was
+reverted byte-identically.
+
+The seam's shape, now that it is finished: the panel is the visible reader of the store, and the quiet ones were the
+insights line (9938), the shared week card (9939) and this sort line (9940). Every one of them was found by asking who else
+parses `vp-stats.v1`, not by looking at the card. A grep for that key across `index.html` and the bundles now returns only
+the panel itself, the one function, and the store's own name in the data-management lists - no reader left that computes a
+figure from the raw file.
+
+## New seam: the stores, one at a time - round 10050, vp-rate.v1
+
+The stats seam found three quiet readers of one store in three rounds, so this seam asks the same question of every store:
+who reads it, and does each reader go through a cleaning function or parse the raw file? First inventory, by reader count
+(`localStorage.getItem("<key>")` occurrences across `index.html` and the bundles):
+
+| store | readers | writers | cleaning function |
+| --- | --- | --- | --- |
+| `vp-rate.v1` | 9 | 3 | none |
+| `vp-tags.v1` | 5 | 0 | none for the store itself |
+| `vp-library.v1` | 5 | 1 | none - the library is validated on import only |
+| `vp-dl-hist` | 4 | 0 | none |
+| `vp-chanmap.v1` | 1 | 0 | none |
+
+A store with no cleaning function means every reader decides for itself what a value is, which is the shape that produced
+three rounds in the stats seam. `vp-rate.v1` is the first: nine readers, three writers, no cleaner.
+
+What was false: every surface that draws a rating takes a whole number from 1 to 5 - the stars, the average, the spread, the
+clear-ratings count - but the library search operator `is:rated` took any positive number. A store holding 9 for a video read
+as unrated everywhere a star is drawn and as rated in the search, which listed a video whose rating the app does not show.
+Measured on the base: `is:rated` with 9 reads "Showing 1 of 1 · Favourites 1" and the row carries no star; with 3 the row
+shows the star.
+
+The fix is one predicate: the operator rounds the way the stars round and requires 1 to 5, so one store answers one way.
+
+Test: `tests/round10050-the-rated-filter-counts-the-rating-the-stars-show.browser.cjs` seeds one saved video, rates it 3 and
+then 9, searches `is:rated` and asserts the search's own message. Red on the base at "a 9 is not a rating the app shows, so
+is:rated matches nothing: Showing 1 of 1"; green with the fix; with the old predicate put back the test is red again, and it
+was reverted byte-identically.
+
+Still to come in this seam, from the inventory: `vp-tags.v1` (5 readers), `vp-library.v1` (5 readers, validated only on
+import), `vp-dl-hist` (4 readers), and the stores whose keys reach localStorage through a helper rather than a literal -
+those need a different search and are not counted yet.
+
+## Round 10051 - the tag breakdown lists the tags the app keeps (vp-tags.v1)
+
+Second store in this seam, and the first with a cleaner of its own: `__vpCleanTags472` keeps an eleven-character video id, up
+to eight tags, each a string cut to twenty characters, and the tag editor, the backup restore and the search all go through
+it. The tag breakdown card on the stats panel did not - it parsed the store itself. Measured on the base with nine tags on one
+watched video, the card listed all nine, including "nine", which the editor does not keep.
+
+The card reads the store through the store's own cleaner now, so the card and the editor answer the same.
+
+Test: `tests/round10051-the-tag-breakdown-lists-the-tags-the-app-keeps.browser.cjs` seeds one watched video with nine tags,
+opens the breakdown and reads its rows: the ninth tag is not listed and the eight the editor keeps are. Red on the base at
+"the ninth tag is not one the app keeps, so the card does not list it"; green with the fix; with the cleaner bypassed the
+test is red again, and it was reverted byte-identically.
+
+Inventory rule for this seam: reader counts are lower bounds, counted by literal key and by named constant, and a constant
+whose name means different stores in different scopes (HK is vp-dl-hist in one block, vp-lphist.v1 and vp-hot288.v1 in
+others) makes any count by name wrong in both directions. Resolve each constant to the key it holds in that scope before
+quoting a number.
+
+## Round 10052 - the library counts only the rows it can open (vp-library.v1)
+
+Third store in this seam, and the biggest: one object with five lists (queue, favs, later, hist, pls), thirteen readers by
+literal key and named constant (a lower bound), and no cleaner at all. Each reader decided for itself what a row is.
+
+Measured on the base with a four-row history carrying two unusable ids: the insights line read "Finish rate: 75% · 4
+started" where the app can open two of those four, and the same store without those rows shows no finish rate at all.
+
+The store has a cleaner now, `window.__vpCleanLib10052`: each of the five lists comes back as an array of rows carrying a
+usable eleven-character id, a list that is not a list comes back empty, and any top-level key the cleaner does not know is
+kept unchanged. Two decisions worth recording:
+
+- A row it cannot read is a row nothing can act on - an id is what makes a row openable - so it is dropped and nothing is
+  said. That is the opposite of a wrong-shaped store with nothing salvageable, where the fix owes a true sentence (9905).
+  The test for which case you are in: does dropping it change anything the person could have done with that row?
+- It reads and does not write. The next real save persists the clean shape; a cleaner that wrote on read would let a stale
+  tab resurrect a store another tab had just cleared.
+
+Every bypassing reader moved onto it in the same commit: the four `readLib` copies in `index.html` - including the one that
+threw the whole store away unless `queue` was already an array, so a damaged queue read as an empty library there and as a
+full one everywhere else - the finish rate, the de-duplicating list builder, the retitle pass, the queue badge, and the
+bundle's `savedLib` and `keptLib`.
+
+Test: `tests/round10052-the-library-counts-only-rows-it-can-open.browser.cjs` seeds a clean history and the same history with
+two unusable rows and asserts the insights line reads the same in both. Red on the base at "the insights line counts only the
+rows the app can open: Finish rate: 75% · 4 started"; green with the cleaner and the readers; two mutations, each reverted
+byte-identically - the finish-rate reader bypassing the cleaner, and the cleaner no longer checking the id.
+
+Store kinds so far, for the next lane: vp-rate.v1 has no cleaner (one-round predicate fix, 10050); vp-tags.v1 has a cleaner
+with one bypassing card (one-round, 10051); vp-library.v1 had none and thirteen readers (cleaner plus every reader, 10052).
+
+## Seam close - the stores, one at a time (10050-10052, closed by the inventory)
+
+The seam asked one question of every store the app keeps: who reads it, and does each reader go through a cleaning function
+or parse the raw file? Three stores needed work and four are clean. The parameter sweep at the end found no store hiding from
+the counts.
+
+| store | readers (lower bound) | kind | round |
+| --- | --- | --- | --- |
+| `vp-rate.v1` | 9 | no cleaner; one predicate took any positive number as a rating | 10050 |
+| `vp-tags.v1` | 5 | cleaner present; the tag breakdown card bypassed it | 10051 |
+| `vp-library.v1` | 13 | no cleaner; five lists, thirteen readers, one of them discarded the whole store unless `queue` was an array | 10052 |
+| `vp-dl-hist` | 10 | clean: `__dlHistClean` on every value reader; the writers read through it | inventory |
+| `vp-chans.v1` | 4 | clean: load validates name and url, caps at thirty | inventory |
+| `vp-playlists.v1` | 3 | clean: load validates name and items, counts an unreadable row in `badPl9419` | inventory |
+| `vp-chanmap.v1` | 2 | clean: load validates each value, the storage-event path re-cleans | inventory |
+
+What each kind of work cost: a store with a cleaner and one bypass is one round and a one-line call at the bypass. A store
+with no cleaner and one surface is one round and one predicate. A store with no cleaner and thirteen readers is a round that
+is a cleaner plus every reader moved onto it in the same commit - a cleaner nothing calls is a function, not a fix.
+
+The method, and where it is weak:
+
+- Reader counts are lower bounds, counted by literal key and by named constant. Keys that reach localStorage through a
+  function parameter are invisible to both counts; the sweep of those helpers found only `vp-rate.v1` and `vp-stats.v1`,
+  both already fixed, plus the backup machinery that reads raw on purpose.
+- A constant name is not a store. `HK` is `vp-dl-hist` in one scope and `vp-lphist.v1` and `vp-hot288.v1` in others, both
+  object-shaped where `vp-dl-hist` is array-shaped. A count by name reported two bypasses in a store that has none; acting on
+  it would have "fixed" two correct readers. Resolve every constant to the key it holds in that scope before quoting a number.
+- A cleaner reads and does not write. Normalise on read; let the next real save persist the clean shape. A cleaner that
+  writes on read lets a stale tab resurrect a store another tab just cleared.
+- Dropping an unreadable row needs no sentence when the row could not have been acted on (a row without an id cannot be
+  opened). It owes a sentence when the store itself is the wrong shape and nothing could be salvaged - the test is whether
+  dropping it changes anything the person could have done.
+
+For the next lane: pick a store from the table, check its kind first, and the round writes itself - one round for a bypass,
+one for a predicate, a cleaner plus every reader for a store with none.
+
+## New seam: empty states - round 10054, an empty playlist is not a missing one
+
+The seam: every place the app says nothing is here, and whether the sentence is true about the reason. Four reasons, and they
+are different - the store is empty, a search or filter hides everything, the load failed or the store is damaged, a cap or
+trim took the rows. The library lists already tell all four apart by design (favEmptyMsg5608, laterEmptyMsg,
+histEmptyMsg5607 each test the search box, the length range, the rated and unwatched filters and name the one that emptied
+the list). That is the model for the rest.
+
+Shape, by wording rather than by a code census: about 160 candidate sentences, 51 that name a filter or a range and 108 that
+say the store is empty. Which of the 108 can be reached while a filter is active is the round-picking work.
+
+What was false: both "all playlists" chips - Save all playlists as a text file, and Copy all playlists - skip playlists that
+hold no videos, and when that leaves nothing to write they said "No saved playlists yet." A person with saved playlists, all
+of them empty, was told their playlists were not saved. The app already had the true sentence for that state, "No playlist has
+any videos yet.", with its own Hindi and Gujarati.
+
+The fix is the reason, not a new phrase: no playlists at all keeps "No saved playlists yet."; playlists that hold no videos
+says "No playlist has any videos yet."
+
+Test: `tests/round10054-an-empty-playlist-is-not-a-missing-one.browser.cjs` seeds one saved playlist with no videos, presses
+Save all playlists, and reads the card's own line: it must name the empty state, not the missing one. Red on the base at "the
+card names the reason that is true: No saved playlists yet."; green with the fix; the old sentence put back goes red again,
+reverted byte-identically.
+
+Open question for this seam, to be read rather than assumed: the corrupt-store notice covers six keys - vp-chans.v1,
+vp-activity.v1, vp-vmem.v1, vp-marks.v1, vp-library.v1, vp-lp-pos.v1 - and whether every damage path in those six raises it is
+a per-store read I have not done. A damaged store that says "nothing saved yet" is the worst version of this defect: it tells
+the person their data never existed.
+
+## Round 10055 - the saved moments library counts what it hides
+
+The card says "Every video with saved moments on this device. Tap one to jump to its first moment." and lists forty of them.
+With moments on forty-five videos it drew forty rows and said nothing about the other five, so a sentence that promises
+everything was false by five and the only way to find out was to count the rows. That is the cap reason, which the seam's
+shape put next to empty, filter and damaged: the list is not empty, the sentence is wrong about what it holds.
+
+The cut names itself now, in the app's own terms: "Showing {n} of {m} videos with saved moments.", with its Hindi and
+Gujarati, added where the other sentences for this card live. A list that fits says nothing about a cap.
+
+Test: `tests/round10055-the-saved-moments-library-counts-what-it-hides.browser.cjs` seeds moments on five videos and then on
+forty-five and reads the card's own text: the small list carries no cut line, the large one says "Showing 40 of 45". Red on
+the base at "a list cut at forty says so"; green with the line; with the line's condition mutated to false it goes red again,
+and the mutation was reverted byte-identically.
+
+## Round 10056 - a damaged store is announced wherever it lives (the seam's open question, answered)
+
+The empty-states seam carried one open question: the corrupt-store notice names six keys, and whether every damage path in
+the stores that hold a person's data raises it was a per-store read nobody had done. Measured now, eleven stores, each
+seeded with bytes that cannot be parsed and each booted: vp-marks.v1, vp-library.v1, vp-notes.v1, vp-tags.v1, vp-rate.v1,
+vp-playlists.v1, vp-dl-hist, vp-chans.v1, vp-activity.v1, vp-vmem.v1, vp-lp-pos.v1. Every one says which store it could not
+read and whether a copy was kept. The damage reason is covered app-wide at load, and it is covered by the batched note
+(9388/9399/9400) rather than by the per-store call, which is why an attempt to silence the per-store function changed
+nothing.
+
+So the seam's four reasons stand as: empty (the default sentence), filter (handled on the library lists by their choosers,
+and found wrong in 10054's two playlist chips), damaged (announced for every store measured here), and cap (found wrong in
+10055's moments library and fixed there).
+
+Test: `tests/round10056-a-damaged-store-is-announced-wherever-it-lives.browser.cjs` seeds each store with unparseable bytes,
+boots, and asserts the sentence names a store and says whether a copy was kept. It passes on the base because the promise
+holds - this is a pin, not a fix - and with the batched note silenced it goes red listing all eleven stores, which is the
+proof that the guard can fail. The mutation was reverted byte-identically.
+
+What this round did not find, said plainly: no store in this app reads as empty when it is damaged at load. If a damage path
+exists that only runs on a save (another tab truncating the store mid-session), that is the case this test does not cover and
+the note says so rather than implying the whole reason is closed.
+
+## Round 10057 - a library that promises every video names the cut at forty
+
+Four more cards say "Every video with ... on this device" and draw at most forty rows: Saved lyrics (vp-lyrics.v1), Voice
+notes library (vp-vnotes.v1), Notes library (vp-notes.v1) and Photo notes library (vp-vphotos.v1). Measured on the base
+with forty-five entries in each store, every one drew forty rows and said nothing about the other five, so the sentence
+that promises every video was false by five on four cards at once, and the only way to find out was to count rows.
+Round 10055 fixed exactly this on the moments card alone; the promise was never a moments problem, it is a sentence five
+library cards share.
+
+The rule is one function now, `vpCapLine10057(shown, total, key)`, defined with its five sentences above the first card
+that asks for it, and all five library cards call it - the moments card included, so the sentence round 10055 wrote lives
+with the rule instead of inside one card. A list that fits still says nothing about a cap.
+
+Test: `tests/round10057-a-library-that-cuts-at-forty-says-so.browser.cjs` seeds five entries in each of the four stores
+and asserts that no card mentions a cut, then forty-five and asserts each card says "Showing 40 of 45". Red on the base
+at "the saved words list cut at forty says so", and the probe on the base printed all four at forty rows with no line;
+green with the fix; the helper's condition mutated to false (`total > shown` -> `false`) goes red again, and the bundle
+was restored byte-identically (sha256 fe00abf5165a7233b3ece69f8080ac4b7e342ca9c35ae81325d1393301ed2120). Round 10055's
+own test still passes, so the refactor kept its words, and the translation-rows test reads 11804 rows with no mixed
+script.
+
+Where the seam stands: empty (the default sentence), filter (the library choosers, and 10054's two playlist chips),
+damaged (10056, eleven stores measured at load) and cap (10055's moments card, and the other four library cards here).
+Cap surfaces outside these five stores were not measured and are not claimed.
+
+## Round 10058 - the cap surfaces outside the five stores, measured
+
+Round 10057 said plainly that cap surfaces outside the five library stores were unmeasured. This round measured the
+library's own lists, which is where a person's rows pile up fastest. Store seeded past every draw limit - queue 60,
+Watch later 45, Favourites 45, History 60, download history 12 - then booted and counted drawn rows against stored rows,
+and read every sentence the panel says about a count.
+
+| surface | stored | drawn | says it? |
+| --- | --- | --- | --- |
+| Queue | 60 | 50 | yes - the library's own line reads "10 left out - the queue holds 50 videos." |
+| Watch later | 45 | 30 + fold row | yes - "Show all (15 more)" |
+| Favourites | 45 | 30 + fold row | yes - "Show all (15 more)" |
+| History | 60 | 20 (+ a day header) | yes, but only at the moment of dropping: "History is full at {n} videos - forgot {name}." on the push-out, plus a "History size: {n}" control; the list itself carries no count line |
+| Download history | 12 | 12 | no cut at draw - the list draws what the store holds; the ten-row cap lives at the write, not here |
+
+So: five surfaces measured, none cut without saying so, and four of the five name the cut where the cut is (History names
+it at the moment it happens rather than in the list, which is a weaker place but not a silent one). No surface rendered
+nothing, so none of these five rows is a hand-built store that failed to draw.
+
+What this does not claim: the stats lists (the top-videos card and its neighbours), the tag breakdown card, the playlist
+rows, the channels list, the recall cards (200, refused at the add), the circuit and loop libraries (both carry a count
+line), the Archived shelf, Continue watching and the recently-removed list (30 days, says so) were read but not measured
+this round. A cap that lives in a store trim rather than in a list draw is a different question from a list that cuts,
+and only History above sits on that boundary.
+
+## Round 10059 - the history list says what it keeps
+
+History is trimmed to the last N rows (HIST_MAX 20, or whatever the size control sets) and a row leaving says so at the
+moment it goes: "History is full at {n} videos - forgot {name}." A person who comes back later saw twenty rows out of
+sixty and nothing said the other forty had ever been there. The list says what it is now: once it holds as many rows as it
+keeps, one line under the rows reads "History holds the last {n} videos - older ones are dropped.", with Hindi and
+Gujarati in the app's own words.
+
+Two decisions this round had to make and states rather than assumes. It names the cap and not a count left out, because
+history is trimmed rather than refused - the older rows are gone, so a count would be a number nobody can act on, while
+the cap is the rule the size control sets and the fact a returning person needs. And it sits once at the end of the list
+rather than under a day header: a header belongs to one day, the cap belongs to the whole list, and per-day it would say
+the same thing five times.
+
+Two failed shapes worth writing down. The line was first hung on a `renderLib` wrapper; a later wrapper refilled the list
+over it, so the line never survived a repaint - it is drawn inside `fillList` now, where every refill passes. Then it wore
+the `.lib-empty` class for the list styling, and round 8436's empty-line refresh - which picks the first `.lib-empty` child
+without a button and rewrites its words - turned the note back into the list's empty line ("Videos you play will show up
+here."). An element wearing another feature's class is an element that feature may rewrite; the note has its own class now.
+
+Test: `tests/round10059-the-history-list-says-what-it-keeps.browser.cjs` seeds fifteen history rows and asserts the list
+draws them and says nothing about a cap, then sixty and asserts the store is cut to twenty at load and the list says
+"History holds the last 20 videos - older ones are dropped." Red on the base at the sixty-row case; green with the line;
+the guard mutated to return always (`if (!(lib.hist.length >= cap)) return;` -> `if (true) return;`) goes red again, and
+the bundle was restored byte-identically (sha256 b69859fb31454361a9e7dc03cf56e90734a1c5e509998e4212dfb640a24ce973).
+Translation rows read 11805 with no mixed script.
+
+This commit also carries round 10058's note, the measurement of the library panel's own cap surfaces.
+
+## Round 10060 - a breakdown that lists ten names says so
+
+The stats lists and the tag breakdown, measured rather than read (named as unmeasured in rounds 10058 and 10059). Store
+seeded through its own shape - fifteen videos, each with its own channel in vp-chanmap.v1 and its own tag in vp-tags.v1,
+watch time on every one - then the card read with both breakdowns open.
+
+What was already true: the watch insights list says "Top 5 of 15 videos. The spreadsheet has all of them." It names its cut
+and says where the rest are. That surface needed nothing.
+
+What was false: the channel breakdown drew ten rows and the tag breakdown drew ten rows, each followed only by the shares
+note. Fifteen channels and fifteen tags read as the whole story with five of each missing, and the only way to know was to
+count the rows and compare with the numbers the shares imply. Same defect as 10055 and 10057, on the card this time.
+
+Fixed in both, in the words the stats list already uses: "Top 10 of {n} channels." and "Top 10 of {n} tags.", Hindi and
+Gujarati built from the row that already says "{n} में से टॉप 5 वीडियो" / "{n} માંથી ટોપ 5 વીડિયો". The line sits after
+the rows and before the shares note, so the note about the column stays last. A breakdown of four names says nothing.
+
+Test: `tests/round10060-a-breakdown-that-lists-ten-says-so.browser.cjs` seeds four videos with four channels and four tags
+and asserts both lists draw every name and neither mentions a cut, then fifteen and asserts ten rows each and "Top 10 of 15
+channels." / "Top 10 of 15 tags.". Red on the base at the channel case; green with the lines; both guards mutated to false
+(`all.length > 10`, `rows.length > 10` -> `false`) go red again, and the bundle was restored byte-identically (sha256
+3e6e513502c7573b291d984372882864b79769aa701a20a51d2d3381a738b3fb). Translation rows read 11808 with no mixed script.
+
+Not fixed, named: the saved text file's Channel breakdown and Tag breakdown sections (round 3453) write the same ten rows
+and carry no cut line either. That is a different surface from the card and this round did not touch it.
+
+## Round 10061 - the saved stats file says which rows it left out
+
+Round 10060 fixed the card and named this as not fixed: the saved watch-stats text file writes the same Channel breakdown
+and Tag breakdown sections, ten rows each, and carried no cut line. A person who saved the file and read it later saw ten
+channels out of fifteen with nothing saying five were missing - the same defect, one surface over.
+
+Both sections name the cut now, before the note about the column: "Top 10 of {n} channels." and "Top 10 of {n} tags.",
+the sentences round 10060 added, so nothing new was written.
+
+The rest of that file, counted rather than assumed: six sections. Two cut silently (the two breakdowns, fixed here). One
+already names its cut - Most watched writes its heading as "Most watched (top 10):" when it is cut, from round 3421. Three
+cannot cut: Last 7 days is seven days by definition, By month lists every month that has watching, and the lines above them
+are the card's own summary lines copied into the file. Seen and not touched: the card's "Top channels:" insight line names
+three channels and no "of N" - it says "Top channels", which reads as a sample rather than a claim of completeness, and it
+is the card's line rather than the file's section.
+
+Test: `tests/round10061-the-saved-stats-file-says-which-rows-it-left-out.browser.cjs` measures the file itself rather than
+the helper: it captures the Blob the "Save as text file" chip creates and reads its text. Four channels and four tags: the
+file says nothing about a cut. Fifteen and fifteen: both sections say "Top 10 of 15 ..." and the Most watched heading still
+names its own cut. Red on the base at "the file names the channels it left out"; green with the lines; the guard mutated to
+false goes red again, and the bundle was restored byte-identically (sha256
+e25cecd30a0c1960af7fa9fcab9c191cb28b899eb35bf8bb20eeceb5d2228bd3).
+
+## Round 10063 - an empty notes store is not a search that missed
+
+Find in all notes said "No notes match." whenever nothing matched, including on a device with no notes at all - a filter
+sentence standing in for the empty one, telling a person their search missed notes they never wrote. The seam's four
+reasons are meant to stay apart and here two of them were the same sentence.
+
+It says the app's own empty sentence now, the words the notes library already uses in all three languages: "No notes yet.
+Write one while a video plays." A store that has notes keeps "No notes match." for a search that misses, and a match still
+counts itself ("Showing 1 of 1").
+
+Checked and already right, so not touched: the moments finder says "No saved moments yet." before "No moments match.", and
+the library search line asks libAnySaved5633 before it blames the word. The notes finder was the one surface in this lane
+that did not ask.
+
+Test: `tests/round10063-an-empty-notes-store-is-not-a-search-that-missed.browser.cjs` seeds no notes and asks the finder
+for "chord": it must not say the search missed and must say the store is empty. Then three notes without the word - the
+filter sentence is still right there - and a note that has it, which still counts "Showing 1 of 1". The finder is driven
+through its own input handler because it sits inside the notes card. Red on the base at the empty case with the message
+"No notes match."; green with the branch; the branch mutated back to always say the filter sentence goes red again, and
+the bundle was restored byte-identically (sha256 69bfc9ec53a7a952a8c4b2d00c9a766f1b64415f45f2b64a9c52d60eb5d7707a).
+
+## Round 10064 - a store broken while the page is open says so (the seam's last open question)
+
+Round 10056 closed the damaged reason at load and said plainly what it did not cover: a damage path that only runs on a
+save, like another tab truncating a store mid-session. Measured now, with a second page in the same browser context
+writing unparseable bytes while the first page sat open - the app's own cross-tab path, not a hand-built store.
+
+What was false: the notes library card read "No notes yet. Write one while a video plays." about notes that exist, and the
+voice notes and photo notes cards did the same. Nothing anywhere said a store had been damaged: no toast, no line. That is
+the empty reason standing where the damaged one belongs, which is the worst direction to be wrong in.
+
+The three cards read their stores through their own readers, and each reader caught the parse error and returned an empty
+map. Each now keeps the bytes first (`vp-corrupt-<key>`, the same 100 KB limit the load scan uses), says it once through
+the app's own damage sentence, and hands the card that sentence to show in place of the empty line: "Could not read your
+saved Notes. Starting fresh. A copy was kept." The three stores also join STORE_WORDS9931 so a Hindi or Gujarati notice
+names the surface rather than spelling out a key; "Notes" and "Photo notes" already existed as words and "Voice notes" is
+the one new row, written in the app's own words.
+
+Test: `tests/round10064-a-store-broken-while-the-page-is-open-says-so.browser.cjs` seeds three notes, a voice note and a
+photo note, boots, checks each card draws its rows, then a second page writes garbage into all three stores and the first
+page is read again: each card must name the damage and must not say "No notes yet", and the broken bytes must be at
+`vp-corrupt-vp-notes.v1`. Red on the base at the notes case with "No notes yet. Write one while a video plays."; green with
+the readers; all three reader guards mutated back to swallowing the error go red again, and the bundle was restored
+byte-identically (sha256 881295d42020d397d40237e73e3be12e7a254b990496f7b147a4a8afd70d71b0).
+
+Where the seam stands now: empty (the default sentence, and the finder fixed in 10063), filter (library choosers, 10054's
+playlist chips, 10063's notes finder), damaged (announced at load for eleven stores in 10056 and now mid-session for these
+three), cap (10055, 10057, 10060, 10061). The moments card was not changed: its store's save path already keeps the bytes
+and says it once (round 9402), so a broken moments store is announced when it is written to, and the card shows the rows
+this tab still holds rather than an empty line.
+
+## The empty-states seam, closed - covered, measured and right, unmeasured
+
+The seam asked one thing of every place the app says nothing is here: tell the four reasons apart - the store is empty, a
+search or filter is hiding everything, the load failed or the store is damaged, or a cap took the rows. Ten rounds later,
+here is the whole account rather than the last round's slice.
+
+Covered, with a fix and a test that goes red without it: 10054 (two playlist chips said "No saved playlists yet." about
+playlists that were saved and empty), 10055 (the moments library promised every video and cut at forty), 10057 (the four
+other library cards did the same - saved words, voice notes, notes, photo notes - and the rule became one function all
+five cards ask), 10059 (history said nothing about the rows it keeps, so a returning person saw twenty of sixty), 10060
+(the channel and tag breakdowns listed ten of fifteen and said nothing), 10061 (the saved stats file wrote the same ten
+rows and said nothing either), 10063 (the notes finder said "No notes match." on a device with no notes at all), 10064 (a
+store another tab broke mid-session read as "nothing saved yet" in three cards).
+
+Measured and already right, so left alone: the library's queue line ("10 left out - the queue holds 50 videos."), the
+Watch later and Favourites folds ("Show all (N more)"), download history (its ten-row limit is a write-time trim, not a
+list cut), the stats list ("Top 5 of N videos. The spreadsheet has all of them."), Most watched in the saved file ("(top
+10)"), the moments finder and the library search line (both ask whether anything is saved before blaming the word), the
+loop library ("Showing {shown} of {total} loops", "Show 40 more"), the circuit library's count line, and the recall cards
+(refused at 200 rather than silently cut).
+
+Unmeasured, said rather than implied: the stats lists other than the top-videos list, the tag editor's own list, the
+playlist rows and the channels list (other lanes own those surfaces), Continue watching, the Archived shelf, the
+recently-removed list, and one thing measured this hour and left alone deliberately: the moments library card shows the
+rows this tab still holds when its store is broken mid-session and says nothing, because that store's save path already
+keeps the bytes and says it once (round 9402) - a person who never saves again is not told, and that is written here
+rather than fixed.
+
+## New seam: the save path - what a failed write says, keeps and claims
+
+The same stores, the other direction. Every place this lane writes - notes, photo notes, voice notes, lyrics, moments,
+tags, loops, the library - can fail on a full or blocked device, and three things matter at each one: does the person
+hear it, is their text kept rather than lost, and does the app avoid claiming the save happened? The app already carries
+sentences for some of them ("Could not save the note - this device is out of storage.", "Could not save the photo note -
+this device is out of storage.", "Could not save the voice note - this device is out of storage."), which is the model the
+others are held to.
+
+Shape first, before any fix: the bundle has 139 `localStorage.setItem(` call sites, and the count that matters is how many
+of the lane's writers answer all three questions. Round 10066 counts them per store - write site, what it says on failure,
+whether the typed text survives, whether a confirmation is still shown - and the rounds after it take one group each.
+
+## Round 10066 - the save path, counted: notes, lyrics and moments measured against the three questions
+
+The save-path seam asks three things of every writer: does the person hear it, is their text kept, and does the app avoid
+claiming the save happened. Three writers measured this round, on a device where every `vp-` write throws
+QuotaExceededError.
+
+Method first, because it decides what the numbers mean. The note and lyrics boxes are disabled until a video is loaded, and
+a local file does not give them one - only a queue row with a real video id does (`#noteBox.disabled` true after
+openSource, false after clicking a seeded queue row). A probe that dispatches `input` into the disabled box measures the
+probe, not the app: it shows "Saving..." forever, because the flush returns early with no note to save. Every number below
+comes from the enabled controls.
+
+| writer | hears it? | keeps the text? | claims success? |
+| --- | --- | --- | --- |
+| notes (`#noteBox` -> vp-notes.v1) | yes - "Not saved - export a backup before closing." in its own status line | yes, the text stays in the box | no |
+| lyrics (`#lyricsBox` -> vp-lyrics.v1) | yes - the same sentence in `#lyricsStatus` | yes | no |
+| moments (`#markAddBtn` -> vp-marks.v1) | yes, but only through the app-wide sentence "Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup." | nothing is added, so nothing is lost | no |
+
+So: three writers measured, none fails any of the three questions, and the two that own a status line say it in that line
+rather than only in a toast. The app-wide sentence is the floor every writer already sits on; the question for the rest is
+whether they say it where the person is looking.
+
+Not measured this round, named rather than implied: photo notes and voice notes (both need media the harness cannot
+produce without a file input path I have not driven), tags, practice loops per video, playlist rows, and the library store
+itself. Each is a writer in this lane and each gets the same three questions in the rounds that follow.
+
+## Round 10067 - a refused tag keeps the typed tag and says why
+
+The save-path seam's three questions, asked of the tag writer with `vp-tags.v1` refusing every write. Heard it: only
+through the app-wide sentence, never at the card's own line. Kept the text: no - the box was cleared, so the typed tag was
+gone. Claimed success: not in words, but the card said "No tags yet." straight after a refused add, which reads as the empty
+reason rather than the refusal.
+
+Both questions failed together, and the fix is the pair: a refused add leaves the typed tag in the box and says why in the
+card's own line, in the app's one refusal sentence ("Could not save: browser storage is full or blocked. Your latest
+changes may be lost - export a backup."). A tag the device took still clears the box and still says "Tagged: {tag} -
+{title}". The card's other two write paths already read their own write - rename (round 9333) and delete (round 9331) both
+keep the old state and claim nothing when the store refused - so the add path was the one place in that card that did not
+ask the store what happened.
+
+Test: `tests/round10067-a-refused-tag-keeps-the-typed-tag-and-says-why.browser.cjs` loads a queue row so the tag card has
+a video, adds a tag with the store working (it lands, the box clears, "Tagged: guitar" is said), then adds one with
+`vp-tags.v1` refusing: the tag stays in the box, the card says the refusal, and nothing claims the tag was added. Red on
+the base at "the refused tag stays in the box" with an empty box and no message; green with the branch; the branch mutated
+to keep the box but say nothing goes red at "the card says why at its own line", so the two halves of the guard fail
+separately. Bundle restored byte-identically (sha256
+5f0859190aeaf9b6a9b93e57bcaa29e86a3a75e457df0d44ab9fa030bf774566). No new sentences.
+
+## Round 10068 - a refused photo note does not erase the one already saved
+
+The photo note writer, asked the save-path seam's three questions with `vp-vphotos.v1` refusing every write. Heard it: yes
+- "Could not save the photo note - this device is out of storage." Kept it: no, and worse than no. The refused capture was
+deleted from memory, and a video that already had a photo note went back to "Add a photo note" while the store still held
+the earlier photo: the card claimed a deletion that had not happened, and the earlier photo note looked gone until a reload.
+Claimed success: no.
+
+Fixed in the shape round 9815 gave the note box: the entry the store holds goes back into memory when the write is
+refused, so the card keeps showing the photo that is really saved, and the refusal is still said in its own sentence. A
+save that lands is unchanged - "Photo note saved.", and the row offers to replace it.
+
+Test: `tests/round10068-a-refused-photo-does-not-erase-the-one-saved.browser.cjs` loads a queue row so the photo card has
+a video, gives the card's own file input an id, and picks a one-pixel PNG twice: the first saves (the row offers to
+replace, the store holds a jpeg), the second is refused (the sentence is said, the row still offers to replace, and it never
+reads "Add a photo note"). Red on the base at the second half; green with the restore; the restore mutated back to deleting
+goes red at the same assertion. Bundle restored byte-identically (sha256
+35b07b7b4db2220ecff4e2e4027a9809e5dd4113b77ff00d189c01bcefda2d11). No new sentences.
+
+The voice note writer has the same shape - line 49995 deletes the entry when the store refuses - and cannot be driven here:
+recording needs a microphone, and the harness launches Chrome without the fake-media flags. That is a harness change
+(`--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`), not a lane decision, and the note says so rather than
+guessing at the behaviour.
+
+## Round 10069 - a refused playlist is not listed as saved
+
+Two writers measured with their stores refusing every write. The library writer came out clean: a refused favourite is
+neither stored nor shown as saved, and it says "Could not save. Device storage may be full." The playlist writer did not -
+Save as playlist on the favourites card pushed the new playlist into the card, painted it, and returned on the refusal
+without a word, so the person saw a playlist that exists only in this tab, listed beside the ones the device really holds.
+
+The card takes the refused playlist back out of its list, repaints, and says the refusal in the app's own sentence. A save
+that lands is unchanged: "Saved as playlist: ..." with its Undo.
+
+Test: `tests/round10069-a-refused-playlist-is-not-listed.browser.cjs` runs the chip twice from a seeded favourites list: once
+with a healthy store (the playlist is stored and announced) and once from an empty playlists store with `vp-playlists.v1`
+refusing (nothing stored, the refusal said, no "Saved as playlist", and the card listing no playlist). Red on the base at
+the last assertion; green with the rollback; the rollback mutated to keep the entry goes red at the same assertion. Bundle
+restored byte-identically (sha256 671f7786a2cd1882f357fdb146f0aced3b2a696edbf831fd66f8758fc4070ac0).
+
+Method note for the next round in this seam: the first version of this test passed on the base because its control step had
+already stored a playlist named "Favourites", so the card's list held the name for a reason that had nothing to do with the
+refused save. Each phase now starts from its own seeded store, and the assertion names the playlist the refused save would
+have created.
+
+## Round 10070 - the save path so far: eight writers, three fixed, five clean
+
+A count round for the save-path seam, after the three fixes (10067 tags, 10068 photo notes, 10069 playlists). Every writer
+below was measured with its own store refusing every write, not read off the code.
+
+| writer | hears it? | keeps the text? | claims success? |
+| --- | --- | --- | --- |
+| notes | yes, its own status line | yes | no |
+| lyrics | yes, its own status line | yes | no |
+| moments | yes, the app-wide sentence | nothing added | no |
+| tags | no at first (10067) - fixed: its own line now | no at first (10067) - fixed: the tag stays in the box | no |
+| photo notes | yes, its own sentence | the new pick was lost and the saved photo looked gone (10068) - fixed: the saved photo stays | no |
+| playlists | nothing at first (10069) - fixed: the refusal is said | the unsaved playlist stayed listed (10069) - fixed: taken back out | no |
+| library store (a favourite) | yes - "Could not save. Device storage may be full." | yes, the store keeps what it held and the star does not flip | no |
+| recall cards | yes - "Not saved. Your text is still here." | yes, both boxes keep the text | no |
+
+So eight writers measured: three failed a question and are fixed, five were already right. The two questions that failed
+most often are the two the seam was built on - hearing it at the writer's own place rather than only in the app-wide
+sentence, and keeping the person's text when the device refuses.
+
+Still unmeasured, and why: voice notes needs a microphone and the harness launches Chrome without the fake-media flags (the
+desk has been told); practice loops need a real A-B range, which needs playback, which a blocked YouTube frame does not
+give. Everything else in this lane's writes is in the table.
+
+## Round 10071 - practice loops and the scratch pad, measured
+
+Two more writers from the save-path seam, driven rather than read.
+
+The scratch pad (`#scratchBox` -> `vp-scratch.v1`) is clean on all three questions. With the store refusing, the text stays
+in the box, the store keeps what it held, and the app says "Could not save: browser storage is full or blocked. Your latest
+changes may be lost - export a backup." With the store healthy the text is written. Nothing claims a save that did not
+happen.
+
+Practice loops are a different answer: there is nothing to measure, because setting a loop does not write a loop store at
+all. With a real file loaded through the harness's fake-media path, Set A at 0:00.5 and Set B at 0:01.6, the panel says "A
+0:00.5 / B 0:01.6 · 1.1s · Loop active" - and the only keys that change are `vp-ctl-use.v1` (a chip-use counter) and
+`vp-lp-pos.v1` (empty). No key holding the loop is written, healthy device or refusing device, so the loop lives in memory
+and is gone on reload with nothing said. Round 7459's comment says the practice loop is remembered per device file under
+`vp-lploops.v1`; that store is written by the backup export and the restore import, and I did not find the trigger that
+writes it from the player. Said plainly rather than guessed: either the memory has a trigger I did not drive, or the
+comment describes something the player does not do. The next round in this seam should find which, and if it is the
+second, that is a false claim to fix rather than a save path to measure.
+
+## Round 10072 - the local loop's memory: settled from evidence, and the comment corrected
+
+Round 10071 left a question open rather than guessing: setting A and B in the local player wrote no loop store, while a
+comment from round 7459 said the loop is remembered per device file under `vp-lploops.v1`. Settled now, from evidence.
+
+What the code says: `vp-lploops.v1` appears in exactly four places - the backup export, the backup import, the storage
+card's name table, and that comment. No writer. The storage card's name table only names keys that exist, and this one never
+does, so the card never shows it either. What the measurement says: with a real file loaded, Set A at 0:00.5 and Set B at
+0:01.6 leaves the panel reading "A 0:00.5 / B 0:01.6 · 1.1s · Loop active", and the only keys that change are
+`vp-ctl-use.v1` (a chip-use counter) and `vp-lp-pos.v1` (empty).
+
+So nothing on screen promises the loop is remembered, and the only false claim is the comment. It is corrected here rather
+than implemented: the comment now states what the code does - the loop lives in memory and is gone on reload - and says
+why the export and import stay (a backup from a build that did write the store still restores).
+
+Said plainly: this round changes a comment, not behaviour, so there is no test that can go red for it. The evidence is the
+four-place grep and the two measured runs, both in this note.
+
+## Round 10073 - the voice note writer, measured at last: clean on all three questions
+
+The one writer the seam could not reach, because recording needs a microphone and the harness launched Chrome without one.
+The harness now opts into a fake device (`VP_TEST_MEDIA=fake`), and the test asks for it in its header with the reason: with
+the flags always on, a page that has a microphone behaves differently (round 9573 measured a test going from passing to
+failing on the same tree).
+
+What the writer does, with `vp-vnotes.v1` refusing every write, in both cases that matter:
+
+- A memo already saved, and a replacement refused: the refusal is said ("Could not save the voice note - this device is out
+  of storage."), nothing says "Voice note saved", and the card still offers to play the memo that is really in the store -
+  because `vnSave()` puts the store's copy back, so the `delete vnotes[vid]` on the failure path does not leave the card
+  claiming the memo is gone. That is the shape round 10068 had to add for photo notes; the voice note writer already had it.
+- No memo saved, and a recording refused: the refusal is said, nothing claims a save, and the card offers to record again.
+
+The one thing this writer cannot keep is the recording itself: a blob held in memory would be a memo the card shows and the
+store does not hold. Losing a recording is the worst loss in this lane, but nothing false is shown about it, and the fix for
+the loss is free space, not a claim.
+
+Test: `tests/round10073-a-refused-voice-note-keeps-the-one-saved.browser.cjs` drives the real record button twice (start,
+wait, stop-and-save) in both cases above. It passes on the base because the promise holds - this is a pin, not a fix. With
+the refusal sentence removed from the failure path it goes red at "the refusal is said", which is the proof that the guard
+can fail; the bundle was restored byte-identically (sha256
+d3ad1aea0f7a89c8530f70523d8caf91854587b747f333d17b7d89bab1472ac1).
+
+## The save-path seam, closed - ten writers, three fixed, seven clean
+
+The seam asked three questions of every writer in this lane: does the person hear it when the device refuses, is their text
+kept, and does the app avoid claiming a save that did not happen. Every writer below was measured with its own store
+refusing every write, not read off the code.
+
+Fixed in this seam: tags (10067 - nothing at the card's own line and the typed tag cleared), photo notes (10068 - the
+refused capture was deleted and the photo already saved looked gone), playlists (10069 - the unsaved playlist stayed listed
+with no word).
+
+Clean, measured: notes and lyrics (their own status line, text kept), moments (the app-wide sentence, nothing added), the
+library store (a refused favourite does not flip the star, "Could not save. Device storage may be full."), recall cards
+("Not saved. Your text is still here.", both boxes kept), the scratch pad (text kept, the app-wide sentence), and voice
+notes (10073 - the refusal is said and the memo already saved stays, because vnSave puts the store's copy back).
+
+Two things this seam taught that outlive it. A writer that only ever speaks through the app-wide sentence is the one that
+fails, because the person is looking at the card, not the toast. And a refused write that deletes the entry leaves the card
+claiming a deletion that did not happen - the same shape round 9815 fixed on the note box, met again on photo notes and
+playlists.
+
+Not measurable here, said rather than implied: the practice loop's per-file memory, because setting A and B writes no store
+at all (10072 settled that and corrected the comment), and anything that needs a real network rather than the harness's
+local file.
+
+## New seam: undo - every Undo puts back what it took, and says so
+
+The same stores, one step later. The bundle carries 225 `toastUndo(` call sites, and each one promises the same thing: the
+thing you just removed comes back if you tap Undo. The questions for each are the ones the save-path seam asked, turned
+around: does the Undo write what it claims to restore (and what happens when that write is refused), does it restore the
+same rows in the same order, and does it say when it could not. Two rounds of this lane already live here - 9911's ordered
+undo and 9912's row undo - so the shape is partly known and the count is not.
+
+Shape first, as before: round 10075 counts this lane's undo paths per store - notes, moments, tags, photo notes, voice notes,
+playlists, loops - and says for each whether the undo reads its own write. The rounds after take one group each.
+
+## Round 10075 - the copy side of the lane, measured: four paths, all four carry the card and all four say a refusal
+
+First round of the copy/export seam, shape and measurement only. Four clipboard paths in this lane, driven on a video with a
+note, saved lyrics and two moments, with a healthy clipboard and then with one that refuses:
+
+| path | what it copies | refused clipboard |
+| --- | --- | --- |
+| Copy note (`#noteCopyBtn`) | the note text alone | "Could not copy. Try again." |
+| Copy all notes (`#notesCopyAllBtn`) | every video with a note, as title, link and note, separated by a line of dashes - both notes, in the store's order | "Could not copy. Try again." |
+| Copy lyrics (`#lyricsCopyBtn`) | the saved lines, line by line | "Could not copy. Try again." |
+| Copy moments (`#markCopyBtn`) | `0:05 intro` / `0:30 chorus` - time order, which is the order the card lists them in | "Could not copy. Try again." |
+
+So the copy side is clean on the questions this seam asks: the text carries what the card shows, in the order the card shows
+it, and a refusal is said in the app's own sentence. Nothing renamed is lost: the moments copy carries the names the person
+gave them, and the notes copy carries the note text as typed.
+
+Method lesson, recorded because it cost a false finding: the shared copy helper settles within 1.5 s (clipboard first, then
+a select-and-copy fallback). A probe that reads the toast 700 ms after the click sees nothing on the slow path and reads
+that as a silent failure - the first run of this round reported "Copy all notes says nothing" for exactly that reason, and
+the same button with a 2.5 s wait says the sentence. A copy probe waits at least the helper's own ceiling.
+
+Not measured yet, named: the text-file exports in this lane (`#noteTxtBtn`, `#markTxtBtn`) and the library-style lists beside
+them. They are the next round in this seam, with the same questions plus one of their own - a file is read later, so it has
+to say what it left out, which is what rounds 10060 and 10061 taught on the stats side.
+
+## Round 10076 - the notes file and the moments file carry every row, in the card's order
+
+The copy/export seam's own question, asked of the two text-file exports in this lane: a file is read later, so it has to say
+what it left out. Measured with forty-five notes and two moments.
+
+The notes file carries all forty-five - title, link and the note, separated by a line of dashes - with nothing cut and no
+cap to declare. The moments file carries the current video's moments in time order ("0:05 intro", then "0:30 chorus"), the
+same order the card lists them in, with the names the person gave them.
+
+So both exports are clean on the questions this seam asks, and there is no silent cut to fix. The test pins that: forty-five
+notes in the store, and the file must hold forty-five rows and the last one.
+
+Two method notes, both from this round's own mistakes. The first mutation was aimed at the wrong builder: `#notesCopyAllBtn`
+and `#noteTxtBtn` each build the same text from the same store, so cutting the copy path left the file test green - the
+mutation has to be aimed at the builder the test actually drives. With it aimed at the file builder (`ids.slice(0, 40)` in
+the `dl(...)` call) the test goes red at "the notes file carries the first and the last note", which is the proof the pin
+can fail. The bundle was restored byte-identically (sha256
+e6d7fa863653f7ce33554b8aaf0056cbc1a248182fcb97f8489f81b9289433c4).
+
+## Round 10077 - the moments file with nothing to write, and with its store broken mid-session
+
+Two questions left open at the end of the export round, both about the moments file (`#markTxtBtn`), both measured on their
+own seeded store.
+
+With no moments at all - a video loaded, the moments store empty - the file is not written. The app says "No moments saved
+yet." in its own words, so nobody is handed an empty file that looks like a backup of nothing. That is the empty-state
+answer this lane has asked of every card, and the file keeps it.
+
+With the store broken by another tab while the page is open, the file is still written and it carries the two moments the
+card is showing ("0:05 intro", "0:30 chorus"). The card and the file agree, which is the whole point: the rows in this tab
+are the person's rows, and a file that went silent because another window wrote garbage would be the export lying about the
+list in front of them. The moments store already keeps the damaged bytes and says so on the next write (round 9402), and the
+boot scan announces a store that was already broken at load (round 9388), so the damage is not silent in either case.
+
+Both behaviours are pinned by a test with two phases, each phase starting from its own seeded store: the empty phase on the
+page the harness boots, the damage phase on a second page so it cannot inherit the first phase's memory.
+
+Two mutations, each aimed at the code the test drives, each going red at its own assertion. Removing the empty-list return
+in the file's own handler makes the empty phase red: "with no moments the file is not written at all" reads a written file
+containing one newline. Making the storage handler's damaged read hand back an empty map makes the damage phase red: "the
+moments file is still written when the store is broken mid-session" reads no file at all. The bundle this round measured, `app-1.e201cc9aae.js`, was restored
+byte-identically after each mutation (sha256 e6d7fa863653f7ce33554b8aaf0056cbc1a248182fcb97f8489f81b9289433c4); main has relinked
+its bundle since, so that hash names the tree this was measured on, not the file on main today.
+
+With that, the copy/export seam in this lane has no false sentence left to fix: four clipboard paths (10075), two text-file
+exports carrying every row (10076), and the two questions above. Nothing here was fixed, which is the honest result of
+measuring a seam that was already telling the truth - what the rounds bought is the proof, not a patch.
+
+## The copy/export seam, closed - four clipboard paths and two text-file exports, all measured, nothing false to fix
+
+The seam asked whether the text a person copies or saves carries what the card shows, in the card's order, including the
+parts they renamed, and what it says when the copy is refused or the file has nothing to write. Every path was driven, not
+read off the code: four clipboard paths (10075), the notes file and the moments file carrying every row (10076), the moments
+file with no moments at all and with its store broken mid-session (10077).
+
+All six are clean. The copy carries the note, every note, the lyrics and the moments with the names the person gave them; a
+refused clipboard says "Could not copy. Try again."; the files carry every row in the card's order; an empty list writes no
+file and says so in the app's own words; and a store broken by another tab mid-session leaves the file carrying the rows the
+card is showing, so the card and the file agree. Nothing in this seam needed a fix, which is the honest result of measuring
+a surface that was already telling the truth - what these rounds bought is the proof, not a patch.
+
+## Round 10078 - every writer in this lane keeps its value across a reload
+
+The other end of the inventory from round 10070. That round asked whether a writer hears a refusal; this one asks whether
+what it wrote is still there when the page comes back, because a value that lives only in memory looks exactly like a save
+until the reload.
+
+Eight writers, each driven through its own control, then one reload, then read back from the card, the count and the file:
+
+| writer | what it was given | after the reload |
+| --- | --- | --- |
+| notes | `reload note` in the note box | the box holds it, and the notes file carries it |
+| lyrics | `reload lyric line` | the box holds it |
+| tags | `reloadtag` | the tag is on the card |
+| moments | `1:23 Chorus` through the bulk box | the card lists `1:23 · Chorus`, and the moments file carries it |
+| favourite | the favourite button on the loaded video | the favourite list holds the video |
+| playlists | a playlist named `Study` | the playlist list holds it |
+| photo notes | a picked picture | the row offers to replace the saved photo |
+| recall cards | a front and a back | the list holds the card and the count says one card |
+
+All eight survive. No writer in this lane loses a value across a reload, so there is nothing to fix here either - the
+evidence is the test, not a patch.
+
+The test can fail, and each half of it can fail for its own reason. Making the notes save write to another key turns the
+notes assertion red with an empty box after the reload. Making the moments load skip the store turns the moments assertion
+red with "No moments saved for this video yet." after the reload - and that mutation is the one that matters here, because
+the moment is on the card before the reload either way: only a read-back after the reload can tell a save from a value that
+never left memory. The bundle `app-1.8e9775192c.js` was restored byte-identically after each mutation (sha256
+bf456fa76376236842288becc9a7cde6de4469e2e0a5d19278500f2b117a3902).
+
+## The save-path seam, closed - nine writers, each measured for both halves: a refusal and a reload
+
+The seam asked two questions of every writer in this lane. When the device refuses, does the person hear it at the card they
+are looking at, and is their text kept? And when the page comes back, is the value still there - in the card, the count and
+the file - or did it only ever live in memory?
+
+Nine writers, each driven through its own control, each measured on both halves rather than read off the code: notes, lyrics,
+moments, tags, photo notes, playlists, the library store (a favourite), recall cards, and voice notes.
+
+Refusals (10067-10073): three failed the first half and are fixed - tags said nothing at the card's own line and cleared the
+typed tag (10067), a refused photo note deleted the entry and made the saved photo look gone (10068), a refused playlist
+stayed listed with no word (10069). The other six were already right: they speak at their own line or in the app's own
+sentence, and they keep what the person typed.
+
+Survival (10078, 10152): all nine keep their value across a reload. Eight were driven in one round (10078); voice notes were
+the ninth and needed the harness's fake microphone to be drivable at all (10079). The reload is what makes this half a
+measurement rather than a reading of the code: the moment is on the card before the reload either way, so only a read-back
+after a reload separates a save from a value that never left memory.
+
+## Round 10152 - a voice note survives a reload
+
+The one writer round 10078 left out, and the one that loses the most when a value never reaches the store: a spoken memo
+cannot be recorded again from memory, and the card would offer to record a memo it says is saved.
+
+Measured with the fake microphone: record, wait past a second, stop and save ("Voice note saved (2 sec)."), the row offers
+to play it, the store holds it. Then the page is reloaded, the video is opened again, and the row offers to play the memo with
+its length, with the store still holding it. Nothing lost.
+
+Measured on the way, and named rather than fixed: on a reloaded page the row paints "Record a voice note" with the play
+button hidden for about two seconds after the video opens, then repaints with the memo. Read three times on the same tree:
+hidden at 1.3 s after the open, shown with "(2s)" at 3.3 s, and still shown on a second open. So the memo is in the store and
+on the card, and the first paint is the part that is late - a person who opens a video straight after a reload sees the row
+offer to record over a memo they already have, for as long as that repaint takes. The test waits for the repaint rather than
+sleeping past it, so the day the paint gets early the wait returns immediately instead of the test hiding it.
+
+The guard can fail, and the mutation says which reader matters. Aimed at the voice-notes library reader (the one the
+"What's new" style library card uses) the test stayed green, because the row under the player reads the store through its
+own load, not through that library - the same wrong-reader mistake as round 10076. Aimed at the row's own load
+(`vnotes` read from `vp-vnotes.v1`) it goes red at "the reloaded row carries the memo its length", which also shows why the
+length is in the assertion: the row's hidden buttons carry their labels in `textContent` either way, so "Play the voice note"
+alone would pass on an empty store.
+
+Two rules from this round, stated plainly because both cost a false green tonight. Aim the mutation at the reader the test
+drives, not at the reader with the same job - a store can be read by two readers, and mutating the one the test does not
+touch proves nothing. And the assertion has to include the thing that cannot be there unless the value survived: a hidden
+button carries its label in `textContent` whether or not the store holds a memo, so the label alone passes on an empty store,
+and the length is what makes the sentence mean something. The bundle `app-1.1af3620ce3.js` was restored byte-identically (sha256
+d900cfa049a2821e88297f5dbd1538268f5b05bb1ae7b3ea4ee563ea4a469fe4); the mutation makes the row never read the store, and the
+test then times out waiting for a play button that never appears.
+
+## Round 10401 - the video-open path paints the voice-note row
+
+Round 10152 measured the memo surviving a reload and named the late paint. This round answers what the late paint costs and
+moves it.
+
+What it costs, measured first because the answer decides the fix: tapping Record inside those two seconds does not touch the
+memo. The store is byte-identical while the recording runs (23799 bytes before the tap, 23799 during), and only when the new
+recording is stopped and saved does it hold the new memo (29823 bytes). So the mispainted row costs a recording - the person
+records a second memo believing there is none, and the save replaces the first, which is what the card's own line already
+says - but it never deletes one by itself. That is why the fix is a paint and not a guard around the save.
+
+The cause, read off the code: the row is painted when it is built, at which point no video is open, and the only other paint
+that fires on its own is a 2500 ms interval. The open path (`curId = id`, then `renderMarks`, `renderNotes`, `renderLyrics`)
+never painted this row, so a reloaded page showed "Record a voice note" until the interval caught up. The open path paints the
+row now, through the hook the row's own module exposes (`window.__vpVnotePaint294`), and the interval stays as the net it was.
+Fixing the interval would have hidden the same defect behind a shorter wait.
+
+This round lands the fix with a source-shape guard, and the browser guard follows as its own round. That is a decision about
+the tool, not about the fix: a bundle landing has to fit the landing tool's per-call ceiling, and a round that carries the
+slow guard loses the lock race and the fix never lands. So this guard holds the shape the fix gives the source - the open path
+calls the hook, the module exposes it, the interval is still there - and it fails without the call (measured: red in under a
+second without it, green with it). The guard that measures what a person sees is written and measured already: the play
+button readable 600 ms after an open, shorter than the interval, so only the open path can have painted it; red on the base
+bundle, green with the call. It lands next.
+
+## Round 10402 - the browser guard for the open paint, and the pair is whole
+
+Round 10401 landed the fix with a source-shape guard and named this guard as the one that follows. It measures what a person
+sees rather than what the source says: a memo is recorded, the page is reloaded, the video is opened, and the play button is
+read 600 ms later - shorter than the 2500 ms interval, so only the open path can have painted the row. With the open-path
+call it reads "▶ Play the voice note (2s)"; without it, a hidden button and no memo on the row.
+
+The guard is a regression witness now that the fix is on main, so its red is shown the same way the fix's was: by removing the
+open-path call from the bundle and watching it fail at "the play button is shown as soon as the video opens, not 2.5 s later",
+then restoring the bundle byte-identically (app-1.9fe67f4555.js, sha256
+d6441276b9ecfa0a11f924d7c6f1593ec70ab3763c53f60166c81d01b0173c8b). That is the mutation this guard exists to keep failing.
+
+The first version of this guard passed with the call removed, which is the round's own lesson. A 600 ms read is shorter than
+the 2500 ms interval on average, not always: the interval's phase is set at script init and the open lands wherever it lands,
+so once the net happened to fire inside the window and painted the row itself. A guard whose red depends on where a timer is
+in its cycle proves nothing on the runs where it is green. The page now silences that one interval for the test, so the read
+measures the open paint alone - and with the call removed the guard fails every time, not most of the time.
+
+With this landed the pair is whole: the source shape says where the paint is called from, and this says what the row reads on
+a page that has just come back.
+
+## Round 10403 - the video-open path paints the photo-note row
+
+The photo-note row is the same shape the voice-note row was in 10401: it is painted when it is built, and the only other
+paint that fires on its own is a 1500 ms interval guarded by `curId !== lastPaintId`. So it lags the video the person just
+opened.
+
+Measured first, with a photo note on one video and none on the next: open the video that has one, then open the one that has
+none, and the row still says "Replace the photo note" with the view and delete buttons showing, and only after the interval
+does it read "Add a photo note". Nothing is lost by it - a tap inside the window acts on the video that is open, and the
+other video's photo stays in the store, measured by tapping Delete inside the window and finding the first video's entry
+untouched - but the row tells the person the wrong thing about the video in front of them, which is the defect the seam has
+been chasing all night.
+
+The fix is the one that worked on the voice row: the row exposes its paint (`window.__vpPhotoPaint298`) and the open path
+calls it, with the 1500 ms interval left in place as the net. One call site, added beside the voice-note call.
+
+This round lands the fix with a source-shape guard, and the browser guard follows as its own round, the same split as
+10401/10402 and for the same reason: a bundle landing has to fit the landing tool's per-call ceiling. The source guard holds
+the shape - the row exposes the paint, the open path calls it, the interval is still there - and it is red without the call,
+green with it. The browser guard, which reads the row inside the window with the interval silenced so its red cannot depend on
+where the timer is in its cycle, comes next.
+
+## Round 10404 - the browser guard for the photo-note row, and the pair is whole
+
+The browser half of 10403. A video that has a photo note is opened on a page that has just loaded, and the row is read inside
+the window: it says "Replace the photo note" with the view button showing. On the base bundle, with the net silenced, the same
+read says "Add a photo note" about a video that has one, because nothing painted the row for the video at all.
+
+The 1500 ms net is silenced for this page so the read measures the open paint alone. That is round 10402's lesson applied
+before it could bite again: without silencing, the guard's red depends on where the interval is in its cycle when the video
+opens, and a guard that passes with the fix removed proves nothing on the runs where it is green.
+
+One open, not a switch, and that is measured rather than assumed. The first version of this guard opened one video, then
+clicked a second queue row and expected the row to change. It failed on a tree that has the fix, and the reason was not the
+fix: a second queue-row click does not open the second video here - the note box still holds the first video's note after the
+click, measured - because switching needs a real playback that a blocked YouTube frame does not give. So the guard reads the
+paint the open itself causes, which is the same defect and does not depend on a switch this harness cannot make.
+
+With this landed the pair is whole for the photo-note row: the source shape says where the paint is called from, and this says
+what the row reads when a video opens on a page that has just come back.
+
+## Round 10405 - the tags card and the voice-note library card do not lag the video, because neither is about the video
+
+The two surfaces the lane had left in the same family as the voice-note and photo-note rows, measured rather than assumed.
+Both were checked for the defect those rows had - a card painted at build time, repainted only by an interval, so it describes
+the previous video for a moment after an open - and neither has it, for the same reason: neither card is about the video in
+front of the person.
+
+The tags card is organised by tag, not by video. Its chips are every tag with a count, its list is the videos that carry the
+selected tag, and the video it is adding a tag to comes from its own `Video to tag` select, which lists the queue. Measured on
+a page with two videos and one tag on each: the select reads the first queue video before anything is opened and does not move
+when a video opens, and the list stays empty until a tag is chosen - there is no per-video state here to lag. The card's
+question is "what else carries this word", which is the same on any video.
+
+The voice-note library card lists every video that has a memo on this device, newest first, and is painted when the page loads
+and again after any save, replace or delete (`window.__vpVnoteLibPaint380`, called from the save path). Its content does not
+depend on which video is open, so an open cannot leave it describing the wrong one.
+
+So the family is closed at four surfaces: two rows that were about the open video and lagged it (voice notes, 10401/10402;
+photo notes, 10403/10404), and two cards that are about the whole device and cannot (tags, voice-note library, measured here).
+
+## Round 10406 - a video removed from the library while it is open: every card keeps naming it, and none says anything false
+
+The last seam in the family, and the one that looked most likely to produce a lie: every card in this lane keys on a video id,
+and a removal deletes the row that id came from. Measured twice - removed from the queue in this tab, and removed by another
+tab while this one was showing it.
+
+| surface | removed in this tab | removed by another tab |
+| --- | --- | --- |
+| note box | keeps the note (`note one`) | keeps the note (`note one`) |
+| lyrics box | keeps the lyrics (`lyric one`) | not measured |
+| moments card | keeps the moment (`▶ 0:05 · intro`) | keeps the moment |
+| photo row | keeps `Replace the photo note` and the view button | not measured |
+| voice note row | keeps the play button, not hidden | not measured |
+| player info title | still `vid one` | still `vid one` |
+| tags card chips | not measured | still `alpha (1)` |
+| queue list | drops the row | drops the row |
+
+Nothing goes blank and nothing says anything false, and that is the right answer rather than a lucky one: the video is still
+open, so its note, its lyrics, its moments, its photo, its memo and its name are still its own. What the removal changes is the
+library, and the library is what changes - the queue row goes, in both cases, and in the cross-tab case the page follows the
+other tab's removal on its own.
+
+So the whole family closes with no fix: two rows that lagged the open video and were fixed (voice notes 10401/10402, photo
+notes 10403/10404), two cards that are about the whole device and cannot lag it (tags, voice-note library, 10405), and the
+removed-while-open case, where keeping the cards is the true answer (measured here).
+
+## Round 10407 - find-in-notes reads the store on every query, it does not hold a copy
+
+The multi-reader seam: `vp-notes.v1` is read by three surfaces - the notes box, find-in-notes, and the import/restore path -
+and every round so far drove one of them at a time. This round drives two of them at once.
+
+Measured with two notes and a search on screen. Query "note" finds both. A write through the notes box then changes the
+visible result line itself, from "alpha note" to "alpha note changed", with no new query - so the finder is not showing a list
+it built once. A query for the new word finds only that note ("Showing 1 of 1"), and deleting the note through the box leaves
+the search saying "No notes match." while the store drops the entry. Three readings, all taken after the write and the delete,
+not from the box's own value.
+
+The guard holds that, and the mutation is the defect it is meant to catch: caching the notes map on the finder's first query
+turns it red at "the visible result follows the write, without a new query", reading "▶ vid one - alpha note" after the store
+had already moved to "alpha note changed". That is exactly the copy a search index built once would be.
+
+The third reader is not measured here, and the note says so rather than implying it was. The import path takes a backup file
+(`#libImportFile`), and a backup I constructed from the app's own format (`{"app":"hd-video-player","version":2,...}`, taken
+from the app's own Copy backup) was not accepted by the importer - the message line stayed empty and nothing changed - so the
+import/undo half needs a round that starts from a backup the app itself wrote and modified, rather than a hand-built one. What
+is already known about it from another lane's work: the import undo records both sides of the change (round 9915) so it can
+keep what was saved after the import. Whether that holds for notes specifically is the next round's question.
+
+## Round 10408 - the import undo keeps a note saved after the import, and the import closes the video rather than losing it
+
+The third reader of `vp-notes.v1`, and the promise its chip makes: "Put back what the last import changed and keep what was
+saved since" (round 9915). Measured with a backup the app wrote itself - the round before this one learned that a hand-built
+backup is refused, so the file comes from Copy backup - and with a note the store had lost, so the import has something to
+restore.
+
+Delete the note (store `{}`), import the backup: the store holds `alpha note` again and the Library card says "Notes restored",
+with the undo chip offered. Type a new note for the same video: the store holds `newer note`. Press the chip: the import's
+note goes, `newer note` stays, and the card says "Import undone, but what was saved after it was kept." That is the promise
+kept, measured through the store rather than the screen at every step.
+
+The guard holds it, and the mutation is the defect it is meant to catch: restoring the snapshot whole - the pre-9915 behaviour,
+where the record held the device before the import and nothing else - turns it red at "the note saved after the import is kept
+by the undo", with the store reading `{}`: every note gone, including the one typed after the import. Bundle restored
+byte-identically.
+
+One behaviour recorded because it looks like a loss and is not: an import closes the open video, so the notes box is empty and
+disabled afterwards. Measured directly - the box is `disabled` and the store still holds the note - which is the app's "load a
+video first" state, not a lost note. It is worth knowing because the empty box is the first thing a person sees after an
+import, and the honest reading of it is that the player closed, not that the note went.
+
+## Round 10409 - the lyrics finder's count follows the lyrics, not only the query
+
+The same reader question as round 10407, on `vp-lyrics.v1`. The lyrics finder reads the box, and the box is what the person
+edits - but its message was only ever written when the query changed.
+
+Measured: search "chorus" in a two-line lyric and the card says "1 of 1 matches". Edit the lyrics so the word is gone, and the
+card still says "1 of 1 matches" about a text with no match in it, until the person types in the query box again. The count
+line beside the box (`32 / 4000`) does follow the edit, so the card contradicts itself for as long as the stale sentence stands.
+
+The fix is the smallest one that makes the sentence true: the box recounts on its own edits while a query is standing, and
+writes the same sentence the finder already uses - "1 of n matches", or "No match in these lyrics." - without moving the caret
+or the selection, which a full re-run would do (it focuses the box and selects the hit).
+
+Red first: on the base bundle the guard fails at "the card stops claiming a match once the lyrics no longer hold the word",
+reading "1 of 1 matches" after the edit that removed the word. With the recount it reads "No match in these lyrics.", and a
+second edit that puts the word back twice brings the count back to "1 of 2 matches" with no new query. The bundle this round
+measured was restored byte-identically after the red run.
+
+The caret is guarded too, because the obvious version of this fix is worse than the defect: calling the finder's own `run()`
+from the box would recount and also focus the box and select the hit, moving the person's caret while they type. The guard
+reads the caret and the focus BEFORE the edit event is dispatched - read after it, the handler has already moved them and the
+comparison proves nothing, which is how the first version of this guard passed on the mutation. With that corrected, the
+mutation (re-running the finder instead of recounting) is red at "the recount leaves the caret and the focus where the person
+had them", with the caret moved from (2,7) to (6,10).
+
+## Round 10411 - the moment count has a singular, in all three languages
+
+Found while measuring the moments store's four readers (10410): at one moment the count read "1 moments across 1 video". The
+sentence is a moment count plus "moments across" plus a video count, and only the video count had a singular pair in the
+translation table - so the app that takes that care everywhere else ("1 video" / "{n} videos", "1 card" / "{n} cards") said
+"1 moments" on this card.
+
+The fix adds the missing row and uses it: `"1 moment across": ["1 पल,", "1 ક્ષણ,"]`, beside the existing `"moments across"`,
+and the sentence reads the singular when the count is one. The words are the app's own rather than new ones - Hindi and
+Gujarati keep the noun as it is after a numeral, so the singular row is the same word the moment buttons already say ("पल" in
+the moment buttons, "ક્ષણ" in Save this moment), and the trailing comma matches the plural row it sits beside.
+
+Red first, and the guard reads all four cases so neither half can rot: on the base bundle, one moment on one video reads
+"🔖 1 moments across 1 video" and the guard fails there; with the fix it reads "🔖 1 moment across 1 video", two moments on two
+videos still read "🔖 2 moments across 2 videos", and the same sentence in Hindi and in Gujarati carries the digit and the
+language's own word for a moment. The bundle was restored byte-identically after the red run.
+
+## Round 10413 - a restore the device refuses does not print a count of rows it did not keep
+
+Four blocks in the backup import add rows and then say how many came back - moments ("Moments restored: N"), notes ("Notes
+restored: N"), lyrics ("Lyrics restored: N") and lyrics sync ("Lyrics sync restored: N") - and each printed its count whether
+or not the save took. The channels lane closed five blocks of this shape; these are the four in this lane, and one lane taking
+all four is the right split because they are one shape in one function.
+
+The worst of the four could not have been right at any time, refused or not: the lyrics sync block's save, `lyrSyncSave`,
+returned no value at all, so a refused write was indistinguishable from a stored one even in principle. That block's sentence
+was not occasionally false, it was unfalsifiable by the code that wrote it.
+
+Measured with all four stores refusing every write: the import answered "Imported 0 queued, 0 favourites and 0 playlists.
+Moments restored: 1. Notes restored: 1. 2 more kinds of saved data restored." over four stores that still held nothing. Every
+one of those sentences was false, and one of them had no way of knowing.
+
+The fix is the channels lane's shape: the block keeps its save's answer, and a refused write puts the map back the way it was
+before the block ran and leaves the count at zero, so the line is never printed. `lyrSyncSave` now answers true or false like
+the other three, with the app's own storage warning on the refusal. Nothing new is said to the person: the warning the save
+already raises is the only thing they hear.
+
+Red first: on the base bundle the guard fails at the first sentence, reading "Moments restored: 1. Notes restored: 1. 2 more
+kinds of saved data restored." over the refused stores; with the fix none of the four lines appears, the four stores still hold
+nothing, and the storage warning is said instead. The bundle was restored byte-identically after the red run.
+
+The count, the way the finders were counted: four blocks in this lane printed a count without asking the store, and all four
+are closed here. The two lyrics blocks shared one save that could not answer, which is why the fix touches the save as well as
+the four call sites.
+
+## Round 10412 - the moments finder stops listing a moment that was cleared
+
+The same defect round 10409 fixed in the lyrics finder, in its sibling: Find in all moments built its results only when the
+query changed, so a write underneath a standing query left the list pointing at moments that no longer exist.
+
+Measured: search "chorus" and the finder says "Showing 1 of 1" with the row "▶ vid one - 0:30 chorus"; press Clear all for that
+video, the store goes to `{}`, and the row and its count stayed exactly as they were. The card beside it said "No moments
+saved for this video yet." at the same moment, so the page contradicted itself in one view - the shape the seam keeps finding.
+
+The fix rebuilds the list whenever the moments list repaints, which is where a delete, a clear and a new moment all arrive, and
+only while a query is standing. `run()` moves no focus and no scroll - it rebuilds the result rows - so re-running it cannot
+interfere with typing, and the guard proves that rather than assuming it: the query box keeps its text, its focus and its caret
+across a rebuild triggered by adding a moment.
+
+Red first: on the base bundle the guard fails at "the finder stops listing the moment that was cleared", reading
+"▶ vid one - 0:30 chorus" after the store had gone to `{}`; with the fix it says "No moments match." and the row is gone. The
+bundle was restored byte-identically after the red run.
+
+## The family, counted
+
+Every surface in this app with a query box and a count or result line, found by grepping the page for its search and find ids
+rather than from memory, and each one driven with a write underneath a standing query:
+
+| surface | the store under it | does the result follow a write? |
+| --- | --- | --- |
+| Find in all notes (`#noteFindIn`) | `vp-notes.v1` | yes - measured at 10407, the result line changes with the write and the delete |
+| The lyrics finder (`#lyrFindQ`) | `vp-lyrics.v1` | no until 10409 - fixed, and the caret is guarded |
+| Find in all moments (`#markFindIn`) | `vp-marks.v1` | no until 10412 - fixed, and the query box is guarded |
+| The library search (`#libSearch`) | `vp-library.v1` | yes - removing the matching video turns "Showing 1 of 2" into "Nothing matches. Try another word." |
+| The recall card search (`#rcSearch261`) | `vp-recall.v1` | yes - deleting the matching card turns the count into "No cards yet." |
+| The FAQ search and the shortcut search | none, both are static text in the page | nothing to go stale |
+
+So the family is five finders over a store and two static searches, and the count is the closure: two of the five were broken
+(lyrics, moments), three were already right (notes, library, recall cards), and both static boxes cannot be wrong about a store
+they do not read.
+
+## Round 10415 - the lyrics box follows another tab, so the next keystroke cannot save an empty box over real lyrics
+
+Found by asking round 10414's question of my own fixes: name every path that writes this store, not just the one I hooked. The
+lyrics store is written by the box, by Clear lyrics, by the LRC import and by another tab, and the finder fix at 10409 hooked
+only the box's own input.
+
+Two defects came out of it. The one this round fixes is the worse one: the storage listener adopts another tab's lyrics into
+memory - its own comment says "a change from another tab is adopted at once" - but the box is never repainted. Measured with a
+video open and an empty box: another tab writes lyrics for that video, the store holds them, and the box stays empty. The next
+keystroke in this tab saves that empty box over them, so the tab that was behind silently wins.
+
+The box now follows the store on a cross-tab change, unless the person is in it - the one case where their own typing is the
+newer truth, and the guard measures both halves: after another tab's write the box shows the words, and with the box focused
+and half-typed, another tab's write leaves the typing alone.
+
+Red first: on the base bundle the guard fails at "this tab box shows them, so the next keystroke cannot save an empty box over
+them", reading an empty string while the store held the other tab's lyrics. The bundle was restored byte-identically.
+
+The second defect is measured and not yet fixed, and it is the same shape one layer out: Clear lyrics empties the box and the
+store without an input event, so the finder from 10409 keeps its "1 of 1 matches" over lyrics that are gone - the fix travelled
+to the box's input and not to the card's other writers. That is the next round.
+
+## Round 10416 - Clear lyrics recounts the finder, so the card stops claiming a match over nothing
+
+Round 10409 made the lyrics finder recount when the box changed, and it hung that recount on the box's input event. The lyrics
+store has four writers, not one. Clear lyrics empties the box and the store and fires no input event, so the finder kept its
+old sentence over lyrics that were gone.
+
+Measured on the tree 10415 landed, with a video open and the lyrics "first line / chorus line": typing `chorus` in the finder
+gives "1 of 1 matches". Pressing Clear lyrics empties the box and `vp-lyrics.v1` no longer holds the line, and the finder still
+reads "1 of 1 matches" - the same shape as round 10414, one layer out: the fix travelled to the box's input and not to the
+card's other writers of the store.
+
+The fix is the one the notes finder has carried since round 224: wrap the save, not the control. `lyricsSave` is wrapped at the
+finder's own block, so every writer recounts - the box, Clear lyrics, the LRC import, and anything added later that saves
+through the same function. The named function is also exposed as `window.__vpLyrFindRecount1009`, so the cross-tab repaint from
+round 10415 can ask for a recount without dispatching a synthetic input event (which would have re-entered the box's own save
+handler and looped).
+
+Red first: on the bundle without this round, the test fails at "the finder stops claiming a match once Clear lyrics has emptied
+them: \"1 of 1 matches\"". With the wrapper it passes, and the other three writers were checked by reading the callers of
+`lyricsSave` rather than by remembering them.
+
+## Round 10417 - another tab's note does not replace the note being typed in this one
+
+Round 10415 asked this of the lyrics box: a store adopted from another tab has to reach the box, and it must not reach it
+while the person is typing there. The notes box has the first half and not the second. Its storage handler adopts the other
+tab's write and calls `renderNotes()`, which repaints the box unconditionally.
+
+Measured, with a video open and an empty note: another tab writes a note for that video and the box shows it, which is
+right. Then, with the box focused and "half typed here" in it, another tab writes again, and the box reads "from the other
+tab, second" - the words being typed are gone from the screen without a word.
+
+The fix is 10415's rule in the other card: the store is still adopted, and the box is repainted only when the person is not
+in it. While they are, the library repaints and the box keeps their words; the next save carries them, so the person who is
+typing is the newer truth.
+
+Red first: on the bundle without this round the guard fails at "another tab's write leaves the words being typed in this tab
+alone", reading "from the other tab, second". The idle half of the guard passes on both bundles, so the round fixes the
+clobber and does not break the adoption.
+
+The habit this round and 10416 both came from, written down so the next reader does not need the luck: when a fix lands in one
+card, ask who else does this before calling it closed. 10416 came from asking it of Clear lyrics after 10409 hooked the box's
+input; this round came from asking it of the notes box after 10415 taught the lyrics box to leave a person's typing alone. Both
+answers were defects, and neither was visible from the card that had just been fixed. The question is cheap - name the store,
+list every writer and every reader of it, and check each one against the sentence it shows - and it has now found a stale count,
+a clobbered sentence and two ways to lose what someone was typing.
+
+## Round 10418 - the timed-notes finder follows the store, and the family is four
+
+Round 10414's note listed the finder family and closed it at seven, "closed by a count rather than by memory". That table was
+short by one: the timed-notes card carries `#tnoteFindIn383`, a query box with a count line ("Showing {n} of {m}"), which is a
+finder by the note's own definition. This round is how it was caught - by re-running the table instead of trusting it - and the
+family is eight.
+
+Measured, on a store holding one timed note with the word "chorus": searching `chorus` gives "Showing 1 of 1" and one chip.
+Another tab adds a second note holding the word - the store holds two, the card above repaints its list - and the finder
+still says "Showing 1 of 1" with one chip. It reads the store fresh on every run, so it is not reading a stale copy: it is
+never asked to run again.
+
+The fix is the one the other three got: the finder's paint is exposed (`window.__vpTnoteFindPaint383`) and the card's own
+paint calls it, so a note added here and a note added in another tab both recount. The finder keeps its own query and only
+re-runs when one is standing, so an empty box stays empty.
+
+Red first: on the bundle without this round the guard fails at "the finder recounts once another tab has added a note holding
+the word", reading "Showing 1 of 1". With the call it reads "Showing 2 of 2" and the second chip is there.
+
+## Round 10419 - the Clear lyrics undo does not put the old words back over another tab's
+
+The undo-toast shape, asked the question w19 asked of the queue undos: what happens when another tab writes between the clear
+and the Undo.
+
+Measured, with lyrics "old line one / old line two" on the open video: Clear lyrics empties the box and the store and offers
+Undo. Another tab then writes "new words from the other tab" for the same video, and this tab shows them - the adoption from
+round 10415 works. Pressing Undo puts the old words back over them, and the store now holds "old line one / old line two"
+with the other tab's write gone and nothing said about it.
+
+The fix reads the store at the moment the Undo runs and restores only when the store still holds nothing for that video. When
+it holds words another tab wrote, the undo leaves them and says so in the app's own words - "These lyrics changed in another
+tab. Try again.", the sentence the practice-loop editor already uses for the same situation, with the lyrics word this card
+already uses ("बोल" / "બોલ") in place of the loop's.
+
+Red first: on the bundle without this round the guard fails at "the other tab's newer words survive the Undo", reading a store
+that holds the old words. With the read it passes, the old words are not put back, and the toast says why.
+
+## Round 11299 - the Clear moments undo keeps a moment another tab saved after the clear
+
+Round 10419's question, asked of the next undo-toast in this lane. Clear moments empties the open video's list and offers Undo
+with the snapshot in hand; the undo wrote that snapshot straight back.
+
+Measured, with one moment ("intro" at 0:05) on the open video: Clear moments empties the store and the list and offers Undo.
+Another tab then saves a moment for the same video, this tab shows it, and pressing Undo writes the snapshot over the list -
+the store holds only "intro", the other tab's moment is gone, and the toast says "Moments restored".
+
+The fix puts back only the moments that are not there now: the store is read at the moment the Undo runs, the snapshot's rows
+are added where their time is missing, and the list keeps both. That makes the sentence true rather than refused - nothing is
+lost from either tab - which is the difference from 10419, where two texts cannot both be the video's lyrics and the undo has
+to decline.
+
+Red first: on the bundle without this round the guard fails at "the other tab's moment survives the Undo", reading a store that
+holds only "intro". With the merge both moments are in the store and in the list.
