@@ -5236,10 +5236,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // It now carries the position, the length and a spoken form of both, and they follow the song.
     function clock9886(t) { t = Math.max(0, Math.round(t || 0)); var m = Math.floor(t / 60), sec = t % 60; return m + ":" + (sec < 10 ? "0" : "") + sec; }
     if (d > 0 && isFinite(d)) {
+      // Round 9887 (lane 13): the position was rounded to the nearest second, so a song at 1.5 s of 2 s told a screen
+      // reader "0:02 / 0:02" - the end - while it was still a half second from it. A position floors; only the length
+      // rounds.
+      var pos9887 = Math.max(0, Math.floor(Math.min(vid.currentTime || 0, d)));
       bar.setAttribute("aria-valuemin", "0");
       bar.setAttribute("aria-valuemax", String(Math.round(d)));
-      bar.setAttribute("aria-valuenow", String(Math.round(Math.min(vid.currentTime || 0, d))));
-      bar.setAttribute("aria-valuetext", clock9886(vid.currentTime) + " / " + clock9886(d));
+      bar.setAttribute("aria-valuenow", String(pos9887));
+      bar.setAttribute("aria-valuetext", clock9886(pos9887) + " / " + clock9886(d));
     } else {
       bar.removeAttribute("aria-valuemin"); bar.removeAttribute("aria-valuemax");
       bar.removeAttribute("aria-valuenow"); bar.removeAttribute("aria-valuetext");
