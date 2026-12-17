@@ -1,0 +1,180 @@
+name: CI - real regressions and security
+on:
+  # 2026-12-15: no pull_request trigger. A round opens a pull request and merges it seconds later,
+  # so a round used to queue two full matrices - one on the branch that was merged before its run
+  # could start, one on the merge - and neither proved anything before the next round replaced it.
+  # A concurrency group only replaces the run at the head of its group, so every merge still added
+  # one more queued run: 964 queued at 16:52 against a handful of runners. A merged change is now
+  # proved by the gate below, which runs on the tip on a cadence instead of once per commit. What a
+  # run proves is unchanged; how often it is re-proven is not.
+  #
+  # 2026-12-16: the gate no longer depends on the scheduler alone. GitHub's scheduled events are
+  # best-effort and this account has lost them: the 12:00Z gate on 2026-12-15 was never delivered,
+  # the three scheduled runs before it were created 28 minutes to 2.5 hours late and then sat in
+  # the queue until a sweep cancelled them, and the 20:30Z gate on 2026-12-15 (= 02:00 IST on
+  # 2026-12-16) had produced no run at all by 02:55 IST. So the schedule stays, a second fire a day
+  # hedges a single dropped fire, and a push that touches the gate's own machinery or its security
+  # inputs runs the same gate with no scheduler involved. A missing gate is still an alert, not an
+  # assumption that it ran.
+  workflow_dispatch:
+  schedule:
+    # 02:00 IST: the daily gate.
+    - cron: '30 20 * * *'
+    # 14:00 IST: the same gate again, so one dropped fire costs a delay and not a day.
+    - cron: '30 8 * * *'
+  push:
+    # Not every merge: the app bundle and the lane notes change on almost every round, so a filter
+    # on those would be a gate per merge again. This fires on a merge that changes what the gate
+    # itself reads or the security surface it scans, which is exactly when the scheduler being
+    # quiet must not be the reason nothing was proved.
+    branches: [main]
+    paths:
+      - '.github/workflows/ci.yml'
+      - '.gitleaks.toml'
+      - 'scripts/ci-regressions.py'
+      - 'scripts/ci-static.test.cjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'server/**'
+      - 'tests/security_*'
+permissions:
+  contents: read
+concurrency:
+  # Two groups, never one per commit. GitHub cancels an existing *pending* run in a group whenever
+  # a newer run enters that group, whatever cancel-in-progress says, and cancel-in-progress only
+  # governs runs that are already executing
+  # (https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
+  #
+  # A gate - scheduled or dispatched - keeps a group of its own that nothing cancels, so a merge
+  # can never kill the only full run of the day. A push run is the one that is meant to be
+  # replaced: a newer merge that touches the gate's inputs cancels the older one instead of adding
+  # another queued run, which is what piled up 964 runs on 12-15 when the group was keyed per
+  # commit. #2487 and the 12-14 change keyed the group on the commit, which left every merge in
+  # the queue.
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'push' && 'merge' || 'gate' }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+jobs:
+  node:
+    name: Node regressions (${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # 2026-12-16: not every regression script is pure node. Two of them (round9166's strip test and
+      # round9170's artifact test) run scripts/package-static.mjs, which strips with acorn, so on a clean
+      # runner they failed with "the stripper needs the acorn parser" while the other 1835 passed. Same
+      # install as the static job, for the same reason.
+      - name: Install the dev dependency the package build strips with
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: python3 scripts/ci-regressions.py node --shard ${{ matrix.shard }} --shards 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: node-${{ matrix.shard }}
+          path: test-results/
+          retention-days: 7
+  static:
+    name: Inline syntax, assets, PWA and package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # 2026-12-16: the package build strips comments with acorn, a devDependency, and this job never
+      # installed it, so the static check could not run at all: it failed in 12 s on a clean runner with
+      # "strip: the stripper needs the acorn parser, and this worktree does not have it installed". The
+      # install is at the repository root because strip-script.mjs resolves acorn through createRequire
+      # from scripts/, and --ignore-scripts keeps playwright's postinstall from pulling browsers this job
+      # never uses. What the job checks is unchanged; it can now run.
+      - name: Install the dev dependency the package build strips with
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test scripts/ci-static.test.cjs
+  python:
+    name: Python security, Bandit and dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: python -m pip install -r server/requirements.txt bandit==1.8.6 pip-audit==2.9.0
+      - name: API, SSRF, local trim and hostile XML regressions
+        run: python -m unittest discover -s tests -p 'security_*_test.py' -v
+      - name: Bandit medium/high severity, medium/high confidence
+        if: ${{ !cancelled() }}
+        run: bandit -r server -ll -ii
+      - name: Audit installed backend dependency requirements
+        if: ${{ !cancelled() }}
+        run: pip-audit -r server/requirements.txt
+  secrets:
+    name: Gitleaks tracked-source secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan tracked source without printing secrets
+        run: |
+          mkdir /tmp/vp-secret-scan
+          git archive HEAD | tar -x -C /tmp/vp-secret-scan
+          docker run --rm -v /tmp/vp-secret-scan:/scan:ro ghcr.io/gitleaks/gitleaks:v8.24.3 dir /scan --config /scan/.gitleaks.toml --redact --no-banner --verbose
+  summary:
+    name: CI result and exact script counts
+    if: always()
+    needs: [node, static, python, secrets]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '*-[0-9]*'
+          path: collected-results
+          merge-multiple: true
+      - name: Report every executed script and enforce complete coverage
+        env:
+          JOB_RESULTS: ${{ toJSON(needs) }}
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          import subprocess
+          import sys
+          from pathlib import Path
+          event = os.environ['EVENT_NAME']
+          node_scripts = sorted(Path('tests').glob('*.test.cjs'))
+          # The browser suite is its own workflow now (.github/workflows/browser-suite.yml), so this
+          # gate expects no browser script at all and its inventory is the node half alone.
+          browser_scripts = []
+          expected = {str(p) for p in node_scripts} | {str(p) for p in browser_scripts}
+          results = [r for p in Path('collected-results').rglob('results.json') for r in json.loads(p.read_text())]
+          actual = {r['file'] for r in results}
+          passed = sum(r['exit_code'] == 0 for r in results)
+          failed = len(results) - passed
+          missing = sorted(expected - actual)
+          text = f'## Regression script totals\n\n{len(expected)} expected, {len(results)} executed: **{passed} passed, {failed} failed**, {len(missing)} missing.\n\n'
+          text += 'These are script counts, not assertion counts. Static TAP subtests and Python unittest cases are reported separately in their jobs. Translation coverage and security-header regressions are included in the Node inventory.\n'
+          for r in results:
+              if r['exit_code']: text += f"\n- FAIL: `{r['file']}`"
+          for name in missing: text += f'\n- MISSING: `{name}`'
+          print(text)
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f: f.write(text)
+          jobs = json.loads(os.environ['JOB_RESULTS'])
+          failing = {k: v['result'] for k, v in jobs.items() if v['result'] != 'success'}
+          if failing:
+              text += '\nFailing jobs: ' + json.dumps(failing)
+              print(text)
+          if failed or missing or len(results) != len(expected) or failing:
+              raise SystemExit(1)
+          PY

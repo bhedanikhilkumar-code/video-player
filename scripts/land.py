@@ -1,0 +1,3975 @@
+#!/usr/bin/env python3
+"""The one way a round lands: the gate first, then the commit, then a merge that is proved.
+
+Why it exists: on 2026-12-15 a lane ran the gate, read GATE=1, and committed anyway in the same shell line. Nothing was
+merged, but the lesson is general - a gate whose verdict depends on a person reading a variable is a gate that gets
+ignored at 3am. Four separate checks had already been added that night without being enforced. This script is the
+enforcement: it cannot create a commit unless the gate passes, and it cannot print a merge sha unless the commit it
+created is proved to be a parent of that merge.
+
+    python3 scripts/land.py --branch NAME --base <40-char sha> --message-file FILE \
+        --title-file FILE --body-file FILE --files PATH [PATH...] \
+        [--patch PATCH.py ...] [--delete PATH ...] [--test TEST.cjs ...] [--repo-dir DIR] [--with-load] [--gate-only]
+
+The order a lane works in changes with this script: edit the tree and do NOT commit - land.py requires HEAD to equal
+--base and creates the commit itself. Running the gate on its own is `--gate-only`, which decides the same flags and
+stops before committing.
+
+The message file's first line is the subject: that is the line the round number is read from, and the line the merge
+carries. A lane that writes one paragraph makes its own prose the subject, so a mention of an earlier round inside that
+paragraph reads as the round being taken - which is a refusal quoting a number the lane never took. Round 8964, from main
+after w12's abort: nothing in this script reads a body for a round number, and w12's file was one paragraph, so the abort
+was the convention working as written. Write "Round N: ..." on line 1 and mention earlier rounds in the body freely.
+
+Every lane uses the same script; the lane-specific parts are arguments, not code. The GitHub token is read from
+$VP_GH_TOKEN_FILE when set, otherwise from the vault path this box uses.
+
+The canonical invocation, in the order the gates fire. Five separate refusals reached one lane one at a time on 2026-12-17, each
+one a fire to discover, so the whole shape is written here and on the guard page:
+
+    # 1. the files the round writes or deletes, named exactly (a file the commit does not carry needs no base hash)
+    python3 scripts/land.py --branch LANE/round-N --base "$(git rev-parse HEAD)" \
+        --message-file M --title-file T --body-file B \
+        --files index.html app-1.NEW.js tests/roundN-....browser.cjs --delete app-1.OLD.js \
+    # 2. how the round re-applies: --prep for a bundle round (its script resets, applies, relinks, prints the plan), or
+    #    --no-prep when this landing path re-applies from scratch, or --reapply SCRIPT for a round whose files must all
+    #    hold still at once (it runs inside the lock, on the base the lock holds)
+        --prep 'sh ./scripts/round-N-prep.sh' \
+    # 3. the tree must BE the base: land.py refuses when HEAD is not --base, so commit nothing and reset to it
+    # 4. the round's own test, and it must be among --files: "this landing changes tests/..., so it needs --test"
+        --test tests/roundN-....browser.cjs \
+    # 5. the module declares the base hash of every file it writes (mkpatch does it); with --reapply the plan is
+    #    authoritative instead, because the script has just written those files on the tree the lock holds
+        --patch /tmp/module-N.py --with-load
+
+Steps, each of which stops the run on failure:
+  1. gate     scripts/prepush-check.sh --repo DIR --base SHA [patches...]; a NO line or a non-zero exit stops here.
+  1b. test    every file named by --test, run with node in the repo; a non-zero exit stops here with its last lines.
+              A round that changes a tests/ file or a boot file must name at least one, because the gate proves the
+              repo and only the round's own test proves the round - and a test a person has to remember to run by
+              hand is a test that gets skipped at 3am, which is why the gate lives inside this script at all.
+              LEAVING IT OUT IS AN EXIT 2, not a warning: "this landing changes tests/..., so it needs --test".
+
+  modules     playwright has to be loadable by the guard and by every --test file. This script looks for it in the
+              repo's own node_modules, then $VP_NODE_PATH, then the places this box keeps it, and exports NODE_PATH
+              when it finds it somewhere other than the repo. When it finds none it stops with one line naming the
+              module and every directory it looked in - worker 8's first relink round died on a module-resolution
+              trace from inside the guard, which is not a message a lane can act on.
+  2. commit   createCommitOnBranch against the named branch with expectedHeadOid = SHA, so a moved base fails instead of
+              creating a commit on top of the wrong tree. GitHub signs these commits itself, so they show Verified.
+  3. merge    create the PR, or reuse the open one for this branch when creation answers 5xx, then merge.
+  4. prove    the commit exists on GitHub and is a parent of the merge commit. Only then is a sha printed.
+"""
+import argparse
+import atexit
+import base64
+import concurrent.futures
+import datetime
+import glob
+import hashlib
+import importlib.util
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+import tempfile
+import time
+import urllib.error
+import urllib.request
+
+REPO = 'bhedanikhilkumar-code/video-player'
+DEFAULT_TOKEN_FILE = '/home/sandbox/.vault/github-video-player-repo-token-fa21ce/password'
+
+
+API_STUB = os.environ.get('VP_LAND_API_STUB')   # a module path a guard hands in instead of the network
+
+
+def token():
+    if API_STUB:
+        return 'stub-token'
+    path = os.environ.get('VP_GH_TOKEN_FILE') or DEFAULT_TOKEN_FILE
+    with open(path) as fh:
+        return fh.read().strip()
+
+
+_STUB_CACHE = {}
+
+
+def api_stub():
+    if not API_STUB:
+        return None
+    if API_STUB not in _STUB_CACHE:
+        spec = importlib.util.spec_from_file_location('land_api_stub', API_STUB)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _STUB_CACHE[API_STUB] = mod
+    return _STUB_CACHE[API_STUB]
+
+
+def api(method, path, body=None, tok=None):
+    stub = api_stub()
+    if stub is not None:
+        return stub.api(method, path, body=body, tok=tok)
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request('https://api.github.com' + path, data=data, method=method,
+                                 headers={'Authorization': 'Bearer ' + tok,
+                                          'Accept': 'application/vnd.github+json',
+                                          'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return json.loads(r.read().decode() or '{}')
+
+
+def describe_request(sent, limit=400):
+    """Round 8600, from main: one line naming the request that failed, so a 422 body can be read against the call that drew it.
+
+    Round 8598 names the step; that is not enough to read a body. w2 saw "Reference cannot be updated" twice in the wild and it is none
+    of the four mechanisms probed on a throwaway ref - a gone ref, a ghost sha, a non-commit object and a non-fast-forward each give a
+    different body or a 200 - so the next occurrence has to print what was actually sent beside what came back.
+    """
+    body = json.dumps(sent.get('body'), sort_keys=True) if sent.get('body') is not None else ''
+    if len(body) > limit:
+        body = body[:limit] + '...'
+    return '%s %s %s' % (sent.get('method'), sent.get('path'), body)
+
+
+def graphql(query, variables, tok):
+    stub = api_stub()
+    if stub is not None:
+        return stub.api('POST', '/graphql', body={'query': query, 'variables': variables}, tok=tok)
+    req = urllib.request.Request('https://api.github.com/graphql',
+                                 data=json.dumps({'query': query, 'variables': variables}).encode(),
+                                 method='POST',
+                                 headers={'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json',
+                                          'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=180) as r:
+        return json.loads(r.read().decode() or '{}')
+
+
+def parse_prep_output(text):
+    """Read the contract a --prep command prints when land.py re-applies a round onto a new base.
+
+    The command is the round's own re-apply script, and the file names it produces are the ones that must be committed:
+    a relinked app-1 bundle is a different file on every base, so the file list cannot be typed on the command line
+    before the re-apply runs. Three lines are required - base, files, delete - and patch is read when the module was
+    regenerated against the new base. A line that is absent is None, which is different from a line that is present and
+    empty: "delete" with nothing after it means this round deletes nothing.
+    """
+    plan = {'base': None, 'files': None, 'delete': None, 'patch': None}
+    for line in text.splitlines():
+        parts = line.split()
+        if not parts or parts[0] not in plan:
+            continue
+        if parts[0] == 'base':
+            if len(parts) == 2:
+                plan['base'] = parts[1]
+        else:
+            plan[parts[0]] = parts[1:]
+    return plan
+
+
+def needs_prep(files, delete=()):
+    """The files that make a landing a bundle round, and so one that must say how it re-applies itself.
+
+    Every bundle round rewrites index.html and renames app-1, so a merge that lands while the lane is preparing
+    touches the same two files and the conflict is certain rather than unlucky. Three rounds in one evening were lost
+    to that window, which is a bigger cost than one automatic re-apply per landing - so a bundle round now has to pass
+    --prep, or --no-prep to say it will re-apply by hand. Refused before anything is committed, so nothing is left
+    half-landed.
+
+    Every bundle number counts, not just app-1: round 9961 edited and relinked app-3, and a rule that named app-1 would
+    have waved it through. The deletion side counts too, because a relink removes the bundle it replaces, and reading
+    the names off the files instead of a list means the next bundle is covered without anyone remembering this.
+    """
+    both = list(files) + list(delete or ())
+    return [c for c in both if c == 'index.html'
+            or re.match(r'app-\d+\.[0-9a-f]{10}\.js$', os.path.basename(c))]
+
+
+def merged_tip_tests(tests):
+    """Split the --test files into the ones a merged tip can run and the ones that need the browser slot."""
+    node = [t for t in tests if t.endswith('.test.cjs')]
+    return node, [t for t in tests if t not in node]
+
+
+def verify_merged(root, merge_sha, tests, env):
+    """Run the round's own tests on the merged tip, so a re-applied landing is not left unverified in the form it landed.
+
+    A re-apply commits the same bytes on a new base and merges without re-running the gate: the gate already passed on
+    those bytes, and re-running it is what lost the race. That leaves the merged state unproven, and worker 17 proved
+    its own merged state by hand - fetching the tip, resetting a worktree to it and running the round's guard there.
+    This does that automatically. Browser tests need the one browser and a slot, so they are named as not run rather
+    than counted as passed.
+    """
+    node, browser = merged_tip_tests(tests)
+    if not node:
+        print('land: the merged tip %s was not re-tested: this round has no node test, and %d browser test(s) need the '
+              'browser slot' % (merge_sha[:8], len(browser)))
+        return None
+    worktree = tempfile.mkdtemp(prefix='land-merged-')
+    try:
+        have = subprocess.run(['git', '-C', root, 'cat-file', '-e', merge_sha], capture_output=True, text=True)
+        cmds = ([] if have.returncode == 0 else [['git', '-C', root, 'fetch', '--quiet', 'origin', merge_sha]]) + \
+               [['git', '-C', root, 'worktree', 'add', '--detach', worktree, merge_sha]]
+        for cmd in cmds:
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            if r.returncode != 0:
+                print('land: the merged tip %s was not re-tested: %s'
+                      % (merge_sha[:8], ' '.join((r.stderr or r.stdout).strip().splitlines()[:1])))
+                return None
+        ok = True
+        for t in node:
+            run = subprocess.run(['node', t], cwd=worktree, capture_output=True, text=True, env=env)
+            if run.returncode != 0:
+                ok = False
+                print('land: THE MERGED TIP FAILED its own test %s (exit %d). It is merged, so fix it forward. Last '
+                      'lines:' % (t, run.returncode))
+                for line in (run.stdout + run.stderr).strip().splitlines()[-6:]:
+                    print('  ' + line)
+            else:
+                print('land: the merged tip %s passes %s' % (merge_sha[:8], t))
+        return ok
+    finally:
+        subprocess.run(['git', '-C', root, 'worktree', 'remove', '--force', worktree], capture_output=True, text=True)
+
+
+# Round 8504: the ref name and the stale window are overridable so crash recovery can be exercised against a throwaway
+# ref instead of blocking the real one for five minutes. Nothing in a normal landing sets either.
+# Round 8524: a pull request create is retried on 422 - a branch pushed a moment ago is sometimes not there yet for
+# the pulls endpoint, and the retry costs seconds while a dead landing costs a whole run.
+PR_RETRY_PAUSES = [0, 2, 4, 8]
+# Round 8565, from main: three landings tonight were killed at the caller's shell timeout and printed nothing at all, because
+# a pipe makes Python's stdout block-buffered and a killed process never flushes. Every line this script prints is line-buffered
+# from here, so a call that dies mid-landing leaves the identifiers a lane needs in the transcript instead of a bare timeout.
+try:
+    sys.stdout.reconfigure(line_buffering=True)
+    sys.stderr.reconfigure(line_buffering=True)
+except Exception:
+    pass
+
+LOCK_REF = os.environ.get('VP_LOCK_REF', 'refs/locks/land')            # the name in the POST body
+LOCK_PATH = LOCK_REF[5:] if LOCK_REF.startswith('refs/') else LOCK_REF  # the same ref in a URL: no refs/ prefix there
+# Round 8590, from main: the lock gets a heartbeat, and round 8589's constants come back with it - 8585 rebuilt land.py from a
+# backup taken before 8589 landed, so the re-declared wait and age were silently reverted for one landing. Both are here again, in
+# the form the heartbeat makes correct.
+#
+# A fixed staleness age is a guess at how long a legitimate hold takes, and tonight showed the hold growing - a re-prep inside the
+# lock, the in-lock gate from 8578, the round's own tests - so any constant picked for it goes wrong the next time the path grows.
+# Instead the holder re-points the lock ref at a fresh commit every LOCK_BEAT seconds while it works, and staleness stops meaning
+# "held too long" and starts meaning "no heartbeat": a dead holder is detectable in half a minute instead of at a guessed age.
+LOCK_STALE_AFTER = int(os.environ.get('VP_LOCK_STALE_AFTER', '60'))   # no heartbeat for this long and the holder is dead
+LOCK_BEAT = float(os.environ.get('VP_LOCK_BEAT', '20'))              # how often a holder re-points the ref while it works
+LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', str(LOCK_STALE_AFTER)))  # the name the rest of the file and lanes use
+
+# Round 8546, from main: the lock waits instead of aborting. A lane that aborts and re-invokes pays a whole round trip, a
+# fresh gate and a new chance to lose its base; a lane waiting inside the call is one idle process. Worker 3 needed five
+# attempts for 9471 and every abort was the lock or the base, never a conflict in its own change.
+# Round 8590: with a heartbeat a dead holder is detectable in seconds, so the wait can be as long as the call allows. The call's
+# own budget is the real limit; this number is only a ceiling for a caller that gives itself a long wall.
+LOCK_WAIT = int(os.environ.get('VP_LOCK_WAIT', '600'))       # the ceiling on a wait; the call's budget is the real limit
+# Round TBD (w4): the day every landing report counts from. It was a constant - '2026-12-17T00:00:00+05:30' - so at 00:09 on
+# the 18th --count still said the 17th, and every lane quoted a stale boundary to the desk. It comes from the clock in IST now,
+# which is the zone the day is kept in and which has no daylight saving, so the boundary needs no calendar of its own.
+IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+
+
+def day_start(now=None):
+    """The start of today in IST: midnight in India for the instant given, or for now when none is given."""
+    now = now or datetime.datetime.now(IST)
+    return now.astimezone(IST).replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+
+
+DAY_START = os.environ.get('VP_DAY_START') or day_start()
+LOCK_POLL = float(os.environ.get('VP_LOCK_POLL', '3'))       # sleep between polls of a held lock
+# Round 8599, from main: sixteen lanes landing at once all reach for the same ref in the same second, and every poll after a refusal
+# happens in lockstep too, so the queue keeps colliding with itself. A lane-derived offset desynchronises them: the same lane always
+# waits the same amount, so the ordering is stable and reproducible, but no two lanes share a moment.
+LOCK_STAGGER = float(os.environ.get('VP_LOCK_STAGGER', '6'))  # the spread of the lane-derived offset, in seconds
+CALL_BUDGET = int(os.environ.get('VP_CALL_BUDGET', '105'))   # the wall a lane's shell allows, less a small margin
+# Round 8602, from main's arithmetic through w2's four-attempt landing: a bundle round of the shape this repo produces needs about
+# 120 s of wall and a lane's shell allows 105, so the round is killed after the merge and the branch and cleanup are what get dropped.
+# The three measurements behind the number, taken by w2: the prepared-tree gate 21 s, 24 guards about 30 s, the re-applied gate
+# another 21 s - 72 s of gate work before the commit is even reached - and the rest is the smoke load, the test file, the commit, the
+# pull request and the merge. w2 raised its own wrapper to 118 s and the fourth attempt finished. Written down once here so a lane
+# sizes its call from the sum instead of rediscovering it by losing a round.
+REQUIRED_WALL = int(os.environ.get('VP_REQUIRED_WALL', '120'))
+# Round 8607, from main through w5's three attempts killed after the gate, the smoke load and the test had all passed: the wall is
+# not the whole budget. A lane spends work BEFORE it can wait for the lock - its own reset, re-apply, relink and patch module - and a
+# bundle round's prep is the expensive kind. So the number a lane sizes its call from is prep + wall + a wait for the lock, and the
+# line it prints has to say which of the three it is short on, because "under the wall" and "covers the wall but not the prep" are
+# different sentences with different fixes.
+# Measured on this box tonight, so the terms are not taken from a message: fetch 0.2 s, reset --hard 0.0 s, mkpatch 0.0 s for a doc
+# and 0.0 s for index.html - a doc or style round's prep is under a second. w5 reported about 105 s for a bundle round's pre-lock path
+# (reset, prep, relink, patch module, smoke load); that is w5's number for a bundle and it is NOT reproduced here, so it is a figure a
+# lane can pass in rather than a claim about this one.
+PREP_FLOOR = int(os.environ.get('VP_PREP_FLOOR', '1'))            # a doc or style round's own preparation, measured here
+# Round 8680, from w5's measurement of a real bundle landing: the whole thing - prep, relink, gate, smoke load, the test, the lock,
+# the commit and the merge - completed inside a 118 s call with the lock free, and the kill came after the merge was on main. So the
+# range is the landing as a whole, not the pre-lock part of it: pre-lock is at least 105 s, measured only as a lower bound from
+# attempts that never got past the lock (108.6 s and 113.5 s with the gate, the smoke and the test already done), and 118 s is the
+# whole landing on a free lock. 120 s is therefore not enough once the lock is contended - a bundle round needs either a free lock or
+# a budget above about 150 s. w5 could not split pre-lock from lock wait because the kill ate land.py's own "took the landing lock
+# after waiting Ns" line; one attempt with that output kept would give the split, and that is the number to replace these with.
+BUNDLE_PREP_LOW = int(os.environ.get('VP_BUNDLE_PREP_LOW', '105'))    # pre-lock, a lower bound only
+BUNDLE_PREP_HIGH = int(os.environ.get('VP_BUNDLE_PREP_HIGH', '118'))  # the whole landing, lock free
+BUNDLE_CONTENDED = int(os.environ.get('VP_BUNDLE_CONTENDED', '150'))  # what a contended lock needs, from w5's three kills
+BUNDLE_PREP = BUNDLE_PREP_HIGH                                        # what a bundle round should size its call from
+LOCK_WAIT_TYPICAL = int(os.environ.get('VP_LOCK_WAIT_TYPICAL', '30'))  # a landing holds the lock for about half a minute
+BUNDLE_FILE = re.compile(r'^app-\d+\.[0-9a-f]{10}\.js$')
+
+
+def prep_for_files(files):
+    """The preparation a landing should size its call from: the bundle figure when it rewrites a bundle, else the floor.
+
+    Round 8680: land.py already knows what the round touches, so nobody has to declare it. A round that rewrites an app-*.js bundle
+    pays a bundle landing's cost; anything else pays the measured floor of about a second.
+    """
+    for path in files or []:
+        if BUNDLE_FILE.match(os.path.basename(str(path))):
+            return BUNDLE_PREP_HIGH
+    return PREP_FLOOR
+LOCK_RESERVE = int(os.environ.get('VP_LOCK_RESERVE', '25'))  # what the commit and the merge need once the lock is ours
+MIN_WAIT = int(os.environ.get('VP_MIN_WAIT', '20'))
+# Round 11340 (w4), from w19: the estimate added a guard pass to every round, including the ones that say --no-guards.
+GUARD_COST = int(os.environ.get('VP_GUARD_COST', '30'))  # the sampled guard pass the wall includes
+# Round 8934, from main: one landing carrying several small rounds cuts the arrival rate at refs/locks/land without
+# lengthening the hold, and at 0.88 utilisation that is the only lever left that changes the arithmetic rather than moving the
+# same work around. Round 8951 raised the cap from two to three after the two-round case was proved under real contention, with
+# the shared-file blob read back for each commit. The cap is the blast radius: one red guard refuses every round in the stack,
+# where a single landing loses one.
+STACK_MAX = int(os.environ.get('VP_STACK_MAX', '3'))          # Round 8583: what the wait keeps when someone else holds the lock
+CALL_STARTED = time.monotonic()                              # when this landing began, for the wait's own budget
+
+
+def day_count(root, sha=None, since=None, git=None):
+    """(resolved sha, commits, merges, shallow) for the day starting at `since`, counted at `sha`.
+
+    Round 11140, from main: the day's commit count is quoted in every landing report and it was being built by hand every
+    time - a git log piped into wc -l, run against whatever sha the caller happened to name, in whatever clone they were
+    in. w13's clone is shallow, so the same command printed a smaller number there and nothing in the output said why. This
+    returns the number together with the two facts that make it mean something: the resolved commit it was counted at, and
+    whether the clone can even see the whole day.
+    """
+    git = git or (lambda *a: subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
+    sha = sha or 'origin/main'
+    # Round TBD (w4): read again here rather than at import, so a process that is alive at midnight counts the new day.
+    since = since or os.environ.get('VP_DAY_START') or day_start()
+    resolved = (git('rev-parse', '--verify', '--quiet', sha + '^{commit}').stdout or '').strip()
+    if not resolved:
+        return None, 0, 0, None
+    def counted(*extra):
+        out = git('log', resolved, '--since=' + since, *(list(extra) + ['--oneline'])).stdout or ''
+        return len([l for l in out.splitlines() if l.strip()])
+    shallow = (git('rev-parse', '--is-shallow-repository').stdout or '').strip() == 'true'
+    return resolved, counted(), counted('--merges'), shallow
+
+
+def day_count_sentence(root, sha=None, since=None):
+    """What --count prints: the number, what it is counted at, and whether this clone can see the whole day."""
+    # Round TBD (w4): read again here rather than at import, so a process that is alive at midnight counts the new day.
+    since = since or os.environ.get('VP_DAY_START') or day_start()
+    resolved, commits, merges, shallow = day_count(root, sha, since)
+    if resolved is None:
+        stop(2, '%r is not a commit in this clone, so there is no count to give. Fetch it first, or name one that is here.'
+             % (sha or 'origin/main'))
+    line = ('land: count - %d commit(s) since %s at %s, %d of them merges; clone is %s'
+            % (commits, since, resolved[:8], merges, 'SHALLOW' if shallow else 'full (rev-parse --is-shallow-repository says false)'))
+    if shallow:
+        line += ('\nland: a shallow clone cannot see the whole day, so this number is a floor and not the count. Fetch the '
+                 'full history before quoting it.')
+    return line
+
+
+CLAIM_PREFIX = 'claims/'
+CLAIM_TTL = 6 * 3600          # a claim older than this is reported as stale, never deleted automatically
+LEDGER = 'rounds/NUMBERS.md'
+LEDGER_HEAD = ('# Round numbers\n\nOne line per number, added by the landing that took it. The live claim is the ref\n'
+               '`refs/claims/<number>`; this file is the record of what landed. A claim older than six hours is reported\n'
+               'as stale and broken deliberately, never swept away by a machine.\n\n'
+               '`scripts/land.py --number` is the only way to take a number, and it claims the number it prints: there is\n'
+               'no separate --claim step to forget. A number picked without a claim is invisible to the next lane, which\n'
+               'is how two lanes collided on the same number twice.\n\n| number | lane | date | round |\n'
+               '| --- | --- | --- | --- |\n')
+
+
+def claim_ref(number):
+    return 'refs/' + CLAIM_PREFIX + str(number)
+
+
+def claim_api_path(number):
+    return '/repos/%s/git/refs/%s%s' % (REPO, CLAIM_PREFIX, number)
+
+
+def claims_now(tok):
+    """{number: {'sha', 'message', 'date', 'age'}} for every claim ref on the repo.
+
+    Round 11144, from main: two lanes claimed 10170 tonight and a third staged a number another lane already held, because
+    "next free on main" cannot see a number that has been claimed but not landed. A file on main has the same blindness, so
+    the claim is a ref - creating one is atomic and the second lane is told who holds it - and this is the read side of it.
+    """
+    try:
+        refs = api('GET', '/repos/%s/git/matching-refs/%s' % (REPO, CLAIM_PREFIX), tok=tok) or []
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return {}
+        raise
+    out = {}
+    now = datetime.datetime.now(datetime.timezone.utc)
+    for r in refs:
+        ref = r.get('ref') or ''
+        number = ref.rsplit('/', 1)[-1]
+        if not number.isdigit():
+            continue
+        try:
+            info = api('GET', '/repos/%s/git/commits/%s' % (REPO, r['object']['sha']), tok=tok)
+        except urllib.error.HTTPError:
+            info = {}
+        date = (info.get('committer') or {}).get('date') or ''
+        age = None
+        try:
+            age = int((now - datetime.datetime.strptime(date, '%Y-%m-%dT%H:%M:%SZ')
+                       .replace(tzinfo=datetime.timezone.utc)).total_seconds())
+        except (ValueError, TypeError):
+            age = None
+        out[number] = {'sha': r['object']['sha'], 'message': info.get('message') or '', 'date': date, 'age': age}
+    return out
+
+
+def claim_lane(claim):
+    """The lane a claim names, or '' when its message names none.
+
+    Round 11219, from w10 and w16: the message reads "number N claimed <stamp> by <lane> - <why>", and this took the first
+    word after the LAST " by " - so a claim whose reason said "picked by --number" came back as held by "--number", and the
+    lane that made it could neither land on it nor re-claim it. The lane is everything between the first " by " and the
+    " - " that starts the reason.
+    """
+    message = (claim or {}).get('message') or ''
+    if ' by ' not in message:
+        return ''
+    tail = message.split(' by ', 1)[1]
+    return tail.split(' - ')[0].strip()
+
+
+def same_lane(a, b):
+    """Whether two lane names are the same lane: equal, or the same worker prefix (w4 and w4/11219-x).
+
+    Round 11219: a claim taken with --lane w4 and a landing whose branch is w4/11219-x are the same lane, and comparing the
+    strings refused the lane its own number. The worker prefix is the identity that matters, because the desk derives one
+    or the other depending on which flag the caller used.
+    """
+    a = (a or '').strip()
+    b = (b or '').strip()
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    pa = re.match(r'(w\d+)(?:$|[/-])', a)
+    pb = re.match(r'(w\d+)(?:$|[/-])', b)
+    return bool(pa and pb and pa.group(1) == pb.group(1))
+
+
+def ledger_numbers(root):
+    """Every number already recorded in rounds/NUMBERS.md, as strings."""
+    path = os.path.join(root, LEDGER)
+    try:
+        with open(path, encoding='utf-8') as fh:
+            rows = fh.read().splitlines()
+    except OSError:
+        return set()
+    return {line.split('|')[1].strip() for line in rows if line.startswith('|') and line.count('|') >= 4
+            and line.split('|')[1].strip().isdigit()}
+
+
+ROUND_GAP = 1000   # a round number this far above the one below it is a defect, not a lane that has not landed yet
+
+
+def highest_round(root, git=None, ledger=None):
+    """The highest round number on main, from the ledger and the merge subjects, with a lone outlier not believed.
+
+    Round 11279 (w4), from w6's allocator handing out 227939 on 2026-12-17. This read the last 4000 subjects and took the
+    maximum, so one subject carrying a six-digit number raised the ceiling for every lane from then on - and the round that
+    took that number wrote it into rounds/NUMBERS.md, which made the mistake permanent and moved every lane's next number
+    with it. No subject in this repository carries the number below it (227938 appears in no commit on any ref), so the
+    value came from something that was not this main; the defect that let it through is that nothing cross-checked it.
+
+    The ledger is the record of what landed and every landed round writes a row, so it is read with the subjects now, and
+    the numbers are grouped into runs of neighbours closer than ROUND_GAP. The run the ledger lives in is the one holding
+    the most numbers, and every number in a run above that one is dropped and named on stderr: round numbers are
+    sequential, so a gap of a thousand is not a lane that has not landed yet.
+
+    Round 11287 (w4), from main: dropping only the number a thousand above the one below it was not enough. w6's 227939
+    was a real round and wrote its row, so 227940 sat one above a number the ledger records, 227941 above that, and w3 was
+    handed 227941 and then 227942 out of a run no round had ever reached. A single real row cannot lend its neighbours its
+    own legitimacy, so the refusal is about the run rather than the number.
+    """
+    git = git or (lambda *a: subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
+    out = git('log', 'origin/main', '--format=%s', '-n', '4000').stdout or ''
+    numbers = {int(n) for n in re.findall(r'Round (\d{4,6})', out)}
+    if ledger is None:
+        try:
+            ledger = ledger_numbers_at(root)
+        except Exception:
+            ledger = set()
+    numbers |= {int(n) for n in ledger if str(n).isdigit()}
+    ordered = sorted(numbers)
+    runs = []
+    for n in ordered:
+        if runs and n - runs[-1][-1] <= ROUND_GAP:
+            runs[-1].append(n)
+        else:
+            runs.append([n])
+    # The run holding the most numbers is the one the ledger lives in; a tie goes to the higher run, because the most
+    # recent work is the higher one and a night's ledger is long enough that a run of rows nobody landed cannot outnumber it.
+    believed = max(runs, key=lambda r: (len(r), r[-1])) if runs else []
+    top = believed[-1] if believed else 0
+    ignored = [n for r in runs if r is not believed and r[0] > top for n in r]
+    if ignored:
+        print('land: number - not believing %s: they sit more than %d above the run the ledger is in (%s), and rounds are '
+              'sequential. That outlier is known and ignored, so there is nothing to report; the next number comes from the '
+              'run below it.'
+              % (', '.join(str(n) for n in ignored), ROUND_GAP, ', '.join(str(n) for n in believed[-3:])),
+              file=sys.stderr)
+    return top
+
+
+def ledger_numbers_at(root, ref='origin/main'):
+    """Every number recorded in rounds/NUMBERS.md as origin/main has it, not as this worktree has it.
+
+    Round 11214, from main: the allocator read the ledger out of the worktree, so a lane whose clone was one fetch behind
+    was handed a number another lane had already landed. The tip is the only copy every lane can agree on, and the answer
+    has to match the answer a lane that read the tip would give.
+    """
+    out = subprocess.run(['git', 'show', ref + ':' + LEDGER], cwd=root, capture_output=True, text=True)
+    body = out.stdout if out.returncode == 0 else ''
+    if not body:
+        return ledger_numbers(root)
+    return {line.split('|')[1].strip() for line in body.splitlines()
+            if line.startswith('|') and line.count('|') >= 4 and line.split('|')[1].strip().isdigit()}
+
+
+def number_sentence(root, tok, lane='an unnamed lane'):
+    """What --number prints: the number it has just claimed, alone on the first line, then what it skipped and why.
+
+    Round 11214, from main. Two things were wrong and one was a decision. Wrong: the sentence said lanes take the next
+    even number while the arithmetic handed out top + 2, which is odd whenever the top is odd; and the ledger was read
+    from the worktree, so a stale clone gave a number the tip already had. Decision: block allocation is dead, so there
+    is no even-number rule and no range to keep clear - the allocator respects nothing but the ledger and the claims.
+
+    Picking IS claiming now. A number that has been picked and not claimed is invisible to every other lane, which is how
+    w16 was offered a number w19 had already staged, so the claim ref is created before the number is printed and a claim
+    that cannot be made stops the call instead of printing a number somebody else may take. The first line is the number
+    alone so a lane can pipe it; the explanation follows it rather than sharing the line.
+    """
+    subprocess.run(['git', 'fetch', '-q', 'origin'], cwd=root, capture_output=True, text=True)
+    top = highest_round(root)
+    if not top:
+        stop(2, 'no round number could be read from origin/main, so there is no next number to give. Fetch first.')
+    claims = claims_now(tok)
+    ledger = ledger_numbers_at(root)
+    skipped = []
+    candidate = top + 1
+    for _ in range(200):
+        number = str(candidate)
+        if number in ledger:
+            skipped.append('%s is already in %s on main' % (number, LEDGER))
+            candidate += 1
+            continue
+        claim = claims.get(number)
+        if claim:
+            held = claim_lane(claim) or 'a lane that did not name itself'
+            age = claim.get('age')
+            if age is not None and age > CLAIM_TTL:
+                skipped.append('%s is claimed by %s %d h ago, which is STALE - report it to the desk rather than '
+                               'waiting on it' % (number, held, age // 3600))
+            else:
+                skipped.append('%s is claimed by %s' % (number, held))
+            candidate += 1
+            continue
+        # Round 11219, from w10: the reason used to read "picked by --number", and claim_lane took the lane from the
+        # last " by " in the message - so the holder came back as the flag. The parse is fixed to the first " by ", and the
+        # reason carries no " by " of its own, because two defences against one string is cheaper than finding out which one
+        # a future message shape defeats.
+        claim_number(tok, number, lane, 'the allocator picked it and claims what it prints', quiet=True)
+        lines = [number,
+                 'land: number - %s is claimed for %s now; the ref is %s and it goes when the round lands'
+                 % (number, lane, claim_ref(number)),
+                 'land: number - the highest round on main is %d, and this is the next number the ledger and the claims '
+                 'leave free' % top,
+                 'land: number - the number is taken from the moment it is printed. A lane that picks one and stages '
+                 'work without a claim is invisible to the next lane, which is how two lanes collided twice tonight.']
+        lines += ['land: skipped %s' % s for s in skipped]
+        return '\n'.join(lines)
+    stop(2, 'no free number in the next 200 candidates - that is a defect in the ledger, not a busy night')
+
+
+def claim_number(tok, number, lane, why, quiet=False):
+    """Take a number by creating its ref. The create IS the allocation: a second lane is refused by the server."""
+    number = str(number)
+    main = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
+    tree = api('GET', '/repos/%s/commits/%s' % (REPO, main), tok=tok)['commit']['tree']['sha']
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    message = 'number %s claimed %s by %s - %s' % (number, stamp, lane, (why or 'no purpose given').strip())
+    sha = api('POST', '/repos/%s/git/commits' % REPO, {'message': message, 'tree': tree, 'parents': []}, tok=tok)['sha']
+    try:
+        api('POST', '/repos/%s/git/refs' % REPO, {'ref': claim_ref(number), 'sha': sha}, tok=tok)
+    except urllib.error.HTTPError as e:
+        if e.code not in (422, 409):
+            stop(5, 'the claim for %s could not be created (http %s). GitHub said: %s' % (number, e.code, http_detail(e)))
+        held = claims_now(tok).get(number) or {}
+        if same_lane(claim_lane(held), lane):
+            print('land: %s already holds the claim on %s - nothing to do' % (lane, number))
+            return
+        stop(2, 'number %s is already claimed by %s, so it is not yours to take. Run --number for the next free one, or '
+                'ask the desk to break the claim if that lane is gone.' % (number, claim_lane(held) or 'a lane that did '
+                'not name itself'))
+    if not quiet:
+        print('land: claimed number %s for %s - the ref is %s, and it goes when the round lands'
+              % (number, lane, claim_ref(number)))
+
+
+def clear_own_claim(tok, number, lane):
+    """Delete this landing's claim and prove it is gone.
+
+    Round 11226, from w2's landing: refs/claims/11224 was still on the remote after the round merged, because nothing in the
+    landing path ever deleted a claim - every lane had been doing it by hand, and a call killed at the wall left one behind.
+    A claim that outlives its landing is not a bookkeeping detail: no landing can match it, so the allocator skips that
+    number forever, which is the dead weight that made eleven numbers unallocatable tonight.
+
+    The merge has already happened when this runs, so a surviving claim does not mean the landing failed. It means the number
+    is still held by a round that is on main, and that is reported as a failure of the call rather than a quiet success. The
+    delete is verified by reading the refs back, because a 422 here is a delete racing the ref, not a refusal.
+    """
+    if not number:
+        return True
+    number = str(number)
+    try:
+        api('DELETE', claim_api_path(number), tok=tok)
+    except urllib.error.HTTPError as e:
+        if e.code not in (404, 422):
+            print('land: the claim on %s could not be deleted (http %s). Delete %s by hand.'
+                  % (number, e.code, claim_ref(number)))
+            return False
+    still = claims_now(tok).get(number)
+    if still:
+        print('land: FAILED CLEANUP - %s still exists after the merge, held by %s. The round is on main; the number is '
+              'not free.' % (claim_ref(number), claim_lane(still) or 'a lane that did not name itself'))
+        return False
+    print('land: released the claim on %s, and read the refs back to confirm it is gone' % number)
+    return True
+
+
+def release_claim(tok, number, lane, why):
+    """Break a claim deliberately, saying who did it and why. Never called automatically."""
+    number = str(number)
+    if not why:
+        stop(2, 'breaking a claim needs --why, so the lane that lost it can read who did it and why')
+    held = claims_now(tok).get(number) or {}
+    if not held:
+        stop(2, 'there is no claim on %s to break' % number)
+    try:
+        api('DELETE', claim_api_path(number), tok=tok)
+    except urllib.error.HTTPError as e:
+        stop(5, 'the claim on %s could not be broken (http %s). GitHub said: %s' % (number, e.code, http_detail(e)))
+    print('land: broke the claim on %s held by %s since %s, by %s, because %s'
+          % (number, claim_lane(held) or 'a lane that did not name itself', held.get('date') or 'an unknown time',
+             lane, why))
+
+
+def now_ist():
+    """The current instant in IST - the zone the ledger's date column and the day count both read.
+
+    Round 11313 (w4), from main: the column took the UTC date, so a round landing at 01:05 IST was dated the day before the
+    day the count says it belongs to. One boundary, one clock.
+    """
+    return datetime.datetime.now(IST)
+
+
+def ledger_line(number, lane, title, today=None):
+    # astimezone, not strftime on whatever the clock handed back: an instant given in UTC is the IST day it falls in.
+    today = today or now_ist().astimezone(IST).strftime('%Y-%m-%d')
+    clean = ' '.join((title or '').split())[:120].replace('|', '/')
+    return '| %s | %s | %s | %s |' % (number, lane, today, clean)
+
+
+    clean = ' '.join((title or '').split())[:120].replace('|', '/')
+    return '| %s | %s | %s | %s |' % (number, lane, today, clean)
+
+
+def report_ledger_gaps(root):
+    """After the merge, say loudly whether every round that landed has a row.
+
+    Round TBD (w4), from main and w13. The ledger can lose a row in the merge rather than in the round commit: a commit whose
+    copy of the file lacks rows another lane had already added shows +0/-0 against its own parent. So the check reads the
+    merged tip - the merge subjects are the record of what landed - and names the numbers that have no row. It reports and
+    never blocks: a repair is its own signed round, and a landing that has already merged cannot be undone by a refusal.
+    """
+    import datetime
+    import re
+    import subprocess
+
+    ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+    try:
+        subprocess.run(['git', 'fetch', '-q', 'origin'], cwd=root, capture_output=True, timeout=45)
+        shown = subprocess.run(['git', 'show', 'origin/main:' + LEDGER], cwd=root, capture_output=True, text=True, timeout=30)
+        log = subprocess.run(['git', 'log', 'origin/main', '--format=%ct %s', '-n', '600'],
+                             cwd=root, capture_output=True, text=True, timeout=30)
+    except Exception as exc:                                    # a check that cannot run says so, and says nothing else
+        print('ledger: not checked after the merge (%s)' % exc.__class__.__name__)
+        return
+    if shown.returncode != 0 or log.returncode != 0:
+        print('ledger: not checked after the merge (origin/main unreadable)')
+        return
+    body = shown.stdout
+    days = sorted(m.group(1) for m in (re.search(r'\|\s*(\d{4}-\d{2}-\d{2})\s*\|', l) for l in body.splitlines()) if m)
+    have = {l.split('|')[1].strip() for l in body.splitlines()
+            if l.startswith('|') and l.count('|') >= 4 and l.split('|')[1].strip().isdigit()}
+    if not days:
+        print('ledger: not checked after the merge (no dated row to scope by)')
+        return
+    started = days[0]
+    landed = []
+    for line in log.stdout.splitlines():
+        parts = line.split(' ', 1)
+        if len(parts) < 2:
+            continue
+        m = re.search(r'Round (\d{4,6})(?:\s*\([^)]*\))?:', parts[1])
+        if not m or m.group(1) in landed:
+            continue
+        if datetime.datetime.fromtimestamp(int(parts[0]), ist).strftime('%Y-%m-%d') >= started:
+            landed.append(m.group(1))
+    missing = [n for n in landed if n not in have]
+    if missing:
+        print('ledger: %d round(s) landed since %s have NO ROW: %s%s - repair in its own round'
+              % (len(missing), started, ', '.join(missing[:12]), ' ...' if len(missing) > 12 else ''))
+    else:
+        print('ledger: every round that landed since %s has a row (%d checked)' % (started, len(landed)))
+
+
+def gap_rows(subjects, ledger):
+    """The rows for landed rounds the ledger has none of, one line each.
+
+    Round 11334 (w4), from main: a repair that has to be run again whenever the window opens is not a fix. The merge subjects on
+    main are the record of what landed, so the same write that unions the tip also fills every row a landed round has not got -
+    lane "?" where the subject carries none, the date the commit landed in IST. Rounds before the ledger's first day are left
+    alone: the record starts where the file starts.
+    """
+    days = sorted(m.group(1) for m in (re.search(r'\|\s*(\d{4}-\d{2}-\d{2})\s*\|', l) for l in ledger.splitlines()) if m)
+    if not days:
+        return []
+    started = days[0]
+    have = {l.split('|')[1].strip() for l in ledger.splitlines()
+            if l.startswith('|') and l.count('|') >= 4 and l.split('|')[1].strip().isdigit()}
+    out = []
+    for line in subjects.splitlines():
+        parts = line.split(' ', 1)
+        if len(parts) < 2:
+            continue
+        m = re.search(r'Round (\d{4,6})(?:\s*\(([^)]+)\))?:\s*(.*)', parts[1])
+        if not m or m.group(1) in have:
+            continue
+        day = datetime.datetime.fromtimestamp(int(parts[0]), IST).strftime('%Y-%m-%d')
+        if day < started:
+            continue
+        lane = (m.group(2) or '?').strip()
+        text = 'Round %s (%s): %s' % (m.group(1), lane, m.group(3).strip()) if m.group(2) else \
+               'Round %s: %s' % (m.group(1), m.group(3).strip())
+        out.append(ledger_line(m.group(1), lane, text, today=day))
+        have.add(m.group(1))
+    return out
+
+
+def merge_ledger_with_tip(root, number, lane, title):
+    """Write the ledger as the tip has it plus this round's row, never the worktree copy as it stands.
+
+    Round TBD (w4), from main and w10. A landing committed the ledger snapshot its prep had taken, so it deleted every row
+    that landed between that snapshot and its own commit: on 2026-12-18, 62 landed rounds had no row on main, five of them
+    this lane's own. The same hole wrote a row under a number the allocator had guessed before the round claimed its own.
+
+    The tip is the only copy every lane agrees on, so the tip's rows are the floor: the worktree's extra rows are kept on
+    top, and this round's row is added with the number the round actually claimed. A stale snapshot can then only add.
+    """
+    tip = subprocess.run(['git', 'show', 'origin/main:' + LEDGER], cwd=root, capture_output=True, text=True)
+    if tip.returncode != 0:
+        return False
+    body = tip.stdout
+    try:
+        with open(os.path.join(root, LEDGER), encoding='utf-8') as fh:
+            mine = fh.read()
+    except OSError:
+        mine = ''
+
+    def rows(text):
+        return [l for l in text.splitlines()
+                if l.startswith('|') and l.count('|') >= 4 and l.split('|')[1].strip().isdigit()]
+
+    seen = set()
+    for line in rows(body):
+        seen.add(line.split('|')[1].strip())
+    extra = [line for line in rows(mine) if line.split('|')[1].strip() not in seen]
+    if not body.endswith('\n'):
+        body += '\n'
+    for line in extra:
+        body += line + '\n'
+        seen.add(line.split('|')[1].strip())
+    added = False
+    if number and str(number) not in seen:
+        body += ledger_line(number, lane, title) + '\n'
+        added = True
+    # Round 11334 (w4), from main: a repair that has to be run again whenever the window opens is not a fix, so the same
+    # write that unions the tip fills every row a landed round has not got. The subjects are the record; the ledger
+    # starts at its own first day, so nothing before it is invented here.
+    log = subprocess.run(['git', 'log', 'origin/main', '--format=%ct %s', '-n', '600'],
+                         cwd=root, capture_output=True, text=True)
+    if log.returncode == 0:
+        for gap in gap_rows(log.stdout, body):
+            gap_number = gap.split('|')[1].strip()
+            if gap_number in seen:
+                continue
+            body += gap + '\n'
+            seen.add(gap_number)
+            added = True
+    path = os.path.join(root, LEDGER)
+    try:
+        with open(path, encoding='utf-8') as fh:
+            current = fh.read()
+    except OSError:
+        current = ''
+    if current == body:
+        return added
+    os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+    with open(path, 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write(body)
+    return True
+
+
+def record_in_ledger(root, number, lane, title):
+    """Put this round's line in rounds/NUMBERS.md, before the gate, so the gate sees the file it will commit."""
+    path = os.path.join(root, LEDGER)
+    line = ledger_line(number, lane, title)
+    try:
+        with open(path, encoding='utf-8') as fh:
+            body = fh.read()
+    except OSError:
+        body = LEDGER_HEAD
+    if line in body:
+        return False
+    if not body.endswith('\n'):
+        body += '\n'
+    os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+    with open(path, 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write(body + line + '\n')
+    return True
+
+
+def declare_ledger_in_module(module, base, root='.'):
+    """Declare rounds/NUMBERS.md in a patch module, for the row this landing writes after the prep has run.
+
+    Round TBD (w4), from main: the prep resets the tree and replaces the file list, so the row the landing wrote before the
+    gate is gone from both - 11301 lost its row and 11310 committed 11301's instead. The row is written again after the
+    prep, and the module the prep produced has to declare it, or the gate refuses a file no patch authored.
+    """
+    # Round 11312 (w4): args.patch is a list, and this took it as a path - so the first landing that used it crashed with
+    # "stat: path should be string ... not list" before it committed anything. A list is the normal shape; a bare string
+    # stays accepted for a direct call.
+    if isinstance(module, (list, tuple)):
+        declared = False
+        for one in module:
+            if declare_ledger_in_module(one, base, root):
+                declared = True
+        return declared
+    if not module or not os.path.exists(module):
+        return False
+    with open(module, encoding='utf-8') as fh:
+        text = fh.read()
+    if re.search(r'^(?:BASEFILE|WHOLEFILE)_\d+ = "%s ' % re.escape(LEDGER), text, re.M):
+        return False
+    index = 0
+    for m in re.finditer(r'^(?:BASEFILE|WHOLEFILE)_(\d+) =', text, re.M):
+        index = max(index, int(m.group(1)) + 1)
+    base_sha = None
+    if base:
+        out = subprocess.run(['git', 'cat-file', 'blob', base + ':' + LEDGER], cwd=root, capture_output=True)
+        if out.returncode == 0:
+            base_sha = hashlib.sha256(out.stdout).hexdigest()
+    try:
+        with open(os.path.join(root, LEDGER), 'rb') as fh:
+            result_sha = hashlib.sha256(fh.read()).hexdigest()
+    except OSError:
+        return False
+    lines = ['BASEFILE_%d = "%s %s"' % (index, LEDGER, base_sha or 'absent'),
+             'WHOLEFILE_%d = "%s %s %s"' % (index, LEDGER, base_sha or 'absent', result_sha)]
+    with open(module, 'a', encoding='utf-8') as fh:
+        fh.write('\n' + '\n'.join(lines) + '\n')
+    return True
+
+
+def ledger_row(root, number):
+    """The fields of the ledger line for this number: (number, lane, date, round), or None."""
+    try:
+        with open(os.path.join(root, LEDGER), encoding='utf-8') as fh:
+            rows = fh.read().splitlines()
+    except OSError:
+        return None
+    for line in rows:
+        if not line.startswith('|') or line.count('|') < 4:
+            continue
+        cells = [c.strip() for c in line.strip('|').split('|')]
+        if cells and cells[0] == str(number):
+            return tuple(cells)
+    return None
+
+
+def claim_check(root, tok, number, lane):
+    """Refuse a round whose number another lane holds, and warn about a stale claim instead of hiding it.
+
+    Round 11144, from my own first attempt at landing it: the line for a round is written before the gate, so that the
+    gate sees the file it commits - and then the finish call refused the round for a number its own gate call had just
+    recorded. A line this lane wrote for this number is this round's, not a claim by someone else.
+    """
+    number = str(number)
+    row = ledger_row(root, number)
+    # Round 11219: the record is compared the same way the claim is - by worker, so a row written against w4 does not
+    # refuse a landing whose branch is w4/11219-allocator-lane. This is the same collision as the claim's, one table over.
+    if row and (len(row) < 2 or not lane or not same_lane(row[1], lane)):
+        stop(2, 'round %s is already recorded in %s against %s, so that number is taken. Run --number for the next free '
+                'one; nothing was committed.' % (number, LEDGER, row[1] if len(row) > 1 else 'another lane'))
+    claim = claims_now(tok).get(number)
+    if not claim:
+        return
+    holder = claim_lane(claim) or ''
+    age = claim.get('age')
+    if same_lane(holder, lane):
+        return
+    if age is not None and age > CLAIM_TTL:
+        print('land: number %s is claimed by %s %d h ago and that claim is STALE - the desk should break it with '
+              '--break-claim %s --why. Carrying on, because a dead lane must not hold a number all night.'
+              % (number, holder or 'an unnamed lane', age // 3600, number))
+        return
+    stop(2, 'number %s is claimed by %s %s ago, so this round is not using it. Run --number for the next free one, or '
+            'ask the desk to break the claim. Nothing was committed.'
+         % (number, holder or 'a lane that did not name itself',
+            ('%d h' % (age // 3600)) if age else 'recently'))
+
+
+def wall_note(budget=None, wall=None, prep=None, wait=None, guards=True, lock_free=False):
+    """The one line a lane needs when its call is shorter than the work a round of this shape needs. Empty when it fits.
+
+    Round 8602 wrote the wall; 8607, from w5's three attempts killed after the gate, the smoke load and the test had all passed,
+    splits the budget into the three things it actually pays for and names the term a lane is short on. A lane whose budget covers
+    the wall but not its own preparation is told to shorten the prep or give the shell more time; a lane under the wall is told the
+    wall is what it is under. Same number, different sentence, different fix.
+    """
+    budget = CALL_BUDGET if budget is None else int(budget)
+    wall = REQUIRED_WALL if wall is None else int(wall)
+    prep = PREP_FLOOR if prep is None else int(prep)
+    wait = LOCK_WAIT_TYPICAL if wait is None else int(wait)
+    # Round 11340 (w4), from w19: a round that passes --no-guards does not pay the guard pass, and a lane that
+    # already holds a free lock does not pay a wait for it. Adding both to every round made the estimate say a landing
+    # would not fit when it would: the fetch fix landed in 68 s of a 118 s call under an estimate of 151.
+    if not guards:
+        wall = max(0, wall - GUARD_COST)
+    if lock_free:
+        wait = 0
+    if budget >= prep + wall + wait:
+        return ''
+    if budget < wall:
+        short = ('the wall itself: prepared-tree gate 21-22 s, guards about 30 s, re-applied gate another 21 s, and the smoke load, '
+                 'the test, the commit, the pull request and the merge')
+    elif budget < wall + prep:
+        short = ('the wall is covered but this round\'s own preparation before it is not - reset, re-apply, relink and the patch '
+                 'module. That is under a second for a doc or style round. For a bundle round the whole landing took under %d s with '
+                 'the lock free, with pre-lock at least %d s measured only as a lower bound from attempts that never got past the '
+                 'lock, so a contended lock needs a budget above about %d s' % (BUNDLE_PREP_HIGH, BUNDLE_PREP_LOW, BUNDLE_CONTENDED))
+    else:
+        short = ('the wall and the preparation are covered but a wait for the lock is not - a landing holds it for about %d s, so '
+                 'this call arrives at the lock with nothing left to wait with' % wait)
+    return ('land: this call allows %d s; a round of this shape needs about %d s of work (%d prep + %d wall) plus up to %d s '
+            'waiting for the lock. This call is short on %s. If it dies before the commit, nothing landed; if it dies after the '
+            'merge, the branch deletion and the cleanup are what get dropped. Give the shell more time or raise VP_CALL_BUDGET.'
+            % (budget, prep + wall, prep, wall, wait, short))
+
+
+def lock_stale(committer_iso, now=None, max_age=LOCK_MAX_AGE):
+    """Whether a lock has gone quiet long enough to break.
+
+    Round 8590: the timestamp on the lock commit is a heartbeat, not a start time. The holder re-points the ref at a fresh commit
+    every LOCK_BEAT seconds, so a stamp older than LOCK_MAX_AGE means the holder stopped beating - it died - rather than that it has
+    been working for a long time. That is why the age can be small now: it is the gap between beats, not a guess at how long a
+    legitimate hold takes. The stamp comes from the commit the server wrote, so a lane with a skewed clock cannot shorten or stretch
+    its own lease.
+    """
+    if not committer_iso:
+        return False
+    try:
+        held = datetime.datetime.strptime(committer_iso, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
+    except ValueError:
+        return False
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    return (now - held).total_seconds() > max_age
+
+
+def lock_sentence(holder, age, waited=0, max_age=LOCK_MAX_AGE):
+    """What a lane that gave up on the lock is told.
+
+    Round 8518: it says how long the wait is, because "wait for it to be released" is useless advice when the holder
+    is dead - the waiting lane needs to know it can retry rather than go and do something else. Round 8546: the wait now
+    happens inside the call, so this is only printed once that wait is spent, and it says which of the two reasons it
+    was - the lock outlasted the wait, or the call had no time left to wait with.
+    """
+    who = holder or 'a lane that did not name itself'
+    if waited:
+        why = ('This call waited %s for it and it is still held. Retry once: a landing holds the lock for about '
+               'thirty seconds, so the retry usually finds it free.' % spell_seconds(waited))
+    else:
+        why = ('This call had no time left in its own budget to wait for it, because the work before the lock spent '
+               'it. Retry once: the retry will wait if it can, and a landing holds the lock for about thirty seconds.')
+    return ('another lane holds the landing lock (%s, held %d s ago by %s). Bundle landings are serialized because '
+            'sixteen lanes rewriting index.html cannot all win that race. %s If the holder is dead the lock goes stale '
+            'in %d s and the next lane may break it then.'
+            % (LOCK_REF, age, who, why, max(0, max_age - age)))
+
+
+def spell_seconds(seconds):
+    """A wait, in the words the messages use: whole seconds once it is a second, tenths below that."""
+    return ('%d s' % seconds) if seconds >= 1 else ('%.1f s' % seconds)
+
+
+def gate_share(lock_held, budget=None, min_wait=None, reserve=None):
+    """How much of this call the gate may spend, given whether anyone is holding the lock.
+
+    Round 8583, from main through w6's five attempts on one bundle round. The gate takes 60 to 90 s on this box and the wait had its
+    own 60 s budget, so the two competed for one call and the gate always won: a bundle round arrived at the lock with nothing left to
+    wait with and aborted with a sentence about its own budget. They share one budget now, and the split follows the only fact that
+    matters - whether there is anything to wait for. Nobody holds the lock: the gate may use the whole call, because there is no wait
+    to protect. Someone holds it: the gate gets what is left after the wait's floor and the commit's reserve, and is killed past it, so
+    the wait always has MIN_WAIT to work with instead of whatever the gate happened to leave.
+
+    Returns None for "no cap", which is the free case rather than a zero-second one.
+    """
+    if not lock_held:
+        return None
+    budget = CALL_BUDGET if budget is None else budget
+    min_wait = MIN_WAIT if min_wait is None else min_wait
+    reserve = LOCK_RESERVE if reserve is None else reserve
+    # No floor on the gate's own share: a call too short for the gate, the wait and the commit together cannot be made to fit by
+    # promising each of them a minimum, so the gate takes what is left and the wait keeps its floor where the call can afford it.
+    return max(0, int(budget) - int(min_wait) - int(reserve))
+
+
+def wall_needed(gate_seconds, lock_held, reserve=None, margin=5):
+    """How much wall a round needs, now that the gate's cost is known, and whether the lock was held.
+
+    Round 8584, from main through three lanes losing rounds to the same wall. The call budget is not a choice - it is what a lane's
+    shell allows - so this does not raise it. What it does is turn the gate's own measured seconds into the number a lane needs before
+    it decides to run detached: the gate, plus the wait when someone holds the lock, plus the commit and the merge, plus a margin. A
+    round that needs more than the call has is going to be cut off at the wall, and the lane should hear that from the landing rather
+    than from a killed process.
+    """
+    reserve = LOCK_RESERVE if reserve is None else reserve
+    return int(round(gate_seconds)) + (MIN_WAIT if lock_held else 0) + int(reserve) + int(margin)
+
+
+def lane_offset(lane, spread=None):
+    """A stable, lane-derived offset in [0, spread), so sixteen lanes do not reach for the lock in the same second.
+
+    Round 8599. Deterministic on the lane name rather than random: the same lane always waits the same amount, so a retry does not
+    re-roll its place in the queue, and two lanes cannot draw the same number unless their names hash that way. The spread is a
+    ceiling, not a delay every lane pays - a lane whose offset is 0.2 s is not held up by it.
+    """
+    spread = LOCK_STAGGER if spread is None else spread
+    if spread <= 0:
+        return 0.0
+    digest = hashlib.sha256((lane or 'a lane that did not name itself').encode('utf8')).hexdigest()
+    return (int(digest[:8], 16) % 1000) / 1000.0 * spread
+
+
+def lock_wait_budget(elapsed, wait=None, budget=None, reserve=None):
+    """How many seconds this call can afford to wait for a held lock.
+
+    Round 8546. The wait happens inside a shell call that is killed at about 118 s, and by the time a landing reaches the
+    lock it has usually spent most of that on the gate. So the wait is not a flat two minutes: it is what is left of the
+    call after the commit and the merge have their reserve, capped at LOCK_WAIT. A landing that reaches the lock with
+    nothing left waits not at all and says so, because sleeping past the wall would lose the round and the wait together.
+    """
+    wait = LOCK_WAIT if wait is None else wait
+    budget = CALL_BUDGET if budget is None else budget
+    reserve = LOCK_RESERVE if reserve is None else reserve
+    return max(0, min(wait, int(budget) - int(elapsed) - int(reserve)))
+
+
+def http_detail(err):
+    """What a failed call actually said, for the line a lane reads.
+
+    Round 8527. Three landings tonight died on "the pull request was not created (http 422)" while GitHub was answering
+    "title is too long (maximum 256 characters)" in the body the code threw away. A bare status code is an error message
+    that hides the error: a lane cannot act on 422, and the run it costs is real. Every stop() that reports a failed call
+    now carries this, and a response with no body says so rather than looking like an empty answer.
+    """
+    try:
+        raw = err.read().decode('utf8', 'replace')
+    except Exception:
+        return 'the response had no readable body'
+    if not raw.strip():
+        return 'the response had no body'
+    try:
+        obj = json.loads(raw)
+    except ValueError:
+        return raw.strip().replace('\n', ' ')[:300]
+    if not isinstance(obj, dict):
+        return raw.strip().replace('\n', ' ')[:300]
+    bits = [str(obj.get('message') or '')]
+    for item in (obj.get('errors') or [])[:2]:
+        if isinstance(item, dict):
+            bits.append(str(item.get('message') or item.get('code') or item))
+        else:
+            bits.append(str(item))
+    detail = '; '.join(b for b in bits if b) or raw.strip()
+    return detail[:300]
+
+
+def own_corpse(holder, lane):
+    """Whether a held lock is this lane's own dead hold rather than another lane working.
+
+    Round 8521 (worker 11's report). A landing killed mid-flight leaves the lock held under that lane's branch name, and
+    the next run of the same lane cannot tell it from another lane's live landing - the ninety-second window shortens the
+    wait but does not say the corpse is its own. A lane knows its own branch, so a lock under that name can only be its
+    own killed caller: reclaim it at once instead of waiting for it to go stale.
+    """
+    return bool(holder) and bool(lane) and holder.strip() == lane.strip()
+
+
+def lock_is_held(tok):
+    """Whether the landing lock is held right now, and by whom - one GET, no retries.
+
+    Round 8583. The gate has to know this before it runs, because it decides the split in gate_share. An unreadable answer is not a
+    refusal: None means unknown, and an unknown lock does not cap the gate, because capping a round for a lock that may be free costs
+    it its gate for nothing.
+    """
+    try:
+        held = api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok)
+    except urllib.error.HTTPError as e:
+        return (False, '') if e.code == 404 else (None, '')
+    except Exception:
+        return (None, '')
+    try:
+        info = api('GET', '/repos/%s/git/commits/%s' % (REPO, held['object']['sha']), tok=tok)
+        return True, (info['message'].split(' by ')[-1] if ' by ' in info['message'] else 'a lane that did not name itself')
+    except Exception:
+        return True, 'a lane that did not name itself'
+
+
+_BEAT_STOP = None
+_BEAT_THREAD = None
+
+
+def heartbeat_once(tok, lane, tree, previous=None):
+    """Re-point the lock ref at a fresh commit, so the stamp on it is now. Returns the new sha, 'gone', or None.
+
+    Round 8590 built this; 8597 read the API's answer for the 422; 8598, from main's evidence in the wild, makes a failed beat loud.
+    round10115's heartbeat failed with a 422, the lock then looked abandoned, and w8 broke it at 32 s and took it - the collision the
+    heartbeat exists to prevent, one merge ordering away from losing a landing. So a beat that cannot take is not a quiet detail: it
+    means this landing's exclusivity is gone, every other lane will read the lock as stale within LOCK_MAX_AGE seconds, and the landing
+    must say that in its own output. The step that failed is named too, because a 422 from the commit and a 422 from the ref are
+    different faults and a bare code does not say which.
+    """
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    step = 'creating the beat commit'
+    # Round 8600: the request is carried beside the step name, so a failure prints both. The beat is two calls and they fail for
+    # different reasons - a commit that cannot be created is a tree or a permission, a ref that cannot be re-pointed is the lock - so
+    # the step alone does not say which call drew the body.
+    sent = {'method': 'POST', 'path': '/repos/%s/git/commits' % REPO,
+            'body': {'message': 'land lock %s by %s' % (stamp, lane), 'tree': tree, 'parents': []}}
+    try:
+        fresh = api(sent['method'], sent['path'], sent['body'], tok=tok)['sha']
+        step = 're-pointing the lock ref'
+        sent = {'method': 'PATCH', 'path': '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH),
+                'body': {'sha': fresh, 'force': True}}
+        api(sent['method'], sent['path'], sent['body'], tok=tok)
+        return fresh
+    except urllib.error.HTTPError as e:
+        raw = ''
+        try:
+            raw = e.read().decode('utf8', 'replace')
+        except Exception:
+            pass
+        if e.code == 422 and 'Reference does not exist' in raw:
+            print('land: the lock ref is gone (http 422 Reference does not exist), so this landing no longer holds it - someone '
+                  'released or broke it while a beat was in flight. The landing carries on; the read-back at the release is what '
+                  'proves the outcome.')
+            return 'gone'
+        print('land: LOCK NOT BEATING - %s failed (http %s: %s). Other lanes will read this lock as stale within %d s and may break '
+              'it, so this landing no longer has exclusivity. It stops before the commit; nothing is pushed.'
+              % (step, e.code, (raw.strip() or 'no body')[:200], LOCK_MAX_AGE))
+        _BEAT_LOST.set()
+        print('land:   the request was %s' % describe_request(sent))
+        print('land:   the response body, whole: %s' % (raw.strip()[:800] or 'no body'))
+        return None
+    except Exception as e:
+        print('land: LOCK NOT BEATING - %s failed (%s). Other lanes will read this lock as stale within %d s and may break it, so this '
+              'landing no longer has exclusivity. It stops before the commit; nothing is pushed.'
+              % (step, e, LOCK_MAX_AGE))
+        _BEAT_LOST.set()
+        print('land:   the request was %s' % describe_request(sent))
+        return None
+
+
+_BEAT_LOST = threading.Event()
+
+
+def beat_lost():
+    """Whether a heartbeat could not re-point the lock while this process held it.
+
+    Round 11344 (w4), from main and w5: a beat that failed used to print "it carries on", and the landing committed
+    anyway. A lock that cannot be re-pointed is a lock another lane may break as stale while this landing runs, so the
+    one thing that must not happen is a commit that believes it had exclusivity. The landing reads this before it
+    commits and stops if it is set.
+    """
+    return _BEAT_LOST.is_set()
+
+
+def start_heartbeat(tok, lane, tree):
+    """Beat while this process holds the lock, until release_lock stops it."""
+    global _BEAT_STOP
+    stop = threading.Event()
+    _BEAT_STOP = stop
+
+    def loop():
+        while not stop.wait(LOCK_BEAT):
+            if heartbeat_once(tok, lane, tree) == 'gone':
+                break
+
+    global _BEAT_THREAD
+    thread = threading.Thread(target=loop, name='lock-heartbeat', daemon=True)
+    _BEAT_THREAD = thread
+    thread.start()
+    return thread
+
+
+def stop_heartbeat():
+    """Stop beating and WAIT for a beat already in flight before anyone deletes the ref.
+
+    Round 8596: the stop only set the flag, so a beat could still be mid-flight when the release ran - and from the first landing after
+    the heartbeat, every release answered 422 twice before the read-back found the ref gone. That is the shape of a delete racing a ref
+    update on the same ref. The thread is joined here, bounded, so the release starts from a quiet ref rather than a moving one.
+    """
+    global _BEAT_STOP, _BEAT_THREAD
+    if _BEAT_STOP is not None:
+        _BEAT_STOP.set()
+        _BEAT_STOP = None
+    thread = _BEAT_THREAD
+    if thread is not None and thread.is_alive():
+        thread.join(timeout=LOCK_BEAT + 5)
+    _BEAT_THREAD = None
+
+
+def acquire_lock(tok, lane):
+    """Take the landing lock, atomically, on the server. Returns the lock commit sha, or stops.
+
+    The lock is a ref, not a file: creating a ref is one server-side operation that fails when the ref exists, so
+    exactly one lane can hold it. Proven by hand against this repository - the first create returned the ref, an
+    immediate second create was refused 422, and the delete released it. A file in the working tree would be the same
+    race the lock exists to remove.
+    """
+    main = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
+    tree = api('GET', '/repos/%s/commits/%s' % (REPO, main), tok=tok)['commit']['tree']['sha']
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    lock_commit = api('POST', '/repos/%s/git/commits' % REPO,
+                      {'message': 'land lock %s by %s' % (stamp, lane), 'tree': tree, 'parents': []}, tok=tok)['sha']
+    wait_started = None
+    wait_deadline = None
+    reclaimed = False
+    broke = False
+    while True:
+        try:
+            api('POST', '/repos/%s/git/refs' % REPO, {'ref': LOCK_REF, 'sha': lock_commit}, tok=tok)
+            waited = time.monotonic() - wait_started if wait_started is not None else 0
+            if waited:
+                print('land: took the landing lock after waiting %s (%s)' % (spell_seconds(waited), LOCK_REF))
+            else:
+                print('land: took the landing lock (%s)' % LOCK_REF)
+            # Round 8590: from here the ref carries a heartbeat, so another lane can tell a working holder from a dead one.
+            start_heartbeat(tok, lane, tree)
+            return lock_commit
+        except urllib.error.HTTPError as e:
+            if e.code not in (422, 409):
+                stop(5, 'the landing lock could not be created (http %s). GitHub said: %s'
+                     % (e.code, http_detail(e)))
+            try:
+                held = api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok)
+            except urllib.error.HTTPError as e2:
+                if e2.code == 404:
+                    # The holder released it between our create and our read. Take it and carry on rather than dying.
+                    print('land: the landing lock was released as this call reached for it, taking it')
+                    continue
+                raise
+            info = api('GET', '/repos/%s/git/commits/%s' % (REPO, held['object']['sha']), tok=tok)
+            held_at = info['committer']['date']
+            try:
+                age = int((datetime.datetime.now(datetime.timezone.utc)
+                           - datetime.datetime.strptime(held_at, '%Y-%m-%dT%H:%M:%SZ')
+                           .replace(tzinfo=datetime.timezone.utc)).total_seconds())
+            except ValueError:
+                age = 0
+            holder = info['message'].split(' by ')[-1] if ' by ' in info['message'] else ''
+            if own_corpse(holder, lane) and not reclaimed:
+                print('land: the landing lock is held by this lane\'s own branch (%s), so it is a killed caller and '
+                      'not another lane working - reclaiming it now instead of waiting for it to go stale' % lane)
+                reclaimed = True
+                try:
+                    api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
+                except urllib.error.HTTPError:
+                    pass
+                continue
+            if lock_stale(held_at) and not broke:
+                print('land: the landing lock is stale (%d s old), breaking it and taking it' % age)
+                broke = True
+                try:
+                    api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
+                except urllib.error.HTTPError:
+                    pass
+                continue
+            # The deadline is set once, from the call's own remaining budget, and does not move while the wait runs: a
+            # budget that shrank as the wait itself spent the call would cut the wait short and report the shortening as
+            # the holder's doing.
+            now = time.monotonic()
+            if wait_deadline is None:
+                wait_deadline = now + lock_wait_budget(now - CALL_STARTED)
+                if wait_deadline > now:
+                    print('land: the landing lock is held (%s, held %d s ago by %s); waiting up to %d s for it rather '
+                          'than re-rolling this round'
+                          % (LOCK_REF, age, holder or 'a lane that did not name itself', wait_deadline - now))
+            if now >= wait_deadline:
+                stop(5, lock_sentence(holder, age, waited=now - wait_started if wait_started is not None else 0))
+            if wait_started is None:
+                wait_started = now
+                # Round 8599: the first sleep after a refusal carries this lane's own offset, so the lanes refused together do not all
+                # come back in the same second and refuse each other again.
+                offset = lane_offset(lane)
+                if offset:
+                    print('land: waiting this lane\'s offset of %.1f s before the next attempt, so the lanes refused together do not '
+                          'all return at once' % offset)
+                    time.sleep(min(offset, max(0.0, wait_deadline - now)))
+            time.sleep(max(0.5, min(LOCK_POLL, wait_deadline - time.monotonic())))
+
+
+def lock_lane(message):
+    """The lane a lock commit's message names, or '' when it names none.
+
+    Round 8694, from my own 8693: the release read-back found a lock ref and printed "THE LOCK IS STILL HELD" on a
+    landing whose lock was gone - the ref was w5's, taken in the gap between the delete and the read. The lane in the
+    message is what tells the two apart, and it is the same field the waiting lane already prints.
+    """
+    message = message or ''
+    return message.split(' by ')[-1].strip() if ' by ' in message else ''
+
+
+def lock_holder(tok, sha):
+    """The lane named on the lock ref's commit, or '' when the commit cannot be read."""
+    try:
+        message = api('GET', '/repos/%s/git/commits/%s' % (REPO, sha), tok=tok).get('message') or ''
+    except Exception:
+        return ''
+    return lock_lane(message)
+
+
+def release_verdict(lane, holder, landed=None, release_error=None):
+    """(released, lines) for the release read-back, given this round's lane and the lane the surviving ref names.
+
+    Round 8694, from my own 8693. The read-back used to treat any surviving ref as this round's lock, which is a lie in
+    the direction that costs every lane a wait: "THE LOCK IS STILL HELD" on a lock that is another lane's normal landing.
+    Comparing the sha does not settle it either, because the heartbeat re-points that ref every LOCK_BEAT seconds while
+    a landing is alive, so the sha at the release is not the one acquire_lock returned. The lane named on the ref does
+    settle it: this round's own lane means the lock is mine, another lane's name means mine went and theirs is normal.
+    """
+    lines = []
+    if release_error is not None:
+        lines.append('land: the release call answered %s.' % release_error)
+    if holder and holder == lane:
+        if landed:
+            lines.append('land: the release call did not take, so the lock is still held - but %s is already in, so '
+                         'nothing was lost by this. It costs the next lane a wait of up to %d s, when the lock goes '
+                         'stale.' % (landed, LOCK_MAX_AGE))
+        else:
+            lines.append('land: THE LOCK IS STILL HELD after the release call - every lane will wait on it until it '
+                         'goes stale')
+        return False, lines
+    if holder:
+        lines.append('land: the lock this round took is gone, and %s holds it now - taken in the gap between the delete '
+                     'and this read, which is another lane landing, not a lock this round left behind.' % holder)
+        if landed:
+            lines.append('land: %s is already in, so nothing is waiting on this round.' % landed)
+        return True, lines
+    lines.append('land: the read-back found a lock ref whose commit message names no lane, so this round cannot say '
+                 'whether it is its own - check it with: git ls-remote origin refs/locks/land')
+    return False, lines
+
+
+def release_lock(tok, landed=None, lane=None):
+    """Give the lock back. Round 8499's own landing could not: the URL carried the refs/ prefix that the POST body
+    needs and the URL path must not, so the delete was built with the prefix twice, answered 422, and the lock stayed
+    held. A held lock is not a neutral failure - every other lane's next landing waits on it - so this is fixed in the
+    round that found it rather than queued."""
+    stop_heartbeat()
+    # Round 8590, from w2: two lanes reported a release that failed and left the lock held until it went stale. A failed release
+    # costs every lane a wait, so it is retried once immediately - most of these are a transient or a race with another lane
+    # reading the ref - and only then does the read-back below decide whether the lock is really still there.
+    # Round 8603, from main through w13 and my own 8602: the release's 422 does not say which fault it is. w13 saw the generic
+    # "Unprocessable Entity", 8592 saw "Reference does not exist", and w2's heartbeat saw "Reference cannot be updated" - three
+    # bodies for one status code, so the code cannot key on the text. What it can do is stop calling it a failure before the
+    # read-back has spoken: a delete that answers 422 and leaves no ref behind did what it was asked, and printing "failed"
+    # for it teaches every lane to ignore the one line that matters. The error is kept and printed only if the ref survives.
+    release_error = None
+    for attempt in (1, 2):
+        try:
+            api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
+            break
+        except Exception as e:
+            release_error = e
+            if attempt == 1:
+                time.sleep(0.5)
+    # Round 8502: a delete is not proof. Worker 11 saw a 422 "Reference does not exist" against a ref that git ls-remote
+    # could see, so the call and the truth disagreed. The release is proved by reading the ref back: gone is success,
+    # still there is a loud line, because every other lane waits on it.
+    try:
+        ref = api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok)
+        # Round 8585, from w13: this printed a failure on a landing that had already committed, so a lane read the one line that
+        # mattered as bad news when its round was in. The sentence now carries the state of the landing it belongs to.
+        # Round 8694: and it carries whose lock survived the release. A ref that names another lane is that lane's landing,
+        # not a lock this round left behind - the line for it said "still held" and would have made every lane wait on a
+        # lock that was gone.
+        released, lines = release_verdict(lane, lock_holder(tok, ref['object']['sha']), landed, release_error)
+        for line in lines:
+            print(line)
+        return released
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            if release_error:
+                print('land: the landing lock is released - the read-back shows the ref is gone. The delete raced the ref '
+                      'and answered %s, which is not a lock left held.' % release_error)
+            else:
+                print('land: released the landing lock (the ref is gone)')
+            return True
+        print('land: could not prove the lock was released (http %s). GitHub said: %s' % (e.code, http_detail(e)))
+        return False
+    except Exception as e:
+        print('land: could not prove the lock was released (%s)' % e)
+        return False
+
+
+def pages_verdict(runs):
+    """(settled, red, states) for a merged head's check runs, from the API's own fields."""
+    pages = [r for r in (runs or []) if 'Pages' in (r.get('name') or '')]
+    if not pages:
+        return False, [], []
+    states = [r.get('conclusion') or r.get('status') or 'unknown' for r in pages]
+    if any(st in ('in_progress', 'queued', 'unknown', None) for st in states):
+        return False, [], states
+    red = [st for st in states if st not in ('success', 'neutral', 'skipped')]
+    return True, red, states
+
+
+def merge_line(base, sha, merge_sha, pr_number, stack_shas):
+    """The one line a landing prints the moment its merge returns - the only thing a killed call leaves behind.
+
+    Round 11277 (w4), from two rounds killed at the sandbox wall AFTER the merge tonight: the line named the base, the
+    commit and the merge, and carried the git command that proves them, but not the pull request. A lane reading it had
+    nothing to pass to --resume, so the branch stayed on the remote and the Pages read never happened - the two things
+    the resume path exists to finish. It names the PR now, and prints the command that finishes the landing, so the gap
+    closes from the line itself.
+    """
+    proof = ' && '.join('git cat-file -t %s && git merge-base --is-ancestor %s origin/main' % (s, s)
+                        for s in (stack_shas or [sha]))
+    return ('land: MERGED PR #%s base=%s commit=%s merge=%s - prove it with: %s; if this call died before the cleanup, '
+            'finish it with: python3 scripts/land.py --resume %s'
+            % (pr_number, base, sha, merge_sha, proof, pr_number))
+
+
+PAGES_POLL_FIRST = float(os.environ.get('VP_PAGES_POLL_FIRST', '6'))    # the first wait between reads of the Pages check
+PAGES_POLL_CEILING = float(os.environ.get('VP_PAGES_POLL_CEILING', '30'))  # the longest wait, so a slow check still settles
+
+
+def pages_poll_delays(limit=150, first=PAGES_POLL_FIRST, ceiling=PAGES_POLL_CEILING):
+    """How long to wait between reads of the Pages check, until the window runs out.
+
+    Round 11343 (w4), from main and the fleet's secondary rate limit: the poll asked every 6 s for up to 150 s, so one
+    landing could spend 25 REST calls watching a check that had not finished. A 6, 12, 24, 30 s ladder covers the same
+    window in about six calls and learns nothing less - the check settles when it settles, and asking again while it is
+    still running tells nobody anything new.
+    """
+    waits, spent, wait = [], 0.0, float(first)
+    while spent < limit:
+        step = min(wait, limit - spent)
+        waits.append(step)
+        spent += step
+        wait = min(float(ceiling), wait * 2)
+    return waits
+
+
+def watch_pages(merge_sha, tok, limit=150):
+    """Watch the Pages check on a merged head, OUTSIDE the landing lock.
+
+    Round 8503. The lock was never the slow part - seven seconds on a measured landing against 254 s reported by other
+    lanes - but the poll for this check sat inside it, so one lane waiting three minutes for Pages held the tree. The
+    merge is the thing the lock protects; what happens to the merged head afterwards is the merging lane's business.
+    That lane owns the result: a red Pages means it reverts its own merge with `git revert -m 1` and says so, before it
+    starts anything else.
+    """
+    # Round 11343 (w4): one REST call per wait, and the waits grow, so watching costs about six calls instead of
+    # twenty-five. The verdict is the same, and the lane still owns a red Pages the moment it is known.
+    t0 = time.time()
+    for wait in pages_poll_delays(limit):
+        try:
+            runs = api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, merge_sha), tok=tok).get('check_runs', [])
+        except Exception as e:
+            print('land: could not read the Pages check on %s (%s); the lane that merged owns it' % (merge_sha[:8], e))
+            return None
+        settled, red, states = pages_verdict(runs)
+        if settled:
+            if red:
+                print('land: THE PAGES CHECK IS RED on %s (%s). This lane owns the revert: git revert -m 1 %s, then '
+                      'say so in one line.' % (merge_sha[:8], ', '.join(red), merge_sha))
+            else:
+                print('land: the Pages check on %s is %s' % (merge_sha[:8], ', '.join(states)))
+            return settled and not red
+        time.sleep(wait)
+    print('land: the Pages check on %s had not settled when this call stopped watching (%d s); the lane that merged '
+          'owns the result.' % (merge_sha[:8], limit))
+    return None
+
+
+GUARD_BUDGET = re.compile(r'GUARD-BUDGET:\s*(\d+(?:\.\d+)?)\s*s')
+
+
+def guard_budget(src, default=30.0):
+    """The budget a guard declares for itself, or the default.
+
+    Round 8516, from main: a guard that is slow for a real reason says so in itself rather than in a message nobody
+    reads later. round8501 launches a browser, which costs seconds it cannot avoid, so it carries a declaration of its
+    own and the gate gives it that number - never a constant. Round 8924: this paragraph used to quote that guard's
+    declaration as "12 s" and say "the gate gives it twelve", which stopped being true when the guard was re-measured to
+    20 s; a docstring that names a number is a constant with a comment, and w18 read a stale sweep and reported the guard
+    failing at twelve. The declaration is the only place the number lives. Everything else gets thirty, which is round 8533's change: the sweep measured the whole
+    tree and the tail of slow guards tops out around ten seconds, so a five second clock meant every guard in the seven to
+    ten second range was skipped at the gate and never ran on a landing at all. Thirty seconds never trips that tail, and
+    a guard that does exceed thirty is genuinely broken rather than merely slow.
+    """
+    m = GUARD_BUDGET.search(src or '')
+    if not m:
+        return default
+    try:
+        return float(m.group(1))
+    except ValueError:
+        return default
+
+
+def run_guard(path, root, seconds, env=None):
+    """Run one guard in its own process group, and kill the whole group if it runs over.
+
+    Round 8529, from worker 12: two bundle landings died at 112 s with no output at all. subprocess.run(timeout=...) kills
+    the child it started, but a guard that launches a browser leaves grandchildren holding the output pipe, and
+    communicate() then waits for those pipes for ever - so a bounded pool had one worker stuck for good and the whole gate
+    waited on it. Starting the guard in its own session and killing the group on timeout ends everything it started.
+
+    Returns (exit code or None, seconds it ran) - None when the guard was killed for running over its budget.
+    """
+    import signal
+    started = time.time()
+    proc = subprocess.Popen(['node', path], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                            env=env or os.environ.copy(), start_new_session=True)
+    try:
+        proc.communicate(timeout=seconds)
+        return proc.returncode, round(time.time() - started, 1)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            proc.kill()
+        try:
+            proc.communicate(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
+        return None, round(time.time() - started, 1)
+
+
+# Round 8556, from main: a file that many guards read cannot select all of them. 1,699 guards name tests/page-source.cjs,
+# and the guard stage could not finish inside a lane's 118 s wall, so round 8552 landed with --no-guards - "cannot finish, so
+# run with the guards off" is the shape that ends with the guards off permanently. A landing now runs a deterministic sample and
+# says what it left; the nightly runs the rest.
+GUARD_SAMPLE = int(os.environ.get('VP_GUARD_SAMPLE', '24'))
+# Round 11104, from main: a word from the guard-file convention is in EVERY guard's name, so a name match on one
+# of them is not evidence that the guard watches the file - it fills the sample with the whole tree and leaves the
+# sha1 sample empty. 8998 changed a test file whose name carries "round", and every guard in the tree is a round
+# test, so 1,677 guards ran where 24 were meant to and the landing looked slow instead of looking disengaged.
+CONVENTION_WORDS = frozenset({'round', 'test', 'tests', 'browser', 'node', 'the', 'and'})
+# Round 11108, from main: this set was the four web extensions, so a landing that changed scripts/land.py selected no
+# guards at all - 11104's own landing printed "0 guard(s) name a file this landing touches" and every guard that asserts
+# the desk's behaviour was invisible to the desk's own changes. That is how the log-line guards rotted.
+GUARDED_EXTENSIONS = ('.html', '.js', '.cjs', '.mjs', '.py')
+
+
+def names_the_file(guard_rel, touched):
+    """Whether a guard's own file name mentions the file it watches.
+
+    Round 8556, from main: a guard that names the thing it watches should never be sampled away from its own subject. The match
+    is on the stem of the touched file - `tests/page-source.cjs` gives `page-source`, and any word of four letters or more in it
+    counts, so `page` and `source` both match. Crude on purpose: a name that says what it watches is the cheapest evidence there
+    is, and this only decides what runs first, never what passes.
+    """
+    stem = os.path.splitext(os.path.basename(touched))[0].lower()
+    base = os.path.basename(guard_rel).lower()
+    if stem and stem in base:
+        return True
+    # Round 11104: a convention word is not a name. `round` matches every guard in the tree, so the escape hatch that was
+    # meant to protect the guard that names its subject instead swallowed the whole candidate set.
+    return any(len(w) >= 4 and w not in CONVENTION_WORDS and w in base for w in re.split(r'[-_.]', stem))
+
+
+def sample_guards(candidates, touched=(), limit=None, seed=''):
+    """(chosen, matched, sampled, left) for the guards that name a touched file, when there are more than a landing can run.
+
+    Round 8556. Two questions a lane has, answered together: did anything that watches this exact thing break, and did the change
+    break something else. So every guard whose name mentions the file runs first and is never sampled away, and the rest is
+    filled up to the limit by the sha1 of the guard's own path - deterministic, so the same file always brings the same sample
+    and two landings on the same file prove the same things. A random sample would make the record incomparable between landings.
+
+    Round 11104, from main: deterministic is not the same as fair. Ordered by the guard's path alone, a helper that 1,677 guards
+    read always brings the SAME twenty-four, so the other 1,653 are never run by any landing and the "swept" in the record quietly
+    stops being true. The seed is the content of the files this landing changes, so the same change still brings the same sample
+    (a re-run proves the same thing, a failure is debuggable) and a different change rotates the sample.
+    """
+    limit = GUARD_SAMPLE if limit is None else limit
+    if len(candidates) <= limit:
+        return list(candidates), list(candidates), [], []
+    matched = [c for c in candidates if any(names_the_file(c[1], t) for t in touched)]
+    rest = [c for c in candidates if c not in matched]
+    room = max(0, limit - len(matched))
+    ordered = sorted(rest, key=lambda c: hashlib.sha1((c[1] + '\0' + seed).encode('utf-8')).hexdigest())
+    sampled = ordered[:room]
+    left = [c[1] for c in ordered[room:]]
+    return matched + sampled, matched, sampled, left
+
+
+def sample_sentence(report):
+    """What a landing says when it ran a sample of the guards that name a touched file.
+
+    Round 8556: it prints all of it - how many named the file, how many of those were name-matched, how many came from the hash
+    sample, the sample's total, and how many were left to the nightly - because the combination is what tells a lane whether the
+    thing that watches this file ran, and a bare total would not.
+    """
+    if not report or not report.get('named'):
+        return None
+    named, matched = report['named'], report.get('matched', 0)
+    sampled, ran, left = report.get('sampled', 0), len(report.get('ran') or []), report.get('left', 0)
+    if not left:
+        # Round 11104, from main: the sampler made a decision - run everything, sample nothing - and said nothing, because the
+        # line that would have said it was the one printed only when guards were left over. A tool that escalates from 24 guards
+        # to the whole tree has taken a decision a person wants to see, and the landing that looked slow was this line's absence.
+        return ('land: %d guard(s) name a file this landing touches - ALL of them ran: %d whose own name mentions the file, %d '
+                'from the sha1 sample, so nothing was left to the nightly sweep. If that is more than a few dozen, the name match '
+                'is probably matching a word the guard-file convention puts in every name (round, test, browser, node, the, and)'
+                % (named, matched, sampled))
+    return ('land: %d guard(s) name a file this landing touches - too many to run here, so %d ran: %d whose own name mentions '
+            'the file (never sampled away), %d from a sample ordered by the sha1 of each guard\'s path (the same file always '
+            'brings the same sample), %d in all, %d left to the nightly sweep'
+            % (named, ran, matched, sampled, ran, left))
+
+
+def changed_seed(root, files):
+    """A digest of the content this landing changes - the seed the guard sample rotates on (round 11104).
+
+    The same change brings the same sample, so a re-run proves the same thing; a different change brings a different one, so a
+    file that 1,677 guards read does not always sweep the same twenty-four. A file that is being deleted has no content to read,
+    and is seeded by the fact of its absence rather than by an empty string that a real empty file would share.
+    """
+    digest = hashlib.sha1()
+    for f in files:
+        full = os.path.join(root, f)
+        try:
+            with open(full, 'rb') as fh:
+                data = fh.read()
+        except OSError:
+            data = b'absent'
+        digest.update(f.encode('utf-8') + b'\0' + hashlib.sha1(data).hexdigest().encode('ascii') + b'\n')
+    return digest.hexdigest()
+
+
+def skipped_sentence(rel, took):
+    """What a landing says about a guard it killed at its budget (round 11108, from main).
+
+    A guard that ran over is a hole, not a pass, and "skipped" reads as neither. The landing that landed 8998 reported
+    23 passed and one skipped, and the one was tests/round684-shape.test.cjs killed at its 30 s budget - the same shape
+    as the dist race, a budget set for an unloaded box. It says what did not run, why, and what to change.
+    """
+    return ('land: DID NOT RUN %s - killed at its %.1f s budget, so this check did not run on this landing. That is a hole '
+            'and not a pass: raise the GUARD-BUDGET line in the guard, or run it alone, before reading this landing as '
+            'having run it' % (rel, took))
+
+
+def budget_failure_sentence(rel, budget):
+    """What a landing says about a guard that cannot finish inside the budget it declares for itself.
+
+    Round 10809 (w17), from main: round9692 declared 20 s and took 5.9 s alone but over 20 s beside five other guards on
+    one CPU, so the gate killed it and recorded it as skipped - on every landing that sampled it. A skip is not a verdict:
+    the landing passed, the guard never ran, and nothing in the record said the check was gone. A guard that runs over its
+    own budget even when it is run alone is now a failure, and this is the sentence that says which kind.
+    """
+    return ('land: BUDGET FAILURE %s - it did not finish inside the %.1f s budget it declares for itself, even run alone, '
+            'so this landing would have sampled a hole. Nothing was committed. Make the guard measure less, or raise its '
+            'GUARD-BUDGET line to a number it actually finishes inside, before landing again' % (rel, budget))
+
+
+def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, report=None):
+    """The node guards that name a file this landing touches, run inside a time budget.
+
+    Round 8508. Six of the 36 node guards that name index.html were red on main tonight and nothing ran them: the gate
+    runs ci-static, not the round tests, so a guard that rots stays green as far as any landing can see. Running all 36
+    costs about 67 s, which is too much on top of a landing, and splitting them into pure-node and spawn halves does not
+    help - 36 s against 33 s. Running only the ones that name a touched file is proportional, and a guard slower than the
+    budget is skipped BY NAME rather than silently, because a skip nobody sees is how the rot started.
+
+    Round 8527: the guards run in parallel. A bundle landing names up to 37 guards at about a second each, which is 37 s of
+    a landing that had grown to about 130 s end to end against a 120 s shell wall - workers 3, 6, 10, 13, 16 and 18 all
+    lost landings inside it tonight. The guards are separate processes that only read the tree, so the classification is
+    the same and the wall time is not. A fake runner (as the tests pass) still runs sequentially, because a test's runner
+    is not required to be thread-safe.
+
+    Returns (ran, skipped, failed).
+    """
+    touched = {os.path.basename(f) for f in files if f.endswith(GUARDED_EXTENSIONS)}
+    ran, skipped, failed = [], [], []
+    over = []                                   # round 10809: guards that could not finish inside their own budget
+    candidates = []
+    for path in sorted(glob.glob(os.path.join(root, 'tests', '*.test.cjs'))):
+        rel = os.path.relpath(path, root)
+        try:
+            src = open(path, encoding='utf-8').read()
+        except OSError:
+            continue
+        if not any(name in src for name in touched):
+            continue
+        candidates.append((path, rel, src))
+    chosen, matched, sampled, left = sample_guards(candidates, touched, seed=changed_seed(root, files))
+    if report is not None:
+        report.update({'named': len(candidates), 'cap': GUARD_SAMPLE, 'matched': len(matched), 'sampled': len(sampled),
+                       'ran': [c[1] for c in chosen], 'left': len(left)})
+    candidates = chosen
+    if runner is not None:
+        flaky = []
+        for path, rel, src in candidates:
+            try:
+                run = runner(path)
+                if run.returncode != 0:
+                    # the same retry as the parallel path, so a test's fake runner and a real run classify alike
+                    run = runner(path)
+                    if run.returncode == 0:
+                        flaky.append((rel, round(budget, 1)))
+                        ran.append(rel)
+                        continue
+            except subprocess.TimeoutExpired:
+                # Round 10809: the same one-alone retry a red gets. A guard killed beside five others may be the machine;
+                # a guard killed alone cannot fit the budget it declares, and that is a hole the landing has been sampling.
+                try:
+                    runner(path)
+                except subprocess.TimeoutExpired:
+                    failed.append(rel)
+                    over.append((rel, round(budget, 1)))
+                    continue
+                flaky.append((rel, round(budget, 1)))
+                ran.append(rel)
+                continue
+            (ran if run.returncode == 0 else failed).append(rel)
+        if report is not None:
+            report['flaky'] = [rel for rel, _ in flaky]
+            report['over_budget'] = over
+        return ran, skipped, failed
+
+    def one(item):
+        path, rel, src = item
+        code, took = run_guard(path, root, guard_budget(src, budget), env)
+        if code is None:
+            # Round 10809: killed at its own budget is a hole, not a pass. It gets the retry a red gets, alone; if it still
+            # cannot finish, the landing fails as a budget failure instead of recording a skip nobody reads.
+            code2, took2 = run_guard(path, root, guard_budget(src, budget), env)
+            if code2 is None:
+                return 'overbudget', rel, round(took + took2, 1)
+            return 'flaky', rel, round(took + took2, 1)
+        if code != 0:
+            # Round 8961, from main through the 8959 landing: a guard that fails in the parallel run is re-run alone once
+            # before it is called red. 8959 reported tests/round9692 as already red on the base; it passes alone in 3.4 s and
+            # in the sweep at both budgets, so the red was the run - fifty-four guards at six at once on one CPU. Red means
+            # the tree is broken and the next lane should act; a guard that only fails under load is the run, and the two
+            # must not arrive in the same word.
+            code2, took2 = run_guard(path, root, guard_budget(src, budget), env)
+            if code2 == 0:
+                return 'flaky', rel, round(took + took2, 1)
+            return 'failed', rel, round(took + took2, 1)
+        return 'ran', rel, took
+
+    flaky = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        for kind, rel, took in pool.map(one, candidates):
+            if kind == 'skipped':
+                skipped.append((rel, took))
+            elif kind == 'overbudget':
+                failed.append(rel)
+                over.append((rel, took))
+            elif kind == 'flaky':
+                flaky.append((rel, took))
+                ran.append(rel)
+            else:
+                {'ran': ran, 'failed': failed}[kind].append(rel)
+    if report is not None:
+        report['flaky'] = [rel for rel, _ in flaky]
+        report['over_budget'] = over
+    return ran, skipped, failed
+
+
+def closed_sentence(pr_number, pr_state):
+    """What a lane is told about a pull request this landing closed.
+
+    Round 8515, from worker 16: a merged pull request and an abandoned one both report state 'closed', so that field
+    cannot tell a lane which happened. merged_at can, and it is printed here so a lane reading a killed call does not
+    have to go and ask the merge API itself.
+    """
+    merged_at = (pr_state or {}).get('merged_at')
+    if merged_at:
+        return 'LANDED - PR #%s is closed AND merged at %s; main carries this round' % (pr_number, merged_at)
+    return ('NOTHING LANDED - PR #%s is closed with merged_at null, so it was abandoned rather than merged; main does not '
+            'contain this round' % pr_number)
+
+
+def refusal_after_merge(code, pr_number, branch, main_now, pr_state):
+    """What a lane is told when its merge was refused on both attempts.
+
+    Round 8986, from w10 through rule 38: a 405 from the merge API means main moved under the landing, and the pull
+    request is still good, so the answer is to resume it - not to raise and not to close it. The handler that was meant
+    to say that raised ValueError instead, because the call it sat under unpacked three names from a four-name return,
+    and two pull requests were left open with no word said. This sentence is a function so the refusal can be proved by
+    calling it with the state written in the test, rather than by driving GitHub into a 405.
+    """
+    if not closes_a_pull_request(pr_state or {}):
+        return ('the merge was refused (http %s) and PR #%s is still mergeable, so main moved under the landing: finish '
+                'it with python3 scripts/land.py --resume %s. PR #%s and branch %s are left in place; main is %s.'
+                % (code, pr_number, pr_number, pr_number, branch, main_now[:8]))
+    return ('the re-applied landing was refused on both attempts (http %s), so this stops rather than spinning. '
+            'PR #%s and branch %s are left in place; main is %s.' % (code, pr_number, branch, main_now[:8]))
+
+
+def closes_a_pull_request(pr_state):
+    """Whether a pull request this landing is giving up on should be closed.
+
+    Only a pull request that cannot merge is closed. A merge refused with mergeable_state 'clean' or 'blocked' is not
+    that case: the head moved a moment earlier, or a check has not settled, and the same pull request still merges -
+    closing it would throw away a verified commit for a reason that resolves itself in seconds. Round 8488 learned
+    this the direct way: its own landing refused a merge on a clean state and the close fired, which is the exact
+    mistake this function exists to prevent.
+    """
+    return pr_state.get('mergeable') is False or pr_state.get('mergeable_state') == 'dirty'
+
+
+def close_reason(kind, code=None):
+    """The sentence land.py leaves in a pull request it closes instead of merging.
+
+    A landing that goes dirty leaves a verified commit on an open pull request. Nothing merged, but a reader arriving
+    later sees an open PR with a verified commit and reads it as a round that landed - or as one that landed twice.
+    Closing it with the reason in the body is the only trace that stays with the pull request itself.
+    """
+    if kind == 'superseded':
+        return ('Closed by scripts/land.py: this pull request conflicts with main and no --prep command was given to '
+                're-apply the round, so the round has to be rebuilt on a newer base. The commit here is verified but '
+                'it is not in main, and nothing in this pull request landed.')
+    if kind == 'refused':
+        return ('Closed by scripts/land.py: the merge was refused again after the round was re-applied (http %s), so '
+                'this pull request is abandoned rather than merged. The commit here is verified but it is not in main, '
+                'and nothing in this pull request landed. Re-apply the round onto the current head.' % (code,))
+    if kind == 'unmovable':
+        return ('Closed by scripts/land.py: this pull request conflicts with main, and createCommitOnBranch refuses a '
+                'base that is not the branch head - so this branch cannot be committed to any more and the round has '
+                'to be re-applied onto the current head. The commit here is verified but it is not in main, and '
+                'nothing in this pull request landed.')
+    raise ValueError('unknown close reason %r' % (kind,))
+
+
+def shell_quote(text):
+    """One shell word, quoted with a plain single quote pair, built without an escape in this file."""
+    return chr(39) + text + chr(39)
+
+
+def close_command(pr_number):
+    """The exact command a lane can paste when the close itself is refused."""
+    return ('curl -sS -X PATCH -H "Authorization: Bearer $GITHUB_TOKEN" '
+            'https://api.github.com/repos/%s/pulls/%s -d %s' % (REPO, pr_number, shell_quote('{"state": "closed"}')))
+
+
+def close_pull(pr_number, reason, tok=None):
+    """Close a pull request this landing is leaving behind, with the reason in its body."""
+    tok = tok or token()
+    try:
+        pull = api('GET', '/repos/%s/pulls/%s' % (REPO, pr_number), tok=tok)
+        if pull.get('state') == 'closed':
+            print('land: PR #%s was already closed' % pr_number)
+            return True
+        body = (pull.get('body') or '').rstrip()
+        api('PATCH', '/repos/%s/pulls/%s' % (REPO, pr_number),
+            {'state': 'closed', 'body': (body + '\n\n' if body else '') + reason}, tok=tok)
+    except Exception as e:
+        print('land: could not close PR #%s (%s). Close it by hand, so it is not read later as a round that landed:'
+              % (pr_number, e))
+        print('  ' + close_command(pr_number))
+        return False
+    print('land: closed PR #%s, with the reason in its body, so it is not read later as a round that landed'
+          % pr_number)
+    # Round 8502: worker 17 came back to find its PR closed and its branch deleted with main still at its base, and
+    # nothing in what it saw said plainly that the round had not landed. One line, unmissable, at the moment it happens.
+    # Round 8515: and the line reads merged_at, because 'closed' covers a merged pull request and an abandoned one
+    # alike - worker 16 nearly read a landed round as a conflict on that field.
+    try:
+        after = api('GET', '/repos/%s/pulls/%s' % (REPO, pr_number), tok=tok)
+    except Exception:
+        after = {}
+    print('land: ' + closed_sentence(pr_number, after))
+    return True
+
+
+def merge_conflict_retry(pr_state, has_prep):
+    """Decide what to do when the merge call was refused, from the pull request's own mergeable state.
+
+    GitHub computes `mergeable` asynchronously and reports null while it is still thinking, so an unknown state is not
+    a conflict: it is asked about again before anything is decided. A conflicted pull request is the case this exists
+    for - every landing rewrites index.html and renames app-1, so a merge that lands while a lane is preparing always
+    touches the same two files - and it is answered by re-applying the round onto the new base once, not by retrying
+    the same merge, which is what this script used to do four times.
+    """
+    state = pr_state.get('mergeable_state')
+    mergeable = pr_state.get('mergeable')
+    if mergeable is None or state == 'unknown':
+        return ('ask_again', 'GitHub has not computed the mergeable state yet')
+    if mergeable is False or state == 'dirty':
+        if has_prep:
+            return ('retry', 'the pull request conflicts with main (mergeable_state %r)' % state)
+        return ('stop', 'the pull request conflicts with main (mergeable_state %r) and no --prep command was given to '
+                        're-apply the round onto the new base' % state)
+    if state == 'unstable':
+        return ('wait', 'the pull request is mergeable but a check on its head has not finished (mergeable_state %r)'
+                % state)
+    return ('stop', 'the merge was refused but the pull request is not conflicted (mergeable_state %r)' % state)
+
+
+def holding_check(runs):
+    """The name of a check run that is still going, or None when every check has settled.
+
+    A Cloudflare Pages preview starts on every push, so a lane that merges within a minute of pushing is refused once
+    with mergeable_state 'unstable'. That is the normal state of this tree, not a rare one, and the answer is to wait
+    for the check rather than to re-apply a round that is correct - so the wait names the check that held it up.
+    """
+    for run in runs or []:
+        if str(run.get('status', '')).lower() in ('queued', 'in_progress', 'waiting', 'requested', 'pending'):
+            return run.get('name') or 'an unnamed check'
+    return None
+
+
+def pr_failure_recovery(branch, sha, detail=''):
+    """The lines a lane gets when the commit and push worked and the pull request did not.
+
+    Round 8923, from w10: its PR call failed with 422 "missing_field title" (its own empty title file), which left a pushed
+    commit on a branch with no pull request. --resume only finishes a landing whose PR exists, and re-landing the same round
+    would push a second commit for it - so the lane had to invent the recovery. The script knows the branch, the sha and the
+    command; it prints them rather than leaving a dead end.
+    """
+    lines = ['land: the commit is pushed and there is no pull request for it. Nothing was lost and nothing is merged.',
+             'land:   branch %s' % branch,
+             'land:   commit %s' % sha]
+    if detail:
+        lines.append('land:   GitHub said: %s' % detail)
+    lines += ['land: create the pull request for that branch, then finish this landing with the number it gets:',
+              'land:   gh pr create --head %s --fill' % branch,
+              'land:   python3 scripts/land.py --resume <number>',
+              'land: --resume waits out a pending check, merges and proves the merge; it commits and pushes nothing.']
+    return lines
+
+
+_STACK_RESTORE = None   # (root, [paths]) set once a stack's preps may have changed the tree
+
+
+def restore_stack_tree():
+    """Put the tree back the way a refused stack found it, and say so.
+
+    Round 8962, from main through w12: a refused stack leaves its rounds' files in the tree, so the next attempt is refused for a
+    dirty tree until someone removes them by hand. A stack refuses a dirty tree before its first prep runs, which means everything
+    dirty after that point is the stack's own output - so on a refusal the tracked files go back to the base and the untracked ones
+    the rounds named are removed. Nothing of the lane's is at risk, because there was nothing of the lane's when it started.
+    """
+    global _STACK_RESTORE
+    if not _STACK_RESTORE:
+        return None
+    root, paths = _STACK_RESTORE
+    _STACK_RESTORE = None
+    restored, removed = [], []
+    try:
+        tracked = [p for p in paths if subprocess.run(['git', 'ls-files', '--error-unmatch', p], cwd=root,
+                                                      capture_output=True).returncode == 0]
+        if tracked:
+            subprocess.run(['git', 'checkout', '--'] + tracked, cwd=root, capture_output=True)
+            restored = tracked
+        for p in paths:
+            full = os.path.join(root, p)
+            if p not in tracked and os.path.exists(full):
+                os.remove(full)
+                removed.append(p)
+    except Exception:
+        return None
+    if not restored and not removed:
+        return None
+    return ('restored the tree after the refusal - %d file(s) back to the base%s'
+            % (len(restored), (', %d untracked removed' % len(removed)) if removed else ''))
+
+
+def stop(code, msg, extra=None):
+    said = restore_stack_tree()
+    print('ABORT: ' + msg)
+    for line in (extra or []):
+        print('  ' + line)
+    if said:
+        print('land: ' + said)
+    sys.exit(code)
+
+
+
+def tree_hash(root):
+    """A hash of the working tree as the gate saw it: tracked changes against HEAD, plus every untracked file's bytes.
+
+    Round 8994, from main through the call budget: a landing that does not fit one call is run as two - the gate in the
+    first, the commit and merge in the second - and the thing that makes the split honest is that the second call proves
+    it is committing the tree the first one gated. It computes this hash itself from the tree it is about to commit and
+    compares it to the hash the gate wrote; the hash is never taken from the caller, because a caller that passes the
+    hash of a different tree would pass the check the hash exists to make.
+    """
+    h = hashlib.sha256()
+    # Round 11216, from w19's report: rounds/NUMBERS.md is the record of what landed, and the desk writes this round's
+    # line itself, at a point that differs between the one-call and the two-call path - and a bundle round's --prep
+    # resets the tree, wiping a line written before it. So the ledger is not part of the gated hash: the bytes the gate
+    # approves are the round's own files, and the line travels with the landing through carry_ledger_row() whatever the
+    # tree looked like when the gate ran. Without this, --gate-only then --from-gate refused its own hash on every split
+    # landing whose line was written between the two calls.
+    # __pycache__ is the same class of noise: the desk imports itself, python writes the cache next to the source, and the
+    # untracked walk below counted it - so a hash taken before a call and one taken after it disagreed with nothing in
+    # between having changed. Nobody commits a bytecode cache; it is excluded for the same reason as the ledger.
+    diff = subprocess.run(['git', 'diff', 'HEAD', '--', '.', ':(exclude)' + LEDGER, ':(exclude)*__pycache__*'],
+                          cwd=root, capture_output=True)
+    h.update(diff.stdout)
+    st = subprocess.run(['git', 'status', '--porcelain', '-z'], cwd=root, capture_output=True)
+    for entry in sorted(st.stdout.split(b'\x00')):
+        if not entry.startswith(b'?? '):
+            continue
+        rel = entry[3:].decode('utf8', 'replace')
+        if rel == LEDGER or '__pycache__' in rel:
+            continue
+        h.update(rel.encode('utf8'))
+        try:
+            with open(os.path.join(root, rel), 'rb') as fh:
+                h.update(hashlib.sha256(fh.read()).digest())
+        except OSError:
+            h.update(b'missing')
+    return h.hexdigest()
+
+
+def gate_report_sentence(report_path, digest, smoke_line=None):
+    """What the first half of a split landing prints, so the second half knows what to carry."""
+    return ('land: --gate-only, so nothing was committed. The gate passed this tree and wrote %s: base, tree hash %s, '
+            'the arguments it saw, the file list it approved and the smoke load it ran%s. Finish it with --from-gate %s, '
+            'which takes that file list, recomputes the hash from the tree it is about to commit and refuses if it is not '
+            'this one.' % (report_path, digest[:12], (' (%s)' % smoke_line) if smoke_line else '', report_path))
+
+
+def stale_base(root, base, git=None):
+    """(upstream sha, commits ahead) when origin/main is not the base, or None.
+
+    Round 8980, from main through 8978: a landing written against a base that was already behind origin/main lands work
+    on a tree the rest of the repo has moved past - 8978 landed two commits behind because its prep ran from a stale
+    fetch, and nothing in the output said so. This runs before the lock on purpose: a base that moves AFTER the check is
+    the contended case the lock already handles, and refusing that would make landing impossible when lanes are busy.
+
+    `git` is injectable so the check can be proved without building the state in a real repository - three attempts at
+    that fixture each measured something other than what they meant to.
+    """
+    git = git or (lambda *a: subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
+    git('fetch', '-q', 'origin')
+    upstream = (git('rev-parse', 'origin/main').stdout or '').strip()
+    if not upstream or upstream == base:
+        return None
+    behind = (git('rev-list', '--count', '%s..%s' % (base, upstream)).stdout or '').strip()
+    return (upstream, behind)
+
+
+def stale_base_sentence(base, upstream, behind):
+    """The refusal a landing gets when its base is already behind origin/main."""
+    return ('this landing is written against %s and origin/main is at %s, %s commit(s) further on: fetch, reset the '
+            'tree to origin/main and re-apply the change before landing. Nothing was committed. A base that was already '
+            'behind when the prep ran lands work the rest of the repo has moved past; a base that moves after this '
+            'check is the contended case the lock handles.' % (base[:8], upstream[:8], behind or '?'))
+
+
+def round_number(text):
+    """The round number in a landing's message subject, or None. The convention is "Round 8610: ..." on the first line.
+
+    Round 8689, from w12's refusal: only the subject counts. A round's body legitimately names earlier rounds - that is how a lane
+    explains what it is repairing - and the first version searched the whole message, so a body that mentioned a taken round refused
+    a landing whose own subject carried a free one. The number a landing is refused for has to be the number it is taking.
+    """
+    subject = (text or '').strip().split('\n')[0]
+    m = re.search(r'\bRound\s+(\d{3,6})\b', subject)
+    return m.group(1) if m else None
+
+
+def taken_round_number(root, number, git=None):
+    """The commit on origin/main whose subject already carries this round number, as (sha, subject), or None.
+
+    Round 8610, from main through three collisions in one night: w10 grepped for its number, saw another lane's commit in the same
+    output, and landed anyway; w5 lost 10006 to a lane that took the number while it retried. The merge sha is the handle, so nothing
+    breaks - but a number with two owners makes every note and every message ambiguous. This runs inside the lock, immediately before
+    the push: a grep at prep time goes stale while the lane waits, which is exactly what happened to w10.
+    """
+    git = git or (lambda *a: subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
+    res = git('log', 'origin/main', '--format=%H %s', '-n', '400', '--grep=Round %s' % number)
+    if res.returncode != 0:
+        return None
+    for line in (res.stdout or '').splitlines():
+        sha, _, subject = line.partition(' ')
+        if re.search(r'\bRound\s+%s\b' % number, subject):
+            return (sha, subject)
+    return None
+
+
+def check_round_number(root, message_text, allow=None, git=None):
+    """Refuse a landing whose round number is already on origin/main. Returns (number, taken).
+
+    allow is the explicit override for a genuine re-land of the same round: a round whose first landing was closed as abandoned and
+    is being landed again carries its own number legitimately, and the lane says so rather than being told to renumber.
+    """
+    number = round_number(message_text)
+    if not number:
+        return (None, None)
+    taken = taken_round_number(root, number, git=git)
+    if taken and not allow:
+        stop(6, 'round %s is already on origin/main: %s %s. Pick the next free number, or pass --allow-taken-round if this is a '
+                'genuine re-land of that same round.' % (number, taken[0][:8], taken[1]))
+    if taken and allow:
+        print('land: round %s is already on origin/main (%s) and --allow-taken-round was passed, so this is treated as a re-land'
+              % (number, taken[0][:8]))
+    return (number, taken)
+
+
+def round_warning(root, message_text, allow=None, git=None):
+    """The warning a landing prints at prep time when its round number is already on origin/main, or ''.
+
+    Round 8908, from main through three taken numbers in a row: the check lives inside the lock, immediately before the
+    push, because a number that is free at prep time can be taken while the lane waits - and that stays the authority.
+    What it costs is a gate: each of tonight's three refusals fired after the gate had already run, about twenty seconds
+    of work to learn something a single read at prep time could have said. This says it earlier and refuses nothing.
+    """
+    number = round_number(message_text)
+    if not number:
+        return ''
+    taken = taken_round_number(root, number, git=git)
+    if not taken or allow:
+        return ''
+    return ('land: WARNING round %s is already on origin/main (%s %s), so this number is taken. Pick the next free one '
+            'before the gate rather than after it - the check inside the lock stays the authority, because a number that '
+            'is free here can be taken while this lane waits.' % (number, taken[0][:8], taken[1]))
+
+
+def _declared_hashes(patch_paths):
+    """Every base hash a patch declares: BASEFILE_n = "<path> <sha256>" and WHOLEFILE_n = "<path> <base> <result|absent>"."""
+    import ast
+    out = {}
+    for path in patch_paths:
+        try:
+            tree = ast.parse(open(path, encoding='utf-8').read())
+        except Exception:
+            continue
+        for node in tree.body:
+            if not isinstance(node, ast.Assign):
+                continue
+            for target in node.targets:
+                if not isinstance(target, ast.Name) or not isinstance(node.value, ast.Constant):
+                    continue
+                text = str(node.value.value or '').strip()
+                parts = text.split()
+                if target.id.startswith('BASEFILE_') and len(parts) == 2:
+                    out[parts[0]] = parts[1]
+                elif target.id.startswith('WHOLEFILE_') and len(parts) == 3:
+                    out[parts[0]] = parts[1]
+    return out
+
+
+def _basefile_paths(patch_paths):
+    """Only the paths a module declares as BASEFILE_n.
+
+    A module that renames a bundle must declare the old path as WHOLEFILE_n "<path> <base> absent", and
+    _declared_hashes reads those too, so asking it which paths are BASEFILE declarations answers the wrong question:
+    the first version of the deleted-bundle warning fired on the correct WHOLEFILE form as well, which would have sent
+    every lane that followed the advice straight back to it.
+    """
+    import ast
+    out = []
+    for path in patch_paths:
+        try:
+            tree = ast.parse(open(path, encoding='utf-8').read())
+        except Exception:
+            continue
+        for node in tree.body:
+            if not isinstance(node, ast.Assign) or not isinstance(node.value, ast.Constant):
+                continue
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id.startswith('BASEFILE_'):
+                    parts = str(node.value.value or '').split()
+                    if len(parts) == 2:
+                        out.append(parts[0])
+    return out
+
+
+def _sha_of_blob(root, ref, path):
+    r = subprocess.run(['git', 'cat-file', 'blob', ref + ':' + path], cwd=root, capture_output=True)
+    if r.returncode != 0:
+        return None
+    import hashlib
+    return hashlib.sha256(r.stdout).hexdigest()
+
+
+def landing_files(files, delete):
+    """The files a landing writes, which are the only ones it has to declare a base hash for.
+
+    Round 8570, from main. The declaration check used to run over every file that was dirty in the worktree, so a tracked patch
+    module left behind by an earlier round - or a probe sitting beside a test - made the gate demand a BASEFILE entry for a file
+    the landing does not write and will not commit. Worker 6 lost four attempts to that, and the sentence it produced named a file
+    nobody had changed. A file the commit does not carry cannot land a stale copy of itself, so the check belongs on the commit's
+    own file list.
+    """
+    return sorted(set(files + delete))
+
+
+def preflight(root, base, patches, touched, markers_path, trust_plan=False, committing=True):
+    """Refuse a patch written against a file that has moved, and a tree that lost another lane's work.
+
+    Round 8739: round 9388 rewrote app-1 from a copy taken before round 8738 merged and took that change out of the tree,
+    with every gate green on both sides - the gate proves a landing's own patch and nothing proved the tree still held
+    the other lanes' merges. Two checks close that: the patch must declare the base hash of every file it touches, and
+    the tree must still carry one marker from each lane's most recent landing.
+    """
+    declared = _declared_hashes(patches)
+    if not committing:
+        # Round 8687, from a lane that could not ask "is main's tip green under the gate": --gate-only still demanded a patch module
+        # declaring the base hash of every file it named, so a clean tree could not be gated without manufacturing a change. Nothing is
+        # committed here, so there is nothing for a stale copy to land in - the declaration guards a commit, and this path makes none.
+        print('land: --gate-only commits nothing, so the patch module is not asked to declare base hashes for this tree')
+        touched = []
+    if trust_plan:
+        # Round 8576, from main through w2's five refusals: --reapply exists to carry a round onto a base that moved, and the
+        # module's BASEFILE hash exists to stop a stale file landing unnoticed - two mechanisms protecting against the same thing,
+        # which between them could refuse a round forever. w2's fifth refusal demanded a BASEFILE_0 for index.html computed from the
+        # base it had reset to; had the base moved again before the lock, that hash would have been stale for the base the lock
+        # holds and the same refusal would have fired again. The plan is the stronger evidence: the script has just written those
+        # files on the tree the lock holds and printed them. So when --reapply produced the plan, the plan is authoritative for the
+        # base hashes and the module is not asked to declare them. The markers check below still runs - that one is about other
+        # lanes' work surviving, not about this round's own files.
+        print('land: the --reapply plan is authoritative for the base hashes of %d file(s); the patch module is not asked to '
+              'declare them, because it was regenerated on the tree the plan produced' % len(set(touched)))
+        touched = []
+    for path in sorted(set(touched)):
+        want = _sha_of_blob(root, base, path)
+        if want is None:
+            continue  # a new file: nothing to compare against
+        got = declared.get(path)
+        if not got:
+            stop(4, 'the patch does not declare the base hash of %s, so a stale copy of it could land unnoticed. '
+                    'Add BASEFILE_n = "%s <sha256 of %s:%s>" (sha256 %s) to the patch module and re-apply on a fresh fetch.'
+                    % (path, path, base[:8], path, want))
+        if got != want:
+            stop(4, 'the patch was written against a different %s: it declares base sha256 %s, and %s has %s. '
+                    'The file moved since the patch was made - re-apply the patch on a fresh fetch, do not force it.'
+                    % (path, got, base[:8], want))
+    if not markers_path or not os.path.exists(os.path.join(root, markers_path)):
+        return 0
+    missing = []
+    checked = 0
+    with open(os.path.join(root, markers_path), encoding='utf-8') as fh:
+        for line in fh:
+            line = line.strip()
+            if not line or line.startswith('#'):
+                continue
+            parts = line.split(None, 1)
+            if len(parts) != 2:
+                continue
+            path, marker = parts[0], parts[1].strip()
+            checked += 1
+            # a glob, because a bundle's file name changes on every relink and the marker must outlive that
+            if any(ch in path for ch in '*?['):
+                found = sorted(glob.glob(os.path.join(root, path)))
+                if not found:
+                    missing.append('no file matches %s' % path)
+                    continue
+                hits = 0
+                for full in found:
+                    try:
+                        with open(full, encoding='utf-8', errors='replace') as fh2:
+                            if marker in fh2.read():
+                                hits += 1
+                    except OSError:
+                        pass
+                if not hits:
+                    missing.append('%s lost its marker "%s"' % (path, marker))
+                continue
+            full = os.path.join(root, path)
+            if not os.path.exists(full):
+                missing.append('%s is not in the tree' % path)
+                continue
+            try:
+                with open(full, encoding='utf-8', errors='replace') as fh2:
+                    if marker not in fh2.read():
+                        missing.append('%s lost its marker "%s"' % (path, marker))
+            except OSError:
+                missing.append('%s could not be read' % path)
+    if missing:
+        stop(4, 'the tree no longer carries %d of %d lane markers, so this patch was written on a copy taken before those '
+                'rounds merged - re-apply on a fresh fetch' % (len(missing), checked), missing)
+    print('land: preflight ok - every touched file\'s base hash matches the patch, and %d lane markers are present' % checked)
+    return 0
+
+
+def stale_bundle(declared_paths, main_bundle):
+    """Name the case where main relinked app-1 under a landing.
+
+    Every landing rewrites index.html and renames app-1, so a lane that stages a round and merges a minute later finds
+    its pull request dirty for a reason that has nothing to do with its own change. Worker 5 spent an attempt
+    discovering that as a bare "not mergeable"; the sentence below says what moved and what to do.
+    """
+    mine = [os.path.basename(p) for p in declared_paths if os.path.basename(p).startswith('app-1.')]
+    if not main_bundle or not mine or main_bundle in mine:
+        return ''
+    return ('main relinked app-1 from %s to %s while this landing was being prepared, so the index.html line this round '
+            'carries is against a name that has moved. Re-apply it onto the new base (--prep does it) instead of merging '
+            'this commit.' % (mine[0], main_bundle))
+
+
+def resume_plan(pr_state, runs):
+    """What a --resume call should do next, from the pull request's own state and its check runs.
+
+    Round 8486: the first version waited for a check on every 405 and then reported "the check is still running"
+    whatever the reason - so a pull request that went dirty in that minute got a sixty second wait and a sentence that
+    was not true, and a state of 'unknown' (what GitHub reports while it recomputes after a push) was read as a wait as
+    well. The three cases are different and each has its own answer: re-apply a conflict, wait for a running check, merge.
+    """
+    state = pr_state.get('mergeable_state')
+    if pr_state.get('mergeable') is None or state in (None, 'unknown'):
+        return ('ask_again', 'GitHub has not finished computing whether this pull request can merge')
+    if state == 'dirty':
+        return ('reapply', 'the pull request conflicts with main, so waiting will not help')
+    name = holding_check(runs)
+    if name:
+        return ('wait', 'the "%s" check is still running' % name)
+    return ('merge', 'nothing is holding it')
+
+
+def lane_from_title(title):
+    """The worker a round title names, as the lane a claim should be cleared under.
+
+    Round 11236, from my own landing of 11226: the cleanup that round added sits on the merge path, and --resume merges by
+    another route - so the claim survived the very round written to clear it. resume() has no arguments, so the lane comes
+    from the pull request's title, which is the round's own title.
+    """
+    m = re.search(r'\((w\d+)\)', title or '')
+    return m.group(1) if m else ''
+
+
+def clear_claim_after_resume(tok, title):
+    """Clear the claim of the round a resumed landing just merged, and say so if it survives."""
+    number = round_number(title or '')
+    if not number:
+        return True
+    return clear_own_claim(tok, number, lane_from_title(title) or 'the resumed landing')
+
+
+def resume(pr_number):
+    """Finish a landing whose pull request already exists: wait out a pending check, merge, and prove the merge.
+
+    Round 8484: the wait used to run inline inside the landing, which held the caller open for a gate, a test, a commit
+    and then up to a minute of polling - past the 120 second wall a lane's shell allows, so the call died while it was
+    waiting and a landed commit looked lost. The wait is its own short call now, and the landing prints this command.
+
+    Round 11138, from main through three kills in one night: the same call can also die AFTER the merge line, and then
+    the two things that run last - deleting the merged branch and reading the Pages check - were simply never done. A
+    lane's next --resume merged a pull request that was already merged, or refused, and the branch sat on the remote.
+    So a pull request that is already merged is finished here instead: the branch goes, the Pages check is read, and the
+    proof line is printed from the merge GitHub already recorded.
+    """
+    tok = token()
+    pull = api('GET', '/repos/%s/pulls/%s' % (REPO, pr_number), tok=tok)
+    sha = pull['head']['sha']
+    title = pull.get('title') or ''
+
+    if pull.get('merged') or pull.get('merged_at'):
+        merge_sha = pull.get('merge_commit_sha') or ''
+        # Round 11277 (w4): a pull request can read merged with no merge commit recorded, and then the Pages read below
+        # asked GitHub about an empty sha and answered "could not read the Pages check". The merged head is the commit to
+        # read when there is no merge commit, so the cleanup is never skipped for the want of one.
+        pages_on = merge_sha or sha
+        print('land: PR #%s was already merged as %s - the call that merged it died before it could finish, so this one '
+              'does the two things it left: delete the branch and read the Pages check' % (pr_number, merge_sha[:8] or '?'))
+        print('LANDED commit=%s merge=%s' % (sha, merge_sha))
+        print('  proof: GitHub says this pull request is merged; the merge commit is its merge_commit_sha')
+        # Round 11236: the claim goes with the round on this path too, not only on the merge path.
+        clear_claim_after_resume(tok, title)
+        drop_branch(tok, pull['head']['ref'], os.environ.get('VP_REPO_DIR') or os.getcwd())
+        watch_pages(pages_on, tok)
+        return
+
+    def runs_now():
+        return api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, sha), tok=tok).get('check_runs', [])
+
+    verdict, why = resume_plan(pull, runs_now())
+    for _ in range(6):
+        if verdict != 'ask_again':
+            break
+        time.sleep(5)
+        pull = api('GET', '/repos/%s/pulls/%s' % (REPO, pr_number), tok=tok)
+        verdict, why = resume_plan(pull, runs_now())
+    if verdict == 'ask_again':
+        stop(5, 'PR #%s: %s, and it did not settle in thirty seconds. Nothing was merged; run --resume again.'
+             % (pr_number, why))
+    if verdict == 'reapply':
+        close_pull(pr_number, close_reason('unmovable'), tok=tok)
+        stop(5, 'PR #%s: %s. Re-apply the round onto the new base (a landing with --prep does it) rather than waiting - '
+                'and do not merge this commit. A resume cannot help here: createCommitOnBranch refuses a base that is '
+                'not the branch head, so this branch cannot be committed to any more, only rebuilt.' % (pr_number, why))
+    if verdict == 'wait':
+        print('land: ' + why + '; polling up to 60s')
+        for _ in range(12):
+            time.sleep(5)
+            if not holding_check(runs_now()):
+                break
+        pull = api('GET', '/repos/%s/pulls/%s' % (REPO, pr_number), tok=tok)
+        again, why2 = resume_plan(pull, runs_now())
+        if again == 'reapply':
+            stop(5, 'PR #%s: %s. Re-apply the round onto the new base rather than merging this commit.'
+                 % (pr_number, why2))
+    try:
+        merge = api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pr_number),
+                    {'merge_method': 'merge', 'commit_title': 'Merge pull request: ' + title}, tok=tok)
+    except urllib.error.HTTPError as e:
+        pull = api('GET', '/repos/%s/pulls/%s' % (REPO, pr_number), tok=tok)
+        stop(5, 'the merge of PR #%s was refused (http %s) with mergeable=%s mergeable_state=%s. GitHub said: %s. It is '
+                'left in place; run --resume again rather than re-landing the round.'
+             % (pr_number, e.code, pull.get('mergeable'), pull.get('mergeable_state'), http_detail(e)))
+    mc = api('GET', '/repos/%s/commits/%s' % (REPO, merge['sha']), tok=tok)
+    parents = [p.get('sha', 'unknown') for p in mc.get('parents', [])] or ['merge has no parents listed']
+    if sha not in parents:
+        stop(6, 'SHA_FINAL is NOT proved - %s is not a parent of %s (parents %s)' % (sha, merge['sha'], parents))
+    print('LANDED commit=%s merge=%s' % (sha, merge['sha']))
+    print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
+    # Round 11236: same here. The merge path clears the claim in main(); a resume merges by another route and used to leave
+    # the claim on the remote, which is the defect the round that added the cleanup was written to prevent.
+    clear_claim_after_resume(tok, title)
+    # resume() has no args: the branch is the pull request's own head, and the tree is the one the caller is in.
+    drop_branch(tok, pull['head']['ref'], os.environ.get('VP_REPO_DIR') or os.getcwd())
+    # Round 11138: a resumed landing owes the same Pages read as any other, and it was the second thing a killed call
+    # left undone.
+    watch_pages(merge['sha'], tok)
+
+
+def branch_ref_path(branch):
+    """The API path that deletes a landed branch's head ref."""
+    return '/repos/%s/git/refs/heads/%s' % (REPO, branch)
+
+
+def trees_equal(base_tree, new_tree):
+    """Whether a landing would change nothing.
+
+    Round 8537, from worker 6: a lane ran `reset --hard` between generating its patch and calling land, so the patch applied
+    to nothing, the merge committed an EMPTY tree, and it passed the gate, the smoke and the merge. It looked landed. The
+    lane caught it by grepping main for the content instead of trusting the merge.
+
+    A landing that changes nothing is either a bug in the prep or a round that did not happen, and both deserve a refusal
+    rather than a merge commit - so the commit's tree is compared with the base's before the pull request exists.
+    """
+    return bool(base_tree) and base_tree == new_tree
+
+
+def drop_branch(tok, branch, root):
+    """Delete the branch this landing merged, once the merge is confirmed on main.
+
+    Round 8534, from main: the repo grew by 200 branches in twenty minutes while fifteen lanes were deleting theirs by hand.
+    A branch per round is litter generated faster than it can be swept, so the landing clears its own. Two rules: only
+    after the merge is proved on main - a branch whose merge was refused belongs to whoever retries the round - and a
+    failure is printed rather than swallowed, because a branch that did not go is a lane's next surprise.
+
+    The delete goes through the API, not `git push origin --delete`: the lane clones carry no credentials on their remote,
+    so a push cannot authenticate.
+    """
+    if not branch:
+        return
+    try:
+        api('DELETE', branch_ref_path(branch), tok=tok)
+    except urllib.error.HTTPError as e:
+        print('land: the merged branch %s was NOT deleted (http %s). GitHub said: %s - delete it by hand or it stays in '
+              'the branch list' % (branch, e.code, http_detail(e)))
+        return
+    # The confirmation is the only evidence: a delete call that returned is not a ref that is gone, and a lane today
+    # reported seven deletions that had not happened because the call exited 0 through a pipe. Read the ref back.
+    try:
+        api('GET', branch_ref_path(branch), tok=tok)
+        print('land: the merged branch %s is STILL THERE after the delete call returned - delete it by hand' % branch)
+        return
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            print('land: the merged branch %s could not be confirmed gone (http %s); it may still be there'
+                  % (branch, e.code))
+            return
+    print('land: deleted the merged branch %s, and read the ref back to confirm it is gone' % branch)
+    pruned = subprocess.run(['git', '-C', root, 'update-ref', '-d', 'refs/remotes/origin/%s' % branch],
+                            capture_output=True, text=True)
+    if pruned.returncode != 0:
+        print('land: the remote-tracking ref for %s was not pruned locally: %s'
+              % (branch, (pruned.stderr or '').strip()[:200]))
+
+
+def tooling_source(root, ref='origin/main'):
+    """scripts/land.py as origin/main has it, or None when it cannot be read.
+
+    Round 8544, from main: sixteen lanes each hold their own clone, so every change to land.py reaches a lane only when it
+    happens to pull. Worker 6's 8834 spent two attempts being refused by a land.py from before round 8537, and it only landed
+    after checking out scripts/land.py from origin/main by hand. One place is better than sixteen habits that drift, so the
+    landing reads the tooling from the server and re-execs into it.
+    """
+    try:
+        subprocess.run(['git', '-C', root, 'fetch', '-q', 'origin', 'main'], capture_output=True, text=True, timeout=20)
+        got = subprocess.run(['git', '-C', root, 'show', '%s:scripts/land.py' % ref], capture_output=True, text=True,
+                             timeout=20)
+    except (subprocess.SubprocessError, OSError):
+        return None
+    if got.returncode != 0 or not got.stdout.strip():
+        return None
+    return got.stdout
+
+
+def needs_reexec(mine, theirs):
+    """Whether this copy is older than the one on main. A missing copy is not a reason to re-exec."""
+    return bool(theirs) and theirs != mine
+
+
+def reexec_from_main(root, argv):
+    """Re-exec into origin/main's land.py, once, when this copy is older.
+
+    Guarded by VP_LAND_REEXEC so it can happen at most once per process tree, and silent when the tooling cannot be read -
+    an offline lane lands with the copy it has rather than stopping.
+    """
+    if os.environ.get('VP_LAND_REEXEC'):
+        return
+    try:
+        with open(os.path.abspath(__file__), encoding='utf-8') as fh:
+            mine = fh.read()
+    except OSError:
+        return
+    theirs = tooling_source(root)
+    if not needs_reexec(mine, theirs):
+        return
+    tmp = os.path.join(tempfile.mkdtemp(prefix='land-tooling-'), 'land.py')
+    with open(tmp, 'w', encoding='utf-8') as fh:
+        fh.write(theirs)
+    print("land: this copy of land.py is older than origin/main's, so the landing re-execs into that one "
+          "(scripts/land.py from main, %d bytes)" % len(theirs), flush=True)
+    env = dict(os.environ)
+    env['VP_LAND_REEXEC'] = '1'
+    os.execve(sys.executable, [sys.executable, tmp] + argv, env)
+
+
+def unchanged_sentence(path, base):
+    """What a lane is told about a --files entry whose content already matches the base it gave.
+
+    Round 8547, from worker 12 through main, who has read this line twice as "my patch did nothing". It usually means the
+    opposite: an earlier attempt of the same round merged before the call died, so the file is already in and there is
+    nothing left to commit. The tool knows that; the sentence now says it, and names the check that settles it rather than
+    leaving the lane to re-run a round that is already done.
+    """
+    return ('land: %s already matches the base you gave (%s), so it commits as no change. That is not your patch '
+            'failing: if an earlier attempt of this round merged before the call died, this file is already in. Check '
+            'the merge before re-running - git merge-base --is-ancestor <your sha> origin/main - and if it is in, land '
+            'only the files that still differ.' % (path, (base or '')[:8]))
+
+
+def test_failed_sentence(test, code, where=''):
+    """The line a lane reads when its own test fails, with the test's name in it.
+
+    Round 8550, from worker 9's 10055 through main. The abort named the exit code and then printed the test's last twelve
+    lines, which for a crash are the tail of a stack and the "Node.js v22.24.0" line - so the one thing a lane needs, which
+    test failed, was above the part it could see and missing from the part it read. Worker 9 read a failing test as the gate
+    crashing. The name goes in the sentence now, and the sentence is printed immediately before the output it belongs to.
+    """
+    where = (' %s' % where) if where else ''
+    return ("the round's own test failed%s: %s (exit %d), so nothing was committed. Its last lines:"
+            % (where, test, code))
+
+
+def no_guards_sentence():
+    """What a landing says when it was asked to skip the guards that name a file it touches.
+
+    Round 8553, from main. Round 8552 had to land with --no-guards - 1,699 guards name tests/page-source.cjs and the guard stage
+    cannot finish inside a lane's 118 s wall - and the honest reason for that went into a message instead of the log, which is
+    where the next reader looks. An escape hatch that leaves no trace in the record is how a good check gets switched off
+    quietly, so the line names what did not run and what still did.
+    """
+    return ('land: NO GUARDS - --no-guards was passed, so none of the guards that name a touched file ran on this landing. '
+            'The gate ran its other checks and the round\'s own test still runs; the guard stage did not.')
+
+
+def main_tip(tok):
+    """origin/main as the server has it right now, or None when it cannot be read.
+
+    Round 8563. A local origin/main is only as fresh as the last fetch, and the question this answers is whether the base a
+    prep applied to is still the tip - so it is asked of the server that owns the ref, not of a copy.
+    """
+    try:
+        return api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
+    except Exception:
+        return None
+
+
+def reprep_if_base_moved(prep_base, tip, run_prep, adopt_plan, say=print):
+    """Re-apply the round inside the lock when the base the prep applied to has moved.
+
+    Round 8563, from main. The prep runs before the first attempt and outside the lock (round 8543), so the base it applied
+    to can go stale while the lane waits for the lock and runs its tests; the commit is then made against a base that has
+    already moved, and every such landing conflicts on index.html and the bundle. Worker 2 lost the same three-line Hindi
+    fix three times that way while app-1 was relinked three times in four minutes. Checking once the lock is ours costs one
+    API read when the base held still and is seconds when it did not, and it happens only on the rounds that would
+    otherwise have conflicted - which is not the same thing as running every prep inside the lock.
+
+    Returns ('kept', 0.0) when the base held still, ('re-prepped', seconds) when the round was re-applied onto the current
+    tip, or ('unknown', 0.0) when either base is unknown - an unreadable tip is not evidence that the base moved, so
+    nothing is re-applied on a guess.
+    """
+    if not prep_base or not tip:
+        say('land: the base the prep applied to is %s and origin/main %s, so the round is not re-applied inside the lock; '
+            'the commit is made against the base the prep printed'
+            % (prep_base[:8] if prep_base else 'unknown',
+               'could not be read' if not tip else tip[:8]))
+        return ('unknown', 0.0)
+    if tip == prep_base:
+        say('land: the base the prep applied to is still origin/main (%s), so nothing is re-applied inside the lock'
+            % tip[:8])
+        return ('kept', 0.0)
+    say('land: the base moved while this landing waited (%s -> %s), so the round is re-applied inside the lock'
+        % (prep_base[:8], tip[:8]))
+    started = time.time()
+    plan = run_prep()
+    elapsed = time.time() - started
+    adopt_plan(plan)
+    return ('re-prepped', elapsed)
+
+
+def run_tests_inside_lock(tests, run_one, say=print):
+    """Run the round's own tests on the tree the lock just re-applied, and report what they cost.
+
+    Round 8566, from main. On a round that re-preps, the tree changed under the change, and a test that passed on the old tree
+    is evidence about a tree that no longer exists - the exact class this project spent the night on. The gate is not re-run:
+    it is the expensive part and its checks are about the change rather than the base. Only the round's own tests are, and only
+    on the rounds that re-prepped, so the lock pays for this nowhere else.
+
+    Returns ('passed', None, seconds, '') when every test passed, or ('failed', name, seconds, output) on the first one that
+    did not - the caller stops the landing there, because a test that fails on the re-applied tree is the answer, not a step.
+    """
+    started = time.time()
+    for t in tests:
+        code, out = run_one(t)
+        if code != 0:
+            return ('failed', t, time.time() - started, out)
+        say('land: %s passed on the re-prepped tree' % t)
+    return ('passed', None, time.time() - started, '')
+
+
+def head_short(root):
+    """The commit the tree is on, short, or 'not a git tree'. Used only to say which tree was gated."""
+    try:
+        return subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=root, capture_output=True, text=True,
+                              timeout=20).stdout.strip() or 'not a git tree'
+    except Exception:
+        return 'not a git tree'
+
+
+def gate_refusal_sentence(where, code, patches=()):
+    """What a lane is told when the gate refuses, with the module named when the tree was re-prepped.
+
+    Round 8929: a re-prepped tree is gated against the base it was just applied to, so the patch module has to declare the
+    hashes of that tree. A prep that applies its edit and does not regenerate the module leaves the gate reading hashes
+    from the tree the module was written on, and the refusal named nothing that pointed at the module - a silent refusal,
+    the same defect class as everything else in this desk. This names it.
+
+    Round 8932, from main: 8929 named the module only for the re-prepped tree, and the guard it landed asserted that the
+    prepared-tree refusal stays short "because there is no re-prep to explain". That reasoning is wrong at all three gates:
+    every one of them reads the patch module, the module is what declares the whole-file hashes a change may move, and a
+    module written on another tree refuses on hashes this tree does not have. The first-attempt refusal is the one a lane
+    sees most often, so it is the last place to leave the cause unnamed. All three name the module now, and the re-applied
+    tree gets the same sentence as the re-prepped one, because a re-apply regenerates the module for the same reason.
+    """
+    mods = ', '.join(patches or ()) or '(no --patch was given)'
+    line = 'the gate refused %s (exit %d), so nothing was committed.' % (where, code)
+    if where in ('the re-prepped tree', 'the re-applied tree'):
+        line += (' A %s tree is gated against the base it was just applied to, so the patch module must have been '
+                 'regenerated for that base: %s. A prep that applies its edit without regenerating the module leaves the '
+                 'gate reading hashes from the tree the module was written on - print "patch <path>" after regenerating '
+                 '(docs/guard-discipline.md).' % (where[4:-5], mods))
+    else:
+        line += (' The patch module %s is what declares the whole-file hashes this change may move, and a module written '
+                 'on another tree declares hashes this one does not have - so read a refusal here as "regenerate the '
+                 'module against this base" before reading it as a defect in the change (docs/guard-discipline.md).' % mods)
+    return line + ' Its last lines:'
+
+
+def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeout=None):
+    """Run the pre-push gate on the tree at `root`, against `base`, and say which tree met which base.
+
+    Round 8578, from main through w2's diagnosis. The gate ran once, before the lock, on the tree prepared from an older base -
+    and --reapply then rewrote the files that get committed inside the lock. So a round could pass the gate on a clean tree and
+    have --reapply apply the real change afterwards, with nothing having gated the change. w2's version of the same race is
+    milder and older: the gate compared an older tree to a newer main and saw whole-file churn it had not authored.
+
+    The gate is therefore a function of a tree, called wherever a tree is produced: once on the prepared tree, and again inside
+    the lock on whatever --prep or --reapply has just produced, before the commit. The line names the commit the tree is on and
+    the base it was compared to, in one line, because half of tonight's confusion was not knowing which tree met which.
+    """
+    # Round 8580, from main through w2's diagnosis: without --ref the gate compares the working tree to a freshly read
+    # origin/main, so a tree prepared on a base main has since moved past is reported as removing another lane's files - a
+    # removal it never authored. The prepared-tree call names the base that tree was built from; the in-lock calls do not need
+    # to, because the tree there was just re-applied onto the base the lock holds.
+    print('land: gating the tree at %s (%s) against %s%s' % (head_short(root), where, base[:8],
+                                                             ' as the base it was built from' if ref else ''))
+    started = time.time()
+    try:
+        run = subprocess.run(['sh', 'scripts/prepush-check.sh', '--repo', root, '--base', base]
+                             + (['--ref', ref] if ref else []) + flags + list(patches or []),
+                             cwd=root, capture_output=True, text=True, env=env, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        stop(3, 'the gate was still running at %d s and was killed, because the landing lock is held and the wait needs its share of '
+                'this call. Nothing was committed. Re-run when the lock is free, or with a longer wall.' % int(timeout or 0))
+    with open('/tmp/land-gate.log', 'w') as fh:
+        fh.write(run.stdout + run.stderr)
+    seconds = time.time() - started
+    if run.returncode != 0:
+        tail = (run.stdout + run.stderr).strip().splitlines()[-12:]
+        stop(3, gate_refusal_sentence(where, run.returncode, patches), tail)
+    oks = sum(1 for l in run.stdout.splitlines() if l.startswith('prepush-check: OK'))
+    print('land: gate OK on %s - %d OK lines, no NO line, against %s, in %.1f s' % (where, oks, base[:8], seconds))
+    return run.stdout, seconds
+
+
+def run_reapply(cmd, root, env, budget):
+    """Run a round's re-apply script inside the lock, bounded, and return (plan, seconds, error).
+
+    Round 8574, from main. A round that needs several files to hold still - two bundles and index.html - cannot win a window that is
+    under twenty seconds while other lanes relink app-1; w2's 9707 tried against three relinks in three minutes. The landing lock is
+    the only place that window exists, so the script runs there, after the lock is held and before the commit and the merge, on the
+    base the lock holds: it recomputes its whole-file hashes from the tree it is standing on and applies there.
+
+    It is bounded the way the prep is. A script that fails, or one still running at its budget, returns an error and the landing
+    refuses with the lock released - a held lock with nothing coming is the thing every other lane pays for.
+    """
+    started = time.time()
+    try:
+        r = subprocess.run(['sh', '-c', cmd], cwd=root, capture_output=True, text=True, env=env, timeout=budget)
+    except subprocess.TimeoutExpired:
+        return (None, time.time() - started, 'the --reapply script was still running at %d s and was killed' % budget)
+    if r.returncode != 0:
+        return (None, time.time() - started, 'the --reapply script failed (exit %d)' % r.returncode)
+    plan = parse_prep_output(r.stdout)
+    if not plan['base'] or not plan['files']:
+        return (None, time.time() - started,
+                'the --reapply script did not print the "base <sha>" and "files <paths>" lines this script needs')
+    return (plan, time.time() - started, None)
+
+
+def load_stack(args):
+    """Read a --stack's --round files, cap the stack, and put the union in the flags the rest of the file reads.
+
+    Round 8934, from main. A stack is two rounds landed as two commits on one branch, gated once on the final tree, with one
+    pull request and one merge - the arrival rate at the landing lock halves and the hold does not grow. Three rules make it
+    safe rather than convenient:
+
+    - It is opt-in behind --stack, so a fault here cannot reach a single-round landing, which is every lane's invocation
+      today. A lane that hits a fault in the stack path lands its rounds one at a time instead.
+    - It is capped at two while the blast radius is being proved. One red guard refuses every round in the stack, where a
+      single landing loses one round.
+    - The union of the rounds' files and modules goes into args.files and args.patch, because the gate reads whole-file
+      hashes against the final tree: every round's module has to be regenerated against the tree that gets committed, not
+      against its own base.
+    """
+    if not args.round:
+        if args.stack:
+            stop(2, '--stack needs --round, one JSON file per round, so nothing was committed')
+        return
+    if not args.stack:
+        stop(2, '--round is the stack path and needs --stack to say so. Nothing was committed. A stack lands two rounds as '
+                'two commits on one branch with one gate and one merge; a single round keeps the flags it has always had.')
+    if len(args.round) > STACK_MAX:
+        stop(2, 'a stack is capped at %d rounds and this one names %d (%s). Nothing was committed. The cap is the blast radius: '
+                'one red guard refuses every round in the stack, so %d is what has been proved - land %d single rounds instead, '
+                'or raise the cap in a round that measures the wider case.'
+                % (STACK_MAX, len(args.round), ', '.join(args.round), STACK_MAX, len(args.round)))
+    rounds = []
+    for path in args.round:
+        try:
+            with open(path, encoding='utf-8') as fh:
+                spec = json.load(fh)
+        except FileNotFoundError:
+            stop(2, 'the --round file %s does not exist, so nothing was committed' % path)
+        except ValueError as e:
+            stop(2, 'the --round file %s is not JSON (%s), so nothing was committed' % (path, e))
+        if not isinstance(spec, dict):
+            stop(2, 'the --round file %s must be a JSON object naming the round, not a %s, so nothing was committed'
+                 % (path, type(spec).__name__))
+        for key in ('message_file', 'title_file', 'body_file', 'files'):
+            if not spec.get(key):
+                stop(2, 'the --round file %s does not name %r, which every round in a stack needs (keys: message_file, '
+                        'title_file, body_file, files, patch, delete, test). Nothing was committed.' % (path, key))
+        rounds.append(spec)
+    # Round 8937, from main: the same-file limit is mechanical, because a limit that lives in a note is a limit the next lane
+    # in a hurry breaks silently. Each commit is built from the working tree, which holds the final content of every file, so
+    # two rounds that touch one file would put the final content in the first commit - both commits verified, both tests
+    # green, and the first one carrying the second round's work. Nothing about that failure is visible afterwards.
+    # Round 8939, from main: the same-file refusal from 8937 stands for a stack whose rounds are built from the working tree,
+    # because there the final content would land in the first commit. It lifts when every round that shares a file carries its
+    # own prep: the prep produces that round's tree, the landing snapshots its bytes right after, and the commits are built
+    # from the snapshots instead of from the disk. That is what makes a shared lane-note file stackable at all.
+    # Round 8960, from main through w9: a stack's rounds are cumulative - round two's prep applies to the tree round one left -
+    # so a prep that starts by resetting to main wipes the round before it. w9's preps reset, and it chose the single-landing
+    # path rather than rewrite them inside a window, which was right. This refuses the shape by name instead of letting the next
+    # lane discover it as a fix that vanished: the string is checked, not the tree, because the tree is what the prep is for.
+    for n, rnd in enumerate(rounds, 1):
+        cmd = (rnd.get('prep') or '')
+        if n > 1 and ('reset --hard' in cmd or 'reset -q --hard' in cmd or 'checkout -- .' in cmd):
+            stop(2, 'round %d of this stack has a prep that resets the tree (%s). Nothing was committed. A stack\'s rounds are '
+                    'cumulative: round %d\'s prep applies to the tree round %d left, so a prep that resets to main wipes the '
+                    'round before it and the stack lands one round and loses the other. Write the prep to apply its own change onto '
+                    'whatever tree it is given - no reset, no checkout - or land the rounds one at a time.'
+                 % (n, cmd.strip().splitlines()[0][:80], n, n - 1))
+    seen = {}
+    for n, rnd in enumerate(rounds, 1):
+        for path in list(rnd['files']) + list(rnd.get('delete') or []):
+            if path in seen:
+                first = rounds[seen[path] - 1]
+                if rnd.get('prep') and first.get('prep'):
+                    continue
+                stop(2, 'round %d and round %d of this stack both name %s, and %s carries no prep. Nothing was committed. '
+                        'Each commit in a stack is built from the working tree unless the round carries its own prep, and the '
+                        'working tree holds the final content of every file - so two rounds touching one file would put the final '
+                        'content in the first commit, with both commits verified and both tests green. Give both rounds a prep so '
+                        'each one produces its own tree, or land the two rounds one at a time.'
+                     % (seen[path], n, path, ('round %d' % (seen[path] if not first.get('prep') else n))))
+            seen[path] = n
+    args.rounds = rounds
+    args.message_file = rounds[0]['message_file']
+    args.title_file = rounds[0]['title_file']
+    args.body_file = rounds[0]['body_file']
+    args.files = [p for r in rounds for p in r['files']]
+    # Round 8939, from main: the gate runs once, on the final tree, so the module it reads is the one generated after the last
+    # prep. A round-one module declares round one's tree and would fail preflight against the final tree by construction; each
+    # round's own module is there for replaying that round alone, and the refusal names whichever module the gate read.
+    args.patch = list(rounds[-1].get('patch') or [])
+    args.delete = [p for r in rounds for p in (r.get('delete') or [])]
+    args.test = [p for r in rounds for p in (r.get('test') or [])]
+    headlines = []
+    for r in rounds:
+        with open(r['message_file'], encoding='utf-8') as fh:
+            headlines.append(fh.read().strip().split('\n')[0][:90])
+    print('land: stack of %d rounds, one gate and one merge - %s' % (len(rounds), ' / '.join(headlines)))
+
+
+def module_missing_early(root, patches, is_stack):
+    """The patch modules that are missing at the point the single-round path demands them.
+
+    Round 11227, from w11's stack attempt: a stack's rounds each carry their own patch module, and a round's module is
+    usually produced by that round's own prep - so demanding every module before the first prep has run refuses a stack
+    whose later rounds are new. A stack answers "none missing" here and is checked again after the preps, immediately
+    before the gate that will read them; a single round answers the honest list, which is the check it has always had.
+    """
+    if is_stack:
+        return []
+    return [p for p in patches if not os.path.exists(os.path.join(root, p))]
+
+
+def stack_dirt(status_text):
+    """The lines of `git status --porcelain` that make a stack's starting tree dirty.
+
+    Round 11227, from w12: the desk writes the round's ledger line before the gate, and a stack's clean check ran after that
+    write - so a stack could never add its first round's line, and w12 landed three singles instead of saving two gates.
+    rounds/NUMBERS.md and the bytecode cache are the desk's own output rather than a lane's leftovers, and they are the same
+    two paths round 11216 took out of the gated hash; every other line still refuses the stack, including an untracked probe
+    file, because that is the case the check exists for.
+    """
+    out = []
+    for line in (status_text or '').splitlines():
+        path = line[3:].strip()
+        if path == LEDGER or '__pycache__' in path:
+            continue
+        out.append(line)
+    return out
+
+
+def carry_ledger_row(root, base, files):
+    """Add rounds/NUMBERS.md to the committed list when this tree carries a row the base does not.
+
+    Round 11215, from 11214: the desk writes the round's line before the gate, so the gate sees the file it will commit -
+    and in the two-call path the finish commits the file list the gate wrote down, which was built before that line
+    existed. 11214 landed with its line still in the worktree, so main had the round and no record of it. The line is the
+    record of what landed, so a landing that carries one and does not commit it is a landing with no record; the list is
+    corrected here, immediately before the push, rather than in the report where the two paths differ.
+    """
+    files = list(files or [])
+    if LEDGER in files:
+        return files
+    diff = subprocess.run(['git', 'diff', '--name-only', base, '--', LEDGER], cwd=root, capture_output=True, text=True)
+    if (diff.stdout or '').strip():
+        files.append(LEDGER)
+        print('land: %s carries a row this landing wrote, so the commit carries it too' % LEDGER)
+    return files
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--branch')
+    ap.add_argument('--base')
+    ap.add_argument('--message-file',
+                    help="the round's message file. Its FIRST LINE is the subject - the line the round number is read from and "
+                         "the line the merge carries. A one-paragraph file makes its own prose the subject, so a mention of an "
+                         "earlier round inside that paragraph reads as the round being taken: put 'Round N: ...' on line 1 and "
+                         "mention earlier rounds in the body.")
+    ap.add_argument('--allow-taken-round', action='store_true', help='land a round whose number is already on origin/main (a genuine re-land)')
+    ap.add_argument('--title-file')
+    ap.add_argument('--body-file')
+    ap.add_argument('--files', nargs='+')
+    ap.add_argument('--resume', type=int, default=None,
+                    help='finish a landing whose pull request already exists: wait out a pending check, '
+                         'merge it and prove the merge. Nothing is committed or pushed in this mode.')
+    ap.add_argument('--patch', nargs='*', default=[])
+    ap.add_argument('--delete', nargs='*', default=[])
+    ap.add_argument('--test', nargs='+', action='extend', default=[],
+                    help="the round's own test(s), run with node before the commit; any failure refuses the landing. "
+                         "Required whenever --files names a tests/ path or a boot file. Repeat the flag to name more "
+                         "than one: a second --test used to replace the first, so a landing could prove half of what "
+                         "it was asked to prove and still report success.")
+    ap.add_argument('--no-guards', dest='no_guards', action='store_true',
+                    help='do not run the node guards that name a file this landing touches. They cost a few seconds '
+                         'each and catch the rot the gate does not: a guard that names a file you changed and no longer '
+                         'passes.')
+    ap.add_argument('--stack', action='store_true',
+                    help='land several rounds as one stack: a separate commit per round on one branch, one gate, one pull '
+                         'request and one merge. Opt-in, so a fault in the stack path cannot reach a single-round landing, '
+                         'and capped at three rounds. A lane that hits a fault here falls back to single landings.')
+    ap.add_argument('--round', action='append', default=[], metavar='JSON',
+                    help='one round of a --stack, as a JSON file naming {"message_file","title_file","body_file","files",'
+                         '"patch","delete","test","prep"}. `prep` is a shell command that produces that round\'s tree, and a round '
+                         'without one is built from the working tree. Repeat the flag once per round. --stack is required with it.')
+    ap.add_argument('--no-watch', dest='no_watch', action='store_true',
+                    help='do not wait for the Pages check on the merged head. The merge and the proof are unaffected; '
+                         'the lane still owns the result, it just does not watch it here.')
+    ap.add_argument('--reapply', help='a script that re-applies the round inside the landing lock, on the base the lock holds, '
+                                      'and prints the same base/files/delete/patch lines --prep prints. For a round whose files '
+                                      'must all hold still at once: it runs after the lock is taken and before the commit, its '
+                                      'plan replaces the one on the command line, and the round\'s tests run on what it produced. It is a shell command, so '
+                                      'write it as sh ./script.sh unless the script is executable')
+    ap.add_argument('--reapply-budget', type=int, default=int(os.environ.get('VP_REAPPLY_BUDGET', '60')),
+                    help='kill the --reapply script after this many seconds (default 60, or VP_REAPPLY_BUDGET); a script that '
+                         'runs past it refuses the landing and releases the lock')
+    ap.add_argument('--no-prep', dest='no_prep', action='store_true',
+                    help='this bundle round will be re-applied by hand, so do not require --prep. A landing that '
+                         'touches index.html or any app-<n>.<10 hex>.js bundle, in --files or in --delete, without '
+                         '--prep and without this flag is refused before anything is committed.')
+    ap.add_argument('--prep', default=None,
+                    help='a command run in --repo-dir to re-apply this round when the merge conflicts because main '
+                         'moved after the gate ran. It must print three lines: "base <40-hex>", "files <paths>" and '
+                         '"delete <paths>", plus "patch <paths>" when it regenerated the module. One retry, then it '
+                         'stops.')
+    ap.add_argument('--repo-dir', default='.')
+    ap.add_argument('--count', nargs='?', const='origin/main', metavar='SHA',
+                    help='print the day\'s commit count at SHA (default origin/main) with its merge count and whether '
+                         'this clone is shallow, then exit. Round 11140: the number every landing report quotes was being '
+                         'built by hand, and a shallow clone printed a smaller one without saying so.')
+    ap.add_argument('--number', action='store_true',
+                    help='print the next free round number, alone on the first line so it can be piped, and every number '
+                         'skipped with the reason (a claim ref or a ledger line), then exit. Picking IS claiming: the '
+                         'claim ref is created before the number is printed, so there is no step after it. Pass --lane '
+                         'wN: that is the lane the claim records, and the landing has to use the same one or it refuses '
+                         'its own number. The whole invocation is: --number --lane w16 --why "what the round does". '
+                         'Round 11214, from main: a picked number that was not claimed was invisible, and w16 was offered '
+                         'one w19 had already staged.')
+    ap.add_argument('--claim', metavar='N', help='claim round number N by creating refs/claims/N; the create is the '
+                                                'allocation, so a second lane is told who holds it instead of finding '
+                                                'out at the gate')
+    ap.add_argument('--break-claim', metavar='N', help='break the claim on number N deliberately; needs --why')
+    ap.add_argument('--why', help='why a claim is being broken, recorded in the line the break prints')
+    ap.add_argument('--lane', help='the lane this call acts for (default: the round title\'s (wN), else the branch)')
+    ap.add_argument('--markers', default='scripts/land-markers.txt',
+                    help='one "<path> <marker>" line per lane marker that must still be present in the tree after the '
+                         'patch is applied; a landing refuses when one is missing, because that means this patch was '
+                         'written on a copy taken before that round merged')
+    ap.add_argument('--check-only', action='store_true',
+                    help='run only the preflight (base hashes and markers) and stop, for a test that proves it refuses')
+    ap.add_argument('--with-load', action='store_true',
+                    help='run the gate page-load guard even when no boot file changed; the offline shell lives behind '
+                         'this flag, so a service-worker-only round needs it')
+    ap.add_argument('--gate-only', action='store_true', help='run the gate with the flags this landing would use, then stop')
+    ap.add_argument('--gate-report', help='with --gate-only: write the verdict, the base and the tree hash here, so a '
+                                        'second call can finish the landing without gating the tree twice')
+    ap.add_argument('--from-gate', help='finish a landing whose gate already passed: read the report, recompute the tree '
+                                       'hash from this tree, and refuse if it is not the tree the gate saw')
+    args = ap.parse_args()
+
+    # Round 8544, and round 8545 for the resumed half: one place that keeps a lane's tooling current, rather than sixteen
+    # habits. A resumed landing is the case that needed it most - a call that died at the Pages poll leaves a pull request
+    # behind, and finishing it from a clone that has since gone stale would merge with the tooling that stuck it. The
+    # VP_LAND_REEXEC guard inside reexec_from_main is what stops this from looping; it is not a reason to skip the resume.
+    if not os.environ.get('VP_LAND_REEXEC'):
+        reexec_from_main(os.path.abspath(args.repo_dir or '.'), sys.argv[1:])
+
+    if args.resume:
+        resume(args.resume)
+        return
+    # Round 11140: the day's count is a question, not a landing - it answers and returns before anything reads a base,
+    # takes a lock or looks at a branch. The re-exec above still applies, so the answer comes from the desk on main.
+    if args.count:
+        print(day_count_sentence(os.path.abspath(args.repo_dir or '.'), args.count))
+        return
+    # Round 11144: the number ledger. --number reads the live claims and the record; --claim takes one atomically;
+    # --break-claim is the deliberate, explained way to free a number a dead lane is holding.
+    if args.number or args.claim or args.break_claim:
+        tok = token()
+        lane = args.lane or args.branch or ''
+        # Round 11219, from w10 and w16: --number used to claim under whatever it could find - the placeholder "an unnamed
+        # lane", or, once the reason text was read as the holder, the literal name "--number" - and the landing that
+        # followed refused its own number. A claim that names nobody is worse than no convenience at all, so the lane is
+        # required here: the same identity the landing will use.
+        if not lane:
+            stop(2, '--%s needs the lane it acts for: pass --lane wN (or --branch <branch>). A claim under no lane cannot '
+                    'be matched by the landing that follows it, so that landing would refuse its own number.'
+                 % ('number' if args.number else ('claim' if args.claim else 'break-claim')))
+        if args.number:
+            print(number_sentence(os.path.abspath(args.repo_dir or '.'), tok, lane))
+        if args.claim:
+            claim_number(tok, args.claim, lane, args.why)
+        if args.break_claim:
+            release_claim(tok, args.break_claim, lane, args.why)
+        return
+    args.rounds = []
+    # Round 11128: --files is not required when --from-gate is given, because the report carries the list the gate
+    # approved and this call takes it from there. Requiring it here would have forced the caller to retype the very
+    # list the report exists to stop them retyping.
+    # Round 11219, from w16: with --from-gate the branch and the base come out of the report a few lines below, so
+    # demanding them here refused the one invocation the abort text told lanes to use.
+    needed = (() if args.from_gate else ('branch', 'base')) + (() if (args.round or args.from_gate)
+                                                              else ('message_file', 'title_file', 'body_file', 'files'))
+    for flag in needed:
+        if not getattr(args, flag):
+            stop(2, '--%s is required unless --resume names a pull request, --round names the rounds of a stack, or '
+                    '--from-gate reads it from the gate report' % flag.replace('_', '-'))
+    load_stack(args)
+
+    # Round 11128, from main through w16's three refused finishes: the report already carries the exact file list the
+    # gate approved, including a bundle name the prep relinked while the caller was still naming the old one. So a
+    # caller that names none of these takes the report's list - the call that commits is told the bytes the gate approved
+    # instead of reconstructing them. A caller that names a different list is still refused, because that is a request for
+    # bytes the gate never saw. This happens here, before anything reads the lists, because needs_prep and the file count
+    # printed below both decide what this call is; the base and tree-hash checks stay in the block below, where the tree
+    # they are about has already been resolved.
+    rep = None
+    if args.from_gate:
+        try:
+            with open(args.from_gate, encoding='utf8') as fh:
+                rep = json.load(fh)
+        except (OSError, ValueError) as e:
+            stop(2, 'the --from-gate report %r could not be read (%s), so nothing was committed' % (args.from_gate, e))
+        # Round 11219, from w16: the report carries the branch and the base it was written for, and the abort text told
+        # lanes to finish with --from-gate alone - so a lane that did exactly that was then told, one at a time, that the
+        # branch and the base were missing. Both are taken from the report when the call does not name them, the same way
+        # the file list is, and for the same reason: the report exists so the second call does not retype the first one.
+        took = []
+        for key in ('files', 'delete', 'patch', 'test', 'branch', 'base'):
+            if key in ('branch', 'base'):
+                if not getattr(args, key) and rep.get(key):
+                    setattr(args, key, rep[key])
+                    took.append(key)
+                continue
+            mine = list(getattr(args, key) or [])
+            if not mine:
+                setattr(args, key, list(rep.get(key) or []))
+                took.append(key)
+                continue
+            # Round TBD (w4), from w9: a stack's gate records the union of both rounds' files plus rounds/NUMBERS.md, and
+            # the finish call names only its own round's list - so an exact comparison refused every stacked round with
+            # "the gate saw a different --files". What the check is for is that this call is not naming a file the gate
+            # never saw; a call naming a subset of what the gate gated is the normal stack case, and a call naming
+            # anything the gate did not see is still refused.
+            unseen = [f for f in mine if f not in (rep.get(key) or [])]
+            if unseen:
+                stop(2, 'the gate saw a different --%s than this call names, so it gated a different round: %s was not in '
+                        'the gate\'s list. Nothing was committed.' % (key, ', '.join(unseen[:3])))
+        if not args.files:
+            stop(2, 'the --from-gate report names no files, so there is nothing to commit. Nothing was committed.')
+        if took:
+            print('land: --from-gate - %s came from the report, which is the list the gate approved, not from this '
+                  'command line' % ', '.join('--' + k for k in took))
+            print('land:   files: %s' % ', '.join(args.files))
+
+    # 0. A bundle round says how it re-applies itself. This is the one rule that has to be checked rather than
+    # remembered: three rounds in one evening died to the relink race while every lane knew about it.
+    bundle = needs_prep(args.files, args.delete)
+    # Round TBD (w4), from main: the tip moves every three minutes (23 merges in 90 minutes, median gap 179 s) and a landing
+    # holds the lock for 100-160 s, so a base computed before the lock is stale by the time the round lands. Every landing
+    # needs a way to re-apply itself onto the base the lock holds, not only a bundle round: a tracked-only round that cannot
+    # re-apply is refused and re-tried, which is the refusal w5 paid twice and I paid once tonight.
+    if not args.prep and not args.no_prep and not (args.rounds and all(r.get('prep') for r in args.rounds)) \
+            and (args.files or args.delete):
+        stop(2, 'a landing must pass --prep <command> so this script can re-apply it onto a moved base, or '
+                '--no-prep to say you will re-apply by hand. This landing touches %s. Nothing was committed.\n'
+                'Which one: --prep when the round\'s edit has to be prepared against the fresh tip before the test can '
+                'run. --no-prep only when the landing path re-applies the edit from scratch onto the tip in the same '
+                'run, so nothing can be stale. A stored patch applied to whatever bundle it finds is neither - that is '
+                'the case the gate catches, and it is why the file has to say which it is. The contract these lines '
+                'have to print is written up in docs/lane-notes/w11.md under "The prep contract a bundle round needs", '
+                'with worker 3\'s prep9459.py as a second working shape.'
+             % ', '.join((bundle or list(args.files) or list(args.delete))[:3]))
+
+    # Round 8565: what a lane needs to recover this landing, printed before the gate rather than only at the end. If this call
+    # dies, these three lines are the difference between reading git for the branch and guessing at it.
+    try:
+        marker = open(args.message_file, encoding='utf8').read().strip().split('\n')[0][:110]
+    except Exception:
+        marker = ''
+    _wall = wall_note(prep=prep_for_files(args.files), guards=not args.no_guards)
+    if _wall:
+        print(_wall)
+    print('land: starting branch %s from %s with %d file(s), %d deletion(s) and %d test(s)'
+          % (args.branch, (args.base or 'unknown')[:8], len(args.files), len(args.delete), len(args.test)))
+    if marker:
+        print('land: round marker %r' % marker)
+    print('land: if this call dies before it prints a sha, read git: branch %s, base %s, and '
+          'git log origin/main --grep for the marker line' % (args.branch, (args.base or 'unknown')[:8]))
+    # Round 8910: root is resolved BEFORE anything reads it. Round 8908 put the round-number warning here and used root
+    # one statement before this line assigned it, so every landing since died with UnboundLocalError before the gate -
+    # sixteen lanes blocked by a check whose own test called the function directly and never ran this ordering.
+    root = os.path.abspath(args.repo_dir)
+
+    # Round 8908: the round number is read here as well as inside the lock. A number already on main is worth knowing
+    # before the gate rather than after it, and this line is a warning only - the refusal that counts is still the one
+    # inside the lock, because this read can go stale while the lane waits.
+    try:
+        _message_text = open(args.message_file, encoding='utf8').read()
+    except Exception:
+        _message_text = ''
+    _warning = round_warning(root, _message_text, allow=args.allow_taken_round)
+    if _warning:
+        print(_warning)
+    # Round 11144: the number ledger, checked here and not inside the lock - a staged collision is the case that burned
+    # two lanes tonight, and the whole point is to catch it before the gate rather than after it. The line this round
+    # records goes in before the gate too, so the gate sees the file that will be committed.
+    _number = round_number(_message_text)
+    recorded_numbers = []
+    if _number:
+        try:
+            _title = open(args.title_file, encoding='utf8').read().strip()
+        except Exception:
+            _title = ''
+        _lane = args.lane or (re.search(r'\((w\d+)\)', _title).group(1) if re.search(r'\((w\d+)\)', _title) else args.branch)
+        claim_check(root, token(), _number, _lane)
+        recorded_numbers.append(_number)
+        if record_in_ledger(root, _number, _lane, _title):
+            if LEDGER not in (args.files or []):
+                args.files = list(args.files or []) + [LEDGER]
+            print('land: recorded round %s in %s for %s, and this round commits that line' % (_number, LEDGER, _lane))
+    def _keep_ledger_row(files):
+        """Put this round's row back after a prep has reset the tree, and make sure the list and the module carry it.
+
+        Round TBD (w4), from main: the prep resets the tree and replaces the file list, so the row written above is gone
+        from the tree and out of the list - 11301 lost its row and 11310 committed 11301's instead.
+        """
+        if not _number:
+            return files
+        if merge_ledger_with_tip(root, _number, _lane, _title):
+            print('land: the prep reset the tree, so round %s\'s row in %s is written again before the commit'
+                  % (_number, LEDGER))
+        out = list(files)
+        if LEDGER not in out:
+            out.append(LEDGER)
+        if declare_ledger_in_module(args.patch, args.base, root):
+            print('land: %s now declares %s, so the gate can authorise the row' % (args.patch, LEDGER))
+        return out
+
+    if len(args.base) != 40 or any(c not in '0123456789abcdef' for c in args.base.lower()):
+        stop(2, '--base must be the full 40-character sha (got %r); nothing was committed' % args.base)
+    head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=root, capture_output=True, text=True).stdout.strip()
+    if head != args.base:
+        stop(2, 'the tree is at %s, not at the base this landing was written against (%s)' % (head, args.base))
+    # Round 8980: a base that was already behind origin/main when the prep ran lands work the repo has moved past.
+    stale = stale_base(root, args.base)
+    if stale:
+        stop(2, stale_base_sentence(args.base, stale[0], stale[1]))
+
+    smoke_from_gate = None
+    if args.from_gate:
+        # Round 8994: the second half of a split landing. The hash is recomputed from this tree, never taken from the
+        # caller - a caller that passed the hash of a different tree would pass the check the hash exists to make.
+        if rep is None:
+            stop(2, 'the --from-gate report was not read, so nothing was committed')
+        if rep.get('base') != args.base:
+            stop(2, 'the gate passed a tree against %s and this call names %s as its base, so the two are not the same '
+                    'landing. Nothing was committed.' % (str(rep.get('base'))[:8], args.base[:8]))
+        now = tree_hash(root)
+        if now != rep.get('tree_hash'):
+            stop(2, 'the tree changed since the gate passed: the gate saw %s and this tree is %s, so the bytes the gate '
+                    'approved are not the bytes that would be committed. Nothing was committed. Re-run the gate on this '
+                    'tree.' % (str(rep.get('tree_hash'))[:12], now[:12]))
+        gate = rep.get('gate') or ''
+        if rep.get('smoke_ok'):
+            smoke_from_gate = rep.get('smoke_line') or 'SMOKE-OK (no line in the report)'
+        gate_seconds = 0.0
+        print('land: --from-gate - the gate passed this tree at %s and the hash matches, so the gate is not run again'
+              % str(rep.get('tree_hash'))[:12])
+
+    # Patch values go onto the gate's command line, so a value that starts with '-' is a flag in disguise. Refuse it
+    # here rather than letting a landing smuggle --with-load (or anything else) past the gate's own rules.
+    for p in args.patch:
+        if p.startswith('-'):
+            stop(2, 'a --patch value may not start with "-" (got %r): that would put a flag on the gate command line' % p)
+        # Round 11227: the stack path defers this to after its preps, because a round's module is usually written by that
+        # round's own prep. module_missing_early() holds that decision so it can be driven without a repository.
+        if p in module_missing_early(root, [p], bool(args.rounds)):
+            stop(2, 'the patch module %r does not exist' % p)
+
+    # A test named on --test but left out of --files runs before the commit and never reaches the repo, so the round's
+    # proof is a file that only ever lived in a sandbox: worker 3's round 9399 test was never committed at all. The two
+    # lists are typed by hand, so one drifts from the other - refuse, and name the path that would have been orphaned.
+    #
+    # A test that is already in the base tree is not orphaned by being left out of --files: it is committed, it is only
+    # being run again as a witness that this landing did not break it, and round 8462 could not name round 8460's test
+    # alongside its own until this exception existed. So the refusal is for a file that is neither in --files nor in the
+    # base tree, and the message says both facts so the next lane knows which half it hit.
+    files_norm = [os.path.normpath(f) for f in args.files]
+
+    def in_base(path):
+        return subprocess.run(['git', 'cat-file', '-e', '%s:%s' % (args.base, path)],
+                              cwd=root, capture_output=True).returncode == 0
+
+    orphaned = [t for t in args.test if os.path.normpath(t) not in files_norm and not in_base(t)]
+    if orphaned:
+        stop(2, 'the test %s is named by --test but is neither among --files nor already in %s, so it would run here '
+                'and never be committed (nothing was committed). Add %s to --files, or drop it from --test if it was '
+                'meant to be a regression witness that is already on the branch.'
+                % (', '.join(orphaned), args.base[:8], 'it' if len(orphaned) == 1 else 'them'))
+
+    # The load guard is decided from the changed set, not left to whoever remembers: index.html, any app-*.js, and sw.js
+    # all sit on the boot path, and the offline shell guard added in round 9156 only runs behind --with-load. An explicit
+    # --with-load still wins, for a round that knows something the changed set does not say.
+    status = subprocess.run(['git', 'status', '--porcelain'], cwd=root, capture_output=True, text=True).stdout
+    changed = [l[3:].strip() for l in status.splitlines() if len(l) > 3]
+    boot = [c for c in changed if c == 'index.html' or c == 'sw.js' or os.path.basename(c).startswith('app-')]
+    with_load = args.with_load or bool(boot)
+    # Worker 14's 9860 note never landed: a --files entry whose content already matches the base commits as no change
+    # and the gate is happy, so a lane sees green and loses the file. Say which is which in the same output.
+    for path in args.files:
+        full = os.path.join(root, path)
+        if not os.path.exists(full):
+            continue
+        now = subprocess.run(['git', 'hash-object', full], cwd=root, capture_output=True, text=True).stdout.strip()
+        was = subprocess.run(['git', 'rev-parse', '%s:%s' % (args.base, path)], cwd=root,
+                             capture_output=True, text=True).stdout.strip()
+        if was and now == was:
+            print(unchanged_sentence(path, args.base))
+        elif was:
+            print('land: %s changed' % path)
+        else:
+            print('land: %s is new' % path)
+
+    # Worker 16's four lost attempts: a renamed bundle declared as BASEFILE_n instead of WHOLEFILE_n "<old> <sha>
+    # absent" passes preflight and then sends the gate into a line-by-line check of an 11 MB file it is deleting, which
+    # dies at the two-minute wall with nothing printed. Name the shape here, before the gate, in one line.
+    for path in _basefile_paths(args.patch):
+        if path in args.delete:
+            print('land: WARNING %s is declared BASEFILE_* in a module that also deletes it. Declare it as '
+                  'WHOLEFILE_n = "%s <sha256 of %s:%s> absent" instead, or the gate checks the deleted file line by '
+                  'line and dies at the wall.' % (path, path, args.base[:8], path))
+
+    # An attachment arrives as round9830-one-star.browser-699f17df.cjs, and a lane that puts that path in --files
+    # commits it under a name no other test in the repo carries - a follow-up test that references it will guess the
+    # wrong name. Warn, and do not rename: the file the lane asked for is the file it gets.
+    for path in args.files:
+        if re.search(r'-[0-9a-f]{8}\.[A-Za-z0-9]+$', os.path.basename(path)):
+            print('land: WARNING %s carries an attachment hash suffix. Rename it to %s before landing, or every later '
+                  'test that references it will guess the wrong name.'
+                  % (path, re.sub(r'-[0-9a-f]{8}(\.[A-Za-z0-9]+)$', r'\1', os.path.basename(path))))
+
+    # Round 8543: the prep runs before the FIRST attempt, not only on a conflict. Worker 6's 8834 prepped by hand, main
+    # moved, and the landing refused with "the patch does not declare the base hash of app-1.9f5f027003.js" - the module
+    # named the bundle from its own prep run, the tree carried the one main now has, and the ordering made that refusal
+    # unavoidable rather than informative. The prep prints the base it applied to and the plan it produced, so the landing
+    # uses those: one run decides both what is committed and the base it sits on.
+    if args.prep and not args.check_only:
+        print('land: running --prep before the first attempt, so the plan and the base it lands on come from one run')
+        prep_first = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True,
+                                    env=dict(os.environ))
+        if prep_first.returncode != 0:
+            stop(5, 'the --prep command failed (exit %d), so the round was not applied and nothing was committed. '
+                    'Its last lines:' % prep_first.returncode,
+                 (prep_first.stdout + prep_first.stderr).strip().splitlines()[-12:])
+        plan_first = parse_prep_output(prep_first.stdout)
+        if not plan_first['base'] or not plan_first['files']:
+            stop(5, 'the --prep command did not print the "base <sha>" and "files <paths>" lines this script needs, so '
+                    'nothing was committed. It printed:', prep_first.stdout.strip().splitlines()[-8:])
+        args.base = plan_first['base']
+        args.files = plan_first['files']
+        if plan_first['delete'] is not None:
+            args.delete = plan_first['delete']
+        args.files = _keep_ledger_row(args.files)
+        if plan_first['patch'] is not None:
+            args.patch = plan_first['patch']
+        print('land: prep applied the round onto %s with %d file(s) and %d deletion(s)'
+              % (args.base[:8], len(args.files), len(args.delete)))
+
+    # Round 8939, from main: a stack's rounds each produce their own tree. Each round's prep runs in order - on the previous
+    # round's tree - and the bytes of the files it produced are read right there, because after the last prep the earlier trees
+    # no longer exist on disk and a commit is built from bytes. The gate still runs once, on the final tree, with the last
+    # round's module; the snapshots are what make a shared file (one lane-note file, two rounds) stackable at all.
+    if args.rounds:
+        # Round 8941, from main: a stack starts from the base, not from whatever a refused attempt left in the tree. On
+        # 8939/8940 the first attempt refused at the round-number check after both preps had run, so the retry began with both
+        # rounds already in the tree, the idempotent preps did nothing, and round one's commit carried round two's work. One
+        # git command catches that, and it catches every dirty retry rather than only the shared-file shape.
+        # Round 11227: the desk's own ledger line and bytecode cache are not a dirty tree. Everything else is.
+        dirty = '\n'.join(stack_dirt(subprocess.run(['git', 'status', '--porcelain'], cwd=root,
+                                                    capture_output=True, text=True).stdout)).strip()
+        if dirty:
+            stop(2, 'a stack must start from the base and this tree is not clean: %s. Nothing was committed. Untracked files '
+                    'count - a probe file left in the tree is enough to refuse the stack. A refused attempt leaves its rounds in the '
+                    'tree, an idempotent prep then does nothing, and the commit built from that tree carries the other round\'s work '
+                    'with every test green. Commit, stash or reset the tree, then land the stack.'
+                 % '; '.join(dirty.splitlines()[:8]))
+        # from here on, anything dirty in the tree is this stack's own output, so a refusal puts it back
+        # Round 8970, from main through w12: this line named `rounds`, which is a local in a different function, so
+        # every --stack landing raised NameError here before its first prep ran - a fix to the landing path that took
+        # the stack path down, one round after it landed. The stack's rounds live on args.
+        globals()['_STACK_RESTORE'] = (root, sorted(set(p for r in args.rounds for p in list(r['files']) + list(r.get('delete') or []))))
+        args.round_blobs = []
+        last_plan = None
+        for n, rnd in enumerate(args.rounds, 1):
+            cmd = rnd.get('prep')
+            if cmd:
+                print('land: round %d of %d - running its prep, then reading the bytes it produced' % (n, len(args.rounds)))
+                run = subprocess.run(['sh', '-c', cmd], cwd=root, capture_output=True, text=True, env=dict(os.environ))
+                if run.returncode != 0:
+                    stop(5, 'round %d of the stack: its prep failed (exit %d), so nothing was committed. Its last lines:'
+                         % (n, run.returncode), (run.stdout + run.stderr).strip().splitlines()[-12:])
+                plan_n = parse_prep_output(run.stdout)
+                if plan_n['base'] and plan_n['files']:
+                    last_plan = plan_n
+            blobs = []
+            for path in rnd['files']:
+                with open(os.path.join(root, path), 'rb') as fh:
+                    blobs.append((path, fh.read()))
+            # Round 8941, from main: a round whose prep leaves a shared file byte-identical to the previous round's snapshot has
+            # changed nothing there, and its commit would carry the other round's work - every commit verified, every test green,
+            # which is the failure the snapshot exists to stop. It happened for real on 8939/8940: the first attempt refused at
+            # the round-number check after both preps had run, and the retry's idempotent preps left the tree holding both
+            # rounds, so round one's commit carried round two's section.
+            if args.round_blobs:
+                earlier = dict((path, blob) for prev in args.round_blobs for path, blob in prev)
+                for path, blob in blobs:
+                    if path in earlier and earlier[path] == blob:
+                        stop(2, 'round %d of the stack left %s byte-identical to what round %d\'s snapshot held, so its prep '
+                                'changed nothing there. Nothing was committed. A round whose prep changes nothing produces a commit '
+                                'that carries the other round\'s work - every commit verified and every test green - which is the '
+                                'failure the snapshot exists to stop. Give the round a prep that applies its own change onto the '
+                                'previous round\'s tree, and start the first round from a clean base.'
+                             % (n, path, n - 1))
+            args.round_blobs.append(blobs)
+        if last_plan:
+            args.base = last_plan['base']
+            print('land: the last prep applied onto %s, which is the base this stack lands on' % args.base[:8])
+
+    # Round 8570: the guard sample still follows every file the tree shows as changed, because a guard that names a dirty file is
+    # worth running; the base-hash declaration follows only the files this landing writes, because those are the only ones a stale
+    # copy could land through.
+    touched = sorted(set(args.files + args.delete + [c for c in changed if not c.endswith('/')]))
+    preflight(root, args.base, args.patch, landing_files(args.files, args.delete), args.markers, committing=not args.gate_only)
+    if args.check_only:
+        print('land: check-only - preflight passed, nothing committed')
+        return
+    flags = ['--with-load'] if with_load else []
+    # Round 11146, from main through w15's six lost attempts: the gate's expensive phases record themselves as they finish,
+    # keyed by a hash of the tree, so a call killed at the wall resumes at the first phase it has not proved instead of
+    # paying for the static checks again. The path travels with the gate report, so the finish call finds it.
+    phase_log = None
+    if args.gate_report:
+        phase_log = args.gate_report + '.phases'
+        flags = flags + ['--phase-log', phase_log]
+        print('land: gate phases are recorded in %s, so a call killed mid-gate resumes rather than restarts' % phase_log)
+    why = 'asked for explicitly' if args.with_load else ('changed set touches the boot path: ' + ', '.join(boot[:3]) if boot else 'no boot file in the changed set')
+    print('land: page load %s (%s)' % ('on' if with_load else 'off', why))
+
+    # 1a. Modules. The load guard and every --test file require playwright, and on this box it is not always in the
+    # repo: worker 8's first relink round failed with a module-resolution trace from inside the guard instead of a line
+    # naming the missing module. So the directory is resolved here, exported, and named; when there is none the landing
+    # stops with one line rather than a stack from a subprocess.
+    env = dict(os.environ)
+    want = [os.path.join(root, 'node_modules')]
+    if os.environ.get('VP_NODE_PATH'):
+        want.insert(0, os.environ['VP_NODE_PATH'])
+    for extra in (os.path.expanduser('~/node_modules'), '/tmp/pw/node_modules', '/downloads/pw/node_modules'):
+        want.append(extra)
+    # Worker 4's box keeps playwright at /tmp/deps4/node_modules and its landing aborted until it set VP_NODE_PATH.
+    # A lane should not have to know where its own box put the module, so any /tmp/<dir>/node_modules is searched
+    # too - after the fixed places, so a stale copy elsewhere cannot win over the ones named above.
+    want += sorted(glob.glob('/tmp/*/node_modules'))
+    want += [d for d in os.environ.get('NODE_PATH', '').split(':') if d]
+
+    def module_dir(name):
+        for cand in want:
+            if not os.path.isdir(os.path.join(cand, name)):
+                continue
+            probe = subprocess.run(['node', '-e', "require.resolve('%s')" % name], cwd=root,
+                                   capture_output=True, text=True, env=dict(env, NODE_PATH=cand))
+            if probe.returncode == 0:
+                return cand
+        return None
+
+    # The gate's static checks strip every inline script and need acorn for it, and a docs-only landing installs no
+    # devDependencies - so a note failed with "the stripper needs the acorn parser" while a bundle landing passed, and
+    # the only way through was to set VP_NODE_PATH by hand. Resolve it whenever it exists, not only when playwright is
+    # about to run.
+    acorn = module_dir('acorn')
+    if acorn and os.path.realpath(acorn) != os.path.realpath(os.path.join(root, 'node_modules')):
+        env['NODE_PATH'] = acorn
+        print('land: NODE_PATH=%s (the static checks need acorn, and the repo has no devDependencies installed)' % acorn)
+    if with_load or args.test:
+        pw = module_dir('playwright')
+        if not pw:
+            stop(2, 'playwright is not loadable, so the page-load guard and the --test files cannot run. Looked in: '
+                    '%s. Set VP_NODE_PATH to a node_modules directory that contains it.' % ', '.join(dict.fromkeys(want)))
+        if os.path.realpath(pw) != os.path.realpath(os.path.join(root, 'node_modules')):
+            env['NODE_PATH'] = ':'.join(dict.fromkeys([pw] + ([acorn] if acorn and acorn != pw else [])))
+            print('land: NODE_PATH=%s (playwright is not in the repo; found there)' % env['NODE_PATH'])
+
+    # 1. The gate. Its verdict is the condition for everything after it. Round 8578: it gates a tree it is handed, and it says
+    # which tree, because a tree produced later inside the lock has to be gated again before it is committed.
+    # Round 8583: one budget, two claimants, and the split decided by whether anyone holds the lock.
+    tok = token()
+    held, holder = lock_is_held(tok)
+    share = gate_share(held)
+    if held:
+        print('land: the landing lock is held by %s, so the gate gets %d s of this %d s call and the wait keeps %d s'
+              % (holder or 'a lane that did not name itself', share, CALL_BUDGET, MIN_WAIT))
+    elif held is None:
+        print('land: could not read the landing lock, so the gate is not capped and the wait takes what is left')
+    else:
+        print('land: the landing lock is free, so the gate may use this whole %d s call - there is no wait to protect' % CALL_BUDGET)
+    # Round 11227: the stack's modules exist by now, because the rounds prepared themselves above. This is the same check
+    # the single-round path makes early, moved to where a stack's modules can actually be there.
+    if args.rounds:
+        for p in args.patch:
+            if not os.path.exists(os.path.join(root, p)):
+                stop(2, 'the patch module %r does not exist after the rounds prepared themselves, so the gate has nothing '
+                        'to read for it. A stack round whose prep writes its module has to write it to this path.' % p)
+    if not args.from_gate:
+        gate, gate_seconds = gate_tree(root, args.base, flags, args.patch, env, 'the prepared tree', ref=args.base, timeout=share)
+    # Round 8584: the gate has just measured itself, so say what the rest of this round needs while there is still time to act on it.
+    need = wall_needed(gate_seconds, bool(held))
+    if need > CALL_BUDGET:
+        print('land: the gate took %.1f s, so this round needs about %d s of wall with the lock %s and this call has %d s. If the '
+              'lock is held when this call reaches it, the wait will be cut off by the wall - finish this round with '
+              'VP_CALL_BUDGET=%d, run detached (docs/guard-discipline.md). Do not drop --no-guards for time: a landing that will not '
+              'fit is resumed, not stripped.' % (gate_seconds, need, 'held' if held else 'free', CALL_BUDGET, need))
+    else:
+        print('land: the gate took %.1f s, so this round needs about %d s of this %d s call' % (gate_seconds, need, CALL_BUDGET))
+    if args.gate_only:
+        for l in gate.splitlines():
+            if l.startswith('prepush-check: OK') or 'page load' in l or 'offline shell' in l:
+                print('  ' + l)
+        if args.gate_report:
+            # Round 11128, from main: the finish call repeated this load, and the repeat cost about 15 s of a tip that
+            # holds for about 25. The load belongs in the call that has the time for it, so the gate call runs it and
+            # the report carries the result; the finish reads that result rather than loading the same bytes again.
+            print('land: loading the tree once here, so the finish call does not have to')
+            smoke = subprocess.run(['node', 'scripts/smoke-load.cjs', '--root', root],
+                                   cwd=root, capture_output=True, text=True, env=env)
+            smoke_line = ((smoke.stdout + smoke.stderr).strip().splitlines() or ['SMOKE-FAIL no output'])[-1]
+            print('land: ' + smoke_line)
+            if smoke.returncode != 0:
+                stop(5, 'the tree does not load cleanly, so no gate report was written and nothing will be committed. '
+                        + smoke_line)
+            digest = tree_hash(root)
+            with open(args.gate_report, 'w', encoding='utf8') as fh:
+                json.dump({'base': args.base, 'tree_hash': digest, 'gate': gate,
+                           'files': args.files, 'delete': args.delete, 'patch': args.patch, 'test': args.test,
+                           'message_file': args.message_file, 'title_file': args.title_file, 'body_file': args.body_file,
+                           'branch': args.branch, 'smoke_ok': True, 'smoke_line': smoke_line,
+                           'phase_log': phase_log}, fh)
+            print(gate_report_sentence(args.gate_report, digest, smoke_line))
+        else:
+            print('land: --gate-only, so nothing was committed')
+        return
+
+    # 1a. The node guards that name a file this landing touches. The gate runs ci-static, not the round tests, so a
+    # guard that rots stays green as far as a landing can see - six of them were red on main tonight. Selection by
+    # touched file keeps this proportional; a guard over the budget is named rather than skipped in silence.
+    if args.no_guards:
+        print(no_guards_sentence())
+    else:
+        sample = {}
+        ran, skipped, failed = guards_naming(root, list(args.files) + list(args.delete), env=env, report=sample)
+        flaky = sample.get('flaky') or []
+        print('land: %d guard(s) name a file this landing touches - %d passed, %d did not run, %d failed%s'
+              % (len(ran) + len(skipped) + len(failed), len(ran), len(skipped), len(failed),
+                 (', %d passed only when re-run alone' % len(flaky)) if flaky else ''))
+        said = sample_sentence(sample)
+        if said:
+            print(said)
+        for rel, took in skipped:
+            # Round 8533: a skip is a hole, and a hole has to be visible - the name and the time it ran, so a lane sees
+            # exactly which check did not run on its own landing rather than a count it has to go and look up.
+            print(skipped_sentence(rel, took))
+        over = sample.get('over_budget') or []
+        for rel, took in over:
+            print(budget_failure_sentence(rel, took))
+        if over:
+            # Round 10809: this blocks. A guard that cannot finish inside its own budget, even alone, did not run on this
+            # landing and will not run on the next one either - the landing has been sampling a hole and calling it green.
+            stop(5, 'a guard that names a touched file could not finish inside the budget it declares for itself, so this '
+                    'landing would have sampled a hole rather than a check: %s. Nothing was committed.'
+                 % ', '.join(rel for rel, _ in over[:4]))
+        # Round 8512: a guard this landing EDITS has to pass - that is the case the check exists for, and it blocks.
+        # A guard that merely NAMES a touched file and was already red on the base is a different thing: it is rot
+        # somewhere else, and blocking every landing in the tree on it is how a good check gets switched off. Those are
+        # printed loudly with the sweep command that fixes them, and they do not block. A red guard that the landing
+        # itself carries is never waved through.
+        edited = [g for g in failed if os.path.normpath(g) in {os.path.normpath(f) for f in args.files}]
+        if edited:
+            stop(5, 'guards this landing edits failed, so nothing was committed: %s' % ', '.join(edited[:4]))
+        if failed:
+            print('land: %d guard(s) that name a touched file were ALREADY RED on the base and are not this landing\'s '
+                  'to fix: %s' % (len(failed), ', '.join(failed[:6])))
+            print('land: run python3 scripts/sweep-guards.py to see them all, and fix them where they belong')
+
+    # 1a-bis. A plain page load of the tree being landed, with the page's own errors captured. Round 9882 was green on
+    # its own assertion and dead at boot: a patch threw while the page was still starting, the harness waited for a ready
+    # signal that never came, and the round read as a harness fault for two hours. Ten seconds of a plain load names it,
+    # and a dirty load has to stop the landing before any test runs, because a test that boots a broken page measures
+    # nothing. Round 8501.
+    if smoke_from_gate:
+        print('land: the gate call already loaded this tree and it passed, and the hash above is that tree, so it is '
+              'not loaded again: ' + smoke_from_gate)
+    else:
+        print('land: loading the tree once, with the page errors captured')
+        smoke = subprocess.run(['node', 'scripts/smoke-load.cjs', '--root', root],
+                               cwd=root, capture_output=True, text=True, env=env)
+        smoke_line = ((smoke.stdout + smoke.stderr).strip().splitlines() or ['SMOKE-FAIL no output'])[-1]
+        print('land: ' + smoke_line)
+        if smoke.returncode != 0:
+            stop(5, 'the tree does not load cleanly, so nothing was committed and no test was run. ' + smoke_line)
+
+    # 1b. The round's own test, before anything is committed. Worker 4 ran it by hand through its ship.sh and that was
+    # the only thing its ship.sh did that this script did not; a manual step is a step that gets skipped at 3am.
+    boot_files = [c for c in args.files if c == 'index.html' or c == 'sw.js' or os.path.basename(c).startswith('app-')]
+    needs = [c for c in args.files if c.startswith('tests/')] or boot_files
+    if needs and not args.test:
+        stop(2, 'this landing changes %s, so it needs --test naming the test that proves the round (nothing was '
+                'committed)' % ', '.join(needs[:3]))
+    ran = []
+    for t in args.test:
+        if not os.path.exists(os.path.join(root, t)):
+            stop(2, 'the test %r does not exist (nothing was committed)' % t)
+        print('land: running ' + t)
+        run = subprocess.run(['node', t], cwd=root, capture_output=True, text=True, env=env)
+        with open('/tmp/land-test.log', 'w') as fh:
+            fh.write(run.stdout + run.stderr)
+        if run.returncode != 0:
+            tail = (run.stdout + run.stderr).strip().splitlines()[-12:]
+            stop(5, test_failed_sentence(t, run.returncode), tail)
+        ran.append(t)
+        print('land: %s passed' % t)
+    if ran:
+        print('land: %d test file(s) ran: %s' % (len(ran), ', '.join(ran)))
+        if len(ran) != len(args.test):
+            stop(5, 'only %d of the %d tests named on the command line ran, so this landing did not prove what it was '
+                    'asked to prove' % (len(ran), len(args.test)))
+
+    tok = token()
+
+    # Round 8499: bundle landings are serialized on the server, not by a file. Sixteen lanes rewriting index.html
+    # cannot all win that race, and tonight it cost worker 3 two rounds that applied cleanly and worker 11 two
+    # merges refused on a round that was already green. The lock is released however this call ends, including on a
+    # stop(), and goes stale in ninety seconds if the lane dies mid-landing.
+    acquire_lock(tok, args.branch)
+    atexit.register(release_lock, tok)
+
+    # Round 8563, from main: the lock is ours, so the base the prep applied to is checked now, before anything is committed.
+    # A prep that ran outside the lock can be a whole lock wait and a test run stale by the time it gets here, and a commit
+    # against a moved base conflicts on index.html and the bundle every time. Re-applying here is seconds for a small round
+    # and only on the rounds that would otherwise have conflicted.
+    if args.prep and not args.check_only:
+        def _run_prep_locked():
+            again = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True, env=dict(os.environ))
+            if again.returncode != 0:
+                stop(5, 'the --prep command failed inside the lock (exit %d), so the round was not re-applied and nothing '
+                        'was committed. Its last lines:' % again.returncode,
+                     (again.stdout + again.stderr).strip().splitlines()[-12:])
+            plan_again = parse_prep_output(again.stdout)
+            if not plan_again['base'] or not plan_again['files']:
+                stop(5, 'the --prep command did not print the "base <sha>" and "files <paths>" lines this script needs when '
+                        'it was re-run inside the lock, so nothing was committed. It printed:',
+                     again.stdout.strip().splitlines()[-8:])
+            return plan_again
+
+        def _adopt_locked(plan_again):
+            args.base = plan_again['base']
+            args.files = plan_again['files']
+            if plan_again['delete'] is not None:
+                args.delete = plan_again['delete']
+            if plan_again['patch'] is not None:
+                args.patch = plan_again['patch']
+            args.files = _keep_ledger_row(args.files)
+            preflight(root, args.base, args.patch, sorted(set(args.files + args.delete)), args.markers)
+
+        outcome, spent = reprep_if_base_moved(args.base, main_tip(tok), _run_prep_locked, _adopt_locked)
+        if outcome == 're-prepped':
+            # Round 8566, from main: the tree changed under the change, so the round's own tests run again here, inside the
+            # lock, and only on the rounds that re-prepped. The gate is not re-run - it is the expensive part and its checks
+            # are about the change rather than the base. A test that fails on the re-applied tree stops the landing here.
+            def _run_one(test):
+                run = subprocess.run(['node', test], cwd=root, capture_output=True, text=True, env=env)
+                return run.returncode, (run.stdout + run.stderr)
+
+            verdict, failed, test_seconds, out = run_tests_inside_lock(args.test, _run_one)
+            if verdict != 'passed':
+                stop(5, test_failed_sentence(failed, 1, where='on the re-prepped tree'),
+                     out.strip().splitlines()[-12:])
+            # Round 8578: the re-prep produced a tree nobody had gated. It is gated here, before the commit, so the tree the
+            # gate saw is the tree that gets committed. This is the lock's longest moment and the note says by how much.
+            gate_tree(root, args.base, flags, args.patch, env, 'the re-prepped tree')
+            print('land: re-applied inside the lock in %.1f s onto %s, and the round\'s %d test file(s) passed on that tree '
+                  'in %.1f s. The gate ran on that tree too, before the commit.'
+                  % (spent, args.base[:8], len(args.test), test_seconds))
+
+    # Round 8574, from main: --reapply is the wider door than --prep. The prep re-applies a round whose base moved; this runs a
+    # round's own script on the base the lock holds, so a round whose files must all move together - two bundles and index.html -
+    # gets the lock's window instead of racing it. It runs after the lock, before the commit, and its plan is what gets committed;
+    # the round's own tests then run on the tree it produced, the same rule a re-prep follows.
+    if args.reapply and not args.check_only:
+        env_rp = dict(os.environ)
+        env_rp['VP_BASE'] = main_tip(tok) or args.base
+        plan_rp, spent_rp, err_rp = run_reapply(args.reapply, root, env_rp, args.reapply_budget)
+        if err_rp:
+            stop(5, err_rp + ', so nothing was committed. The landing lock is released.', [])
+        args.base = plan_rp['base']
+        args.files = plan_rp['files']
+        if plan_rp['delete'] is not None:
+            args.delete = plan_rp['delete']
+        if plan_rp['patch'] is not None:
+            args.patch = plan_rp['patch']
+        preflight(root, args.base, args.patch, landing_files(args.files, args.delete), args.markers, trust_plan=True)
+
+        def _run_one_rp(test):
+            run = subprocess.run(['node', test], cwd=root, capture_output=True, text=True, env=env)
+            return run.returncode, (run.stdout + run.stderr)
+
+        verdict_rp, failed_rp, test_seconds_rp, out_rp = run_tests_inside_lock(args.test, _run_one_rp)
+        if verdict_rp != 'passed':
+            stop(5, test_failed_sentence(failed_rp, 1, where='on the re-applied tree'),
+                 out_rp.strip().splitlines()[-12:])
+        # Round 8578, from main: this is the hole the hook opened. --reapply rewrites the files that get committed, after the
+        # gate has run on the tree that did not have them. So the tree it produced is gated here, inside the lock, before the
+        # commit - the lock hold grows by one gate, and a change nobody gated can no longer be committed by accident.
+        gate_tree(root, args.base, flags, args.patch, env, 'the re-applied tree')
+        print('land: --reapply re-applied the round inside the lock in %.1f s onto %s, and the round\'s %d test file(s) passed '
+              'on that tree in %.1f s. The gate ran on that tree too, before the commit.'
+              % (spent_rp, args.base[:8], len(args.test), test_seconds_rp))
+
+    # 2. The commit, the PR and the merge, as one step, so a conflicted round can be re-applied and this same step run
+    # again inside the same call.
+    def push_and_merge(base, files, delete, patches):
+        def round_steps():
+            """One (message lines, additions, deletions) per commit, in the order the stack lands them.
+
+            Round 8934. A single round is one step and the path is the one this file has always taken. A stack is one step per
+            --round file, each committed on the previous commit as its expectedHeadOid, so the rounds stack on the branch
+            instead of collapsing into one commit that carries two rounds' files under one message.
+            """
+            if args.rounds:
+                steps = []
+                for n, rnd in enumerate(args.rounds):
+                    with open(rnd['message_file'], encoding='utf8') as fh2:
+                        rmsg = fh2.read().rstrip().split('\n')
+                    # the bytes read right after this round's prep, not the disk: after the last prep every earlier tree is
+                    # gone, and reading the disk here would put the final content of a shared file in the first commit.
+                    radd = [{'path': path, 'contents': base64.b64encode(blob).decode()}
+                            for path, blob in args.round_blobs[n]]
+                    steps.append((rmsg, radd, rnd.get('delete') or []))
+                return steps
+            msg = open(args.message_file, encoding='utf8').read().rstrip().split('\n')
+            additions = []
+            # Round 8990, from main: a deletion-only round must name the deleted path in --files (the landing path refuses
+            # to start without it), and this loop then tried to read the bytes of a file that is gone - FileNotFoundError
+            # at the commit step, after the gate and the round's own test had both passed. A path in the delete list is a
+            # deletion, not an addition, so it is skipped here.
+            for path in files:
+                if path in (delete or []):
+                    continue
+                with open(os.path.join(root, path), 'rb') as fh:
+                    additions.append({'path': path, 'contents': base64.b64encode(fh.read()).decode()})
+            return [(msg, additions, delete)]
+
+        try:
+            api('DELETE', '/repos/%s/git/refs/heads/%s' % (REPO, args.branch), tok=tok)
+        except urllib.error.HTTPError:
+            pass
+        api('POST', '/repos/%s/git/refs' % REPO, {'ref': 'refs/heads/' + args.branch, 'sha': base}, tok=tok)
+        shas = []
+        for step_no, (smsg, sadditions, sdelete) in enumerate(round_steps(), 1):
+            res = graphql(
+                'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }',
+                {'input': {'branch': {'repositoryNameWithOwner': REPO, 'branchName': args.branch},
+                           'message': {'headline': smsg[0], 'body': '\n'.join(smsg[1:]).strip() or ' '},
+                           'fileChanges': {'additions': sadditions,
+                                           'deletions': [{'path': p} for p in sdelete]},
+                           'expectedHeadOid': shas[-1] if shas else base}}, tok)
+            if 'errors' in res:
+                stop(4, 'the commit for %s did not happen, so nothing was merged'
+                     % (('round %d of %d of the stack' % (step_no, len(args.rounds))) if args.rounds else 'the round'),
+                     [json.dumps(res['errors'])[:400]])
+            shas.append(res['data']['createCommitOnBranch']['commit']['oid'])
+            if args.rounds:
+                print('land: round %d of %d committed %s on branch %s' % (step_no, len(args.rounds), shas[-1], args.branch))
+        new_sha = shas[-1]
+        commit_info = api('GET', '/repos/%s/commits/%s' % (REPO, new_sha), tok=tok)
+        ver = commit_info['commit']['verification']
+        base_tree = api('GET', '/repos/%s/commits/%s' % (REPO, args.base), tok=tok)['commit']['tree']['sha']
+        if trees_equal(base_tree, commit_info['commit']['tree']['sha']):
+            stop(2, 'the landing changes nothing: the commit %s has the same tree as the base %s, so the patch applied to '
+                    'nothing. Nothing was merged and no pull request exists. Re-apply the round onto a fresh fetch and '
+                    'land again.' % (new_sha, args.base))
+        print('land: committed %s (verified %s) on branch %s' % (new_sha, str(ver.get('verified')).lower(), args.branch),
+              flush=True)
+        if not ver.get('verified'):
+            stop(4, 'the commit is not Verified (%s), so it is not reported as landed' % ver.get('reason'))
+        pr_title = open(args.title_file, encoding='utf8').read().strip()
+        pr_body = open(args.body_file, encoding='utf8').read()
+        pull = None
+        pr_error = None
+        # Round 8524: the branch is pushed and the pull request is created immediately after, and GitHub can answer 422
+        # because the new ref has not propagated yet - the same create succeeds a few seconds later. Three landings
+        # tonight died on that 422 with a good commit already pushed, and the message said only "http 422", because the
+        # response body was thrown away. Retry a few times, and keep the body so the message says what GitHub said.
+        for pause in PR_RETRY_PAUSES:
+            if pause:
+                time.sleep(pause)
+            try:
+                pull = api('POST', '/repos/%s/pulls' % REPO,
+                           {'title': pr_title, 'head': args.branch, 'base': 'main', 'body': pr_body}, tok=tok)
+                break
+            except urllib.error.HTTPError as e:
+                pr_error = (e, e.read().decode('utf8', 'replace')[:400])
+        if pull is not None:
+            pass
+        elif pr_error is not None:
+            e, detail = pr_error
+            existing = []
+            try:
+                existing = [x for x in api('GET', '/repos/%s/pulls?head=%s:%s&state=open'
+                                            % (REPO, REPO.split('/')[0], args.branch), tok=tok)
+                            if x.get('head', {}).get('ref') == args.branch]
+            except Exception:
+                existing = []
+            if not existing:
+                stop(5, 'the pull request was not created (http %s, after %d attempts) and no open PR exists for %s. '
+                        'GitHub said: %s' % (e.code, len(PR_RETRY_PAUSES), args.branch, detail),
+                     pr_failure_recovery(args.branch, new_sha, detail))
+            pull = existing[0]
+            print('land: reused the open PR #%s after http %s' % (pull['number'], e.code))
+        return new_sha, pull, pr_title, shas
+
+    def merge_once(pull, pr_title):
+        return api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pull['number']),
+                   {'merge_method': 'merge', 'commit_title': 'Merge pull request: ' + pr_title}, tok=tok)
+
+    # Round 8610: the number is checked here, inside the lock and immediately before the push, because a number that was free at
+    # prep time can be taken by the time the lock is ours - which is how w5 lost 10006 and how w10 landed on top of another lane.
+    for _msg_file in ([r['message_file'] for r in args.rounds] or [args.message_file]):
+        check_round_number(root, open(_msg_file, encoding='utf8').read(), allow=args.allow_taken_round)
+    # Round 11215: the row this landing wrote has to travel with the landing, in both paths.
+    args.files = carry_ledger_row(root, args.base, args.files)
+    if _number and merge_ledger_with_tip(root, _number, _lane, _title) and LEDGER not in args.files:
+        args.files = list(args.files) + [LEDGER]
+    # Round 11344 (w4), from main and w5: a beat that could not re-point the lock means another lane may break it as
+    # stale while this landing runs, so two commits can land where one was meant. That is the one outcome worth losing a
+    # round to: stop here, before anything is pushed, and say what the lane should do.
+    if beat_lost():
+        stop(6, 'the lock could not be re-pointed while this landing held it, so another lane may have broken it as stale'
+                ' and this round would commit without exclusivity. Nothing was committed and nothing was pushed. Re-run the'
+                ' landing: it takes the lock again, and if the loss repeats, the lock path is the fault, not the round.')
+    sha, pr, title, stack_shas = push_and_merge(args.base, args.files, args.delete, args.patch)
+    try:
+        merge = merge_once(pr, title)
+        # Round 8579, from main: two rounds in a row were killed at the sandbox wall after the merge, and the part that got cut was
+        # the proof line at the end - so the lane had to reconstruct the merge by hand from git afterwards. The last thing a killed
+        # process does is the thing nobody sees, so the proof is printed the moment the merge returns: before the lock goes back,
+        # before the watch, and before any verification that needs the network. The base is named with it, because a commit on its
+        # own does not say what it was built on, and the command beside it is the proof a lane can run when this line is all it has.
+        print(merge_line(args.base, sha, merge['sha'], pr.get('number'), stack_shas))
+        # Round 11226: the claim this landing took goes with the landing. It is cleared here, before the lock goes back,
+        # because a claim that outlives its round is a number no other lane can ever use and nothing later in this call
+        # would have noticed.
+        claim_gone = all([clear_own_claim(tok, n, args.branch) for n in recorded_numbers])
+        # Round 8503: the lock exists to protect the commit and the merge. Once the merge is accepted the tree is no
+        # longer contended by this lane, so the lock goes back before anything waits on the merged head.
+        release_lock(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
+        # Round 11338 (w4), from main and w12: the fetch that reads the merged tip must not run while the lock is held. It
+        # moves the local origin/main past the tree the lock holds, and an in-lock gate then reads this lane's tree as
+        # removing another lane's commits. Here the lock is already back and the merged head is what the report wants.
+        report_ledger_gaps(root)
+        if not args.no_watch:
+            watch_pages(merge['sha'], tok)
+    except urllib.error.HTTPError as e:
+        if e.code not in (405, 409, 422):
+            stop(5, 'the merge call failed (http %s). GitHub said: %s. PR #%s and branch %s are left in place; check '
+                    'whether a PR exists before retrying, and report the merge and its parents rather than a number'
+                    % (e.code, http_detail(e), pr['number'], args.branch))
+        state = api('GET', '/repos/%s/pulls/%s' % (REPO, pr['number']), tok=tok)
+        verdict, why = merge_conflict_retry(state, bool(args.prep))
+        if verdict == 'ask_again':
+            time.sleep(4)
+            state = api('GET', '/repos/%s/pulls/%s' % (REPO, pr['number']), tok=tok)
+            verdict, why = merge_conflict_retry(state, bool(args.prep))
+        if verdict == 'wait':
+            runs = api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, sha), tok=tok).get('check_runs', [])
+            name = holding_check(runs)
+            if not name:
+                stop(5, 'the merge call failed (http %s): %s, and no check on the head is still running - so this is a '
+                        'failing check or a repository rule, not a wait. PR #%s and branch %s are left in place.'
+                     % (e.code, why, pr['number'], args.branch))
+            stop(5, 'the merge is waiting on the "%s" check, and this call does not hold the caller open for it. The '
+                    'commit is verified and PR #%s is open; nothing is lost. Finish it with: python3 scripts/land.py '
+                    '--resume %s' % (name, pr['number'], pr['number']))
+        elif verdict != 'retry':
+            try:
+                main_html = base64.b64decode(api('GET', '/repos/%s/contents/index.html?ref=main' % REPO,
+                                                 tok=tok).get('content', '')).decode('utf-8', 'replace')
+                moved = stale_bundle(_declared_hashes(args.patch), (re.findall(r'app-1\.[0-9a-f]+\.js', main_html) or [''])[0])
+            except Exception:
+                moved = ''
+            if moved:
+                print('land: ' + moved)
+            if closes_a_pull_request(state):
+                close_pull(pr['number'], close_reason('superseded'), tok=tok)
+            else:
+                print('land: PR #%s is not conflicted (%s), so it is left open - finish it with: python3 scripts/land.py '
+                      '--resume %s' % (pr['number'], why, pr['number']))
+            stop(5, 'the merge call failed (http %s): %s. PR #%s and branch %s are left in place. Re-apply the round '
+                    'onto the new base, regenerate the module and land again - or pass --prep <command> and this script '
+                    'does that once for you.' % (e.code, why, pr['number'], args.branch))
+        # Only a conflict re-applies the round. A wait either merged it or stopped with the check named, and
+        # falling into this block after a successful wait ran the prep with nothing to run.
+        if verdict == 'retry':
+            # Round 8496: two attempts, not one. A re-apply that commits at once can still lose the merge to the next
+            # lane's landing. The window is small, but sixteen lanes land through it and worker 3 lost the same round
+            # twice with an edit that applied cleanly both times. So the prep runs again against the newer tip and the
+            # landing is retried once; only if that also loses is the pull request closed. One extra attempt is the
+            # bound because each attempt costs a prep, a commit and a merge against a tree that moves every ten to
+            # thirty seconds - more than one more is a lane spinning, not a lane landing.
+            last = None
+            for attempt in (1, 2):
+                main_now = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
+                print('land: the merge conflicted (%s); main is now %s, so the round is re-applied with --prep '
+                      '(attempt %d of 2)' % (why, main_now[:8], attempt))
+                # Round 8503: the prep is the slow half of a bundle landing - a fetch, an apply, a relink and a module
+                # regeneration - and it needs nothing the lock protects. It runs with the lock released, and the lock
+                # is taken again for the commit and the merge only.
+                release_lock(tok, lane=args.branch)
+                prep = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True, env=env)
+                if prep.returncode != 0:
+                    stop(5, 'the --prep command failed (exit %d), so the round was not re-applied. Its last lines:'
+                         % prep.returncode, (prep.stdout + prep.stderr).strip().splitlines()[-12:])
+                plan = parse_prep_output(prep.stdout)
+                if not plan['base'] or not plan['files']:
+                    stop(5, 'the --prep command did not print the "base <sha>" and "files <paths>" lines this script needs, so '
+                            'the round was not re-applied. It printed:', prep.stdout.strip().splitlines()[-8:])
+                if plan['base'] != main_now:
+                    stop(5, 'the --prep command re-applied onto %s but main is %s, so a retry would carry the same conflict. '
+                            'Nothing else was attempted.' % (plan['base'], main_now))
+                files2 = plan['files']
+                delete2 = plan['delete'] if plan['delete'] is not None else args.delete
+                patches2 = plan['patch'] if plan['patch'] is not None else args.patch
+                preflight(root, plan['base'], patches2, sorted(set(files2 + delete2)), args.markers)
+                # Round 8503: with the prep outside the lock, the round's own test can run on the re-applied tree at no
+                # cost to the hold - so the invariant is that a commit land.py merges has had its test run on the tree
+                # it is committing. Worker 6's 8818 landed with the honest caveat that its re-applied commit was a
+                # different tree from the one the test passed on, and that gap closes here rather than being documented.
+                print('land: re-running %d test file(s) on the re-applied tree, with the landing lock released'
+                      % len(args.test))
+                for t in args.test:
+                    run = subprocess.run(['node', t], cwd=root, capture_output=True, text=True, env=env)
+                    if run.returncode != 0:
+                        stop(5, test_failed_sentence(t, run.returncode, where='on the re-applied tree'), 
+                             (run.stdout + run.stderr).strip().splitlines()[-12:])
+                    print('land: %s passed on the re-applied tree' % t)
+                acquire_lock(tok, args.branch)
+                # Round 8487: the gate and the round's tests are NOT re-run here. They ran on this exact content minutes
+                # ago; re-running them takes longer than the gap between two merges on a busy tree, which is what made a
+                # bundle round unlandable at one merge every ten seconds - the re-applied commit was stale before it
+                # merged. The gate already passed on these bytes; what changed is the base they sit on.
+                print('land: re-applied onto %s and committing at once. The gate and %d test file(s) ran on the pre-move '
+                      'tree; they were not re-run here, because re-running them is what lost the race.'
+                      % (plan['base'][:8], len(args.test)))
+                # Round 8986, from w10: this unpacked three names from a function that returns four, so the moment a
+                # merge came back 405 - main had moved under the re-applied landing - the handler for it raised
+                # ValueError instead. The commit was pushed and two pull requests were left open with no word said.
+                sha, pr, title, _stack_shas = push_and_merge(plan['base'], files2, delete2, patches2)
+                try:
+                    merge = merge_once(pr, title)
+                    release_lock(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
+                    verify_merged(root, merge['sha'], args.test, env)
+                    if not args.no_watch:
+                        watch_pages(merge['sha'], tok)
+                    break
+                except urllib.error.HTTPError as e2:
+                    last = (e2, pr, main_now)
+                    print('land: attempt %d of 2 lost the merge too (http %s), main is %s'
+                          % (attempt, e2.code, main_now[:8]))
+            else:
+                e2, pr, main_now = last
+                try:
+                    state2 = api('GET', '/repos/%s/pulls/%s' % (REPO, pr['number']), tok=tok)
+                except Exception:
+                    state2 = {}
+                if closes_a_pull_request(state2):
+                    close_pull(pr['number'], close_reason('refused', e2.code), tok=tok)
+                else:
+                    print('land: PR #%s is not conflicted, so it is left open - finish it with: python3 scripts/land.py '
+                          '--resume %s' % (pr['number'], pr['number']))
+                stop(5, refusal_after_merge(e2.code, pr['number'], args.branch, main_now, state2))
+
+    # 4. The proof.
+    mc = api('GET', '/repos/%s/commits/%s' % (REPO, merge['sha']), tok=tok)
+    parents = [p.get('sha', 'unknown') for p in mc.get('parents', [])] or ['merge has no parents listed']
+    on_github = True
+    try:
+        api('GET', '/repos/%s/commits/%s' % (REPO, sha), tok=tok)
+    except urllib.error.HTTPError as e:
+        on_github = False
+        print('land: GitHub does not have %s (http %s)' % (sha, e.code))
+    is_parent = sha in parents
+    if not (on_github and is_parent):
+        stop(6, 'SHA_FINAL is NOT proved - %s on_github=%s is_parent_of_merge=%s, merge %s parents %s'
+             % (sha, on_github, is_parent, merge['sha'], parents))
+    print('LANDED commit=%s merge=%s' % (sha, merge['sha']))
+    print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
+    print('  PR #%s %s' % (pr['number'], pr['html_url']))
+    drop_branch(tok, args.branch, root)
+
+
+if __name__ == '__main__':
+    main()
