@@ -24038,17 +24038,30 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     pclkShown = false; pclkEl.classList.remove("show");
   }
   function pclkPausedNow() {
-    if (!(controls && !controls.hidden && curId)) return false;
-    if (duration > 0 && curTime >= duration - 1) return false;
     var v = document.getElementById("lpVideo");
     var localOn = v && !v.hidden && v.readyState >= 2;
-    if (localOn) return v.paused && !v.ended;
+    // Round 11253 (w2): the chip promises "A big glass clock appears when the video stays paused for a while", and the
+    // round that added it says it works on YouTube and local videos. It did not: this asked for a curId before it ever
+    // looked at the local player, and a local file has no curId, so the veil never came up for one. Measured with the
+    // page clock emulated from boot: a YouTube video paused four minutes raised it, a local file paused four minutes did
+    // not. The local player is asked first now, with its own end-of-file check, and the YouTube path is unchanged.
+    if (localOn) {
+      if (!(controls && !controls.hidden)) return false;
+      if (v.duration > 0 && v.currentTime >= v.duration - 1) return false;
+      return v.paused && !v.ended;
+    }
+    if (!(controls && !controls.hidden && curId)) return false;
+    if (duration > 0 && curTime >= duration - 1) return false;
     return !!(ready && iframe && !playing);
   }
   setInterval(function () {
     if (pclkShown) { pclkPaint(); if (!pclkPausedNow()) pclkHide(false); return; }
     if (prefs.pauseClock !== true || document.hidden) { pclkSince = 0; return; }
-    if (pclkId !== curId) { pclkId = curId; pclkSince = 0; }
+    // Round 11253 (w2): the identity this timer remembers was curId, which is null for a local file, so the comparison
+    // reset the pause stamp on every tick and the three minutes never elapsed. The local file's own source is the key now.
+    var pclkSrcEl = document.getElementById("lpVideo");
+    var pclkKey = curId || (pclkSrcEl && (pclkSrcEl.currentSrc || pclkSrcEl.src)) || "local";
+    if (pclkId !== pclkKey) { pclkId = pclkKey; pclkSince = 0; }
     if (!pclkPausedNow()) { pclkSince = 0; return; }
     if (!pclkSince) { pclkSince = Date.now(); return; }
     if (Date.now() - pclkSince >= 180000) pclkShow();
