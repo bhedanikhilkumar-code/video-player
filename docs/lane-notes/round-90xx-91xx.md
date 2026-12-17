@@ -3212,3 +3212,23 @@ Measured (390x844, English), seeded through the backup import and then emptied t
 
 The interesting one is the last: emptying the queue hides the bar again instead of leaving "0 / 0" on screen, and the
 count at three rows reads "0 / 3" rather than "1 / 3" while nothing is playing. No defect found; the guard pins both.
+
+## Round 10250 (w5): Q, in the state it is documented for
+
+The keyboard list says "Q to find it in the queue", and the feature's own note says an empty queue answers that and a
+video that is not in the queue answers "Not playing from the queue - here it is." But Q was wired only inside the player's
+key handler, which returns early when no video is loaded:
+
+    if (e.ctrlKey || e.metaKey || e.altKey || (!lpActive319 && (!iframe || controls.hidden))) return;
+
+So with a queue and nothing playing - the state a person is in while looking through their queue - the documented key did
+nothing at all. Measured before the fix: pressing Q on a three-row queue produced no toast, no scroll and no ring.
+
+Fixed by a document-level handler beside the existing S and D ones, with the same rule about typing in a box, and it
+stands aside when a local file or a link video is open so the player's handler keeps the key there.
+
+| state | before | after |
+| --- | --- | --- |
+| three rows, nothing playing | nothing | "Not playing from the queue - here it is." |
+| typing in the library search box | q typed, nothing | q typed, nothing (unchanged) |
+| empty queue (fresh page) | nothing | "The queue is empty." |

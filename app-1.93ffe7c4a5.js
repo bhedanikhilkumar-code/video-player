@@ -11264,6 +11264,22 @@
     "The queue is empty.": ["कतार खाली है.", "કતાર ખાલી છે."],
     "Not playing from the queue - here it is.": ["कतार से नहीं चल रहा - यह रही कतार.", "કતારમાંથી ચાલતું નથી - આ રહી કતાર."]
   });
+  // Round 10250: the shortcuts list says "Q to find it in the queue", and the note above says an empty queue answers
+  // that - but Q was wired only inside the player's key handler, which returns early when no video is loaded, so with a
+  // queue and nothing playing the documented key did nothing at all. That is the state a person is in while looking
+  // through their queue. It answers there too now, with the same rule about typing in a box, and the player's handler
+  // keeps the key whenever a video is open.
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "q" && e.key !== "Q") return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    var el = e.target;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    var lpv = $("lpVideo");
+    if (lpv && !lpv.hidden && lpv.src && !(playing && ready)) return;
+    if (iframe && controls && !controls.hidden) return;
+    e.preventDefault();
+    qFindPlaying();
+  });
   var qfSt = document.createElement("style");
   qfSt.textContent =
     "@keyframes qfRing{0%{box-shadow:0 0 0 0 var(--accent,#3a8a77)}35%{box-shadow:0 0 0 4px var(--accent,#3a8a77)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}"
