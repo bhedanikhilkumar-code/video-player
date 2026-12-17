@@ -4312,9 +4312,19 @@
     }
     if (findIn(pl.items, item.id) >= 0) { toast("\"" + pl.name + "\" " + T("already has this video.")); if (keepOpen333) { plRowTick333(i, pl); return; } plPopClose(); return; }
     if (pl.items.length >= 50) { toast("\"" + pl.name + "\" " + T("is full (50 videos).")); if (keepOpen333) return; plPopClose(); return; }
+    /* Round 10155: a refused write only skipped the toast, so the popover's row put the video into the playlist the card
+       draws while the store kept it out - and the row's own count went up by one over a store that did not move. The item
+       comes back out and the refusal is named, the same repair the row's own remove got in round 10002. */
+    var plSnap10155 = pl.items.slice();
     pl.items.push({ id: item.id, title: item.title || titleFor(item.id) || "" });
     var plOk7430b = savePlaylists(); renderPlaylists();
-    if (plOk7430b !== false) toast(T("Added to ") + "\"" + pl.name + "\".");
+    if (plOk7430b === false) {
+      pl.items = plSnap10155; renderPlaylists();
+      window.toastFail9064(T("Could not save. Device storage may be full."));
+      if (keepOpen333) { plRowTick333(i, pl); return; }
+      plPopClose(); return;
+    }
+    toast(T("Added to ") + "\"" + pl.name + "\".");
     if (keepOpen333) { plRowTick333(i, pl); return; }
     plPopClose();
   }
