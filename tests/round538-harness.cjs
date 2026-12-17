@@ -1,3 +1,10 @@
+// Reading a backup through the import: the file input does NOT take a DataTransfer with a dispatched change event -
+// the import never runs, the result element keeps its previous text, and the reading looks like a refusal or a silence.
+// Use the harness's own page API, with the confirm answered:
+//   await p.evaluate(() => { window.vpConfirm = () => Promise.resolve(true); });
+//   await p.setInputFiles('#libImportFile', { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(text, 'utf8') });
+//   await p.waitForTimeout(2500);  // then read #libBackupMsg
+// Round 9482: this cost three rounds of "the import said nothing" before it was found; see docs/lane-notes/w3.md.
 const {chromium}=require('playwright'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 // Round 9605: VP_TEST_TZ names the timezone the page runs in, for tests that need a clock that changes.
 // Unset, the context is created exactly as before and every test runs in whatever zone the machine has -
