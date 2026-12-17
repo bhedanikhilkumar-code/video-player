@@ -559,3 +559,22 @@ fire to discover. The whole shape, in the order land.py checks it:
 5. **The base hashes**: the module declares one per file it writes, and `scripts/mkpatch.py` writes them. With `--reapply` the plan is
    authoritative instead, because the script has just written those files on the tree the lock holds - two mechanisms guarding the same
    thing could otherwise refuse a round forever.
+
+## Before you re-run anything, and before you boot a hand-edited bundle
+
+Two sentences from tonight, both about a wall that is not a verdict.
+
+**A killed landing is not an unlanded one.** A shell wall, a timeout or a dropped call is not a refusal, and a merge may have happened
+after the call died. w13's note round was re-applied and merged three times because of this, and an append-shaped edit landed three
+copies. Before any re-run, prove the state: `git cat-file -t <sha>` for the commit the log named, then
+`git merge-base --is-ancestor <sha> origin/main`. If it is an ancestor, the round is landed and there is nothing to re-run. The landing
+script prints that line the moment a merge returns, precisely so a killed call still leaves the proof in the log.
+
+**A hang in the boot wait is a broken bundle first, a slow page second.** A hand edit to a bundle that does not parse makes the page
+throw before it signals boot, so a browser test never fails - it sits in its boot wait for the whole harness timeout and reads as a slow
+test or a wall kill. w17 lost two runs to one dropped `+` in a string concatenation. After any hand edit to a bundle, run
+`node --check <bundle>` before booting anything.
+
+**And do not pin a bundle name from memory.** The bundle is named for the hash of its own content and index.html points at it, so the
+name changes whenever any lane relinks: `app-1.f9650543da.js` is already a name the page no longer loads. Read the name out of
+index.html at the moment you need it, or glob it, rather than pasting one you saw an hour ago.
