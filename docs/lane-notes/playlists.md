@@ -1349,6 +1349,33 @@ line, each with the sentence it used to say. The card's guards that depend on th
 the static save-toast guard over 62 sites, the refusal guards for sort, rating sort and the five Undos, and the two
 stale-guard repairs from earlier tonight.
 
+## Round 11348 - the playlist import's guard could not load, so it guarded nothing
+
+**What was false.** `tests/round7425-playlist-import-saved-toast.browser.cjs` says in its own header that it guards "both
+import readers (JSON and .m3u) and Save queue as playlist" against a refused write that used to toast "Playlist saved"
+anyway. It could not run: line 7 required the harness as `/downloads/vp/tests/round538-harness.cjs`, an absolute path
+from the machine it was written on, so the file died at `require()` with `MODULE_NOT_FOUND` before a single assertion. A
+runner that treats a load failure as red saw a red it could not read; a runner that tolerates it saw nothing at all. Made
+loadable, it then failed on its second assertion: the import half pinned `/storage is full or blocked/`, which is the
+SAVE half's sentence (`Could not save: browser storage is full or blocked. Your latest changes may be lost - export a
+backup.`), while the import half prints `Could not save. Device storage may be full.` Two halves, two sentences, one pin
+copied across.
+
+**What is true now.** The harness is required the way every sibling requires it, `./round538-harness.cjs`. The import
+half pins the sentence the import path actually prints, and the comment says why the two halves differ. The file runs and
+passes: with the device refusing `vp-playlists.v1`, Save queue as playlist keeps the long storage sentence and toasts no
+success, and the JSON import keeps the short one and toasts no success.
+
+**The lesson, and why it is a round rather than a line in this note.** A guard that cannot load is not a guard, and the
+only way to know is to run it once. This one had been dead long enough for its pin to drift, and it is the guard for the
+exact shape - a refused write that still claims success - this lane has fixed five times. Round 11348 carries a static
+test that refuses an absolute require in that file and refuses a pin the app cannot print, so it cannot go quiet the same
+way again.
+
+Test: `tests/round11348-a-playlist-import-guard-that-cannot-load-guards-nothing.test.cjs` - red on the base at the first
+require it resolves (the absolute path), green after the two edits. The revived guard itself, run on the patched tree:
+`PASS a refused playlist save never toasts Playlist saved`.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
