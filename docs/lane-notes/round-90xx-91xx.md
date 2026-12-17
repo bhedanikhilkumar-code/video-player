@@ -3447,3 +3447,9 @@ once from a clean start to prove it, then run tests with NODE_PATH pointing at V
 
 Nothing about the mechanism changes when a stack grows: each round carries its own prep, the landing reads the bytes that prep
 produced, and the commits are built from those snapshots in order. A third round is a third snapshot, not a third rule.
+
+## The blob proof scales by reading every commit, not the last one (round 8953)
+
+A stack of N rounds is proved by reading all N commits back: each one must carry its own section and none of the sections that
+come after it. Reading only the last commit proves nothing, because the last commit is the final tree by construction - it is
+the first commit that would carry everything if the snapshots were wrong.
