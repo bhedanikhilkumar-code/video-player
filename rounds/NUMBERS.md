@@ -38,3 +38,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11216 | w4 | 2026-12-17 | Round 11216 (w4): the ledger and the bytecode cache are out of the gated hash |
 | 11205 | w3-storage | 2026-12-17 | Round 11205: the archive store announces itself, so both cards follow it |
 | 9879 | 13 | 2026-12-17 | Round 9879 (lane 13): the still-watching gate, measured |
+| 10715 | round10715-the-fifteen-more-minutes-are-really-fifteen | 2026-12-17 | The fifteen more minutes are really fifteen |
