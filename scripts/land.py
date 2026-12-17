@@ -673,6 +673,39 @@ def record_in_ledger(root, number, lane, title):
     return True
 
 
+def declare_ledger_in_module(module, base, root='.'):
+    """Declare rounds/NUMBERS.md in a patch module, for the row this landing writes after the prep has run.
+
+    Round TBD (w4), from main: the prep resets the tree and replaces the file list, so the row the landing wrote before the
+    gate is gone from both - 11301 lost its row and 11310 committed 11301's instead. The row is written again after the
+    prep, and the module the prep produced has to declare it, or the gate refuses a file no patch authored.
+    """
+    if not module or not os.path.exists(module):
+        return False
+    with open(module, encoding='utf-8') as fh:
+        text = fh.read()
+    if re.search(r'^(?:BASEFILE|WHOLEFILE)_\d+ = "%s ' % re.escape(LEDGER), text, re.M):
+        return False
+    index = 0
+    for m in re.finditer(r'^(?:BASEFILE|WHOLEFILE)_(\d+) =', text, re.M):
+        index = max(index, int(m.group(1)) + 1)
+    base_sha = None
+    if base:
+        out = subprocess.run(['git', 'cat-file', 'blob', base + ':' + LEDGER], cwd=root, capture_output=True)
+        if out.returncode == 0:
+            base_sha = hashlib.sha256(out.stdout).hexdigest()
+    try:
+        with open(os.path.join(root, LEDGER), 'rb') as fh:
+            result_sha = hashlib.sha256(fh.read()).hexdigest()
+    except OSError:
+        return False
+    lines = ['BASEFILE_%d = "%s %s"' % (index, LEDGER, base_sha or 'absent'),
+             'WHOLEFILE_%d = "%s %s %s"' % (index, LEDGER, base_sha or 'absent', result_sha)]
+    with open(module, 'a', encoding='utf-8') as fh:
+        fh.write('\n' + '\n'.join(lines) + '\n')
+    return True
+
+
 def ledger_row(root, number):
     """The fields of the ledger line for this number: (number, lane, date, round), or None."""
     try:
@@ -2868,6 +2901,24 @@ def main():
             if LEDGER not in (args.files or []):
                 args.files = list(args.files or []) + [LEDGER]
             print('land: recorded round %s in %s for %s, and this round commits that line' % (_number, LEDGER, _lane))
+    def _keep_ledger_row(files):
+        """Put this round's row back after a prep has reset the tree, and make sure the list and the module carry it.
+
+        Round TBD (w4), from main: the prep resets the tree and replaces the file list, so the row written above is gone
+        from the tree and out of the list - 11301 lost its row and 11310 committed 11301's instead.
+        """
+        if not _number:
+            return files
+        if record_in_ledger(root, _number, _lane, _title):
+            print('land: the prep reset the tree, so round %s\'s row in %s is written again before the commit'
+                  % (_number, LEDGER))
+        out = list(files)
+        if LEDGER not in out:
+            out.append(LEDGER)
+        if declare_ledger_in_module(args.patch, args.base, root):
+            print('land: %s now declares %s, so the gate can authorise the row' % (args.patch, LEDGER))
+        return out
+
     if len(args.base) != 40 or any(c not in '0123456789abcdef' for c in args.base.lower()):
         stop(2, '--base must be the full 40-character sha (got %r); nothing was committed' % args.base)
     head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=root, capture_output=True, text=True).stdout.strip()
@@ -2992,6 +3043,7 @@ def main():
         args.files = plan_first['files']
         if plan_first['delete'] is not None:
             args.delete = plan_first['delete']
+        args.files = _keep_ledger_row(args.files)
         if plan_first['patch'] is not None:
             args.patch = plan_first['patch']
         print('land: prep applied the round onto %s with %d file(s) and %d deletion(s)'
@@ -3288,6 +3340,7 @@ def main():
                 args.delete = plan_again['delete']
             if plan_again['patch'] is not None:
                 args.patch = plan_again['patch']
+            args.files = _keep_ledger_row(args.files)
             preflight(root, args.base, args.patch, sorted(set(args.files + args.delete)), args.markers)
 
         outcome, spent = reprep_if_base_moved(args.base, main_tip(tok), _run_prep_locked, _adopt_locked)
