@@ -681,6 +681,12 @@ every bundle round should do the same, before the gate rather than after it:
 
     git ls-files --others --exclude-standard | grep -E '^app-1\.[0-9a-f]+\.js$' | while read f; do grep -q "$f" index.html || rm -f "$f"; done
 
+And the round that wrote this section was refused twice by checks in this family, both worth knowing. First its test was sitting
+untracked in the tree, and the static check scans the working tree - so a file a lane means to add and a file it forgot look the same to
+the gate, and `git status --short` before the gate is cheaper than reading an offender list after it. Then, once it was a file, ci-static
+refused it for its NAME: check 123 wants any test that needs the Playwright harness named `.browser.cjs` so only the Chrome job runs it.
+A guard that boots the page belongs in the browser job, and the suffix is how the gate knows.
+
 ## A service worker tested with service workers blocked passes for the wrong reason
 
 The ordinary harness launches with `serviceWorkers: 'block'`, so the app's service worker never installs - and any offline sentence a
