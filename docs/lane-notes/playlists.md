@@ -1059,6 +1059,28 @@ with room the save lands, the store holds the queue and the form says `Saved "Q"
 Red first: on main's code the card held `["Q"]` and the store held nothing. Mutation proof: with the take-back removed,
 the same assertion fails the same way.
 
+## Round 10143 - measured, nothing changed: a refused play-from-a-row does not leave the queue lying
+
+Two things recorded here, neither a product change.
+
+First, the promise from the last round: the pull request for round 10142 was created by hand. land.py wrote the commit
+and pushed branch w9-round10142, then its own pull-request call failed with http 422 "missing_field title" because the
+title file was empty - a sed in my shell read and wrote the same file. PR #4070 was created by hand for that branch and
+then closed by --resume because the branch had gone stale, and the round was re-landed properly on branch
+w9-round10142b, which is the merge that stands. So 10142 is a normal landing; only its first attempt needed a hand-made
+PR, and that PR never merged.
+
+Second, the sweep's next candidate and its measurement. A playlist row's own open button loads the whole playlist into
+the queue and plays from that row, and the two sentences it says are gated on the library write - so the suspect was that
+a refused write leaves the queue card showing the playlist while the device still holds the old queue. It does not.
+Measured with the library key refusing: the stored queue still reads the one video it held, and the queue card still
+draws that same video ("Kept"), not the playlist's first row. The reason is in saveLib's own merge: it merges the stored
+queue with this tab's, and on a failed write the merged list is what the card draws, so the playlist's substitution never
+reaches the page. No take-back was needed and none was added.
+
+The test written for it is kept out of the tree rather than landed, because a test that passes on unmodified main proves
+nothing; the measurement above is the result. Anyone reopening this site should start from saveLib's merge, not from the
+handler.
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
