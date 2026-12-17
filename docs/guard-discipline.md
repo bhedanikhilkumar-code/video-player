@@ -1643,3 +1643,37 @@ So a composed string is built from the exact sequences the app already ships, an
 twice-composed. This is the kind of defect a reader cannot see and a byte comparison can, which makes it a scan's job rather
 than a reviewer's: the translation scan that already knows every key can also know every composed sequence, and refuse one
 that appears in a spelling the app never uses.
+
+## 60. A browser guard measures pixels at a named viewport, and says which device it was
+
+A computed style is the page's intention, not the page. A rule can be present, correct and invisible: a focus ring drawn 2 px
+outside a `.sec-body-in` that clips it, a card that is `display:block` at zero height, a control sitting under a fixed bar. So a
+browser guard reads `getBoundingClientRect` and `elementFromPoint`, and it names the width it measured at and whether the
+pointer was coarse, because this app has two layouts and a phone is not a small desktop - the same section is 362 px wide at
+390 and something else at 1280.
+
+The measurement also states the state it was taken in: the section was folded, the panel was open, the list had three rows. A
+number without its state is a number about an unknown page. The failure message carries it: "#playbackHelper is out of the
+layout while the section is folded (it sits in help at 112 px)" can be acted on without a re-run.
+
+## 61. Prove the accept case, or the guard passes by hiding the feature
+
+Every guard that proves something is hidden must also prove it comes back. Round 11266's fold guard folds the Help section,
+asserts none of its five cards is in the layout, then opens it and asserts all five are back - without that second half, a fix
+that set the cards' container to `display:none` for good would pass the first half and ship a section with no content.
+
+The same shape covers the other direction: a guard that proves a control appears must prove it goes away when the condition
+stops holding. A one-way assertion is a guard for half the bug.
+
+## 62. The surface is proved mounted before anything is read out of it
+
+A read against a surface that is not there answers a question nobody asked. Before a guard reads a card, a row or a control,
+it proves the surface exists in the served document - not built later by a script that may have stopped - and that its
+container has a non-zero box. Round 11263's fold defect is the case: the section was mounted, reported itself folded
+(`aria-expanded="false"`, body `display:none`), and five cards inside it were not in the fold at all, because the bundle
+appends them to the section after the fold body exists. A guard that had asked "is the section folded?" and stopped there
+would have called that page correct.
+
+The proof is cheap and it goes first: the element is in the markup the server sent, `getClientRects().length` is not zero, and
+the thing the guard is about to read is inside the container the guard believes it is inside. Rule 3 is the same instinct for
+the accessibility tree - scroll it in before asking about it - and this is the layout half of it.
