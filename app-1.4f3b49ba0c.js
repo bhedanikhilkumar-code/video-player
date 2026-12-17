@@ -3389,6 +3389,55 @@
     var act9009 = target9009.querySelector(".lib-act") || target9009.querySelector("button");
     if (act9009) { try { act9009.focus(); } catch (e) {} }
   }
+  /* Round 11325 (w15): the favourites painter, lifted out of the library repaint so the search pass can draw the list for
+     the word in the box without repainting the whole library. It is the same block, moved and not changed. */
+  function paintFavs10014() {
+    var fvSearchOn219 = !!(libSearch && libSearch.value && libSearch.value.trim());
+    /* Round 9882 (w15): while the box had text, every favourite was built and the rows that could not match were
+       hidden afterwards - one keystroke drew 5,000 rows to show 15 (measured: 5,255 ms at 10,000 favourites, 497 ms at
+       200, and the cost follows the drawn rows, not one hot loop). Searching still renders every MATCH, which is round
+       324's promise; what is gone is the building of rows that cannot match. */
+    var fvAll206 = favView();
+    var fvQ9882 = fvSearchOn219 ? libSearch.value.trim().toLowerCase() : "";
+    var fvShow206 = fvQ9882 ? fvAll206.filter(function (x) { return libSearchHit202(x, fvQ9882); })
+                            : (favFoldOpen || fvAll206.length <= 30) ? fvAll206 : fvAll206.slice(0, 30);
+    /* Round 10910 (w15): round 324 promised that a search renders every match, and at 10,000 favourites a common word
+       matches nearly all of them - one keystroke drew 10,000 rows and froze the page for twenty seconds (measured: "V"
+       20,093 ms, "Video 1" 3,365 ms, about 3 ms a row, then every drawn row walked again to highlight the word). The
+       count in the summary stays true; the list draws the first 150 matches and says so in the list itself. */
+    favMatchTotal10014 = fvQ9882 ? fvShow206.length : 0;
+    if (fvQ9882 !== favCapQuery10014) { favCapQuery10014 = fvQ9882; favCapDrawn10014 = FAV_MATCH_CAP10014; }
+    if (fvQ9882 && fvShow206.length > favCapDrawn10014) fvShow206 = fvShow206.slice(0, favCapDrawn10014);
+    fillList(favList, fvShow206, favEmptyMsg5608(), T("Remove"), function (item) {
+      // Round 118: removing a favourite row offers Undo too - the pin flag rides along in the snapshot.
+      var fIdx = findIn(lib.favs, item.id); if (fIdx < 0) return;
+      var snapFv = lib.favs.slice();
+      lib.favs.splice(fIdx, 1); var okLib7434_3 = saveLib(); renderLib();
+      if (okLib7434_3 !== false) toastUndo(T("Removed from favourites"), function () { lib.favs = vpRowUndo9912(snapFv, "favs", item, function () { return lib.favs; }); saveLib(); renderLib(); focusRow9009(favList, findIn(lib.favs, item.id)); }, T("Favourites restored"));
+    }, null, [{ label: "\ud83d\udccc", aria: function (item) { return item.pin ? T("Pinned") : T("Pin"); }, cls: "pin-chip", on: function (item) { return !!item.pin; }, fn: function (item) { togglePinFav(item.id); } }, { label: "\u270E", aria: function (item) { return item.why ? T("Edit the saved reason") : T("Add a reason - why a favourite"); }, cls: "why-chip", fn: async function (item) {
+      /* Round 284 new 5: a saved reason on a favourite - Watch later rows can carry a "why I
+         parked this" note (round 233) and the shared row renderer already shows one on any
+         list, but favourites had no way to write it, so a fortnight-old favourite could not
+         say what it was for. The pencil chip asks, saves on the item (the library save and
+         the backup export/import carry it), and the row shows the thought bubble like a
+         Watch later row. Hindi and Gujarati text, What's new and feature finder included. */
+      var fi284 = findIn(lib.favs, item.id); if (fi284 < 0) return;
+      var v284 = await vpAsk(item.why ? T("Edit the reason for this video (empty clears it)") : T("Why is this a favourite? Shown on its Favourites row"), lib.favs[fi284].why || "");
+      if (v284 === null || v284 === undefined) return;
+      v284 = String(v284).trim().slice(0, 120);
+      if (v284) lib.favs[fi284].why = v284; else delete lib.favs[fi284].why;
+      var okLib7434_6 = saveLib(); renderLib();
+      if (okLib7434_6 !== false) toast(v284 ? T("Reason saved on the row.") : T("Reason removed."));
+    } }, plRowAction(), queueRowAction()], "fav");
+    if (!window.__vpWnewFavWhy284 && window.__vpWnew283) { window.__vpWnewFavWhy284 = 1; window.__vpWnew283("Reason on a favourite", "#favList"); }
+    if (fvAll206.length > 30 && !fvSearchOn219) {
+      var foldLi = document.createElement("li"); foldLi.className = "lib-empty fav-fold-row";
+      var foldBtn = document.createElement("button"); foldBtn.className = "chip"; foldBtn.type = "button";
+      foldBtn.textContent = favFoldOpen ? T("Show less") : T("Show all") + " (" + (fvAll206.length - 30) + " " + T("more") + ")";
+      foldBtn.addEventListener("click", function () { favFoldOpen = !favFoldOpen; renderLib(); });
+      foldLi.appendChild(foldBtn); favList.appendChild(foldLi);
+    }
+  }
   function fillList(ul, items, emptyText, actionLabel, onAction, onOpen, extraAction, emptyIcon, emptyActions, showAge) {
     ul.textContent = "";
     if (!items.length) {
@@ -4120,51 +4169,7 @@
       "Why is this a favourite? Shown on its Favourites row": ["यह पसंदीदा क्यों है? इसकी पसंदीदा पंक्ति पर दिखता है", "આ મનપસંદ શા માટે છે? તેની મનપસંદ પંક્તિ પર દેખાય છે"],
       "Reason on a favourite": ["पसंदीदा पर वजह", "મનપસંદ પર કારણ"]
     });
-    var fvSearchOn219 = !!(libSearch && libSearch.value && libSearch.value.trim());
-    /* Round 9882 (w15): while the box had text, every favourite was built and the rows that could not match were
-       hidden afterwards - one keystroke drew 5,000 rows to show 15 (measured: 5,255 ms at 10,000 favourites, 497 ms at
-       200, and the cost follows the drawn rows, not one hot loop). Searching still renders every MATCH, which is round
-       324's promise; what is gone is the building of rows that cannot match. */
-    var fvAll206 = favView();
-    var fvQ9882 = fvSearchOn219 ? libSearch.value.trim().toLowerCase() : "";
-    var fvShow206 = fvQ9882 ? fvAll206.filter(function (x) { return libSearchHit202(x, fvQ9882); })
-                            : (favFoldOpen || fvAll206.length <= 30) ? fvAll206 : fvAll206.slice(0, 30);
-    /* Round 10910 (w15): round 324 promised that a search renders every match, and at 10,000 favourites a common word
-       matches nearly all of them - one keystroke drew 10,000 rows and froze the page for twenty seconds (measured: "V"
-       20,093 ms, "Video 1" 3,365 ms, about 3 ms a row, then every drawn row walked again to highlight the word). The
-       count in the summary stays true; the list draws the first 150 matches and says so in the list itself. */
-    favMatchTotal10014 = fvQ9882 ? fvShow206.length : 0;
-    if (fvQ9882 !== favCapQuery10014) { favCapQuery10014 = fvQ9882; favCapDrawn10014 = FAV_MATCH_CAP10014; }
-    if (fvQ9882 && fvShow206.length > favCapDrawn10014) fvShow206 = fvShow206.slice(0, favCapDrawn10014);
-    fillList(favList, fvShow206, favEmptyMsg5608(), T("Remove"), function (item) {
-      // Round 118: removing a favourite row offers Undo too - the pin flag rides along in the snapshot.
-      var fIdx = findIn(lib.favs, item.id); if (fIdx < 0) return;
-      var snapFv = lib.favs.slice();
-      lib.favs.splice(fIdx, 1); var okLib7434_3 = saveLib(); renderLib();
-      if (okLib7434_3 !== false) toastUndo(T("Removed from favourites"), function () { lib.favs = vpRowUndo9912(snapFv, "favs", item, function () { return lib.favs; }); saveLib(); renderLib(); focusRow9009(favList, findIn(lib.favs, item.id)); }, T("Favourites restored"));
-    }, null, [{ label: "\ud83d\udccc", aria: function (item) { return item.pin ? T("Pinned") : T("Pin"); }, cls: "pin-chip", on: function (item) { return !!item.pin; }, fn: function (item) { togglePinFav(item.id); } }, { label: "\u270E", aria: function (item) { return item.why ? T("Edit the saved reason") : T("Add a reason - why a favourite"); }, cls: "why-chip", fn: async function (item) {
-      /* Round 284 new 5: a saved reason on a favourite - Watch later rows can carry a "why I
-         parked this" note (round 233) and the shared row renderer already shows one on any
-         list, but favourites had no way to write it, so a fortnight-old favourite could not
-         say what it was for. The pencil chip asks, saves on the item (the library save and
-         the backup export/import carry it), and the row shows the thought bubble like a
-         Watch later row. Hindi and Gujarati text, What's new and feature finder included. */
-      var fi284 = findIn(lib.favs, item.id); if (fi284 < 0) return;
-      var v284 = await vpAsk(item.why ? T("Edit the reason for this video (empty clears it)") : T("Why is this a favourite? Shown on its Favourites row"), lib.favs[fi284].why || "");
-      if (v284 === null || v284 === undefined) return;
-      v284 = String(v284).trim().slice(0, 120);
-      if (v284) lib.favs[fi284].why = v284; else delete lib.favs[fi284].why;
-      var okLib7434_6 = saveLib(); renderLib();
-      if (okLib7434_6 !== false) toast(v284 ? T("Reason saved on the row.") : T("Reason removed."));
-    } }, plRowAction(), queueRowAction()], "fav");
-    if (!window.__vpWnewFavWhy284 && window.__vpWnew283) { window.__vpWnewFavWhy284 = 1; window.__vpWnew283("Reason on a favourite", "#favList"); }
-    if (fvAll206.length > 30 && !fvSearchOn219) {
-      var foldLi = document.createElement("li"); foldLi.className = "lib-empty fav-fold-row";
-      var foldBtn = document.createElement("button"); foldBtn.className = "chip"; foldBtn.type = "button";
-      foldBtn.textContent = favFoldOpen ? T("Show less") : T("Show all") + " (" + (fvAll206.length - 30) + " " + T("more") + ")";
-      foldBtn.addEventListener("click", function () { favFoldOpen = !favFoldOpen; renderLib(); });
-      foldLi.appendChild(foldBtn); favList.appendChild(foldLi);
-    }
+    paintFavs10014();
     fillList(histList, histView(), histEmptyMsg5607(), T("☆ Save"), function (item) { if (findIn(lib.favs, item.id) < 0) toggleFav(item.id); }, null, [{ label: function (item) { return item.keep320 === true ? "\u{1F4CC}" : "\u{1F4CD}"; }, aria: function (item) { return item.keep320 === true ? T("Kept in history - tap to stop keeping") : T("Keep this row in history - the tidy-up chips will not remove it"); }, cls: "pin-chip", on: function (item) { return item.keep320 === true; }, fn: function (item) {
       var hi320 = findIn(lib.hist, item.id); if (hi320 < 0) return;
       if (lib.hist[hi320].keep320 === true) delete lib.hist[hi320].keep320; else lib.hist[hi320].keep320 = true;
@@ -16186,7 +16191,26 @@
         if (libSearchHit202(fvAll9882[fi9882], qLow9882)) fvShow9882.push(fvAll9882[fi9882]); else fvNot9882.push(fvAll9882[fi9882]);
       }
     }
+    var partsBefore11325 = parts.length;
     var favsShown5651 = filt(favList, fvShow9882, "favs", "Favourites", true) || 0;
+    /* Round 11325 (w15): the painter only runs when the fold flips, so from the second keystroke the rows on screen are
+       the first word's 150 filtered in place - type "V" and then the title of favourite 9,999 and the list answered
+       "Nothing matches" while the row existed, because the row was never drawn. That is a wrong answer, not a slow one.
+       When the pass can see that fewer rows are on screen than the word has matches, it draws the favourites list for
+       this word. The cost follows the rows drawn, not the store: one row for a title that matches once, 150 when a word
+       matches more than the cap, and nothing at all for the keystrokes that already cover their matches. */
+    if (q && inScope("favs")) {
+      var wantFav11325 = Math.min(FAV_MATCH_CAP10014, fvShow9882.length);
+      if (favsShown5651 < wantFav11325) {
+        paintFavs10014();
+        shown += wantFav11325 - favsShown5651;
+        favsShown5651 = wantFav11325;
+        /* the summary line was written from the rows the list held before the redraw, so its favourites count is replaced
+           with the rows the list holds now - the sentence under the rows and the summary must not disagree. */
+        if (parts.length > partsBefore11325) parts.length = partsBefore11325;
+        parts.push(part5555(favList, "Favourites", favsShown5651));
+      }
+    }
     /* Round 11324 (w15): the sentence under the rows is rebuilt here, after the pass above has hidden the rows that do not
        match the word in the box now - so it names the rows this list is showing and the matches this word found, rather
        than the ones the painter drew for the word before it. */
