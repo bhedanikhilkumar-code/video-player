@@ -1233,6 +1233,42 @@ def run_tests_inside_lock(tests, run_one, say=print):
     return ('passed', None, time.time() - started, '')
 
 
+def head_short(root):
+    """The commit the tree is on, short, or 'not a git tree'. Used only to say which tree was gated."""
+    try:
+        return subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=root, capture_output=True, text=True,
+                              timeout=20).stdout.strip() or 'not a git tree'
+    except Exception:
+        return 'not a git tree'
+
+
+def gate_tree(root, base, flags, patches, env, where='the tree'):
+    """Run the pre-push gate on the tree at `root`, against `base`, and say which tree met which base.
+
+    Round 8578, from main through w2's diagnosis. The gate ran once, before the lock, on the tree prepared from an older base -
+    and --reapply then rewrote the files that get committed inside the lock. So a round could pass the gate on a clean tree and
+    have --reapply apply the real change afterwards, with nothing having gated the change. w2's version of the same race is
+    milder and older: the gate compared an older tree to a newer main and saw whole-file churn it had not authored.
+
+    The gate is therefore a function of a tree, called wherever a tree is produced: once on the prepared tree, and again inside
+    the lock on whatever --prep or --reapply has just produced, before the commit. The line names the commit the tree is on and
+    the base it was compared to, in one line, because half of tonight's confusion was not knowing which tree met which.
+    """
+    print('land: gating the tree at %s (%s) against %s' % (head_short(root), where, base[:8]))
+    started = time.time()
+    run = subprocess.run(['sh', 'scripts/prepush-check.sh', '--repo', root, '--base', base] + flags + list(patches or []),
+                         cwd=root, capture_output=True, text=True, env=env)
+    with open('/tmp/land-gate.log', 'w') as fh:
+        fh.write(run.stdout + run.stderr)
+    seconds = time.time() - started
+    if run.returncode != 0:
+        tail = (run.stdout + run.stderr).strip().splitlines()[-12:]
+        stop(3, 'the gate refused %s (exit %d), so nothing was committed. Its last lines:' % (where, run.returncode), tail)
+    oks = sum(1 for l in run.stdout.splitlines() if l.startswith('prepush-check: OK'))
+    print('land: gate OK on %s - %d OK lines, no NO line, against %s, in %.1f s' % (where, oks, base[:8], seconds))
+    return run.stdout, seconds
+
+
 def run_reapply(cmd, root, env, budget):
     """Run a round's re-apply script inside the lock, bounded, and return (plan, seconds, error).
 
@@ -1512,19 +1548,11 @@ def main():
             env['NODE_PATH'] = ':'.join(dict.fromkeys([pw] + ([acorn] if acorn and acorn != pw else [])))
             print('land: NODE_PATH=%s (playwright is not in the repo; found there)' % env['NODE_PATH'])
 
-    # 1. The gate. Its verdict is the condition for everything after it.
-    print('land: running the pre-push gate against ' + args.base)
-    gate = subprocess.run(['sh', 'scripts/prepush-check.sh', '--repo', root, '--base', args.base] + flags + args.patch,
-                          cwd=root, capture_output=True, text=True, env=env)
-    with open('/tmp/land-gate.log', 'w') as fh:
-        fh.write(gate.stdout + gate.stderr)
-    if gate.returncode != 0:
-        tail = (gate.stdout + gate.stderr).strip().splitlines()[-12:]
-        stop(3, 'the gate refused this landing (exit %d), so nothing was committed. Its last lines:' % gate.returncode, tail)
-    oks = sum(1 for l in gate.stdout.splitlines() if l.startswith('prepush-check: OK'))
-    print('land: gate OK - %d OK lines, no NO line' % oks)
+    # 1. The gate. Its verdict is the condition for everything after it. Round 8578: it gates a tree it is handed, and it says
+    # which tree, because a tree produced later inside the lock has to be gated again before it is committed.
+    gate, gate_seconds = gate_tree(root, args.base, flags, args.patch, env, 'the prepared tree')
     if args.gate_only:
-        for l in gate.stdout.splitlines():
+        for l in gate.splitlines():
             if l.startswith('prepush-check: OK') or 'page load' in l or 'offline shell' in l:
                 print('  ' + l)
         print('land: --gate-only, so nothing was committed')
@@ -1648,8 +1676,11 @@ def main():
             if verdict != 'passed':
                 stop(5, test_failed_sentence(failed, 1, where='on the re-prepped tree'),
                      out.strip().splitlines()[-12:])
+            # Round 8578: the re-prep produced a tree nobody had gated. It is gated here, before the commit, so the tree the
+            # gate saw is the tree that gets committed. This is the lock's longest moment and the note says by how much.
+            gate_tree(root, args.base, flags, args.patch, env, 'the re-prepped tree')
             print('land: re-applied inside the lock in %.1f s onto %s, and the round\'s %d test file(s) passed on that tree '
-                  'in %.1f s. The gate ran on the pre-move tree; the merged head runs the tests again.'
+                  'in %.1f s. The gate ran on that tree too, before the commit.'
                   % (spent, args.base[:8], len(args.test), test_seconds))
 
     # Round 8574, from main: --reapply is the wider door than --prep. The prep re-applies a round whose base moved; this runs a
@@ -1678,8 +1709,13 @@ def main():
         if verdict_rp != 'passed':
             stop(5, test_failed_sentence(failed_rp, 1, where='on the re-applied tree'),
                  out_rp.strip().splitlines()[-12:])
+        # Round 8578, from main: this is the hole the hook opened. --reapply rewrites the files that get committed, after the
+        # gate has run on the tree that did not have them. So the tree it produced is gated here, inside the lock, before the
+        # commit - the lock hold grows by one gate, and a change nobody gated can no longer be committed by accident.
+        gate_tree(root, args.base, flags, args.patch, env, 'the re-applied tree')
         print('land: --reapply re-applied the round inside the lock in %.1f s onto %s, and the round\'s %d test file(s) passed '
-              'on that tree in %.1f s' % (spent_rp, args.base[:8], len(args.test), test_seconds_rp))
+              'on that tree in %.1f s. The gate ran on that tree too, before the commit.'
+              % (spent_rp, args.base[:8], len(args.test), test_seconds_rp))
 
     # 2. The commit, the PR and the merge, as one step, so a conflicted round can be re-applied and this same step run
     # again inside the same call.
