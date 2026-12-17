@@ -36,8 +36,14 @@ assert.deepEqual(out.dirty_not_listed, ['index.html'],
 
 // Shape assertion, and only that: preflight is given the landing's own files, while the guard sample keeps the wider set.
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
-assert.match(src, /preflight\(root, args\.base, args\.patch, landing_files\(args\.files, args\.delete\), args\.markers\)/,
-  'the declaration check follows the commit file list');
+// Round 8914: this pinned the whole call, so round 8687 adding `committing=not args.gate_only` turned it red on main for a
+// keyword that changes nothing about which files the declaration check is asked about. It now reads the gate's own call
+// site - the one that passes committing= - rather than any call site, because a loose match passed a mutated tree in which
+// that call had been handed args.files instead of the landing file list, on the strength of another call site matching.
+const gateCall = src.split('\n').filter((l) => l.includes('preflight(') && !l.includes('def preflight') && l.includes('committing='));
+assert.equal(gateCall.length, 1, 'the gate path makes exactly one preflight call: ' + JSON.stringify(gateCall));
+assert.match(gateCall[0], /landing_files\(args\.files, args\.delete\)/,
+  'the declaration check follows the commit file list: ' + gateCall[0].trim());
 assert.match(src, /touched = sorted\(set\(args\.files \+ args\.delete \+ \[c for c in changed/,
   'and the guard sample still follows every file the tree shows as changed');
 

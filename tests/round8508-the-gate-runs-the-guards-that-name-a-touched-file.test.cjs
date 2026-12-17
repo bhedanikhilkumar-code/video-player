@@ -43,7 +43,13 @@ assert.equal(py('land.guard_budget("no budget here")'), 30.0, 'a guard with no d
 assert.equal(py('land.guard_budget("// GUARD-BUDGET: 12 s - two browser launches")'), 12.0, 'a declared budget is read');
 assert.equal(py('land.guard_budget("// GUARD-BUDGET: 7.5 s")'), 7.5, 'including a fractional one');
 const guard8501 = fs.readFileSync(path.join(root, 'tests', 'round8501-a-dirty-load-fails-before-any-test.test.cjs'), 'utf8');
-assert.match(guard8501, /GUARD-BUDGET: 12 s/, 'and the slow guard in this repo declares its own, with the reason');
+// Round 8914: this pinned "GUARD-BUDGET: 12 s" and went red when that guard's own cost was re-measured at 20 s - the
+// declaration moved, which is the thing the line exists to allow. What matters is that the guard declares a budget of its
+// own, that the declaration says why, and that land.guard_budget reads that number rather than the default.
+const declared = /GUARD-BUDGET: (\d+(?:\.\d+)?) s - \S/.exec(guard8501);
+assert.ok(declared, 'and the slow guard in this repo declares its own, with the reason');
+assert.equal(py('land.guard_budget(' + JSON.stringify(guard8501) + ')'), Number(declared[1]),
+  'and the desk reads that declared budget rather than the default thirty seconds');
 
 // The wiring: after the gate, before the plain page load, with an escape and a named skip.
 const source = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');

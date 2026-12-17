@@ -1,3 +1,4 @@
+// GUARD-BUDGET: 20 s - it reads the whole built page and its rows, which costs seconds under the sweep's parallel load (measured 2.6 s alone, reported red by the sweep at the 5 s default)
 /* Round 9692 (w2): the page that ships is not the page round 373 checks.
 
    round373 reads index.html with the app scripts inlined, which is the page a browser assembles in the repo - and in that
