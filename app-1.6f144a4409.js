@@ -49913,10 +49913,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   });
   (function () {
     var anchorBtn = $("libExpSet289") || $("libExport"); if (!anchorBtn || typeof vpBuildBackup282 !== "function") return;
-    var sel = document.createElement("select"); sel.id = "libExpOneSel324"; sel.className = "chip"; sel.style.maxWidth = "180px";
-    var btn = document.createElement("button"); btn.type = "button"; btn.className = "chip"; btn.id = "libExpOne324";
-    anchorBtn.parentNode.insertBefore(sel, anchorBtn.nextSibling);
-    anchorBtn.parentNode.insertBefore(btn, sel.nextSibling);
+    var sel = $("libExpOneSel324") || document.createElement("select"); sel.id = "libExpOneSel324"; sel.className = "chip"; sel.style.maxWidth = "180px";
+    var btn = $("libExpOne324") || document.createElement("button"); btn.type = "button"; btn.className = "chip"; btn.id = "libExpOne324";
+    // Round 11122, from main: both controls are in the markup, so the row they sit in does not grow a line when
+    // this script runs - that line was the 0.0624 late shift. Insert only what this run made.
+    if (!sel.parentNode) anchorBtn.parentNode.insertBefore(sel, anchorBtn.nextSibling);
+    if (!btn.parentNode) anchorBtn.parentNode.insertBefore(btn, sel.nextSibling);
     function lists() {
       var out = [{ k: "favs", label: T("Favourites") }, { k: "later", label: T("Watch later") }, { k: "queue", label: T("The queue") }];
       playlists.forEach(function (p, i) { out.push({ k: "pl" + i, label: T("Playlist: {name}").replace("{name}", p.name) }); });

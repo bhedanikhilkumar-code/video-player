@@ -4353,6 +4353,8 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       <p class="hint" id="backupLead9499">A backup is one file with your queue, favourites, playlists and settings. Export backup saves it; Import backup brings it back.</p>
       <div class="row lib-tools">
         <button class="chip" id="libExport" type="button">Export backup</button> <button class="chip" id="libExpSet289" type="button">Export settings, without lists</button>
+        <select class="chip" id="libExpOneSel324" style="max-width:180px" aria-label="Export just one list"><option value="favs">Favourites</option><option value="later">Watch later</option><option value="queue">The queue</option></select>
+        <button class="chip" id="libExpOne324" type="button">Export Favourites</button>
         <button class="chip" id="libCopyBackup" type="button">Copy backup to clipboard</button>
         <button class="chip" id="libImport" type="button">Import backup</button><button class="chip" id="libUndoImport" type="button" hidden>Undo last import</button>
         <button class="chip" id="libCheck" type="button">Check backup</button>
@@ -4614,7 +4616,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.8125df6f6e.js"></script>
+<script src="app-1.6f144a4409.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
