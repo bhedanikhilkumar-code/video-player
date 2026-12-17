@@ -275,24 +275,36 @@
     }).catch(function (e) { clearWake(); fail(e); });
   });
 
+  // Round 10400 (w2): the format dropdown was built inside render() with a raw-English first option and the words
+  // " + audio merge" spliced into the labels, and nothing rebuilt it when the language changed - so the one control a
+  // person uses to pick a format was English at load and stayed English after a switch. Measured by reading this card
+  // in English and again in Hindi: the option read "Best available (auto)" in both. It is its own function now, keeps
+  // whatever format is selected, and repaints with the language like every other label in the card.
+  function fmtBuild10400() {
+    if (!info) return;
+    var keep = fmtSel.value;
+    var fs = (info.formats || []).filter(function (f) { return f.kind !== "audio"; });
+    fs.sort(function (a, b) { return (b.height || 0) - (a.height || 0) || (b.tbr || 0) - (a.tbr || 0); });
+    var seen = {}, html = '<option value="best">' + T("Best available (auto)") + '</option>';
+    fs.forEach(function (f) {
+      var key = f.height + f.ext + f.kind; if (seen[key]) return; seen[key] = 1;
+      var lab = (f.height ? f.height + "p " : (f.note || "") + " ") + (f.ext || "") + mb(f.size) + (f.kind === "video" ? " + " + T("audio merge") : "");
+      html += '<option value="' + String(f.id).replace(/[^\w.+\-]/g, "") + '" data-mux="' + (f.kind === "video+audio" || f.kind === "other" ? 1 : 0) + '">' + lab.replace(/[<>&]/g, "") + "</option>";
+    });
+    fmtSel.innerHTML = html;
+    if (keep) { fmtSel.value = keep; if (fmtSel.selectedIndex < 0) fmtSel.value = "best"; }
+  }
+  (window.__relang = window.__relang || []).push(fmtBuild10400);
   function render() {
     $("dlTitle").textContent = info.title || "Video";
     $("dlSub").textContent = [info.site, dur(info.duration)].filter(Boolean).join(" - ");
     var th = $("dlThumb"); if (info.thumbnail && /^https:/.test(info.thumbnail)) { th.src = info.thumbnail; th.hidden = false; } else th.hidden = true;
-    var fs = (info.formats || []).filter(function (f) { return f.kind !== "audio"; });
-    fs.sort(function (a, b) { return (b.height || 0) - (a.height || 0) || (b.tbr || 0) - (a.tbr || 0); });
-    var seen = {}, html = '<option value="best">Best available (auto)</option>';
-    fs.forEach(function (f) {
-      var key = f.height + f.ext + f.kind; if (seen[key]) return; seen[key] = 1;
-      var lab = (f.height ? f.height + "p " : (f.note || "") + " ") + (f.ext || "") + mb(f.size) + (f.kind === "video" ? " + audio merge" : "");
-      html += '<option value="' + String(f.id).replace(/[^\w.+\-]/g, "") + '" data-mux="' + (f.kind === "video+audio" || f.kind === "other" ? 1 : 0) + '">' + lab.replace(/[<>&]/g, "") + "</option>";
-    });
-    fmtSel.innerHTML = html;
+    fmtBuild10400();
     var subs = info.subtitles || {}, sh = "";
     Object.keys(subs).forEach(function (lang) {
       var s = subs[lang][0]; if (!s) return;
       var su = String(s.url || "").replace(/["'<>\s]/g, ""); if (!/^https:/.test(su)) return;
-      sh += '<a href="' + su + '" target="_blank" rel="noopener noreferrer">Subtitles: ' + String(lang).replace(/[<>&"]/g, "") + " (" + String(s.ext || "").replace(/[<>&"]/g, "") + ")</a>";
+      sh += '<a href="' + su + '" target="_blank" rel="noopener noreferrer">' + T("Subtitles") + ': ' + String(lang).replace(/[<>&"]/g, "") + " (" + String(s.ext || "").replace(/[<>&"]/g, "") + ")</a>";
     });
     subsEl.innerHTML = sh;
     box.hidden = false;
