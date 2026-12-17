@@ -36369,7 +36369,7 @@ Object.assign(TR_MSG, {"Inspect a link": ["लिंक की जाँच", "�
 // Round 239: a local-only link inspector. It never fetches metadata or starts playback.
 (function () {
  var host=$('link'), input=$('linkInput'); if(!host||!input)return;
- var card=document.createElement('details');card.id='linkInspector';card.className='r239-card';
+ var card=document.getElementById('linkInspector')||document.createElement('details');card.id='linkInspector';card.className='r239-card';
  card.innerHTML='<summary></summary><p class="hint r239-desc"></p><button type="button" class="chip" id="inspectGo"></button><div id="inspectResult" role="status"></div><button type="button" class="chip" id="inspectLoad" hidden></button><p class="hint r239-foot"></p>';
  host.appendChild(card);var result=$('inspectResult'), last=null;
  function paintResult(){result.textContent='';$('inspectLoad').hidden=!last||!last.id;if(!last)return;if(!last.id){result.textContent=T('Not a supported YouTube link. Nothing was loaded.');return;}
@@ -62312,7 +62312,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       "Previous file": ["पिछली फ़ाइल", "પાછળની ફાઇલ"],
       "Next file": ["अगली फ़ाइल", "આગળની ફાઇલ"],
     });
-    var card = document.createElement("details"); card.id = "switchCard431"; card.className = "faq switch431";
+    var card = document.getElementById("switchCard431") || document.createElement("details"); card.id = "switchCard431"; card.className = "faq switch431";
     card.innerHTML = '<summary></summary><details class="switch-instructions431"><summary></summary><p class="hint switch-help431"></p></details><div class="row"><label for="switchRate431"></label><select class="chip" id="switchRate431"><option value="1000">1</option><option value="1500">1.5</option><option value="2000" selected>2</option><option value="3000">3</option><option value="5000">5</option></select></div><label class="dl-chk"><input type="checkbox" id="switchSpeak431"><span></span></label><div class="switch-grid431" role="list"></div><button type="button" class="btn switch-choose431" id="switchChoose431" disabled></button><div class="row" style="margin-top:8px"><button type="button" class="chip" id="switchStart431"></button><button type="button" class="chip" id="switchStop431" disabled></button></div><p class="hint" id="switchStatus431" role="status"></p><span class="sr-only" id="switchLive431" aria-live="polite" aria-atomic="true"></span>';
     host.before(card);
     // Round 6101 fix (w2): this box was read live and never saved, so a screen-reader user who turned
@@ -62429,7 +62429,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       "Pointer rest is on. Move onto an action to begin.": ["पॉइंटर से चुनना चालू है. शुरू करने के लिए किसी एक्शन पर जाएँ.", "પોઇન્ટરથી પસંદ કરવું ચાલુ છે. શરૂ કરવા કોઈ ક્રિયા પર જાઓ."],
       "Chosen: {action}. Leave the button before choosing again.": ["चुना: {action}. फिर चुनने से पहले बटन से बाहर जाएँ.", "પસંદ કર્યું: {action}. ફરી પસંદ કરતાં પહેલાં બટનથી બહાર જાઓ."]
     });
-    var dwellCard432 = document.createElement("details"); dwellCard432.id = "dwellCard432"; dwellCard432.className = "faq dwell432";
+    var dwellCard432 = document.getElementById("dwellCard432") || document.createElement("details"); dwellCard432.id = "dwellCard432"; dwellCard432.className = "faq dwell432";
     dwellCard432.innerHTML = '<summary></summary><details class="dwell-instructions432"><summary></summary><p class="hint dwell-help432"></p></details><div class="row"><label for="dwellTime432"></label><select class="chip" id="dwellTime432"><option value="1000">1</option><option value="1500" selected>1.5</option><option value="2000">2</option><option value="3000">3</option></select><button class="chip" type="button" id="dwellEnable432" aria-pressed="false"></button></div><div class="dwell-grid432"></div><p class="hint" id="dwellStatus432" role="status"></p>';
     card.after(dwellCard432);
     var dwellCSS432 = document.createElement("style");
