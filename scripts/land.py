@@ -1040,6 +1040,23 @@ def closed_sentence(pr_number, pr_state):
             'contain this round' % pr_number)
 
 
+def refusal_after_merge(code, pr_number, branch, main_now, pr_state):
+    """What a lane is told when its merge was refused on both attempts.
+
+    Round 8986, from w10 through rule 38: a 405 from the merge API means main moved under the landing, and the pull
+    request is still good, so the answer is to resume it - not to raise and not to close it. The handler that was meant
+    to say that raised ValueError instead, because the call it sat under unpacked three names from a four-name return,
+    and two pull requests were left open with no word said. This sentence is a function so the refusal can be proved by
+    calling it with the state written in the test, rather than by driving GitHub into a 405.
+    """
+    if not closes_a_pull_request(pr_state or {}):
+        return ('the merge was refused (http %s) and PR #%s is still mergeable, so main moved under the landing: finish '
+                'it with python3 scripts/land.py --resume %s. PR #%s and branch %s are left in place; main is %s.'
+                % (code, pr_number, pr_number, pr_number, branch, main_now[:8]))
+    return ('the re-applied landing was refused on both attempts (http %s), so this stops rather than spinning. '
+            'PR #%s and branch %s are left in place; main is %s.' % (code, pr_number, branch, main_now[:8]))
+
+
 def closes_a_pull_request(pr_state):
     """Whether a pull request this landing is giving up on should be closed.
 
@@ -2727,7 +2744,10 @@ def main():
                 print('land: re-applied onto %s and committing at once. The gate and %d test file(s) ran on the pre-move '
                       'tree; they were not re-run here, because re-running them is what lost the race.'
                       % (plan['base'][:8], len(args.test)))
-                sha, pr, title = push_and_merge(plan['base'], files2, delete2, patches2)
+                # Round 8986, from w10: this unpacked three names from a function that returns four, so the moment a
+                # merge came back 405 - main had moved under the re-applied landing - the handler for it raised
+                # ValueError instead. The commit was pushed and two pull requests were left open with no word said.
+                sha, pr, title, _stack_shas = push_and_merge(plan['base'], files2, delete2, patches2)
                 try:
                     merge = merge_once(pr, title)
                     release_lock(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
@@ -2750,9 +2770,7 @@ def main():
                 else:
                     print('land: PR #%s is not conflicted, so it is left open - finish it with: python3 scripts/land.py '
                           '--resume %s' % (pr['number'], pr['number']))
-                stop(5, 'the re-applied landing was refused on both attempts (http %s), so this stops rather than '
-                        'spinning. PR #%s and branch %s are left in place; main is %s.'
-                     % (e2.code, pr['number'], args.branch, main_now[:8]))
+                stop(5, refusal_after_merge(e2.code, pr['number'], args.branch, main_now, state2))
 
     # 4. The proof.
     mc = api('GET', '/repos/%s/commits/%s' % (REPO, merge['sha']), tok=tok)
