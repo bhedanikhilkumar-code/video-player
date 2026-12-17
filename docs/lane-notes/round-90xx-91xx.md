@@ -3842,3 +3842,42 @@ No defect found: the line names the chip, the chip widens the scope to All, the 
 goes away once there is nothing to escape. The guard is
 `tests/round@N@-a-scope-with-no-match-points-at-the-way-out.browser.cjs`, and it asserts the scope each chip reports, the
 line's words, the chip's visibility and which row appears - a chip that led to another empty screen would fail it.
+
+## Round 10290 (w5, finder ranking): the finder keeps the list's order
+
+The finder hides rows and reports what is left. What it must not do is rearrange them: a person who has learned that the
+shortcut they want sits a few rows above another finds it by position as much as by name.
+
+Measured (390x844, English, the panel opened by unhiding `#controls` and opening `#scBox` - the state is set, not reached):
+
+| query | rows it leaves |
+| --- | --- |
+| none | 63 |
+| "queue" | 5, 15, 22, 24, 25 |
+| "play" | 1, 14, 16, 19, 22, 24, 25, 27, 56 |
+
+Every match set is a subsequence of the list's own order, and clearing the box restores all 63 rows in that order. Note the
+list's order is not ascending row numbers - rows added by later modules sit where they were inserted (1, 2, 3, 53, 54, 4,
+55, 5...) - so the guard asserts that filtering preserves the order the list has, not that the numbers climb.
+
+**Proved live by mutation, not only by a planted DOM move.** The finder's handler is not in a bundle - `#scFind` appears
+there only in the translation tables - it is the inline block at the end of `index.html` (round 5925, `paint()`), so the app's
+own code could be mutated and this guard measured against it. Two mutations, each applied alone and reverted straight after:
+
+| mutation | what the guard said |
+| --- | --- |
+| score the matches and move the best first, while a word is in the box | `the rows "queue" leaves keep the list's own order, not a scored one: [15,22,25,24,5]` |
+| stop repainting once the box is empty | `clearing the box restores the whole list in its own order` |
+
+The test also plants a reorder itself - it moves the first matched row to the end of its list, asserts the check notices, then
+puts the row back - so a broken assertion cannot pass quietly.
+
+One mutation is invisible to this guard and to any guard that takes its baseline from the live list: scoring on *every* paint,
+the empty box included. The baseline moves with the mutation, so the list is self-consistently sorted and the reader never
+sees the order they had. That is a different defect - the list itself reordered before anyone typed - and it needs its own
+round, not this guard.
+
+The second word is "play" rather than "sort" for a measured reason: "sort" leaves one row, and one row cannot show a reorder
+at all. "queue" leaves five and "play" nine, and a scored ordering disturbs both.
+
+The guard is `tests/round@N@-the-finder-keeps-the-list-order.browser.cjs`.
