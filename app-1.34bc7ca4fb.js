@@ -12219,6 +12219,16 @@
       lib.queue.push({ id: cf320.id, title: cf320.title || "" });
       feedCount272++; feedIds272[cf320.id] = 1;
       var okLib7437_1 = saveLib(); renderLib();
+      // Round 11003 (worker 11): a refused write is not a queued video - round 8724 set that rule for the channel list and
+      // round 10096 applied it to the chip's removal. The row came out of the queue again, the pull was not counted, and the
+      // video was not marked as the feed's own, so the queue never shows a row the device does not have.
+      if (okLib7437_1 === false) {
+        try { var qi11003 = findIn(lib.queue, cf320.id); if (qi11003 >= 0) lib.queue.splice(qi11003, 1); } catch (e11003) {}
+        feedCount272 = Math.max(0, feedCount272 - 1);
+        try { delete feedIds272[cf320.id]; } catch (e11003b) {}
+        renderLib();
+        return false;
+      }
       // Round 10024 (worker 11): the sentence is built to name the channel, so an unknown name left a hole between two
       // spaces and a colon ("Next up from the channel : Title"). Drop the slot when there is no name; no new strings.
       var chn7437 = (typeof chanMap === "object" && chanMap && chanMap[curId]) || "";
