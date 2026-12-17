@@ -690,6 +690,9 @@
    "Auto-scroll": ["ऑटो-स्क्रॉल", "ઓટો-સ્ક્રોલ"],
    "Paste or write the lyrics for this video...": ["इस वीडियो के बोल पेस्ट करें या लिखें...", "આ વીડિયોના બોલ પેસ્ટ કરો કે લખો..."],
    "Load a video first, then add lyrics.": ["पहले वीडियो लोड करें, फिर बोल जोड़ें.", "પહેલા વીડિયો લોડ કરો, પછી બોલ ઉમેરો."],
+   // Round 10493 (w2): the lyrics card asks for the step that is actually missing - the words - because
+   // "Load a video first." was false the moment a file from this device was playing.
+   "Open a video, then type the lyrics.": ["वीडियो खोलें, फिर बोल लिखें.", "વિડિયો ખોલો, પછી બોલ લખો."],
    "Lyrics saved": ["बोल सेव हुए", "બોલ સેવ થયા"],
    "Lyrics cleared": ["बोल मिटाए गए", "બોલ ભૂંસાયા"],
    "Lyrics shown": ["बोल दिख रहे हैं", "બોલ દેખાય છે"],
@@ -1625,7 +1628,12 @@
   (function () {
     var card = document.getElementById("ctl-lyrics");
     if (!card || !window.vpWhyCard) return;
-    window.vpWhyCard(card, "Load a video first.", "lyrics-open", "#lyricsBox, #lyricsShowBtn");
+    // Round 10493 (w2): the three cards that share the "lyrics-open" reason key say the same thing in the same
+    // words, on purpose. One reason key is one line, and every card's observer rewrites that line from its own
+    // sentence - so three declarations that disagree write into each other's watched subtree forever and the tab
+    // dies before DOMContentLoaded, with no pageerror. Measured on 2026-12-17: changing one of the three hung the
+    // page, changing all three boots in 4 s.
+    window.vpWhyCard(card, "Open a video, then type the lyrics.", "lyrics-open", "#lyricsBox, #lyricsShowBtn");
     function why() {
       var b = document.getElementById("lyricsBox");
       if (!b || b.disabled) return "Load a video first.";
@@ -1635,12 +1643,12 @@
     window.vpWhyCard(card, why, "lyrics-typed", "#lyricsClearBtn, #lyricsLrcBtn, #lyricsCopyBtn");
     // Round 8414: the two chips the lyrics card builds for itself carry the same two conditions - Show on video and Big
     // line need a video, Sync lines needs a video and lines - so they take the sentences already in this block.
-    window.vpWhyCard(card, "Load a video first.", "lyrics-open", "#lyricsBigBtn");
+    window.vpWhyCard(card, "Open a video, then type the lyrics.", "lyrics-open", "#lyricsBigBtn");
     window.vpWhyCard(card, why, "lyrics-typed", "#lyricsSyncBtn");
     // Round 8415: the rest of the chips the lyrics card builds. Auto lyrics needs a video; Copy this line and the two
     // nudge chips need the lines synced, which the card already has words for in its own toast - the same sentence is
     // used here rather than a second way of saying it.
-    window.vpWhyCard(card, "Load a video first.", "lyrics-open", "#lyricsAutoBtn");
+    window.vpWhyCard(card, "Open a video, then type the lyrics.", "lyrics-open", "#lyricsAutoBtn");
     function syncWhy() {
       var b = document.getElementById("lyricsBox");
       if (!b || b.disabled) return "Load a video first.";
