@@ -1822,6 +1822,20 @@ def load_stack(args):
                 stop(2, 'the --round file %s does not name %r, which every round in a stack needs (keys: message_file, '
                         'title_file, body_file, files, patch, delete, test). Nothing was committed.' % (path, key))
         rounds.append(spec)
+    # Round 8937, from main: the same-file limit is mechanical, because a limit that lives in a note is a limit the next lane
+    # in a hurry breaks silently. Each commit is built from the working tree, which holds the final content of every file, so
+    # two rounds that touch one file would put the final content in the first commit - both commits verified, both tests
+    # green, and the first one carrying the second round's work. Nothing about that failure is visible afterwards.
+    seen = {}
+    for n, rnd in enumerate(rounds, 1):
+        for path in list(rnd['files']) + list(rnd.get('delete') or []):
+            if path in seen:
+                stop(2, 'round %d and round %d of this stack both name %s. Nothing was committed. Each commit in a stack is '
+                        'built from the working tree, which holds the final content of every file, so two rounds touching one '
+                        'file would put the final content in the first commit - both commits verified, both tests green, and the '
+                        'first one carrying the second round\'s work. Land the two rounds one at a time instead, or stack rounds '
+                        'that touch different files.' % (seen[path], n, path))
+            seen[path] = n
     args.rounds = rounds
     args.message_file = rounds[0]['message_file']
     args.title_file = rounds[0]['title_file']
