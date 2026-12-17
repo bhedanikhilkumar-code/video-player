@@ -6280,7 +6280,7 @@
     lib.queue = lib.queue.slice(0, start).concat(tail);
     if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
     var okLib7435_7 = saveLib(); renderLib(); showLibErr("");
-    if (okLib7435_7 !== false) toastUndo(T("Queue order mixed"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
+    if (okLib7435_7 !== false) toastUndo(T("Queue order mixed"), function () { vpOrderedUndoQueue11228(snap, sp, sa); saveLib(); renderLib(); }, T("Queue restored"));
   });
   // Reverse the videos after the current one (what is playing stays put), with undo.
   var reverseQueueBtn = $("reverseQueueBtn");
@@ -6301,7 +6301,7 @@
     lib.queue = lib.queue.slice(0, start).concat(lib.queue.slice(start).reverse());
     if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
     resetShuffle(); var okLib7435_8 = saveLib(); renderLib(); showLibErr("");
-    if (okLib7435_8 !== false) toastUndo(T("Queue order reversed"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
+    if (okLib7435_8 !== false) toastUndo(T("Queue order reversed"), function () { vpOrderedUndoQueue11228(snap, sp, sa); saveLib(); renderLib(); }, T("Queue restored"));
   });
   // Sort by length (round 158): order the videos after the current one by the
   // lengths the app has learned - shortest first, tap again for longest first -
@@ -6398,7 +6398,7 @@
     lib.queue = lib.queue.slice(0, start).concat(named, unnamed);
     if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
     resetShuffle(); var okLib7435_10 = saveLib(); renderLib(); showLibErr("");
-    if (okLib7435_10 !== false) toastUndo(dir === 1 ? T("Queue sorted: A to Z") : T("Queue sorted: Z to A"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); qAzMode5648 = prevQAz5648; if (prevQAz5648) qSort5648.az = prevQAz5648; else delete qSort5648.az; qSortSave5648(); sortAzPaint(); }, T("Queue restored"));
+    if (okLib7435_10 !== false) toastUndo(dir === 1 ? T("Queue sorted: A to Z") : T("Queue sorted: Z to A"), function () { vpOrderedUndoQueue11228(snap, sp, sa); saveLib(); renderLib(); qAzMode5648 = prevQAz5648; if (prevQAz5648) qSort5648.az = prevQAz5648; else delete qSort5648.az; qSortSave5648(); sortAzPaint(); }, T("Queue restored"));
     // Round 228 fix: one untitled video read "1 videos with no title yet stayed at the end" -
     // the length sort next to it has always had the singular form; this one was missed.
     if (unnamed.length) showLibErr(unnamed.length === 1 ? T("1 video with no title yet stayed at the end") : unnamed.length + " " + T("videos with no title yet stayed at the end"));
@@ -23398,6 +23398,24 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (lib9912 && Array.isArray(lib9912[listName])) return lib9912[listName].slice();
     } catch (e) {}
     return null;
+  }
+  // Round 11228 (worker 19): the queue's reorder undos (Mix order, Reverse order, Sort A to Z) wrote the queue snapshot
+  // back, so a row another tab queued between the reorder and the undo was dropped while the note said "Queue restored".
+  // This is round 9911's answer on the queue: the snapshot's order first, then whatever arrived since in the store's
+  // order, and a row another tab removed stays removed because it is no longer there. The two pointers follow their rows
+  // by id, so an undo that moved the playing row still lands on it. Sort by length shares this undo body and is left as
+  // it was on purpose: it cannot be driven without learned lengths, so it has no guard of its own yet.
+  function vpOrderedUndoQueue11228(snapshot, sp, sa) {
+    var cur = vpLibList9912("queue");
+    if (!cur) cur = lib.queue.slice();
+    var byId = {}, order = [];
+    cur.forEach(function (x) { if (x && x.id && !byId[x.id]) { byId[x.id] = x; order.push(x.id); } });
+    var out = [];
+    (snapshot || []).forEach(function (x) { if (x && x.id && byId[x.id]) { out.push(byId[x.id]); delete byId[x.id]; } });
+    order.forEach(function (id) { if (byId[id]) { out.push(byId[id]); delete byId[id]; } });
+    lib.queue = out;
+    qPos = (sp >= 0 && snapshot && snapshot[sp] && snapshot[sp].id) ? findIn(out, snapshot[sp].id) : sp;
+    qAfter = (sa >= 0 && snapshot && snapshot[sa] && snapshot[sa].id) ? findIn(out, snapshot[sa].id) : sa;
   }
   function vpRowUndo9912(snapshot, listName, item, fallback) {
     if (!item || !item.id) return fallback();
