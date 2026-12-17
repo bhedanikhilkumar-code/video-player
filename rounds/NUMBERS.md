@@ -765,3 +765,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11502 | w14-round-11502 | 2026-12-18 | Round 11502: the browsing trim never takes a prepared picture |
 | 11339 | w17 | 2026-12-18 | Round 11339 (w17): both notes-import sentences read their write |
 | 11503 | w4 | 2026-12-18 | Round 11503 (w4): a move in files we do not touch still lands |
+| 11354 | w6 | 2026-12-18 | Round 11354: a rule for the trap that makes a landed round read as a failed one |
