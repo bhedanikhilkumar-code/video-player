@@ -214,6 +214,7 @@
     }
   }
   var TR_MSG = {
+    "Show more matches": ["और मिलान दिखाएं", "વધુ મેળ બતાવો"],
     // Round 7593 (vp-land-translated-7593): the landscape player's chip and its way back, in both languages.
     "\ud83d\udcf1 Landscape player: on": ["\ud83d\udcf1 \u0932\u0948\u0902\u0921\u0938\u094d\u0915\u0947\u092a \u092a\u094d\u0932\u0947\u092f\u0930: \u091a\u093e\u0932\u0942", "\ud83d\udcf1 \u0ab2\u0ac7\u0aa8\u0acd\u0aa1\u0ab8\u0acd\u0a95\u0ac7\u0aaa \u0aaa\u0acd\u0ab2\u0ac7\u0aaf\u0ab0: \u0a9a\u0abe\u0ab2\u0ac1"],
     "\ud83d\udcf1 Landscape player: off": ["\ud83d\udcf1 \u0932\u0948\u0902\u0921\u0938\u094d\u0915\u0947\u092a \u092a\u094d\u0932\u0947\u092f\u0930: \u092c\u0902\u0926", "\ud83d\udcf1 \u0ab2\u0ac7\u0aa8\u0acd\u0aa1\u0ab8\u0acd\u0a95\u0ac7\u0aaa \u0aaa\u0acd\u0ab2\u0ac7\u0aaf\u0ab0: \u0aac\u0a82\u0aa7"],
@@ -3428,10 +3429,23 @@
     if (ul === histList) histCapNote10059();
     /* Round 10910 (w15): the search's own cap note, hooked the way history's cap note is - in the list, where a person
        who has scrolled past the summary still reads it. */
-    if (ul === favList && favMatchTotal10014 > FAV_MATCH_CAP10014) {
+    if (ul === favList && favMatchTotal10014 > favCapDrawn10014) {
       var capLi10014 = document.createElement("li");
       capLi10014.className = "hint fav-cap-10014";
-      capLi10014.textContent = T("Showing the first") + " " + FAV_MATCH_CAP10014 + " " + T("of") + " " + favMatchTotal10014 + " " + T("matches - type more of the title to narrow it.");
+      capLi10014.textContent = T("Showing the first") + " " + favCapDrawn10014 + " " + T("of") + " " + favMatchTotal10014 + " " + T("matches - type more of the title to narrow it.");
+      // Round 11342 (w4): and the matches past this point are reachable without changing the question - the next step draws
+      // them, a step at a time, so the work per click stays bounded the way the first draw was.
+      var moreBtn10014 = document.createElement("button");
+      moreBtn10014.type = "button"; moreBtn10014.className = "chip fav-more-10014";
+      moreBtn10014.textContent = T("Show more matches");
+      moreBtn10014.addEventListener("click", function () {
+        favCapDrawn10014 += FAV_MATCH_CAP10014;
+        renderLib();
+        var again10014 = favList.querySelector(".fav-more-10014");
+        if (again10014) { try { again10014.focus(); } catch (e) {} }
+      });
+      capLi10014.appendChild(document.createTextNode(" "));
+      capLi10014.appendChild(moreBtn10014);
       ul.appendChild(capLi10014);
     }
   }
@@ -4138,7 +4152,8 @@
        20,093 ms, "Video 1" 3,365 ms, about 3 ms a row, then every drawn row walked again to highlight the word). The
        count in the summary stays true; the list draws the first 150 matches and says so in the list itself. */
     favMatchTotal10014 = fvQ9882 ? fvShow206.length : 0;
-    if (fvQ9882 && fvShow206.length > FAV_MATCH_CAP10014) fvShow206 = fvShow206.slice(0, FAV_MATCH_CAP10014);
+    if (fvQ9882 !== favCapQuery10014) { favCapQuery10014 = fvQ9882; favCapDrawn10014 = FAV_MATCH_CAP10014; }
+    if (fvQ9882 && fvShow206.length > favCapDrawn10014) fvShow206 = fvShow206.slice(0, favCapDrawn10014);
     fillList(favList, fvShow206, favEmptyMsg5608(), T("Remove"), function (item) {
       // Round 118: removing a favourite row offers Undo too - the pin flag rides along in the snapshot.
       var fIdx = findIn(lib.favs, item.id); if (fIdx < 0) return;
@@ -15622,6 +15637,11 @@
   var favSearchOpen219 = false;
   /* Round 10910 (w15): how many matching favourites a search draws. See the cap below. */
   var FAV_MATCH_CAP10014 = 150, favMatchTotal10014 = 0;
+  // Round 11342 (w4), from main: with the cap, a match past the 150th could only be reached by typing more, so a person
+  // could not reach it at all without changing the question. The cap is a step now: the note under the list offers the
+  // next 150, and the count it names stays the whole match set. Reset whenever the query changes, so a new search
+  // starts at the first step again.
+  var favCapDrawn10014 = FAV_MATCH_CAP10014, favCapQuery10014 = null;
   var archAutoOpen393 = false;
   var laterSearchOpen399 = false;
   // Round 5556 fix: the lists' length chips (Favourites, Watch later, Recently watched,
