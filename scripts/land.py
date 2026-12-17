@@ -1167,10 +1167,49 @@ def pr_failure_recovery(branch, sha, detail=''):
     return lines
 
 
+_STACK_RESTORE = None   # (root, [paths]) set once a stack's preps may have changed the tree
+
+
+def restore_stack_tree():
+    """Put the tree back the way a refused stack found it, and say so.
+
+    Round 8962, from main through w12: a refused stack leaves its rounds' files in the tree, so the next attempt is refused for a
+    dirty tree until someone removes them by hand. A stack refuses a dirty tree before its first prep runs, which means everything
+    dirty after that point is the stack's own output - so on a refusal the tracked files go back to the base and the untracked ones
+    the rounds named are removed. Nothing of the lane's is at risk, because there was nothing of the lane's when it started.
+    """
+    global _STACK_RESTORE
+    if not _STACK_RESTORE:
+        return None
+    root, paths = _STACK_RESTORE
+    _STACK_RESTORE = None
+    restored, removed = [], []
+    try:
+        tracked = [p for p in paths if subprocess.run(['git', 'ls-files', '--error-unmatch', p], cwd=root,
+                                                      capture_output=True).returncode == 0]
+        if tracked:
+            subprocess.run(['git', 'checkout', '--'] + tracked, cwd=root, capture_output=True)
+            restored = tracked
+        for p in paths:
+            full = os.path.join(root, p)
+            if p not in tracked and os.path.exists(full):
+                os.remove(full)
+                removed.append(p)
+    except Exception:
+        return None
+    if not restored and not removed:
+        return None
+    return ('restored the tree after the refusal - %d file(s) back to the base%s'
+            % (len(restored), (', %d untracked removed' % len(removed)) if removed else ''))
+
+
 def stop(code, msg, extra=None):
+    said = restore_stack_tree()
     print('ABORT: ' + msg)
     for line in (extra or []):
         print('  ' + line)
+    if said:
+        print('land: ' + said)
     sys.exit(code)
 
 
@@ -2145,6 +2184,8 @@ def main():
                     'tree, an idempotent prep then does nothing, and the commit built from that tree carries the other round\'s work '
                     'with every test green. Commit, stash or reset the tree, then land the stack.'
                  % '; '.join(dirty.splitlines()[:8]))
+        # from here on, anything dirty in the tree is this stack's own output, so a refusal puts it back
+        globals()['_STACK_RESTORE'] = (root, sorted(set(p for r in rounds for p in list(r['files']) + list(r.get('delete') or []))))
         args.round_blobs = []
         last_plan = None
         for n, rnd in enumerate(args.rounds, 1):
