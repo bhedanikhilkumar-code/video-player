@@ -286,6 +286,19 @@ def gate_share(lock_held, budget=None, min_wait=None, reserve=None):
     return max(0, int(budget) - int(min_wait) - int(reserve))
 
 
+def wall_needed(gate_seconds, lock_held, reserve=None, margin=5):
+    """How much wall a round needs, now that the gate's cost is known, and whether the lock was held.
+
+    Round 8584, from main through three lanes losing rounds to the same wall. The call budget is not a choice - it is what a lane's
+    shell allows - so this does not raise it. What it does is turn the gate's own measured seconds into the number a lane needs before
+    it decides to run detached: the gate, plus the wait when someone holds the lock, plus the commit and the merge, plus a margin. A
+    round that needs more than the call has is going to be cut off at the wall, and the lane should hear that from the landing rather
+    than from a killed process.
+    """
+    reserve = LOCK_RESERVE if reserve is None else reserve
+    return int(round(gate_seconds)) + (MIN_WAIT if lock_held else 0) + int(reserve) + int(margin)
+
+
 def lock_wait_budget(elapsed, wait=None, budget=None, reserve=None):
     """How many seconds this call can afford to wait for a held lock.
 
@@ -1615,6 +1628,15 @@ def main():
     else:
         print('land: the landing lock is free, so the gate may use this whole %d s call - there is no wait to protect' % CALL_BUDGET)
     gate, gate_seconds = gate_tree(root, args.base, flags, args.patch, env, 'the prepared tree', ref=args.base, timeout=share)
+    # Round 8584: the gate has just measured itself, so say what the rest of this round needs while there is still time to act on it.
+    need = wall_needed(gate_seconds, bool(held))
+    if need > CALL_BUDGET:
+        print('land: the gate took %.1f s, so this round needs about %d s of wall with the lock %s and this call has %d s. If the '
+              'lock is held when this call reaches it, the wait will be cut off by the wall - finish this round with '
+              'VP_CALL_BUDGET=%d, run detached (docs/guard-discipline.md). Do not drop --no-guards for time: a landing that will not '
+              'fit is resumed, not stripped.' % (gate_seconds, need, 'held' if held else 'free', CALL_BUDGET, need))
+    else:
+        print('land: the gate took %.1f s, so this round needs about %d s of this %d s call' % (gate_seconds, need, CALL_BUDGET))
     if args.gate_only:
         for l in gate.splitlines():
             if l.startswith('prepush-check: OK') or 'page load' in l or 'offline shell' in l:

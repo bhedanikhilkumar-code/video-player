@@ -578,3 +578,28 @@ test or a wall kill. w17 lost two runs to one dropped `+` in a string concatenat
 **And do not pin a bundle name from memory.** The bundle is named for the hash of its own content and index.html points at it, so the
 name changes whenever any lane relinks: `app-1.f9650543da.js` is already a name the page no longer loads. Read the name out of
 index.html at the moment you need it, or glob it, rather than pasting one you saw an hour ago.
+
+## A landing that will not fit in one call is resumed, not stripped
+
+Measured on this box, on a tree with no bundle change: the gate alone, cold, with `--with-load`, took 24.5 s and 24.7 s across two
+runs at load average 1.70 to 1.79. A round that also relinks a bundle and carries a test costs more, and three lanes tonight lost
+rounds to a call that ran out before the lock was free.
+
+So, in the order a lane should reach for them:
+
+1. **Let it run long enough.** `VP_CALL_BUDGET` is the wall the call has, less a small margin. If the landing says the round needs
+   more than this call has, run it detached with a budget that fits:
+   `nohup env VP_CALL_BUDGET=240 python3 -u scripts/land.py ... > /tmp/land.log 2>&1 &` - and read the proof out of `/tmp/land.log`
+   afterwards, because the call returning is not the landing finishing.
+2. **Resume it.** A landing that committed and then could not merge prints `--resume <PR>`; that finishes the merge with the guard
+   stage intact.
+3. **Never `--no-guards` for time.** That flag is for a round with no guards to run. A round that skipped its guards because the
+   call was short has landed unguarded, and the next lane reads it as checked. If neither of the two above can finish a round, that
+   is a defect in the landing path and it belongs in a round, not in a habit.
+
+## The first-run coachmark covers the page, and it is what a measurement of the veil looks like
+
+The "Welcome to Video Player!" card is shown on first load behind a dimming veil that swallows clicks. A probe that measures before
+dismissing it measures the veil: every theme comes back the same dark colour, programmatic clicks on the header's theme button do
+nothing, and a focus ring that is drawn and visible reads as missing. Dismiss it with its own `Skip` button first, then check the
+thing you meant to measure actually changed state before trusting any per-state row.
