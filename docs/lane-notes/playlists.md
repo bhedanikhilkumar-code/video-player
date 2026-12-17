@@ -1081,6 +1081,21 @@ reaches the page. No take-back was needed and none was added.
 The test written for it is kept out of the tree rather than landed, because a test that passes on unmodified main proves
 nothing; the measurement above is the result. Anyone reopening this site should start from saveLib's merge, not from the
 handler.
+## Round 10145 - the row's Undo promised "Back in the playlist." and never read the write
+
+The Videos box's row remove was repaired in round 10002: a refused write puts the row back and the removal is not
+claimed. One press later the same lie was still there. The Undo button's callback put the row back into `pl.items`,
+saved, and never read the result - so on a device that refused the write the row was on the page and not in the store,
+and the next open showed it gone again.
+
+The delete chip's own Undo already names a restore it could not make ("Could not restore it: ..."). This is its
+neighbour, so it gets the same treatment: the write is read, a refused one takes the row back out, the box repaints, and
+the refusal is named in the app's existing words. The happy path is asserted in the same test - with room, remove then
+Undo puts the store back exactly where it was and the box shows the rows it had.
+
+Red first: on main's code the box read two rows over a store holding one. Mutation proof: with the take-back removed, the
+same assertion fails the same way.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
