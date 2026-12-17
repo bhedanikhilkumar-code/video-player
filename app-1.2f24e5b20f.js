@@ -41092,6 +41092,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Choose bookmarks file": ["बुकमार्क फ़ाइल चुनें", "બુકમાર્ક ફાઇલ પસંદ કરો"],
     "No new YouTube videos in that file.": ["उस फ़ाइल में कोई नया YouTube वीडियो नहीं.", "તે ફાઇલમાં કોઈ નવો YouTube વીડિયો નથી."],
     "That file could not be read as a bookmarks file.": ["वह फ़ाइल बुकमार्क फ़ाइल के रूप में नहीं पढ़ी जा सकी.", "તે ફાઇલ બુકમાર્ક ફાઇલ તરીકે વાંચાઈ શકી ન હતી."],
+    // Round 11248: the bookmarks import said "could not be read" for a file it had just read and found no links in - the
+    // same wrong claim the subscriptions import made. The read failures reuse 8971's sentence; the empty file says what
+    // it is and names the file to pick.
+    "That file was read but has no links in it - pick the bookmarks file you exported.": ["\u0935\u0939 \u092b\u093c\u093e\u0907\u0932 \u092a\u0922\u093c\u0940 \u0917\u0908 \u092a\u0930 \u0909\u0938\u092e\u0947\u0902 \u0915\u094b\u0908 \u0932\u093f\u0902\u0915 \u0928\u0939\u0940\u0902 \u0939\u0948 - \u0935\u0939\u0940 \u092c\u0941\u0915\u092e\u093e\u0930\u094d\u0915 \u092b\u093c\u093e\u0907\u0932 \u091a\u0941\u0928\u0947\u0902 \u091c\u094b \u0906\u092a\u0928\u0947 \u090f\u0915\u094d\u0938\u092a\u094b\u0930\u094d\u091f \u0915\u0940 \u0925\u0940.", "\u0aa4\u0ac7 \u0aab\u0abe\u0a87\u0ab2 \u0ab5\u0abe\u0a82\u0a9a\u0abe\u0a88 \u0aaa\u0aa3 \u0aa4\u0ac7\u0aae\u0abe\u0a82 \u0a95\u0acb\u0a88 \u0ab2\u0abf\u0a82\u0a95 \u0aa8\u0aa5\u0ac0 - \u0a9c\u0ac7 \u0aac\u0ac1\u0a95\u0aae\u0abe\u0ab0\u0acd\u0a95 \u0aab\u0abe\u0a87\u0ab2 \u0aa4\u0aae\u0ac7 \u0a8f\u0a95\u0acd\u0ab8\u0aaa\u0acb\u0ab0\u0acd\u0a9f \u0a95\u0ab0\u0ac0 \u0ab9\u0aa4\u0ac0 \u0aa4\u0ac7 \u0aaa\u0ab8\u0a82\u0aa6 \u0a95\u0ab0\u0acb."],
     "Bookmarks added: {n}": ["बुकमार्क जुड़े: {n}", "બુકમાર્ક ઉમેરાયા: {n}"],
     "{n} did not fit - Watch later stops at 50.": ["{n} नहीं जुड़े - बाद में देखें 50 तक सीमित है.", "{n} ઉમેરાયા નહીં - પછી જુઓ 50 સુધી મર્યાદિત છે."],
     "Bookmark import undone.": ["बुकमार्क इम्पोर्ट वापस लिया.", "બુકમાર્ક ઇમ્પોર્ટ પાછું લીધું."]
@@ -41125,10 +41129,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // Capture the selected destination when the file is picked, not after its asynchronous read.
       var pickedDest262=dest.value === "favs" ? "favs" : "later";
       var rd = new FileReader();
-      rd.onerror = function () { msg.textContent = T("That file could not be read as a bookmarks file."); };
+      rd.onerror = function () { msg.textContent = T("Could not read that file - pick it again."); };
       rd.onload = function () {
         var res = readLinks(String(rd.result || ""));
-        if (!res.anyLinks) { msg.textContent = T("That file could not be read as a bookmarks file."); return; }
+        if (!res.anyLinks) { msg.textContent = T("That file was read but has no links in it - pick the bookmarks file you exported."); return; }
         var key = pickedDest262, list = lib[key], addedIds = {}, added = 0, skipped = 0;
         res.found.forEach(function (x) {
           if (findIn(list, x.id) >= 0) return;
@@ -41318,7 +41322,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!box.checked) return;
       var f = file.files && file.files[0]; file.value = ""; if (!f) return;
       var rd = new FileReader();
-      rd.onerror = function () { msg.textContent = T("That file could not be read as a bookmarks file."); };
+      rd.onerror = function () { msg.textContent = T("Could not read that file - pick it again."); };
       rd.onload = function () {
         var fl = folders(String(rd.result || "")), snap = playlists.slice(), made = 0, skipped = 0;
         fl.forEach(function (fo) {
