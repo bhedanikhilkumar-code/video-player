@@ -2249,12 +2249,17 @@
     // "Queue sorted" made one announcing write. A repeat now clears the line and puts the words back a frame later,
     // so the region changes and the answer is said again, while the note keeps its own words on screen.
     var repeat11100 = msg9808 === toastMsg9263;
-    text3391.textContent = repeat11100 ? "" : msg9808;
+    // Round 11202 (w16): 11100 cleared the line for a repeated note and put the words back a frame later. When the
+    // note carries an Undo chip, that cleared frame holds the chip alone, and it is announced as "Undo (Alt+Z)"
+    // before the sentence - a button's label read out as an answer. A zero-width space after the words makes the
+    // text differ with no empty state at all, so the repeat is still spoken and nothing but the sentence is heard.
+    var shown11202 = msg9808;
+    if (repeat11100) shown11202 = String(toastEl.textContent || "").indexOf("\u200b") >= 0 ? msg9808 : msg9808 + "\u200b";
+    text3391.textContent = shown11202;
     // Round 8743 (w6): remember which key these words came from so a language change can write them again.
     try { text3391._key8743 = noteKey8743(msg); } catch (e) {}
     toastMsg9263 = String(msg);
     toastEl.replaceChildren(text3391);
-    if (repeat11100) requestAnimationFrame(function () { text3391.textContent = msg9808; });
     try { window.__p9385.push({ k: 'TEXTSET2', at: Math.round(performance.now()), msg: String(msg).slice(0,30), all: Array.prototype.map.call(document.querySelectorAll('#vpToast'), function (n) { return { parent: n.parentNode ? (n.parentNode.id || n.parentNode.tagName) : 'none', cls: n.className, txt: (n.textContent || '').slice(0,30), same: n === toastEl }; }) }); } catch (e) {}
     toastEl._undo = null;
     carry.forEach(function (cb) { toastEl.appendChild(cb); });
