@@ -1823,6 +1823,11 @@ def main():
         print('land: round marker %r' % marker)
     print('land: if this call dies before it prints a sha, read git: branch %s, base %s, and '
           'git log origin/main --grep for the marker line' % (args.branch, (args.base or 'unknown')[:8]))
+    # Round 8910: root is resolved BEFORE anything reads it. Round 8908 put the round-number warning here and used root
+    # one statement before this line assigned it, so every landing since died with UnboundLocalError before the gate -
+    # sixteen lanes blocked by a check whose own test called the function directly and never ran this ordering.
+    root = os.path.abspath(args.repo_dir)
+
     # Round 8908: the round number is read here as well as inside the lock. A number already on main is worth knowing
     # before the gate rather than after it, and this line is a warning only - the refusal that counts is still the one
     # inside the lock, because this read can go stale while the lane waits.
@@ -1833,8 +1838,6 @@ def main():
     _warning = round_warning(root, _message_text, allow=args.allow_taken_round)
     if _warning:
         print(_warning)
-
-    root = os.path.abspath(args.repo_dir)
     if len(args.base) != 40 or any(c not in '0123456789abcdef' for c in args.base.lower()):
         stop(2, '--base must be the full 40-character sha (got %r); nothing was committed' % args.base)
     head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=root, capture_output=True, text=True).stdout.strip()
