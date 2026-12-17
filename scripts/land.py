@@ -1199,17 +1199,33 @@ def heartbeat_once(tok, lane, tree, previous=None):
                   'proves the outcome.')
             return 'gone'
         print('land: LOCK NOT BEATING - %s failed (http %s: %s). Other lanes will read this lock as stale within %d s and may break '
-              'it, so this landing no longer has exclusivity. It carries on, and the merge proof at the end decides whether it landed.'
+              'it, so this landing no longer has exclusivity. It stops before the commit; nothing is pushed.'
               % (step, e.code, (raw.strip() or 'no body')[:200], LOCK_MAX_AGE))
+        _BEAT_LOST.set()
         print('land:   the request was %s' % describe_request(sent))
         print('land:   the response body, whole: %s' % (raw.strip()[:800] or 'no body'))
         return None
     except Exception as e:
         print('land: LOCK NOT BEATING - %s failed (%s). Other lanes will read this lock as stale within %d s and may break it, so this '
-              'landing no longer has exclusivity. It carries on, and the merge proof at the end decides whether it landed.'
+              'landing no longer has exclusivity. It stops before the commit; nothing is pushed.'
               % (step, e, LOCK_MAX_AGE))
+        _BEAT_LOST.set()
         print('land:   the request was %s' % describe_request(sent))
         return None
+
+
+_BEAT_LOST = threading.Event()
+
+
+def beat_lost():
+    """Whether a heartbeat could not re-point the lock while this process held it.
+
+    Round 11344 (w4), from main and w5: a beat that failed used to print "it carries on", and the landing committed
+    anyway. A lock that cannot be re-pointed is a lock another lane may break as stale while this landing runs, so the
+    one thing that must not happen is a commit that believes it had exclusivity. The landing reads this before it
+    commits and stops if it is set.
+    """
+    return _BEAT_LOST.is_set()
 
 
 def start_heartbeat(tok, lane, tree):
@@ -3788,6 +3804,13 @@ def main():
     args.files = carry_ledger_row(root, args.base, args.files)
     if _number and merge_ledger_with_tip(root, _number, _lane, _title) and LEDGER not in args.files:
         args.files = list(args.files) + [LEDGER]
+    # Round 11344 (w4), from main and w5: a beat that could not re-point the lock means another lane may break it as
+    # stale while this landing runs, so two commits can land where one was meant. That is the one outcome worth losing a
+    # round to: stop here, before anything is pushed, and say what the lane should do.
+    if beat_lost():
+        stop(6, 'the lock could not be re-pointed while this landing held it, so another lane may have broken it as stale'
+                ' and this round would commit without exclusivity. Nothing was committed and nothing was pushed. Re-run the'
+                ' landing: it takes the lock again, and if the loss repeats, the lock path is the fault, not the round.')
     sha, pr, title, stack_shas = push_and_merge(args.base, args.files, args.delete, args.patch)
     try:
         merge = merge_once(pr, title)
