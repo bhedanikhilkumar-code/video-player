@@ -768,6 +768,23 @@ the next driver to solve.
 Test: `tests/round10079-the-new-playlist-from-the-mini-player-leaves-no-row.browser.cjs`, red first on the card showing
 "Fresh", with the reload control; the mutation that drops the take-back goes red on the same assertion.
 
+## Round 10083 - the add-to-playlist chip opens with the store full (measured; the claim did not reproduce)
+
+Round 10079 reported that filling the store before clicking the chip stopped the popover opening, and main took that as
+the more serious defect: a tap that does nothing, with no word. Measured properly, it does not reproduce. With the store
+filled down through every chunk size (43 keys, full), a docked mini player and a click on `#miniPl477`, the popover opens
+with its create form and a create from it names the refusal and leaves no row.
+
+What actually happened in 10079: the test clicked about 700 ms after scrolling the player into its dock, and the chip was
+not ready yet. The wait is 900 ms now. So the "chip does not open when storage is full" is a test-timing artefact, not a
+defect - written down here so no lane chases it again.
+
+The test still earns its place: it pins that the chip opens with the store full, and the mutation that makes the open
+depend on a writable store (a `localStorage.setItem` in a try/catch that returns on failure, which is the shape the
+claimed defect would have) turns it red with `pop: 0`.
+
+Test: `tests/round10083-the-add-to-playlist-chip-opens-when-the-store-is-full.browser.cjs`.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
