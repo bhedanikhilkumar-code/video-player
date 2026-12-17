@@ -390,21 +390,42 @@ _BEAT_THREAD = None
 
 
 def heartbeat_once(tok, lane, tree, previous=None):
-    """Re-point the lock ref at a fresh commit, so the stamp on it is now. Returns the new sha, or None if it did not take.
+    """Re-point the lock ref at a fresh commit, so the stamp on it is now. Returns the new sha, 'gone', or None.
 
-    Round 8590. The ref is force-updated to a commit with the same tree and a new committer date. A beat that fails is not a landing
-    failure: the landing is doing the work, and a beat that did not land only makes the lock look quiet, which is what it did before
-    there was a heartbeat.
+    Round 8590 built this; 8597 read the API's answer for the 422; 8598, from main's evidence in the wild, makes a failed beat loud.
+    round10115's heartbeat failed with a 422, the lock then looked abandoned, and w8 broke it at 32 s and took it - the collision the
+    heartbeat exists to prevent, one merge ordering away from losing a landing. So a beat that cannot take is not a quiet detail: it
+    means this landing's exclusivity is gone, every other lane will read the lock as stale within LOCK_MAX_AGE seconds, and the landing
+    must say that in its own output. The step that failed is named too, because a 422 from the commit and a 422 from the ref are
+    different faults and a bare code does not say which.
     """
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    step = 'creating the beat commit'
     try:
         fresh = api('POST', '/repos/%s/git/commits' % REPO,
                     {'message': 'land lock %s by %s' % (stamp, lane), 'tree': tree, 'parents': []}, tok=tok)['sha']
+        step = 're-pointing the lock ref'
         api('PATCH', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), {'sha': fresh, 'force': True}, tok=tok)
         return fresh
+    except urllib.error.HTTPError as e:
+        raw = ''
+        try:
+            raw = e.read().decode('utf8', 'replace')
+        except Exception:
+            pass
+        if e.code == 422 and 'Reference does not exist' in raw:
+            print('land: the lock ref is gone (http 422 Reference does not exist), so this landing no longer holds it - someone '
+                  'released or broke it while a beat was in flight. The landing carries on; the read-back at the release is what '
+                  'proves the outcome.')
+            return 'gone'
+        print('land: LOCK NOT BEATING - %s failed (http %s: %s). Other lanes will read this lock as stale within %d s and may break '
+              'it, so this landing no longer has exclusivity. It carries on, and the merge proof at the end decides whether it landed.'
+              % (step, e.code, raw.strip()[:300] or 'no body', LOCK_MAX_AGE))
+        return None
     except Exception as e:
-        print('land: the lock heartbeat did not take (%s) - the lock will look quiet to other lanes, which is what it did before '
-              'there was a heartbeat. The landing carries on.' % e)
+        print('land: LOCK NOT BEATING - %s failed (%s). Other lanes will read this lock as stale within %d s and may break it, so this '
+              'landing no longer has exclusivity. It carries on, and the merge proof at the end decides whether it landed.'
+              % (step, e, LOCK_MAX_AGE))
         return None
 
 
@@ -416,7 +437,8 @@ def start_heartbeat(tok, lane, tree):
 
     def loop():
         while not stop.wait(LOCK_BEAT):
-            heartbeat_once(tok, lane, tree)
+            if heartbeat_once(tok, lane, tree) == 'gone':
+                break
 
     global _BEAT_THREAD
     thread = threading.Thread(target=loop, name='lock-heartbeat', daemon=True)
