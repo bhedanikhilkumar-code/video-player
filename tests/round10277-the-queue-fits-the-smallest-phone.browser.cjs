@@ -1,4 +1,4 @@
-// Round @N@ (worker 5, smallest phone): at 320px the queue keeps every chip inside the screen.
+// Round 10277 (worker 5, smallest phone): at 320px the queue keeps every chip inside the screen.
 //
 // The narrowest phone this app is used on is 320px wide. A row of chips that fits at 390 can push its last chip off the edge
 // at 320, and the failure is quiet: the page still scrolls vertically, the chip is simply unreachable sideways. Measured here
