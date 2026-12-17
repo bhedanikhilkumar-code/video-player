@@ -17108,6 +17108,16 @@
   // which is not always the claim it was meant for. Round 9825 gave the five chips that had no check one of their own;
   // this round takes the flag away and gives the last chips that still leaned on it their own read of the save, so
   // nothing on this card is quiet by luck and nothing is silent by accident.
+  /* Round 10148: five Undos on this card put the list back, saved, and never read the write - Remove watched, Remove
+     duplicates, Reverse order, Shuffle order and Sort A-Z. A device that refused the save showed the restored list on the
+     page and kept the old one in the store, and the toast had already promised "Playlist restored". They go through one
+     repair: the write is read, a refused one puts the operation back, and the refusal is named in the app's words. */
+  function plUndoItems10148(pl, snap) {
+    var after10148 = pl.items.slice();
+    pl.items = snap;
+    var ok10148 = savePlaylists(); renderPlaylists();
+    if (ok10148 === false) { pl.items = after10148; renderPlaylists(); window.toastFail9064(T("Could not save. Device storage may be full.")); }
+  }
   function plSay(m) { plMsg.textContent = m; }
   function plFind(name) { var n = name.toLowerCase(); for (var i = 0; i < playlists.length; i++) if (playlists[i].name.toLowerCase() === n) return i; return -1; }
   function cleanName(v) { return String(v || "").replace(/\s+/g, " ").trim().slice(0, 40); }
@@ -17823,7 +17833,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         if (gone === snap.length) { plSay(T("Everything here is watched, so nothing was removed. Delete the playlist instead if you are done with it.")); return; }
         pl.items = snap.filter(function (x) { return !isDone(x); });
         var okPl17465 = savePlaylists(); renderPlaylists();
-        if (okPl17465 !== false) { plSay(T("Removed watched videos:") + " " + gone + " (\"" + pl.name + "\")."); toastUndo(T("Removed watched videos:") + " " + gone, function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored")); }
+        if (okPl17465 !== false) { plSay(T("Removed watched videos:") + " " + gone + " (\"" + pl.name + "\")."); toastUndo(T("Removed watched videos:") + " " + gone, function () { plUndoItems10148(pl, snap); }, T("Playlist restored")); }
       });
       btn(T("Remove duplicates"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -17835,7 +17845,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         if (!gone) { plSay(T("No duplicate videos in this playlist.")); return; }
         pl.items = keep;
         var okPl27465 = savePlaylists(); renderPlaylists();
-        if (okPl27465 !== false) { plSay(T("Duplicates removed:") + " " + gone + " (\"" + pl.name + "\")."); toastUndo(T("Duplicates removed:") + " " + gone, function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored")); }
+        if (okPl27465 !== false) { plSay(T("Duplicates removed:") + " " + gone + " (\"" + pl.name + "\")."); toastUndo(T("Duplicates removed:") + " " + gone, function () { plUndoItems10148(pl, snap); }, T("Playlist restored")); }
       });
       btn(T("Reverse order"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -17845,7 +17855,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         var snap = pl.items.slice();
         pl.items = snap.slice().reverse();
         var okPl37465 = savePlaylists(); renderPlaylists();
-        if (okPl37465 !== false) { plSay(T("Playlist order reversed:") + " \"" + pl.name + "\"."); toastUndo(T("Playlist order reversed:") + " " + pl.name, function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored")); }
+        if (okPl37465 !== false) { plSay(T("Playlist order reversed:") + " \"" + pl.name + "\"."); toastUndo(T("Playlist order reversed:") + " " + pl.name, function () { plUndoItems10148(pl, snap); }, T("Playlist restored")); }
       });
       btn(T("Shuffle order"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -17859,7 +17869,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         } while (tries < 5 && mix.every(function (x, i) { return x === snap[i]; }));
         pl.items = mix;
         var okPl47465 = savePlaylists(); renderPlaylists();
-        if (okPl47465 !== false) { plSay(T("Playlist order shuffled:") + " \"" + pl.name + "\"."); toastUndo(T("Playlist order shuffled:") + " " + pl.name, function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored")); }
+        if (okPl47465 !== false) { plSay(T("Playlist order shuffled:") + " \"" + pl.name + "\"."); toastUndo(T("Playlist order shuffled:") + " " + pl.name, function () { plUndoItems10148(pl, snap); }, T("Playlist restored")); }
       });
       btn(T("Merge into"), "", async function () {
         if (playlists.length < 2) { plSay(T("You need a second playlist to merge into.")); return; }
@@ -17969,7 +17979,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         if (srt.every(function (x, i) { return x === snap[i]; })) { plSay(T("This playlist is already in A to Z order.")); return; }
         pl.items = srt;
         var okPl67465 = savePlaylists(); renderPlaylists();
-        if (okPl67465 !== false) { plSay(T("Playlist sorted A to Z:") + " \"" + pl.name + "\"."); toastUndo(T("Playlist sorted A to Z:") + " " + pl.name, function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored")); }
+        if (okPl67465 !== false) { plSay(T("Playlist sorted A to Z:") + " \"" + pl.name + "\"."); toastUndo(T("Playlist sorted A to Z:") + " " + pl.name, function () { plUndoItems10148(pl, snap); }, T("Playlist restored")); }
       });
       btn(T("Duplicate"), "", function () {
         if (playlists.length >= PL_MAX) { plSay(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }

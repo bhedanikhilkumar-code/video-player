@@ -1112,6 +1112,29 @@ it had.
 Red first: on main's code the box read two rows over a store holding one. Mutation proof: with the take-back removed, the
 same assertion fails the same way.
 
+## Round 10148 - five playlist Undos read their write (a group, each site under its own name)
+
+The two Undos repaired in rounds 10145 and 10147 were not the exception. Five more on the playlist card's More menu put
+the list back, saved, and never read the write: Remove watched, Remove duplicates, Reverse order, Shuffle order and Sort
+A-Z. All five wrote the identical callback - `pl.items = snap; savePlaylists(); renderPlaylists();` - so a device that
+refused the save showed the restored list on the page while the store kept the operation, and the toast had already
+promised "Playlist restored".
+
+They now go through one repair, `plUndoItems10148(pl, snap)`: the write is read, a refused one puts the operation back,
+the card repaints, and the refusal is named in the app's existing words. Five call sites, one function, so the next
+person to add an Undo to this menu has one place to look.
+
+The test drives each site through its own menu item and asserts each under its own name: with room, the action changes
+the store and its Undo puts the store back exactly; with the store refusing, the action still lands, the Undo leaves the
+store where the action left it, the refusal is named, and the box shows the rows, in the order, the store holds. That
+last check compares the sequence, not the count - the first version compared counts and would have passed for the three
+sites whose lie is only in the order.
+
+Red first: on main's code the box read the original order over a store holding the reversed one. Mutation proof: with
+the take-back removed from the helper, the same assertion fails the same way.
+
+Two sites in this menu still hold the same shape and are not in this round: Keep first and By length, whose Undos use the
+same callback but whose entry points need their own drivers (a count and a length choice). They are the next round.
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
