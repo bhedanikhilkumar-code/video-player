@@ -64002,6 +64002,10 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       if (f.size > 1048576) { toast(T("That file is too big to be a video passport. Pick the passport file, not the video.")); return; }
       var generation453 = ++passportRead453;
       var rd = new FileReader();
+      /* Round 227939: this import had no error handler at all. Every other file import in the app says something when the
+         browser cannot read the file; this one did nothing and said nothing, so a person who picked the passport from a
+         cloud folder the browser cannot open got a silent no-op. It says so now, in the words 8971 gave the other imports. */
+      rd.onerror = function () { if (generation453 !== passportRead453) return; toast(T("Could not read that file - pick it again.")); };
       rd.onload = async function () {
         if (generation453 !== passportRead453) return;
         var d; try { d = JSON.parse(String(rd.result || "")); } catch (e) { toast(T("That file is not a video passport - pick the file the passport was saved as.")); return; }
