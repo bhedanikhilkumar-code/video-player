@@ -46,7 +46,15 @@ module.exports=async function(test){
  // Measured on this box: four browsers at once took boot from about 2.9 s to 31-32 s, so a boot failure under load is
  // the common case and must not read like an assertion.
  let phase='boot';
- try{b=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});const runPass=async(pointer)=>{
+ // Round 8593, from w9: a recording needs a microphone, and this harness launched Chrome without one, so the whole voice-note path
+ // was unmeasurable - a guard that asked for a microphone got a prompt nobody answers and timed out as a slow test. Chrome's fake
+ // device gives the run a microphone and a camera and answers the permission prompt itself, so getUserMedia resolves instead of
+ // hanging. It is OPT IN, because two guards on main measure what the page does with no device and one of them changed its answer the
+ // moment a device appeared: with the flags on for every run, round9573 went from passing to failing on the same tree, its "the chip
+ // answers honestly" assertion getting an empty string. So a guard that needs a microphone or a camera sets VP_TEST_MEDIA=fake, and
+ // every other run gets exactly the browser it had before.
+ const mediaArgs=process.env.VP_TEST_MEDIA==='fake'?['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']:[];
+ try{b=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage'].concat(mediaArgs)});const runPass=async(pointer)=>{
  // Round 8573, from main: a phone meets `@media (hover:none) and (pointer:coarse)` and a mouse-driven harness never enters that
  // state, so every "at 390" measurement could have been the fine-pointer branch. Each pass gets its own context, and the coarse
  // one is a touch device at 390x844 - the state a phone is actually in.

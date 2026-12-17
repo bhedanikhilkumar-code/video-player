@@ -581,6 +581,14 @@ copies. Before any re-run, prove the state: `git cat-file -t <sha>` for the comm
 `git merge-base --is-ancestor <sha> origin/main`. If it is an ancestor, the round is landed and there is nothing to re-run. The landing
 script prints that line the moment a merge returns, precisely so a killed call still leaves the proof in the log.
 
+**A test that needs a microphone or a camera asks for the fake device.** The harness launches Chrome without one by default, so
+`navigator.mediaDevices.getUserMedia({audio: true})` rejects with `NotFoundError` and a recording path cannot be driven at all - w9's
+voice-note writer was unmeasurable for exactly that reason. Set `VP_TEST_MEDIA=fake` before the guard and Chrome gets
+`--use-fake-device-for-media-stream` and `--use-fake-ui-for-media-stream`: the permission prompt answers itself and getUserMedia resolves
+with one track labelled "Fake Default Audio Input". It is opt in, not always on, because two guards on main measure what the page does
+with NO device and one of them changed its answer the moment a device appeared - round9573 went from passing to failing on the same tree,
+its "the chip answers honestly" assertion getting an empty string. A guard that needs the blocked path keeps the default.
+
 **A hang in the boot wait is a broken bundle first, a slow page second.** A hand edit to a bundle that does not parse makes the page
 throw before it signals boot, so a browser test never fails - it sits in its boot wait for the whole harness timeout and reads as a slow
 test or a wall kill. w17 lost two runs to one dropped `+` in a string concatenation. After any hand edit to a bundle, run
