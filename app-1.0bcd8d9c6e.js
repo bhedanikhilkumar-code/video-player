@@ -17321,9 +17321,14 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       var acts = document.createElement("div"); acts.className = "pl-acts";
       function btn(label, cls, fn) { var b = document.createElement("button"); b.type = "button"; b.className = "chip" + (cls ? " " + cls : ""); b.textContent = label; b.setAttribute("aria-label", label + ": " + pl.name); b.addEventListener("click", fn); acts.appendChild(b); return b; }
       var pinBtn = btn(pl.pinned === true ? T("📌 Pinned") : T("📌 Pin"), "", function () {
+        /* Round 10085: the flag was flipped before the write and only the announcement read the verdict, so a refused
+           write left the card showing "Pinned" for a playlist the store had not pinned. The old value is one value, so
+           the restore is exact: put it back and name the refusal in the app's existing words. */
+        var pinPrev10085 = pl.pinned;
         pl.pinned = pl.pinned === true ? undefined : true;
         var okPin9827 = savePlaylists(); renderPlaylists();
-        if (okPin9827 !== false) plSay(pl.pinned === true ? T("Pinned on top:") + " \"" + pl.name + "\" - " + T("it stays first in every sort.") : T("Unpinned:") + " \"" + pl.name + "\".");
+        if (okPin9827 === false) { pl.pinned = pinPrev10085; renderPlaylists(); plSay(T("Could not save. Device storage may be full.")); return; }
+        plSay(pl.pinned === true ? T("Pinned on top:") + " \"" + pl.name + "\" - " + T("it stays first in every sort.") : T("Unpinned:") + " \"" + pl.name + "\".");
       });
       pinBtn.setAttribute("aria-pressed", String(pl.pinned === true));
       // Playlist lock (round 302 new 3): Pin guards a playlist's place, but one stray
@@ -17333,9 +17338,12 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       // Delete and removing a video then refuse with a note until you Unlock. Play,
       // sorting views and watching are untouched. Hindi/Gujarati text below.
       var lockBtn302 = btn(pl.lock === true ? T("\uD83D\uDD12 Locked") : T("\uD83D\uDD13 Lock"), "", function () {
+        /* Round 10085: same repair as the pin above - the flag goes back to the value the store still holds. */
+        var lockPrev10085 = pl.lock;
         pl.lock = pl.lock === true ? undefined : true;
         var okLock9827 = savePlaylists(); renderPlaylists();
-        if (okLock9827 !== false) plSay(pl.lock === true ? T("Locked:") + " \"" + pl.name + "\" - " + T("Rename, Delete and removing videos need Unlock first.") : T("Unlocked:") + " \"" + pl.name + "\".");
+        if (okLock9827 === false) { pl.lock = lockPrev10085; renderPlaylists(); plSay(T("Could not save. Device storage may be full.")); return; }
+        plSay(pl.lock === true ? T("Locked:") + " \"" + pl.name + "\" - " + T("Rename, Delete and removing videos need Unlock first.") : T("Unlocked:") + " \"" + pl.name + "\".");
       });
       lockBtn302.setAttribute("aria-pressed", String(pl.lock === true));
       btn(T("Play"), "", playPl);
