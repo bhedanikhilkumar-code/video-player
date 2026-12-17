@@ -884,6 +884,11 @@ def run_guard(path, root, seconds, env=None):
 # run with the guards off" is the shape that ends with the guards off permanently. A landing now runs a deterministic sample and
 # says what it left; the nightly runs the rest.
 GUARD_SAMPLE = int(os.environ.get('VP_GUARD_SAMPLE', '24'))
+# Round 11104, from main: a word from the guard-file convention is in EVERY guard's name, so a name match on one
+# of them is not evidence that the guard watches the file - it fills the sample with the whole tree and leaves the
+# sha1 sample empty. 8998 changed a test file whose name carries "round", and every guard in the tree is a round
+# test, so 1,677 guards ran where 24 were meant to and the landing looked slow instead of looking disengaged.
+CONVENTION_WORDS = frozenset({'round', 'test', 'tests', 'browser', 'node', 'the', 'and'})
 
 
 def names_the_file(guard_rel, touched):
@@ -898,16 +903,23 @@ def names_the_file(guard_rel, touched):
     base = os.path.basename(guard_rel).lower()
     if stem and stem in base:
         return True
-    return any(len(w) >= 4 and w in base for w in re.split(r'[-_.]', stem))
+    # Round 11104: a convention word is not a name. `round` matches every guard in the tree, so the escape hatch that was
+    # meant to protect the guard that names its subject instead swallowed the whole candidate set.
+    return any(len(w) >= 4 and w not in CONVENTION_WORDS and w in base for w in re.split(r'[-_.]', stem))
 
 
-def sample_guards(candidates, touched=(), limit=None):
+def sample_guards(candidates, touched=(), limit=None, seed=''):
     """(chosen, matched, sampled, left) for the guards that name a touched file, when there are more than a landing can run.
 
     Round 8556. Two questions a lane has, answered together: did anything that watches this exact thing break, and did the change
     break something else. So every guard whose name mentions the file runs first and is never sampled away, and the rest is
-    filled up to the limit by the sha1 of each guard's own path - deterministic, so the same file always brings the same sample
+    filled up to the limit by the sha1 of the guard's own path - deterministic, so the same file always brings the same sample
     and two landings on the same file prove the same things. A random sample would make the record incomparable between landings.
+
+    Round 11104, from main: deterministic is not the same as fair. Ordered by the guard's path alone, a helper that 1,677 guards
+    read always brings the SAME twenty-four, so the other 1,653 are never run by any landing and the "swept" in the record quietly
+    stops being true. The seed is the content of the files this landing changes, so the same change still brings the same sample
+    (a re-run proves the same thing, a failure is debuggable) and a different change rotates the sample.
     """
     limit = GUARD_SAMPLE if limit is None else limit
     if len(candidates) <= limit:
@@ -915,7 +927,7 @@ def sample_guards(candidates, touched=(), limit=None):
     matched = [c for c in candidates if any(names_the_file(c[1], t) for t in touched)]
     rest = [c for c in candidates if c not in matched]
     room = max(0, limit - len(matched))
-    ordered = sorted(rest, key=lambda c: hashlib.sha1(c[1].encode('utf-8')).hexdigest())
+    ordered = sorted(rest, key=lambda c: hashlib.sha1((c[1] + '\0' + seed).encode('utf-8')).hexdigest())
     sampled = ordered[:room]
     left = [c[1] for c in ordered[room:]]
     return matched + sampled, matched, sampled, left
@@ -933,11 +945,36 @@ def sample_sentence(report):
     named, matched = report['named'], report.get('matched', 0)
     sampled, ran, left = report.get('sampled', 0), len(report.get('ran') or []), report.get('left', 0)
     if not left:
-        return None
+        # Round 11104, from main: the sampler made a decision - run everything, sample nothing - and said nothing, because the
+        # line that would have said it was the one printed only when guards were left over. A tool that escalates from 24 guards
+        # to the whole tree has taken a decision a person wants to see, and the landing that looked slow was this line's absence.
+        return ('land: %d guard(s) name a file this landing touches - ALL of them ran: %d whose own name mentions the file, %d '
+                'from the sha1 sample, so nothing was left to the nightly sweep. If that is more than a few dozen, the name match '
+                'is probably matching a word the guard-file convention puts in every name (round, test, browser, node, the, and)'
+                % (named, matched, sampled))
     return ('land: %d guard(s) name a file this landing touches - too many to run here, so %d ran: %d whose own name mentions '
             'the file (never sampled away), %d from a sample ordered by the sha1 of each guard\'s path (the same file always '
             'brings the same sample), %d in all, %d left to the nightly sweep'
             % (named, ran, matched, sampled, ran, left))
+
+
+def changed_seed(root, files):
+    """A digest of the content this landing changes - the seed the guard sample rotates on (round 11104).
+
+    The same change brings the same sample, so a re-run proves the same thing; a different change brings a different one, so a
+    file that 1,677 guards read does not always sweep the same twenty-four. A file that is being deleted has no content to read,
+    and is seeded by the fact of its absence rather than by an empty string that a real empty file would share.
+    """
+    digest = hashlib.sha1()
+    for f in files:
+        full = os.path.join(root, f)
+        try:
+            with open(full, 'rb') as fh:
+                data = fh.read()
+        except OSError:
+            data = b'absent'
+        digest.update(f.encode('utf-8') + b'\0' + hashlib.sha1(data).hexdigest().encode('ascii') + b'\n')
+    return digest.hexdigest()
 
 
 def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, report=None):
@@ -969,7 +1006,7 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
         if not any(name in src for name in touched):
             continue
         candidates.append((path, rel, src))
-    chosen, matched, sampled, left = sample_guards(candidates, touched)
+    chosen, matched, sampled, left = sample_guards(candidates, touched, seed=changed_seed(root, files))
     if report is not None:
         report.update({'named': len(candidates), 'cap': GUARD_SAMPLE, 'matched': len(matched), 'sampled': len(sampled),
                        'ran': [c[1] for c in chosen], 'left': len(left)})
