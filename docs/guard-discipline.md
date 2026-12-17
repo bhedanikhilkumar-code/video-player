@@ -616,6 +616,19 @@ What actually works, in the order a lane should reach for it:
 
 If none of the first three can finish a round, that is a defect in the landing path and it belongs in a round, not in a habit.
 
+**While you wait, knock or hand back - by what the round costs.** The lock is held for 40 to 90 s by sixteen lanes landing at the ends
+of their rounds, so a lane's chance of finding it free is poor and two lanes handed work back rather than take a third attempt. What a
+lane should do depends on what one attempt costs: a **cheap** round - a test-only guard, a docs edit, a note - retries several times
+with a sleep between attempts, because each attempt costs seconds and the queue moves; an **expensive** round - a bundle relink, a
+re-prep, a round whose gate and tests together approach the call's wall - takes one retry and then hands the work back with its numbers,
+rather than burning a fire on the queue.
+
+**The lock has a heartbeat now, so a dead holder is visible in seconds.** The holder re-points `refs/locks/land` at a fresh commit
+every ten seconds while it works, so the stamp on the lock is the last time its owner was alive rather than when it started. Staleness
+is "no heartbeat for 30 s", which means a lane that dies mid-landing is breakable in half a minute instead of at a guessed age, and a
+lane that is genuinely slow is never broken under itself however long it takes. The wait is therefore as long as the call allows: the
+call's own budget is the limit, not a fixed number of seconds.
+
 ## The first-run coachmark covers the page, and it is what a measurement of the veil looks like
 
 The "Welcome to Video Player!" card is shown on first load behind a dimming veil that swallows clicks. A probe that measures before

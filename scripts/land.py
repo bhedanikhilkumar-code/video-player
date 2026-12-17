@@ -66,6 +66,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import tempfile
 import time
 import urllib.error
@@ -204,16 +205,24 @@ except Exception:
 
 LOCK_REF = os.environ.get('VP_LOCK_REF', 'refs/locks/land')            # the name in the POST body
 LOCK_PATH = LOCK_REF[5:] if LOCK_REF.startswith('refs/') else LOCK_REF  # the same ref in a URL: no refs/ prefix there
-LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', '90'))  # Round 8518: ninety seconds, not five minutes.
-# A landing holds the lock for about thirty seconds (commit, merge, release), so ninety is three times the honest
-# holding time - long enough that a slow landing is never broken under itself, short enough that a killed caller parks
-# the queue for a minute and a half instead of five. Measured over one evening: every stale hold was a killed caller,
-# never a landing still working, at 56 s, 110 s, 216 s and 254 s.
+# Round 8590, from main: the lock gets a heartbeat, and round 8589's constants come back with it - 8585 rebuilt land.py from a
+# backup taken before 8589 landed, so the re-declared wait and age were silently reverted for one landing. Both are here again, in
+# the form the heartbeat makes correct.
+#
+# A fixed staleness age is a guess at how long a legitimate hold takes, and tonight showed the hold growing - a re-prep inside the
+# lock, the in-lock gate from 8578, the round's own tests - so any constant picked for it goes wrong the next time the path grows.
+# Instead the holder re-points the lock ref at a fresh commit every LOCK_BEAT seconds while it works, and staleness stops meaning
+# "held too long" and starts meaning "no heartbeat": a dead holder is detectable in half a minute instead of at a guessed age.
+LOCK_STALE_AFTER = int(os.environ.get('VP_LOCK_STALE_AFTER', '30'))   # no heartbeat for this long and the holder is dead
+LOCK_BEAT = float(os.environ.get('VP_LOCK_BEAT', '10'))              # how often a holder re-points the ref while it works
+LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', str(LOCK_STALE_AFTER)))  # the name the rest of the file and lanes use
 
 # Round 8546, from main: the lock waits instead of aborting. A lane that aborts and re-invokes pays a whole round trip, a
 # fresh gate and a new chance to lose its base; a lane waiting inside the call is one idle process. Worker 3 needed five
 # attempts for 9471 and every abort was the lock or the base, never a conflict in its own change.
-LOCK_WAIT = int(os.environ.get('VP_LOCK_WAIT', '60'))        # the longest a lane waits for a held lock
+# Round 8590: with a heartbeat a dead holder is detectable in seconds, so the wait can be as long as the call allows. The call's
+# own budget is the real limit; this number is only a ceiling for a caller that gives itself a long wall.
+LOCK_WAIT = int(os.environ.get('VP_LOCK_WAIT', '600'))       # the ceiling on a wait; the call's budget is the real limit
 LOCK_POLL = float(os.environ.get('VP_LOCK_POLL', '3'))       # sleep between polls of a held lock
 CALL_BUDGET = int(os.environ.get('VP_CALL_BUDGET', '105'))   # the wall a lane's shell allows, less a small margin
 LOCK_RESERVE = int(os.environ.get('VP_LOCK_RESERVE', '25'))  # what the commit and the merge need once the lock is ours
@@ -222,11 +231,13 @@ CALL_STARTED = time.monotonic()                              # when this landing
 
 
 def lock_stale(committer_iso, now=None, max_age=LOCK_MAX_AGE):
-    """Whether a lock is old enough to break.
+    """Whether a lock has gone quiet long enough to break.
 
-    A lane that dies mid-landing must not stop the repository, so a lock older than ninety seconds is stale and the
-    next lane may break it. The age comes from the lock commit's own committer date, which the server wrote, not from the
-    holder's clock: a lane with a skewed clock cannot shorten or stretch its own lease.
+    Round 8590: the timestamp on the lock commit is a heartbeat, not a start time. The holder re-points the ref at a fresh commit
+    every LOCK_BEAT seconds, so a stamp older than LOCK_MAX_AGE means the holder stopped beating - it died - rather than that it has
+    been working for a long time. That is why the age can be small now: it is the gap between beats, not a guess at how long a
+    legitimate hold takes. The stamp comes from the commit the server wrote, so a lane with a skewed clock cannot shorten or stretch
+    its own lease.
     """
     if not committer_iso:
         return False
@@ -374,6 +385,50 @@ def lock_is_held(tok):
         return True, 'a lane that did not name itself'
 
 
+_BEAT_STOP = None
+
+
+def heartbeat_once(tok, lane, tree, previous=None):
+    """Re-point the lock ref at a fresh commit, so the stamp on it is now. Returns the new sha, or None if it did not take.
+
+    Round 8590. The ref is force-updated to a commit with the same tree and a new committer date. A beat that fails is not a landing
+    failure: the landing is doing the work, and a beat that did not land only makes the lock look quiet, which is what it did before
+    there was a heartbeat.
+    """
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    try:
+        fresh = api('POST', '/repos/%s/git/commits' % REPO,
+                    {'message': 'land lock %s by %s' % (stamp, lane), 'tree': tree, 'parents': []}, tok=tok)['sha']
+        api('PATCH', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), {'sha': fresh, 'force': True}, tok=tok)
+        return fresh
+    except Exception as e:
+        print('land: the lock heartbeat did not take (%s) - the lock will look quiet to other lanes, which is what it did before '
+              'there was a heartbeat. The landing carries on.' % e)
+        return None
+
+
+def start_heartbeat(tok, lane, tree):
+    """Beat while this process holds the lock, until release_lock stops it."""
+    global _BEAT_STOP
+    stop = threading.Event()
+    _BEAT_STOP = stop
+
+    def loop():
+        while not stop.wait(LOCK_BEAT):
+            heartbeat_once(tok, lane, tree)
+
+    thread = threading.Thread(target=loop, name='lock-heartbeat', daemon=True)
+    thread.start()
+    return thread
+
+
+def stop_heartbeat():
+    global _BEAT_STOP
+    if _BEAT_STOP is not None:
+        _BEAT_STOP.set()
+        _BEAT_STOP = None
+
+
 def acquire_lock(tok, lane):
     """Take the landing lock, atomically, on the server. Returns the lock commit sha, or stops.
 
@@ -399,6 +454,8 @@ def acquire_lock(tok, lane):
                 print('land: took the landing lock after waiting %s (%s)' % (spell_seconds(waited), LOCK_REF))
             else:
                 print('land: took the landing lock (%s)' % LOCK_REF)
+            # Round 8590: from here the ref carries a heartbeat, so another lane can tell a working holder from a dead one.
+            start_heartbeat(tok, lane, tree)
             return lock_commit
         except urllib.error.HTTPError as e:
             if e.code not in (422, 409):
@@ -460,10 +517,20 @@ def release_lock(tok, landed=None):
     needs and the URL path must not, so the delete was built with the prefix twice, answered 422, and the lock stayed
     held. A held lock is not a neutral failure - every other lane's next landing waits on it - so this is fixed in the
     round that found it rather than queued."""
-    try:
-        api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
-    except Exception as e:
-        print('land: the release call failed (%s) - checking whether the ref is actually gone' % e)
+    stop_heartbeat()
+    # Round 8590, from w2: two lanes reported a release that failed and left the lock held until it went stale. A failed release
+    # costs every lane a wait, so it is retried once immediately - most of these are a transient or a race with another lane
+    # reading the ref - and only then does the read-back below decide whether the lock is really still there.
+    for attempt in (1, 2):
+        try:
+            api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
+            break
+        except Exception as e:
+            if attempt == 1:
+                print('land: the release call failed (%s) - retrying once before believing it' % e)
+                time.sleep(0.5)
+            else:
+                print('land: the release call failed twice (%s) - checking whether the ref is actually gone' % e)
     # Round 8502: a delete is not proof. Worker 11 saw a 422 "Reference does not exist" against a ref that git ls-remote
     # could see, so the call and the truth disagreed. The release is proved by reading the ref back: gone is success,
     # still there is a loud line, because every other lane waits on it.
