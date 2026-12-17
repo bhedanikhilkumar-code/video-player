@@ -1,9 +1,15 @@
-// GUARD-BUDGET: 20 s - this guard launches a browser, which costs seconds it cannot avoid; the gate gives it twenty
-// instead of the usual five, and the reason is here so the next reader does not have to ask.
+// GUARD-BUDGET: 60 s - this guard launches a browser twice and takes 16.5 to 16.9 s alone on an idle box; the sweep runs six
+// guards at once on one CPU, where the same work takes about four times as long, so twenty seconds killed it there. The number
+// is the alone time with a margin for the sweep, not a guess at what the assertions cost.
 //
 // Round 8592: the budget said 12 s and the guard took 16.1 s alone on an idle box, so it was being skipped for a budget that was
 // never true. Measured three times at load average 0.09 to 0.19: 17.1 s, 16.5 s, 16.3 s. The assertion did not get slower - the page
 // boot did - so the number is re-declared from the measurement with a margin rather than the assertion being cut down to fit a guess.
+//
+// Round 11114 (w4), from main through w15's landing: 20 s was still a budget measured alone, and the sweep killed this guard at it -
+// "DID NOT RUN, killed at its 20.0 s budget" on a landing where it was one of 57 guards naming a touched file. Re-measured today on a
+// quiet box: 16.9 s and 16.5 s, twice, exit 0 both times, so the guard is fine and the budget was the defect. Sixty seconds is about
+// three and a half times the alone time, which is the margin the sweep's six-at-once contention has cost every other guard tonight.
 //
 // Round 8501 (worker 4), tooling: a tree that throws while it loads fails the landing before any test runs.
 //
