@@ -16379,7 +16379,14 @@
     showLibErr("");
     add.forEach(function (x) { lib.queue.push(x); if (!x.title && typeof fetchTitle === "function") fetchTitle(x.id); });
     var okLib7442_1 = saveLib(); renderLib();
-    if (okLib7442_1 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full ? " \u00b7 " + full + " " + T("left out - queue is full") : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+    if (okLib7442_1 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full ? " \u00b7 " + full + " " + T("left out - queue is full") : ""), function () {
+      // Round 9980 (w18): this undo wrote the queue back as it was before the add, so a row another tab removed in
+      // between came back - "Queue restored" restored a queue that was never the person's. It takes out the rows this
+      // add put in and leaves everything else where it is. The same repair, for the same reason, as 9975-9979.
+      var added9980 = add.map(function (x) { return x.id; });
+      lib.queue = lib.queue.filter(function (x) { return added9980.indexOf(x.id) < 0; });
+      qPos = sp; saveLib(); renderLib();
+    }, T("Queue restored"));
   });
 
   // Copy search matches (round 232 new 2): Queue matches sends every hit to the queue,
@@ -33384,7 +33391,14 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     showLibErr("");
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7442_3 = saveLib(); renderLib();
-    if (okLib7442_3 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full ? " · " + full + " " + T("left out - queue is full") : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+    if (okLib7442_3 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full ? " · " + full + " " + T("left out - queue is full") : ""), function () {
+      // Round 9980 (w18): this undo wrote the queue back as it was before the add, so a row another tab removed in
+      // between came back - "Queue restored" restored a queue that was never the person's. It takes out the rows this
+      // add put in and leaves everything else where it is. The same repair, for the same reason, as 9975-9979.
+      var added9980 = add.map(function (x) { return x.id; });
+      lib.queue = lib.queue.filter(function (x) { return added9980.indexOf(x.id) < 0; });
+      qPos = sp; saveLib(); renderLib();
+    }, T("Queue restored"));
   });
 
   // Trim old history (round 172): Recently watched only had Clear, which wipes everything,
@@ -34084,7 +34098,14 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       // Round 10025 (worker 11): the button counts every unwatched video from the channel, and the queue takes 50. Say
       // what did not fit with the row round 9414 already wrote for it, so the count on the button and the sentence after
       // the tap tell the same story.
-      if (okLib7436_6 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (left9425 ? " " + queueLeftOut9414(left9425) : ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+      if (okLib7436_6 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (left9425 ? " " + queueLeftOut9414(left9425) : ""), function () {
+      // Round 9980 (w18): this undo wrote the queue back as it was before the add, so a row another tab removed in
+      // between came back - "Queue restored" restored a queue that was never the person's. It takes out the rows this
+      // add put in and leaves everything else where it is. The same repair, for the same reason, as 9975-9979.
+      var added9980 = add.map(function (x) { return x.id; });
+      lib.queue = lib.queue.filter(function (x) { return added9980.indexOf(x.id) < 0; });
+      qPos = sp; saveLib(); renderLib();
+    }, T("Queue restored"));
     });
     document.addEventListener("vp-video-loaded", function () { setTimeout(paint, 400); });
     var baseRenderLibCM = renderLib;
@@ -39726,7 +39747,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!add.length) { window.toastFail9064(T("Nothing in history was watched today (or it is all queued already).")); return; }
       add.forEach(function (x) { lib.queue.push(x); });
       var okLib7436_9 = saveLib(); renderLib();
-      if (okLib7436_9 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+      if (okLib7436_9 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () {
+      // Round 9980 (w18): this undo wrote the queue back as it was before the add, so a row another tab removed in
+      // between came back - "Queue restored" restored a queue that was never the person's. It takes out the rows this
+      // add put in and leaves everything else where it is. The same repair, for the same reason, as 9975-9979.
+      var added9980 = add.map(function (x) { return x.id; });
+      lib.queue = lib.queue.filter(function (x) { return added9980.indexOf(x.id) < 0; });
+      qPos = sp; saveLib(); renderLib();
+    }, T("Queue restored"));
     });
   })();
 
@@ -42062,7 +42090,14 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (!add.length) { window.toastFail9064(T("Nothing in history was watched this week (or it is all queued already).")); return; }
       add.forEach(function (x) { lib.queue.push(x); });
       var okLib7436_10 = saveLib(); renderLib();
-      if (okLib7436_10 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+      if (okLib7436_10 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () {
+      // Round 9980 (w18): this undo wrote the queue back as it was before the add, so a row another tab removed in
+      // between came back - "Queue restored" restored a queue that was never the person's. It takes out the rows this
+      // add put in and leaves everything else where it is. The same repair, for the same reason, as 9975-9979.
+      var added9980 = add.map(function (x) { return x.id; });
+      lib.queue = lib.queue.filter(function (x) { return added9980.indexOf(x.id) < 0; });
+      qPos = sp; saveLib(); renderLib();
+    }, T("Queue restored"));
     });
   })();
 
