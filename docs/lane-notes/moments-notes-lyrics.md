@@ -932,3 +932,27 @@ Method note for the next round in this seam: the first version of this test pass
 already stored a playlist named "Favourites", so the card's list held the name for a reason that had nothing to do with the
 refused save. Each phase now starts from its own seeded store, and the assertion names the playlist the refused save would
 have created.
+
+## Round 10070 - the save path so far: eight writers, three fixed, five clean
+
+A count round for the save-path seam, after the three fixes (10067 tags, 10068 photo notes, 10069 playlists). Every writer
+below was measured with its own store refusing every write, not read off the code.
+
+| writer | hears it? | keeps the text? | claims success? |
+| --- | --- | --- | --- |
+| notes | yes, its own status line | yes | no |
+| lyrics | yes, its own status line | yes | no |
+| moments | yes, the app-wide sentence | nothing added | no |
+| tags | no at first (10067) - fixed: its own line now | no at first (10067) - fixed: the tag stays in the box | no |
+| photo notes | yes, its own sentence | the new pick was lost and the saved photo looked gone (10068) - fixed: the saved photo stays | no |
+| playlists | nothing at first (10069) - fixed: the refusal is said | the unsaved playlist stayed listed (10069) - fixed: taken back out | no |
+| library store (a favourite) | yes - "Could not save. Device storage may be full." | yes, the store keeps what it held and the star does not flip | no |
+| recall cards | yes - "Not saved. Your text is still here." | yes, both boxes keep the text | no |
+
+So eight writers measured: three failed a question and are fixed, five were already right. The two questions that failed
+most often are the two the seam was built on - hearing it at the writer's own place rather than only in the app-wide
+sentence, and keeping the person's text when the device refuses.
+
+Still unmeasured, and why: voice notes needs a microphone and the harness launches Chrome without the fake-media flags (the
+desk has been told); practice loops need a real A-B range, which needs playback, which a blocked YouTube frame does not
+give. Everything else in this lane's writes is in the table.
