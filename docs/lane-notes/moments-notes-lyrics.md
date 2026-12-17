@@ -747,3 +747,24 @@ file says nothing about a cut. Fifteen and fifteen: both sections say "Top 10 of
 names its own cut. Red on the base at "the file names the channels it left out"; green with the lines; the guard mutated to
 false goes red again, and the bundle was restored byte-identically (sha256
 e25cecd30a0c1960af7fa9fcab9c191cb28b899eb35bf8bb20eeceb5d2228bd3).
+
+## Round 10063 - an empty notes store is not a search that missed
+
+Find in all notes said "No notes match." whenever nothing matched, including on a device with no notes at all - a filter
+sentence standing in for the empty one, telling a person their search missed notes they never wrote. The seam's four
+reasons are meant to stay apart and here two of them were the same sentence.
+
+It says the app's own empty sentence now, the words the notes library already uses in all three languages: "No notes yet.
+Write one while a video plays." A store that has notes keeps "No notes match." for a search that misses, and a match still
+counts itself ("Showing 1 of 1").
+
+Checked and already right, so not touched: the moments finder says "No saved moments yet." before "No moments match.", and
+the library search line asks libAnySaved5633 before it blames the word. The notes finder was the one surface in this lane
+that did not ask.
+
+Test: `tests/round10063-an-empty-notes-store-is-not-a-search-that-missed.browser.cjs` seeds no notes and asks the finder
+for "chord": it must not say the search missed and must say the store is empty. Then three notes without the word - the
+filter sentence is still right there - and a note that has it, which still counts "Showing 1 of 1". The finder is driven
+through its own input handler because it sits inside the notes card. Red on the base at the empty case with the message
+"No notes match."; green with the branch; the branch mutated back to always say the filter sentence goes red again, and
+the bundle was restored byte-identically (sha256 69bfc9ec53a7a952a8c4b2d00c9a766f1b64415f45f2b64a9c52d60eb5d7707a).

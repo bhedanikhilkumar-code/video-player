@@ -26503,6 +26503,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       if (msg) msg.textContent = "";
       if (!q) return;
       var hits = 0, total = 0;
+      var anyNote10063 = Object.keys(notes).some(function (id) { return typeof notes[id] === "string" && notes[id].trim(); });
       Object.keys(notes).forEach(function (id) {
         var v = notes[id]; if (typeof v !== "string") return;
         // Round 9187 (w2): this compared raw text, so a note typed with the nukta or the chandrabindu
@@ -26534,7 +26535,11 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         });
         out.appendChild(go);
       });
-      if (!total) { if (msg) msg.textContent = T("No notes match."); return; }
+      // Round 10063: "No notes match." was said whenever nothing matched, including on a device with no notes at all - a
+      // filter sentence standing in for the empty one, telling a person their search missed notes they never wrote. The
+      // four reasons are different, and the app already has the empty sentence: the notes library says it in all three
+      // languages, so the finder says the same words here.
+      if (!total) { if (msg) msg.textContent = T(anyNote10063 ? "No notes match." : "No notes yet. Write one while a video plays."); return; }
       if (total > 0 && msg) msg.textContent = T("Showing ") + hits + T(" of ") + total;
     }
     inp.addEventListener("input", function () { if (deb) clearTimeout(deb); deb = setTimeout(run, 250); });
