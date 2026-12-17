@@ -1691,3 +1691,24 @@ and only the video count has a singular pair in the app's translation table ("vi
 There is no "moment" / "moments" pair, so a correct singular needs a new key in all three languages - Hindi and Gujarati both
 already use the word elsewhere ("पल" in the moment buttons, "ક્ષણ" in Save this moment), but the pair is not in the table and
 adding it is the kind of change that belongs to whoever owns the language rules rather than to a lane at two in the afternoon.
+
+## Round 11318 - the undo family in this lane, closed by count
+
+11299 asked what an Undo does when another tab writes between the delete and the Undo, and found the Clear moments undo
+writing its snapshot over the other tab's moment. The rule that came out of it - an undo may not put back what someone else
+replaced - is worth a count rather than a memory, so every undo-toast in this lane was measured the same way: delete or clear
+in this tab, another tab writes for the same video, then press Undo.
+
+| undo | what it does when another tab has written | verdict |
+| --- | --- | --- |
+| Clear lyrics (10419) | reads the store, declines, and says so | fixed there |
+| Clear moments (11299) | reads the store, puts back only the moments whose time is missing | fixed there |
+| one moment's delete | puts the moment back and leaves the other tab's moments in place | already right |
+| recall card's delete | puts the card back and leaves the other tab's cards in place | already right |
+
+Two were broken and two were not, and the difference is where the snapshot was applied: the two broken ones wrote a whole list
+back over the store, and the two that were right had always merged by identity (a moment by its time, a card by its key). So the
+shape to look for is not "does this card offer Undo" but "does its undo write a list or a row" - a list overwrites, a row joins.
+
+Measured, not remembered: the two that were right were probed in this round with the same three steps as the two that were
+broken, and the numbers above are what those runs printed.
