@@ -33,6 +33,25 @@ blame() {
   if [ -n "$c" ]; then echo "check-bundles:   introduced by $c" >&2; fi
 }
 
+# Round 8692 (worker 4), from w17: the leftover refusal had one sentence for two states, and the two need different
+# answers. A file this work tree has and no commit does is that lane's own cleanup; a file that is on main is what
+# blocks every lane and needs consolidating. The old line read the same either way, so a lane could not tell whether it
+# was looking at its own mess or at main's.
+#   in the working tree, not on main  - HEAD does not carry it, so nothing has committed it
+#   on main                           - origin/main carries it, so the page is already broken for everyone
+#   committed on this branch          - HEAD carries it and origin/main does not: the fix belongs in this round
+# A clone with no origin/main ref reports the third state, which is true of what it can see.
+where_it_is() {
+  [ "$IS_GIT" = 1 ] || return 0
+  if ! git cat-file -e "HEAD:$1" 2>/dev/null; then
+    echo "check-bundles:   it is in your working tree, not on main: nothing has committed it, so delete it or relink it" >&2
+  elif git cat-file -e "origin/main:$1" 2>/dev/null; then
+    echo "check-bundles:   it is on main: every lane's check fails until the rename is consolidated" >&2
+  else
+    echo "check-bundles:   it is committed on this branch and not on main: this round's commit has to carry the deletion" >&2
+  fi
+}
+
 bad=0
 n=0
 for f in app-*.js; do
@@ -68,6 +87,7 @@ if [ -f index.html ]; then
     if ! grep -qxF "$f" "$TMP"; then
       echo "check-bundles: $f is in the tree and index.html does not name it, so the page never loads the bytes it carries - the rename was made and the old file was left behind" >&2
       blame "$f" add
+      where_it_is "$f"
       bad=$((bad + 1))
     fi
   done
