@@ -1,4 +1,6 @@
-// GUARD-BUDGET: 20 s - it reads the whole built page and its rows, which costs seconds under the sweep's parallel load (measured 2.6 s alone, reported red by the sweep at the 5 s default)
+// Round 11330 (w17): no GUARD-BUDGET line any more. The scan used to cost 5.9 s, so it declared 20 s to survive the
+// landing gate; it now costs 0.26 s alone and 1.0 s at its worst beside five other guards on one CPU, which is inside
+// the gate's 5 s default, so the escape hatch is gone rather than left behind to hide the next regression.
 /* Round 9692 (w2): the page that ships is not the page round 373 checks.
 
    round373 reads index.html with the app scripts inlined, which is the page a browser assembles in the repo - and in that
@@ -69,42 +71,34 @@ const unescape = (s) => s.replace(/\\u([0-9a-fA-F]{4})/g, (w, h) => String.fromC
 const text = unescape(all);
 const DEV = /[\u0900-\u097F]/;
 const GUJ = /[\u0A80-\u0AFF]/;
-const rowFor = (key) => {
-  // A key that carries a double quote in it - 'Added 1 video from "{name}" to the queue.' - is written in the source
-  // single-quoted, because inside a double-quoted string that quote would have to be escaped, so searching for the raw
-  // key found nothing and the row was reported missing although it is there and live (round 10723: measured in a Hindi
-  // session on the shipped page, T() returned the Hindi row for both of those keys). The escaped spelling and the
-  // single-quoted spelling are searched too; a row is still only accepted with its two halves in the two scripts, so
-  // this sees more rows and demands nothing less.
-  const forms = ['"' + key + '"'];
-  const esc = key.replace(/"/g, '\\"');
-  if (esc !== key) forms.push('"' + esc + '"');
-  if (key.indexOf("'") < 0) forms.push("'" + key + "'");
-  const found = [];
-  let i = -1, which = 0;
-  for (const q of forms) {
-  i = text.indexOf(q);
-  while (i >= 0) {
-    // 40 characters is all the row opener needs. Slicing the whole tail copied about 10 MB per occurrence of every key and took
-    // 8.7 of the guard's 8.7 seconds, which put it over the landing gate's budget so it was skipped on every bundle landing.
-    const rest = text.slice(i + q.length, i + q.length + 40);
-    const m = rest.match(/^\s*\]?\s*[:=]\s*\[/);
-    if (m) {
-      const open = i + q.length + m[0].length - 1;
-      let depth = 0, end = -1;
-      for (let j = open; j < text.length; j++) {
-        const c = text[j];
-        if (c === '"') { j++; while (j < text.length) { if (text[j] === '\\') { j += 2; continue; } if (text[j] === '"') break; j++; } continue; }
-        if (c === '[') depth++;
-        else if (c === ']') { depth--; if (!depth) { end = j; break; } }
-      }
-      if (end > 0) found.push(text.slice(open, end + 1));
+// Round 10810 (w17): one pass over the page, not one scan per key. The old rowFor() searched the whole page for each of
+// the ~5,000 keys in up to three spellings, so a run cost 15,000 scans of a 10 MB string: 5.9 s alone, and over this
+// guard's 20 s budget once the landing gate ran it beside five other guards on one CPU, which meant the gate killed it and
+// reported it as skipped on every landing that sampled it. The row opener has the same shape wherever it is written, so it
+// is found once here and the bracket body read from the match; the acceptance rules below are untouched.
+const rowsByKey = new Map();
+{
+  const opener = /(["'])((?:\\.|(?!\1)[^\\]){2,200})\1\s*\]?\s*[:=]\s*\[/g;
+  let m;
+  while ((m = opener.exec(text))) {
+    const key = m[1] === '"' ? unescD(m[2]) : unescS(m[2]);
+    if (key === null) continue;
+    const open = m.index + m[0].length - 1;
+    let depth = 0, end = -1;
+    for (let j = open; j < text.length; j++) {
+      const c = text[j];
+      if (c === '"') { j++; while (j < text.length) { if (text[j] === '\\') { j += 2; continue; } if (text[j] === '"') break; j++; } continue; }
+      if (c === '[') depth++;
+      else if (c === ']') { depth--; if (!depth) { end = j; break; } }
     }
-    i = text.indexOf(q, i + 1);
+    if (end > 0) {
+      const body = text.slice(open, end + 1);
+      const list = rowsByKey.get(key);
+      if (list) list.push(body); else rowsByKey.set(key, [body]);
+    }
   }
-  }
-  return found;
-};
+}
+const rowFor = (key) => rowsByKey.get(key) || [];
 
 // Every literal the built scripts ask T() - or the count helper - for.
 const used = new Set();
