@@ -340,6 +340,225 @@ def day_count_sentence(root, sha=None, since=None):
     return line
 
 
+CLAIM_PREFIX = 'claims/'
+CLAIM_TTL = 6 * 3600          # a claim older than this is reported as stale, never deleted automatically
+LEDGER = 'rounds/NUMBERS.md'
+LEDGER_HEAD = ('# Round numbers\n\nOne line per number, added by the landing that took it. The live claim is the ref\n'
+               '`refs/claims/<number>`; this file is the record of what landed. A claim older than six hours is reported\n'
+               'as stale and broken deliberately, never swept away by a machine.\n\n| number | lane | date | round |\n'
+               '| --- | --- | --- | --- |\n')
+
+
+def claim_ref(number):
+    return 'refs/' + CLAIM_PREFIX + str(number)
+
+
+def claim_api_path(number):
+    return '/repos/%s/git/refs/%s%s' % (REPO, CLAIM_PREFIX, number)
+
+
+def claims_now(tok):
+    """{number: {'sha', 'message', 'date', 'age'}} for every claim ref on the repo.
+
+    Round 11144, from main: two lanes claimed 10170 tonight and a third staged a number another lane already held, because
+    "next free on main" cannot see a number that has been claimed but not landed. A file on main has the same blindness, so
+    the claim is a ref - creating one is atomic and the second lane is told who holds it - and this is the read side of it.
+    """
+    try:
+        refs = api('GET', '/repos/%s/git/matching-refs/%s' % (REPO, CLAIM_PREFIX), tok=tok) or []
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return {}
+        raise
+    out = {}
+    now = datetime.datetime.now(datetime.timezone.utc)
+    for r in refs:
+        ref = r.get('ref') or ''
+        number = ref.rsplit('/', 1)[-1]
+        if not number.isdigit():
+            continue
+        try:
+            info = api('GET', '/repos/%s/git/commits/%s' % (REPO, r['object']['sha']), tok=tok)
+        except urllib.error.HTTPError:
+            info = {}
+        date = (info.get('committer') or {}).get('date') or ''
+        age = None
+        try:
+            age = int((now - datetime.datetime.strptime(date, '%Y-%m-%dT%H:%M:%SZ')
+                       .replace(tzinfo=datetime.timezone.utc)).total_seconds())
+        except (ValueError, TypeError):
+            age = None
+        out[number] = {'sha': r['object']['sha'], 'message': info.get('message') or '', 'date': date, 'age': age}
+    return out
+
+
+def claim_lane(claim):
+    """The lane a claim names, or '' when its message names none."""
+    message = (claim or {}).get('message') or ''
+    return message.split(' by ')[-1].split(' ')[0] if ' by ' in message else ''
+
+
+def ledger_numbers(root):
+    """Every number already recorded in rounds/NUMBERS.md, as strings."""
+    path = os.path.join(root, LEDGER)
+    try:
+        with open(path, encoding='utf-8') as fh:
+            rows = fh.read().splitlines()
+    except OSError:
+        return set()
+    return {line.split('|')[1].strip() for line in rows if line.startswith('|') and line.count('|') >= 4
+            and line.split('|')[1].strip().isdigit()}
+
+
+def highest_round(root, git=None):
+    """The highest round number on main, from the merge subjects rather than a hand-kept counter."""
+    git = git or (lambda *a: subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
+    out = git('log', 'origin/main', '--format=%s', '-n', '4000').stdout or ''
+    numbers = [int(n) for n in re.findall(r'Round (\d{4,6})', out)]
+    return max(numbers) if numbers else 0
+
+
+def number_sentence(root, tok):
+    """What --number prints: the next free number, and every number it skipped with the reason."""
+    top = highest_round(root)
+    if not top:
+        stop(2, 'no round number could be read from origin/main, so there is no next number to give. Fetch first.')
+    candidate = top + 2
+    claims = claims_now(tok)
+    ledger = ledger_numbers(root)
+    skipped = []
+    for _ in range(200):
+        number = str(candidate)
+        if number in ledger:
+            skipped.append('%s is already in %s' % (number, LEDGER))
+            candidate += 2
+            continue
+        claim = claims.get(number)
+        if claim:
+            lane = claim_lane(claim) or 'a lane that did not name itself'
+            age = claim.get('age')
+            if age is not None and age > CLAIM_TTL:
+                skipped.append('%s is claimed by %s %d h ago, which is STALE - report it to the desk rather than '
+                               'waiting on it' % (number, lane, age // 3600))
+            else:
+                skipped.append('%s is claimed by %s' % (number, lane))
+            candidate += 2
+            continue
+        lines = ['land: number - %s is the next free number (highest on main is %d, and lanes take the next even number '
+                 'after it)' % (number, top)]
+        lines += ['land: skipped %s' % s for s in skipped]
+        return '\n'.join(lines)
+    stop(2, 'no free number in the next 200 candidates - that is a defect in the ledger, not a busy night')
+
+
+def claim_number(tok, number, lane, why):
+    """Take a number by creating its ref. The create IS the allocation: a second lane is refused by the server."""
+    number = str(number)
+    main = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
+    tree = api('GET', '/repos/%s/commits/%s' % (REPO, main), tok=tok)['commit']['tree']['sha']
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    message = 'number %s claimed %s by %s - %s' % (number, stamp, lane, (why or 'no purpose given').strip())
+    sha = api('POST', '/repos/%s/git/commits' % REPO, {'message': message, 'tree': tree, 'parents': []}, tok=tok)['sha']
+    try:
+        api('POST', '/repos/%s/git/refs' % REPO, {'ref': claim_ref(number), 'sha': sha}, tok=tok)
+    except urllib.error.HTTPError as e:
+        if e.code not in (422, 409):
+            stop(5, 'the claim for %s could not be created (http %s). GitHub said: %s' % (number, e.code, http_detail(e)))
+        held = claims_now(tok).get(number) or {}
+        stop(2, 'number %s is already claimed by %s, so it is not yours to take. Run --number for the next free one, or '
+                'ask the desk to break the claim if that lane is gone.' % (number, claim_lane(held) or 'a lane that did '
+                'not name itself'))
+    print('land: claimed number %s for %s - the ref is %s, and it goes when the round lands' % (number, lane, claim_ref(number)))
+
+
+def release_claim(tok, number, lane, why):
+    """Break a claim deliberately, saying who did it and why. Never called automatically."""
+    number = str(number)
+    if not why:
+        stop(2, 'breaking a claim needs --why, so the lane that lost it can read who did it and why')
+    held = claims_now(tok).get(number) or {}
+    if not held:
+        stop(2, 'there is no claim on %s to break' % number)
+    try:
+        api('DELETE', claim_api_path(number), tok=tok)
+    except urllib.error.HTTPError as e:
+        stop(5, 'the claim on %s could not be broken (http %s). GitHub said: %s' % (number, e.code, http_detail(e)))
+    print('land: broke the claim on %s held by %s since %s, by %s, because %s'
+          % (number, claim_lane(held) or 'a lane that did not name itself', held.get('date') or 'an unknown time',
+             lane, why))
+
+
+def ledger_line(number, lane, title, today=None):
+    today = today or datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')
+    clean = ' '.join((title or '').split())[:120].replace('|', '/')
+    return '| %s | %s | %s | %s |' % (number, lane, today, clean)
+
+
+def record_in_ledger(root, number, lane, title):
+    """Put this round's line in rounds/NUMBERS.md, before the gate, so the gate sees the file it will commit."""
+    path = os.path.join(root, LEDGER)
+    line = ledger_line(number, lane, title)
+    try:
+        with open(path, encoding='utf-8') as fh:
+            body = fh.read()
+    except OSError:
+        body = LEDGER_HEAD
+    if line in body:
+        return False
+    if not body.endswith('\n'):
+        body += '\n'
+    os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+    with open(path, 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write(body + line + '\n')
+    return True
+
+
+def ledger_row(root, number):
+    """The fields of the ledger line for this number: (number, lane, date, round), or None."""
+    try:
+        with open(os.path.join(root, LEDGER), encoding='utf-8') as fh:
+            rows = fh.read().splitlines()
+    except OSError:
+        return None
+    for line in rows:
+        if not line.startswith('|') or line.count('|') < 4:
+            continue
+        cells = [c.strip() for c in line.strip('|').split('|')]
+        if cells and cells[0] == str(number):
+            return tuple(cells)
+    return None
+
+
+def claim_check(root, tok, number, lane):
+    """Refuse a round whose number another lane holds, and warn about a stale claim instead of hiding it.
+
+    Round 11144, from my own first attempt at landing it: the line for a round is written before the gate, so that the
+    gate sees the file it commits - and then the finish call refused the round for a number its own gate call had just
+    recorded. A line this lane wrote for this number is this round's, not a claim by someone else.
+    """
+    number = str(number)
+    row = ledger_row(root, number)
+    if row and (len(row) < 2 or not lane or row[1] != lane):
+        stop(2, 'round %s is already recorded in %s against %s, so that number is taken. Run --number for the next free '
+                'one; nothing was committed.' % (number, LEDGER, row[1] if len(row) > 1 else 'another lane'))
+    claim = claims_now(tok).get(number)
+    if not claim:
+        return
+    holder = claim_lane(claim) or ''
+    age = claim.get('age')
+    if holder == lane:
+        return
+    if age is not None and age > CLAIM_TTL:
+        print('land: number %s is claimed by %s %d h ago and that claim is STALE - the desk should break it with '
+              '--break-claim %s --why. Carrying on, because a dead lane must not hold a number all night.'
+              % (number, holder or 'an unnamed lane', age // 3600, number))
+        return
+    stop(2, 'number %s is claimed by %s %s ago, so this round is not using it. Run --number for the next free one, or '
+            'ask the desk to break the claim. Nothing was committed.'
+         % (number, holder or 'a lane that did not name itself',
+            ('%d h' % (age // 3600)) if age else 'recently'))
+
+
 def wall_note(budget=None, wall=None, prep=None, wait=None):
     """The one line a lane needs when its call is shorter than the work a round of this shape needs. Empty when it fits.
 
@@ -2196,6 +2415,16 @@ def main():
                     help='print the day\'s commit count at SHA (default origin/main) with its merge count and whether '
                          'this clone is shallow, then exit. Round 11140: the number every landing report quotes was being '
                          'built by hand, and a shallow clone printed a smaller one without saying so.')
+    ap.add_argument('--number', action='store_true',
+                    help='print the next free round number, and every number skipped with the reason (a claim ref or a '
+                         'ledger line), then exit. Round 11144: two lanes claimed 10170 tonight and a third staged a number '
+                         'another lane already held.')
+    ap.add_argument('--claim', metavar='N', help='claim round number N by creating refs/claims/N; the create is the '
+                                                'allocation, so a second lane is told who holds it instead of finding '
+                                                'out at the gate')
+    ap.add_argument('--break-claim', metavar='N', help='break the claim on number N deliberately; needs --why')
+    ap.add_argument('--why', help='why a claim is being broken, recorded in the line the break prints')
+    ap.add_argument('--lane', help='the lane this call acts for (default: the round title\'s (wN), else the branch)')
     ap.add_argument('--markers', default='scripts/land-markers.txt',
                     help='one "<path> <marker>" line per lane marker that must still be present in the tree after the '
                          'patch is applied; a landing refuses when one is missing, because that means this patch was '
@@ -2226,6 +2455,18 @@ def main():
     # takes a lock or looks at a branch. The re-exec above still applies, so the answer comes from the desk on main.
     if args.count:
         print(day_count_sentence(os.path.abspath(args.repo_dir or '.'), args.count))
+        return
+    # Round 11144: the number ledger. --number reads the live claims and the record; --claim takes one atomically;
+    # --break-claim is the deliberate, explained way to free a number a dead lane is holding.
+    if args.number or args.claim or args.break_claim:
+        tok = token()
+        lane = args.lane or args.branch or 'an unnamed lane'
+        if args.number:
+            print(number_sentence(os.path.abspath(args.repo_dir or '.'), tok))
+        if args.claim:
+            claim_number(tok, args.claim, lane, args.why)
+        if args.break_claim:
+            release_claim(tok, args.break_claim, lane, args.why)
         return
     args.rounds = []
     # Round 11128: --files is not required when --from-gate is given, because the report carries the list the gate
@@ -2313,6 +2554,21 @@ def main():
     _warning = round_warning(root, _message_text, allow=args.allow_taken_round)
     if _warning:
         print(_warning)
+    # Round 11144: the number ledger, checked here and not inside the lock - a staged collision is the case that burned
+    # two lanes tonight, and the whole point is to catch it before the gate rather than after it. The line this round
+    # records goes in before the gate too, so the gate sees the file that will be committed.
+    _number = round_number(_message_text)
+    if _number:
+        try:
+            _title = open(args.title_file, encoding='utf8').read().strip()
+        except Exception:
+            _title = ''
+        _lane = args.lane or (re.search(r'\((w\d+)\)', _title).group(1) if re.search(r'\((w\d+)\)', _title) else args.branch)
+        claim_check(root, token(), _number, _lane)
+        if record_in_ledger(root, _number, _lane, _title):
+            if LEDGER not in (args.files or []):
+                args.files = list(args.files or []) + [LEDGER]
+            print('land: recorded round %s in %s for %s, and this round commits that line' % (_number, LEDGER, _lane))
     if len(args.base) != 40 or any(c not in '0123456789abcdef' for c in args.base.lower()):
         stop(2, '--base must be the full 40-character sha (got %r); nothing was committed' % args.base)
     head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=root, capture_output=True, text=True).stdout.strip()
