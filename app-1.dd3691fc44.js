@@ -5299,7 +5299,7 @@
     if (!old || items.length < 2) { laterOldLine.textContent = ""; return; }
     var d = vpDayDiff8777(old.ts);
     var age = d < 0 ? vpDayDate8777(old.ts) : d === 0 ? T("today") : d === 1 ? T("yesterday") : d + T(" days ago");
-    laterOldLine.textContent = T("Oldest parked") + ": " + (customName480(old.id) || old.title || titleFor(old.id) || (T("Video ") + old.id)) + " · " + age;
+    laterOldLine.textContent = T("Oldest parked") + ": " + '\u2068' + (customName480(old.id) || old.title || titleFor(old.id) || (T("Video ") + old.id)) + '\u2069' + " · " + age;
   }
   var baseRenderLibLO = renderLib;
   renderLib = function () { baseRenderLibLO(); laterOldRender(); };

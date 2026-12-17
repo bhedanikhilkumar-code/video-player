@@ -28,7 +28,6 @@ const ROW = [
 ];
 
 const SENTENCE = [
-  ['app-*', 'laterOldLine.textContent = T("Oldest parked") + ": "', 'a sentence: the name inside prose'],
   ['app-*', '$("resumeText").textContent = T("Continue where you left off")', 'a sentence: the name inside prose'],
   ['app-*', '$("laterNudgeText").textContent = "\\ud83d\\udd52 " + T("Waiting in Watch later: ")', 'a sentence: the name inside prose'],
   ['app-*', 'btn.textContent = "\\u{1F570} " + T("Longest unwatched")', 'a sentence: the name inside prose'],
@@ -51,7 +50,8 @@ const FIXED = [
   ['app-*', "var cNm10081 = document.createElement('bdi')", 'round 10081: the YouTube cue row, the name split from its time and action'],
   ['app-*', "t.textContent=T('Today')+': '+'\\u2068'", 'round 10084: the weekly plan line, the name edges isolated so the count after it stays put'],
   ['app-*', "s.textContent='\\u2068'+g.title", 'round 10085: the repeat-titles row, the title edges isolated so the count after it stays put'],
-  ['app-*', "s.textContent='\"'+'\\u2068'+p.small.name", 'round 10086: the overlapping-playlists row, both name edges isolated so the names keep their order and the count stays after them']
+  ['app-*', "s.textContent='\"'+'\\u2068'+p.small.name", 'round 10086: the overlapping-playlists row, both name edges isolated so the names keep their order and the count stays after them'],
+  ['app-*', "laterOldLine.textContent = T(\"Oldest parked\") + \": \" + '\\u2068'", 'round 10088: the oldest-parked line, the name edges isolated so the separator and the age stay after it']
 ];
 
 // Round 10080: the scan reads a " : " as a separator, and a ternary has one. This line is the tuner's reading - the note
