@@ -17892,7 +17892,12 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         var raw9822 = String((await vpAsk(T("New name for this playlist"), pl.name)) || "");
         var nv = cleanName(raw9822); if (!nv || nv === pl.name) return;
         var f = plFind(nv); if (f >= 0 && f !== idx) { plSay(T("You already have a playlist named") + " \"" + nv + "\"."); return; }
-        var oldNm247 = pl.name; pl.name = nv; if (window.__vpPlanRename) window.__vpPlanRename(oldNm247, nv); var okPl9825e = savePlaylists(); renderPlaylists(); if (okPl9825e !== false) plSay(T("Renamed.") + (raw9822.replace(/\s+/g, " ").trim().length > 40 ? " \u00b7 " + T("the name was cut to 40 characters") : ""));
+        var oldNm247 = pl.name; pl.name = nv; if (window.__vpPlanRename) window.__vpPlanRename(oldNm247, nv); var okPl9825e = savePlaylists(); renderPlaylists();
+        /* Round 10090: a refused write left the new name on the card while the store still held the old one, and a reload
+           put it back. The old name is one value, so the restore is exact - it goes back, and so does the plan rename that
+           followed it - and the refusal is named in the app's existing words. */
+        if (okPl9825e === false) { pl.name = oldNm247; if (window.__vpPlanRename) window.__vpPlanRename(nv, oldNm247); renderPlaylists(); plSay(T("Could not save. Device storage may be full.")); return; }
+        plSay(T("Renamed.") + (raw9822.replace(/\s+/g, " ").trim().length > 40 ? " \u00b7 " + T("the name was cut to 40 characters") : ""));
       });
       btn(T("Make a copy"), "", function () {
         var base = pl.name.replace(/\s*\(\d+\)\s*$/, ""), nm = base + " (2)", nn = 2;
