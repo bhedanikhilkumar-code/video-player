@@ -993,3 +993,28 @@ why the export and import stay (a backup from a build that did write the store s
 
 Said plainly: this round changes a comment, not behaviour, so there is no test that can go red for it. The evidence is the
 four-place grep and the two measured runs, both in this note.
+
+## Round 10073 - the voice note writer, measured at last: clean on all three questions
+
+The one writer the seam could not reach, because recording needs a microphone and the harness launched Chrome without one.
+The harness now opts into a fake device (`VP_TEST_MEDIA=fake`), and the test asks for it in its header with the reason: with
+the flags always on, a page that has a microphone behaves differently (round 9573 measured a test going from passing to
+failing on the same tree).
+
+What the writer does, with `vp-vnotes.v1` refusing every write, in both cases that matter:
+
+- A memo already saved, and a replacement refused: the refusal is said ("Could not save the voice note - this device is out
+  of storage."), nothing says "Voice note saved", and the card still offers to play the memo that is really in the store -
+  because `vnSave()` puts the store's copy back, so the `delete vnotes[vid]` on the failure path does not leave the card
+  claiming the memo is gone. That is the shape round 10068 had to add for photo notes; the voice note writer already had it.
+- No memo saved, and a recording refused: the refusal is said, nothing claims a save, and the card offers to record again.
+
+The one thing this writer cannot keep is the recording itself: a blob held in memory would be a memo the card shows and the
+store does not hold. Losing a recording is the worst loss in this lane, but nothing false is shown about it, and the fix for
+the loss is free space, not a claim.
+
+Test: `tests/round10073-a-refused-voice-note-keeps-the-one-saved.browser.cjs` drives the real record button twice (start,
+wait, stop-and-save) in both cases above. It passes on the base because the promise holds - this is a pin, not a fix. With
+the refusal sentence removed from the failure path it goes red at "the refusal is said", which is the proof that the guard
+can fail; the bundle was restored byte-identically (sha256
+d3ad1aea0f7a89c8530f70523d8caf91854587b747f333d17b7d89bab1472ac1).
