@@ -1207,3 +1207,41 @@ average still read 1.60 - the decay of work that had already finished.
 
 The practical rule stands from round 8577: a time taken while other work runs is the box, not the guard - re-run every red and every slow
 guard alone. The correction here is what to look at: `/proc/loadavg` and how many processes are in state R, not how many are in state Z.
+
+## A bundle round pays the gate twice, and its prep is nearly free
+
+Measured on this box at 10:11-10:12 IST, load 1.63 with two runnable processes, on a real bundle round: one comment line into
+`app-2`, relinked by `scripts/vp-relink.cjs` to its new content hash, `index.html` re-pointed, the patch module regenerated.
+
+| step | measured |
+| --- | --- |
+| edit, relink, patch module (the whole re-apply) | **0.12 s** |
+| `node scripts/smoke-load.cjs --root .` | **6.2 s** |
+| the gate without `--with-load` | refused at **0.07 s** - `index.html` is on the boot path |
+| the gate with `--with-load` | **22.9 s**, 10 OK lines |
+| the in-lock second gate on the re-applied tree | **22.9 s** (21.8 s at sample 30, 24.2 s at 24, measured earlier) |
+| the commit and the merge, which `LOCK_RESERVE` keeps back | **25 s** |
+
+So a bundle round's preparation is not what it costs - the whole re-apply is a tenth of a second, and the relink is the reason a
+bundle round cannot simply be a diff. **What it costs is the gate, and it pays it twice**: once before the lock on the prepared
+tree, and once inside the lock on whatever the re-prep or the re-apply produced. A bundle round's gate is the expensive variant
+too: the first line of the table is a refusal at 0.07 s, because `index.html` is on the boot path and a change to it needs
+`--with-load`, which boots the page inside the gate as well as in the smoke load.
+
+**The figure the desk was missing is the contended one, and it is arithmetic over measured terms.** Pre-lock is the smoke load
+plus the gate, 29.2 s. Contended, the round adds the wait, the second gate, and the reserve:
+
+```
+29.2 (smoke + gate)  +  W (the wait)  +  22.9 (the second gate)  +  25 (reserve)  =  77.1 + W
+```
+
+With the wait measured at 30 s on a held lock, that is **107 s against a 105 s `CALL_BUDGET`** - short by two seconds, and inside
+`REQUIRED_WALL` of 120 s only while the wait stays under about 43 s. So a contended bundle round is not impossible inside a call;
+it is a coin-flip inside 120 s and out of reach at the 105 s default, which is why the answer is to size the call from the sum and
+run detached when the lock is busy rather than to trim the round.
+
+Two things this does not say. **`BUNDLE_PREP_LOW` of 105 s is a loaded-box figure, not a property of a bundle round**: the same
+pre-lock path measured 29 s here, because the constant was taken from attempts made while the gate itself was 60 to 90 s. Read it
+as the box, not the round. And **the contended gate cap never bites a bundle round**: `gate_share` gives the pre-lock gate 60 s when
+the lock is held (`CALL_BUDGET - MIN_WAIT - LOCK_RESERVE`), and a 23 s gate is nowhere near it - the constraint is the sum, not
+the cap.
