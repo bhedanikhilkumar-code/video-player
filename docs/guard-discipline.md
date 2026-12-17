@@ -564,6 +564,13 @@ fire to discover. The whole shape, in the order land.py checks it:
    authoritative instead, because the script has just written those files on the tree the lock holds - two mechanisms guarding the same
    thing could otherwise refuse a round forever.
 
+**A module written before the lock is a module about a tree that no longer exists.** index.html moves every time another lane relinks a
+bundle, so a `WHOLEFILE_n` pair computed before the lock is already stale by the time the gate reads it; the gate then falls back to the
+line check and refuses with "a removed line is not authored by any patch script", naming the script tag that used to be there. w2 lost
+three refusals to that in one round, and it is not a stale copy of anything - the module was true when it was written. The re-apply
+script writes the patch module itself, inside the lock, from the hashes of the base it reset to and the tree it produced, so the module
+and the tree it describes are the same age.
+
 ## Before you re-run anything, and before you boot a hand-edited bundle
 
 Two sentences from tonight, both about a wall that is not a verdict.
