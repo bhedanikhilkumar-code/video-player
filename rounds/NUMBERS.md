@@ -40,3 +40,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 9879 | 13 | 2026-12-17 | Round 9879 (lane 13): the still-watching gate, measured |
 | 10715 | round10715-the-fifteen-more-minutes-are-really-fifteen | 2026-12-17 | The fifteen more minutes are really fifteen |
 | 10717 | round10717-the-snoozed-alarm-rings-ten-minutes-later | 2026-12-17 | The snoozed alarm really rings ten minutes later |
+| 11220 | w3-storage | 2026-12-17 | Round 11220: the storage card can show and clear the rows it hides |

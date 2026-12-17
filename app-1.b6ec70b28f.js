@@ -52488,10 +52488,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   Object.assign(TR_MSG, {
     "Playlist": ["\u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f", "\u0aaa\u0acd\u0ab2\u0ac7\u0ab2\u0abf\u0ab8\u0acd\u0a9f"],
   });
+  /* Round 11220: the card's hidden rows were reachable by nothing, so the control that opens them is new words on
+     screen and it needs both languages. */
+  Object.assign(TR_MSG, {
+    "Show {n} more entries \u00b7 {size}": ["\u0914\u0930 {n} \u090f\u0902\u091f\u094d\u0930\u0940 \u0926\u093f\u0916\u093e\u090f\u0902 \u00b7 {size}", "{n} \u0ab5\u0aa7\u0ac1 \u0a8f\u0aa8\u0acd\u0a9f\u0acd\u0ab0\u0ac0 \u0aac\u0aa4\u0abe\u0ab5\u0acb \u00b7 {size}"],
+    "Show 1 more entry \u00b7 {size}": ["1 \u0914\u0930 \u090f\u0902\u091f\u094d\u0930\u0940 \u0926\u093f\u0916\u093e\u090f\u0902 \u00b7 {size}", "1 \u0ab5\u0aa7\u0ac1 \u0a8f\u0aa8\u0acd\u0a9f\u0acd\u0ab0\u0ac0 \u0aac\u0aa4\u0abe\u0ab5\u0acb \u00b7 {size}"],
+    "Show only the biggest 8": ["\u0938\u093f\u0930\u094d\u092b\u093c 8 \u0938\u092c\u0938\u0947 \u092c\u0921\u093c\u0940 \u0926\u093f\u0916\u093e\u090f\u0902", "\u0aab\u0a95\u0acd\u0aa4 8 \u0ab8\u0acc\u0aa5\u0ac0 \u0aae\u0acb\u0a9f\u0ac0 \u0aac\u0aa4\u0abe\u0ab5\u0acb"]
+  });
   (function () {
     var card = $("storageCard298"), rows = $("storageRows298"), hint = $("storageHint298"), sum = $("storageSum298");
     if (!card || !rows) return;
     var arm298 = "";
+    var showAll298 = false;
     // Round 7659: a photo note is stored as an ASCII data URL, so its length is its size; doubling it read as twice the photo.
     // Round 9485 (w2): the one size shape, for this card's entries and for the total line above them (fmt8127 asks for it).
     // Round 9420: this takes CHARACTERS, not bytes, and that is the unit this browser enforces - filled with 100,000
@@ -52554,7 +52562,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (tail298 && sum.getBoundingClientRect().width < 120) tail298.remove();
       }
       if (!items.length) { var p0 = document.createElement("p"); p0.className = "hint"; p0.textContent = T("Nothing stored yet."); rows.appendChild(p0); return; }
-      items.slice(0, 8).forEach(function (it) {
+      function rowFor298(it) {
         // Round 9463 (w2): the row was a wrapping flex line, so a name, key and size wider than the card pushed
         // the Clear chip onto a second line at the left - and since the names differ in length, a permanent
         // destructive chip sat at the right end of some rows and at the left of others, top to bottom. The row
@@ -52624,16 +52632,29 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         cell9463.appendChild(top9465); cell9463.appendChild(nm);
         r.appendChild(cell9463); r.appendChild(cl);
         rows.appendChild(r);
-      });
+      }
+      var shown298 = showAll298 ? items : items.slice(0, 8);
+      shown298.forEach(rowFor298);
       if (items.length > 8) {
         var restC = 0; items.slice(8).forEach(function (it) { restC += it[1]; });
-        var pr = document.createElement("p"); pr.className = "hint";
         var restN9571 = items.length - 8;
-        pr.textContent = "+ " + (restN9571 === 1 ? T("1 more entry") : restN9571 + " " + T("more entries")) + " \u00b7 " + fmtB298(restC);
-        rows.appendChild(pr);
+        /* Round 11220: the card listed the eight biggest entries and then said "+ 9 more entries \u00b7 2.7 KB" in a hint.
+           Nine stores, and every byte they hold, that no control on this card could show and none could clear - in the one
+           place a person can delete their own data for good, most of it was unreachable the moment the device held more
+           than eight stores. The line is the control now: it opens the rest with the same Clear chip on each row, and while
+           it is closed it still says how many rows and how much data it is holding back. */
+        var allBtn = document.createElement("button"); allBtn.type = "button"; allBtn.className = "chip"; allBtn.id = "storageAll298";
+        allBtn.setAttribute("aria-controls", "storageRows298");
+        allBtn.setAttribute("aria-expanded", String(!!showAll298));
+        allBtn.style.cssText = "margin-top:6px;min-height:44px";
+        allBtn.textContent = showAll298
+          ? T("Show only the biggest 8")
+          : (restN9571 === 1 ? T("Show 1 more entry \u00b7 {size}") : T("Show {n} more entries \u00b7 {size}")).replace("{n}", restN9571).replace("{size}", fmtB298(restC));
+        allBtn.addEventListener("click", function () { showAll298 = !showAll298; arm298 = ""; paint298s(); });
+        rows.appendChild(allBtn);
       }
     }
-    card.addEventListener("toggle", function () { if (card.open) { arm298 = ""; paint298s(); } });
+    card.addEventListener("toggle", function () { if (card.open) { arm298 = ""; showAll298 = false; paint298s(); } });
     // Round 9154 (w2): this card is on screen even while its details is closed - the stylesheet
     // shows the content and only the summary is a toggle - so repainting it on a language change
     // only when card.open left the hint and every Clear chip in the language they were written in.
