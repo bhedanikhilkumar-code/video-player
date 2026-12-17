@@ -1053,3 +1053,28 @@ undo and 9912's row undo - so the shape is partly known and the count is not.
 
 Shape first, as before: round 10075 counts this lane's undo paths per store - notes, moments, tags, photo notes, voice notes,
 playlists, loops - and says for each whether the undo reads its own write. The rounds after take one group each.
+
+## Round 10075 - the copy side of the lane, measured: four paths, all four carry the card and all four say a refusal
+
+First round of the copy/export seam, shape and measurement only. Four clipboard paths in this lane, driven on a video with a
+note, saved lyrics and two moments, with a healthy clipboard and then with one that refuses:
+
+| path | what it copies | refused clipboard |
+| --- | --- | --- |
+| Copy note (`#noteCopyBtn`) | the note text alone | "Could not copy. Try again." |
+| Copy all notes (`#notesCopyAllBtn`) | every video with a note, as title, link and note, separated by a line of dashes - both notes, in the store's order | "Could not copy. Try again." |
+| Copy lyrics (`#lyricsCopyBtn`) | the saved lines, line by line | "Could not copy. Try again." |
+| Copy moments (`#markCopyBtn`) | `0:05 intro` / `0:30 chorus` - time order, which is the order the card lists them in | "Could not copy. Try again." |
+
+So the copy side is clean on the questions this seam asks: the text carries what the card shows, in the order the card shows
+it, and a refusal is said in the app's own sentence. Nothing renamed is lost: the moments copy carries the names the person
+gave them, and the notes copy carries the note text as typed.
+
+Method lesson, recorded because it cost a false finding: the shared copy helper settles within 1.5 s (clipboard first, then
+a select-and-copy fallback). A probe that reads the toast 700 ms after the click sees nothing on the slow path and reads
+that as a silent failure - the first run of this round reported "Copy all notes says nothing" for exactly that reason, and
+the same button with a 2.5 s wait says the sentence. A copy probe waits at least the helper's own ceiling.
+
+Not measured yet, named: the text-file exports in this lane (`#noteTxtBtn`, `#markTxtBtn`) and the library-style lists beside
+them. They are the next round in this seam, with the same questions plus one of their own - a file is read later, so it has
+to say what it left out, which is what rounds 10060 and 10061 taught on the stats side.
