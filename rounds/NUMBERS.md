@@ -718,3 +718,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11309 | w16 | 2026-12-18 | Round 11309: the two recap cards give the focus back to their own toggle |
 | 11017 | round11017-every-chip-asks-the-store | 2026-12-18 | A pin: every per-channel chip asks the store before it says remembered |
 | 11330 | w17 | 2026-12-18 | Round 11330 (w17): round9692 fits the gate's default budget |
+| 11334 | w4 | 2026-12-18 | Round 11334 (w4): the union fills a row that landed without one |
+| 11316 | ? | 2026-12-18 | Round 11316: the finder family as a class - none held a copy, two had no caller |
+| 11318 | ? | 2026-12-18 | Round 11318: the undo family in this lane, closed by count |
+| 11317 | ? | 2026-12-18 | Round 11317: four readers over the moments store agree in both directions |
