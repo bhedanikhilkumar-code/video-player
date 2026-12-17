@@ -99,3 +99,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11250 | w19 | 2026-12-17 | Round 11250 (w19): the Pick many chips ask by id, so Move to top moves the row it names |
 | 11290 | w3-storage | 2026-12-17 | Round 11290: a refused import write for any saved store does not say the library already held it |
 | 11297 | w4 | 2026-12-17 | Round 11297 (w4): the day count starts at midnight in IST, from the clock |
+| 11296 | w3-storage | 2026-12-17 | Round 11296: a refused queue-mode import is not counted as settings that came back |
