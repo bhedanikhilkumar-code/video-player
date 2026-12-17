@@ -1168,3 +1168,24 @@ A census that walks the working tree over-counts. w17's mixed-direction inventor
 The rule sits next to the page-source one: a census reads the page the app loads (`tests/page-source.cjs` assembles it), and a count
 taken from `app-*.js` files on disk is a count of the clone, not of the app. If a number moves between two lanes, the first question is
 which tree it walked.
+
+## The guard sample is not the gate's cost, so do not trim it as if it were
+
+Measured on this box, same tree, same boot-path change (`index.html`), one after the other:
+
+| run | gate |
+| --- | --- |
+| default sample (24) | 24.2 s |
+| `VP_GUARD_SAMPLE=8` | 23.3 s |
+
+And the guard stage on its own: sample 8 -> 1.0 s, sample 30 -> 21.8 s, sample 90 -> 29.0 s. Only **3 of 1,974** guards have
+`index.html` in their name, and those always run; the rest is a sha1 sample up to the default of 24.
+
+So the gate's fixed part is about 23 s and the sample moves it by about a second. **A round reported at 80-110 s is not being
+made slow by the sample**, and a policy that trims the sample to fix it would trim a second off a minute and hide the minute.
+The candidates left are the box (parallel browsers: 251 zombie chrome processes were counted on this box tonight, and six at once
+will inflate every guard) and rounds that touch several files at once, which multiply the naming set and the load guards.
+
+The way to settle it is the line the gate already prints - `land: the gate took X s` - quoted with the box load at the time.
+Compare a measurement with a measurement; an estimate of "about 90 s" against a measured 24 s has already cost one lane six
+attempts and one policy its credibility.

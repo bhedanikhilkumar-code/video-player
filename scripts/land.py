@@ -1682,6 +1682,24 @@ def head_short(root):
         return 'not a git tree'
 
 
+def gate_refusal_sentence(where, code, patches=()):
+    """What a lane is told when the gate refuses, with the module named when the tree was re-prepped.
+
+    Round 8929: a re-prepped tree is gated against the base it was just applied to, so the patch module has to declare the
+    hashes of that tree. A prep that applies its edit and does not regenerate the module leaves the gate reading hashes
+    from the tree the module was written on, and the refusal named nothing that pointed at the module - a silent refusal,
+    the same defect class as everything else in this desk. This names it.
+    """
+    line = 'the gate refused %s (exit %d), so nothing was committed.' % (where, code)
+    if where == 'the re-prepped tree':
+        mods = ', '.join(patches or ()) or '(no --patch was given)'
+        line += (' A re-prepped tree is gated against the base it was just applied to, so the patch module must have been '
+                 'regenerated for that base: %s. A prep that applies its edit without regenerating the module leaves the '
+                 'gate reading hashes from the tree the module was written on - print "patch <path>" after regenerating '
+                 '(docs/guard-discipline.md).' % mods)
+    return line + ' Its last lines:'
+
+
 def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeout=None):
     """Run the pre-push gate on the tree at `root`, against `base`, and say which tree met which base.
 
@@ -1713,7 +1731,7 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
     seconds = time.time() - started
     if run.returncode != 0:
         tail = (run.stdout + run.stderr).strip().splitlines()[-12:]
-        stop(3, 'the gate refused %s (exit %d), so nothing was committed. Its last lines:' % (where, run.returncode), tail)
+        stop(3, gate_refusal_sentence(where, run.returncode, patches), tail)
     oks = sum(1 for l in run.stdout.splitlines() if l.startswith('prepush-check: OK'))
     print('land: gate OK on %s - %d OK lines, no NO line, against %s, in %.1f s' % (where, oks, base[:8], seconds))
     return run.stdout, seconds
