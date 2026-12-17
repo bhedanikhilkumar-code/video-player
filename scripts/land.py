@@ -386,6 +386,7 @@ def lock_is_held(tok):
 
 
 _BEAT_STOP = None
+_BEAT_THREAD = None
 
 
 def heartbeat_once(tok, lane, tree, previous=None):
@@ -417,16 +418,28 @@ def start_heartbeat(tok, lane, tree):
         while not stop.wait(LOCK_BEAT):
             heartbeat_once(tok, lane, tree)
 
+    global _BEAT_THREAD
     thread = threading.Thread(target=loop, name='lock-heartbeat', daemon=True)
+    _BEAT_THREAD = thread
     thread.start()
     return thread
 
 
 def stop_heartbeat():
-    global _BEAT_STOP
+    """Stop beating and WAIT for a beat already in flight before anyone deletes the ref.
+
+    Round 8596: the stop only set the flag, so a beat could still be mid-flight when the release ran - and from the first landing after
+    the heartbeat, every release answered 422 twice before the read-back found the ref gone. That is the shape of a delete racing a ref
+    update on the same ref. The thread is joined here, bounded, so the release starts from a quiet ref rather than a moving one.
+    """
+    global _BEAT_STOP, _BEAT_THREAD
     if _BEAT_STOP is not None:
         _BEAT_STOP.set()
         _BEAT_STOP = None
+    thread = _BEAT_THREAD
+    if thread is not None and thread.is_alive():
+        thread.join(timeout=LOCK_BEAT + 5)
+    _BEAT_THREAD = None
 
 
 def acquire_lock(tok, lane):
