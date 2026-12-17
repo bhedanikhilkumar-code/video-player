@@ -77,3 +77,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11264 | w9 | 2026-12-17 | Round 11264 (playlists lane): Merge into, Split and Keep first answer once, and two stale entries go |
 | 11266 | w4 | 2026-12-17 | Round 11266 (w4): the folded Help section hides the five cards its own scripts add to it |
 | 11268 | w3-storage | 2026-12-17 | Round 11268: the check can show the kinds it hides |
+| 11269 | w6 | 2026-12-17 | Round 11269 (w6): both text imports say what to do with a file over the cap |
