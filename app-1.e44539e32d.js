@@ -4717,7 +4717,15 @@
     showLibErr("");
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7436_1 = saveLib(); renderLib();
-    if (okLib7436_1 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+    if (okLib7436_1 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () {
+      // Round 9975 (w18): this undo wrote the queue back as it was before the add, so a row another tab removed in
+      // between came back - "Queue restored" restored a queue that was never the person's. Measured: two rows queued
+      // here, one row removed in the other tab, the undo leaving all three. It takes out the rows this add put in and
+      // leaves everything else where it is.
+      var added9975 = add.map(function (x) { return x.id; });
+      lib.queue = lib.queue.filter(function (x) { return added9975.indexOf(x.id) < 0; });
+      qPos = sp; saveLib(); renderLib();
+    }, T("Queue restored"));
     if (leftOut) showLibErr(queueLeftOut9414(leftOut));
   });
   (window.__relang = window.__relang || []).push(function () { if (laterQueueBtn) { laterQueueBtn.textContent = T("➕ Queue unwatched"); laterQueueBtn.setAttribute("aria-label", T("Add every unwatched Watch-later video to the queue")); } });
