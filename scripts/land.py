@@ -242,8 +242,19 @@ LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', str(LOCK_STALE_AFTER)))  # 
 # Round 8590: with a heartbeat a dead holder is detectable in seconds, so the wait can be as long as the call allows. The call's
 # own budget is the real limit; this number is only a ceiling for a caller that gives itself a long wall.
 LOCK_WAIT = int(os.environ.get('VP_LOCK_WAIT', '600'))       # the ceiling on a wait; the call's budget is the real limit
-# Round 11140: the day every landing report counts from. Overridable so the count can be asked for another day without an edit.
-DAY_START = os.environ.get('VP_DAY_START', '2026-12-17T00:00:00+05:30')
+# Round TBD (w4): the day every landing report counts from. It was a constant - '2026-12-17T00:00:00+05:30' - so at 00:09 on
+# the 18th --count still said the 17th, and every lane quoted a stale boundary to the desk. It comes from the clock in IST now,
+# which is the zone the day is kept in and which has no daylight saving, so the boundary needs no calendar of its own.
+IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+
+
+def day_start(now=None):
+    """The start of today in IST: midnight in India for the instant given, or for now when none is given."""
+    now = now or datetime.datetime.now(IST)
+    return now.astimezone(IST).replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+
+
+DAY_START = os.environ.get('VP_DAY_START') or day_start()
 LOCK_POLL = float(os.environ.get('VP_LOCK_POLL', '3'))       # sleep between polls of a held lock
 # Round 8599, from main: sixteen lanes landing at once all reach for the same ref in the same second, and every poll after a refusal
 # happens in lockstep too, so the queue keeps colliding with itself. A lane-derived offset desynchronises them: the same lane always
@@ -314,7 +325,8 @@ def day_count(root, sha=None, since=None, git=None):
     """
     git = git or (lambda *a: subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
     sha = sha or 'origin/main'
-    since = since or DAY_START
+    # Round TBD (w4): read again here rather than at import, so a process that is alive at midnight counts the new day.
+    since = since or os.environ.get('VP_DAY_START') or day_start()
     resolved = (git('rev-parse', '--verify', '--quiet', sha + '^{commit}').stdout or '').strip()
     if not resolved:
         return None, 0, 0, None
@@ -327,7 +339,8 @@ def day_count(root, sha=None, since=None, git=None):
 
 def day_count_sentence(root, sha=None, since=None):
     """What --count prints: the number, what it is counted at, and whether this clone can see the whole day."""
-    since = since or DAY_START
+    # Round TBD (w4): read again here rather than at import, so a process that is alive at midnight counts the new day.
+    since = since or os.environ.get('VP_DAY_START') or day_start()
     resolved, commits, merges, shallow = day_count(root, sha, since)
     if resolved is None:
         stop(2, '%r is not a commit in this clone, so there is no count to give. Fetch it first, or name one that is here.'
