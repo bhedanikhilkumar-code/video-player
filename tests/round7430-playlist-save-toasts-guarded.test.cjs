@@ -18,8 +18,18 @@ lines.forEach(function (line, i) {
   if (!toasts) return;
   const keep = line.match(/var (\w+) = savePlaylists\(\)/);
   if (!keep) { bad.push((i + 1) + ': no result kept, ' + toasts + ' toast(s)'); return; }
+  // Round 10170: this counted only the "if (X !== false) toast(" shape, and a later round moved several sites to the other
+  // shape that says the same thing: handle the refusal first and return, then speak - "if (X === false) { ... return; }" with
+  // the toast after it. The sentence is guarded there too, by the return, so the guard accepts both: the !== false form, and a
+  // refusal branch that returns before the first toast.
   const guard = new RegExp('if \\(' + keep[1] + ' !== false\\) toast\\(', 'g');
-  const guarded = (window.match(guard) || []).length;
+  let guarded = (window.match(guard) || []).length;
+  const early = new RegExp('if \\(' + keep[1] + ' === false\\)[^}]*return', 'g');
+  if (early.test(window)) {
+    const firstToast = window.indexOf('toast(');
+    const refusal = window.search(early);
+    if (refusal >= 0 && firstToast > refusal) guarded += 1;
+  }
   if (guarded < toasts) bad.push((i + 1) + ': ' + (toasts - guarded) + ' toast(s) not guarded by ' + keep[1]);
 });
 assert.ok(sites >= 30, 'expected the playlist write paths to be present, saw ' + sites);
