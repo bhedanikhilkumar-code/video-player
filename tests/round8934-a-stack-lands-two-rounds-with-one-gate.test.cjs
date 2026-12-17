@@ -26,7 +26,9 @@ const round = (n, extra = {}) => write('r' + n + '.json', JSON.stringify(Object.
 const r1 = round(1), r2 = round(2), r3 = round(3);
 const rbad = write('rbad.json', JSON.stringify({ title_file: '/tmp/t', body_file: '/tmp/b', files: ['x'] }));
 
-const BASE = '0'.repeat(40);
+// a real base, because the clean-tree precondition sits behind the base check: a dummy sha would stop the run before
+// the check this file is asserting on could fire.
+const BASE = require('node:child_process').execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
 const run = (args) => {
   try {
     const out = execFileSync('python3', ['-B', 'scripts/land.py', '--branch', 'w4/probe-stack', '--base', BASE, '--no-prep', '--no-watch'].concat(args), {
@@ -90,14 +92,32 @@ check('two rounds that name the same file are refused, with the reason', () => {
 });
 
 check('two rounds may share a file when each carries its own prep', () => {
-  // Round 8939, from main: a prep produces that round's tree and the landing snapshots its bytes, so a shared lane-note
-  // file stacks. The same-file refusal must lift for this pair and must NOT lift for the pair without preps above.
+  // Round 8939 lifts the same-file refusal when both rounds carry a prep. Round 8941 then refuses earlier for a
+  // different reason: a stack starts from a clean tree, and a test run happens on the landing's own dirty tree, so
+  // what this asserts is that the SAME-FILE refusal is not the one that fired.
   const shared = path.join(tmp, 'shared-note.md');
   fs.writeFileSync(shared, 'note\n');
   const a = round(6, { files: [shared], prep: 'true' });
   const b = round(7, { files: [shared], prep: 'true' });
   const r = run(['--stack', '--round', a, '--round', b]);
   assert.ok(!/both name/.test(r.text), 'the same-file refusal fired for rounds that carry preps: ' + r.text);
+  assert.match(r.text, /a stack must start from the base/, 'the clean-tree precondition is what stops it: ' + r.text);
+});
+
+check('a stack refuses to start from a dirty tree', () => {
+  // Round 8941, from main: this is the check that would have caught 8939/8940 before it happened.
+  const src = fs.readFileSync(path.join(root, 'scripts/land.py'), 'utf8');
+  assert.match(src, /a stack must start from the base and this tree is not clean/, 'there is no clean-tree precondition');
+  assert.match(src, /git', 'status', '--porcelain'/, 'the precondition does not ask git');
+});
+
+check('a round whose prep changes nothing in a shared file is refused', () => {
+  // Round 8941: the source carries the check. Its failing-first proof needs a stack landing from a genuinely clean
+  // tree - which means a round's content has to come from its own prep - and until that lands the lane note says the
+  // shared-file case is unproved.
+  const src = fs.readFileSync(path.join(root, 'scripts/land.py'), 'utf8');
+  assert.match(src, /byte-identical to what round %d\\?'s snapshot held/, 'there is no byte-identical refusal');
+  assert.match(src, /changed nothing there/, 'the refusal does not say the prep changed nothing');
 });
 
 check('the commits stack on each other rather than collapsing into one', () => {

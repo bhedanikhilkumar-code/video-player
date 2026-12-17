@@ -3373,3 +3373,10 @@ work, with both commits verified and both tests green.
 The gate runs once, on the final tree, so the module it reads is the one generated after the last prep. A round-one
 module declares round one's tree and would fail preflight against the final tree by construction. Each round's own
 module exists for replaying that round alone, and the two are never interchangeable.
+
+**Status of the shared-file case: unproved.** The landing that claimed it (8939/8940) had round one's commit carrying round
+two's section, because a refused first attempt left both rounds in the tree and the idempotent preps then did nothing. Round
+8941 adds the two refusals that make that impossible to repeat: a stack refuses unless the working tree is clean against the
+base before the first prep runs, and a round whose prep leaves a named file byte-identical to the previous snapshot is
+refused, because its commit would carry the other round's work. The case is proved once a stack lands from a genuinely clean
+start and the first commit's blob is read back without the second round's text.
