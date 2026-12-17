@@ -209,13 +209,25 @@ self.addEventListener("fetch", function(e) {
     // and captive-portal HTML used to replace "/", breaking the next offline open.
     var navigation = req.mode === "navigate";
     var appPath = url.pathname === "/" || url.pathname === "/index.html";
-    var validApp = false;
+    var validApp = false, namedScripts = [];
     if (navigation && appPath && res.ok && /text\/html/i.test(res.headers.get("content-type") || "")) {
-      try { validApp = appScriptPaths(await res.clone().text()).length > 0; } catch (ignore) {}
+      try { namedScripts = appScriptPaths(await res.clone().text()); validApp = namedScripts.length > 0; } catch (ignore) {}
     }
     if (res.ok && (!navigation || validApp)) {
       var copy = res.clone();
-      e.waitUntil(caches.open(CACHE).then(function(c) { return c.put(key, copy); }).catch(function() {}));
+      e.waitUntil(caches.open(CACHE).then(async function(c) {
+        await c.put(key, copy);
+        // Round 11304 (worker 14): the shell keeps the scripts this document names and nothing else. A deploy that
+        // ships a new app-1 bundle under the same CACHE name used to leave the old one here for good, because only a
+        // CACHE bump ever cleared it - so every deploy added its bundle to the device's storage.
+        if (navigation && appPath && namedScripts.length) {
+          var held = await c.keys();
+          for (var h of held) {
+            var p = new URL(h.url).pathname;
+            if (APP_SCRIPT.test(p) && namedScripts.indexOf(p) < 0) await c.delete(h);
+          }
+        }
+      }).catch(function() {}));
     }
     if (navigation && appPath && res.ok && !validApp) {
       return savedShell().then(function(hit) { return hit || res; });
