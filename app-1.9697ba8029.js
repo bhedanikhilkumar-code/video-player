@@ -46162,6 +46162,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       "Volume boost down": ["वॉल्यूम बूस्ट कम", "વોલ્યુમ બૂસ્ટ ઓછું"],
       "Volume boost up": ["वॉल्यूम बूस्ट ज़्यादा", "વોલ્યુમ બૂસ્ટ વધુ"],
       "Volume boost back to 100%": ["वॉल्यूम बूस्ट 100% पर", "વોલ્યુમ બૂસ્ટ 100% પર"],
+    "For louder sound, use Volume boost below - it goes up to 300%.": ["और तेज़ आवाज़ के लिए नीचे वाला वॉल्यूम बूस्ट इस्तेमाल करें - वह 300% तक जाता है.", "વધુ જોરદાર અવાજ માટે નીચેનું વોલ્યુમ બૂસ્ટ વાપરો - તે 300% સુધી જાય છે."],
       "Smaller frame step": ["छोटा फ़्रेम स्टेप", "નાનું ફ્રેમ સ્ટેપ"],
       "Bigger frame step": ["बड़ा फ़्रेम स्टेप", "મોટું ફ્રેમ સ્ટેપ"],
       "Balance back to the centre": ["बैलेंस बीच में", "બેલેન્સ વચ્ચે"],
