@@ -884,6 +884,21 @@ Test: `tests/round10091-a-refused-copy-leaves-no-row.browser.cjs`, a block per s
 take-back going red on Duplicate's own assertion. The card reader is anchored (`^Seed copy`, `^Seed (2)`) because the
 chip labels themselves contain "copy" and a loose regex reads them as rows.
 
+## Round 10092 - mutate shape, site 8: Add queue (a real fill refuses this one)
+
+The Add queue chip pushes the queue's videos into the playlist and only speaks when the write lands. It kept no snapshot,
+so a refused write left the rows on the card - the cover mosaic read three videos for a playlist the store still held one
+of. Now the list as it was is captured before the push, put back on a refusal, and the refusal is named; with room again
+the queue joins the playlist and the store holds all three.
+
+This is the first site in the shape whose refusal a real fill can provoke, because the write grows the store: the fill
+goes down through every chunk size and a one-byte probe that throws, and the add is refused. No injection needed, unlike
+the sorts (round 10087's rule).
+
+Test: `tests/round10092-a-refused-add-queue-leaves-the-playlist.browser.cjs`, red first on the cover mosaic, the reload
+control, the mutation that drops the take-back going red on the same assertion, and the happy path asserted too - the
+rows are only appended, so the snapshot cannot change what a successful add writes.
+
 ## Traps for the next person
 
 - An export that narrows to the card's search must say so in the same sentence, and one that does not narrow must not
