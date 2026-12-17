@@ -1,10 +1,3 @@
-// Reading a backup through the import: the file input does NOT take a DataTransfer with a dispatched change event -
-// the import never runs, the result element keeps its previous text, and the reading looks like a refusal or a silence.
-// Use the harness's own page API, with the confirm answered:
-//   await p.evaluate(() => { window.vpConfirm = () => Promise.resolve(true); });
-//   await p.setInputFiles('#libImportFile', { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(text, 'utf8') });
-//   await p.waitForTimeout(2500);  // then read #libBackupMsg
-// Round 9482: this cost three rounds of "the import said nothing" before it was found; see docs/lane-notes/w3.md.
 const {chromium}=require('playwright'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 // Round 9605: VP_TEST_TZ names the timezone the page runs in, for tests that need a clock that changes.
 // Unset, the context is created exactly as before and every test runs in whatever zone the machine has -
@@ -42,7 +35,16 @@ module.exports=async function(test){
  // Measured on this box: four browsers at once took boot from about 2.9 s to 31-32 s, so a boot failure under load is
  // the common case and must not read like an assertion.
  let phase='boot';
- try{b=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});const c=await b.newContext(Object.assign({serviceWorkers:'block'},process.env.VP_TEST_TZ?{timezoneId:process.env.VP_TEST_TZ}:{})),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(8000);
+ try{b=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});const runPass=async(pointer)=>{
+ // Round 8573, from main: a phone meets `@media (hover:none) and (pointer:coarse)` and a mouse-driven harness never enters that
+ // state, so every "at 390" measurement could have been the fine-pointer branch. Each pass gets its own context, and the coarse
+ // one is a touch device at 390x844 - the state a phone is actually in.
+ const c=await b.newContext(Object.assign({serviceWorkers:'block'},process.env.VP_TEST_TZ?{timezoneId:process.env.VP_TEST_TZ}:{},
+   pointer==='coarse'?{hasTouch:true,isMobile:true,viewport:{width:390,height:844}}:{}));
+ const p=await c.newPage(),errors=[];
+ // The width that decides whether a coarse pass is needed is the narrowest one the guard measured at, not the last: a guard
+ // that checks a phone layout and then a desktop one ends at 1280 and would otherwise skip the state it spent its time in.
+ const widths={min:1e9};const svp=p.setViewportSize.bind(p);p.setViewportSize=async(o)=>{const r=await svp(o);if(o&&o.width)widths.min=Math.min(widths.min,o.width);return r;};p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(8000);
  // Round 9625 (w2): 201 reload calls across 172 browser tests ran on that 8-second default, and this page needs about
  // 8 seconds to reach domcontentloaded on this box - round9519 measured 8154 ms and then failed on "Timeout 8000ms
  // exceeded" twice in a row, on main, for no reason a person could see. The timeout was the test's, not the app's: a
@@ -64,7 +66,13 @@ if(e&&/intercepts pointer events|not stable/.test(String(e.message))){try{const 
  // booted with no video is not the whole page - the finder walk found 52 controls it never named until it loaded one.
  const openSource=async()=>{await p.locator('#lpFile').setInputFiles(require('./round799-sqrt-fixture.cjs')());await p.waitForFunction(()=>window.lpVideo&&lpVideo.readyState>=2,null,{timeout:60000});return p.evaluate(()=>({ready:lpVideo.readyState,dur:lpVideo.duration}));};
  phase='test';
- await test({p,c,boot,open,pref,origin,errors,openSource});assert.deepEqual(errors,[]);
+ await test({p,c,boot,open,pref,origin,errors,openSource,pointer});assert.deepEqual(errors,[]);
+ // A guard that measured at a phone width runs again in the coarse-pointer state, so a pixel assertion can no longer hold only
+ // for a mouse. VP_TEST_POINTER=both forces the second pass; VP_TEST_POINTER=fine skips it, and says so in the log.
+ const vw=widths.min<1e9?widths.min:(p.viewportSize()||{width:1280}).width;await c.close();return vw;};
+ const vwFine=await runPass('fine');
+ if(vwFine<=600&&process.env.VP_TEST_POINTER!=='fine'){console.log('harness: measured at '+vwFine+' wide, so the round runs again with a coarse pointer (hover:none, pointer:coarse)');await runPass('coarse');}
+ else if(process.env.VP_TEST_POINTER==='both'){await runPass('coarse');}
  }catch(e){try{console.error('HARNESS-FAIL '+path.basename(process.argv[1]||'?')+' phase='+phase+' :: '+String((e&&e.message)||e).split('\n')[0]);}catch(_){}throw e;}finally{if(b)await b.close();if(s)await new Promise(r=>s.close(r));}
 };
 module.exports.harnessRoot=harnessRoot;
