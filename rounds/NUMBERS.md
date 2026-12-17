@@ -754,3 +754,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11370 | w2 | 2026-12-18 | Round 11370: pin the reminder card's limits to the numbers its sentences state |
 | 11353 | moments-notes-lyrics | 2026-12-18 | Round 11353: how a landing fits the wall tonight |
 | 11374 | w4 | 2026-12-18 | Round 11374 (w4): a claim nobody could read is not another lane, and a lost race is a skip |
+| 10734 | w12 | 2026-12-18 | Round 10734 (w12): the rest card, and a pause the person makes during the break |
