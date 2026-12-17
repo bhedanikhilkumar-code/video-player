@@ -62670,7 +62670,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if(busy)return;if(!window.crypto||!crypto.subtle){bundleStatus437('This browser cannot verify bundle checksums. Use a secure browser with Web Crypto support.');return;}
       busy=true;bundleStatus437('Preparing offline file bundle...');paint();var url=null;
       try{
-        var metas=await all();if(!metas.length||metas.length>20||metas.reduce(function(n,r){return n+r.size;},0)>bundleLimit437)throw Error('limits');
+        var metas=(await all()).filter(function(r){return r.usable437;});if(!metas.length||metas.length>20||metas.reduce(function(n,r){return n+r.size;},0)>bundleLimit437)throw Error('limits');
         var entries=[],parts=[];for(var i=0;i<metas.length;i++){var r=metas[i],blob=await fileFor(r.id);if(!validBundleMeta437(r)||!(blob instanceof Blob)||blob.size!==r.size)throw Error('copy');parts.push(blob);entries.push({id:r.id,name:r.name,size:r.size,type:r.type,modified:r.modified,sha256:await digestBundle437(blob)});}
         var manifest=new TextEncoder().encode(JSON.stringify({format:'vp-offline-bundle',version:1,files:entries}));if(manifest.length>bundleManifestLimit437)throw Error('manifest');
         var length=new Uint8Array(4);new DataView(length.buffer).setUint32(0,manifest.length,true);
