@@ -1804,6 +1804,13 @@ def main():
     sha, pr, title = push_and_merge(args.base, args.files, args.delete, args.patch)
     try:
         merge = merge_once(pr, title)
+        # Round 8579, from main: two rounds in a row were killed at the sandbox wall after the merge, and the part that got cut was
+        # the proof line at the end - so the lane had to reconstruct the merge by hand from git afterwards. The last thing a killed
+        # process does is the thing nobody sees, so the proof is printed the moment the merge returns: before the lock goes back,
+        # before the watch, and before any verification that needs the network. The base is named with it, because a commit on its
+        # own does not say what it was built on, and the command beside it is the proof a lane can run when this line is all it has.
+        print('land: MERGED base=%s commit=%s merge=%s - prove it with: git cat-file -t %s && git merge-base --is-ancestor %s '
+              'origin/main' % (args.base, sha, merge['sha'], sha, sha))
         # Round 8503: the lock exists to protect the commit and the merge. Once the merge is accepted the tree is no
         # longer contended by this lane, so the lock goes back before anything waits on the merged head.
         release_lock(tok)
