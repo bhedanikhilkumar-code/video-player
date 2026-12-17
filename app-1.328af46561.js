@@ -19365,49 +19365,53 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
           if (cn) { vpChansSave(); chanRowRender(); chanStarRender(); }
         }
         var csn = 0;
+        var added11007 = {};
         if (d.chanSpeeds && typeof d.chanSpeeds === "object" && !Array.isArray(d.chanSpeeds) && typeof chSpeed !== "undefined") {
           Object.keys(d.chanSpeeds).forEach(function (k) {
             var v = Number(d.chanSpeeds[k]);
             if (typeof k !== "string" || !k.trim() || !isFinite(v) || v < 0.25 || v > 2) return;
             if (chSpeedFind(k)) return;
             if (Object.keys(chSpeed).length >= 30) return;
-            chSpeed[k.trim().slice(0, 60)] = v; csn++;
+            var key11007 = k.trim().slice(0, 60); chSpeed[key11007] = v; added11007[key11007] = v; csn++;
           });
-          if (csn) { chSpeedSave(); chSpeedRender(); }
+          if (csn) { chSpeedSave(); chSpeedRender(); csn = chKeptCount11007(added11007, chSpeed, chSpeedFind); }
         }
         var cqn = 0;
+        var added11007 = {};
         if (d.chanQuals && typeof d.chanQuals === "object" && !Array.isArray(d.chanQuals) && typeof chQual !== "undefined") {
           Object.keys(d.chanQuals).forEach(function (k) {
             var v = d.chanQuals[k];
             if (typeof k !== "string" || !k.trim() || !chQualValid(v)) return;
             if (chQualFind(k)) return;
             if (Object.keys(chQual).length >= 30) return;
-            chQual[k.trim().slice(0, 60)] = v; cqn++;
+            var key11007 = k.trim().slice(0, 60); chQual[key11007] = v; added11007[key11007] = v; cqn++;
           });
-          if (cqn) { chQualSave(); chQualRender(); }
+          if (cqn) { chQualSave(); chQualRender(); cqn = chKeptCount11007(added11007, chQual, chQualFind); }
           // Round 230 fix: qualities count is reported once in the final summary below.
         }
         var cvn = 0;
+        var added11007 = {};
         if (d.chanVols && typeof d.chanVols === "object" && !Array.isArray(d.chanVols) && typeof chVol !== "undefined") {
           Object.keys(d.chanVols).forEach(function (k) {
             var v = Number(d.chanVols[k]);
             if (typeof k !== "string" || !k.trim() || !isFinite(v) || v < 0 || v > 100) return;
             if (chVolFind(k)) return;
             if (Object.keys(chVol).length >= 30) return;
-            chVol[k.trim().slice(0, 60)] = Math.round(v); cvn++;
+            var key11007 = k.trim().slice(0, 60); chVol[key11007] = Math.round(v); added11007[key11007] = Math.round(v); cvn++;
           });
-          if (cvn) { chVolSave(); chVolRender(); }
+          if (cvn) { chVolSave(); chVolRender(); cvn = chKeptCount11007(added11007, chVol, chVolFind); }
         }
         var ccc = 0;
+        var added11007 = {};
         if (d.chanCcs && typeof d.chanCcs === "object" && !Array.isArray(d.chanCcs) && typeof chCc !== "undefined") {
           Object.keys(d.chanCcs).forEach(function (k) {
             var v = d.chanCcs[k];
             if (typeof k !== "string" || !k.trim() || typeof v !== "boolean") return;
             if (chCcFind(k)) return;
             if (Object.keys(chCc).length >= 30) return;
-            chCc[k.trim().slice(0, 60)] = v; ccc++;
+            var key11007 = k.trim().slice(0, 60); chCc[key11007] = v; added11007[key11007] = v; ccc++;
           });
-          if (ccc) { chCcSave(); chCcRender(); }
+          if (ccc) { chCcSave(); chCcRender(); ccc = chKeptCount11007(added11007, chCc, chCcFind); }
         }
         // Round 215 fix: restore ratings the same way - a rating already made on this
         // device wins, missing ones are added, and the stars repaint right away.
@@ -23247,6 +23251,15 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // channel said nothing. Kept means the row holds the value just set; when it does not, the chip speaks the storage
   // warning the rest of the app uses for a refused write. No new strings.
   function chKept11005(found, store, value) { return !!found && store[found] === value; }
+  // Round 11007 (worker 11): the four per-channel stores counted the rows they had added to memory and reported them as
+  // restored without asking the store, so an import whose write the device refused said "Channel speeds restored: 3."
+  // over a store that took none - round 8243's rule for the library lists and round 10020's for the clear, one surface
+  // out. The count is what the store holds now, per channel and at the value the file carried.
+  function chKeptCount11007(added, store, findFn) {
+    var kept = 0;
+    Object.keys(added).forEach(function (k) { var f = findFn(k); if (f && store[f] === added[k]) kept++; });
+    return kept;
+  }
   function chNotKept11005() { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (e) {} }
   function vpMergeSave467(key, cur, base, cap) {
     var rawM9403 = null;
