@@ -41,7 +41,10 @@
   // feature's own next write, which calls this. One sentence, the same words, and the raw bytes kept first.
   // Round 9931: the stores whose surface has a word of its own in the app, so a notice in Hindi or Gujarati does not
   // carry an English key name in the middle of a translated sentence. A store with no word of its own keeps its key name.
-  var STORE_WORDS9931 = { "vp-marks.v1": "Moments", "vp-library.v1": "Library", "vp-lp-pos.v1": "Continue watching", "vp-chans.v1": "Channels", "vp-lyrics.v1": "Lyrics", "vp-lyr-sync.v1": "Lyrics sync" };
+  var STORE_WORDS9931 = { "vp-marks.v1": "Moments", "vp-library.v1": "Library", "vp-lp-pos.v1": "Continue watching", "vp-chans.v1": "Channels", "vp-lyrics.v1": "Lyrics", "vp-lyr-sync.v1": "Lyrics sync",
+    // Round 10064: three library cards read their stores through their own readers, and a store another tab broke mid-session
+    // read as "nothing saved yet". They name their surface now, in the words the cards already carry.
+    "vp-notes.v1": "Notes", "vp-vnotes.v1": "Voice notes", "vp-vphotos.v1": "Photo notes" };
   window.__vpCorruptNotice9389 = function (key, copied) {
     try {
       var say = window.toastFail9064 || window.toast;
@@ -85,6 +88,18 @@
     };
     setTimeout(function () { announce9388(0); }, 400);
   }
+  // Round 10064: a store another tab broke while this page was open was met by the card's own reader, which caught the
+  // parse error and returned an empty map - so the card said "No notes yet. Write one while a video plays." about notes
+  // that exist. That is the worst version of the empty reason. The reader keeps the bytes first, says it once through the
+  // app's own damage sentence, and hands the card that sentence to show in place of the empty line.
+  function vpDamagedStore10064(key, word) {
+    var raw = null; try { raw = localStorage.getItem(key); } catch (e) {}
+    var copied = false;
+    if (raw && raw.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + key, raw); copied = true; } catch (e) {} }
+    try { if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389(key, copied); } catch (e) {}
+    return T("Could not read your saved {what}. Starting fresh.").replace("{what}", T(word)) + " " + (copied ? T("A copy was kept.") : T("No copy could be kept."));
+  }
+  window.__vpDamagedStore10064 = vpDamagedStore10064;
   var YT_ORIGIN = "https://www.youtube-nocookie.com";
   var SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
   var QUALITIES = [
@@ -59227,13 +59242,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   Object.assign(TR_MSG, {
     "Voice notes library": ["\u0935\u0949\u0907\u0938 \u0928\u094b\u091f \u0932\u093e\u0907\u092c\u094d\u0930\u0947\u0930\u0940", "\u0ab5\u0ac9\u0a87\u0ab8 \u0aa8\u0acb\u0a9f \u0ab2\u0abe\u0a87\u0aac\u0acd\u0ab0\u0ac7\u0ab0\u0ac0"],
     "Every video with a voice note on this device. Tap one to open its video and hear the note.": ["\u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u092a\u0930 \u091c\u093f\u0928 \u0935\u0940\u0921\u093f\u092f\u094b \u092e\u0947\u0902 \u0935\u0949\u0907\u0938 \u0928\u094b\u091f \u0939\u0948. \u0915\u093f\u0938\u0940 \u092a\u0930 \u091f\u0948\u092a \u0915\u0930\u0924\u0947 \u0939\u0940 \u0909\u0938\u0915\u093e \u0935\u0940\u0921\u093f\u092f\u094b \u0916\u0941\u0932\u0947\u0917\u093e \u0914\u0930 \u0928\u094b\u091f \u0938\u0941\u0928\u093e\u0908 \u0926\u0947\u0917\u093e.", "\u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8 \u0aaa\u0ab0 \u0a9c\u0ac7 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aae\u0abe\u0a82 \u0ab5\u0ac9\u0a87\u0ab8 \u0aa8\u0acb\u0a9f \u0a9b\u0ac7. \u0a95\u0acb\u0a88 \u0aaa\u0ab0 \u0a9f\u0ac5\u0aaa \u0a95\u0ab0\u0aa4\u0abe\u0a82 \u0aa4\u0ac7\u0aa8\u0acb \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0a96\u0ac1\u0ab2\u0ab6\u0ac7 \u0a85\u0aa8\u0ac7 \u0aa8\u0acb\u0a9f \u0ab8\u0a82\u0aad\u0ab3\u0abe\u0ab6\u0ac7."],
+    "Voice notes": ["वॉइस नोट", "વૉઇસ નોટ"],
     "No voice notes yet. Record one while a video plays.": ["\u0905\u092d\u0940 \u0915\u094b\u0908 \u0935\u0949\u0907\u0938 \u0928\u094b\u091f \u0928\u0939\u0940\u0902. \u0935\u0940\u0921\u093f\u092f\u094b \u091a\u0932\u0924\u0947 \u0938\u092e\u092f \u090f\u0915 \u0930\u093f\u0915\u0949\u0930\u094d\u0921 \u0915\u0930\u0947\u0902.", "\u0ab9\u0a9c\u0ac0 \u0a95\u0acb\u0a88 \u0ab5\u0ac9\u0a87\u0ab8 \u0aa8\u0acb\u0a9f \u0aa8\u0aa5\u0ac0. \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0a9a\u0abe\u0ab2\u0ac7 \u0aa4\u0acd\u0aaf\u0abe\u0ab0\u0ac7 \u0a8f\u0a95 \u0ab0\u0ac7\u0a95\u0acb\u0ab0\u0acd\u0aa1 \u0a95\u0ab0\u0acb."],
     "Open this video and play its voice note": ["\u092f\u0939 \u0935\u0940\u0921\u093f\u092f\u094b \u0916\u094b\u0932\u0947\u0902 \u0914\u0930 \u0907\u0938\u0915\u093e \u0935\u0949\u0907\u0938 \u0928\u094b\u091f \u0938\u0941\u0928\u0947\u0902", "\u0a86 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0a96\u0acb\u0ab2\u0acb \u0a85\u0aa8\u0ac7 \u0aa4\u0ac7\u0aa8\u0ac0 \u0ab5\u0ac9\u0a87\u0ab8 \u0aa8\u0acb\u0a9f \u0ab8\u0abe\u0a82\u0aad\u0ab3\u0acb"]
   });
   (function () {
     var row294 = $("vnoteRow294"); if (!row294 || !row294.parentNode) return;
     var VNKEY380 = "vp-vnotes.v1";
-    function readAll380() { try { var m = JSON.parse(localStorage.getItem(VNKEY380) || "null"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
+    var damaged380 = "";
+    function readAll380() {
+      try { var m = JSON.parse(localStorage.getItem(VNKEY380) || "null"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; }
+      catch (e) { if (!damaged380) damaged380 = vpDamagedStore10064(VNKEY380, "Voice notes"); return {}; }
+    }
     var card = document.createElement("details"); card.className = "note-find"; card.id = "vnoteLibCard380"; card.style.marginTop = "10px";
     card.innerHTML = "<summary id='vnoteLibSum380'></summary><div id='vnoteLibList380'></div><p class='hint' id='vnoteLibHint380'></p>";
     row294.parentNode.insertBefore(card, row294.nextSibling);
@@ -59246,7 +59266,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var box = $("vnoteLibList380"); box.textContent = "";
       var all = readAll380();
       var ids = Object.keys(all).filter(function (id) { return all[id] && typeof all[id].d === "string" && all[id].d; });
-      if (!ids.length) { var p = document.createElement("p"); p.className = "hint"; p.textContent = T("No voice notes yet. Record one while a video plays."); box.appendChild(p); return; }
+      if (!ids.length) { var p = document.createElement("p"); p.className = "hint"; p.textContent = damaged380 || T("No voice notes yet. Record one while a video plays."); box.appendChild(p); return; }
       ids.sort(function (a, b) { return (all[b].t || 0) - (all[a].t || 0); });
       var capLine380 = vpCapLine10057(40, ids.length, "Showing {n} of {m} videos with a voice note.");
       if (capLine380) { var capP = document.createElement("p"); capP.className = "hint"; capP.textContent = capLine380; box.appendChild(capP); }
@@ -59301,7 +59321,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (function () {
     var findBox = $("noteFindBox"); if (!findBox || !findBox.parentNode) return;
     var NKEY381 = "vp-notes.v1";
-    function readAll381() { try { var m = JSON.parse(localStorage.getItem(NKEY381) || "null"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
+    var damaged381 = "";
+    function readAll381() {
+      try { var m = JSON.parse(localStorage.getItem(NKEY381) || "null"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; }
+      catch (e) { if (!damaged381) damaged381 = vpDamagedStore10064(NKEY381, "Notes"); return {}; }
+    }
     var card = document.createElement("details"); card.className = "note-find"; card.id = "noteLibCard381"; card.style.marginTop = "10px";
     card.innerHTML = "<summary id='noteLibSum381'></summary><div id='noteLibList381'></div><p class='hint' id='noteLibHint381'></p>";
     findBox.parentNode.insertBefore(card, findBox.nextSibling);
@@ -59311,7 +59335,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var box = $("noteLibList381"); box.textContent = "";
       var all = readAll381();
       var ids = Object.keys(all).filter(function (id) { return typeof all[id] === "string" && all[id].trim(); });
-      if (!ids.length) { var p = document.createElement("p"); p.className = "hint"; p.textContent = T("No notes yet. Write one while a video plays."); box.appendChild(p); return; }
+      if (!ids.length) { var p = document.createElement("p"); p.className = "hint"; p.textContent = damaged381 || T("No notes yet. Write one while a video plays."); box.appendChild(p); return; }
       var capLine381 = vpCapLine10057(40, ids.length, "Showing {n} of {m} videos with a note.");
       if (capLine381) { var capP = document.createElement("p"); capP.className = "hint"; capP.textContent = capLine381; box.appendChild(capP); }
       ids.slice(0, 40).forEach(function (id) {
@@ -59358,7 +59382,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   (function () {
     var row298 = $("vphotoRow298"); if (!row298 || !row298.parentNode) return;
     var PKEY381 = "vp-vphotos.v1";
-    function readAll381p() { try { var m = JSON.parse(localStorage.getItem(PKEY381) || "null"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
+    var damaged381p = "";
+    function readAll381p() {
+      try { var m = JSON.parse(localStorage.getItem(PKEY381) || "null"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; }
+      catch (e) { if (!damaged381p) damaged381p = vpDamagedStore10064(PKEY381, "Photo notes"); return {}; }
+    }
     var card = document.createElement("details"); card.className = "note-find"; card.id = "vphotoLibCard381"; card.style.marginTop = "10px";
     card.innerHTML = "<summary id='vphotoLibSum381'></summary><div id='vphotoLibList381'></div><p class='hint' id='vphotoLibHint381'></p>";
     row298.parentNode.insertBefore(card, row298.nextSibling);
@@ -59368,7 +59396,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var box = $("vphotoLibList381"); box.textContent = "";
       var all = readAll381p();
       var ids = Object.keys(all).filter(function (id) { return all[id] && typeof all[id].d === "string" && all[id].d; });
-      if (!ids.length) { var p = document.createElement("p"); p.className = "hint"; p.textContent = T("No photo notes yet. Add one from the Notes card while a video plays."); box.appendChild(p); return; }
+      if (!ids.length) { var p = document.createElement("p"); p.className = "hint"; p.textContent = damaged381p || T("No photo notes yet. Add one from the Notes card while a video plays."); box.appendChild(p); return; }
       ids.sort(function (a, b) { return (all[b].t || 0) - (all[a].t || 0); });
       var capLine381p = vpCapLine10057(40, ids.length, "Showing {n} of {m} videos with a photo note.");
       if (capLine381p) { var capP = document.createElement("p"); capP.className = "hint"; capP.textContent = capLine381p; box.appendChild(capP); }
