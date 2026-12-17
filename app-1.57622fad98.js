@@ -63236,18 +63236,23 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
         var row = document.createElement("div"); row.className = "ol470-row";
         var t = document.createElement("span"); t.className = "ol470-t"; t.textContent = titleFor(item.id) || item.id; t.title = t.textContent;
         var play = document.createElement("button"); play.className = "chip"; play.type = "button"; play.textContent = T("Play");
+        /* Round 10126: this row's chips said "Play", "Queue" and "Remove" with nothing about the link they act on, so a screen
+           reader read the same three words down a list of saved links - round 10125's gap on the Recommended shelf, one card
+           over. Each chip names its link now, in the app's convention: visible word, " - ", then the thing. */
+        play.setAttribute("aria-label", T("Play") + " - " + (t.textContent || item.id));
         play.addEventListener("click", function () {
           if (navigator.onLine === false) { toast(T("You're offline. Playing videos needs internet - everything works again when you're back online.")); return; }
           offRemove(item.id); paintOff470();
           linkInput.value = "https://youtu.be/" + item.id; loadVideo(null, null, undefined, true);
         });
         var q = document.createElement("button"); q.className = "chip"; q.type = "button"; q.textContent = T("Queue");
+        q.setAttribute("aria-label", T("Queue") + " - " + (t.textContent || item.id));
         q.addEventListener("click", function () {
           offRemove(item.id); paintOff470();
           var added = queueAdd("https://youtu.be/" + item.id);
           if (!(added && queueAddLastOk7455 === false)) toast(added ? T("Added to the queue.") : T("Already in the queue - nothing new was added."));
         });
-        var x = document.createElement("button"); x.className = "chip"; x.type = "button"; x.textContent = "\u2715"; x.setAttribute("aria-label", T("Remove"));
+        var x = document.createElement("button"); x.className = "chip"; x.type = "button"; x.textContent = "\u2715"; x.setAttribute("aria-label", T("Remove") + " - " + (t.textContent || item.id));
         x.addEventListener("click", function () { offRemove(item.id); paintOff470(); });
         row.appendChild(t); row.appendChild(play); row.appendChild(q); row.appendChild(x);
         card470.appendChild(row);
