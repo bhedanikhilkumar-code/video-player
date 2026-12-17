@@ -1135,6 +1135,25 @@ the take-back removed from the helper, the same assertion fails the same way.
 
 Two sites in this menu still hold the same shape and are not in this round: Keep first and By length, whose Undos use the
 same callback but whose entry points need their own drivers (a count and a length choice). They are the next round.
+## Round 10150 - Keep first and By length: the last two Undos in the menu, and the menu closes
+
+Round 10148 gave five Undos on this menu the repair and left two, because their entry points needed their own drivers:
+Keep first asks for a count in the app's own ask box, and By length sorts on lengths learned from what has played here.
+Both wrote the same unread callback. Now both call `plUndoItems10148(pl, snap)` and there is no site left in this menu
+that writes the list back without reading the write.
+
+The test drives each through its own menu item and asserts each under its own name: with room the action changes the
+store and its Undo puts it back exactly; with the store refusing, the action still lands, the Undo leaves the store where
+the action left it, the refusal is named, and the box shows the rows in the order the store holds. Each site starts from
+a fresh three-video playlist, because Keep first's refused phase leaves two rows and By length then has no order to
+change - a carried-over state that made the second site look like it had not run.
+
+Red first for Keep first: on main's code the box read three rows over a store holding two. By length's own red is its
+mutation, run on its own: with the take-back removed from the helper, the box read the pre-sort order over the sorted
+store. Both mutation runs are in the round's report.
+
+With this the Undo sweep of the playlist card closes: two rounds (10145, 10147) on the two Removes, one group round
+(10148) on five, and this one on the last two. Nine Undos, one shape, and one place to look for the next one.
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a

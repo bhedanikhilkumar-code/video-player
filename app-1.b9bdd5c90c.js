@@ -17956,7 +17956,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         var snap = pl.items.slice(), gone = snap.length - keepN;
         pl.items = snap.slice(0, keepN);
         var okPl57465 = savePlaylists(); renderPlaylists();
-        if (okPl57465 !== false) { plSay(T("Kept the first videos:") + " " + keepN + ", " + gone + " " + T("removed") + " (\"" + pl.name + "\")."); toastUndo(T("Kept the first videos:") + " " + keepN + " (" + pl.name + ")", function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored")); }
+        if (okPl57465 !== false) { plSay(T("Kept the first videos:") + " " + keepN + ", " + gone + " " + T("removed") + " (\"" + pl.name + "\")."); toastUndo(T("Kept the first videos:") + " " + keepN + " (" + pl.name + ")", function () { plUndoItems10148(pl, snap); }, T("Playlist restored")); }
       });
       btn(T("By length"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
@@ -17989,7 +17989,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         var said = T(dir === 1 ? "Playlist sorted, shortest first:" : "Playlist sorted, longest first:") + " \"" + pl.name + "\".";
         if (unknown.length) said += " " + (unknown.length === 1 ? T("1 video with unknown length stayed at the end") : unknown.length + " " + T("videos with unknown length stayed at the end"));
         if (okPl9825c !== false) plSay(said);
-        if (okPl9825c !== false) toastUndo(T(dir === 1 ? "Playlist sorted, shortest first:" : "Playlist sorted, longest first:") + " " + pl.name, function () { pl.items = snap; savePlaylists(); renderPlaylists(); }, T("Playlist restored"));
+        if (okPl9825c !== false) toastUndo(T(dir === 1 ? "Playlist sorted, shortest first:" : "Playlist sorted, longest first:") + " " + pl.name, function () { plUndoItems10148(pl, snap); }, T("Playlist restored"));
       });
       btn(T("Sort A-Z"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
