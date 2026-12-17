@@ -2408,8 +2408,14 @@
       // the write's own result. Before this, "Queue restored", "Favourites restored" and the rest were printed whether
       // or not the restore reached the device - the list showed the restore and the next open showed it undone.
       libWriteRefused8851 = false;
-      try { undoFn(); } catch (e) {}
-      if (doneMsg && !libWriteRefused8851) toast(doneMsg);
+      // Round 11213 (worker 19): this catch swallowed the undo's own failure and the line below still printed its done
+      // message, so "Queue restored" - and every sibling sentence - could be said over a restore that threw and never
+      // happened. That is the rule round 8851 built for a refused write, one case out: a throw withholds the sentence.
+      // The app says nothing rather than something false; a path that wants to explain a failure sets the 8851 flag or
+      // speaks for itself, as the queue's cap refusal does.
+      var threw11213 = false;
+      try { undoFn(); } catch (e) { threw11213 = true; }
+      if (doneMsg && !libWriteRefused8851 && !threw11213) toast(doneMsg);
     });
     toastEl._undo = b;
     toastEl.appendChild(b);
