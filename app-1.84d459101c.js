@@ -62631,13 +62631,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     });}
     async function save(f){
       if(!f||!f.size||f.size>100*1048576||!(/^(audio|video)\//.test(f.type)||/\.(mp4|webm|mkv|mov|m4v|mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i.test(f.name)))return 'failed';
+      // Round 11243: the cap counts usable copies. An entry whose bytes the browser cleaned up is a row with a health
+      // line, not a copy, so it neither fills the shelf nor claims room in it.
+      var ok10510=[];try{ok10510=(await all()).filter(function(x){return x.usable437;});}catch(e10510){ok10510=[];}
+      var by10510=ok10510.reduce(function(n,x){return n+x.size;},0);
+      if(ok10510.length>=20||by10510+f.size>250*1048576)return 'failed';
       var d=await db();return new Promise(function(resolve,reject){
         var tx=d.transaction(['meta','files'],'readwrite'),m=tx.objectStore('meta'),r=m.getAll(),result='failed',id=JSON.stringify([f.name,f.size,f.lastModified]);
         r.onsuccess=function(){try{var old=r.result||[],existing=old.find(function(x){return x.id===id;});if(existing){
           // Metadata alone is not proof of a usable copy. Browser eviction or an
           // interrupted store migration can leave an entry without its bytes.
           var stored=tx.objectStore('files').get(id);stored.onsuccess=function(){try{if(stored.result instanceof Blob&&stored.result.size===f.size&&existing.size===f.size){result='same';return;}m.put({id:id,name:f.name,size:f.size,type:f.type,modified:f.lastModified,added:existing.added||Date.now()});tx.objectStore('files').put(f,id);result='saved';}catch(e){tx.abort();}};return;
-        }if(old.length>=20||old.reduce(function(n,x){return n+x.size;},0)+f.size>250*1048576)return;
+        }/* Round 11243: the cap is decided above, on usable copies. */
           m.put({id:id,name:f.name,size:f.size,type:f.type,modified:f.lastModified,added:Date.now()});tx.objectStore('files').put(f,id);result='saved';}catch(e){tx.abort();}};
         tx.oncomplete=function(){resolve(result);};tx.onerror=tx.onabort=function(){reject(tx.error||Error('write'));};
       });
@@ -62653,7 +62658,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       card.querySelector('summary').textContent=T("Offline file shelf");card.querySelector('.offline-intro432').textContent=T("Only files you choose from this device are copied here. Nothing is uploaded and no YouTube video is downloaded. Up to 20 files, 100 MB each and 250 MB total.");card.querySelector('.offline-warning432').textContent=T("Keep the originals. Clearing site data or browser cleanup can remove these copies. Video and audio files are not included in JSON backups.");
       paintBundle437();
       pick.textContent=T("Save device files offline");input.setAttribute('aria-label',T("Save device files offline"));pick.disabled=busy||!window.indexedDB;
-      $("offlineCount432").textContent=rows.length?T("Offline files: {n} · {size} of 250 MB").replace('{n}',rows.length).replace('{size}',(typeof window.__vpSize9485==="function")?window.__vpSize9485(rows.reduce(function(n,x){return n+x.size;},0)):((rows.reduce(function(n,x){return n+x.size;},0)/1048576).toFixed(1)+" MB")):T("No offline files yet. Choose files you own from this device.");
+      $("offlineCount432").textContent=rows.length?(function(){var ok10510=rows.filter(function(x){return x.usable437;}),by10510=ok10510.reduce(function(n,x){return n+x.size;},0);return T("Offline files: {n} · {size} of 250 MB").replace('{n}',ok10510.length).replace('{size}',(typeof window.__vpSize9485==="function")?window.__vpSize9485(by10510):((by10510/1048576).toFixed(1)+" MB"));})():T("No offline files yet. Choose files you own from this device.");
       // Round 8129 (w2): removing copies was one at a time, each behind its own confirm, so a shelf at
       // its own limit of 20 files took twenty confirms to empty. One button, one confirm, and the
       // confirm says how many and how much - "Are you sure?" tells a person nothing to be sure about.
