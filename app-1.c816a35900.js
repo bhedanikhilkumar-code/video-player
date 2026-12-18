@@ -15163,8 +15163,10 @@ var repl124144 = vpAddedSincePEND(snap415);
     var last = null, curIds = null;
     Array.prototype.slice.call(histList.children).forEach(function (li) {
       var id = li.getAttribute && li.getAttribute("data-vid"); if (!id) return;
-      var hi = findIn(lib.hist, id); if (hi < 0) return;
-      var lab = histDayLabel(lib.hist[hi].ts);
+      /* Round 12568 (w15): the day headings walk every row of the history list and asked findIn over the history for each -
+         200 rows times a 200-row scan on every paint, 120,000 rows read at boot. The map answers the same question. */
+      var hrow12568 = histRowById11368()[id]; if (!hrow12568) return;
+      var lab = histDayLabel(hrow12568.ts);
       if (lab === last) { if (curIds && curIds.indexOf(id) < 0) curIds.push(id); return; }
       last = lab;
       var h = document.createElement("li"); h.className = "hist-day"; h.setAttribute("role", "presentation");
@@ -66618,7 +66620,9 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       if (!(typeof d === "number" && d > 0)) { var hi = findIn(lib.hist, id); if (hi >= 0 && typeof lib.hist[hi].dur === "number") d = lib.hist[hi].dur; }
       return typeof d === "number" && d > 0 ? d : 0;
     }
-    function watched478(id) { var hi = findIn(lib.hist, id); return hi >= 0 && lib.hist[hi].done === true; }
+    /* Round 12568 (w15): the watched test walked the history for every row it was asked about - 450 calls over a 200-row
+       history at boot, 90,000 rows. The map 11368 keeps answers it with the same first-row-wins rule. */
+    function watched478(id) { var hw12568 = histRowById11368()[id]; return !!hw12568 && hw12568.done === true; }
     function pool478() {
       var s = sl478(), seen = {}, out = [];
       function take(items, snoozeCheck) {
