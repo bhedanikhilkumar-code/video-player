@@ -820,3 +820,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11358 | w15 | 2026-12-18 | Round 11358 (w15): the watch later and history painters are their own functions |
 | 11359 | w15 | 2026-12-18 | Round 11359 (w15): the search's fold flips paint the list they flipped |
 | 11794 | w19 | 2026-12-18 | Round 11794 (w19): the pick bar Remove undo keeps the row another tab queued |
+| 11798 | w16 | 2026-12-18 | Round 11798: the More menu answers the arrow keys its role promises |
