@@ -1,3 +1,40 @@
+// Round 12465 (w16): 12454 made every control name the panel it opens. A named control pointing at a panel that carries
+// no name of its own is still half the job - the person is told which thing opened, and the thing arrives anonymous. Each
+// panel named by a control takes a group role named by that control; where the control is a section toggle with no id of
+// its own, the name comes from the section's own heading. A group, not a region: twenty-six more regions would turn the
+// landmark list into noise.
+(function () {
+  function nameOf(btn) {
+    if (btn.id) return btn.id;
+    var sec = btn.closest ? btn.closest("section") : null;
+    if (!sec) return null;
+    var lab = (sec.getAttribute("aria-labelledby") || "").trim();
+    if (lab) return lab.split(/\s+/)[0];
+    var h = sec.querySelector("h2[id],h3[id],strong[id]");
+    return h ? h.id : null;
+  }
+  function pairTarget(btn) {
+    var ids = (btn.getAttribute("aria-controls") || "").trim();
+    if (!ids) return;
+    var src = nameOf(btn);
+    if (!src || !document.getElementById(src)) return;
+    ids.split(/\s+/).forEach(function (id) {
+      var p = document.getElementById(id);
+      if (!p) return;
+      if (p.getAttribute("aria-label") || p.getAttribute("aria-labelledby")) return;
+      p.setAttribute("role", "group");
+      p.setAttribute("aria-labelledby", src);
+    });
+  }
+  function all() { Array.prototype.forEach.call(document.querySelectorAll("[aria-controls]"), pairTarget); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", all); else all();
+  window.addEventListener("load", all);
+  try {
+    new MutationObserver(function (l) { l.forEach(function (m) { if (m.target && m.target.nodeType === 1) pairTarget(m.target); }); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ["aria-expanded", "aria-controls"], subtree: true });
+  } catch (e) {}
+  window.__vpName12465 = all;
+})();
 // Round 12454 (w16): a control that carries aria-expanded promises two things - there is a thing, and it is open or
 // closed. On its own it says only that something changed, so a screen-reader user is told "expanded" and has nothing to go
 // to. Each pair below is a button and the panel its own handler already toggles; the panel takes a region role named by
