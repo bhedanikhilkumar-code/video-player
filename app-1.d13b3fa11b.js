@@ -3936,9 +3936,10 @@ var repl124141 = vpAddedSincePEND(snapA475);
     // known" and hid its "ends ~" clock (seen live) - while the Watch-later total
     // (round 232), the picked-videos total and the row "starts ~" tags (queueRowDur)
     // all fall back to the history row's learned length. Same fallback here.
+    var histDurQ11365 = histDurById11365();
     lib.queue.forEach(function (x) {
       var d = infoCache[x.id] && infoCache[x.id].dur;
-      if (!(typeof d === "number" && d > 0)) { var hiQ = findIn(lib.hist, x.id); if (hiQ >= 0 && typeof lib.hist[hiQ].dur === "number" && lib.hist[hiQ].dur > 0) d = lib.hist[hiQ].dur; }
+      if (!(typeof d === "number" && d > 0)) { var hiQ = histDurQ11365[x.id]; if (typeof hiQ === "number" && hiQ > 0) d = hiQ; }
       if (typeof d === "number" && d > 0) { known++; secs += d; }
     });
     // Round 209 fix: the total and the "ends ~" clock counted the video that is
@@ -34455,6 +34456,16 @@ var repl1241412 = vpAddedSincePEND(snap415);
   Object.assign(TR_MSG, {
     "Favourites total time": ["पसंदीदा कुल समय", "મનપસંદ કુલ સમય"]
   });
+  /* Round 11365 (w15): the two total-time lines asked Recently watched where each of their rows was, one row at a time.
+     At 10,000 favourites that is 10,000 findIndex scans of a 200-row history - two million comparisons and one closure per
+     row - and the boot profile put 241 ms in this function and 252 ms in the garbage collector it feeds. The map is built
+     from the same history array, at the same moment, and keeps the first row for an id exactly as findIndex did, so the
+     rows counted and the lengths summed do not change - only how each row is found. */
+  function histDurById11365() {
+    var map = {};
+    for (var i = 0; i < lib.hist.length; i++) { var h = lib.hist[i]; if (h && h.id && !(h.id in map)) map[h.id] = h.dur; }
+    return map;
+  }
   function updateFavTime() {
     var el = $("favTime"); if (!el) return;
     if (!lib.favs.length) { el.textContent = ""; return; }
@@ -34463,7 +34474,8 @@ var repl1241412 = vpAddedSincePEND(snap415);
     // Hide shorts (or a length filter) left clips counted in the line that the card was hiding. It follows the card
     // now, the same way Watch later's total leaves out the rows its own filters hide.
     var fvT7375 = favView();
-    fvT7375.forEach(function (x) { var hi3 = lib.hist.findIndex(function (h) { return h && h.id === x.id; }); var d = (infoCache[x.id] && infoCache[x.id].dur) || (hi3 >= 0 && lib.hist[hi3].dur) || 0; if (typeof d === "number" && d > 0) { known++; secs += d; } });
+    var histDur11365 = histDurById11365();
+    fvT7375.forEach(function (x) { var d = (infoCache[x.id] && infoCache[x.id].dur) || histDur11365[x.id] || 0; if (typeof d === "number" && d > 0) { known++; secs += d; } });
     if (!known) { el.textContent = ""; return; }
     var t = Math.round(secs), h = Math.floor(t / 3600), m = h ? Math.round((t % 3600) / 60) : Math.max(1, Math.round(t / 60));
     // Round 213 fix: 59.6+ minutes used to round to a printed "1 hr 60 min".
