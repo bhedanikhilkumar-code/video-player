@@ -18875,7 +18875,22 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
           window.addEventListener("resize", close);
         });
         menu.addEventListener("click", function (e) {
-          if (e.target && e.target.closest && e.target.closest(".chip")) close();
+          if (!(e.target && e.target.closest && e.target.closest(".chip"))) return;
+          var wasOpen = open;
+          close();
+          // Round 11619 (w16): a pick re-renders the row and with it this menu, so the item the person activated is
+          // gone and the focus fell to the page body while the menu closed in front of them. Escape already gives the
+          // focus back to the chip that opened the menu; a pick does the same, and when the row was rebuilt the chip
+          // that replaces this one takes it, found by the label this menu was built with.
+          if (!wasOpen) return;
+          setTimeout(function () {
+            if (document.activeElement && document.activeElement !== document.body) return;
+            var back = moreBtn.isConnected ? moreBtn
+              : Array.prototype.slice.call(document.querySelectorAll("button.pl-more-btn")).filter(function (b) {
+                  return b.getAttribute("aria-label") === moreBtn.getAttribute("aria-label");
+                })[0];
+            if (back) { try { back.focus(); } catch (err) {} }
+          }, 60);
         });
       })();
       li.appendChild(top); if (typeof pl.note === "string" && pl.note) { var plNoteEl = document.createElement("div"); plNoteEl.className = "pl-note"; plNoteEl.textContent = pl.note; li.appendChild(plNoteEl); } li.appendChild(acts); plList.appendChild(li);
