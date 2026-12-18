@@ -2640,6 +2640,51 @@ def taken_round_number(root, number, git=None):
     return None
 
 
+PLACEHOLDER_HITS = (
+    (re.compile(r'\$N\b'), '$N'),
+    (re.compile(r'\$\{N\}'), '${N}'),
+    (re.compile(r'\$\{[A-Za-z_][A-Za-z0-9_]*\}'), '${...}'),
+    (re.compile(r'\bROUNDNUM\b'), 'ROUNDNUM'),
+    (re.compile(r'\bPLACEHOLDER\b'), 'PLACEHOLDER'),
+    (re.compile(r'\bN{3,}\b'), 'NNNN'),
+    (re.compile(r'\bX{3,}\b'), 'XXXX'),
+    (re.compile(r'<NUM'), '<NUM'),
+    (re.compile(r'\bTODO\b'), 'TODO'),
+    (re.compile(r'\bTBD\b'), 'TBD'),
+)
+# TODO and TBD are ordinary words in a paragraph about work, so they are only refused where nothing else can explain them:
+# the subject.
+SUBJECT_ONLY_HITS = ('TODO', 'TBD')
+
+
+def check_placeholders_in_words(paths):
+    """Refuse a landing whose subject or body still carries a placeholder.
+
+    Round 12588 (lane 13), from w8's scan of every non-merge subject on main and main's request: two commits of this lane
+    reached main with the literal "$N" where the round number belonged, and a prepared file can be fixed before the commit
+    while a subject cannot - the merge keeps it for good and history is never rewritten. So the placeholder check the file
+    scan does at prep time runs here on the words, and it refuses rather than warns.
+    """
+    for path in paths:
+        if not path:
+            continue
+        try:
+            text = open(path, encoding='utf8').read()
+        except OSError:
+            continue
+        lines = text.split('\n')
+        chunks = (('subject', lines[0] if lines else ''), ('body', '\n'.join(lines[1:])))
+        for where, chunk in chunks:
+            for pattern, shown in PLACEHOLDER_HITS:
+                if where == 'body' and shown in SUBJECT_ONLY_HITS:
+                    continue
+                found = pattern.search(chunk)
+                if found:
+                    stop(2, 'the %s of %s still carries the placeholder %r (%r). The round number is written into the words '
+                            'before the landing, never left to a variable: a commit subject is permanent once the merge is on '
+                            'main, and no later round can repair it.' % (where, path, shown, found.group(0)))
+
+
 def check_round_number(root, message_text, allow=None, git=None, title_text=''):
     """Refuse a landing whose round number is already on origin/main. Returns (number, taken).
 
@@ -4109,6 +4154,10 @@ def main():
     # worth running; the base-hash declaration follows only the files this landing writes, because those are the only ones a stale
     # copy could land through.
     touched = sorted(set(args.files + args.delete + [c for c in changed if not c.endswith('/')]))
+    # Round 12588 (lane 13): the subject and the body are refused when they still carry a placeholder, before anything is
+    # committed and in --check-only too, because a subject cannot be fixed after the merge.
+    check_placeholders_in_words(([r['message_file'] for r in args.rounds] if args.rounds else [args.message_file])
+                                + [args.title_file, args.body_file])
     preflight(root, args.base, args.patch, landing_files(args.files, args.delete), args.markers, committing=not args.gate_only)
     if args.check_only:
         print('land: check-only - preflight passed, nothing committed')
