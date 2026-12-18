@@ -3191,6 +3191,18 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
      live - exactly what findIn read - and only an add, a remove or a reorder can make the map stale, which the length and
      the two ends catch. It keeps the first row for an id, as findIn did. */
   var histMap11368 = null;
+  var favMap12510 = null;
+  /* Round 12510 (w15): the favourites list is the big one, and queueRowDur walked it once per row it was asked about - 10,000
+     rows times a 10,000-row scan when the favourites list is painted sorted. The map is keyed by the same shape signature as
+     the history map beside it, so a changed list rebuilds it and an unchanged one reuses it. */
+  function favRowById12510() {
+    var sig = lib.favs.length + "|" + (lib.favs[0] && lib.favs[0].id) + "|" + (lib.favs[lib.favs.length - 1] && lib.favs[lib.favs.length - 1].id);
+    if (favMap12510 && favMap12510.sig === sig) return favMap12510.map;
+    var map = {};
+    for (var i = 0; i < lib.favs.length; i++) { var f = lib.favs[i]; if (f && f.id && !(f.id in map)) map[f.id] = f; }
+    favMap12510 = { sig: sig, map: map };
+    return map;
+  }
   function histRowById11368() {
     var sig = lib.hist.length + "|" + (lib.hist[0] && lib.hist[0].id) + "|" + (lib.hist[lib.hist.length - 1] && lib.hist[lib.hist.length - 1].id);
     if (histMap11368 && histMap11368.sig === sig) return histMap11368.map;
@@ -14918,8 +14930,8 @@ var repl124144 = vpAddedSincePEND(snap415);
   function queueRowDur(id) {
     var d = infoCache[id] && infoCache[id].dur;
     if (typeof d === "number" && d > 0) return d;
-    var hi = findIn(lib.hist, id);
-    if (hi >= 0 && typeof lib.hist[hi].dur === "number" && lib.hist[hi].dur > 0) return lib.hist[hi].dur;
+    var hrow12510 = histRowById11368()[id];
+    if (hrow12510 && typeof hrow12510.dur === "number" && hrow12510.dur > 0) return hrow12510.dur;
     // Round 5563 fix: the lookup stopped at the learned cache and the history row, so a video
     // whose length only its own list row carries counted as unknown. That made is:short and
     // is:long miss a row the length filters already knew, and the queue's "starts ~" line skip
@@ -14928,8 +14940,8 @@ var repl124144 = vpAddedSincePEND(snap415);
     for (var ci = 0; ci < cands.length; ci++) {
       var arr = cands[ci];
       if (!Array.isArray(arr)) continue;
-      var ri = findIn(arr, id);
-      if (ri >= 0 && arr[ri] && typeof arr[ri].dur === "number" && arr[ri].dur > 0) return arr[ri].dur;
+      var row12510 = (arr === lib.favs) ? favRowById12510()[id] : (function () { var ri = findIn(arr, id); return ri >= 0 ? arr[ri] : null; })();
+      if (row12510 && typeof row12510.dur === "number" && row12510.dur > 0) return row12510.dur;
     }
     return 0;
   }
