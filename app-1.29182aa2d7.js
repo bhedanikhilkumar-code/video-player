@@ -50483,7 +50483,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     var privHint = $("privHint"); if (!privHint || !privHint.parentNode) return;
     var KEY = "vp-lock288.v1";
     function readLock() { try { var m = JSON.parse(localStorage.getItem(KEY) || "null"); return (m && typeof m.s === "string" && typeof m.h === "string") ? m : null; } catch (e) { return null; } }
-    function writeLock(m) { try { if (m) localStorage.setItem(KEY, JSON.stringify(m)); else localStorage.removeItem(KEY); return true; } catch (e) { window.toastFail9064(T("Could not update app lock. Device storage is unavailable.")); return false; } }
+    function writeLock(m) { try { if (m) localStorage.setItem(KEY, JSON.stringify(m)); else localStorage.removeItem(KEY); return true; } catch (e) { window.toastFail9064(T("Could not update app lock - the browser would not save it. Allow storage for this site or free some space, then try again.")); return false; } }
     function hash(salt, pin) {
       var str = salt + ":" + pin, h = 0x811c9dc5;
       for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = (h * 0x01000193) >>> 0; }
@@ -50620,7 +50620,10 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       + "html.calm-motion .vp-lock-no .vp-lock-card,html.low-fx .vp-lock-no .vp-lock-card{animation:none}";
     document.head.appendChild(stl);
     Object.assign(TR_MSG, {
-      "Could not update app lock. Device storage is unavailable.": ["ऐप लॉक नहीं बदल सके. डिवाइस स्टोरेज उपलब्ध नहीं है.", "એપ લૉક બદલી શક્યા નહીં. ડિવાઇસ સ્ટોરેજ ઉપલબ્ધ નથી."],
+    // Round 12405: a refused write of the app lock said "Could not update app lock. Device storage is unavailable." and
+    // stopped - true, and a dead end. Nothing said the two things that let the write through: permission for this site
+    // to store, or space. The row names them, then the retry.
+    "Could not update app lock - the browser would not save it. Allow storage for this site or free some space, then try again.": ["\u0910\u092a \u0932\u0949\u0915 \u0928\u0939\u0940\u0902 \u092c\u0926\u0932 \u0938\u0915\u0947 - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0928\u0947 \u0907\u0938\u0947 \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0915\u093f\u092f\u093e. \u0907\u0938 \u0938\u093e\u0907\u091f \u0915\u0947 \u0932\u093f\u090f \u0938\u094d\u091f\u094b\u0930\u0947\u091c \u0915\u0940 \u0905\u0928\u0941\u092e\u0924\u093f \u0926\u0947\u0902 \u092f\u093e \u0915\u0941\u091b \u091c\u0917\u0939 \u0916\u093e\u0932\u0940 \u0915\u0930\u0947\u0902, \u092b\u093f\u0930 \u0915\u094b\u0936\u093f\u0936 \u0915\u0930\u0947\u0902.", "\u0a8f\u0aaa \u0ab2\u0acb\u0a95 \u0aac\u0aa6\u0ab2\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0\u0ac7 \u0aa4\u0ac7\u0aa8\u0ac7 \u0ab8\u0abe\u0a9a\u0ab5\u0acd\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82. \u0a86 \u0ab8\u0abe\u0a87\u0a9f \u0aae\u0abe\u0a9f\u0ac7 \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0ac7\u0a9c\u0aa8\u0ac0 \u0aaa\u0ab0\u0ab5\u0abe\u0aa8\u0a97\u0ac0 \u0a86\u0aaa\u0acb \u0a95\u0ac7 \u0aa5\u0acb\u0aa1\u0ac0 \u0a9c\u0a97\u0acd\u0aaf\u0abe \u0a96\u0abe\u0ab2\u0ac0 \u0a95\u0ab0\u0acb, \u0aaa\u0a9b\u0ac0 \u0aab\u0ab0\u0ac0 \u0aaa\u0acd\u0ab0\u0aaf\u0aa4\u0acd\u0aa8 \u0a95\u0ab0\u0acb."],
       "Lock an idle paused session": ["खाली पड़े रुके सेशन को लॉक करें", "નિષ્ક્રિય અટકેલું સેશન લૉક કરો"],
       "Locks after no touch, typing, scrolling or playback. Watching or listening never counts as idle. Checked about every 15 seconds while this page is visible.": ["टच, टाइपिंग, स्क्रॉल या प्लेबैक न होने पर लॉक होता है. वीडियो देखना या सुनना निष्क्रिय नहीं माना जाता. पेज दिखते समय लगभग हर 15 सेकंड में जाँच होती है.", "ટચ, ટાઇપિંગ, સ્ક્રોલ કે પ્લેબેક ન હોય ત્યારે લૉક થાય છે. વીડિયો જોવો કે સાંભળવો નિષ્ક્રિય ગણાતો નથી. પેજ દેખાતું હોય ત્યારે આશરે દર 15 સેકન્ડે તપાસ થાય છે."],
       "After 5 idle minutes": ["5 निष्क्रिय मिनट बाद", "5 નિષ્ક્રિય મિનિટ પછી"],
