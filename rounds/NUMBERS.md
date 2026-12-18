@@ -918,3 +918,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12439 | w4 | 2026-12-18 | Round 12439 (w4): mkpatch declares a deleted file as the whole-file pair the gate reads |
 | 11941 | w2 | 2026-12-18 | Round 11941: three guards that were red on a clean tree, and a lock released twice |
 | 11368 | w15 | 2026-12-18 | Round 11368 (w15): the library looks its rows up in a map instead of scanning for them |
+| 12440 | moments-notes-lyrics | 2026-12-18 | Round 12440: a refused photo-note or voice-note delete keeps the note |

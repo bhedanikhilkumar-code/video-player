@@ -52217,7 +52217,12 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       vnPlayer.onended = function () { stopVnPlayer(); paint294(); };
       vnPlayer.play().then(paint294, function () { stopVnPlayer(); paint294(); });
     });
-    delB.addEventListener("click", function () { if (!curId || !vnotes[curId]) return; stopVnPlayer(); delete vnotes[curId]; vnSave(); toast(T("Voice note deleted.")); paint294(); });
+    delB.addEventListener("click", function () { if (!curId || !vnotes[curId]) return; /* Round 12440: the voice note's delete had the photo note's flaw - measured with vp-vnotes.v1 refusing: "Voice note deleted."
+         over a note the store still held. It reads the answer, puts the note back, and says the app's refusal sentence. */
+      stopVnPlayer();
+      var prev12440v = vnotes[curId]; delete vnotes[curId];
+      if (vnSave() === false) { vnotes[curId] = prev12440v; window.toastFail9064(T("Could not save the voice note - this device is out of storage.")); paint294(); return; }
+      toast(T("Voice note deleted.")); paint294(); });
     setInterval(function () { if (!rec) paint294(); }, 2500);
     (window.__relang = window.__relang || []).push(paint294); paint294();
   })();
@@ -53676,7 +53681,12 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       if (!m || typeof m.d !== "string" || !m.d) return;
       sheetImg.src = m.d; sheetImg.alt = T("Photo note"); sheet.style.display = "flex";
     };
-    delB.addEventListener("click", function () { if (!curId || !vphotos[curId]) return; delete vphotos[curId]; vpSave(); closeSheet(); toast(T("Photo note deleted.")); paint298p(); });
+    delB.addEventListener("click", function () { if (!curId || !vphotos[curId]) return; /* Round 12440: the photo note's delete never read its write - measured with vp-vphotos.v1 refusing: the card said "Photo
+         note deleted.", flipped back to "Add a photo note", and the store still held the photo. 10068 gave the save path this
+         answer; the delete takes it too, puts the note the device holds back, and says the app's refusal sentence. */
+      var prev12440p = vphotos[curId]; delete vphotos[curId];
+      if (vpSave() === false) { vphotos[curId] = prev12440p; window.toastFail9064(T("Could not save the photo note - this device is out of storage.")); paint298p(); return; }
+      closeSheet(); toast(T("Photo note deleted.")); paint298p(); });
     window.__vpPhotoPaint298 = paint298p;
     setInterval(function () { if (curId !== lastPaintId) paint298p(); }, 1500);
     (window.__relang = window.__relang || []).push(paint298p); paint298p();

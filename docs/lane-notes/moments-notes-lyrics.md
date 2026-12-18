@@ -1920,3 +1920,39 @@ the fault was in the probe: it waited for the prompt by testing `offsetParent`, 
 element, so a prompt that was on screen read as missing. The add path is drivable through the fixture - this round's guard drives
 it twice. The rest of that gap stands: the interval reports `playerState: 1` with `currentTime` frozen at the last `seekTo`, so
 the app's clock never advances and a moment saved through the fixture lands at 0:00.
+
+## Round 12440 - a refused delete of a photo note or a voice note keeps the note
+
+The photo note's save path reads its write (10068) and the typed note's delete reads its (9815). The two deletes in the same
+Notes card - the photo note and the voice note - did not.
+
+Measured with `vp-vphotos.v1` and `vp-vnotes.v1` refusing every write, one note seeded in each:
+
+- tapping the photo note's delete said "Photo note deleted.", the button flipped back to "Add a photo note", and the store still
+  held the photo - so a photo that is on the device looked gone, and the next load brought it back under a sentence that said it
+  had been deleted;
+- the voice note's delete said the same thing about a voice note the store still held, and its button flipped back to record.
+
+Both now read the save's answer, put back the note the device holds, say the app's own refusal sentence for that note ("Could not
+save the photo note - this device is out of storage." / "...the voice note..."), and claim nothing.
+
+Red first: on the bundle without this round the guard fails at "the card still offers the photo the device holds", reading a card
+that has flipped back to "Add a photo note".
+
+### What the guard catches
+
+| mutation | wrong behaviour it produces | caught by |
+| --- | --- | --- |
+| drop the photo rollback (`vphotos[curId] = prev12440p`) | the card offers to add a photo note over a photo the device still holds | "the card still offers the photo the device holds" |
+| drop the voice rollback (`vnotes[curId] = prev12440v`) | the card offers to record a voice note over one the device still holds | "the card still offers the voice note the device holds" |
+| drop the answer check (the base behaviour) | both of those, plus "Photo note deleted." / "Voice note deleted." said over a refused write | the same two assertions and the note checks |
+
+The same lane now holds two shapes of the same lie, and the question that tells them apart is whether the lie shows before the
+next step or after it. In the moments card (12303, 12411) the handler returns before it repaints, so the refused write leaves its lie
+in memory and the screen shows it only a step later - there a row-reading guard is decorative, and the guard has to drive another
+write or another tab's save. Here the paint runs after the delete, so a refused write repaints the row from a memory the write never
+reached and the lie is on the screen at once - so the row is exactly what to read. Read the row when the lie shows before the next
+step; drive the next step when it shows after.
+
+Premises, not behaviour: the two store checks prove each write really was refused, and the "offers the note it holds" checks
+before each tap prove the card started from the seeded note.
