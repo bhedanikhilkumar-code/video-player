@@ -1093,3 +1093,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12616 | w11 | 2026-12-19 | A pin: the privacy screen resumes only what it paused |
 | 12651 | w2 | 2026-12-19 | Round 12651: a playlist with absolute segment urls still builds its subtitle file |
 | 12652 | w4 | 2026-12-19 | Round 12652: drop the probe rows the ledger never meant to keep, and write the allocator rule down |
+| 12656 | w21 | 2026-12-19 | Round 12656 (w21): a stack numbers each round by its own title, and its pull request title fits the limit Two ways the s |

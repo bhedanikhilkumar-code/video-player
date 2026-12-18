@@ -2658,6 +2658,50 @@ def stale_base_sentence(base, upstream, behind):
             'check is the contended case the lock handles.' % (base[:8], upstream[:8], behind or '?'))
 
 
+PR_TITLE_LIMIT = 256
+
+
+def round_title_pairs(rounds, message_file, title_file):
+    """The (message file, title file) pair each commit of a landing is numbered by, one per round.
+
+    Round NUMBER (w21), from the first two-round stack that ever landed: the per-round number check looped over every
+    round's message file but passed ONE title for all of them - args.title_file, which the --round handling sets to the
+    first round's title. Round A was compared against its own title and passed; round B was compared against round A's and
+    refused with "the title says round X and the message file opens with round Y". A stack whose rounds carry different
+    numbers is every stack, so the feature had never landed one. Pairing is a function so the guard can hold it still.
+    """
+    return ([(r['message_file'], r.get('title_file') or title_file) for r in rounds]
+            or [(message_file, title_file)])
+
+
+def fit_pr_title(text, limit=PR_TITLE_LIMIT):
+    """A pull request title GitHub will accept: the subject, cut at a word boundary when it will not fit.
+
+    Round NUMBER (w21), from the same landing: the title was the whole title file, and a lane's title file is usually a copy
+    of its message - subject and body - so a stack's title ran past GitHub's 256-character limit and every create answered
+    422 "title is too long". The commits were pushed and there was no pull request to merge them, which is the worst shape a
+    landing can fail in: work on a branch nobody is watching, and a lane that has to notice. A title that names the round and
+    fits beats a landing with no PR at all.
+    """
+    first = (text or '').strip().split('\n')[0].strip()
+    if len(first) <= limit:
+        return first
+    cut = first[:limit - 3]
+    space = cut.rfind(' ')
+    if space > limit // 2:
+        cut = cut[:space]
+    return cut.rstrip(' -/') + '...'
+
+
+def pr_title_for(title_text, rounds=None):
+    """The title of a landing's pull request: every round's subject for a stack, one subject otherwise, built to fit."""
+    if rounds:
+        joined = ' / '.join(s for s in (fit_pr_title(open(r['title_file'], encoding='utf8').read()) for r in rounds) if s)
+        if joined:
+            return fit_pr_title(joined)
+    return fit_pr_title(title_text)
+
+
 def round_number(text):
     """The round number in a landing's message subject, or None. The convention is "Round 8610: ..." on the first line.
 
@@ -4651,7 +4695,7 @@ def main():
                     'landed and no pull request was opened: %s. The commit is on branch %s as %s; a note or a test that '
                     'says it landed while it did not is the failure this check exists for.'
                     % (len(missing), len(args.files), ', '.join(missing), args.branch, new_sha[:8]))
-        pr_title = open(args.title_file, encoding='utf8').read().strip()
+        pr_title = pr_title_for(open(args.title_file, encoding='utf8').read(), args.rounds)
         pr_body = open(args.body_file, encoding='utf8').read()
         pull = None
         pr_error = None
@@ -4698,9 +4742,11 @@ def main():
 
     # Round 8610: the number is checked here, inside the lock and immediately before the push, because a number that was free at
     # prep time can be taken by the time the lock is ours - which is how w5 lost 10006 and how w10 landed on top of another lane.
-    for _msg_file in ([r['message_file'] for r in args.rounds] or [args.message_file]):
+    # Round NUMBER (w21): each round of a stack is numbered by its OWN title - see round_title_pairs for why this loop
+    # used to refuse every stack whose rounds carry different numbers, which is every stack.
+    for _msg_file, _title_file in round_title_pairs(args.rounds, args.message_file, args.title_file):
         check_round_number(root, open(_msg_file, encoding='utf8').read(), allow=args.allow_taken_round,
-                           title_text=open(args.title_file, encoding='utf8').read())
+                           title_text=open(_title_file, encoding='utf8').read())
     # Round 11215: the row this landing wrote has to travel with the landing, in both paths.
     args.files = carry_ledger_row(root, args.base, args.files)
     if _number and merge_ledger_with_tip(root, _number, _lane, _title,
