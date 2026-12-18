@@ -15,7 +15,7 @@ const ROUND_TRIP = {
   'vp-stillwatch.v1': '3', 'vp-rewback.v1': '10', 'vp-cvd.v1': 'pro-1', 'vp-sublook.v1': 'w-glass',
 };
 // A value each raw store's own validator accepts. Tried in order; the first one that passes is used.
-const SAMPLES = ['0', '1', '2', '3', '5', '7', '10', '30', '60', '90', '128', '192', '320',
+const SAMPLES = ['["dQw4w9WgXcQ"]', '0', '1', '2', '3', '5', '7', '10', '30', '60', '90', '128', '192', '320',
   'new', 'az', 'rate', 'short', 'long', 'recent', 'off', 'pro-1', 'w-glass', 'y-solid', 'c-clear',
   'left', 'right', 'br', 'std', 'all', 'thirds', '[]', '{}', '{"a":1}',
   // the page backdrop is a data URL and its validator wants 100 base64 characters at least
