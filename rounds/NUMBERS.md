@@ -964,3 +964,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12473 | w19 | 2026-12-18 | Round 12473 (w19): the second tap on a list store says what it costs |
 | 12475 | playlists | 2026-12-18 | Round 12475 (playlists lane): the lock names every chip it blocks, or none |
 | 12474 | moments-notes-lyrics | 2026-12-18 | Round 12474: the lyric timing chips never claim a refused write |
+| 12463 | w11 | 2026-12-18 | A pin: Reset to default clears the settings it names and keeps the things the person made |
