@@ -1481,7 +1481,10 @@ Object.assign(TR_MSG, {
      built app loads from a language pack are single strings, one per language, and indexing one of those returned its
      first or second CHARACTER - so with a pack loaded the card printed "प: 35 मि" where it meant "दैनिक औसत: 35 मि".
      A string row is already the answer. */
-  function T(s) { var lg = prefs.lang; if (lg !== "hi" && lg !== "gu") return s; var row = (typeof TR_MSG !== "undefined") ? TR_MSG[s] : null; if (!row) return s; if (typeof row === "string") return row; return row[lg === "hi" ? 0 : 1] || s; }
+  // Round 11298 (w2): a lookup counter a test can switch on. "No row asks for this string" cannot be answered by a grep -
+// a key built at runtime looks exactly like a dead one - so the audit needs to watch T() itself. The flag is off unless
+// a test sets window.__vpTAudit before boot; nothing is recorded, shown or saved when it is absent.
+function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__vpTAudit[s] || 0) + 1; } catch (eAudit) {} } var lg = prefs.lang; if (lg !== "hi" && lg !== "gu") return s; var row = (typeof TR_MSG !== "undefined") ? TR_MSG[s] : null; if (!row) return s; if (typeof row === "string") return row; return row[lg === "hi" ? 0 : 1] || s; }
   // Round 9184 (w2): Hindi and Gujarati are written with or without the chandrabindu and the nukta -
   // the same word either way - and every finder in the app compares raw text. The palette and the
   // caption search each folded both sides; the shortcut sheet's finder did not, so one word found
