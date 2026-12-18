@@ -51619,7 +51619,13 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
         // repeats), so an open page never misses its alarm.
         if (nowMin293 !== targetMin293 && !(targetMin293 < 1439 && nowMin293 === targetMin293 + 1)) return;
         if (Array.isArray(al.days) && al.days.length && al.days.indexOf(n.getDay()) < 0) return;
-        if (al.skip === today || (window.__vpQuiet293 && window.__vpQuiet293())) { al.last = today; al.skip = ""; savePrefs(); return; }
+        // Round 10745 (w12): a skip you asked for and quiet hours were one line, and only one of them is a choice.
+        // Quiet hours keeping the alarm silent is intended and written in the quiet-hours hint, but the alarm did it
+        // without a word, so a person who set a 5:45 alarm could not tell "quiet hours swallowed it" from "the alarm
+        // is broken". Play at time, its neighbour in the same setting, has said so since round 39391; the alarm now
+        // says it too, and the day is still marked as rung so it cannot fire twice.
+        if (al.skip === today) { al.last = today; al.skip = ""; savePrefs(); return; }
+        if (window.__vpQuiet293 && window.__vpQuiet293()) { al.last = today; savePrefs(); toast(T("Quiet hours are on - the {time} alarm did not ring.").replace("{time}", timeStr())); return; }
         al.last = today; savePrefs();
         if (window.__vpAlarmRing295) { try { window.__vpAlarmRing295(); } catch (ringErr295) {} }
         var alPl = null;
@@ -51671,6 +51677,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     "During quiet hours the daily alarm stays silent, Play at does not fire, and the eye rest does not interrupt.": ["शांत घंटों में रोज़ का अलार्म खामोश रहता है, घड़ी के समय पर चलाएँ नहीं चलता, और आँखों का आराम व्यवधान नहीं डालता.", "શાંત કલાકો દરમિયાન રોજનો અલાર્મ શાંત રહે છે, ઘડિયાળના સમયે ચલાવો ચાલતું નથી, અને આંખોનો આરામ વ્યવધાન નથી પાડતું."],
     "Quiet hours on ({from} to {to}).": ["शांत घंटे चालू ({from} से {to} तक).", "શાંત કલાકો ચાલુ ({from} થી {to} સુધી)."],
     "Quiet hours off.": ["शांत घंटे बंद.", "શાંત કલાકો બંધ."],
+    "Quiet hours are on - the {time} alarm did not ring.": ["शांत घंटे चालू हैं - {time} का अलार्म नहीं बजा.", "શાંત કલાકો ચાલુ છે - {time} નો અલાર્મ વાગ્યો નથી."],
     "Quiet hours are on - your Play at time passed silently.": ["शांत घंटे चालू हैं - आपका तय समय खामोशी से निकल गया.", "શાંત કલાકો ચાલુ છે - તમારો નક્કી સમય શાંતિથી પસાર થઈ ગયો."]
   });
   function quietNow293() {
