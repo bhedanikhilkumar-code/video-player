@@ -21,10 +21,22 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForFunction(() => window.__vpMainOk325);
 
   const stored = () => p.evaluate(() => ((JSON.parse(localStorage.getItem('vp-playlists.v1') || '[]')[0] || {}).items || []).map(x => x.id));
-  // The card draws one cover per video, in the playlist's order: the first cover is the first video.
-  const shown = () => p.evaluate(() => {
-    const im = document.querySelector('#plList .pl-item .pl-cover img');
-    return im ? im.getAttribute('src').split('/vi/')[1].split('/')[0] : 'none';
+  // The card shows the playlist's order in its Videos box, one row per video, each row carrying the video's id.
+  // Round 12490: this used to read the cover mosaic's first thumbnail. The cover paints a placeholder and swaps the
+  // thumbnail in when the lazy loader runs, which never happens for an off-screen cover in this run, so the reader
+  // threw on a src that had no id in it - a guard that could not run. The Videos box is the same order, in the DOM,
+  // with the id on the row.
+  const shown = () => p.evaluate(async () => {
+    const li = document.querySelector('#plList .pl-item');
+    if (!li) return 'no playlist row';
+    if (!li.querySelector('.plv-row')) {
+      const openBtn = Array.prototype.slice.call(li.querySelectorAll('button')).filter((b) => /Videos/.test((b.textContent || '')))[0];
+      if (!openBtn) return 'no Videos chip: ' + Array.prototype.slice.call(li.querySelectorAll('button')).map((b) => (b.textContent || '').trim()).join(' | ');
+      openBtn.click();
+      await new Promise((r) => setTimeout(r, 500));
+    }
+    const row = li.querySelector('.plv-row');
+    return row ? (row.getAttribute('data-vid') || 'row without an id') : 'no video row';
   });
   const reverse = () => p.evaluate(async () => {
     const chips = () => Array.prototype.slice.call(document.querySelectorAll('#plList .pl-acts button'));

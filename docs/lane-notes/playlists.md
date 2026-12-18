@@ -1744,6 +1744,27 @@ three-item sentence is put back.
 
 Test: `tests/round12475-the-lock-names-every-chip-it-blocks-or-none.cjs`.
 
+## Round 12490 - the playlist Undo guard reads the card's order from the Videos box, so it can run again
+
+**What was false.** `tests/round9316-a-playlist-undo-reaches-the-playlist.browser.cjs` measured "the card shows the new
+first video" by reading the cover mosaic's first thumbnail and cutting the video id out of its `src`. The cover now paints
+a placeholder and swaps the thumbnail in when the lazy loader runs - and an off-screen cover in this run never gets there,
+so the reader threw: `Cannot read properties of undefined (reading 'split')`. A guard that throws guards nothing: it was
+red on every tip for a reason that had nothing to do with the Undo it exists to measure.
+
+**What is true now.** The same order is in the card's Videos box, one row per video, and every row carries the video's id
+in `data-vid`. The guard opens the box and reads the first row. When it cannot, it says what it saw - `no Videos chip:
+...`, `row without an id` - instead of throwing.
+
+**Red first.** The guard is red on the base with the TypeError above, and the base is the only tree it was red on for the
+wrong reason.
+
+**Shown able to fail.** With the playlist Undo neutralised (`plUndoItems10148` returning at once) the guard fails where
+it should: `and the card is back in the saved order`. Restored, it passes: `PASS the playlist Undo reaches the playlist,
+the store and the next reload`.
+
+Test: `tests/round9316-a-playlist-undo-reaches-the-playlist.browser.cjs` (re-pointed, same file).
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
