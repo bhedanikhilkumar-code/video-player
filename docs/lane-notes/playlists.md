@@ -1633,6 +1633,30 @@ Test: `tests/round12442-an-empty-playlist-is-said-one-way.cjs` - red on the base
 sentence, not ["No videos in this playlist yet.","This playlist has no videos yet."]`, green after the three chips move,
 and red again when any one site is put back on the other sentence.
 
+## Round 12443 - the empty-playlist guard reads the toast that answers, and checks the card line stays quiet
+
+**What was false.** `tests/round9823-an-empty-playlists-controls-say-why-nothing-happens.browser.cjs` ended by pressing
+`Play` on a playlist holding one video and demanding the card's status line say `Playing "One".` Round 12414 moved that
+answer into the toast that carries the Undo (`Playing the playlist: <name>`), and its comment says so: "the toast is the
+answer, per the card's stated rule". The card line correctly stays on its hint now, so the guard was red for the app
+doing the right thing - and worse, it was asking for the double the card's rule forbids: the same press answered on the
+card line and in the toast.
+
+**What is true now.** The guard reads the toast (`#vpToast`) and requires it to name the playlist, then reads the card
+line and requires it not to repeat the answer. The first half keeps the answer honest; the second half is what round
+11232 refuses, applied here.
+
+**Red first.** The guard is red on the base, and the message is the old demand: `and says what it did: "Add videos to
+the queue, give it a name, and save it."` - the card line saying nothing while the queue had already been replaced.
+
+**Shown able to fail.** Two mutations, each caught:
+- the toast stops naming the playlist (`T("Playing the playlist:")` -> `T("Playing")`) and the guard says
+  `the toast that carries the Undo says what it did: "Playing OneUndo (Alt+Z)"`;
+- playPl also writes the sentence on the card line and the guard says
+  `and the card line does not say it a second time: "Playing \"One\"."`.
+
+Test: `tests/round9823-an-empty-playlists-controls-say-why-nothing-happens.browser.cjs` (re-pointed, same file).
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
