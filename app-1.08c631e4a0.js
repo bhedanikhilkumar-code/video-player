@@ -41190,7 +41190,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var start = (qPos >= 0) ? qPos + 1 : ((typeof qAfter === "number" && qAfter >= 0) ? qAfter : 0);
       var sa277 = (typeof qAfter === "number" && qAfter >= 0) ? qAfter : -1;
       var afterRow277 = sa277 >= 0 ? lib.queue[sa277] : null;
-      if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos after the current one to sort.")); return; }
+            // Round 11939 (w2): round 12202 fixed the length sort's empty-queue sentence and round 12308 the title
+      // sort's; the three sorts beside them still said "after the current one" with no current video to name. The
+      // empty state's own sentence says what to do next, and it is already translated.
+      if (!lib.queue.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
+if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos after the current one to sort.")); return; }
       var rated = [], unrated = [];
       lib.queue.slice(start).forEach(function (x) { if (vpRateOf(x.id) > 0) rated.push(x); else unrated.push(x); });
       if (rated.length < 2) { showLibErr(T("Rate videos with the stars first - at least 2 rated videos are needed to sort.")); return; }
@@ -41577,7 +41581,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var start = (qPos >= 0) ? qPos + 1 : ((typeof qAfter === "number" && qAfter >= 0) ? qAfter : 0);
       var sa279 = (typeof qAfter === "number" && qAfter >= 0) ? qAfter : -1;
       var afterRow279 = sa279 >= 0 ? lib.queue[sa279] : null;
-      if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos after the current one to sort.")); return; }
+            // Round 11939 (w2): round 12202 fixed the length sort's empty-queue sentence and round 12308 the title
+      // sort's; the three sorts beside them still said "after the current one" with no current video to name. The
+      // empty state's own sentence says what to do next, and it is already translated.
+      if (!lib.queue.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
+if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos after the current one to sort.")); return; }
       var played = [], fresh = [];
       lib.queue.slice(start).forEach(function (x) { if (playsOf(x.id) > 0) played.push(x); else fresh.push(x); });
       if (played.length < 2) { showLibErr(T("Play some queued videos first - at least 2 with a play count are needed to sort.")); return; }
@@ -52308,7 +52316,11 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       var start = (qPos >= 0) ? qPos + 1 : ((typeof qAfter === "number" && qAfter >= 0) ? qAfter : 0);
       var sa277 = (typeof qAfter === "number" && qAfter >= 0) ? qAfter : -1;
       var afterRow277 = sa277 >= 0 ? lib.queue[sa277] : null;
-      if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos after the current one to sort.")); return; }
+            // Round 11939 (w2): round 12202 fixed the length sort's empty-queue sentence and round 12308 the title
+      // sort's; the three sorts beside them still said "after the current one" with no current video to name. The
+      // empty state's own sentence says what to do next, and it is already translated.
+      if (!lib.queue.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
+if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos after the current one to sort.")); return; }
       var known = [], unknown = [];
       lib.queue.slice(start).forEach(function (x) { if (chanOf(x)) known.push(x); else unknown.push(x); });
       if (known.length < 2) { showLibErr(T("Channels are known for too few videos in the queue - play or open a few first.")); return; }
