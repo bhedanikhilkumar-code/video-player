@@ -28,7 +28,9 @@ code. Every sentence below is the app's, quoted from what it printed.
   `#EXTINF` titles, two watch/youtu.be links, one repeat of the first link, one Windows path and one plain sentence:
   `Imported playlist "Trip" with 3 videos. 2 lines were not YouTube links - skipped.` The repeat was dropped and is not
   counted anywhere. The JSON reader on the same card counts repeats (`rows were not videos or were repeats - skipped.`,
-  round 7339), so the two halves of one chip disagree about what a dropped row is. Cap sentences are present and
+  round 7339), so the two halves of one chip disagree about what a dropped row is. **Changed since:** round 9821 counts
+  the `.m3u` half's repeats too and both halves say the same sentence, and round 11341 makes both halves agree on the
+  reason a file's rows could not be used. Cap sentences are present and
   correct: `A playlist holds up to 50 videos - the other N were left out.` A file with no link says `That file had no
   YouTube links.`; a JSON backup says `That file is a full backup. Use Import backup above to restore it.`
 - **A row that is unavailable**: not measured yet, and it cannot be measured the way the rest was. The test harness
@@ -1432,6 +1434,31 @@ load - it reports on a measurement it did not take.
 Test: the file itself, `tests/round7644-playlist-merge-cut-says-so.browser.cjs`. Red on the base (it cannot load), red
 again after the require alone (the toast assertion), green after both edits.
 
+## Round 11341 - a backup of rows this app cannot use names that reason, not a file that had no playlist
+
+**What was false.** Import playlist reads two shapes, and the two halves answered the same file differently. An `.m3u`
+whose rows were all unusable said `That file had no YouTube links.` The JSON half, given a backup holding a named
+playlist whose rows were all unusable, said `That file did not have a playlist.` - and the file did have a playlist. It
+had no rows this app can use. Measured by driving `#plImportFile` with `{"name":"Trip","items":[{"id":"nope"},{"title":"no
+id at all"}]}`: the card read `That file did not have a playlist.` and nothing was added to the store. The skip count the
+reader had already worked out (`skip489`) was thrown away by that same early return, so the person was told nothing about
+the two rows it had dropped either.
+
+**What is true now.** The two reasons are told apart, and the second one uses the sentence the other half of the same chip
+already says. The shape is still the shape - no name, or no `items` array, still reads `That file did not have a
+playlist.` - and a named playlist with nothing usable reads `That file had no YouTube links.` Both halves of one chip now
+give one account of a file whose rows it could not use.
+
+**Left open, on purpose.** A backup whose `name` is a string that `cleanName` empties (`"   "`) still refuses with `That
+file did not have a playlist.` That is the same shape of false sentence, but the `.m3u` half answers it by falling back
+to the file name and then to `Imported playlist`, so fixing it means deciding whether an unnamed backup should import at
+all. Not decided here; it is the next candidate on this surface.
+
+Test: `tests/round11341-a-backup-of-rows-this-app-cannot-use-names-that-reason.browser.cjs` - red on the base at the
+first assertion (`That file did not have a playlist.` where the app should say the file had no YouTube links), green on
+the patched tree. The second assertion pins the other reason, so a fix that made every refusal say "no YouTube links"
+would fail it. Witnesses on the patched tree: round7339, round9821 and round10072 (all green).
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
@@ -1509,7 +1536,7 @@ then renumbered has left a second, wrong number in every commit message that men
   reader reads like a bad file: put a temporary `console.error` in the catch and hook `console.error` from an init
   script when the message does not fit the file. It cost this lane a round of guessing at a counter that was declared
   under one name and incremented under another.
-- Pre-existing red found while running witnesses, not this lane's: `round5635-playlist-card-says-why-it-is-empty`
-  expects `Showing 1 of 2 matching rows. · Queue 1` and the app prints `Showing 1 of 2 · Queue 1`. It is red on the
-  base too, so a sentence moved without its pin. Moved by b2103725c (round 9204), per main's request reported, not
-  fixed here.
+- The red this lane reported, now closed: `round5635-playlist-card-says-why-it-is-empty` pinned
+  `Showing 1 of 2 matching rows. · Queue 1` while the app printed `Showing 1 of 2 · Queue 1`, because b2103725c
+  (round 9204) took the words "matching rows" out of that summary. Round 9447 re-pointed the guard at what the app
+  prints, and it is green on the tip - so a sentence moved without its pin is a stale guard, not a broken surface.

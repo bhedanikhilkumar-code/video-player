@@ -18998,7 +18998,12 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
           d.items.forEach(function (x) { if (!validItem(x)) { skip489++; return; } if (seen489[x.id]) { skip489++; return; } seen489[x.id] = 1; uniq489.push(x); });
           var over489 = Math.max(0, uniq489.length - 50);
           var items = uniq489.slice(0, 50).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; });
-          if (!nm || !items.length) { plSay(T("That file did not have a playlist.")); return; }
+          /* Round 11341 (playlists lane): a backup with a name and rows that were all unusable answered "That file did
+             not have a playlist." - the file did have one, it had no rows this app can use, and the .m3u half of the
+             same chip already names that reason. Two reasons, two of the app's own sentences: the shape is still the
+             shape, and a named playlist with nothing usable says what the .m3u half says. */
+          if (!nm) { plSay(T("That file did not have a playlist.")); return; }
+          if (!items.length) { plSay(T("That file had no YouTube links.")); return; }
           if (playlists.length >= PL_MAX) { plSay(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
           var base = nm, k = 2; while (plFind(nm) >= 0) { nm = (base.slice(0, 34) + " (" + k + ")"); k++; }
           playlists.push({ name: nm, items: items }); var jSaveOk7425 = savePlaylists(); renderPlaylists();

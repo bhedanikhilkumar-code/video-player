@@ -810,3 +810,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11790 | w2 | 2026-12-18 | Round 11790: the download queue's full refusal is translated |
 | 11361 | w2 | 2026-12-18 | Round 11361: the library search card uses one word for a match in each language |
 | 11298 | w2 | 2026-12-18 | Round 11298: the translation lookup counter is opt in |
+| 11341 | playlists | 2026-12-18 | Round 11341 (playlists lane): a backup of rows this app cannot use names that reason, not a file that had no playlist |
