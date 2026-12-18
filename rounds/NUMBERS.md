@@ -927,3 +927,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11808 | round11808-two-dead-guards-say-what-their-stub-is-missing | 2026-12-18 | Two dead guards in the feed seam say what their stub is missing |
 | 11807 | round11807-every-rating-writer-refuses-out-loud | 2026-12-18 | A pin: every rating writer refuses out loud |
 | 10745 | w12 | 2026-12-18 | Round 10745 (w12): the quiet-hours alarm says it did not ring |
+| 12445 | w14 | 2026-12-18 | Round 12445 (w14): three updates leave one bundle in the shell |
