@@ -906,3 +906,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10744 | w12 | 2026-12-18 | Round 10744 (w12): the YouTube half of the session minutes, and the tooling that proves it |
 | 11754 | 13 | 2026-12-18 | Round 11754 (lane 13): the Auto PiP chip does not promise a window for a song |
 | 12432 | w5 | 2026-12-18 | Round 12432 (w5, tap floor): on a finger every text box and select meets the 44 |
+| 12433 | w14 | 2026-12-18 | Round 12433 (w14): the download chip keeps the shelf copy |
