@@ -367,6 +367,7 @@ function sayQueueLine12435(txt) {
     // refused - fifty-odd of them across three bundles, from Watch later to a note to a playlist, and some of them assign
     // the sentence to a card line instead of calling T() with it. The row now says what the browser did and the two things
     // that clear it, the cure the neighbouring "storage is full or blocked" row already gives.
+    "Could not save - nothing was removed. Free some space or allow storage for this site, then try again.": ["सेव नहीं हो सका - कुछ भी नहीं हटाया गया. थोड़ी जगह खाली करें या इस साइट के लिए स्टोरेज चालू करें, फिर कोशिश करें.", "સેવ થઈ શક્યું નહીં - કંઈ પણ કાઢ્યું નથી. થોડી જગ્યા ખાલી કરો કે આ સાઇટ માટે સ્ટોરેજ ચાલુ કરો, પછી ફરી પ્રયાસ કરો."],
     "Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.": ["\u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u094b \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0928\u0947 \u0907\u0938\u0947 \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0915\u093f\u092f\u093e. \u0915\u0941\u091b \u091c\u0917\u0939 \u0916\u093e\u0932\u0940 \u0915\u0930\u0947\u0902 \u092f\u093e \u0907\u0938 \u0938\u093e\u0907\u091f \u0915\u0947 \u0932\u093f\u090f \u0938\u094d\u091f\u094b\u0930\u0947\u091c \u0915\u0940 \u0905\u0928\u0941\u092e\u0924\u093f \u0926\u0947\u0902, \u092b\u093f\u0930 \u0915\u094b\u0936\u093f\u0936 \u0915\u0930\u0947\u0902.", "\u0ab8\u0abe\u0a9a\u0ab5\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0\u0ac7 \u0aa4\u0ac7\u0aa8\u0ac7 \u0ab8\u0abe\u0a9a\u0ab5\u0acd\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82. \u0aa5\u0acb\u0aa1\u0ac0 \u0a9c\u0a97\u0acd\u0aaf\u0abe \u0a96\u0abe\u0ab2\u0ac0 \u0a95\u0ab0\u0acb \u0a95\u0ac7 \u0a86 \u0ab8\u0abe\u0a87\u0a9f \u0aae\u0abe\u0a9f\u0ac7 \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0ac7\u0a9c\u0aa8\u0ac0 \u0aaa\u0ab0\u0ab5\u0abe\u0aa8\u0a97\u0ac0 \u0a86\u0aaa\u0acb, \u0aaa\u0a9b\u0ac0 \u0aab\u0ab0\u0ac0 \u0aaa\u0acd\u0ab0\u0aaf\u0aa4\u0acd\u0aa8 \u0a95\u0ab0\u0acb."],
     "Practice loops included: ": ["अभ्यास लूप शामिल: ", "પ્રેક્ટિસ લૂપ સામેલ: "],
     "Fine-tune (half-second steps):": ["फ़ाइन-ट्यून (आधे सेकंड के स्टेप):", "ફાઇન-ટ્યૂન (અડધી સેકન્ડના સ્ટેપ):"],
@@ -38826,7 +38827,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function removeFound(){var ids={};found.forEach(function(v){ids[v.id]=1;});var snap=JSON.parse(JSON.stringify({queue:lib.queue,favs:lib.favs,later:lib.later,hist:lib.hist,playlists:playlists}));var curId=(qPos>=0&&lib.queue[qPos])?lib.queue[qPos].id:null;
     var keep=function(x){return !(x&&ids[x.id]);};lib.queue=lib.queue.filter(keep);lib.favs=lib.favs.filter(keep);lib.later=lib.later.filter(keep);lib.hist=lib.hist.filter(keep);playlists.forEach(function(p){p.items=(p.items||[]).filter(keep);});
     qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;
-    var n=found.length;found=[];var okLib7440_5 = saveLib();var okPl7440_5 = savePlaylists();renderLib();renderPlaylists();doneMsg='';paint(true);
+    var n=found.length;found=[];var okLib7440_5 = saveLib();var okPl7440_5 = savePlaylists();
+    // Round 12516 (worker 19): a refused write used to leave the library cleaned and the playlists not, and the Undo toast
+    // below still offered itself. Both stores go back from the snapshot this function already keeps.
+    if (okLib7440_5 === false || okPl7440_5 === false) {
+      lib.queue=snap.queue;lib.favs=snap.favs;lib.later=snap.later;lib.hist=snap.hist;playlists.splice(0,playlists.length);(snap.playlists||[]).forEach(function(p2){playlists.push(p2);});
+      try { saveLib(); } catch (eBack1) {}
+      try { savePlaylists(); } catch (eBack2) {}
+      renderLib();renderPlaylists();doneMsg='';setDv(T('Could not save - nothing was removed. Free some space or allow storage for this site, then try again.'));paint(true);return;
+    }
+    renderLib();renderPlaylists();doneMsg='';paint(true);
     // Round 11616 (w17): the line is a claim about the device, and both writers answer. The toast below already
     // waited on saveLib()'s answer; this painted the count before either answer existed.
     setDv((okLib7440_5 === false || okPl7440_5 === false) ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : (n===1?T('Unavailable video removed:'):T('Unavailable videos removed:'))+' '+n);
@@ -38991,7 +39001,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function keepOne(g){var snap=JSON.parse(JSON.stringify({queue:lib.queue,favs:lib.favs,later:lib.later,playlists:playlists}));var curId=(qPos>=0&&lib.queue[qPos])?lib.queue[qPos].id:null;
     var keep=g.order.filter(function(id){return g.ids[id].indexOf('Favourites')>=0;})[0]||g.order[0],drop={};g.order.forEach(function(id){if(id!==keep)drop[id]=1;});
     var f=function(x){return !(x&&drop[x.id]);};lib.queue=lib.queue.filter(f);lib.favs=lib.favs.filter(f);lib.later=lib.later.filter(f);playlists.forEach(function(p){p.items=(p.items||[]).filter(f);});
-    qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;var n=Object.keys(drop).length;var okLib7440_6 = saveLib();var okPl7440_6 = savePlaylists();renderLib();renderPlaylists();paint();
+    qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;var n=Object.keys(drop).length;var okLib7440_6 = saveLib();var okPl7440_6 = savePlaylists();
+    // Round 12516 (worker 19): same shape as the unavailable-video removal - both stores go back, and no undo is offered for
+    // a removal that did not land.
+    if (okLib7440_6 === false || okPl7440_6 === false) {
+      lib.queue=snap.queue;lib.favs=snap.favs;lib.later=snap.later;playlists.splice(0,playlists.length);(snap.playlists||[]).forEach(function(p3){playlists.push(p3);});
+      try { saveLib(); } catch (eBack3) {}
+      try { savePlaylists(); } catch (eBack4) {}
+      renderLib();renderPlaylists();$('rtMsg').textContent = T('Could not save - nothing was removed. Free some space or allow storage for this site, then try again.');paint();return;
+    }
+    renderLib();renderPlaylists();paint();
     // Round 11616 (w17): painted before the guard on the next line, and savePlaylists() was never read at all.
     $('rtMsg').textContent = (okLib7440_6 === false || okPl7440_6 === false) ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Extra copies removed:')+' '+n;
     if (okLib7440_6 !== false) toastUndo(T('Extra copies removed:')+' '+n,function(){vpRestoreMulti12438(snap);saveLib();savePlaylists();renderLib();renderPlaylists();paint();},T('Lists restored'));}
