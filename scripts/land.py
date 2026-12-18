@@ -1549,13 +1549,50 @@ def branch_ref_present(root, branch):
     return bool((out.stdout or '').strip())
 
 
-def lock_abandoned(age, holder, holder_branch_present, beat=LOCK_BEAT):
+
+def holder_round(holder):
+    """The round number a lock holder names, or '' when it names none.
+
+    Round 12606 (worker 4), from main and two lanes' evidence: a holder reads "w13-12555-the-comment-that-named-a-dead-helper"
+    or "w13/round-11756-gone", and the number in it is the round that took the lock. A bare tag - "w9" - names no round,
+    which is the same hole corpse_reclaimable closed from the other side.
+    """
+    m = re.search(r'([0-9]{4,6})', holder or '')
+    return m.group(1) if m else ''
+
+
+def round_on_main(number, root='.'):
+    """Whether a round is already on origin/main, read from the log rather than guessed."""
+    if not number:
+        return False
+    try:
+        out = subprocess.run(['git', '-C', root, 'log', 'origin/main', '--format=%s', '--grep', 'Round %s' % number, '-1'],
+                             capture_output=True, text=True, timeout=20).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return bool(out)
+
+
+def claim_is_gone(number, tok):
+    """Whether the round's claim ref is gone, which is what a merged round leaves behind."""
+    if not number:
+        return False
+    try:
+        api('GET', '/repos/%s/git/ref/claims/%s' % (REPO, number), tok=tok)
+        return False
+    except urllib.error.HTTPError as e:
+        return e.code == 404
+
+def lock_abandoned(age, holder, holder_branch_present, beat=LOCK_BEAT, round_merged=False):
     """Whether a held lock is abandoned: it missed a beat and its holder has no branch on the remote.
 
     Two beats is the safe floor for "the holder stopped working", but the proof that it is dead is the absent branch, so
     this fires after one missed beat when that proof is there. Both fit inside a wait: the beat is 20 s.
     """
-    return bool(holder) and age >= LOCK_DEAD_AFTER
+    # Round 12606 (worker 4), from main: the beat answers "is something running", not "is this round still in flight".
+    # A zombie from hours ago kept re-beating a lock for a round already on main, so the age threshold could never fire
+    # on it and lanes waited behind a lock nobody held. A merged round whose claim is gone is dead whatever the beat says.
+    return bool(holder) and (age >= LOCK_DEAD_AFTER or round_merged)
 
 
 def break_if_abandoned(root, tok):
@@ -1580,10 +1617,16 @@ def break_if_abandoned(root, tok):
         return False
     holder = info['message'].split(' by ')[-1] if ' by ' in info['message'] else ''
     holder = holder.split(' unit ')[0].strip()
-    if not lock_abandoned(age, holder, branch_ref_present(root, holder)):
+    number = holder_round(holder)
+    merged = bool(number) and round_on_main(number, root) and claim_is_gone(number, tok)
+    if not lock_abandoned(age, holder, branch_ref_present(root, holder), round_merged=merged):
         return False
-    print('land: the landing lock names %s, which has not beaten for %d s and has no branch on the remote, so it is abandoned '
-          'whatever its age - breaking it from the wait and carrying on' % (holder, age))
+    if merged:
+        print('land: the landing lock names %s, and round %s is already on main with its claim gone, so the lock is dead whatever '
+              'the beat says - breaking it from the wait and carrying on' % (holder, number))
+    else:
+        print('land: the landing lock names %s, which has not beaten for %d s and has no branch on the remote, so it is abandoned '
+              'whatever its age - breaking it from the wait and carrying on' % (holder, age))
     try:
         api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
     except urllib.error.HTTPError:
