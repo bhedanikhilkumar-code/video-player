@@ -7948,8 +7948,15 @@ var repl124144 = vpAddedSincePEND(snap415);
   function vmemApply() {
     var vm = curId && vmem[curId];
     if (!vm) { vmemNote(""); return; }
-    if (typeof vm.speed === "number" && vm.speed !== prefs.speed) {
-      send("setPlaybackRate", [vm.speed]); prefs.speed = vm.speed; savePrefs(); markActive(speedChips, String(vm.speed)); window.__vpRateAutoT = Date.now();
+    // Round 12477 (w11): the speed ceiling's row promises that the automatic faster paths are capped too, and names the
+    // per-video speed among them - but this path sent the remembered rate straight to the player. A video remembered at
+    // 2x played at 2x over a 1.25x ceiling while the chips above 1.25 sat disabled and the row said "Top speed capped".
+    // The remembered rate is kept as it is (lifting the ceiling brings it back); only what reaches the player is capped.
+    if (typeof vm.speed === "number") {
+      var vmSpeed12477 = vpCapSpeed294(vm.speed);
+      if (vmSpeed12477 !== prefs.speed) {
+        send("setPlaybackRate", [vmSpeed12477]); prefs.speed = vmSpeed12477; savePrefs(); markActive(speedChips, String(vmSpeed12477)); window.__vpRateAutoT = Date.now();
+      }
     }
     if (typeof vm.cc === "boolean" && (vm.cc !== prefs.cc || (typeof vm.ccLang === "string" && vm.ccLang !== prefs.ccLang))) {
       prefs.cc = vm.cc; if (typeof vm.ccLang === "string") prefs.ccLang = vm.ccLang;

@@ -966,3 +966,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12474 | moments-notes-lyrics | 2026-12-18 | Round 12474: the lyric timing chips never claim a refused write |
 | 12463 | w11 | 2026-12-18 | A pin: Reset to default clears the settings it names and keeps the things the person made |
 | 12476 | w3-storage | 2026-12-18 | Round 12476: both removals from Continue watching forget the position |
+| 12477 | w11 | 2026-12-18 | A per-video speed respects the speed ceiling |
