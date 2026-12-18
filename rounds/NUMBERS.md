@@ -910,3 +910,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11805 | round11805-the-subtitle-row-answers-what-it-changed | 2026-12-18 | A pin: the subtitle row answers what it changed |
 | 12434 | w16 | 2026-12-18 | Round 12434: removing a preset names the preset, and the lane note records the suite limits |
 | 12435 | w16 | 2026-12-18 | Round 12435: a refusal in a closed queue card is still heard |
+| 11806 | round11806-the-rating-card-does-not-say-saved-over-a-refused-write | 2026-12-18 | The rating card keeps the rating it could not save |
