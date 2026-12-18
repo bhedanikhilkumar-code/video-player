@@ -1804,6 +1804,25 @@ still does its job, not just that a sentence went away.
 
 Test: `tests/round12518-the-row-play-button-answers-once.browser.cjs`.
 
+## Round 12542 - a locked playlist's row chips answer on the card line, like the other fifteen
+
+**What was false.** Locking a playlist makes seventeen chips refuse. Fifteen of them say `This playlist is locked. Unlock
+it with the Lock chip on the playlist.` on the card's status line. The Videos box's two row chips - the arrows that move a
+row and the `✕` that removes it - said the same sentence in a toast, so the same refusal arrived in a different place
+depending on which chip a person pressed. A refusal carries no Undo, so by the card's own rule (round 11232) it belongs on
+the card line.
+
+**What is true now.** All seventeen answer on the card line. One sentence, one place, whichever chip was pressed.
+
+**Measured.** Every `This playlist is locked.` site in the page: fifteen on `plSay`, two on `toast` on the base; seventeen
+on `plSay` now. The guard locks a playlist, opens the Videos box, presses `▼` and then `✕`, and reads both channels plus
+the row count - so it proves the press still refuses and leaves the rows alone, not just that a toast went quiet.
+
+**Shown able to fail.** Red on the base with `▼ says the lock on the card line: "Add videos to the queue, give it a name,
+and save it."`, green after both chips move to the card line, and red again when either is put back on a toast.
+
+Test: `tests/round12542-a-locked-row-chip-answers-on-the-card-line.browser.cjs`.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
