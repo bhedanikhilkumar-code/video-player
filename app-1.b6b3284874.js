@@ -17572,6 +17572,15 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
     }
   }
 
+  // Round 12435 (w16): the refusal below is written into #queueModeMsg, a role="status" line inside the library card.
+  // The mini player's previous button and the "p" key both reach this handler with that card closed, and a status line
+  // inside a display:none subtree is silence - the person pressed, nothing happened and nothing was said. While the line
+  // is on screen it keeps the sentence; when it is not, the app's own note carries it.
+  function sayPrev12435(txt) {
+    var m = $("queueModeMsg");
+    if (m && m.getClientRects().length) { m.textContent = txt; return; }
+    toast(txt);
+  }
   $("prevQueueBtn").addEventListener("click",function(){
     // Round 325 fix 4: Next adopts the playing video's queue row before moving on
     // (round 292 fix 1), but Previous never did - a video opened from the link box,
@@ -17586,10 +17595,10 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
         else idx = findIn(lib.queue, h.id);
         if (idx >= 0 && idx !== qPos) { playQueueAt(idx, "back"); return; }
       }
-      $("queueModeMsg").textContent = T("No previous video in shuffle history.");
+      sayPrev12435(T("No previous video in shuffle history."));
       return;
     }
-    if(qPos > 0) playQueueAt(qPos-1); else if(queueModes.repeat && lib.queue.length) playQueueAt(lib.queue.length-1); else $("queueModeMsg").textContent=T("No previous video in queue order.");
+    if(qPos > 0) playQueueAt(qPos-1); else if(queueModes.repeat && lib.queue.length) playQueueAt(lib.queue.length-1); else sayPrev12435(T("No previous video in queue order."));
   });
   renderQueueModes();
 

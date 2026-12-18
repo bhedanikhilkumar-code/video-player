@@ -909,3 +909,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12433 | w14 | 2026-12-18 | Round 12433 (w14): the download chip keeps the shelf copy |
 | 11805 | round11805-the-subtitle-row-answers-what-it-changed | 2026-12-18 | A pin: the subtitle row answers what it changed |
 | 12434 | w16 | 2026-12-18 | Round 12434: removing a preset names the preset, and the lane note records the suite limits |
+| 12435 | w16 | 2026-12-18 | Round 12435: a refusal in a closed queue card is still heard |
