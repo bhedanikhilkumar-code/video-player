@@ -56236,7 +56236,20 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         dl.addEventListener("click", function () {
           if (!dl.dataset.arm) { dl.dataset.arm = "1"; toast(T("Tap again to delete the note.")); setTimeout(function () { dl.dataset.arm = ""; }, 3000); return; }
           var a2 = notesFor(curId); var ix = a2.indexOf(n);
-          if (ix >= 0) { a2.splice(ix, 1); if (!a2.length) delete tnotes[curId]; tnSave(); toast(T("Note deleted.")); paint306(); }
+          if (ix >= 0) {
+            a2.splice(ix, 1);
+            if (!a2.length) delete tnotes[curId];
+            /* Round 12489: the delete said "Note deleted." without reading tnSave() - measured with vp-tnotes306.v1 refusing: the
+               row fell back to "No notes on this video yet." over a store that still held the note. The save path beside it has
+               rolled back since 306; this one puts the note back where it was, says the app's own sentence, and claims nothing. */
+            if (!tnSave()) {
+              a2.splice(ix, 0, n); tnotes[curId] = a2;
+              window.toastFail9064(T("Could not save the note - this device is out of storage."));
+              paint306();
+              return;
+            }
+            toast(T("Note deleted.")); paint306();
+          }
         });
         r.appendChild(jb); r.appendChild(sp); r.appendChild(dl); list.appendChild(r);
       });
