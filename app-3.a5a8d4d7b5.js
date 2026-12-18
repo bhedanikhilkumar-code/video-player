@@ -5195,7 +5195,10 @@
     function on7547() { var k = lpLoopKey7547(); return !!(k && lpLoops7547()[k]); }
     function paint7547() { chip.textContent = "\uD83D\uDCCC " + T("Remember this loop") + ": " + (on7547() ? T("on") : T("off")); chip.setAttribute("aria-pressed", String(on7547())); }
     chip.addEventListener("click", function () {
-      if (on7547()) { lpLoopSave7547(null, null); paint7547(); toast(T("Loop memory removed for this video.")); return; }
+      if (on7547()) { var okLoop312304 = lpLoopSave7547(null, null); paint7547();
+        // Round 12304 (w17): lpLoopSave7547() answers true or false, and the set path beside this one reads it.
+        if (okLoop312304 === false) { window.toastFail9064(T("Could not save. Device storage may be full.")); return; }
+        toast(T("Loop memory removed for this video.")); return; }
       if (loopA == null || loopB == null) { window.toastFail9064(T("Set A and B first to remember them.")); return; }
       if (!lpLoopSave7547(loopA, loopB)) { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
       toast(T("Loop remembered - it comes back when this video loads again.")); paint7547();

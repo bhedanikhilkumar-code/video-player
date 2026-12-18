@@ -47277,7 +47277,9 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     }
     chip.addEventListener("click", function () {
       if (!curId) { var lpMem = document.getElementById("lpVideo"); window.toastFail9064(T(lpMem && lpMem.currentSrc && lpMem.readyState > 0 ? "This memory is for YouTube videos, not local files." : "Load a video first.")); return; }
-      if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); persist(); toast(T("Loop memory removed for this video.")); paint(); return; }
+      if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); var okLoopMem12304 = persist(); paint(); // Round 12304 (w17): persist() answers, and the set path beside this one already reads it.
+      if (okLoopMem12304 === false) { window.toastFail9064(T("Could not save. Device storage may be full.")); return; }
+      toast(T("Loop memory removed for this video.")); return; }
       if (abA == null || abB == null) { window.toastFail9064(T("Set A and B first to remember them.")); return; }
       mem[curId] = { a: Math.round(abA * 2) / 2, b: Math.round(abB * 2) / 2 }; touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
@@ -47337,7 +47339,9 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     }
     chip.addEventListener("click", function () {
       if (!curId) { var lpMem = document.getElementById("lpVideo"); window.toastFail9064(T(lpMem && lpMem.currentSrc && lpMem.readyState > 0 ? "This memory is for YouTube videos, not local files." : "Load a video first.")); return; }
-      if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); persist(); toast(T("Speed memory removed for this video.")); paint(); return; }
+      if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); var okSpeedMem12304 = persist(); paint(); // Round 12304 (w17): persist() answers, and the set path beside this one already reads it.
+      if (okSpeedMem12304 === false) { window.toastFail9064(T("Could not save. Device storage may be full.")); return; }
+      toast(T("Speed memory removed for this video.")); return; }
       mem[curId] = prefs.speed; touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
       else toast(T("Speed remembered for this video: ") + prefs.speed + "x");
@@ -47422,7 +47426,9 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     }
     chip.addEventListener("click", function () {
       if (!curId) { var lpMem = document.getElementById("lpVideo"); window.toastFail9064(T(lpMem && lpMem.currentSrc && lpMem.readyState > 0 ? "This memory is for YouTube videos, not local files." : "Load a video first.")); return; }
-      if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); persist(); toast(T("Rotation memory removed for this video.")); paint(); return; }
+      if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); var okRotMem12304 = persist(); paint(); // Round 12304 (w17): persist() answers, and the set path beside this one already reads it.
+      if (okRotMem12304 === false) { window.toastFail9064(T("Could not save. Device storage may be full.")); return; }
+      toast(T("Rotation memory removed for this video.")); return; }
       mem[curId] = [0, 90, 180, 270].indexOf(prefs.rot) >= 0 ? prefs.rot : 0; touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
       else toast(T("Rotation remembered for this video: ") + mem[curId] + "\u00B0");
@@ -47477,7 +47483,9 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     }
     chip.addEventListener("click", function () {
       if (!curId) { var lpMem = document.getElementById("lpVideo"); window.toastFail9064(T(lpMem && lpMem.currentSrc && lpMem.readyState > 0 ? "This memory is for YouTube videos, not local files." : "Load a video first.")); return; }
-      if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); persist(); toast(T("Picture look memory removed for this video.")); paint(); return; }
+      if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); var okLookMem12304 = persist(); paint(); // Round 12304 (w17): persist() answers, and the set path beside this one already reads it.
+      if (okLookMem12304 === false) { window.toastFail9064(T("Could not save. Device storage may be full.")); return; }
+      toast(T("Picture look memory removed for this video.")); return; }
       mem[curId] = { b: prefs.picBright, c: prefs.picContrast, s: prefs.picSat }; touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
       else toast(T("Picture look remembered for this video."));
@@ -61026,7 +61034,9 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     }
     chip.addEventListener("click", function () {
       if (!curId) { var lpMem = document.getElementById("lpVideo"); window.toastFail9064(T(lpMem && lpMem.currentSrc && lpMem.readyState > 0 ? "This memory is for YouTube videos, not local files." : "Load a video first.")); return; }
-      if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); persist(); toast(T("Zoom memory removed for this video.")); paint(); return; }
+      if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); var okZoomMem12304 = persist(); paint(); // Round 12304 (w17): persist() answers, and the set path beside this one already reads it.
+      if (okZoomMem12304 === false) { window.toastFail9064(T("Could not save. Device storage may be full.")); return; }
+      toast(T("Zoom memory removed for this video.")); return; }
       mem[curId] = zoomNow(); touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
       else toast(T("Zoom remembered for this video: ") + Math.round(mem[curId] * 100) + "%");
