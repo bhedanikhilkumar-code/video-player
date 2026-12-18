@@ -1074,3 +1074,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10753 | w12 | 2026-12-19 | Round 10753 (w12): an alarm that passed unattended says so |
 | 12548 | w6 | 2026-12-19 | Round 12548: an undo says everything was restored only when it was |
 | 10754 | w12 | 2026-12-19 | Round 10754 (w12): the sleep timer stops the other tab |
+| 10755 | w12 | 2026-12-19 | Round 10755 (w12): the alarm stops the other tab |
