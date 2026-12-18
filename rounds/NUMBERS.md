@@ -1045,3 +1045,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12544 | moments-notes-lyrics | 2026-12-18 | Round 12544: the review desk counts the cards that remain |
 | 12549 | playlists | 2026-12-18 | Round 12549 (playlists lane): a playlist comes home whole, settings included |
 | 12534 | w11 | 2026-12-18 | Queue all on an empty Continue card says why |
+| 10752 | w12 | 2026-12-18 | Round 10752 (w12): the stall watch says when it has given up |

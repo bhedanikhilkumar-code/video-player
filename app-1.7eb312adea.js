@@ -53337,6 +53337,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     "Stall watch: off": ["स्टॉल वॉच: बंद", "સ્ટૉલ વૉચ: બંધ"],
     "Reloads a video stuck on the buffer spinner for 20 seconds. If it stalls again, the quality drops one step and it tries once more - unless Quality lock or Data saver is on, or it is already at 240p.": ["बफर स्पिनर पर 20 सेकंड अटका वीडियो फिर लोड होता है. फिर अटके तो क्वालिटी एक स्टेप घटाकर एक बार और कोशिश होती है - क्वालिटी लॉक या डेटा सेवर चालू हो तो नहीं, और पहले से 240p पर हो तो भी नहीं.", "બફર સ્પિનર પર 20 સેકન્ડ અટકેલો વીડિયો ફરી લોડ થાય છે. ફરી અટકે તો ક્વૉલિટી એક સ્ટેપ ઘટાડીને બીજી એક વાર કોશિયાશ થાય છે - ક્વૉલિટી લૉક કે ડેટા સેવર ચાલુ હોય તો નહીં, અને પહેલેથી 240p પર હોય તો પણ નહીં."],
     "Buffering for a long time - reloading the video once...": ["लंबे समय से बफ़र हो रहा है - वीडियो एक बार फिर लोड हो रहा है...", "લાંબા સમયથી બફર થઈ રહ્યું છે - વીડિયો એક વાર ફરી લોડ થઈ રહ્યો છે..."],
+    "Still buffering - the stall watch has done all it can for this video.": ["अब भी बफ़र हो रहा है - स्टॉल वॉच इस वीडियो के लिए जितना कर सकती थी कर चुकी है.", "હજી બફર થઈ રહ્યું છે - સ્ટૉલ વૉચ આ વીડિયો માટે જેટલું કરી શકે તે કરી ચૂકી છે."],
     "Still buffering - quality lowered once to {q} to keep it playing.": ["अब भी बफ़र हो रहा है - चलता रखने के लिए क्वालिटी एक बार {q} पर घटाई गई.", "હજી બફર થઈ રહ્યું છે - ચાલુ રાખવા ક્વોલિટી એક વાર {q} પર ઘટાડી."],
     "Quality drop on a repeat stall": ["फिर अटकने पर क्वालिटी घटना", "ફરી અટકતાં ક્વોલિટી ઘટવી"]
   });
@@ -53347,7 +53348,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     var btn = document.createElement("button"); btn.type = "button"; btn.className = "chip"; btn.id = "wdBtn295"; row.appendChild(btn);
     var hint = document.createElement("span"); hint.className = "hint"; hint.style.cssText = "flex-basis:100%"; row.appendChild(hint);
     var wdOn = true; try { wdOn = localStorage.getItem("vp-stall295.v1") !== "0"; } catch (e) {}
-    var bufSince295 = 0, didFor295 = null, droppedFor295 = null, lastGate295 = null;
+    var bufSince295 = 0, didFor295 = null, droppedFor295 = null, lastGate295 = null, gaveUp295 = null;
     var prevFx295w = window.__vpStateFx;
     window.__vpStateFx = function (st) {
       if (prevFx295w) prevFx295w(st);
@@ -53396,7 +53397,14 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         // against Quality lock or Data saver, once per video) and reloads; a third stall is
         // left for the viewer as before. The toast names the new quality honestly.
         if (didFor295 === curId) {
-          if (droppedFor295 === curId || prefs.qualityLock === true || prefs.dataSaver === true) return;
+          // Round 10752 (w12): both attempts can end here - the second is refused when Quality lock or Data saver is on,
+          // or when the drop has already been made - and the watch returned in silence. A video left on the spinner after
+          // the watch has stopped working on it looks exactly like one it is still working on, which is the one thing a
+          // watchdog must never do. It says so once per video and then leaves it alone.
+          if (droppedFor295 === curId || prefs.qualityLock === true || prefs.dataSaver === true) {
+            if (gaveUp295 !== curId) { gaveUp295 = curId; bufSince295 = 0; toast(T("Still buffering - the stall watch has done all it can for this video.")); }
+            return;
+          }
           var qi316 = -1;
           for (var qk = 0; qk < QUALITIES.length; qk++) { if (QUALITIES[qk].value === prefs.quality) { qi316 = qk; break; } }
           // Round 316 fix 1: the ladder is ordered best to worst, so a drop from "auto" must
