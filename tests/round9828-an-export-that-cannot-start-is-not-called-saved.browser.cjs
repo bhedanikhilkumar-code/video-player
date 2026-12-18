@@ -51,10 +51,12 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // the two chips beside it already answer the same way - the fix is the app's own shape, not a new one
   const txt = await press('Save as text file');
   assert.equal(txt.found, true, 'the Save as text file chip is on the card: ' + JSON.stringify(txt.chips));
-  assert.match(await msg(), /Could not copy\. Try again\./, 'the text file chip already answers: ' + JSON.stringify(await msg()));
+  // Round 11792 (playlists lane): this pinned "Could not copy. Try again." for a chip that saves a file - a copy that never
+  // happened. Both chips beside Export say the save sentence now, which is what this guard's own comment claimed they did.
+  assert.match(await msg(), /Could not save the file\. Try again\./, 'the text file chip answers a failed download as a save: ' + JSON.stringify(await msg()));
   const m3u = await press('Save as .m3u');
   assert.equal(m3u.found, true, 'the Save as .m3u chip is on the card: ' + JSON.stringify(m3u.chips));
-  assert.match(await msg(), /Could not copy\. Try again\./, 'the .m3u chip already answers: ' + JSON.stringify(await msg()));
+  assert.match(await msg(), /Could not save the file\. Try again\./, 'the .m3u chip answers a failed download as a save: ' + JSON.stringify(await msg()));
 
   // with the anchor working again the export speaks, so the guard refuses the failure and not the chip
   await p.evaluate(() => { HTMLAnchorElement.prototype.click = window.__realClick9828; });

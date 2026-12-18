@@ -1491,6 +1491,17 @@ assertion (`Old title` where the file must carry `My own name`), green on the pa
 the patch until it is re-pointed and green after - so the guard moved with the code. Witnesses on the patched tree:
 round10093 (the text half) and round10004 (a searched playlist leaves as the whole playlist), both green.
 
+## Round 11792 - the guard for the export family's failed download pins the sentence the chips print
+
+Round 11791 made `Save as text file` and `Save as .m3u` answer a failed download with `Could not save the file.
+Try again.` instead of `Could not copy. Try again.`, and re-pointed round9828's guard in the same commit. The guard
+did not travel: the landing recorded it as unchanged, so main kept the version that pins the copy sentence over an
+app that now says the save sentence, and the guard went red on main. It is re-pointed here, alone, so the tree and
+its guard agree again. The lesson for the next round that changes a sentence a guard pins: the guard edit has to be
+in the commit, and `already matches the base` in the landing log is the line that says it was not.
+
+Test: `tests/round9828-an-export-that-cannot-start-is-not-called-saved.browser.cjs` - red on the base, green here.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
