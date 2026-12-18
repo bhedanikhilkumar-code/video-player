@@ -59411,7 +59411,18 @@ var addedPEND7 = vpAddedSincePEND(snapQ);
       // telling the user to pick rows they had already picked. Say what actually happened.
       if (!moved) { toast(fullN7333 ? T("The archive is full at 200 videos. Remove one first.") : T("Already in the Archived shelf.")); return; }
       laterPicked332 = [];
-      saveArch388(); var okLib7438_7 = saveLib(); renderLib(); renderArch388(); paintArch388();
+      var okArchP7333 = saveArch388(); var okLib7438_7 = saveLib();
+      /* Round 12488 (w3): this read the Watch later write's verdict and not the shelf's, so with the shelf refusing
+         the write the picked videos left Watch later in the store and never arrived on the shelf - gone from both lists
+         after a reload. Every other archive path reads that verdict; this batch was the one that did not. A refusal puts
+         them back where the store still has them and says so. */
+      if (okArchP7333 === false || okLib7438_7 === false) {
+        archData388 = snapA; lib.later = snapL;
+        saveArch388(); saveLib(); renderLib(); renderArch388(); paintArch388();
+        window.toastFail9064(T("Could not archive them - the browser is blocking this device's storage. They are still in Watch later."));
+        return;
+      }
+      renderLib(); renderArch388(); paintArch388();
       if (okLib7438_7 !== false) toastUndo(T("Archived.") + " (" + moved + ")" + (fullN7333 ? " - " + T("The archive is full at 200 videos - left in Watch later: ") + fullN7333 : ""), function () {
         archData388 = snapA; lib.later = snapL;
         saveArch388(); saveLib(); renderLib(); renderArch388(); paintArch388();
@@ -62156,6 +62167,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     "Archive - hide from Watch later, keep it saved": ["संग्रहित करें - बाद में देखें से हटाएं, सेव रखें", "સંગ્રહિત કરો - પછી જુઓ માંથી હટાવો, સાચવેલું રહે"],
     "Unarchive": ["वापस लाएं", "પાછું લાવો"],
     "Archived.": ["संग्रहित किया.", "સંગ્રહિત કર્યું."],
+    "Could not archive them - the browser is blocking this device's storage. They are still in Watch later.": ["\u0909\u0928\u094d\u0939\u0947\u0902 \u0938\u0902\u0917\u094d\u0930\u0939 \u092e\u0947\u0902 \u0928\u0939\u0940\u0902 \u0930\u0916\u093e \u091c\u093e \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u0915\u0940 \u0938\u094d\u091f\u094b\u0930\u0947\u091c \u0915\u094b \u092c\u0902\u0926 \u0915\u0930 \u0930\u0939\u093e \u0939\u0948. \u0935\u0947 \u0905\u092c \u092d\u0940 \u092c\u093e\u0926 \u092e\u0947\u0902 \u0926\u0947\u0916\u0947\u0902 \u092e\u0947\u0902 \u0939\u0948\u0902.", "\u0aa4\u0ac7\u0aae\u0aa8\u0ac7 \u0a86\u0ab0\u0acd\u0a95\u0abe\u0a87\u0ab5\u0aae\u0abe\u0a82 \u0aae\u0ac2\u0a95\u0ac0 \u0a36\u0a95\u0abe\u0aaf\u0abe \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0 \u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8\u0aa8\u0ac0 \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0ac7\u0a9c \u0aac\u0acd\u0ab2\u0acb\u0a95 \u0a95\u0ab0\u0ac0 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7. \u0aa4\u0ac7 \u0ab9\u0a9c\u0ac0 \u0aaa\u0aa3 \u0aaa\u0a9b\u0ac0 \u0a9c\u0ac1\u0a93\u0aae\u0abe\u0a82 \u0a9b\u0ac7."],
     // Round 11336: a refused write of the Archived shelf during a backup import said only "Could not store the parked
     // videos - the browser refused the save." - true, and a dead end, because the rest of the backup has already been
     // restored and nothing said what lets the shelf come back on the next import.

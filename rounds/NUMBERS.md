@@ -975,3 +975,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12484 | w15 | 2026-12-18 | Round 12484 (w15): a history row's Save button says it saved |
 | 12487 | w19 | 2026-12-18 | Round 12487 (w19): the restore points clear says what it removes |
 | 12486 | w6 | 2026-12-18 | Round 12486: a playlist chip keeps the keyboard user where they were |
+| 12488 | w3-storage | 2026-12-18 | Round 12488: a refused archive keeps the videos in Watch later |
