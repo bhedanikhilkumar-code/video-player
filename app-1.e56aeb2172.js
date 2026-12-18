@@ -6843,25 +6843,37 @@ var repl124144 = vpAddedSincePEND(snap415);
   // had - quick videos float to the top, unknown lengths sink to the end in title order.
   var favSortMode = "new";
   try { var fm = localStorage.getItem("vp-favsort.v1"); favSortMode = (fm === "az" || fm === "rate" || fm === "short" || fm === "long" || fm === "old" || fm === "mixed") ? fm : "new"; } catch (e) {}
+  /* Round 12485 (w15): sort the rows by a key computed once each, then put the rows back in that order. */
+  function favSort12485(list, keyOf, cmp) {
+    var pairs = list.map(function (r) { return { r: r, k: keyOf(r) }; });
+    pairs.sort(function (a, b) { return cmp(a.k, b.k); });
+    return pairs.map(function (x) { return x.r; });
+  }
   function favView() {
     var v;
-    if (favSortMode === "az") v = lib.favs.slice().sort(function (a, b) { return sortAzKey5620(a).localeCompare(sortAzKey5620(b), undefined, { numeric: true }); });
-    else if (favSortMode === "rate") v = lib.favs.slice().sort(function (a, b) { return vpRateOf(b.id) - vpRateOf(a.id); });
+    /* Round 12485 (w15): every mode computed each row's sort key inside the comparator - twice per comparison, about
+       140,000 times for a 10,000-row list, on every paint of the favourites list. The keys are computed once per row here and
+       the comparator only compares them. V8's sort is stable, and every key function is a pure read, so the order is the
+       order the comparators produced: the guard checks that in all six modes on a list built to be hostile to each one. */
+    if (favSortMode === "az") v = favSort12485(lib.favs, function (a) { return sortAzKey5620(a); }, function (ka, kb) { return ka.localeCompare(kb, undefined, { numeric: true }); });
+    else if (favSortMode === "rate") v = favSort12485(lib.favs, function (a) { return vpRateOf(a.id); }, function (ka, kb) { return kb - ka; });
     // Round 5599: use the same saved-duration lookup as the dedicated length sort.
-    else if (favSortMode === "short") v = lib.favs.slice().sort(function (a, b) {
-      var da = queueRowDur(a.id), db = queueRowDur(b.id);
-      var ka = (typeof da === "number" && da > 0) ? da : Infinity, kb = (typeof db === "number" && db > 0) ? db : Infinity;
-      if (ka !== kb) return ka - kb;
-      return sortAzKey5620(a).localeCompare(sortAzKey5620(b), undefined, { numeric: true });
+    else if (favSortMode === "short") v = favSort12485(lib.favs, function (a) {
+      var d = queueRowDur(a.id);
+      return { d: (typeof d === "number" && d > 0) ? d : Infinity, az: sortAzKey5620(a) };
+    }, function (ka, kb) {
+      if (ka.d !== kb.d) return ka.d - kb.d;
+      return ka.az.localeCompare(kb.az, undefined, { numeric: true });
     });
     // Round 8987: Oldest first - the mode Watch later and history already had, so a reversed list has a
     // true name here too. Rows with no saved time sink to the end, as they do there.
-    else if (favSortMode === "old") v = lib.favs.slice().sort(function (a, b) { var ta = a && a.ts > 0 ? a.ts : 9e15, tb = b && b.ts > 0 ? b.ts : 9e15; return ta - tb; });
-    else if (favSortMode === "long") v = lib.favs.slice().sort(function (a, b) {
-      var da = queueRowDur(a.id), db = queueRowDur(b.id);
-      var ka = (typeof da === "number" && da > 0) ? da : -1, kb = (typeof db === "number" && db > 0) ? db : -1;
-      if (ka !== kb) return kb - ka;
-      return sortAzKey5620(a).localeCompare(sortAzKey5620(b), undefined, { numeric: true });
+    else if (favSortMode === "old") v = favSort12485(lib.favs, function (a) { return a && a.ts > 0 ? a.ts : 9e15; }, function (ka, kb) { return ka - kb; });
+    else if (favSortMode === "long") v = favSort12485(lib.favs, function (a) {
+      var d = queueRowDur(a.id);
+      return { d: (typeof d === "number" && d > 0) ? d : -1, az: sortAzKey5620(a) };
+    }, function (ka, kb) {
+      if (ka.d !== kb.d) return kb.d - ka.d;
+      return ka.az.localeCompare(kb.az, undefined, { numeric: true });
     });
     else v = lib.favs.slice();
     // Round 242 new 4: Hide shorts in favourites - Recently watched had the filter but

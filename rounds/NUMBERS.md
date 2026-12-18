@@ -987,3 +987,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12494 | 13 | 2026-12-18 | Round 12494 (lane 13): the Full screen chip shows the file that is playing |
 | 12496 | w3-storage | 2026-12-18 | Round 12496: a refused restore keeps the rows on the shelf |
 | 10748 | w12 | 2026-12-18 | Round 10748 (w12): the eye break leaves a background tab alone |
+| 12485 | w15 | 2026-12-18 | Round 12485 (w15): the favourites list sorts on keys computed once per row |
