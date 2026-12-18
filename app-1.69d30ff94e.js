@@ -14821,8 +14821,26 @@ var repl124144 = vpAddedSincePEND(snap415);
     var snapH = lib.hist.slice();
     lib.hist = lib.hist.filter(function (x) { return (x && x.keep320 === true) || !(x && x.id && drop[x.id]); });
     if (lib.hist.length === snapH.length) { window.toastFail9064(T("That day only has kept rows - unpin them first.")); return; }
+    /* Round 12436 (w3): Clear history, Clear today and a row's own Remove all drop vp-resume.v1 when it points at
+       a row they take. This one did not, so clearing a day left the Continue card offering a video that was no longer in
+       history, with the note saying "Day removed from history." and the card still on screen. The record goes with the
+       day now, the undo puts it back with the rows, and a refusal is named. */
+    var resH = null, resGoneH = false, resKeptH = false;
+    try { resH = localStorage.getItem("vp-resume.v1"); } catch (e) {}
+    try {
+      var rkH = JSON.parse(resH || "null");
+      if (rkH && rkH.id && drop[rkH.id]) {
+        try { localStorage.removeItem("vp-resume.v1"); } catch (e) { resKeptH = true; }
+        if (!resKeptH) { try { resKeptH = localStorage.getItem("vp-resume.v1") !== null; } catch (e2) { resKeptH = true; } }
+        resGoneH = !resKeptH;
+        if (resGoneH) { var rbH = $("resumeBox"); if (rbH) rbH.hidden = true; }
+      }
+    } catch (e) {}
     var okLib7437_6 = saveLib(); renderLib();
-    if (okLib7437_6 !== false) toastUndo(T("Day removed from history."), function () { lib.hist = snapH; saveLib(); renderLib(); }, T("History restored"));
+    if (okLib7437_6 !== false) toastUndo(T("Day removed from history.") + (resKeptH ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () {
+      lib.hist = snapH; saveLib(); renderLib();
+      if (resGoneH) { try { if (resH != null) localStorage.setItem("vp-resume.v1", resH); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); }
+    }, T("History restored"));
   }
   // Copy this day (round 218 new 1): the day headings could queue or clear a whole day, but
   // taking one day's videos out of the app (a friend's phone day, a themed evening) meant
