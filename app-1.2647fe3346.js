@@ -3853,7 +3853,8 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
       var snapA475 = lib.queue.slice(), spA475 = qPos, saA475 = qAfter;
       queueShuffleFill10144(pool);
       qPos = -1; resetShuffle(); var okLib7434_8 = saveLib(); renderLib(); showLibErr("");
-      if (okLib7434_8 !== false) toastUndo(T("Playing everything saved in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { lib.queue = snapA475; qPos = spA475; qAfter = saA475; saveLib(); renderLib(); }, T("Queue restored"));
+var repl124141 = vpAddedSince12414(snapA475);
+              if (okLib7434_8 !== false) toastUndo(T("Playing everything saved in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { vpReplaceUndo12414(snapA475, spA475, saA475, repl124141); saveLib(); renderLib(); }, T("Queue restored"));
       playQueueAt(0);
       if (frameBox && frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
     });
@@ -5164,7 +5165,8 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
     queueShuffleFill10144(pool);
     qPos = -1; resetShuffle(); var okLib7436_11 = saveLib(); renderLib(); showLibErr("");
-    if (okLib7436_11 !== false) toastUndo(T("Playing Watch later in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
+var repl124142 = vpAddedSince12414(snapSh412);
+            if (okLib7436_11 !== false) toastUndo(T("Playing Watch later in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { vpReplaceUndo12414(snapSh412, spSh412, saSh412, repl124142); saveLib(); renderLib(); }, T("Queue restored"));
     playQueueAt(0);
     if (frameBox && frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
   });
@@ -5193,7 +5195,8 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
     queueShuffleFill10144(pool);
     qPos = -1; resetShuffle(); var okLib7436_12 = saveLib(); renderLib(); showLibErr("");
-    if (okLib7436_12 !== false) toastUndo(T("Playing favourites in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
+var repl124143 = vpAddedSince12414(snapSh412);
+            if (okLib7436_12 !== false) toastUndo(T("Playing favourites in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { vpReplaceUndo12414(snapSh412, spSh412, saSh412, repl124143); saveLib(); renderLib(); }, T("Queue restored"));
     playQueueAt(0);
     if (frameBox && frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
   });
@@ -6651,7 +6654,8 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     var snap415 = lib.queue.slice(), sp415 = qPos, sa415 = qAfter;
     lib.queue = src.slice(0, 50).map(qRow7382); qPos = -1; qAfter = -1;
     var okLib7435_11 = saveLib(); renderLib(); showLibErr("");
-    if (okLib7435_11 !== false) toastUndo(T("Queue replaced and playing. Items:") + " " + lib.queue.length, function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored"));
+var repl124144 = vpAddedSince12414(snap415);
+            if (okLib7435_11 !== false) toastUndo(T("Queue replaced and playing. Items:") + " " + lib.queue.length, function () { vpReplaceUndo12414(snap415, sp415, sa415, repl124144); saveLib(); renderLib(); }, T("Queue restored"));
     libSay(T("Queue replaced and playing. Items:") + " " + lib.queue.length + (src.length > 50 ? ". " + T("Only the first 50 were used.") : ""));
     playQueueAt(0);
     if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
@@ -18146,7 +18150,8 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         var snap415 = lib.queue.slice(), sp415 = qPos, sa415 = qAfter;
         lib.queue = pl.items.map(function (x) { return { id: x.id, title: x.title }; }); qPos = -1; qAfter = -1;
         var okPl7441a = saveLib(); renderLib(); showLibErr("");
-        if (okPl7441a !== false) toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored")); plHookPlay246(pl); /* Round 10177: the toast carries this answer and its Undo; the card line said the same thing in other words, so one press
+var repl124145 = vpAddedSince12414(snap415);
+                if (okPl7441a !== false) toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () { vpReplaceUndo12414(snap415, sp415, sa415, repl124145); saveLib(); renderLib(); }, T("Queue restored")); plHookPlay246(pl); /* Round 10177: the toast carries this answer and its Undo; the card line said the same thing in other words, so one press
            announced twice. The toast is the answer, per the card's stated rule. */
         playQueueAt(0);
         if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
@@ -18226,7 +18231,8 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         var snap415 = lib.queue.slice(), sp415 = qPos, sa415 = qAfter;
         lib.queue = pl.items.map(function (x) { return { id: x.id, title: x.title }; }); qPos = -1; qAfter = -1;
         var okPl7441b = saveLib(); renderLib(); showLibErr("");
-        if (okPl7441b !== false) toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored")); plHookPlay246(pl); if (okPl7441b !== false) plSay(rs260.msg);
+var repl124146 = vpAddedSince12414(snap415);
+                if (okPl7441b !== false) toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () { vpReplaceUndo12414(snap415, sp415, sa415, repl124146); saveLib(); renderLib(); }, T("Queue restored")); plHookPlay246(pl); if (okPl7441b !== false) plSay(rs260.msg);
         playQueueAt(rs260.index);
         if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
       });
@@ -18243,7 +18249,8 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         // saveLib() puts every list back to what the store holds when the write is refused (round 8773) and says one
         // sentence for it, so this chip was announcing a shuffled queue the device had refused and then playing from
         // the queue the rollback had left behind. It reads the save first, like the undo beside it already did.
-        if (okLib7443_1 !== false) toastUndo(T("Playing in shuffled order:") + " \"" + pl.name + "\" - " + pl.items.length + " " + (pl.items.length === 1 ? T("video") : T("videos")) + ". " + T("Queue replaced with the shuffled playlist"), function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
+var repl124147 = vpAddedSince12414(snapSh412);
+                if (okLib7443_1 !== false) toastUndo(T("Playing in shuffled order:") + " \"" + pl.name + "\" - " + pl.items.length + " " + (pl.items.length === 1 ? T("video") : T("videos")) + ". " + T("Queue replaced with the shuffled playlist"), function () { vpReplaceUndo12414(snapSh412, spSh412, saSh412, repl124147); saveLib(); renderLib(); }, T("Queue restored"));
         if (okLib7443_1 !== false) playQueueAt(0);
         if (okLib7443_1 !== false && frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
       });
@@ -18257,7 +18264,8 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         // result, so a refused write does not announce a queue the device does not have. Before this the note and its
         // Undo went up before the save was even attempted.
         var okUn9337 = saveLib(); renderLib(); showLibErr("");
-        if (okUn9337 !== false) toastUndo(T("Playing the unwatched videos of") + " \"" + pl.name + "\"", function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored"));
+var repl124148 = vpAddedSince12414(snap415);
+                if (okUn9337 !== false) toastUndo(T("Playing the unwatched videos of") + " \"" + pl.name + "\"", function () { vpReplaceUndo12414(snap415, sp415, sa415, repl124148); saveLib(); renderLib(); }, T("Queue restored"));
         plHookPlay246(pl);
         if (okUn9337 !== false) plSay(T("Playing the unwatched videos of") + " \"" + pl.name + "\": " + un.length + "/" + pl.items.length + " " + (un.length === 1 ? T("video") : T("videos")) + ".");
         playQueueAt(0);
@@ -19231,7 +19239,8 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
     lib.queue = pl.items.map(function(x){return {id:x.id,title:x.title};}); qPos=-1; qAfter=-1; resetShuffle();
     // Round 9337: same rule as the unwatched play - save, read the result, then claim it.
     var okMu9337 = saveLib(); renderLib(); setMusicMode(true);
-    if (okMu9337 !== false) toastUndo(T("Playing Music. Your saved list is now in the queue."), function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored"));
+var repl124149 = vpAddedSince12414(snap415);
+            if (okMu9337 !== false) toastUndo(T("Playing Music. Your saved list is now in the queue."), function () { vpReplaceUndo12414(snap415, sp415, sa415, repl124149); saveLib(); renderLib(); }, T("Queue restored"));
     playQueueAt(0);
     if (okMu9337 !== false) plSay(T("Playing Music. Your saved list is now in the queue.")); $("musicBar").scrollIntoView({block:"start",behavior:window.vpReducedMotion()?"auto":"smooth"});
   }
@@ -23980,6 +23989,25 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     libBase7472 = libSnap7472();
     return before !== lib.queue.length;
   }
+  // Round 12414 (worker 19), the replace-the-queue family: an Undo that puts a previous queue back has to keep anything
+  // queued since the action, appended at the end in the order it arrived. The action records what it put in (the ids that
+  // were not in its own snapshot), so a row another tab queued meanwhile is not mistaken for part of the replacement.
+  function vpReplaceUndo12414(snapshot, sp, sa, added) {
+    var live = vpLibList9912("queue");
+    if (!live) live = lib.queue.slice();
+    var out = [], have = {};
+    (snapshot || []).forEach(function (x) { if (x && x.id && !have[x.id]) { out.push(x); have[x.id] = 1; } });
+    live.forEach(function (x) {
+      if (!x || !x.id || have[x.id] || (added && added[x.id])) return;
+      out.push(x); have[x.id] = 1;
+    });
+    lib.queue = out;
+    qPos = (sp >= 0 && snapshot && snapshot[sp] && snapshot[sp].id) ? findIn(out, snapshot[sp].id) : (sp >= 0 && sp < out.length ? sp : -1);
+    qAfter = (sa >= 0 && snapshot && snapshot[sa] && snapshot[sa].id) ? findIn(out, snapshot[sa].id) : (sa >= 0 && sa < out.length ? sa : -1);
+    vpQueueOrderWrite11240(out);
+    libBase7472 = libSnap7472();
+    return out;
+  }
   function vpQueueOrderWrite11240(list) {
     try {
       var raw11240 = localStorage.getItem("vp-library.v1");
@@ -26422,7 +26450,8 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
     queueShuffleFill10144(pool);
     qPos = -1; resetShuffle(); var okLib7437_12 = saveLib(); renderLib();
-    if (okLib7437_12 !== false) toastUndo(T("Playing Continue watching in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
+var repl1241410 = vpAddedSince12414(snapSh412);
+            if (okLib7437_12 !== false) toastUndo(T("Playing Continue watching in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { vpReplaceUndo12414(snapSh412, spSh412, saSh412, repl1241410); saveLib(); renderLib(); }, T("Queue restored"));
     playQueueAt(0);
     if (frameBox && frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
   });
@@ -26514,7 +26543,8 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
     queueShuffleFill10144(pool);
     qPos = -1; resetShuffle(); var okLib7440_8 = saveLib(); renderLib();
-    if (okLib7440_8 !== false) toastUndo(T("Playing history in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
+var repl1241411 = vpAddedSince12414(snapSh412);
+            if (okLib7440_8 !== false) toastUndo(T("Playing history in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { vpReplaceUndo12414(snapSh412, spSh412, saSh412, repl1241411); saveLib(); renderLib(); }, T("Queue restored"));
     playQueueAt(0);
     if (frameBox && frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
   });
@@ -33069,7 +33099,8 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
           var snap415 = lib.queue.slice(), sp415 = qPos, sa415 = qAfter;
           lib.queue = pl.items.map(function (y) { return { id: y.id, title: y.title }; }); qPos = -1; qAfter = -1;
           var okPl7441c = saveLib(); renderLib(); showLibErr("");
-          if (okPl7441c !== false) toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () { lib.queue = snap415; qPos = sp415; qAfter = sa415; saveLib(); renderLib(); }, T("Queue restored")); plHookPlay246(pl);
+var repl1241412 = vpAddedSince12414(snap415);
+                  if (okPl7441c !== false) toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () { vpReplaceUndo12414(snap415, sp415, sa415, repl1241412); saveLib(); renderLib(); }, T("Queue restored")); plHookPlay246(pl);
           if (okPl7441c !== false) plSay(T("Playing") + " \"" + pl.name + "\" (" + (i + 1) + "/" + pl.items.length + ").");
           playQueueAt(i);
           if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
@@ -35444,7 +35475,8 @@ var addedPEND3 = vpAddedSincePEND(snap);
         var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
         queueShuffleFill10144(pool);
         qPos = -1; resetShuffle(); var okLib7440_12 = saveLib(); renderLib(); showLibErr("");
-        if (okLib7440_12 !== false) toastUndo(T("Playing unwatched in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { lib.queue = snapSh412; qPos = spSh412; qAfter = saSh412; saveLib(); renderLib(); }, T("Queue restored"));
+var repl1241413 = vpAddedSince12414(snapSh412);
+                if (okLib7440_12 !== false) toastUndo(T("Playing unwatched in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { vpReplaceUndo12414(snapSh412, spSh412, saSh412, repl1241413); saveLib(); renderLib(); }, T("Queue restored"));
         playQueueAt(0);
         if (frameBox && frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
       });
@@ -65653,7 +65685,8 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
         var items = plShuffled(pool).slice(0, 50);
         var snap478 = lib.queue.slice(), sp478 = qPos, sa478 = qAfter;
         lib.queue = items; qPos = -1; resetShuffle(); var okLib7443_19 = saveLib(); renderLib(); showLibErr("");
-        if (okLib7443_19 !== false) toastUndo(T("Playing the smart list shuffled."), function () { lib.queue = snap478; qPos = sp478; qAfter = sa478; saveLib(); renderLib(); }, T("Queue restored"));
+var repl1241414 = vpAddedSince12414(snap478);
+                if (okLib7443_19 !== false) toastUndo(T("Playing the smart list shuffled."), function () { vpReplaceUndo12414(snap478, sp478, sa478, repl1241414); saveLib(); renderLib(); }, T("Queue restored"));
         playQueueAt(0);
         if (frameBox && frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
       });

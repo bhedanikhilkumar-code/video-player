@@ -880,3 +880,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12409 | w4 | 2026-12-18 | Round 12409 (w4): every raw store owes a sample the gate checks |
 | 12410 | w14 | 2026-12-18 | Round 12410 (w14): a saved copy survives an update |
 | 12412 | w14 | 2026-12-18 | Round 12412 (w14): removing a saved copy frees its space |
+| 12414 | w19 | 2026-12-18 | Round 12414 (w19): the replace-the-queue family - fourteen undos keep what was queued since |
