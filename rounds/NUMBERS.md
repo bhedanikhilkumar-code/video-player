@@ -929,3 +929,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10745 | w12 | 2026-12-18 | Round 10745 (w12): the quiet-hours alarm says it did not ring |
 | 12445 | w14 | 2026-12-18 | Round 12445 (w14): three updates leave one bundle in the shell |
 | 11755 | 13 | 2026-12-18 | Round 11755 (lane 13): one press on the song surface's slider moves one step |
+| 11369 | w15 | 2026-12-18 | Round 11369 (w15): the note that claimed 2,500 recomputes was wrong, and this says so |
