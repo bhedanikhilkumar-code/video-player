@@ -1051,3 +1051,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12556 | 13 | 2026-12-18 | Round 12556 (lane 13): the card's scrubber follows a drag |
 | 11953 | w2 | 2026-12-18 | Round 11953: the subtitle file the app builds is a file the app can read |
 | 12557 | w14 | 2026-12-18 | Round 12557: the reload the note offers does not claim the device file came back |
+| 12560 | w14 | 2026-12-18 | Round 12560: the Continue card brings a library video back |
