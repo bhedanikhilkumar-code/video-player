@@ -2678,6 +2678,25 @@ def round_warning(root, message_text, allow=None, git=None):
             'is free here can be taken while this lane waits.' % (number, taken[0][:8], taken[1]))
 
 
+def no_module_sentence(patches, declared):
+    """Say "the prep printed no patch line" when that is what happened, instead of blaming every file one by one.
+
+    Round NUMBER (worker 4), from main through w13's round: the prep printed the base and the files but never its
+    "patch <path>" line, so land.py had no module to read declarations from and reported every file as an undeclared
+    base hash. The machinery was right and the message was accurate, and it still cost an hour, because a missing
+    module and a stale module look the same from the file that gets named.
+    """
+    if declared:
+        return ''
+    if not patches:
+        return ('no patch module was given to this landing, so nothing declares a base hash and every file would be '
+                'refused one by one. If the prep writes a module, it did not print its "patch <path>" line - read the '
+                'prep output for that line before anything else.')
+    return ('the patch module %s declares no base hash for any file, so the prep either wrote an empty module or the '
+            'module it printed is not the one the round needs. Read the prep output for its "patch <path>" line.'
+            % ', '.join(str(p) for p in patches))
+
+
 def _declared_hashes(patch_paths):
     """Every base hash a patch declares: BASEFILE_n = "<path> <sha256>" and WHOLEFILE_n = "<path> <base> <result|absent>"."""
     import ast
@@ -2804,6 +2823,9 @@ def preflight(root, base, patches, touched, markers_path, trust_plan=False, comm
             continue  # a new file: nothing to compare against
         got = declared.get(path)
         if not got:
+            why = no_module_sentence(patches, declared)
+            if why:
+                stop(4, why)
             stop(4, 'the patch does not declare the base hash of %s, so a stale copy of it could land unnoticed. '
                     'Add BASEFILE_n = "%s <sha256 of %s:%s>" (sha256 %s) to the patch module and re-apply on a fresh fetch.'
                     % (path, path, base[:8], path, want))
