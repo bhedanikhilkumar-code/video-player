@@ -29362,8 +29362,20 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   }
   function lyrNudge(dir) {
     if (!lyrSyncValid(curId)) { toast(T("Sync the lyrics first (Auto lyrics or Sync lines).")); return; }
-    lyrSync[curId] = lyrSync[curId].map(function (t) { return Math.max(0, Math.round((t + dir * 0.5) * 10) / 10); });
+    var prev12474 = lyrSync[curId].slice();
+    lyrSync[curId] = prev12474.map(function (t) { return Math.max(0, Math.round((t + dir * 0.5) * 10) / 10); });
+    var want12474 = lyrSync[curId].slice();
     lyrSyncSave();
+    /* Round 12474: the chips said the lines moved without reading the store - measured with vp-lyr-sync.v1 refusing: "Lines moved
+       half a second earlier." at once, the app-wide refusal note taking the line a second later, and the false note back at 7.3 s
+       over times the store never changed. 9324 leaves the stored value in memory after a refused write, so the times this tab just
+       wrote are what to compare; on a refusal they go back and nothing is claimed; the app-wide sentence is already said by vpMergeSave467, so this adds none. */
+    var kept12474 = lyrSync[curId];
+    var ok12474 = Array.isArray(kept12474) && kept12474.length === want12474.length && kept12474.every(function (t, i) { return t === want12474[i]; });
+    if (!ok12474) {
+      lyrSync[curId] = prev12474; lyrForId = null; lyricsPaintOv();
+      return;
+    }
     lyrForId = null; lyricsPaintOv();
     toast(dir < 0 ? T("Lines moved half a second earlier.") : T("Lines moved half a second later."));
   }

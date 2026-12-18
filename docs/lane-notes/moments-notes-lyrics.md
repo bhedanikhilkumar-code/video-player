@@ -2026,3 +2026,43 @@ the fix and the guard for it, and then could not make the guard fail: with the f
 half a second earlier." note within fourteen seconds, because the app-wide refusal note takes the line first. Rather than land a
 fix whose guard only fails by accident, this round leaves the chips alone. The next lane should start by finding out where that
 note goes, not by writing the same branch again.
+
+## Round 12474 - the lyric timing chips never claim a refused write
+
+12458 fixed auto lyrics' timing claim and left the half-second chips open with a question: with the fix removed, the chip still
+raised no false note in the fourteen seconds the guard read. This round answers where that note goes.
+
+The timeline, measured on the shipped bundle with `vp-lyr-sync.v1` refusing every write and the lines-earlier chip pressed:
+
+- 0.2 s - "Lines moved half a second earlier."
+- 1.1 s - "Could not save: browser storage is full or blocked..." takes the line
+- 7.3 s - "Lines moved half a second earlier." comes back
+
+So the chip told the person the lines moved, then that the save failed, then that they moved again, while the store kept the times
+it had. The note was never lost; it was queued behind the refusal note and shown again after it, which is why a short read saw it
+and a fourteen-second read that started a second late missed it - the guard had been reading the wrong moment, not the wrong thing.
+
+The fix is the one 12458's note described: read the store, put the times back on a refusal, say the app-wide sentence once, and
+claim nothing.
+
+Red first: on the bundle without this round the guard fails at "no note claims the lines moved", reading the note at 7.3 s.
+
+### What the guard catches
+
+| mutation | wrong behaviour it produces | caught by |
+| --- | --- | --- |
+| drop the refusal branch (the base behaviour) | "Lines moved half a second earlier." over times the store never changed, said twice around the refusal note | "no note claims the lines moved" |
+
+One mutation, and it is the base behaviour itself. The other branch of this fix - saying a sentence of its own - is not there,
+because it was decorative: with it removed the guard still found "Could not save" on the line, from `vpMergeSave467`'s own warning.
+Adding a second sentence for a refusal the app already names is the mistake 12303's note warned about, so the branch only puts the
+times back and claims nothing.
+
+Premises, not behaviour: the store check proves the write really was refused, and the "Could not save" line comes from the merge
+helper, not from this round.
+
+The guard reads the note line for twelve seconds on purpose: the false note arrives twice and the second arrival is the one a short
+read misses. The auto-lyrics check is kept as a regression guard for 12458, not as this round's proof. It also shows the limit of
+that check: it compares the times this tab wrote with what memory holds, so a refused write whose times happen to equal the ones
+already stored looks saved. That is harmless - the promise "exact timing included" is true when the store already holds exactly
+those times - but it is why the guard's fetched times are 2 s and 6 s while the seeded ones are 1 s and 5 s.
