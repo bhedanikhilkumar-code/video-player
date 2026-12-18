@@ -808,6 +808,9 @@ def report_ledger_gaps(root):
               % (len(missing), started, ', '.join(missing[:12]), ' ...' if len(missing) > 12 else ''))
     else:
         print('ledger: every round that landed since %s has a row (%d checked)' % (started, len(landed)))
+    # Round 12201 (w4), from w2's 11934: this used to print and return nothing, so a landing that merged without its row
+    # reported success and the hole was found by a lane reading the log. The caller fails the call on a non-empty list.
+    return missing
 
 
 def gap_rows(subjects, ledger):
@@ -3469,7 +3472,18 @@ def main():
         """
         if not _number:
             return files
-        if merge_ledger_with_tip(root, _number, _lane, _title):
+        wrote = merge_ledger_with_tip(root, _number, _lane, _title)
+        # Round 12201 (w4), from w2's 11934 (merge 01acee8c): the append below used to be unconditional, so a landing whose row
+        # was never written still carried the ledger in its file list. Committing a clean file changes nothing, so the merge had
+        # no row, the worktree was clean afterwards, and the only trace was the audit's warning AFTER the merge - the hole w2
+        # repaired in 11935. The list carries the ledger only when the row is really in the tree, and a landing that cannot
+        # record its row refuses before the commit instead of merging without it.
+        if ledger_row(root, str(_number)) is None:
+            stop(6, 'round %s could not be written into %s, so this landing would merge without its row. The write reads the tip '
+                    'copy with git show origin/main:%s, and that read is what failed (merge_ledger_with_tip returned %s). Fetch '
+                    'and re-apply, or write the row by hand - but do not land without it: nothing was committed.'
+                 % (_number, LEDGER, LEDGER, wrote))
+        if wrote:
             print('land: the prep reset the tree, so round %s\'s row in %s is written again before the commit'
                   % (_number, LEDGER))
         out = list(files)
@@ -4166,7 +4180,17 @@ def main():
         # Round 11338 (w4), from main and w12: the fetch that reads the merged tip must not run while the lock is held. It
         # moves the local origin/main past the tree the lock holds, and an in-lock gate then reads this lane's tree as
         # removing another lane's commits. Here the lock is already back and the merged head is what the report wants.
-        report_ledger_gaps(root)
+        missing_rows = report_ledger_gaps(root)
+        if missing_rows:
+            # Round 12201 (w4), from main: a hole reported after the merge is a hole that stays open. The merge is on main and
+            # cannot be undone here, so the call fails instead of reporting success - the lane cannot walk away believing the
+            # desk is clean, and the repair is a round of its own.
+            _mine = str(_number) in missing_rows if _number else False
+            stop(7, '%sThe ledger has no row for %d round(s) that landed since the day started: %s. The merge is on main (%s) and '
+                    'cannot be undone here - nothing is lost, but this call fails rather than reporting a clean desk, and the row is '
+                    'repaired in its own round.'
+                 % ('round %s is on main and its row is missing. ' % _number if _mine else '',
+                    len(missing_rows), ', '.join(missing_rows[:12]), merge['sha']))
         if not args.no_watch:
             watch_pages(merge['sha'], tok)
     except urllib.error.HTTPError as e:
