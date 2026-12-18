@@ -1,13 +1,14 @@
-// Round 12101 (worker 5, toast ordering): the boot note does not sit on top of Load video.
+// Round 12101 (worker 5, toast ordering): the boot note does not sit on Load video, and this guard waits for the note.
 //
-// On the smallest phone the app shows a note at boot ("This phone may run smoother in Low-end mode...") with a Turn on chip.
-// The note is pinned 18 px above the bottom of the screen, and on a 320x568 screen the primary Load video button sits in that
-// same strip: the note's box covers the top 39 px of the button, and a tap on the button's centre lands on the Turn on chip
-// instead. Measured on the tip: elementFromPoint at the button's centre returns the chip, and a real click there flips the
-// app into Low-end mode - so a person who meant to load a video changed a setting.
+// Round 11617 found the defect: on a 320x568 phone the boot note's Turn on chip covered the middle of the primary button, and a
+// tap meant for Load video turned on Low-end mode. This is the guard that catches it - round 12101 rewrote it to wait for the
+// note's own show class instead of sleeping 1500 ms, because the flat sleep failed for load rather than for the app. Round
+// 11617's own copy of this guard is retired in round 12464: two guards measuring the same three widths, one of them red for
+// timing, is worse than one that waits and says why.
 //
-// This guard holds the state that matters: with the note up, no part of the primary button is under it, the button's centre
-// hit-tests to the button, and a click there does not change a saved preference.
+// It holds both halves: at 320x568, 360x640 and 390x844 no part of Load video is under the note and the button's centre reaches
+// the button; the note is still on screen after the lift; and a tap there changes no saved preference. The ceiling is proved
+// rather than assumed - with the offer suppressed through prefs.lowFxHinted the guard fails with its own sentence.
 //
 // The state is set, not reached: this harness has no network, so the note appears from the app's own low-end heuristic. The
 // test asserts the note is up first, so a run where the offer never appears fails loudly instead of passing empty.
