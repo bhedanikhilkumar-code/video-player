@@ -989,3 +989,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10748 | w12 | 2026-12-18 | Round 10748 (w12): the eye break leaves a background tab alone |
 | 12485 | w15 | 2026-12-18 | Round 12485 (w15): the favourites list sorts on keys computed once per row |
 | 12499 | w19 | 2026-12-18 | Round 12499 (w19): a restore is not half applied |
+| 12500 | w3-storage | 2026-12-18 | Round 12500: a refused single-row archive keeps the video in Watch later |
