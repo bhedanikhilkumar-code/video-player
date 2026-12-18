@@ -1001,3 +1001,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10750 | w12 | 2026-12-18 | Round 10750 (w12): an alarm just before midnight belongs to its own day |
 | 12507 | 13 | 2026-12-18 | Round 12507 (lane 13): the card does not offer a next with nothing queued |
 | 12498 | w16 | 2026-12-18 | Round 12498 (w16): the up-next guard reads the player, not the link box, and the fake echoes mute state |
+| 12509 | w19 | 2026-12-18 | Round 12509 (w19): fill titles does not claim a fill it did not save |
