@@ -3475,6 +3475,60 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
       foldLi.appendChild(foldBtn); favList.appendChild(foldLi);
     }
   }
+  /* Round 11358 (w15): the watch later and history painters, lifted out of the library repaint so a later round can
+     paint one list without repainting the others. The two blocks are moved and not changed - same calls, same order,
+     same arguments - so the lists come out exactly as they did. */
+  function paintLater11358(markUpTo) {
+    var latAll324 = laterView();
+    var latSearchOn324 = !!(libSearch && libSearch.value && libSearch.value.trim());
+    var latShow324 = (prefs.laterFold324 || latSearchOn324 || latAll324.length <= 30) ? latAll324 : latAll324.slice(0, 30);
+    fillList(laterList, latShow324, laterEmptyMsg(), T("Remove"), function (item) {
+      // Round 118: removing a Watch later row offers Undo, like queue and history removals do.
+      var lIdx = findIn(lib.later, item.id); if (lIdx < 0) return;
+      var snapLat = lib.later.slice();
+      lib.later.splice(lIdx, 1); var okLib7434_1 = saveLib(); renderLib();
+      if (okLib7434_1 !== false) toastUndo(T("Removed from Watch later."), function () { // Round 9914 (w18): this undo wrote the whole Watch later list back as it was when the row was removed, so a row
+      // added from another tab in between was dropped - measured: one row, this tab removing it, another tab adding
+      // one, and the undo leaving only the restored row. Same line 9912 fixed for the favourites row.
+      lib.later = vpRowUndo9912(snapLat, "later", item, function () { return lib.later; }); saveLib(); renderLib(); focusRow9009(laterList, findIn(lib.later, item.id)); }, T("Watch later list restored"));
+    }, null, [{ label: "📌", aria: function (item) { return item.pin ? T("Pinned") : T("Pin"); }, cls: "pin-chip", on: function (item) { return !!item.pin; }, fn: function (item) { togglePinLater(item.id); } }, { label: function (item) { return laterSnoozed(item) ? "😴 " + Math.max(1, Math.round((item.snoozeUntil - Date.now()) / 864e5)) + T("d") : "😴"; }, aria: function (item) { var st9841 = snoozeStep9841(item); return st9841 === 1 ? T("Snooze this video for later") : st9841 === 3 ? T("Snoozed for 3 days") : st9841 === 7 ? T("Snoozed for a week") : T("Back in Watch later"); }, cls: "snooze-chip", on: function (item) { return laterSnoozed(item); }, fn: function (item) { laterSnoozeCycle(item.id); } }, { label: "\u270E", aria: function (item) { return item.why ? T("Edit the saved reason") : T("Add a reason - why saved"); }, cls: "why-chip", fn: async function (item) {
+      var li233 = findIn(lib.later, item.id); if (li233 < 0) return;
+      var cur233 = lib.later[li233].why || "";
+      var v233 = await vpAsk(item.why ? T("Edit the reason for this video (empty clears it)") : T("Why save this video? Shown on its Watch later row"), cur233);
+      if (v233 === null || v233 === undefined) return;
+      v233 = String(v233).trim().slice(0, 120);
+      var old233 = lib.later[li233].why;
+      if (v233) lib.later[li233].why = v233; else delete lib.later[li233].why;
+      var okLib7434_5 = saveLib(); renderLib();
+      if (okLib7434_5 !== false) toast(v233 ? T("Reason saved on the row.") : T("Reason removed."));
+    } }, plRowAction(), favRowAction(), queueRowAction(), archRowAction388(), markUpTo("later")], "later", undefined, true);
+    if (latAll324.length > 30 && !latSearchOn324) {
+      var latFoldLi324 = document.createElement("li"); latFoldLi324.className = "lib-empty fav-fold-row";
+      var latFoldBtn324 = document.createElement("button"); latFoldBtn324.className = "chip"; latFoldBtn324.type = "button"; latFoldBtn324.id = "laterFoldBtn324";
+      latFoldBtn324.textContent = prefs.laterFold324 ? T("Show less") : T("Show all") + " (" + (latAll324.length - 30) + " " + T("more") + ")";
+      latFoldBtn324.addEventListener("click", function () { prefs.laterFold324 = !prefs.laterFold324; savePrefs(); renderLib(); });
+      latFoldLi324.appendChild(latFoldBtn324); laterList.appendChild(latFoldLi324);
+    }
+  }
+  function paintHist11358(markUpTo) {
+    fillList(histList, histView(), histEmptyMsg5607(), T("☆ Save"), function (item) { if (findIn(lib.favs, item.id) < 0) toggleFav(item.id); }, null, [{ label: function (item) { return item.keep320 === true ? "\u{1F4CC}" : "\u{1F4CD}"; }, aria: function (item) { return item.keep320 === true ? T("Kept in history - tap to stop keeping") : T("Keep this row in history - the tidy-up chips will not remove it"); }, cls: "pin-chip", on: function (item) { return item.keep320 === true; }, fn: function (item) {
+      var hi320 = findIn(lib.hist, item.id); if (hi320 < 0) return;
+      if (lib.hist[hi320].keep320 === true) delete lib.hist[hi320].keep320; else lib.hist[hi320].keep320 = true;
+      var okLib7432_9 = saveLib(); renderLib();
+      if (okLib7432_9 !== false) toast(lib.hist[hi320].keep320 === true ? T("Kept in history") : T("No longer kept"));
+    } }, { label: T("Remove"), fn: function (item) {
+      var i = findIn(lib.hist, item.id);
+      // Round 7457: this row chip said "Removed from history." from the row it had just taken out of
+      // memory, whatever saveLib() returned, so on a full device the row was back at the next open and
+      // the spoken status had claimed it was gone. Both the spoken status and the toast wait for the write.
+      if (i >= 0) { var snapH = lib.hist.slice(), resH = null, resGoneH = false; /* Round 9443: Clear history and Clear today both drop vp-resume.v1 when it points at a row they take, and this chip did not - so removing the video you were half way through from history left the resume box still offering it, and the row you deleted came back through that box. It goes with the row now, and the undo puts both back. */ try { resH = localStorage.getItem("vp-resume.v1"); } catch (e) {} try { var rkH = JSON.parse(resH || "null"); if (rkH && rkH.id === item.id) { localStorage.removeItem("vp-resume.v1"); resGoneH = true; var rbH = $("resumeBox"); if (rbH) rbH.hidden = true; } } catch (e) {} lib.hist.splice(i, 1); var okLib7457 = saveLib(); renderLib(); if (okLib7457 !== false) { if (typeof libSay === "function") libSay(T("Removed from history.")); toastUndo(T("Removed from history."), function () {
+      // Round 9971 (w18): this undo wrote the whole history back as it was when the row was removed, so a row another
+      // tab removed in between came back - "History restored" restored more than it removed. Measured: this tab
+      // removing one row, another tab removing another, the undo leaving all three. The helper the other row undos
+      // use (9912) puts back exactly the row this undo took and keeps everything else.
+      lib.hist = vpRowUndo9912(snapH, "hist", item, function () { return lib.hist; }); saveLib(); renderLib(); if (resGoneH) { try { if (resH != null) localStorage.setItem("vp-resume.v1", resH); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }, T("History restored")); } }
+    } }, plRowAction(), queueRowAction(), markUpTo("hist")], "hist");
+  }
   function fillList(ul, items, emptyText, actionLabel, onAction, onOpen, extraAction, emptyIcon, emptyActions, showAge) {
     ul.textContent = "";
     if (!items.length) {
@@ -4163,36 +4217,7 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     // choice is remembered on this device in prefs.laterFold324 (loader-whitelisted, so
     // it rides the backup). Hindi/Gujarati reuse the favourites fold's strings; feature
     // finder and What's new included.
-    var latAll324 = laterView();
-    var latSearchOn324 = !!(libSearch && libSearch.value && libSearch.value.trim());
-    var latShow324 = (prefs.laterFold324 || latSearchOn324 || latAll324.length <= 30) ? latAll324 : latAll324.slice(0, 30);
-    fillList(laterList, latShow324, laterEmptyMsg(), T("Remove"), function (item) {
-      // Round 118: removing a Watch later row offers Undo, like queue and history removals do.
-      var lIdx = findIn(lib.later, item.id); if (lIdx < 0) return;
-      var snapLat = lib.later.slice();
-      lib.later.splice(lIdx, 1); var okLib7434_1 = saveLib(); renderLib();
-      if (okLib7434_1 !== false) toastUndo(T("Removed from Watch later."), function () { // Round 9914 (w18): this undo wrote the whole Watch later list back as it was when the row was removed, so a row
-      // added from another tab in between was dropped - measured: one row, this tab removing it, another tab adding
-      // one, and the undo leaving only the restored row. Same line 9912 fixed for the favourites row.
-      lib.later = vpRowUndo9912(snapLat, "later", item, function () { return lib.later; }); saveLib(); renderLib(); focusRow9009(laterList, findIn(lib.later, item.id)); }, T("Watch later list restored"));
-    }, null, [{ label: "📌", aria: function (item) { return item.pin ? T("Pinned") : T("Pin"); }, cls: "pin-chip", on: function (item) { return !!item.pin; }, fn: function (item) { togglePinLater(item.id); } }, { label: function (item) { return laterSnoozed(item) ? "😴 " + Math.max(1, Math.round((item.snoozeUntil - Date.now()) / 864e5)) + T("d") : "😴"; }, aria: function (item) { var st9841 = snoozeStep9841(item); return st9841 === 1 ? T("Snooze this video for later") : st9841 === 3 ? T("Snoozed for 3 days") : st9841 === 7 ? T("Snoozed for a week") : T("Back in Watch later"); }, cls: "snooze-chip", on: function (item) { return laterSnoozed(item); }, fn: function (item) { laterSnoozeCycle(item.id); } }, { label: "\u270E", aria: function (item) { return item.why ? T("Edit the saved reason") : T("Add a reason - why saved"); }, cls: "why-chip", fn: async function (item) {
-      var li233 = findIn(lib.later, item.id); if (li233 < 0) return;
-      var cur233 = lib.later[li233].why || "";
-      var v233 = await vpAsk(item.why ? T("Edit the reason for this video (empty clears it)") : T("Why save this video? Shown on its Watch later row"), cur233);
-      if (v233 === null || v233 === undefined) return;
-      v233 = String(v233).trim().slice(0, 120);
-      var old233 = lib.later[li233].why;
-      if (v233) lib.later[li233].why = v233; else delete lib.later[li233].why;
-      var okLib7434_5 = saveLib(); renderLib();
-      if (okLib7434_5 !== false) toast(v233 ? T("Reason saved on the row.") : T("Reason removed."));
-    } }, plRowAction(), favRowAction(), queueRowAction(), archRowAction388(), markUpToAction473("later")], "later", undefined, true);
-    if (latAll324.length > 30 && !latSearchOn324) {
-      var latFoldLi324 = document.createElement("li"); latFoldLi324.className = "lib-empty fav-fold-row";
-      var latFoldBtn324 = document.createElement("button"); latFoldBtn324.className = "chip"; latFoldBtn324.type = "button"; latFoldBtn324.id = "laterFoldBtn324";
-      latFoldBtn324.textContent = prefs.laterFold324 ? T("Show less") : T("Show all") + " (" + (latAll324.length - 30) + " " + T("more") + ")";
-      latFoldBtn324.addEventListener("click", function () { prefs.laterFold324 = !prefs.laterFold324; savePrefs(); renderLib(); });
-      latFoldLi324.appendChild(latFoldBtn324); laterList.appendChild(latFoldLi324);
-    }
+    paintLater11358(markUpToAction473);
     if (!window.__vpWnewLaterFold324) { window.__vpWnewLaterFold324 = 1; window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Watch later fold", "#laterFoldBtn324"); }, 0); }); }
     if (typeof laterWakeRender === "function") laterWakeRender();
     // Round 206 new 4: Favourites fold - a long favourites list made the library card heavy
@@ -4207,23 +4232,7 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
       "Reason on a favourite": ["पसंदीदा पर वजह", "મનપસંદ પર કારણ"]
     });
     paintFavs10014();
-    fillList(histList, histView(), histEmptyMsg5607(), T("☆ Save"), function (item) { if (findIn(lib.favs, item.id) < 0) toggleFav(item.id); }, null, [{ label: function (item) { return item.keep320 === true ? "\u{1F4CC}" : "\u{1F4CD}"; }, aria: function (item) { return item.keep320 === true ? T("Kept in history - tap to stop keeping") : T("Keep this row in history - the tidy-up chips will not remove it"); }, cls: "pin-chip", on: function (item) { return item.keep320 === true; }, fn: function (item) {
-      var hi320 = findIn(lib.hist, item.id); if (hi320 < 0) return;
-      if (lib.hist[hi320].keep320 === true) delete lib.hist[hi320].keep320; else lib.hist[hi320].keep320 = true;
-      var okLib7432_9 = saveLib(); renderLib();
-      if (okLib7432_9 !== false) toast(lib.hist[hi320].keep320 === true ? T("Kept in history") : T("No longer kept"));
-    } }, { label: T("Remove"), fn: function (item) {
-      var i = findIn(lib.hist, item.id);
-      // Round 7457: this row chip said "Removed from history." from the row it had just taken out of
-      // memory, whatever saveLib() returned, so on a full device the row was back at the next open and
-      // the spoken status had claimed it was gone. Both the spoken status and the toast wait for the write.
-      if (i >= 0) { var snapH = lib.hist.slice(), resH = null, resGoneH = false; /* Round 9443: Clear history and Clear today both drop vp-resume.v1 when it points at a row they take, and this chip did not - so removing the video you were half way through from history left the resume box still offering it, and the row you deleted came back through that box. It goes with the row now, and the undo puts both back. */ try { resH = localStorage.getItem("vp-resume.v1"); } catch (e) {} try { var rkH = JSON.parse(resH || "null"); if (rkH && rkH.id === item.id) { localStorage.removeItem("vp-resume.v1"); resGoneH = true; var rbH = $("resumeBox"); if (rbH) rbH.hidden = true; } } catch (e) {} lib.hist.splice(i, 1); var okLib7457 = saveLib(); renderLib(); if (okLib7457 !== false) { if (typeof libSay === "function") libSay(T("Removed from history.")); toastUndo(T("Removed from history."), function () {
-      // Round 9971 (w18): this undo wrote the whole history back as it was when the row was removed, so a row another
-      // tab removed in between came back - "History restored" restored more than it removed. Measured: this tab
-      // removing one row, another tab removing another, the undo leaving all three. The helper the other row undos
-      // use (9912) puts back exactly the row this undo took and keeps everything else.
-      lib.hist = vpRowUndo9912(snapH, "hist", item, function () { return lib.hist; }); saveLib(); renderLib(); if (resGoneH) { try { if (resH != null) localStorage.setItem("vp-resume.v1", resH); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }, T("History restored")); } }
-    } }, plRowAction(), queueRowAction(), markUpToAction473("hist")], "hist");
+    paintHist11358(markUpToAction473);
     updateFavBtn(); updateLaterBtn();
     updateQueueTime();
     if (typeof updateLaterTime === "function") updateLaterTime();
