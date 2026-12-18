@@ -854,3 +854,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12205 | w17 | 2026-12-18 | Round 12205 (w17): the skip and preset sentences read their write |
 | 12301 | w3-storage | 2026-12-18 | Round 12301: a refused Clear today removal is named, and the Continue card stays |
 | 12302 | w19 | 2026-12-18 | Round 12302 (w19): the reorder family - six queue undos stop writing a snapshot back |
+| 12304 | w17 | 2026-12-18 | Round 12304 (w17): the six memory sentences read their write |
