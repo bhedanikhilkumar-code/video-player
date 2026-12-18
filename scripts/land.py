@@ -1408,8 +1408,12 @@ def lock_holder_now(tok):
         return 'unknown (%s)' % e
 
 
-def acquire_lock(tok, lane):
+def acquire_lock(tok, lane, root='.'):
     """Take the landing lock, atomically, on the server. Returns the lock commit sha, or stops.
+
+    Round 11613 (w4), from main and w17: the abandoned check below reads the holder's branch, and it did
+    it with a name from main() - so a lane whose lock was refused got NameError instead of the reason. The root is a
+    parameter now.
 
     The lock is a ref, not a file: creating a ref is one server-side operation that fails when the ref exists, so
     exactly one lane can hold it. Proven by hand against this repository - the first create returned the ref, an
@@ -3565,7 +3569,7 @@ def main():
                     ' committed nothing and pushed nothing. The %d s it kept back is the prep, a %d s round test and the'
                     ' merge: a lane that waits that long and then preps lands outside its wall. Retry when the lock is free.'
                     % (int(_budget), WAIT_RESERVE, ROUND_TEST))
-        acquire_lock(tok, args.branch)
+        acquire_lock(tok, args.branch, root=root)
         _held_early = True
         # Round 11508 (w4), from my own leaked lock: the atexit that gives the lock back was registered only at the
         # main-flow acquire below, so a call that stopped between the two - a prep that fails, any refusal in that window
@@ -3872,7 +3876,7 @@ def main():
     # stop(), and goes stale in ninety seconds if the lane dies mid-landing.
     # Round 11608 (w4), from main and w6: a free round announced it was running free and then waited 43 s here.
     if not _held_early and _contends:
-        acquire_lock(tok, args.branch)
+        acquire_lock(tok, args.branch, root=root)
         atexit.register(release_lock, tok)  # once: the early block registered its own release when it took the lock
 
     # Round 8563, from main: the lock is ours, so the base the prep applied to is checked now, before anything is committed.
@@ -4191,7 +4195,7 @@ def main():
                         stop(5, test_failed_sentence(t, run.returncode, where='on the re-applied tree'), 
                              (run.stdout + run.stderr).strip().splitlines()[-12:])
                     print('land: %s passed on the re-applied tree' % t)
-                acquire_lock(tok, args.branch)
+                acquire_lock(tok, args.branch, root=root)
                 # Round 8487: the gate and the round's tests are NOT re-run here. They ran on this exact content minutes
                 # ago; re-running them takes longer than the gap between two merges on a busy tree, which is what made a
                 # bundle round unlandable at one merge every ten seconds - the re-applied commit was stale before it
