@@ -2724,9 +2724,10 @@ def check_placeholders_in_words(paths):
                     continue
                 found = pattern.search(chunk)
                 if found:
-                    stop(2, 'the %s of %s still carries the placeholder %r (%r). The round number is written into the words '
-                            'before the landing, never left to a variable: a commit subject is permanent once the merge is on '
-                            'main, and no later round can repair it.' % (where, path, shown, found.group(0)))
+                    stop(2, 'the %s of %s still carries the placeholder %r (%r), caught by the rule %r. The round number is '
+                            'written into the words before the landing, never left to a variable: a commit subject is permanent '
+                            'once the merge is on main, and no later round can repair it.'
+                            % (where, path, shown, found.group(0), pattern.pattern))
 
 
 def check_round_number(root, message_text, allow=None, git=None, title_text=''):

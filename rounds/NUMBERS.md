@@ -1087,3 +1087,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12608 | w21 | 2026-12-19 | Round 12608 (w21): the stack clean-tree rule is written where a lane reads it |
 | 12611 | w16 | 2026-12-19 | Round 12611 (w16): one bundle in the tree, and the page names it |
 | 12613 | w19 | 2026-12-19 | Round 12613 (w19): a refused removal restores the way the undos do |
+| 12605 | w13 | 2026-12-19 | Round 12605: pin the History size chip - the size and its trim both survive a reload |
