@@ -11,7 +11,10 @@ const { execFileSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
 const sha = execFileSync('git', ['rev-parse', 'origin/main'], { cwd: root, encoding: 'utf8' }).trim();
-const since = '2026-12-17T00:00:00+05:30';
+// Round NUMBER: the day is today's in IST, not a date pinned when this guard was written. Round 11313 made the ledger's date
+// column and the day count read one clock - IST - and this guard kept 2026-12-17, so it went red at the first IST midnight after it
+// landed: the desk counted the 18th and the guard still asked for the 17th.
+const since = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10) + 'T00:00:00+05:30';
 
 const say = (arg) => {
   try {

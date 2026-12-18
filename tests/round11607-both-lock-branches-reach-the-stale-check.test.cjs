@@ -40,7 +40,10 @@ fs.writeFileSync(stub, [
 
 const led = fs.readFileSync(path.join(root, 'rounds', 'NUMBERS.md'), 'utf8');
 const nums = (led.match(/^\| (\d+) \|/gm) || []).map(l => parseInt(l.replace(/[^0-9]/g, ''), 10)).filter(n => n < 50000);
-const probeNumber = Math.max.apply(null, nums) + 1;
+// Round NUMBER: the probe number used to be the ledger's max plus one, and a real round took 11814 after this fixture was
+// written, so the probe aborted on a number already claimed before it reached the stale check it exists to drive. Far above the
+// run cannot be taken by a real round, which is what the fixture needs - it is not numbering anything.
+const probeNumber = Math.max.apply(null, nums) + 5000;
 const msg = path.join(dir, 'msg.txt');
 fs.writeFileSync(msg, 'Round ' + probeNumber + ' (w4): a probe that stops at the prep\n\nA probe for the guard.\n');
 
@@ -83,6 +86,8 @@ assert.ok(/ran free of the landing lock|origin.main moved|the --prep command fai
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 assert.ok(/if _contends and not args.check_only and not args.gate_only and not args.from_gate:/.test(src), 'the early lock is still entered for a contended round');
 const init = src.indexOf('_held_early = False');
-const stale = src.indexOf('if _stale and not _held_early and _moved_contended:');
+// Round NUMBER: 11608 took the free-round condition out of the stale check itself - it is now the re-apply rule, gated on the
+// move touching nothing this round carries - so the flag is still initialised above the check, and the check is this line.
+const stale = src.indexOf('if _stale and args.prep and not move_touches_ours(root, args.base, _stale[0], _ours):');
 assert.ok(init > 0 && stale > 0 && init < stale, 'the flag is initialised before the stale check can read it: ' + init + ' < ' + stale);
 console.log('PASS a free-running round with a stale base reaches the stale check without an unbound name (exit ' + free.status + ')');

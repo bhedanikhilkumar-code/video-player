@@ -47,7 +47,10 @@ fs.writeFileSync(stub, [
 // number in the run's own range plus one.
 const led = fs.readFileSync(path.join(root, 'rounds', 'NUMBERS.md'), 'utf8');
 const nums = (led.match(/^\| (\d+) \|/gm) || []).map(l => parseInt(l.replace(/[^0-9]/g, ''), 10)).filter(n => n < 50000);
-const probeNumber = Math.max.apply(null, nums) + 1;
+// Round NUMBER: the probe number used to be the ledger's max plus one, and a real round took 11814 after this fixture was
+// written, so the probe aborted on a number already recorded before it took the lock it exists to test. Far above the run cannot
+// be taken by a real round, which is what the fixture needs - it is not numbering anything.
+const probeNumber = Math.max.apply(null, nums) + 5000;
 const msg = path.join(dir, 'msg.txt');
 fs.writeFileSync(msg, 'Round ' + probeNumber + ' (w4): a probe that stops at the prep\n\nA probe for the guard.\n');
 
@@ -103,8 +106,8 @@ assert.ok(created >= 0, 'the probe takes the lock, so the release it is tested f
 assert.ok(released > created, 'and gives it back when the prep fails, instead of exiting held: created at ' + created + ', released at ' + released);
 
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
-const early = src.indexOf('if not args.check_only and not args.gate_only and not args.from_gate:');
-const acq = src.indexOf('acquire_lock(tok, args.branch)', early);
+const early = src.indexOf('if _contends and not args.check_only and not args.gate_only and not args.from_gate:');
+const acq = src.indexOf('acquire_lock(tok, args.branch, root=root, units=_units)', early);
 const reg = src.indexOf('atexit.register(release_lock, tok)', early);
 assert.ok(acq > early, 'the acquire is in the early block');
 assert.ok(reg > acq, 'and the release is registered there too, above any stop that can follow it: ' + acq + ' < ' + reg);

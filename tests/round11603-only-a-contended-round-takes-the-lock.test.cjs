@@ -46,10 +46,15 @@ assert.deepEqual(out.moved_clean, [], 'and sees nothing to refuse when the move 
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 assert.ok(/if _contends and not args.check_only and not args.gate_only and not args.from_gate:/.test(src),
   'the early lock is entered only for a round that contends');
-const refusal = src.indexOf('while it ran free of the landing lock');
+// Round NUMBER: 11608 changed what a free round gets. It used to be refused by a sentence about running free of the lock; now it
+// is told it runs free and that the re-apply rule is what keeps it honest, and the protection is move_touches_ours() - a move that
+// touches a path this round carries still refuses, whichever way the lock went. So the guard asserts the announcement, the rule
+// that backs it, and that the announcement comes before the prep.
+const announcement = src.indexOf('so it runs free of the landing lock and the re-apply ');
 const reapply = src.indexOf('not move_touches_ours(root, args.base, _stale[0], _ours)');
-assert.ok(refusal > 0, 'a free-running round refuses a contended move');
-assert.ok(refusal < reapply, 'and refuses before the re-apply, not after it: ' + refusal + ' < ' + reapply);
-assert.ok(/This is the same refusal a contended round gets/.test(src), 'with the sentence that says the lock only decides who waits first');
+const prepPrint = src.indexOf("print('land: running --prep before the first attempt");
+assert.ok(announcement > 0, 'a free-running round is told it runs free, and what keeps it honest');
+assert.ok(reapply > 0, 'and the re-apply rule that refuses a move touching this round is still there: ' + reapply);
+assert.ok(announcement < prepPrint, 'the announcement comes before the prep: ' + announcement + ' < ' + prepPrint);
 assert.ok(/--contends/.test(src) && /--no-contends/.test(src), 'both overrides exist');
 console.log('PASS only a contended round takes the lock, and a free round refuses a contended move (bundle ' + out.bundle + ', test-only ' + out.test_only + ')');

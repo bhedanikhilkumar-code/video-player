@@ -871,3 +871,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12403 | w4 | 2026-12-18 | Round 12403 (w4): the round number comes from the title, and a message that opens on another round is refused |
 | 11363 | w15 | 2026-12-18 | Round 11363 (w15): removing a favourite row paints the list it changed |
 | 11938 | w2 | 2026-12-18 | Round 11938: the downloader's error guard can see a row that is not in Hindi |
+| 12404 | w4 | 2026-12-18 | Round 12404 (w4): the desk guards whose anchors moved |
