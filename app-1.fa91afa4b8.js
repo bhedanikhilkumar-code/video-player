@@ -50666,6 +50666,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     "Frames saved here stay inside the app on this device - open one full size, download it as a PNG, or delete it. Nothing is uploaded.": ["यहां सेव किए फ़्रेम इसी डिवाइस पर ऐप के अंदर रहते हैं - किसी को फ़ुल साइज़ में खोलें, PNG डाउनलोड करें, या मिटाएं. कुछ भी अपलोड नहीं होता.", "અહીં સાચવેલા ફ્રેમ આ ડિવાઇસ પર એપની અંદર જ રહે છે - કોઈને ફુલ સાઇઝમાં ખોલો, PNG ડાઉનલોડ કરો, કે કાઢી નાખો. કંઈપણ અપલોડ થતું નથી."],
     "No frames yet. Add one while a local file plays.": ["अभी कोई फ़्रेम नहीं. लोकल फ़ाइल चलते समय एक जोड़ें.", "હજી કોઈ ફ્રેમ નથી. લોકલ ફાઇલ ચાલે ત્યારે એક ઉમેરો."],
     "Frame added to the gallery.": ["फ़्रेम गैलरी में जुड़ गया.", "ફ્રેમ ગૅલરીમાં ઉમેરાયો."],
+    "This is the only copy of data the app could not read, and a backup does not include it - copy it out first if you want to keep it.": ["यह उस डेटा की अकेली कॉपी है जिसे ऐप पढ़ नहीं सका, और बैकअप में यह शामिल नहीं है - रखना है तो पहले इसे बाहर कॉपी करें.", "આ એ ડેટાની એકમાત્ર નકલ છે જે એપ વાંચી શકી નહીં, અને બૅકઅપમાં આ સામેલ નથી - રાખવું હોય તો પહેલાં તેને બહાર કૉપી કરો."],
     "Clearing this removes every restore point - the copies that make a restore undoable.": ["इसे मिटाने से सारे रिस्टोर पॉइंट हट जाएंगे - वही कॉपी जो रिस्टोर को वापस लौटाने लायक बनाती है.", "આને કાઢી નાખવાથી બધા રિસ્ટોર પોઇન્ટ જતા રહેશે - એ જ નકલ જે રિસ્ટોરને પાછું વાળવા લાયક બનાવે છે."],
     "Tap again to clear for good": ["पक्का मिटाने के लिए फिर टैप करें", "ચોક્કસ કાઢી નાખવા ફરી ટૅપ કરો"],
     "Clearing this cannot be undone. Restore points can keep a copy - save one first.": ["इसे मिटाना वापस नहीं होगा. रिस्टोर पॉइंट एक कॉपी रख सकते हैं - पहले एक सेव करें.", "આને કાઢી નાખવું પાછું નહીં થાય. રિસ્ટોર પોઇન્ટ એક નકલ રાખી શકે છે - પહેલાં એક સેવ કરો."],
@@ -54553,16 +54554,20 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         // Round 12487 (worker 19): the restore points row loses the net the other rows are recovered from, so it arms the
         // same way and says what goes.
         var rpStore12487 = it[0] === "vp-restorepoints.v1";
-        cl.textContent = armed ? ((listStore12473 || rpStore12487) ? T("Tap again to clear for good") : T("Tap again to clear")) : T("Clear");
+        // Round 12660 (worker 19): a recovered copy is the only copy of data the app could not read, and the card's own hint
+        // tells the person to export a backup first - which does not carry it.
+        var corrupt12660 = it[0].indexOf("vp-corrupt-") === 0;
+        cl.textContent = armed ? ((listStore12473 || rpStore12487 || corrupt12660) ? T("Tap again to clear for good") : T("Tap again to clear")) : T("Clear");
         // Round 358 fix 1: every row's chip read the same bare "Clear" with no accessible
         // name of its own (found in a live Hindi pass: seven identical unnamed buttons in
         // this card), so a screen-reader user could not tell which entry each chip wipes -
         // permanent, with no undo. The accessible name now carries the entry's key.
-        cl.setAttribute("aria-label", (armed ? ((listStore12473 || rpStore12487) ? T("Tap again to clear for good") : T("Tap again to clear")) + " " : T("Clear {k}").replace("{k}", "")) .trim() + " " + (nmFriendly9462 ? T(nmFriendly9462) + " (" + it[0] + ")" : it[0]));
+        cl.setAttribute("aria-label", (armed ? ((listStore12473 || rpStore12487 || corrupt12660) ? T("Tap again to clear for good") : T("Tap again to clear")) + " " : T("Clear {k}").replace("{k}", "")) .trim() + " " + (nmFriendly9462 ? T(nmFriendly9462) + " (" + it[0] + ")" : it[0]));
         cl.addEventListener("click", function () {
           if (arm298 !== it[0]) {
             arm298 = it[0]; paint298s();
-            if (rpStore12487 && hint) hint.textContent = T("Clearing this removes every restore point - the copies that make a restore undoable.");
+            if (corrupt12660 && hint) hint.textContent = T("This is the only copy of data the app could not read, and a backup does not include it - copy it out first if you want to keep it.");
+            else if (rpStore12487 && hint) hint.textContent = T("Clearing this removes every restore point - the copies that make a restore undoable.");
             else if (listStore12473 && hint) hint.textContent = T("Clearing this cannot be undone. Restore points can keep a copy - save one first.");
             return;
           }
