@@ -1569,6 +1569,26 @@ Test: `tests/round12307-the-videos-box-rows-meet-the-apps-own-44px-floor.browser
 (`{"label":"One","w":141,"h":34}`, `{"label":"✕","w":31,"h":44}`), green on the patch on both passes. Witnesses on the
 patched tree: round10093 (the row's labels and the text export) green.
 
+## Round 12429 - the one-press guard names the refusal by the sentence the app says now
+
+**What was false.** `tests/round11232-one-press-one-answer-on-the-playlist-card.cjs` names each site it allows by the first
+sentence that site says, and it listed the three playlist refusal sites as `Could not save. Device storage may be full.`
+That sentence changed app-wide tonight: the app now says `Could not save - the browser would not store it. Free some space
+or allow storage for this site, then try again.` in sixty-six places, and the old words are down to three uses elsewhere.
+The three playlist sites did not move - their words did - so the guard saw three sites it had never seen and refused:
+"a press answers on both channels at a site this guard has never seen", with its branch list down from five to two.
+
+**What is true now.** The three entries name the sentence the app says now, so the guard is green on the tree it guards,
+and it still refuses a fourth site nobody has read. The count it prints is five sites, zero doubles, five branch pairs,
+which is the number this lane has carried since round 11303.
+
+**Why it mattered more than a stale pin.** A guard that names a sentence is a guard that goes red when the sentence
+improves, and every bundle landing that names this guard would have gone red on a fault that was not its own. The lesson
+for the next lane that changes a sentence: grep the guards for the old words, because a guard quotes what it measures.
+
+Test: `tests/round11232-one-press-one-answer-on-the-playlist-card.cjs` - red on the base with the three unseen sites named
+in its message, green after the three entries are re-pointed.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
