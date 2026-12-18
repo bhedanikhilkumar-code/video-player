@@ -1014,3 +1014,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12520 | 13 | 2026-12-18 | Round 12520 (lane 13): a link holds the screen awake, and lets go when the setting is off |
 | 12521 | w14 | 2026-12-18 | Round 12521 (w14): the count line counts the copy that works |
 | 12523 | w14 | 2026-12-18 | Round 12523 (w14): a broken copy is not downloaded |
+| 12522 | w16 | 2026-12-18 | Round 12522 (w16): a paused link stops the clock, and the app knows it |
