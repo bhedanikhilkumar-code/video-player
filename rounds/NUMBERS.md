@@ -1034,3 +1034,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12540 | w15 | 2026-12-18 | Round 12540 (w15): the re-exec sandbox carries the scripts land.py needs beside it |
 | 12542 | playlists | 2026-12-18 | Round 12542 (playlists lane): a locked row chip answers on the card line |
 | 12543 | w15 | 2026-12-18 | Round 12543 (w15): the relink refuses a tree that already carries two bundles |
+| 12546 | 13 | 2026-12-18 | Round 12546 (lane 13): the frame's own full screen is not ours, and a rotation leaves it alone |
