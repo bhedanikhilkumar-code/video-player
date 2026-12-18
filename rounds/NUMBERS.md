@@ -1089,3 +1089,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12613 | w19 | 2026-12-19 | Round 12613 (w19): a refused removal restores the way the undos do |
 | 12605 | w13 | 2026-12-19 | Round 12605: pin the History size chip - the size and its trim both survive a reload |
 | 12587 | playlists | 2026-12-19 | Round 12587 (playlists lane): the restore names the playlist cap it used |
+| 12602 | w20 | 2026-12-19 | Round 12602 (w20): a corpse lock is broken from the wait, and the fixture proves it |
