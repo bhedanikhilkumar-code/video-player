@@ -62545,7 +62545,8 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     "Back in Watch later (": ["बाद में देखें में वापस (", "પછી જુઓ માં પાછું ("],
     "Could not archive it - the browser is blocking this device's storage. It is still in Watch later.": ["\u0907\u0938\u0947 \u0938\u0902\u0917\u094d\u0930\u0939 \u092e\u0947\u0902 \u0928\u0939\u0940\u0902 \u0930\u0916\u093e \u091c\u093e \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u0915\u0940 \u0938\u094d\u091f\u094b\u0930\u0947\u091c \u0915\u094b \u092c\u0902\u0926 \u0915\u0930 \u0930\u0939\u093e \u0939\u0948. \u092f\u0939 \u0905\u092c \u092d\u0940 \u092c\u093e\u0926 \u092e\u0947\u0902 \u0926\u0947\u0916\u0947\u0902 \u092e\u0947\u0902 \u0939\u0948.", "\u0a86\u0aa8\u0ac7 \u0a86\u0ab0\u0acd\u0a95\u0abe\u0a87\u0ab5\u0aae\u0abe\u0a82 \u0aae\u0ac2\u0a95\u0ac0 \u0a36\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0 \u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8\u0aa8\u0ac0 \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0ac7\u0a9c \u0aac\u0acd\u0ab2\u0acb\u0a95 \u0a95\u0ab0\u0ac0 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7. \u0aa4\u0ac7 \u0ab9\u0a9c\u0ac0 \u0aaa\u0aa3 \u0aaa\u0a9b\u0ac0 \u0a9c\u0ac1\u0a93\u0aae\u0abe\u0a82 \u0a9b\u0ac7."],
     "Could not put them back - the browser is blocking this device's storage. They are still on the shelf.": ["\u0909\u0928\u094d\u0939\u0947\u0902 \u0935\u093e\u092a\u0938 \u0928\u0939\u0940\u0902 \u0930\u0916\u093e \u091c\u093e \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u0915\u0940 \u0938\u094d\u091f\u094b\u0930\u0947\u091c \u0915\u094b \u092c\u0902\u0926 \u0915\u0930 \u0930\u0939\u093e \u0939\u0948. \u0935\u0947 \u0905\u092c \u092d\u0940 \u0938\u0902\u0917\u094d\u0930\u0939 \u092e\u0947\u0902 \u0939\u0948\u0902.", "\u0aa4\u0ac7\u0aae\u0aa8\u0ac7 \u0aaa\u0abe\u0a9b\u0abe \u0aae\u0ac2\u0a95\u0ac0 \u0a36\u0a95\u0abe\u0aaf\u0abe \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0 \u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8\u0aa8\u0ac0 \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0ac7\u0a9c \u0aac\u0acd\u0ab2\u0acb\u0a95 \u0a95\u0ab0\u0ac0 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7. \u0aa4\u0ac7 \u0ab9\u0a9c\u0ac0 \u0aaa\u0aa3 \u0ab8\u0a82\u0a97\u0acd\u0ab0\u0ab9\u0aae\u0abe\u0a82 \u0a9b\u0ac7."],
-    "Deleted from the archive (": ["संग्रह से हटाए गए (", "સંગ્રહમાંથી કાઢી નાખ્યા ("]
+    "Deleted from the archive (": ["संग्रह से हटाए गए (", "સંગ્રહમાંથી કાઢી નાખ્યા ("],
+    "Could not remove them - the browser refused the save, so they are still in the archive.": ["\u0909\u0928\u094d\u0939\u0947\u0902 \u0939\u091f\u093e\u092f\u093e \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0928\u0947 \u0938\u0947\u0935 \u092e\u0928\u093e \u0915\u0930 \u0926\u093f\u092f\u093e, \u0938\u094b \u0935\u0947 \u0905\u092c \u092d\u0940 \u0938\u0902\u0917\u094d\u0930\u0939 \u092e\u0947\u0902 \u0939\u0948\u0902.", "\u0aa4\u0ac7\u0aae\u0aa8\u0ac7 \u0aa6\u0ac2\u0ab0 \u0a95\u0ab0\u0ac0 \u0a36\u0a95\u0abe\u0aaf\u0abe \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0\u0ac7 \u0ab8\u0ac7\u0ab5 \u0aa8\u0aae\u0aa8\u0ac0 \u0a95\u0ab0\u0ac0, \u0aa4\u0ac7\u0aae\u0aa8\u0ac7 \u0ab9\u0a9c\u0ac0 \u0aaa\u0aa3 \u0ab8\u0a82\u0a97\u0acd\u0ab0\u0ab9\u0aae\u0abe\u0a82 \u0a9b\u0ac7."],
   });
   var archPicked392 = [];
   (function () {
@@ -62650,8 +62651,20 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       var snapA = archData388.slice(), gone = 0;
       archPicked392.forEach(function (id) { var ai = archIdx388(id); if (ai < 0) return; archData388.splice(ai, 1); gone++; });
       archPicked392 = [];
-      var okArch7449c = saveArch388(); renderArch388(); paint392();
-      if (gone) if (okArch7449c !== false) toastUndo(T("Deleted from the archive (") + gone + ")", function () { archData388 = snapA; saveArch388(); renderArch388(); paint392(); }, T("Archive entry restored"));
+      var okArch7449c = saveArch388();
+      /* Round 12512 (w3): round 11255 fixed exactly this for the single row's Remove - a refused write leaves the
+         shelf showing videos the store still holds, and the next archive save persists the in-memory copy, destroying a
+         video nobody was told about. The batch read the verdict only to decide whether to raise the note, so a refusal
+         said nothing at all. It puts the rows back now and names it. */
+      if (gone && okArch7449c === false) {
+        archData388 = snapA; renderArch388(); paint392();
+        /* the store's own refusal sentence is raised first, so the specific one is raised after it and is the last thing
+           on screen - the same ordering the single row's Remove uses. */
+        setTimeout(function () { try { window.toastFail9064(T("Could not remove them - the browser refused the save, so they are still in the archive.")); } catch (eR) {} }, 1000);
+        return;
+      }
+      renderArch388(); paint392();
+      if (gone) toastUndo(T("Deleted from the archive (") + gone + ")", function () { archData388 = snapA; saveArch388(); renderArch388(); paint392(); }, T("Archive entry restored"));
     });
     renderArch388 = (function (prev) { return function () { var r = prev.apply(this, arguments); decorate392(); paint392(); return r; }; })(renderArch388);
     (window.__relang = window.__relang || []).push(function () { paint392(); });
