@@ -5186,7 +5186,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "#lpAudioFsGlyph{display:flex;align-items:center;justify-content:center;font-size:min(16vh,124px);color:rgba(255,255,255,.5)}",
     "#lpAudioFsArt[hidden],#lpAudioFsGlyph[hidden]{display:none}",
     "#lpAudioFsName{font-size:clamp(16px,2.4vh,22px);font-weight:600;max-width:min(82vw,760px);overflow-wrap:anywhere}",
-    "#lpAudioFsSub{font-size:clamp(12px,1.8vh,15px);opacity:.72;max-width:min(82vw,760px)}",
+    "#lpAudioFsSub{font-size:clamp(12px,1.8vh,15px);opacity:.72;max-width:min(82vw,760px);overflow-wrap:anywhere}",
+    // Round 11751 (lane 13): the artist and album line had no wrapping rule, so one long name ran off the side of a
+    // phone screen and took the whole surface with it - measured at 390 wide, the line was 700px of text in a 320px
+    // box and the surface itself scrolled sideways. The name above it already wrapped; this one did not.
     "#lpAudioFsState{font-size:clamp(11px,1.6vh,13px);letter-spacing:.1em;text-transform:uppercase;opacity:.82}",
     "#lpAudioFsBar{width:min(70vw,520px);height:6px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden;cursor:pointer}",
     "#lpAudioFsFill{height:100%;width:0;background:linear-gradient(90deg,#7aa2ff,#b98cff);transition:width .25s linear}",
