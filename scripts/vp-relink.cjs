@@ -21,6 +21,16 @@ if (!oldName || !/^app-\d+\.[0-9a-f]{10}\.js$/.test(oldName)) {
 }
 const oldPath = path.join(root, oldName);
 if (!fs.existsSync(oldPath)) { console.error('no such file: ' + oldName); process.exit(2); }
+// Round 12543 (w15): a tree with two bundles in it is a tree this tool must not touch. Round 12530's landing ran its prep
+// twice - a call killed at the wall whose land.py kept running, and a second attempt beside it - so the first run's renamed
+// bundle was left behind as an untracked file while the second run made another one, and the commit swept the orphan in.
+// Refusing here turns that into one line at the prep instead of a fleet-wide check-bundles failure twenty minutes later.
+const strays = fs.readdirSync(root).filter((f) => /^app-\d+\.[0-9a-f]{10}\.js$/.test(f) && f !== oldName);
+if (strays.length) {
+  console.error('the tree already carries ' + strays.length + ' other bundle(s) beside ' + oldName + ': ' + strays.join(', ') +
+    ' - delete the one index.html does not name before relinking. Two preps on one worktree is the usual cause.');
+  process.exit(2);
+}
 const body = fs.readFileSync(oldPath, 'utf8');
 const n = oldName.split('.')[0];
 const newName = n + '.' + crypto.createHash('sha1').update(body).digest('hex').slice(0, 10) + '.js';
