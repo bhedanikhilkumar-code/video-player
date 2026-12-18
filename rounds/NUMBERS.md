@@ -841,3 +841,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12100 | w3-storage | 2026-12-18 | Round 12100: a refused passport read is named, not called nothing saved |
 | 11804 | round11804-the-seek-tip-names-the-time-you-will-land-on | 2026-12-18 | The seek bubble names the time the click lands on |
 | 12101 | w5 | 2026-12-18 | Round 12101 (w5, toast ordering): the note guard waits for the note |
+| 12102 | w14 | 2026-12-18 | Round 12102 (w14): the prepared-picture store gets the sample the backup guard asks for |
