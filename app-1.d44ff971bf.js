@@ -46654,12 +46654,19 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       seekto: function (d) { if (d && typeof d.seekTime === "number" && typeof window.__vpSeek273 === "function") window.__vpSeek273(d.seekTime); },
       seekbackward: function (d) { if (typeof window.__vpSeekBy273 === "function") window.__vpSeekBy273(-(d && d.seekOffset || 10)); },
       seekforward: function (d) { if (typeof window.__vpSeekBy273 === "function") window.__vpSeekBy273(d && d.seekOffset || 10); },
-      // Round 9871 (lane 13): next and previous are the page's own two chips, clicked - the card cannot then
-      // disagree with the page about what "next" means at the end of a queue, or about previous restarting the
-      // video first when that setting is on.
-      previoustrack: function () { var b = document.getElementById("prevQueueBtn"); if (b) b.click(); },
-      nexttrack: function () { var b = document.getElementById("nextBtn"); if (b) b.click(); }
     };
+    // Round 12500 (lane 13): next and previous were registered whatever the queue held, so with one link playing and
+    // nothing queued the operating system drew two buttons whose press answers on a line inside the library card -
+    // "The queue is empty." - which nobody looking at a lock screen can see. The local file path already registers its
+    // two track actions only while it can step; the link path follows the same rule, and clears them when the queue
+    // shrinks back so a button cannot linger. Round 9871 keeps its decision: when they are offered they are the page's
+    // own two chips, clicked.
+    if (lib && lib.queue && lib.queue.length > 1) {
+      acts.previoustrack = function () { var b = document.getElementById("prevQueueBtn"); if (b) b.click(); };
+      acts.nexttrack = function () { var b = document.getElementById("nextBtn"); if (b) b.click(); };
+    } else {
+      try { navigator.mediaSession.setActionHandler("previoustrack", null); navigator.mediaSession.setActionHandler("nexttrack", null); } catch (e) {}
+    }
     if (!on) { if (wasOwn273) { try { if (navigator.mediaSession.setPositionState) navigator.mediaSession.setPositionState(); } catch (e) {} try { navigator.mediaSession.playbackState = "none"; } catch (e) {} } msPosAt273 = 0; }
     // Round 9874 (lane 13): the clear ran on every "a local file is playing" event, and the file dispatches that at the
     // end of claiming the session - after it has registered its own play, pause and seek - so the link's release took
