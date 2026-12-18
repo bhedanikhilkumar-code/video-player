@@ -38338,6 +38338,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
     "Empty playlists restored": ["खाली प्लेलिस्ट वापस आईं", "ખાલી પ્લેલિસ્ટ પાછી આવી"],
     "Missing a title (another list knows it):": ["शीर्षक नहीं (किसी और लिस्ट में है):", "શીર્ષક નથી (બીજી યાદીમાં છે):"],
     "Fill titles": ["शीर्षक भरें", "શીર્ષક ભરો"],
+    "Could not save the titles - nothing was changed.": ["शीर्षक सेव नहीं हो सके - कुछ भी नहीं बदला.", "શીર્ષક સેવ થઈ શક્યાં નહીં - કંઈ પણ બદલાયું નથી."],
     "Titles filled:": ["शीर्षक भरे:", "શીર્ષક ભર્યા:"],
     "No title anywhere:": ["कहीं भी शीर्षक नहीं:", "ક્યાંય શીર્ષક નથી:"],
     "Everything looks tidy.": ["सब कुछ ठीक-ठाक है.", "બધું વ્યવસ્થિત છે."]
@@ -38354,7 +38355,11 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
     box.appendChild(meter(T('Queue'),lib.queue.length,50));box.appendChild(meter(T('Watch later'),lib.later.length,50));box.appendChild(meter(T('Playlists'),playlists.length,PL_MAX));
     var r=scan(),any=false;
     if(r.empty.length){any=true;box.appendChild(row(T('Empty playlists:'),String(r.empty.length),T('Delete empty playlists'),function(){var gone=[];playlists.forEach(function(p,i){if(!(p.items&&p.items.length))gone.push([i,p]);});if(!gone.length)return;for(var j=gone.length-1;j>=0;j--)playlists.splice(gone[j][0],1);var resGone9451b=window.__vpPlResumePrune9451?window.__vpPlResumePrune9451():null;savePlaylists();renderPlaylists();$('lcMsg').textContent=T('Empty playlists deleted:')+' '+gone.length;paint();toastUndo(T('Empty playlists deleted:')+' '+gone.length,function(){gone.forEach(function(g){if(playlists.length<PL_MAX)playlists.splice(Math.min(g[0],playlists.length),0,g[1]);});if(window.__vpPlResumeKeep9451)window.__vpPlResumeKeep9451(resGone9451b);savePlaylists();renderPlaylists();paint();},T('Empty playlists restored'));}));}
-    if(r.fix.length){any=true;box.appendChild(row(T('Missing a title (another list knows it):'),String(r.fix.length),T('Fill titles'),function(){var s=scan(),n=0;s.fix.forEach(function(x){if(!x.title&&s.map[x.id]){x.title=s.map[x.id];n++;}});saveLib();savePlaylists();renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;paint();}));}
+    if(r.fix.length){any=true;box.appendChild(row(T('Missing a title (another list knows it):'),String(r.fix.length),T('Fill titles'),function(){var s=scan(),n=0,undone12509=[];s.fix.forEach(function(x){if(!x.title&&s.map[x.id]){undone12509.push({row:x,old:x.title});x.title=s.map[x.id];n++;}});/* Round 12509 (worker 19): two stores written, two verdicts, and a sentence that has to match them - a refused write used to
+   leave the card saying "Titles filled: N" over titles that were never saved. */
+var okLib12509=saveLib(),okPl12509=savePlaylists();
+if(okLib12509===false||okPl12509===false){undone12509.forEach(function(u){u.row.title=u.old;});renderLib();renderPlaylists();$('lcMsg').textContent=T('Could not save the titles - nothing was changed.');paint();return;}
+renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;paint();}));}
     if(r.none){any=true;box.appendChild(row(T('No title anywhere:'),String(r.none)));}
     if(!any)box.appendChild(row('',T('Everything looks tidy.')));}
   card.addEventListener('toggle',function(){if(card.open)paint();});
