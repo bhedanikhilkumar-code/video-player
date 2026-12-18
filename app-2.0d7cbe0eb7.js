@@ -537,7 +537,7 @@
       var qNm8878 = document.createElement("bdi"); qNm8878.dir = "auto"; qNm8878.textContent = it.title || hostOf(it.body.url); l.appendChild(qNm8878);
       var st = document.createElement("span"); st.className = "st";
       if (it.status === "waiting") st.textContent = T("Waiting");
-      else if (it.status === "running") st.textContent = T("Downloading ") + (it.progress || 0) + "%";
+      else if (it.status === "running") st.textContent = dlPct11950(it.progress);
       else if (it.status === "done") {
         it._saveAge8878 = null;
         if (it.saveState8878 === "gone") st.textContent = T("Save link is no longer available. Download again from this row.");
@@ -670,7 +670,16 @@
       // sentence, with its own rows, and it is used when the batch is exactly one.
       : done === 1 ? T("The download finished.") : T("{done} downloads finished.").replace("{done}", done);
   }
-  function qNext() {
+  // Round 11950 (w2): the server counts one stream and then merges, so its progress can pass 100 while the file is still
+// being packed. The card printed that number as it came - measured at 130, a person read "Downloading 130%".
+function dlPct11950(p) {
+  var n = Math.floor(Number(p) || 0);
+  if (n < 0) n = 0;
+  if (n >= 100) return T("Finishing - the server is packing the file.");
+  return T("Downloading ") + n + "%";
+}
+
+function qNext() {
     if (qRun) return;
     var it = null; for (var i = 0; i < Q.length; i++) if (Q[i].status === "waiting") { it = Q[i]; break; }
     if (!it) return;
@@ -692,7 +701,7 @@
     // Round 204 fix: progress ticks rebuilt the whole queue list many times a second - churning
     // the DOM, dropping keyboard focus and re-reading every row to screen-reader users. Now only
     // the running row's status text updates between full renders (state changes still render fully).
-    runTask(it.body, function (p) { clearWakeQ(); it.progress = p; if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = T("Downloading ") + p + "%"; else qRender(); }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }, function () { it.started8878 = Date.now(); it.saveOk8878 = 0; }).then(function (s) {
+    runTask(it.body, function (p) { clearWakeQ(); it.progress = p; if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = dlPct11950(p); else qRender(); }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }, function () { it.started8878 = Date.now(); it.saveOk8878 = 0; }).then(function (s) {
       clearWakeQ(); it.status = "done"; it.file = API + s.file; it.name = s.name; batchResults8873.set(it.id, "done");
       histAdd({ url: it.body.url, title: it.title || hostOf(it.body.url), kind: it.body.kind, t: Date.now() });
       var a = document.createElement("a"); a.href = it.file; a.download = it.name || ""; document.body.appendChild(a); a.click(); a.remove();
@@ -788,7 +797,7 @@ qRun = false; qRender();
       var tags = [];
       if (it.body && it.body.kind === "mp3") tags.push("MP3");
       if (it.status === "waiting") tags.push(T("Waiting"));
-      else if (it.status === "running") tags.push(T("Downloading ") + (it.progress || 0) + "%");
+      else if (it.status === "running") tags.push(dlPct11950(it.progress));
       else if (it.status === "done") tags.push(T("Done"));
       else tags.push(T("Failed"));
       return (i + 1) + ". " + (it.title || hostOf(it.body.url)) + (tags.length ? " (" + tags.join(", ") + ")" : "") + "\n" + it.body.url;
@@ -813,7 +822,7 @@ qRun = false; qRender();
       var tags = [];
       if (it.body && it.body.kind === "mp3") tags.push("MP3");
       if (it.status === "waiting") tags.push(T("Waiting"));
-      else if (it.status === "running") tags.push(T("Downloading ") + (it.progress || 0) + "%");
+      else if (it.status === "running") tags.push(dlPct11950(it.progress));
       else if (it.status === "done") tags.push(T("Done"));
       else tags.push(T("Failed"));
       return (i + 1) + ". " + (it.title || hostOf(it.body.url)) + (tags.length ? " (" + tags.join(", ") + ")" : "") + "\n" + it.body.url;
