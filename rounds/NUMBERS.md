@@ -1096,3 +1096,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12656 | w21 | 2026-12-19 | Round 12656 (w21): a stack numbers each round by its own title, and its pull request title fits the limit Two ways the s |
 | 88888 | w14 | 2026-12-19 | Round 88888: the note comes back when the reload could not take the update |
 | 12658 | w17 | 2026-12-19 | Round 12658 (w17): the bar's chips fit its 64 px at 320 |
+| 12659 | w15 | 2026-12-19 | Round 12659 (w15): the caption variables are written on the note, not on the root |

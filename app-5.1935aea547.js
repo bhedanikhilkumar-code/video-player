@@ -127,14 +127,22 @@
       var noteTop = vh - 18 - (window.__vpKbPx7541 || 0) - noteH;
       if (lbR.height > 0 && lbR.top < vh && lbR.bottom > noteTop) h = Math.max(h, Math.round(vh - lbR.top + 8));
     })();
-    document.documentElement.style.setProperty("--vp-cap-h", (h > 0 ? h : 0) + "px");
+    // Round 12659 (w15): this and the note's room below were written on documentElement, and a custom property inherits,
+    // so every write re-styled the whole tree - 72 ms at 14,118 nodes, and one click that opens the player paid for
+    // thirteen such passes, 612 ms. The only rules that read either variable are #vpToast's own bottom rules, so they are
+    // written on #vpToast itself, where the recalc is that one element, and skipped when the value has not changed. A note
+    // built later gets them from the same call the compose path already makes, because an empty inline style never matches.
+    var capHost12659 = document.getElementById("vpToast") || document.documentElement;
+    var capH12659 = (h > 0 ? h : 0) + "px";
+    if (capHost12659.style.getPropertyValue("--vp-cap-h") !== capH12659) capHost12659.style.setProperty("--vp-cap-h", capH12659);
     // Round 9275: the lift above the bar had no ceiling, so on a 320x160 phone the note went to the top edge of the
     // screen and off it - measured at top -97 - and an empty intersection with the bar read as a pass while nobody
     // could see the note at all. The room left for it is published here, note and margin taken out of the viewport,
     // and every bottom rule that adds the bar's height is capped by it: on a picture too short for both, the note
     // moves to the top edge of the picture instead of leaving the screen.
     var nH = noteShown9348 ? noteH : 48;
-    document.documentElement.style.setProperty("--vp-note-room", Math.max(0, vh - nH - 8) + "px");
+    var room12659 = Math.max(0, vh - nH - 8) + "px";
+    if (capHost12659.style.getPropertyValue("--vp-note-room") !== room12659) capHost12659.style.setProperty("--vp-note-room", room12659);
   }
   // Round 11617 (worker 5, toast ordering): subCapVar9226 is called when a note is composed, and the boot offer is shown
   // after that - measured on a 320x568 phone, the note's box was on screen with --vp-cap-h still 0, so the lift computed
