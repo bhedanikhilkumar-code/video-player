@@ -5755,11 +5755,35 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       var rb = document.createElement("button");
       rb.type = "button"; rb.className = "chip vp-offer";
       rb.textContent = T0("Reload now");
-      rb.addEventListener("click", function () { location.reload(); });
+      // Round 12657 (worker 14): the press records which bundle this page is running before it reloads. A reload
+      // that the saved shell answers comes back on the same bundle, and the next boot compares the record with what it
+      // got - so a person who pressed Reload now while the site was unreachable is told again instead of being left on the
+      // old build with nothing said. The record is one shot: it is read once and cleared.
+      rb.addEventListener("click", function () {
+        try { sessionStorage.setItem("vp-update-reload.v1", JSON.stringify({ bundle: running12528(), at: Date.now() })); } catch (e) {}
+        location.reload();
+      });
       tEl.appendChild(rb);
       return true;
     }
     window.__vpUpdateTell12528 = tellNewer12528;
+    // Round 12657 (worker 14): the read-back for the press above. Which bundle this page is running is the whole test:
+    // the same one the record names means the reload did not deliver the new build, so the note and its chip come back.
+    // Nothing is fetched here - the reload already happened, and asking an unreachable site again would fail the same way.
+    function running12528() {
+      var el = document.querySelector('script[src*="app-1."]');
+      return el ? (el.getAttribute("src") || "") : "";
+    }
+    window.addEventListener("load", function () {
+      var raw = null;
+      try { raw = sessionStorage.getItem("vp-update-reload.v1"); if (raw) sessionStorage.removeItem("vp-update-reload.v1"); } catch (e) { raw = null; }
+      if (!raw) return;
+      var rec = null;
+      try { rec = JSON.parse(raw); } catch (e) { rec = null; }
+      if (!rec || typeof rec.bundle !== "string" || !rec.bundle) return;
+      if (rec.bundle !== running12528()) return;
+      setTimeout(function () { tellNewer12528(); }, 1200);
+    });
     navigator.serviceWorker.addEventListener("controllerchange", function () {
       if (!pendingUpdate) return;
       tellNewer12528();
