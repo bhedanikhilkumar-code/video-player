@@ -18345,7 +18345,9 @@ var repl124148 = vpAddedSincePEND(snap415);
       // the playlist's actions marks every video in it watched (entries are made for
       // videos history has never seen), with the usual Undo toast taking the batch back.
       btn(T("\u2714 All watched"), "", function () {
-        if (!pl.items.length) { plSay(T("This playlist has no videos yet.")); return; }
+        // Round 12442: the same empty-playlist answer as the other five chips on this card - one state, one
+        // sentence, and one Hindi and Gujarati row for it.
+        if (!pl.items.length) { plSay(T("No videos in this playlist yet.")); return; }
         var snapMW = pl.items.map(function (x) { var hi = findIn(lib.hist, x.id); return hi >= 0 ? { id: x.id, done: !!lib.hist[hi].done, t: lib.hist[hi].t || 0 } : { id: x.id, missing: true }; });
         var nMW = 0;
         pl.items.forEach(function (x) {
@@ -18385,7 +18387,9 @@ var repl124148 = vpAddedSincePEND(snap415);
       // unwatched filters. One chip marks every video in the playlist unwatched again (history
       // entries and positions stay), with the usual Undo toast taking the batch back.
       btn(T("\u21ba Mark unwatched"), "", function () {
-        if (!pl.items.length) { plSay(T("This playlist has no videos yet.")); return; }
+        // Round 12442: the same empty-playlist answer as the other five chips on this card - one state, one
+        // sentence, and one Hindi and Gujarati row for it.
+        if (!pl.items.length) { plSay(T("No videos in this playlist yet.")); return; }
         var ids = [];
         pl.items.forEach(function (x) { var hi = findIn(lib.hist, x.id); if (hi >= 0 && lib.hist[hi].done === true) ids.push(x.id); });
         if (!ids.length) { plSay(T("Everything in this playlist is unwatched.")); return; }
@@ -18502,7 +18506,9 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
       // 50-video cap respected, both named honestly), each parked row stamped with the time
       // like the other add paths, and the usual Undo toast takes the whole batch back.
       btn(T("To Watch later"), "", function () {
-        if (!pl.items.length) { plSay(T("This playlist has no videos yet.")); return; }
+        // Round 12442: the same empty-playlist answer as the other five chips on this card - one state, one
+        // sentence, and one Hindi and Gujarati row for it.
+        if (!pl.items.length) { plSay(T("No videos in this playlist yet.")); return; }
         // Round 7348: the cap skip was silent here - parking a six-video playlist into a nearly full
         // Watch later said only "Parked in Watch later: 2", so the four videos left out were never
         // named, while every other add path counts its cap drops.
@@ -37429,7 +37435,6 @@ var addedPEND4 = vpAddedSincePEND(snap);
     "Reason removed.": ["वजह हटाई गई.", "કારણ કઢાયું."],
     "Playlist to Watch later": ["प्लेलिस्ट बाद में देखें में", "પ્લેલિસ્ટ પછી જુઓમાં"],
     "To Watch later": ["बाद में देखें में", "પછી જુઓમાં"],
-    "This playlist has no videos yet.": ["इस प्लेलिस्ट में अभी वीडियो नहीं.", "આ પ્લેલિસ્ટમાં હજી વીડિયો નથી."],
     "Those videos are already in Watch later (or the list is full at 50).": ["वे वीडियो पहले से बाद में देखें में हैं (या लिस्ट 50 पर भरी है).", "તે વીડિયો પહેલેથી પછી જુઓમાં છે (કે યાદી 50 પર ભરાઈ છે)."],
     "Watch later is full at 50 videos.": ["बाद में देखें 50 वीडियो पर भरा है.", "પછી જુઓ 50 વીડિયો\u0aa5\u0ac0 \u0aad\u0ab0\u0abe\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7."],
     "Parked in Watch later:": ["बाद में देखें में पार्क किए:", "પછી જુઓમાં પાર્ક કર્યા:"]
