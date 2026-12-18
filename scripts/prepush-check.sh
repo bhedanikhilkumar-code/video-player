@@ -501,6 +501,22 @@ if [ -f "$TEST_SYNTAX" ]; then
     no "NO - a test file does not parse; the file and its error are named above"
   fi
 fi
+RAW_SAMPLES=scripts/check-raw-key-samples.cjs
+# Round NUMBER (worker 4), from main and w14: w14 added a raw store key (vp-pics-prepared.v1) and the backup round trip guard went
+# red on main, hours later, when another lane happened to run it - the gate never ran that guard. A round that adds a store owes
+# the sample its own validator accepts, in the same commit, and this is the gate-shaped check: no browser, just the page's map.
+if [ -f "$RAW_SAMPLES" ]; then
+  if node "$RAW_SAMPLES" . > "$TMPD/rawsamples.log" 2>&1; then
+    say "OK - $(grep -m1 '^check-raw-key-samples: ' "$TMPD/rawsamples.log" | sed 's/^check-raw-key-samples: //')"
+  else
+    echo "prepush-check: a raw store has no sample value its own validator accepts, so the backup round trip guard would go red on main:" >&2
+    grep -E '^index\.html:' "$TMPD/rawsamples.log" | sed 's/^/  /' >&2
+    grep -m1 '^check-raw-key-samples: ' "$TMPD/rawsamples.log" | sed 's/^/  /' >&2
+    no "NO - every raw store owes a sample its validator accepts; the store is named above"
+  fi
+else
+  say "no $RAW_SAMPLES in this repo - the raw-store sample check is skipped"
+fi
 CARD_TOASTS=scripts/check-card-toasts.cjs
 if [ -f "$CARD_TOASTS" ]; then
   if node "$CARD_TOASTS" > "$TMPD/cards.log" 2>&1; then
