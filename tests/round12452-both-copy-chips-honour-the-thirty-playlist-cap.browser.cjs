@@ -1,5 +1,6 @@
 // Round 12452 (playlists lane): both copy chips on the card honour the app's own 30-playlist cap.
 //
+// Round 12453: Duplicate is gone, so the card's one copy chip is the one this drives.
 // The card's More menu carries two chips that both copy the playlist: "Duplicate" and "Make a copy". Duplicate checks
 // the cap the app states - "You can keep up to 30 playlists. Delete one first." - and Make a copy did not, so at the cap
 // one chip refused and the other quietly made the thirty-first. A cap the app states in words is a promise both chips
@@ -39,7 +40,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const rows = () => p.evaluate(() => document.querySelectorAll('#plList .pl-item').length);
   assert.equal(await rows(), 30, 'the card shows 30 rows to begin with');
 
-  for (const label of ['Make a copy', 'Duplicate']) {
+  for (const label of ['Make a copy']) {
     const pressed = await pressInMenu(label);
     assert.equal(pressed.found, true, 'the ' + label + ' chip is in the More menu: ' + JSON.stringify(pressed));
     assert.equal(await rows(), 30, label + ' at 30 playlists does not add a thirty-first row to the card');

@@ -1679,6 +1679,30 @@ chip claiming a copy the save had already dropped.
 
 Test: `tests/round12452-both-copy-chips-honour-the-thirty-playlist-cap.browser.cjs`.
 
+## Round 12453 - Duplicate is gone: the card carries one copy chip, and it names the copy "X copy"
+
+**What was wrong.** The card's More menu carried two chips that did one job: `Duplicate` and `Make a copy`. They also
+named their copies differently - `X copy` against `X (2)` - so a person had to choose between two words that mean the
+same thing and then got a differently named copy depending on which they picked. The cap round (12452) had just made
+both agree at 30 playlists, which is the state a removal should start from: no chip is left lying about the cap.
+
+**Which one stayed, and why.** Not by taste. Three guards press `Make a copy` by name (rounds 10091, 7417 and 7467), the
+app documents it in its own feature finder ("Make a copy of a playlist", round 253), and the lane note's chip table has a
+row for it. Nothing pointed at `Duplicate`: no guard pressed it by name, and its only row was the bare label. The copy
+naming kept is the clearer of the two, so `Make a copy` names its copy `X copy`, `X copy 2`, and so on, inside the 40
+characters the card holds.
+
+**What moved with it.** The chip, the two rows only it could spell (`Duplicate` and `Duplicated as`), and the four
+guards that drove it: 10091 (a refused copy leaves no row), 7467 (the More menu's refusal), 7417 (the copy keeps the
+saved volume) and 12452 (the cap) now drive the one chip the card keeps. 7430's savePlaylists count drops from 63 to 62
+with the chip.
+
+**A removal looks like a regression to whoever finds it later**, so it is named here and in the commit: a chip was
+removed, on purpose, because two menu items doing one job make a person choose between words that mean the same thing.
+
+Test: `tests/round12453-the-card-carries-one-copy-chip.cjs` - red on the base (`no chip is called Duplicate any more`),
+green after, and red again when the `(2)` naming is put back.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a

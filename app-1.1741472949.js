@@ -1093,11 +1093,9 @@ function sayQueueLine12435(txt) {
    /* Round 12430: "Add queue" is gone. The words are the app's own: the "in this playlist" half is the one its
       own sentence uses, and the queue and add words are the ones in the label this line replaces. */
    "Add the queue to this playlist": ["इस प्लेलिस्ट में कतार जोड़ें", "આ પ્લેલિસ્ટમાં કતાર ઉમેરો"],
-   "Duplicate": ["कॉपी बनाएँ", "નકલ બનાવો"],
    "Added from the queue to": ["कतार से जोड़ा गया:", "કતારમાંથી ઉમેર્યું:"],
    "videos added.": ["वीडियो जोड़े गए.", "વિડિઓ ઉમેર્યા."],
    "Nothing new to add. The queue is empty, or those videos are already in this playlist, or it is full at 50.": ["जोड़ने के लिए कुछ नया नहीं है. कतार खाली है, या ये वीडियो पहले से इस प्लेलिस्ट में हैं, या यह 50 पर भरी है.", "ઉમેરવા માટે કંઈ નવું નથી. કતાર ખાલી છે, અથવા આ વિડિઓ પહેલેથી આ પ્લેલિસ્ટમાં છે, અથવા તે 50 પર ભરેલી છે."],
-   "Duplicated as": ["कॉपी बनी:", "નકલ બની:"],
    "Add current queue to": ["वर्तमान कतार जोड़ें:", "હાલની કતાર ઉમેરો:"],
    "Duplicate playlist": ["प्लेलिस्ट की कॉपी", "પ્લેલિસ્ટની નકલ"],
    "Stop after this track": ["इस ट्रैक के बाद रुकें", "આ ટ્રૅક પછી અટકો"],
@@ -18804,25 +18802,10 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         var okPl67465 = savePlaylists(); renderPlaylists();
         if (okPl67465 !== false) { toastUndo(T("Playlist sorted A to Z:") + " " + pl.name, function () { plUndoItems10148(pl, snap); }, T("Playlist restored")); }
       });
-      btn(T("Duplicate"), "", function () {
-        if (playlists.length >= PL_MAX) { plSay(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
-        var base = pl.name.slice(0, 33) + " copy", nm = base, k = 2;
-        while (plFind(nm) >= 0) { nm = base + " " + k; k++; }
-        var dup247 = { name: nm.slice(0, 40), items: pl.items.map(function (x) { return { id: x.id, title: x.title }; }) };
-        // Round 247 fix 2: the copy lost the note, group and default speed of the original (not the pin or the last-played stamp, which belong to the original).
-        if (typeof pl.note === "string" && pl.note) dup247.note = pl.note;
-        if (typeof pl.group === "string" && pl.group) dup247.group = pl.group;
-        if (typeof pl.speed === "number") dup247.speed = pl.speed;
-        // Round 7417: the copy carried the note, group and speed but not the playlist's saved volume, so it played
-        // at the app volume instead of the one the original was set to.
-        if (typeof pl.vol === "number" && [25, 50, 75, 100].indexOf(pl.vol) >= 0) dup247.vol = pl.vol;
-        playlists.splice(idx + 1, 0, dup247);
-        var okPl9825d = savePlaylists(); renderPlaylists();
-        /* Round 10091: a refused write left the copy in the list, so the card showed a playlist the store did not hold and
-           a reload lost it. The copy is one object, so taking it back out is exact. */
-        if (okPl9825d === false) { var dupI10091 = playlists.indexOf(dup247); if (dupI10091 >= 0) playlists.splice(dupI10091, 1); renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
-        plSay(T("Duplicated as") + " \"" + nm.slice(0, 40) + "\".");
-      });
+      /* Round 12453 (playlists lane): Duplicate is gone. The More menu carried two chips that did one job -
+         Duplicate and Make a copy - one naming the copy "X copy" and the other "X (2)". A person had to choose
+         between two words that mean the same thing, and the one the app documents in its feature finder and its
+         guards press by name is Make a copy. The copy naming is the clearer of the two and it is kept here. */
       btn(T("To top"), "", function () {
         // Round 242 fix 3 (corrected): pinned playlists always display first (plDisplayOrder's
         // pinned sort is stable), so moving to storage index 0 already lands an unpinned playlist
@@ -18876,9 +18859,9 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
            card showed nothing, and the only word was the storage toast about a save the person never asked about.
            Duplicate, beside it in the same menu, refuses in the card's own sentence; this one does the same now. */
         if (playlists.length >= PL_MAX) { plSay(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
-        var base = pl.name.replace(/\s*\(\d+\)\s*$/, ""), nm = base + " (2)", nn = 2;
-        while (plFind(nm) >= 0 && nn < 100) { nn++; nm = base + " (" + nn + ")"; }
-        var cp = { name: nm, items: pl.items.map(function (x) { return { id: x.id, title: x.title || "" }; }) };
+        var base = pl.name.slice(0, 33) + " copy", nm = base, k = 2;
+        while (plFind(nm) >= 0) { nm = base + " " + k; k++; }
+        var cp = { name: nm.slice(0, 40), items: pl.items.map(function (x) { return { id: x.id, title: x.title || "" }; }) };
         if (typeof pl.note === "string" && pl.note) cp.note = pl.note;
         if (typeof pl.group === "string" && pl.group) cp.group = pl.group;
         if (typeof pl.speed === "number" && pl.speed >= 0.25 && pl.speed <= 3) cp.speed = pl.speed;

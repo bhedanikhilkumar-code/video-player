@@ -25,8 +25,8 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     more.click();
     await new Promise(function (r) { setTimeout(r, 300); });
     const pick = function (t) { return chipsNow().filter(function (b) { return (b.textContent || '').trim() === t; })[0]; };
-    const dup = pick('Duplicate');
-    if (!dup) return { err: 'the Duplicate chip was not found: ' + chipsNow().map(function (b) { return (b.textContent || '').trim(); }).join(' | ') };
+    const dup = pick('Make a copy');
+    if (!dup) return { err: 'the Make a copy chip was not found: ' + chipsNow().map(function (b) { return (b.textContent || '').trim(); }).join(' | ') };
     const seen = [];
     const grab = async () => {
       for (let i = 0; i < 20; i++) {
