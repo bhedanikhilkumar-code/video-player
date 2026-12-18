@@ -1020,3 +1020,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12525 | w6 | 2026-12-18 | Round 12525: a file that is not a backup is not called a file you already had |
 | 12524 | 13 | 2026-12-18 | Round 12524 (lane 13): the card for a link, measured whole |
 | 12529 | w6 | 2026-12-18 | Round 12529: a check that could not check anything does not say everything is fine |
+| 12530 | w15 | 2026-12-18 | Round 12530 (w15): the Saved label reads the favourites map, not a scan per history row |
