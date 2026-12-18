@@ -56,8 +56,6 @@ def main(argv):
         result = open(f, "rb").read() if exists else None
         base_sha = sha(base_bytes) if base_bytes is not None else "absent"
         result_sha = sha(result) if result is not None else "absent"
-        if base_bytes is not None:
-            declarations.append('BASEFILE_%d = "%s %s"' % (i, f, base_sha))
         name = os.path.basename(f)
         declaration_only = name.startswith(BUNDLE) or (result is not None and len(result) > BIG) \
             or (result is None and base_bytes is not None and len(base_bytes) > BIG)
@@ -70,7 +68,14 @@ def main(argv):
                             if line.startswith("-") and not line.startswith("---")]
         removes = bool(removed_here) or (result is None and base_bytes is not None)
         if declaration_only or removes:
+            # Round 12439 (worker 4), from main and w11: a file the round deletes used to get a BASEFILE line as well, and the
+            # gate wants the pair for it - BASEFILE says "this tree's copy, unchanged", which is the opposite of a deletion, and
+            # land.py warns on every bundle round that retires its old name. One declaration per file, and the pair is the one
+            # that describes a file that is gone.
             declarations.append('WHOLEFILE_%d = "%s %s %s"' % (i, f, base_sha, result_sha))
+        elif base_bytes is not None:
+            declarations.append('BASEFILE_%d = "%s %s"' % (i, f, base_sha))
+        if declaration_only or removes:
             if result is None:
                 deleted.append(f)
             if removes and not declaration_only:
