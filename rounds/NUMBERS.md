@@ -898,3 +898,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12425 | w19 | 2026-12-18 | Round 12425 (w19): the last replace undos, and the ratchet that undercounted them |
 | 12411 | moments-notes-lyrics | 2026-12-18 | Round 12411: a refused moment write keeps the list on the device |
 | 12426 | w19 | 2026-12-18 | Round 12426 (w19): the vp* identifier check becomes a script the gate can run |
+| 12427 | w4 | 2026-12-18 | Round 12427 (w4): the gate runs the vp* identifier check, so a rename to a name nobody defined is refused before it land |

@@ -517,6 +517,22 @@ if [ -f "$RAW_SAMPLES" ]; then
 else
   say "no $RAW_SAMPLES in this repo - the raw-store sample check is skipped"
 fi
+VP_IDENT=scripts/check-vp-identifiers.cjs
+# Round 12427 (worker 4), from main and w19: 12414 renamed fourteen call sites to a name nothing defines, and every one of those
+# undos threw a ReferenceError in a user's hands. The round that renamed them ran no check that a vp* name it calls exists, and the
+# guard that would have caught it only ran when another lane happened to run that test. w19 wrote the check; this runs it at the
+# gate, so a rename that leaves a call to a function nobody defined is refused before it lands.
+if [ -f "$VP_IDENT" ]; then
+  if node "$VP_IDENT" . > "$TMPD/vpident.log" 2>&1; then
+    say "OK - $(grep -m1 '^OK: ' "$TMPD/vpident.log" | sed 's/^OK: //')"
+  else
+    echo "prepush-check: a vp* name is called and never defined, so every call to it throws a ReferenceError:" >&2
+    grep -m1 '^NO: ' "$TMPD/vpident.log" | sed 's/^/  /' >&2
+    no "NO - every vp* name the bundle calls has a definition; the name is above"
+  fi
+else
+  say "no $VP_IDENT in this repo - the vp* identifier check is skipped"
+fi
 CARD_TOASTS=scripts/check-card-toasts.cjs
 if [ -f "$CARD_TOASTS" ]; then
   if node "$CARD_TOASTS" > "$TMPD/cards.log" 2>&1; then
