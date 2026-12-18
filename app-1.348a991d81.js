@@ -11940,7 +11940,9 @@ var repl124144 = vpAddedSincePEND(snap415);
     var okLib7445_5 = saveLib(); renderLib();
     var msg = hasNext ? T("Skipped and removed from the queue") : T("Removed from the queue - it was the last video");
     if (okLib7445_5 !== false) toastUndo(msg, function () {
-      lib.queue = snapQ; qPos = -1;
+      // Round 12425 (worker 19): a removal, so it restores into the live queue (round 12306's helper)
+      // instead of writing the snapshot back and dropping a row another tab queued since.
+      vpRestoreRemoval12306(snapQ, -1, -1);
       for (var i = 0; i < lib.queue.length; i++) if (lib.queue[i].id === curId) { qPos = i; break; }
       resetShuffle(); saveLib(); renderLib();
     }, T("Queue restored"));
@@ -18064,7 +18066,9 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     resetShuffle(); saveLib(); renderLib();
     var message = T("Playlist lined up next:") + " " + pl.name + " (" + add.length + ")";
     if (skipped) message += " · " + T("Already before or at the current video, or queue full:") + " " + skipped;
-    toastUndo(message, function () { lib.queue = snap; qPos = sp; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
+    var replA1 = vpAddedSincePEND(snap); toastUndo(message, function () {
+      // Round 12425 (worker 19): an add, so it takes back exactly what it added (round 12309's shape).
+      vpUndoAddPEND(replA1); resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
   }
   // Compare without editing: membership uses unique video IDs, never titles or row indexes.
   Object.assign(TR_MSG, {
@@ -35587,7 +35591,9 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       lib.queue = pl.items.slice(0, 50).map(function (x) { return { id: x.id, title: x.title || titleFor(x.id) || "" }; });
       qPos = -1;
       var okLib7440_9 = saveLib(); renderLib();
-      if (okLib7440_9 !== false) toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+      if (okLib7440_9 !== false) var replA2 = vpAddedSincePEND(snap); toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () {
+      // Round 12425 (worker 19): a replace, so it keeps what was queued since (round 12414's helper).
+      vpReplaceUndo12414(snap, sp, -1, replA2); saveLib(); renderLib(); }, T("Queue restored"));
       linkInput.value = lib.queue[0].id;
       loadVideo(null, null, -1, true);
       if (frameBox && frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
@@ -38457,7 +38463,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var s=$('mxSrc');s.textContent='';SRC.forEach(function(a){var l=document.createElement('label');l.className='hint';var c=document.createElement('input');c.type='checkbox';c.checked=!!sel[a[0]];c.addEventListener('change',function(){sel[a[0]]=c.checked;paintList();});l.appendChild(c);l.appendChild(document.createTextNode(' '+T(a[1])));s.appendChild(l);});
     var act=$('mxAct');act.textContent='';
     function ab(t,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(t);b.addEventListener('click',fn);act.appendChild(b);}
-    ab('Play this mix',function(){var r=last;if(!r.items.length)return;var snap=lib.queue.slice(),sp=qPos,sa=qAfter;lib.queue=r.items.map(function(c){return {id:c.id,title:c.title};});qPos=-1;qAfter=-1;var okLib7444_1 = saveLib();renderLib();if (okLib7444_1 !== false) toastUndo(T('Mix replaced the queue:')+' '+r.items.length,function(){lib.queue=snap;qPos=sp;qAfter=sa;saveLib();renderLib();},T('Queue restored'));playQueueAt(0);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
+    ab('Play this mix',function(){var r=last;if(!r.items.length)return;var snap=lib.queue.slice(),sp=qPos,sa=qAfter;lib.queue=r.items.map(function(c){return {id:c.id,title:c.title};});qPos=-1;qAfter=-1;var okLib7444_1 = saveLib();renderLib();var replX1 = vpAddedSincePEND(snap); if (okLib7444_1 !== false) toastUndo(T('Mix replaced the queue:')+' '+r.items.length,function(){vpReplaceUndo12414(snap, sp, sa, replX1);saveLib();renderLib();},T('Queue restored'));playQueueAt(0);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
     ab('Add to queue',function(){var n=0;last.items.forEach(function(c){if(findIn(lib.queue,c.id)<0&&lib.queue.length<50){lib.queue.push({id:c.id,title:c.title});n++;}});var okMixQ11612 = saveLib();renderLib();if (okMixQ11612 === false) { $('mxMsg').textContent = T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.'); return; } $('mxMsg').textContent=T('Mix added to the queue:')+' '+n;});
     ab('Save as playlist',function(){if(!last.items.length)return;if(playlists.length>=PL_MAX){$('mxMsg').textContent=T('Playlist list is full (30). Delete one first.');return;}
     // Round 246 fix 4: two mixes saved on the same day both got "Mix builder 13 Nov" - two
@@ -38781,7 +38787,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     idsOf(sel).forEach(function(id){var d=document.createElement('div');d.className='tg-v';var s=document.createElement('span');s.className='hint';s.textContent=titleOf(id);var r=document.createElement('button');r.type='button';r.className='chip';r.textContent='×';r.setAttribute('aria-label',T('Remove tag from')+' '+titleOf(id));r.addEventListener('click',function(){tags[id]=tags[id].filter(function(x){return x!==sel;});if(!tags[id].length)delete tags[id];save();paint();});d.appendChild(s);d.appendChild(r);L.appendChild(d);});
     function ab(t,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(t);b.addEventListener('click',fn);A.appendChild(b);}
     function items(){return idsOf(sel).map(function(id){return {id:id,title:titleOf(id)===id?'':titleOf(id)};});}
-    ab('Play tag',function(){var it=items().slice(0,50);if(!it.length)return;var snap=lib.queue.slice(),sp=qPos,sa=qAfter;lib.queue=it;qPos=-1;qAfter=-1;var okLib7444_2 = saveLib();renderLib();if (okLib7444_2 !== false) toastUndo(T('Tag replaced the queue:')+' '+it.length,function(){lib.queue=snap;qPos=sp;qAfter=sa;saveLib();renderLib();},T('Queue restored'));playQueueAt(0);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
+    ab('Play tag',function(){var it=items().slice(0,50);if(!it.length)return;var snap=lib.queue.slice(),sp=qPos,sa=qAfter;lib.queue=it;qPos=-1;qAfter=-1;var okLib7444_2 = saveLib();renderLib();var replX2 = vpAddedSincePEND(snap); if (okLib7444_2 !== false) toastUndo(T('Tag replaced the queue:')+' '+it.length,function(){vpReplaceUndo12414(snap, sp, sa, replX2);saveLib();renderLib();},T('Queue restored'));playQueueAt(0);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
     ab('Add to queue',function(){var n=0;items().forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<50){lib.queue.push(x);n++;}});var okTagQ11612 = saveLib();renderLib();if (okTagQ11612 === false) { say(T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.')); return; } say(T('Tag added to the queue:')+' '+n);});
     ab('Rename tag',function(){var oldName=sel;if(!oldName||typeof window.vpAsk!=='function')return;
       window.vpAsk(T('New name for the tag')+' "'+oldName+'":',oldName,{okLabel:T('Rename tag')}).then(function(v){
@@ -38872,7 +38878,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     else{var tot=0,unk=0,its=pl.items||[];its.forEach(function(x){var d=plItemDuration(x);if(d)tot+=d;else unk++;});
       t.textContent=T('Today')+': '+'\u2068'+pl.name+'\u2069'+' - '+its.length+' '+T(its.length===1?'video':'videos')+(tot?' · ~'+Math.max(1,Math.round(tot/60))+' '+T('min'):'')+(unk?' · '+unk+' '+T('lengths not known yet'):'');
       function ab(tx,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(tx);A.appendChild(b);b.addEventListener('click',fn);}
-      ab('Play today',function(){if(!its.length){$('wpMsg').textContent=T('That playlist is empty.');return;}var snap=lib.queue.slice(),sp=qPos,sa=qAfter;lib.queue=its.slice(0,50).map(function(x){return {id:x.id,title:x.title||''};});qPos=-1;qAfter=-1;var okLib7444_3 = saveLib();renderLib();if(typeof plHookPlay246==='function')plHookPlay246(pl);if (okLib7444_3 !== false) toastUndo(T("Today's plan replaced the queue:")+' '+lib.queue.length,function(){lib.queue=snap;qPos=sp;qAfter=sa;saveLib();renderLib();},T('Queue restored'));playQueueAt(0);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
+      ab('Play today',function(){if(!its.length){$('wpMsg').textContent=T('That playlist is empty.');return;}var snap=lib.queue.slice(),sp=qPos,sa=qAfter;lib.queue=its.slice(0,50).map(function(x){return {id:x.id,title:x.title||''};});qPos=-1;qAfter=-1;var okLib7444_3 = saveLib();renderLib();if(typeof plHookPlay246==='function')plHookPlay246(pl);var replX3 = vpAddedSincePEND(snap); if (okLib7444_3 !== false) toastUndo(T("Today's plan replaced the queue:")+' '+lib.queue.length,function(){vpReplaceUndo12414(snap, sp, sa, replX3);saveLib();renderLib();},T('Queue restored'));playQueueAt(0);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
       ab('Add to queue',function(){var n=0;its.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<50){lib.queue.push({id:x.id,title:x.title||''});n++;}});saveLib();renderLib();$('wpMsg').textContent=T("Today's plan added to the queue:")+' '+n;});}}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   var oldRP2=renderPlaylists;renderPlaylists=function(){oldRP2.apply(this,arguments);if(card.open&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#weekPlanCard')))paint();};
@@ -39443,8 +39449,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     M.textContent=T('Woven order:')+' '+w.list.length+' '+T(w.list.length===1?'video':'videos')+(w.list.length>50?' · '+T('Only the first 50 fit in the queue.'):'')+(w.dup?' · '+T('Duplicates were used once.'):'');
     w.list.slice(0,6).forEach(function(x){var li=document.createElement('li');li.textContent=x.title||x.id;P.appendChild(li);});
     function ab(tx,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(tx);A.appendChild(b);b.addEventListener('click',fn);}
-    ab('Replace queue',function(){var cur=weave();if(!cur||!cur.list.length)return;var snap=lib.queue.slice(),sp=qPos,sa=qAfter,n=Math.min(50,cur.list.length);lib.queue=cur.list.slice(0,50);qPos=-1;qAfter=-1;var okLib7444_4 = saveLib();renderLib();$('wvMsg').textContent=T('Woven playlists replaced the queue:')+' '+n;if (okLib7444_4 !== false) toastUndo(T('Woven playlists replaced the queue:')+' '+n,function(){lib.queue=snap;qPos=sp;qAfter=sa;saveLib();renderLib();},T('Queue restored'));});
-    ab('Add to queue',function(){var cur=weave();if(!cur)return;var snapA=lib.queue.slice(),n=0;cur.list.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<50){lib.queue.push(x);n++;}});if(!n){$('wvMsg').textContent=T('Already in the queue, or the queue is full at 50.');return;}var okLib7444_5 = saveLib();renderLib();$('wvMsg').textContent = okLib7444_5 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Woven playlists added to the queue:')+' '+n;if (okLib7444_5 !== false) toastUndo(T('Woven playlists added to the queue:')+' '+n,function(){lib.queue=snapA;saveLib();renderLib();},T('Queue restored'));});}
+    ab('Replace queue',function(){var cur=weave();if(!cur||!cur.list.length)return;var snap=lib.queue.slice(),sp=qPos,sa=qAfter,n=Math.min(50,cur.list.length);lib.queue=cur.list.slice(0,50);qPos=-1;qAfter=-1;var okLib7444_4 = saveLib();renderLib();$('wvMsg').textContent=T('Woven playlists replaced the queue:')+' '+n;var replX4 = vpAddedSincePEND(snap); if (okLib7444_4 !== false) toastUndo(T('Woven playlists replaced the queue:')+' '+n,function(){vpReplaceUndo12414(snap, sp, sa, replX4);saveLib();renderLib();},T('Queue restored'));});
+    ab('Add to queue',function(){var cur=weave();if(!cur)return;var snapA=lib.queue.slice(),n=0;cur.list.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<50){lib.queue.push(x);n++;}});if(!n){$('wvMsg').textContent=T('Already in the queue, or the queue is full at 50.');return;}var okLib7444_5 = saveLib();renderLib();$('wvMsg').textContent = okLib7444_5 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Woven playlists added to the queue:')+' '+n;var replA3 = vpAddedSincePEND(snapA); if (okLib7444_5 !== false) toastUndo(T('Woven playlists added to the queue:')+' '+n,function(){vpUndoAddPEND(replA3);saveLib();renderLib();},T('Queue restored'));});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   var oldRP3=renderPlaylists;renderPlaylists=function(){oldRP3.apply(this,arguments);if(card.open&&!(document.activeElement&&document.activeElement.closest('#weaveCard')))paint();};
   (window.__relang=window.__relang||[]).push(paint);paint();
