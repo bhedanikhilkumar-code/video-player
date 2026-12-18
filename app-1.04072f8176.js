@@ -18872,6 +18872,10 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         plSay(T("Renamed.") + (raw9822.replace(/\s+/g, " ").trim().length > 40 ? " \u00b7 " + T("the name was cut to 40 characters") : ""));
       });
       btn(T("Make a copy"), "", function () {
+        /* Round 12452 (playlists lane): at the 30-playlist cap this chip made a copy that the save then dropped - the
+           card showed nothing, and the only word was the storage toast about a save the person never asked about.
+           Duplicate, beside it in the same menu, refuses in the card's own sentence; this one does the same now. */
+        if (playlists.length >= PL_MAX) { plSay(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
         var base = pl.name.replace(/\s*\(\d+\)\s*$/, ""), nm = base + " (2)", nn = 2;
         while (plFind(nm) >= 0 && nn < 100) { nn++; nm = base + " (" + nn + ")"; }
         var cp = { name: nm, items: pl.items.map(function (x) { return { id: x.id, title: x.title || "" }; }) };
