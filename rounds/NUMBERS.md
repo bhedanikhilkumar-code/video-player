@@ -879,3 +879,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12408 | w3-storage | 2026-12-18 | Round 12408: a pin keeps the three resume-record removals checked Rounds 12200, 12301 and 12401 were one defect at three |
 | 12409 | w4 | 2026-12-18 | Round 12409 (w4): every raw store owes a sample the gate checks |
 | 12410 | w14 | 2026-12-18 | Round 12410 (w14): a saved copy survives an update |
+| 12412 | w14 | 2026-12-18 | Round 12412 (w14): removing a saved copy frees its space |
