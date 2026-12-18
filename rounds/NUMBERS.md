@@ -802,3 +802,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11615 | w19 | 2026-12-18 | Round 11615 (w19): docs - the queue undo rules, which shape and which helper |
 | 11616 | w17 | 2026-12-18 | Round 11616 (w17): the list-row sentences read their write |
 | 11308 | w6 | 2026-12-18 | Round 11308: a refused clear says where the entry can still be cleared |
+| 11617 | w5 | 2026-12-18 | Round 11617 (w5, toast ordering): the boot note does not sit on Load video |
