@@ -6167,9 +6167,13 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
   });
   // Copy list for Watch later, Favourites and Recently watched (round 116): one tap puts the
   // numbered titles and links on the clipboard, ready to paste into a chat or a note app.
-  function copyLibList(items, emptyMsg, okMsg, btn, lineExtra) {
+  /* Round 11813 (playlists lane): this copier wrote x.title, the title a video was saved with, for every list it serves -
+     and the playlist card shows the name the person gave the video, as its three exports now do too (rounds 10093,
+     11791, 11800). It takes a name resolver instead of assuming one, so the card that knows the person's name can
+     hand it over and the lists that do not are unchanged. */
+  function copyLibList(items, emptyMsg, okMsg, btn, lineExtra, nameOf) {
     if (!items.length) { showLibErr(T(emptyMsg)); return; }
-    var text = items.map(function (x, i) { return (i + 1) + ". " + (x.title || x.id) + (lineExtra ? lineExtra(x) : "") + "\nhttps://youtu.be/" + x.id; }).join("\n");
+    var text = items.map(function (x, i) { return (i + 1) + ". " + (nameOf ? nameOf(x) : (x.title || x.id)) + (lineExtra ? lineExtra(x) : "") + "\nhttps://youtu.be/" + x.id; }).join("\n");
     function done(ok) { if (ok) copyTick(btn); toast(ok ? T(okMsg) : T("Could not copy. Try again.")); }
     function fallback() {
       try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var ok2 = document.execCommand("copy"); ta.remove(); done(!!ok2); } catch (e) { done(false); }
@@ -18758,7 +18762,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       });
       // Round 120: Copy list per playlist - one tap puts its numbered titles and
       // links on the clipboard, the same helper the other lists already use.
-      btn(T("Copy list"), "", function () { copyLibList(pl.items, "No videos in this playlist yet.", "Playlist list copied"); });
+      btn(T("Copy list"), "", function () { copyLibList(pl.items, "No videos in this playlist yet.", "Playlist list copied", null, null, function (x) { return customName480(x.id) || x.title || x.id; }); });
       // Round 217 new 5: every other list can leave the app as a plain readable text
       // file (Watch later, favourites, history, moments); a playlist could only be
       // exported as a re-importable .json. This saves the same numbered titles-and-

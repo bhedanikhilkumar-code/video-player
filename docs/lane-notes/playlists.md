@@ -1523,6 +1523,28 @@ Test: `tests/round11800-the-m3u-export-carries-the-name-the-person-gave.browser.
 (`#EXTINF:-1,Old title`), green on the patch. Witnesses on the patched tree: round10093 (the text half) and round11791
 (the JSON half), both green - which is what makes this the third chip of one family rather than a one-off.
 
+## Round 11813 - the copied list carries the name the person gave the video
+
+**What was false.** The playlist card's `Copy list` chip puts numbered titles and links on the clipboard, and the shared
+copier it uses built every line from `x.title` - the title the video was saved with - while the card, the row and every
+label show the name the person gave it. The text export, the JSON export and the .m3u export all ask `customName480` now
+(rounds 10093, 11791, 11800), so the clipboard was the fourth place on this card that names a video and the last one
+still wrong. Measured by seeding `customNames480: {aaaaaaaaaaa: "My own name"}` over a stored title of `Old title` and
+pressing `Copy list`: the clipboard held `1. Old title`.
+
+**What is true now.** The copier takes a name resolver instead of assuming one, and the playlist card hands it the same
+name its row and its exports use. The same press now puts `1. My own name` on the clipboard, and the replaced name is
+nowhere in what was copied.
+
+**Why the copier and not the chip.** `copyLibList` serves Watch later, Favourites, History, Continue watching and the
+queue as well as this card. Rewriting it to always ask `customName480` would have changed four surfaces in other lanes in
+one line; taking a resolver leaves them exactly as they were, which the two copy-follows-the-search guards check - both
+green on the patched tree.
+
+Test: `tests/round11813-the-copied-list-carries-the-name-the-person-gave.browser.cjs` - red on the base at the first copied
+line (`1. Old title`), green on the patch. Witnesses on the patched tree: round10093 (the text export), round5642 and
+round5649 (the copy chips still follow the search), all green.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
