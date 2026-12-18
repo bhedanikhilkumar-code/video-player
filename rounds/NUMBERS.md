@@ -831,3 +831,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11801 | round11801-the-stall-watch-reloads-before-it-says-so | 2026-12-18 | The stall watch reloads the video before it says it is reloading |
 | 11355 | moments-notes-lyrics | 2026-12-18 | Round 11355: the Clear note undo does not put the old note back over another tab's |
 | 11751 | 13 | 2026-12-18 | Round 11751 (lane 13): the artist line wraps instead of running off the screen |
+| 11802 | round11802-the-undo-jump-belongs-to-the-file-you-are-watching | 2026-12-18 | The file player's Undo jump stays in the file it was made in |
