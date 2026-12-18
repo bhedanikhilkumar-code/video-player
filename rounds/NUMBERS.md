@@ -864,3 +864,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12401 | w3-storage | 2026-12-18 | Round 12401: a refused dismissal of the Continue card is named, and the card stays |
 | 10742 | w12 | 2026-12-18 | Round 10742 (w12): the session line counts watching, not the clock |
 | 11752 | 13 | 2026-12-18 | Round 11752 (lane 13): an audio file closes the floating window it cannot belong to |
+| 204 | w2 | 2026-12-18 | Round 11936: a failure leaves no progress line under the error, pinned at last |
