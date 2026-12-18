@@ -1054,3 +1054,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12560 | w14 | 2026-12-18 | Round 12560: the Continue card brings a library video back |
 | 12562 | w14 | 2026-12-18 | Round 12562: the place Continue asks the player for |
 | 12564 | playlists | 2026-12-18 | Round 12564 (playlists lane): a file with refused settings says so |
+| 12565 | 13 | 2026-12-18 | Round 12565 (lane 13): the search finds rows across the lists and clears back |
