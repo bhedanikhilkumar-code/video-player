@@ -4354,7 +4354,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
             if (resGone473) { var rb473 = $("resumeBox"); if (rb473) rb473.hidden = true; }
           }
         } catch (e) {}
-        var okLib7434_7 = saveLib(); renderLib();
+        var okLib7434_7 = saveLib(); paintAfterMark12481(scope);
         // Round 9011: this chip hides the row it sits on (and the ones above it) when Only unwatched is
         // on, so the focused button vanished and focus fell to the page body - the next Tab started at the
         // top of the page. Focus goes to the row that now holds this position, or the last row, or the
@@ -4368,7 +4368,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
             var hi2 = findIn(lib.hist, c.id); if (hi2 < 0) return;
             if (c.was === null) lib.hist.splice(hi2, 1); else { lib.hist[hi2].done = false; lib.hist[hi2].t = c.t; }
           });
-          saveLib(); renderLib();
+          saveLib(); paintAfterMark12481(scope);
           if (resGone473) { try { if (resH473 != null) localStorage.setItem("vp-resume.v1", resH473); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }
           focusRow9009(ul9011, findIn(scope === "later" ? lib.later : lib.hist, item.id));
         }, T("Watch marks undone"));
@@ -4493,6 +4493,13 @@ var repl124141 = vpAddedSincePEND(snapA475);
     "Remove from favourites": ["पसंदीदा से हटाएं", "મનપસંદમાંથી કાઢો"]
   });
   var markUpHist11372 = null, paintHistAndFavs11372 = null;
+  /* Round 12481 (w15): marking watched up to a row changes Recently watched and the dimmed state of the favourites rows
+     that are now watched - and for a Watch later row, that list too. It repainted the whole library, queue and all. The
+     lists it changes are painted here, and nothing else is. */
+  function paintAfterMark12481(scope) {
+    if (scope === "later" && typeof paintLater11358 === "function") paintLater11358(markUpLater11359);
+    if (typeof paintHistAndFavs11372 === "function") paintHistAndFavs11372(); else renderLib();
+  }
   function favRowAction() {
     /* Round 12466 (w15): the three chips on every row each asked whether the video is a favourite, and each answer was a
        scan of the whole favourites list - 150 rows times three chips times 10,000 favourites, 4.5 million row reads for one
