@@ -38985,7 +38985,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Round 12516 (worker 19): a refused write used to leave the library cleaned and the playlists not, and the Undo toast
     // below still offered itself. Both stores go back from the snapshot this function already keeps.
     if (okLib7440_5 === false || okPl7440_5 === false) {
-      lib.queue=snap.queue;lib.favs=snap.favs;lib.later=snap.later;lib.hist=snap.hist;playlists.splice(0,playlists.length);(snap.playlists||[]).forEach(function(p2){playlists.push(p2);});
+      // Round 12613 (worker 19): the restore the undos use, so nothing here writes a snapshot back. The filtered lists are a
+      // subset of the snapshot and vpMergeList12438 walks the snapshot first, so this is the snapshot, in its own order.
+      vpRestoreMulti12438(snap);
       try { saveLib(); } catch (eBack1) {}
       try { savePlaylists(); } catch (eBack2) {}
       renderLib();renderPlaylists();doneMsg='';setDv(T('Could not save - nothing was removed. Free some space or allow storage for this site, then try again.'));paint(true);return;
@@ -39159,7 +39161,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Round 12516 (worker 19): same shape as the unavailable-video removal - both stores go back, and no undo is offered for
     // a removal that did not land.
     if (okLib7440_6 === false || okPl7440_6 === false) {
-      lib.queue=snap.queue;lib.favs=snap.favs;lib.later=snap.later;playlists.splice(0,playlists.length);(snap.playlists||[]).forEach(function(p3){playlists.push(p3);});
+      // Round 12613 (worker 19): same restore as the unavailable-video removal - one helper, no snapshot write.
+      vpRestoreMulti12438(snap);
       try { saveLib(); } catch (eBack3) {}
       try { savePlaylists(); } catch (eBack4) {}
       renderLib();renderPlaylists();$('rtMsg').textContent = T('Could not save - nothing was removed. Free some space or allow storage for this site, then try again.');paint();return;
