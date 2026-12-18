@@ -8178,6 +8178,29 @@ var repl124144 = vpAddedSincePEND(snap415);
     resumeRec = r; resumeRender(); box.hidden = false; resumeWire();
   }
   window.__vpResumeCardSync = resumeCardSync;
+  /* Round 12476 (w3): two controls take a video out of Continue watching - the row's Remove and the card's Remove for
+     picked rows - and both cleared the row's saved second while leaving the saved position alone, so the list stopped
+     offering the video and the card, and the next open, still did. This is the one place that forgets a position by id,
+     and it is checked. */
+  window.__vpResumeForget = function (ids) {
+    var res = null, gone = false, kept = false;
+    try { res = localStorage.getItem(RK); } catch (e) {}
+    try {
+      var rk = JSON.parse(res || "null");
+      if (rk && rk.id && ids && ids.indexOf(rk.id) >= 0) {
+        try { localStorage.removeItem(RK); } catch (e) { kept = true; }
+        if (!kept) { try { kept = localStorage.getItem(RK) !== null; } catch (e2) { kept = true; } }
+        gone = !kept;
+        if (gone) { var b = $("resumeBox"); if (b) b.hidden = true; }
+      }
+    } catch (e) {}
+    return { gone: gone, kept: kept, res: res };
+  };
+  window.__vpResumeRestore = function (res) {
+    try { if (res != null) localStorage.setItem(RK, res); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
+    if (typeof renderContinue === "function") renderContinue();
+    resumeCardSync();
+  };
   })();
 
   function markActive(container, value) {
@@ -26552,7 +26575,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       // same Undo toast, restoring the exact saved second.
       act.addEventListener("click", function () {
         var had = item.t; item.t = 0; var okLib7433_6 = saveLib(); renderLib();
-        if (okLib7433_6 !== false) toastUndo(T("Removed from Continue watching"), function () { item.t = had; saveLib(); renderLib(); }, T("Position restored"));
+        /* Round 12476 (w3): the row's own Remove cleared the saved second and left the saved position alone, so the
+           card and the next open still offered the video the person had just taken out. */
+        var frP = window.__vpResumeForget([item.id]);
+        if (okLib7433_6 !== false) toastUndo(T("Removed from Continue watching") + (frP.kept ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () { item.t = had; saveLib(); renderLib(); if (frP.gone) window.__vpResumeRestore(frP.res); }, T("Position restored"));
       });
       // Round 452 new 1: Start over and Queue on every Continue watching row. A row
       // only had Open and Remove, so rewatching a half-finished video from the top
@@ -59745,9 +59771,13 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
         if (hi >= 0) { snap.push({ id: id, t: lib.hist[hi].t }); lib.hist[hi].t = 0; }
       });
       contPicked333 = []; var okLib7433_1 = saveLib(); renderLib();
-      if (okLib7433_1 !== false) toastUndo(T("Removed from Continue watching") + (snap.length ? " (" + snap.length + ")" : ""), function () {
+      /* Round 12476 (w3): the same hole as the row's Remove - the picked rows lost their saved second while the saved
+         position stayed, so the card came back over videos the person had just removed. */
+      var frQ = window.__vpResumeForget(snap.map(function (s) { return s.id; }));
+      if (okLib7433_1 !== false) toastUndo(T("Removed from Continue watching") + (snap.length ? " (" + snap.length + ")" : "") + (frQ.kept ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () {
         snap.forEach(function (s) { var hi = findIn(lib.hist, s.id); if (hi >= 0) lib.hist[hi].t = s.t; });
         saveLib(); renderLib();
+        if (frQ.gone) window.__vpResumeRestore(frQ.res);
       }, T("Positions restored."));
     });
     renderContinue = (function (prev) { return function () { var r = prev.apply(this, arguments); try { decorate333(); } catch (e) {} paint333(); return r; }; })(renderContinue);
