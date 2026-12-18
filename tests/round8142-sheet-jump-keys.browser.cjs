@@ -27,7 +27,12 @@ require('./round445-harness.cjs')(async ({ p, pick, files, errors }) => {
   const now = () => p.evaluate(() => document.querySelector('#lpVideo').currentTime);
 
   // sc26: the ends of the file, not near them.
-  assert.match(row('sc26'), /start\s*\/\s*end/i, 'sc26 states start and end: ' + row('sc26'));
+  // Round 8142's row check was written against "Home / End: jump to the start / end of the video". The sheet now says
+  // "jump to the start, or a second before the end", which names the same two keys and the same two ends in a sentence
+  // rather than a slash, so the check asks for the parts instead of the punctuation.
+  assert.match(row('sc26'), /Home\s*\/\s*End/i, 'sc26 names the two keys: ' + row('sc26'));
+  assert.match(row('sc26'), /\bstart\b/i, 'sc26 names the start: ' + row('sc26'));
+  assert.match(row('sc26'), /\bend\b/i, 'sc26 names the end: ' + row('sc26'));
   await park(10);
   await p.keyboard.press('End'); await p.waitForTimeout(300);
   const end = await now();
