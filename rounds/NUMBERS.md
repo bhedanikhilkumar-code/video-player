@@ -897,3 +897,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12424 | w17 | 2026-12-18 | Round 12424 (w17): the class B sentences read their write |
 | 12425 | w19 | 2026-12-18 | Round 12425 (w19): the last replace undos, and the ratchet that undercounted them |
 | 12411 | moments-notes-lyrics | 2026-12-18 | Round 12411: a refused moment write keeps the list on the device |
+| 12426 | w19 | 2026-12-18 | Round 12426 (w19): the vp* identifier check becomes a script the gate can run |
