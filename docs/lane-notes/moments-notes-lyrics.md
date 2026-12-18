@@ -2066,3 +2066,30 @@ read misses. The auto-lyrics check is kept as a regression guard for 12458, not 
 that check: it compares the times this tab wrote with what memory holds, so a refused write whose times happen to equal the ones
 already stored looks saved. That is harmless - the promise "exact timing included" is true when the store already holds exactly
 those times - but it is why the guard's fetched times are 2 s and 6 s while the seeded ones are 1 s and 5 s.
+
+## Round 12489 - a refused timed-note delete keeps the note
+
+12440 closed this hole in the photo note and the voice note: a delete that never read its write. The timestamped notes card, two
+rows down the same panel, had the same hole, and its save path beside it has rolled back since round 306.
+
+Measured with `vp-tnotes306.v1` refusing every write and one note seeded: the card said "Note deleted.", the list fell back to "No
+notes on this video yet.", and the store still held the note. A note that is on the device looked gone, and the next load brought
+it back under a sentence that said it had been deleted.
+
+The fix reads `tnSave()` (which answers false, unlike the merge helper), puts the note back where it was, says the app's own
+"Could not save the note - this device is out of storage.", and claims nothing.
+
+Red first: on the bundle without this round the guard fails at "the card still shows the note the device holds", reading "No notes
+on this video yet." over a store holding the note.
+
+### What the guard catches
+
+| mutation | wrong behaviour it produces | caught by |
+| --- | --- | --- |
+| drop the rollback (`a2.splice(ix, 0, n)`) | the card offers an empty list over a note the device still holds | "the card still shows the note the device holds" |
+| drop the sentence (`toastFail9064`) | the note goes back silently, so the delete looks broken with no word about why | "the card says the note could not be saved" |
+| the base behaviour | both, plus "Note deleted." over a refused write | the same assertions and the note check |
+
+Unlike the moments card, the lie is on screen at once here: the delete repaints after the write, so the row is what to read. This is
+the third card in this lane with the same unread delete - photo note, voice note, timed note - and the note beside the save path's
+own rollback is the pattern: wherever a card reads its write on save, check the delete beside it.
