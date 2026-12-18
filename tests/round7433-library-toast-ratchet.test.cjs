@@ -439,3 +439,56 @@ console.log('round 7445 ok: ' + unguarded.length + ' library toasts still unchec
 // cap tightens by five.
 assert.ok(unguarded.length <= 0, 'round 7453: unguarded library toasts over the 12 cap: ' + unguarded.slice(0, 8).join(' | '));
 console.log('round 7453 ok: ' + unguarded.length + ' library toasts still unchecked (cap 0), all of them failure or duplicate messages');
+
+// Round 12600 (w3): the debt from round 12533, closed one site at a time. That round left the floor at 159 and said
+// the sites the walk had stopped reading were unnamed. This batch names them: comparing the guarded sets of the page at
+// round 9134's commit and today by the sentence each claim carries gives 16 candidates, of which eleven were still on the
+// page and still inline-guarded - they had moved out of the walk's reach, not out of the app - and five needed reading.
+// Read, they are: "Marked {n} videos as watched up to this row" is guarded inline by okLib7434_7; "Archived." and
+// "Back in Watch later (" are guarded inline by okLib7438_7 and by okLib7438_9 && okArch7449e; "Added {n} to the queue."
+// became "Added to queue" and is guarded; and "Pinned in the queue - clean-up chips keep it." was never a claim at all -
+// it is the lock chip's aria label, so it left this file's set and nothing was lost. Each claim below is named by its
+// sentence, so a rename moves a row here rather than the total.
+[
+  'toastUndo(T(changed.length === 1 ? "Marked 1 video as watched up to this row"',
+  'toastUndo(T("Archived.")',
+  'toastUndo(T("Back in Watch later (")',
+  'toastUndo(T("Added to queue")',
+].forEach(function (claim) {
+  const hits = claimLines(claim);
+  assert.ok(hits.length, 'round 12600: claim not found: ' + claim);
+  hits.forEach(function (line) {
+    const at = claimAt(line, claim);
+    assert.ok(guardAt(lines, lines.indexOf(line), at, line), 'round 12600: claim lost its guard: ' + claim);
+  });
+});
+console.log('round 12600 ok: the five sites the 12533 debt named are read, four of them pinned here, and the fifth was an aria label');
+
+// Round 12600 (w3): the second batch of the debt from 12533 - six of the sentences of the eleven that moved out of the
+// walk's reach and were not pinned in the first batch. Each was read at its site and each is guarded inline by the save
+// verdict beside it; naming them here means a rename or a rewrite moves a row in this file instead of quietly lowering a
+// total. Read: "History cleared" (the clear-history note, guarded by okLib7433_4 and by the Continue-card branch),
+// "Next up from the channel" (okLib7437_1), "Queue replaced with the shuffled playlist" (okLib7443_1), "Playlist sorted:
+// most played first" (okLib7445_8), "Parked in Watch later:" (okLib7442_10), "Removed from Continue watching"
+// // (okLib7433_6). Two of the eleven are not pinnable this way and are named here rather than dropped: "Extra copies
+// removed:" and "Favourites removed:" appear today only in the translation table and in comments - their notes are built
+// from the count at the call, so there is no toast line carrying the sentence to pin. They stay on the list of sites to
+// read.
+[
+  'T("History cleared',
+  'toast(T("Next up from the channel")',
+  'T("Queue replaced with the shuffled playlist")',
+  'T("Playlist sorted: most played first")',
+  'T("Parked in Watch later:")',
+  'T("Removed from Continue watching")',
+].forEach(function (claim) {
+  const hits = claimLines(claim);
+  assert.ok(hits.length, 'round 12600: claim not found: ' + claim);
+  hits.forEach(function (line) {
+    const at = claimAt(line, claim);
+    const toastAt = line.search(TOK);
+    assert.ok(toastAt >= 0, 'round 12600: the claim is not on a toast line: ' + claim);
+    assert.ok(guardAt(lines, lines.indexOf(line), toastAt, line), 'round 12600: claim lost its guard: ' + claim);
+  });
+});
+console.log('round 12600 ok: the six pinnable sentences the first batch left unpinned are named and still guarded');
