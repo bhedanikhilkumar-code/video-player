@@ -18865,7 +18865,23 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         wrap.appendChild(moreBtn); wrap.appendChild(menu);
         var open = false;
         function onDoc(e) { if (!wrap.contains(e.target)) close(); }
-        function onKey(e) { if (e.key === "Escape") { close(); moreBtn.focus(); } }
+        function onKey(e) {
+          if (e.key === "Escape") { close(); moreBtn.focus(); return; }
+          // Round 11798 (w16): the menu carries role="menu" and every chip in it role="menuitem", and it answered only
+          // Tab - so a keyboard user was told it was a menu and could not move through it like one. ArrowDown from the
+          // chip that opened it enters at the first item; the arrows then step and wrap, Home and End go to the ends.
+          if (!open) return;
+          if (["ArrowDown", "ArrowUp", "Home", "End"].indexOf(e.key) < 0) return;
+          var items = Array.prototype.slice.call(menu.querySelectorAll(".chip")).filter(function (b) { return !b.disabled; });
+          if (!items.length) return;
+          e.preventDefault();
+          var at = items.indexOf(document.activeElement);
+          if (e.key === "Home") { items[0].focus(); return; }
+          if (e.key === "End") { items[items.length - 1].focus(); return; }
+          if (at < 0) { (e.key === "ArrowDown" ? items[0] : items[items.length - 1]).focus(); return; }
+          var step = e.key === "ArrowDown" ? 1 : -1;
+          items[(at + step + items.length) % items.length].focus();
+        }
         // A page scroll re-anchors the menu to its chip (it closes only when the chip
         // scrolls out of view) so a smooth scroll still settling from an earlier tap,
         // like Play's scroll-to-player, can never shut a menu the user just opened.
