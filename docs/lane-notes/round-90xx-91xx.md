@@ -4035,3 +4035,39 @@ Two other controls from the same lead were not measured here. The sleep pill's c
 pill that is hidden at boot - `#sleepPill` has opacity 0 and pointer-events none until a timer runs - so those are boxes, not tap
 areas; they need a state where the pill is shown. A download row's remove button was not reproduced at all: seeding
 `vp-dl-req.v1` produced no row. Neither number should be quoted until it is measured tappable.
+
+## Round 12432 (w5, tap floor): on a finger every text box and select meets the 44
+
+The app's chip floor is 44px on a finger; its input floor was 40 (round 336 fix 2). Measured on a 390x844 touch screen with the
+sections open: 132 visible text boxes and selects, 131 of them 40 tall. Round 12417 had raised one of them - the queue filter -
+by id, which made it the odd one out. The floor rule itself is lifted here, under the same `(hover:none) and (pointer:coarse)`
+query the chips use, and the last control is fixed at its source. A mouse keeps 40.
+
+**Two things this cost, written down so the next lane does not pay them again.**
+
+1. *The `:not()` guards belong to the input branch only.* The floor rule is
+   `input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]),select`.
+   Six attribute guards give the INPUT branch (0,6,1) of specificity; the `select` branch is a bare `select` at (0,0,1). A coarse
+   rule with the same selector therefore wins for every input and loses for every select - which is exactly what was measured:
+   31 short controls, 30 of them selects. It is not visible from reading the rule unless you count the branches separately.
+
+2. *A runtime-injected rule is in no file anybody can grep.* What beat it was
+   `:root .r239-card input[type="number"], :root .r239-card input[type="text"], :root .r239-card select{min-height:40px}`, injected
+   by the round 239 cards when they build themselves, so `grep` over index.html and the bundles finds nothing. It was named by
+   `CSS.getMatchedStylesForNode` over CDP, which lists the rules that actually matched a node with their selectors. Anyone
+   measuring a computed style in this app should reach for that before reading files. The three forms are named in the coarse
+   rule so the floor reaches the cards too.
+
+The last control, `#wordIn271`, wrote `min-height:40px` into its own inline style at build time, and an inline style beats any
+stylesheet rule short of `!important` - which this app does not use for height. The inline height is gone, so the floor governs
+the pill like every other text box: 40 with a mouse, 44 on a finger.
+
+| state | before | now |
+| --- | --- | --- |
+| 390x844, coarse pointer, 132 controls | 131 at 40 | all at 44 or more |
+| 390x844, mouse | 40 | 40, unchanged |
+
+The guard is `tests/round@N@-every-input-meets-the-floor-on-a-finger.browser.cjs`. It surveys every visible text box and select
+and prints any that is short rather than naming one control, presses three of them afterwards so a stretched box that stopped
+working fails, and checks a mouse keeps the compact 40 - including the word-in pill, which is the one this round changed at its
+source.

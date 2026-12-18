@@ -46047,7 +46047,10 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     var card = card268("wordCard271", "Skip by title words", "#blockCard271"); if (!card) return;
     var hint = document.createElement("p"); hint.className = "hint"; card.appendChild(hint);
     var row = document.createElement("div"); row.className = "row"; row.style.cssText = "gap:8px;align-items:center"; card.appendChild(row);
-    var inp = document.createElement("input"); inp.type = "text"; inp.id = "wordIn271"; inp.dir = "auto"; inp.maxLength = 30; inp.autocomplete = "off"; inp.style.cssText = "min-height:40px;padding:6px 14px;border-radius:999px;flex:1;min-width:0;font:inherit"; row.appendChild(inp);
+    var inp = document.createElement("input"); inp.type = "text"; inp.id = "wordIn271"; inp.dir = "auto"; inp.maxLength = 30; inp.autocomplete = "off"; // Round 12432 (worker 5, tap floor): this pill wrote its own min-height:40px, and an inline style beats the floor rule that
+// every other text box takes - so it stayed 40 on a phone while the rest met the 44. The floor governs it now: 40 with a
+// mouse, 44 on a finger.
+    inp.style.cssText = "padding:6px 14px;border-radius:999px;flex:1;min-width:0;font:inherit"; row.appendChild(inp);
     var add = document.createElement("button"); add.type = "button"; add.className = "chip"; add.id = "wordAdd271"; row.appendChild(add);
     var list = document.createElement("div"); list.className = "chips"; list.id = "wordList271"; list.style.marginTop = "8px"; card.appendChild(list);
     var sub = document.createElement("p"); sub.className = "hint"; card.appendChild(sub);
