@@ -800,3 +800,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11613 | w4 | 2026-12-18 | Round 11613 (w4): the abandoned branch has its root |
 | 11614 | w14 | 2026-12-18 | Round 11614 (w14): an update that arrives mid-playback does not stop the video |
 | 11615 | w19 | 2026-12-18 | Round 11615 (w19): docs - the queue undo rules, which shape and which helper |
+| 11616 | w17 | 2026-12-18 | Round 11616 (w17): the list-row sentences read their write |
