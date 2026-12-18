@@ -47,7 +47,7 @@
     var t = "Downloader error: " + errEl.textContent + (lastRaw ? " | " + lastRaw : "") + " | " + (info && info.url || urlIn.value);
     vpCopySafe(t, function (ok) {
       if (ok) { toast(T("Copied")); copyBtn.textContent = T("Copied"); setTimeout(function () { copyBtn.textContent = T("Copy error"); }, 1500); }
-      else window.toastFail9064(T("Could not copy. Try again."));
+      else window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand."));
     });
   });
   var HK = "vp-dl-hist", histEl = $("dlHist"), histWrap = $("dlHistWrap");
@@ -765,7 +765,7 @@ qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
       else tags.push(T("Failed"));
       return (i + 1) + ". " + (it.title || hostOf(it.body.url)) + (tags.length ? " (" + tags.join(", ") + ")" : "") + "\n" + it.body.url;
     }).join("\n");
-    vpCopySafe(text, function (ok) { if (ok && typeof copyTick === "function") copyTick(btn); toast(ok ? T("Download queue copied") : T("Could not copy. Try again.")); });
+    vpCopySafe(text, function (ok) { if (ok && typeof copyTick === "function") copyTick(btn); toast(ok ? T("Download queue copied") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); });
   });
   (window.__relang = window.__relang || []).push(qCopyRender);
   qCopyRender();

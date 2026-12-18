@@ -842,7 +842,7 @@
   if (lineBtn316) lineBtn316.addEventListener("click", function () {
     if (!lastLine) { toast(T("No subtitle line on screen right now.")); return; }
     var txt = lastLine;
-    function done(ok) { toast(ok ? T("Line copied.") : T("Could not copy. Try again.")); }
+    function done(ok) { toast(ok ? T("Line copied.") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
     function fb() {
       try { var ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var ok2 = document.execCommand("copy"); ta.remove(); done(!!ok2); } catch (e) { done(false); }
     }

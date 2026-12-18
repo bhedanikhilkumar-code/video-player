@@ -1873,11 +1873,11 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
   // whatever happened. A refused clipboard rejects the promise rather than throwing, so the catch caught
   // nothing, the toast fired anyway, and the failure surfaced only in the console. They go through the
   // shared helper now: the success sentence is earned by the await, and a refusal says so in the words the
-  // other copy paths already use ("Could not copy. Try again."), so no new concept and no new vocabulary.
+  // other copy paths already use ("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand."), so no new concept and no new vocabulary.
   function vpCopySay(text, label, ms) {
     var shown = label == null ? String(text) : label;
     vpCopySafe(text, function (ok) {
-      toast(ok ? T("Copied") + ": " + shown : T("Could not copy. Try again."), ms || 1500);
+      toast(ok ? T("Copied") + ": " + shown : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand."), ms || 1500);
     });
   }
   window.vpCopySay = vpCopySay;
@@ -1885,7 +1885,7 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
   // Where a box, list or dialog already shows the text, a refusal says "Could not copy - select the text
   // and copy it by hand." - that is advice the person can act on. Where the text was only ever in the
   // clipboard (a chip copying a computed value), the same words send them looking for something that is
-  // not there, so those say "Could not copy. Try again." Do not flatten the two: a copy path that claims
+  // not there, so those say "Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand." Do not flatten the two: a copy path that claims
   // selectable text must have that text on screen when the copy fails.
   Object.assign(TR_MSG, { "Video - ": ["\u0935\u0940\u0921\u093f\u092f\u094b - ", "\u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb - "],
    "Clear finished": ["पूरे हुए हटाएँ", "પૂરા થયેલા હટાવો"],
@@ -4775,7 +4775,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-watch-later.txt";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       toast(T("Watch later saved as a text file") + (lib.later.length > lv7366.length ? " " + T("{n} of {m} videos - your search and filters narrow the file.").replace("{n}", lv7366.length).replace("{m}", lib.later.length) : ""));
-    } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
+    } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
   });
   if (laterBtn) laterBtn.addEventListener("click", function () {
     if (!curId) { shareMsg.textContent = T("Load a video first, then save it for later."); return; }
@@ -6160,7 +6160,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     var qSecs412 = 0, qKnown412 = 0;
     var text = qRows5649.map(function (x, i) { var d = copyLen412(x); if (d) { qKnown412++; qSecs412 += d; } return (i + 1) + ". " + (x.title || x.id) + (d ? " (" + fmt(d) + ")" : "") + "\nhttps://youtu.be/" + x.id; }).join("\n");
     if (qKnown412) text += "\n" + T("Total known length") + ": ~" + fmt(qSecs412) + (qKnown412 < qRows5649.length ? " (" + qKnown412 + "/" + qRows5649.length + " " + T("lengths known") + ")" : "");
-    function done(ok) { if (ok) copyTick(copyQueueBtn); toast(ok ? T("Queue copied as a list") : T("Could not copy. Try again.")); }
+    function done(ok) { if (ok) copyTick(copyQueueBtn); toast(ok ? T("Queue copied as a list") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
     function fallback() {
       try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var ok2 = document.execCommand("copy"); ta.remove(); done(!!ok2); } catch (e) { done(false); }
     }
@@ -6181,7 +6181,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
       a.href = URL.createObjectURL(blob); a.download = "video-player-queue.txt"; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       toast(T("Queue saved as a text file") + (lib.queue.length > qRows5649.length ? " " + T("{n} of {m} videos - your search and filters narrow the file.").replace("{n}", qRows5649.length).replace("{m}", lib.queue.length) : ""));
-    } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
+    } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
   });
   // Save queue as .m3u (round 300): the queue could leave as a readable text file but
   // not in the one format VLC, Kodi and music apps import. Extended M3U - titles ride
@@ -6202,7 +6202,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
       a.href = URL.createObjectURL(blob); a.download = "video-player-queue.m3u"; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       toast(T("Queue saved as an .m3u file.") + (lib.queue.length > qRowsM9457.length ? " " + T("{n} of {m} videos - your search and filters narrow the file.").replace("{n}", qRowsM9457.length).replace("{m}", lib.queue.length) : ""));
-    } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
+    } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
   });
   // Copy list for Watch later, Favourites and Recently watched (round 116): one tap puts the
   // numbered titles and links on the clipboard, ready to paste into a chat or a note app.
@@ -6213,7 +6213,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
   function copyLibList(items, emptyMsg, okMsg, btn, lineExtra, nameOf) {
     if (!items.length) { showLibErr(T(emptyMsg)); return; }
     var text = items.map(function (x, i) { return (i + 1) + ". " + (nameOf ? nameOf(x) : (x.title || x.id)) + (lineExtra ? lineExtra(x) : "") + "\nhttps://youtu.be/" + x.id; }).join("\n");
-    function done(ok) { if (ok) copyTick(btn); toast(ok ? T(okMsg) : T("Could not copy. Try again.")); }
+    function done(ok) { if (ok) copyTick(btn); toast(ok ? T(okMsg) : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
     function fallback() {
       try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var ok2 = document.execCommand("copy"); ta.remove(); done(!!ok2); } catch (e) { done(false); }
     }
@@ -8843,7 +8843,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     tellFriendBtn.addEventListener("click", function () {
       var text = T("Try this video player I use - paste YouTube links, queue them, watch your way. No ads of its own, free: ") + location.origin + location.pathname;
       if (navigator.share) { navigator.share({ text: text }).catch(function () {}); return; }
-      function done(ok) { toast(ok ? T("App link copied - send it to a friend") : T("Could not copy. Try again.")); }
+      function done(ok) { toast(ok ? T("App link copied - send it to a friend") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
       function fallback() {
         try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var ok2 = document.execCommand("copy"); ta.remove(); done(!!ok2); } catch (e) { done(false); }
       }
@@ -8865,7 +8865,10 @@ var repl124144 = vpAddedSincePEND(snap415);
     "My watch stats": ["मेरे वॉच आंकड़े", "મારા વૉચ આંકડા"],
     "Watch some videos first, then copy your stats.": ["पहले कुछ वीडियो देखें, फिर आंकड़े कॉपी करें.", "પહેલા થોડા વીડિયો જુઓ, પછી આંકડા કૉપી કરો."],
     "Stats copied": ["आंकड़े कॉपी हुए", "આંકડા કૉપી થયા"],
-    "Could not copy. Try again.": ["कॉपी नहीं हो सका. फिर कोशिश करें.", "કૉપી થઈ શક્યું નહીં. ફરી પ્રયાસ કરો."],
+    // Round 9990: "Could not copy. Try again." told a person to retry a clipboard the browser had already refused - a
+    // denied permission does not clear on a second tap. Fifty-one places across four bundles, and the app already carries
+    // the cure in nine others: select the text and copy it by hand.
+    "Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.": ["\u0915\u0949\u092a\u0940 \u0928\u0939\u0940\u0902 \u0939\u094b \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0928\u0947 \u0907\u0938 \u092a\u0947\u091c \u0915\u094b \u0915\u094d\u0932\u093f\u092a\u092c\u094b\u0930\u094d\u0921 \u0907\u0938\u094d\u0924\u0947\u092e\u093e\u0932 \u0928\u0939\u0940\u0902 \u0915\u0930\u0928\u0947 \u0926\u093f\u092f\u093e. \u091f\u0947\u0915\u094d\u0938\u094d\u091f \u091a\u0941\u0928\u0947\u0902 \u0914\u0930 \u0939\u093e\u0925 \u0938\u0947 \u0915\u0949\u092a\u0940 \u0915\u0930\u0947\u0902.", "\u0a95\u0ac9\u0aaa\u0ac0 \u0aa5\u0a88 \u0ab6\u0a95\u0ac0 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0\u0ac7 \u0a86 \u0aaa\u0ac7\u0a9c\u0aa8\u0ac7 \u0a95\u0acd\u0ab2\u0abf\u0aaa\u0aac\u0acb\u0ab0\u0acd\u0aa1 \u0ab5\u0abe\u0aaa\u0ab0\u0ab5\u0abe \u0aa6\u0ac0\u0aa7\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82. \u0a9f\u0ac7\u0a95\u0acd\u0ab8\u0acd\u0a9f \u0aaa\u0ab8\u0a82\u0aa6 \u0a95\u0ab0\u0acb \u0a85\u0aa8\u0ac7 \u0ab9\u0abe\u0aa5\u0ac7 \u0a95\u0ac9\u0aaa\u0ac0 \u0a95\u0ab0\u0acb."],
     // Round 9310: a text file that could not be written was reported as a copy that failed. Saving a file and
     // copying to the clipboard are two faults with two different fixes, and the person who pressed Save never
     // touched the clipboard.
@@ -8899,7 +8902,7 @@ var repl124144 = vpAddedSincePEND(snap415);
       // paste in a chat carried invisible characters where the screen shows a space, and a search in the
       // pasted text for "12 min/day" found nothing. A paste is plain text too, like the file.
       var text = "📊 " + T("My watch stats") + "\n" + lines.join("\n").replace(/\u00a0/g, " ");
-      function done(ok) { toast(ok ? T("Stats copied") : T("Could not copy. Try again."), 2200, { now: true }); }
+      function done(ok) { toast(ok ? T("Stats copied") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand."), 2200, { now: true }); }
       function fallback() {
         try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var ok2 = document.execCommand("copy"); ta.remove(); done(!!ok2); } catch (e) { done(false); }
       }
@@ -10903,7 +10906,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     var miniCopy = $("miniCopy");
     if (miniCopy) miniCopy.addEventListener("click", function () {
       if (!curId) { toast(T("Load a YouTube video first, then copy its link.")); return; }
-      vpCopySafe("https://youtu.be/" + curId, function (ok) { toast(ok ? T("Link copied") : T("Could not copy. Try again.")); });
+      vpCopySafe("https://youtu.be/" + curId, function (ok) { toast(ok ? T("Link copied") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); });
     });
     (window.__relang = window.__relang || []).push(function () { if (miniCopy) { miniCopy.setAttribute("aria-label", T("Copy the playing video link")); miniCopy.title = T("Copy the playing video link"); } });
     // Favourite from the mini player (round 221 new 1): the mini player could already park
@@ -11797,7 +11800,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (!curId) { toastFail9064(T("Load a video first, then copy its title and link.")); return; }
     var text = (infoTitle.textContent || titleFor(curId) || "Video") + "\nhttps://youtu.be/" + curId;
     var settled = false;
-    function fin(ok) { if (settled) return; settled = true; if (ok) copyTick(infoCopyBtn); toast(ok ? T("Title and link copied") : T("Could not copy. Try again.")); }
+    function fin(ok) { if (settled) return; settled = true; if (ok) copyTick(infoCopyBtn); toast(ok ? T("Title and link copied") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
     var done = false;
     try {
       var ta = document.createElement("textarea");
@@ -12782,7 +12785,7 @@ var repl124144 = vpAddedSincePEND(snap415);
       var secs = Math.max(0, Math.floor(seeking ? Number(seek.value) : (curTime || 0))), text = fmt(secs).replace(/^0(\d:)/, "$1"), shown = false;
       function done(ok) {
         if (shown) return; shown = true;
-        var msg = ok ? T("Time copied: ") + text : T("Could not copy. Try again.");
+        var msg = ok ? T("Time copied: ") + text : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.");
         if (out) out.textContent = msg; if (typeof toast === "function") toast(msg);
       }
       function fallback() {
@@ -14857,7 +14860,7 @@ var repl124144 = vpAddedSincePEND(snap415);
       var hi = findIn(lib.hist, id);
       return (i + 1) + ". " + ((hi >= 0 && lib.hist[hi].title) || titleFor(id) || id) + "\nhttps://youtu.be/" + id;
     }).join("\n");
-    vpCopySafe(text, function (ok) { if (ok && typeof copyTick === "function") copyTick(btn); toast(ok ? T("Day copied to clipboard") : T("Could not copy. Try again.")); });
+    vpCopySafe(text, function (ok) { if (ok && typeof copyTick === "function") copyTick(btn); toast(ok ? T("Day copied to clipboard") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); });
   }
   // Save this day as a playlist (round 219 new 2): a day heading could queue, clear or copy
   // its videos, but keeping a themed day (a friend's-phone day, one evening's mix) to replay
@@ -17048,7 +17051,7 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
     // Round 9076: a refused clipboard write answers this click, even while an unrelated note is up.
     (window.vpCopySafe || function (t, cb) { cb(false); })(text, function (ok) {
       if (ok) toast(pool.length === 1 ? T("1 match copied") : pool.length + " " + T("matches copied"));
-      else toastFail9064(T("Could not copy. Try again."));
+      else toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand."));
     });
   });
 
@@ -18878,7 +18881,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         // chips beside it already answer a failed download with, in all three languages - "Could not save the file.
         // Try again." - rather than a new sentence.
         // Round 11791 (playlists lane): that last sentence was not true when it was written. The two chips beside it answered
-        // a download that never started with "Could not copy. Try again." - a copy that did not happen, on a chip that
+        // a download that never started with "Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand." - a copy that did not happen, on a chip that
         // saves a file. Both say the save sentence now, so this comment describes the code instead of promising it.
         try {
           var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -19250,7 +19253,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
       // playlists saved" with N counting only the non-empty ones, so a skipped list was invisible.
       var empty7355 = playlists.length - withItems.length;
       plSay((withItems.length === 1 ? T("1 playlist saved as a text file.") : T("All {n} playlists saved as a text file.").replace("{n}", withItems.length)) + (empty7355 ? " " + (empty7355 === 1 ? T("1 empty playlist was skipped.") : empty7355 + " " + T("empty playlists were skipped.")) : ""));
-    } catch (e) { plSay(T("Could not copy. Try again.")); }
+    } catch (e) { plSay(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
   });
   (window.__relang = window.__relang || []).push(plAllTxtPaint); plAllTxtPaint();
   // Copy all playlists (round 228 new 3): every playlist could leave as a text file, but
@@ -19279,8 +19282,8 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
     // line said "All N playlists copied" with N counting only the non-empty ones.
     var empty7356 = playlists.length - withItems.length;
     var skipped7356 = empty7356 ? " " + (empty7356 === 1 ? T("1 empty playlist was skipped.") : empty7356 + " " + T("empty playlists were skipped.")) : "";
-    if (window.vpCopySafe) window.vpCopySafe(text, function (ok) { plSay(ok ? (withItems.length === 1 ? T("1 playlist copied.") : T("All {n} playlists copied.").replace("{n}", withItems.length)) + skipped7356 : T("Could not copy. Try again.")); });
-    else plSay(T("Could not copy. Try again."));
+    if (window.vpCopySafe) window.vpCopySafe(text, function (ok) { plSay(ok ? (withItems.length === 1 ? T("1 playlist copied.") : T("All {n} playlists copied.").replace("{n}", withItems.length)) + skipped7356 : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); });
+    else plSay(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand."));
   });
   (window.__relang = window.__relang || []).push(plAllCopyPaint); plAllCopyPaint();
 
@@ -21176,7 +21179,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var h = []; try { h = window.__dlHistClean(JSON.parse(localStorage.getItem("vp-dl-hist"))); } catch (e) { h = []; }
       if (!h.length) { window.toastFail9064(T("Nothing to copy yet.")); return; }
       var text = h.map(function (x, i) { return (i + 1) + ". " + (x.title ? String(x.title) + (x.kind === "mp3" ? " (MP3)" : x.kind === "audio" ? " (audio)" : "") + " - " : (x.kind === "mp3" ? "(MP3) " : x.kind === "audio" ? "(audio) " : "")) + x.url; }).join("\n");
-      window.vpCopySafe(text, function (ok) { toast(ok ? T("Download list copied.") : T("Could not copy. Try again.")); });
+      window.vpCopySafe(text, function (ok) { toast(ok ? T("Download list copied.") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); });
     });
     (window.__relang = window.__relang || []).push(function () {
       btn.textContent = T("Copy list"); btn.setAttribute("aria-label", T("Copy the recent downloads list"));
@@ -23498,7 +23501,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt8512], { type: "text/plain" })); a.download = "video-player-watch-stats.txt";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       toast(T("Watch stats saved as a text file"), 2200, { now: true });
-    } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
+    } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
   });
 
 
@@ -23834,7 +23837,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       cb.textContent = T("Copy list"); cb.setAttribute("aria-label", T("Copy saved channels as a list"));
       cb.addEventListener("click", function () {
         var text = vpChans.map(function (c, i) { return (i + 1) + ". " + c.n + (c.u ? "\n" + c.u : ""); }).join("\n");
-        vpCopySafe(text, function (ok) { if (ok && typeof copyTick === "function") copyTick(cb); toast(ok ? T("Channel list copied") : T("Could not copy. Try again.")); });
+        vpCopySafe(text, function (ok) { if (ok && typeof copyTick === "function") copyTick(cb); toast(ok ? T("Channel list copied") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); });
       });
       chanChips.appendChild(cb);
     }
@@ -26582,7 +26585,7 @@ var repl1241410 = vpAddedSincePEND(snapSh412);
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-continue.txt";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       toast(T("Continue watching saved as a text file"));
-    } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
+    } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
   });
   (window.__relang = window.__relang || []).push(function () { if (contTxtBtn) { contTxtBtn.textContent = T("Save as text file"); contTxtBtn.setAttribute("aria-label", T("Save the continue watching list as a text file")); } });
   if (contTxtBtn) contTxtBtn.setAttribute("aria-label", T("Save the continue watching list as a text file"));
@@ -27352,7 +27355,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-moments.txt";
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         toast(T("All moments saved as a text file"));
-      } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
+      } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
     });
   })();
   // Saved moments also appear as dots under the seek bar, so favourite spots are visible while watching.
@@ -27383,7 +27386,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     var link = location.origin + location.pathname + "?v=" + curId + "&from=" + m.t;
     function ok() { toast(T("Moment link copied")); }
     function fallback() {
-      try { var ta = document.createElement("textarea"); ta.value = link; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var done = document.execCommand("copy"); ta.remove(); if (done) ok(); else window.toastFail9064(T("Could not copy. Try again.")); } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
+      try { var ta = document.createElement("textarea"); ta.value = link; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var done = document.execCommand("copy"); ta.remove(); if (done) ok(); else window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
     }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(ok, fallback); else fallback();
   }
@@ -27546,7 +27549,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       var text = items.map(function (m) { var f = fmt(m.t); return f + (m.name && m.name !== f ? " " + m.name : ""); }).join("\n");
       function ok() { toast(T("Moments copied")); }
       function fallback() {
-        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var done = document.execCommand("copy"); ta.remove(); if (done) ok(); else window.toastFail9064(T("Could not copy. Try again.")); } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
+        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var done = document.execCommand("copy"); ta.remove(); if (done) ok(); else window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
       }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
     });
@@ -27850,7 +27853,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       // Round 9819: the fallback called its success handler whatever execCommand answered, and said nothing at all when
       // it threw - so a copy that failed was announced as "Note copied" over an empty clipboard (round 9230's rule, and
       // the shape momentLinkCopy already uses: read the result, name the failure).
-      function fb() { try { b.select(); var done9819 = document.execCommand("copy"); if (done9819) ok(); else window.toastFail9064(T("Could not copy. Try again.")); } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); } }
+      function fb() { try { b.select(); var done9819 = document.execCommand("copy"); if (done9819) ok(); else window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); } }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok, fb); else fb();
     });
     $("noteClearBtn").addEventListener("click", function () {
@@ -28124,8 +28127,8 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       if (!curId || !nb.value.trim()) return;
       noteFlush();
       var text = (titleFor(curId) || curId) + "\nhttps://youtu.be/" + curId + "\n" + nb.value.trim() + "\n";
-      if (window.vpCopySafe) window.vpCopySafe(text, function (ok) { toast(ok ? T("Note and link copied") : T("Could not copy. Try again.")); });
-      else window.toastFail9064(T("Could not copy. Try again."));
+      if (window.vpCopySafe) window.vpCopySafe(text, function (ok) { toast(ok ? T("Note and link copied") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); });
+      else window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand."));
     });
     nb.addEventListener("input", paint);
     (window.__relang = window.__relang || []).push(paint);
@@ -28433,7 +28436,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = name;
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         toast(T(okMsg));
-      } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
+      } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
     }
     var nb = $("noteTxtBtn");
     if (nb) nb.addEventListener("click", function () {
@@ -28452,8 +28455,8 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       var ids = Object.keys(notes).filter(function (id) { return typeof notes[id] === "string" && notes[id].trim(); });
       if (!ids.length) { window.toastFail9064(T("No notes saved yet.")); return; }
       var text = ids.map(function (id) { return (titleFor(id) || id) + "\nhttps://youtu.be/" + id + "\n" + notes[id].trim(); }).join("\n\n----\n\n") + "\n";
-      if (window.vpCopySafe) window.vpCopySafe(text, function (ok) { toast(ok ? T("All notes copied") : T("Could not copy. Try again.")); });
-      else window.toastFail9064(T("Could not copy. Try again."));
+      if (window.vpCopySafe) window.vpCopySafe(text, function (ok) { toast(ok ? T("All notes copied") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); });
+      else window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand."));
     });
     var fb = $("favTxtBtn");
     if (fb) fb.addEventListener("click", function () {
@@ -29239,7 +29242,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       for (var li = 0; li < times.length; li++) { if (times[li] <= now) idx = li; else break; }
       if (idx < 0 || !lines[idx]) { toast(T("No synced line at this moment.")); return; }
       var text = lines[idx];
-      function done(ok2) { toast(ok2 ? T("Line copied") + ": " + (text.length > 60 ? text.slice(0, 57) + "..." : text) : T("Could not copy. Try again.")); }
+      function done(ok2) { toast(ok2 ? T("Line copied") + ": " + (text.length > 60 ? text.slice(0, 57) + "..." : text) : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
       function fb() { try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var okc = document.execCommand("copy"); ta.remove(); done(!!okc); } catch (e2) { done(false); } }
       // A clipboard promise that never settles falls back to select-and-copy after 1.5s.
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -34732,7 +34735,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
     (window.__relang = window.__relang || []).push(lab); lab();
     function copy(text, ok) {
       function fb() {
-        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) ok(); else window.toastFail9064(T("Could not copy. Try again.")); } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
+        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) ok(); else window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
       }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fb); else fb();
     }
@@ -34789,7 +34792,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
       var text = '<iframe width="560" height="315" src="' + src + '" title="' + title + '" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
       function ok() { toast(T("Embed code copied")); }
       function fb() {
-        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) ok(); else window.toastFail9064(T("Could not copy. Try again.")); } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
+        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) ok(); else window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
       }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fb); else fb();
     });
@@ -34806,7 +34809,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
       var text = "[" + title + (curTime >= 1 ? " (" + fmt(curTime) + ")" : "") + "](https://youtu.be/" + curId + (curTime >= 1 ? "?t=" + Math.floor(curTime) : "") + ")";
       function ok() { toast(T("Markdown link copied")); }
       function fb() {
-        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) ok(); else window.toastFail9064(T("Could not copy. Try again.")); } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
+        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) ok(); else window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
       }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fb); else fb();
     });
@@ -34961,7 +34964,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
       if (!text) { window.toastFail9064(T("No lyrics to copy yet.")); return; }
       function cpOk() { toast(T("Lyrics copied")); }
       function cpFb() {
-        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) cpOk(); else window.toastFail9064(T("Could not copy. Try again.")); } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
+        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) cpOk(); else window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
       }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(cpOk, cpFb); else cpFb();
     });
@@ -35002,7 +35005,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
       var text = lines.join("\n");
       function smOk() { toast(T("Summary copied")); }
       function smFb() {
-        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) smOk(); else window.toastFail9064(T("Could not copy. Try again.")); } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
+        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) smOk(); else window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
       }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(smOk, smFb); else smFb();
     });
@@ -42095,7 +42098,7 @@ var addedPEND5 = vpAddedSincePEND(snap);
         $("bmExpMsg").textContent = (n === 1
           ? (groups.length === 1 ? T("Bookmarks file saved: 1 video in 1 folder") : T("Bookmarks file saved: 1 video in {m} folders"))
           : (groups.length === 1 ? T("Bookmarks file saved: {n} videos in 1 folder") : T("Bookmarks file saved: {n} videos in {m} folders"))).replace("{n}", n).replace("{m}", groups.length);
-      } catch (e) { $("bmExpMsg").textContent = T("Could not copy. Try again."); }
+      } catch (e) { $("bmExpMsg").textContent = T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand."); }
     });
     (window.__relang = window.__relang || []).push(paint);
     paint();
@@ -42130,7 +42133,7 @@ var addedPEND5 = vpAddedSincePEND(snap);
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([xml], { type: "text/x-opml" })); a.download = "youtube-channels.opml";
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         msg.textContent = (ok.length === 1 ? T("OPML file saved: 1 channel") : T("OPML file saved: {n} channels").replace("{n}", ok.length)) + (out ? " " + T("{n} left out - only channels saved with a /channel/UC... link have a feed.").replace("{n}", out) : "");
-      } catch (e) { msg.textContent = T("Could not copy. Try again."); }
+      } catch (e) { msg.textContent = T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand."); }
     });
     (window.__relang = window.__relang || []).push(paint);
     paint();
@@ -42163,7 +42166,7 @@ var addedPEND5 = vpAddedSincePEND(snap);
       $("bmkCopy").textContent = T("Copy bookmark code");
     }
     link.addEventListener("click", function (e) { e.preventDefault(); $("bmkMsg").textContent = T("Drag this button to your bookmarks bar - tapping it here does nothing."); });
-    $("bmkCopy").addEventListener("click", function () { vpCopySafe(code(), function (ok) { $("bmkMsg").textContent = ok ? T("Bookmark code copied") : T("Could not copy. Try again."); }); });
+    $("bmkCopy").addEventListener("click", function () { vpCopySafe(code(), function (ok) { $("bmkMsg").textContent = ok ? T("Bookmark code copied") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand."); }); });
     (window.__relang = window.__relang || []).push(paint);
     paint();
   })();
@@ -52857,7 +52860,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     $("errCopy295").addEventListener("click", function () {
       var h = errGet295(); if (!h.length) return;
       vpCopySafe(h.map(line295).join("\n"), function (ok) {
-        $("errMsg295").textContent = T(ok ? "Error history copied" : "Could not copy. Try again.");
+        $("errMsg295").textContent = T(ok ? "Error history copied" : "Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.");
         if (ok) toast(T("Error history copied"));
       });
     });
@@ -56476,7 +56479,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     copyBtn411.addEventListener("click", function () {
       if (!curId || state !== "ok" || !rows.length) { window.toastFail9064(T("No chapters to copy - this video has no community chapters.")); return; }
       var text = rows.map(function (r) { return fmt(Math.max(0, Math.floor(r.a))) + " " + (r.name || T("Chapter")); }).join("\n");
-      vpCopySafe(text, function (ok) { toast(ok ? T("Chapter list copied.") : T("Could not copy. Try again.")); });
+      vpCopySafe(text, function (ok) { toast(ok ? T("Chapter list copied.") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); });
     });
     (window.__relang = window.__relang || []).push(paintCopy411); paintCopy411();
     navRow309.appendChild(copyBtn411);
@@ -58015,7 +58018,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       if (!mm.length && !nt.trim() && !lp.length) { toast(T("Save a moment, note or loop first - the pack carries them.")); return; }
       var link = location.origin + location.pathname + "?v=" + curId + "&pack=" + enc315({ m: mm, n: nt, l: lp });
       function ok() { toast(T("Pack link copied - it carries your moments, note and loops for this video.")); }
-      function fb() { try { var ta = document.createElement("textarea"); ta.value = link; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var done = document.execCommand("copy"); ta.remove(); toast(done ? T("Pack link copied - it carries your moments, note and loops for this video.") : T("Could not copy. Try again.")); } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); } }
+      function fb() { try { var ta = document.createElement("textarea"); ta.value = link; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var done = document.execCommand("copy"); ta.remove(); toast(done ? T("Pack link copied - it carries your moments, note and loops for this video.") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); } }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(ok, fb); else fb();
     });
     (window.__relang = window.__relang || []).push(paint315b); paint315b();
@@ -58572,7 +58575,7 @@ var addedPEND6 = vpAddedSincePEND(snapQ);
         /* Round 9455: the file holds the card's view, so a search or a filter leaves rows out of it - and the toast
            said the list was saved. It names the count when the file is narrower than the list. */
         toast(T(okMsg) + (typeof total === "number" && total > items.length ? " " + T("{n} of {m} videos - your search and filters narrow the file.").replace("{n}", items.length).replace("{m}", total) : ""));
-      } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
+      } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
     }
     function addM3uBtn330(afterId, id, fn) {
       var anchor = $(afterId);
