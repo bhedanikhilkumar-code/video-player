@@ -25,10 +25,16 @@ if (!fs.existsSync(oldPath)) { console.error('no such file: ' + oldName); proces
 // twice - a call killed at the wall whose land.py kept running, and a second attempt beside it - so the first run's renamed
 // bundle was left behind as an untracked file while the second run made another one, and the commit swept the orphan in.
 // Refusing here turns that into one line at the prep instead of a fleet-wide check-bundles failure twenty minutes later.
-const strays = fs.readdirSync(root).filter((f) => /^app-\d+\.[0-9a-f]{10}\.js$/.test(f) && f !== oldName);
+// Round 12550 (w15): the check above looked at every app-* bundle in the tree, and this repo carries app-1 through app-5, all
+// named by index.html - so on a clean checkout it refused every app-1 round in the fleet. A stray is a bundle the page does
+// not name; that is what round 12530 left behind, and it is the only thing this tool has any business refusing. Every bundle
+// index.html references is another file of the page, whatever family it belongs to.
+const pageNow = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const named = new Set((pageNow.match(/app-\d+\.[0-9a-f]{10}\.js/g) || []));
+const strays = fs.readdirSync(root).filter((f) => /^app-\d+\.[0-9a-f]{10}\.js$/.test(f) && f !== oldName && !named.has(f));
 if (strays.length) {
-  console.error('the tree already carries ' + strays.length + ' other bundle(s) beside ' + oldName + ': ' + strays.join(', ') +
-    ' - delete the one index.html does not name before relinking. Two preps on one worktree is the usual cause.');
+  console.error('the tree carries ' + strays.length + ' bundle(s) index.html does not name: ' + strays.join(', ') +
+    ' - delete them before relinking. Two preps on one worktree is the usual cause.');
   process.exit(2);
 }
 const body = fs.readFileSync(oldPath, 'utf8');
