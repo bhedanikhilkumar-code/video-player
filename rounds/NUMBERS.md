@@ -817,3 +817,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11795 | w4 | 2026-12-18 | Round 11795 (w4): a stable bundle name still updates and still boots offline |
 | 11796 | w4 | 2026-12-18 | Round 11796 (w4): the build check survives a stable bundle name |
 | 11797 | w4 | 2026-12-18 | Round 11797 (w4): a landing refuses a manifest it does not commit |
+| 11358 | w15 | 2026-12-18 | Round 11358 (w15): the watch later and history painters are their own functions |
