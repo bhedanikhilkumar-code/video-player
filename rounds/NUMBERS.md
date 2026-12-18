@@ -805,3 +805,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11617 | w5 | 2026-12-18 | Round 11617 (w5, toast ordering): the boot note does not sit on Load video |
 | 11618 | w4 | 2026-12-18 | Round 11618 (w4): two bundles land side by side |
 | 11619 | w16 | 2026-12-18 | Round 11619: a menu pick keeps the keyboard on the row it acted on |
+| 11012 | round11012-a-video-can-still-take-the-channel-value | 2026-12-18 | A video with its own speed or volume can still take the channel value later |

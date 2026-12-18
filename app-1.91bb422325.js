@@ -23999,10 +23999,14 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   function chSpeedApply(id) {
     if (!id || id !== curId || chSpeedAppliedId === id) return;
     var n = chSpeedCurName(); if (!n) return; // wait for the channel name
-    chSpeedAppliedId = id;
     var k = chSpeedFind(n);
     var vm = typeof vmem !== "undefined" ? vmem[id] : null;
+    // Round 11012 (worker 11): the mark that stops a second apply for the same video was set before this check, so a video
+    // that had its own speed at load could never take the channel's speed later in the same video - round 10022's question,
+    // which the quality chip already asks in this order. The video's own speed still wins while it is set; it just no longer
+    // ends the video's chance of a channel speed.
     if (vm && typeof vm.speed === "number") { chSpeedPrev = null; return; } // the video's own speed wins
+    chSpeedAppliedId = id;
     if (!k) {
       if (chSpeedPrev != null && prefs.speed !== chSpeedPrev) {
         var back = chSpeedPrev; chSpeedPrev = null;
@@ -31950,10 +31954,13 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   function chVolApply(id) {
     if (!id || id !== curId || chVolAppliedId === id) return;
     var n = chVolCurName(); if (!n) return; // wait for the channel name
-    chVolAppliedId = id;
     var k = chVolFind(n);
     var vm = typeof vmem !== "undefined" ? vmem[id] : null;
+    // Round 11012 (worker 11): the same order as the speed chip - the per-video volume wins while it is set, but it no longer
+    // ends this video's chance of the channel's volume, so turning the per-video memory off during a video lets the channel's
+    // level apply, which is what round 10022 fixed for quality.
     if (prefs.pvVol && vm && typeof vm.vol === "number") { chVolPrev = null; return; } // the video's own volume wins
+    chVolAppliedId = id;
     if (!k) {
       if (chVolPrev != null && prefs.volume !== chVolPrev) {
         var back = chVolPrev; chVolPrev = null;
