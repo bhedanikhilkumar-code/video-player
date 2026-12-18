@@ -1871,6 +1871,26 @@ with 1 video."`, green after the sentence, and red again when the sentence is dr
 
 Test: `tests/round12564-a-file-with-refused-settings-says-so.browser.cjs`.
 
+## Round 12587 - the restore names the playlist cap it used
+
+**What was false.** A backup whose playlist holds more than 50 videos loses the rows past the cap, and the result line
+names the cap. It filled that sentence with `PL_MAX`, which is the number of *playlists* a device keeps (30), so a
+restore that left 10 rows out read `Not added because the playlist holds 30 videos at most: 10.` - a rule the app does
+not have. The question before the same import asks the same sentence with 50 (`round 38600`), so one drop was told two
+ways and the two halves of one import disagreed.
+
+**What is true now.** Both halves say 50, which is what the rest of the app says ("A playlist holds up to 50 videos",
+"left out - a playlist holds 50 videos"). `PL_MAX` stays where it belongs, on the playlist-list cap
+(`Not added because the playlist list is full at 30`), which is the other sentence in the same block and is correct.
+
+**Measured.** A backup with one playlist of 60 rows: 50 land, and the card says `holds 50 videos at most: 10.` The
+question before it says 50 as well. A file whose playlist holds exactly 50 says nothing about a cap.
+
+**Shown able to fail.** Red on the base with the card line quoted above; green after the number; the same assertion
+red again if `50` is put back to `PL_MAX`.
+
+Test: `tests/round12587-the-restore-names-the-playlist-cap-it-used.browser.cjs`.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
