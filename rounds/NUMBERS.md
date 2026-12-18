@@ -804,3 +804,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11308 | w6 | 2026-12-18 | Round 11308: a refused clear says where the entry can still be cleared |
 | 11617 | w5 | 2026-12-18 | Round 11617 (w5, toast ordering): the boot note does not sit on Load video |
 | 11618 | w4 | 2026-12-18 | Round 11618 (w4): two bundles land side by side |
+| 11619 | w16 | 2026-12-18 | Round 11619: a menu pick keeps the keyboard on the row it acted on |
