@@ -53383,6 +53383,11 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     (window.__relang = window.__relang || []).push(paint295t); paint295t();
   })();
   window.__vpAlarmRing295 = function () {
+    // Round 10755 (w12): the alarm rang in the tab it was set in, and this app pauses the tab you leave when a video
+    // starts in another one - so the ring happened in a tab whose own video was paused while the tab you were watching
+    // played over it. An alarm drowned by the thing it was meant to interrupt is not an alarm. The stop travels on the
+    // channel the one-tab rule already uses; the tab that is stopped says why.
+    if (window.__vpAlarmOtherTabs10755) { try { window.__vpAlarmOtherTabs10755(); } catch (e10755) {} }
     if (window.__vpAlarmVol295) { try { window.__vpAlarmVol295(); } catch (e) {} }
     if (window.__vpAlarmTone295) { try { window.__vpAlarmTone295(); } catch (e) {} }
   };
@@ -58373,7 +58378,8 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
   Object.assign(TR_MSG, {
     "Snooze the alarm": ["अलार्म स्नूज़ करें", "અલાર્મ સ્નૂઝ કરો"],
     "Snooze 10 min": ["10 मिनट स्नूज़", "10 મિનિટ સ્નૂઝ"],
-    "Snoozed for 10 minutes - keep this tab open, the ring needs it.": ["10 मिनट के लिए स्नूज़ हुआ - यह टैब खुली रखें, इसी में बजेगा.", "10 મિનિટ માટે સ્નૂઝ થયું - આ ટૅબ ખુલ્લી રાખો, એમાં જ વાગશે."],
+    "Stopped here - the alarm is ringing in another tab.": ["यहां रोका गया - अलार्म दूसरे टैब में बज रहा है.", "અહીં રોકાયું - અલાર્મ બીજા ટૅબમાં વાગી રહ્યો છે."],
+   "Snoozed for 10 minutes - keep this tab open, the ring needs it.": ["10 मिनट के लिए स्नूज़ हुआ - यह टैब खुली रखें, इसी में बजेगा.", "10 મિનિટ માટે સ્નૂઝ થયું - આ ટૅબ ખુલ્લી રાખો, એમાં જ વાગશે."],
     "Quiet hours are on - the snoozed alarm did not ring.": ["शांत घंटे चालू हैं - स्नूज़ किया अलार्म नहीं बजा.", "શાંત કલાકો ચાલુ છે - સ્નૂઝ કરેલો અલાર્મ વાગ્યો નથી."],
     "The snoozed alarm is playing.": ["स्नूज़ किया अलार्म बज रहा है.", "સ્નૂઝ કરેલો અલાર્મ વાગી રહ્યો છે."]
   });
@@ -65982,6 +65988,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       // stopping anything, and the tab that was actually playing never heard about it. A sleep stop is not the one-tab
       // rule and does not ask its switch: the timer promised to stop playback, wherever the playback went.
       if (d.k === "sleep") { if (pauseHere()) toast(T("Stopped here - the sleep timer finished in another tab.")); return; }
+      if (d.k === "alarm") { if (pauseHere()) toast(T("Stopped here - the alarm is ringing in another tab.")); return; }
       if (d.k !== "play" || !on()) return;
       if (typeof d.t !== "number" || !isFinite(d.t) || typeof d.from !== "string" || d.t < lastPlay || (d.t === lastPlay && d.from < me)) return;
       if (pauseHere()) { wasPlaying = false; toast(T("Paused here - a video started in another tab.")); }
@@ -65993,6 +66000,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       wasPlaying = p || anyDeviceVideoPlaying();
     }, 600);
     window.__vpOneTab450 = { id: me, announce: announce };
+    window.__vpAlarmOtherTabs10755 = function () { if (!BC) return; try { BC.postMessage({ k: "alarm", from: me, t: Date.now() }); } catch (e) {} };
     // Round 10754 (w12): the sleep timer's way of reaching the other tabs, on the channel that already links them.
     window.__vpSleepOtherTabs10754 = function () { if (!BC) return; try { BC.postMessage({ k: "sleep", from: me, t: Date.now() }); } catch (e) {} };
     window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("One tab at a time", "#oneTabCard450"); }, 6820); });
