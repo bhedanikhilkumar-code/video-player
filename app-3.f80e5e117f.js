@@ -951,7 +951,7 @@
     cpBtn.addEventListener("click", function () {
       if (!localFiles.length) { toast(T("Choose files first, then copy the list.")); return; }
       var text = localFileListText8874();
-      vpCopySafe(text, function (ok) { toast(ok ? T("File list copied") : T("Could not copy. Try again.")); });
+      vpCopySafe(text, function (ok) { toast(ok ? T("File list copied") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); });
     });
     (window.__relang = window.__relang || []).push(paint);
     paint();
@@ -973,7 +973,7 @@
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-files.txt";
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         toast(T("File list saved as a text file"));
-      } catch (e) { window.toastFail9064(T("Could not copy. Try again.")); }
+      } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
     });
     (window.__relang = window.__relang || []).push(paint);
     paint();
