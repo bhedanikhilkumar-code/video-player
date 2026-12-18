@@ -1003,3 +1003,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12498 | w16 | 2026-12-18 | Round 12498 (w16): the up-next guard reads the player, not the link box, and the fake echoes mute state |
 | 12509 | w19 | 2026-12-18 | Round 12509 (w19): fill titles does not claim a fill it did not save |
 | 12512 | w3-storage | 2026-12-18 | Round 12512: a refused delete of picked shelf rows puts them back |
+| 12515 | w16 | 2026-12-18 | Round 12515 (w16): the fake advances the clock, so a link loaded through it counts as playing |

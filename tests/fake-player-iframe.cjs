@@ -28,6 +28,7 @@ window.__cmds = [];
 window.__ready = false;
 // what the fake was told about itself, reported back in infoDelivery the way a real player does
 var state = { muted: false, volume: 100, playerState: 1, time: 0 };
+window.__fakeState = state;   // what the fake currently reports; tests read it instead of guessing
 // Round 8563: the app reloads a stalled video by creating a NEW iframe, and a command the app posted while a frame was being
 // replaced is gone without an error - postMessage does not report a target that never heard it. So every document the fake
 // serves stamps its own id and writes down every message that reached it, origin included, into the origin's localStorage:
@@ -61,6 +62,12 @@ window.addEventListener('message', function (e) {
     // the command left every mute surface frozen - the app sent "mute" and never heard back, so the button and the mini
     // player's own mute chip both kept saying "not muted". The fake now keeps the state it was told and reports it, the
     // way a real player does. Volume is reported the same way for the same reason.
+    // w16: a real player reports a moving currentTime while it plays, and the app's own playing flag depends on it - with
+    // playerState 1 and a currentTime frozen at 0, the app never considers itself playing, so every promise about what the
+    // device does while a link plays (the wake lock, auto-rotate) was unmeasurable here. The tick is an interval, so it
+    // runs on Playwright's fake clock when a test installs one and on real time otherwise.
+    if (d.func === 'playVideo') startTick();
+    if (d.func === 'pauseVideo') stopTick();
     if (d.func === 'mute') state.muted = true;
     if (d.func === 'unMute') state.muted = false;
     if (d.func === 'setVolume') state.volume = Number((d.args || [])[0]);
@@ -78,6 +85,19 @@ window.addEventListener('message', function (e) {
     return;
   }
 });
+var tick = 0;
+function startTick() {
+  if (tick) return;
+  state.playerState = 1;
+  tick = setInterval(function () {
+    state.time += 0.25;
+    reply({ event: 'infoDelivery', info: { currentTime: state.time, duration: 60, playerState: 1, muted: state.muted, volume: state.volume } });
+  }, 250);
+}
+function stopTick() {
+  if (tick) { clearInterval(tick); tick = 0; }
+  state.playerState = 2;
+}
 function ready() {
   if (window.__ready) return;
   window.__ready = true;
@@ -85,7 +105,7 @@ function ready() {
   // The protocol, not the media: a player reports that it started and what it is playing. The app only sends
   // some commands (the playback quality among them) once it believes the player is playing, so without these
   // two events those code paths are unreachable. Nothing here decodes or plays anything.
-  setTimeout(function () { reply({ event: 'onStateChange', info: 1 }); }, 60);
+  setTimeout(function () { reply({ event: 'onStateChange', info: 1 }); startTick(); }, 60);
   setTimeout(function () {
     reply({ event: 'infoDelivery', info: { currentTime: 0, duration: 60, playerState: 1, muted: state.muted, volume: state.volume, videoData: { video_id: 'fake-id', title: 'Fake video', author: 'Fake channel' } } });
   }, 120);
