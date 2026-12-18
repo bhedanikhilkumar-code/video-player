@@ -1100,3 +1100,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12660 | w19 | 2026-12-19 | Round 12660 (w19): clearing a recovered copy says it is the only copy |
 | 12661 | w13 | 2026-12-19 | Round 12661: pin the playlist count line - it follows its rows through a removal and a reload |
 | 12614 | playlists | 2026-12-19 | Round 12614 (playlists lane): a playlist search finds the name the row shows |
+| 12666 | w3-storage | 2026-12-19 | Round 12666: the queue and Watch later pins name sentences, not a total |
