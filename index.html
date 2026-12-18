@@ -1353,10 +1353,8 @@ body{overflow-x:clip}
 .info-meta a,.info-yt{min-height:40px;display:inline-flex;align-items:center}
 .dl-chk{min-height:44px;display:flex;align-items:center;gap:8px}
 @media (hover:none) and (pointer:coarse){.q-mv{min-height:44px!important;min-width:44px!important}.q-move{gap:2px}.q-grip{min-height:44px!important;min-width:44px!important}}
-/* Round 12417 (worker 5, tap floor): the queue's own Filter box declared min-height 40px and measured 316x40 on a 390x844 touch
-   screen, 4px under the floor this stylesheet already keeps for .lib-item .chip, .q-mv and .q-grip beside it. The floor is the
-   app's own, not a preference. */
-@media (hover:none) and (pointer:coarse){#qFilter297{min-height:44px}}
+/* Round 12432 (worker 5, tap floor): the per-id rule round 12417 added here is gone - the floor rule itself is lifted for a
+   coarse pointer now, so the queue filter keeps its 44 with every other input instead of standing alone. */
 #plMsg{margin:6px 0 12px}
 .pl-save{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin:0 0 6px}
 .pl-save input{flex:1 1 180px;min-width:0;min-height:46px;padding:8px 12px;font-size:1rem;border-radius:12px;border:1px solid var(--hairline);background:var(--card);color:var(--ink)}
@@ -4642,7 +4640,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.af395c53ae.js"></script>
+<script src="app-1.bfc9ab3fba.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -12996,5 +12994,20 @@ html.gal288 .lib-item > .chip {
   });
 })();
 </script>
+
+<style id="vp-tapfloor-inputs">
+/* Round 12432 (worker 5, tap floor): on a finger the input floor agrees with the chip floor. Chips are 44 (and 48 where a card
+   gives them room) under (hover:none) and (pointer:coarse); inputs and selects bottomed out at 40 by the round 336 fix 2 floor
+   rule, so a text box sharing a row with a chip stood 4px shorter and a thumb had 40px to hit instead of 44. The floor is
+   lifted here, with the same selector and the same six attribute guards, so every input agrees with the chips and no rule
+   fights another by specificity; being later in the document it wins the tie by order. Round 12417 raised the queue filter by
+   id, which made one input the odd one out among ~130 - that per-id rule is retired below. A mouse keeps 40, because the
+   compact desktop layout is what that pointer wants.
+   The select half is separate: the six :not() guards give the input branch its specificity and leave the select branch at
+   (0,0,1), so `:root .r239-card select{min-height:40px}` - a rule the round 239 cards inject at runtime, found with
+   CSS.getMatchedStylesForNode rather than by reading the stylesheet - still won for 30 selects. Those three forms are named in
+   the coarse rule so the floor reaches them too, instead of leaving the selects behind. */
+@media (hover:none) and (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]),select,:root .r239-card input[type="number"],:root .r239-card input[type="text"],:root .r239-card select{min-height:44px}}
+</style>
 </body>
           </html>
