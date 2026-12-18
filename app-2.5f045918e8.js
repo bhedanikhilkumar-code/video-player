@@ -323,7 +323,64 @@
     if (keep) { fmtSel.value = keep; if (fmtSel.selectedIndex < 0) fmtSel.value = "best"; }
   }
   (window.__relang = window.__relang || []).push(fmtBuild10400);
-  function render() {
+  // Round 11952 (w2): a TED talk's subtitle link is an HLS playlist, not a subtitle file. Measured: the info result carries
+// .../ar.m3u8 served as application/vnd.apple.mpegurl, listing ar.vtt?segment=0&duration=30 and its neighbours, each a
+// WebVTT whose cues start at 00:00 for its own window. The card called that "(vtt)" and opened it in a new tab, so a
+// person got a playlist. The segments and the playlist both allow this origin, so the page can build the file itself.
+function vtTime11952(t) {
+  if (t < 0) t = 0;
+  var h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t - h * 3600 - m * 60;
+  return ("0" + h).slice(-2) + ":" + ("0" + m).slice(-2) + ":" + (sec < 10 ? "0" : "") + sec.toFixed(3);
+}
+function subShift11952(text, offset) {
+  var out = [], lines = String(text).replace(/\r/g, "").split("\n");
+  for (var i = 0; i < lines.length; i++) {
+    var L = lines[i];
+    var m = L.match(/^(\d{2}):(\d{2}):(\d{2})[.,](\d{3})\s*-->\s*(\d{2}):(\d{2}):(\d{2})[.,](\d{3})(.*)$/);
+    if (m) {
+      var a = (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) + (+m[4]) / 1000 + offset;
+      var b = (+m[5]) * 3600 + (+m[6]) * 60 + (+m[7]) + (+m[8]) / 1000 + offset;
+      out.push(vtTime11952(a) + " --> " + vtTime11952(b) + (m[9] || ""));
+    } else if (/^WEBVTT/.test(L) || /^NOTE\b/.test(L) || /^X-TIMESTAMP-MAP/.test(L)) {
+      continue;
+    } else out.push(L);
+  }
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+function subMerge11952(url) {
+  return fetch(url).then(function (r) {
+    if (!r.ok) throw new Error("playlist " + r.status);
+    return r.text();
+  }).then(function (text) {
+    if (text.indexOf("#EXTM3U") !== 0) return text;
+    var base = url.replace(/[^/]*$/, ""), lines = text.split("\n"), off = 0, parts = [], chain = Promise.resolve();
+    lines.forEach(function (L, i) {
+      var m = L.match(/^#EXTINF:([0-9.]+)/);
+      if (!m) return;
+      var d = parseFloat(m[1]), seg = (lines[i + 1] || "").trim();
+      if (!seg || /^#/.test(seg)) { off += d; return; }
+      chain = chain.then(function () {
+        return fetch(base + seg).then(function (sr) { return sr.ok ? sr.text() : ""; }).then(function (body) {
+          if (body) parts.push(subShift11952(body, off));
+          off += d;
+        });
+      });
+    });
+    return chain.then(function () { return "WEBVTT\n\n" + parts.join("\n\n") + "\n"; });
+  });
+}
+function subSave11952(url, lang) {
+  return subMerge11952(url).then(function (text) {
+    var blob = new Blob([text], { type: "text/vtt" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = String(lang || "subtitles").replace(/[^A-Za-z0-9_-]/g, "") + ".vtt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  });
+}
+
+function render() {
     $("dlTitle").textContent = info.title || "Video";
     $("dlSub").textContent = [info.site, dur(info.duration)].filter(Boolean).join(" - ");
     var th = $("dlThumb"); if (info.thumbnail && /^https:/.test(info.thumbnail)) { th.src = info.thumbnail; th.hidden = false; } else th.hidden = true;
@@ -332,9 +389,22 @@
     Object.keys(subs).forEach(function (lang) {
       var s = subs[lang][0]; if (!s) return;
       var su = String(s.url || "").replace(/["'<>\s]/g, ""); if (!/^https:/.test(su)) return;
-      sh += '<a href="' + su + '" target="_blank" rel="noopener noreferrer">' + T("Subtitles") + ': ' + String(lang).replace(/[<>&"]/g, "") + " (" + String(s.ext || "").replace(/[<>&"]/g, "") + ")</a>";
+      // Round 11952 (w2): an HLS playlist is not a subtitle file, so the row says what it is and the click builds the file.
+      var isList11952 = /\.m3u8(\?|$)/i.test(su);
+      sh += '<a href="' + su + '" data-vtt11952="' + (isList11952 ? su : "") + '" data-lang11952="' + String(lang).replace(/[^A-Za-z0-9_-]/g, "") + '" target="_blank" rel="noopener noreferrer">' + T("Subtitles") + ': ' + String(lang).replace(/[<>&"]/g, "") + " (" + String(isList11952 ? "stream" : (s.ext || "")).replace(/[<>&"]/g, "") + ")</a>";
     });
     subsEl.innerHTML = sh;
+    // Round 11952 (w2): the click builds the subtitle file for a playlist instead of opening the playlist itself.
+    if (!subsEl.__vtt11952) {
+      subsEl.__vtt11952 = true;
+      subsEl.addEventListener("click", function (ev) {
+        var a = ev.target && ev.target.closest ? ev.target.closest("a[data-vtt11952]") : null;
+        if (!a || !a.getAttribute("data-vtt11952")) return;
+        ev.preventDefault();
+        var lang = a.getAttribute("data-lang11952") || "subtitles";
+        subSave11952(a.getAttribute("data-vtt11952"), lang).catch(function () { window.open(a.href, "_blank"); });
+      });
+    }
     box.hidden = false;
   }
 
