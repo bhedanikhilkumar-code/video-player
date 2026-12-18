@@ -1059,3 +1059,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12566 | 13 | 2026-12-18 | Round 12566 (lane 13): a scoped search offers the way to the list that has the word |
 | 12568 | w15 | 2026-12-18 | Round 12568 (w15): the day headings and the watched test read the history map |
 | 12569 | w15 | 2026-12-18 | Round 12569 (w15): the two watched-today tests read the history map |
+| 12571 | w14 | 2026-12-19 | Round 12571: the pictures 12552's note names |
