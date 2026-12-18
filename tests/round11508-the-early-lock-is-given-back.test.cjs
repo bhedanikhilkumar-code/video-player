@@ -12,15 +12,15 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
-const early = src.indexOf('if not args.check_only and not args.gate_only and not args.from_gate:');
-const acq = src.indexOf('acquire_lock(tok, args.branch)', early);
+const early = src.indexOf('if _contends and not args.check_only and not args.gate_only and not args.from_gate:');
+const acq = src.indexOf('acquire_lock(tok, args.branch, root=root, units=_units)', early);
 const reg = src.indexOf('atexit.register(release_lock, tok)', early);
 assert.ok(early > 0, 'the early lock block is there');
 assert.ok(acq > early, 'the acquire is in the early block: ' + early + ' < ' + acq);
 assert.ok(reg > acq, 'the release is registered there too, above any stop that can follow it: ' + acq + ' < ' + reg);
 const all = src.match(/atexit\.register\(release_lock, tok\)/g) || [];
 assert.equal(all.length, 2, 'registered once in the early block and once for the older path, not twice in one flow: ' + all.length);
-const mainFlow = src.indexOf('if not _held_early:');
+const mainFlow = src.indexOf('if not _held_early and _contends:');
 assert.ok(mainFlow > 0 && src.indexOf('atexit.register(release_lock, tok)', mainFlow) > mainFlow,
   'the older acquire registers its own release under the same condition that takes it');
 console.log('PASS the early acquire registers its release above it (acquire ' + acq + ' < register ' + reg + ')');

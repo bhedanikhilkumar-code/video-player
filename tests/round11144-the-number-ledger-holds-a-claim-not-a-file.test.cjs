@@ -70,6 +70,10 @@ m.highest_round = lambda root, git=None: 10168
 # The real ledger on main carries 10169, and this case is about the claim rather than the record, so the record is
 # empty here: the number this test is about is the one the claim is holding.
 m.ledger_numbers_at = lambda root, ref='origin/main': {'10169'}
+# Round NUMBER: the record is stubbed, not assumed empty. This fixture's number is 10170, and the real ledger has since grown a
+# row for it, so claim_check refused the claim cases before it looked at the claim at all - the guard was reading a real file it
+# meant to be replacing.
+m.ledger_row = lambda root, number: None
 `;
 
 

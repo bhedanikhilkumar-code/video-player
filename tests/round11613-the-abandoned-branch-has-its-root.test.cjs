@@ -69,7 +69,9 @@ assert.ok(out.ok, 'and the lane ends up holding the lock instead of being refuse
 assert.ok(calls.some(c => c.method === 'DELETE' && /git\/refs\/locks\/land$/.test(c.path)), 'it broke the dead lock: ' + JSON.stringify(calls));
 
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
-assert.ok(/def acquire_lock\(tok, lane, root='\.'\)/.test(src), 'acquire_lock takes the repo root it needs, rather than reaching for a name that is not in scope');
+// Round NUMBER: the signature gained the units a round contends on (round 11618), so the rule is asserted against the
+// signature as it stands - the function still takes the root it needs rather than reaching for a name that is not in scope.
+assert.ok(/def acquire_lock\(tok, lane, root='\.', units=None\)/.test(src), 'acquire_lock takes the repo root it needs, rather than reaching for a name that is not in scope');
 const abandoned = src.indexOf('lock_abandoned(age, holder, branch_ref_present(root, holder))');
 const defn = src.indexOf('def acquire_lock(tok, lane');
 assert.ok(abandoned > defn, 'and the abandoned check sits inside acquire_lock, where that root is now a parameter');
