@@ -835,3 +835,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11803 | round11803-the-undo-covers-the-seek-you-made-with-the-bar | 2026-12-18 | A seek made with the file's seek bar is the last seek the undo goes back from |
 | 11811 | w16 | 2026-12-18 | Round 11811: round 8142's sheet guard reads the wording main carries |
 | 11812 | moments-notes-lyrics | 2026-12-18 | Round 11812 (tooling): a saved video with a duration a test controls |
+| 11813 | playlists | 2026-12-18 | Round 11813 (playlists lane): the copied list carries the name the person gave the video |
