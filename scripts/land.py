@@ -73,6 +73,7 @@ import fnmatch
 import os
 import re
 import subprocess
+import shlex
 import sys
 import threading
 import tempfile
@@ -2961,6 +2962,50 @@ def tooling_source(root, ref='origin/main'):
     return got.stdout
 
 
+def tooling_file(root, name, ref='origin/main'):
+    """scripts/<name> as origin/main has it, or None. Round 12540 (w15): the re-exec copy needs its siblings too."""
+    try:
+        got = subprocess.run(['git', '-C', root, 'show', '%s:scripts/%s' % (ref, name)], capture_output=True, text=True,
+                             timeout=20)
+    except (subprocess.SubprocessError, OSError):
+        return None
+    if got.returncode != 0 or not got.stdout.strip():
+        return None
+    return got.stdout
+
+
+def reexec_sandbox(root, theirs):
+    """A directory holding origin/main's land.py and the scripts it needs beside it. Round 12540 (w15).
+
+    This copy used to be land.py alone, and land.py execs a sibling tool by the path next to itself, so a lane whose land.py
+    differed from main's could not land at all: every attempt died on
+    "can't open file '/tmp/land-tooling-XXXX/check-manifest-declared.py'", which reads as a broken box rather than a broken
+    copy. The whole scripts directory comes across now, and a tool the copy needs but did not get is named before the re-exec
+    instead of after it.
+    """
+    tmp_dir = tempfile.mkdtemp(prefix='land-tooling-')
+    with open(os.path.join(tmp_dir, 'land.py'), 'w', encoding='utf-8') as fh:
+        fh.write(theirs)
+    try:
+        subprocess.run('git -C %s archive origin/main scripts | tar -x -C %s' % (shlex.quote(root), shlex.quote(tmp_dir)),
+                       shell=True, capture_output=True, text=True, timeout=60)
+        inner = os.path.join(tmp_dir, 'scripts')
+        if os.path.isdir(inner):
+            for name in os.listdir(inner):
+                os.replace(os.path.join(inner, name), os.path.join(tmp_dir, name))
+            os.rmdir(inner)
+    except (subprocess.SubprocessError, OSError):
+        pass
+    needed = ['check-manifest-declared.py', 'prepush-check.sh']
+    absent = [n for n in needed if not os.path.exists(os.path.join(tmp_dir, n))]
+    if absent:
+        stop(2, 'the re-exec copy of land.py is incomplete: %s missing from %s, so this landing would have died with a '
+                'traceback naming a /tmp path instead of this line. The copy is built from origin/main scripts/, so a lane '
+                'with no network cannot re-exec; land with VP_LAND_REEXEC=1 to use the copy in your worktree instead.'
+             % (', '.join(absent), tmp_dir))
+    return tmp_dir
+
+
 def needs_reexec(mine, theirs):
     """Whether this copy is older than the one on main. A missing copy is not a reason to re-exec."""
     return bool(theirs) and theirs != mine
@@ -2982,9 +3027,7 @@ def reexec_from_main(root, argv):
     theirs = tooling_source(root)
     if not needs_reexec(mine, theirs):
         return
-    tmp = os.path.join(tempfile.mkdtemp(prefix='land-tooling-'), 'land.py')
-    with open(tmp, 'w', encoding='utf-8') as fh:
-        fh.write(theirs)
+    tmp = os.path.join(reexec_sandbox(root, theirs), 'land.py')
     print("land: this copy of land.py is older than origin/main's, so the landing re-execs into that one "
           "(scripts/land.py from main, %d bytes)" % len(theirs), flush=True)
     env = dict(os.environ)
