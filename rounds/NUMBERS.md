@@ -974,3 +974,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12483 | 13 | 2026-12-18 | Round 12483 (lane 13): a cast the person closed is not a wifi fault |
 | 12484 | w15 | 2026-12-18 | Round 12484 (w15): a history row's Save button says it saved |
 | 12487 | w19 | 2026-12-18 | Round 12487 (w19): the restore points clear says what it removes |
+| 12486 | w6 | 2026-12-18 | Round 12486: a playlist chip keeps the keyboard user where they were |

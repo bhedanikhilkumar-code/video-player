@@ -76866,3 +76866,61 @@ var repl1241414 = vpAddedSincePEND(snap478);
 
 
 window.__vpBundlesOk9022=window.__vpBundlesOk9022||{};window.__vpBundlesOk9022["app-1"]=true;
+
+  // Round NNNN: a chip in the playlist card repaints the card and drops focus to the body, so a keyboard user is put back at
+  // the top of the page after an action that was meant to leave them where they were - while the status line still announces
+  // what happened. Focus now returns to the same chip of the same playlist: the row is named by its playlist name (a pin moves
+  // the row, so a position would point at the wrong list) and the chip by its place among that row's buttons, which the
+  // repaint keeps. Measured with the keyboard only, because that is the person who feels it. The listener sits on the document
+  // because the card builds its list after this bundle runs.
+  (function () {
+    var pending = null;
+    function plRow(el) {
+      while (el && el !== document) {
+        if (el.tagName === "LI" && /(^|\s)pl-item(\s|$)/.test(el.className)) return el;
+        el = el.parentNode;
+      }
+      return null;
+    }
+    // the row's own text can carry a pin mark, so both sides are compared without marks or runs of space
+    function nameKey(s) {
+      return String(s || "").replace(/[^\p{L}\p{N} ]/gu, " ").replace(/\s+/g, " ").trim();
+    }
+    function restore(want) {
+      var rows = document.querySelectorAll("#plList li.pl-item"), target = null;
+      for (var i = 0; i < rows.length; i++) {
+        var n = rows[i].querySelector(".pl-name");
+        if (n && nameKey(n.textContent) === want.name) { target = rows[i]; break; }
+      }
+      if (!target) return false;
+      var b = target.querySelectorAll("button")[want.idx];
+      if (!b) return false;
+      // while the chip that was pressed is still in the page the card has not repainted yet: focusing it now would be undone
+      // by the repaint a moment later, which is the whole defect, so wait for the new chip
+      if (b === want.chip) return false;
+      if (document.activeElement !== b) { try { b.focus(); } catch (e) { return false; } }
+      return document.activeElement === b;
+    }
+    function retry() {
+      if (!pending) return;
+      var want = pending;
+      if (restore(want)) { pending = null; return; }
+      if (Date.now() - want.at < 500) setTimeout(retry, 30);
+      else pending = null;
+    }
+    document.addEventListener("click", function (ev) {
+
+      var b = ev.target;
+      while (b && b !== document && b.tagName !== "BUTTON") b = b.parentNode;
+      if (!b || b === document) return;
+      var list = document.getElementById("plList");
+      if (!list || !list.contains(b)) return;
+      var row = plRow(b);
+      if (!row) return;
+      var nameEl = row.querySelector(".pl-name");
+      var idx = Array.prototype.indexOf.call(row.querySelectorAll("button"), b);
+      if (idx < 0) return;
+      pending = { name: nameEl ? nameKey(nameEl.textContent) : "", idx: idx, at: Date.now(), chip: b };
+      setTimeout(retry, 0);
+    }, true);
+  })();

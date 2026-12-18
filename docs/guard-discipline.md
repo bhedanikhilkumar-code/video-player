@@ -1783,3 +1783,8 @@ to assert the control before pressing it: exists, not disabled, and the state it
 
 The habit: when a mutation survives, check that the test's own steps happened before doubting the guard. A guard is only as good
 as its precondition, and a precondition nobody asserts is a step that can quietly do nothing.
+
+66. **Read the app's own status line before calling a path silent.** The app's answers go to its own status elements -
+    `#lpSessionMsg` in the player, `#libError` in the library, `#plMsg` in the playlist card - not to toasts. Three paths were
+    reported silent in one night by a probe watching only the toast, and all three were already handled. And never probe an
+    action the UI does not offer: calling `play()` on an emptied video element found a "defect" no person can reach.
