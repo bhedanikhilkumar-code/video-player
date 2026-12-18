@@ -5197,7 +5197,7 @@
     chip.addEventListener("click", function () {
       if (on7547()) { var okLoop312304 = lpLoopSave7547(null, null); paint7547();
         // Round 12304 (w17): lpLoopSave7547() answers true or false, and the set path beside this one reads it.
-        if (okLoop312304 === false) { window.toastFail9064(T("Could not save. Device storage may be full.")); return; }
+        if (okLoop312304 === false) { window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
         toast(T("Loop memory removed for this video.")); return; }
       if (loopA == null || loopB == null) { window.toastFail9064(T("Set A and B first to remember them.")); return; }
       if (!lpLoopSave7547(loopA, loopB)) { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
