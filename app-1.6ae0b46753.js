@@ -1079,7 +1079,9 @@
    "Sort: Mixed": ["क्रम: मिला हुआ", "ક્રમ: મિક્સ"],
    "Change favourites order": ["पसंदीदा का क्रम बदलें", "મનપસંદનો ક્રમ બદલો"],
    "Change playlist order": ["प्लेलिस्ट का क्रम बदलें", "પ્લેલિસ્ટનો ક્રમ બદલો"],
-   "Add queue": ["कतार जोड़ें", "કતાર ઉમેરો"],
+   /* Round 12430: "Add queue" is gone. The words are the app's own: the "in this playlist" half is the one its
+      own sentence uses, and the queue and add words are the ones in the label this line replaces. */
+   "Add the queue to this playlist": ["इस प्लेलिस्ट में कतार जोड़ें", "આ પ્લેલિસ્ટમાં કતાર ઉમેરો"],
    "Duplicate": ["कॉपी बनाएँ", "નકલ બનાવો"],
    "Added from the queue to": ["कतार से जोड़ा गया:", "કતારમાંથી ઉમેર્યું:"],
    "videos added.": ["वीडियो जोड़े गए.", "વિડિઓ ઉમેર્યા."],
@@ -18508,7 +18510,10 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         pl.items = lib.queue.map(function (x) { return { id: x.id, title: x.title || "" }; }); var okQ17469 = savePlaylists(); renderPlaylists(); if (okQ17469 === false) return;
         toastUndo(T("Updated") + " " + pl.name, function () { pl.items = snap; var okQ17469 = savePlaylists(); renderPlaylists(); if (okQ17469 === false) return; }, T("Playlist restored"));
       });
-      btn(T("Add queue"), "", function () {
+      /* Round 12430 (playlists lane): this chip pushes the QUEUE into this playlist, and it was called "Add queue" one
+         word away from the row's "Add to queue", which does the opposite. The app uses "Add to queue" everywhere it means
+         the queue, so the short form read as the same action and gave the reverse. The label names both ends now. */
+      btn(T("Add the queue to this playlist"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
         // stray tap here still rewrote a locked list - the exact accident the lock exists for.
         if (pl.lock === true) { plSay(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist.")); return; }
