@@ -13191,5 +13191,28 @@ html.gal288 .lib-item > .chip {
    the coarse rule so the floor reaches them too, instead of leaving the selects behind. */
 @media (hover:none) and (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]),select,:root .r239-card input[type="number"],:root .r239-card input[type="text"],:root .r239-card select{min-height:44px}}
 </style>
+<style id="round10037-pad-yields">
+/* Round 10037 (worker 8): the gesture pad and the mini dock cannot both be on the screen. Measured at 360x640 with
+   the dock docked, the sticky header's bottom at 79 and the dock's top at 195 leave a band of 116px for a 360px pad;
+   at 320x568 the band is 83 and at 390x844 it is 320, so the pad fits at none of the three widths. The pad is the
+   surface a person is using when it is up, and the dock is a mini player for the video they paused to use it, so the
+   dock gets out of the way while the pad is on screen. With it out of the way the band is the header's bottom to the
+   bottom of the screen - 489, 561 and 765 at those widths at a 32px default - which holds the pad with room to spare.
+   Nothing is resized: the dock keeps its own height and its own guards, it simply is not painted while the pad is up. */
+html.pad-live #playerDock { visibility: hidden !important; pointer-events: none !important; }
+</style>
+<script>
+/* Round 10037 (worker 8): the class the rule above reads. Any intersection counts, so the dock yields as soon as the
+   pad is on screen and comes back the moment it is not; the dock is fixed, so hiding it moves nothing and cannot
+   make the pad enter and leave in a loop. */
+(function () {
+  var pad = document.getElementById('gesturePad');
+  if (!pad || !('IntersectionObserver' in window)) return;
+  var root = document.documentElement;
+  new IntersectionObserver(function (entries) {
+    for (var i = 0; i < entries.length; i++) root.classList.toggle('pad-live', entries[i].isIntersecting);
+  }, { threshold: 0 }).observe(pad);
+})();
+</script>
 </body>
           </html>
