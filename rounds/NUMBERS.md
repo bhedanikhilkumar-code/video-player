@@ -856,3 +856,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12302 | w19 | 2026-12-18 | Round 12302 (w19): the reorder family - six queue undos stop writing a snapshot back |
 | 12304 | w17 | 2026-12-18 | Round 12304 (w17): the six memory sentences read their write |
 | 12305 | w6 | 2026-12-18 | Round 12305: saved rows the browser refused to store say what to do about it |
+| 12306 | w19 | 2026-12-18 | Round 12306 (w19): the removal family - seven queue undos restore into the live queue |
