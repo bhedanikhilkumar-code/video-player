@@ -3684,9 +3684,11 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     }
   }
   function paintHist11358(markUpTo) {
-    // Round 12535 (lane 13): this line called favRowById12486(), which is defined nowhere - round 12510 built the same map as
-    // favRowById12510 and this call site kept the older name. The throw killed the rest of the paint, so the history list and
-    // everything after it in that handler (the player, when the press that paints it is a load) never ran.
+    // Round 12535 (lane 13): this line called a helper name that was defined nowhere at all - round 12510 built the same map
+    // under its own name and this call site kept the older one. The throw killed the rest of the paint, so the history list
+    // and everything after it in that handler (the player, when the press that paints it is a load) never ran. Round 12552:
+    // the dead name is deliberately not written here, because a grep for it found this comment and was read as the call
+    // coming back.
     fillList(histList, histView(), histEmptyMsg5607(), function (item) { return favRowById12510()[item.id] ? T("★ Saved") : T("☆ Save"); }, function (item) { if (findIn(lib.favs, item.id) < 0) toggleFav(item.id, paintHistAndFavs11372); }, null, [{ label: function (item) { return item.keep320 === true ? "\u{1F4CC}" : "\u{1F4CD}"; }, aria: function (item) { return item.keep320 === true ? T("Kept in history - tap to stop keeping") : T("Keep this row in history - the tidy-up chips will not remove it"); }, cls: "pin-chip", on: function (item) { return item.keep320 === true; }, fn: function (item) {
       var hi320 = findIn(lib.hist, item.id); if (hi320 < 0) return;
       if (lib.hist[hi320].keep320 === true) delete lib.hist[hi320].keep320; else lib.hist[hi320].keep320 = true;
