@@ -1657,6 +1657,28 @@ the queue, give it a name, and save it."` - the card line saying nothing while t
 
 Test: `tests/round9823-an-empty-playlists-controls-say-why-nothing-happens.browser.cjs` (re-pointed, same file).
 
+## Round 12452 - Make a copy refuses at the 30-playlist cap, in the card's own sentence
+
+**What was false.** The card's More menu carries two chips that both copy the playlist: `Duplicate` and `Make a copy`.
+`Duplicate` checks the cap the app states - `You can keep up to 30 playlists. Delete one first.` `Make a copy` did not, so
+at 30 playlists it added the thirty-first, the save dropped it (the store keeps 30 at most) and the card line said
+nothing at all. The only word was the storage toast about a save the person never asked about. A person who pressed
+"Make a copy" got no copy and no answer on the card.
+
+**What is true now.** `Make a copy` refuses at the cap in the same sentence as `Duplicate`, in the card's status line,
+so both copy chips answer the same press the same way.
+
+**Measured.** Seeded with 30 playlists: the card shows 30 rows, pressing `Make a copy` left the card line at its hint
+(`Add videos to the queue, give it a name, and save it.`) and the row count at 30 because the save trimmed the copy - a
+press answered by a storage message, not by the card. After the guard, the card line says the cap sentence.
+
+**Shown able to fail.** Two mutations, each caught: take the new guard off `Make a copy` and the test says
+`Make a copy at the cap says what the app promises: "Add videos to the queue, give it a name, and save it."`; take the
+guard off `Duplicate` and it says `Duplicate at the cap says what the app promises: "Duplicated as \"P1 copy\"."` - a
+chip claiming a copy the save had already dropped.
+
+Test: `tests/round12452-both-copy-chips-honour-the-thirty-playlist-cap.browser.cjs`.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
