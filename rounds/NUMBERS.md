@@ -822,3 +822,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11794 | w19 | 2026-12-18 | Round 11794 (w19): the pick bar Remove undo keeps the row another tab queued |
 | 11798 | w16 | 2026-12-18 | Round 11798: the More menu answers the arrow keys its role promises |
 | 11799 | w16 | 2026-12-18 | Round 11799: each bin row's Restore chip names its video |
+| 11013 | round11013-the-import-reads-the-captions-count | 2026-12-18 | The import's base line reads the captions count too |
