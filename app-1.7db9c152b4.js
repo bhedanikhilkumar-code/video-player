@@ -6515,6 +6515,10 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     // Round 406 fix 1: adopt the playing row first, or qPos = -1 sorts the playing row too.
     qAdoptPlaying292();
     var start = qPos + 1;
+    // Round 12308 (worker 5, sorting): round 12202 fixed the length sort's empty-queue sentence; the title sort beside it had the
+    // same one - "after the current one" names a video that is not there when the queue holds none, and leaves the reader with
+    // nothing to do. The empty state's own sentence says what to do next, and it is already translated.
+    if (!lib.queue.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
     var named = [], unnamed = [];
     lib.queue.slice(start).forEach(function (x) { if (sortAzTitle(x)) named.push(x); else unnamed.push(x); });
     if (named.length < 2) { showLibErr(T("Need at least 2 videos with known titles after the current one to sort.")); return; }

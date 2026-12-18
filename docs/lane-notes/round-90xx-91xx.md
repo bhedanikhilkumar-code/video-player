@@ -3983,3 +3983,33 @@ the rest" says "No upcoming videos to park." The length sort was the one that na
 The guard is `tests/round@N@-an-empty-queue-says-it-is-empty.browser.cjs`. It fails on the tree before this round with the
 sentence above, and it keeps the three-length sort as its control, so a fix that made the chip refuse everything would not
 pass.
+
+## Round 12308 (w5, sorting): the title sort says the queue is empty
+
+Round 12202 fixed the length sort's refusal on an empty queue. The alphabetical sort beside it had the same defect, measured
+the same way: an empty queue, one tap on "Sort A to Z", and the sentence was "Need at least 2 videos with known titles after
+the current one to sort." - naming a current video when the queue holds none, and leaving the reader with nothing to do.
+
+It is the same branch shape: `start = qPos + 1` with `qPos` at -1 on an empty queue, then `if (named.length < 2)`. The empty
+state's own sentence is used for it now - "Queue is empty. Add links with Add to queue." - already translated, so no language
+row changed.
+
+| state | before | now |
+| --- | --- | --- |
+| empty queue, tap "Sort A to Z" | "Need at least 2 videos with known titles after the current one to sort." | "Queue is empty. Add links with Add to queue." |
+| three named videos | sorts A to Z | unchanged, still sorts |
+
+Worth recording for the lane: the two queue sorts were one family and 12202 fixed one of them. This round is the other, and
+the guard for each names its own chip so neither can regress silently.
+
+**Recorded for the lane, not a defect.** The queue's one-line message area (`#queueModeMsg`) has at least eight writers - the
+mode summary, "Queue finished. Tap a video to play again.", "Paused here. Tap a video when you're back.", "Stopped after this
+track, as you asked.", and both "No previous video..." sentences. Each replaces the summary until something repaints it:
+measured, "No previous video in queue order." was still there at 0.8 s, 4.8 s, 11 s and 17 s, and tapping Shuffle brought the
+summary back. That is the design, not a bug in one chip. The shuffle, repeat and auto-next state is carried by the chips
+themselves - "Shuffle: off", "Repeat queue: off", "Auto-next: on" - so a refusal borrowing the line costs the reader nothing.
+Do not "fix" one writer of eight into behaving differently. If the queue's refusals should sit beside their chip the way round
+11609 moved the library's, that is a consistency round covering all of them, not a patch to this one.
+
+The guard is `tests/round@N@-the-title-sort-says-the-queue-is-empty.browser.cjs`. It fails on the tree before this round with
+the sentence above and keeps the three-video sort as its control.
