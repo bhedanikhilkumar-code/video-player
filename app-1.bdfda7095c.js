@@ -9980,6 +9980,12 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
   // Sleep timer: pauses the video (and stops the queue) when time is up.
   var sleepChips = $("sleepChips"), sleepLabel = $("sleepLabel");
   var sleepEnd = 0, sleepTick = null, sleepPaused = false, sleepTimerEnded = false;
+  // Round 10742 (w12): the session line's minutes were the page's clock from arming to firing, so a page paused for
+  // ten minutes read "11 min" for a few seconds of watching. This counts the seconds something is actually playing
+  // while the page is visible, using the same test this block already trusts for "is something playing" -
+  // playing || sleepLocalPlaying445() || referencePlaying445() - which is also the test round 10737 pinned for the
+  // break reminder: a paused page is not watching and a background tab is not watching either.
+  var sessSec10742 = 0, sessLast10742 = 0;
   // Round 8809: did the timer stop something that was playing, as against finding it already stopped?
   var sleepStoppedPlay8477 = false;
   // Round 8830: the timer pauses the local file as well as the player (round 300), but the chip that offers to carry
@@ -10051,6 +10057,9 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     // timer, so pausing for a phone call does not eat the minutes. Clock-time timers keep
     // their clock time. The held end time is saved so a reload keeps it.
     var nowT = Date.now();
+    var sessDelta10742 = sessLast10742 ? Math.min(5, Math.max(0, (nowT - sessLast10742) / 1000)) : 0;
+    sessLast10742 = nowT;
+    if (!document.hidden && (playing || sleepLocalPlaying445() || referencePlaying445())) sessSec10742 += sessDelta10742;
     // Round 300 fix: "Count down only while playing" only watched the YouTube player, so a
     // paused local file still ate the minutes and a playing local file held the timer forever.
     // Use a helper in this scope, not the private helper inside the Wake Lock block.
@@ -10135,7 +10144,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     markActive(sleepChips, "0");
     var sessMsg279 = "";
     if (window.__vpSleepSess279 && window.__vpSleepSess279.at) {
-      var sMin279 = Math.max(1, Math.round((Date.now() - window.__vpSleepSess279.at) / 60000));
+      var sMin279 = Math.max(1, Math.round(sessSec10742 / 60));
       // Round 8801: YouTube plays plus the files this session started, so a night of local files is not "0 videos".
       // Round 9015: the count was the plays delta, so a video replayed twice in one sitting was counted
       // twice under a word that says videos - "This session: 10 min, 3 videos" after one video played
@@ -10178,6 +10187,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     sleepFadeRestore();
     sleepClockTxt = ""; sleepLastTick = 0;
     sleepEnd = endMs ? endMs : (mins ? Date.now() + mins * 60000 : 0); sleepPaused = false; sleepTimerEnded = false; sleepStoppedPlay8477 = false;
+    sessSec10742 = 0; sessLast10742 = 0;
     if (!endMs && mins > 0) { try { localStorage.setItem("vp-sleep-last.v1", String(mins)); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } }
     if (endMs) { mins = 1; sleepClockTxt = sleepStopClock(endMs); }
     try { if (sleepEnd) localStorage.setItem("vp-sleep-end.v1", String(sleepEnd)); else localStorage.removeItem("vp-sleep-end.v1"); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
