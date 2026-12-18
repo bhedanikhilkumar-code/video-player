@@ -868,3 +868,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11936 | w2 | 2026-12-18 | Round 11936: a failure leaves no progress line under the error, pinned at last |
 | 11937 | w2 | 2026-12-18 | Round 11937 (w2): the ledger row 11936's landing numbered wrong |
 | 12402 | w6 | 2026-12-18 | Round 12402: saved settings the browser refused to store say what to do about it |
+| 12403 | w4 | 2026-12-18 | Round 12403 (w4): the round number comes from the title, and a message that opens on another round is refused |

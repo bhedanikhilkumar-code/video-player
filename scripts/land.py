@@ -2379,6 +2379,25 @@ def round_number(text):
     return m.group(1) if m else None
 
 
+def round_number_of_landing(title_text, message_text):
+    """The number a landing takes, from its title - and a refusal when the message opens on another round's number.
+
+    Round 12403 (w4), from main and w2: the number came from the message file's first line, so a message whose opening sentence
+    was about an earlier round - "Round 204 cleared the status line" - claimed 204, wrote a ledger row numbered 204, and then
+    audited for 11936 and reported "NO ROW: 11936" after a merge that did carry a row. A tool that takes the first number it finds
+    will keep doing that, and every time it does the ledger loses a round and the audit cries wolf. So the title decides, and a
+    title that disagrees with the message's opening line is refused rather than guessed: one of the two files is for another round,
+    and which one is the lane's to say.
+    """
+    title_n = round_number(title_text)
+    message_n = round_number(message_text)
+    if title_n and message_n and title_n != message_n:
+        stop(2, 'the title says round %s and the message file opens with round %s, so this landing would take a number its own '
+                'message does not start with. Build the message for the round you are taking - its first line is the subject - and '
+                'land again. Nothing is committed.' % (title_n, message_n))
+    return title_n or message_n
+
+
 def taken_round_number(root, number, git=None):
     """The commit on origin/main whose subject already carries this round number, as (sha, subject), or None.
 
@@ -2398,13 +2417,13 @@ def taken_round_number(root, number, git=None):
     return None
 
 
-def check_round_number(root, message_text, allow=None, git=None):
+def check_round_number(root, message_text, allow=None, git=None, title_text=''):
     """Refuse a landing whose round number is already on origin/main. Returns (number, taken).
 
     allow is the explicit override for a genuine re-land of the same round: a round whose first landing was closed as abandoned and
     is being landed again carries its own number legitimately, and the lane says so rather than being told to renumber.
     """
-    number = round_number(message_text)
+    number = round_number_of_landing(title_text, message_text)
     if not number:
         return (None, None)
     taken = taken_round_number(root, number, git=git)
@@ -3450,13 +3469,15 @@ def main():
     # Round 11144: the number ledger, checked here and not inside the lock - a staged collision is the case that burned
     # two lanes tonight, and the whole point is to catch it before the gate rather than after it. The line this round
     # records goes in before the gate too, so the gate sees the file that will be committed.
-    _number = round_number(_message_text)
+    # Round 12403 (w4), from main and w2: the title decides the number, and a message that opens on another round's number is
+    # refused here rather than claimed, recorded and audited under two different numbers.
+    try:
+        _title = open(args.title_file, encoding='utf8').read().strip()
+    except Exception:
+        _title = ''
+    _number = round_number_of_landing(_title, _message_text)
     recorded_numbers = []
     if _number:
-        try:
-            _title = open(args.title_file, encoding='utf8').read().strip()
-        except Exception:
-            _title = ''
         _lane = args.lane or (re.search(r'\((w\d+)\)', _title).group(1) if re.search(r'\((w\d+)\)', _title) else args.branch)
         claim_check(root, token(), _number, _lane)
         recorded_numbers.append(_number)
@@ -4144,7 +4165,8 @@ def main():
     # Round 8610: the number is checked here, inside the lock and immediately before the push, because a number that was free at
     # prep time can be taken by the time the lock is ours - which is how w5 lost 10006 and how w10 landed on top of another lane.
     for _msg_file in ([r['message_file'] for r in args.rounds] or [args.message_file]):
-        check_round_number(root, open(_msg_file, encoding='utf8').read(), allow=args.allow_taken_round)
+        check_round_number(root, open(_msg_file, encoding='utf8').read(), allow=args.allow_taken_round,
+                           title_text=open(args.title_file, encoding='utf8').read())
     # Round 11215: the row this landing wrote has to travel with the landing, in both paths.
     args.files = carry_ledger_row(root, args.base, args.files)
     if _number and merge_ledger_with_tip(root, _number, _lane, _title) and LEDGER not in args.files:
