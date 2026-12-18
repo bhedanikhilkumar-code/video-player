@@ -5,7 +5,16 @@
 // The second half of this test is what stops the fix passing by never toasting at all.
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
-const good = fs.readFileSync('/tmp/uf/good.mp4');
+// Round 11942 (w2): this guard needs a file the app really accepts as a video, and /tmp/uf/good.mp4 is created by
+// nothing in this repository - so on a clean tree the guard was red with ENOENT, and invented bytes are not enough: the
+// app refuses them and the "Added 1 video" wait times out. It now says what it needs and how to make it.
+const good = (() => {
+  try { return fs.readFileSync('/tmp/uf/good.mp4'); } catch (e) {
+    console.error('FAIL this guard needs a real mp4 at /tmp/uf/good.mp4, and nothing in this repository creates one. '
+      + 'Make it with: sh scripts/make-clip.sh /tmp/uf/good.mp4 mp4');
+    process.exit(1);
+  }
+})();
 require('./round445-harness.cjs')(async ({ p }) => {
   const watch = () => p.evaluate(() => {
     window.__said9376 = [];

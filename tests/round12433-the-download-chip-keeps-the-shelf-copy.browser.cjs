@@ -19,7 +19,19 @@ const assert = require('node:assert/strict');
 
 const root = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp', '.css': 'text/css', '.webm': 'video/webm' };
-const CLIP = fs.readFileSync('/tmp/clip.webm');
+// Round 11942 (w2): this guard saves a copy and reads the name the download carries - it never plays the clip, so any
+// bytes will do. It read /tmp/clip.webm, which nothing in this repository creates, and died with ENOENT on a clean tree.
+const CLIP_FILE = (() => {
+  try { fs.accessSync('/tmp/clip.webm'); return '/tmp/clip.webm'; } catch (e) {
+    const made = Buffer.alloc(64 * 1024, 7);
+    Buffer.from('1a45dfa3', 'hex').copy(made, 0);   // a webm/EBML header, so the type is right
+    fs.mkdirSync('/tmp/clip-11942', { recursive: true });
+    const p = '/tmp/clip-11942/clip.webm';
+    fs.writeFileSync(p, made);
+    return p;
+  }
+})();
+const CLIP = fs.readFileSync(CLIP_FILE);
 
 function serve(req, res) {
   const url = new URL(req.url, 'http://localhost');
@@ -79,7 +91,7 @@ function shelfStores() {
     await page.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 120000 });
     await page.evaluate(() => { const d = document.getElementById('offlineShelf432'); if (d) d.open = true; });
 
-    await page.setInputFiles('#offlineFiles432', '/tmp/clip.webm');
+    await page.setInputFiles('#offlineFiles432', CLIP_FILE);
     await page.waitForFunction(() => {
       const b = document.querySelector('.offline-open432');
       return b && !b.disabled;
