@@ -27,8 +27,18 @@ const HTML = `<!doctype html>
 window.__cmds = [];
 window.__ready = false;
 // what the fake was told about itself, reported back in infoDelivery the way a real player does
-var state = { muted: false, volume: 100, playerState: 1, time: 0 };
+var state = { muted: false, volume: 100, playerState: 1, time: 0, duration: 60 };
 window.__fakeState = state;   // what the fake currently reports; tests read it instead of guessing
+// w16: a driver needs to finish a video deterministically. The app reads duration and currentTime from infoDelivery, so
+// the fake keeps both in step with what it posts, and __fakeFinish() ends the video the way a real player does: time at
+// the duration, playerState 0, then onStateChange 0, once, and only while it is playing.
+window.__fakeFinish = function () {
+  stopTick();
+  state.time = state.duration;
+  state.playerState = 0;
+  reply({ event: 'infoDelivery', info: { currentTime: state.time, duration: state.duration, playerState: 0, muted: state.muted, volume: state.volume } });
+  reply({ event: 'onStateChange', info: 0 });
+};
 // Round 8563: the app reloads a stalled video by creating a NEW iframe, and a command the app posted while a frame was being
 // replaced is gone without an error - postMessage does not report a target that never heard it. So every document the fake
 // serves stamps its own id and writes down every message that reached it, origin included, into the origin's localStorage:
@@ -72,7 +82,7 @@ window.addEventListener('message', function (e) {
     if (d.func === 'unMute') state.muted = false;
     if (d.func === 'setVolume') state.volume = Number((d.args || [])[0]);
     if (d.func === 'mute' || d.func === 'unMute' || d.func === 'setVolume') {
-      reply({ event: 'infoDelivery', info: { currentTime: state.time, duration: 60, playerState: state.playerState, muted: state.muted, volume: state.volume } });
+      reply({ event: 'infoDelivery', info: { currentTime: state.time, duration: state.duration, playerState: state.playerState, muted: state.muted, volume: state.volume } });
     }
     // Round 8560: the app reloads a stalled video by creating a NEW iframe, so a command sent just before a reload lives in a
     // frame that is gone by the time a test looks. The frame's own localStorage survives the reload - same origin - so every
@@ -91,7 +101,7 @@ function startTick() {
   state.playerState = 1;
   tick = setInterval(function () {
     state.time += 0.25;
-    reply({ event: 'infoDelivery', info: { currentTime: state.time, duration: 60, playerState: 1, muted: state.muted, volume: state.volume } });
+    reply({ event: 'infoDelivery', info: { currentTime: state.time, duration: state.duration, playerState: 1, muted: state.muted, volume: state.volume } });
   }, 250);
 }
 function stopTick() {
@@ -107,7 +117,7 @@ function ready() {
   // two events those code paths are unreachable. Nothing here decodes or plays anything.
   setTimeout(function () { reply({ event: 'onStateChange', info: 1 }); startTick(); }, 60);
   setTimeout(function () {
-    reply({ event: 'infoDelivery', info: { currentTime: 0, duration: 60, playerState: 1, muted: state.muted, volume: state.volume, videoData: { video_id: 'fake-id', title: 'Fake video', author: 'Fake channel' } } });
+    reply({ event: 'infoDelivery', info: { currentTime: 0, duration: state.duration, playerState: 1, muted: state.muted, volume: state.volume, videoData: { video_id: 'fake-id', title: 'Fake video', author: 'Fake channel' } } });
   }, 120);
 }
 // The app may not send "listening" before it is ready to hear back; answer once on load as well.
