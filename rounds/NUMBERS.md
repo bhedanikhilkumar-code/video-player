@@ -885,3 +885,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12414 | w19 | 2026-12-18 | Round 12414 (w19): the replace-the-queue family - fourteen undos keep what was queued since |
 | 12416 | w4 | 2026-12-18 | Round 12416 (w4): the module path is read against the repo, and the duplicate 204 row goes |
 | 12417 | w5 | 2026-12-18 | Round 12417 (w5, tap floor): the queue filter keeps the 44px floor on a touch screen |
+| 11939 | w2 | 2026-12-18 | Round 11939: three queue sorts name a current video when the queue holds none |
