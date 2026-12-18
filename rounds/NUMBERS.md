@@ -1011,3 +1011,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12517 | moments-notes-lyrics | 2026-12-18 | Round 12517: the review desk says one day, not one days |
 | 12518 | playlists | 2026-12-18 | Round 12518 (playlists lane): the row play button answers once, on the Undo toast |
 | 10751 | w12 | 2026-12-18 | Round 10751 (w12): the snoozed alarm says when quiet hours swallowed it |
+| 12520 | 13 | 2026-12-18 | Round 12520 (lane 13): a link holds the screen awake, and lets go when the setting is off |
