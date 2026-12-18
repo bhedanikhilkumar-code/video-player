@@ -1091,3 +1091,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12587 | playlists | 2026-12-19 | Round 12587 (playlists lane): the restore names the playlist cap it used |
 | 12602 | w20 | 2026-12-19 | Round 12602 (w20): a corpse lock is broken from the wait, and the fixture proves it |
 | 12650 | w3-storage | 2026-12-19 | Round 12650: the restore-path guard reads the call inside its statement |
+| 12615 | w4 | 2026-12-19 | Round 12615 (w4): the release could not recognise its own lock, and the beat's 422 crashed |

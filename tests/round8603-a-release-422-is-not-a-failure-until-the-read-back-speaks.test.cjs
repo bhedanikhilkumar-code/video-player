@@ -18,7 +18,11 @@ def run(delete_fails, ref_survives):
             raise urllib.error.HTTPError('https://api.github.com' + path, 422, 'Unprocessable Entity', {}, io.BytesIO(b'{"message":"Unprocessable Entity","status":"422"}'))
         if method == 'GET':
             if ref_survives:
-                return {'ref': 'refs/locks/land'}
+                # A real ref read answers with the ref and the commit it points at, and the release reads that commit to see
+                # whose lock survived - so the fake answers both, and names this lane, which is the case the guard is about.
+                if path.endswith('/git/ref/locks/land'):
+                    return {'ref': 'refs/locks/land', 'object': {'sha': 'lockcommit'}}
+                return {'message': 'land lock 2026-12-19T00:00:00Z by w4 unit all'}
             raise urllib.error.HTTPError('https://api.github.com' + path, 404, 'Not Found', {}, io.BytesIO(b'{"message":"Not Found"}'))
         return {}
     real = m.api
@@ -26,7 +30,11 @@ def run(delete_fails, ref_survives):
     buf = io.StringIO()
     try:
         with contextlib.redirect_stdout(buf):
-            ok = m.release_lock('token', landed='abc123')
+            # Round N (worker 4), from main: release_lock is one-shot per process - the explicit release marks itself done so
+            # the atexit one skips (round 11941). A guard driving two releases in one process must clear that flag, or its
+            # second case is a silent True with no read-back and no line.
+            m._RELEASED = False
+            ok = m.release_lock('token', landed='abc123', lane='w4')
     finally:
         m.api = real
     return {'printed': buf.getvalue(), 'ok': ok}
