@@ -19888,7 +19888,15 @@ var repl124149 = vpAddedSincePEND(snap415);
     // reading a backup that looks complete. The field is a sentence rather than a flag so it reads the same in
     // a text editor, a notes app or a chat. English like the rest of the file: every key and value in it is
     // English, and the importer ignores what it does not know.
-    notIncluded: "Offline shelf copies - the video and audio files you saved with Save device files offline - are not in this backup. They stay on the device that saved them, so save them again on the new device.",
+    notIncluded: "Offline shelf copies - the video and audio files you saved with Save device files offline - are not in this backup. They stay on the device that saved them, so save them again on the new device."
+      + (function () {
+        // Round 12578 (worker 19): a store the app could not read is kept as vp-corrupt-<store> and is the only copy of
+        // that data. A backup does not carry it, so the file has to say so - measured with a truncated notes store, whose
+        // backup read as complete.
+        var any12578 = false;
+        try { for (var i12578 = 0; i12578 < localStorage.length; i12578++) { var k12578 = localStorage.key(i12578); if (k12578 && k12578.indexOf("vp-corrupt-") === 0) { any12578 = true; break; } } } catch (e12578) { any12578 = false; }
+        return any12578 ? " Recovered copies of stores this device could not read - their names begin vp-corrupt- - are not in this backup either. They stay on the device that saved them." : "";
+      })(),
       // Round 7383 fix: a queue row's note rode no backup - the export wrote only {id, title, pin} and the import read
       // only the pin, so a restore on a new phone dropped every queue note.
       queue: lib.queue.map(function (x) { var o = { id: x.id, title: x.title || "" }; if (x.pin === true) o.pin = true; if (typeof x.why === "string" && x.why.trim()) o.why = x.why.slice(0, 200); return o; }),
