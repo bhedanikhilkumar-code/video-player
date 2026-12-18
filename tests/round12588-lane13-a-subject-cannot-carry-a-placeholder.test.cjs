@@ -15,7 +15,7 @@ const LAND = path.join(ROOT, 'scripts', 'land.py');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'land12588-'));
 
 const PY = `
-import importlib.util, json, os, sys
+import contextlib, importlib.util, io, json, os, sys
 root, tmp = sys.argv[1], sys.argv[2]
 spec = importlib.util.spec_from_file_location('land_mod', os.path.join(root, 'scripts', 'land.py'))
 mod = importlib.util.module_from_spec(spec)
@@ -30,11 +30,13 @@ out = {}
 for name, text in cases.items():
     p = os.path.join(tmp, name + '.txt')
     open(p, 'w', encoding='utf8').write(text)
+    buf = io.StringIO()
     try:
-        mod.check_placeholders_in_words([p])
-        out[name] = {'refused': False, 'code': 0, 'said': ''}
+        with contextlib.redirect_stdout(buf):
+            mod.check_placeholders_in_words([p])
+        out[name] = {'refused': False, 'code': 0, 'said': buf.getvalue()}
     except SystemExit as e:
-        out[name] = {'refused': True, 'code': e.code, 'said': ''}
+        out[name] = {'refused': True, 'code': e.code, 'said': buf.getvalue()}
 print(json.dumps(out))
 `;
 
@@ -56,6 +58,12 @@ check('a clean subject and body are let through, so the refusals below are the p
 check('a subject carrying $N is refused', () => {
   assert.equal(results.subject.refused, true, 'the landing went ahead with a placeholder in its subject');
   assert.equal(results.subject.code, 2, 'and it stops with the refusal code, not a crash: ' + results.subject.code);
+});
+
+check('the refusal names the rule that matched, so a lane can tell a narrow pattern from a wrong one', () => {
+  assert.match(results.subject.said, /caught by the rule/, 'the refusal does not say which rule caught it: ' + results.subject.said);
+  assert.match(results.subject.said, /caught by the rule '[^']*\$N/, 'and the rule it names is the one that matched: ' + results.subject.said);
+  assert.match(results.body.said, /ROUNDNUM/, 'the body refusal names its own rule too: ' + results.body.said);
 });
 
 check('a body carrying ROUNDNUM is refused', () => {
