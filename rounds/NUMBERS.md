@@ -1066,3 +1066,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12575 | w4 | 2026-12-19 | Round 12575 (w4): a landing that loses its lock takes it again instead of burning the call |
 | 12576 | w4 | 2026-12-19 | Round 12576 (w4): the pull request number is printed the moment the pull request exists |
 | 12577 | w4 | 2026-12-19 | Round 12577 (w4): a landing with no patch module says so, instead of blaming every file |
+| 12579 | w4 | 2026-12-19 | Round 12579 (w4): mkpatch declares a file the base does not carry |

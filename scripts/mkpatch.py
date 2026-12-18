@@ -75,6 +75,12 @@ def main(argv):
             declarations.append('WHOLEFILE_%d = "%s %s %s"' % (i, f, base_sha, result_sha))
         elif base_bytes is not None:
             declarations.append('BASEFILE_%d = "%s %s"' % (i, f, base_sha))
+        else:
+            # Round 12579 (worker 4), from main and w13's round that died at the finish with a clean tree: a file the round
+            # ADDS - or one the base does not carry at all - used to get no declaration, because the branch above needs a base
+            # blob and a new file has none. The finish then refused for a missing base hash and the lane was told its tree was
+            # wrong when the module was. A new file is a whole file: absent in the base, this content in the tree.
+            declarations.append('WHOLEFILE_%d = "%s %s %s"' % (i, f, 'absent', result_sha))
         if declaration_only or removes:
             if result is None:
                 deleted.append(f)
