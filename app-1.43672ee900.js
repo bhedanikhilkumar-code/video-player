@@ -6473,7 +6473,10 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     lib.queue = lib.queue.slice(0, start).concat(known, unknown);
     if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
     resetShuffle(); var okLib7435_9 = saveLib(); renderLib(); showLibErr("");
-    if (okLib7435_9 !== false) toastUndo(dir === 1 ? T("Queue sorted: shortest first") : T("Queue sorted: longest first"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); sortLenNextShort = wasShort585; qLenMode5648 = prevQLen5648; if (prevQLen5648) qSort5648.len = prevQLen5648; else delete qSort5648.len; qSortSave5648(); sortLenPaint(); }, T("Queue restored"));
+    if (okLib7435_9 !== false) toastUndo(dir === 1 ? T("Queue sorted: shortest first") : T("Queue sorted: longest first"), function () {
+      // Round 12302 (worker 19), the reorder family: the Undo wrote the queue snapshot back, so a row another tab
+      // queued between the action and the undo was dropped. A reorder - no row leaves - so round 11228's helper.
+      vpOrderedUndoQueue11228(snap, sp, sa); saveLib(); renderLib(); sortLenNextShort = wasShort585; qLenMode5648 = prevQLen5648; if (prevQLen5648) qSort5648.len = prevQLen5648; else delete qSort5648.len; qSortSave5648(); sortLenPaint(); }, T("Queue restored"));
     if (unknown.length) showLibErr(unknown.length === 1 ? T("1 video with unknown length stayed at the end") : unknown.length + " " + T("videos with unknown length stayed at the end"));
     qLenMode5648 = nextQLen5648 ? "short" : "long"; qSort5648.len = qLenMode5648; qSortSave5648();
     sortLenNextShort = !sortLenNextShort; sortLenPaint();
@@ -36275,7 +36278,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       lib.queue = lib.queue.slice(0, start).concat(a);
       if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
       resetShuffle(); var okLib7440_1 = saveLib(); renderLib(); showLibErr("");
-      if (okLib7440_1 !== false) toastUndo(T("Upcoming videos mixed"), function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue order restored"));
+      if (okLib7440_1 !== false) toastUndo(T("Upcoming videos mixed"), function () {
+      // Round 12302 (worker 19), the reorder family: the Undo wrote the queue snapshot back, so a row another tab
+      // queued between the action and the undo was dropped. A reorder - no row leaves - so round 11228's helper.
+      vpOrderedUndoQueue11228(snap, sp, sa); saveLib(); renderLib(); }, T("Queue order restored"));
     });
   })();
 
@@ -41072,7 +41078,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (afterRow277) { var ix277 = lib.queue.indexOf(afterRow277); if (ix277 >= 0) qAfter = ix277; }
       resetShuffle(); var okLib7439_3 = saveLib(); renderLib(); showLibErr("");
       var next5656 = dir === -1 ? "best" : "lowest";
-      if (okLib7439_3 !== false) toastUndo(dir === -1 ? T("Queue sorted: best rated first") : T("Queue sorted: lowest rated first"), function () { lib.queue = snap; qPos = sp; qAfter = sa277; saveLib(); renderLib(); nextBest = wasNext5656; qRate5655 = prev5656; qDirSet5655("rate", prev5656); paint(); }, T("Queue restored"));
+      if (okLib7439_3 !== false) toastUndo(dir === -1 ? T("Queue sorted: best rated first") : T("Queue sorted: lowest rated first"), function () {
+      // Round 12302 (worker 19), the reorder family: the Undo wrote the queue snapshot back, so a row another tab
+      // queued between the action and the undo was dropped. A reorder - no row leaves - so round 11228's helper.
+      vpOrderedUndoQueue11228(snap, sp, sa277); saveLib(); renderLib(); nextBest = wasNext5656; qRate5655 = prev5656; qDirSet5655("rate", prev5656); paint(); }, T("Queue restored"));
       if (unrated.length) showLibErr(unrated.length === 1 ? T("1 unrated video stayed at the end") : unrated.length + " " + T("unrated videos stayed at the end"));
       nextBest = !nextBest; qRate5655 = next5656; qDirSet5655("rate", next5656); paint();
     });
@@ -41456,7 +41465,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if (afterRow279) { var ix279 = lib.queue.indexOf(afterRow279); if (ix279 >= 0) qAfter = ix279; }
       resetShuffle(); var okLib7439_6 = saveLib(); renderLib(); showLibErr("");
       var next5656 = dir === -1 ? "most" : "least";
-      if (okLib7439_6 !== false) toastUndo(dir === -1 ? T("Queue sorted: most played first") : T("Queue sorted: least played first"), function () { lib.queue = snap; qPos = sp; qAfter = sa279; saveLib(); renderLib(); nextMost = wasNext5656; qPlays5655 = prev5656; qDirSet5655("plays", prev5656); paint(); }, T("Queue restored"));
+      if (okLib7439_6 !== false) toastUndo(dir === -1 ? T("Queue sorted: most played first") : T("Queue sorted: least played first"), function () {
+      // Round 12302 (worker 19), the reorder family: the Undo wrote the queue snapshot back, so a row another tab
+      // queued between the action and the undo was dropped. A reorder - no row leaves - so round 11228's helper.
+      vpOrderedUndoQueue11228(snap, sp, sa279); saveLib(); renderLib(); nextMost = wasNext5656; qPlays5655 = prev5656; qDirSet5655("plays", prev5656); paint(); }, T("Queue restored"));
       if (fresh.length) showLibErr(fresh.length === 1 ? T("1 never-played video stayed at the end") : fresh.length + " " + T("never-played videos stayed at the end"));
       nextMost = !nextMost; qPlays5655 = next5656; qDirSet5655("plays", next5656); paint();
     });
@@ -42934,7 +42946,10 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       lib.queue = lib.queue.slice(0, c.start).concat(out);
       if (afterRow277) { var ix277 = lib.queue.indexOf(afterRow277); if (ix277 >= 0) qAfter = ix277; }
       resetShuffle(); var okLib7443_20 = saveLib(); renderLib(); showLibErr("");
-      paint(); if (okLib7443_20 !== false) toastUndo(T("Upcoming queue spread across channels") + " (" + T("Back-to-back same channel now: {n}").replace("{n}", after) + ")", function () { lib.queue = snap; qPos = sp; qAfter = sa277; saveLib(); renderLib(); paint(); }, T("Queue order restored"));
+      paint(); if (okLib7443_20 !== false) toastUndo(T("Upcoming queue spread across channels") + " (" + T("Back-to-back same channel now: {n}").replace("{n}", after) + ")", function () {
+      // Round 12302 (worker 19), the reorder family: the Undo wrote the queue snapshot back, so a row another tab
+      // queued between the action and the undo was dropped. A reorder - no row leaves - so round 11228's helper.
+      vpOrderedUndoQueue11228(snap, sp, sa277); saveLib(); renderLib(); paint(); }, T("Queue order restored"));
     });
     card.addEventListener("toggle", function () { if (card.open) paint(); });
     // Round 530 fix 2: the counts only repainted when the card was opened, so a queue
@@ -52121,7 +52136,10 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       lib.queue = lib.queue.slice(0, start).concat(stable.map(function (s) { return s.x; }), unknown);
       if (afterRow277) { var ix277 = lib.queue.indexOf(afterRow277); if (ix277 >= 0) qAfter = ix277; }
       resetShuffle(); var okLib7443_13 = saveLib(); renderLib(); showLibErr("");
-      if (okLib7443_13 !== false) toastUndo(nextAz ? T("Queue sorted by channel, A to Z") : T("Queue sorted by channel, Z to A"), function () { lib.queue = snap; qPos = sp; qAfter = sa277; saveLib(); renderLib(); }, T("Queue restored"));
+      if (okLib7443_13 !== false) toastUndo(nextAz ? T("Queue sorted by channel, A to Z") : T("Queue sorted by channel, Z to A"), function () {
+      // Round 12302 (worker 19), the reorder family: the Undo wrote the queue snapshot back, so a row another tab
+      // queued between the action and the undo was dropped. A reorder - no row leaves - so round 11228's helper.
+      vpOrderedUndoQueue11228(snap, sp, sa277); saveLib(); renderLib(); }, T("Queue restored"));
       nextAz = !nextAz; paint294();
     });
     (window.__relang = window.__relang || []).push(paint294); paint294();
