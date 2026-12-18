@@ -3192,8 +3192,12 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     var i = findIn(lib.favs, id);
     if (i < 0) return;
     lib.favs[i].pin = !lib.favs[i].pin;
+    /* Round 11362 (w15): pinning a favourite changes one list - the pin sorts that row to the top of Favourites - and this
+       repainted the whole library, so one tap rebuilt Recently watched (200 rows), the queue and Watch later to move one row.
+       Measured at 10,000 favourites: 203 history insertions and 51 queue insertions for a tap on a favourites chip. Only the
+       favourites list answers to it. */
     var nowPinned = lib.favs[i].pin;
-    var okLib7432_1 = saveLib(); renderLib();
+    var okLib7432_1 = saveLib(); paintFavs10014();
     if (okLib7432_1 !== false) toast(nowPinned ? T("Pinned to the top") : T("Pin removed"));
   }
   // Pin in Watch later (round 130): the same pin favourites already had, now on
@@ -16135,7 +16139,9 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
       if (!asked10063) { window.__vpLibDirty10063 = true; return; }
       window.__vpLibSearchOn10063 = true;
     }
-    if (!qNow && libQServed8970) { libQServed8970 = ""; renderLib(); return; }
+    /* Round 11362 (w15): clearing the search box closed the favourites fold and repainted the whole library for it. The
+       favourites list is the one that answers to the fold, so it is the one painted. */
+    if (!qNow && libQServed8970) { libQServed8970 = ""; paintFavs10014(); applyLibSearch(); return; }
     libQServed8970 = qNow;
     var wantFull = !!qNow && !favFoldOpen && lib.favs.length > 30;
     /* Round 11359 (w15): opening or closing the search flips the favourites fold, and that repainted the whole library -

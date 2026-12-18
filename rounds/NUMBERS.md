@@ -848,3 +848,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12201 | w4 | 2026-12-18 | Round 12201 (w4): a landing that cannot record its row refuses before the commit |
 | 12202 | w5 | 2026-12-18 | Round 12202 (w5, sorting): an empty queue says it is empty, not "after the current one" |
 | 10737 | w12 | 2026-12-18 | Round 10737 (w12): a background tab is not watching |
+| 11362 | w15 | 2026-12-18 | Round 11362 (w15): a tap that changes one list paints one list |
