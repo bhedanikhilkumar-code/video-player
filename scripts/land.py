@@ -846,7 +846,36 @@ def gap_rows(subjects, ledger):
     return out
 
 
-def merge_ledger_with_tip(root, number, lane, title):
+def declared_row_deletions(patches):
+    """The ledger rows a round declares it is removing: DELETED_ROWS = "204 205" (or DELETE_ROW_n) in the patch module.
+
+    Round 12415 (w4), from main and w2: merge_ledger_with_tip treats the tip's rows as the floor, which is right for a stale
+    snapshot and wrong for a row that should not be there at all - a duplicate number, a row written under a number the allocator
+    guessed before the round claimed its own. There was no way to remove one through a landing: a deletion made in a prep was
+    restored from the tip on the way in. A deletion is now a declaration in the patch module, so it travels with the round the way
+    a file's base hash does, and a row that goes missing without one is restored and named.
+    """
+    import ast
+    out = set()
+    for path in patches or []:
+        try:
+            tree = ast.parse(open(path, encoding='utf-8').read())
+        except Exception:
+            continue
+        for node in tree.body:
+            if not isinstance(node, ast.Assign):
+                continue
+            for target in node.targets:
+                if not isinstance(target, ast.Name):
+                    continue
+                if target.id == 'DELETED_ROWS' and isinstance(node.value, ast.Constant):
+                    out.update(str(node.value.value or '').split())
+                elif target.id.startswith('DELETE_ROW_') and isinstance(node.value, ast.Constant):
+                    out.add(str(node.value.value or '').strip())
+    return out
+
+
+def merge_ledger_with_tip(root, number, lane, title, deletions=()):
     """Write the ledger as the tip has it plus this round's row, never the worktree copy as it stands.
 
     Round TBD (w4), from main and w10. A landing committed the ledger snapshot its prep had taken, so it deleted every row
@@ -855,6 +884,11 @@ def merge_ledger_with_tip(root, number, lane, title):
 
     The tip is the only copy every lane agrees on, so the tip's rows are the floor: the worktree's extra rows are kept on
     top, and this round's row is added with the number the round actually claimed. A stale snapshot can then only add.
+
+    Round 12415 (w4), from main and w2: a row can now be removed, but only by declaration. Numbers in `deletions` - read from
+    DELETED_ROWS in the patch module - are dropped from the tip copy, from the worktree copy and from the gap fill, so a declared
+    deletion actually lands. Every other row the tree lost is restored from the tip and named on stdout, because the two cases are
+    indistinguishable from the file alone and a stale snapshot is the commoner one.
     """
     tip = subprocess.run(['git', 'show', 'origin/main:' + LEDGER], cwd=root, capture_output=True, text=True)
     if tip.returncode != 0:
@@ -870,10 +904,16 @@ def merge_ledger_with_tip(root, number, lane, title):
         return [l for l in text.splitlines()
                 if l.startswith('|') and l.count('|') >= 4 and l.split('|')[1].strip().isdigit()]
 
+    deletions = set(str(d) for d in (deletions or ()))
+    tip_nums = set(line.split('|')[1].strip() for line in rows(body))
     seen = set()
     for line in rows(body):
-        seen.add(line.split('|')[1].strip())
-    extra = [line for line in rows(mine) if line.split('|')[1].strip() not in seen]
+        _n = line.split('|')[1].strip()
+        if _n in deletions:
+            continue
+        seen.add(_n)
+    extra = [line for line in rows(mine)
+             if line.split('|')[1].strip() not in seen and line.split('|')[1].strip() not in deletions]
     if not body.endswith('\n'):
         body += '\n'
     for line in extra:
@@ -891,11 +931,17 @@ def merge_ledger_with_tip(root, number, lane, title):
     if log.returncode == 0:
         for gap in gap_rows(log.stdout, body):
             gap_number = gap.split('|')[1].strip()
-            if gap_number in seen:
+            if gap_number in seen or gap_number in deletions:
                 continue
             body += gap + '\n'
             seen.add(gap_number)
             added = True
+    for _gone in sorted(deletions):
+        print('land: row %s is removed from %s, as the patch module declares' % (_gone, LEDGER))
+    _had = set(l.split('|')[1].strip() for l in rows(mine))
+    for _back in sorted((tip_nums - _had) - deletions):
+        print('land: the tree had no row for %s and the module does not declare it deleted, so it is restored from the tip'
+              % _back)
     path = os.path.join(root, LEDGER)
     try:
         with open(path, encoding='utf-8') as fh:
@@ -3476,6 +3522,9 @@ def main():
     except Exception:
         _title = ''
     _number = round_number_of_landing(_title, _message_text)
+    # Round 12415 (w4): read once, from the modules the lane passed. The prep's plan replaces args.patch later (it names the
+    # module the prep wrote), so reading it at the merge would lose a declaration the lane made on the command line.
+    _declared_deletions = declared_row_deletions(args.patch)
     recorded_numbers = []
     if _number:
         _lane = args.lane or (re.search(r'\((w\d+)\)', _title).group(1) if re.search(r'\((w\d+)\)', _title) else args.branch)
@@ -3493,7 +3542,7 @@ def main():
         """
         if not _number:
             return files
-        wrote = merge_ledger_with_tip(root, _number, _lane, _title)
+        wrote = merge_ledger_with_tip(root, _number, _lane, _title, _declared_deletions)
         # Round 12201 (w4), from w2's 11934 (merge 01acee8c): the append below used to be unconditional, so a landing whose row
         # was never written still carried the ledger in its file list. Committing a clean file changes nothing, so the merge had
         # no row, the worktree was clean afterwards, and the only trace was the audit's warning AFTER the merge - the hole w2
@@ -4169,7 +4218,7 @@ def main():
                            title_text=open(args.title_file, encoding='utf8').read())
     # Round 11215: the row this landing wrote has to travel with the landing, in both paths.
     args.files = carry_ledger_row(root, args.base, args.files)
-    if _number and merge_ledger_with_tip(root, _number, _lane, _title) and LEDGER not in args.files:
+    if _number and merge_ledger_with_tip(root, _number, _lane, _title, _declared_deletions) and LEDGER not in args.files:
         args.files = list(args.files) + [LEDGER]
     # Round 11344 (w4), from main and w5: a beat that could not re-point the lock means another lane may break it as
     # stale while this landing runs, so two commits can land where one was meant. That is the one outcome worth losing a

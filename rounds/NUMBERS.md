@@ -881,3 +881,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12410 | w14 | 2026-12-18 | Round 12410 (w14): a saved copy survives an update |
 | 12412 | w14 | 2026-12-18 | Round 12412 (w14): removing a saved copy frees its space |
 | 12413 | w3-storage | 2026-12-18 | Round 12413: a refused remove and a refused put-back in Check saved videos say so The two buttons in the Check saved vid |
+| 12415 | w4 | 2026-12-18 | Round 12415 (w4): a declared ledger row deletion lands, and the duplicate 204 row goes with it |
