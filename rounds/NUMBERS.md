@@ -883,3 +883,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12413 | w3-storage | 2026-12-18 | Round 12413: a refused remove and a refused put-back in Check saved videos say so The two buttons in the Check saved vid |
 | 12415 | w4 | 2026-12-18 | Round 12415 (w4): a declared ledger row deletion lands, and the duplicate 204 row goes with it |
 | 12414 | w19 | 2026-12-18 | Round 12414 (w19): the replace-the-queue family - fourteen undos keep what was queued since |
+| 12416 | w4 | 2026-12-18 | Round 12416 (w4): the module path is read against the repo, and the duplicate 204 row goes |
