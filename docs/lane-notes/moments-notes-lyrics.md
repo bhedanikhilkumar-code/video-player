@@ -2150,3 +2150,33 @@ after the removal rather than trusting the answer: the store is what matters, no
 
 Premises, not behaviour: the store checks prove each write really was refused or taken, and the "another video's times are
 untouched" check proves the removal is per video.
+
+## Round 12517 - the review desk says one day, not one days
+
+The desk shows a card's next interval before the person answers: `days[step]`, and step 0 is one day. The sentence had one form, so
+the first card of every review read "Next review in 1 days". The Review reminders card next door has had the singular since it was
+written ("in 1 day"), and round 9786 fixed the same shape in the search card's left-out clause.
+
+The singular key reuses the plural key's own words with the numeral in place of `{n}`, so no new phrase is introduced: Hindi and
+Gujarati do not inflect the word after a numeral, and the app's existing sentence already carries the numeral as a placeholder.
+
+Red first: on the bundle without this round the guard fails at 'the first review is not announced as "1 days"'.
+
+This is a wrong word rather than a false claim, and it is small on purpose: the desk's own answer path reads its write (rate() has
+returned early on a refused write since the card was written), so there is nothing false about the schedule itself.
+
+### Two process rules this round earned
+
+**Run `node --check` on the new bundle inside the prep.** My first patch produced a bundle with a duplicate comma - invalid
+JavaScript - and the harness reported it as "the page did not boot: Unexpected token ','", not as a failed assertion, so the run
+looked like a broken fix and hung for two minutes before anyone could tell what had happened. A syntax check after the relink
+turns that into a prep that exits with a line naming the problem, before a test or a landing can see the bundle.
+
+**Let the prep exit when its patch does not apply.** The same prep's python had been failing silently: no `set -e`, so a missed
+string left the bundle unchanged, the relink produced the same file twice, and the round looked like a fix that did not work. That
+is the expensive half - it sends the lane looking at the app instead of at its own script. Every prep here now ends with
+`[ $? -eq 0 ] || exit 1` after the patch step and `node --check` after the relink.
+
+This is the second silent patch miss today (the 12411 landing was the first, when another lane had reworded a sentence my patch
+matched exactly), so it is a pattern rather than bad luck: a patch that does not apply must fail loudly, and a bundle that does not
+parse must never reach a landing.

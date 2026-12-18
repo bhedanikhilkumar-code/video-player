@@ -1008,3 +1008,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12516 | w19 | 2026-12-18 | Round 12516 (w19): the removals put both stores back |
 | 12513 | w16 | 2026-12-18 | Round 12513 (w16): the up-next countdown says its number once, not once a second |
 | 12519 | w3-storage | 2026-12-18 | Round 12519: the Remove everywhere undo puts the row back instead of writing the queue back |
+| 12517 | moments-notes-lyrics | 2026-12-18 | Round 12517: the review desk says one day, not one days |

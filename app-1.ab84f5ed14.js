@@ -43100,6 +43100,7 @@ var addedPEND5 = vpAddedSincePEND(snap);
     "{n} due now": ["{n} कार्ड अभी बाकी", "{n} કાર્ડ હમણાં બાકી"],
     "Card {a} of {b}": ["कार्ड {a}/{b}", "કાર્ડ {a}/{b}"],
     "Next review in {n} days": ["अगली दोहराई {n} दिन बाद", "આગલું પુનરાવર્તન {n} દિવસ પછી"],
+    "Next review in 1 day": ["अगली दोहराई 1 दिन बाद", "આગલું પુનરાવર્તન 1 દિવસ પછી"],
     "Practice does not change due dates.": ["अभ्यास से दोहराई की तारीख नहीं बदलती.", "અભ્યાસથી પુનરાવર્તનની તારીખ બદલાતી નથી."]
   });
   (function(){
@@ -43113,7 +43114,10 @@ var addedPEND5 = vpAddedSincePEND(snap);
       $("rvOnlyL261").textContent=T("Only this video");$("rvDue261").textContent=rvMsg261?T(rvMsg261):completed?T("Review complete"):T("{n} due now").replace("{n}",filtered().filter(function(x){return x.due<=Date.now();}).length);
       [["rvStart261","Review due cards"],["rvAll261","Practice all cards"],["rvReveal261","Reveal answer"],["rvAgain261","Again in 10 minutes"],["rvGood261","Remembered"],["rvSource261","Replay source"],["rvEnd261","End review"]].forEach(function(x){$(x[0]).textContent=T(x[1]);});
       var x=current();$("rvStage261").hidden=!x;if(!x)return;
-      $("rvProgress261").textContent=T("Card {a} of {b}").replace("{a}",index+1).replace("{b}",total);$("rvQ261").textContent=x.q;$("rvA261").textContent=x.a;$("rvA261").hidden=!revealed;$("rvReveal261").hidden=revealed;$("rvAgain261").disabled=$("rvGood261").disabled=!revealed;$("rvAgain261").hidden=practice;$("rvSource261").hidden=!x.video;$("rvSchedule261").textContent=practice?T("Practice does not change due dates."):T("Next review in {n} days").replace("{n}",days[x.step]);
+      $("rvProgress261").textContent=T("Card {a} of {b}").replace("{a}",index+1).replace("{b}",total);$("rvQ261").textContent=x.q;$("rvA261").textContent=x.a;$("rvA261").hidden=!revealed;$("rvReveal261").hidden=revealed;$("rvAgain261").disabled=$("rvGood261").disabled=!revealed;$("rvAgain261").hidden=practice;$("rvSource261").hidden=!x.video;      /* Round 12517: step 0 is one day, and the sentence had one form, so the first card of every review read "Next review in 1
+         days". The Review reminders card next door has had the singular since it was written ("in 1 day"). The singular key
+         reuses the plural key's own words with the numeral in place of {n}, so no new phrase is introduced. */
+      $("rvSchedule261").textContent=practice?T("Practice does not change due dates."):(days[x.step]===1?T("Next review in 1 day"):T("Next review in {n} days").replace("{n}",days[x.step]));
     }
     function start(all){practice=all;session=filtered().filter(function(x){return all||x.due<=Date.now();}).sort(function(a,b){return a.due-b.due;}).slice(0,50).map(function(x){return x.key;});total=session.length;index=0;revealed=false;completed=false;if(!total)rvMsg261="No due cards. Add cards or practice all.";paint();}
     function rate(good){if(!revealed)return;var x=current();if(!x)return;if(!practice&&!recall261.change(function(a){var c=a.find(function(c){return c.key===x.key;});if(!c)return;c.due=Date.now()+(good?days[c.step]*86400000:600000);c.step=good?Math.min(6,c.step+1):0;}))return;session.shift();index++;revealed=false;completed=!session.length;paint();if(!completed)$("rvReveal261").focus();}
