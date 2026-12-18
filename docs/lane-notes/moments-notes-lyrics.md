@@ -2122,3 +2122,31 @@ green because the chip no longer needs it, and the three-state table above is th
 
 Premises, not behaviour: the store check proves the write really was refused, and the pre-tap check proves the card started with the
 video row showing.
+
+## Round 12505 - a forget path for the lyric timing store
+
+w11's Remembered videos card lists every per-video memory by reading and writing its store directly. It cannot do that for
+`vp-lyr-sync.v1`: this module keeps a copy in memory and merges it on every save, so a row deleted behind its back is written
+straight back by the next save - the card would show a video forgotten and the store would put it back.
+
+This round publishes the removal path it can call, in the shape the Continue card published in 12476:
+
+- `window.__vpLyrSyncForget(id)` deletes this video's times from memory and from the store, then reads the store's answer back
+  (9324 leaves the stored value in memory after a refused write) and answers `{ gone, kept, res, had }`. A refused removal puts
+  the times back in memory, so the next save does not carry a deletion the device never took.
+- `window.__vpLyrSyncRestore(id, res)` puts them back for an Undo, the way `__vpResumeRestore` does.
+
+The card is w11's; this round does not touch it.
+
+### What the guard catches
+
+| state or mutation | wrong behaviour it produces | caught by |
+| --- | --- | --- |
+| the base bundle (no path) | the card has nothing to call, so it cannot list or clear this store | "the forget path is published for the card to call", reading `undefined` |
+| memory keeps the times after a removal that landed | the next save writes the forgotten video back - measured: the store read `{"othervideo1":[2,6],"dQw4w9WgXcQ":[0.5,4.5]}` after one nudge | "a later save does not write the forgotten video back" |
+
+That second one is the whole reason this path lives in the module rather than in the card, and the guard drives a real save
+after the removal rather than trusting the answer: the store is what matters, not the function's return value.
+
+Premises, not behaviour: the store checks prove each write really was refused or taken, and the "another video's times are
+untouched" check proves the removal is per video.
