@@ -62232,6 +62232,25 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
   try { var aRaw388 = JSON.parse(localStorage.getItem("vp-archive388.v1") || "null"); if (Array.isArray(aRaw388)) archData388 = window.__vpArchClean388(aRaw388); } catch (e) {}
   function saveArch388() { /* Round 7449: the archive write reports itself, so the chips that claim an archive change can wait for it. */ try { localStorage.setItem("vp-archive388.v1", JSON.stringify(archData388)); /* Round 11205: the shelf's write reported itself (7449) and announced nothing, so only the two surfaces told by hand could follow it. The event is dispatched after the write returns, so a refused write announces nothing - the same shape saveLib and savePlaylists have. */ try { window.dispatchEvent(new Event("vp-archive388-change")); } catch (eEv11205) {} return true; } catch (e) { if (typeof storageWarn === "function") storageWarn(); return false; } }
   function archIdx388(id) { for (var ai = 0; ai < archData388.length; ai++) if (archData388[ai].id === id) return ai; return -1; }
+  /* Round 12492 (w3): the shelf is its own store and nothing outside it could drop a shelf row, so a card that
+     removes a video everywhere left the shelf copy behind - a video the person had just removed everywhere survived on the
+     shelf under a chip that says everywhere. These two are the shelf's half: take a row off the shelf and hand it back
+     with its place, and put it back for the caller's own Undo. A refused write puts the row back in memory and reports
+     ok: false, so a caller never sees a shelf that disagrees with the store. */
+  window.__vpArchiveTake388 = function (id) {
+    var i = archIdx388(id); if (i < 0) return null;
+    var entry = archData388.splice(i, 1)[0];
+    var ok = saveArch388();
+    if (ok === false) { archData388.splice(Math.min(i, archData388.length), 0, entry); renderArch388(); paintArch388(); return { entry: entry, at: i, ok: false }; }
+    renderArch388(); paintArch388();
+    return { entry: entry, at: i, ok: true };
+  };
+  window.__vpArchivePut388 = function (take) {
+    if (!take || !take.entry || !take.entry.id) return false;
+    if (archIdx388(take.entry.id) < 0) archData388.splice(Math.min(take.at || 0, archData388.length), 0, take.entry);
+    var ok = saveArch388(); renderArch388(); paintArch388();
+    return ok !== false;
+  };
   var archOpen388 = false;
   function paintArch388() {
     /* Round 10165: every shelf change (archive, unarchive, remove, an import's merge) lands here, so the storage card is
