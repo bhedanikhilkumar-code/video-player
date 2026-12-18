@@ -743,6 +743,15 @@ html.big-tap :is(#sleepPillGo,#sleepPillPlus,#sleepPillOff){min-height:44px;min-
   #lpFullWrap:fullscreen > div:has(#lpVideo), #lpFullWrap:-webkit-full-screen > div:has(#lpVideo) { width: 100%; height: 100%; max-height: none; margin: 0; }
   #lpFullWrap:fullscreen #lpViewWrap, #lpFullWrap:-webkit-full-screen #lpViewWrap { width: 100%; height: 100%; max-height: none; }
   #lpFullWrap:fullscreen #lpViewWrap #lpVideo.lp-view, #lpFullWrap:-webkit-full-screen #lpViewWrap #lpVideo.lp-view { width: 100%; height: 100% !important; max-height: 100%; margin: 0; border-radius: 0; object-fit: contain; }
+/* Round 12540 (lane 13): in full screen the app's own bar comes onto the picture. The full-screen element stays what it was
+   (#frameBox for a link, #lpFullWrap for a local file), so nothing else in the page or in any test changes; the bar is moved
+   into it while full screen and put back where it came from on the way out. The picture keeps the whole screen - the bar
+   floats over the bottom edge rather than taking a slice of it. */
+#frameBox:fullscreen, #frameBox:-webkit-full-screen, #lpFullWrap:fullscreen, #lpFullWrap:-webkit-full-screen { position: relative; }
+#frameBox:fullscreen .vp-fs-bar12540, #frameBox:-webkit-full-screen .vp-fs-bar12540,
+#lpFullWrap:fullscreen .vp-fs-bar12540, #lpFullWrap:-webkit-full-screen .vp-fs-bar12540 { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; flex-wrap: nowrap; gap: 6px; padding: 6px 8px; max-height: 64px; overflow-x: auto; background: #000c; backdrop-filter: blur(6px); transition: opacity .25s ease, transform .25s ease; }
+#frameBox:fullscreen.vp-fs-idle12540 .vp-fs-bar12540, #lpFullWrap:fullscreen.vp-fs-idle12540 .vp-fs-bar12540 { opacity: 0; pointer-events: none; transform: translateY(100%); }
+#lpFullWrap:fullscreen #lpSeekWrap.vp-fs-bar12540, #lpFullWrap:-webkit-full-screen #lpSeekWrap.vp-fs-bar12540 { display: block; bottom: 64px; }
   #lpSpeeds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   /* Mobile polish */
   .site-head { flex-wrap: wrap; }
@@ -3449,6 +3458,116 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
   else if(v&&v.webkitEnterFullscreen&&v.readyState>0){v.webkitEnterFullscreen();}
   else if(v&&v.requestFullscreen){var q=v.requestFullscreen();if(q&&q.catch)q.catch(no);}
   else no();}catch(e){no();}};
+</script>
+<script>
+/* Round 12540 (lane 13): the bar in full screen, by moving it, not by changing what goes full screen. #frameBox and
+   #lpFullWrap stay the full-screen elements, so every existing reading of document.fullscreenElement keeps its meaning; the
+   app's own controls are moved into whichever one is full screen and put back on the way out, with keyboard focus carried
+   across in both directions.
+
+   Over a frame we do not own the pointer never reaches this document, so a bar hidden there could only be recalled by
+   keyboard - a trap on a phone - so a link keeps its bar. Over our own video the events do reach us, so the local bar hides
+   after three seconds without input and comes back on a mouse move, a tap or any keypress, and stays while the pointer is
+   over it or a menu opened from it is open. */
+(function () {
+  "use strict";
+  var IDLE_MS = 3000, timer = null, homes = [], barEls = [], target = null, focusBefore = null;
+
+  function isLink(el) { return el && el.id === "frameBox"; }
+  function isLocal(el) { return el && el.id === "lpFullWrap"; }
+
+  function barFor(el) {
+    if (isLink(el)) { var mt = document.getElementById("miniTools"); return mt ? [mt] : []; }
+    if (isLocal(el)) {
+      var out = [], seek = document.getElementById("lpSeekWrap");
+      if (seek) out.push(seek);
+      var rows = [...document.querySelectorAll("#lp .music-controls")].filter(function (r) { return r.getBoundingClientRect().height > 4; });
+      if (rows[0]) out.push(rows[0]);
+      return out;
+    }
+    return [];
+  }
+
+  function hideable(el) { return isLocal(el); }
+
+  function restoreFocus() {
+    var f = focusBefore;
+    focusBefore = null;
+    if (!f) return;
+    try {
+      if (f.isConnected && document.contains(f)) { f.focus(); return; }
+      if (target) { if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1"); target.focus(); }
+    } catch (e) {}
+  }
+
+  function put() {
+    var el = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!el) return;
+    var want = barFor(el);
+    if (!want.length) return;
+    focusBefore = document.activeElement;
+    homes = [];
+    barEls = want;
+    want.forEach(function (b) {
+      homes.push({ el: b, parent: b.parentNode, next: b.nextSibling });
+      b.classList.add("vp-fs-bar12540");
+      el.appendChild(b);
+    });
+    target = el;
+    // Keyboard focus has to survive the move in both directions. On the way in the element that had focus is usually the
+    // chip that asked for full screen, which is now outside the full-screen element and cannot hold focus - so focus goes
+    // to the full-screen element itself, which is why it is given a tabindex when it has none. On the way out it goes back
+    // to that chip.
+    try {
+      if (focusBefore && focusBefore !== document.body && el.contains(focusBefore)) focusBefore.focus();
+      else { if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1"); el.focus(); }
+    } catch (e) {}
+    if (!hideable(el)) { el.classList.remove("vp-fs-idle12540"); return; }
+    arm(el);
+  }
+
+  function back() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    barEls.forEach(function (b) { b.classList.remove("vp-fs-bar12540"); });
+    homes.forEach(function (h) { try { h.parent.insertBefore(h.el, h.next); } catch (e) {} });
+    homes = []; barEls = [];
+    if (target) { target.classList.remove("vp-fs-idle12540"); }
+    restoreFocus();
+    target = null;
+  }
+
+  function menuOpen(el) {
+    var open = el.querySelectorAll("details[open]");
+    for (var i = 0; i < open.length; i++) { if (open[i].getBoundingClientRect().height > 4) return true; }
+    return false;
+  }
+  function overBar() {
+    try { return barEls.some(function (b) { return b.matches(":hover"); }); } catch (e) { return false; }
+  }
+  function arm(el) {
+    if (timer) { clearTimeout(timer); timer = null; }
+    timer = setTimeout(function () {
+      timer = null;
+      if (document.fullscreenElement !== el) return;
+      if (overBar() || menuOpen(el)) { arm(el); return; }
+      el.classList.add("vp-fs-idle12540");
+    }, IDLE_MS);
+  }
+  function wake() {
+    var el = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!el || !hideable(el)) return;
+    el.classList.remove("vp-fs-idle12540");
+    arm(el);
+  }
+  function settle() {
+    var el = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!el) { back(); return; }
+    if (target !== el) { back(); put(); }
+  }
+  document.addEventListener("fullscreenchange", settle);
+  document.addEventListener("webkitfullscreenchange", settle);
+  ["mousemove", "pointermove", "touchstart", "keydown", "click", "wheel"].forEach(function (e) { document.addEventListener(e, wake, { passive: true }); });
+})();
 </script>
 <script>
 /* In-app glass dialog (vpAsk/vpConfirm): replaces blocking browser prompt()/confirm() pop-ups,
