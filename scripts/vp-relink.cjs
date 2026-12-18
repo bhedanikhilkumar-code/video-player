@@ -36,6 +36,19 @@ if (newName === oldName) {
   fs.writeFileSync(page, html.replace('"' + oldName + '"', '"' + newName + '"'));
   console.log('renamed ' + oldName + ' -> ' + newName + ' and relinked index.html');
 }
+// Round N (worker 4), from main: the tree records the bytes it shipped in scripts/bundles.manifest, and a rename changes the name
+// and its recorded hash together. A relink that left the manifest behind would fail the build check on the tree it had just fixed,
+// so the manifest is written here and declared with the rest of the patch module.
+const manifestPath = path.join(root, 'scripts', 'bundles.manifest');
+let manifest = '';
+try { manifest = fs.readFileSync(manifestPath, 'utf8'); } catch (e) { manifest = ''; }
+const kept = manifest.split('\n').filter((l) => l.trim())
+  .filter((l) => { const k = l.split(' ')[0]; return k !== oldName && k !== newName; });
+kept.push(newName + ' ' + crypto.createHash('sha1').update(fs.readFileSync(path.join(root, newName))).digest('hex').slice(0, 10));
+kept.sort();
+fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
+fs.writeFileSync(manifestPath, kept.join('\n') + '\n');
+console.log('recorded ' + newName + ' in scripts/bundles.manifest');
 // the patch module lines the gate needs: the page it started from and produced, the file that goes, the file that comes
 function sha(p) { return crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex'); }
 let basePage = '';
@@ -48,4 +61,7 @@ if (basePage) {
     try { baseJs = execFileSync('git', ['show', 'origin/main:' + oldName], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }); } catch (e) { baseJs = ''; }
     if (baseJs) console.log('WHOLEFILE_1 = "' + oldName + ' ' + crypto.createHash('sha256').update(baseJs).digest('hex') + ' absent"');
   }
+  let baseMan = '';
+  try { baseMan = execFileSync('git', ['show', 'origin/main:scripts/bundles.manifest'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { baseMan = ''; }
+  console.log('WHOLEFILE_2 = "scripts/bundles.manifest ' + (baseMan ? crypto.createHash('sha256').update(baseMan).digest('hex') : 'absent') + ' ' + sha(manifestPath) + '"');
 }

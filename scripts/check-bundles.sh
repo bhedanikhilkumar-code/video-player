@@ -13,11 +13,30 @@
 # usage: sh scripts/check-bundles.sh [DIR]      (default: the current directory)
 # exit: 0 every bundle is named by its content and pointed at by index.html; 1 otherwise; 2 bad arguments.
 set -u
+WRITE=0
+if [ "${1:-}" = "--write" ]; then WRITE=1; shift; fi
 DIR=${1:-.}
+MANIFEST=scripts/bundles.manifest
 [ -d "$DIR" ] || { echo "check-bundles: no such directory: $DIR" >&2; exit 2; }
 cd "$DIR" || { echo "check-bundles: cannot enter $DIR" >&2; exit 2; }
 TMP=$(mktemp) || exit 2
 trap 'rm -f "$TMP"' EXIT INT TERM
+
+# Round 11796 (worker 4), from main: the name used to be the announcement - it carried the first ten hex of the bundle's own content,
+# so a bundle edited without a rename failed here. A stable name cannot carry that, and the failure it caught gets quieter rather
+# than rarer: a bundle changes and nothing tells a returning device. So the tree records what it shipped in one manifest, and this
+# one command answers "is this tree consistent" for both namings. --write records the tree as it stands, which is the remedy when
+# the name is stable and the wrong remedy when it is not: there a relink is what was missed.
+write_manifest() {
+  mkdir -p scripts 2>/dev/null
+  : > "$MANIFEST"
+  for f in app-*.js; do
+    [ -f "$f" ] || continue
+    printf '%s %s\n' "$f" "$(sha1sum "$f" | cut -c1-10)" >> "$MANIFEST"
+  done
+  echo "check-bundles: wrote $MANIFEST with $(grep -c . "$MANIFEST" 2>/dev/null || echo 0) bundle(s) - commit it with the bundles it describes"
+}
+if [ "$WRITE" = 1 ]; then write_manifest; exit 0; fi
 
 IS_GIT=0
 if git rev-parse --git-dir >/dev/null 2>&1; then IS_GIT=1; fi
@@ -56,24 +75,24 @@ bad=0
 n=0
 for f in app-*.js; do
   [ -f "$f" ] || continue
+  stable=0
   case "$f" in
-    app-*.[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].js) ;;
-    *) echo "check-bundles: $f is an app bundle whose name carries no ten-hex hash, so nothing ties the name to the bytes" >&2
-       blame "$f" add
-       bad=$((bad + 1)); continue ;;
+    app-*.[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].js) stable=0 ;;
+    *) stable=1 ;;
   esac
   want=$(printf '%s' "$f" | sed 's/^app-[0-9]*\.//; s/\.js$//')
   got=$(sha1sum "$f" | cut -c1-10)
   n=$((n + 1))
-  if [ "$want" != "$got" ]; then
+  if [ "$stable" = 0 ] && [ "$want" != "$got" ]; then
     echo "check-bundles: $f carries $got in its content but $want in its name - run node scripts/vp-relink.cjs $f, then commit the renamed file, the deletion of the old one and the index.html line together" >&2
+    echo "check-bundles: a relink also records the new name in $MANIFEST - run node scripts/vp-relink.cjs $f, which writes it" >&2
     blame "$f" last
     bad=$((bad + 1))
   fi
 done
 
 if [ -f index.html ]; then
-  grep -o 'app-[0-9][0-9]*\.[0-9a-f][0-9a-f]*\.js' index.html 2>/dev/null | sort -u > "$TMP"
+  grep -o 'app-[0-9][0-9]*\(\.[0-9a-f][0-9a-f]*\)\{0,1\}\.js' index.html 2>/dev/null | sort -u > "$TMP"
   while IFS= read -r named; do
     [ -n "$named" ] || continue
     if [ ! -f "$named" ]; then
@@ -96,8 +115,43 @@ else
   bad=$((bad + 1))
 fi
 
+# The manifest half: what the tree shipped, in both namings. An entry the tree no longer carries is as dishonest as a bundle
+# nothing recorded, so both directions are checked.
+if [ "$n" -eq 0 ]; then
+  # A tree with no app bundles has nothing to record. The page-names half above already refuses a page that names one.
+  :
+elif [ -f "$MANIFEST" ]; then
+  for f in app-*.js; do
+    [ -f "$f" ] || continue
+    got=$(sha1sum "$f" | cut -c1-10)
+    rec=$(awk -v k="$f" '$1 == k { print $2 }' "$MANIFEST" 2>/dev/null | head -1)
+    if [ -z "$rec" ]; then
+      echo "check-bundles: $f is not recorded in $MANIFEST, so nothing says what bytes this tree shipped - run sh scripts/check-bundles.sh --write and commit the manifest with the bundle" >&2
+      bad=$((bad + 1))
+    elif [ "$rec" != "$got" ]; then
+      if [ "$stable" = 0 ]; then
+        echo "check-bundles: $f carries $got in its content and $MANIFEST records $rec - the bundle changed and its name did not: run node scripts/vp-relink.cjs $f and commit the renamed file, the deletion of the old one and the manifest it writes" >&2
+      else
+        echo "check-bundles: $f carries $got in its content and $MANIFEST records $rec - the bundle changed and nothing announced it. Its name is stable, so nothing in the name can carry the change: record the new bytes in this same commit with sh scripts/check-bundles.sh --write" >&2
+      fi
+      bad=$((bad + 1))
+    fi
+  done
+  while IFS= read -r line; do
+    k=$(printf '%s' "$line" | awk '{ print $1 }')
+    [ -n "$k" ] || continue
+    if [ ! -f "$k" ]; then
+      echo "check-bundles: $MANIFEST records $k and the tree has no such file - run sh scripts/check-bundles.sh --write and commit the manifest with the bundles it describes" >&2
+      bad=$((bad + 1))
+    fi
+  done < "$MANIFEST"
+else
+  echo "check-bundles: there is no $MANIFEST, so nothing records the bytes this tree shipped - run sh scripts/check-bundles.sh --write and commit it" >&2
+  bad=$((bad + 1))
+fi
+
 if [ "$bad" -ne 0 ]; then
   exit 1
 fi
-echo "check-bundles: $n app bundle(s) named by their own content hash and pointed at by index.html"
+echo "check-bundles: $n app bundle(s) named by index.html and matching $MANIFEST"
 exit 0
