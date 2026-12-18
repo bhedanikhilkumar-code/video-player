@@ -57,6 +57,10 @@
       // copy write made to throw: vp-corrupt-vp-lp-pos.v1 absent, and the note still blamed the size. One true sentence
       // for both cases now; the storage card names any copy that does exist.
       msg += " " + (copied ? T("A copy was kept.") : T("No copy could be kept."));
+      // Round 9995: the notice said a copy was kept and stopped there. It never said the app can take a backup file
+      // back in, which is the one route that returns the data a person has just lost - and the library card carries that
+      // button. All three builders of the sentence carry it, so the toast, the boot note and the card line agree.
+      msg += " " + T("Import a backup to bring it back.");
       say(msg, 7000);
     } catch (e) {}
   };
@@ -83,6 +87,10 @@
             : T("Could not read your saved {what}. Starting fresh, along with {n} other stores.").replace("{what}", label).replace("{n}", String(corrupt9388.length - 1)));
         if (first.copied) msg += " " + T("A copy was kept.");
         else msg += " " + T("No copy could be kept.");
+        // Round 9995: the notice said a copy was kept and stopped there. It never said the app can take a backup file
+        // back in, which is the one route that returns the data a person has just lost - and the library card carries that
+        // button. All three builders of the sentence carry it, so the toast, the boot note and the card line agree.
+        msg += " " + T("Import a backup to bring it back.");
         say(msg, 7000);
       } catch (e) {}
     };
@@ -97,7 +105,7 @@
     var copied = false;
     if (raw && raw.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + key, raw); copied = true; } catch (e) {} }
     try { if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389(key, copied); } catch (e) {}
-    return T("Could not read your saved {what}. Starting fresh.").replace("{what}", T(word)) + " " + (copied ? T("A copy was kept.") : T("No copy could be kept."));
+    return T("Could not read your saved {what}. Starting fresh.").replace("{what}", T(word)) + " " + (copied ? T("A copy was kept.") : T("No copy could be kept.")) + " " + T("Import a backup to bring it back.");
   }
   window.__vpDamagedStore10064 = vpDamagedStore10064;
   var YT_ORIGIN = "https://www.youtube-nocookie.com";
@@ -2556,6 +2564,7 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     "Could not read your saved {what}. Starting fresh, along with {n} other stores.": ["आपका सहेजा {what} पढ़ा नहीं जा सका। {n} अन्य स्टोर के साथ नए सिरे से शुरू।", "તમારું સાચવેલું {what} વાંચી શકાયું નહીં. {n} અન્ય સ્ટોર સાથે નવેસરથી શરૂ."],
     "Could not read your saved {what}. Starting fresh, along with 1 other store.": ["आपका सहेजा {what} पढ़ा नहीं जा सका। 1 अन्य स्टोर के साथ नए सिरे से शुरू।", "તમારું સાચવેલું {what} વાંચી શકાયું નહીં. 1 અન્ય સ્ટોર સાથે નવેસરથી શરૂ."],
     "A copy was kept.": ["एक कॉपी रख ली गई है।", "એક કૉપી રાખવામાં આવી છે."],
+    "Import a backup to bring it back.": ["\u0907\u0938\u0947 \u0935\u093e\u092a\u0938 \u0932\u093e\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u092c\u0948\u0915\u0905\u092a \u0907\u0902\u092a\u094b\u0930\u094d\u091f \u0915\u0930\u0947\u0902.", "\u0aa4\u0ac7\u0aa8\u0ac7 \u0aaa\u0abe\u0a9b\u0ac1\u0a82 \u0ab2\u0abe\u0ab5\u0ab5\u0abe \u0aac\u0ac7\u0a95\u0a85\u0aaa \u0a87\u0aae\u0acd\u0aaa\u0acb\u0ab0\u0acd\u0a9f \u0a95\u0ab0\u0acb."],
     "No copy could be kept.": ["कोई कॉपी नहीं रखी जा सकी।", "કોઈ કૉપી રાખી શકાઈ નથી."],
     "It was too large to keep a copy of.": ["कॉपी रखने के लिए यह बहुत बड़ा था।", "કૉપી રાખવા માટે તે ઘણું મોટું હતું."],
     "New badge shine": ["\u0928\u094d\u092f\u0942 \u092c\u0948\u091c \u0936\u093e\u0907\u0928", "\u0aa8\u0acd\u0aaf\u0ac2 \u0aac\u0ac7\u0a9c \u0ab6\u0abe\u0a87\u0aa8"]
