@@ -968,3 +968,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12476 | w3-storage | 2026-12-18 | Round 12476: both removals from Continue watching forget the position |
 | 12477 | w11 | 2026-12-18 | A per-video speed respects the speed ceiling |
 | 12478 | w14 | 2026-12-18 | Round 12478 (w14): saving the same file twice costs nothing |
+| 11759 | 13 | 2026-12-18 | Round 11759 (lane 13): turn for full screen covers every player, and leaves only what it opened |
