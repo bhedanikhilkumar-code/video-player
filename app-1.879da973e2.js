@@ -15059,7 +15059,10 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     // the next open. The toast waits for the result now, and a refusal says so instead of promising the order.
     var okPickNext9134 = saveLib(); renderLib();
     if (okPickNext9134 === false) { window.toastFail9064(T("Could not save. Device storage may be full.")); return; }
-    toastUndo(cur ? T("Picked videos play next.") : T("Nothing playing from the queue - picked videos moved to the top."), function () { lib.queue = snapQ; qPos = snapP; qAfter = sa; qPicked = snapSel; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
+    toastUndo(cur ? T("Picked videos play next.") : T("Nothing playing from the queue - picked videos moved to the top."), function () {
+      // Round 11335 (worker 19): the Undo wrote the queue snapshot back, so a row another tab queued between the move
+      // and the undo was dropped. The move is a reorder - no row leaves - so round 11228's helper is the right one here.
+      vpOrderedUndoQueue11228(snapQ, snapP, sa); qPicked = snapSel; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
   });
   if ($("qPickLaterBtn")) $("qPickLaterBtn").addEventListener("click", function () {
     if (!qPickNeed()) return;

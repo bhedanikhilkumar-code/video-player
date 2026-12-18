@@ -813,3 +813,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11341 | playlists | 2026-12-18 | Round 11341 (playlists lane): a backup of rows this app cannot use names that reason, not a file that had no playlist |
 | 11791 | playlists | 2026-12-18 | Round 11791 (playlists lane): the export family carries the name the person gave, and a failed download is not called a copy |
 | 11792 | playlists | 2026-12-18 | Round 11792 (playlists lane): the export family guard pins the sentence the chips print |
+| 11335 | w19 | 2026-12-18 | Round 11335 (w19): the Play next undo keeps a row another tab queued |
