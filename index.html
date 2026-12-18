@@ -5307,11 +5307,27 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     paint();
   }
   bar.addEventListener("click", function (e) { seekAt(e.clientX); });
+  // Round 11755 (lane 13): this bar moved a hardcoded five seconds and let the key carry on to the page's playback
+  // keys, which moved the person's own step on top of it. Measured with the step set to 30 s through the app's own
+  // chip: one ArrowRight on this bar moved the song 35 seconds, while the same press anywhere else moved 30 - and
+  // ArrowUp changed the volume instead of the position, because a key this bar did not answer fell through to the
+  // volume keys. The player's other seek bar settled this in round 3517 ("the event must not bubble to the
+  // document-level playback keys, which used to seek a second time"), so this bar takes the seek itself, stops the
+  // event, moves the step the person chose, and reads its vertical arrows as its horizontal ones, as a slider's are.
+  function step11755() {
+    var st = 10;
+    try { var sp = JSON.parse(localStorage.getItem("vp-prefs.v1") || "null"); if (sp && [5, 10, 15, 30].indexOf(sp.seekStep) >= 0) st = sp.seekStep; } catch (x) {}
+    return st;
+  }
   bar.addEventListener("keydown", function (e) {
     var d = vid.duration;
     if (!(d > 0) || !isFinite(d)) return;
-    if (e.key === "ArrowRight") { vid.currentTime = Math.min(d, vid.currentTime + 5); e.preventDefault(); paint(); }
-    else if (e.key === "ArrowLeft") { vid.currentTime = Math.max(0, vid.currentTime - 5); e.preventDefault(); paint(); }
+    var k = e.key === "ArrowUp" ? "ArrowRight" : (e.key === "ArrowDown" ? "ArrowLeft" : e.key);
+    if (k !== "ArrowLeft" && k !== "ArrowRight") return;
+    e.stopPropagation(); e.preventDefault();
+    var st = e.shiftKey ? 1 : step11755();
+    vid.currentTime = k === "ArrowRight" ? Math.min(d, vid.currentTime + st) : Math.max(0, vid.currentTime - st);
+    paint();
   });
   ["fullscreenchange", "webkitfullscreenchange"].forEach(function (e) { document.addEventListener(e, sync); });
   // Round 9885 (lane 13): the surface asked whether the open file had a picture only when the full screen changed, so
