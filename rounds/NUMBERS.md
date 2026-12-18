@@ -1071,3 +1071,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12581 | w4 | 2026-12-19 | Round 12581 (w4): the landing kills orphan chrome, and never a chrome with a live parent |
 | 12563 | w11 | 2026-12-19 | A pin: queue snapshots keep the last five |
 | 12558 | moments-notes-lyrics | 2026-12-19 | Round 12558: forget everything forgets the notes, the photo and the timing too |
+| 10753 | w12 | 2026-12-19 | Round 10753 (w12): an alarm that passed unattended says so |

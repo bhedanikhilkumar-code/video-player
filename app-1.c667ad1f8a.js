@@ -52176,6 +52176,9 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       prefs.alarm290 = { on: true, hh: +m[1], mm: +m[2], last: "", src: prefs.alarm290 && typeof prefs.alarm290.src === "string" ? prefs.alarm290.src : "", days: prefs.alarm290 && Array.isArray(prefs.alarm290.days) ? prefs.alarm290.days : [], vol: prefs.alarm290 && [0, 60, 80, 100].indexOf(prefs.alarm290.vol) >= 0 ? prefs.alarm290.vol : 0 }; savePrefs(); paint();
       toast(T("Daily alarm set for {time}.").replace("{time}", timeStr()));
     });
+    // Round 10753 (w12): whether the alarm was already on when this page loaded, and whether the missed check has run.
+    // An alarm set for earlier today from inside this page must not announce that it did not ring.
+    var alarmOnAtLoad10753 = !!(prefs.alarm290 && prefs.alarm290.on === true), missedChecked10753 = false;
     setInterval(function () {
       try {
         var al = prefs.alarm290; if (!al || al.on !== true) return;
@@ -52193,7 +52196,20 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
         // ring, no word, for the rest of the day. A late alarm rings now, within ten minutes, and says how late it
         // is; past that the alarm is no longer today's and stays quiet.
         var lateMin10749 = ((nowMin293 - targetMin293) % 1440 + 1440) % 1440;
-        if (lateMin10749 > 10) return;
+        if (lateMin10749 > 10) {
+          // Round 10753 (w12): past the late window the alarm is today's no longer and the tick returns - correctly -
+          // but nothing anywhere said that the alarm did not happen. Open the app at nine and the 6:30 alarm is simply
+          // absent from the day. Said once, on the first tick after a page loads, and only when the alarm was already
+          // on before this page loaded.
+          if (!missedChecked10753) {
+            missedChecked10753 = true;
+            if (alarmOnAtLoad10753 && !(Array.isArray(al.days) && al.days.length && al.days.indexOf(n.getDay()) < 0)) {
+              al.last = today; savePrefs();
+              toast(T("The {time} alarm did not ring today.").replace("{time}", timeStr()));
+            }
+          }
+          return;
+        }
         // Round 10750 (w12): the days and the skip belong to the alarm's own minute, not to the day it happens to
         // ring on. A 23:59 alarm that rings at 00:03 was checked against the new day, so a Friday-only alarm never
         // rang at all, and a skip set for Friday was invisible - the alarm rang after the person asked it not to.
@@ -52259,6 +52275,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     "During quiet hours the daily alarm stays silent, Play at does not fire, and the eye rest does not interrupt.": ["शांत घंटों में रोज़ का अलार्म खामोश रहता है, घड़ी के समय पर चलाएँ नहीं चलता, और आँखों का आराम व्यवधान नहीं डालता.", "શાંત કલાકો દરમિયાન રોજનો અલાર્મ શાંત રહે છે, ઘડિયાળના સમયે ચલાવો ચાલતું નથી, અને આંખોનો આરામ વ્યવધાન નથી પાડતું."],
     "Quiet hours on ({from} to {to}).": ["शांत घंटे चालू ({from} से {to} तक).", "શાંત કલાકો ચાલુ ({from} થી {to} સુધી)."],
     "Quiet hours off.": ["शांत घंटे बंद.", "શાંત કલાકો બંધ."],
+    "The {time} alarm did not ring today.": ["{time} का अलार्म आज नहीं बजा.", "{time} નો અલાર્મ આજે વાગ્યો નથી."],
     "The {time} alarm - {n} minutes late.": ["{time} का अलार्म - {n} मिनट देर से.", "{time} નો અલાર્મ - {n} મિનિટ મોડો."],
     "Quiet hours are on - the {time} alarm did not ring.": ["शांत घंटे चालू हैं - {time} का अलार्म नहीं बजा.", "શાંત કલાકો ચાલુ છે - {time} નો અલાર્મ વાગ્યો નથી."],
     "Quiet hours are on - your Play at time passed silently.": ["शांत घंटे चालू हैं - आपका तय समय खामोशी से निकल गया.", "શાંત કલાકો ચાલુ છે - તમારો નક્કી સમય શાંતિથી પસાર થઈ ગયો."]
