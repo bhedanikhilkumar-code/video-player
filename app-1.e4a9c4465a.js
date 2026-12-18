@@ -39148,7 +39148,22 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         }
         chanRowRender(); chanStarRender();
         toastUndo(T("Channels imported: {n}").replace("{n}", added) + (skipped ? " " + T("Some did not fit - saved channels stop at 30.") : ""),
-          function () { vpChans.splice(0, vpChans.length); before.forEach(function (c) { vpChans.push(c); }); vpChansSave(); chanRowRender(); chanStarRender(); },
+          // Round 11014 (worker 11): this Undo put the whole previous list back and ignored what the save returned, so a
+          // refused write left the card showing the old list over a store that kept the imported one, and "Channel import
+          // undone." was said over both. Round 10008 read the answer on the import itself; this is its own Undo, the last
+          // saved-channel write that did not.
+          function () {
+            var imported11014 = vpChans.slice();
+            vpChans.splice(0, vpChans.length); before.forEach(function (c) { vpChans.push(c); });
+            if (vpChansSave() === false) {
+              vpChans.splice(0, vpChans.length); imported11014.forEach(function (c) { vpChans.push(c); });
+              chanRowRender(); chanStarRender();
+              if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true);
+              try { window.toastFail9064(T("Could not save. Device storage may be full.")); } catch (e11014) {}
+              return;
+            }
+            chanRowRender(); chanStarRender();
+          },
           T("Channel import undone."));
       };
       rd.readAsText(f);
