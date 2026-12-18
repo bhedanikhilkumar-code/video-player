@@ -15164,7 +15164,10 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     qPos = cur ? lib.queue.indexOf(cur) : -1;
     if (qPos < 0) qAfter = cur ? Math.max(0, snapP - goneBeforeCur) : Math.max(-1, sa - goneBeforeAfter);
     qPicked = []; resetShuffle(); var okLib7435_2 = saveLib(); renderLib();
-    if (okLib7435_2 !== false) toastUndo(T("Removed from queue"), function () { lib.queue = snapQ; qPos = snapP; qAfter = sa; qPicked = snapSel; saveLib(); renderLib(); }, T("Queue restored"));
+    if (okLib7435_2 !== false) toastUndo(T("Removed from queue"), function () {
+      // Round 11794 (worker 19): the Undo wrote the queue snapshot back, so a row another tab queued between the
+      // removal and the undo was dropped. A removal, so it takes round 11333's Kept helper.
+      vpOrderedUndoQueueKept11333(snapQ, snapP, sa); qPicked = snapSel; saveLib(); renderLib(); }, T("Queue restored"));
   });
   // Keep only picked (round 292 new 2): the pick bar could drop the picked rows, but
   // cleaning a long queue down to the few videos you actually chose meant picking
