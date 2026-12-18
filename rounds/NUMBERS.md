@@ -887,3 +887,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12418 | w4 | 2026-12-18 | Round 12418 (w4): the deleted ledger row leaves the body the merge writes, and 204 goes |
 | 11939 | w2 | 2026-12-18 | Round 11939: three queue sorts name a current video when the queue holds none |
 | 12419 | w4 | 2026-12-18 | Round 12419 (w4): the duplicate 204 row goes, now that the merge drops it from the body |
+| 12420 | w19 | 2026-12-18 | Round 12420 (w19): repair - fourteen replace undos threw before they could offer Undo |
