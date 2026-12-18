@@ -4769,7 +4769,17 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   // the browser allows PiP and the open file has a picture; with no file open it stays, because its own
   // "Play a file first" answer is still the truth there.
   function pipOffered9805() { return !(vid.currentSrc || vid.src) || vid.videoWidth > 0; }
-  function syncPip9805() { btn.hidden = !pipOffered9805(); }
+  // Round 11752 (lane 13): a file with no picture hides this chip, because an audio file cannot be floated - but a
+  // floating window opened for the video before it stayed open, showing that file in a small window while the app
+  // said this file cannot be floated and hid the only control that closes it. Measured: video in PiP, then an audio
+  // file loaded into the same element, pictureInPictureElement still set with the chip hidden. A file with no picture
+  // now closes the window it can no longer belong to.
+  function syncPip9805() {
+    if (!pipOffered9805() && document.pictureInPictureElement === vid) {
+      try { document.exitPictureInPicture().catch(function () {}); } catch (e) {}
+    }
+    btn.hidden = !pipOffered9805();
+  }
   ["loadedmetadata", "loadeddata", "emptied"].forEach(function (e) { vid.addEventListener(e, syncPip9805); });
   syncPip9805();
   btn.addEventListener("click", function () {
