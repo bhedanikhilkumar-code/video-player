@@ -20782,7 +20782,11 @@ var repl124149 = vpAddedSincePEND(snap415);
         if (capN) add7650(T("Not added because the queue is full at {n}: ").replace("{n}", 50) + capN + ".", true);
         var laterDrop9484 = 0; try { laterDrop9484 = window.__vpLaterDrop9484 || 0; } catch (e) {}
         if (laterDrop9484) add7650(T("Not added because Watch later is full at {n}: ").replace("{n}", 50) + laterDrop9484 + ".", true);
-        if (plItemDrop8228) add7650(T("Not added because the playlist holds {n} videos at most: ").replace("{n}", PL_MAX) + plItemDrop8228 + ".", true);
+        /* Round 12587 (playlists lane): this line named PL_MAX as the number of videos a playlist holds, and PL_MAX
+           is the number of playlists a device keeps (30). Every other line that names the row cap says 50 - the question
+           before this import asks the same sentence with 50, and "A playlist holds up to 50 videos" is the app's own
+           words - so one drop was told two ways and the result named a rule the app does not have. */
+        if (plItemDrop8228) add7650(T("Not added because the playlist holds {n} videos at most: ").replace("{n}", 50) + plItemDrop8228 + ".", true);
         // Round 8223: rows no reader could ever show were dropped in silence. Named in the same line as what
         // came back, and kept in the ledger the storage card shows, so the count survives the message.
         if (badRows8223) add7650(T("Left out saved rows it could not read: ") + badRows8223 + ".", true);
