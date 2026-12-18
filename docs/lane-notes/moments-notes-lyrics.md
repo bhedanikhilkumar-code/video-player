@@ -1994,3 +1994,35 @@ This lane found three ways a refused write hides, and they need three different 
   note line long enough to see it.
 
 The rule: know when the lie appears before deciding what to read. On the screen now, after the next step, or behind another note.
+
+## Round 12458 - auto lyrics never claims a timing the device refused
+
+The Sync lines flow has read its write since 9818, and 12450 gave the lyrics text the same question. The timing that auto lyrics
+brings with it did not.
+
+Measured with `vp-lyr-sync.v1` refusing every write and `vp-lyrics.v1` writing fine: the card said "Lyrics found - exact timing
+included. (LRCLIB: Fixture Song - Band)" while the sync store held nothing. The words were saved, so the sentence was right about
+the lyrics and wrong about the timing that was promised beside them.
+
+The fix asks the store the way 9818 and 12450 do - 9324 leaves the stored value in memory after a refused write, so the times this
+tab just wrote are exactly what to compare - and on a refusal the card drops to its own "Lyrics found - tap Sync lines for exact
+timing.", which is the sentence it already uses when a song comes back without timing.
+
+Red first: on the bundle without this round the guard fails at "the card does not say the exact timing came with it".
+
+### What the guard catches
+
+| mutation | wrong behaviour it produces | caught by |
+| --- | --- | --- |
+| drop the timing branch (the base behaviour) | "exact timing included" over a sync store holding nothing | "the card does not say the exact timing came with it" and "it points at Sync lines for the timing" |
+
+Premises, not behaviour: the words-saved check proves the auto round refused only the timing, not the lyrics, and the empty sync
+store proves that write was refused.
+
+### Found and not fixed: the half-second chips
+
+The half-second chips have the same unread write - measured with `vp-lyr-sync.v1` refusing, the store kept the old times. I wrote
+the fix and the guard for it, and then could not make the guard fail: with the fix removed the chip still raised no "Lines moved
+half a second earlier." note within fourteen seconds, because the app-wide refusal note takes the line first. Rather than land a
+fix whose guard only fails by accident, this round leaves the chips alone. The next lane should start by finding out where that
+note goes, not by writing the same branch again.

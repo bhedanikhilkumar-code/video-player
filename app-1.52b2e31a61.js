@@ -29355,12 +29355,16 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       }
       if (times && times.length === lines.length) lyrSync[id] = times; else delete lyrSync[id];
       lyrSyncSave();
+      /* Round 12458: "exact timing included" was said over a timing store that refused the write. The times this tab wrote are
+         what memory holds only when the device took them (9324), so the sentence follows the store, not the fetch. */
+      var syncKept12458 = (times && times.length === lines.length) ? lyrSync[id] : null;
+      var syncOk12458 = !(times && times.length === lines.length) ? true : (Array.isArray(syncKept12458) && syncKept12458.length === times.length && syncKept12458.every(function (t, i) { return t === times[i]; }));
       if (curId === id) {
         if (!lyricsUi.show) { lyricsUi.show = true; lyricsUiSave(); }
         lyrForId = null; renderLyrics();
       }
       lyrAutoBusy = false; lyrAutoPaint();
-      lyrStatus((times ? T("Lyrics found - exact timing included.") : T("Lyrics found - tap Sync lines for exact timing.")) + " (LRCLIB: " + String(rec.trackName || "") + (rec.artistName ? " - " + rec.artistName : "") + ")");
+      lyrStatus(((times && syncOk12458) ? T("Lyrics found - exact timing included.") : T("Lyrics found - tap Sync lines for exact timing.")) + " (LRCLIB: " + String(rec.trackName || "") + (rec.artistName ? " - " + rec.artistName : "") + ")");
       toast(T("✨ Auto lyrics") + ": " + String(rec.trackName || titleFor(id) || id));
     };
     if (typeof lyrics[id] === "string" && lyrics[id].trim() && lyrics[id].trim() !== text.trim() && typeof window.vpConfirm === "function") {
