@@ -418,7 +418,15 @@
   function mp3QPaint536() {
     var lab = $("dlMp3QLab536"), hint = $("dlMp3QHint536"), c = $("dlMp3QChips536"); if (!c) return;
     if (lab) lab.textContent = T("MP3 quality:");
-    if (hint) hint.textContent = T("128k smaller file - 320k best sound");
+    // Round 11944 (w2): a range forces 128k - measured today, mp3 320 with from=10 to=20 came back at 128,677 bps
+    // while the whole file at the same pick is 320,105 - so the hint says that while a range is set, and the two range
+    // fields repaint the hint as they are typed.
+    [["dlFrom"], ["dlTo"]].forEach(function (ids) {
+      var el = $(ids[0]);
+      if (el && !el.__ranged11944) { el.__ranged11944 = 1; el.addEventListener("input", mp3QPaint536); }
+    });
+    var ranged536 = !!((($("dlFrom") || {}).value || "").trim() || (($("dlTo") || {}).value || "").trim());
+    if (hint) hint.textContent = ranged536 ? T("A trimmed MP3 is made at 128k, whatever is picked here.") : T("128k smaller file - 320k best sound");
     $("dlMp3QRow536").setAttribute("aria-label", T("MP3 quality"));
     // Keep the same controls through a click or translation, so focus stays put.
     if (!c.children.length) ["128", "192", "320"].forEach(function (q) {
