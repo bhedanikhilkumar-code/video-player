@@ -1,3 +1,37 @@
+// Round 12454 (w16): a control that carries aria-expanded promises two things - there is a thing, and it is open or
+// closed. On its own it says only that something changed, so a screen-reader user is told "expanded" and has nothing to go
+// to. Each pair below is a button and the panel its own handler already toggles; the panel takes a region role named by
+// its button, so the thing that appeared has a name in whatever language the app is in. Panels built on demand are paired
+// when their button first reports a change.
+(function () {
+  var PAIRS = {
+    plPasteBtn: "plPastePanel", hxBtn: "hxPanel", calBtn: "calPanel", tidyBtn: "tidyPanel",
+    storChkBtn: "storChkPanel", recapBtn: "recapPanel", wrecapBtn: "wrecapPanel",
+    mrecapBtn: "mrecapPanel", arecapBtn: "arecapPanel", binBtn: "binPanel", selBtn: "selPanel",
+    chapBtn306: "chapPanel306", tnoteAdd306: "tnoteBox306"
+  };
+  function pair(btn) {
+    if (!btn || !btn.id || !PAIRS[btn.id]) return;
+    var panel = document.getElementById(PAIRS[btn.id]);
+    if (!panel) return;
+    if (btn.getAttribute("aria-controls") !== panel.id) btn.setAttribute("aria-controls", panel.id);
+    if (!panel.getAttribute("aria-label") && !panel.getAttribute("aria-labelledby")) {
+      panel.setAttribute("role", "region");
+      panel.setAttribute("aria-labelledby", btn.id);
+    }
+  }
+  function all() {
+    Object.keys(PAIRS).forEach(function (id) { pair(document.getElementById(id)); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", all); else all();
+  window.addEventListener("load", all);
+  try {
+    new MutationObserver(function (list) {
+      list.forEach(function (m) { if (m.target && m.target.nodeType === 1) pair(m.target); });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["aria-expanded"], subtree: true });
+  } catch (e) {}
+  window.__vpName12454 = all;
+})();
 // Round 12435 (w16), widened by 12447: #queueModeMsg is a role="status" line inside the library card. Every sentence
 // the queue says goes through here. With the card open the line keeps it; with the card closed the line is inside a
 // display:none subtree, so a write is silence - the person pressed, nothing happened and nothing was said. The app's own
