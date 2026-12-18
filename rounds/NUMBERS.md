@@ -858,3 +858,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12305 | w6 | 2026-12-18 | Round 12305: saved rows the browser refused to store say what to do about it |
 | 12306 | w19 | 2026-12-18 | Round 12306 (w19): the removal family - seven queue undos restore into the live queue |
 | 12307 | playlists | 2026-12-18 | Round 12307 (playlists lane): a Videos box row meets the app own 44px floor on a finger |
+| 12303 | moments-notes-lyrics | 2026-12-18 | Round 12303: a refused rename keeps the name the store still holds |

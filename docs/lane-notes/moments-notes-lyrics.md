@@ -1826,3 +1826,46 @@ through the same postMessage path a real embed uses - it does not poke the app's
 about the number the app reads. `tests/round11812-...browser.cjs` proves the fixture on the three things a test needs: the app
 reads the fixture's duration (100), a seek to the last second lands at 99, and the moments card accepts this video as saved
 rather than refusing it and opens its name field.
+
+## Round 12303 - a refused rename keeps the name the store still holds
+
+The rename path was asked the question rounds 7427 and 11329 asked of the add and the shift: when the store refuses, does the
+card roll back what it showed?
+
+Measured with `vp-marks.v1` refusing every write: rename a moment from "intro" to "renamed" and the card says the app's refusal
+sentence (`storageWarn`, from `marksSave`), and the row shows "renamed" while the store still holds "intro". Round 7429 gave this
+path the refusal sentence, so it no longer claims a success line, but it left the new name in memory and repainted, so the list
+claimed a rename the device never took and the next load silently took it back.
+
+The fix puts the old name back and returns before the repaint. No second refusal sentence is added: `marksSave` has already said
+it, and a card that says it twice is its own defect. No repaint is needed on the refusal path either, because the row is already
+painted with the name the store holds - a repaint there would be a line no guard could catch.
+
+Red first: on the bundle without this round the guard fails at "the row shows the name that is still stored", reading
+"renamed" over a store holding "intro".
+
+### What the guard catches
+
+Three mutations, three distinct wrong behaviours, all three red:
+
+| mutation | wrong behaviour it produces | caught by |
+| --- | --- | --- |
+| drop `m.name = oldName12303` | the refused name stays in memory, so the card ignores another tab's saves (the pending "edit" blocks the storage listener) and the next repaint shows a name the device never took | "another tab's moment reaches this card after a refused rename" |
+| drop the early `return` | the rollback happens, then the card says "Moment renamed" over a write it just refused - the success note queues behind the refusal note, so it lands seconds later | "no note claims the moment was renamed" |
+| roll back to the new name (the base behaviour) | the row shows a name the store refused, from the first paint | "the row shows the name that is still stored" |
+
+The first mutation is the reason this guard waits seven seconds and reads another tab's save: with the rollback dropped, the row
+still reads "intro" at the moment of the refusal, because nothing repaints it. The lie is in memory, and it shows later. A guard
+that only read the row would call that mutation green.
+
+Three assertions are premises rather than behaviour: the store-holds-"intro" line proves the write was really refused, the
+prompt-answered line proves the flow ran, and the "Could not save" line is said by `marksSave` through `storageWarn`, which this
+round does not touch - it guards 7429, not this round, and it is here so a later fix cannot swallow the sentence.
+
+### Fixture gap, for other lanes
+
+`tests/fake-saved-video.cjs` drives seeks but not the app's clock. Its interval reports `playerState: 1` with `currentTime`
+frozen at the last `seekTo`, so the app's own clock never advances and the app never sees the video reach its end. A moment saved
+through it lands at 0:00, whatever the seek slider says, and adding a moment through it does not even reach the name prompt. It is
+the right instrument for a known duration and a seek, and the wrong one for anything that needs the clock to move or an ended
+state. Its header now says so, in the file itself.
