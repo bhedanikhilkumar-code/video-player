@@ -181,15 +181,31 @@ self.addEventListener("fetch", function(e) {
   // cache has not seen is fetched once and saved, because the worker only reinstalls when sw.js
   // itself changes and a new build must save its own scripts as it loads.
   if ((APP_SCRIPT.test(url.pathname) || LANG_PACK.test(url.pathname)) && req.cache !== "reload") {
-    e.respondWith(caches.open(CACHE).catch(function() { return null; }).then(function(cache) {
-      if (!cache) return fetch(req);
-      return cache.match(url.pathname).then(async function(hit) {
-        if (hit) return hit;
-        var res = await fetch(req);
-        if (res && res.ok) { try { await cache.put(url.pathname, res.clone()); } catch (ignore) {} }
-        return res;
+    // Round 11795 (worker 4), from main: this branch served the saved copy first, on the promise that a content-hashed name
+    // always holds the same bytes. That promise stops being true the moment the bundle's name is stable - and a guard written
+    // against a promise that has quietly become false keeps telling the truth about a world the app no longer lives in. So the
+    // scripts get the shape the navigation already has: network first, and a stall past four seconds falls back to the saved
+    // copy while the network request keeps going and refreshes it for next time.
+    var savedScript = function() {
+      return caches.open(CACHE).then(function(c) { return c.match(url.pathname); }).catch(function() { return undefined; });
+    };
+    var netScript = fetch(req).then(function(res) {
+      if (res && res.ok) {
+        var copy = res.clone();
+        e.waitUntil(caches.open(CACHE).then(function(c) { return c.put(url.pathname, copy); }).catch(function() {}));
+      }
+      return res;
+    });
+    e.waitUntil(netScript.catch(function() {}));
+    e.respondWith(new Promise(function(resolve) {
+      var settled = false, timer = null;
+      function done(r) { if (settled) return; settled = true; clearTimeout(timer); resolve(r); }
+      timer = setTimeout(function() { savedScript().then(function(r) { if (r) done(r); }); }, 4000);
+      netScript.then(done, function() {
+        if (settled) return;
+        savedScript().then(function(r) { if (r) return done(r); done(Response.error()); });
       });
-    }).catch(function() { return fetch(req); }));
+    }));
     return;
   }
   // Downloads and external videos are never cached by this worker.
