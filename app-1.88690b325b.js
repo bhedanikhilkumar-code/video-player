@@ -3289,14 +3289,16 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     if (window.vpReducedMotion()) return;
     el.classList.remove("vp-pop"); void el.offsetWidth; el.classList.add("vp-pop");
   }
-  function toggleFav(id) {
+  function toggleFav(id, paint11372) {
+    /* Round 11372 (w15): a caller that knows which lists a favourite change touches can say so; every other caller gets
+       the full repaint it has always had, because the parameter defaults to it. */
     var i = findIn(lib.favs, id);
     var snapFav8267 = lib.favs.slice();
     if (i >= 0) lib.favs.splice(i, 1); else lib.favs.unshift({ id: id, title: titleFor(id) });
-    var okFav8267 = saveLib(); renderLib();
+    var okFav8267 = saveLib(); (paint11372 || renderLib)();
     // Round 8267: a refused write puts the list back, so the chip and the note agree with the device - otherwise both
     // said the favourite was kept and the next open showed neither.
-    if (okFav8267 === false) { lib.favs.length = 0; snapFav8267.forEach(function (x) { lib.favs.push(x); }); renderLib(); }
+    if (okFav8267 === false) { lib.favs.length = 0; snapFav8267.forEach(function (x) { lib.favs.push(x); }); (paint11372 || renderLib)(); }
     if (okFav8267 !== false) { if (i < 0) fetchTitle(id); vpPop(favBtn); if (i < 0 && typeof window.__vpSavePop === "function") window.__vpSavePop("fav", id); }
     // Round 10045 (w16): the favourite confirmation waited behind whatever note the app had raised on its own - a badge unlock, an offer - and measured ten seconds between the key press and the answer, which reads as a dead key. It is an answer to something the person just did, so it raises round 9062's flag and takes the line while a passive note is up; that path sets the showing note aside and puts it back afterwards, so nothing is dropped.
     if (okFav8267 !== false) { var wasAnswer10045 = window.__vpPickAnswer9062; window.__vpPickAnswer9062 = true; try { toast((i >= 0 ? T("Removed from favourites") : T("Added to favourites")) + ": " + (titleFor(id) || T("video"))); } finally { window.__vpPickAnswer9062 = wasAnswer10045; } }
@@ -3646,7 +3648,7 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     }
   }
   function paintHist11358(markUpTo) {
-    fillList(histList, histView(), histEmptyMsg5607(), T("☆ Save"), function (item) { if (findIn(lib.favs, item.id) < 0) toggleFav(item.id); }, null, [{ label: function (item) { return item.keep320 === true ? "\u{1F4CC}" : "\u{1F4CD}"; }, aria: function (item) { return item.keep320 === true ? T("Kept in history - tap to stop keeping") : T("Keep this row in history - the tidy-up chips will not remove it"); }, cls: "pin-chip", on: function (item) { return item.keep320 === true; }, fn: function (item) {
+    fillList(histList, histView(), histEmptyMsg5607(), T("☆ Save"), function (item) { if (findIn(lib.favs, item.id) < 0) toggleFav(item.id, paintHistAndFavs11372); }, null, [{ label: function (item) { return item.keep320 === true ? "\u{1F4CC}" : "\u{1F4CD}"; }, aria: function (item) { return item.keep320 === true ? T("Kept in history - tap to stop keeping") : T("Keep this row in history - the tidy-up chips will not remove it"); }, cls: "pin-chip", on: function (item) { return item.keep320 === true; }, fn: function (item) {
       var hi320 = findIn(lib.hist, item.id); if (hi320 < 0) return;
       if (lib.hist[hi320].keep320 === true) delete lib.hist[hi320].keep320; else lib.hist[hi320].keep320 = true;
       var okLib7432_9 = saveLib(); renderLib();
@@ -4400,6 +4402,11 @@ var repl124141 = vpAddedSincePEND(snapA475);
     });
     paintFavs10014();
     paintHist11358(markUpToAction473);
+    /* Round 11372 (w15): saving a history row as a favourite changes the favourites list and that row's own star, and it
+       repainted every list - 203 insertions into Recently watched, 32 into Watch later, 51 into the queue, to change two.
+       The repaint leaves its mark-up builder here so the action can paint those two lists and nothing else. */
+    markUpHist11372 = markUpToAction473;
+    paintHistAndFavs11372 = function () { paintFavs10014(); paintHist11358(markUpHist11372); };
     updateFavBtn(); updateLaterBtn();
     updateQueueTime();
     if (typeof updateLaterTime === "function") updateLaterTime();
@@ -4485,6 +4492,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
   Object.assign(TR_MSG, {
     "Remove from favourites": ["पसंदीदा से हटाएं", "મનપસંદમાંથી કાઢો"]
   });
+  var markUpHist11372 = null, paintHistAndFavs11372 = null;
   function favRowAction() {
     /* Round 12466 (w15): the three chips on every row each asked whether the video is a favourite, and each answer was a
        scan of the whole favourites list - 150 rows times three chips times 10,000 favourites, 4.5 million row reads for one
