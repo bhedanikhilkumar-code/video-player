@@ -940,3 +940,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11943 | w2 | 2026-12-18 | Round 11943: the too-large sentence offers a way out that does not work |
 | 10746 | w12 | 2026-12-18 | Round 10746 (w12): the daily limit stops a background tab |
 | 11756 | 13 | 2026-12-18 | Round 11756 (lane 13): full screen when a video starts shows the local file and arms again |
+| 12455 | w3-storage | 2026-12-18 | Round 12455: a day chip acts on the whole day it names |
