@@ -1085,3 +1085,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12610 | w14 | 2026-12-19 | Round 12610: the shelf refuses files it has room for |
 | 12607 | w21 | 2026-12-19 | Round 12607 (w21): a stack ignores an untracked node_modules, and the paths git ignores |
 | 12608 | w21 | 2026-12-19 | Round 12608 (w21): the stack clean-tree rule is written where a lane reads it |
+| 12611 | w16 | 2026-12-19 | Round 12611 (w16): one bundle in the tree, and the page names it |
