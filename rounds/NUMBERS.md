@@ -842,3 +842,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11804 | round11804-the-seek-tip-names-the-time-you-will-land-on | 2026-12-18 | The seek bubble names the time the click lands on |
 | 12101 | w5 | 2026-12-18 | Round 12101 (w5, toast ordering): the note guard waits for the note |
 | 12102 | w14 | 2026-12-18 | Round 12102 (w14): the prepared-picture store gets the sample the backup guard asks for |
+| 11934 | w2 | 2026-12-18 | Round 11934: a task the free server no longer has is named, not blamed on the connection |
+| 11935 | w2 | 2026-12-18 | Round 11935 (w2): the ledger row 11934's landing did not write |
