@@ -10159,15 +10159,21 @@ var repl124144 = vpAddedSincePEND(snap415);
       // three times. The number follows the word now: each video whose play count grew since the timer
       // was set counts once, from the snapshot taken then. Local files keep their own counter, which
       // already counts one per source (8801).
-      var sVids279 = 0;
+      // Round 10743 (w12): the count was a delta of plays, so the video that was already playing when the timer was
+      // set never counted - a minute of watching said "0 videos". The video playing at the moment the timer was set
+      // counts once now, and the plays delta cannot count it a second time: one video replayed during the session is
+      // one video, not two. The minutes from round 10742 are untouched here.
+      var sVids279 = 0, curCounted279 = false;
+      var cur279 = window.__vpSleepSess279.cur || "";
       if (typeof stats === "object" && stats && stats.videos) {
         var snap279 = window.__vpSleepSess279.vids || {};
         Object.keys(stats.videos).forEach(function (id) {
           var now279 = (stats.videos[id] && stats.videos[id].plays) || 0;
-          if (now279 > (snap279[id] || 0)) sVids279++;
+          if (now279 > (snap279[id] || 0)) { sVids279++; if (id === cur279) curCounted279 = true; }
         });
       }
-      sVids279 += Math.max(0, (window.__vpLocalPlays8801 || 0) - (window.__vpSleepSess279.local || 0));
+      if (cur279 && !curCounted279) sVids279++;
+      sVids279 += Math.max(window.__vpSleepSess279.localCur ? 1 : 0, Math.max(0, (window.__vpLocalPlays8801 || 0) - (window.__vpSleepSess279.local || 0)));
       sessMsg279 = " " + T(sVids279 === 1 ? "This session: {m} min, 1 video" : "This session: {m} min, {n} videos").replace("{m}", sMin279).replace("{n}", sVids279);
       window.__vpSleepSess279 = null;
     }
@@ -10201,7 +10207,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     try { if (sleepEnd) localStorage.setItem("vp-sleep-end.v1", String(sleepEnd)); else localStorage.removeItem("vp-sleep-end.v1"); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
     markActive(sleepChips, String(mins)); sleepRender();
     toast(endMs ? T("Sleep timer: until ") + sleepClockTxt : mins ? T("Sleep timer: ") + mins + " " + T("min") : T("Sleep timer off"), 0, { kind: "sleep" });
-    if (sleepEnd) { try { window.__vpSleepSess279 = { at: Date.now(), plays: (typeof stats === "object" && stats && typeof stats.plays === "number") ? stats.plays : 0, local: (window.__vpLocalPlays8801 || 0), vids: (function () { var m = {}; if (typeof stats === "object" && stats && stats.videos) Object.keys(stats.videos).forEach(function (id) { m[id] = (stats.videos[id] && stats.videos[id].plays) || 0; }); return m; })() }; } catch (e) {} } else window.__vpSleepSess279 = null;
+    if (sleepEnd) { try { window.__vpSleepSess279 = { at: Date.now(), plays: (typeof stats === "object" && stats && typeof stats.plays === "number") ? stats.plays : 0, local: (window.__vpLocalPlays8801 || 0), cur: (playing && curId) ? curId : "", localCur: sleepLocalPlaying445() ? 1 : 0, vids: (function () { var m = {}; if (typeof stats === "object" && stats && stats.videos) Object.keys(stats.videos).forEach(function (id) { m[id] = (stats.videos[id] && stats.videos[id].plays) || 0; }); return m; })() }; } catch (e) {} } else window.__vpSleepSess279 = null;
     sleepTick = mins ? setInterval(checkSleep, 1000) : null;
   }
   [[0, "Off"], [10, "10 min"], [15, "15 min"], [30, "30 min"], [45, "45 min"], [60, "60 min"]].forEach(function(o) {
