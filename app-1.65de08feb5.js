@@ -3094,7 +3094,24 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
   // over a restore the device never took - the list showed it and the next open showed it undone, which is exactly
   // what 8851 fixed for the library's own undos. This setter lets that undo read the write's result the same way.
   window.__vpUndoWriteRefused8851 = function (v) { libWriteRefused8851 = !!v; };
-  function findIn(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return i; return -1; }
+  function findIn(list, id) {
+    /* Round 11368 (w15): a counter for the guard, costing one property read when no test has turned it on. */
+    if (window.__vpFindInCount11368) window.__vpFindInCalls11368 = (window.__vpFindInCalls11368 || 0) + 1;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return i; return -1;
+  }
+  /* Round 11368 (w15): history by id, kept across calls and rebuilt only when the history array itself changes shape.
+     The map holds the row objects, not copies of their fields, so a row whose done flag or watched time changes is read
+     live - exactly what findIn read - and only an add, a remove or a reorder can make the map stale, which the length and
+     the two ends catch. It keeps the first row for an id, as findIn did. */
+  var histMap11368 = null;
+  function histRowById11368() {
+    var sig = lib.hist.length + "|" + (lib.hist[0] && lib.hist[0].id) + "|" + (lib.hist[lib.hist.length - 1] && lib.hist[lib.hist.length - 1].id);
+    if (histMap11368 && histMap11368.sig === sig) return histMap11368.map;
+    var map = {};
+    for (var i = 0; i < lib.hist.length; i++) { var h = lib.hist[i]; if (h && h.id && !(h.id in map)) map[h.id] = h; }
+    histMap11368 = { sig: sig, map: map };
+    return map;
+  }
   function titleFor(id) {
     var cnT480 = customName480(id); if (cnT480) return cnT480;
     var h = findIn(lib.hist, id), f = findIn(lib.favs, id), q = findIn(lib.queue, id), w = findIn(lib.later, id);
@@ -4016,11 +4033,11 @@ var repl124141 = vpAddedSincePEND(snapA475);
       // The length now comes from the same two places the rows use - the session's info
       // cache, then the history row's learned length - and the part already watched is
       // taken off (only when the length is known and the video is not marked watched).
-      var hi2 = findIn(lib.hist, x.id);
-      var d = (infoCache[x.id] && infoCache[x.id].dur) || (hi2 >= 0 && lib.hist[hi2].dur) || 0;
+      var hi2 = histRowById11368()[x.id];
+      var d = (infoCache[x.id] && infoCache[x.id].dur) || (hi2 && hi2.dur) || 0;
       if (typeof d === "number" && d > 0) {
         known++;
-        if (hi2 >= 0 && !lib.hist[hi2].done && typeof lib.hist[hi2].t === "number" && lib.hist[hi2].t > 0 && lib.hist[hi2].t < d) secs += d - Math.floor(lib.hist[hi2].t);
+        if (hi2 && !hi2.done && typeof hi2.t === "number" && hi2.t > 0 && hi2.t < d) secs += d - Math.floor(hi2.t);
         else secs += d;
       }
     });
@@ -18076,7 +18093,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
   // Round 202: learned history survives a fresh page; the transient info cache does not.
   function plItemDuration(x) {
     var d = infoCache[x.id] && infoCache[x.id].dur;
-    if (!(typeof d === "number" && isFinite(d) && d > 0)) { var hi = findIn(lib.hist, x.id); d = hi >= 0 ? lib.hist[hi].dur : 0; }
+    if (!(typeof d === "number" && isFinite(d) && d > 0)) { var hiRow = histRowById11368()[x.id]; d = hiRow ? hiRow.dur : 0; }
     return typeof d === "number" && isFinite(d) && d > 0 ? d : 0;
   }
   // Queue a saved playlist immediately after the playing queue item. Existing pending
@@ -31258,7 +31275,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     var left = 0, known = 0;
     lib.later.forEach(function (x) {
       if (laterSnoozed(x)) return;
-      var hi = findIn(lib.hist, x.id), hInfo = hi >= 0 ? lib.hist[hi] : null;
+      var hInfo = histRowById11368()[x.id] || null;
       if (hInfo && hInfo.done) return;
       var d = infoCache[x.id] && infoCache[x.id].dur;
       if ((typeof d !== "number" || d <= 0) && hInfo && typeof hInfo.dur === "number" && hInfo.dur > 0) d = hInfo.dur;
@@ -38531,7 +38548,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   host.parentNode.insertBefore(card,host);
   var SRC=[['fav','Favourites',true],['later','Watch later',true],['pl','Playlists',false],['hist','Unfinished history',false]];
   var sel={fav:true,later:true,pl:false,hist:false},mix=[],order='saved';
-  function doneId(id){var h=findIn(lib.hist,id);return h>=0&&!!lib.hist[h].done;}
+  function doneId(id){var h=histRowById11368()[id];return !!h&&!!h.done;}
   function build(){var m=parseInt($('mxMin').value,10);if(!(m>=1))m=30;m=Math.min(600,m);var budget=m*60,seen={},cands=[],unk=0;
     function add(x){if(!validItem(x)||seen[x.id])return;seen[x.id]=1;if($('mxSkip').checked&&doneId(x.id))return;var d=plItemDuration(x);if(!d){unk++;return;}cands.push({id:x.id,title:x.title||titleFor(x.id)||'',dur:d});}
     if(sel.fav)lib.favs.forEach(add);if(sel.later)lib.later.forEach(add);if(sel.pl)playlists.forEach(function(p){(p.items||[]).forEach(add);});if(sel.hist)lib.hist.forEach(function(x){if(!x.done)add(x);});
@@ -39004,7 +39021,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   card.innerHTML='<summary></summary><p class="hint r239-desc"></p><div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="hint" id="rdL" for="rdAge"></label><select id="rdAge"></select></div><div id="rdRows"></div><div class="row" id="rdAct" style="margin-top:6px"></div><p class="hint" id="rdMsg" role="status"></p>';
   host.parentNode.insertBefore(card,host);
   var days=30;
-  function list(){var cut=Date.now()-days*86400000,out=[];lib.favs.forEach(function(x){if(!validItem(x))return;var hi=findIn(lib.hist,x.id),ts=hi>=0&&lib.hist[hi].ts?lib.hist[hi].ts:0;if(!ts||ts<cut)out.push({id:x.id,title:x.title||titleFor(x.id)||x.id,ts:ts});});
+  function list(){var cut=Date.now()-days*86400000,out=[];lib.favs.forEach(function(x){if(!validItem(x))return;var hiRow11368=histRowById11368()[x.id],ts=hiRow11368&&hiRow11368.ts?hiRow11368.ts:0;if(!ts||ts<cut)out.push({id:x.id,title:x.title||titleFor(x.id)||x.id,ts:ts});});
     out.sort(function(a,b){return a.ts-b.ts;});return out;}
   function paint(){card.querySelector('summary').textContent=T('Rediscover');card.querySelector('.r239-desc').textContent=T('Favourites you have not played for a while, oldest first.');
     $('rdL').textContent=T('Not played for');var s=$('rdAge');s.textContent='';[[14,'2 weeks'],[30,'1 month'],[90,'3 months']].forEach(function(a){var o=document.createElement('option');o.value=a[0];o.textContent=T(a[1]);if(a[0]===days)o.selected=true;s.appendChild(o);});
@@ -39719,12 +39736,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   var card=document.createElement('details');card.id='dailyPickCard';card.className='r239-card';
   card.innerHTML='<summary></summary><p class="hint r239-desc"></p><p id="dpTitle" dir="auto" class="dp-title" style="font-weight:650;margin:8px 0;overflow-wrap:anywhere"></p><div class="row" id="dpAct" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div><p class="hint" id="dpInfo" role="status"></p>';
   host.parentNode.insertBefore(card,host);
-  function cands(){var seen={},un=[],w=[];[lib.favs,lib.later].forEach(function(l){(l||[]).forEach(function(x){if(!x||!/^[\w-]{11}$/.test(x.id)||seen[x.id])return;seen[x.id]=1;var h=findIn(lib.hist,x.id);((h>=0&&lib.hist[h].done)?w:un).push({id:x.id,title:x.title||titleFor(x.id)||x.id});});});return un.concat(w);}
+  function cands(){var seen={},un=[],w=[];[lib.favs,lib.later].forEach(function(l){(l||[]).forEach(function(x){if(!x||!/^[\w-]{11}$/.test(x.id)||seen[x.id])return;seen[x.id]=1;var hRow11368=histRowById11368()[x.id];((hRow11368&&hRow11368.done)?w:un).push({id:x.id,title:x.title||titleFor(x.id)||x.id});});});return un.concat(w);}
   function dayNum(){var d=new Date();return d.getFullYear()*372+d.getMonth()*31+d.getDate();}
   function paint(){card.querySelector('summary').textContent=T('Video of the day');card.querySelector('.r239-desc').textContent=T('One pick a day from your Favourites and Watch later, the same all day. Unwatched videos come first.');
     var c=cands(),A=$('dpAct'),t=$('dpTitle'),I=$('dpInfo');A.textContent='';
     if(!c.length){t.textContent='';I.textContent=T('Save some Favourites or Watch later videos to get a daily pick.');return;}
-    var unP9879=c.filter(function(y){var h=findIn(lib.hist,y.id);return !(h>=0&&lib.hist[h].done);}).length;
+    var unP9879=c.filter(function(y){var h=histRowById11368()[y.id];return !(h&&h.done);}).length;
     /* Round 9879 (w15): this line called cands() - and cands walks every favourite with a findIn over the history -
        once per item of the list it was filtering, so a big favourites list made this card's paint quadratic. Measured
        with 2,000 favourites: 27.5 s to boot, of which about 21 s was this card, and 5,000 favourites never booted at
@@ -41908,7 +41925,9 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     // the rule flagged. The sentence is a key read at paint, so a language switch re-reads it.
     var dustMsg = null;
     function pick() {
-      return lib.favs.filter(function (x) { return x && x.id && findIn(lib.hist, x.id) < 0 && findIn(lib.queue, x.id) < 0; }).slice(0, 5);
+      var hb11368 = histRowById11368(), qIds11368 = {};
+      for (var qi11368 = 0; qi11368 < lib.queue.length; qi11368++) { var qq11368 = lib.queue[qi11368]; if (qq11368 && qq11368.id) qIds11368[qq11368.id] = 1; }
+      return lib.favs.filter(function (x) { return x && x.id && !hb11368[x.id] && !qIds11368[x.id]; }).slice(0, 5);
     }
     function paint() {
       card.querySelector("summary").textContent = T("Dust off favourites");
