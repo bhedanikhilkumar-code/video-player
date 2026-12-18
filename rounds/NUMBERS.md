@@ -945,3 +945,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12457 | w19 | 2026-12-18 | Round 12457 (w19): record - the backup round trip and the bin, measured |
 | 10747 | w12 | 2026-12-18 | Round 10747 (w12): the daily-limit card guard was red because the guard had drifted |
 | 12454 | w16 | 2026-12-18 | Round 12454 (w16): a control that says expanded names the thing it expanded |
+| 12459 | w11 | 2026-12-18 | A pin: the Watch later matches Undo is safe only because saveLib merges |
