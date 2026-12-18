@@ -3592,7 +3592,7 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
       // tab removed in between came back - "History restored" restored more than it removed. Measured: this tab
       // removing one row, another tab removing another, the undo leaving all three. The helper the other row undos
       // use (9912) puts back exactly the row this undo took and keeps everything else.
-      lib.hist = vpRowUndo9912(snapH, "hist", item, function () { return lib.hist; }); saveLib(); renderLib(); if (resGoneH) { try { if (resH != null) localStorage.setItem("vp-resume.v1", resH); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }, T("History restored")); } }
+      lib.hist = vpRowUndo9912(snapH, "hist", item, function () { return lib.hist; }); saveLib(); renderLib(); if (resGoneH) { try { if (resH != null) localStorage.setItem("vp-resume.v1", resH); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } } }, T("History restored")); } }
     } }, plRowAction(), queueRowAction(), markUpTo("hist")], "hist");
   }
   function fillList(ul, items, emptyText, actionLabel, onAction, onOpen, extraAction, emptyIcon, emptyActions, showAge) {
@@ -4285,7 +4285,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
             if (c.was === null) lib.hist.splice(hi2, 1); else { lib.hist[hi2].done = false; lib.hist[hi2].t = c.t; }
           });
           saveLib(); renderLib();
-          if (resGone473) { try { if (resH473 != null) localStorage.setItem("vp-resume.v1", resH473); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); }
+          if (resGone473) { try { if (resH473 != null) localStorage.setItem("vp-resume.v1", resH473); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }
           focusRow9009(ul9011, findIn(scope === "later" ? lib.later : lib.hist, item.id));
         }, T("Watch marks undone"));
         focusRow9009(ul9011, idx);
@@ -6070,8 +6070,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
       lib.hist = snap; saveLib();
       try { if (res != null) localStorage.setItem("vp-resume.v1", res); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
       renderLib();
-      if (typeof renderContinue === "function") renderContinue();
-      if (typeof resumeRender === "function") resumeRender();
+      if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); }
     }, T("History restored"));
   });
   Object.assign(TR_MSG, { "Already in the queue - nothing new was added.": ["पहले से कतार में है - कुछ नया नहीं जुड़ा.", "પહેલેથી કતારમાં છે - કંઈ નવું ઉમેરાયું નથી."] });
@@ -8036,20 +8035,52 @@ var repl124144 = vpAddedSincePEND(snap415);
     var rhi460 = findIn(lib.hist, r.id);
     if (rhi460 >= 0 && lib.hist[rhi460].done === true) { try { localStorage.removeItem(RK); } catch (e) {} return; }
     resumeRec = r;
-    var box = $("resumeBox");
     resumeRender();
-    box.hidden = false;
-    $("resumeGo").addEventListener("click", function () { box.hidden = true; linkInput.value = "https://youtu.be/" + r.id; var rqi = findIn(lib.queue, r.id); loadVideo(resumeStart(r.t), null, rqi >= 0 ? rqi : undefined, true); });
-    /* Round NEXT: the card hid itself and then removed the record inside a catch that said nothing, so a refused removal
-   brought the card back on the next open with nothing said - the person had pressed X. The removal is checked first
-   now: a refusal is named and the card stays where the record still is. */
-    $("resumeX").addEventListener("click", function () {
+    $("resumeBox").hidden = false;
+    resumeWire();
+
+  /* Round 12448 (w3): every history undo put the saved position back and left the Continue card hidden until the
+     next open - the person pressed Undo, the record came back, and the card they had been looking at did not. Restoring
+     the data is not restoring the person's state, so the card is put back the same way the load path puts it up. The
+     card's own buttons move into one function that runs once: a card re-shown with a dead X would be worse than a card
+     that stayed hidden. */
+  var resumeWired = false;
+  function resumeWire() {
+    if (resumeWired) return;
+    var box = $("resumeBox"), goBtn = $("resumeGo"), xBtn = $("resumeX");
+    if (!box || !goBtn || !xBtn) return;
+    resumeWired = true;
+    /* Round 12448 (w3): this button closed over the record the page loaded with, so a card shown again after an
+       undo would have landed the person on the video they had just undone the removal of. It reads the record when it is
+       pressed. */
+    goBtn.addEventListener("click", function () {
+      var r = resumeRec; if (!r || !r.id) return;
+      box.hidden = true; linkInput.value = "https://youtu.be/" + r.id;
+      var rqi = findIn(lib.queue, r.id);
+      loadVideo(resumeStart(r.t), null, rqi >= 0 ? rqi : undefined, true);
+    });
+    /* Round 12401: the card hid itself and then removed the record inside a catch that said nothing, so a refused
+       removal brought the card back on the next open with nothing said - the person had pressed X. The removal is
+       checked first now: a refusal is named and the card stays where the record still is. */
+    xBtn.addEventListener("click", function () {
       var keptX = false;
       try { localStorage.removeItem(RK); } catch (e) { keptX = true; }
       if (!keptX) { try { keptX = localStorage.getItem(RK) !== null; } catch (e2) { keptX = true; } }
       if (keptX) { window.toastFail9064(T("Could not remove the Continue card - the browser is blocking this device's storage.")); return; }
       box.hidden = true;
     });
+  }
+  function resumeCardSync() {
+    var box = $("resumeBox"); if (!box) return;
+    if (typeof renderContinue === "function") renderContinue();
+    var r = null; try { r = JSON.parse(localStorage.getItem(RK) || "null"); } catch (e) {}
+    if (!r || !r.id || !(r.t >= 10) || curId) return;
+    if (typeof r.dur === "number" && r.dur > 0 && r.t >= r.dur - 1) return;
+    var rhiSync = findIn(lib.hist, r.id);
+    if (rhiSync >= 0 && lib.hist[rhiSync].done === true) return;
+    resumeRec = r; resumeRender(); box.hidden = false; resumeWire();
+  }
+  window.__vpResumeCardSync = resumeCardSync;
   })();
 
   function markActive(container, value) {
@@ -14886,7 +14917,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     var okLib7437_6 = saveLib(); renderLib();
     if (okLib7437_6 !== false) toastUndo(T("Day removed from history.") + (resKeptH ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () {
       lib.hist = snapH; saveLib(); renderLib();
-      if (resGoneH) { try { if (resH != null) localStorage.setItem("vp-resume.v1", resH); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); }
+      if (resGoneH) { try { if (resH != null) localStorage.setItem("vp-resume.v1", resH); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }
     }, T("History restored"));
   }
   // Copy this day (round 218 new 1): the day headings could queue or clear a whole day, but
@@ -41312,8 +41343,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         lib.hist = snap; saveLib();
         if (resGone) { try { if (res != null) localStorage.setItem("vp-resume.v1", res); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } }
         renderLib();
-        if (typeof renderContinue === "function") renderContinue();
-        if (typeof resumeRender === "function") resumeRender();
+        if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); }
       }, T("Today's history restored"));
     });
   })();
