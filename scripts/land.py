@@ -3364,6 +3364,16 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
     # origin/main, so a tree prepared on a base main has since moved past is reported as removing another lane's files - a
     # removal it never authored. The prepared-tree call names the base that tree was built from; the in-lock calls do not need
     # to, because the tree there was just re-applied onto the base the lock holds.
+    # Round NUMBER (worker 4), from main and w13's count of 66: the box carries orphan chrome processes whose parent is 1, and
+    # every lane's timing is read through them. The cleanup runs before the gate, is best-effort, and never fails a landing.
+    try:
+        clean = subprocess.run(['python3', os.path.join(root, 'scripts', 'clean-orphan-chrome.py')],
+                               capture_output=True, text=True, timeout=20)
+        line = (clean.stdout or '').strip().splitlines()
+        if line:
+            print('land: %s' % line[-1])
+    except Exception as e:
+        print('land: the orphan chrome cleanup did not run (%s), and the landing goes on' % type(e).__name__)
     print('land: gating the tree at %s (%s) against %s%s' % (head_short(root), where, base[:8],
                                                              ' as the base it was built from' if ref else ''))
     started = time.time()

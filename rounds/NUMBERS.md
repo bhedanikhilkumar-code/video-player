@@ -1068,3 +1068,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12577 | w4 | 2026-12-19 | Round 12577 (w4): a landing with no patch module says so, instead of blaming every file |
 | 12579 | w4 | 2026-12-19 | Round 12579 (w4): mkpatch declares a file the base does not carry |
 | 12580 | w4 | 2026-12-19 | Round 12580 (w4): a prep refuses a round it cannot do, before the gate discovers it |
+| 12581 | w4 | 2026-12-19 | Round 12581 (w4): the landing kills orphan chrome, and never a chrome with a live parent |
