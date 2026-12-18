@@ -1016,3 +1016,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12523 | w14 | 2026-12-18 | Round 12523 (w14): a broken copy is not downloaded |
 | 12522 | w16 | 2026-12-18 | Round 12522 (w16): a paused link stops the clock, and the app knows it |
 | 11947 | w2 | 2026-12-18 | Round 11947: the guard sweep as a nightly job, in three classes |
+| 12526 | w14 | 2026-12-18 | Round 12526 (w14): a broken copy is not opened |
