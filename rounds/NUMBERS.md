@@ -995,3 +995,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12503 | playlists | 2026-12-18 | Round 12503 (playlists lane): the A-Z chip says A to Z, like the app and its own confirmation |
 | 12504 | w11 | 2026-12-18 | The Remembered videos card lists and forgets the zoom memory |
 | 12505 | moments-notes-lyrics | 2026-12-18 | Round 12505: a forget path for the lyric timing store |
+| 11946 | w2 | 2026-12-18 | Round 11946: a rate-limited queue marches through every remaining row |
