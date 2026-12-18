@@ -2635,6 +2635,18 @@ def landing_files(files, delete):
     return sorted(set(files + delete))
 
 
+def dropped_paths(files, delete, carried):
+    """Paths this landing was given that its commit does not carry. Round 12538 (w15).
+
+    Round 12536's prep printed its own files line, that plan replaced --files, and the test file the round was handed never
+    reached the commit - while the round's test ran from the worktree and passed, so the note landed describing a guard that
+    was not in the tree. A deletion is not an addition and is never "dropped"; everything else in `files` must appear in the
+    commit's own file list, which is the authority.
+    """
+    wanted = [p for p in files if p not in (delete or [])]
+    return [p for p in wanted if p not in carried]
+
+
 def preflight(root, base, patches, touched, markers_path, trust_plan=False, committing=True):
     """Refuse a patch written against a file that has moved, and a tree that lost another lane's work.
 
@@ -4224,6 +4236,17 @@ def main():
                 print('land: round %d of %d committed %s on branch %s' % (step_no, len(args.rounds), shas[-1], args.branch))
         new_sha = shas[-1]
         commit_info = api('GET', '/repos/%s/commits/%s' % (REPO, new_sha), tok=tok)
+        # Round 12538 (w15): a landing must carry every path it was handed, and say so when it does not. Round 12536's prep
+        # printed its own "files" line, that plan replaced the --files list, and the test file the round was given never
+        # reached the commit - while the round's test ran from the worktree and passed. The note landed describing a guard
+        # that was not in the tree, and nothing in this file noticed. The commit's own file list is the authority here.
+        if not args.rounds:
+            carried = set(f.get('filename') for f in (commit_info.get('files') or []))
+            dropped = dropped_paths(files, delete or [], carried)
+            if dropped:
+                stop(2, 'the commit %s does not carry %d path(s) this landing was given: %s. Nothing was merged. A prep that '
+                        'prints its own files line replaces --files, so the prep has to print every path the round writes.'
+                     % (new_sha, len(dropped), ', '.join(dropped)))
         ver = commit_info['commit']['verification']
         base_tree = api('GET', '/repos/%s/commits/%s' % (REPO, args.base), tok=tok)['commit']['tree']['sha']
         if trees_equal(base_tree, commit_info['commit']['tree']['sha']):
