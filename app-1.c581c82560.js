@@ -44954,20 +44954,37 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     paintFn(); for (var c = 0; c < 3; c++) next();
     if (!ids.length) { chk268.running = false; paintFn(); }
   }
+  /* Round 12413 (w3): "Remove these" and "Undo" both announced what they had done without reading the write back.
+     With the device store refusing the write, the card took the videos off its own list and said "Removed 2 videos." a
+     breath after the app's own warning said the change may be lost - and the put-back said "Put back 2 videos." over a
+     store that still had them gone, which is the worse half, because the person had asked for those videos back. Both
+     now read the verdict, put the lists back the way the device still has them, and name the refusal. */
   function chkRemove268() {
     var drop = {}; chk268.bad.forEach(function (b) { if (b.id !== curId) drop[b.id] = 1; });
     var removed = [];
     ["queue", "later", "favs"].forEach(function (k) {
       for (var j = lib[k].length - 1; j >= 0; j--) if (lib[k][j] && drop[lib[k][j].id]) { removed.push({ k: k, at: j, item: lib[k][j] }); lib[k].splice(j, 1); }
     });
+    var badKeptH = chk268.bad;
     chk268.removed = removed.reverse(); chk268.bad = chk268.bad.filter(function (b) { return !drop[b.id]; });
-    saveLib(); renderLib();
+    var okRmH = saveLib(); renderLib();
+    if (okRmH === false) {
+      chk268.removed.forEach(function (e) { if (findIn(lib[e.k], e.item.id) < 0) lib[e.k].splice(Math.min(e.at, lib[e.k].length), 0, e.item); });
+      chk268.removed = []; chk268.bad = badKeptH; renderLib();
+      return -1;
+    }
     return removed.length;
   }
   function chkUndo268() {
     var r = chk268.removed; chk268.removed = [];
     r.forEach(function (e) { if (findIn(lib[e.k], e.item.id) < 0) lib[e.k].splice(Math.min(e.at, lib[e.k].length), 0, e.item); });
-    saveLib(); renderLib(); return r.length;
+    var okUnH = saveLib(); renderLib();
+    if (okUnH === false) {
+      r.forEach(function (e) { var atH = findIn(lib[e.k], e.item.id); if (atH >= 0) lib[e.k].splice(atH, 1); });
+      chk268.removed = r; renderLib();
+      return -1;
+    }
+    return r.length;
   }
   Object.assign(TR_MSG, {
     "Check saved videos": ["सेव किए वीडियो जाँचें", "સાચવેલા વીડિયો તપાસો"],
@@ -44983,6 +45000,8 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     "Remove these": ["इन्हें हटाएँ", "આને હટાવો"],
     "Removed {n} videos.": ["{n} वीडियो हटाए.", "{n} વીડિયો હટાવ્યા."],
     "Put back {n} videos.": ["{n} वीडियो वापस रखे.", "{n} વીડિયો પાછા મૂક્યા."],
+    "Could not remove the videos - the browser is blocking this device's storage.": ["वीडियो हटाए नहीं जा सके - ब्राउज़र इस डिवाइस की स्टोरेज को बंद कर रहा है.", "વીડિયો દૂર થઈ શક્યા નહીં - બ્રાઉઝર આ ડિવાઇસની સ્ટોરેજ બ્લોક કરી રહ્યું છે."],
+    "Could not put the videos back - the browser is blocking this device's storage.": ["वीडियो वापस नहीं रखे जा सके - ब्राउज़र इस डिवाइस की स्टोरेज को बंद कर रहा है.", "વીડિયો પાછા મૂકી શકાયા નહીં - બ્રાઉઝર આ ડિવાઇસની સ્ટોરેજ બ્લોક કરી રહ્યું છે."],
     "{n} could not be checked (offline or busy).": ["{n} जाँचे नहीं जा सके (ऑफलाइन या व्यस्त).", "{n} તપાસી શકાયા નહીં (ઑફલાઇન અથવા વ્યસ્ત)."]
   });
   (function () {
@@ -45015,8 +45034,16 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       un.hidden = !chk268.removed.length;
     }
     go.addEventListener("click", function () { chk268.ran = true; chkRun268(paint); chk268.ran = true; });
-    rm.addEventListener("click", function () { var n = chkRemove268(); toast(T("Removed {n} videos.").replace("{n}", n)); paint(); });
-    un.addEventListener("click", function () { var n = chkUndo268(); toast(T("Put back {n} videos.").replace("{n}", n)); paint(); });
+    rm.addEventListener("click", function () {
+      var n = chkRemove268();
+      if (n < 0) { window.toastFail9064(T("Could not remove the videos - the browser is blocking this device's storage.")); paint(); return; }
+      toast(T("Removed {n} videos.").replace("{n}", n)); paint();
+    });
+    un.addEventListener("click", function () {
+      var n = chkUndo268();
+      if (n < 0) { window.toastFail9064(T("Could not put the videos back - the browser is blocking this device's storage.")); paint(); return; }
+      toast(T("Put back {n} videos.").replace("{n}", n)); paint();
+    });
     (window.__relang = window.__relang || []).push(paint); paint();
   })();
   WNEW.unshift(["Check saved videos","#chkCard268"]);WNEW.length=Math.min(10,WNEW.length);wnewRender();
