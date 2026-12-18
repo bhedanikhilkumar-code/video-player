@@ -4244,6 +4244,21 @@ var repl124141 = vpAddedSincePEND(snapA475);
         }
         if (!changed.length) { toast(T("Everything above is already watched")); return; }
         if (made) histCapNow();
+        /* Round 12444 (w3): this chip sets a run of rows watched and zeroes their saved seconds, but it left the
+           saved position alone when it pointed at one of them - the note said "Marked 2 videos as watched up to this row"
+           while the Continue card still offered the same video at the second the mark had just zeroed. The record goes
+           with the rows now, the undo puts it back with them, and a refusal is named. */
+        var resH473 = null, resGone473 = false, resKept473 = false;
+        try { resH473 = localStorage.getItem("vp-resume.v1"); } catch (e) {}
+        try {
+          var rk473 = JSON.parse(resH473 || "null");
+          if (rk473 && rk473.id && changed.some(function (c) { return c.id === rk473.id; })) {
+            try { localStorage.removeItem("vp-resume.v1"); } catch (e) { resKept473 = true; }
+            if (!resKept473) { try { resKept473 = localStorage.getItem("vp-resume.v1") !== null; } catch (e2) { resKept473 = true; } }
+            resGone473 = !resKept473;
+            if (resGone473) { var rb473 = $("resumeBox"); if (rb473) rb473.hidden = true; }
+          }
+        } catch (e) {}
         var okLib7434_7 = saveLib(); renderLib();
         // Round 9011: this chip hides the row it sits on (and the ones above it) when Only unwatched is
         // on, so the focused button vanished and focus fell to the page body - the next Tab started at the
@@ -4253,12 +4268,13 @@ var repl124141 = vpAddedSincePEND(snapA475);
         // Round 9800 (w2): marking one row watched said "Marked 1 videos as watched up to this row." The plural sweep
         // cannot see this shape - the count is a placeholder, not a concatenation - so the singular is picked here. The
         // toast stays on the guard's own line, because round 7433's ratchet reads an inline guard there.
-        if (okLib7434_7 !== false) toastUndo(T(changed.length === 1 ? "Marked 1 video as watched up to this row" : "Marked {n} videos as watched up to this row").replace("{n}", changed.length), function () {
+        if (okLib7434_7 !== false) toastUndo(T(changed.length === 1 ? "Marked 1 video as watched up to this row" : "Marked {n} videos as watched up to this row").replace("{n}", changed.length) + (resKept473 ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () {
           changed.forEach(function (c) {
             var hi2 = findIn(lib.hist, c.id); if (hi2 < 0) return;
             if (c.was === null) lib.hist.splice(hi2, 1); else { lib.hist[hi2].done = false; lib.hist[hi2].t = c.t; }
           });
           saveLib(); renderLib();
+          if (resGone473) { try { if (resH473 != null) localStorage.setItem("vp-resume.v1", resH473); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); }
           focusRow9009(ul9011, findIn(scope === "later" ? lib.later : lib.hist, item.id));
         }, T("Watch marks undone"));
         focusRow9009(ul9011, idx);
