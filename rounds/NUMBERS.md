@@ -809,3 +809,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11760 | w2 | 2026-12-18 | Round 11760: the 2000-line cap no longer hides a skipped subtitle line |
 | 11790 | w2 | 2026-12-18 | Round 11790: the download queue's full refusal is translated |
 | 11361 | w2 | 2026-12-18 | Round 11361: the library search card uses one word for a match in each language |
+| 11298 | w2 | 2026-12-18 | Round 11298: the translation lookup counter is opt in |
