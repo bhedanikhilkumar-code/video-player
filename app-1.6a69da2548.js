@@ -48369,7 +48369,12 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
   (function () {
     var card = $("vmemCard280"), ul = $("vmemList280"), empty = $("vmemEmpty280"), clearB = $("vmemClear280");
     if (!card || !ul) return;
-    var KEYS = ["vp-vmem.v1", "vp-abmem.v1", "vp-rotmem.v1", "vp-picmem.v1"];
+    // Round 12504 (w11): the card says "Every video the app remembers something for - its speed, volume, rotation, picture
+    // look, A-B loop, intro or outro skips - in one list. Play one again, or forget it here." The per-video zoom memory
+    // (round 357, vp-zoommem.v1 and its order key) is a per-video memory like the four above, and it was in neither list:
+    // a video remembered only for its zoom never appeared here, and "Forget everything" left it behind - the one control a
+    // person reaches for when they want the app to stop remembering. It is listed and forgotten with the rest now.
+    var KEYS = ["vp-vmem.v1", "vp-abmem.v1", "vp-rotmem.v1", "vp-picmem.v1", "vp-zoommem.v1"];
     function read(k) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return (v && typeof v === "object" && !Array.isArray(v)) ? v : {}; } catch (e) { return {}; } }
     function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
     Object.assign(TR_MSG, {
@@ -48402,6 +48407,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       if (read("vp-abmem.v1")[id]) bits.push(T("A-B loop"));
       if (read("vp-rotmem.v1")[id] != null) bits.push(T("rotation"));
       if (read("vp-picmem.v1")[id]) bits.push(T("picture look"));
+      if (read("vp-zoommem.v1")[id] != null) bits.push(T("Zoom memory"));
       return bits;
     }
     function allIds() {

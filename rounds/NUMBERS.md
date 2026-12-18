@@ -993,3 +993,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12501 | moments-notes-lyrics | 2026-12-18 | Round 12501: the per-video tag removal reads its own write |
 | 12502 | w19 | 2026-12-18 | Round 12502 (w19): a single-list restore reads its verdicts |
 | 12503 | playlists | 2026-12-18 | Round 12503 (playlists lane): the A-Z chip says A to Z, like the app and its own confirmation |
+| 12504 | w11 | 2026-12-18 | The Remembered videos card lists and forgets the zoom memory |
