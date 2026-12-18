@@ -5646,3 +5646,47 @@
 })();
 
 window.__vpBundlesOk9022=window.__vpBundlesOk9022||{};window.__vpBundlesOk9022["app-3"]=true;
+
+  // Round 9993: a reload with a device file open dropped it and said nothing - the player came back empty and the
+  // person was left to guess why their place was gone. Nothing can be restored here (a picked file is a blob URL that
+  // does not survive a reload), so the sentence is the whole fix: what happened, and the one route that works, pick the
+  // same file again. It is raised only when a reload actually dropped a device file - not on a fresh open, not after a
+  // link took the player, and not when the player came back empty for any other reason.
+  (function () {
+    var K = "vp-local-drop.v1";
+    function boot() {
+    try { Object.assign(TR_MSG, {
+      "This file was picked from your device, so it cannot be reopened after a reload. Pick {f} again to carry on.": ["\u092f\u0939 \u092b\u093c\u093e\u0907\u0932 \u0906\u092a\u0915\u0947 \u0921\u093f\u0935\u093e\u0907\u0938 \u0938\u0947 \u091a\u0941\u0928\u0940 \u0917\u0908 \u0925\u0940, \u0907\u0938\u0932\u093f\u090f \u0930\u0940\u0932\u094b\u0921 \u0915\u0947 \u092c\u093e\u0926 \u0907\u0938\u0947 \u092b\u093f\u0930 \u0928\u0939\u0940\u0902 \u0916\u094b\u0932\u093e \u091c\u093e \u0938\u0915\u0924\u093e. \u0906\u0917\u0947 \u092c\u0922\u093c\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f {f} \u092b\u093f\u0930 \u0938\u0947 \u091a\u0941\u0928\u0947\u0902.", "\u0a86 \u0aab\u0abe\u0a87\u0ab2 \u0aa4\u0aae\u0abe\u0ab0\u0abe \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8\u0aae\u0abe\u0a82\u0aa5\u0ac0 \u0aaa\u0ab8\u0a82\u0aa6 \u0a95\u0ab0\u0ac0 \u0ab9\u0aa4\u0ac0, \u0a8f\u0a9f\u0ab2\u0ac7 \u0ab0\u0ac0\u0ab2\u0acb\u0aa1 \u0aaa\u0a9b\u0ac0 \u0aa4\u0ac7 \u0aab\u0ab0\u0ac0 \u0a96\u0ac2\u0ab2\u0ac0 \u0ab6\u0a95\u0aa4\u0ac0 \u0aa8\u0aa5\u0ac0. \u0a86\u0a97\u0ab3 \u0ab5\u0aa7\u0abe\u0ab0\u0ab5\u0abe {f} \u0aab\u0ab0\u0ac0 \u0aaa\u0ab8\u0a82\u0aa6 \u0a95\u0ab0\u0acb."]
+    }); } catch (e0) {}
+    var vid = document.getElementById("lpVideo"), inp = document.getElementById("lpFile");
+    if (!vid || !inp) return;
+
+    function setLocalDrop(name) { try { sessionStorage.setItem(K, String(name || "").slice(0, 120)); } catch (e) {} }
+    function clearLocalDrop() { try { sessionStorage.removeItem(K); } catch (e) {} }
+    inp.addEventListener("change", function () {
+      var f = inp.files && inp.files[0];
+      if (f) setLocalDrop(f.name);
+    });
+    vid.addEventListener("loadstart", function () {
+      var s = vid.currentSrc || vid.src || "";
+      if (s && !/^blob:/i.test(s)) clearLocalDrop();
+    });
+    var line = document.createElement("p");
+    line.className = "hint"; line.id = "lpLocalGoneNNNN"; line.setAttribute("role", "status"); line.hidden = true;
+    var host = document.getElementById("lpCtl") || vid;
+    if (host && host.parentNode) host.parentNode.insertBefore(line, host.nextSibling);
+    var pending = null;
+    try { pending = sessionStorage.getItem(K); sessionStorage.removeItem(K); } catch (e) {}
+    window.addEventListener("load", function () {
+      setTimeout(function () {
+        if (!pending) return;
+        if (vid.currentSrc || vid.getAttribute("src")) return;
+        var said = typeof window.T === "function" ? window.T("This file was picked from your device, so it cannot be reopened after a reload. Pick {f} again to carry on.") : "This file was picked from your device, so it cannot be reopened after a reload. Pick {f} again to carry on.";
+        line.textContent = said.replace("{f}", pending);
+        line.hidden = false;
+      }, 900);
+    });
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+    else boot();
+  })();
