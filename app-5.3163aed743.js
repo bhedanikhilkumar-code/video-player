@@ -112,6 +112,21 @@
       var noteTop = vh - 18 - kb - noteH;
       if (r.height > 0 && r.top < vh && r.bottom > noteTop) h = Math.round(vh - r.top + 8);
     }
+    // Round 11617 (worker 5, toast ordering): the caption bar is not the only thing standing in the note's strip. On a
+    // 320x568 phone the primary Load video button stood there too, and the boot note's Turn on chip covered the top 39 px
+    // of it - a tap meant for Load video turned on Low-end mode. The note is measured here rather than reusing the caption
+    // bar's numbers, because the bar is usually hidden and then those are never read; the larger lift wins, so one
+    // variable still owns the note's bottom and the note-room ceiling still caps it.
+    (function () {
+      var t = document.getElementById("vpToast");
+      if (!t || !t.classList.contains("show")) return;
+      var noteH = t.offsetHeight;
+      var lb = document.getElementById("loadBtn");
+      if (!lb || !noteH) return;
+      var lbR = lb.getBoundingClientRect();
+      var noteTop = vh - 18 - (window.__vpKbPx7541 || 0) - noteH;
+      if (lbR.height > 0 && lbR.top < vh && lbR.bottom > noteTop) h = Math.max(h, Math.round(vh - lbR.top + 8));
+    })();
     document.documentElement.style.setProperty("--vp-cap-h", (h > 0 ? h : 0) + "px");
     // Round 9275: the lift above the bar had no ceiling, so on a 320x160 phone the note went to the top edge of the
     // screen and off it - measured at top -97 - and an empty intersection with the bar read as a pass while nobody
@@ -121,6 +136,25 @@
     var nH = noteShown9348 ? noteH : 48;
     document.documentElement.style.setProperty("--vp-note-room", Math.max(0, vh - nH - 8) + "px");
   }
+  // Round 11617 (worker 5, toast ordering): subCapVar9226 is called when a note is composed, and the boot offer is shown
+  // after that - measured on a 320x568 phone, the note's box was on screen with --vp-cap-h still 0, so the lift computed
+  // for a hidden note was the only one there was. Re-running the same function when the note's own show class changes
+  // keeps one owner for the variable and gives it the note it actually has to clear.
+  (function () {
+    function hook99999() {
+      var t = document.getElementById("vpToast");
+      if (!t) { setTimeout(hook99999, 300); return; }
+      var was99999 = t.classList.contains("show");
+      new MutationObserver(function () {
+        var now99999 = t.classList.contains("show");
+        if (now99999 === was99999) return;
+        was99999 = now99999;
+        subCapVar9226();
+      }).observe(t, { attributes: true, attributeFilter: ["class"] });
+      subCapVar9226();
+    }
+    hook99999();
+  })();
   window.__vpSubCapVar9226 = subCapVar9226;
   // Round 9292 (w2): picture-in-picture is a surface that cannot contain DOM, so the app's own caption bar can never
   // appear in it. Measured on 34a2f15 with a sidecar .vtt loaded and a cue on screen: lpVideo.textTracks.length was 0

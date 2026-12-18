@@ -3931,3 +3931,34 @@ harness. It proves the tap reaches the chip - `elementFromPoint` at the chip's c
 and it asserts the queue did not change.
 
 The guard is `tests/round@N@-the-queue-card-keeps-its-refusal-beside-the-chip.browser.cjs`.
+
+## Round 11617 (w5, toast ordering): the boot note does not sit on Load video
+
+On a 320x568 phone the app shows a note at boot - "This phone may run smoother in Low-end mode..." with a Turn on chip - and
+that note sat on top of the primary action. Measured on the tip, fresh profile, four runs:
+
+| | 320x568 | 360x640 | 390x844 |
+| --- | --- | --- | --- |
+| the note | 430-550 | 502-622 | 706-826 |
+| Load video | 511-559 | 507-555 | 487-535 |
+| overlap | 39 px | 48 px | none |
+| a tap on the button's centre reaches | the Turn on chip | Load video | Load video |
+
+At 320 the chip covered the button's centre, and a real click there flipped the app into Low-end mode: `vp-prefs.v1` changed.
+A person who meant to load a video changed a setting. At 360 the boxes overlap but the chip is elsewhere, so the tap landed
+right - which is why this needed the shortest phone and why a rectangle check alone would have called 360 broken.
+
+**The fix reuses the app's own answer to this shape.** Round 9273 added `--vp-cap-h`, "the room the bar takes from the bottom
+of the screen", computed in app-5 by `subCapVar9226()` from the subtitle caption bar, with `--vp-note-room` as the ceiling; every
+note bottom rule already adds it. The primary action is measured the same way and the larger lift wins, so the caption-bar
+case is untouched and one variable still owns the note's bottom. The second half is a re-run: `subCapVar9226()` is called when
+a note is composed, and the boot offer is shown after that - measured, the note was on screen with `--vp-cap-h` still `0` - so
+the function now runs again when the note's own show class changes.
+
+With the fix, measured the same way: 320 the note is 365-485 and clear of the button by 26 px, 360 it is 361-481, and 390 it is
+706-826 - unchanged, the control showing the change does not move a note that was already clear. The note's top stays on
+screen (365, not negative), which the guard asserts, because a lift that pushed the note off the top edge would pass a bare
+overlap check and be worse than the defect.
+
+The guard is `tests/round@N@-the-note-does-not-sit-on-load-video.browser.cjs`. It holds all three widths, asserts the note is
+still on screen, and clicks the button's centre at 320 to prove no saved preference changes.
