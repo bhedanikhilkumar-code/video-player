@@ -3500,7 +3500,11 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
       if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
     });
     var act = document.createElement("button"); act.className = "chip lib-act"; act.type = "button";
-    act.textContent = actionLabel; act.setAttribute("aria-label", actionLabel + ": " + (customName480(item.id) || item.title || item.id));
+    /* Round 12484 (w15): a list whose row action depends on the row can now say so. The label was a string for every list,
+       so a history row's Save button went on saying Save after it had saved, and pressing it again was the only way to find
+       out whether the first press worked. */
+    var actLab12484 = typeof actionLabel === "function" ? actionLabel(item) : actionLabel;
+    act.textContent = actLab12484; act.setAttribute("aria-label", actLab12484 + ": " + (customName480(item.id) || item.title || item.id));
     act.addEventListener("click", onAction);
     li.appendChild(open); li.appendChild(act);
     var extraActs = extraAction ? (Array.isArray(extraAction) ? extraAction : [extraAction]) : [];
@@ -3648,7 +3652,7 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     }
   }
   function paintHist11358(markUpTo) {
-    fillList(histList, histView(), histEmptyMsg5607(), T("☆ Save"), function (item) { if (findIn(lib.favs, item.id) < 0) toggleFav(item.id, paintHistAndFavs11372); }, null, [{ label: function (item) { return item.keep320 === true ? "\u{1F4CC}" : "\u{1F4CD}"; }, aria: function (item) { return item.keep320 === true ? T("Kept in history - tap to stop keeping") : T("Keep this row in history - the tidy-up chips will not remove it"); }, cls: "pin-chip", on: function (item) { return item.keep320 === true; }, fn: function (item) {
+    fillList(histList, histView(), histEmptyMsg5607(), function (item) { return findIn(lib.favs, item.id) >= 0 ? T("★ Saved") : T("☆ Save"); }, function (item) { if (findIn(lib.favs, item.id) < 0) toggleFav(item.id, paintHistAndFavs11372); }, null, [{ label: function (item) { return item.keep320 === true ? "\u{1F4CC}" : "\u{1F4CD}"; }, aria: function (item) { return item.keep320 === true ? T("Kept in history - tap to stop keeping") : T("Keep this row in history - the tidy-up chips will not remove it"); }, cls: "pin-chip", on: function (item) { return item.keep320 === true; }, fn: function (item) {
       var hi320 = findIn(lib.hist, item.id); if (hi320 < 0) return;
       if (lib.hist[hi320].keep320 === true) delete lib.hist[hi320].keep320; else lib.hist[hi320].keep320 = true;
       var okLib7432_9 = saveLib(); renderLib();
@@ -34788,7 +34792,8 @@ var repl1241412 = vpAddedSincePEND(snap415);
   // is saved, works on YouTube videos, translated in Hindi and Gujarati, listed in the
   // feature finder and the What's new card.
   Object.assign(TR_MSG, {
-    "Favourites total time": ["पसंदीदा कुल समय", "મનપસંદ કુલ સમય"]
+    "Favourites total time": ["पसंदीदा कुल समय", "મનપસંદ કુલ સમય"],
+    "★ Saved": ["★ सहेजा गया", "★ સાચવેલ"]
   });
   /* Round 11365 (w15): the two total-time lines asked Recently watched where each of their rows was, one row at a time.
      At 10,000 favourites that is 10,000 findIndex scans of a 200-row history - two million comparisons and one closure per
