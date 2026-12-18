@@ -29311,6 +29311,15 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     var applyIt = function () {
       if (lyricsTimer) { clearTimeout(lyricsTimer); lyricsTimer = null; }
       lyrics[id] = text; lyricsSave();
+      /* Round 12450: the auto path never asked the store - measured with vp-lyrics.v1 refusing: "Lyrics found - exact timing
+         included. (LRCLIB: ...)" over an empty box and a null store, so the words were announced as in hand and kept nowhere.
+         The typed box has asked since 9332, and 9324 leaves the stored value in memory after a refused write, so the same
+         question works here: the lyrics this tab just wrote are gone from memory when the device refused them. */
+      if (lyrics[id] !== text) {
+        lyrAutoBusy = false; lyrAutoPaint();
+        lyrStatus(T("Not saved - export a backup before closing."));
+        return;
+      }
       if (times && times.length === lines.length) lyrSync[id] = times; else delete lyrSync[id];
       lyrSyncSave();
       if (curId === id) {
