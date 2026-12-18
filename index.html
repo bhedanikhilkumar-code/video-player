@@ -1424,7 +1424,12 @@ body{overflow-x:clip}
    cut; at 16px the three still share one row, which the round's guard measures. */
 @media (max-width:19em){
   html body .gesture-pad { flex-wrap: wrap; justify-content: center; row-gap: 6px; }
-  html body .gesture-pad .gp-half, html body .gesture-pad .gp-vol { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; }
+  /* Round 12663 (worker 8): the pad reads its side from the x of the tap - app-1, "var side = (e.clientX - r.left) <
+     r.width / 2 ? left : right" - so a label has to sit on the half it names. 10036 gave every label the pad's full
+     width, which put both halves' words in the middle: a person tapping the visible "+10s" was tapping the pad's left
+     half and got -10s. The halves are 50% each again, side by side, and only the middle hint keeps the full width. */
+  html body .gesture-pad .gp-half { flex: 1 1 calc(50% - 5px); min-width: 0; overflow-wrap: anywhere; }
+  html body .gesture-pad .gp-vol { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; order: 3; }
 }
 .gp-flash { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 700; color: var(--teal); background: rgba(58,138,119,.14); opacity: 0; pointer-events: none; transition: opacity .18s; }
 .gp-flash.show { opacity: 1; }
