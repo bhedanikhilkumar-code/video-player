@@ -3962,3 +3962,24 @@ overlap check and be worse than the defect.
 
 The guard is `tests/round@N@-the-note-does-not-sit-on-load-video.browser.cjs`. It holds all three widths, asserts the note is
 still on screen, and clicks the button's centre at 320 to prove no saved preference changes.
+
+## Round 12202 (w5, sorting): an empty queue says it is empty, not "after the current one"
+
+The queue's "Sort by length" chip refuses when there is nothing to sort. On an empty queue it refused with "Need at least 2
+more videos after the current one to sort." - a sentence that names a current video when the queue holds none, and one that
+leaves the reader with nothing to do. Measured on the tip: an empty queue, one tap, that sentence beside the chip.
+
+The branch was `if (lib.queue.length - start < 2)`, with `start = qPos + 1` and `qPos` at -1 on an empty queue, so the
+empty case fell into the "after the current one" refusal. The empty state's own sentence is used for it now - "Queue is
+empty. Add links with Add to queue." - which is already translated, so no language row changed, and it tells the reader what
+to do next. The neighbouring chips already behaved: "Mix the rest" says "Need at least 2 upcoming videos to mix." and "Park
+the rest" says "No upcoming videos to park." The length sort was the one that named a video that was not there.
+
+| state | before | now |
+| --- | --- | --- |
+| empty queue, tap the sort chip | "Need at least 2 more videos after the current one to sort." | "Queue is empty. Add links with Add to queue." |
+| three videos with known lengths | sorts: aaa,bbb,ccc -> bbb,ccc,aaa | unchanged, still sorts |
+
+The guard is `tests/round@N@-an-empty-queue-says-it-is-empty.browser.cjs`. It fails on the tree before this round with the
+sentence above, and it keeps the three-length sort as its control, so a fix that made the chip refuse everything would not
+pass.
