@@ -1444,17 +1444,55 @@ def lock_abandoned(age, holder, holder_branch_present, beat=LOCK_BEAT):
     return bool(holder) and not holder_branch_present and age >= beat
 
 
-def wait_for_lock_free(root, budget, pause=LOCK_POLL_PAUSE):
-    """Wait until the lock ref is gone, over ls-remote only. True when it is free, False when the budget ran out.
+def break_if_abandoned(root, tok):
+    """Break a lock whose holder is provably dead, from inside the wait. True when the lock is gone because of it.
+
+    Round 12467 (worker 4), from main and w13's reproduction: the abandonment rule is never reached on the path that matters.
+    wait_for_lock_free is a pure ls-remote poll, and when its budget runs out the caller stops before acquire_lock - and
+    lock_abandoned lives inside acquire_lock. So a lock whose round is merged, whose branch is gone and which has not beaten for
+    nine minutes was waited out and reported as a busy lane: a wait that can only wait. The rule is sound; nothing was asking it.
+    """
+    try:
+        held = api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok)
+        info = api('GET', '/repos/%s/git/commits/%s' % (REPO, held['object']['sha']), tok=tok)
+    except urllib.error.HTTPError:
+        return False
+    held_at = info['committer']['date']
+    try:
+        age = int((datetime.datetime.now(datetime.timezone.utc)
+                   - datetime.datetime.strptime(held_at, '%Y-%m-%dT%H:%M:%SZ')
+                   .replace(tzinfo=datetime.timezone.utc)).total_seconds())
+    except ValueError:
+        return False
+    holder = info['message'].split(' by ')[-1] if ' by ' in info['message'] else ''
+    holder = holder.split(' unit ')[0].strip()
+    if not lock_abandoned(age, holder, branch_ref_present(root, holder)):
+        return False
+    print('land: the landing lock names %s, which has not beaten for %d s and has no branch on the remote, so it is abandoned '
+          'whatever its age - breaking it from the wait and carrying on' % (holder, age))
+    try:
+        api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
+    except urllib.error.HTTPError:
+        return False
+    return not lock_ref_present(root)
+
+
+def wait_for_lock_free(root, budget, pause=LOCK_POLL_PAUSE, tok=None):
+    """Wait until the lock ref is gone. True when it is free, False when the budget ran out.
 
     A lane that cannot get the lock inside its budget gives up before it does any prep work, so a busy night costs a lane
-    a wait rather than a prep it then throws away.
+    a wait rather than a prep it then throws away. It also asks the abandonment rule on each poll: a lock nobody is holding
+    is not a wait, it is a corpse, and the caller that would have broken it is the one this wait stops from running.
     """
     deadline = time.time() + max(0.0, float(budget))
     while time.time() < deadline:
         if not lock_ref_present(root):
             return True
+        if tok is not None and break_if_abandoned(root, tok):
+            return True
         time.sleep(pause)
+    if tok is not None and break_if_abandoned(root, tok):
+        return True
     return not lock_ref_present(root)
 
 
@@ -3733,7 +3771,7 @@ def main():
         tok = token()
         _wait_from = time.time()
         _budget = max(0.0, CALL_BUDGET - WAIT_RESERVE)
-        if not wait_for_lock_free(root, _budget):
+        if not wait_for_lock_free(root, _budget, tok=tok):
             stop(2, 'another lane held the landing lock for the whole %d s this call could give it, so this round did no prep,'
                     ' committed nothing and pushed nothing. The %d s it kept back is the prep, a %d s round test and the'
                     ' merge: a lane that waits that long and then preps lands outside its wall. Retry when the lock is free.'

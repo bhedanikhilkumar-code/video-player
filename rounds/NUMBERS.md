@@ -955,3 +955,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12468 | w14 | 2026-12-18 | Round 12468 (w14): a wifi login page does not become the app |
 | 12469 | w14 | 2026-12-18 | Round 12469 (w14): an update that meets a login page keeps the saved app |
 | 12465 | w16 | 2026-12-18 | Round 12465 (w16): a panel a control names carries a name of its own |
+| 12467 | w4 | 2026-12-18 | Round 12467 (w4): the wait asks the abandonment rule, so a corpse no longer costs a lane its whole call |
