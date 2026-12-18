@@ -24743,7 +24743,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     aRow301.parentNode.insertBefore(looksRow301, aRow301.nextSibling);
     function looksRemove301(lk) {
       prefs.looks301 = prefs.looks301.filter(function (x) { return x !== lk; });
-      savePrefs(); looksPaint301();
+      var okLookRm12424 = savePrefs(); looksPaint301();
+      // Round 12424 (w17): a refused write rolls the look back, so the name it would print is not gone.
+      if (okLookRm12424 === false) return;
       toast(T("Look removed: {name}").replace("{name}", lk.name));
     }
     function looksPaint301() {
@@ -44544,7 +44546,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
   });
   var picPresets266=document.createElement("section");picPresets266.id="picPresets266";picPresets266.innerHTML='<h4></h4><p class="hint"></p><label for="picName266"></label><input id="picName266" type="text" maxlength="40" autocomplete="off" style="width:100%;box-sizing:border-box;border:1px solid var(--hairline);border-radius:14px;background:var(--chipbg);color:var(--ink);font:inherit;padding:12px;margin:8px 0" dir="auto"><button type="button" class="chip" id="picSave266"></button><p class="hint" id="picPresetMsg266" role="status"></p><div id="picPresetList266"></div>';picture266.appendChild(picPresets266);
   var picPresetNotice266="";
-  function picPresetPaint266(){prefs.picturePresets=cleanPicPresets266(prefs.picturePresets);picPresets266.querySelector("h4").textContent=T("Picture presets");picPresets266.querySelector("p").textContent=T("Save up to 6 named brightness, contrast and colour settings. Saving the same name replaces it. Picture look and zoom are not changed.");picPresets266.querySelector("label").textContent=T("Picture preset name");$("picSave266").textContent=T("Save tuning preset");$("picPresetMsg266").textContent=T(picPresetNotice266);var list=$("picPresetList266");list.textContent="";if(!prefs.picturePresets.length)list.textContent=T("No picture presets saved.");prefs.picturePresets.forEach(function(x){var row=document.createElement("div"),name=document.createElement("strong"),desc=document.createElement("p"),apply=document.createElement("button"),del=document.createElement("button");row.style.cssText="border:1px solid var(--hairline);padding:12px;border-radius:16px;margin-top:12px;overflow-wrap:anywhere";name.textContent=x.name;desc.className="hint";desc.textContent=T("Brightness")+" "+x.picBright+"% · "+T("Contrast")+" "+x.picContrast+"% · "+T("Colour strength")+" "+x.picSat+"%";apply.type=del.type="button";apply.className=del.className="chip";apply.textContent=T("Apply tuning");del.textContent=T("Remove");apply.setAttribute("aria-label",T("Apply tuning")+" "+x.name);del.setAttribute("aria-label",T("Remove")+" "+x.name);apply.onclick=function(){var old={};picDefs266.forEach(function(d){old[d[0]]=prefs[d[0]];prefs[d[0]]=x[d[0]];});savePrefs();picPaint266();toastUndo(T("Picture tuning applied."),function(){Object.assign(prefs,old);savePrefs();picPaint266();},T("Picture tuning restored."));};del.onclick=function(){var old=prefs.picturePresets.slice();prefs.picturePresets=prefs.picturePresets.filter(function(y){return y.name!==x.name;});savePrefs();picPresetPaint266();toastUndo(T("Picture preset removed."),function(){prefs.picturePresets=old;savePrefs();picPresetPaint266();},T("Picture preset restored."));};row.append(name,desc,apply,document.createTextNode(" "),del);list.appendChild(row);});}
+  function picPresetPaint266(){prefs.picturePresets=cleanPicPresets266(prefs.picturePresets);picPresets266.querySelector("h4").textContent=T("Picture presets");picPresets266.querySelector("p").textContent=T("Save up to 6 named brightness, contrast and colour settings. Saving the same name replaces it. Picture look and zoom are not changed.");picPresets266.querySelector("label").textContent=T("Picture preset name");$("picSave266").textContent=T("Save tuning preset");$("picPresetMsg266").textContent=T(picPresetNotice266);var list=$("picPresetList266");list.textContent="";if(!prefs.picturePresets.length)list.textContent=T("No picture presets saved.");prefs.picturePresets.forEach(function(x){var row=document.createElement("div"),name=document.createElement("strong"),desc=document.createElement("p"),apply=document.createElement("button"),del=document.createElement("button");row.style.cssText="border:1px solid var(--hairline);padding:12px;border-radius:16px;margin-top:12px;overflow-wrap:anywhere";name.textContent=x.name;desc.className="hint";desc.textContent=T("Brightness")+" "+x.picBright+"% · "+T("Contrast")+" "+x.picContrast+"% · "+T("Colour strength")+" "+x.picSat+"%";apply.type=del.type="button";apply.className=del.className="chip";apply.textContent=T("Apply tuning");del.textContent=T("Remove");apply.setAttribute("aria-label",T("Apply tuning")+" "+x.name);del.setAttribute("aria-label",T("Remove")+" "+x.name);apply.onclick=function(){var old={};picDefs266.forEach(function(d){old[d[0]]=prefs[d[0]];prefs[d[0]]=x[d[0]];});savePrefs();picPaint266();toastUndo(T("Picture tuning applied."),function(){Object.assign(prefs,old);savePrefs();picPaint266();},T("Picture tuning restored."));};del.onclick=function(){var old=prefs.picturePresets.slice();prefs.picturePresets=prefs.picturePresets.filter(function(y){return y.name!==x.name;});var okPicRm12424=savePrefs();picPresetPaint266();if(okPicRm12424===false){var ppm12424=$("picPresetMsg266");if(ppm12424)ppm12424.textContent=T("Could not save. Device storage may be full.");return;}toastUndo(T("Picture preset removed."),function(){prefs.picturePresets=old;savePrefs();picPresetPaint266();},T("Picture preset restored."));};row.append(name,desc,apply,document.createTextNode(" "),del);list.appendChild(row);});}
   function picPresetSave266(){var name=$("picName266").value.trim();if(!name){picPresetNotice266="Enter a preset name.";picPresetPaint266();return;}var a=cleanPicPresets266(prefs.picturePresets),idx=a.findIndex(function(x){return x.name===name;});if(idx<0&&a.length>=6){picPresetNotice266="Remove a preset before saving another.";picPresetPaint266();return;}var x={name:name};picDefs266.forEach(function(d){x[d[0]]=prefs[d[0]];});if(idx<0)a.push(x);else a[idx]=x;prefs.picturePresets=a;savePrefs();picPresetNotice266="";$("picName266").value="";picPresetPaint266();}
   $("picSave266").onclick=picPresetSave266;$("picName266").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();picPresetSave266();}});(window.__relang=window.__relang||[]).push(picPresetPaint266);picPresetPaint266();
   WNEW.unshift(["Picture presets","#picPresets266"]);WNEW.length=Math.min(10,WNEW.length);wnewRender();
@@ -48267,6 +48269,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       "Slower playback speed": ["गति कम", "ગતિ ઓછી"],
       "Faster playback speed": ["गति ज़्यादा", "ગતિ વધુ"],
       "Library search": ["लाइब्रेरी खोज", "લાઇબ્રેરી શોધ"],
+      "Could not save. Device storage may be full.": ["सेव नहीं हो सका. डिवाइस स्टोरेज भर सकता है.", "સાચવી શકાયું નહીં. ઉપકરણનું સ્ટોરેજ ભરેલું હોઈ શકે છે."],
       "Key removed.": ["\u0915\u0940 \u0939\u091f\u093e \u0926\u0940.", "\u0a95\u0ac0 \u0a95\u0abe\u0aa2\u0ac0 \u0aa8\u0abe\u0a96\u0ac0."],
       "Mute": ["\u092e\u094d\u092f\u0942\u091f", "\u0aae\u0acd\u0aaf\u0ac1\u0a9f"],
       "Full screen": ["\u092b\u0941\u0932 \u0938\u094d\u0915\u094d\u0930\u0940\u0928", "\u0aab\u0ac1\u0ab2 \u0ab8\u0acd\u0a95\u0acd\u0ab0\u0ac0\u0aa8"],
@@ -48327,7 +48330,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
           c.appendChild(ytTag5912);
         }
         c.setAttribute("aria-label", T("Remove") + " " + keyLab405 + " " + T(a[1]));
-        c.addEventListener("click", function () { delete prefs.xkeys280[a[0]]; savePrefs(); paint(); toast(T("Key removed.")); });
+        c.addEventListener("click", function () { delete prefs.xkeys280[a[0]]; var okKeyRm12424 = savePrefs(); paint(); if (okKeyRm12424 === false) return; toast(T("Key removed.")); });
         list.appendChild(c);
       });
       list.hidden = !any;
@@ -52296,7 +52299,9 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     caps.forEach(function (cv) {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.cap = String(cv);
       b.addEventListener("click", function () {
-        prefs.speedCap294 = cv; savePrefs(); paint294();
+        prefs.speedCap294 = cv; var okCap29412424 = savePrefs(); paint294();
+        // Round 12424 (w17): the cap did not reach the device, so it is not applied and neither branch claims it.
+        if (okCap29412424 === false) return;
         if (typeof window.__vpRushPaint264 === "function") window.__vpRushPaint264();
         if (cv > 0) {
           toast(T("Top speed capped at {n}x.").replace("{n}", cv));
@@ -65856,7 +65861,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
     nv480 = raw7376.slice(0, 120);
     if (nv480 === cur480) return;
     if (nv480) prefs.customNames480[id] = nv480; else delete prefs.customNames480[id];
-    savePrefs(); renderLib();
+    var okName48012424 = savePrefs(); renderLib();
     if (typeof curId !== "undefined" && curId === id) {
       var shown480 = customName480(id) || titleFor(id) || (T("Video ") + id);
       var it480 = $("infoTitle"); if (it480) it480.textContent = shown480;
@@ -65864,7 +65869,8 @@ var repl1241414 = vpAddedSincePEND(snap478);
       // Round 9862 (lane 13): the media-session card is the other place the app shows the video's name.
       if (typeof window.__vpMsPaint273 === "function") window.__vpMsPaint273();
     }
-    toast(nv480 ? T("Renamed.") + (raw7376.length > 120 ? " · " + T("the name was cut to 120 characters") : "") : T("Custom name removed."));
+    // Round 12424 (w17): a refused write put the old name back, so neither sentence is true.
+    if (okName48012424 !== false) toast(nv480 ? T("Renamed.") + (raw7376.length > 120 ? " · " + T("the name was cut to 120 characters") : "") : T("Custom name removed."));
   }
   // Round 481 new 1: Dim watched rows. A watched video keeps its green Watched pill, but in
   // a long queue or Watch later list the finished rows still shout as loud as the ones left
