@@ -58745,6 +58745,8 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
   })();
 
   Object.assign(TR_MSG, {
+    "{n} saved videos could not be checked, so this says nothing about them.": ["{n} \u0938\u0947\u0935 \u0915\u093f\u090f \u0935\u0940\u0921\u093f\u092f\u094b \u091c\u093e\u0902\u091a\u0947 \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u0947, \u0907\u0938\u0932\u093f\u090f \u0909\u0928\u0915\u0947 \u092c\u093e\u0930\u0947 \u092e\u0947\u0902 \u0915\u0941\u091b \u0928\u0939\u0940\u0902 \u0915\u0939\u093e \u091c\u093e \u0938\u0915\u0924\u093e.", "{n} \u0ab8\u0abe\u0a9a\u0ab5\u0ac7\u0ab2\u0abe \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0aa4\u0aaa\u0abe\u0ab8\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0abe \u0aa8\u0ab9\u0ac0\u0a82, \u0a8f\u0a9f\u0ab2\u0ac7 \u0a8f\u0aae\u0aa8\u0abe \u0ab5\u0abf\u0ab6\u0ac7 \u0a95\u0a82\u0a88 \u0a95\u0ab9\u0ac0 \u0ab6\u0a95\u0abe\u0aa4\u0ac1\u0a82 \u0aa8\u0aa5\u0ac0."],
+    "Nothing could be checked - this says nothing about your saved videos. Try again when the connection works.": ["\u0915\u0941\u091b \u092d\u0940 \u091c\u093e\u0902\u091a\u093e \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u093e - \u0907\u0938\u0938\u0947 \u0906\u092a\u0915\u0947 \u0938\u0947\u0935 \u0915\u093f\u090f \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u0947 \u092c\u093e\u0930\u0947 \u092e\u0947\u0902 \u0915\u0941\u091b \u0928\u0939\u0940\u0902 \u092a\u0924\u093e \u091a\u0932\u0924\u093e. \u0915\u0928\u0947\u0915\u094d\u0936\u0928 \u091a\u0932\u0928\u0947 \u092a\u0930 \u092b\u093f\u0930 \u0915\u094b\u0936\u093f\u0936 \u0915\u0930\u0947\u0902.", "\u0a95\u0a82\u0a88 \u0aaa\u0aa3 \u0aa4\u0aaa\u0abe\u0ab8\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0a8f\u0aa8\u0abe\u0aa5\u0ac0 \u0aa4\u0aae\u0abe\u0ab0\u0abe \u0ab8\u0abe\u0a9a\u0ab5\u0ac7\u0ab2\u0abe \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0ab5\u0abf\u0ab6\u0ac7 \u0a95\u0a82\u0a88 \u0a96\u0aac\u0ab0 \u0aaa\u0aa1\u0aa4\u0ac0 \u0aa8\u0aa5\u0ac0. \u0a95\u0aa8\u0ac7\u0a95\u0acd\u0ab6\u0aa8 \u0a9a\u0abe\u0ab2\u0ac7 \u0aa4\u0acd\u0aaf\u0abe\u0ab0\u0ac7 \u0aab\u0ab0\u0ac0 \u0aaa\u0acd\u0ab0\u0aaf\u0abe\u0ab8 \u0a95\u0ab0\u0acb."],
     "Queue a playlist's unwatched": ["\u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f \u0915\u0947 \u0905\u0928\u0926\u0947\u0916\u0947 \u0915\u0924\u093e\u0930 \u092e\u0947\u0902 \u0921\u093e\u0932\u0947\u0902", "\u0aaa\u0acd\u0ab2\u0ac7\u0ab2\u0abf\u0ab8\u0acd\u0a9f\u0aa8\u0abe \u0aa8 \u0a9c\u0acb\u0aaf\u0ac7\u0ab2\u0abe \u0a95\u0aa4\u0abe\u0ab0\u0aae\u0abe\u0a82 \u0aa8\u0abe\u0a96\u0acb"],
     "unwatched": ["\u0905\u0928\u0926\u0947\u0916\u0947", "\u0aa8 \u0a9c\u0acb\u0aaf\u0ac7\u0ab2\u0abe"]
   });
@@ -58824,9 +58826,18 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         li.appendChild(tx); li.appendChild(rm); list328.appendChild(li);
       });
       msg328.textContent = (last328.stopped ? T("Stopped.") + " " : "") + T("Check done") + ": " + last328.fine + " " + T("still there") + ", " + last328.dead.length + " " + T("not found") + (last328.unk ? ", " + last328.unk + " " + T("could not be checked") : "") + ".";
+      /* Round 9996: this line was reached whenever nothing was reported missing, and it never asked whether anything had been
+         checked at all. With every lookup failing - a flaky connection, a blocker, a region where the title lookup does not
+         answer - the summary read "0 still there, 0 not found, 2 could not be checked" and the line under it said "Every
+         saved video is still there." The app knew nothing about either video. The sentence is now about what was measured:
+         it says every video is there only when every video answered, and otherwise says how many could not be checked. */
       if (!last328.dead.length && !last328.stopped) {
         var okLi = document.createElement("li"); okLi.className = "lib-empty";
-        okLi.textContent = T("Every saved video is still there."); list328.appendChild(okLi);
+        okLi.textContent = last328.unk
+          ? (last328.unk >= last328.fine + last328.unk
+              ? T("Nothing could be checked - this says nothing about your saved videos. Try again when the connection works.")
+              : T("{n} saved videos could not be checked, so this says nothing about them.").replace("{n}", last328.unk))
+          : T("Every saved video is still there."); list328.appendChild(okLi);
       }
       clear328.hidden = false;
     }
