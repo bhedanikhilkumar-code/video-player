@@ -4268,12 +4268,14 @@ def main():
         # Round 11226: the claim this landing took goes with the landing. It is cleared here, before the lock goes back,
         # because a claim that outlives its round is a number no other lane can ever use and nothing later in this call
         # would have noticed.
-        claim_gone = all([clear_own_claim(tok, n, args.branch) for n in recorded_numbers])
-        # Round 8503: the lock exists to protect the commit and the merge. Once the merge is accepted the tree is no
-        # longer contended by this lane, so the lock goes back before anything waits on the merged head.
-        # Round 11608 (w4), from main and w6: only the lane that took the lock gives it back.
+        # Round 12456 (worker 4), from main and w13: the release comes FIRST, before the claim clearing, before the audit,
+        # before the branch delete. A bundle round needs about 208 s of arithmetic and a shell here allows about 116, so the
+        # merge happens at the wall and everything after it is what gets dropped - which is why every bundle landing ended in
+        # --resume with the lock still held, and why the fleet queued behind its own corpses. The lock is the only thing after
+        # the merge that blocks another lane; a deleted branch pending is a state any lane can recover from, a held lock is not.
         if _held_early:
             release_lock(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
+        claim_gone = all([clear_own_claim(tok, n, args.branch) for n in recorded_numbers])
         # Round 11338 (w4), from main and w12: the fetch that reads the merged tip must not run while the lock is held. It
         # moves the local origin/main past the tree the lock holds, and an in-lock gate then reads this lane's tree as
         # removing another lane's commits. Here the lock is already back and the merged head is what the report wants.
