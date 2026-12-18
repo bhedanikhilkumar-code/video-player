@@ -922,3 +922,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12442 | playlists | 2026-12-18 | Round 12442 (playlists lane): an empty playlist is said one way on the card |
 | 12441 | w19 | 2026-12-18 | Round 12441 (w19): record - the ratchet's last two sites are counted and neither is a defect |
 | 12443 | playlists | 2026-12-18 | Round 12443 (playlists lane): the empty-playlist guard reads the toast that answers, and checks the card line stays quiet |
+| 11942 | w2 | 2026-12-18 | Round 11942: the rest of the guards that read a fixture nothing creates |

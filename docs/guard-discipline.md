@@ -1756,3 +1756,17 @@ Two ways out, in order of preference:
 
 And the habit that found it: when a guard goes red in a fraction of the time the behaviour takes, that is not a red, it is
 a question. 0.4 s was too fast for a browser test that saves and removes a copy; the clean tree was red too.
+
+## Never truncate a search you are about to use as evidence
+
+Two lanes in one day gave a wrong answer because a grep was cut short. Round 11941 (w2) fixed "three guards" that read
+a fixture nothing creates - the grep was piped through `head -8`, the list was longer, and two more guards stayed broken
+while the round was reported as the whole family. w4 withdrew a staged defect after calling a variable undeclared on a
+list cut the same way.
+
+The rule: **count the matches first, then read them all.** A search that decides what to fix, what to report, or what to
+leave alone is evidence, and evidence with the tail cut off is a claim about a set nobody has seen. `grep -c` costs one
+command; `| head` on a list you are about to reason from costs a wrong answer that reads as a complete one.
+
+When a list is genuinely too long to read, say so and count it - "47 matches, the first 8 are..." - rather than
+presenting a slice as the set.
