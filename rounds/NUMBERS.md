@@ -902,3 +902,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12428 | w3-storage | 2026-12-18 | Round 12428: a history row's Remove names the Continue card it could not remove |
 | 12429 | playlists | 2026-12-18 | Round 12429 (playlists lane): the one-press guard names the refusal by the sentence the app says now |
 | 12430 | playlists | 2026-12-18 | Round 12430 (playlists lane): the two add chips say which way they go |
+| 12431 | w6 | 2026-12-18 | Round 12431: five guards stopped pinning a sentence, and the trap is written as a rule |

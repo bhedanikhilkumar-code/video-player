@@ -1711,3 +1711,28 @@ kill it by pid. The bracket matters: a plain `pkill -f "scripts/land.py"` matche
 that runs it, which cost w2 two calls tonight. Then read the log for `MERGED` and grep `origin/main` for the round's marker
 line before deciding whether to retry at all. A round that merged and lost only its cleanup is finished with
 `land.py --resume <pr>`, not landed again.
+
+## 65. A guard that pins a sentence goes red the moment the sentence improves
+
+Round 12422 changed one refusal - "Could not save. Device storage may be full." - to name the cure instead of guessing, in
+sixty-eight places across three bundles. The round was right and every test it shipped was green. Five guards on main went red
+anyway, because each of them asserted that exact English sentence: 11232 on the playlist card, 7425 on the import toast, 9078
+on the finder pins, 9081 on the recent-search clear, 9320 on the paste panel. None of them was wrong about the behaviour it
+guarded; all of them had pinned a copy string, so a better sentence read to them as a broken app - and every lane that ran
+them paid for it, not only the lane that changed the words.
+
+The habit that prevents it is cheap and it belongs before the landing, not after: when a round changes a sentence, grep `tests/`
+for the old words and run the files that name them. A guard that quotes a sentence is a guard that breaks when the sentence
+improves.
+
+The two ways out, in order of preference:
+
+1. **Assert the shape or the behaviour.** A guard for "a refused write is named as a refusal, not claimed as a save" needs
+   `/^Could not save/` and the row that must survive - not the sentence's tail. It then breaks only when the behaviour breaks.
+2. **Pin the words deliberately, and say why.** Some guards really are about the words - a translation row, a sentence a person
+   reads at a specific moment. Those keep the literal, and their comment says why that one is different, so the next lane knows
+   it is a decision and not an accident.
+
+What the five guards do now: each asserts the shape of the refusal (a "Could not save" line, longer than the bare refusal) and
+the state that must survive beside it - the chips kept, the row named, the queue unchanged. The one place the old words still
+appear is a comment explaining what the guard used to pin.
