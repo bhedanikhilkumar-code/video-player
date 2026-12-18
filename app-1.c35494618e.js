@@ -46897,7 +46897,9 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     "Cast: connecting…": ["कास्ट: जुड़ रहा है…", "કાસ્ટ: જોડાઈ રહ્યું છે…"],
     "📺 Stop casting": ["📺 कास्ट बंद करें", "📺 કાસ્ટ બંધ કરો"],
     "Pick a file first, then cast it.": ["पहले एक फ़ाइल चुनें, फिर कास्ट करें.", "પહેલા એક ફાઇલ પસંદ કરો, પછી કાસ્ટ કરો."],
-    "No cast device took the video. Is the TV on the same wifi?": ["कोई कास्ट डिवाइस नहीं मिला. क्या टीवी उसी wifi पर है?", "કોઈ કાસ્ટ ડિવાઇસ ન મળ્યું. ટીવી એ જ wifi પર છે?"]
+    "No cast device took the video. Is the TV on the same wifi?": ["कोई कास्ट डिवाइस नहीं मिला. क्या टीवी उसी wifi पर है?", "કોઈ કાસ્ટ ડિવાઇસ ન મળ્યું. ટીવી એ જ wifi પર છે?"],
+    "Cast closed. Nothing was sent to a TV.": ["कास्ट बंद. टीवी पर कुछ नहीं भेजा गया.", "કાસ્ટ બંધ. ટીવી પર કંઈ ગયું નથી."],
+    "Casting did not start.": ["कास्ट शुरू नहीं हुआ.", "કાસ્ટ શરૂ નહીં થયું."]
   });
   (function () {
     var vid = $("lpVideo"), btn = $("lpCastBtn");
@@ -46913,7 +46915,17 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     (window.__relang = window.__relang || []).push(paint);
     btn.addEventListener("click", function () {
       if (!vid.currentSrc) { window.toastFail9064(T("Pick a file first, then cast it.")); return; }
-      vid.remote.prompt().catch(function () { window.toastFail9064(T("No cast device took the video. Is the TV on the same wifi?")); });
+      // Round 11760 (lane 13): every refusal was answered with the wifi line, including the browser's NotAllowedError
+      // "the prompt was dismissed" - so a person who closed the device picker was told to go and check their router.
+      // Measured in the harness: pressing Cast with a file open rejects with NotAllowedError and the app answered
+      // "No cast device took the video. Is the TV on the same wifi?". The causes are different - nothing on the network
+      // is the wifi line, a picker nobody asked through is not a fault at all - so the answer comes from the error.
+      vid.remote.prompt().catch(function (err9064) {
+        var why9064 = (err9064 && err9064.name) || "";
+        if (why9064 === "NotFoundError") window.toastFail9064(T("No cast device took the video. Is the TV on the same wifi?"));
+        else if (why9064 === "NotAllowedError") window.toastFail9064(T("Cast closed. Nothing was sent to a TV."));
+        else window.toastFail9064(T("Casting did not start."));
+      });
     });
     vid.remote.addEventListener("connecting", function () { state = "ing"; paint(); });
     vid.remote.addEventListener("connect", function () { state = "on"; paint(); toast(T("Cast to TV") + " ✓"); });
