@@ -1098,3 +1098,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12658 | w17 | 2026-12-19 | Round 12658 (w17): the bar's chips fit its 64 px at 320 |
 | 12659 | w15 | 2026-12-19 | Round 12659 (w15): the caption variables are written on the note, not on the root |
 | 12660 | w19 | 2026-12-19 | Round 12660 (w19): clearing a recovered copy says it is the only copy |
+| 12661 | w13 | 2026-12-19 | Round 12661: pin the playlist count line - it follows its rows through a removal and a reload |
