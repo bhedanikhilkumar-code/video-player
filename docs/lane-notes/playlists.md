@@ -1589,6 +1589,30 @@ for the next lane that changes a sentence: grep the guards for the old words, be
 Test: `tests/round11232-one-press-one-answer-on-the-playlist-card.cjs` - red on the base with the three unseen sites named
 in its message, green after the three entries are re-pointed.
 
+## Round 12430 - the two add chips say which way they go
+
+**What was false.** The playlist card carried two chips one word apart whose actions are opposite. The row's `Add to
+queue` puts the playlist's videos into the queue. The More menu's `Add queue` put the queue's videos into the playlist.
+The app uses `Add to queue` everywhere it means the queue - the queue card's chips, its empty line, its aria labels - so
+the short form read as the same action and gave the reverse. Only the chip's own refusal sentence said which way it went:
+`Nothing new to add. The queue is empty, or those videos are already in this playlist, or it is full at 50.` Measured by
+seeding a playlist holding one video and a queue holding another: `Add to queue` left the queue `[queue, playlist]` and
+the playlist untouched, and `Add queue` left the playlist `[playlist, queue]` and the queue untouched.
+
+**What is true now.** The More chip is `Add the queue to this playlist`. It names both ends, it cannot be read as the row
+chip, and the row chip keeps the app's standard `Add to queue` untouched. The Hindi and Gujarati are composed from the
+app's own words: `इस प्लेलिस्ट में` and `આ પ્લેલિસ્ટમાં` are the halves its own sentence uses ("Add at least 2 videos to
+this playlist first."), and `कतार`/`કતાર` and `जोड़ें`/`ઉમેરો` are the words in the label being replaced. No new
+vocabulary.
+
+**Why a label and not a sentence.** A person reading `Add queue` next to `Add to queue` cannot be told the difference by
+anything the chip says after the press - by then the wrong list has already changed. The refusal sentence was the only
+place that explained it, and a refusal is what a person reads after the mistake, not before it.
+
+Test: `tests/round12430-the-two-add-chips-say-which-way-they-go.browser.cjs` - red on the base (no chip is called `Add the
+queue to this playlist`; the menu offers `Add queue`), green on the patch. It presses both chips and reads both stores,
+so it proves the two directions rather than the two words.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
