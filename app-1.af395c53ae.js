@@ -69401,6 +69401,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
       if (want === handlerOn) return;
       handlerOn = want;
       try { navigator.mediaSession.setActionHandler("enterpictureinpicture", want ? onAuto : null); } catch (e1) { supported = false; handlerOn = false; paint(); }
+      paint();
     }
     function onAuto() {
       if (!onNow()) return;
@@ -69429,6 +69430,13 @@ var repl1241414 = vpAddedSincePEND(snap478);
       btn.textContent = on ? T("🖼 Auto PiP: on") : T("🖼 Auto PiP: off");
       btn.title = T("While your file is playing, switching to another tab or app opens it in a small floating window on its own; coming back here closes the window. Works on files you open here, in browsers with automatic Picture-in-Picture (Chrome and Edge on computers).");
       if (hint) { hint.hidden = false; hint.textContent = T("While your file is playing, switching to another tab or app opens it in a small floating window on its own; coming back here closes the window. Works on files you open here, in browsers with automatic Picture-in-Picture (Chrome and Edge on computers)."); }
+      // Round 11754 (lane 13): with an audio file playing, the chip read "Auto PiP: on" and promised that switching
+      // tabs opens a floating window, while arm() correctly refused to arm the action for a file with no picture -
+      // so the chip promised a window that could not open for the file being played. It now says what will happen
+      // for this file, and goes back to the promise when a video with a picture is open.
+      if (window.vpTrAdd) window.vpTrAdd({ "Automatic PiP needs a video with a picture; this file has none, so no window will open for it.": ["\u0911\u091f\u094b PiP \u0915\u0947 \u0932\u093f\u090f \u0924\u0938\u094d\u0935\u0940\u0930 \u0935\u093e\u0932\u093e \u0935\u0940\u0921\u093f\u092f\u094b \u091a\u093e\u0939\u093f\u090f; \u0907\u0938 \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0924\u0938\u094d\u0935\u0940\u0930 \u0928\u0939\u0940\u0902 \u0939\u0948, \u0907\u0938\u0932\u093f\u090f \u0907\u0938\u0915\u0947 \u0932\u093f\u090f \u0915\u094b\u0908 \u0935\u093f\u0902\u0921\u094b \u0928\u0939\u0940\u0902 \u0916\u0941\u0932\u0947\u0917\u0940\u0964", "\u0a93\u0a9f\u0acb PiP \u0aae\u0abe\u0a9f\u0ac7 \u0a9a\u0abf\u0aa4\u0acd\u0ab0 \u0ab5\u0abe\u0ab3\u0acb \u0ab5\u0abf\u0aa1\u0abf\u0aaf\u0acb \u0a9c\u0acb\u0a88\u0a8f; \u0a86 \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0a9a\u0abf\u0aa4\u0acd\u0ab0 \u0aa8\u0aa5\u0ac0, \u0aa4\u0ac7\u0aa5\u0ac0 \u0aa4\u0ac7\u0aa8\u0abe \u0aae\u0abe\u0a9f\u0ac7 \u0a95\u0acb\u0a88 \u0ab5\u0abf\u0aa8\u0acd\u0aa1\u0acb \u0aa8\u0ab9\u0ac0\u0a82 \u0a96\u0ac2\u0ab2\u0ac7."] });
+      var audioOnly11754 = !!(vid.currentSrc || vid.src) && vid.videoWidth === 0;
+      if (audioOnly11754 && supported) { btn.title = T("Automatic PiP needs a video with a picture; this file has none, so no window will open for it."); if (hint) hint.textContent = btn.title; }
       if (!supported) { btn.title = T("Automatic PiP is not available in this browser. Use the regular PiP button if your browser offers it."); if (hint) hint.textContent = btn.title; }
     }
     btn.addEventListener("click", function () {

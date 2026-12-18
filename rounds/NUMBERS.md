@@ -904,3 +904,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12430 | playlists | 2026-12-18 | Round 12430 (playlists lane): the two add chips say which way they go |
 | 12431 | w6 | 2026-12-18 | Round 12431: five guards stopped pinning a sentence, and the trap is written as a rule |
 | 10744 | w12 | 2026-12-18 | Round 10744 (w12): the YouTube half of the session minutes, and the tooling that proves it |
+| 11754 | 13 | 2026-12-18 | Round 11754 (lane 13): the Auto PiP chip does not promise a window for a song |
