@@ -26676,7 +26676,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         var vid = curId, arr = marks[vid] || [], gone = { t: m.t, name: m.name };
         marks[vid] = arr.filter(function (x) { return x.t !== m.t; });
         if (!marks[vid].length) delete marks[vid];
-        marksSave(); renderMarks();
+        var okMomentDel11521 = marksSave(); renderMarks();
+        // Round 11521 (w17): marksSave() answers true or false. A refused delete leaves the moment on the device, so
+        // the sentence must not claim it is gone. This is the shape round 7429 gave the rename chip in the same list.
+        if (okMomentDel11521 === false) { window.toastFail9064(T("Could not save. Device storage may be full.")); return; }
         toastUndo(T("Moment removed"), function () {
           var a2 = marks[vid] = marks[vid] || [];
           if (!a2.some(function (x) { return x.t === gone.t; }) && a2.length < 30) { a2.push(gone); a2.sort(function (x, y) { return x.t - y.t; }); }
@@ -27717,6 +27720,8 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     "🔖 Times to moments": ["🔖 समय को पल बनाएं", "🔖 સમયને ક્ષણ બનાવો"],
     "No new times in this note to save as moments.": ["इस नोट में पल बनाने लायक नया समय नहीं है.", "આ નોંધમાં ક્ષણ બનાવવા જેવો નવો સમય નથી."],
     "Moments added from the note: ": ["नोट से पल जोड़े: ", "નોંધમાંથી ક્ષણો ઉમેરી: "],
+    "Moments could not be saved - browser storage is full or blocked.": ["पल सहेजे नहीं जा सके - ब्राउज़र स्टोरेज भरी या अवरुद्ध है.", "ક્ષણો સાચવી શકાઈ નહીં - બ્રાઉઝર સ્ટોરેજ ભરેલું કે અવરોધિત છે."],
+    "The note could not be saved - browser storage is full or blocked.": ["नोट सहेजा नहीं जा सका - ब्राउज़र स्टोरेज भरी या अवरुद्ध है.", "નોંધ સાચવી શકાઈ નહીં - બ્રાઉઝર સ્ટોરેજ ભરેલું કે અવરોધિત છે."],
     "Note times to moments": ["नोट के समय को पल बनाएं", "નોંધના સમયને ક્ષણ બનાવો"]
   });
   (function () {
@@ -27748,7 +27753,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       if (!add.length) { window.toastFail9064(T("No new times in this note to save as moments.")); return; }
       add.forEach(function (x) { arr.push(x); });
       arr.sort(function (a, c) { return a.t - c.t; });
-      marksSave(); renderMarks();
+      var okNoteMoments11521 = marksSave(); renderMarks();
+      // Round 11521 (w17): the count is a claim about the device. On a refusal nothing was stored, so it says so
+      // instead of counting moments the person will not find after a reload.
+      if (okNoteMoments11521 === false) { window.toastFail9064(T("Could not save. Device storage may be full.")); return; }
       toastUndo(T("Moments added from the note: ") + add.length, function () {
         var a2 = marks[id] || [], ts = {}; add.forEach(function (x) { ts[x.t] = x.name; });
         marks[id] = a2.filter(function (x) { return !(x.t in ts && ts[x.t] === x.name); });
@@ -64387,11 +64395,14 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
             if (add.length) {
               var merged = cur.concat(add).sort(function (a, b) { return a.t - b.t; });
               marks[id] = merged;
-              marksSave();
+              var okPassportMarks11521 = marksSave();
               if (typeof renderMarks === "function") renderMarks();
               if (typeof renderLib === "function") renderLib();
               if (window.__vpMomLibPaint378) window.__vpMomLibPaint378();
-              parts.push(add.length === 1 ? T("1 new moment added.") : T("{n} new moments added.").replace("{n}", add.length)); added += add.length;
+              // Round 11521 (w17): a receipt line is a claim about the device. A refused write says so in the words
+              // this handler already uses for the remembered settings below (round 9347), and does not count as added.
+              if (okPassportMarks11521 === false) parts.push(T("Moments could not be saved - browser storage is full or blocked."));
+              else { parts.push(add.length === 1 ? T("1 new moment added.") : T("{n} new moments added.").replace("{n}", add.length)); added += add.length; }
             }
           }
         }
@@ -64400,9 +64411,11 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
           else {
             var nv = d.note.slice(0, 600);
             notes[id] = nv;
-            notesSave();
+            var okPassportNote11521 = notesSave();
             if (typeof renderNotes === "function") renderNotes();
-            parts.push(T("Note added.")); added++;
+            // Round 11521 (w17): same shape as the moment line above and as the remembered settings below (round 9347).
+            if (okPassportNote11521 === false) parts.push(T("The note could not be saved - browser storage is full or blocked."));
+            else { parts.push(T("Note added.")); added++; }
           }
         }
         if (d.memory && typeof d.memory === "object" && !Array.isArray(d.memory)) {
