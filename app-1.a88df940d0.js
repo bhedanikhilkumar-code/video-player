@@ -20802,7 +20802,13 @@ var repl124149 = vpAddedSincePEND(snap415);
            fire over settings the device refused. */
         if (impSilent11301) add7650(T("Could not store the saved settings from that file - the browser refused the save. Free some space or allow storage for this site, then import again."), true);
         if (qmRefused11296) add7650(T("Could not store the queue modes from that file - the browser refused the save. Free some space or allow storage for this site, then import again."), true);
-        if (!qn && !fn && !pn && !ledger7650.length && !more7650 && libBackupMsg.textContent === baseLine10112) libBackupMsg.textContent = T("Nothing new was added to your lists - this library already held every row in that file.");
+        function carriedLists10111(d) { if (!d || typeof d !== "object") return false; return ["queue", "favs", "later", "playlists"].some(function (k) { return Array.isArray(d[k]) && d[k].length > 0; }); }
+        /* Round 9995: this sentence read an empty ledger as proof that the file matched, so a file that was not a backup at
+           all - a settings JSON, another app's export - was told "this library already held every row in that file" when it
+           carried no rows at all. A person restoring the wrong file was told they already had it and stopped looking.
+           The sentence now needs a file that actually carried list rows; a file with none keeps the line above it,
+           "Nothing new to import - use a backup file made by this app." */
+        if (!qn && !fn && !pn && !ledger7650.length && !more7650 && libBackupMsg.textContent === baseLine10112 && carriedLists10111(d)) libBackupMsg.textContent = T("Nothing new was added to your lists - this library already held every row in that file.");
         // Round 8252: the ledger is the record of what came back, written for the card to read after the reload. A
         // refused write left the card claiming a restore with nothing behind it, so a refusal takes the same line a
         // refused settings write takes and the page does not reload.
