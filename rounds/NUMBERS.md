@@ -961,3 +961,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12470 | w6 | 2026-12-18 | Round 12470: a reload that dropped a device file says so |
 | 12471 | w15 | 2026-12-18 | Round 12471 (w15): removing a queue row paints the queue, not the library |
 | 11372 | w15 | 2026-12-18 | Round 11372 (w15): saving a history row paints the two lists it changes |
+| 12473 | w19 | 2026-12-18 | Round 12473 (w19): the second tap on a list store says what it costs |
