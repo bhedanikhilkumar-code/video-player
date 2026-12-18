@@ -26943,10 +26943,18 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
         var vid = curId, arr = marks[vid] || [], gone = { t: m.t, name: m.name };
         marks[vid] = arr.filter(function (x) { return x.t !== m.t; });
         if (!marks[vid].length) delete marks[vid];
-        var okMomentDel11521 = marksSave(); renderMarks();
+        var okMomentDel11521 = marksSave();
         // Round 11521 (w17): marksSave() answers true or false. A refused delete leaves the moment on the device, so
         // the sentence must not claim it is gone. This is the shape round 7429 gave the rename chip in the same list.
-        if (okMomentDel11521 === false) { window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+        if (okMomentDel11521 === false) {
+          /* Round 12411: 11521 read the answer and named the refusal, but the row was already gone from the repaint above, so a
+             refused delete looked deleted while the device still held the moment. The moment's list goes back and nothing is
+             repainted, because the row is still painted with it. */
+          marks[vid] = arr; if (!arr.length) delete marks[vid];
+          window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+          return;
+        }
+        renderMarks();
         toastUndo(T("Moment removed"), function () {
           var a2 = marks[vid] = marks[vid] || [];
           if (!a2.some(function (x) { return x.t === gone.t; }) && a2.length < 30) { a2.push(gone); a2.sort(function (x, y) { return x.t - y.t; }); }
@@ -26985,7 +26993,18 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       var name = await vpAsk(T("Name this moment"), fmt(t));
       if (name === null) return;
       arr.push({ t: t, name: name.trim().slice(0, 40) });
-      var addOk7427 = marksSave(); renderMarks(); if (addOk7427 !== false) toast(T("Moment saved"));
+      var addOk7427 = marksSave();
+      /* Round 12411: the add drew the row before reading the store, so a refused write left a moment in the list that the
+         device never held - measured with vp-marks.v1 refusing: the row read "0:00 - first" and the store was still null.
+         The clear (9816), the shift (11329) and the rename (12303) already put their change back; this puts the moment back,
+         leaves no empty list behind, and does not repaint a row the device refused. */
+      if (addOk7427 === false) {
+        arr.pop();
+        if (!arr.length && marks[curId] === arr) delete marks[curId];
+        return;
+      }
+      renderMarks();
+      toast(T("Moment saved"));
       if (window.__vpMarkComet) setTimeout(function () { window.__vpMarkComet(t); }, 60);
     });
   })();
