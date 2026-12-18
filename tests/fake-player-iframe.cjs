@@ -1,0 +1,187 @@
+// A fake YouTube player for the harness.
+//
+// What this is for: the app talks to the embedded player by postMessage, and the harness blocks the external
+// request that would create a real one - so every behaviour on that side (the stored speed pushed on ready, the
+// playback quality, the caption size, the volume command) has been unmeasurable. This serves a page from the
+// player's own origin in place of the real embed, records the commands the app sends, and answers the one
+// message the app waits for ("onReady").
+//
+// What this is not: a player. It does not decode, play, or report time. Every assertion built on it is about the
+// app's outgoing message - what the app sent, with what arguments - because that is the app's behaviour and the
+// only thing this lane owns. If a test needs to know how a real player would respond to a command, it is out of
+// scope for this helper and has to be said so in the test.
+//
+// Usage:
+//   const fake = require('./fake-player-iframe.cjs');
+//   await fake.install(p);                     // once, before the app loads a link: routes survive reloads
+//   await fake.clear(p);
+//   const cmds = await fake.commands(p);       // [{ func, args }] in the order the app sent them
+//
+// The origin matters: the app posts with targetOrigin https://www.youtube-nocookie.com and its message listener
+// accepts that origin or https://www.youtube.com, so the fake has to answer on one of those.
+
+const HTML = `<!doctype html>
+<html><head><meta charset="utf-8"><title>fake player</title></head>
+<body style="margin:0;background:#000">
+<script>
+window.__cmds = [];
+window.__ready = false;
+// Round 8563: the app reloads a stalled video by creating a NEW iframe, and a command the app posted while a frame was being
+// replaced is gone without an error - postMessage does not report a target that never heard it. So every document the fake
+// serves stamps its own id and writes down every message that reached it, origin included, into the origin's localStorage:
+// after a reload a test can see which document received what, and can tell "the app never sent it" from "the frame dropped it".
+var DOC = String(Date.now()) + '-' + Math.random().toString(36).slice(2, 6);
+function logRec(extra) {
+  try {
+    var all = JSON.parse(localStorage.getItem('__vpFakeLog') || '[]');
+    all.push(Object.assign({ doc: DOC, at: Date.now() }, extra || {}));
+    localStorage.setItem('__vpFakeLog', JSON.stringify(all));
+  } catch (e) {}
+}
+logRec({ kind: 'loaded', url: String(location.href) });
+function reply(obj) { try { window.parent.postMessage(JSON.stringify(obj), '*'); } catch (e) {} }
+window.addEventListener('message', function (e) {
+  var d = e.data;
+  if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }
+  if (!d || typeof d !== 'object') return;
+  logRec({ kind: 'message', origin: String(e.origin), event: d.event || null, func: d.func || null });
+  if (d.event === 'listening') { ready(); return; }
+  if (d.event === 'command') {
+    var rec = { func: d.func, args: d.args || [] };
+    window.__cmds.push(rec);
+    // Round 10744 (w12): the fake answered the handshake and reported one state, but it never honoured a command, so a
+    // player the app had paused still reported playing and the app's own playing flag could not be driven honestly.
+    // playVideo and pauseVideo now change the state it reports, the way a real player does. This is the shared stub the
+    // stall watch and the player-side tests already use; it is extended here, not replaced.
+    if (d.func === 'playVideo') reply({ event: 'onStateChange', info: 1 });
+    if (d.func === 'pauseVideo') reply({ event: 'onStateChange', info: 2 });
+    // Round 8560: the app reloads a stalled video by creating a NEW iframe, so a command sent just before a reload lives in a
+    // frame that is gone by the time a test looks. The frame's own localStorage survives the reload - same origin - so every
+    // command is mirrored there and a test reads the whole history, not the newest frame's empty list.
+    try {
+      var all = JSON.parse(localStorage.getItem('__vpFakeCmds') || '[]');
+      all.push(rec);
+      localStorage.setItem('__vpFakeCmds', JSON.stringify(all));
+    } catch (e) {}
+    return;
+  }
+});
+function ready() {
+  if (window.__ready) return;
+  window.__ready = true;
+  reply({ event: 'onReady' });
+  // The protocol, not the media: a player reports that it started and what it is playing. The app only sends
+  // some commands (the playback quality among them) once it believes the player is playing, so without these
+  // two events those code paths are unreachable. Nothing here decodes or plays anything.
+  setTimeout(function () { reply({ event: 'onStateChange', info: 1 }); }, 60);
+  setTimeout(function () {
+    reply({ event: 'infoDelivery', info: { currentTime: 0, duration: 60, playerState: 1, videoData: { video_id: 'fake-id', title: 'Fake video', author: 'Fake channel' } } });
+  }, 120);
+}
+// The app may not send "listening" before it is ready to hear back; answer once on load as well.
+setTimeout(ready, 50);
+// Round 8558: the fake reported one infoDelivery and then said nothing, so a player that has stalled and a player that is
+// playing looked the same from the app's side - the reported time never moved either way. It ticks now, a quarter second at a
+// time, and it can be told to stop ticking and start again, which is what a stall is. Without that, any watch on a stalled
+// player could only be read in the source; with it, one can be driven.
+window.__t = 0;
+window.__stalled = false;
+window.__stall = function () { window.__stalled = true; };
+window.__resume = function () { window.__stalled = false; };
+// Round 8559: the app's stall watch is keyed on the player's STATE NUMBER, not on the clock - state 3 is buffering - so a fake
+// that can only freeze its time cannot arm it. This reports the state the app waits for.
+window.__buffer = function (on) {
+  reply({ event: 'onStateChange', info: on ? 3 : 1 });
+  if (on) window.__stalled = true; else window.__stalled = false;
+};
+setInterval(function () {
+  if (!window.__ready || window.__stalled) return;
+  window.__t = Math.round((window.__t + 0.25) * 100) / 100;
+  reply({ event: 'infoDelivery', info: { currentTime: window.__t, duration: 60, playerState: 1 } });
+}, 250);
+</script>
+</body></html>`;
+
+async function install(page) {
+  await page.route('https://www.youtube-nocookie.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: HTML })
+  );
+  await page.route('https://www.youtube.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: HTML })
+  );
+}
+
+// Round 8560: the app reloads a stalled video by creating a new iframe, so after the first stall there are two frames on the
+// player's origin and the live one is the newest. Reading the first would have made the watch look like it sent nothing.
+function playerFrame(page) {
+  const frames = page.frames().filter((f) => /youtube(-nocookie)?\.com/.test(f.url()));
+  return frames.length ? frames[frames.length - 1] : undefined;
+}
+
+// Round 8558: what the fake is reporting, and how to stop it reporting. A stall is the absence of movement, so a test drives it
+// by freezing the clock rather than by asking the app what it thinks.
+async function time(page) {
+  const f = playerFrame(page);
+  return f ? f.evaluate(() => window.__t) : null;
+}
+
+async function stall(page) {
+  const f = playerFrame(page);
+  if (!f) throw new Error('fake-player-iframe: no player frame to stall - the app has not loaded a link');
+  await f.evaluate(() => window.__stall());
+}
+
+// Round 8559: tell the app the player is buffering (state 3) or playing again (state 1), which is what its stall watch reads.
+async function buffering(page, on = true) {
+  const f = playerFrame(page);
+  if (!f) throw new Error('fake-player-iframe: no player frame to buffer - the app has not loaded a link');
+  await f.evaluate((v) => window.__buffer(v), on);
+}
+
+async function resume(page) {
+  const f = playerFrame(page);
+  if (!f) throw new Error('fake-player-iframe: no player frame to resume - the app has not loaded a link');
+  await f.evaluate(() => window.__resume());
+}
+
+// Round 8563: every message that reached any document of the fake, in order, with the document that received it.
+async function log(page) {
+  const f = playerFrame(page);
+  if (!f) return [];
+  try { return JSON.parse(await f.evaluate(() => localStorage.getItem('__vpFakeLog') || '[]')); } catch (e) { return []; }
+}
+
+async function commands(page) {
+  const f = playerFrame(page);
+  if (!f) return [];
+  try {
+    const stored = await f.evaluate(() => localStorage.getItem('__vpFakeCmds'));
+    if (stored) return JSON.parse(stored);
+  } catch (e) {}
+  try {
+    return await f.evaluate(() => window.__cmds || []);
+  } catch (e) {
+    return [];
+  }
+}
+
+async function clear(page) {
+  const f = playerFrame(page);
+  if (!f) return;
+  try {
+    await f.evaluate(() => { window.__cmds = []; });
+  } catch (e) {}
+}
+
+async function waitForCommand(page, func, timeoutMs = 8000) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    const cmds = await commands(page);
+    const hit = cmds.find((c) => c.func === func);
+    if (hit) return hit;
+    await page.waitForTimeout(150);
+  }
+  return null;
+}
+
+module.exports = { HTML, install, commands, log, clear, waitForCommand, playerFrame, time, stall, resume, buffering };
