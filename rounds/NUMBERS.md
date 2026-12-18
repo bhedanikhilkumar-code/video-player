@@ -899,3 +899,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12411 | moments-notes-lyrics | 2026-12-18 | Round 12411: a refused moment write keeps the list on the device |
 | 12426 | w19 | 2026-12-18 | Round 12426 (w19): the vp* identifier check becomes a script the gate can run |
 | 12427 | w4 | 2026-12-18 | Round 12427 (w4): the gate runs the vp* identifier check, so a rename to a name nobody defined is refused before it land |
+| 12428 | w3-storage | 2026-12-18 | Round 12428: a history row's Remove names the Continue card it could not remove |
