@@ -1006,3 +1006,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12515 | w16 | 2026-12-18 | Round 12515 (w16): the fake advances the clock, so a link loaded through it counts as playing |
 | 12510 | w15 | 2026-12-18 | Round 12510 (w15): the duration lookup stops walking the favourites list once per row |
 | 12516 | w19 | 2026-12-18 | Round 12516 (w19): the removals put both stores back |
+| 12513 | w16 | 2026-12-18 | Round 12513 (w16): the up-next countdown says its number once, not once a second |

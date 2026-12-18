@@ -28834,6 +28834,12 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       if (im) { if (peek >= 0 && lib.queue[peek]) thumbSet(im, lib.queue[peek].id, "mqdefault.jpg"); else { im.hidden = true; im.removeAttribute("src"); } }
     };
     label(); bar.hidden = false;
+    // Round 12513 (w16): the countdown line is rewritten every second, and it used to be the live region - so a
+    // screen-reader user heard ten sentences in a ten-second countdown, each one cutting off the one before. The ticking
+    // line is for the eye now; the countdown is said once, in the app's own words for it, so a person knows it started and
+    // how long it is, and anything else on the page can still be heard.
+    var srUp513 = $("upnextSr");
+    if (srUp513) srUp513.textContent = $("upnextT").textContent;
     // Round 413 new 1: say what is coming next. Voice announcements (round 268) read the
     // title when a video STARTS, but with eyes off the screen an unwanted auto-next pick was
     // only discovered once it was already playing - too late to cancel it calmly. When the
