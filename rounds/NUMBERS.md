@@ -850,3 +850,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10737 | w12 | 2026-12-18 | Round 10737 (w12): a background tab is not watching |
 | 11362 | w15 | 2026-12-18 | Round 11362 (w15): a tap that changes one list paints one list |
 | 12203 | w6 | 2026-12-18 | Round 12203: a saved store that could not be read says a backup can bring it back |
+| 12204 | w19 | 2026-12-18 | Round 12204 (w19): the Move to top undo keeps the row another tab queued |

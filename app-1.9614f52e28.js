@@ -15059,7 +15059,10 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     qPos = cur ? lib.queue.indexOf(cur) : -1;
     if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
     qPicked = []; resetShuffle(); var okLib7437_7 = saveLib(); renderLib();
-    if (okLib7437_7 !== false) toastUndo(T("Moved to the top of the queue."), function () { lib.queue = snapQ; qPos = snapP; qAfter = sa; qPicked = snapSel; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
+    if (okLib7437_7 !== false) toastUndo(T("Moved to the top of the queue."), function () {
+      // Round 12204 (worker 19): the Undo wrote the queue snapshot back, so a row another tab queued between the
+      // move and the undo was dropped. A reorder - no row leaves - so round 11228's helper is the right one.
+      vpOrderedUndoQueue11228(snapQ, snapP, sa); qPicked = snapSel; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
   });
   // Move to end (round 162): the Pick many bar already has Move to top; this is its mirror.
   // Pick the videos you are not in the mood for and send them to the very end of the queue,
