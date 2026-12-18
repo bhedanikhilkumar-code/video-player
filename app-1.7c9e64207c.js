@@ -14329,7 +14329,7 @@ var repl124144 = vpAddedSincePEND(snap415);
   var dlimStyle = document.createElement("style");
   dlimStyle.textContent = "#vpLimit{position:fixed;inset:auto;bottom:80px;left:50%;transform:translateX(-50%);margin:0;height:auto;z-index:9997;width:min(430px,calc(100vw - 32px));padding:18px;box-sizing:border-box;border:1px solid var(--hairline);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 16px 50px #0005;text-align:center}#vpLimit h3{margin:0 0 8px}#vpLimit p{margin:0 0 12px}#vpLimit .row{justify-content:center;gap:8px;flex-wrap:wrap}";
   document.head.appendChild(dlimStyle);
-  var dlimChoices = [0, 30, 60, 120, 240], dlimCard = null, dlimExtra = 0, dlimDay = dayKey(new Date()), dlimPausedLocal = false, dlimPausedYT = false;
+  var dlimChoices = [0, 30, 60, 120, 240], dlimCard = null, dlimExtra = 0, dlimDay = dayKey(new Date()), dlimPausedLocal = false, dlimPausedYT = false, dlimPending10746 = false;
   // Round 8829: the card's two answers are about today - "15 more minutes added for today" and "Limit off for the
   // rest of today" - but the grant lived in a variable, so a reload, or a phone that discards the tab while it sits
   // in the background, brought the limit straight back and undid a choice the person had already made. The grant is
@@ -14408,7 +14408,12 @@ var repl124144 = vpAddedSincePEND(snap415);
     });
   }
   setInterval(function () {
-    if (!prefs.dailyLimit || dlimCard || document.hidden) return;
+    // Round 10746 (w12): the check used to return while the tab was in the background, and nothing here pauses
+    // playback on hide (round 7765 only saves the resume point), so a video kept playing in a background tab with
+    // the limit never enforced - a 30-minute limit watched past the hour, and the card waiting for the person to
+    // come back, which is after the watching it was meant to stop. The pause happens now; only the card, which
+    // nobody can read in a hidden tab, waits for the tab to be visible again.
+    if (!prefs.dailyLimit || dlimCard) return;
     var today = dayKey(new Date());
     if (dlimDay !== today) { dlimDay = today; dlimExtra = 0; dlimGrantSave(0); }
     var v = document.getElementById("lpVideo");
@@ -14421,9 +14426,12 @@ var repl124144 = vpAddedSincePEND(snap415);
       dlimPausedYT = !!playing;
       if (window.__vpPauseForBreak) window.__vpPauseForBreak();
       if (v && !v.paused) v.pause();
-      dlimShow();
+      if (document.hidden) dlimPending10746 = true; else dlimShow();
     }
   }, 10000);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && dlimPending10746) { dlimPending10746 = false; dlimShow(); }
+  });
   (window.__relang = window.__relang || []).push(function () { dlimRender(); if (dlimCard) dlimDismiss(); });
   dlimRender();
 
