@@ -65329,11 +65329,25 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       var goneSo456 = true;
       try { localStorage.removeItem(RK); goneSo456 = localStorage.getItem(RK) === null; } catch (e) { goneSo456 = false; }
       if (!goneSo456) { window.toastFail9064(T("Could not start from the beginning - the browser is blocking this device's storage.")); return; }
+      /* Round 12461 (w3): this cleared the saved position and played from 0:00, but the history row for the same
+         video kept its saved second - the list still read "Resume 2:00" and opening it from the row resumed at 2:00, the
+         one thing Start over was asked to prevent. The row's own Start over always cleared both; this clears both now,
+         and the undo puts both back. */
+      var hiSo456 = findIn(lib.hist, r.id), hadSo456 = hiSo456 >= 0 ? lib.hist[hiSo456].t : null;
+      var okSo456 = true;
+      if (hiSo456 >= 0 && lib.hist[hiSo456].t) { lib.hist[hiSo456].t = 0; okSo456 = saveLib(); renderLib(); }
+      if (okSo456 === false) {
+        if (hiSo456 >= 0) lib.hist[hiSo456].t = hadSo456;
+        renderLib();
+        try { localStorage.setItem(RK, JSON.stringify(r)); } catch (e3) {}
+        window.toastFail9064(T("Could not start from the beginning - the browser is blocking this device's storage."));
+        return;
+      }
       box456.hidden = true;
       linkInput.value = "https://youtu.be/" + r.id;
       var qi = findIn(lib.queue, r.id);
       loadVideo(0, null, qi >= 0 ? qi : undefined, true);
-      toastUndo(T("Playing from the beginning"), function () { try { localStorage.setItem(RK, JSON.stringify(r)); } catch (e2) {} }, T("Position restored"));
+      toastUndo(T("Playing from the beginning"), function () { try { localStorage.setItem(RK, JSON.stringify(r)); } catch (e2) {} if (hiSo456 >= 0) { lib.hist[hiSo456].t = hadSo456; saveLib(); renderLib(); } }, T("Position restored"));
     });
     q456.addEventListener("click", function () {
       var r = resumeRec; if (!r || !r.id) return;
