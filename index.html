@@ -4800,6 +4800,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       btn.textContent = T("PiP not available"); setTimeout(function () { btn.textContent = "PiP"; }, 2000);
     });
   });
+  // Round 11753 (lane 13): a local file floating in its own window kept that window when a YouTube link took the
+  // player over. Measured: the local video in PiP, then a link opened - the local file paused, the lock screen card
+  // switched to the link, and the floating window stayed open showing the paused local video, so the OS showed one
+  // video while the app played another. Round 9852 settled the same rule for full screen: the surface that belongs to
+  // one video ends when another takes over. This is the floating window's version of it.
+  document.addEventListener("vp-youtube-selected", function () {
+    if (document.pictureInPictureElement === vid) { try { document.exitPictureInPicture().catch(function () {}); } catch (e) {} }
+  });
   vid.addEventListener("enterpictureinpicture", function () { btn.textContent = T("Exit PiP"); });
   vid.addEventListener("leavepictureinpicture", function () { btn.textContent = "PiP"; });
 })();
