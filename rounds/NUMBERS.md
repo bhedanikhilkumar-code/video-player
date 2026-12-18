@@ -972,3 +972,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12479 | w14 | 2026-12-18 | Round 12479 (w14): re-saving the original file repairs the broken row |
 | 12481 | w15 | 2026-12-18 | Round 12481 (w15): marking watched up to a row paints the lists it changes |
 | 12483 | 13 | 2026-12-18 | Round 12483 (lane 13): a cast the person closed is not a wifi fault |
+| 12484 | w15 | 2026-12-18 | Round 12484 (w15): a history row's Save button says it saved |
