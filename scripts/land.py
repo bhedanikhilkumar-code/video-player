@@ -1441,13 +1441,24 @@ def heartbeat_once(tok, lane, tree, previous=None):
             raw = e.read().decode('utf8', 'replace')
         except Exception:
             pass
-        if e.code == 422 and 'Reference does not exist' in raw:
-            print('land: the lock ref is gone (http 422 Reference does not exist), so this landing no longer holds it - someone '
-                  'released or broke it while a beat was in flight. Round 11601 (w4), from main and w9: this landing now stops '
-                  'before the commit rather than carrying on, because another lane can be landing the same base at the same time.')
-            global _LOCK_LOST
-            _LOCK_LOST = True
-            return 'gone'
+        if e.code == 422:
+            # Round NUMBER (worker 4), from main and w12's two attempts: the ref was deleted while a beat was in flight, twice,
+            # within seconds of being taken. A ref that is gone is a ref nobody holds, so taking it again is safe and costs one
+            # call - stopping here burned the whole call and left every lane behind it queueing for nothing. The commit is the
+            # same one this beat just wrote, so the re-created lock still names this lane and this tree.
+            try:
+                api('POST', '/repos/%s/git/refs' % REPO, {'ref': LOCK_REF, 'sha': fresh}, tok=tok)
+                print('land: the lock ref was deleted while this landing held it (http 422: %s), so it is taken again (%s) and the '
+                      'beat goes on' % (raw.strip()[:120] or 'no body', LOCK_REF))
+                return fresh
+            except urllib.error.HTTPError as again:
+                print('land: the lock ref is gone (http 422 Reference does not exist) and could not be taken again (http %s), so '
+                      'this landing no longer holds it - someone released or broke it while a beat was in flight, and another lane '
+                      'took it in the same instant. Round 11601 (w4), from main and w9: this landing stops before the commit rather '
+                      'than carrying on, because another lane can be landing the same base at the same time.' % again.code)
+                global _LOCK_LOST
+                _LOCK_LOST = True
+                return 'gone'
         print('land: LOCK NOT BEATING - %s failed (http %s: %s). Other lanes will read this lock as stale within %d s and may break '
               'it, so this landing no longer has exclusivity. It stops before the commit; nothing is pushed.'
               % (step, e.code, (raw.strip() or 'no body')[:200], LOCK_MAX_AGE))
