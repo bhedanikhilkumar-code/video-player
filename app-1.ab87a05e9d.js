@@ -3138,7 +3138,12 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
   window.__vpUndoWriteRefused8851 = function (v) { libWriteRefused8851 = !!v; };
   function findIn(list, id) {
     /* Round 11368 (w15): a counter for the guard, costing one property read when no test has turned it on. */
-    if (window.__vpFindInCount11368) window.__vpFindInCalls11368 = (window.__vpFindInCalls11368 || 0) + 1;
+    if (window.__vpFindInCount11368) {
+      window.__vpFindInCalls11368 = (window.__vpFindInCalls11368 || 0) + 1;
+      /* Round 12466 (w15): a count of the rows examined, not only the calls. A call counter cannot see a scan whose number
+         of calls is fixed and whose length grows with the library - and that is exactly the shape this round removes. */
+      window.__vpFindInRows12466 = (window.__vpFindInRows12466 || 0) + list.length;
+    }
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return i; return -1;
   }
   /* Round 11368 (w15): history by id, kept across calls and rebuilt only when the history array itself changes shape.
@@ -4435,9 +4440,16 @@ var repl124141 = vpAddedSincePEND(snapA475);
     "Remove from favourites": ["पसंदीदा से हटाएं", "મનપસંદમાંથી કાઢો"]
   });
   function favRowAction() {
-    return { label: function (item) { return findIn(lib.favs, item.id) >= 0 ? "\u2605" : "\u2606"; },
-      aria: function (item) { return findIn(lib.favs, item.id) >= 0 ? T("Remove from favourites") : T("Add to favourites"); },
-      cls: "fav-row-chip", on: function (item) { return findIn(lib.favs, item.id) >= 0; },
+    /* Round 12466 (w15): the three chips on every row each asked whether the video is a favourite, and each answer was a
+       scan of the whole favourites list - 150 rows times three chips times 10,000 favourites, 4.5 million row reads for one
+       paint, at a call count that never moves. The set is built once here, where the action is built once per paint, and
+       holds ids, so a favourite added or removed during the paint is seen at the next paint - the same moment the rows
+       themselves are rebuilt. */
+    var favIds12466 = {};
+    for (var fi12466 = 0; fi12466 < lib.favs.length; fi12466++) { var fv12466 = lib.favs[fi12466]; if (fv12466 && fv12466.id) favIds12466[fv12466.id] = 1; }
+    return { label: function (item) { return favIds12466[item.id] ? "\u2605" : "\u2606"; },
+      aria: function (item) { return favIds12466[item.id] ? T("Remove from favourites") : T("Add to favourites"); },
+      cls: "fav-row-chip", on: function (item) { return !!favIds12466[item.id]; },
       fn: function (item) { toggleFav(item.id); } };
   }
   function queueRowAction() {
@@ -42104,7 +42116,17 @@ var addedPEND5 = vpAddedSincePEND(snap);
   (function () {
     var card = mkCard("laterOverlapCard", "weeklyCard", '<p class="hint" id="loMsg" role="status"></p><p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="chip" id="loQ"></button><button type="button" class="chip" id="loF"></button></p>'); if (!card) return;
     function inQ(x) { return x && findIn(lib.queue, x.id) >= 0; }
-    function inF(x) { return x && findIn(lib.favs, x.id) >= 0; }
+    /* Round 12466 (w15): this card counts the Watch later rows that are already favourites, and each row scanned the whole
+       favourites list - 50 rows times 10,000 favourites, on every paint. The set is built once per paint. */
+    function inF(x) { return x && !!favSet12466()[x.id]; }
+    var favSetCache12466 = null;
+    function favSet12466() {
+      if (favSetCache12466 && favSetCache12466.n === lib.favs.length) return favSetCache12466.m;
+      var m = {};
+      for (var i = 0; i < lib.favs.length; i++) { var f = lib.favs[i]; if (f && f.id) m[f.id] = 1; }
+      favSetCache12466 = { n: lib.favs.length, m: m };
+      return m;
+    }
     function paint() {
       card.querySelector("summary").textContent = T("List overlap");
       card.querySelector(".r239-desc").textContent = T("Videos that sit in Watch later while already queued or already a favourite - remove them from Watch later in one tap.");
