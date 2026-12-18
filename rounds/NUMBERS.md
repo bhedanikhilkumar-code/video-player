@@ -932,3 +932,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11369 | w15 | 2026-12-18 | Round 11369 (w15): the note that claimed 2,500 recomputes was wrong, and this says so |
 | 12446 | w6 | 2026-12-18 | Round 12446: the two state claims on the storage-refusal path are pinned |
 | 12447 | w16 | 2026-12-18 | Round 12447 (w16): every sentence the queue speaks reaches the person, and a guard walks every write to the line |
+| 12448 | w3-storage | 2026-12-18 | Round 12448: a history undo brings the Continue card back with the record |
