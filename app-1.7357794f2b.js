@@ -49131,6 +49131,14 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       });
       if (marks[id]) { delete marks[id]; marksSave(); renderMarks(); if (window.__vpSeekMarks) window.__vpSeekMarks(); }
       if (snapNote !== null) { delete notes[id]; notesSave(); if (typeof renderNotes === "function") renderNotes(); }
+      /* Round 12558: the four stores above are not the only per-video things a person made. The timed note, the photo note, the
+         voice note and the lyric timing keep their own modules, each with a copy in memory that a save merges - so they are
+         cleared through their own removal, and a refusal anywhere withholds the "Forgot everything" line. */
+      [["__vpTnoteForget", "timed note"], ["__vpVphotoForget", "photo note"], ["__vpVnoteForget", "voice note"], ["__vpLyrSyncForget", "lyric timing"]].forEach(function (p) {
+        var fn = window[p[0]];
+        if (typeof fn !== "function") return;
+        try { var r = fn(id); if (!r || r.kept) okAll8242 = false; } catch (e) { okAll8242 = false; }
+      });
       lib.hist = lib.hist.filter(function (h) { return h && h.id !== id; });
       var okLib7443_10 = saveLib(); renderLib();
       // Round 8242: and the same rule as round 8241 - say it only when every write landed.
@@ -52747,6 +52755,19 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     // and a change made by another tab is adopted here at once.
     var vnBase466 = Object.assign({}, vnotes);
     function vnRead466() { try { var m = JSON.parse(localStorage.getItem(VN_KEY) || "null"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
+  /* Round 12558: Forget the playing video never reached this store, so a timed note, a photo note or a voice note outlived a
+     sentence that said everything about the video was gone. The store's own answer decides, not memory: a refused write puts the
+     entry back, so a later save cannot carry a deletion the device never took. */
+  window.__vpVnoteForget = function (id) {
+    if (!id || vnotes[id] === undefined) return { gone: true, kept: false, res: null, had: false };
+    var had = vnotes[id], res = JSON.stringify(had);
+    delete vnotes[id];
+    vnSave();
+    var stored = vnRead466();
+    var gone = !(stored && stored[id] !== undefined);
+    if (!gone) vnotes[id] = had;
+    return { gone: gone, kept: !gone, res: res, had: true };
+  };
     function vnSave() {
       var ok380;
       try {
@@ -54195,6 +54216,19 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     // tab is adopted at once.
     var vpBase466 = Object.assign({}, vphotos);
     function vpRead466() { try { var m = JSON.parse(localStorage.getItem(VP_KEY) || "null"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
+  /* Round 12558: Forget the playing video never reached this store, so a timed note, a photo note or a voice note outlived a
+     sentence that said everything about the video was gone. The store's own answer decides, not memory: a refused write puts the
+     entry back, so a later save cannot carry a deletion the device never took. */
+  window.__vpVphotoForget = function (id) {
+    if (!id || vphotos[id] === undefined) return { gone: true, kept: false, res: null, had: false };
+    var had = vphotos[id], res = JSON.stringify(had);
+    delete vphotos[id];
+    vpSave();
+    var stored = vpRead466();
+    var gone = !(stored && stored[id] !== undefined);
+    if (!gone) vphotos[id] = had;
+    return { gone: gone, kept: !gone, res: res, had: true };
+  };
     function vpSave() {
       var ok381;
       try {
@@ -56502,7 +56536,20 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     function tnSnap466(o) { var b = {}; Object.keys(o).forEach(function (k) { b[k] = JSON.stringify(o[k]); }); return b; }
     var tnBase466 = tnSnap466(tnotes);
     function tnRead466() { try { var m = JSON.parse(localStorage.getItem(TN_KEY) || "null"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
-    function tnSave() {
+    /* Round 12558: Forget the playing video never reached this store, so a timed note, a photo note or a voice note outlived a
+     sentence that said everything about the video was gone. The store's own answer decides, not memory: a refused write puts the
+     entry back, so a later save cannot carry a deletion the device never took. */
+  window.__vpTnoteForget = function (id) {
+    if (!id || tnotes[id] === undefined) return { gone: true, kept: false, res: null, had: false };
+    var had = tnotes[id], res = JSON.stringify(had);
+    delete tnotes[id];
+    tnSave();
+    var stored = tnRead466();
+    var gone = !(stored && stored[id] !== undefined);
+    if (!gone) tnotes[id] = had;
+    return { gone: gone, kept: !gone, res: res, had: true };
+  };
+  function tnSave() {
       try {
         var latest466 = tnRead466();
         Object.keys(tnotes).concat(Object.keys(tnBase466)).forEach(function (id) {
