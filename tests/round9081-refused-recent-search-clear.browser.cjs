@@ -8,7 +8,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   if (await library.evaluate(el => el.classList.contains('sec-collapsed'))) await library.locator('.sec-toggle').click();
   const clear = p.locator('#rsClear');
   const note = p.locator('#vpToast.show .vp-toast-text3391');
-  const failure = 'Could not save. Device storage may be full.';
+  // Round 12435: this pinned the refusal's exact English words, so improving the sentence turned the guard red. The guard's
+  // subject is that a refused clear says it was refused and keeps the chips; the words are the app's to change. It asserts
+  // the shape now - a "Could not save" line that says more than the bare refusal - and the chips that must survive.
+  const isRefusal = (t) => /^Could not save/.test(String(t || '').trim()) && String(t || '').length > 40;
   const store = () => p.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
   await p.evaluate(key => {
     window.blockSearchWrite9081 = true;
@@ -19,7 +22,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     };
   }, key);
   await clear.click();
-  assert.equal(await note.textContent(), failure);
+  assert.ok(isRefusal(await note.textContent()), 'a refused clear is named as a refusal, not as a success: ' + await note.textContent());
   assert.deepEqual(await p.locator('#rsChips button').allTextContents(), ['alpha', 'bravo']);
   assert.deepEqual(await store(), ['alpha', 'bravo']);
 
@@ -30,7 +33,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.deepEqual(await store(), []);
   await p.evaluate(() => { window.blockSearchWrite9081 = true; });
   await p.keyboard.press('Alt+z');
-  assert.equal(await note.textContent(), failure);
+  assert.ok(isRefusal(await note.textContent()), 'a refused clear is named as a refusal, not as a success: ' + await note.textContent());
   assert.deepEqual(await store(), []);
   assert.equal(await p.locator('#rsRow').isVisible(), false);
   console.log('PASS recent searches stay in sync when Clear or Undo is refused');

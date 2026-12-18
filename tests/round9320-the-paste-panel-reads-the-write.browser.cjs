@@ -41,7 +41,9 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.equal(filled.full, true, 'the device store is full: ' + JSON.stringify(filled));
 
   await paste('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
-  assert.equal(await msg(), 'Could not save. Device storage may be full.', 'a refused write is named, not claimed as an add: ' + await msg());
+  // Round 12435: this pinned the refusal's exact words, so improving the sentence turned it red. The subject is that the panel
+  // says the write was refused rather than claiming an add; the sentence is the app's to change.
+  assert.ok(/^Could not save/.test(String(await msg() || '').trim()) && String(await msg()).length > 40, 'a refused write is named, not claimed as an add: ' + await msg());
   await p.waitForTimeout(600);
   assert.equal(await rows(), 0, 'and the row that never landed is not left on screen');
   assert.deepEqual(await stored(), [], 'with nothing in the device store');

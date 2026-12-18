@@ -44,7 +44,10 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   // Round @N@ (playlists lane): this half pinned the SAVE path's sentence. The save half above says "Could not save:
   // browser storage is full or blocked..." and the import half says "Could not save. Device storage may be full." - pinning
   // one against the other's words is how a guard goes quiet, and nobody could see it because the file could not load.
-  assert.match(msg2, /Device storage may be full\./, 'the card must keep the storage-full line after an import: ' + msg2);
+  // Round 12435: the match pinned the sentence's own words, so improving it turned this guard red. What the guard is for is
+  // that the card keeps a refusal line after an import rather than going quiet or claiming a save, so it matches the shape
+  // of a refusal - a "Could not save" line - and the sentence stays the app's to change.
+  assert.match(msg2, /Could not save/, 'the card must keep a refusal line after an import: ' + msg2);
   assert.deepEqual(errors, []);
   console.log('PASS a refused playlist save never toasts Playlist saved');
 });
