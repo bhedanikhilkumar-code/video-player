@@ -910,6 +910,14 @@ def merge_ledger_with_tip(root, number, lane, title, deletions=()):
 
     deletions = set(str(d) for d in (deletions or ()))
     tip_nums = set(line.split('|')[1].strip() for line in rows(body))
+    # Round 12418 (w4), from my own 12415 and 12416: skipping a deleted number while copying rows is not removing it - the tip's
+    # line stayed in the body that gets written, so the file kept the row and the commit carried it while the landing printed that
+    # it had removed it. Drop the lines themselves.
+    if deletions:
+        body = ''.join(line + '\n' for line in body.splitlines()
+                       if not (line.startswith('|') and line.split('|')[1].strip() in deletions))
+        if not body.endswith('\n'):
+            body += '\n'
     seen = set()
     for line in rows(body):
         _n = line.split('|')[1].strip()
