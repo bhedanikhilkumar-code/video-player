@@ -26309,7 +26309,23 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       so452.textContent = "\u21BA " + T("Start over");
       so452.setAttribute("aria-label", T("Start over") + ": " + (customName480(item.id) || item.title || item.id));
       so452.addEventListener("click", function () {
-        var hadSo = item.t; item.t = 0; saveLib(); renderLib();
+        /* Round 12421 (w3): this set the row's own second to zero and played from the top, but never cleared the
+           saved position - so the app said "Playing from the beginning", the row read 0:00, and the next open offered
+           the same old second again. It clears the saved position too now, and a refused write puts the row's second
+           back and names the refusal instead of claiming the start. */
+        var hadSo = item.t; item.t = 0;
+        var okSo = saveLib();
+        var recGoneSo = true;
+        try {
+          var rkSo = JSON.parse(localStorage.getItem(RK) || "null");
+          if (rkSo && rkSo.id === item.id) { localStorage.removeItem(RK); recGoneSo = localStorage.getItem(RK) === null; }
+        } catch (eSo) { recGoneSo = false; }
+        renderLib();
+        if (okSo === false || !recGoneSo) {
+          item.t = hadSo; renderLib();
+          window.toastFail9064(T("Could not start from the beginning - the browser is blocking this device's storage."));
+          return;
+        }
         linkInput.value = "https://youtu.be/" + item.id;
         var cqiSo = findIn(lib.queue, item.id);
         loadVideo(0, null, cqiSo >= 0 ? cqiSo : undefined, true);
@@ -31581,7 +31597,8 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     "Started at ": ["शुरू हुआ ", "શરૂ થયું "],
     "Started from the beginning.": ["अब शुरुआत से चल रहा है.", "હવે શરૂઆતથી ચાલે છે."],
     "Still loading - try again in a moment.": ["अभी लोड हो रहा है - एक पल में फिर कोशिश करें.", "હજી લોડ થઈ રહ્યું છે - થોડી વારમાં ફરી પ્રયાસ કરો."],
-    "Start the video from the beginning": ["वीडियो शुरुआत से चलाएं", "વીડિયો શરૂઆતથી ચલાવો"]
+    "Start the video from the beginning": ["वीडियो शुरुआत से चलाएं", "વીડિયો શરૂઆતથી ચલાવો"],
+    "Could not start from the beginning - the browser is blocking this device's storage.": ["\u0936\u0941\u0930\u0942 \u0938\u0947 \u0928\u0939\u0940\u0902 \u091a\u0932\u093e \u091c\u093e \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u0915\u0940 \u0938\u094d\u091f\u094b\u0930\u0947\u091c \u0915\u094b \u092c\u0902\u0926 \u0915\u0930 \u0930\u0939\u093e \u0939\u0948.", "\u0ab6\u0ab0\u0ac2\u0a86\u0aa4\u0aa5\u0ac0 \u0a9a\u0ab2\u0abe\u0ab5\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0 \u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8\u0aa8\u0ac0 \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0ac7\u0a9c \u0aac\u0acd\u0ab2\u0acb\u0a95 \u0a95\u0ab0\u0ac0 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7."]
   });
   var soSt = document.createElement("style");
   soSt.textContent = ".vpStartOver{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:0.75rem;font-weight:600;color:var(--teal)}"
@@ -65020,9 +65037,16 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       q456.setAttribute("aria-label", T("Queue") + (t456 ? ": " + t456 : ""));
     }
     so456.addEventListener("click", function () {
-      var r = resumeRec; box456.hidden = true; if (!r || !r.id) return;
+      /* Round 12421 (w3): the card was hidden before anything was known, and the saved position was removed inside
+         a catch that said nothing - so with the device refusing the write the card went away, the video started at
+         0:00, and the record was still there for the next open. The removal is checked first, and a refusal leaves the
+         card where the record still is, in the same words as the card's own X. */
+      var r = resumeRec; if (!r || !r.id) return;
+      var goneSo456 = true;
+      try { localStorage.removeItem(RK); goneSo456 = localStorage.getItem(RK) === null; } catch (e) { goneSo456 = false; }
+      if (!goneSo456) { window.toastFail9064(T("Could not start from the beginning - the browser is blocking this device's storage.")); return; }
+      box456.hidden = true;
       linkInput.value = "https://youtu.be/" + r.id;
-      try { localStorage.removeItem(RK); } catch (e) {}
       var qi = findIn(lib.queue, r.id);
       loadVideo(0, null, qi >= 0 ? qi : undefined, true);
       toastUndo(T("Playing from the beginning"), function () { try { localStorage.setItem(RK, JSON.stringify(r)); } catch (e2) {} }, T("Position restored"));
