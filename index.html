@@ -752,6 +752,13 @@ html.big-tap :is(#sleepPillGo,#sleepPillPlus,#sleepPillOff){min-height:44px;min-
 #lpFullWrap:fullscreen .vp-fs-bar12540, #lpFullWrap:-webkit-full-screen .vp-fs-bar12540 { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; flex-wrap: nowrap; gap: 6px; padding: 6px 8px; max-height: 64px; overflow-x: auto; background: #000c; backdrop-filter: blur(6px); transition: opacity .25s ease, transform .25s ease; }
 #frameBox:fullscreen.vp-fs-idle12540 .vp-fs-bar12540, #lpFullWrap:fullscreen.vp-fs-idle12540 .vp-fs-bar12540 { opacity: 0; pointer-events: none; transform: translateY(100%); }
 #lpFullWrap:fullscreen #lpSeekWrap.vp-fs-bar12540, #lpFullWrap:-webkit-full-screen #lpSeekWrap.vp-fs-bar12540 { display: block; bottom: 64px; }
+  /* Round 12658 (w17): at 320 the bar's chips wrapped onto three and four lines - measured 151 px tall inside a 64 px
+     bar in Hindi, 118 px in Gujarati, 98 px even in English - so the bar's own max-height cut the last word off the
+     label. One line per chip keeps every word whole; the bar already scrolls sideways for the width. */
+  #frameBox:fullscreen .vp-fs-bar12540 > *, #frameBox:-webkit-full-screen .vp-fs-bar12540 > *,
+  #lpFullWrap:fullscreen .vp-fs-bar12540 > *, #lpFullWrap:-webkit-full-screen .vp-fs-bar12540 > * {
+    white-space: nowrap; flex: 0 0 auto; align-self: center;
+  }
   #lpSpeeds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   /* Mobile polish */
   .site-head { flex-wrap: wrap; }
