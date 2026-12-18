@@ -942,3 +942,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11756 | 13 | 2026-12-18 | Round 11756 (lane 13): full screen when a video starts shows the local file and arms again |
 | 12455 | w3-storage | 2026-12-18 | Round 12455: a day chip acts on the whole day it names |
 | 12456 | w4 | 2026-12-18 | Round 12456 (w4): the lock goes back first, before the claim clearing and the audit |
+| 12457 | w19 | 2026-12-18 | Round 12457 (w19): record - the backup round trip and the bin, measured |
