@@ -2093,3 +2093,32 @@ on this video yet." over a store holding the note.
 Unlike the moments card, the lie is on screen at once here: the delete repaints after the write, so the row is what to read. This is
 the third card in this lane with the same unread delete - photo note, voice note, timed note - and the note beside the save path's
 own rollback is the pattern: wherever a card reads its write on save, check the delete beside it.
+
+## Round 12501 - the per-video tag removal reads its own write
+
+This is the one chip in the lane that acted without reading its write and was right anyway. Removing a tag from one video emptied
+it from memory, `save()` put the stored value back (9324), the card repainted with the tag still there, and `vpMergeSave467`'s
+warning said the refusal. Nothing was claimed falsely - but both halves of that were other code's behaviour, and a change to either
+would have made this chip the eighth case of the day without anyone touching it.
+
+The chip now asks the device itself: it keeps the list it had, writes, reads the tag store back, and if the tag is still stored the
+removal did not land - the list goes back and the app-wide sentence is said. That sentence is the one `vpMergeSave467` already uses,
+so nothing new is said, and the chip no longer depends on who else is right.
+
+### What the guard catches
+
+The guard's red does not come from the shipped bundle, and that is the point: on the base bundle the chip happens to be right. Its
+red comes from removing the behaviour the luck rests on - a `save()` that keeps this tab's value in memory after a refused write
+instead of the stored one:
+
+| bundle | save()'s merge behaviour | guard |
+| --- | --- | --- |
+| base | removed | RED - the card drops the video's row over a tag the store still holds |
+| this round | removed | green - the chip reads the store and puts the row back |
+| this round | as shipped | green |
+
+So the property is pinned from the chip's side: if the merge helper ever stops leaving the stored value in memory, this guard stays
+green because the chip no longer needs it, and the three-state table above is the evidence rather than an assumption.
+
+Premises, not behaviour: the store check proves the write really was refused, and the pre-tap check proves the card started with the
+video row showing.
