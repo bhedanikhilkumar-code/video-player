@@ -19487,7 +19487,13 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
           /* Round 12549 (playlists lane): a file from this app carries the playlist's own settings now, and they come
              back under the same rules Duplicate copies them by. A file without them - every file written before this
              round - still imports, as the rows alone. */
+          /* Round 12564 (playlists lane): a file whose settings the app refuses - a note that is not a string, a lock
+             that is not a boolean, a speed outside 0.25 to 3 - put its rows in and dropped the settings in silence, so a
+             locked backup came home unlocked and the card said only "Imported ...". The app already carries the sentence
+             for a file whose settings could not be read; the card says it now. A file with no settings at all - every file
+             written before round 12549 - still imports in silence, because there was nothing in it to lose. */
           var back12549 = { name: nm, items: items }, st12549 = (d.settings && typeof d.settings === "object") ? d.settings : null;
+          var used12564 = 0;
           if (st12549) {
             if (typeof st12549.note === "string" && st12549.note) back12549.note = st12549.note.slice(0, 80);
             if (typeof st12549.group === "string" && st12549.group) back12549.group = st12549.group;
@@ -19496,9 +19502,10 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
             if (st12549.pinned === true) back12549.pinned = true;
             if (st12549.lock === true) back12549.lock = true;
           }
+          ["note", "group", "speed", "vol", "pinned", "lock"].forEach(function (k) { if (back12549[k] !== undefined) used12564++; });
           playlists.push(back12549); var jSaveOk7425 = savePlaylists(); renderPlaylists();
           if (jSaveOk7425 === false) { playlists.pop(); renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
-          plSay(T("Imported playlist") + " \"" + nm + "\"" + T(" with ") + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + "." + (over489 ? " " + T("A playlist holds up to 50 videos - the other ") + over489 + T(" were left out.") : "") + (skip489 ? " " + plSkipped9821(skip489) : ""));
+          plSay(T("Imported playlist") + " \"" + nm + "\"" + T(" with ") + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + "." + (over489 ? " " + T("A playlist holds up to 50 videos - the other ") + over489 + T(" were left out.") : "") + (skip489 ? " " + plSkipped9821(skip489) : "") + (st12549 && !used12564 ? " " + T("Your settings could not be read from that file.") : ""));
               } catch (e) { plSay(T("That file could not be read. Use a backup file made by this app.")); }
       };
       rd.readAsText(f);

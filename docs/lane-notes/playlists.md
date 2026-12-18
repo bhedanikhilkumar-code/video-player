@@ -1845,6 +1845,32 @@ settings ride along, and red again when the lock is dropped from the file.
 
 Test: `tests/round12549-a-playlist-comes-home-whole.browser.cjs`.
 
+## Round 12564 - a file whose settings the app refuses says so
+
+**What was false.** The import puts a playlist's settings back through the same checks Duplicate uses, so a hand-edited
+file with a note that is a number, a lock that is a string or a speed of 99 comes in as rows only. That part is right.
+What was wrong is that it said nothing: the card read `Imported playlist "Bad" with 1 video.` and a locked backup came
+home unlocked with no word. That is round 12549's defect one level out, reachable with an ordinary file rather than a
+failing store.
+
+**What is true now.** When a file carries settings and none of them could be used, the card says so in the app's own
+sentence - `Your settings could not be read from that file.` - which already exists for exactly this, so nothing new is
+translated. A file with no settings at all (every file written before round 12549) still imports in silence, because there
+was nothing in it to lose.
+
+**Measured, each case the import meets.** Truncated JSON: refused whole, `That file could not be read...`, nothing lands.
+Settings the app refuses: rows land, and the card now names the settings. A name that already exists: `(2)`, settings
+carried. More rows than the cap: `50 videos ... the other 10 were left out.` A row id not in the library: accepted with
+its title. A full store: nothing lands at all - rows and settings go together - and the card says the store refused.
+
+**Also pinned here.** The `.m3u` half of the same promise: export then import comes home whole - same ids in the same
+order, same names, a proper extended M3U - so the guard holds both formats in one place.
+
+**Shown able to fail.** Red on the base with `and the card says the settings were not read: "Imported playlist \"Bad\"
+with 1 video."`, green after the sentence, and red again when the sentence is dropped.
+
+Test: `tests/round12564-a-file-with-refused-settings-says-so.browser.cjs`.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
