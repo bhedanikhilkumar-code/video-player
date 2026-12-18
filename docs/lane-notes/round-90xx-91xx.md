@@ -4013,3 +4013,25 @@ Do not "fix" one writer of eight into behaving differently. If the queue's refus
 
 The guard is `tests/round@N@-the-title-sort-says-the-queue-is-empty.browser.cjs`. It fails on the tree before this round with
 the sentence above and keeps the three-video sort as its control.
+
+## Round 12417 (w5, tap floor): the queue filter keeps the 44px floor on a touch screen
+
+The app's own tap floor is 44px on a coarse pointer: the stylesheet lifts `.lib-item .chip`, `.q-mv` and `.q-grip` to 44 under
+`(hover:none) and (pointer:coarse)`, and round 3358 fixed the storage head chips the same way. The queue's own Filter box
+declared `min-height: 40px` and measured 316x40 on a 390x844 touch screen - 4px under the floor the controls beside it already
+keep. The floor is the app's, not a preference.
+
+| state | before | now |
+| --- | --- | --- |
+| 390x844, coarse pointer | 316x40 | 316x44 |
+| 390x844, mouse | 316x40 | 316x40, unchanged |
+
+The guard is `tests/round@N@-the-queue-filter-keeps-the-44px-floor.browser.cjs`. It fails on the tree before this round with
+"the Filter box is at least 44 px tall on a touch screen, it is 40", and it holds both halves: after the fix the box is 44 tall
+and still filters (two queue rows to one, "1 of 2 shown"), so a box stretched to pass the measurement but no longer wired would
+fail; and a fine pointer keeps the compact 40px, so the fix is scoped to the pointer that needs it.
+
+Two other controls from the same lead were not measured here. The sleep pill's chips (16x8, 69x30, 30x26) were measured on a
+pill that is hidden at boot - `#sleepPill` has opacity 0 and pointer-events none until a timer runs - so those are boxes, not tap
+areas; they need a state where the pill is shown. A download row's remove button was not reproduced at all: seeding
+`vp-dl-req.v1` produced no row. Neither number should be quoted until it is measured tappable.
