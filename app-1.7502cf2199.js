@@ -870,7 +870,7 @@ function sayQueueLine12435(txt) {
    "The video is too long.": ["वीडियो बहुत लंबा है.", "વીડિયો બહુ લાંબો છે."],
    "The From/To time is not valid. 'To' must be later than 'From'.": ["से/तक का समय सही नहीं है. 'तक' का समय 'से' के बाद होना चाहिए.", "થી/સુધી સમય સાચો નથી. 'સુધી', 'થી' પછી હોવું જોઈએ."],
    "Could not get a video from this link. The link may be private, or the site may block the free server - try another link.": ["इस लिंक से वीडियो नहीं मिल सका. लिंक निजी हो सकती है, या साइट फ्री सर्वर को रोक रही हो सकती है - दूसरा लिंक आज़माएं.", "આ લિંકથી વિડિયો ન મળી શક્યો. લિંક ખાનગી હોઈ શકે, અથવા સાઇટ ફ્રી સર્વરને રોકતી હોઈ શકે - બીજી લિંક અજમાવો."],
-   "That video is too large for the free server. Try a shorter video, or use From/To to download only part of it.": ["वह वीडियो फ्री सर्वर के लिए बहुत बड़ा है. छोटा वीडियो आज़माएं, या 'से'/'तक' डालकर उसका कुछ हिस्सा डाउनलोड करें.", "એ વિડિયો ફ્રી સર્વર માટે બહુ મોટો છે. નાનો વિડિયો અજમાવો, અથવા 'થી'/'સુધી' નાખીને તેનો થોડો ભાગ ડાઉનલોડ કરો."],
+   "That video is too large for the free server. Try a shorter video.": ["यह वीडियो फ्री सर्वर के लिए बहुत बड़ा है. छोटा वीडियो आज़माएं.", "આ વિડિયો ફ્રી સર્વર માટે ઘણો મોટો છે. નાનો વિડિયો અજમાવો."],
    "The server did not understand that download type. Try the video or MP3 button.": ["सर्वर उस डाउनलोड प्रकार को नहीं समझा. वीडियो या MP3 बटन आज़माएं.", "સર્વર એ ડાઉનલોડ પ્રકાર સમજ્યું નહીં. વિડિયો કે MP3 બટન અજમાવો."],
    "Something went wrong. Please try again.": ["कुछ गड़बड़ हुई. फिर कोशिश करें.", "કંઈક ગડબડ થઈ. ફરી પ્રયાસ કરો."],
    "Could not reach the server.": ["सर्वर तक नहीं पहुंच सके.", "સર્વર સુધી પહોંચી ન શકાય."],

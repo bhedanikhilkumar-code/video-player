@@ -937,3 +937,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12452 | playlists | 2026-12-18 | Round 12452 (playlists lane): Make a copy refuses at the 30-playlist cap in the card sentence |
 | 12453 | playlists | 2026-12-18 | Round 12453 (playlists lane): Duplicate removed, one copy chip named "X copy" |
 | 11809 | round11809-the-search-box-finds-what-it-says-it-searches | 2026-12-18 | A pin: the search box finds what it says it searches |
+| 11943 | w2 | 2026-12-18 | Round 11943: the too-large sentence offers a way out that does not work |
