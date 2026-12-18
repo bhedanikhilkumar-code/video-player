@@ -981,3 +981,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11944 | w2 | 2026-12-18 | Round 11944: the MP3 quality chips do not apply to a trimmed download, and the card did not say so |
 | 12491 | w11 | 2026-12-18 | Remove everywhere takes the dead video out of the queue too |
 | 12492 | w3-storage | 2026-12-18 | Round 12492: the shelf hands a row to a card that removes a video everywhere |
+| 11945 | w2 | 2026-12-18 | Round 11945: the free server asks for a pause and the card says it |

@@ -36,6 +36,10 @@
     bad_quality: "That MP3 quality is not available. Pick 128k, 192k or 320k.",
     // Round 11934 (w2): two answers the server really gives had no sentence of their own - a 404 for a task it no
     // longer holds (measured today on the live server) and a body that is not JSON at all.
+    // Round 11945 (w2): measured today, the free server answers HTTP 429 with code rate_limited and the message "Please
+    // wait a minute before trying again." - a state with no sentence of its own, which fell through to "Something went
+    // wrong. Please try again." and named neither the cause nor the wait.
+    rate_limited: "The free server is asking for a pause. Wait a minute, then try again.",
     no_task: "The free server restarted and no longer has this task. Start the download again.",
     bad_answer: "The free server answered with something that was not a task. Try again in a minute."
   };
@@ -204,6 +208,9 @@
       if (onPost) onPost();
       return api("/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
         .catch(function (e) {
+          // Round 11945 (w2): a rate-limited answer is the server asking for a minute, not a dropped connection - asking
+          // again 6, 12 and 18 seconds later is the opposite of what it asked for.
+          if (e && e.code === "rate_limited") throw e;
           if (++tries > 3) throw e;
           if (onWake) onWake(tries);
           return new Promise(function (r) { setTimeout(r, tries * 6000); }).then(post);
