@@ -947,3 +947,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12454 | w16 | 2026-12-18 | Round 12454 (w16): a control that says expanded names the thing it expanded |
 | 12459 | w11 | 2026-12-18 | A pin: the Watch later matches Undo is safe only because saveLib merges |
 | 12461 | w3-storage | 2026-12-18 | Round 12461: the Continue card's Start over clears the row too |
+| 12462 | playlists | 2026-12-18 | Round 12462 (playlists lane): the row only the removed chip could spell is gone |

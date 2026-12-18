@@ -1703,6 +1703,24 @@ removed, on purpose, because two menu items doing one job make a person choose b
 Test: `tests/round12453-the-card-carries-one-copy-chip.cjs` - red on the base (`no chip is called Duplicate any more`),
 green after, and red again when the `(2)` naming is put back.
 
+## Round 12462 - the row only the removed chip could spell is gone with it
+
+**What was left behind.** Round 12453 removed the `Duplicate` chip and the two sentences it printed. The table kept a
+third row for it - `Duplicate playlist`, its longer name - and after the removal nothing in the page spells that key any
+more: no chip, no aria label, no finder entry, no template. A row no code can produce never reaches anyone; it sits in
+both language packs telling the next reader that the app says something it does not say. That is the same fault round
+9703 measured fourteen times in this table, and this one was mine, left by a removal that read the chip's sentences and
+not the chip's row.
+
+**What is true now.** The row is gone, and the guard round 12453 added reads the table for it: `the row only that chip
+could spell is gone with it`. A later round that puts a Duplicate chip back has to bring its row with it deliberately,
+which is the point.
+
+**Shown able to fail.** Red on the base with that message, green after the row goes, and red again when the row is put
+back by itself - a row without a chip is exactly what the guard now refuses.
+
+Test: `tests/round12453-the-card-carries-one-copy-chip.cjs` (the removal's own guard, extended).
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
