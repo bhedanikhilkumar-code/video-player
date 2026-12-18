@@ -3618,7 +3618,31 @@ def module_missing_early(root, patches, is_stack):
     return [p for p in patches if not os.path.exists(os.path.join(root, p))]
 
 
-def stack_dirt(status_text):
+# Round 12607 (w21): the untracked paths a stack's clean check has no business refusing.
+#
+# The check exists to stop a tree that already carries another round's edits: a commit built from that tree lands work
+# nobody reviewed, with every test green. A path that no commit could ever carry is not that. node_modules is the case
+# that matters - the gate reads acorn out of it, so every tree able to pass the gate has one, and the check therefore
+# refused every lane that could have landed. It is named here rather than left to the ignore rules because this repo
+# does not ignore it, and a reader should not have to work out why it is missing from the list below.
+UNTRACKED_NEVER_A_ROUND = ('node_modules',)
+
+
+def git_ignores(root, path):
+    """Whether git's own ignore rules cover path, asked of git rather than re-derived here.
+
+    The rules are spread over .gitignore, .git/info/exclude and the user's global excludes, and a lane in a linked
+    worktree cannot add to the middle one (its .git is a file pointing at the parent's repository), which is how this
+    defect was first met. Asking git is the only reading that cannot drift from the rules the tree actually has.
+    """
+    try:
+        return subprocess.run(['git', 'check-ignore', '-q', '--', path], cwd=root,
+                              capture_output=True).returncode == 0
+    except OSError:
+        return False
+
+
+def stack_dirt(status_text, root=None):
     """The lines of `git status --porcelain` that make a stack's starting tree dirty.
 
     Round 11227, from w12: the desk writes the round's ledger line before the gate, and a stack's clean check ran after that
@@ -3626,12 +3650,22 @@ def stack_dirt(status_text):
     rounds/NUMBERS.md and the bytecode cache are the desk's own output rather than a lane's leftovers, and they are the same
     two paths round 11216 took out of the gated hash; every other line still refuses the stack, including an untracked probe
     file, because that is the case the check exists for.
+
+    Round 12607 (w21): an untracked path is dirt only when a commit could carry it. A path git itself ignores is left to
+    the ignore rules, and node_modules is named in UNTRACKED_NEVER_A_ROUND - without either, the check refused every lane
+    whose tree could pass the gate, because passing the gate is what needs node_modules. A tracked change is dirt whatever
+    its path, and an untracked file no rule covers is still refused, so the hazard the check exists for is unchanged.
     """
     out = []
     for line in (status_text or '').splitlines():
-        path = line[3:].strip()
+        status, path = line[:2], line[3:].strip()
         if path == LEDGER or '__pycache__' in path:
             continue
+        if status == '??':
+            if any(part in UNTRACKED_NEVER_A_ROUND for part in path.strip('/').split('/')):
+                continue
+            if root and git_ignores(root, path):
+                continue
         out.append(line)
     return out
 
@@ -4144,11 +4178,14 @@ def main():
         # rounds already in the tree, the idempotent preps did nothing, and round one's commit carried round two's work. One
         # git command catches that, and it catches every dirty retry rather than only the shared-file shape.
         # Round 11227: the desk's own ledger line and bytecode cache are not a dirty tree. Everything else is.
+        # Round 12607 (w21): neither is an untracked path git ignores, nor node_modules - see stack_dirt for why the tree
+        # that can pass the gate always has one. The root is passed so the ignore rules are the tree's own, not a guess.
         dirty = '\n'.join(stack_dirt(subprocess.run(['git', 'status', '--porcelain'], cwd=root,
-                                                    capture_output=True, text=True).stdout)).strip()
+                                                    capture_output=True, text=True).stdout, root)).strip()
         if dirty:
             stop(2, 'a stack must start from the base and this tree is not clean: %s. Nothing was committed. Untracked files '
-                    'count - a probe file left in the tree is enough to refuse the stack. A refused attempt leaves its rounds in the '
+                    'count - a probe file left in the tree is enough to refuse the stack - except the ones git itself ignores '
+                    'and node_modules, which no commit can carry and the gate needs. A refused attempt leaves its rounds in the '
                     'tree, an idempotent prep then does nothing, and the commit built from that tree carries the other round\'s work '
                     'with every test green. Commit, stash or reset the tree, then land the stack.'
                  % '; '.join(dirty.splitlines()[:8]))
