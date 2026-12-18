@@ -6332,7 +6332,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // standing - a fresh start kept asking them to review the same things. It is in the backup and the restore
     // already, so it goes with the other settings.
     "vp-review.v1",
-    "vp-laterlen.v1", "vp-later-auto.v1", "vp-fadein.v1", "vp-fadeout.v1", "vp-sleep-fade.v1", "vp-sleep-fadelen.v1", "vp-sleep-last.v1", "vp-sleep-playonly.v1", "vp-pausemarks.v1", "vp-mini-side.v1", "vp-mini-corner.v1", "vp-music-mode.v1", "vp-clock-ov.v1", "vp-lpview.v1", "vp-look.v1", "vp-cvd.v1", "vp-sublook.v1", "vp-wallpaper.v1", "vp-latergroup.v1", "vp-dim.v1", "vp-grid.v1", "vp-zoom.v1", "vp-flip.v1", "vp-break.v1", "vp-awake.v1", "vp-fs-rotate.v1", "vp-stats-ov.v1", "vp-focus.v1",
+    "vp-laterlen.v1", "vp-later-auto.v1", "vp-fadein.v1", "vp-fadeout.v1", "vp-sleep-fade.v1", "vp-sleep-fadelen.v1", "vp-sleep-last.v1", "vp-sleep-playonly.v1", "vp-pausemarks.v1", "vp-mini-side.v1", "vp-mini-corner.v1", "vp-music-mode.v1", "vp-clock-ov.v1", "vp-lpview.v1", "vp-look.v1", "vp-cvd.v1", "vp-sublook.v1", "vp-wallpaper.v1", "vp-latergroup.v1", "vp-dim.v1", "vp-grid.v1", "vp-zoom.v1", "vp-flip.v1", "vp-break.v1", "vp-breakwatch.v1", "vp-awake.v1", "vp-fs-rotate.v1", "vp-stats-ov.v1", "vp-focus.v1",
     // Round 282 fix 4: Reset all settings promised defaults but left the folded sections,
     // hidden quick-row chips, channel intro-skip picks, the four per-video memories
     // (speed, rotation, picture look, A-B loop), the rewind-on-resume choice and the
@@ -8819,13 +8819,25 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
  "use strict";
  var T=window.T, choices=[0,15,30,45,60], key="vp-break.v1", minutes=0, elapsed=0, last=Date.now(), card=null;
  try { var saved=Number(localStorage.getItem(key)); if(choices.indexOf(saved)>=0) minutes=saved; }catch(e){}
+ // Round 10738 (w12): the watching that counts toward the break lived only in this page, so a reload threw it away and
+ // "Suggests a rest after this much active watching" started again from zero with no word. The count now rides a store
+ // of its own, but only for a sitting: a reload within ten minutes keeps what was watched, and a return after that
+ // starts fresh, because the rest that was owed belonged to that sitting rather than to the day.
+ var watchKey="vp-breakwatch.v1", watchWin=600000;
+ function watchSave(){ try{ localStorage.setItem(watchKey, JSON.stringify({sec:Math.round(elapsed), at:Date.now()})); }catch(e){ if(typeof storageWarn==="function") storageWarn(); } }
+ function watchClear(){ try{ localStorage.removeItem(watchKey); }catch(e){} }
+ try {
+  var w=JSON.parse(localStorage.getItem(watchKey)||"null");
+  if(w && typeof w.sec==="number" && w.sec>=0 && typeof w.at==="number" && (Date.now()-w.at)<=watchWin) elapsed=Math.min(w.sec, choices[choices.length-1]*60);
+  else if(w) watchClear();
+ }catch(e){ watchClear(); }
  var host=document.querySelector("#ctl-sleep p.hint");if(!host)return;
  var wrap=document.createElement("div"),label=document.createElement("p"),chips=document.createElement("div"),hint=document.createElement("p");
  wrap.style.marginTop="16px";label.id="brkLabel";label.className="label";chips.id="brkChips";chips.className="chips";chips.setAttribute("role","group");chips.setAttribute("aria-labelledby","brkLabel");hint.className="hint";
  wrap.append(label,chips,hint);host.before(wrap);
- function dismiss(){elapsed=0;if(card)card.remove();card=null;}
+ function dismiss(){elapsed=0;watchClear();if(card)card.remove();card=null;}
  function show(){
-  if(card||document.getElementById("vpBreak"))return;elapsed=0;card=document.createElement("section");card.id="vpBreak";card.setAttribute("aria-labelledby","vpBreakT");
+  if(card||document.getElementById("vpBreak"))return;elapsed=0;watchClear();card=document.createElement("section");card.id="vpBreak";card.setAttribute("aria-labelledby","vpBreakT");
   card.innerHTML='<h3 id="vpBreakT" role="status"></h3><p></p><div class="row"><button class="chip" type="button" id="vpBreakPause"></button><button class="chip" type="button" id="vpBreakGo"></button></div>';
   card.querySelector("h3").textContent=T("Time for a short break?");card.querySelector("p").textContent=T("Rest your eyes for a minute.");
   card.querySelector("#vpBreakPause").textContent=T("Pause for a break");card.querySelector("#vpBreakGo").textContent=T("Keep watching");
@@ -8836,7 +8848,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
  /* Round 9840 (timers lane): the tick is a named function, the way the eye-rest tick was named in round 8820, so a
     test can drive the moment this card fires. Its shortest choice is 15 minutes and its clock is this 5-second
     interval, so before this nothing could reach the promise "Suggests a rest after this much active watching." */
- window.__vpBreakTick=function(){var now=Date.now(),delta=Math.min(5,Math.max(0,(now-last)/1000));last=now;if(!minutes||card||document.hidden)return;var v=document.getElementById("lpVideo"),active=(window.__vpIsPlaying&&window.__vpIsPlaying())||(v&&!v.hidden&&!v.paused&&!v.ended&&v.readyState>=2);if(active){elapsed+=delta;if(elapsed>=minutes*60)show();}}; setInterval(window.__vpBreakTick,5000);
+ window.__vpBreakTick=function(){var now=Date.now(),delta=Math.min(5,Math.max(0,(now-last)/1000));last=now;if(!minutes||card||document.hidden)return;var v=document.getElementById("lpVideo"),active=(window.__vpIsPlaying&&window.__vpIsPlaying())||(v&&!v.hidden&&!v.paused&&!v.ended&&v.readyState>=2);if(active){elapsed+=delta;if(elapsed>=minutes*60)show();else watchSave();}}; setInterval(window.__vpBreakTick,5000);
  (window.__relang=window.__relang||[]).push(function(){render();if(card){dismiss();}});render();
 })();
 </script>
