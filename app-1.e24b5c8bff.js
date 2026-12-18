@@ -508,6 +508,7 @@
    "Ambient light off": ["एम्बिएंट लाइट बंद", "એમ્બિયન્ટ લાઇટ બંધ"],
    "Watch later list cleared": ["बाद में देखें सूची साफ़ हुई", "પછી જુઓ યાદી સાફ થઈ"],
    "History cleared": ["इतिहास साफ़ हुआ", "ઇતિહાસ સાફ થયો"],
+    "History cleared, but the Continue card could not be removed and may come back.": ["\u0907\u0924\u093f\u0939\u093e\u0938 \u0938\u093e\u092b\u093c \u0939\u094b \u0917\u092f\u093e, \u0932\u0947\u0915\u093f\u0928 \u091c\u093e\u0930\u0940 \u0930\u0916\u0947\u0902 \u0915\u093e\u0930\u094d\u0921 \u0928\u0939\u0940\u0902 \u0939\u091f\u093e\u092f\u093e \u091c\u093e \u0938\u0915\u093e \u0914\u0930 \u0935\u0939 \u092b\u093f\u0930 \u0906 \u0938\u0915\u0924\u093e \u0939\u0948.", "\u0a87\u0aa4\u0abf\u0ab9\u0abe\u0ab8 \u0ab8\u0abe\u0aab \u0aa5\u0a88 \u0a97\u0aaf\u0acb, \u0aaa\u0aa3 \u0a9a\u0abe\u0ab2\u0ac1 \u0ab0\u0abe\u0a96\u0acb \u0a95\u0abe\u0ab0\u0acd\u0aa1 \u0aa6\u0ac2\u0ab0 \u0aa5\u0a88 \u0ab6\u0a95\u0acd\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 \u0a85\u0aa8\u0ac7 \u0aa4\u0ac7 \u0aab\u0ab0\u0ac0 \u0a86\u0ab5\u0ac0 \u0ab6\u0a95\u0ac7 \u0a9b\u0ac7."],
    "Download queue cleared": ["डाउनलोड कतार साफ़ हुई", "ડાઉનલોડ કતાર સાફ થઈ"],
    "Download queue restored": ["डाउनलोड कतार वापस आई", "ડાઉનલોડ કતાર પાછી આવી"],
    "Recent downloads cleared": ["हाल के डाउनलोड साफ़ हुए", "તાજેતરના ડાઉનલોડ સાફ થયા"],
@@ -5984,8 +5985,13 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     var kept7391 = snap.filter(function (x) { return x && x.keep320 === true; });
     if (snap.length && kept7391.length === snap.length) { window.toastFail9064(T("Every row in history is pinned - unpin one first.")); return; }
     var drop9378h = restoreWrite9378("hist", snap, null);
-    lib.hist = kept7391.slice(); try { localStorage.removeItem("vp-resume.v1"); } catch(e) {} $("resumeBox").hidden = true; var okLib7433_4 = saveLib(); renderLib();
-    if (snap.length) if (okLib7433_4 !== false) toastUndo(T("History cleared") + restoreNote9378(drop9378h, snap.length) + (function(){var CLEARED = snap.length - kept7391.length; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (kept7391.length ? " \u00b7 " + kept7391.length + " " + (kept7391.length === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : ""), function () {
+    lib.hist = kept7391.slice(); /* Round NEXT: the removal was wrapped in a catch that said nothing, so a refused removal left the record in the
+   store while the toast said "History cleared" and the Continue card was hidden - and the card came back on the next
+   open, over a history the person had been told was gone. */
+var resKeptNEXT = false; try { localStorage.removeItem("vp-resume.v1"); } catch (e) { resKeptNEXT = true; }
+if (!resKeptNEXT) { try { resKeptNEXT = localStorage.getItem("vp-resume.v1") !== null; } catch (e2) { resKeptNEXT = true; } }
+$("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
+    if (snap.length) if (okLib7433_4 !== false) toastUndo((resKeptNEXT ? T("History cleared, but the Continue card could not be removed and may come back.") : T("History cleared")) + restoreNote9378(drop9378h, snap.length) + (function(){var CLEARED = snap.length - kept7391.length; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (kept7391.length ? " \u00b7 " + kept7391.length + " " + (kept7391.length === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : ""), function () {
       lib.hist = snap; saveLib();
       try { if (res != null) localStorage.setItem("vp-resume.v1", res); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
       renderLib();
