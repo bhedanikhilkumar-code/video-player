@@ -51870,7 +51870,13 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
         // minute match then skipped the whole day silently. Allow one minute of grace:
         // a tick in the minute right after the alarm still rings, once (al.last guards
         // repeats), so an open page never misses its alarm.
-        if (nowMin293 !== targetMin293 && !(targetMin293 < 1439 && nowMin293 === targetMin293 + 1)) return;
+        // Round 10749 (w12): the one-minute grace from round 3263 covered a page opened in the alarm minute's last
+        // seconds and nothing else, while this tick's own comment promised that an open page never misses its alarm.
+        // A laptop asleep at 6:30 and opened at 6:34 found the tick two minutes past the minute and returned: no
+        // ring, no word, for the rest of the day. A late alarm rings now, within ten minutes, and says how late it
+        // is; past that the alarm is no longer today's and stays quiet.
+        var lateMin10749 = ((nowMin293 - targetMin293) % 1440 + 1440) % 1440;
+        if (lateMin10749 > 10) return;
         if (Array.isArray(al.days) && al.days.length && al.days.indexOf(n.getDay()) < 0) return;
         // Round 10745 (w12): a skip you asked for and quiet hours were one line, and only one of them is a choice.
         // Quiet hours keeping the alarm silent is intended and written in the quiet-hours hint, but the alarm did it
@@ -51880,6 +51886,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
         if (al.skip === today) { al.last = today; al.skip = ""; savePrefs(); return; }
         if (window.__vpQuiet293 && window.__vpQuiet293()) { al.last = today; savePrefs(); toast(T("Quiet hours are on - the {time} alarm did not ring.").replace("{time}", timeStr())); return; }
         al.last = today; savePrefs();
+        if (lateMin10749 >= 2) toast(T("The {time} alarm - {n} minutes late.").replace("{time}", timeStr()).replace("{n}", lateMin10749));
         if (window.__vpAlarmRing295) { try { window.__vpAlarmRing295(); } catch (ringErr295) {} }
         var alPl = null;
         if (al.src && typeof playlists !== "undefined" && Array.isArray(playlists)) {
@@ -51930,6 +51937,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     "During quiet hours the daily alarm stays silent, Play at does not fire, and the eye rest does not interrupt.": ["शांत घंटों में रोज़ का अलार्म खामोश रहता है, घड़ी के समय पर चलाएँ नहीं चलता, और आँखों का आराम व्यवधान नहीं डालता.", "શાંત કલાકો દરમિયાન રોજનો અલાર્મ શાંત રહે છે, ઘડિયાળના સમયે ચલાવો ચાલતું નથી, અને આંખોનો આરામ વ્યવધાન નથી પાડતું."],
     "Quiet hours on ({from} to {to}).": ["शांत घंटे चालू ({from} से {to} तक).", "શાંત કલાકો ચાલુ ({from} થી {to} સુધી)."],
     "Quiet hours off.": ["शांत घंटे बंद.", "શાંત કલાકો બંધ."],
+    "The {time} alarm - {n} minutes late.": ["{time} का अलार्म - {n} मिनट देर से.", "{time} નો અલાર્મ - {n} મિનિટ મોડો."],
     "Quiet hours are on - the {time} alarm did not ring.": ["शांत घंटे चालू हैं - {time} का अलार्म नहीं बजा.", "શાંત કલાકો ચાલુ છે - {time} નો અલાર્મ વાગ્યો નથી."],
     "Quiet hours are on - your Play at time passed silently.": ["शांत घंटे चालू हैं - आपका तय समय खामोशी से निकल गया.", "શાંત કલાકો ચાલુ છે - તમારો નક્કી સમય શાંતિથી પસાર થઈ ગયો."]
   });
