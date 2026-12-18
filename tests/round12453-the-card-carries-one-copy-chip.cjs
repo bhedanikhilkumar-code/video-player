@@ -5,12 +5,15 @@
 // documents in its feature finder and its guards press by name is Make a copy, so Duplicate is gone and the clearer
 // naming stayed.
 //
-// Mutation check: put a Duplicate chip back, or put the "(2)" naming back, and this guard names it.
+// Mutation check: put a Duplicate chip back, put its row back, or put the "(2)" naming back, and this guard names it.
 const assert = require('node:assert/strict');
 const html = require('./page-source.cjs')();
 
 assert.ok(!/btn\(T\("Duplicate"\)/.test(html), 'no chip is called Duplicate any more');
 assert.ok(!html.includes('"Duplicated as"'), 'and the sentence only that chip could say is gone with it');
+// Round 12462: the removal left one row behind - the chip's longer name - so this guard reads the whole table now,
+// not just the sentences the chip printed.
+assert.ok(!html.includes('"Duplicate playlist"'), 'and the row only that chip could spell is gone with it');
 
 const copy = html.indexOf('btn(T("Make a copy")');
 assert.ok(copy > 0, 'the one copy chip is there');

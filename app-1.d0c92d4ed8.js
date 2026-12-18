@@ -1131,7 +1131,6 @@ function sayQueueLine12435(txt) {
    "videos added.": ["वीडियो जोड़े गए.", "વિડિઓ ઉમેર્યા."],
    "Nothing new to add. The queue is empty, or those videos are already in this playlist, or it is full at 50.": ["जोड़ने के लिए कुछ नया नहीं है. कतार खाली है, या ये वीडियो पहले से इस प्लेलिस्ट में हैं, या यह 50 पर भरी है.", "ઉમેરવા માટે કંઈ નવું નથી. કતાર ખાલી છે, અથવા આ વિડિઓ પહેલેથી આ પ્લેલિસ્ટમાં છે, અથવા તે 50 પર ભરેલી છે."],
    "Add current queue to": ["वर्तमान कतार जोड़ें:", "હાલની કતાર ઉમેરો:"],
-   "Duplicate playlist": ["प्लेलिस्ट की कॉपी", "પ્લેલિસ્ટની નકલ"],
    "Stop after this track": ["इस ट्रैक के बाद रुकें", "આ ટ્રૅક પછી અટકો"],
    "Stopped after this track, as you asked.": ["आपके कहने पर इस ट्रैक के बाद रुक गया.", "તમારા કહેવા પ્રમાણે આ ટ્રૅક પછી અટક્યું."],
    "It stops once, then goes back to normal.": ["यह एक बार रुकता है, फिर सामान्य हो जाता है.", "આ એક વાર અટકે છે, પછી સામાન્ય થઈ જાય છે."],
