@@ -17513,7 +17513,12 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
       lib.queue.splice(m.idx, 1);
       if (m.idx < qPos) qPos--;
       resetShuffle(); var okLib7437_10 = saveLib(); renderLib();
-      if (okLib7437_10 !== false) toastUndo(T("Removed the finished video from the queue"), function () { lib.queue = snap; qPos = sp; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
+      if (okLib7437_10 !== false) toastUndo(T("Removed the finished video from the queue"), function () {
+      // Round 12306 (worker 19), the removal family: the Undo wrote the queue snapshot back, so a row another tab
+      // queued between the removal and the undo was dropped. Round 11245's shape: the rows the removal took go back
+      // at the places they held, into the queue the store has then, and the queue is written as the restore placed
+      // it - because the merge ties a restored row against a row queued since and loses on id.
+      var keepAfter = qAfter; vpRestoreRemoval12306(snap, sp, -1); qAfter = keepAfter; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
     }
   }
 
@@ -23917,6 +23922,18 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // beats a row restored to position 11 (current only). Measured on "Keep next 10": the restore built [..., v11, v12, D]
   // and the merge wrote [..., D, v11, v12]. So the queue is written as the restore placed it, with the store's other keys
   // kept and the merge base re-snapshotted - round 11212's decision at this site, 9982's precedent behind it.
+  // Round 12306 (worker 19), the removal family: one shape for every undo that removes rows. Round 11245 wrote it out at
+  // the Clear queue site; this is the same thing in one place, so the seven sites cannot drift apart.
+  function vpRestoreRemoval12306(snapshot, sp, sa) {
+    var gone = (snapshot || []).map(function (x, i) { return { at: i, row: x }; });
+    var back = vpRemovedUndo11210(gone, null, 0);
+    lib.queue = back.list;
+    qPos = (sp >= 0 && snapshot && snapshot[sp] && snapshot[sp].id) ? findIn(back.list, snapshot[sp].id) : -1;
+    qAfter = (sa >= 0 && snapshot && snapshot[sa] && snapshot[sa].id) ? findIn(back.list, snapshot[sa].id) : -1;
+    vpQueueOrderWrite11240(back.list);
+    libBase7472 = libSnap7472();
+    return back;
+  }
   function vpQueueOrderWrite11240(list) {
     try {
       var raw11240 = localStorage.getItem("vp-library.v1");
@@ -36245,7 +36262,12 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       });
       if (!n) { window.toastFail9064(T("No upcoming video with a learned length over 30 minutes.")); return; }
       lib.queue = keep; qAfter = qAfterNew; resetShuffle(); var okLib7438_13 = saveLib(); renderLib(); showLibErr("");
-      if (okLib7438_13 !== false) toastUndo(T("Queue trimmed: long videos removed") + " " + n, function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
+      if (okLib7438_13 !== false) toastUndo(T("Queue trimmed: long videos removed") + " " + n, function () {
+      // Round 12306 (worker 19), the removal family: the Undo wrote the queue snapshot back, so a row another tab
+      // queued between the removal and the undo was dropped. Round 11245's shape: the rows the removal took go back
+      // at the places they held, into the queue the store has then, and the queue is written as the restore placed
+      // it - because the merge ties a restored row against a row queued since and loses on id.
+      vpRestoreRemoval12306(snap, sp, sa); saveLib(); renderLib(); }, T("Queue restored"));
     });
   })();
 
@@ -40516,7 +40538,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       });
       if (!n) { window.toastFail9064(T("No upcoming Short (under a minute) with a learned length.")); return; }
       lib.queue = keep; qAfter = qAfterNew; resetShuffle(); var okLib7438_14 = saveLib(); renderLib(); showLibErr("");
-      if (okLib7438_14 !== false) toastUndo(T("Queue trimmed: Shorts removed") + " " + n, function () { lib.queue = snap; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue restored"));
+      if (okLib7438_14 !== false) toastUndo(T("Queue trimmed: Shorts removed") + " " + n, function () {
+      // Round 12306 (worker 19), the removal family: the Undo wrote the queue snapshot back, so a row another tab
+      // queued between the removal and the undo was dropped. Round 11245's shape: the rows the removal took go back
+      // at the places they held, into the queue the store has then, and the queue is written as the restore placed
+      // it - because the merge ties a restored row against a row queued since and loses on id.
+      vpRestoreRemoval12306(snap, sp, sa); saveLib(); renderLib(); }, T("Queue restored"));
     });
   })();
   // Channel captions (round 252 new 5): Channel volume, speed and quality are each
@@ -45729,7 +45756,12 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       var keepCur = qPos >= 0 ? lib.queue[qPos] : null;
       lib.queue = lib.queue.filter(function (q, i) { return i === qPos || !(ids[q.id] && isBlockedAt(q)); });
       qPos = keepCur ? lib.queue.indexOf(keepCur) : -1; qAfter = -1; var okLib7443_7 = saveLib(); renderLib();
-      if (okLib7443_7 !== false) toastUndo((snap.length - lib.queue.length) === 1 ? T("1 video removed from the queue.") : T("{n} videos removed from the queue.").replace("{n}", snap.length - lib.queue.length), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+      if (okLib7443_7 !== false) toastUndo((snap.length - lib.queue.length) === 1 ? T("1 video removed from the queue.") : T("{n} videos removed from the queue.").replace("{n}", snap.length - lib.queue.length), function () {
+      // Round 12306 (worker 19), the removal family: the Undo wrote the queue snapshot back, so a row another tab
+      // queued between the removal and the undo was dropped. Round 11245's shape: the rows the removal took go back
+      // at the places they held, into the queue the store has then, and the queue is written as the restore placed
+      // it - because the merge ties a restored row against a row queued since and loses on id.
+      var keepAfter = qAfter; vpRestoreRemoval12306(snap, sp, -1); qAfter = keepAfter; saveLib(); renderLib(); }, T("Queue restored"));
       paint();
     });
     function isBlockedAt(q) { return isBlocked271(infoCache[q.id] && infoCache[q.id].author || chanMap[q.id], get()); }
@@ -45894,7 +45926,12 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       qPos = keep ? 0 : -1; qAfter = -1;
       shuffleBag = []; shuffleFinished = false;
       var okLib7443_9 = saveLib(); renderLib();
-      if (okLib7443_9 !== false) toastUndo(T("Queue cleared."), function () { lib.queue = snapQ; qPos = snapP; qAfter = snapA; shuffleBag = []; shuffleFinished = false; saveLib(); renderLib(); }, T("Queue restored"));
+      if (okLib7443_9 !== false) toastUndo(T("Queue cleared."), function () {
+      // Round 12306 (worker 19), the removal family: the Undo wrote the queue snapshot back, so a row another tab
+      // queued between the removal and the undo was dropped. Round 11245's shape: the rows the removal took go back
+      // at the places they held, into the queue the store has then, and the queue is written as the restore placed
+      // it - because the merge ties a restored row against a row queued since and loses on id.
+      vpRestoreRemoval12306(snapQ, snapP, snapA); shuffleBag = []; shuffleFinished = false; saveLib(); renderLib(); }, T("Queue restored"));
     });
     (window.__relang = window.__relang || []).push(qClearPaint273); qClearPaint273();
   }
@@ -48845,7 +48882,12 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
           if (i < qPos) qPos--; else if (i === qPos) { qPos = -1; qAfter = i; }
           else if (i < qAfter) qAfter--; else if (i === qAfter) qAfter = -1;
           var okLib7443_11 = saveLib(); renderLib();
-          if (okLib7443_11 !== false) toastUndo(T("Removed."), function () { lib.queue = snapQ281; qPos = snapP281; qAfter = snapA281; saveLib(); renderLib(); }, T("Restored."));
+          if (okLib7443_11 !== false) toastUndo(T("Removed."), function () {
+      // Round 12306 (worker 19), the removal family: the Undo wrote the queue snapshot back, so a row another tab
+      // queued between the removal and the undo was dropped. Round 11245's shape: the rows the removal took go back
+      // at the places they held, into the queue the store has then, and the queue is written as the restore placed
+      // it - because the merge ties a restored row against a row queued since and loses on id.
+      vpRestoreRemoval12306(snapQ281, snapP281, snapA281); saveLib(); renderLib(); }, T("Restored."));
           return;
         }
         src.list.splice(i, 1); var okLib7443_12 = saveLib(); renderLib();
@@ -51092,7 +51134,12 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       });
       if (keep.length === lib.queue.length) { window.toastFail9064(T("No queued videos from other channels.")); return; }
       lib.queue = keep; qPos = keepCur ? lib.queue.indexOf(keepCur) : -1; qAfter = -1; var okLib7443_8 = saveLib(); renderLib();
-      if (okLib7443_8 !== false) toastUndo((snap.length - lib.queue.length) === 1 ? T("1 video removed from the queue.") : T("{n} videos removed from the queue.").replace("{n}", snap.length - lib.queue.length), function () { lib.queue = snap; qPos = sp; saveLib(); renderLib(); }, T("Queue restored"));
+      if (okLib7443_8 !== false) toastUndo((snap.length - lib.queue.length) === 1 ? T("1 video removed from the queue.") : T("{n} videos removed from the queue.").replace("{n}", snap.length - lib.queue.length), function () {
+      // Round 12306 (worker 19), the removal family: the Undo wrote the queue snapshot back, so a row another tab
+      // queued between the removal and the undo was dropped. Round 11245's shape: the rows the removal took go back
+      // at the places they held, into the queue the store has then, and the queue is written as the restore placed
+      // it - because the merge ties a restored row against a row queued since and loses on id.
+      var keepAfter = qAfter; vpRestoreRemoval12306(snap, sp, -1); qAfter = keepAfter; saveLib(); renderLib(); }, T("Queue restored"));
       paint();
     });
     function paint() {
