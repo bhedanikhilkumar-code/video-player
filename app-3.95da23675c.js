@@ -2235,10 +2235,24 @@
     probe.addEventListener("durationchange", read);
     try { probe.src = source; } catch (err) { settle(undefined); }
   }
+  // Round 11803: the Keyboard shortcuts list says "U: jump back to where you were before the last seek", and with a file
+  // open only the page-wide seek keys ever recorded one. The file's own seek bar takes its seeks itself - a press or a
+  // drag through seekToFrac8810, the arrows through seekLocalTo8842, and both stop the event before the page-wide handler
+  // sees it - so the seek a person most often makes recorded nothing, and U afterwards either did nothing or went back to
+  // a keyboard jump from minutes ago. Both bar paths arm the same undo the keys arm, stamped with the file it belongs to
+  // (the same two fields the page-wide keys write), so one rule holds for every seek the person makes.
+  function vpUndoArm11803() {
+    if (!vid) return;
+    var from = vid.currentTime;
+    if (!(isFinite(from) && from >= 0)) return;
+    vid._vpUndo49 = from;
+    vid._vpUndo49f = (vid.dataset && vid.dataset.fileName276) || vid.currentSrc || vid.getAttribute("src") || "";
+  }
   // Round 8842: a finite seek can run before duration is known. It supersedes a delayed
   // restore, whether it came from a skip button or the player keyboard.
   function seekLocalTo8842(time) {
     if (!vid.getAttribute("src") || !(vid.duration > 0) || !isFinite(time)) return;
+    vpUndoArm11803();
     delete vid.dataset.pendingRestore8812;
     cancelPendingFrac8832();
     var length = knownLen8812();
@@ -2250,6 +2264,9 @@
   window.__vpFileLen8849 = fileLen8845;
   function seekToFrac8810(frac) {
     if (!vid) return;
+    // Round 11803: armed here, at the press, so a seek the bar resolves a moment later still goes back to the position the
+    // person was at when they pressed rather than to wherever the playhead had drifted by then.
+    vpUndoArm11803();
     // Round 8834: an explicit scrub supersedes the position waiting to be restored for this file.
     delete vid.dataset.pendingRestore8812;
     frac = isFinite(frac) ? Math.min(1, Math.max(0, frac)) : 0;
