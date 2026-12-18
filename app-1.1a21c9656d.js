@@ -32935,6 +32935,13 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     + ".plv-done{flex:none;font-size:0.6875rem;font-weight:700;color:#22c55e}"
     + ".plv-acts{display:flex;gap:4px;flex:none;margin-left:auto}"
     + ".plv-acts .chip{padding:4px 9px;font-size:0.8125rem;min-height:30px}"
+    /* Round 12307 (playlists lane): the app keeps a 44px floor for a finger - every chip has min-height:44px, the calendar
+       day buttons get it under (pointer:coarse) with the note that the floor belongs to the finger and not the width
+       (round 9117), and the playlist popover close button is 44x44. A Videos box row was under it: the open button - the
+       largest and most used target in the row - measured 34px tall, and the move and remove chips beside it 31-33px wide,
+       because a single glyph plus their padding is narrower than a finger. On a coarse pointer only; the compact row on a
+       mouse stays as it is. */
+    + "@media (pointer:coarse){.plv-open{min-height:44px}.plv-acts .chip{min-width:44px;min-height:44px}}"
     + ".plv-empty{font-size:0.8125rem;opacity:.7;padding:4px 2px}";
   document.head.appendChild(plvSt);
   var plvOpen = {};
