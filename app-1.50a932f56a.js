@@ -7775,7 +7775,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     if (!curId) return;
     var v = vmem[curId] = vmem[curId] || {};
     for (var k in patch) v[k] = patch[k];
-    v.ts = Date.now(); vmemSave();
+    v.ts = Date.now(); return vmemSave();
   }
   function pvVolRec() { if (prefs.pvVol && curId) { var ex = vmem[curId]; if (!ex || ex.vol !== prefs.volume) vmemRec({ vol: prefs.volume }); } }
   function vmemNote(m) { var n = $("vmemNote"); if (n) { n.textContent = m || ""; n.hidden = !m; } }
@@ -42008,7 +42008,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var card = mkCard("skipPartsCard", "weeklyCard", '<div class="row"><button type="button" class="chip" id="spStart"></button> <button type="button" class="chip" id="spCancel" hidden></button></div><p class="hint" id="spMsg" role="status"></p><ul class="lib-list" id="spList" style="list-style:none;padding:0;margin:6px 0"></ul><p class="hint" id="spTotal"></p>'); if (!card) return;
     var pending = null, pendId = null, lastJump = 0;
     function segs() { var v = curId && vmem[curId]; return v && Array.isArray(v.skips) ? v.skips.filter(function (s) { return Array.isArray(s) && s.length === 2 && isFinite(s[0]) && isFinite(s[1]) && s[1] > s[0]; }) : []; }
-    function save(arr) { arr.sort(function (a, b) { return a[0] - b[0]; }); vmemRec({ skips: arr.length ? arr : null }); }
+    function save(arr) { arr.sort(function (a, b) { return a[0] - b[0]; }); return vmemRec({ skips: arr.length ? arr : null }); }
     function merge(arr, a, b) {
       var out = [], lo = a, hi = b;
       arr.forEach(function (s) { if (s[1] < lo || s[0] > hi) out.push(s); else { lo = Math.min(lo, s[0]); hi = Math.max(hi, s[1]); } });
@@ -42029,7 +42029,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var sp = document.createElement("span"); sp.textContent = fmt(s[0]) + " \u2192 " + fmt(s[1]) + " (" + Math.round(s[1] - s[0]) + " s)";
         var rm = document.createElement("button"); rm.type = "button"; rm.className = "chip"; rm.textContent = T("Remove");
         rm.addEventListener("click", function () {
-          var snap = segs(), id0 = curId; var next = snap.filter(function (x, k) { return k !== i; }); save(next); paint();
+          var snap = segs(), id0 = curId; var next = snap.filter(function (x, k) { return k !== i; }); var okSkipRm12205 = save(next); paint();
+          // Round 12205 (w17): the toast is a claim about the device. save() answers now, so a refusal says so instead -
+          // and it says it in this card's own status line, which is where a card that owns one answers (check-card-toasts).
+          if (okSkipRm12205 === false) { var spm12205 = $("spMsg"); spm12205.textContent = T("Could not save. Device storage may be full."); spm12205.dataset.keep = "1"; return; }
           toastUndo(T("Skip part removed"), function () { if (curId === id0) { save(snap); paint(); } }, T("Skip part back"));
         });
         li.appendChild(sp); li.appendChild(rm); ul.appendChild(li);
@@ -54248,7 +54251,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
           .map(function (x) { return { name: x.name.slice(0, 18), b: Math.max(-12, Math.min(12, Math.round(x.b))), m: Math.max(-12, Math.min(12, Math.round(x.m))), t: Math.max(-12, Math.min(12, Math.round(x.t))) }; }).slice(0, MAX);
       } catch (e) { return []; }
     }
-    function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } }
+    function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); return true; } catch (e) { if (typeof storageWarn === "function") storageWarn(); return false; } }
     var row = document.createElement("div"); row.className = "row"; row.id = "lpEqCustRow303";
     fixed.parentNode.insertBefore(row, fixed.nextSibling);
     var addBtn = document.createElement("button"); addBtn.type = "button"; addBtn.className = "chip"; addBtn.id = "lpEqCustAdd303";
@@ -54278,7 +54281,10 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
         async function del(e) {
           e.preventDefault();
           if (!await vpConfirm(T("Remove this preset?") + " " + p.name)) return;
-          var a = load(); a.splice(i, 1); save(a); render(); toast(T("Preset removed."));
+          var a = load(); a.splice(i, 1); var okPresetRm12205 = save(a); render();
+          // Round 12205 (w17): storageWarn() already said the write failed; the removal was claimed over it.
+          if (okPresetRm12205 === false) { window.toastFail9064(T("Could not save. Device storage may be full.")); return; }
+          toast(T("Preset removed."));
         }
         b.addEventListener("contextmenu", del);
         var lpT = 0;
