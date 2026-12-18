@@ -14968,13 +14968,18 @@ var repl124144 = vpAddedSincePEND(snap415);
       var id = li.getAttribute && li.getAttribute("data-vid"); if (!id) return;
       var hi = findIn(lib.hist, id); if (hi < 0) return;
       var lab = histDayLabel(lib.hist[hi].ts);
-      if (lab === last) { if (curIds) curIds.push(id); return; }
+      if (lab === last) { if (curIds && curIds.indexOf(id) < 0) curIds.push(id); return; }
       last = lab;
       var h = document.createElement("li"); h.className = "hist-day"; h.setAttribute("role", "presentation");
       var hl = document.createElement("span"); hl.textContent = lab; h.appendChild(hl);
       var hb = document.createElement("button"); hb.type = "button"; hb.className = "chip hist-day-q"; hb.textContent = T("Queue this day");
       hb.setAttribute("aria-label", T("Queue this day") + ": " + lab);
-      curIds = [id]; hb._ids = curIds;
+      /* Round 12455 (w3): these chips were built from the rows the list was showing, so with Only unwatched (or a
+         length filter) on they acted on part of the day while saying the whole day - "Clear this day" took the one row it
+         could see and said "Day removed from history." The ids come from the day itself now. */
+      curIds = lib.hist.filter(function (x) { return x && x.id && histDayLabel(x.ts) === lab; }).map(function (x) { return x.id; });
+      if (curIds.indexOf(id) < 0) curIds.push(id);
+      hb._ids = curIds;
       hb.addEventListener("click", histDayQueue);
       h.appendChild(hb);
       var hc = document.createElement("button"); hc.type = "button"; hc.className = "chip hist-day-x"; hc.textContent = T("Clear this day");
