@@ -49,6 +49,12 @@ window.addEventListener('message', function (e) {
   if (d.event === 'command') {
     var rec = { func: d.func, args: d.args || [] };
     window.__cmds.push(rec);
+    // Round 10744 (w12): the fake answered the handshake and reported one state, but it never honoured a command, so a
+    // player the app had paused still reported playing and the app's own playing flag could not be driven honestly.
+    // playVideo and pauseVideo now change the state it reports, the way a real player does. This is the shared stub the
+    // stall watch and the player-side tests already use; it is extended here, not replaced.
+    if (d.func === 'playVideo') reply({ event: 'onStateChange', info: 1 });
+    if (d.func === 'pauseVideo') reply({ event: 'onStateChange', info: 2 });
     // Round 8560: the app reloads a stalled video by creating a NEW iframe, so a command sent just before a reload lives in a
     // frame that is gone by the time a test looks. The frame's own localStorage survives the reload - same origin - so every
     // command is mirrored there and a test reads the whole history, not the newest frame's empty list.

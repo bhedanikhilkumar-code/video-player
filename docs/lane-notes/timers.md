@@ -148,3 +148,9 @@ prove the commit an ancestor of `origin/main` before starting the next round.
 **The count to quote is `land.py --count`, not the repo total.** At `380a6707` it reads 1,423 commits since
 2026-12-17T00:00:00+05:30, 707 of them merges, from a full clone; `git rev-list --count` on the same sha reads 14,770,
 which is the whole history and answers a different question.
+
+## Three limits this lane measured and could not prove (2026-12-18)
+
+- **The sleep tick in a real background tab.** The timer's one-second tick is throttled there, so a pause can arrive up to about a minute late even though the sentence it leaves is right. A test can set the page's own visibility flag, which is what the app reads, but not what the browser does, so nothing here can prove or disprove the delay. Do not chase it as a bug.
+- **The downloader seam.** The downloader only works on non-YouTube links through a server fetch, and this harness aborts every request that is not the local tree, so no download can be started in a test. "A timer set, a download started, the timer fires" needs the real site or a stub download server.
+- **The YouTube half of the session minutes.** Round 10742 made the minutes count playing seconds with playing || sleepLocalPlaying445() || referencePlaying445(). The local-file half is proven by its guard. The YouTube half rests on `playing`, which this harness had no player for until round 10744 taught the shared fake player to honour playVideo and pauseVideo - so until that round it was unproven, and the round that proved it is the one that added the tooling.
