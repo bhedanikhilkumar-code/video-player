@@ -1304,6 +1304,7 @@ def lock_is_held(tok):
 
 _BEAT_STOP = None
 _BEAT_THREAD = None
+_RELEASE_REGISTERED = False  # round 11940: the release follows the take, not the path
 _LOCK_LOST = False  # set when a beat finds the lock ref gone: the landing stops before the commit
 
 
@@ -1500,6 +1501,14 @@ def acquire_lock(tok, lane, root='.', units=None):
                 print('land: took the landing lock after waiting %s (%s)' % (spell_seconds(waited), LOCK_REF))
             else:
                 print('land: took the landing lock (%s)' % LOCK_REF)
+            # Round 11940 (w2): the release is registered here, where the lock is taken, not only on the early take.
+            # The retry path takes the lock again after releasing the early one, and both post-merge releases are guarded
+            # by `if _held_early` - so a landing that hit a merge conflict and then merged kept its lock: measured on
+            # round 12437, merged at 12:00:21 IST with its lock stamped 12:00:26 and no branch on the remote.
+            global _RELEASE_REGISTERED
+            if not _RELEASE_REGISTERED:
+                atexit.register(release_lock, tok)
+                _RELEASE_REGISTERED = True
             # Round 8590: from here the ref carries a heartbeat, so another lane can tell a working holder from a dead one.
             start_heartbeat(tok, lane, tree)
             return lock_commit
@@ -4032,8 +4041,6 @@ def main():
     # Round 11608 (w4), from main and w6: a free round announced it was running free and then waited 43 s here.
     if not _held_early and _contends:
         _late = acquire_lock(tok, args.branch, root=root, units=_units)
-        if _late is not None:
-            atexit.register(release_lock, tok)  # once: the early block registered its own release when it took the lock
 
     # Round 8563, from main: the lock is ours, so the base the prep applied to is checked now, before anything is committed.
     # A prep that ran outside the lock can be a whole lock wait and a test run stale by the time it gets here, and a commit

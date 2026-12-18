@@ -914,3 +914,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12436 | w3-storage | 2026-12-18 | Round 12436: clearing a day takes its saved position with it |
 | 12437 | w6 | 2026-12-18 | Round 12437: a refused copy names the way that still works |
 | 12438 | w19 | 2026-12-18 | Round 12438 (w19): the multi-store undos keep what another tab added, in every store |
+| 11940 | w2 | 2026-12-18 | Round 11940: a landing that hit a merge conflict and then merged kept its lock |
