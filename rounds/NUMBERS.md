@@ -836,3 +836,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11811 | w16 | 2026-12-18 | Round 11811: round 8142's sheet guard reads the wording main carries |
 | 11812 | moments-notes-lyrics | 2026-12-18 | Round 11812 (tooling): a saved video with a duration a test controls |
 | 11813 | playlists | 2026-12-18 | Round 11813 (playlists lane): the copied list carries the name the person gave the video |
+| 11814 | w14 | 2026-12-18 | Round 11814 (w14): a saved copy plays with the network down |
