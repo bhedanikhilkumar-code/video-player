@@ -2199,3 +2199,43 @@ Red first: on the bundle without this round the guard fails at "the progress lin
 
 One mutation, and it is the base behaviour. Premises, not behaviour: the "of 3" check proves the review started with three cards,
 and the Q2 check proves the desk really moved rather than staying put.
+
+## Round 12558 - forget everything forgets the notes, the photo and the timing too
+
+A moment, a typed note, a timed note, a lyric timing, a photo note and a voice note on one video; "Forget the playing video",
+confirmed. The toast said "Forgot everything about this video." and two of the six went.
+
+Measured afterwards:
+
+| store | after the forget |
+| --- | --- |
+| `vp-marks.v1` (moments) | empty |
+| `vp-notes.v1` (typed note) | empty |
+| `vp-tnotes306.v1` (timed note) | still holds the note |
+| `vp-lyr-sync.v1` (lyric timing) | still holds the times |
+| `vp-vphotos.v1` (photo note) | still holds the photo |
+| `vp-vnotes.v1` (voice note) | still holds the recording |
+
+The video itself stays in the queue - only its history row goes - so loading it again shows the timed note and the photo and plays the
+voice note. The person was told everything about the video was gone while most of what they made was still there.
+
+The cause is a list: the forget path clears the four per-video memory stores plus moments and the typed note, and these four were
+never on it. They also cannot simply be added to that loop, because each keeps a copy in memory and merges it on save - a row deleted
+behind its back is written straight back by the next save, the same hazard w11 named for the lyric timing store.
+
+So each of the three modules now publishes its own removal, in the shape 12505 gave the lyric timing store: `__vpTnoteForget`,
+`__vpVphotoForget`, `__vpVnoteForget`, each answering `{ gone, kept, res, had }`, each deciding from the store's answer rather than
+from memory, and each putting the entry back when the device refuses. The forget path calls all four (the lyric timing one included)
+and folds any refusal into the flag that withholds the "Forgot everything" line.
+
+Red first: on the bundle without this round the guard fails at "nothing about the video is left in any store", listing the four that
+survived.
+
+### What the guard catches
+
+| mutation | wrong behaviour it produces | caught by |
+| --- | --- | --- |
+| drop any one hook from the forget path (the base behaviour for that store) | that store keeps the video under a toast that says everything went | "nothing about the video is left in any store", naming the store |
+| the hook keeps memory but not the store (the shape of a naive fix) | the store keeps it and the next save carries it on | the same assertion, which reads the stores and not memory |
+
+Premises, not behaviour: the six-store check before the forget proves each store really held the video.
