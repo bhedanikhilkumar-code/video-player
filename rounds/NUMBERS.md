@@ -1064,3 +1064,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12573 | w4 | 2026-12-19 | Round 12573 (w4): the gate presses Load video and reads the page's own errors |
 | 12574 | w4 | 2026-12-19 | Round 12574 (w4): a 4xx says what it was, a rate limit is waited out, and a conflicted round names the way back |
 | 12575 | w4 | 2026-12-19 | Round 12575 (w4): a landing that loses its lock takes it again instead of burning the call |
+| 12576 | w4 | 2026-12-19 | Round 12576 (w4): the pull request number is printed the moment the pull request exists |

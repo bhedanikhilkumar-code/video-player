@@ -4478,6 +4478,11 @@ def main():
             try:
                 pull = api('POST', '/repos/%s/pulls' % REPO,
                            {'title': pr_title, 'head': args.branch, 'base': 'main', 'body': pr_body}, tok=tok)
+                # Round NUMBER (worker 4), from main and w2's killed call: the "finish it with --resume <PR>" line was printed
+                # with the merge report, which is after the merge - so a call cut at the wall left a merged round, a branch to
+                # delete and no PR number, and the lane reconstructed it by hand. The number is printed the moment it exists.
+                print('land: opened PR #%s - if this call dies before it prints a sha, finish it with: python3 scripts/land.py '
+                      '--resume %s' % (pull['number'], pull['number']), flush=True)
                 break
             except urllib.error.HTTPError as e:
                 pr_error = (e, e.read().decode('utf8', 'replace')[:400])
