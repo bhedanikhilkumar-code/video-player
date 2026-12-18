@@ -51298,10 +51298,18 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     var chk = row.querySelector("input");
     var disarmed = false, lastId = null;
     function inFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+    // Round 11756 (lane 13): the setting promises "new videos open in full screen" - and for a local file it put the
+    // YouTube frame box on the screen, the box the local player does not live in. Measured with a local video playing:
+    // document.fullscreenElement was #frameBox, the video was not inside it, and the full screen showed the frame's
+    // placeholder while the picture stayed windowed. The surface is the one the playing file belongs to now, the same
+    // element the Full screen chip and the F key reach through vpEnterFs, which picks #lpFullWrap for a local file.
     function enter() {
       if (inFs()) return;
       var dock = $("playerDock"); if (dock && dock.classList.contains("is-mini")) return;
-      var el = $("frameBox"); if (!el) return;
+      var lvp289 = $("lpVideo"), el = null;
+      if (lvp289 && !lvp289.hidden && (lvp289.currentSrc || lvp289.getAttribute("src")) && lvp289.closest) el = lvp289.closest("#lpFullWrap");
+      if (!el) el = $("frameBox");
+      if (!el) return;
       try { var p = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
     }
     var prevFx289 = window.__vpStateFx;
@@ -51314,7 +51322,15 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement) disarmed = true; });
     document.addEventListener("webkitfullscreenchange", function () { if (!document.webkitFullscreenElement) disarmed = true; });
     var lv = $("lpVideo");
-    if (lv) lv.addEventListener("play", function () { if (prefs.autoFs289 === true && !disarmed) enter(); });
+    // Round 11756 (lane 13): leaving full screen is the person's "not now" and it stays off until the next video - but
+    // only a new YouTube id re-armed it, so after leaving full screen once, a second local file played windowed for
+    // ever. The next local file re-arms it; the same file resumed does not, which is the other half of the sentence.
+    var lastLocal289 = "";
+    if (lv) lv.addEventListener("play", function () {
+      var s289 = lv.currentSrc || lv.getAttribute("src") || "";
+      if (s289 && s289 !== lastLocal289) { lastLocal289 = s289; disarmed = false; }
+      if (prefs.autoFs289 === true && !disarmed) enter();
+    });
     chk.addEventListener("change", function () { prefs.autoFs289 = chk.checked; savePrefs(); });
     function paint() {
       chk.checked = prefs.autoFs289 === true;
