@@ -1,0 +1,947 @@
+# Round numbers
+
+One line per number, added by the landing that took it. The live claim is the ref `refs/claims/<number>`;
+this file is the record of what landed. A claim older than six hours is reported as stale and broken
+deliberately with `--break-claim N --why`, never swept away by a machine.
+
+| number | lane | date | round |
+| --- | --- | --- | --- |
+| 9876 | w13 | 2026-12-17 | a file at its end says it finished, however it got there |
+| 9877 | w13 | 2026-12-17 | one writer for the file card state |
+| 9878 | w13 | 2026-12-17 | pressing play stops the up-next countdown |
+| 10169 | w3 | 2026-12-17 | the storage check hears every store, not one |
+| 10412 | ? | 2026-12-17 | the moments finder stops listing a moment that was cleared |
+| 10413 | ? | 2026-12-17 | a refused restore does not count the rows it did not keep |
+| 10493 | w2 | 2026-12-17 | the lyrics hint names the missing step |
+| 10494 | w2 | 2026-12-17 | one reason key, one sentence |
+| 10496 | w2 | 2026-12-17 | the page reaches its ready flag or says so |
+| 10507 | w14 | 2026-12-17 | the update chip says what the check found, and the wait is longer than its comment |
+| 10508 | w14 | 2026-12-17 | the shelf count names a real size, and the twenty-first file is refused in words |
+| 11007 | w11 | 2026-12-17 | the import counts the channel stores the device kept, not the rows it added |
+| 11106 | w16 | 2026-12-17 | a move with the chips says where the row landed |
+| 11107 | w16 | 2026-12-17 | the lane note carries the two queue rounds and the ordering lesson |
+| 11109 | w16 | 2026-12-17 | the Play next note names the video it moved |
+| 11130 | w4 | 2026-12-17 | the sweep names the lane that owns each red, and my three guards stop pinning a word |
+| 11132 | w4 | 2026-12-17 | the sweep runs the guards in the landing environment, names owners from the notes, and reports coverage |
+| 11134 | w4 | 2026-12-17 | the sweep stops calling a signal-killed guard red |
+| 11136 | w4 | 2026-12-17 | the desk notes for what pins a tree, a killed landing and a no-bundle round; round8592 unpinned |
+| 11138 | w4 | 2026-12-17 | a resume finishes a landing that was killed after its merge line |
+| 11144 | w4 | 2026-12-17 | Round 11144 (w4): a round number is claimed with a ref, and the file is only the record |
+| 8994 | lane4/gate-split-probe | 2026-12-17 | The gate split probe |
+| 906 | w4/probe-stack | 2026-12-17 | probe 6 |
+| 11146 | w4 | 2026-12-17 | Round 11146 (w4): the gate records its phases, so a killed call resumes instead of paying again |
+| 11210 | w19 | 2026-12-17 | Round 11210 (w19): the Clear watched undo keeps a row another tab removed |
+| 11214 | w4 | 2026-12-17 | Round 11214 (w4): the allocator claims what it prints, reads the tip, and hands out the next free number |
+| 11215 | w4 | 2026-12-17 | Round 11215 (w4): the ledger row a landing writes is committed with the landing |
+| 8565 | w4/8565-probe-never-lands | 2026-12-17 | A landing killed mid-flight leaves its identifiers |
+| 10908 | w15 | 2026-12-17 | Round 10908 (w15): twenty-one thousand options in two closed cards |
+| 11216 | w4 | 2026-12-17 | Round 11216 (w4): the ledger and the bytecode cache are out of the gated hash |
+| 11205 | w3-storage | 2026-12-17 | Round 11205: the archive store announces itself, so both cards follow it |
+| 9879 | 13 | 2026-12-17 | Round 9879 (lane 13): the still-watching gate, measured |
+| 10715 | round10715-the-fifteen-more-minutes-are-really-fifteen | 2026-12-17 | The fifteen more minutes are really fifteen |
+| 10717 | round10717-the-snoozed-alarm-rings-ten-minutes-later | 2026-12-17 | The snoozed alarm really rings ten minutes later |
+| 11220 | w3-storage | 2026-12-17 | Round 11220: the storage card can show and clear the rows it hides |
+| 11227 | w4 | 2026-12-17 | Round 11227 (w4): a stack can start from a tree whose only change is the ledger line the desk wrote |
+| 903 | w4/probe-stack | 2026-12-17 | probe |
+| 11218 | w4 | 2026-12-17 | Round 11218 (w4): the guard that starts a landing runs it in a copy, so it cannot write into the gated tree |
+| 11235 | w4 | 2026-12-17 | Round 11235 (w4): a claim names the lane that lands, and the landing matches its own claim |
+| 11226 | w4 | 2026-12-17 | Round 11226 (w4): the claim goes with the landing, and the allocator reads the claims on every call |
+| 11211 | w19 | 2026-12-17 | Round 11211 (w19): the round272 guard asks the save contract, and the feed context mirrors the helper it calls |
+| 11239 | w19 | 2026-12-17 | Round 11239 (w19): the queue undo ratchet holds the family while the tail is worked down |
+| 11228 | w19 | 2026-12-17 | Round 11228 (w19): the queue reorder undos keep a row another tab queued |
+| 10720 | w12 | 2026-12-17 | Round 10720 (w12): the break takes the minutes it was given |
+| 10718 | round10718-the-long-break-comes-every-fourth-round | 2026-12-17 | The long break comes every fourth round, and runs three times the break |
+| 10719 | w12 | 2026-12-17 | Round 10719 (w12): the timers lane note carries the three pins, the ledger fault and the count |
+| 11240 | w19 | 2026-12-17 | Round 11240 (w19): the Keep next 10 undo keeps a row another tab queued, and the ratchet asserts equality |
+| 10509 | w14-round-10509 | 2026-12-17 | Round 10509: a restored bundle names a real size |
+| 11243 | w14-round-11243 | 2026-12-17 | Round 11243: a copy you cannot open is not a copy, so the numbers stop counting it |
+| 11221 | w14-round-11221 | 2026-12-17 | Round 11221: the broken copies clear in one action |
+| 11234 | w14-round-11234 | 2026-12-17 | Round 11234: a one-file bundle says one file |
+| 9020 | w6 | 2026-12-17 | Round 9020 (w6): a failed undo says why and that nothing changed |
+| 11246 | w6 | 2026-12-17 | Round 11246 (w6): the passport import says which refusal it was |
+| 11247 | w6 | 2026-12-17 | Round 11247 (w6): a subscriptions file that was read but empty no longer claims it could not be read |
+| 11248 | w6 | 2026-12-17 | Round 11248 (w6): a bookmarks file that was read but empty no longer claims it could not be read |
+| 11238 | w3-storage | 2026-12-17 | Round 11238: the export names the archive it carries |
+| 11242 | w3-storage | 2026-12-17 | Round 11242: the restore names the practice loops the file carried |
+| 10721 | w12 | 2026-12-17 | Round 10721 (w12): a rest that ends after the sleep timer does not undo the stop |
+| 11232 | w9 | 2026-12-17 | Round 11232 (playlists lane): one press, one answer, is counted now instead of hunted |
+| 11233 | w9 | 2026-12-17 | Round 11233 (playlists lane): Remove watched answers once, on the toast that carries its Undo |
+| 11252 | w9 | 2026-12-17 | Round 11252 (playlists lane): Shuffle order and Update answer once, on the toast |
+| 11255 | w3-storage | 2026-12-17 | Round 11255: a refused remove keeps the parked video on the shelf |
+| 11258 | w3-storage | 2026-12-17 | Round 11258: a refused unarchive leaves one copy, in the archive |
+| 11260 | w4 | 2026-12-17 | Round 11260 (w4): mkpatch writes the WHOLEFILE pair for any file whose patch removes a line |
+| 11261 | w3-storage | 2026-12-17 | Round 11261: a refused unarchive loses no video |
+| 11236 | w4 | 2026-12-17 | Round 11236 (w4): a resumed landing clears its claim, on both routes a resume can take |
+| 11249 | w4 | 2026-12-17 | Round 11249 (w4): seven rules for the guard page, from tonight's reds across five lanes |
+| 11263 | w4 | 2026-12-17 | Round 11263 (w4): the seven foldable sections carry their wrapper in the markup, so nothing moves when the app starts |
+| 11264 | w9 | 2026-12-17 | Round 11264 (playlists lane): Merge into, Split and Keep first answer once, and two stale entries go |
+| 11266 | w4 | 2026-12-17 | Round 11266 (w4): the folded Help section hides the five cards its own scripts add to it |
+| 11268 | w3-storage | 2026-12-17 | Round 11268: the check can show the kinds it hides |
+| 11269 | w6 | 2026-12-17 | Round 11269 (w6): both text imports say what to do with a file over the cap |
+| 11257 | w14-round-11257 | 2026-12-17 | Round 11257: a shelf that cannot save says why |
+| 11273 | w14-round-11273 | 2026-12-17 | Round 11273: the two red picture-cache guards were stale instruments |
+| 11271 | w3-storage | 2026-12-17 | Round 11271: a refused setting does not claim the change |
+| 11276 | w4 | 2026-12-17 | Round 11276 (w4): round8476 drives land.py in a throwaway repository, so it stops depending on which commit the clone is |
+| 10909 | w15 | 2026-12-17 | Round 10909 (w15): the page does not grow with the library, and a guard that says so |
+| 11272 | w4 | 2026-12-17 | Round 11272 (w4): three rules for browser guards - pixels at a named viewport, the accept case, and the surface proved m |
+| 11275 | w14-round-11275 | 2026-12-17 | Round 11275: the update that cannot install says so, instead of promising it will finish on its own |
+| 11277 | w4 | 2026-12-17 | Round 11277 (w4): the merge line names the pull request, and a resume finishes the cleanup even without a merge commit |
+| 227939 | w6 | 2026-12-17 | Round 227939 (w6): a passport file that cannot be read says so (the number came from an allocator outlier - a lone six-digit subject - and round 11279 made the allocator stop believing one) |
+| 11279 | w4 | 2026-12-17 | Round 11279 (w4): the allocator reads the ledger with the merge subjects and does not believe a lone six-digit outlier |
+| 11280 | w4 | 2026-12-17 | Round 11280 (w4): the tips toast names the section that holds the button that undoes it |
+| 11281 | w9 | 2026-12-17 | Round 11281 (playlists lane): Save as playlist, the two imports and the queue save answer once |
+| 11283 | w3-storage | 2026-12-17 | Round 11283: a refused archive import does not say the library already held it |
+| 11286 | w4 | 2026-12-17 | Round 11286 (w4): the allocator refuses the whole run above the ledger's, and the claim test stops pinning a clock |
+| 11287 | w3-storage | 2026-12-17 | Round 11287: the Gujarati line for a file that could not be read uses the real verb |
+| 11285 | w14-round-11285 | 2026-12-17 | Round 11285: a small offline copy names its own size, not 0.0 MB |
+| 11274 | w19 | 2026-12-17 | Round 11274 (w19): the soak fixture builds itself, so a missing file stops reading as a store that never recovers |
+| 11245 | w19 | 2026-12-17 | Round 11245 (w19): the Clear queue undo keeps a row another tab queued, and the ratchet drops to 49 |
+| 11250 | w19 | 2026-12-17 | Round 11250 (w19): the Pick many chips ask by id, so Move to top moves the row it names |
+| 11290 | w3-storage | 2026-12-17 | Round 11290: a refused import write for any saved store does not say the library already held it |
+| 11297 | w4 | 2026-12-17 | Round 11297 (w4): the day count starts at midnight in IST, from the clock |
+| 11296 | w3-storage | 2026-12-17 | Round 11296: a refused queue-mode import is not counted as settings that came back |
+| 11291 | w14-round-11291 | 2026-12-17 | Round 11291: one broken row does not stop the offline bundle |
+| 11303 | w9 | 2026-12-18 | Round 11303 (playlists lane): Music saved answers once, and the tail closes |
+| 9884 | 13 | 2026-12-18 | Round 9884 (lane 13): a finished song reads Ended on the full-screen surface |
+| 9885 | 13 | 2026-12-18 | Round 9885 (lane 13): a video opened under the song surface puts the surface away |
+| 11320 | w4 | 2026-12-18 | Round 11320 (w4): a landing writes the tip's ledger plus its own row, so a stale snapshot cannot delete one |
+| 11289 | w6 | 2026-12-18 | Round 11289: the update chip says there is no saved copy yet, and to reload |
+| 8497 | ? | 2026-12-17 | Round 8497 (?): at 400% zoom the header keeps every control inside the viewport |
+| 8504 | ? | 2026-12-17 | Round 8504 (?): crash recovery proved on a throwaway ref, and the lock names the ref it is actually using |
+| 8505 | ? | 2026-12-17 | Round 8505 (?): two of my own guards had rotted on main, and the assertions follow the code they guard again |
+| 8506 | ? | 2026-12-17 | Round 8506 (?): two of my tests read the page the way the repo forbids, and now they read it the way it requires |
+| 8507 | ? | 2026-12-17 | Round 8507 (?): at 98 px the wordmark is hidden from sight and the chips take their own column |
+| 8508 | ? | 2026-12-17 | Round 8508 (?): the landing gate runs the node guards that name a file the landing touches |
+| 8509 | ? | 2026-12-17 | Round 8509 (?): the 400%-zoom guard loads at 98 px and refuses a wordmark wrapped into a column |
+| 8512 | ? | 2026-12-17 | Round 8512 (?): a guard the landing edits blocks it, and the prepush-check fixture runs the gate as the repository does |
+| 8514 | ? | 2026-12-17 | Round 8514 (?): every source reader in the repo goes through page-source, and the four exceptions say why |
+| 8516 | ? | 2026-12-17 | Round 8516 (?): a slow guard declares its own budget, and the closed line reads merged_at |
+| 8518 | ? | 2026-12-17 | Round 8518 (?): the landing lock goes stale in ninety seconds, not five minutes |
+| 8519 | ? | 2026-12-17 | Round 8519 (?): scripts/sweep-guards.py exists, so the sentence land.py prints points at something runnable |
+| 8520 | ? | 2026-12-17 | Round 8520 (?): round8504 asserts the stale window it now has, ninety seconds |
+| 8521 | ? | 2026-12-17 | Round 8521 (?): a lane reclaims a landing lock held under its own branch name |
+| 8525 | ? | 2026-12-17 | Round 8525 (?): a 422 on the pull request is retried and reported, and the sweep can run the whole tree |
+| 8526 | ? | 2026-12-17 | Round 8526 (?): round8499 reads the stale window and the reclaim rule out of land.py |
+| 8527 | ? | 2026-12-17 | Round 8527 (?): the gate runs its guards in parallel, and a failed call reports what GitHub said |
+| 8528 | ? | 2026-12-17 | Round 8528 (?): the sweep logs each guard, a timeout is not a red, and a skip names its budget |
+| 8529 | ? | 2026-12-17 | Round 8529 (?): a guard that runs over is killed with its whole process group |
+| 8531 | ? | 2026-12-17 | Round 8531 (?): the time label answers the pointer, and its press survives reduced motion |
+| 8533 | ? | 2026-12-17 | Round 8533 (?): the gate guard clock is thirty seconds, and a skip prints its name and time |
+| 8534 | ? | 2026-12-17 | Round 8534 (?): the landing deletes its own branch, and reads the ref back to confirm it |
+| 8536 | ? | 2026-12-17 | Round 8536 (?): the sweep reads a budget only when the declaration starts a line |
+| 8537 | ? | 2026-12-17 | Round 8537 (?): a landing whose commit has the base tree is refused |
+| 8538 | ? | 2026-12-17 | Round 8538 (?): the sweep says what else was running, and refuses to run too wide |
+| 8539 | ? | 2026-12-17 | Round 8539 (?): round8488 asserts the line land.py actually prints |
+| 8541 | ? | 2026-12-17 | Round 8541 (?): the prep contract names the four bundle traps |
+| 8542 | ? | 2026-12-17 | Round 8542 (?): the slow families declare their own cost, measured one at a time |
+| 8543 | ? | 2026-12-17 | Round 8543 (?): the prep runs before the first attempt |
+| 8544 | ? | 2026-12-17 | Round 8544 (?): the landing re-execs into origin/main land.py |
+| 8545 | ? | 2026-12-17 | Round 8545 (?): a resumed landing runs main land.py too, and the contract names the bootstrap trap |
+| 8546 | ? | 2026-12-17 | Round 8546 (?): the landing lock waits for a live holder instead of aborting the round |
+| 8547 | ? | 2026-12-17 | Round 8547 (?): an unchanged file says the work may already be in, and how to check |
+| 8548 | ? | 2026-12-17 | Round 8548 (?): guard-discipline rule 30, a guard that calls a function cannot see a program that stopped |
+| 8549 | ? | 2026-12-17 | Round 8549 (?): guard-discipline rules 31 and 32, hidden state and measure by id |
+| 8550 | ? | 2026-12-17 | Round 8550 (?): a failed test is named before its output |
+| 8552 | ? | 2026-12-17 | Round 8552 (?): page-source refuses a partial page and names the missing script |
+| 8553 | ? | 2026-12-17 | Round 8553 (?): a landing that skips the guard stage says so in the log |
+| 8554 | ? | 2026-12-17 | Round 8554 (?): at 390 wide the toast close is at the corner, action on its own row |
+| 8555 | ? | 2026-12-17 | Round 8555 (?): the toast corner rule gets a guard the nightly sweep runs |
+| 8556 | ? | 2026-12-17 | Round 8556 (?): a file many guards read runs the name-matched guards then a hash sample |
+| 8557 | ? | 2026-12-17 | Round 8557 (?): guard-discipline rules 33 and 34 |
+| 8558 | ? | 2026-12-17 | Round 8558 (?): the fake player can advance, stall and resume |
+| 8559 | ? | 2026-12-17 | Round 8559 (?): the fake player can report buffering, and rule 35 |
+| 8599 | ? | 2026-12-17 | Round 8599 (?): give each lane its own lock offset so the lanes refused together do not all return at once |
+| 8600 | ? | 2026-12-17 | Round 8600 (?): a failed lock heartbeat prints the request it sent and the whole response body, not only the step |
+| 8601 | ? | 2026-12-17 | Round 8601 (?): five fields wearing the chip class were 40 tall against the app's own 44 floor |
+| 8602 | ? | 2026-12-17 | Round 8602 (?): the landing wall is a number a lane reads, not a discovery each round makes |
+| 8603 | ? | 2026-12-17 | Round 8603 (?): the landing tail tells the truth - a release 422 is not a failure until the read-back speaks, and a merged branch left behind can be finished |
+| 8604 | ? | 2026-12-17 | Round 8604 (?): the release-422 test, which 8603 committed without |
+| 8605 | ? | 2026-12-17 | Round 8605 (?): the guard page points at the resume step that now exists |
+| 8606 | ? | 2026-12-17 | Round 8606 (?): a test written, green and left untracked is a round without a test |
+| 8607 | ? | 2026-12-17 | Round 8607 (?): the budget is prep plus wall plus a lock wait, and the line says which term a lane is short on |
+| 8608 | ? | 2026-12-17 | Round 8608 (?): the guard page says the wall is one of three terms |
+| 8609 | ? | 2026-12-17 | Round 8609 (?): the five fields hold at 320 and 360, measured rather than assumed |
+| 8610 | ? | 2026-12-17 | Round 8610 (?): a round number already on origin/main is refused inside the lock, before the push |
+| 8680 | ? | 2026-12-17 | Round 8680 (?): a bundle landing's cost is a range from a real landing, and the line says which end is which |
+| 8682 | ? | 2026-12-17 | Round 8682 (?): resume-tail read the compare direction backwards, and a real leftover caught it |
+| 8683 | ? | 2026-12-17 | Round 8683 (?): the guard page says a guard's cost is the boot, not the assertions |
+| 8684 | ? | 2026-12-17 | Round 8684 (?): resume-tail threw a traceback on a branch with no history with main, and a real one showed it |
+| 8685 | ? | 2026-12-17 | Round 8685 (?): a test built from the same understanding as the code cannot catch a misunderstanding |
+| 8686 | ? | 2026-12-17 | Round 8686 (?): the sweep's JSON carries every guard's seconds, not only the reds |
+| 8687 | ? | 2026-12-17 | Round 8687 (?): --gate-only gates a tree that already matches its base |
+| 8688 | ? | 2026-12-17 | Round 8688 (?): a guard that dies in the module loader now says which module |
+| 8689 | ? | 2026-12-17 | Round 8689 (?): the taken-number check reads the subject, not the body |
+| 8690 | ? | 2026-12-17 | Round 8690 (?): the page carries the three real objects and the lesson about a test case that cannot fail |
+| 8691 | ? | 2026-12-17 | Round 8691 (?): the focus census, and the three ways its instrument was wrong |
+| 8692 | ? | 2026-12-17 | Round 8692 (?): the leftover bundle refusal says whether the file is on main |
+| 8693 | ? | 2026-12-17 | Round 8693 (?): the bar a pixel sampler has to clear, written next to the census page |
+| 8694 | ? | 2026-12-17 | Round 8694 (?): the release read-back says whose lock it is looking at |
+| 8819 | w6 | 2026-12-17 | Round 8819 (w6): the auto-retry-once promise measured, and it holds |
+| 8820 | w6 | 2026-12-17 | Round 8820 (w6): the two T-key guards that were red on main |
+| 8821 | w6 | 2026-12-17 | Round 8821 (w6): the queue's 50 measured against its two sentences, and it holds |
+| 8822 | w6 | 2026-12-17 | Round 8822 (w6): the Gujarati guard was 23 seconds of quadratic work, now a quarter of a second |
+| 8825 | w6 | 2026-12-17 | Round 8825 (w6): the saved-playlist toast ends the name and counts the rows |
+| 8826 | w6 | 2026-12-17 | Round 8826 (w6): the subtitle refusal points at the row that takes a bigger file |
+| 8827 | w6 | 2026-12-17 | Round 8827 (w6): the 60-video memory cap names what it forgot, measured |
+| 8828 | w6 | 2026-12-17 | Round 8828 (w6): the last 100 days measured at its edge |
+| 8829 | w6 | 2026-12-17 | Round 8829 (w6): the red player-error guard was pinning a sentence, not a translation |
+| 8830 | w6 | 2026-12-17 | Round 8830 (w6): restore the tests/README.md that 8829 truncated |
+| 8831 | w6 | 2026-12-17 | Round 8831 (w6): guard-discipline rule 29, take the hunks and never the file |
+| 8832 | w6 | 2026-12-17 | Round 8832 (w6): the subtitle size cap measured at the edge, and it holds |
+| 8833 | w6 | 2026-12-17 | Round 8833 (w6): the 600 KB subtitle row measured at its edge, and it says what it does |
+| 8834 | w6 | 2026-12-17 | Round 8834 (w6): a restore-point import that pushes pinned points out says how many went |
+| 8835 | w6 | 2026-12-17 | Round 8835 (w6): the Pin chip promised more than the card keeps, so pinning refuses at six |
+| 8836 | w6 | 2026-12-17 | Round 8836 (w6): importing a pinned point that is already on the card now pins it |
+| 8837 | w6 | 2026-12-17 | Round 8837 (w6): the restore card's Restore and Peek measured, both hold |
+| 8838 | w6 | 2026-12-17 | Round 8838 (w6): the help answer about folding sections names the two that stay open |
+| 8839 | w6 | 2026-12-17 | Round 8839 (w6): the help now quotes the download line the app actually shows |
+| 8840 | w6 | 2026-12-17 | Round 8840 (w6): the rest of the help answers driven, and they hold |
+| 8841 | w6 | 2026-12-17 | Round 8841 (w6): the volume button names Volume boost when it stops at 100% |
+| 8842 | w6 | 2026-12-17 | Round 8842 (w6): faq7 and the Listening card driven, both hold |
+| 8843 | w6 | 2026-12-17 | Round 8843 (w6): faq9 measured against the requests the app makes, and faq10 is unmeasurable here |
+| 8844 | w6 | 2026-12-17 | Round 8844 (w6): faq10 driven on a real worker, and the offline copy does open without internet |
+| 8900 | w6 | 2026-12-17 | Round 8900 (w6): the accessibility card's hints driven, all three hold |
+| 8901 | w6 | 2026-12-17 | Round 8901 (w6): the storage-refused sentence names two causes and no next step |
+| 8902 | w6 | 2026-12-17 | Round 8902 (w6): a refused save names the cause it was given |
+| 8903 | w6 | 2026-12-17 | Round 8903 (w6): a refused restore-point import names the file to pick instead |
+| 8904 | w6 | 2026-12-17 | Round 8904 (w6): a restore point with no videos in it says so, instead of "nothing new" |
+| 8905 | w6 | 2026-12-17 | Round 8905 (w6): the not-a-media-file pick read, and the two messages do not contradict |
+| 8906 | ? | 2026-12-17 | Round 8906 (?): a check that called another lane's lock its own, and how to measure a wait on the lock |
+| 8907 | ? | 2026-12-17 | Round 8907 (?): the lock wait, measured instead of assumed |
+| 8908 | ? | 2026-12-17 | Round 8908 (?): a taken round number warns before the gate, not after it |
+| 8909 | w6 | 2026-12-17 | Round 8909 (w6): the not-media error names the file it replaced and the undo that brings it back |
+| 8910 | ? | 2026-12-17 | Round 8910 (?): root is resolved before the check that reads it - every landing was blocked |
+| 8911 | w6 | 2026-12-17 | Round 8911 (w6): the empty-file line names the file it replaced and the undo that brings it back |
+| 8912 | ? | 2026-12-17 | Round 8912 (?): main() may not read a local before an earlier statement assigns it |
+| 8913 | w6 | 2026-12-17 | Round 8913 (w6): a paste that overflows the queue names what did not fit |
+| 8914 | ? | 2026-12-17 | Round 8914 (?): three guards pinned text that later rounds legitimately changed, and one guard the sweep was killing |
+| 8915 | ? | 2026-12-17 | Round 8915 (?): the focus ring measured as what changes when the ring is removed |
+| 8916 | w6 | 2026-12-17 | Round 8916 (w6): the overflowing paste leaves one bare id in the box, and the obvious handler is not the writer |
+| 8917 | ? | 2026-12-17 | Round 8917 (?): a prep script is a replay, not a copy, and the patch module exists only after the prep runs |
+| 8918 | w6 | 2026-12-17 | Round 8918 (w6): the box keeps what did not fit, and the writer was playQueueAt |
+| 8919 | ? | 2026-12-17 | Round 8919 (?): the gate stays outside the lock, and a heavy round states its sample size |
+| 8920 | w6 | 2026-12-17 | Round 8920 (w6): a pack link says which failure it was, and what to do next |
+| 8921 | ? | 2026-12-17 | Round 8921 (?): the sampler may only report a ring for a control it proved it focused |
+| 8922 | ? | 2026-12-17 | Round 8922 (?): a ring inside a section body is drawn inside the control, because the body clips it |
+| 8923 | ? | 2026-12-17 | Round 8923 (?): a pushed commit with no pull request prints its own recovery, and two desk rules on the page |
+| 8924 | ? | 2026-12-17 | Round 8924 (?): the budget docstring stops naming a number, because that is what made a stale reading look authoritative |
+| 8925 | ? | 2026-12-17 | Round 8925 (?): 9351 was red because of my own shape test, and two page lessons |
+| 8926 | ? | 2026-12-17 | Round 8926 (?): two harness traps on the page - setting a device file inside the page, and counting what the page loads |
+| 8927 | ? | 2026-12-17 | Round 8927 (?): a guard that was red in every clone but one reads the tree it lives in |
+| 8928 | ? | 2026-12-17 | Round 8928 (?): the toast locator names the Undo button, not the first of two |
+| 8929 | ? | 2026-12-17 | Round 8929 (?): the re-prepped refusal names the module, and the page says the sample is not the gate's cost |
+| 8930 | ? | 2026-12-17 | Round 8930 (?): a zombie browser is already dead - it costs a PID, not a CPU |
+| 8931 | ? | 2026-12-17 | Round 8931 (?): a bundle round pays the gate twice, and its prep is nearly free |
+| 8932 | ? | 2026-12-17 | Round 8932 (?): a gate refusal names the patch module at every gate, not only the re-prepped one |
+| 8933 | ? | 2026-12-17 | Round 8933 (?): a 405 with a clean mergeable state is a pending check, and a lock probe has to share the call with the landing it contends with |
+| 8934 | ? | 2026-12-17 | Round 8934 (?): a stack lands two rounds as two commits, one gate and one merge |
+| 8935 | ? | 2026-12-17 | Round 8935 (?): the landing lock is a queue, and utilisation explains the wait |
+| 8936 | ? | 2026-12-17 | Round 8936 (?): how a lane lands two rounds as a stack |
+| 8937 | ? | 2026-12-17 | Round 8937 (?): a stack whose two rounds name one file is refused, with the reason |
+| 8938 | ? | 2026-12-17 | Round 8938 (?): the same-file stack limit carries the interim rule for a shared lane note |
+| 8939 | ? | 2026-12-17 | Round 8939 (?): a stack builds each commit from its own round, so two rounds can share a file |
+| 8940 | ? | 2026-12-17 | Round 8940 (?): a stack gate reads the last round module |
+| 8941 | ? | 2026-12-17 | Round 8941 (?): a stack refuses a dirty tree and a round whose prep changed nothing |
+| 8942 | ? | 2026-12-17 | Round 8942 (?): two of the stack tests checks read the source rather than run it |
+| 8943 | ? | 2026-12-17 | Round 8943 (?): what a shared-file stack proof has to read back |
+| 8944 | ? | 2026-12-17 | Round 8944 (?): the shared-file check names either refusal, so the suite does not flake on a clean tree |
+| 8945 | ? | 2026-12-17 | Round 8945 (?): a stack costs whatever its preps cost, and the saving is one gate and one merge |
+| 8946 | ? | 2026-12-17 | Round 8946 (?): three habits that each cost a lane an evening |
+| 8947 | ? | 2026-12-17 | Round 8947 (?): a positional measurement is taken in the state a person sees, and the arrival rate is the number that moves |
+| 8948 | ? | 2026-12-17 | Round 8948 (?): a restart takes /tmp and leaves /home/sandbox |
+| 8949 | ? | 2026-12-17 | Round 8949 (?): the desk setup script is parameterised, so run it rather than rebuilding by hand |
+| 8950 | ? | 2026-12-17 | Round 8950 (?): a count from a shallow clone is a floor, and it has to be labelled as one |
+| 8951 | ? | 2026-12-17 | Round 8951 (?): the stack cap is three, because two was proved and three is the same shape |
+| 8952 | ? | 2026-12-17 | Round 8952 (?): three rounds share one file the same way two do |
+| 8953 | ? | 2026-12-17 | Round 8953 (?): the blob proof scales by reading every commit, not the last one |
+| 8954 | ? | 2026-12-17 | Round 8954 (?): what to watch when a stack grows past two |
+| 8955 | ? | 2026-12-17 | Round 8955 (?): round660 declares a 15 s budget, and --only takes a substring rather than a file list |
+| 8956 | ? | 2026-12-17 | Round 8956 (?): the guard census finds prepush-check over the default, and it declares 30 s |
+| 8957 | ? | 2026-12-17 | Round 8957 (?): when the thing a person sees is a list, compare the sequence, not the count |
+| 8958 | ? | 2026-12-17 | Round 8958 (?): an off-screen element can be measured wrong, not merely unmeasured |
+| 8959 | ? | 2026-12-17 | Round 8959 (?): a ring drawn on a teal fill at 1.29:1 is a ring nobody can see |
+| 8960 | ? | 2026-12-17 | Round 8960 (?): a stack refuses a prep that resets, because its rounds are cumulative |
+| 8961 | ? | 2026-12-17 | Round 8961 (?): a guard that fails in the parallel run is re-run alone before it is called red |
+| 8962 | ? | 2026-12-17 | Round 8962 (?): a refused stack puts its own tree back |
+| 8964 | ? | 2026-12-17 | Round 8964 (?): the message file's first line is its subject |
+| 8965 | w6 | 2026-12-17 | Round 8965 (w6): the queue's Next plays the queued row, not the link box |
+| 8966 | ? | 2026-12-17 | Round 8966 (?): the guard that imports a module leaves no bytecode |
+| 8968 | ? | 2026-12-17 | Round 8968 (?): the card placeholder matches the card |
+| 8970 | ? | 2026-12-17 | Round 8970 (?): the stack restore line reads its rounds from args |
+| 8971 | w6 | 2026-12-17 | Round 8971 (w6): a file that cannot be read says to pick it again |
+| 8972 | ? | 2026-12-17 | Round 8972 (?): the desk page says a path fix is tested on the path |
+| 8974 | ? | 2026-12-17 | Round 8974 (?): the guard for the path rule |
+| 8976 | ? | 2026-12-17 | Round 8976 (?): a restore that raises has never run |
+| 8978 | ? | 2026-12-17 | Round 8978 (?): detach-and-poll is a race, and a guard needs a surface |
+| 8980 | ? | 2026-12-17 | Round 8980 (?): a base behind origin/main is refused before the lock |
+| 8982 | ? | 2026-12-17 | Round 8982 (?): a fixture prints the state it built |
+| 8984 | ? | 2026-12-17 | Round 8984 (?): every placeholder is near what it renders |
+| 8986 | ? | 2026-12-17 | Round 8986 (?): a refused merge says resume, not ValueError |
+| 8990 | ? | 2026-12-17 | Round 8990 (?): remove the stray app-1 bundle, and let a deletion-only round land |
+| 8996 | ? | 2026-12-17 | Round 8996 (?): four rules from tonight, on the page |
+| 8998 | ? | 2026-12-17 | Round 8998 (?): no test reads index.html, so the red guard goes green |
+| 9698 | w2 | 2026-12-17 | Round 9698 (w2): ten more translation rows nothing says any more |
+| 9703 | ? | 2026-12-17 | Round 9703 (?): fourteen rows nothing can spell are gone |
+| 9704 | ? | 2026-12-17 | Round 9704 (?): one Hindi row was written in Gurmukhi, and nothing could see it |
+| 9705 | ? | 2026-12-17 | Round 9705 (?): twenty-five label guards were naming a word the app had stopped saying |
+| 9706 | ? | 2026-12-17 | Round 9706 (?): one Gujarati label still called the volume control a sound control |
+| 9707 | ? | 2026-12-17 | Round 9707 (?): the downloader promised a minute, and then kept promising it |
+| 9708 | ? | 2026-12-17 | Round 9708 (?): a bundle edit finds its file by the name the page loads, not by a glob |
+| 9709 | ? | 2026-12-17 | Round 9709 (?): reset before starting the next round, not after it fails |
+| 9710 | ? | 2026-12-17 | Round 9710 (?): the two races a bundle round runs, written down while 9707 waits |
+| 9711 | ? | 2026-12-17 | Round 9711 (?): five error sentences the app outgrew, each named with what it says now |
+| 9712 | ? | 2026-12-17 | Round 9712 (?): three of the five error situations driven |
+| 9829 | ? | 2026-12-17 | Round 9829 (?): two chips claimed a queue the app had already rolled back |
+| 9839 | worker 11 | 2026-12-17 | Round 9839 (worker 11): a full channel store names the channel it dropped |
+| 9846 | timers | 2026-12-17 | Round 9846 (timers): the stall that stalls, the eye rest it stretches |
+| 9847 | timers | 2026-12-17 | Round 9847 (timers): guard rule 23, a manufactured condition has to be asserted |
+| 9848 | timers | 2026-12-17 | Round 9848 (timers): a script stall is not a stalled video |
+| 9849 | timers | 2026-12-17 | Round 9849 (timers): a snooze wakes while the app stays open |
+| 9850 | timers | 2026-12-17 | Round 9850 (timers): a stall cannot make the break reminder fire early |
+| 9851 | timers | 2026-12-17 | Round 9851 (timers): the sleep link arms a timer and never replaces one |
+| 9855 | timers | 2026-12-17 | Round 9855 (timers): the stall watch reloads once, drops once, then leaves it |
+| 9856 | timers | 2026-12-17 | Round 9856 (timers): a quality lock stops the stall drop |
+| 9858 | timers | 2026-12-17 | Round 9858 (timers): the sleep countdown holds while paused, and spends the pause when its setting is off |
+| 9860 | lane 13 | 2026-12-17 | Round 9860 (lane 13): rule 24 on the guard page - a reset does not remove untracked files |
+| 9861 | lane 13 | 2026-12-17 | Round 9861 (lane 13): the chips that are not on the screen while the page is in full screen |
+| 9862 | lane 13 | 2026-12-17 | Round 9862 (lane 13): the lock-screen card follows the video rename |
+| 9863 | lane 13 | 2026-12-17 | Round 9863 (lane 13): the card play and pause reach a link video |
+| 9864 | lane 13 | 2026-12-17 | Round 9864 (lane 13): the card shows where a link video is |
+| 9865 | lane 13 | 2026-12-17 | Round 9865 (lane 13): the card knows when a link is paused |
+| 9866 | lane 13 | 2026-12-17 | Round 9866 (lane 13): a playing file still says it is playing |
+| 9867 | lane 13 | 2026-12-17 | Round 9867 (lane 13): the media card through a local file whole life |
+| 9868 | timers | 2026-12-17 | Round 9868 (timers): the up-next countdown keeps its own time |
+| 9869 | lane 13 | 2026-12-17 | Round 9869 (lane 13): a name with nothing playing is a reading, not a bug |
+| 9870 | lane 13 | 2026-12-17 | Round 9870 (lane 13): what the OS is told, for a file and for a link |
+| 9871 | lane 13 | 2026-12-17 | Round 9871 (lane 13): the card next and previous are the page own chips |
+| 9872 | lane 13 | 2026-12-17 | Round 9872 (lane 13): the card says the same thing at the end, for a link and a file |
+| 9873 | lane 13 | 2026-12-17 | Round 9873 (lane 13): three cells of the media-session table were behind the seam |
+| 9874 | lane 13 | 2026-12-17 | Round 9874 (lane 13): the file card keeps its controls |
+| 9875 | lane 13 | 2026-12-17 | Round 9875 (lane 13): the 9871 guard was starting a queued video the wrong way |
+| 9880 | lane 13 | 2026-12-17 | Round 9880 (lane 13): the Full screen chip brings a floating video back into the page |
+| 9881 | lane 13 | 2026-12-17 | Round 9881 (lane 13): with a link playing, the PiP chip says PiP is for local files |
+| 9882 | lane 13 | 2026-12-17 | Round 9882 (lane 13): the Full screen chip works over a link, the way the F key does |
+| 9883 | lane 13 | 2026-12-17 | Round 9883 (lane 13): full screen on a song shows a surface, not a black screen |
+| 9905 | ? | 2026-12-17 | Round 9905 (?): one validated vp-rate map, so a rating store holding a number or a list stops eating taps |
+| 9906 | ? | 2026-12-17 | Round 9906 (?): the Rate backlog counter follows another tab's rating while its card is shut |
+| 9907 | ? | 2026-12-17 | Round 9907 (?): the Break tracker card follows a day that just got watched, in both tabs |
+| 9908 | ? | 2026-12-17 | Round 9908 (?): one paint registry carries every stats card, from another tab and from its own save |
+| 9909 | ? | 2026-12-17 | Round 9909 (?): the stats cross-tab guard drives four cases instead of matching a string |
+| 9911 | ? | 2026-12-17 | Round 9911 (?): undoing a playlist sort keeps a video another tab added since |
+| 9912 | ? | 2026-12-17 | Round 9912 (?): undoing a row removal keeps a favourite another tab added since |
+| 9914 | ? | 2026-12-17 | Round 9914 (?): the Watch later row undo keeps a row another tab added since |
+| 9915 | ? | 2026-12-17 | Round 9915 (?): the import undo reverted stores the import never wrote |
+| 9937 | moments/notes/lyrics | 2026-12-17 | Round 9937 (moments/notes/lyrics): the day watching began is a day that happened |
+| 9938 | moments/notes/lyrics | 2026-12-17 | Round 9938 (moments/notes/lyrics): the insights line reads the same store as the card |
+| 9939 | moments/notes/lyrics | 2026-12-17 | Round 9939 (moments/notes/lyrics): the week card names a most-watched video from the store it counted |
+| 9940 | moments/notes/lyrics | 2026-12-17 | Round 9940 (moments/notes/lyrics): the sort line counts the same plays the sort did |
+| 9951 | worker 14 | 2026-12-17 | Round 9951 (worker 14): the library-pictures card driven, and the row that still shows its picture with the host gone |
+| 9952 | worker 14 | 2026-12-17 | Round 9952 (worker 14): the picture store holds at 400 keys through both trims, and a full one costs 4 MB of a 10.8 GB quota |
+| 9953 | worker 14 | 2026-12-17 | Round 9953 (worker 14): the pictures prepared for a trip are evicted by ordinary browsing, and the card cannot say so |
+| 9954 | worker 14 | 2026-12-17 | Round 9954 (worker 14): prepared pictures outrank the browsing cache |
+| 9955 | worker 14 | 2026-12-17 | Round 9955 (worker 14): the prepared cap clears the newest pictures, not the earlier ones its sentence names |
+| 9956 | worker 14 | 2026-12-17 | Round 9956 (worker 14): vp-pics-prepared.v1 is classified - carried by the backup, named on the storage card, cleared by the reset |
+| 9957 | worker 14 | 2026-12-17 | Round 9957 (worker 14): a fake cache that answers to any name broke a worker guard, and the one line that fixes it |
+| 9958 | worker 14 | 2026-12-17 | Round 9958 (worker 14): the prepared cap drops the oldest prepared pictures, by the record order rather than the store order |
+| 9959 | worker 14 | 2026-12-17 | Round 9959 (worker 14): preparing pictures and clearing them leave the lists, notes and offline app copy untouched, measured |
+| 9964 | worker 17 | 2026-12-17 | Round 9964 (worker 17): the bin row splits its name out |
+| 9965 | worker 17 | 2026-12-17 | Round 9965 (worker 17): the saved-frame option isolates the name |
+| 9966 | worker 17 | 2026-12-17 | Round 9966 (worker 17): the unavailable-video row splits its name |
+| 9967 | worker 17 | 2026-12-17 | Round 9967 (worker 17): a source test for the split's shape |
+| 9968 | worker 17 | 2026-12-17 | Round 9968 (worker 17): the import preview row splits its name |
+| 9969 | worker 17 | 2026-12-17 | Round 9969 (worker 17): the mix preview row splits its name |
+| 9971 | ? | 2026-12-17 | Round 9971 (?): the history undo restored more than it removed |
+| 9975 | ? | 2026-12-17 | Round 9975 (?): the bulk queue undo restored a queue that was never the person's |
+| 9976 | ? | 2026-12-17 | Round 9976 (?): the continue-watching queue undo restored a queue that was never the person's |
+| 9977 | ? | 2026-12-17 | Round 9977 (?): the Quick wins queue undo restored a queue that was never the person's |
+| 9978 | ? | 2026-12-17 | Round 9978 (?): three bulk queue undos wrote the queue snapshot back |
+| 9979 | ? | 2026-12-17 | Round 9979 (?): three more bulk queue undos wrote the queue snapshot back |
+| 9980 | ? | 2026-12-17 | Round 9980 (?): five more bulk queue undos put back what they added |
+| 9981 | ? | 2026-12-17 | Round 9981 (?): the dedupe undo wrote the queue snapshot back |
+| 9982 | ? | 2026-12-17 | Round 9982 (?): the dedupe chip offered an Undo it could not keep |
+| 9983 | ? | 2026-12-17 | Round 9983 (?): a refused library write keeps the card honest |
+| 9984 | worker 5 | 2026-12-17 | Round 9984 (worker 5): which of the seven dimming rules actually fire |
+| 9985 | worker 5 | 2026-12-17 | Round 9985 (worker 5): the finder empty state, measured |
+| 9986 | worker 5 | 2026-12-17 | Round 9986 (worker 5): the library empty states, and the one that says nothing |
+| 9987 | worker 5 | 2026-12-17 | Round 9987 (worker 5): an empty scope says which scope is empty |
+| 9988 | worker 5 | 2026-12-17 | Round 9988 (worker 5): read the bundle name from index.html, never glob the directory |
+| 9989 | worker 5 | 2026-12-17 | Round 9989 (worker 5): car mode buttons look live, take a tap and say nothing |
+| 9990 | worker 5 | 2026-12-17 | Round 9990 (worker 5): correction - the car stage refusal is shown and announced |
+| 9991 | w15 | 2026-12-17 | Round 9991 (w15): where the stats store's weight is, and the Most watched sort measured at ten thousand videos |
+| 9992 | w15 | 2026-12-17 | Round 9992 (w15): every stats save rebuilt the whole store four times over, on the main thread, every ten seconds |
+| 9993 | worker 5 | 2026-12-17 | Round 9993 (worker 5): every finder row either resolves to a control or expands the list |
+| 9994 | worker 5 | 2026-12-17 | Round 9994 (worker 5): the library toast ratchet counted a comment as a missing guard |
+| 9995 | worker 5 | 2026-12-17 | Round 9995 (worker 5): the sentence guard read the sentence by its whole wording |
+| 9996 | worker 5 | 2026-12-17 | Round 9996 (worker 5): pinned finder rows keep their order, and a pin acts on its own target |
+| 9997 | worker 5 | 2026-12-17 | Round 9997 (worker 5): the toast guard knew only the singular |
+| 9998 | ? | 2026-12-17 | Round 9998 (?): the download line says the server is being woken |
+| 9999 | ? | 2026-12-17 | Round 9999 (?): the 9703 guard follows the five rows 9711 retired, instead of demanding them back |
+| 10000 | worker 5 | 2026-12-17 | Round 10000 (worker 5): sorting - what this harness can and cannot measure |
+| 10001 | w5 | 2026-12-17 | Round 10001 (w5): a sorting guard on a seeded queue, and the length chip's true refusal |
+| 10002 | w5 | 2026-12-17 | Round 10002 (w5): the length chip on lengths a backup carried, and what the export does and does not leave out |
+| 10003 | w5 | 2026-12-17 | Round 10003 (w5): a sort's Undo withdraws its chip label too, and the reload keeps it withdrawn |
+| 10004 | w5 | 2026-12-17 | Round 10004 (w5): each sort chip refuses in its own words, and a refusal moves nothing |
+| 10005 | w5 | 2026-12-17 | Round 10005 (w5): the queue progress bar is hidden when empty and counts what is there |
+| 10006 | ? | 2026-12-17 | Round 10006 (?): the backup pair says what it saved and what it took (measured) |
+| 10007 | ? | 2026-12-17 | Round 10007 (?): Check backup names the five stores the restore line already names |
+| 10008 | ? | 2026-12-17 | Round 10008 (?): the subscriptions import reads the write it depends on |
+| 10009 | ? | 2026-12-17 | Round 10009 (?): the queue's text file round-trips, and the pair sweep closes (measured) |
+| 10010 | ? | 2026-12-17 | Round 10010 (?): drive dataSize and statsWeek, the two rows 9919 could only mark assumed. |
+| 10011 | ? | 2026-12-17 | Round 10011 (?): the reverse of 9918 - is any answer line outside a live region? |
+| 10012 | ? | 2026-12-17 | Round 10012 (?): drive one of the answers built in script and prove it lands in a live region. |
+| 10013 | ? | 2026-12-17 | Round 10013 (?): the two landing rules this lane paid for, on the sweeps page |
+| 10014 | ? | 2026-12-17 | Round 10014 (?): drive the other ways into a full queue. |
+| 10015 | ? | 2026-12-17 | Round 10015 (?): the smart-collections add-to-queue chip says the app's own sentence when the queue is full. |
+| 10016 | ? | 2026-12-17 | Round 10016 (?): the smart-collections chip says "Nothing matches these rules." when nothing matches. |
+| 10017 | ? | 2026-12-17 | Round 10017 (?): docs/guard-discipline.md gains rule 28. |
+| 10018 | ? | 2026-12-17 | Round 10018 (?): mark the other two refusal writes into #sleepLabel per write, and add the scan that found them. |
+| 10019 | ? | 2026-12-17 | Round 10019 (?): the closing table for this block, with every guard run against the current bundle. |
+| 10020 | worker 11 | 2026-12-17 | Round 10020 (worker 11): a refused clear-all claims no count |
+| 10021 | worker 11 | 2026-12-17 | Round 10021 (worker 11): an undo that restored nothing does not say it did |
+| 10022 | worker 11 | 2026-12-17 | Round 10022 (worker 11): a channel quality applies when the data saver goes off |
+| 10023 | worker 11 | 2026-12-17 | Round 10023 (worker 11): turning the data saver off asks the channel quality again |
+| 10024 | worker 11 | 2026-12-17 | Round 10024 (worker 11): the channel feed names the channel or leaves no slot for it |
+| 10025 | worker 11 | 2026-12-17 | Round 10025 (worker 11): the channel chip says how many videos the queue could not take |
+| 10026 | worker 11 | 2026-12-17 | Round 10026 (worker 11): the rate confirmation says one star for one star |
+| 10028 | worker 11 | 2026-12-17 | Round 10028 (worker 11): a clear of one saved channel names it |
+| 10029 | worker 11 | 2026-12-17 | Round 10029 (worker 11): the Undo of a clear of one saved channel speaks of one channel |
+| 10040 | ? | 2026-12-17 | Round 10040 (?): tighten check-silent-answer-lines so only a real aria-live="off" policy counts. |
+| 10041 | ? | 2026-12-17 | Round 10041 (?): the silent-line scan reads the page through page-source, and refuses one it could not assemble |
+| 10042 | ? | 2026-12-17 | Round 10042 (?): a scan for answers written into lines with no live region, reading the roles the script assigns |
+| 10043 | ? | 2026-12-17 | Round 10043 (?): 10041's test accepts either refusal, and still names the bundle it could not read |
+| 10044 | ? | 2026-12-17 | Round 10044 (?): a guard that every tabindex="-1" set is arrow-driven or inert while it is at -1 |
+| 10045 | ? | 2026-12-17 | Round 10045 (?): a key-press confirmation takes the note line instead of waiting out a passive note |
+| 10046 | ? | 2026-12-17 | Round 10046 (?): the labels name the video the person renamed, not the title it arrived with |
+| 10047 | ? | 2026-12-17 | Round 10047 (?): the gate's own number, and the correction to the lane note that guessed it |
+| 10048 | ? | 2026-12-17 | Round 10048 (?): the rendered sweep for the label class, one wake behind the fix |
+| 10050 | moments/notes/lyrics | 2026-12-17 | Round 10050 (moments/notes/lyrics): the rated filter counts the rating the stars show |
+| 10051 | moments/notes/lyrics | 2026-12-17 | Round 10051 (moments/notes/lyrics): the tag breakdown lists the tags the app keeps |
+| 10052 | moments/notes/lyrics | 2026-12-17 | Round 10052 (moments/notes/lyrics): the library counts only the rows it can open |
+| 10053 | moments/notes/lyrics | 2026-12-17 | Round 10053 (moments/notes/lyrics): the store-reader seam closes on its inventory |
+| 10054 | moments/notes/lyrics | 2026-12-17 | Round 10054 (moments/notes/lyrics): an empty playlist is not a missing one |
+| 10055 | moments/notes/lyrics | 2026-12-17 | Round 10055 (moments/notes/lyrics): the saved moments library counts what it hides |
+| 10056 | moments/notes/lyrics | 2026-12-17 | Round 10056 (moments/notes/lyrics): a damaged store is announced wherever it lives |
+| 10057 | moments/notes/lyrics | 2026-12-17 | Round 10057 (moments/notes/lyrics): a library that promises every video names the cut at forty |
+| 10059 | moments/notes/lyrics | 2026-12-17 | Round 10059 (moments/notes/lyrics): the history list says what it keeps |
+| 10060 | moments/notes/lyrics | 2026-12-17 | Round 10060 (moments/notes/lyrics): a breakdown that lists ten names says so |
+| 10061 | moments/notes/lyrics | 2026-12-17 | Round 10061 (moments/notes/lyrics): the saved stats file says which rows it left out |
+| 10062 | w15 | 2026-12-17 | Round 10062 (w15): where an 11.6 second boot at ten thousand favourites actually goes |
+| 10063 | w15 | 2026-12-17 | Round 10063 (w15): the boot search pass walked every row to hide nothing, and now waits until it is asked |
+| 10064 | moments/notes/lyrics | 2026-12-17 | Round 10064 (moments/notes/lyrics): a store broken while the page is open says so |
+| 10065 | moments/notes/lyrics | 2026-12-17 | Round 10065 (moments/notes/lyrics): the empty-states seam closed, and the save-path seam opened |
+| 10066 | moments/notes/lyrics | 2026-12-17 | Round 10066 (moments/notes/lyrics): the save path counted - notes, lyrics and moments against the three questions |
+| 10067 | moments/notes/lyrics | 2026-12-17 | Round 10067 (moments/notes/lyrics): a refused tag keeps the typed tag and says why |
+| 10068 | moments/notes/lyrics | 2026-12-17 | Round 10068 (moments/notes/lyrics): a refused photo note does not erase the one already saved |
+| 10069 | moments/notes/lyrics | 2026-12-17 | Round 10069 (moments/notes/lyrics): a refused playlist is not listed as saved |
+| 10070 | moments/notes/lyrics | 2026-12-17 | Round 10070 (moments/notes/lyrics): the save path so far - eight writers, three fixed, five clean |
+| 10071 | moments/notes/lyrics | 2026-12-17 | Round 10071 (moments/notes/lyrics): practice loops and the scratch pad, measured |
+| 10072 | moments/notes/lyrics | 2026-12-17 | Round 10072 (moments/notes/lyrics): the local loop's memory settled, and the comment corrected |
+| 10073 | moments/notes/lyrics | 2026-12-17 | Round 10073 (moments/notes/lyrics): the voice note writer measured - clean on all three questions |
+| 10074 | moments/notes/lyrics | 2026-12-17 | Round 10074 (moments/notes/lyrics): the save-path seam closed, and the undo seam opened |
+| 10075 | moments/notes/lyrics | 2026-12-17 | Round 10075 (moments/notes/lyrics): the copy side measured - four paths carry the card and all four say a refusal |
+| 10076 | moments/notes/lyrics | 2026-12-17 | Round 10076 (moments/notes/lyrics): the notes file and the moments file carry every row |
+| 10077 | ? | 2026-12-17 | Round 10077 (?): the moments file with nothing to write, and with its store broken mid-session |
+| 10078 | ? | 2026-12-17 | Round 10078 (?): every writer in this lane keeps its value across a reload |
+| 10079 | ? | 2026-12-17 | Round 10079 (?): the add-to-playlist popover is reachable, and plRowCreate stops leaving the row |
+| 10080 | worker 17 | 2026-12-17 | Round 10080 (worker 17): the inventory gains an EXEMPT class |
+| 10081 | worker 17 | 2026-12-17 | Round 10081 (worker 17): the cue row splits its name |
+| 10082 | worker 17 | 2026-12-17 | Round 10082 (worker 17): the digits-and-unit hazard, measured |
+| 10083 | ? | 2026-12-17 | Round 10083 (?): the add-to-playlist chip opens with the store full - the claim did not reproduce |
+| 10084 | worker 17 | 2026-12-17 | Round 10084 (worker 17): the plan line isolates the name |
+| 10085 | w17 | 2026-12-17 | Round 10085 (w17): the repeat-titles row isolates the title |
+| 10086 | w17 | 2026-12-17 | Round 10086 (w17): the overlapping-playlists row isolates both names |
+| 10088 | w17 | 2026-12-17 | Round 10088 (w17): the oldest-parked line isolates the name |
+| 10090 | ? | 2026-12-17 | Round 10090 (?): a refused rename leaves the name as it was |
+| 10091 | ? | 2026-12-17 | Round 10091 (?): a refused duplicate or copy leaves no row |
+| 10092 | ? | 2026-12-17 | Round 10092 (?): a refused Add queue leaves the playlist as it was |
+| 10093 | ? | 2026-12-17 | Round 10093 (?): a renamed video is announced by the name the person gave it |
+| 10094 | worker 11 | 2026-12-17 | Round 10094 (worker 11): one filter named speaks of one filter |
+| 10095 | ? | 2026-12-17 | Round 10095 (?): a refused merge leaves the target as it was (the snapshot group closes) |
+| 10096 | ? | 2026-12-17 | Round 10096 (?): a refused rating sort leaves the order (and the inventory was one short) |
+| 10097 | worker 11 | 2026-12-17 | Round 10097 (worker 11): the four per-channel setters, measured, and the one place case carries meaning |
+| 10098 | worker 11 | 2026-12-17 | Round 10098 (worker 11): the captions chip tells its two off states apart in every language |
+| 10099 | worker 11 | 2026-12-17 | Round 10099 (worker 11): the rate backlog announces the name the row shows |
+| 10100 | worker 14 | 2026-12-17 | Round 10100 (worker 14): the browsing picture store keeps the 400 most recently viewed, and its limit is not stated to a person |
+| 10101 | worker 14 | 2026-12-17 | Round 10101 (worker 14): the reload prompt is true - the reload swaps the bundle and the old shell cache goes |
+| 10102 | worker 14 | 2026-12-17 | Round 10102 (worker 14): a saved offline copy plays without the network - the banner and the shelf agree |
+| 10103 | worker 14 | 2026-12-17 | Round 10103 (worker 14): a queued row offline claims nothing and refuses with the app own sentence |
+| 10104 | worker 14 | 2026-12-17 | Round 10104 (worker 14): a cached copy plays and a missing one says so before the tap |
+| 10105 | worker 14 | 2026-12-17 | Round 10105 (worker 14): the update chip offline says the check needs internet |
+| 10106 | playlists lane | 2026-12-17 | Round 10106 (playlists lane): a refused playlist delete puts it back at its own index, with its resume marker |
+| 10107 | playlists lane | 2026-12-17 | Round 10107 (playlists lane): a refused picked Remove puts the rows back in every playlist, and the picks with them |
+| 10108 | worker 14 | 2026-12-17 | Round 10108 (worker 14): the update chip measured against the app own bar |
+| 10109 | worker 14 | 2026-12-17 | Round 10109 (worker 14): the offline banner appears and hides on the real events |
+| 10110 | ? | 2026-12-17 | Round 10110 (?): a later failure no longer calls a restored file unreadable |
+| 10111 | ? | 2026-12-17 | Round 10111 (?): a re-import says the library already held what the file carried |
+| 10112 | ? | 2026-12-17 | Round 10112 (?): a file with no settings block is read to the end |
+| 10113 | ? | 2026-12-17 | Round 10113 (?): a file whose rows were refused is not told to go and use this app's backup |
+| 10114 | ? | 2026-12-17 | Round 10114 (?): a broken settings section loses only itself |
+| 10115 | ? | 2026-12-17 | Round 10115 (?): a broken list section loses only itself |
+| 10116 | ? | 2026-12-17 | Round 10116 (?): guard rule 37 - the page names five bundles, so app-1 alone is not the app |
+| 10117 | playlists lane | 2026-12-17 | Round 10117 (playlists lane): a refused add-current leaves the playlist at the count it holds |
+| 10118 | ? | 2026-12-17 | Round 10118 (?): the file picker says it takes YouTube links, before the pick |
+| 10119 | ? | 2026-12-17 | Round 10119 (?): a saved place reaches the Recommended shelf in the same session |
+| 10120 | ? | 2026-12-17 | Round 10120 (?): guard rules 38 and 39 from a killed landing and a stray bundle |
+| 10121 | worker 11 | 2026-12-17 | Round 10121 (worker 11): the favourites dust list button names the video the way its row does |
+| 10122 | worker 11 | 2026-12-17 | Round 10122 (worker 11): the Longest unwatched button announces the name it prints |
+| 10123 | ? | 2026-12-17 | Round 10123 (?): the storage card warns before the device is full |
+| 10124 | ? | 2026-12-17 | Round 10124 (?): rule 38 says resume as many times as it takes |
+| 10125 | ? | 2026-12-17 | Round 10125 (?): the shelf chips name the file they act on |
+| 10126 | ? | 2026-12-17 | Round 10126 (?): the offline row chips name the link they act on |
+| 10127 | ? | 2026-12-17 | Round 10127 (?): a viewport correction, and the paste panel measured clean |
+| 10128 | worker 11 | 2026-12-17 | Round 10128 (worker 11): the round 10024 guard is repaired, and still catches what it was written to catch |
+| 10129 | playlists lane | 2026-12-17 | Round 10129 (playlists lane): the multi branch of a new playlist gets its first driving test |
+| 10130 | ? | 2026-12-17 | Round 10130 (?): the toast's Undo (Alt+Z) is pinned by a guard |
+| 10131 | ? | 2026-12-17 | Round 10131 (?): a hidden file returns when played again, and the guard holds the sentence to it |
+| 10132 | w17 | 2026-12-17 | Round 10132 (w17): the resume line measured - the word between holds the time |
+| 10133 | ? | 2026-12-17 | Round 10133 (?): a same-day snooze names the time it returns |
+| 10134 | ? | 2026-12-17 | Round 10134 (?): the source-shape guard reads the page through page-source.cjs |
+| 10135 | ? | 2026-12-17 | Round 10135 (?): the archive chip keeps the row and Undo brings it back |
+| 10136 | ? | 2026-12-17 | Round 10136 (?): the archived shelf lists the row and Unarchive takes it back |
+| 10137 | ? | 2026-12-17 | Round 10137 (?): a parked row survives a reload and is still restorable |
+| 10138 | w17 | 2026-12-17 | Round 10138 (w17): the file-integrity line measured - an ASCII tail anchors the number |
+| 10139 | ? | 2026-12-17 | Round 10139 (?): a backup carries the parked row, with the time it was parked |
+| 10140 | worker 11 | 2026-12-17 | Round 10140 (worker 11): picking the same video yourself starts the feed count again |
+| 10141 | worker 11 | 2026-12-17 | Round 10141 (worker 11): no shuffle chip claims more videos than the queue can hold |
+| 10142 | playlists lane | 2026-12-17 | Round 10142 (playlists lane): a refused queue save stops claiming the save its neighbour never would |
+| 10143 | playlists lane | 2026-12-17 | Round 10143 (playlists lane): a measured negative, and the hand-made PR on 10142 written down |
+| 10144 | worker 11 | 2026-12-17 | Round 10144 (worker 11): a shuffle that fills the queue past 50 says what did not fit |
+| 10145 | playlists lane | 2026-12-17 | Round 10145 (playlists lane): the row's Undo reads the write before it says the row is back |
+| 10146 | ? | 2026-12-17 | Round 10146 (?): an import lands after the preview is confirmed, and it does land |
+| 10147 | playlists lane | 2026-12-17 | Round 10147 (playlists lane): the picked Remove's Undo reads the write before it says the playlists are back |
+| 10148 | playlists lane | 2026-12-17 | Round 10148 (playlists lane): five playlist Undos read their write, each site under its own name |
+| 10149 | ? | 2026-12-17 | Round 10149 (?): a backup with more parked rows than the shelf holds says what it left out |
+| 10150 | playlists lane | 2026-12-17 | Round 10150 (playlists lane): Keep first and By length read their write on Undo, and the menu closes |
+| 10151 | playlists lane | 2026-12-17 | Round 10151 (playlists lane): Merge into and Split undo their restore only when the write lands |
+| 10152 | ? | 2026-12-17 | Round 10152 (?): a voice note survives a reload |
+| 10153 | ? | 2026-12-17 | Round 10153 (?): a backup import merges the Archived shelf instead of replacing it |
+| 10154 | playlists lane | 2026-12-17 | Round 10154 (playlists lane): To top and By rating undo their restore only when the write lands |
+| 10155 | ? | 2026-12-17 | Round 10155 (?): the import card names the shelf it restored |
+| 10156 | playlists lane | 2026-12-17 | Round 10156 (playlists lane): a refused add to an existing playlist leaves it, and its count, alone |
+| 10157 | playlists lane | 2026-12-17 | Round 10157 (playlists lane): a refused picked add to a playlist leaves it alone, and does not poison the retry |
+| 10158 | ? | 2026-12-17 | Round 10158 (?): the import preview counts the parked rows a backup would add |
+| 10159 | playlists lane | 2026-12-17 | Round 10159 (playlists lane): a queue-writing chip is already honest - measured, and the rule behind it |
+| 10160 | ? | 2026-12-17 | Round 10160 (?): the queue row says the server is being woken, not that it is downloading |
+| 10161 | ? | 2026-12-17 | Round 10161 (?): the preview count and the result card agree with the shelf |
+| 10162 | ? | 2026-12-17 | Round 10162 (?): the undo puts the shelf back exactly as it was |
+| 10163 | ? | 2026-12-17 | Round 10163 (?): the undo puts a removed parked row back in its place |
+| 10164 | playlists lane | 2026-12-17 | Round 10164 (playlists lane): the import's name collision after a rename - measured, and it files into the right playlist |
+| 10165 | ? | 2026-12-17 | Round 10165 (?): the storage card follows a shelf change |
+| 10166 | ? | 2026-12-17 | Round 10166 (?): the storage check's guard pads its fixture with valid entries, not with non-JSON |
+| 10167 | ? | 2026-12-17 | Round 10167 (?): a playlist save announces itself |
+| 10168 | playlists lane | 2026-12-17 | Round 10168 (playlists lane): two guards repaired - each was true about a bug that had since been fixed |
+| 10170 | playlists lane | 2026-12-17 | Round 10170 (playlists lane): the save-toast guard reads both shapes a guarded toast has |
+| 10171 | ? | 2026-12-17 | Round 10171 (?): the library toast ratchet identifies a claim by its sentence, not by its wrapper |
+| 10172 | playlists lane | 2026-12-17 | Round 10172 (playlists lane): the save-toast guard reads both shapes a guarded toast has |
+| 10173 | ? | 2026-12-17 | Round 10173 (?): clearing the archive store from the storage card empties the shelf |
+| 10174 | playlists lane | 2026-12-17 | Round 10174 (playlists lane): the save-toast guard rewritten - the sentence is the identity, the wrapper is free |
+| 10175 | ? | 2026-12-17 | Round 10175 (?): the storage card hears every store it lists |
+| 10176 | playlists lane | 2026-12-17 | Round 10176 (playlists lane): one press, one answer - measured, and the two channels named |
+| 10177 | playlists lane | 2026-12-17 | Round 10177 (playlists lane): four controls answer one press once, on the channel that carries their Undo |
+| 10178 | playlists lane | 2026-12-17 | Round 10178 (playlists lane): the Add to playlist popover follows the store under it |
+| 10179 | playlists lane | 2026-12-17 | Round 10179 (playlists lane): the picker keeps the playlist that was chosen |
+| 10180 | ? | 2026-12-17 | Round 10180 (?): the card counts the rows that are waiting, not only the one that is running |
+| 10190 | ? | 2026-12-17 | Round 10190 (?): the card's count shrinks when a row leaves the queue |
+| 10200 | ? | 2026-12-17 | Round 10200 (?): a batch of one says the download finished, not "1 downloads finished" |
+| 10210 | ? | 2026-12-17 | Round 10210 (?): the finished batch of one, on the screen, in Hindi and Gujarati |
+| 10220 | ? | 2026-12-17 | Round 10220 (?): the failed batch of one, on the screen, in Hindi and Gujarati |
+| 10250 | w5 | 2026-12-17 | Round 10250 (w5): Q finds the queue with nothing playing, as the shortcuts list promises |
+| 10260 | w5, queue progress component | 2026-12-17 | Round 10260 (w5, queue progress component): the progress bar becomes the tap target for what Q does |
+| 10262 | w5, bulk-pick component | 2026-12-17 | Round 10262 (w5, bulk-pick component): the first pick lands, the count is announced, and the chip is a 44px target |
+| 10263 | w5, queue progress component | 2026-12-17 | Round 10263 (w5, queue progress component): the count is announced when the queue changes |
+| 10264 | w5, toast component | 2026-12-17 | Round 10264 (w5, toast component): the toast announces the whole sentence, not a fragment |
+| 10265 | w5, queue row component | 2026-12-17 | Round 10265 (w5, queue row component): the reorder chips get the same 8px spacing as the rest of the row |
+| 10270 | w5, search box | 2026-12-17 | Round 10270 (w5, search box): the three states the search line reports, pinned |
+| 10271 | w5, filter chips | 2026-12-17 | Round 10271 (w5, filter chips): is:short and is:long pinned at their inclusive edges |
+| 10272 | w5, pointer rest | 2026-12-17 | Round 10272 (w5, pointer rest): the queue chips' hover state, measured only where the pointer can reach them |
+| 10273 | w5, toast ordering | 2026-12-17 | Round 10273 (w5, toast ordering): five notes at once drop one, count it, and keep the order |
+| 10274 | w5, filter chips | 2026-12-17 | Round 10274 (w5, filter chips): is:pinned finds the pinned row, and a mixed query gets the word-shaped empty state |
+| 10275 | w5, labels vs effects | 2026-12-17 | Round 10275 (w5, labels vs effects): the queue total names the lengths it knows and claims no clock without them |
+| 10276 | w5, finder | 2026-12-17 | Round 10276 (w5, finder): the shortcut finder shows the row it found, not just a count |
+| 10278 | w5, search box | 2026-12-17 | Round 10278 (w5, search box): the search hides the favourite rows it did not match |
+| 10280 | w5, filter chips | 2026-12-18 | Round 10280 (w5, filter chips): a length filter dead end offers the chip that clears it |
+| 10281 | w5, filter chips | 2026-12-18 | Round 10281 (w5, filter chips): the count beside a heading follows a length filter |
+| 10300 | ? | 2026-12-17 | Round 10300 (?): a mixed batch of one agrees in number, in Hindi and Gujarati |
+| 10350 | ? | 2026-12-17 | Round 10350 (?): the offline-save sentence speaks Hindi and Gujarati |
+| 10360 | ? | 2026-12-17 | Round 10360 (?): a sweep of every sentence index.html's inline scripts say |
+| 10370 | ? | 2026-12-17 | Round 10370 (?): the inline-script sweep proves its own detector before it reports |
+| 10380 | ? | 2026-12-17 | Round 10380 (?): every bundle sentence answers in Hindi and Gujarati, checked in full |
+| 10390 | ? | 2026-12-17 | Round 10390 (?): a count of ASCII strings is not evidence |
+| 10400 | ? | 2026-12-17 | Round 10400 (?): the format dropdown speaks the language, at load and after a switch |
+| 10401 | ? | 2026-12-17 | Round 10401 (?): the video-open path paints the voice-note row |
+| 10402 | ? | 2026-12-17 | Round 10402 (?): the browser guard for the open paint, and the pair is whole |
+| 10403 | ? | 2026-12-17 | Round 10403 (?): the video-open path paints the photo-note row |
+| 10404 | ? | 2026-12-17 | Round 10404 (?): the browser guard for the photo-note row, and the pair is whole |
+| 10405 | ? | 2026-12-17 | Round 10405 (?): the tags card and the voice-note library card do not lag the video |
+| 10406 | ? | 2026-12-17 | Round 10406 (?): a video removed while it is open keeps its cards, and none of them says anything false |
+| 10407 | ? | 2026-12-17 | Round 10407 (?): find-in-notes reads the store on every query, it does not hold a copy |
+| 10408 | ? | 2026-12-17 | Round 10408 (?): the import undo keeps a note saved after the import |
+| 10409 | ? | 2026-12-17 | Round 10409 (?): the lyrics finder's count follows the lyrics, not only the query |
+| 10410 | ? | 2026-12-17 | Round 10410 (?): the per-screen comparison, restricted to what a person can see |
+| 10411 | ? | 2026-12-17 | Round 10411 (?): the moment count has a singular, in all three languages |
+| 10415 | ? | 2026-12-17 | Round 10415 (?): the lyrics box follows another tab, so a keystroke cannot save an empty box over real lyrics |
+| 10416 | ? | 2026-12-17 | Round 10416 (?): Clear lyrics recounts the finder, so it stops claiming a match over nothing |
+| 10417 | ? | 2026-12-17 | Round 10417 (?): another tab's note does not replace the note being typed in this one |
+| 10418 | ? | 2026-12-17 | Round 10418 (?): the timed-notes finder follows the store, and the family is eight |
+| 10419 | ? | 2026-12-17 | Round 10419 (?): the Clear lyrics undo does not put the old words back over another tab's |
+| 10420 | ? | 2026-12-17 | Round 10420 (?): the visible-text comparison runs in Gujarati too |
+| 10430 | ? | 2026-12-17 | Round 10430 (?): every visible sentence on the whole page answers in Hindi and Gujarati |
+| 10440 | ? | 2026-12-17 | Round 10440 (?): the translation sweep reads the assembled page, not the raw file |
+| 10450 | ? | 2026-12-17 | Round 10450 (?): the page translates with a queue running, and the notes card is named as unreached |
+| 10460 | ? | 2026-12-17 | Round 10460 (?): the page translates with a local file open, and the notes card is still shut |
+| 10470 | ? | 2026-12-17 | Round 10470 (?): the notes card asked for a video while one was playing |
+| 10480 | ? | 2026-12-17 | Round 10480 (?): the page translates where the control cards are on screen |
+| 10490 | ? | 2026-12-17 | Round 10490 (?): the cards work while a video plays from the device |
+| 10491 | ? | 2026-12-17 | Round 10491 (?): the offline language check reads the worker cache, not request events |
+| 10495 | ? | 2026-12-17 | Round 10495 (?): the finished line reads right at one and at two |
+| 10497 | ? | 2026-12-17 | Round 10497 (?): a dead boot says what it was doing |
+| 10500 | worker 14 | 2026-12-17 | Round 10500 (worker 14): the player error slot is announced, uncovered and readable |
+| 10501 | worker 14 | 2026-12-17 | Round 10501 (worker 14): the shelf status line mutates, which is what makes it announced |
+| 10502 | worker 14 | 2026-12-17 | Round 10502 (worker 14): the open offline copy chip meets the bar |
+| 10503 | worker 14 | 2026-12-17 | Round 10503 (worker 14): the readiness answer line is announced, readable and translated |
+| 10504 | worker 14 | 2026-12-17 | Round 10504 (worker 14): removing a shelf copy asks first, and a cancel costs nothing |
+| 10505 | worker 14 | 2026-12-17 | Round 10505 (worker 14): the save button is the door to the shelf, and it is open when the shelf is empty |
+| 10506 | ? | 2026-12-17 | Round 10506 (?): the clear-all ask names a real size in KB when that is the size |
+| 10510 | ? | 2026-12-17 | Round 10510 (?): the round-785 guard pins its own five keys |
+| 10511 | ? | 2026-12-17 | Round 10511 (?): the playlist failure says what the server said |
+| 10600 | w15 | 2026-12-17 | Round 10600 (w15): the What's new card asked whether it was on screen by forcing a layout, 331 times a boot |
+| 10601 | w15 | 2026-12-17 | Round 10601 (w15): the browser guard for 10600 - opening Help still draws the What's new card |
+| 10602 | w15 | 2026-12-17 | Round 10602 (w15): the same ten-thousand-favourite boot, re-profiled after 10300 and 10600 |
+| 10709 | w12 | 2026-12-17 | Round 10709 (w12): the eye rest set to Off never opens |
+| 10710 | w12 | 2026-12-17 | Round 10710 (w12): the eye rest waits for a playing video |
+| 10711 | w12 | 2026-12-17 | Round 10711 (w12): the sleep label names the clock time it pauses at |
+| 10713 | w12 | 2026-12-17 | Round 10713 (w12): the manual-Next guard reads the player, not the link box |
+| 10714 | w12 | 2026-12-17 | Round 10714 (w12): the countdown and the sleep timer, in the order they were due |
+| 10716 | w12 | 2026-12-17 | Round 10716 (w12): the sleep timer stops at twelve hours, and says why |
+| 10722 | w12 | 2026-12-17 | Round 10722 (w12): the repeat chip is offered when the timer ends, and arms the same length |
+| 10723 | w12 | 2026-12-17 | Round 10723 (w12): the shipped-page scan can see a row whose key carries a quote |
+| 10800 | w17 | 2026-12-17 | Round 10800 (w17): the counts correction leads with the clean tree |
+| 10801 | w17 | 2026-12-17 | Round 10801 (w17): the repeat-titles grouping keeps letters from every script |
+| 10802 | w17 | 2026-12-17 | Round 10802 (w17): the compare line measured - the sentence carries on after the name |
+| 10803 | w17 | 2026-12-17 | Round 10803 (w17): the import preview row measured - verdict first, name last |
+| 10804 | w17 | 2026-12-17 | Round 10804 (w17): the repair row measured - words first, file name last |
+| 10805 | w17 | 2026-12-17 | Round 10805 (w17): the scan reads the bundles the page names |
+| 10806 | w17 | 2026-12-18 | Round 10806 (w17): the last repair row measured - the copy name ends the row |
+| 10807 | w17 | 2026-12-18 | Round 10807 (w17): the Hindi frames measured - label first, both counts after their words |
+| 10900 | w15 | 2026-12-17 | Round 10900 (w15): the lazy card draw, measured before it was built - it does not pay |
+| 10901 | w15 | 2026-12-17 | Round 10901 (w15): the first-paint fold measured - a few hundred milliseconds against a conditional first paint |
+| 10902 | w15 | 2026-12-17 | Round 10902 (w15): interaction latency at ten thousand favourites - and removing a favourite row costs two seconds |
+| 10903 | w15 | 2026-12-17 | Round 10903 (w15): removing one favourite walked ten thousand entries and scanned ten thousand ids for each |
+| 10904 | w15 | 2026-12-17 | Round 10904 (w15): thirty cycles of ordinary use, and the retained heap does not grow |
+| 10905 | w15 | 2026-12-17 | Round 10905 (w15): the Let go of favourites card built 10,000 rows at load to stay closed |
+| 10906 | w15 | 2026-12-17 | Round 10906 (w15): the Let go of favourites card never said how many it removed |
+| 10907 | w15 | 2026-12-18 | Round 10907 (w15): the toast is not what makes a chip slow, and a trace that should never have shipped |
+| 10910 | w15 | 2026-12-18 | Round 10910 (w15): typing in the library search froze the page for twenty seconds |
+| 11000 | worker 11 | 2026-12-17 | Round 11000 (worker 11): the Watch later Undo asks the store before saying it restored the list |
+| 11001 | worker 11 | 2026-12-17 | Round 11001 (worker 11): the favourites Undo asks the store before saying the list is back |
+| 11002 | worker 11 | 2026-12-17 | Round 11002 (worker 11): the Clear ratings chip asks the store before saying how many it cleared |
+| 11003 | worker 11 | 2026-12-17 | Round 11003 (worker 11): a channel-feed pull the device refused is not a queued video |
+| 11004 | worker 11 | 2026-12-17 | Round 11004 (worker 11): the other three feed branches roll back a pull the device refused |
+| 11005 | worker 11 | 2026-12-17 | Round 11005 (worker 11): the four per-channel chips say remembered only when the store kept the value |
+| 11006 | worker 11 | 2026-12-17 | Round 11006 (worker 11): the clear-all Undo says restored only for the channels it put back |
+| 11008 | worker 11 | 2026-12-17 | Round 11008 (worker 11): the import counts the channels the store kept and takes back the ones it refused |
+| 11009 | worker 11 | 2026-12-17 | Round 11009 (worker 11): the search feed branch rolls back a pull the device refused |
+| 11010 | worker 11 | 2026-12-17 | Round 11010 (worker 11): the channel Undo asks the store before it says the channel is restored |
+| 11011 | worker 11 | 2026-12-17 | Round 11011 (worker 11): the star's Undo asks the store before it says the channel is restored |
+| 11100 | w16 | 2026-12-17 | Round 11100 (w16): a note raised twice is announced twice, not once |
+| 11102 | w16 | 2026-12-17 | Round 11102 (w16): the note carries 11100, 11101, and the eighth instrument trap |
+| 11103 | w16 | 2026-12-17 | Round 11103 (w16): a reorder keeps the control that moved the row |
+| 11104 | w4, landing desk | 2026-12-17 | Round 11104 (w4, landing desk): the guard sampler says what it decided, and a convention word is not a name match |
+| 11105 | ? | 2026-12-17 | Round 11105 (?): the Random 5 queue undo wrote the queue snapshot back |
+| 11108 | w4, landing desk | 2026-12-17 | Round 11108 (w4, landing desk): a build is published by swap under a lock, and a guard that did not run says so |
+| 11110 | w4 | 2026-12-17 | Round 11110 (w4): three cards are in the page at first paint, not built into it after the reader is looking |
+| 11112 | w4 | 2026-12-17 | Round 11112 (w4): the page-source guard exempts a reader of the packaged page by shape, not by name |
+| 11114 | w4, landing desk | 2026-12-17 | Round 11114 (w4, landing desk): a guard budget measured under the sweep, not on an idle box |
+| 11122 | w4 | 2026-12-17 | Round 11122 (w4): the export-one-list controls are in the row from the first paint, so the library tools row does not grow a line late |
+| 11124 | w4 | 2026-12-17 | Round 11124 (w4): the list-tools row is in the markup, so the backup row stops losing a line when round 9503 runs |
+| 11126 | w4 | 2026-12-17 | Round 11126 (w4): the spoiler hint is in the markup with its sentence, so the list-tools row stops growing when the spoiler script runs |
+| 11128 | w4 | 2026-12-17 | Round 11128 (w4): 8508 goes green, the finish call takes the gate bytes, and the smoke load runs once |
+| 11140 | w4 | 2026-12-17 | Round 11140 (w4): the desk counts the day at any sha, and says when the clone cannot see the whole day |
+| 11142 | w4 | 2026-12-17 | Round 11142 (w4): the box line reads this container's pressure, not the host's load average |
+| 11148 | w4 | 2026-12-17 | Round 11148 (w4): the lock guard stops pinning what the lock code is allowed to say |
+| 11200 | w16 | 2026-12-17 | Round 11200 (w16): the lock and favourite notes name the video |
+| 11201 | w16 | 2026-12-17 | Round 11201 (w16): one queue edit speaks once, and the answer comes first |
+| 11202 | w16 | 2026-12-17 | Round 11202 (w16): a repeated Undo note is not heard as a bare chip |
+| 11203 | w16 | 2026-12-17 | Round 11203 (w16): the note carries 11201, 11202, the pin judgement and the coverage rule |
+| 11212 | w19 | 2026-12-17 | Round 11212 (w19): the Clear upcoming undo puts back the rows it took, in their order |
+| 11213 | w19 | 2026-12-17 | Round 11213 (w19): an Undo whose work threw no longer says it worked |
+| 11219 | playlists lane | 2026-12-17 | Round 11219 (playlists lane): the picker's Add answers once, on the card line |
+| 11224 | ? | 2026-12-17 | Round 11224 (?): the playlist success line speaks the page language |
+| 11225 | ? | 2026-12-17 | Round 11225 (?): the queue move note isolates the name's edges |
+| 11229 | ? | 2026-12-17 | Round 11229 (?): three rules the lane learned tonight, written down |
+| 11230 | ? | 2026-12-17 | Round 11230 (?): the playlist card gives up when the free server never answers |
+| 11237 | ? | 2026-12-17 | Round 11237 (?): closing the calendar card gives the focus back to its button |
+| 11241 | ? | 2026-12-17 | Round 11241 (?): the missing fold chip explains the search that is hiding it |
+| 11244 | ? | 2026-12-17 | Round 11244 (?): dismissing the greeting card keeps the focus on the page |
+| 11251 | ? | 2026-12-17 | Round 11251 (?): a damaged backup is not called someone else s file |
+| 11253 | ? | 2026-12-17 | Round 11253 (?): the paused clock works on a local file too |
+| 11254 | playlists lane | 2026-12-17 | Round 11254 (playlists lane): the one-press guard reads the page the browser assembles, and the missing ledger rows |
+| 11256 | ? | 2026-12-17 | Round 11256 (?): the progress line works on a local file too |
+| 11259 | ? | 2026-12-17 | Round 11259 (?): every library card gives the focus back to its own toggle |
+| 11262 | ? | 2026-12-17 | Round 11262 (?): the goal ring works on a local file too |
+| 11265 | ? | 2026-12-17 | Round 11265 (?): the loop cap that stops you names its own limit |
+| 11282 | w4 | 2026-12-17 | Round 11282 (w4): the feature strip's own scroller is measured, and rule 63 names the element that owns the behaviour |
+| 11284 | ? | 2026-12-17 | Round 11284 (?): the translation lookup can be recorded, so an unused row can be a fact |
+| 11294 | ? | 2026-12-18 | Round 11294 (?): a photo the browser cannot open says which format to pick |
+| 11295 | playlists lane | 2026-12-18 | Round 11295 (playlists lane): Queue playlist next and Sort by length answer once |
+| 11299 | ? | 2026-12-18 | Round 11299 (?): the Clear moments undo keeps a moment another tab saved after the clear |
+| 11300 | playlists lane | 2026-12-18 | Round 11300 (playlists lane): Shuffle play and By rating answer once |
+| 11301 | ? | 2026-12-18 | Round 11301 (?): a refused import write for the ratings, the download history or the practice loops is named |
+| 11302 | w4 | 2026-12-18 | Round 11302 (w4): the refused run is called known and ignored, so a lane has nothing to report |
+| 11304 | ? | 2026-12-18 | Round 11304 (?): the shell cache keeps the scripts the document names, and drops the ones it does not |
+| 11305 | w4 | 2026-12-18 | Round 11305 (w4): every landing says how it re-applies onto the base the lock holds |
+| 11306 | ? | 2026-12-18 | Round 11306 (?): a share card that could not be made says what still works |
+| 11307 | ? | 2026-12-18 | Round 11307 (?): the worker is not cached immutable - the year belongs to the hashed scripts |
+| 11310 | ? | 2026-12-18 | Round 11310 (?): a storage card that cannot read the device says so |
+| 11311 | w4 | 2026-12-18 | Round 11311 (w4): a prepped round keeps its own ledger row, and the module declares it |
+| 11312 | w4 | 2026-12-18 | Round 11312 (w4): a finish call names a subset of what the gate gated, so a stack can land |
+| 11313 | w4 | 2026-12-18 | Round 11313 (w4): the style-order question is written down as closed |
+| 11314 | w4 | 2026-12-18 | Round 11314 (w4): the ledger dates a round by the IST day, the same boundary the count uses |
+| 11315 | w4 | 2026-12-18 | Round 11315 (w4): a whole landing can be driven without the network, so the landing path has a guard |
+| 11319 | ? | 2026-12-18 | Round 11319 (?): the storage check and the settings meter say when they cannot read the device |
+| 11321 | w4 | 2026-12-18 | Round 11321 (w4): every round that landed since the ledger's first day has a row |
+| 99001 | w4 | 2026-12-18 | Round 99001 (w4): a probe round |
+| 99103 | w4 | 2026-12-18 | Round 99103 (w4): a probe landing for the seam |
+| 11323 | w14-round-11323 | 2026-12-18 | Round 11323: a language pack used on the first visit is saved for offline |
+| 10724 | w12 | 2026-12-18 | Round 10724 (w12): the drift-off sound runs the thirty minutes it promises |
+| 11292 | w19 | 2026-12-18 | Round 11292 (w19): no test names the soak fixture path directly |
+| 11293 | w19 | 2026-12-18 | Round 11293 (w19): the Move to end undo keeps a row another tab queued, and the ratchet drops to 48 |
+| 10808 | w17 | 2026-12-18 | Round 10808 (w17): a guard on the page's automatic-direction elements |
+| 11015 | round11015-every-feed-pull-reads-the-save | 2026-12-18 | A pin: every feed pull reads what the save said |
+| 10725 | w12 | 2026-12-18 | Round 10725 (w12): the break reminder waits a full interval after Keep watching |
+| 11016 | round11016-both-channel-undos-ask-the-store | 2026-12-18 | A pin: both channel Undos read the save and gate the sentence |
+| 10726 | w12 | 2026-12-18 | Round 10726 (w12): Keep it paused means the rest waits for you |
+| 10727 | w12 | 2026-12-18 | Round 10727 (w12): stop at the end of the video, and both chips say so |
+| 10277 | w5/10277-smallest-phone | 2026-12-18 | Round 10277 (w5, smallest phone): every queue chip stays inside 320px |
+| 10809 | w17 | 2026-12-18 | Round 10809 (w17): an over-budget guard is a budget failure, not a skip |
+| 10282 | w5/10282-finder-count | 2026-12-18 | Round 10282 (w5, finder): the finder count line steps aside when nothing matches |
+| 11309 | w16 | 2026-12-18 | Round 11309: the two recap cards give the focus back to their own toggle |
+| 11017 | round11017-every-chip-asks-the-store | 2026-12-18 | A pin: every per-channel chip asks the store before it says remembered |
+| 11330 | w17 | 2026-12-18 | Round 11330 (w17): round9692 fits the gate's default budget |
+| 11334 | w4 | 2026-12-18 | Round 11334 (w4): the union fills a row that landed without one |
+| 11316 | ? | 2026-12-18 | Round 11316: the finder family as a class - none held a copy, two had no caller |
+| 11318 | ? | 2026-12-18 | Round 11318: the undo family in this lane, closed by count |
+| 11317 | ? | 2026-12-18 | Round 11317: four readers over the moments store agree in both directions |
+| 11331 | w17 | 2026-12-18 | Round 11331 (w17): round8476's probe passes --no-prep and reaches its warning |
+| 10728 | w12 | 2026-12-18 | Round 10728 (w12): a rest with nothing playing still counts down |
+| 10283 | w5, single-switch | 2026-12-18 | Round 10283 (w5, single-switch): every chip the keyboard reaches shows a ring |
+| 11333 | w19 | 2026-12-18 | Round 11333 (w19): the Keep only picked undo keeps a row another tab queued |
+| 10284 | w5/10284-pointer-rest | 2026-12-18 | Round 10284 (w5, pointer rest): every chip answers the pointer |
+| 11338 | w4 | 2026-12-18 | Round 11338 (w4): the gap report runs with the lock back, so it never fetches under the lock |
+| 11340 | w4 | 2026-12-18 | Round 11340 (w4): the wall estimate counts only what the round pays |
+| 10729 | w12 | 2026-12-18 | Round 10729 (w12): the fade reaches the file a person watches |
+| 9886 | 13 | 2026-12-18 | Round 9886 (lane 13): the song surface bar tells a screen reader its value |
+| 11018 | round11018-both-clear-all-undos-ask-what-they-put-back | 2026-12-18 | A pin: both per-channel clear-all Undos ask what they put back |
+| 11322 | w9 | 2026-12-18 | Round 11322 (playlists lane): the Undo restores in the three-press guard too, and the open question closes |
+| 10285 | w5 | 2026-12-18 | Round 10285 (w5): round 10277's guard says which round it is |
+| 11019 | round11019-every-import-write-reads-the-setter | 2026-12-18 | A pin: every import write reads what the setter said |
+| 10730 | w12 | 2026-12-18 | Round 10730 (w12): the countdown pill warms in the last minute, and only then |
+| 10286 | w5/10286-empty-lists | 2026-12-18 | Round 10286 (w5, empty states): every empty list says why it is empty |
+| 9887 | 13 | 2026-12-18 | Round 9887 (lane 13): the spoken position floors instead of rounding up to the end |
+| 10731 | w12 | 2026-12-18 | Round 10731 (w12): "-10 min" knows when it will not take ten more off |
+| 10288 | w5/10288-scope-way-out | 2026-12-18 | Round 10288 (w5, search box): a scope with no match points at the way out |
+| 10287 | w5, filter chips | 2026-12-18 | Round 10287 (w5, filter chips): the queue's own filter says what it left |
+| 11342 | w4 | 2026-12-18 | Round 11342 (w4): every favourite match is reachable, a step at a time |
+| 10732 | w12 | 2026-12-18 | Round 10732 (w12): a paused video is not active watching |
+| 11343 | w4 | 2026-12-18 | Round 11343 (w4): the Pages poll backs off and the lock beats less often |
+| 11344 | w4 | 2026-12-18 | Round 11344 (w4): a landing that lost the lock stops before the commit |
+| 11347 | w16 | 2026-12-18 | Round 11347: the lane note gains what the panel walk taught |
+| 11349 | w4 | 2026-12-18 | Round 11349 (w4): a released lock reads as released |
+| 10733 | w12 | 2026-12-18 | Round 10733 (w12): a clock-time timer keeps its clock, even with "Count down only while playing" on |
+| 11348 | w9 | 2026-12-18 | Round 11348 (playlists lane): the playlist import guard could not load, and pinned a sentence the import no longer prints |
+| 11324 | w15 | 2026-12-18 | Round 11324 (w15): the sentence that says the search is capped was in the page and hidden |
+| 11020 | round11020-every-apply-path-restores | 2026-12-18 | A pin: every per-channel apply path restores the previous value |
+| 11370 | w2 | 2026-12-18 | Round 11370: pin the reminder card's limits to the numbers its sentences state |
+| 11353 | moments-notes-lyrics | 2026-12-18 | Round 11353: how a landing fits the wall tonight |
+| 11374 | w4 | 2026-12-18 | Round 11374 (w4): a claim nobody could read is not another lane, and a lost race is a skip |
+| 10734 | w12 | 2026-12-18 | Round 10734 (w12): the rest card, and a pause the person makes during the break |
+| 11500 | w3-storage | 2026-12-18 | Round 11500: a pin that keeps the three storage surfaces honest about a device they cannot read |
+| 11350 | w4 | 2026-12-18 | Round 11350 (w4): the search answers from an index built once per store version |
+| 11356 | w16 | 2026-12-18 | Round 11356: a guard that no live region is written while it is hidden |
+| 10735 | w12 | 2026-12-18 | Round 10735 (w12): "I'm back" starts nothing when the break paused nothing |
+| 11325 | w15 | 2026-12-18 | Round 11325 (w15): the search answered "Nothing matches" for a favourite past row 150 |
+| 11327 | w3-storage | 2026-12-18 | Round 11327: a backup that could not read a store says so |
+| 11501 | w4 | 2026-12-18 | Round 11501 (w4): a base that moved only in the ledger still lands |
+| 11502 | w14-round-11502 | 2026-12-18 | Round 11502: the browsing trim never takes a prepared picture |
+| 11339 | w17 | 2026-12-18 | Round 11339 (w17): both notes-import sentences read their write |
+| 11503 | w4 | 2026-12-18 | Round 11503 (w4): a move in files we do not touch still lands |
+| 11373 | w17 | 2026-12-18 | Round 11373 (w17): a sentence that claims a write the code never read |
+| 11021 | round11021-every-feed-pull-counts-and-marks | 2026-12-18 | A pin: every feed pull counts and marks its row, and the rollback takes both back |
+| 11371 | w9 | 2026-12-18 | Round 11371 (playlists lane): three playlist guards could not load, so they guarded nothing |
+| 11520 | w2 | 2026-12-18 | Round 11520: pin the MP3 bitrates to one set across the chips, the saved choice and the refusal |
+| 11505 | w9 | 2026-12-18 | Round 11505 (playlists lane): the merge-cut guard wiped the toasts it was measuring |
+| 11506 | w4 | 2026-12-18 | Round 11506 (w4): the lock is taken before the prep |
+| 11507 | w4 | 2026-12-18 | Round 11507 (w4): the early acquire has its token |
+| 11504 | w14-round-11504 | 2026-12-18 | Round 11504: a stalled network opens the saved app at four seconds, and the late answer still lands |
+| 10736 | w12 | 2026-12-18 | Round 10736 (w12): the break reminder's chips are the number the card counts |
+| 11337 | moments-notes-lyrics | 2026-12-18 | Round 11337: emptying a note by hand says the note was cleared, not that it was saved |
+| 11508 | w4 | 2026-12-18 | Round 11508 (w4): the early lock is given back on every exit |
+| 9888 | 13 | 2026-12-18 | Round 9888 (lane 13): the song surface slider is named in the chosen language |
+| 11522 | w4 | 2026-12-18 | Round 11522 (w4): the real entry path releases the lock |
+| 11600 | w3-storage | 2026-12-18 | Round 11600: a refused one-word setting import is named, and the family is pinned |
+| 11601 | w4 | 2026-12-18 | Round 11601 (w4): a live lock is not reclaimed by name |
+| 11360 | w15 | 2026-12-18 | Round 11360 (w15): round 10910's guard reads the note while its own word is in the box |
+| 11602 | w4 | 2026-12-18 | Round 11602 (w4): a claim from another box is not yours |
+| 11603 | w4 | 2026-12-18 | Round 11603 (w4): only a contended round takes the lock |
+| 11022 | round11022-every-chip-names-what-the-cap-dropped | 2026-12-18 | A pin: every per-channel chip names what the 30-cap dropped |
+| 11604 | w14 | 2026-12-18 | Round 11604 (w14): an update that did not touch the worker is still an update |
+| 11606 | w4 | 2026-12-18 | Round 11606 (w4): every bundle in the tree is named by the page |
+| 11607 | w4 | 2026-12-18 | Round 11607 (w4): both lock branches reach the stale check |
+| 11328 | moments-notes-lyrics | 2026-12-18 | Round 11328: the Shift moments undo restores by name, and says so when it cannot |
+| 10290 | w5 | 2026-12-18 | Round 10290 (w5, finder ranking): the finder keeps the list's order |
+| 11608 | w4 | 2026-12-18 | Round 11608 (w4): a free round never waits for the lock |
+| 11354 | w6 | 2026-12-18 | Round 11354: a rule for the trap that makes a landed round read as a failed one |
+| 11329 | moments-notes-lyrics | 2026-12-18 | Round 11329: a refused shift says it could not save, and the moments stay where they were |
+| 11609 | w5 | 2026-12-18 | Round 11609 (w5, refusals): a refusal lands beside the chip that caused it |
+| 11610 | w4 | 2026-12-18 | Round 11610 (w4): an abandoned lock is broken in the same call |
+| 11611 | w5 | 2026-12-18 | Round 11611 (w5, sorting): the queue card keeps its refusal beside the chip |
+| 11521 | w17 | 2026-12-18 | Round 11521 (w17): the moments handler reads every write it claims |
+| 11612 | w17 | 2026-12-18 | Round 11612 (w17): the three queue sentences read their write |
+| 11613 | w4 | 2026-12-18 | Round 11613 (w4): the abandoned branch has its root |
+| 11614 | w14 | 2026-12-18 | Round 11614 (w14): an update that arrives mid-playback does not stop the video |
+| 11615 | w19 | 2026-12-18 | Round 11615 (w19): docs - the queue undo rules, which shape and which helper |
+| 11616 | w17 | 2026-12-18 | Round 11616 (w17): the list-row sentences read their write |
+| 11308 | w6 | 2026-12-18 | Round 11308: a refused clear says where the entry can still be cleared |
+| 11617 | w5 | 2026-12-18 | Round 11617 (w5, toast ordering): the boot note does not sit on Load video |
+| 11618 | w4 | 2026-12-18 | Round 11618 (w4): two bundles land side by side |
+| 11619 | w16 | 2026-12-18 | Round 11619: a menu pick keeps the keyboard on the row it acted on |
+| 11012 | round11012-a-video-can-still-take-the-channel-value | 2026-12-18 | A video with its own speed or volume can still take the channel value later |
+| 11760 | w2 | 2026-12-18 | Round 11760: the 2000-line cap no longer hides a skipped subtitle line |
+| 11790 | w2 | 2026-12-18 | Round 11790: the download queue's full refusal is translated |
+| 11361 | w2 | 2026-12-18 | Round 11361: the library search card uses one word for a match in each language |
+| 11298 | w2 | 2026-12-18 | Round 11298: the translation lookup counter is opt in |
+| 11341 | playlists | 2026-12-18 | Round 11341 (playlists lane): a backup of rows this app cannot use names that reason, not a file that had no playlist |
+| 11791 | playlists | 2026-12-18 | Round 11791 (playlists lane): the export family carries the name the person gave, and a failed download is not called a copy |
+| 11792 | playlists | 2026-12-18 | Round 11792 (playlists lane): the export family guard pins the sentence the chips print |
+| 11335 | w19 | 2026-12-18 | Round 11335 (w19): the Play next undo keeps a row another tab queued |
+| 11795 | w4 | 2026-12-18 | Round 11795 (w4): a stable bundle name still updates and still boots offline |
+| 11796 | w4 | 2026-12-18 | Round 11796 (w4): the build check survives a stable bundle name |
+| 11797 | w4 | 2026-12-18 | Round 11797 (w4): a landing refuses a manifest it does not commit |
+| 11358 | w15 | 2026-12-18 | Round 11358 (w15): the watch later and history painters are their own functions |
+| 11359 | w15 | 2026-12-18 | Round 11359 (w15): the search's fold flips paint the list they flipped |
+| 11794 | w19 | 2026-12-18 | Round 11794 (w19): the pick bar Remove undo keeps the row another tab queued |
+| 11798 | w16 | 2026-12-18 | Round 11798: the More menu answers the arrow keys its role promises |
+| 11799 | w16 | 2026-12-18 | Round 11799: each bin row's Restore chip names its video |
+| 11013 | round11013-the-import-reads-the-captions-count | 2026-12-18 | The import's base line reads the captions count too |
+| 11014 | round11014-the-import-undo-asks-the-store | 2026-12-18 | The Channels imported Undo asks the store before it says the import was undone |
+| 11800 | playlists | 2026-12-18 | Round 11800 (playlists lane): the .m3u export carries the name the person gave the video |
+| 10738 | w12 | 2026-12-18 | Round 10738 (w12): the break reminder's watching survives a reload, for one sitting |
+| 11810 | w2 | 2026-12-18 | Round 11810: the Save chip opens the file instead of checking one it cannot check |
+| 11750 | 13 | 2026-12-18 | Round 11750 (lane 13): the song surface follows the Larger text setting |
+| 11801 | round11801-the-stall-watch-reloads-before-it-says-so | 2026-12-18 | The stall watch reloads the video before it says it is reloading |
+| 11355 | moments-notes-lyrics | 2026-12-18 | Round 11355: the Clear note undo does not put the old note back over another tab's |
+| 11751 | 13 | 2026-12-18 | Round 11751 (lane 13): the artist line wraps instead of running off the screen |
+| 11802 | round11802-the-undo-jump-belongs-to-the-file-you-are-watching | 2026-12-18 | The file player's Undo jump stays in the file it was made in |
+| 11803 | round11803-the-undo-covers-the-seek-you-made-with-the-bar | 2026-12-18 | A seek made with the file's seek bar is the last seek the undo goes back from |
+| 11811 | w16 | 2026-12-18 | Round 11811: round 8142's sheet guard reads the wording main carries |
+| 11812 | moments-notes-lyrics | 2026-12-18 | Round 11812 (tooling): a saved video with a duration a test controls |
+| 11813 | playlists | 2026-12-18 | Round 11813 (playlists lane): the copied list carries the name the person gave the video |
+| 11814 | w14 | 2026-12-18 | Round 11814 (w14): a saved copy plays with the network down |
+| 11815 | w14 | 2026-12-18 | Round 11815 (w14): an update arriving does not reset a library video |
+| 12100 | w3-storage | 2026-12-18 | Round 12100: a refused passport read is named, not called nothing saved |
+| 11804 | round11804-the-seek-tip-names-the-time-you-will-land-on | 2026-12-18 | The seek bubble names the time the click lands on |
+| 12101 | w5 | 2026-12-18 | Round 12101 (w5, toast ordering): the note guard waits for the note |
+| 12102 | w14 | 2026-12-18 | Round 12102 (w14): the prepared-picture store gets the sample the backup guard asks for |
+| 11934 | w2 | 2026-12-18 | Round 11934: a task the free server no longer has is named, not blamed on the connection |
+| 11935 | w2 | 2026-12-18 | Round 11935 (w2): the ledger row 11934's landing did not write |
+| 12200 | w3-storage | 2026-12-18 | Round 12200: a refused resume-record removal is named, and the Continue card stays |
+| 12201 | w4 | 2026-12-18 | Round 12201 (w4): a landing that cannot record its row refuses before the commit |
+| 12202 | w5 | 2026-12-18 | Round 12202 (w5, sorting): an empty queue says it is empty, not "after the current one" |
+| 10737 | w12 | 2026-12-18 | Round 10737 (w12): a background tab is not watching |
+| 11362 | w15 | 2026-12-18 | Round 11362 (w15): a tap that changes one list paints one list |
+| 12203 | w6 | 2026-12-18 | Round 12203: a saved store that could not be read says a backup can bring it back |
+| 12204 | w19 | 2026-12-18 | Round 12204 (w19): the Move to top undo keeps the row another tab queued |
+| 12205 | w17 | 2026-12-18 | Round 12205 (w17): the skip and preset sentences read their write |
+| 12301 | w3-storage | 2026-12-18 | Round 12301: a refused Clear today removal is named, and the Continue card stays |
+| 12302 | w19 | 2026-12-18 | Round 12302 (w19): the reorder family - six queue undos stop writing a snapshot back |
+| 12304 | w17 | 2026-12-18 | Round 12304 (w17): the six memory sentences read their write |
+| 12305 | w6 | 2026-12-18 | Round 12305: saved rows the browser refused to store say what to do about it |
+| 12306 | w19 | 2026-12-18 | Round 12306 (w19): the removal family - seven queue undos restore into the live queue |
+| 12307 | playlists | 2026-12-18 | Round 12307 (playlists lane): a Videos box row meets the app own 44px floor on a finger |
+| 12303 | moments-notes-lyrics | 2026-12-18 | Round 12303: a refused rename keeps the name the store still holds |
+| 12308 | w5 | 2026-12-18 | Round 12308 (w5, sorting): the title sort says the queue is empty |
+| 12309 | w19 | 2026-12-18 | Round 12309 (w19): the adds family - ten add undos take back exactly what they added |
+| 12401 | w3-storage | 2026-12-18 | Round 12401: a refused dismissal of the Continue card is named, and the card stays |
+| 10742 | w12 | 2026-12-18 | Round 10742 (w12): the session line counts watching, not the clock |
+| 11752 | 13 | 2026-12-18 | Round 11752 (lane 13): an audio file closes the floating window it cannot belong to |
+| 11936 | w2 | 2026-12-18 | Round 11936: a failure leaves no progress line under the error, pinned at last |
+| 11937 | w2 | 2026-12-18 | Round 11937 (w2): the ledger row 11936's landing numbered wrong |
+| 12402 | w6 | 2026-12-18 | Round 12402: saved settings the browser refused to store say what to do about it |
+| 12403 | w4 | 2026-12-18 | Round 12403 (w4): the round number comes from the title, and a message that opens on another round is refused |
+| 11363 | w15 | 2026-12-18 | Round 11363 (w15): removing a favourite row paints the list it changed |
+| 11938 | w2 | 2026-12-18 | Round 11938: the downloader's error guard can see a row that is not in Hindi |
+| 12404 | w4 | 2026-12-18 | Round 12404 (w4): the desk guards whose anchors moved |
+| 12405 | w6 | 2026-12-18 | Round 12405: an app lock the browser would not save says what to do before trying again |
+| 11336 | w6 | 2026-12-18 | Round 11336: parked videos the browser refused to store say what to do about it |
+| 12406 | w4 | 2026-12-18 | Round 12406 (w4): the two desk guards whose rules changed shape |
+| 12407 | w6 | 2026-12-18 | Round 12407: queue modes the browser refused to store say what to do about it |
+| 12408 | w3-storage | 2026-12-18 | Round 12408: a pin keeps the three resume-record removals checked Rounds 12200, 12301 and 12401 were one defect at three |
+| 12409 | w4 | 2026-12-18 | Round 12409 (w4): every raw store owes a sample the gate checks |
+| 12410 | w14 | 2026-12-18 | Round 12410 (w14): a saved copy survives an update |
+| 12412 | w14 | 2026-12-18 | Round 12412 (w14): removing a saved copy frees its space |
+| 12413 | w3-storage | 2026-12-18 | Round 12413: a refused remove and a refused put-back in Check saved videos say so The two buttons in the Check saved vid |
+| 12415 | w4 | 2026-12-18 | Round 12415 (w4): a declared ledger row deletion lands, and the duplicate 204 row goes with it |
+| 12414 | w19 | 2026-12-18 | Round 12414 (w19): the replace-the-queue family - fourteen undos keep what was queued since |
+| 12416 | w4 | 2026-12-18 | Round 12416 (w4): the module path is read against the repo, and the duplicate 204 row goes |
+| 12417 | w5 | 2026-12-18 | Round 12417 (w5, tap floor): the queue filter keeps the 44px floor on a touch screen |
+| 12418 | w4 | 2026-12-18 | Round 12418 (w4): the deleted ledger row leaves the body the merge writes, and 204 goes |
+| 11939 | w2 | 2026-12-18 | Round 11939: three queue sorts name a current video when the queue holds none |
+| 12419 | w4 | 2026-12-18 | Round 12419 (w4): the duplicate 204 row goes, now that the merge drops it from the body |
+| 12420 | w19 | 2026-12-18 | Round 12420 (w19): repair - fourteen replace undos threw before they could offer Undo |
+| 11753 | 13 | 2026-12-18 | Round 11753 (lane 13): a link taking over closes the local file floating window |
+| 12421 | w3-storage | 2026-12-18 | Round 12421: a Start over clears the saved position, and a refused one says so |
+| 10743 | w12 | 2026-12-18 | Round 10743 (w12): the session line counts the video that was already playing |
+| 12422 | w6 | 2026-12-18 | Round 12422: a refused save names what clears it, not only a guess |
+| 12423 | w14 | 2026-12-18 | Round 12423 (w14): the offline banner follows the connection |
+| 11365 | w15 | 2026-12-18 | Round 11365 (w15): the total-time lines find their rows in one pass, not one scan each |
+| 12424 | w17 | 2026-12-18 | Round 12424 (w17): the class B sentences read their write |
+| 12425 | w19 | 2026-12-18 | Round 12425 (w19): the last replace undos, and the ratchet that undercounted them |
+| 12411 | moments-notes-lyrics | 2026-12-18 | Round 12411: a refused moment write keeps the list on the device |
+| 12426 | w19 | 2026-12-18 | Round 12426 (w19): the vp* identifier check becomes a script the gate can run |
+| 12427 | w4 | 2026-12-18 | Round 12427 (w4): the gate runs the vp* identifier check, so a rename to a name nobody defined is refused before it land |
+| 12428 | w3-storage | 2026-12-18 | Round 12428: a history row's Remove names the Continue card it could not remove |
+| 12429 | playlists | 2026-12-18 | Round 12429 (playlists lane): the one-press guard names the refusal by the sentence the app says now |
+| 12430 | playlists | 2026-12-18 | Round 12430 (playlists lane): the two add chips say which way they go |
+| 12431 | w6 | 2026-12-18 | Round 12431: five guards stopped pinning a sentence, and the trap is written as a rule |
+| 10744 | w12 | 2026-12-18 | Round 10744 (w12): the YouTube half of the session minutes, and the tooling that proves it |
+| 11754 | 13 | 2026-12-18 | Round 11754 (lane 13): the Auto PiP chip does not promise a window for a song |
+| 12432 | w5 | 2026-12-18 | Round 12432 (w5, tap floor): on a finger every text box and select meets the 44 |
+| 12433 | w14 | 2026-12-18 | Round 12433 (w14): the download chip keeps the shelf copy |
+| 11805 | round11805-the-subtitle-row-answers-what-it-changed | 2026-12-18 | A pin: the subtitle row answers what it changed |
+| 12434 | w16 | 2026-12-18 | Round 12434: removing a preset names the preset, and the lane note records the suite limits |
+| 12435 | w16 | 2026-12-18 | Round 12435: a refusal in a closed queue card is still heard |
+| 11806 | round11806-the-rating-card-does-not-say-saved-over-a-refused-write | 2026-12-18 | The rating card keeps the rating it could not save |
+| 12436 | w3-storage | 2026-12-18 | Round 12436: clearing a day takes its saved position with it |
+| 12437 | w6 | 2026-12-18 | Round 12437: a refused copy names the way that still works |
+| 12438 | w19 | 2026-12-18 | Round 12438 (w19): the multi-store undos keep what another tab added, in every store |
+| 11940 | w2 | 2026-12-18 | Round 11940: a landing that hit a merge conflict and then merged kept its lock |
+| 12439 | w4 | 2026-12-18 | Round 12439 (w4): mkpatch declares a deleted file as the whole-file pair the gate reads |
+| 11941 | w2 | 2026-12-18 | Round 11941: three guards that were red on a clean tree, and a lock released twice |
+| 11368 | w15 | 2026-12-18 | Round 11368 (w15): the library looks its rows up in a map instead of scanning for them |
+| 12440 | moments-notes-lyrics | 2026-12-18 | Round 12440: a refused photo-note or voice-note delete keeps the note |
+| 12442 | playlists | 2026-12-18 | Round 12442 (playlists lane): an empty playlist is said one way on the card |
+| 12441 | w19 | 2026-12-18 | Round 12441 (w19): record - the ratchet's last two sites are counted and neither is a defect |
+| 12443 | playlists | 2026-12-18 | Round 12443 (playlists lane): the empty-playlist guard reads the toast that answers, and checks the card line stays quiet |
+| 11942 | w2 | 2026-12-18 | Round 11942: the rest of the guards that read a fixture nothing creates |
+| 12444 | w3-storage | 2026-12-18 | Round 12444: marking watched up to a row takes its saved position with it |
+| 11808 | round11808-two-dead-guards-say-what-their-stub-is-missing | 2026-12-18 | Two dead guards in the feed seam say what their stub is missing |
+| 11807 | round11807-every-rating-writer-refuses-out-loud | 2026-12-18 | A pin: every rating writer refuses out loud |
+| 10745 | w12 | 2026-12-18 | Round 10745 (w12): the quiet-hours alarm says it did not ring |
+| 12445 | w14 | 2026-12-18 | Round 12445 (w14): three updates leave one bundle in the shell |
+| 11755 | 13 | 2026-12-18 | Round 11755 (lane 13): one press on the song surface's slider moves one step |
+| 11369 | w15 | 2026-12-18 | Round 11369 (w15): the note that claimed 2,500 recomputes was wrong, and this says so |
+| 12446 | w6 | 2026-12-18 | Round 12446: the two state claims on the storage-refusal path are pinned |
+| 12447 | w16 | 2026-12-18 | Round 12447 (w16): every sentence the queue speaks reaches the person, and a guard walks every write to the line |
+| 12448 | w3-storage | 2026-12-18 | Round 12448: a history undo brings the Continue card back with the record |
+| 12450 | moments-notes-lyrics | 2026-12-18 | Round 12450: auto lyrics says when it could not save |
+| 12452 | playlists | 2026-12-18 | Round 12452 (playlists lane): Make a copy refuses at the 30-playlist cap in the card sentence |
+| 12453 | playlists | 2026-12-18 | Round 12453 (playlists lane): Duplicate removed, one copy chip named "X copy" |
+| 11809 | round11809-the-search-box-finds-what-it-says-it-searches | 2026-12-18 | A pin: the search box finds what it says it searches |
+| 11943 | w2 | 2026-12-18 | Round 11943: the too-large sentence offers a way out that does not work |
+| 10746 | w12 | 2026-12-18 | Round 10746 (w12): the daily limit stops a background tab |
+| 11756 | 13 | 2026-12-18 | Round 11756 (lane 13): full screen when a video starts shows the local file and arms again |
+| 12455 | w3-storage | 2026-12-18 | Round 12455: a day chip acts on the whole day it names |
+| 12456 | w4 | 2026-12-18 | Round 12456 (w4): the lock goes back first, before the claim clearing and the audit |
+| 12457 | w19 | 2026-12-18 | Round 12457 (w19): record - the backup round trip and the bin, measured |
+| 10747 | w12 | 2026-12-18 | Round 10747 (w12): the daily-limit card guard was red because the guard had drifted |
+| 12454 | w16 | 2026-12-18 | Round 12454 (w16): a control that says expanded names the thing it expanded |
