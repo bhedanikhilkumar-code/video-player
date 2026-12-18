@@ -893,10 +893,8 @@
    "Gesture pad. Double-tap the left side to go back {a} seconds, the right side to go forward {b} seconds. Swipe up or down to change the volume.": ["जेस्चर पैड. बाईं ओर डबल-टैप से {a} सेकंड पीछे, दाईं ओर डबल-टैप से {b} सेकंड आगे. आवाज़ के लिए ऊपर/नीचे स्वाइप करें.", "જેસ્ચર પૅડ. ડાબી બાજુ ડબલ-ટૅપથી {a} સેકંડ પાછળ, જમણી બાજુ ડબલ-ટૅપથી {b} સેકંડ આગળ. અવાજ માટે ઉપર/નીચે સ્વાઇપ કરો."],
    "Waiting": ["इंतज़ार में", "રાહમાં"],
    "Save": ["सेव", "સેવ"],
-   "Save link may have expired. Check Save to try it.": ["सेव लिंक की अवधि शायद समाप्त हो गई है। जाँचने के लिए सेव दबाएँ।", "સેવ લિંક કદાચ સમાપ્ત થઈ ગઈ છે. તપાસવા માટે સેવ દબાવો."],
-   "Save link is no longer available. Download again from this row.": ["सेव लिंक अब उपलब्ध नहीं है। इसी पंक्ति से फिर डाउनलोड करें।", "સેવ લિંક હવે ઉપલબ્ધ નથી. આ જ પંક્તિમાંથી ફરી ડાઉનલોડ કરો."],
-   "Could not check the Save link. Try Save again.": ["सेव लिंक की जाँच नहीं हो सकी। फिर सेव दबाएँ।", "સેવ લિંક તપાસી શકાઈ નહીં. ફરી સેવ દબાવો."],
-   "Checking Save link…": ["सेव लिंक की जाँच हो रही है…", "સેવ લિંક તપાસી રહ્યા છીએ…"],
+      "Save link is no longer available. Download again from this row.": ["सेव लिंक अब उपलब्ध नहीं है। इसी पंक्ति से फिर डाउनलोड करें।", "સેવ લિંક હવે ઉપલબ્ધ નથી. આ જ પંક્તિમાંથી ફરી ડાઉનલોડ કરો."],
+      "Checking Save link…": ["सेव लिंक की जाँच हो रही है…", "સેવ લિંક તપાસી રહ્યા છીએ…"],
    "Download again": ["फिर डाउनलोड करें", "ફરી ડાઉનલોડ કરો"],
    "Paste is not available in this browser. Paste the link yourself.": ["इस ब्राउज़र में पेस्ट उपलब्ध नहीं. लिंक खुद पेस्ट करें.", "આ બ્રાઉઝરમાં પેસ્ટ ઉપલબ્ધ નથી. લિંક જાતે પેસ્ટ કરો."],
    "Clipboard permission was denied. Paste the link yourself.": ["क्लिपबोर्ड की इजाज़त नहीं मिली. लिंक खुद पेस्ट करें.", "ક્લિપબોર્ડની મંજૂરી ન મળી. લિંક જાતે પેસ્ટ કરો."],
@@ -1242,6 +1240,12 @@
    // week. The comparison states that plainly instead of saying it has no stats.
    "no watching last week": ["पिछले हफ़्ते कुछ नहीं देखा", "ગયા અઠવાડિયે કંઈ જોયું નથી"]
   }
+// Round 11810 (w2): the two sentences the downloader can say about a Save link, translated in the same edit.
+Object.assign(TR_MSG, {
+  "This app cannot look at the file on the server from here. Open the link to see whether it is still there.": ["यह ऐप यहां से सर्वर पर फ़ाइल नहीं देख सकता. लिंक खोलकर देखें कि फ़ाइल अभी है या नहीं.", "આ ઍપ અહીંથી સર્વર પરની ફાઇલ જોઈ શકતી નથી. લિંક ખોલીને જુઓ કે ફાઇલ હજી છે કે નહીં."],
+  "Save link may have expired. Open it to see.": ["सेव लिंक की अवधि खत्म हो सकती है. देखने के लिए इसे खोलें.", "સેવ લિંકની અવધિ પૂરી થઈ હોઈ શકે. જોવા માટે તેને ખોલો."]
+});
+
 // Round 11790 (w2): the downloader's error line runs every message through T(), but these two sentences - the
 // refusals a person meets when the download queue is full - had no Hindi or Gujarati row, so in those languages
 // the card answered in English. The other four messages that line can show already had rows.
