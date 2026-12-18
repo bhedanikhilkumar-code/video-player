@@ -123,6 +123,39 @@ def api(method, path, body=None, tok=None):
         return json.loads(r.read().decode() or '{}')
 
 
+def still_present(tree_paths, deleted):
+    """The paths a round asked to delete that its own commit still carries.
+
+    Round NUMBER (worker 4), from main and three orphan bundles in one night: a landing whose commit dropped a deletion
+    left the old bundle on main while index.html pointed at the new one, and check-bundles - which reads the TREE, not
+    the commit - had passed on the tree that was gated. The deletion was the thing that went missing.
+    """
+    present = set(tree_paths or ())
+    return [d for d in (deleted or ()) if d in present]
+
+
+def absent_paths(tree_paths, files, deleted=()):
+    """The paths a landing was handed that its own commit does not carry.
+
+    Round NUMBER (worker 4), from main and w15's 12536: that landing committed docs/lane-notes/w15.md and
+    rounds/NUMBERS.md, left the test file named in --files untracked in the worktree, and reported success - so main
+    carried a lane note describing a guard that was not in the tree. A false claim of exactly the kind this fleet
+    spends its evenings removing from the app, made by our own tool.
+
+    The check reads the COMMIT's tree, not the list the landing sent: a landing that believed it committed a file
+    would agree with itself, and only the tree knows what landed. A path the round deletes is not missing.
+    """
+    present = set(tree_paths or ())
+    gone = set(deleted or ())
+    return [f for f in (files or ()) if f not in present and f not in gone]
+
+
+def commit_tree_paths(tree_sha, tok):
+    """Every path in a commit's tree, read from GitHub rather than assumed."""
+    got = api('GET', '/repos/%s/git/trees/%s?recursive=1' % (REPO, tree_sha), tok=tok)
+    return [e.get('path') for e in got.get('tree', []) if e.get('type') == 'blob']
+
+
 def describe_request(sent, limit=400):
     """Round 8600, from main: one line naming the request that failed, so a 422 body can be read against the call that drew it.
 
@@ -4303,6 +4336,21 @@ def main():
               flush=True)
         if not ver.get('verified'):
             stop(4, 'the commit is not Verified (%s), so it is not reported as landed' % ver.get('reason'))
+        # Round NUMBER (worker 4), from main and w15's 12536: a landing that commits fewer files than it was handed used
+        # to report success, and main carried a note describing a guard that was not in the tree. The commit's own tree is
+        # read and every path in --files must be in it, or the landing stops here and names what is missing.
+        tree_paths = commit_tree_paths(commit_info['commit']['tree']['sha'], tok)
+        missing = absent_paths(tree_paths, args.files, args.delete or [])
+        survived = still_present(tree_paths, args.delete or [])
+        if survived:
+            stop(4, 'this commit still carries %d file(s) it was told to delete, so the tree it landed is not the tree '
+                    'that was gated and the next lane inherits it: %s. The commit is on branch %s as %s; the pull request '
+                    'was not opened.' % (len(survived), ', '.join(survived), args.branch, new_sha[:8]))
+        if missing:
+            stop(4, 'this commit does not carry %d of the %d path(s) this round was handed, so it is not reported as '
+                    'landed and no pull request was opened: %s. The commit is on branch %s as %s; a note or a test that '
+                    'says it landed while it did not is the failure this check exists for.'
+                    % (len(missing), len(args.files), ', '.join(missing), args.branch, new_sha[:8]))
         pr_title = open(args.title_file, encoding='utf8').read().strip()
         pr_body = open(args.body_file, encoding='utf8').read()
         pull = None
