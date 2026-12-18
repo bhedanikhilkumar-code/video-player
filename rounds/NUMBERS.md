@@ -1018,3 +1018,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11947 | w2 | 2026-12-18 | Round 11947: the guard sweep as a nightly job, in three classes |
 | 12526 | w14 | 2026-12-18 | Round 12526 (w14): a broken copy is not opened |
 | 12525 | w6 | 2026-12-18 | Round 12525: a file that is not a backup is not called a file you already had |
+| 12524 | 13 | 2026-12-18 | Round 12524 (lane 13): the card for a link, measured whole |
