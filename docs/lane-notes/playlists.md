@@ -1891,6 +1891,26 @@ red again if `50` is put back to `PL_MAX`.
 
 Test: `tests/round12587-the-restore-names-the-playlist-cap-it-used.browser.cjs`.
 
+## Round 12614 - a playlist search finds the name the row shows
+
+**What was false.** Round 10093 made one name for a playlist row and every label on it: the name the person gave the
+video, `customName480`, falling back to the saved title. The search box at the top of the same Videos box still read
+`x.title || x.id` only. So a video renamed "Kumar live" could not be found by the name printed on its own row, and the
+box answered `No video in this playlist matches the search - clear the search to see them all.` - a sentence that is
+false about the list it is printed in, since the video is right there under that name.
+
+**What is true now.** The search reads both names: the one the row prints and the title the video was saved with, so a
+word in either finds it. A word in neither still matches nothing and still says so.
+
+**Measured.** A playlist of two videos, one renamed: the row prints `Kumar live`; typing `kumar` showed nothing before
+and shows that row now; typing `old title` still finds it by its saved title; `zzz` matches nothing and the empty answer
+is unchanged; clearing the box brings both rows back.
+
+**Shown able to fail.** Red on the base with `actual: []` where the row says `Kumar live`; green after the predicate
+reads both names; the same assertion red again with the old predicate put back.
+
+Test: `tests/round12614-a-playlist-search-finds-the-name-the-row-shows.browser.cjs`.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
@@ -1972,3 +1992,11 @@ then renumbered has left a second, wrong number in every commit message that men
   `Showing 1 of 2 matching rows. · Queue 1` while the app printed `Showing 1 of 2 · Queue 1`, because b2103725c
   (round 9204) took the words "matching rows" out of that summary. Round 9447 re-pointed the guard at what the app
   prints, and it is green on the tip - so a sentence moved without its pin is a stale guard, not a broken surface.
+- A sandbox restart can land between the gate and the round test. It cut round 12587 there at 04:07 with the
+  gate passed and nothing committed, and cut the 04:06 attempt before that; both were recovered by the habit that
+  covers a wall - check main for your own merge, check for a live land.py, then re-gate the new tip rather than
+  reusing the report. Nothing in the round needs changing for it.
+- A round number is decided when the prep acts, not carried from earlier. A claim a few minutes old that the
+  prep re-verifies and reuses at the slot is the rule working; a number picked at the start of a long wait and
+  held through a gate, a wait and a land is the failure the rule exists to stop. The prep reads the claim with
+  git ls-remote and instantiates every file of the round from its template at that moment.

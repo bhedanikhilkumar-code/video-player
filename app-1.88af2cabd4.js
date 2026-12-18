@@ -56437,7 +56437,8 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
   // box could be cut down by length (round 304), but finding one video by name still
   // meant reading every row - the library search searches whole lists, not inside an
   // open playlist. A search box at the top of the open Videos box now narrows the rows
-  // as you type: every word must appear in the title, so "kumar live" finds the live
+  // as you type: every word must appear in the title or in the name the row shows, so "kumar live"
+  // finds the live
   // version in one go. Rows keep their real playlist numbers and Move, Remove and
   // play-from-here still act on the true position, exactly like the length filter
   // beside it, and the two combine; an emptied box says so honestly. The query covers
@@ -56461,7 +56462,15 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       for (var i = 0; i < ws.length; i++) { if (ws[i] && t.indexOf(ws[i]) < 0) return false; }
       return true;
     }
-    window.__plTxtOk305 = function (x) { return matches(x && (x.title || x.id)); };
+    /* Round 12614 (playlists lane): every label on a row prints the name the person gave the video (round 10093),
+       and this search read the saved title alone - so a video renamed "Kumar live" could not be found by the name
+       printed on its own row, and the box answered "No video in this playlist matches the search". Both names are
+       searched now; a word in neither still matches nothing. */
+    window.__plTxtOk305 = function (x) {
+      if (!x) return true;
+      var cn12614 = typeof customName480 === "function" ? customName480(x.id) : "";
+      return matches(x.title || x.id) || (cn12614 ? matches(cn12614) : false);
+    };
     window.__plTxtActive305 = function () { return q305 !== ""; };
     window.__plTxtChip305 = function () {
       var inp = document.createElement("input");
