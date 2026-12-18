@@ -15,7 +15,7 @@ const html = require('./page-source.cjs')();
 // The number measured on main when this landed. Lower it in the round that removes a site; never raise it.
 // Round 11240 lowered this from 54 to 50: three reorder chips (round 11228) and "Keep next 10" stopped writing the
 // snapshot back. Lower it in the round that removes a site; never raise it.
-const RATCHET = 46;  // round 11335: Play next stopped writing the snapshot back  // round 11333: Keep only picked stopped writing the snapshot back  // round 11293: Move to end stopped writing the snapshot back  // round 11245: the Clear queue undo stopped writing the snapshot back
+const RATCHET = 45;  // round 11794: the pick bar's Remove stopped writing the snapshot back  // round 11335: Play next stopped writing the snapshot back  // round 11333: Keep only picked stopped writing the snapshot back  // round 11293: Move to end stopped writing the snapshot back  // round 11245: the Clear queue undo stopped writing the snapshot back
 
 const sites = [...html.matchAll(/lib\.queue = snap\w*/g)].map((m) => m[0]);
 const by = {};
