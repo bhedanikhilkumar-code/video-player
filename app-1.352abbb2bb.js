@@ -28974,6 +28974,26 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   var lyrSyncBase467 = vpSnap467(lyrSync);
   /* Round 10413: this save answered nothing, so a refused write could not be told from a stored one. */
   function lyrSyncSave() { try { lyrSync = vpMergeSave467(LYR_SYNC_KEY, lyrSync, lyrSyncBase467, 0); lyrSyncBase467 = vpSnap467(lyrSync); return true; } catch (e) { storageWarn(); return false; } }
+  /* Round 12505: the Remembered videos card lists every per-video memory by reading and writing its store directly, and it could
+     not list this one - the copy kept here is merged on every save, so a row deleted behind its back would be written straight
+     back by the next save. This is the removal path it calls instead, in the shape the Continue card published in 12476: it
+     answers { gone, kept, res }, and a removal the device refused leaves the times in memory so the next save does not carry the
+     deletion either. */
+  window.__vpLyrSyncForget = function (id) {
+    if (!id || lyrSync[id] === undefined) return { gone: true, kept: false, res: null, had: false };
+    var had = lyrSync[id], res = JSON.stringify(had);
+    delete lyrSync[id];
+    lyrSyncSave();
+    var gone = lyrSync[id] === undefined;   /* 9324: memory holds the store's answer after the write */
+    if (!gone) lyrSync[id] = had;
+    return { gone: gone, kept: !gone, res: res, had: true };
+  };
+  window.__vpLyrSyncRestore = function (id, res) {
+    if (!id || res == null) return;
+    try { lyrSync[id] = JSON.parse(res); } catch (e) { return; }
+    lyrSyncSave();
+    if (typeof renderLyrics === "function") { lyrForId = null; renderLyrics(); }
+  };
   window.addEventListener("storage", function (e) {
     if (e.key !== LYR_SYNC_KEY && e.key !== null) return;
     lyrSync = vpReadObj467(LYR_SYNC_KEY); lyrSyncBase467 = vpSnap467(lyrSync);
