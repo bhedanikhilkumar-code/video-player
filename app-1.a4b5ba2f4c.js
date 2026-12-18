@@ -58649,6 +58649,15 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       var n = 0;
       var fi = findIn(lib.favs, id); if (fi >= 0) { lib.favs.splice(fi, 1); n++; }
       var li2 = findIn(lib.later, id); if (li2 >= 0) { lib.later.splice(li2, 1); n++; }
+      // Round 12491 (w11): the chip says "Remove everywhere" and the note says "Removed everywhere", but it walked only the
+      // three lists the dead check itself searches - favourites, Watch later and the playlists - so the same dead video
+      // stayed in the queue and in recently watched while the note claimed it was gone from everywhere. The queue and
+      // history are the library's own lists, so they go with the rest; the archive shelf is another module's store and is
+      // not touched here (reported to the desk, not silently claimed).
+      var qi12491 = findIn(lib.queue, id);
+      if (qi12491 >= 0) { lib.queue.splice(qi12491, 1); if (qPos >= 0 && qPos > qi12491) qPos--; n++; }
+      var hi12491 = findIn(lib.hist, id);
+      if (hi12491 >= 0) { lib.hist.splice(hi12491, 1); n++; }
       playlists.forEach(function (p) { var pi = findIn(p.items, id); if (pi >= 0) { p.items.splice(pi, 1); n++; } });
       var okLib7443_14 = saveLib(); renderLib();
       if (li && li.parentNode) li.remove();
