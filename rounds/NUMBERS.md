@@ -1082,3 +1082,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12584 | w4 | 2026-12-19 | Round 12584 (w4): a lock is broken when the beat stops, not when a branch is missing |
 | 12606 | w4 | 2026-12-19 | Round 12606 (w4): a lock whose round is already merged is dead, whatever the beat says |
 | 11955 | w2 | 2026-12-19 | Round 11955: the queue downloads one item after another, pinned |
+| 12610 | w14 | 2026-12-19 | Round 12610: the shelf refuses files it has room for |
+| 12607 | w21 | 2026-12-19 | Round 12607 (w21): a stack ignores an untracked node_modules, and the paths git ignores |
+| 12608 | w21 | 2026-12-19 | Round 12608 (w21): the stack clean-tree rule is written where a lane reads it |
