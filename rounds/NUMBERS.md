@@ -1038,3 +1038,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12533 | w3-storage | 2026-12-18 | Round 12533: the library toast ratchet counts the guard shapes the page uses |
 | 12547 | w17 | 2026-12-18 | Round 12547 (w17): eight file-context keys documented |
 | 12553 | w3-storage | 2026-12-18 | Round 12553: one way for a source-shape guard to find what it looks for |
+| 12550 | w15 | 2026-12-18 | Round 12550 (w15): the relink refuses a bundle index.html does not name, and nothing else |
