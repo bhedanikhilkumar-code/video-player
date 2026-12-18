@@ -51993,13 +51993,18 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
         // is; past that the alarm is no longer today's and stays quiet.
         var lateMin10749 = ((nowMin293 - targetMin293) % 1440 + 1440) % 1440;
         if (lateMin10749 > 10) return;
-        if (Array.isArray(al.days) && al.days.length && al.days.indexOf(n.getDay()) < 0) return;
+        // Round 10750 (w12): the days and the skip belong to the alarm's own minute, not to the day it happens to
+        // ring on. A 23:59 alarm that rings at 00:03 was checked against the new day, so a Friday-only alarm never
+        // rang at all, and a skip set for Friday was invisible - the alarm rang after the person asked it not to.
+        var tgt10750 = new Date(n.getTime() - lateMin10749 * 60000);
+        var tgtKey10750 = tgt10750.getFullYear() + "-" + String(tgt10750.getMonth() + 1).padStart(2, "0") + "-" + String(tgt10750.getDate()).padStart(2, "0");
+        if (Array.isArray(al.days) && al.days.length && al.days.indexOf(tgt10750.getDay()) < 0) return;
         // Round 10745 (w12): a skip you asked for and quiet hours were one line, and only one of them is a choice.
         // Quiet hours keeping the alarm silent is intended and written in the quiet-hours hint, but the alarm did it
         // without a word, so a person who set a 5:45 alarm could not tell "quiet hours swallowed it" from "the alarm
         // is broken". Play at time, its neighbour in the same setting, has said so since round 39391; the alarm now
         // says it too, and the day is still marked as rung so it cannot fire twice.
-        if (al.skip === today) { al.last = today; al.skip = ""; savePrefs(); return; }
+        if (al.skip === tgtKey10750) { al.last = today; al.skip = ""; savePrefs(); return; }
         if (window.__vpQuiet293 && window.__vpQuiet293()) { al.last = today; savePrefs(); toast(T("Quiet hours are on - the {time} alarm did not ring.").replace("{time}", timeStr())); return; }
         al.last = today; savePrefs();
         if (lateMin10749 >= 2) toast(T("The {time} alarm - {n} minutes late.").replace("{time}", timeStr()).replace("{n}", lateMin10749));

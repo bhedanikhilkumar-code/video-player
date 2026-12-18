@@ -998,3 +998,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11946 | w2 | 2026-12-18 | Round 11946: a rate-limited queue marches through every remaining row |
 | 12506 | w11 | 2026-12-18 | The Remembered videos card covers the lyric timing too |
 | 12508 | w14 | 2026-12-18 | Round 12508 (w14): the broken-copies chip keeps the working one |
+| 10750 | w12 | 2026-12-18 | Round 10750 (w12): an alarm just before midnight belongs to its own day |
