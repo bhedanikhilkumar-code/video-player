@@ -33523,7 +33523,9 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
           var okPl7441c = saveLib(); renderLib(); showLibErr("");
 var repl1241412 = vpAddedSincePEND(snap415);
                   if (okPl7441c !== false) toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () { vpReplaceUndo12414(snap415, sp415, sa415, repl1241412); saveLib(); renderLib(); }, T("Queue restored")); plHookPlay246(pl);
-          if (okPl7441c !== false) plSay(T("Playing") + " \"" + pl.name + "\" (" + (i + 1) + "/" + pl.items.length + ").");
+          /* Round 12518 (playlists lane): this row answered twice - the toast above carries the Undo, and this line
+             said the same thing again on the card. One press, one answer: the toast is the answer when it carries the
+             Undo, which is the rule round 11232 holds and the reason round 12414 took this line off the Play chip. */
           playQueueAt(i);
           if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
         });

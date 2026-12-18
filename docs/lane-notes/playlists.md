@@ -1783,6 +1783,27 @@ the label moves, and red again when `Sort A-Z` is put back on the chip.
 
 Test: `tests/round12503-the-a-z-chip-says-the-apps-words.cjs`.
 
+## Round 12518 - the row's play button answers once, on the toast that carries the Undo
+
+**What was false.** Pressing a video row's own button in the card's Videos box starts the playlist at that row. It
+answered twice: the toast `Playing the playlist: <name>`, which carries the Undo, and then the card's status line
+`Playing "<name>" (1/3).` One press, two answers - the double round 11232 refuses. Round 12414 took that second line off
+the Play chip for exactly this reason and the row's button kept it, so the same press answered differently depending on
+which of the two controls started it.
+
+**What is true now.** The row answers once, on the toast that carries the Undo. The card line stays on whatever it said
+before, which is the card's own rule: the card line answers when it carries the state and no Undo, the toast answers when
+it carries the Undo.
+
+**Measured.** The guard presses the row's button and reads three things: the queue (it must still hold the playlist from
+that row), the toast (it must name the playlist), and the card line (it must not say `Playing `). So it proves the press
+still does its job, not just that a sentence went away.
+
+**Shown able to fail.** Red on the base with `and the card line does not say it a second time: "Playing \"Lesson\"
+(1/3)."`, green after the line goes, and red again when the line is put back.
+
+Test: `tests/round12518-the-row-play-button-answers-once.browser.cjs`.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
