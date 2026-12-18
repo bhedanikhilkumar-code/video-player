@@ -1042,3 +1042,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11951 | w2 | 2026-12-18 | Round 11951: the secret scan's one false positive is allowlisted by name, not blanket |
 | 12531 | w19 | 2026-12-18 | Round 12531 (w19): the bin keeps the bytes another tab broke |
 | 12552 | w14 | 2026-12-18 | Round 12552: a note in fullscreen can be pressed |
+| 12544 | moments-notes-lyrics | 2026-12-18 | Round 12544: the review desk counts the cards that remain |
