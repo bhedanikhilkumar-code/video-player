@@ -40518,7 +40518,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   host.parentNode.insertBefore(card,host);
   var stT=document.createElement('style');stT.textContent='#todayCard .td-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}#todayCard .td-t{flex:1 1 100%;font-size:0.875rem;overflow-wrap:anywhere}#todayCard .td-ok{font-size:0.75rem;padding:3px 10px;border-radius:999px;background:rgba(58,180,152,.2);font-weight:650}';document.head.appendChild(stT);
   function known(){var m={},o=[];[lib.later,lib.favs,lib.queue,lib.hist].forEach(function(l){(l||[]).forEach(function(x){if(x&&validItem(x)&&!m[x.id]){m[x.id]=1;o.push({id:x.id,title:x.title||titleFor(x.id)||x.id});}});});return o;}
-  function isDone(id){var h=findIn(lib.hist,id);if(h<0)return false;var x=lib.hist[h],s=new Date();s.setHours(0,0,0,0);return x.done===true&&typeof x.ts==='number'&&x.ts>=s.getTime();}
+  /* Round 12569 (w15): today's list asked findIn over Recently watched for every row it drew. The map 11368 keeps answers it. */
+  function isDone(id){var hx12569=histRowById11368()[id];if(!hx12569)return false;var x=hx12569,s=new Date();s.setHours(0,0,0,0);return x.done===true&&typeof x.ts==='number'&&x.ts>=s.getTime();}
   function paint(){fresh();card.querySelector('summary').textContent=T("Today's list");card.querySelector('.r239-desc').textContent=T('Pick up to 5 videos for today. They tick off when you finish them. The list starts fresh every day.');
     if(card.open||document.activeElement===$('tdPick'))fillTdPick10008();
     $('tdAdd').textContent=T('Add to today');var L=$('tdList');L.textContent='';var nd=0;
@@ -48522,7 +48523,9 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       "unwatched in this list": ["\u0907\u0938 \u0932\u093f\u0938\u094d\u091f \u092e\u0947\u0902 \u0928 \u0926\u0947\u0916\u0947", "\u0a86 \u0aaf\u0abe\u0aa6\u0ac0\u0aae\u0abe\u0a82 \u0aa8 \u0a9c\u0acb\u0aaf\u0ac7\u0ab2\u0abe"],
       "Unwatched badges": ["\u0928 \u0926\u0947\u0916\u0947 \u0915\u0947 \u092c\u0948\u091c", "\u0aa8 \u0a9c\u0acb\u0aaf\u0ac7\u0ab2\u0abe\u0aa8\u0abe \u0aac\u0ac7\u0a9c"]
     });
-    function isDone(id) { var hi = findIn(lib.hist, id); return hi >= 0 && lib.hist[hi].done; }
+    /* Round 12569 (w15): the smart pool asked the same question the same way - findIn over Recently watched per row it drew,
+       180 calls over a 200-row history at boot, 36,000 rows. */
+    function isDone(id) { var hd12569 = histRowById11368()[id]; return !!hd12569 && hd12569.done; }
     function paintOne(b, items) {
       var n = 0, secs = 0, allKnown = true;
       items.forEach(function (it) {
