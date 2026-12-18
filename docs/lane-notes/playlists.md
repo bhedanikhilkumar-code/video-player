@@ -1545,6 +1545,30 @@ Test: `tests/round11813-the-copied-list-carries-the-name-the-person-gave.browser
 line (`1. Old title`), green on the patch. Witnesses on the patched tree: round10093 (the text export), round5642 and
 round5649 (the copy chips still follow the search), all green.
 
+## Round 12307 - a Videos box row meets the app's own 44px floor
+
+**What was false.** The app states its floor for a finger in three places: `.chip{min-height:44px}` for every chip, the
+calendar's day buttons under `@media (pointer:coarse)` with the note "the 44px floor belongs to the finger, not the width"
+(round 9117), and the playlist popover's close button at `min-width:44px;min-height:44px`. A playlist's Videos box was
+under it. Measured at 390x844 with a coarse pointer, every button in a `.plv-row`: the open button - the largest and most
+used target in the row, and the one a thumb aims at - was 141x34, and the move and remove chips beside it were 33x44,
+33x44 and 31x44. The width was short because a single glyph plus the chip's padding is narrower than a finger; the open
+button was short because it is not a `.chip` and never got the floor at all.
+
+**What is true now.** On a coarse pointer the row keeps the app's floor: `.plv-open{min-height:44px}` and
+`.plv-acts .chip{min-width:44px;min-height:44px}`. A mouse keeps the compact row, which is the shape round 3358 chose for
+the storage head chips for the same reason. The guard measures the row on both pointers, and it also presses the remove
+chip and its Undo, so the fix cannot be a control stretched until it no longer works.
+
+**Why this is measured and not restyled.** Nothing here is taste: the number, the pointer condition and the "finger, not
+the width" reading are all the app's own, quoted from the code that already fixed the same defect twice elsewhere. The
+guard fails on the base with the four measurements in its message, which is what a UI round has to do - prove the defect
+before changing the look.
+
+Test: `tests/round12307-the-videos-box-rows-meet-the-apps-own-44px-floor.browser.cjs` - red on the base on the coarse pass
+(`{"label":"One","w":141,"h":34}`, `{"label":"✕","w":31,"h":44}`), green on the patch on both passes. Witnesses on the
+patched tree: round10093 (the row's labels and the text export) green.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
