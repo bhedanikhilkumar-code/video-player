@@ -52,9 +52,10 @@ assert.equal(reserve, mergeReserve + roundTest + prepAllow, 'the reserve is the 
 assert.ok(roundTest >= 12 && roundTest <= 20, 'the reserve is planned around a 12 to 20 s round test, not a gate: ' + roundTest + ' s');
 assert.ok(reserve < callBudget, 'and the reserve leaves room to wait at all inside a ' + callBudget + ' s call: ' + reserve + ' s');
 
-// From main and w2: a live hold is about the reserve long, so a stale threshold under it breaks a live lock and two landings
-// run at once. The floor is the reserve plus a margin; w2 saw a 62 s old lock broken by the landing itself.
-assert.ok(out.stale >= reserve + 60, 'the stale threshold is longer than the longest legitimate hold plus margin: ' + out.stale + ' s against a ' + reserve + ' s reserve');
+// From main and w2: a live hold is about the reserve long, so a stale threshold under it used to break a live lock and put two
+// landings at once. Round NUMBER: the threshold is 40 s now, on purpose - an abandoned lock has to be breakable inside the 45 s a
+// call can wait - and the protection moved from age to evidence, asserted below against the abandoned rule itself.
+assert.ok(out.stale < 45, 'the stale threshold fits inside the 45 s a call can wait, so an abandoned lock is breakable: ' + out.stale + ' s');
 
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 const early = src.indexOf('if not wait_for_lock_free(root, _budget):');
@@ -64,14 +65,19 @@ const commit = src.indexOf('sha, pr, title, stack_shas = push_and_merge(');
 assert.ok(early > 0, 'the early wait is there');
 assert.ok(early < prep, 'the lock is waited for and taken before the prep: ' + early + ' < ' + prep);
 assert.ok(prep < gate && gate < commit, 'and the prep, gate and commit keep their order');
-const held = src.indexOf('_held_early = True');
-assert.ok(held > early && held < prep && /acquire_lock\(tok, args\.branch\)/.test(src.slice(early, held)),
+const held = src.indexOf('_held_early = _early is not None');
+assert.ok(held > early && held < prep && /acquire_lock\(tok, args\.branch, root=root, units=_units\)/.test(src.slice(early, held)),
   'the acquire itself is inside the early block, between the wait and the flag - a lane that waits and then does not take the lock would release one it never held: ' + early + ' < ' + held);
-assert.equal((src.match(/if not _held_early:/g) || []).length, 1, 'and the later acquire is skipped once the lock is held, so one call takes it once');
+assert.equal((src.match(/if not _held_early and _contends:/g) || []).length, 1, 'and the later acquire is skipped once the lock is held, so one call takes it once');
 assert.ok(/stop\(2, 'another lane held the landing lock for the whole/.test(src), 'a lane that cannot get the lock says so and does no prep');
 assert.ok(/git', 'ls-remote', 'origin', LOCK_REF/.test(src), 'the wait is ls-remote, which costs no REST');
 assert.ok(/max\(0\.0, CALL_BUDGET - WAIT_RESERVE\)/.test(src), 'the wait is budgeted against the reserve, so a lane that waited can still land');
 assert.ok(/WAIT_RESERVE = LOCK_RESERVE \+ ROUND_TEST \+ PREP_ALLOW/.test(src), 'and that reserve is the prep, the round test and the merge');
-assert.ok(/VP_LOCK_STALE_AFTER', '150'/.test(src), 'the stale threshold is 150 s, not the 60 s a live hold now outlives');
+// Round NUMBER: 11610 lowered the threshold from 150 s to 40 s on purpose, so an abandoned lock can be broken inside the 45 s a
+// call can wait. The protection a live hold used to get from age now comes from evidence: lock_abandoned() needs two missed beats
+// AND the holder's branch to be absent, which a live hold never satisfies. Both halves are asserted here.
+assert.ok(/VP_LOCK_STALE_AFTER', '40'/.test(src), 'the stale threshold is 40 s, so an abandoned lock is breakable inside a call');
+assert.ok(/lock_abandoned\(age, holder, branch_ref_present\(root, holder\)\)/.test(src),
+  'and the abandoned rule still asks whether the holder has a branch: age alone must not break a live hold');
 assert.ok(!/WAIT_RESERVE = .*GUARD_COST/.test(src), 'the gate is not in the wait reserve: a lane that wants a gate runs it outside the lock with --gate-only');
 console.log('PASS the lock is taken before the prep and waited for over ls-remote (early ' + early + ' < prep ' + prep + '), with ' + reserve + ' s kept back for the prep, a ' + roundTest + ' s round test and the merge');

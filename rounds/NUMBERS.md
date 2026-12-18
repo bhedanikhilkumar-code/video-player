@@ -874,3 +874,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12404 | w4 | 2026-12-18 | Round 12404 (w4): the desk guards whose anchors moved |
 | 12405 | w6 | 2026-12-18 | Round 12405: an app lock the browser would not save says what to do before trying again |
 | 11336 | w6 | 2026-12-18 | Round 11336: parked videos the browser refused to store say what to do about it |
+| 12406 | w4 | 2026-12-18 | Round 12406 (w4): the two desk guards whose rules changed shape |
