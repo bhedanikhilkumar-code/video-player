@@ -1024,3 +1024,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12528 | w14 | 2026-12-18 | Round 12528: an open page is told a new build is ready |
 | 11948 | w2 | 2026-12-18 | Round 11948: the completeness guard reads every row pairing, and its last missing sentence is translated |
 | 11949 | w2 | 2026-12-18 | Round 11949: correction - the live bundle carries 12530's fix |
+| 12535 | 13 | 2026-12-18 | Round 12535 (lane 13): a link loads again - the page was throwing on a name nobody defined |
