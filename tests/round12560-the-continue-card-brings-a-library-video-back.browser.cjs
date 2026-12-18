@@ -152,12 +152,14 @@ const state = () => {
     await page.waitForFunction(() => Number(document.getElementById('seek').value) > 30, null, { timeout: 20000 }).catch(() => {});
     const resumed = await page.evaluate(state);
     assert.equal(resumed.iframe, true, 'Continue must open the video again: ' + JSON.stringify(resumed));
-    // What is NOT pinned here, and why: the app's seek to the saved place never reached this fixture - window.__seeks
-    // stayed empty - so whether Continue lands the person at 0:40 is not measured by this test. Either the app seeks before
-    // the player is ready and the message is lost, or the fixture drops it; telling those apart needs a player that reports
-    // readiness the way a real embed does, and that is written down in the lane note rather than guessed at here.
+    // Round PENDING: the place is not sent to the player as a message at all - the app puts it in the embed URL, which is
+    // what a real player reads before it plays a frame. The earlier version of this test left that unmeasured; it is the
+    // instrument that was wrong (window.__seeks is only what postMessage carried), not the app.
     const asks = await page.evaluate(() => (window.__seeks || []).slice());
-    console.log('NOTE the seek the app asked the fixture for: ' + JSON.stringify(asks));
+    const src = await page.evaluate(() => { const f = document.querySelector('#frameBox iframe'); return f ? (f.getAttribute('src') || '') : ''; });
+    const start = Number((/&start=(\d+)/.exec(src) || [])[1]);
+    assert.ok(start >= 30 && start <= 41, 'Continue must ask the player to start at the place it saved: ' + src);
+    console.log('NOTE the seek messages the fixture saw: ' + JSON.stringify(asks) + ' - and the embed URL asks for start=' + start);
 
     assert.deepEqual(errors, [], 'no page errors: ' + errors.join(' | '));
     console.log('PASS the Continue card brings a library video back: the card after the reload says "' + after.card.text.slice(0, 60) + '", the saved place is ' + after.resume + ', and Continue opened the video again (player ' + resumed.seekMax + ' s long)');
