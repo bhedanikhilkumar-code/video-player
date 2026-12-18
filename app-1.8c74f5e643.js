@@ -64238,6 +64238,8 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     "📥 Import passport": ["📥 पासपोर्ट लाएं", "📥 પાસપોર્ટ લાવો"],
     "One small file with this video's moments, note, remembered settings and lyrics - move them to another device or keep a single-video backup.": ["इस वीडियो के पल, नोट, याद रखी सेटिंग और बोल एक छोटी फ़ाइल में - दूसरे डिवाइस पर ले जाएं या एकल वीडियो बैकअप रखें.", "આ વીડિયોના ક્ષણો, નોંધ, યાદ રાખેલી સેટિંગ અને બોલ એક નાની ફાઇલમાં - બીજા ડિવાઇસ પર લઈ જાઓ કે એકલ વીડિયો બૅકઅપ રાખો."],
     "Passport saved - it carries this video's moments, note, remembered settings and lyrics.": ["पासपोर्ट सेव हुआ - इसमें इस वीडियो के पल, नोट, याद रखी सेटिंग और बोल हैं.", "પાસપોર્ટ સાચવ્યો - તેમાં આ વીડિયોના ક્ષણો, નોંધ, યાદ રાખેલી સેટિંગ અને બોલ છે."],
+    "Could not read this video's saved items - the browser is blocking this device's storage.": ["\u0907\u0938 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u0940 \u0938\u0947\u0935 \u0915\u0940 \u0917\u0908 \u091a\u0940\u091c\u093c\u0947\u0902 \u092a\u0922\u093c\u0940 \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u0940\u0902 - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u0915\u093e \u0938\u094d\u091f\u094b\u0930\u0947\u091c \u0930\u094b\u0915 \u0930\u0939\u093e \u0939\u0948.", "\u0a86 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0ac0 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0ac0 \u0ab5\u0ab8\u0acd\u0aa4\u0ac1\u0a93 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0a88 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0 \u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8\u0aa8\u0ac1\u0a82 \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0ac7\u0a9c \u0ab0\u0acb\u0a95\u0ac0 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7."],
+    "Passport saved, but some of this video's saved items could not be read.": ["\u092a\u093e\u0938\u092a\u094b\u0930\u094d\u091f \u0938\u0947\u0935 \u0939\u0941\u0906, \u0932\u0947\u0915\u093f\u0928 \u0907\u0938 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u0940 \u0915\u0941\u091b \u0938\u0947\u0935 \u0915\u0940 \u0917\u0908 \u091a\u0940\u091c\u093c\u0947\u0902 \u092a\u0922\u093c\u0940 \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u0940\u0902.", "\u0aaa\u0abe\u0ab8\u0aaa\u0acb\u0ab0\u0acd\u0a9f \u0ab8\u0ac7\u0ab5 \u0aa5\u0aaf\u0acb, \u0aaa\u0aa3 \u0a86 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0ac0 \u0a95\u0ac7\u0a9f\u0ab2\u0ac0\u0a95 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0ac0 \u0ab5\u0ab8\u0acd\u0aa4\u0ac1\u0a93 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0a88 \u0aa8\u0ab9\u0ac0\u0a82."],
     "Nothing saved for this video yet - add a moment, note or lyrics first.": ["इस वीडियो के लिए अभी कुछ सेव नहीं - पहले कोई पल, नोट या बोल जोड़ें.", "આ વીડિયો માટે હજી કંઈ સાચવેલું નથી - પહેલા કોઈ ક્ષણ, નોંધ કે બોલ ઉમેરો."],
     // Round 11246: three different refusals in the passport import shared one sentence, "That file is not a video
     // passport.", and none of them said what to do next: a file over the 1 MB cap, a file that is not JSON, and a
@@ -64288,11 +64290,15 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     (window.__relang = window.__relang || []).push(paint449); paint449();
     expB.addEventListener("click", function () {
       if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
+      /* Round NEXT: read449 answers empty for a store it cannot read, so a video whose note was refused read as a video
+         with nothing saved at all. The four stores are probed first and a refusal is named, not reported as emptiness. */
+      var passBadNEXT = false;
+      ["vp-marks.v1", "vp-notes.v1", "vp-vmem.v1", "vp-lyrics.v1"].forEach(function (k) { try { localStorage.getItem(k); } catch (e) { passBadNEXT = true; } });
       var mk = read449("vp-marks.v1")[curId] || [];
       var nt = read449("vp-notes.v1")[curId] || "";
       var vm = read449("vp-vmem.v1")[curId] || null;
       var ly = read449("vp-lyrics.v1")[curId] || "";
-      if ((!Array.isArray(mk) || !mk.length) && !nt && !vm && !ly) { window.toastFail9064(T("Nothing saved for this video yet - add a moment, note or lyrics first.")); return; }
+      if ((!Array.isArray(mk) || !mk.length) && !nt && !vm && !ly) { window.toastFail9064(passBadNEXT ? T("Could not read this video's saved items - the browser is blocking this device's storage.") : T("Nothing saved for this video yet - add a moment, note or lyrics first.")); return; }
       var data = { kind: "vp-video-passport", v: 1, id: curId, title: titleOf449(curId), saved: new Date().toISOString() };
       if (Array.isArray(mk) && mk.length) data.marks = mk;
       if (typeof nt === "string" && nt) data.note = nt;
@@ -64303,7 +64309,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       a.download = "video-passport-" + curId + ".json";
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 4000);
-      toast(T("Passport saved - it carries this video's moments, note, remembered settings and lyrics."));
+      toast(passBadNEXT ? T("Passport saved, but some of this video's saved items could not be read.") : T("Passport saved - it carries this video's moments, note, remembered settings and lyrics."));
     });
     Object.assign(TR_MSG, {
   "Review video passport": [
