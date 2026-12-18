@@ -1055,3 +1055,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12562 | w14 | 2026-12-18 | Round 12562: the place Continue asks the player for |
 | 12564 | playlists | 2026-12-18 | Round 12564 (playlists lane): a file with refused settings says so |
 | 12565 | 13 | 2026-12-18 | Round 12565 (lane 13): the search finds rows across the lists and clears back |
+| 12554 | w15 | 2026-12-18 | Round 12554 (w15): a row asks the history map whether it is in Recently watched |
