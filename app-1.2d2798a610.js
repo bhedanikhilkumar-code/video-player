@@ -54582,7 +54582,9 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
           var a = load(); a.splice(i, 1); var okPresetRm12205 = save(a); render();
           // Round 12205 (w17): storageWarn() already said the write failed; the removal was claimed over it.
           if (okPresetRm12205 === false) { window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
-          toast(T("Preset removed."));
+          // Round 12434 (w16): the question named the preset and the answer did not, so the one person who cannot see the
+          // row go was told that something was removed and not what. The app names the thing in its other removal notes.
+          toast(T("Preset removed.") + " " + p.name);
         }
         b.addEventListener("contextmenu", del);
         var lpT = 0;
