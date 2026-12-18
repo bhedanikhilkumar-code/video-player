@@ -48429,6 +48429,11 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       if (read("vp-rotmem.v1")[id] != null) bits.push(T("rotation"));
       if (read("vp-picmem.v1")[id]) bits.push(T("picture look"));
       if (read("vp-zoommem.v1")[id] != null) bits.push(T("Zoom memory"));
+      // Round 12506 (w11): the tap-to-sync lyric times are a per-video memory like the rest, and they were in neither the list
+      // nor the clear. They are listed here and cleared through the lyrics module's own forget path, which reads the
+      // store's answer back and keeps the times in memory when the write is refused - so the card never claims a deletion
+      // the device did not take.
+      if (read("vp-lyr-sync.v1")[id] !== undefined) bits.push(T("Lyrics sync"));
       return bits;
     }
     function allIds() {
@@ -48437,6 +48442,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
         var m = read(k);
         Object.keys(m).forEach(function (id) { if (!seen[id] && /^[\w-]{6,20}$/.test(id)) { seen[id] = 1; ids.push(id); } });
       });
+      Object.keys(read("vp-lyr-sync.v1")).forEach(function (id) { if (!seen[id] && /^[\w-]{6,20}$/.test(id)) { seen[id] = 1; ids.push(id); } });
       return ids;
     }
     function forget(id) {
@@ -48485,10 +48491,13 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
           KEYS.forEach(function (k) { snap[k] = localStorage.getItem(k); snap[k + ".o"] = localStorage.getItem(k + ".o"); });
           // Round 8241: say Forgotten. only when it was; a refused write leaves the memory in place and the one
           // storage warning speaks for it instead.
+          var lyrTook12506 = (window.__vpLyrSyncForget && window.__vpLyrSyncForget(id)) || null;
           var forgotOk8241 = forget(id); paint();
+          if (lyrTook12506 && lyrTook12506.kept) forgotOk8241 = false;
           if (forgotOk8241 !== true) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (eW8241) {} return; }
           toastUndo(T("Forgotten."), function () {
             Object.keys(snap).forEach(function (k) { try { if (snap[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, snap[k]); } catch (e) {} });
+            if (lyrTook12506 && lyrTook12506.had && window.__vpLyrSyncRestore) window.__vpLyrSyncRestore(id, lyrTook12506.res);
             paint();
           });
         });
@@ -48502,10 +48511,17 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       // Round 8243: the card-level clear said "Forgot {n} videos." over whatever the stores took, and forget() now
       // reports each one. One refusal withholds the count and the one storage warning speaks instead.
       var okClear8243 = true;
-      ids.forEach(function (vid) { if (forget(vid) !== true) okClear8243 = false; }); paint();
+      var lyrTookAll12506 = [];
+      ids.forEach(function (vid) {
+        var took12506 = (window.__vpLyrSyncForget && window.__vpLyrSyncForget(vid)) || null;
+        if (took12506 && took12506.had) lyrTookAll12506.push({ id: vid, res: took12506.res });
+        if (took12506 && took12506.kept) okClear8243 = false;
+        if (forget(vid) !== true) okClear8243 = false;
+      }); paint();
       if (!okClear8243) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (eW8243) {} return; }
       toastUndo(T("Forgot {n} videos.").replace("{n}", ids.length), function () {
         Object.keys(snap).forEach(function (k) { try { if (snap[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, snap[k]); } catch (e) {} });
+        if (window.__vpLyrSyncRestore) lyrTookAll12506.forEach(function (t) { window.__vpLyrSyncRestore(t.id, t.res); });
         paint();
       });
     });

@@ -996,3 +996,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12504 | w11 | 2026-12-18 | The Remembered videos card lists and forgets the zoom memory |
 | 12505 | moments-notes-lyrics | 2026-12-18 | Round 12505: a forget path for the lyric timing store |
 | 11946 | w2 | 2026-12-18 | Round 11946: a rate-limited queue marches through every remaining row |
+| 12506 | w11 | 2026-12-18 | The Remembered videos card covers the lyric timing too |
