@@ -845,3 +845,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11934 | w2 | 2026-12-18 | Round 11934: a task the free server no longer has is named, not blamed on the connection |
 | 11935 | w2 | 2026-12-18 | Round 11935 (w2): the ledger row 11934's landing did not write |
 | 12200 | w3-storage | 2026-12-18 | Round 12200: a refused resume-record removal is named, and the Continue card stays |
+| 12201 | w4 | 2026-12-18 | Round 12201 (w4): a landing that cannot record its row refuses before the commit |
