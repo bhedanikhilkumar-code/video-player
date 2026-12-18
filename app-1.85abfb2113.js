@@ -24062,6 +24062,33 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     libBase7472 = libSnap7472();
     return out;
   }
+  // Round 12438 (worker 19): the multi-store undos. Two cleanups restore the queue, favourites, Watch later, history and the
+  // playlists from one snapshot, and writing those snapshots back dropped anything another tab added meanwhile. Each store is
+  // restored to its snapshot and then keeps what arrived since: the queue appends it, the sets add what is missing.
+  function vpMergeList12438(now, old) {
+    var have = {}, out = [];
+    (old || []).forEach(function (x) { if (x && x.id && !have[x.id]) { out.push(x); have[x.id] = 1; } });
+    (now || []).forEach(function (x) { if (x && x.id && !have[x.id]) { out.push(x); have[x.id] = 1; } });
+    return out;
+  }
+  function vpRestoreMulti12438(snap) {
+    if (!snap) return;
+    lib.queue = vpMergeList12438(lib.queue, snap.queue);
+    lib.favs = vpMergeList12438(lib.favs, snap.favs);
+    lib.later = vpMergeList12438(lib.later, snap.later);
+    if (snap.hist) lib.hist = vpMergeList12438(lib.hist, snap.hist);
+    var curPl = playlists.slice(), byName = {}, out = [];
+    curPl.forEach(function (p) { if (p && typeof p.name === "string") byName[p.name] = p; });
+    (snap.playlists || []).forEach(function (p) {
+      var now = p && byName[p.name];
+      p.items = vpMergeList12438(now ? now.items : [], p.items);
+      out.push(p);
+    });
+    curPl.forEach(function (p) { if (p && !(p.name in byName && (snap.playlists || []).some(function (q) { return q.name === p.name; }))) out.push(p); });
+    playlists.splice(0, playlists.length);
+    out.forEach(function (p) { playlists.push(p); });
+    qPos = curId ? lib.queue.findIndex(function (x) { return x.id === curId; }) : -1;
+  }
   function vpQueueOrderWrite11240(list) {
     try {
       var raw11240 = localStorage.getItem("vp-library.v1");
@@ -38452,7 +38479,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // Round 11616 (w17): the line is a claim about the device, and both writers answer. The toast below already
     // waited on saveLib()'s answer; this painted the count before either answer existed.
     setDv((okLib7440_5 === false || okPl7440_5 === false) ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : (n===1?T('Unavailable video removed:'):T('Unavailable videos removed:'))+' '+n);
-    if (okLib7440_5 !== false) toastUndo((n===1?T('Unavailable video removed:'):T('Unavailable videos removed:'))+' '+n,function(){lib.queue=snap.queue;lib.favs=snap.favs;lib.later=snap.later;lib.hist=snap.hist;playlists.splice(0,playlists.length);snap.playlists.forEach(function(p){playlists.push(p);});qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;saveLib();savePlaylists();renderLib();renderPlaylists();},T('Lists restored'));}
+    if (okLib7440_5 !== false) toastUndo((n===1?T('Unavailable video removed:'):T('Unavailable videos removed:'))+' '+n,function(){vpRestoreMulti12438(snap);saveLib();savePlaylists();renderLib();renderPlaylists();},T('Lists restored'));}
   function paint(after){card.querySelector('summary').textContent=T('Unavailable video check');card.querySelector('.r239-desc').textContent=T('Finds videos in your queue, favourites, Watch later, history and playlists that were deleted, made private or blocked, using their thumbnails.');$('dvGo').textContent=T('Check now');
     var box=$('dvRows');box.textContent='';
     // Round 9313: with nothing saved this line read "0 saved videos to check" - a zero where a state belongs.
@@ -38616,7 +38643,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;var n=Object.keys(drop).length;var okLib7440_6 = saveLib();var okPl7440_6 = savePlaylists();renderLib();renderPlaylists();paint();
     // Round 11616 (w17): painted before the guard on the next line, and savePlaylists() was never read at all.
     $('rtMsg').textContent = (okLib7440_6 === false || okPl7440_6 === false) ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Extra copies removed:')+' '+n;
-    if (okLib7440_6 !== false) toastUndo(T('Extra copies removed:')+' '+n,function(){lib.queue=snap.queue;lib.favs=snap.favs;lib.later=snap.later;playlists.splice(0,playlists.length);snap.playlists.forEach(function(p){playlists.push(p);});qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;saveLib();savePlaylists();renderLib();renderPlaylists();paint();},T('Lists restored'));}
+    if (okLib7440_6 !== false) toastUndo(T('Extra copies removed:')+' '+n,function(){vpRestoreMulti12438(snap);saveLib();savePlaylists();renderLib();renderPlaylists();paint();},T('Lists restored'));}
   function paint(){card.querySelector('summary').textContent=T('Repeat titles');card.querySelector('.r239-desc').textContent=T('Finds videos saved twice under different links but with the same title.');var box=$('rtRows');box.textContent='';var gs=groups();
     if(!gs.length){var e=document.createElement('p');e.className='hint';e.textContent=T('No repeated titles found.');box.appendChild(e);return;}
     gs.forEach(function(g){var d=document.createElement('div');d.className='row';d.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0';var s=document.createElement('span');s.className='hint';s.style.flex='1 1 180px';s.textContent='\u2068'+g.title+'\u2069'+' - '+g.order.length+' '+T('copies')+': '+g.order.map(function(id){return g.ids[id].map(function(w){return T(w);}).join('+');}).join(' | ');d.appendChild(s);
