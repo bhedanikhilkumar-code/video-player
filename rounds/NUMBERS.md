@@ -952,3 +952,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12464 | w5 | 2026-12-18 | Round 12464 (w5, toast ordering): one guard for the boot note |
 | 12460 | w19 | 2026-12-18 | Round 12460 (w19): the restore stops when its safety point cannot be saved |
 | 12466 | w15 | 2026-12-18 | Round 12466 (w15): the row chips look favourites up in a set, not by scanning the list per chip |
+| 12468 | w14 | 2026-12-18 | Round 12468 (w14): a wifi login page does not become the app |
