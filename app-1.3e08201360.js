@@ -62399,6 +62399,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     "Delete picked": ["चुने हुए हमेशा के लिए हटाएं", "પસંદ કરેલા કાયમ કાઢો"],
     "Some stayed archived - Watch later is full (50 videos).": ["कुछ संग्रहीत रहे - बाद में देखें भरी है (50 वीडियो).", "કંઈક સંગ્રહિત રહ્યા - પછી જુઓ ભરાઈ છે (50 વીડિયો)."],
     "Back in Watch later (": ["बाद में देखें में वापस (", "પછી જુઓ માં પાછું ("],
+    "Could not put them back - the browser is blocking this device's storage. They are still on the shelf.": ["\u0909\u0928\u094d\u0939\u0947\u0902 \u0935\u093e\u092a\u0938 \u0928\u0939\u0940\u0902 \u0930\u0916\u093e \u091c\u093e \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u0915\u0940 \u0938\u094d\u091f\u094b\u0930\u0947\u091c \u0915\u094b \u092c\u0902\u0926 \u0915\u0930 \u0930\u0939\u093e \u0939\u0948. \u0935\u0947 \u0905\u092c \u092d\u0940 \u0938\u0902\u0917\u094d\u0930\u0939 \u092e\u0947\u0902 \u0939\u0948\u0902.", "\u0aa4\u0ac7\u0aae\u0aa8\u0ac7 \u0aaa\u0abe\u0a9b\u0abe \u0aae\u0ac2\u0a95\u0ac0 \u0a36\u0a95\u0abe\u0aaf\u0abe \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0 \u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8\u0aa8\u0ac0 \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0ac7\u0a9c \u0aac\u0acd\u0ab2\u0acb\u0a95 \u0a95\u0ab0\u0ac0 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7. \u0aa4\u0ac7 \u0ab9\u0a9c\u0ac0 \u0aaa\u0aa3 \u0ab8\u0a82\u0a97\u0acd\u0ab0\u0ab9\u0aae\u0abe\u0a82 \u0a9b\u0ac7."],
     "Deleted from the archive (": ["संग्रह से हटाए गए (", "સંગ્રહમાંથી કાઢી નાખ્યા ("]
   });
   var archPicked392 = [];
@@ -62484,7 +62485,18 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
         lib.later.push(it); moved++;
       });
       archPicked392 = [];
-      var okArch7449e = saveArch388(); var okLib7438_9 = saveLib(); renderLib(); renderArch388(); paint392();
+      var okArch7449e = saveArch388(); var okLib7438_9 = saveLib();
+      /* Round 12496 (w3): both verdicts were read and neither was reverted, so with the Watch later write refused the
+         picked rows left the shelf in the store and never arrived in Watch later - gone from both lists after a reload.
+         The mirror of the "Archive picked" round: same two stores, the other direction. A refusal puts them back on the
+         shelf where the store still has them and says so. */
+      if (okArch7449e === false || okLib7438_9 === false) {
+        archData388 = snapA; lib.later = snapL;
+        saveArch388(); saveLib(); renderLib(); renderArch388(); paint392();
+        window.toastFail9064(T("Could not put them back - the browser is blocking this device's storage. They are still on the shelf."));
+        return;
+      }
+      renderLib(); renderArch388(); paint392();
       if (moved) if (okLib7438_9 !== false && okArch7449e !== false) toastUndo(T("Back in Watch later (") + moved + ")", function () { archData388 = snapA; lib.later = snapL; saveArch388(); saveLib(); renderLib(); renderArch388(); paint392(); }, T("Archived rows brought back"));
       if (full) window.toastFail9064(T("Some stayed archived - Watch later is full (50 videos)."));
     });

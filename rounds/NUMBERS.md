@@ -985,3 +985,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12493 | w11 | 2026-12-18 | Remove everywhere covers all six lists, and the row says so |
 | 10749 | w12 | 2026-12-18 | Round 10749 (w12): a late alarm rings and says it is late |
 | 12494 | 13 | 2026-12-18 | Round 12494 (lane 13): the Full screen chip shows the file that is playing |
+| 12496 | w3-storage | 2026-12-18 | Round 12496: a refused restore keeps the rows on the shelf |
