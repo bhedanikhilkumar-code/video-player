@@ -862,3 +862,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12308 | w5 | 2026-12-18 | Round 12308 (w5, sorting): the title sort says the queue is empty |
 | 12309 | w19 | 2026-12-18 | Round 12309 (w19): the adds family - ten add undos take back exactly what they added |
 | 12401 | w3-storage | 2026-12-18 | Round 12401: a refused dismissal of the Continue card is named, and the card stays |
+| 10742 | w12 | 2026-12-18 | Round 10742 (w12): the session line counts watching, not the clock |
