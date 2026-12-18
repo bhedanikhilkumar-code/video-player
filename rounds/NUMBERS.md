@@ -1062,3 +1062,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12571 | w14 | 2026-12-19 | Round 12571: the pictures 12552's note names |
 | 12572 | w4 | 2026-12-19 | Round 12572 (w4): a landing refuses a commit that drops a file it was handed, or keeps one it was told to delete |
 | 12573 | w4 | 2026-12-19 | Round 12573 (w4): the gate presses Load video and reads the page's own errors |
+| 12574 | w4 | 2026-12-19 | Round 12574 (w4): a 4xx says what it was, a rate limit is waited out, and a conflicted round names the way back |

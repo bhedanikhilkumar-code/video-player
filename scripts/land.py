@@ -119,8 +119,76 @@ def api(method, path, body=None, tok=None):
                                  headers={'Authorization': 'Bearer ' + tok,
                                           'Accept': 'application/vnd.github+json',
                                           'Content-Type': 'application/json'})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return json.loads(r.read().decode() or '{}')
+    attempts = 0
+    while True:
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return json.loads(r.read().decode() or '{}')
+        except urllib.error.HTTPError as e:
+            raw = ''
+            try:
+                raw = e.read().decode('utf8', 'replace')
+            except Exception:
+                pass
+            heads = getattr(e, 'headers', {}) or {}
+            if 400 <= e.code < 500:
+                print(refusal_note(method, path, e.code, raw, heads))
+            wait = rate_limit_wait(e.code, raw, heads)
+            attempts += 1
+            if wait is None or attempts >= 3:
+                raise
+            print('land: that is a rate limit, so this call waits %d s and tries the same request again (attempt %d of 3)'
+                  % (min(wait, 60), attempts))
+            time.sleep(min(wait, 60))
+            req = urllib.request.Request('https://api.github.com' + path, data=data, method=method,
+                                         headers={'Authorization': 'Bearer ' + tok,
+                                                  'Accept': 'application/vnd.github+json',
+                                                  'Content-Type': 'application/json'})
+
+
+def rate_limit_wait(code, body, headers, now=None):
+    """How long a 403 or 429 says to wait, or None when it is not a rate limit at all.
+
+    Round NUMBER (worker 4), from main and w16's 403: a refused write used to raise without printing anything. GitHub's
+    secondary limit arrives as a 403 with a Retry-After, a "secondary rate limit" body, or a zero in X-RateLimit-Remaining.
+    A permission refusal returns None: it must not be retried, and a lane told to wait for one would lose its whole call.
+    """
+    if code not in (403, 429):
+        return None
+    text = (body or '').lower()
+    lowered = {str(k).lower(): v for k, v in (headers or {}).items()}
+    retry_after = lowered.get('retry-after')
+    if retry_after:
+        try:
+            return max(0.0, float(retry_after))
+        except (TypeError, ValueError):
+            pass
+    if 'secondary rate limit' in text or 'abuse detection' in text or 'rate limit' in text:
+        try:
+            left = float(lowered.get('x-ratelimit-reset')) - (time.time() if now is None else now)
+            if 0 < left < 3600:
+                return left
+        except (TypeError, ValueError):
+            pass
+        return 60.0
+    if str(lowered.get('x-ratelimit-remaining', '')).strip() == '0':
+        try:
+            left = float(lowered.get('x-ratelimit-reset')) - (time.time() if now is None else now)
+            return max(0.0, min(left, 3600.0))
+        except (TypeError, ValueError):
+            return 60.0
+    return None
+
+
+def refusal_note(method, path, code, body, headers):
+    """The status, the body and the headers that tell one 4xx from another."""
+    lowered = {str(k).lower(): v for k, v in (headers or {}).items()}
+    keep = [k for k in ('retry-after', 'x-ratelimit-remaining', 'x-ratelimit-reset', 'x-ratelimit-limit',
+                        'x-github-request-id', 'x-oauth-scopes', 'x-accepted-oauth-scopes') if k in lowered]
+    return ('land: %s %s was refused with http %s. headers: %s. body: %s'
+            % (method, path, code,
+               '; '.join('%s=%s' % (k, lowered[k]) for k in keep) or 'none of the rate-limit or scope headers',
+               (body or '').replace(chr(10), ' ')[:400]))
 
 
 def still_present(tree_paths, deleted):
@@ -2833,6 +2901,37 @@ def clear_claim_after_resume(tok, title):
     return clear_own_claim(tok, number, lane_from_title(title) or 'the resumed landing')
 
 
+def pr_files(pr_number, tok):
+    """The file names a pull request already carries, for the refusal sentence."""
+    try:
+        return [f.get('filename') for f in api('GET', '/repos/%s/pulls/%s/files' % (REPO, pr_number), tok=tok) or []
+                if f.get('filename')]
+    except urllib.error.HTTPError:
+        return []
+
+
+def reapply_stop_sentence(pr_number, pull, files=()):
+    """What a lane does when its pull request conflicts, said with the PR number in it.
+
+    Round NUMBER (worker 4), from main and w14's two lost calls: the refusal said "re-apply the round onto the new base"
+    and stopped there, so the lane had to reconstruct its own landing command from memory - and w14 only found the PR
+    number in the refusal text. The sentence now carries the number, the branch, the round and the files the pull request
+    already holds, and says the one thing that makes a re-apply safe for the contended file: rounds/NUMBERS.md is the
+    single file every landing writes, and the landing writes this round's row again on the new base, so a re-apply
+    cannot lose it.
+    """
+    title = (pull or {}).get('title') or ''
+    branch = ((pull or {}).get('head') or {}).get('ref') or 'its branch'
+    number = round_number(title) or '?'
+    lane = lane_from_title(title) or 'the lane'
+    carried = ', '.join(files) if files else 'the files it lists'
+    return ('PR #%s (%s, round %s, %s) conflicts with main. Re-apply the round onto the new base rather than merging this '
+            'commit: re-run the same landing command for round %s with --prep "python3 <prep> %s" and --reapply, then '
+            'finish it with: python3 scripts/land.py --resume %s. The round\'s row in rounds/NUMBERS.md is written again by '
+            'the landing on the new base, so a re-apply cannot lose it. The pull request carries: %s.'
+            % (pr_number, branch, number, lane, number, number, pr_number, carried))
+
+
 def resume(pr_number):
     """Finish a landing whose pull request already exists: wait out a pending check, merge, and prove the merge.
 
@@ -2882,9 +2981,13 @@ def resume(pr_number):
              % (pr_number, why))
     if verdict == 'reapply':
         close_pull(pr_number, close_reason('unmovable'), tok=tok)
-        stop(5, 'PR #%s: %s. Re-apply the round onto the new base (a landing with --prep does it) rather than waiting - '
-                'and do not merge this commit. A resume cannot help here: createCommitOnBranch refuses a base that is '
-                'not the branch head, so this branch cannot be committed to any more, only rebuilt.' % (pr_number, why))
+        # Round NUMBER (worker 4), from main and w14's two lost calls: the refusal said "re-apply onto the new base" and
+        # left the lane to rebuild its own command, and closed the pull request without saying what the number was for.
+        # The sentence now carries the number, the branch, the round, the files the pull request held, and the fact that
+        # rounds/NUMBERS.md is rewritten by the landing - the one file every lane contends for, so a re-apply loses nothing.
+        stop(5, reapply_stop_sentence(pr_number, pull, pr_files(pr_number, tok)) + ' A resume cannot merge this commit: '
+                'createCommitOnBranch refuses a base that is not the branch head, so this branch is only rebuilt, never '
+                'added to. (%s)' % why)
     if verdict == 'wait':
         print('land: ' + why + '; polling up to 60s')
         for _ in range(12):
@@ -2894,8 +2997,7 @@ def resume(pr_number):
         pull = api('GET', '/repos/%s/pulls/%s' % (REPO, pr_number), tok=tok)
         again, why2 = resume_plan(pull, runs_now())
         if again == 'reapply':
-            stop(5, 'PR #%s: %s. Re-apply the round onto the new base rather than merging this commit.'
-                 % (pr_number, why2))
+            stop(5, reapply_stop_sentence(pr_number, pull, pr_files(pr_number, tok)))
     try:
         merge = api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pr_number),
                     {'merge_method': 'merge', 'commit_title': 'Merge pull request: ' + title}, tok=tok)
