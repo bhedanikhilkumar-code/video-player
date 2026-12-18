@@ -1049,3 +1049,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11952 | w2 | 2026-12-18 | Round 11952: a subtitle link that is a playlist is built into a real .vtt |
 | 12555 | 13 | 2026-12-18 | Round 12555 (lane 13): the comment that named a dead helper no longer does |
 | 12556 | 13 | 2026-12-18 | Round 12556 (lane 13): the card's scrubber follows a drag |
+| 11953 | w2 | 2026-12-18 | Round 11953: the subtitle file the app builds is a file the app can read |
