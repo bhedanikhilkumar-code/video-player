@@ -675,6 +675,7 @@ function sayQueueLine12435(txt) {
    "your last video": ["आपका आखिरी वीडियो", "તમારો છેલ્લો વીડિયો"],
    "Pauses in ": ["रुकने का समय ", "રોકાવાનો સમય "],
    "Sleep timer finished - paused. Press Play to continue.": ["स्लीप टाइमर पूरा - रोक दिया. जारी रखने के लिए चलाएं दबाएं.", "સ્લીપ ટાઈમર પૂરો - રોકાયું. ચાલુ રાખવા ચલાવો દબાવો."],
+   "Stopped here - the sleep timer finished in another tab.": ["यहां रोका गया - स्लीप टाइमर दूसरे टैब में पूरा हुआ.", "અહીં રોકાયું - સ્લીપ ટાઇમર બીજા ટૅબમાં પૂરો થયો."],
    "Sleep timer finished.": ["\u0938\u094d\u0932\u0940\u092a \u091f\u093e\u0907\u092e\u0930 \u092a\u0942\u0930\u093e.", "\u0ab8\u0acd\u0ab2\u0ac0\u0aaa \u0a9f\u0abe\u0a87\u0aae\u0ab0 \u0aaa\u0ac2\u0ab0\u0ac1\u0a82."],
    "Choose 1 to 720 whole minutes.": ["1 से 720 के बीच पूरे मिनट चुनें.", "1 થી 720 વચ્ચે આખા મિનિટ પસંદ કરો."],
    "Stopped at the end of the video (sleep timer).": ["वीडियो के अंत में रोका गया (स्लीप टाइमर).", "વીડિયોના અંતે રોકાયું (સ્લીપ ટાઈમર)."],
@@ -10411,6 +10412,8 @@ var repl124144 = vpAddedSincePEND(snap415);
     // playback is paused now. A file that ended on its own is paused too, and the "Keep watching" chip was offered
     // for it - ten minutes of countdown with nothing to watch. Recorded here, where the timer does the stopping.
     sleepStoppedPlay8477 = !!(playing || (function () { var q = $("lpVideo"); return !!(q && !q.hidden && !q.paused && !q.ended); })());
+    // Round 10754 (w12): and the tabs that are not this one, because the video may have moved to one of them.
+    if (window.__vpSleepOtherTabs10754) { try { window.__vpSleepOtherTabs10754(); } catch (e10754) {} }
     send("pauseVideo"); playing = false; playBtn.textContent = T("▶ Play"); var lpSl300 = $("lpVideo"); sleepPausedLocal8830 = !!(lpSl300 && !lpSl300.paused); if (lpSl300 && !lpSl300.paused) { try { lpSl300.pause(); } catch (e) {} }
     var referenceStop445=$("lcVideo445");if(referenceStop445)referenceStop445.pause();
     // Round 300 fix: the sleep timer only paused YouTube - a local file kept playing
@@ -65973,7 +65976,13 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       return did;
     }
     if (BC) BC.onmessage = function (ev) {
-      var d = ev && ev.data; if (!d || d.k !== "play" || d.from === me || !on()) return;
+      var d = ev && ev.data; if (!d || d.from === me) return;
+      // Round 10754 (w12): the sleep timer only ever stopped the tab it was set in, and this app pauses the tab you
+      // leave when a video starts in another one - so a timer armed here and a video watched there finished without
+      // stopping anything, and the tab that was actually playing never heard about it. A sleep stop is not the one-tab
+      // rule and does not ask its switch: the timer promised to stop playback, wherever the playback went.
+      if (d.k === "sleep") { if (pauseHere()) toast(T("Stopped here - the sleep timer finished in another tab.")); return; }
+      if (d.k !== "play" || !on()) return;
       if (typeof d.t !== "number" || !isFinite(d.t) || typeof d.from !== "string" || d.t < lastPlay || (d.t === lastPlay && d.from < me)) return;
       if (pauseHere()) { wasPlaying = false; toast(T("Paused here - a video started in another tab.")); }
     };
@@ -65984,6 +65993,8 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       wasPlaying = p || anyDeviceVideoPlaying();
     }, 600);
     window.__vpOneTab450 = { id: me, announce: announce };
+    // Round 10754 (w12): the sleep timer's way of reaching the other tabs, on the channel that already links them.
+    window.__vpSleepOtherTabs10754 = function () { if (!BC) return; try { BC.postMessage({ k: "sleep", from: me, t: Date.now() }); } catch (e) {} };
     window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("One tab at a time", "#oneTabCard450"); }, 6820); });
   })();
 
