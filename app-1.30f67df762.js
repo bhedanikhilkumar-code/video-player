@@ -6435,6 +6435,10 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     // Round 406 fix 1: adopt the playing row first, or qPos = -1 sorts the playing row too.
     qAdoptPlaying292();
     var start = qPos + 1;
+    // Round 12202 (worker 5, sorting): the queue is empty, so the length sort refused with "Need at least 2 more videos after
+    // the current one to sort." - a sentence that names a current video when there is none, and one that leaves the reader
+    // with nothing to do. The empty state's own sentence says what to do next, and it is already translated.
+    if (!lib.queue.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
     if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos after the current one to sort.")); return; }
     // Round 292 fix 3: this sort only trusted infoCache, so a length learned from the
     // watch history (a video played anywhere, not only from this queue) counted as
