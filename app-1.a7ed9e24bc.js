@@ -12344,6 +12344,11 @@ var repl124144 = vpAddedSincePEND(snap415);
   // brief glass light on the matching key cap, in the inline list and the ? sheet.
   // Feedback only, not a claim that a command ran. No player hooks or saved setting.
   Object.assign(TR_MSG, {"Key echo": ["की इको", "કી ઇકો"]});
+  // Round 12547 (w17): the file player listens for N, P, O, T, I, H, Z and Q, and the sheet named none of them
+  // with a file open - four of the eight (O, T, H, Q) are letters the sheet already gives another meaning with a
+  // link open, so a reader who learned those meanings got the opposite of what they were taught and no way to find
+  // out except by experiment. Seven rows now say what each does with a file open (sc62-sc68), and each key lights
+  // its row here: the map holds every row that names a key, the shape rounds 6056, 6125 and 9153 settled.
   var keyEchoMap = {
     " ":[1,0], "k":[1,1], "arrowleft":[2,0], "arrowright":[2,0],
     "j":[3,0], "l":[3,0],
@@ -12352,7 +12357,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     // pressing them lit no key cap. They have their own rows now (sc53-sc56).
     "[":[53,0], "]":[53,1], "pageup":[54,0], "pagedown":[54,1],
     "arrowup":[4,0], "arrowdown":[4,0], "+":[55,0], "=":[55,0], "-":[55,1], "_":[55,1], "\\":[56,0],
-    "m":[5,0], "f":[5,1], "r":[5,2], "n":[5,3],
+    "m":[5,0], "f":[5,1], "r":[5,2], "n":[[5,3],[62,0]],
     // Round 6125 (w2): A, B, X, "," and "." are named in two rows - the app-wide one (sc9, sc12)
     // and the file-player one (sc30, "practice loop points and frame steps"). The echo lit only the
     // first, so the row a reader looks at while a file is open never answered the key it names.
@@ -12362,17 +12367,17 @@ var repl124144 = vpAddedSincePEND(snap415);
     // shuffling the picked files with a file open (sc60) - and this map held only the first, so the
     // row a reader looks at while a file is open never answered the key it names. Same fault as
     // rounds 6056 and 6125, on the two rows added after them.
-    "t":[10,0], "s":[[11,0],[60,0]], ",":[[12,0],[30,3]], ".":[[12,1],[30,4]],
+    "t":[[10,0],[64,0]], "s":[[11,0],[60,0]], ",":[[12,0],[30,3]], ".":[[12,1],[30,4]],
     // Round 9153 (w2): Esc has a row of its own (sc58) and was in no entry here, so pressing it lit
     // nothing at all.
     "escape":[58,0],
-    "<":[14,0], ">":[14,1], "p":[15,0],
+    "<":[14,0], ">":[14,1], "p":[[15,0],[62,1]],
     // Round 6056 fix (w2): V, W and Y are named in two rows - the app-wide one and the row for
     // file players - and the echo lit one of them. V was missing from the map entirely, so
     // pressing it lit nothing. A key holds every row that names it now.
     "w":[[16,0],[33,1]], "y":[[17,0],[33,2]], "v":[[31,0],[33,0]],
-    "g":[18,0], "h":[19,0], "u":[20,0], "d":[21,0], "q":[22,0],
-    "i":[23,0], "z":[24,0], "e":[25,0], "/":[29,0],
+    "g":[18,0], "h":[[19,0],[66,0]], "u":[20,0], "d":[21,0], "q":[[22,0],[68,0]],
+    "i":[[23,0],[65,0]], "z":[[24,0],[67,0]], "e":[25,0], "/":[29,0],
     // Round 64: the four file-player keys light their caps in the sc32 row.
     ";":[32,0], "'":[32,1], "!":[32,2], "#":[32,3],
     "@":[34,0],
@@ -12397,7 +12402,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     // Round 212 fix: Home, End and O got their own shortcut rows (sc26, sc27) after the
     // echo map was written, but were never added to it - pressing them ran the command yet
     // lit no key cap, unlike every other shortcut.
-    "home":[26,0], "end":[26,1], "o":[27,0]
+    "home":[26,0], "end":[26,1], "o":[[27,0],[63,0]]
   };
   function vpKeyEcho183(e) {
     var el = e.target, key = String(e.key || "").toLowerCase();
@@ -26352,6 +26357,13 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#sc32", "<b>;</b> / <b>'</b> / <b>!</b> / <b>#</b> with a file open: skip silence, loudness match, music visualizer, copy the file list", "<b>;</b> / <b>'</b> / <b>!</b> / <b>#</b> फ़ाइल खुली होने पर: सन्नाटा छोड़ें, आवाज़ मिलान, म्यूज़िक विज़ुअलाइज़र, फ़ाइल सूची कॉपी करें"],
     ["#sc60", "<b>S</b> with a file open: shuffle the picked files on or off", "<b>S</b> फ़ाइल खुली होने पर: चुनी हुई फ़ाइलों को शफ़ल चालू या बंद करें"],
     ["#sc61", "<b>E</b> with a file open: how much time is left", "<b>E</b> फ़ाइल खुली होने पर: कितना समय बचा है"],
+    ["#sc62", "<b>N</b> / <b>P</b> with a file open: next / previous file", "<b>N</b> / <b>P</b> फ़ाइल खुली होने पर: अगली / पिछली फ़ाइल"],
+    ["#sc63", "<b>O</b> with a file open: repeat the file on or off (with a link open, <b>O</b> opens the playing video on YouTube)", "<b>O</b> फ़ाइल खुली होने पर: फ़ाइल को दोहराना चालू या बंद (लिंक खुला होने पर <b>O</b> चल रहा वीडियो YouTube पर खोलता है)"],
+    ["#sc64", "<b>T</b> with a file open: how far in it is and how long it is (with a link open, <b>T</b> turns cinema mode on or off)", "<b>T</b> फ़ाइल खुली होने पर: कितना चला और फ़ाइल कितनी लंबी है (लिंक खुला होने पर <b>T</b> सिनेमा मोड चालू या बंद करता है)"],
+    ["#sc65", "<b>I</b> with a file open: the picture size and the speed it is playing at", "<b>I</b> फ़ाइल खुली होने पर: पिक्चर का साइज़ और किस गति से चल रही है"],
+    ["#sc66", "<b>H</b> with a file open: a short reminder of the file player keys (with a link open, <b>H</b> adds the playing video to Favourites)", "<b>H</b> फ़ाइल खुली होने पर: फ़ाइल प्लेयर की कुंजियों की छोटी याद (लिंक खुला होने पर <b>H</b> चल रहा वीडियो पसंदीदा में जोड़ता है)"],
+    ["#sc67", "<b>Z</b> with a file open: picture mode Fit, Fill or Stretch", "<b>Z</b> फ़ाइल खुली होने पर: पिक्चर मोड फ़िट, फ़िल या स्ट्रेच"],
+    ["#sc68", "<b>Q</b> with a file open: picture in picture (with a link open, <b>Q</b> finds the playing video in the queue)", "<b>Q</b> फ़ाइल खुली होने पर: पिक्चर इन पिक्चर (लिंक खुला होने पर <b>Q</b> चल रहा वीडियो कतार में ढूंढता है)"],
     ["#sc33", "<b>V</b> / <b>W</b> / <b>Y</b> with a file open: mono sound, night sound, subtitles on / off", "<b>V</b> / <b>W</b> / <b>Y</b> फ़ाइल खुली होने पर: मोनो साउंड, नाइट साउंड, सबटाइटल चालू / बंद"],
     ["#sc34", "<b>@</b> with a file open: choose the speaker (where available)", "<b>@</b> फ़ाइल खुली होने पर: स्पीकर चुनें (जहाँ उपलब्ध हो)"],
     ["#sc35", "<b>{</b> / <b>}</b> with a file open: volume boost down / up by 10%", "<b>{</b> / <b>}</b> फ़ाइल खुली होने पर: वॉल्यूम बूस्ट 10% कम / ज़्यादा"],
@@ -26401,6 +26413,13 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
  "#sc32": "<b>;</b> / <b>'</b> / <b>!</b> / <b>#</b> ફાઇલ ખુલ્લી હોય ત્યારે: શાંત ભાગ છોડો, અવાજ મેળ, મ્યુઝિક વિઝુઅલાઇઝર, ફાઇલ યાદી કોપી કરો",
  "#sc60": "<b>S</b> ફાઇલ ખુલ્લી હોય ત્યારે: પસંદ કરેલી ફાઇલોનું શફલ ચાલુ કે બંધ કરો",
  "#sc61": "<b>E</b> ફાઇલ ખુલ્લી હોય ત્યારે: કેટલો સમય બાકી છે",
+ "#sc62": "<b>N</b> / <b>P</b> ફાઇલ ખુલ્લી હોય ત્યારે: આગલી / પાછલી ફાઇલ",
+ "#sc63": "<b>O</b> ફાઇલ ખુલ્લી હોય ત્યારે: ફાઇલ ફરી ચલાવવી ચાલુ કે બંધ (લિંક ખુલ્લી હોય ત્યારે <b>O</b> ચાલતો વિડિયો YouTube પર ખોલે છે)",
+ "#sc64": "<b>T</b> ફાઇલ ખુલ્લી હોય ત્યારે: કેટલું ચાલ્યું અને ફાઇલ કેટલી લાંબી છે (લિંક ખુલ્લી હોય ત્યારે <b>T</b> સિનેમા મોડ ચાલુ કે બંધ કરે છે)",
+ "#sc65": "<b>I</b> ફાઇલ ખુલ્લી હોય ત્યારે: પિક્ચરનું સાઇઝ અને કઈ ઝડપે ચાલે છે",
+ "#sc66": "<b>H</b> ફાઇલ ખુલ્લી હોય ત્યારે: ફાઇલ પ્લેયરની કીની ટૂંકી યાદ (લિંક ખુલ્લી હોય ત્યારે <b>H</b> ચાલતો વિડિયો ફેવરિટમાં ઉમેરે છે)",
+ "#sc67": "<b>Z</b> ફાઇલ ખુલ્લી હોય ત્યારે: પિક્ચર મોડ ફિટ, ફિલ કે સ્ટ્રેચ",
+ "#sc68": "<b>Q</b> ફાઇલ ખુલ્લી હોય ત્યારે: પિક્ચર ઇન પિક્ચર (લિંક ખુલ્લી હોય ત્યારે <b>Q</b> ચાલતો વિડિયો કતારમાં શોધે છે)",
  "#sc33": "<b>V</b> / <b>W</b> / <b>Y</b> ફાઇલ ખુલ્લી હોય ત્યારે: મોનો સાઉન્ડ, નાઇટ સાઉન્ડ, સબટાઇટલ ચાલુ / બંધ",
  "#sc34": "<b>@</b> ફાઇલ ખુલ્લી હોય ત્યારે: સ્પીકર પસંદ કરો (જ્યાં ઉપલબ્ધ હોય)",
  "#sc35": "<b>{</b> / <b>}</b> ફાઇલ ખુલ્લી હોય ત્યારે: વોલ્યુમ બૂસ્ટ 10% ઓછું / વધુ",
