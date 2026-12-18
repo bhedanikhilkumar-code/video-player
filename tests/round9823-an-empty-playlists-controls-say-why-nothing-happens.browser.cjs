@@ -1,4 +1,5 @@
 // Run: node tests/round9823-an-empty-playlists-controls-say-why-nothing-happens.browser.cjs
+// Round 12443 re-point: the answer moved to the toast
 // Round 9823 (playlists lane): a playlist can be emptied (remove its last video), and then Play, the cover, Shuffle play
 // and Play unwatched all returned without a word - four controls that answer a press with nothing at all. They say the
 // card's own sentence for an empty playlist now, in its status line.
@@ -47,6 +48,12 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 });
   await press('Play');
   assert.deepEqual(await queue(), [{ id: 'aaaaaaaaaa1', title: 'One' }], 'a playlist with a video still plays it');
-  assert.match(String(await msg()), /^Playing "One"\./, 'and says what it did: ' + JSON.stringify(await msg()));
+  // Round 12443 (playlists lane): Play replaces the queue and offers Undo, so the toast is the answer and the card
+  // line must not repeat it - the card's own rule, and the double round 11232 refuses. Round 12414 moved this answer
+  // into the Undo toast, and this guard still demanded the card line say it, so it was red for the app doing the right
+  // thing. It reads the toast now, and reads the card line to prove the sentence is not said twice.
+  const said = await p.evaluate(() => (document.querySelector('#vpToast') || {}).textContent || '');
+  assert.match(String(said), /Playing the playlist: One/, 'the toast that carries the Undo says what it did: ' + JSON.stringify(said));
+  assert.doesNotMatch(String(await msg()), /^Playing /, 'and the card line does not say it a second time: ' + JSON.stringify(await msg()));
   console.log('PASS an empty playlist\'s controls say why nothing happens');
 }).catch((e) => { console.error(e); process.exitCode = 1; });
