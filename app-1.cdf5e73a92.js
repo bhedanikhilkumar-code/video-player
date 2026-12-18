@@ -7977,7 +7977,16 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     resumeRender();
     box.hidden = false;
     $("resumeGo").addEventListener("click", function () { box.hidden = true; linkInput.value = "https://youtu.be/" + r.id; var rqi = findIn(lib.queue, r.id); loadVideo(resumeStart(r.t), null, rqi >= 0 ? rqi : undefined, true); });
-    $("resumeX").addEventListener("click", function () { box.hidden = true; try { localStorage.removeItem(RK); } catch (e) {} });
+    /* Round NEXT: the card hid itself and then removed the record inside a catch that said nothing, so a refused removal
+   brought the card back on the next open with nothing said - the person had pressed X. The removal is checked first
+   now: a refusal is named and the card stays where the record still is. */
+    $("resumeX").addEventListener("click", function () {
+      var keptX = false;
+      try { localStorage.removeItem(RK); } catch (e) { keptX = true; }
+      if (!keptX) { try { keptX = localStorage.getItem(RK) !== null; } catch (e2) { keptX = true; } }
+      if (keptX) { window.toastFail9064(T("Could not remove the Continue card - the browser is blocking this device's storage.")); return; }
+      box.hidden = true;
+    });
   })();
 
   function markActive(container, value) {
@@ -41046,6 +41055,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Today's history cleared": ["\u0906\u091c \u0915\u0940 \u0939\u093f\u0938\u094d\u091f\u094d\u0930\u0940 \u0938\u093e\u092b \u0939\u0941\u0908", "\u0a86\u0a9c\u0aa8\u0ac0 \u0ab9\u0abf\u0ab8\u0acd\u0a9f\u0acd\u0ab0\u0ac0 \u0ab8\u0abe\u0aab \u0aa5\u0a88"],
     "Today's history restored": ["\u0906\u091c \u0915\u0940 \u0939\u093f\u0938\u094d\u091f\u094d\u0930\u0940 \u0935\u093e\u092a\u0938 \u0906\u0908", "\u0a86\u0a9c\u0aa8\u0ac0 \u0ab9\u0abf\u0ab8\u0acd\u0a9f\u0acd\u0ab0\u0ac0 \u0aaa\u0abe\u0a9b\u0ac0 \u0a86\u0ab5\u0ac0"],
     "The Continue card could not be removed and may come back.": ["\u091c\u093e\u0930\u0940 \u0930\u0916\u0947\u0902 \u0915\u093e\u0930\u094d\u0921 \u0928\u0939\u0940\u0902 \u0939\u091f\u093e\u092f\u093e \u091c\u093e \u0938\u0915\u093e \u0914\u0930 \u0935\u0939 \u092b\u093f\u0930 \u0906 \u0938\u0915\u0924\u093e \u0939\u0948.", "\u0a9a\u0abe\u0ab2\u0ac1 \u0ab0\u0abe\u0a96\u0acb \u0a95\u0abe\u0ab0\u0acd\u0aa1 \u0aa6\u0ac2\u0ab0 \u0aa5\u0a88 \u0ab6\u0a95\u0acd\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 \u0a85\u0aa8\u0ac7 \u0aa4\u0ac7 \u0aab\u0ab0\u0ac0 \u0a86\u0ab5\u0ac0 \u0ab6\u0a95\u0ac7 \u0a9b\u0ac7."],
+    "Could not remove the Continue card - the browser is blocking this device's storage.": ["\u091c\u093e\u0930\u0940 \u0930\u0916\u0947\u0902 \u0915\u093e\u0930\u094d\u0921 \u0928\u0939\u0940\u0902 \u0939\u091f\u093e\u092f\u093e \u091c\u093e \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u0915\u093e \u0938\u094d\u091f\u094b\u0930\u0947\u091c \u0930\u094b\u0915 \u0930\u0939\u093e \u0939\u0948.", "\u0a9a\u0abe\u0ab2\u0ac1 \u0ab0\u0abe\u0a96\u0acb \u0a95\u0abe\u0ab0\u0acd\u0aa1 \u0aa6\u0ac2\u0ab0 \u0aa5\u0a88 \u0ab6\u0a95\u0acd\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0 \u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8\u0aa8\u0ac1\u0a82 \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0ac7\u0a9c \u0ab0\u0acb\u0a95\u0ac0 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7."],
     "1 video removed": ["1 \u0935\u0940\u0921\u093f\u092f\u094b \u0939\u091f\u093e\u092f\u093e \u0917\u092f\u093e", "1 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0a95\u0abe\u0aa2\u0acd\u0aaf\u0acb"],
     "videos removed": ["\u0935\u0940\u0921\u093f\u092f\u094b \u0939\u091f\u093e\u090f \u0917\u090f", "\u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0a95\u0abe\u0aa2\u0acd\u0aaf\u0abe"]
   });
