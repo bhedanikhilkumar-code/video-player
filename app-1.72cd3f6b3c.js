@@ -58070,7 +58070,11 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
   // feature finder included.
   Object.assign(TR_MSG, {
     "Turn for full screen": ["घुमाते ही फुल स्क्रीन", "ફેરવતાં ફુલ સ્ક્રીન"],
-    "On a phone, turning sideways while a video plays enters full screen; turning back upright leaves it.": ["फ़ोन पर वीडियो चलते समय तिरछा घुमाने से फुल स्क्रीन खुलती है; सीधा करने पर बंद हो जाती है.", "ફોન પર વીડિયો ચાલતી વખતે ઢળાવવાથી ફુલ સ્ક્રીન ખૂલે છે; સીધું કરતાં બંધ થઈ જાય છે."]
+    // Round 11759 (lane 13): the row said "while a video plays", and the rule under it only ever fired for a YouTube
+    // link - the handler asked for the link id and the link player state, so a local file and a song both turned the
+    // phone and got nothing. The app full-screens all three by hand, so the sentence now says what the rule is about:
+    // something playing. This is a widened row, not a typo, and it is here so a later lane knows the meaning changed.
+    "On a phone, turning sideways while something is playing enters full screen; turning back upright leaves it.": ["फ़ोन पर कुछ चलते समय तिरछा घुमाने से फुल स्क्रीन खुलती है; सीधा करने पर बंद हो जाती है.", "ફોન પર કંઈક ચાલતું હોય ત્યારે ઢળાવવાથી ફુલ સ્ક્રીન ખૂલે છે; સીધું કરતાં બંધ થઈ જાય છે."]
   });
   (function () {
     var rotB311 = $("fsRotBtn"), fsB311 = $("fsBtn");
@@ -58085,7 +58089,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     function paint311() {
       btn311.textContent = "📱 " + T("Turn for full screen") + ": " + T(fsOn311() ? "on" : "off");
       btn311.setAttribute("aria-pressed", String(fsOn311())); btn311.classList.toggle("active", fsOn311());
-      btn311.setAttribute("aria-label", T("Turn for full screen") + " - " + T("On a phone, turning sideways while a video plays enters full screen; turning back upright leaves it."));
+      btn311.setAttribute("aria-label", T("Turn for full screen") + " - " + T("On a phone, turning sideways while something is playing enters full screen; turning back upright leaves it."));
     }
     btn311.addEventListener("click", function () {
       if (!prefs.r311 || typeof prefs.r311 !== "object") prefs.r311 = { plFeed: "" };
@@ -58093,11 +58097,32 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       toast(T("Turn for full screen") + ": " + T(fsOn311() ? "on" : "off"));
       if (!fsOn311() && enteredByUs311 && inFs311()) { enteredByUs311 = false; fsB311.click(); }
     });
+    // Round 11759 (lane 13): the rule asked for the link id and the link player state, so it only ever fired for a
+    // YouTube video while its own sentence said "a video". Measured with the chip on, a phone-sized coarse-pointer page
+    // and the viewport turned to landscape: a local video playing entered no full screen at all, and neither did a song.
+    // The app full-screens all three by hand, so "something is playing" now means any of them, and the surface is chosen
+    // by what is playing - the local file own chip picks #lpFullWrap, the link chip picks #frameBox.
+    function localPlaying311() {
+      var lv311 = $("lpVideo");
+      return !!(lv311 && !lv311.hidden && !lv311.paused && !lv311.ended && (lv311.currentSrc || lv311.getAttribute("src")) && lv311.readyState >= 2);
+    }
+    function playingSomething311() { return !!((window.__vpIsPlaying && window.__vpIsPlaying()) || localPlaying311()); }
     function onTurn311() {
       if (!fsOn311() || !mq311 || !coarse311) return;
-      if (!curId || controls.hidden || !playing) return;
-      if (mq311.matches) { if (!inFs311()) { enteredByUs311 = true; fsB311.click(); } }
-      else if (enteredByUs311 && inFs311()) { enteredByUs311 = false; fsB311.click(); }
+      if (!playingSomething311()) return;
+      if (mq311.matches) {
+        if (!inFs311()) {
+          var chip311 = localPlaying311() ? $("lpFullBtn") : fsB311;
+          if (!chip311) return;
+          enteredByUs311 = true;
+          chip311.click();
+        }
+      } else if (enteredByUs311 && inFs311()) {
+        // Leaving is not a chip press: once the file has stopped, the chip that opened a local file full screen is not
+        // the one that would close it, and a press on the wrong one asks for a surface the person is not looking at.
+        enteredByUs311 = false;
+        try { if (document.exitFullscreen) document.exitFullscreen().catch(function () {}); else fsB311.click(); } catch (e) { fsB311.click(); }
+      }
     }
     if (mq311 && mq311.addEventListener) mq311.addEventListener("change", onTurn311);
     document.addEventListener("fullscreenchange", function () { if (!inFs311()) enteredByUs311 = false; });
