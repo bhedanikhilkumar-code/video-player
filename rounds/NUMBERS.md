@@ -990,3 +990,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12485 | w15 | 2026-12-18 | Round 12485 (w15): the favourites list sorts on keys computed once per row |
 | 12499 | w19 | 2026-12-18 | Round 12499 (w19): a restore is not half applied |
 | 12500 | w3-storage | 2026-12-18 | Round 12500: a refused single-row archive keeps the video in Watch later |
+| 12501 | moments-notes-lyrics | 2026-12-18 | Round 12501: the per-video tag removal reads its own write |

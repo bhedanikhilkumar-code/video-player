@@ -39162,7 +39162,22 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     names.forEach(function(n){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=n+' ('+c[n]+')';b.setAttribute('aria-pressed',String(sel===n));b.addEventListener('click',function(){sel=sel===n?null:n;paint();});box.appendChild(b);});
     var L=$('tgList');L.textContent='';var A=$('tgAct');A.textContent='';
     if(!sel)return;
-    idsOf(sel).forEach(function(id){var d=document.createElement('div');d.className='tg-v';var s=document.createElement('span');s.className='hint';s.textContent=titleOf(id);var r=document.createElement('button');r.type='button';r.className='chip';r.textContent='×';r.setAttribute('aria-label',T('Remove tag from')+' '+titleOf(id));r.addEventListener('click',function(){tags[id]=tags[id].filter(function(x){return x!==sel;});if(!tags[id].length)delete tags[id];save();paint();});d.appendChild(s);d.appendChild(r);L.appendChild(d);});
+    idsOf(sel).forEach(function(id){var d=document.createElement('div');d.className='tg-v';var s=document.createElement('span');s.className='hint';s.textContent=titleOf(id);var r=document.createElement('button');r.type='button';r.className='chip';r.textContent='×';r.setAttribute('aria-label',T('Remove tag from')+' '+titleOf(id));r.addEventListener('click',function(){
+      /* Round 12501: this chip was right by luck - it removed the tag from memory, save() put the stored value back (9324) and
+         vpMergeSave467's warning said the refusal. Both are other code's behaviour, so it asks the device itself now: keep the
+         list it had, write, and read the store back; if the tag is still there the removal did not land, the list goes back and
+         the app-wide sentence is said. */
+      var prev12501 = (tags[id] || []).slice();
+      tags[id] = tags[id].filter(function(x){return x!==sel;}); if(!tags[id].length) delete tags[id];
+      save();
+      var stored12501 = null; try { stored12501 = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e12501) { stored12501 = null; }
+      var still12501 = !!(stored12501 && Array.isArray(stored12501[id]) && stored12501[id].indexOf(sel) >= 0);
+      if (still12501) {
+        tags[id] = prev12501;
+        window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+      }
+      paint();
+    });d.appendChild(s);d.appendChild(r);L.appendChild(d);});
     function ab(t,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(t);b.addEventListener('click',fn);A.appendChild(b);}
     function items(){return idsOf(sel).map(function(id){return {id:id,title:titleOf(id)===id?'':titleOf(id)};});}
     ab('Play tag',function(){var it=items().slice(0,50);if(!it.length)return;var snap=lib.queue.slice(),sp=qPos,sa=qAfter;lib.queue=it;qPos=-1;qAfter=-1;var okLib7444_2 = saveLib();renderLib();var replX2 = vpAddedSincePEND(snap); if (okLib7444_2 !== false) toastUndo(T('Tag replaced the queue:')+' '+it.length,function(){vpReplaceUndo12414(snap, sp, sa, replX2);saveLib();renderLib();},T('Queue restored'));playQueueAt(0);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
