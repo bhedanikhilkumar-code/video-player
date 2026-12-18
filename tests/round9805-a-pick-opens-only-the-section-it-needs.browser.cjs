@@ -37,12 +37,20 @@ require('./round538-harness.cjs')(async ({ p }) => {
   await p.waitForTimeout(2800);
 
   const after = await state();
+  const needed = after.ancestors.filter((id) => Object.prototype.hasOwnProperty.call(after.sections, id)).sort();
   const grew = Object.keys(after.sections)
     .filter((id) => after.sections[id] - (before.sections[id] || 0) > 50)
     .sort();
-  const needed = after.ancestors.filter((id) => Object.prototype.hasOwnProperty.call(after.sections, id)).sort();
-  assert.deepEqual(grew, needed, 'a pick opens the section that holds the control and no other section grew (grew ' + JSON.stringify(grew) + ', the control lives in ' + JSON.stringify(needed) + ')');
+  // Round 11758 (lane 13): the growth assertion was "the target section grew by more than 50px", which is only true while
+  // that section starts closed - it says where the page started, not what the pick promised. Measured on 2026-12-18 at
+  // 390x900: the control's own section (#lp) is already open at 12,785px before the pick and unchanged after it, the
+  // control's top goes from 6,870 to 26, and the only movement is another section closing. The round's promise is that a
+  // pick opens the section the control lives in and nothing else, so that is what is asserted now.
+  const grewElsewhere = grew.filter((id) => needed.indexOf(id) < 0);
+  assert.deepEqual(grewElsewhere, [], 'a pick opens nothing but the section that holds the control (grew ' + JSON.stringify(grew) + ', the control lives in ' + JSON.stringify(needed) + ')');
+  const own = needed[0];
+  assert.ok(own && after.sections[own] > 200, 'and that section is open afterwards (' + own + ' measured ' + (own ? after.sections[own] : 'nothing') + 'px)');
   assert.ok(after.top >= -2 && after.top <= after.vh - 40, 'and the control is in view afterwards (its top measured ' + after.top + ' of ' + after.vh + ')');
 
-  console.log('ok: the pick grew only ' + JSON.stringify(grew) + ' (the control\'s own section) and left the control at ' + after.top + ' of ' + after.vh);
+  console.log('ok: the pick opened nothing but the control\'s own section (' + JSON.stringify(grew) + ') and left the control at ' + after.top + ' of ' + after.vh);
 });

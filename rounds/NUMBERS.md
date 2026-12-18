@@ -957,3 +957,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12465 | w16 | 2026-12-18 | Round 12465 (w16): a panel a control names carries a name of its own |
 | 12467 | w4 | 2026-12-18 | Round 12467 (w4): the wait asks the abandonment rule, so a corpse no longer costs a lane its whole call |
 | 11757 | 13 | 2026-12-18 | Round 11757 (lane 13): the PiP chip does not float the file a link replaced |
+| 11758 | 13 | 2026-12-18 | Round 11758 (lane 13): the pick guard asserts the promise, not the page's starting state |
