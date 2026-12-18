@@ -31,7 +31,11 @@
     no_file: "The file could not be made on the server. Try another format.",
     bad_format: "That format is not available. Pick another one.",
     bad_type: "That request is not supported.",
-    bad_quality: "That MP3 quality is not available. Pick 128k, 192k or 320k."
+    bad_quality: "That MP3 quality is not available. Pick 128k, 192k or 320k.",
+    // Round 11934 (w2): two answers the server really gives had no sentence of their own - a 404 for a task it no
+    // longer holds (measured today on the live server) and a body that is not JSON at all.
+    no_task: "The free server restarted and no longer has this task. Start the download again.",
+    bad_answer: "The free server answered with something that was not a task. Try again in a minute."
   };
   function isYT(u) {
     try { var h = new URL(u).hostname.toLowerCase(); return /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com|youtubekids\.com|yt\.be)$/.test(h); } catch (e) { return false; }
@@ -177,7 +181,15 @@
   function api(path, opts) {
     var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 90000);
     opts = opts || {}; opts.signal = c.signal;
-    return fetch(API + path, opts).then(function (r) { clearTimeout(t); return r.json(); });
+    return fetch(API + path, opts).then(function (r) {
+      clearTimeout(t);
+      // Round 11934 (w2): measured against the live free server, /tasks/<id> for a task it no longer holds answers
+      // HTTP 404 with an HTML page, not JSON. r.json() then threw a SyntaxError carrying no code, the poll loop read
+      // that as a dropped connection and asked the same dead id ten more times, and the person was told to check a
+      // connection that was working. A 404 is the server saying it does not have this task: no retry brings it back.
+      if (r.status === 404) { var gone = new Error("no_task"); gone.code = "no_task"; throw gone; }
+      return r.json().catch(function () { var bad = new Error("bad_answer"); bad.code = "bad_answer"; throw bad; });
+    });
   }
   // Round 534 new 1: automatic wake-retry. The free server sleeps and a cold start can
   // drop or time out the first request; that used to fail the task at once and make the
@@ -207,7 +219,14 @@
             if (s.status === "error") return rej(s.error || { code: "extract_failed" });
             if (onProg) onProg(s.progress || 0);
             setTimeout(poll, 1500);
-          }).catch(function () { if (++misses > 10) rej({ code: "net" }); else { if (onWake && misses > 3) onWake(0); setTimeout(poll, 2500); } });
+          }).catch(function (e) {
+            // Round 11934 (w2): a 404 says the server does not have this task; asking again cannot change that. Any
+            // other miss keeps the blip tolerance it had, and when it runs out the sentence names the answer that
+            // came back rather than blaming the connection for a server that answered.
+            if (e && e.code === "no_task") return rej(e);
+            if (++misses > 10) return rej(e && e.code ? e : { code: "net" });
+            if (onWake && misses > 3) onWake(0); setTimeout(poll, 2500);
+          });
         })();
       });
     });
