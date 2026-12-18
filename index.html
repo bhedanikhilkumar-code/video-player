@@ -5194,7 +5194,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     "background:rgba(255,255,255,.08);color:#eef1f7;font:inherit;font-size:clamp(13px,1.9vh,16px);cursor:pointer;",
     "backdrop-filter:blur(8px)}",
     "#lpAudioFsToggle:hover{background:rgba(255,255,255,.14)}",
-    "@media (prefers-reduced-motion:reduce){#lpAudioFs.on{animation:none}}"
+    "@media (prefers-reduced-motion:reduce){#lpAudioFs.on{animation:none}}",
+    // Round 9889 (lane 13): the surface was written after the Larger text setting and ignored it - every size here
+    // is a clamp on the viewport, so turning Larger text on left the song name at 17.28px and the state at 11.52px.
+    "html.big-text #lpAudioFsName{font-size:clamp(19px,2.9vh,26px)}",
+    "html.big-text #lpAudioFsSub{font-size:clamp(14px,2.1vh,17px)}",
+    "html.big-text #lpAudioFsState{font-size:clamp(13px,1.9vh,15px)}",
+    "html.big-text #lpAudioFsToggle{font-size:clamp(15px,2.2vh,18px)}"
   ].join("");
   document.head.appendChild(css);
   var box = document.createElement("div");
