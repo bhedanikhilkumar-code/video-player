@@ -1070,3 +1070,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12580 | w4 | 2026-12-19 | Round 12580 (w4): a prep refuses a round it cannot do, before the gate discovers it |
 | 12581 | w4 | 2026-12-19 | Round 12581 (w4): the landing kills orphan chrome, and never a chrome with a live parent |
 | 12563 | w11 | 2026-12-19 | A pin: queue snapshots keep the last five |
+| 12558 | moments-notes-lyrics | 2026-12-19 | Round 12558: forget everything forgets the notes, the photo and the timing too |
