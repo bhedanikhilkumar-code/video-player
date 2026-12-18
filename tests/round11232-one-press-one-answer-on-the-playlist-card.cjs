@@ -73,9 +73,14 @@ const doubles = [
 // the other fact and its Undo, and only one of the two runs for a given press.
 const branches = [
   'Playing the playlist:',
-  'Could not save. Device storage may be full.',
-  'Could not save. Device storage may be full. #2',
-  'Could not save. Device storage may be full. #3',
+  // Round 12429 (playlists lane): these three named the refusal by the sentence it used to say, and that sentence
+  // changed app-wide tonight - "Could not save. Device storage may be full." is down to three uses while the app now
+  // says "Could not save - the browser would not store it. Free some space or allow storage for this site, then try
+  // again." in sixty-six places. The three sites did not move; their words did, so the guard saw three sites it had
+  // never seen and refused them, and any bundle landing that names this guard would go red on a fault not its own.
+  'Could not save - the browser would not store it. Free some s',
+  'Could not save - the browser would not store it. Free some s #2',
+  'Could not save - the browser would not store it. Free some s #3',
   'Music saved. Tap Play Music any time.'
 ];
 
