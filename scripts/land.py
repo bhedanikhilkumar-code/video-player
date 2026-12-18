@@ -1408,7 +1408,7 @@ def lock_holder_now(tok):
         return 'unknown (%s)' % e
 
 
-def acquire_lock(tok, lane, root='.'):
+def acquire_lock(tok, lane, root='.', units=None):
     """Take the landing lock, atomically, on the server. Returns the lock commit sha, or stops.
 
     Round 11613 (w4), from main and w17: the abandoned check below reads the holder's branch, and it did
@@ -1424,7 +1424,8 @@ def acquire_lock(tok, lane, root='.'):
     tree = api('GET', '/repos/%s/commits/%s' % (REPO, main), tok=tok)['commit']['tree']['sha']
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     lock_commit = api('POST', '/repos/%s/git/commits' % REPO,
-                      {'message': 'land lock %s by %s' % (stamp, lane), 'tree': tree, 'parents': []}, tok=tok)['sha']
+                      {'message': 'land lock %s by %s unit %s' % (stamp, lane, ','.join(sorted(units or ())) or 'all'),
+                       'tree': tree, 'parents': []}, tok=tok)['sha']
     wait_started = None
     wait_deadline = None
     reclaimed = False
@@ -1462,6 +1463,15 @@ def acquire_lock(tok, lane, root='.'):
             except ValueError:
                 age = 0
             holder = info['message'].split(' by ')[-1] if ' by ' in info['message'] else ''
+            holder = holder.split(' unit ')[0].strip()
+            _held_units = set()
+            if ' unit ' in info['message']:
+                _held_units = {u.strip() for u in info['message'].split(' unit ', 1)[1].split(',') if u.strip()}
+            if units_disjoint(units, _held_units):
+                print('land: the landing lock is held by %s on %s, and this round writes %s - different units, so this '
+                      'round carries on without the lock and the merge is what proves the two never overlapped'
+                      % (holder, ','.join(sorted(_held_units)), ','.join(sorted(units))))
+                return None
             if not abandoned and lock_abandoned(age, holder, branch_ref_present(root, holder)):
                 print('land: the landing lock names %s, which has not beaten for %d s and has no branch on the remote, '
                       'so it is abandoned whatever its age - breaking it and carrying on' % (holder, age))
@@ -2273,6 +2283,40 @@ def is_contended(path):
     """Whether a path is one only one round at a time may rewrite."""
     path = (path or '').strip()
     return bool(path) and (path in CONTENDED or fnmatch.fnmatch(os.path.basename(path), CONTENDED_GLOB))
+
+
+def round_units(files, page=False):
+    """The contended units a round writes: its own bundle(s), the page, or the landing script.
+
+    Round 11618 (w4), from main and w5: the app is five bundles, and a relink round writes one bundle and one line of
+    index.html. Two such rounds on different bundles write different lines and merge cleanly - measured on the real
+    relink - so the unit that has to be exclusive is the bundle, not the page. A round that edits the page beyond its
+    own script line says so with --page and excludes every bundle round, and a round that edits this script excludes
+    everything.
+    """
+    files = list(files or [])
+    units = set()
+    for f in files:
+        base = os.path.basename(f)
+        m = re.match(r'(app-\d+)\.[0-9a-f]+\.js$', base)
+        if m:
+            units.add(m.group(1))
+        elif f == 'scripts/land.py':
+            units.add('tooling')
+    if 'index.html' in files and (page or not any(u.startswith('app-') for u in units)):
+        units.add('page')
+    return units
+
+
+def units_disjoint(mine, theirs):
+    """Whether two rounds can write at the same time: neither writes the other's unit, and neither is the whole page
+    or the landing script."""
+    mine, theirs = set(mine or ()), set(theirs or ())
+    if not mine or not theirs:
+        return False
+    if 'page' in mine or 'page' in theirs or 'tooling' in mine or 'tooling' in theirs:
+        return False
+    return not (mine & theirs)
 
 
 def round_contends(files, override=None):
@@ -3166,6 +3210,8 @@ def main():
                          "Required whenever --files names a tests/ path or a boot file. Repeat the flag to name more "
                          "than one: a second --test used to replace the first, so a landing could prove half of what "
                          "it was asked to prove and still report success.")
+    ap.add_argument('--page', action='store_true',
+                    help='this round edits index.html beyond its own bundle script line, so it excludes every bundle round')
     ap.add_argument('--contends', dest='contends', action='store_true', default=None,
                     help='take the landing lock even though no declared file is contended')
     ap.add_argument('--no-contends', dest='contends', action='store_false',
@@ -3558,6 +3604,7 @@ def main():
     # ls-remote reads, which are free, and a lane that cannot get it inside its budget does no prep at all.
     _held_early = False
     _contends = round_contends(args.files, args.contends)
+    _units = round_units(args.files, page=getattr(args, 'page', False))
     if _contends and not args.check_only and not args.gate_only and not args.from_gate:
         # Round 11507 (w4), from main: 11506 acquired the lock here, above the line that builds the token, and every
         # lane's landing died with UnboundLocalError before any lock, commit or push. token() is a file read, not a call.
@@ -3569,8 +3616,8 @@ def main():
                     ' committed nothing and pushed nothing. The %d s it kept back is the prep, a %d s round test and the'
                     ' merge: a lane that waits that long and then preps lands outside its wall. Retry when the lock is free.'
                     % (int(_budget), WAIT_RESERVE, ROUND_TEST))
-        acquire_lock(tok, args.branch, root=root)
-        _held_early = True
+        _early = acquire_lock(tok, args.branch, root=root, units=_units)
+        _held_early = _early is not None
         # Round 11508 (w4), from my own leaked lock: the atexit that gives the lock back was registered only at the
         # main-flow acquire below, so a call that stopped between the two - a prep that fails, any refusal in that window
         # - exited still holding it. One leaked at 04:26:38 and every lane would have waited out the stale threshold.
@@ -3876,8 +3923,9 @@ def main():
     # stop(), and goes stale in ninety seconds if the lane dies mid-landing.
     # Round 11608 (w4), from main and w6: a free round announced it was running free and then waited 43 s here.
     if not _held_early and _contends:
-        acquire_lock(tok, args.branch, root=root)
-        atexit.register(release_lock, tok)  # once: the early block registered its own release when it took the lock
+        _late = acquire_lock(tok, args.branch, root=root, units=_units)
+        if _late is not None:
+            atexit.register(release_lock, tok)  # once: the early block registered its own release when it took the lock
 
     # Round 8563, from main: the lock is ours, so the base the prep applied to is checked now, before anything is committed.
     # A prep that ran outside the lock can be a whole lock wait and a test run stale by the time it gets here, and a commit
