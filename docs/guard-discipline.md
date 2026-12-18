@@ -1736,3 +1736,23 @@ The two ways out, in order of preference:
 What the five guards do now: each asserts the shape of the refusal (a "Could not save" line, longer than the bare refusal) and
 the state that must survive beside it - the chips kept, the row named, the queue unchanged. The one place the old words still
 appear is a comment explaining what the guard used to pin.
+
+## Red must mean something: a guard that is red on a clean tree is not a guard
+
+Round 11941 (w2), from three panel guards that read `/tmp/clip.webm` and died with ENOENT before opening a browser,
+because nothing in this repository created that file. On a clean machine round12412, round11614 and round11814 were red
+with no defect behind them - and a suite where red is normal is a suite where a real regression is waved through.
+
+The rule: **a guard is red only when the thing it names is broken.** A guard that cannot run must say what it needs and
+how to make it, in one line, and exit non-zero - never a silent skip, because a skip hides the missing fixture exactly
+the way the ENOENT did.
+
+Two ways out, in order of preference:
+
+1. **Make what it needs.** If the guard does not actually use the fixture's content, it can write its own - round12412
+   saves a copy, removes it and reads the bytes back, so 64 KB it writes itself proves the same thing.
+2. **Say what is missing and how to make it.** round11614 and round11814 play a real clip, so they cannot invent bytes;
+   they name `/tmp/clip.webm`, point at `sh scripts/make-clip.sh`, and fail with that line instead of a stack trace.
+
+And the habit that found it: when a guard goes red in a fraction of the time the behaviour takes, that is not a red, it is
+a question. 0.4 s was too fast for a browser test that saves and removes a copy; the clean tree was red too.

@@ -18,7 +18,19 @@ const assert = require('node:assert/strict');
 
 const root = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp', '.css': 'text/css', '.webm': 'video/webm' };
-const CLIP = fs.readFileSync('/tmp/clip.webm');
+// Round 11941 (w2): this guard saves a copy, removes it and reads the bytes and the space back - it never plays the
+// clip, so any bytes will do. It read /tmp/clip.webm, which nothing in this repository creates, so on a clean machine it
+// died with ENOENT before opening a browser: a guard that is red on a clean tree protects nothing.
+const CLIP_FILE = (() => {
+  try { fs.accessSync('/tmp/clip.webm'); return '/tmp/clip.webm'; } catch (e) {
+    const made = Buffer.alloc(64 * 1024, 7);
+    Buffer.from('1a45dfa3', 'hex').copy(made, 0);   // a webm/EBML header, so the type is right
+    const p = '/tmp/clip-11941.webm';
+    fs.writeFileSync(p, made);
+    return p;
+  }
+})();
+const CLIP = fs.readFileSync(CLIP_FILE);
 
 function serve(req, res) {
   const url = new URL(req.url, 'http://localhost');
@@ -78,7 +90,7 @@ function shelfStores() {
     await page.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 120000 });
     await page.evaluate(() => { const d = document.getElementById('offlineShelf432'); if (d) d.open = true; });
 
-    await page.setInputFiles('#offlineFiles432', '/tmp/clip.webm');
+    await page.setInputFiles('#offlineFiles432', CLIP_FILE);
     await page.waitForFunction(() => {
       const b = document.querySelector('.offline-open432');
       return b && !b.disabled;
