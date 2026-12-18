@@ -1459,6 +1459,38 @@ first assertion (`That file did not have a playlist.` where the app should say t
 the patched tree. The second assertion pins the other reason, so a fix that made every refusal say "no YouTube links"
 would fail it. Witnesses on the patched tree: round7339, round9821 and round10072 (all green).
 
+## Round 11791 - the export family: the name the person gave, and a failed download that is not a copy
+
+Two false claims on the playlist card's three export chips, both the same shape - the chip describes something other than
+what it did.
+
+**What was false, one: the JSON export carried the name the person replaced.** `Export` builds the file the app's own
+`Import playlist` reads back, and it wrote `x.title` - the title the video was saved with - while the card, the row and
+every label show the name the person gave it (`customName480`). Round 10093 found exactly this in the text export beside
+it and fixed that half; the JSON half was left. Measured by seeding `customNames480: {aaaaaaaaaaa: "My own name"}` over a
+stored title of `Old title`, pressing `Export` and reading the downloaded file: `items[0].title` was `"Old title"`.
+
+**What was false, two: two chips that save files called a failed save a copy.** `Save as text file` and `Save as .m3u`
+answer a download that never started with `Could not copy. Try again.` - a copy that did not happen, on a chip that
+writes a file. Worse, the comment round 9828 left on the `Export` chip says those two "already answer a failed download
+with" the save sentence `Could not save the file. Try again.`. They never did. So the comment described code that did not
+exist, and round 9828's guard pinned the wrong sentence as the right one for both chips.
+
+**What is true now.** The export asks `customName480` first, exactly as the row does, so the file and the card cannot
+drift apart - the same press now writes `"My own name"`. Both chips answer a failed download with `Could not save the
+file. Try again.`, the app's own sentence for that, and the comment on `Export` describes the code instead of promising
+it. Round 9828's guard is re-pointed at the sentence the chips now print, which is what proves the change landed on the
+chips and not on the guard alone.
+
+**Why the family is the unit.** Three chips write files out of one row, and each one answers the person about what it
+wrote. A claim in one of them can be false in three ways: the wrong name, the wrong reason, and a comment that says the
+neighbours already do the right thing. All three were here.
+
+Test: `tests/round11791-the-json-export-carries-the-name-the-person-gave.browser.cjs` - red on the base at the title
+assertion (`Old title` where the file must carry `My own name`), green on the patch. And round9828, which is red against
+the patch until it is re-pointed and green after - so the guard moved with the code. Witnesses on the patched tree:
+round10093 (the text half) and round10004 (a searched playlist leaves as the whole playlist), both green.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
