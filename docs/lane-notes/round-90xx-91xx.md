@@ -3910,3 +3910,24 @@ Re-measured after the fix: the same five refusals land 64, 66, 66, 70 and 64 px 
 The guard is `tests/round@N@-a-refusal-lands-beside-the-chip-that-caused-it.browser.cjs`. It asserts the sentence each chip
 owns, that it is shown, that it is within 120 px of the chip and inside the viewport - and it would fail on the tree before
 this round at the first of those distances.
+
+## Round 11611 (w5, sorting): the queue card keeps its refusal beside the chip
+
+This round adds no fix. Round 11609 landed the shared wrapper that puts every refusal beside the control that caused it, and
+the queue card's "Sort by length" refusal was one of the 34 sites that fix covers. Landing a second fix for the same defect
+would have been padding; what is worth keeping is a guard on the queue card specifically, because 11609's own guard names the
+five buttons in the library panel and not this one.
+
+Measured on aa61dc73 (the merge that carries 11609), 390x844, English, queue card in view:
+
+| | on the tree before 11609 | on 11609 |
+| --- | --- | --- |
+| the sentence in the queue card | none - the guard found no sentence there at all | present, 66 px below the chip |
+| where the reader met it | #libError at the top of the library panel, 7,203 px above the chip's row | beside the chip they tapped |
+| the queue itself | unchanged, which is right: the tap refused | unchanged |
+
+The same guard run on the base tree failed before 11609 and passes after it, so it is measuring the fix rather than the
+harness. It proves the tap reaches the chip - `elementFromPoint` at the chip's centre is the chip - before it reads anything,
+and it asserts the queue did not change.
+
+The guard is `tests/round@N@-the-queue-card-keeps-its-refusal-beside-the-chip.browser.cjs`.
