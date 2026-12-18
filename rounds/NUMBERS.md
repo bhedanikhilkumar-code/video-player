@@ -794,3 +794,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11329 | moments-notes-lyrics | 2026-12-18 | Round 11329: a refused shift says it could not save, and the moments stay where they were |
 | 11609 | w5 | 2026-12-18 | Round 11609 (w5, refusals): a refusal lands beside the chip that caused it |
 | 11610 | w4 | 2026-12-18 | Round 11610 (w4): an abandoned lock is broken in the same call |
+| 11611 | w5 | 2026-12-18 | Round 11611 (w5, sorting): the queue card keeps its refusal beside the chip |
