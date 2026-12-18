@@ -45240,6 +45240,11 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     try {
       var lpv8820 = $("lpVideo");
       var lpLive8820 = !!(lpv8820 && !lpv8820.hidden && !lpv8820.paused && !lpv8820.ended && lpv8820.readyState >= 2);
+      // Round 10748 (w12): a video keeps playing in a background tab, so twenty minutes of listening with the screen
+      // off earned a break that paused the audio for twenty seconds and put "Rest your eyes" in a tab nobody was
+      // looking at - a rest nobody asked for and could not see. The break reminder next door already refuses to count
+      // a hidden tab; the eye break now agrees with it.
+      if (document.hidden) return;
       if (!(prefs.eyeRest > 0) || eyeBreak268 || !(playing || lpLive8820) || (window.__vpQuiet293 && window.__vpQuiet293())) return;
       eyePlayed268++;
       if (eyeDue268(eyePlayed268, prefs.eyeRest)) eyeOpen268();
