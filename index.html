@@ -4640,7 +4640,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.d4abd44fd6.js"></script>
+<script src="app-1.55d077eb7f.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -5616,18 +5616,27 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // already words the same state honestly). The note now says a reload is needed
     // and carries a Reload now chip. The chip is not a vp-undo, so the toast's Undo
     // carry logic never rides it onto an unrelated note (the round 207 lesson).
-    navigator.serviceWorker.addEventListener("controllerchange", function () {
-      if (!pendingUpdate || updateToastShown) return;
+    // Round 12528 (worker 14): the note and its chip are one thing, and there are now two ways to learn a new build is
+    // ready - a worker that installed (below) and a deploy that never touched sw.js (app-1 asks for this). Both say the
+    // same sentence and offer the same chip, so the note is raised here once and the second caller finds it already shown.
+    function tellNewer12528() {
+      if (updateToastShown) return false;
       updateToastShown = true;
-      if (!window.toast) return;
+      if (!window.toast) return false;
       window.toast(T0("A new version is ready - reload the page to use it."), 20000);
       var tEl = document.getElementById("vpToast");
-      if (!tEl) return;
+      if (!tEl) return true;
       var rb = document.createElement("button");
       rb.type = "button"; rb.className = "chip vp-offer";
       rb.textContent = T0("Reload now");
       rb.addEventListener("click", function () { location.reload(); });
       tEl.appendChild(rb);
+      return true;
+    }
+    window.__vpUpdateTell12528 = tellNewer12528;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!pendingUpdate) return;
+      tellNewer12528();
     });
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("/sw.js").then(function (reg) {
