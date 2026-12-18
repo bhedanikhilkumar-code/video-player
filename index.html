@@ -1353,6 +1353,10 @@ body{overflow-x:clip}
 .info-meta a,.info-yt{min-height:40px;display:inline-flex;align-items:center}
 .dl-chk{min-height:44px;display:flex;align-items:center;gap:8px}
 @media (hover:none) and (pointer:coarse){.q-mv{min-height:44px!important;min-width:44px!important}.q-move{gap:2px}.q-grip{min-height:44px!important;min-width:44px!important}}
+/* Round 12417 (worker 5, tap floor): the queue's own Filter box declared min-height 40px and measured 316x40 on a 390x844 touch
+   screen, 4px under the floor this stylesheet already keeps for .lib-item .chip, .q-mv and .q-grip beside it. The floor is the
+   app's own, not a preference. */
+@media (hover:none) and (pointer:coarse){#qFilter297{min-height:44px}}
 #plMsg{margin:6px 0 12px}
 .pl-save{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin:0 0 6px}
 .pl-save input{flex:1 1 180px;min-width:0;min-height:46px;padding:8px 12px;font-size:1rem;border-radius:12px;border:1px solid var(--hairline);background:var(--card);color:var(--ink)}
