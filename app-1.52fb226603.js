@@ -62393,8 +62393,19 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       var moved = lib.later.splice(lIdx, 1)[0];
       var entry = {}; for (var k in moved) if (Object.prototype.hasOwnProperty.call(moved, k)) entry[k] = moved[k];
       entry.archTs = Date.now();
+      var snapArchT = archData388.slice();
       archData388.unshift(entry);
-      var okArch7449d = saveArch388(); var okLib7438_8 = saveLib(); renderLib(); renderArch388(); paintArch388();
+      var okArch7449d = saveArch388(); var okLib7438_8 = saveLib();
+      /* Round 12500 (w3): the same hole the batch "Archive picked" had in round 12488 - both verdicts were read and
+         neither was reverted, so with the shelf refusing the write the video left Watch later in the store and never
+         arrived on the shelf: lost between the two stores. A refusal puts the row back where the store still has it. */
+      if (okArch7449d === false || okLib7438_8 === false) {
+        archData388 = snapArchT; lib.later = snapLat;
+        saveArch388(); saveLib(); renderLib(); renderArch388(); paintArch388();
+        window.toastFail9064(T("Could not archive it - the browser is blocking this device's storage. It is still in Watch later."));
+        return;
+      }
+      renderLib(); renderArch388(); paintArch388();
       if (okLib7438_8 !== false && okArch7449d !== false) toastUndo(T("Archived."), function () { var di = archIdx388(moved.id); if (di >= 0) { archData388.splice(di, 1); saveArch388(); } lib.later = snapLat; saveLib(); renderLib(); renderArch388(); paintArch388(); }, T("Watch later row brought back"));
     } };
   }
@@ -62437,6 +62448,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     "Delete picked": ["चुने हुए हमेशा के लिए हटाएं", "પસંદ કરેલા કાયમ કાઢો"],
     "Some stayed archived - Watch later is full (50 videos).": ["कुछ संग्रहीत रहे - बाद में देखें भरी है (50 वीडियो).", "કંઈક સંગ્રહિત રહ્યા - પછી જુઓ ભરાઈ છે (50 વીડિયો)."],
     "Back in Watch later (": ["बाद में देखें में वापस (", "પછી જુઓ માં પાછું ("],
+    "Could not archive it - the browser is blocking this device's storage. It is still in Watch later.": ["\u0907\u0938\u0947 \u0938\u0902\u0917\u094d\u0930\u0939 \u092e\u0947\u0902 \u0928\u0939\u0940\u0902 \u0930\u0916\u093e \u091c\u093e \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u0915\u0940 \u0938\u094d\u091f\u094b\u0930\u0947\u091c \u0915\u094b \u092c\u0902\u0926 \u0915\u0930 \u0930\u0939\u093e \u0939\u0948. \u092f\u0939 \u0905\u092c \u092d\u0940 \u092c\u093e\u0926 \u092e\u0947\u0902 \u0926\u0947\u0916\u0947\u0902 \u092e\u0947\u0902 \u0939\u0948.", "\u0a86\u0aa8\u0ac7 \u0a86\u0ab0\u0acd\u0a95\u0abe\u0a87\u0ab5\u0aae\u0abe\u0a82 \u0aae\u0ac2\u0a95\u0ac0 \u0a36\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0 \u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8\u0aa8\u0ac0 \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0ac7\u0a9c \u0aac\u0acd\u0ab2\u0acb\u0a95 \u0a95\u0ab0\u0ac0 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7. \u0aa4\u0ac7 \u0ab9\u0a9c\u0ac0 \u0aaa\u0aa3 \u0aaa\u0a9b\u0ac0 \u0a9c\u0ac1\u0a93\u0aae\u0abe\u0a82 \u0a9b\u0ac7."],
     "Could not put them back - the browser is blocking this device's storage. They are still on the shelf.": ["\u0909\u0928\u094d\u0939\u0947\u0902 \u0935\u093e\u092a\u0938 \u0928\u0939\u0940\u0902 \u0930\u0916\u093e \u091c\u093e \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u0915\u0940 \u0938\u094d\u091f\u094b\u0930\u0947\u091c \u0915\u094b \u092c\u0902\u0926 \u0915\u0930 \u0930\u0939\u093e \u0939\u0948. \u0935\u0947 \u0905\u092c \u092d\u0940 \u0938\u0902\u0917\u094d\u0930\u0939 \u092e\u0947\u0902 \u0939\u0948\u0902.", "\u0aa4\u0ac7\u0aae\u0aa8\u0ac7 \u0aaa\u0abe\u0a9b\u0abe \u0aae\u0ac2\u0a95\u0ac0 \u0a36\u0a95\u0abe\u0aaf\u0abe \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0 \u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8\u0aa8\u0ac0 \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0ac7\u0a9c \u0aac\u0acd\u0ab2\u0acb\u0a95 \u0a95\u0ab0\u0ac0 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7. \u0aa4\u0ac7 \u0ab9\u0a9c\u0ac0 \u0aaa\u0aa3 \u0ab8\u0a82\u0a97\u0acd\u0ab0\u0ab9\u0aae\u0abe\u0a82 \u0a9b\u0ac7."],
     "Deleted from the archive (": ["संग्रह से हटाए गए (", "સંગ્રહમાંથી કાઢી નાખ્યા ("]
   });
