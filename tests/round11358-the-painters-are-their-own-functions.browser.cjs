@@ -1,7 +1,7 @@
 // Round 11358 (w15): the watch later and history painters are their own functions now, and the library paints exactly what
 // it painted before.
 //
-// This is a refactor round with no clock in its proof. The two painters are lifted out of the library repaint unchanged so
+// This is 11358's refactor guard, with its numbers moved on by 11359. The two painters are lifted out of the library repaint unchanged so
 // the next round can paint one list without repainting the others; what has to stay true is that the same keystroke still
 // paints the same four lists with the same number of insertions and the same rows. The numbers below were read from the
 // bundle before this round at 10,000 favourites, on the first keystroke of a search: they are the same on both sides of
@@ -10,7 +10,10 @@ const assert = require('node:assert');
 const harness = require('./round538-harness.cjs');
 
 const mkRows = (n, pre) => Array.from({ length: n }, (_, i) => ({ id: (pre + i.toString(36) + 'abcdefghijklmnop').slice(0, 11), title: 'Video ' + i + ' about a fairly ordinary subject', ts: Date.now() - i * 60000, t: 0, dur: 600 }));
-const WANT = { histList: 406, laterList: 102, queueList: 102, favList: 308 };
+// Round 11359 (w15): these numbers are what 11358 left on the old code. 11359 stopped the search's fold flips
+// repainting the whole library, so the same keystroke now paints only the two folded lists - the numbers below are the ones
+// that keystroke produces from 11359 on, and this guard is what says so.
+const WANT = { histList: 0, laterList: 51, queueList: 0, favList: 154 };
 const WANT_ROWS = { hist: 200, later: 50, queue: 50, fav: 150 };
 
 harness(async ({ p, boot }) => {

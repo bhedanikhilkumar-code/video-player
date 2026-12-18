@@ -3478,6 +3478,9 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
   /* Round 11358 (w15): the watch later and history painters, lifted out of the library repaint so a later round can
      paint one list without repainting the others. The two blocks are moved and not changed - same calls, same order,
      same arguments - so the lists come out exactly as they did. */
+  /* Round 11359 (w15): the mark-up chip's builder is declared inside the library repaint, and the search pass paints the
+     Watch later list now, so the repaint leaves its builder here for the pass to use. */
+  var markUpLater11359 = null;
   function paintLater11358(markUpTo) {
     var latAll324 = laterView();
     var latSearchOn324 = !!(libSearch && libSearch.value && libSearch.value.trim());
@@ -4218,6 +4221,7 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     // it rides the backup). Hindi/Gujarati reuse the favourites fold's strings; feature
     // finder and What's new included.
     paintLater11358(markUpToAction473);
+    markUpLater11359 = markUpToAction473;
     if (!window.__vpWnewLaterFold324) { window.__vpWnewLaterFold324 = 1; window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Watch later fold", "#laterFoldBtn324"); }, 0); }); }
     if (typeof laterWakeRender === "function") laterWakeRender();
     // Round 206 new 4: Favourites fold - a long favourites list made the library card heavy
@@ -16098,7 +16102,10 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     if (!qNow && libQServed8970) { libQServed8970 = ""; renderLib(); return; }
     libQServed8970 = qNow;
     var wantFull = !!qNow && !favFoldOpen && lib.favs.length > 30;
-    if (wantFull !== favSearchOpen219) { favSearchOpen219 = wantFull; renderLib(); return; }
+    /* Round 11359 (w15): opening or closing the search flips the favourites fold, and that repainted the whole library -
+       history, queue, watch later, every card - to change one list. Only the favourites list answers to that fold, so only
+       it is painted here; the pass that follows hides the rows in the other lists that do not match, as before. */
+    if (wantFull !== favSearchOpen219) { favSearchOpen219 = wantFull; paintFavs10014(); applyLibSearch(); return; }
     // Round 399 fix 1: the Watch later fold (round 324) caps the rendered list at 30 rows,
     // but only the favourites fold got the round-219 search treatment - with a 31+ row Watch
     // later, typing in the library search filtered just the 30 rendered rows, so matches in
@@ -16108,7 +16115,8 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     // already hides while the box has text (the fav-fold-row class hides on q). renderLib
     // calls back into applyLibSearch; the flag then matches, so there is no loop.
     var wantFullLater399 = !!qNow && !prefs.laterFold324 && lib.later.length > 30;
-    if (wantFullLater399 !== laterSearchOpen399) { laterSearchOpen399 = wantFullLater399; renderLib(); return; }
+    /* Round 11359 (w15): the same for the Watch later fold, which flips on the same keystroke. */
+    if (wantFullLater399 !== laterSearchOpen399) { laterSearchOpen399 = wantFullLater399; paintLater11358(markUpLater11359); applyLibSearch(); return; }
     qPickSearchPaint();
     var q = libSearch.value.trim().toLowerCase(), shown = 0, total = 0, parts = [];
     // Round 9872 (w15): the headline counted rows, and Continue watching is a second view of videos that are also
