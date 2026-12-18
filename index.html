@@ -4852,8 +4852,23 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       }
       btn.textContent = T("Play a file first"); setTimeout(label, 2000); return;
     }
+    if (linkOn12484) {
+      var box12484 = document.querySelector("#frameBox iframe") ? document.getElementById("frameBox") : null;
+      if (box12484 && box12484.requestFullscreen) {
+        try { var fsL12484 = box12484.requestFullscreen(); if (fsL12484 && fsL12484.catch) fsL12484.catch(function () {}); return; } catch (e) {}
+      }
+    }
     window.vpEnterFs(vid);
   });
+  // Round 12484 (lane 13): the chip chose its surface by whether a local file was loaded, not by which file is playing.
+  // Measured: a local video loaded and paused, then a link takes the player over (the card names the link, the local
+  // file is paused) - pressing the chip put #lpFullWrap full screen while the app played the link, and the chip then
+  // read "Exit full screen" over the wrong surface. 9882 already decided this chip is the full-screen control rather
+  // than the local file's own, so it follows what is playing: the link in front means the frame, anything else the
+  // local player.
+  var linkOn12484 = false;
+  document.addEventListener("vp-youtube-selected", function () { linkOn12484 = true; });
+  document.addEventListener("vp-local-playing", function () { linkOn12484 = false; });
   document.addEventListener("fullscreenchange", label);
   (window.__relang = window.__relang || []).push(label);
   label();
