@@ -920,3 +920,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11368 | w15 | 2026-12-18 | Round 11368 (w15): the library looks its rows up in a map instead of scanning for them |
 | 12440 | moments-notes-lyrics | 2026-12-18 | Round 12440: a refused photo-note or voice-note delete keeps the note |
 | 12442 | playlists | 2026-12-18 | Round 12442 (playlists lane): an empty playlist is said one way on the card |
+| 12441 | w19 | 2026-12-18 | Round 12441 (w19): record - the ratchet's last two sites are counted and neither is a defect |
