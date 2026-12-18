@@ -11188,6 +11188,14 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
       e.__vpPre3310 = { t: v3310.currentTime, vol: v3310.volume, muted: v3310.muted };
     }, true);
   })();
+  // Round 11802: the file player's undo jump was a bare number kept on the video element, written only when a seek key was
+  // pressed and never cleared when another file was opened - so U in the next file jumped to a moment of the one before it,
+  // a place the person was never at in the video on screen. The number carries the file it belongs to now, read the same way
+  // the rest of the file player reads it (the name it was opened under, falling back to the source it is playing from).
+  function vpFile11802(v) {
+    if (!v) return "";
+    return (v.dataset && v.dataset.fileName276) || v.currentSrc || v.getAttribute("src") || "";
+  }
   document.addEventListener("keydown", function (e) {
     // Round 319 fix 1: with a local file open, the playback keys were dead when no
     // YouTube video was loaded, and when one was, they aimed at the paused YouTube
@@ -11232,7 +11240,7 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
       };
       if (e.__vpPre3310 && e.target === lpv319) { lpv319.currentTime = e.__vpPre3310.t; lpv319.volume = e.__vpPre3310.vol; lpv319.muted = e.__vpPre3310.muted; }
       // Round 49: remember where a keyboard jump started so U can swap back to it.
-      if (typeof k === "string" && (/^[0-9jlJL\[\]]$/.test(k) || k === "PageUp" || k === "PageDown" || k === "Home" || k === "End" || k === "ArrowLeft" || k === "ArrowRight")) lpv319._vpUndo49 = lpv319.currentTime;
+      if (typeof k === "string" && (/^[0-9jlJL\[\]]$/.test(k) || k === "PageUp" || k === "PageDown" || k === "Home" || k === "End" || k === "ArrowLeft" || k === "ArrowRight")) { lpv319._vpUndo49 = lpv319.currentTime; lpv319._vpUndo49f = vpFile11802(lpv319); }
       if (k === " " || k === "k" || k === "K") { if (lpv319.paused || lpv319._vpSoftPaused346) { var lpP319 = lpv319.play(); if (lpP319 && lpP319.catch) lpP319.catch(function () {}); } else lpv319.pause(); }
       else if (k === "ArrowLeft") { window.__vpSeekLocalTo8842(lpv319.currentTime - (e.shiftKey ? 1 : (typeof dtStep === "function" ? dtStep() : 5))); }
       else if (k === "ArrowRight") { window.__vpSeekLocalTo8842(lpv319.currentTime + (e.shiftKey ? 1 : (typeof dtStep === "function" ? dtStep() : 5))); }
@@ -11365,7 +11373,7 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
       else if (k === "@") { var lpSk65 = $("lpSinkBtn"); if (lpSk65 && !lpSk65.hidden && !lpSk65.disabled) lpSk65.click(); else lpH = false; }
       // Round 63: the hash key copies the picked file list through its own button.
       else if (k === "#") { var lpCp63 = $("lpCopyBtn"); if (lpCp63 && !lpCp63.hidden && !lpCp63.disabled && lpCp63.offsetParent) lpCp63.click(); else lpH = false; }
-      else if (k === "u" || k === "U") { if (typeof lpv319._vpUndo49 === "number") { var lpBack49 = lpv319.currentTime; lpv319.currentTime = Math.max(0, lpLen8849 ? Math.min(lpLen8849, lpv319._vpUndo49) : lpv319._vpUndo49); lpv319._vpUndo49 = lpBack49; } else lpH = false; }
+      else if (k === "u" || k === "U") { if (typeof lpv319._vpUndo49 === "number" && lpv319._vpUndo49f === vpFile11802(lpv319)) { var lpBack49 = lpv319.currentTime; lpv319.currentTime = Math.max(0, lpLen8849 ? Math.min(lpLen8849, lpv319._vpUndo49) : lpv319._vpUndo49); lpv319._vpUndo49 = lpBack49; lpv319._vpUndo49f = vpFile11802(lpv319); } else lpH = false; }
       else if (k === "<" || k === ">") { var lpSteps384 = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3], lpI384 = 0, lpD384 = Infinity; lpSteps384.forEach(function (s, n) { var dx = Math.abs(s - lpv319.playbackRate); if (dx < lpD384) { lpD384 = dx; lpI384 = n; } }); lpI384 = Math.max(0, Math.min(lpSteps384.length - 1, lpI384 + (k === ">" ? 1 : -1))); var lpChips384 = document.querySelectorAll("#lpSpeeds .chip"); if (lpChips384[lpI384]) lpChips384[lpI384].click(); else lpv319.playbackRate = lpSteps384[lpI384]; }
       // Round 384 new 1: the file player answers the same loop and frame keys as the
       // YouTube side - A / B / X set and clear its practice loop, and , and . step one
