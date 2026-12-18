@@ -26827,7 +26827,14 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       if (lib.queue.length + add.length >= 50) { full7404++; return; }
       add.push({ id: h.id, title: h.title || "" });
     });
-    if (!add.length) { window.toastFail9064(T("No continue watching videos to add - they are all queued (or the queue is full).")); return; }
+    // Round 12534 (w11): on a fresh install the card is empty, and this chip answered "they are all queued (or the queue is
+    // full)" - two reasons that are both false when there is nothing to continue at all, in the one state a person sees
+    // first. The card's own empty sentence says it instead, and the queued/full sentence stays for the case it describes.
+    if (!add.length) {
+      var anyEligible12534 = contVisible().some(function (h) { return continueEligible266(h); });
+      window.toastFail9064(T(anyEligible12534 ? "No continue watching videos to add - they are all queued (or the queue is full)." : "Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here."));
+      return;
+    }
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7442_2 = saveLib(); renderLib();
     if (okLib7442_2 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full7404 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7404) : ""), function () {
