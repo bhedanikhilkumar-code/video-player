@@ -1087,6 +1087,7 @@
    "Note saved": ["नोट सेव हुआ", "નોંધ સેવ થઈ"],
    "Saving...": ["सेव हो रहा है...", "સેવ થઈ રહ્યું છે..."],
    "Note cleared": ["नोट मिटाया गया", "નોંધ ભૂંસાઈ"],
+   "This note changed in another tab. Try again.": ["यह नोट दूसरे टैब में बदल गया. फिर कोशिश करें.", "આ નોંધ બીજા ટૅબમાં બદલાઈ છે. ફરી પ્રયાસ કરો."],
    "Note copied": ["नोट कॉपी हुआ", "નોંધ કૉપી થઈ"],
    "Load a video first, then write a note.": ["पहले वीडियो चलाएं, फिर नोट लिखें.", "પહેલા વીડિયો ચલાવો, પછી નોંધ લખો."],
    // Round 10470 (w2): a file opened from this device is a loaded video. The notes card said "Load a video first, then
@@ -27628,7 +27629,16 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         return;
       }
       renderNotes();
-      toastUndo(T("Note cleared"), function () { if (curId === id) { b.value = old; noteShown = id; noteFlush(); renderNotes(); } else { notes[id] = old; notesSave(); } });
+      toastUndo(T("Note cleared"), function () {
+        /* Round 11355: the undo put the cleared note back over whatever the store held - measured: Clear note, another tab writes
+           new words for the same video, Undo, and the other tab's note is gone with nothing said. It restores only when the store
+           still holds no note for that video, and says the app's sentence when it does. */
+        var liveN = null;
+        try { liveN = JSON.parse(localStorage.getItem(NOTES_KEY) || "null"); } catch (eN) {}
+        var heldN = liveN && typeof liveN[id] === "string" ? liveN[id].trim() : "";
+        if (heldN) { toast(T("This note changed in another tab. Try again.")); return; }
+        if (curId === id) { b.value = old; noteShown = id; noteFlush(); renderNotes(); } else { notes[id] = old; notesSave(); }
+      });
     });
   })();
   (window.__relang = window.__relang || []).push(renderNotes);

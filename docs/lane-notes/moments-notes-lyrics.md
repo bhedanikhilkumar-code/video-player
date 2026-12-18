@@ -1795,3 +1795,19 @@ that the list showed the moment where it still was after a refusal. Mutating the
 list still PASSED, because something else on the refusal path repaints the list - so that assertion could not fail. An assertion
 that cannot fail is worse than none: it makes the guard look stronger than it is. The guard's teeth here are the sentence and
 the store, and both go red when the refusal is ignored.
+
+## Round 11355 - the Clear note undo does not put the old note back over another tab's
+
+10419's question, asked of the notes card's Clear note chip: what does its Undo do when another tab writes between the clear and
+the Undo?
+
+Measured with a video holding "old words": Clear note empties the box and the store and offers Undo. Another tab then writes
+"new words from the other tab", this tab shows them, and pressing Undo puts "old words" back over them - the other tab's note is
+gone from the store and nothing is said.
+
+The fix is 10419's, in this card: the undo reads the store when it runs and restores only when the video holds no note. When it
+holds one, the undo leaves it and says the app's sentence for the situation - "This note changed in another tab. Try again.",
+the practice-loop editor's shape with this card's own word for a note.
+
+Red first: on the bundle without this round the guard fails at "the other tab's note survives the Undo", reading a store holding
+"old words". With the read it passes and the toast says why.
