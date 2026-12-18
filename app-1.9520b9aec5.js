@@ -932,6 +932,7 @@ function sayQueueLine12435(txt) {
    "The file could not be made on the server. Try another format.": ["सर्वर पर फ़ाइल नहीं बन सकी. दूसरा फ़ॉर्मेट आज़माएं.", "સર્વર પર ફાઇલ બની ન શકી. બીજું ફોર્મેટ અજમાવો."],
    "That format is not available. Pick another one.": ["वह फ़ॉर्मेट उपलब्ध नहीं है. दूसरा चुनें.", "તે ફોર્મેટ ઉપલબ્ધ નથી. બીજું પસંદ કરો."],
    "That request is not supported.": ["वह अनुरोध समर्थित नहीं है.", "તે વિનંતી સપોર્ટેડ નથી."],
+   "A trimmed MP3 is made at 128k, whatever is picked here.": ["काटा गया MP3 यहाँ कुछ भी चुनने पर 128k पर बनता है.", "કાપેલું MP3 અહીં ગમે તે પસંદ કરો તો પણ 128k પર બને છે."],
    "The free server restarted and no longer has this task. Start the download again.": ["फ्री सर्वर फिर शुरू हुआ और अब यह काम उसके पास नहीं है. डाउनलोड फिर से शुरू करें.", "ફ્રી સર્વર ફરી શરૂ થયો અને હવે આ કામ તેની પાસે નથી. ડાઉનલોડ ફરીથી શરૂ કરો."],
    "The free server answered with something that was not a task. Try again in a minute.": ["फ्री सर्वर ने कुछ ऐसा जवाब दिया जो काम नहीं था. एक मिनट में फिर कोशिश करें.", "ફ્રી સર્વરે એવો જવાબ આપ્યો જે કામ ન હતું. એક મિનિટમાં ફરી પ્રયાસ કરો."],
    "Still waking the free server - trying again automatically...": ["फ्री सर्वर अभी भी जाग रहा है - अपने आप फिर कोशिश हो रही है...", "ફ્રી સર્વર હજી જાગી રહ્યો છે - આપોઆપ ફરી પ્રયાસ થાય છે..."],
