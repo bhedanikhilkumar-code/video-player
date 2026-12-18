@@ -846,7 +846,7 @@ def gap_rows(subjects, ledger):
     return out
 
 
-def declared_row_deletions(patches):
+def declared_row_deletions(patches, root=None):
     """The ledger rows a round declares it is removing: DELETED_ROWS = "204 205" (or DELETE_ROW_n) in the patch module.
 
     Round 12415 (w4), from main and w2: merge_ledger_with_tip treats the tip's rows as the floor, which is right for a stale
@@ -858,8 +858,12 @@ def declared_row_deletions(patches):
     import ast
     out = set()
     for path in patches or []:
+        # The landing can run with a working directory that is not the repo (--repo-dir), and a lane names its module the way it
+        # names every other path, relative to the repo. Opening the path as given then finds nothing, and a declaration that is
+        # there reads as no declaration at all - the merge restores the row the round was asked to remove.
+        full = path if os.path.isabs(path) or not root else os.path.join(root, path)
         try:
-            tree = ast.parse(open(path, encoding='utf-8').read())
+            tree = ast.parse(open(full, encoding='utf-8').read())
         except Exception:
             continue
         for node in tree.body:
@@ -3524,7 +3528,7 @@ def main():
     _number = round_number_of_landing(_title, _message_text)
     # Round 12415 (w4): read once, from the modules the lane passed. The prep's plan replaces args.patch later (it names the
     # module the prep wrote), so reading it at the merge would lose a declaration the lane made on the command line.
-    _declared_deletions = declared_row_deletions(args.patch)
+    _declared_deletions = declared_row_deletions(args.patch, root)
     recorded_numbers = []
     if _number:
         _lane = args.lane or (re.search(r'\((w\d+)\)', _title).group(1) if re.search(r'\((w\d+)\)', _title) else args.branch)
@@ -3542,7 +3546,8 @@ def main():
         """
         if not _number:
             return files
-        wrote = merge_ledger_with_tip(root, _number, _lane, _title, _declared_deletions)
+        wrote = merge_ledger_with_tip(root, _number, _lane, _title,
+                                      _declared_deletions | declared_row_deletions(args.patch, root))
         # Round 12201 (w4), from w2's 11934 (merge 01acee8c): the append below used to be unconditional, so a landing whose row
         # was never written still carried the ledger in its file list. Committing a clean file changes nothing, so the merge had
         # no row, the worktree was clean afterwards, and the only trace was the audit's warning AFTER the merge - the hole w2
@@ -4218,7 +4223,8 @@ def main():
                            title_text=open(args.title_file, encoding='utf8').read())
     # Round 11215: the row this landing wrote has to travel with the landing, in both paths.
     args.files = carry_ledger_row(root, args.base, args.files)
-    if _number and merge_ledger_with_tip(root, _number, _lane, _title, _declared_deletions) and LEDGER not in args.files:
+    if _number and merge_ledger_with_tip(root, _number, _lane, _title,
+                                         _declared_deletions | declared_row_deletions(args.patch, root)) and LEDGER not in args.files:
         args.files = list(args.files) + [LEDGER]
     # Round 11344 (w4), from main and w5: a beat that could not re-point the lock means another lane may break it as
     # stale while this landing runs, so two commits can land where one was meant. That is the one outcome worth losing a
