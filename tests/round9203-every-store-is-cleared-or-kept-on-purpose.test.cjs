@@ -45,6 +45,7 @@ const KEPT = new Map([
   ['vp-goal-cheer.v1', 'which goal was already celebrated'],
   ['vp-lastrestore.v1', 'the record of the last restore'],
   ['vp-library.v1', 'the library lists and history'],
+  ['vp-playlists.v1', 'the playlists the person made'],
   ['vp-lploops.v1', 'the practice loops the person set on their own files'],
   ['vp-media-shelf346.v1', 'the media files added to the shelf'],
   ['vp-notes.v1', 'the notes the person wrote'],

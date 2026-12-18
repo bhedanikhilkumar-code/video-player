@@ -38438,6 +38438,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
     "Nothing changed since the last restore point.": ["पिछले रिस्टोर पॉइंट के बाद कुछ नहीं बदला.", "છેલ્લા રિસ્ટોર પોઇન્ટ પછી કંઈ બદલાયું નથી."],
     "No restore points yet.": ["अभी कोई रिस्टोर पॉइंट नहीं.", "હજુ કોઈ રિસ્ટોર પોઇન્ટ નથી."],
     "Restore the lists from this point? Your current lists are saved as a restore point first.": ["इस पॉइंट की लिस्ट वापस लाएँ? आपकी मौजूदा लिस्ट पहले रिस्टोर पॉइंट में सेव हो जाएँगी.", "આ પોઇન્ટની યાદી પાછી લાવો? તમારી હાલની યાદી પહેલાં રિસ્ટોર પોઇન્ટમાં સેવ થશે."],
+    "Could not restore your lists - nothing was changed.": ["आपकी लिस्ट वापस नहीं आ सकीं - कुछ भी नहीं बदला.", "તમારી યાદી પાછી આવી શકી નહીં - કંઈ પણ બદલાયું નથી."],
     "Lists restored.": ["लिस्ट वापस आ गईं.", "યાદી પાછી આવી ગઈ."],
     "Could not save your current lists first, so nothing was restored.": ["मौजूदा लिस्ट पहले सेव नहीं हो सकी, इसलिए कुछ भी वापस नहीं लाया गया.", "તમારી હાલની યાદી પહેલાં સેવ થઈ શકી નહીં, તેથી કંઈ પણ પાછું લાવ્યું નથી."],
     "Restore point deleted.": ["रिस्टोर पॉइंट हटाया.", "રિસ્ટોર પોઇન્ટ કાઢ્યો."],
@@ -38608,8 +38609,28 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
     // replacing a list whose safety copy does not exist.
     var okBefore12460 = add('before', false);
     if (okBefore12460 === -2) { $('rpMsg').textContent = T('Could not save your current lists first, so nothing was restored.'); return; }
+    // Round 12499 (worker 19): two stores, two verdicts. A restore that writes the library and then cannot write the
+    // playlists used to leave exactly that half in place and report "Lists restored." - measured. Both stores are kept
+    // as raw text first, both writes are checked, and a refusal puts both back.
+    var prevLib12499 = null, prevPl12499 = null;
+    try { prevLib12499 = localStorage.getItem('vp-library.v1'); } catch (ePrevLib) { prevLib12499 = null; }
+    try { prevPl12499 = localStorage.getItem('vp-playlists.v1'); } catch (ePrevPl) { prevPl12499 = null; }
+    // The revert goes back through the app's own savers, never through localStorage directly - a store the app writes
+    // stays a store the app writes, which is what round 9203's guard asks for.
+    function putBack12499(rawLib, rawPl) {
+      try { if (rawLib) { var dPEND = JSON.parse(rawLib); lib.queue = dPEND.queue || []; lib.favs = dPEND.favs || []; lib.later = dPEND.later || []; } } catch (ePb1) {}
+      try { if (rawPl) { var pPEND = JSON.parse(rawPl); playlists.splice(0, playlists.length); (pPEND || []).forEach(function (x) { playlists.push(x); }); } } catch (ePb2) {}
+      try { saveLib(); } catch (ePb3) {}
+      try { savePlaylists(); } catch (ePb4) {}
+    }
     lib.queue=q;lib.favs=f;lib.later=l;playlists.splice(0,playlists.length);pl.forEach(function(x){playlists.push(x);});if(window.__vpPlResumePrune9451)window.__vpPlResumePrune9451();qPos=-1;qAfter=-1;
-    saveLib();savePlaylists();renderLib();renderPlaylists();$('rpMsg').textContent=T('Lists restored.');paint();}
+    var okLib12499 = saveLib(); var okPl12499 = savePlaylists();
+    if (okLib12499 === false || okPl12499 === false) {
+      putBack12499(prevLib12499, prevPl12499);
+      renderLib(); renderPlaylists();
+      $('rpMsg').textContent = T('Could not restore your lists - nothing was changed.'); paint(); return;
+    }
+    renderLib();renderPlaylists();$('rpMsg').textContent=T('Lists restored.');paint();}
   function paint(){card.querySelector('summary').textContent=T('Restore points');var rpImp483=$('rpImport483');if(rpImp483){rpImp483.textContent=T('Import a point');rpImp483.setAttribute('aria-label',T('Import a restore point'));rpImp483.title=T('Import a restore point');}var rpAll484=$('rpExportAll484');if(rpAll484){rpAll484.textContent=T('Save all points as file');rpAll484.setAttribute('aria-label',T('Export all restore points'));rpAll484.title=T('Export all restore points');}card.querySelector('.r239-desc').textContent=T('Snapshots of your queue, favourites, Watch later and playlists. Restore one if a list goes wrong.');$('rpSave').textContent=T('Save a restore point now');
     var box=$('rpRows');box.textContent='';var a=load();
     if(!a.length){var e=document.createElement('p');e.className='hint';e.textContent=T('No restore points yet.');box.appendChild(e);return;}
