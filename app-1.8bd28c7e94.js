@@ -15246,13 +15246,16 @@ Object.assign(TR_MSG, {
     "Turn off the list filters": ["सूची फ़िल्टर बंद करें", "યાદી ફિલ્ટર બંધ કરો"],
     "Turn off the filters": ["फ़िल्टर बंद करें", "ફિલ્ટર બંધ કરો"],
     "Clear the queue filter": ["कतार फ़िल्टर साफ़ करें", "કતાર ફિલ્ટર સાફ કરો"],
-    "Clear the queue's Filter box so every match can show": ["कतार का फ़िल्टर बॉक्स साफ़ करें ताकि हर मैच दिख सके", "કતારનું ફિલ્ટર બોક્સ સાફ કરો જેથી દરેક મેલ દેખાય"],
+    // Round 11361 (w2): the four filter-off labels on the library search card named a match two ways in each language -
+// Hindi said मैच in all four, Gujarati said મેલ in two and મેચ in one - while the card's own action chips say मिलान
+// and મેળ, and the majority of the packs does too. One card, one word for a match, in both languages.
+    "Clear the queue's Filter box so every match can show": ["कतार का फ़िल्टर बॉक्स साफ़ करें ताकि हर मिलान दिख सके", "કતારનું ફિલ્ટર બોક્સ સાફ કરો જેથી દરેક મેળ દેખાય"],
     "Nothing matches these rules.": ["इन नियमों से कुछ नहीं मिला.", "આ નિયમો સાથે કંઈ મળ્યું નથી."],
      "A filter needs a word after the colon - try channel:name.": ["फ़िल्टर में कोलन के बाद शब्द लिखें - जैसे channel:name.", "ફિલ્ટરમાં કોલન પછી શબ્દ લખો - જેમ કે channel:name."],
     "No playlist matches this search.": ["इस खोज से कोई प्लेलिस्ट नहीं मिली.", "આ શોધ સાથે કોઈ પ્લેલિસ્ટ મળી નથી."],
-    "Turn off every filter so every match can show": ["हर फ़िल्टर बंद करें ताकि हर मैच दिख सके", "બધા ફિલ્ટર બંધ કરો જેથી દરેક મેલ દેખાય"],
-    "Turn off Hide shorts, Only unwatched and Only rated so every match can show": ["हाइड शॉर्ट्स, सिर्फ अनदेखे और सिर्फ रेटेड बंद करें ताकि हर मैच दिख सके", "હાઇડ શોર્ટ્સ, ફક્ત ન જોયેલા અને ફક્ત રેટ કરેલા બંધ કરો જેથી દરેક મેળ દેખાય"],
-    "Turn off the length filters so every match can show": ["लंबाई के फ़िल्टर बंद करें ताकि हर मैच दिख सके", "લંબાઈના ફિલ્ટર બંધ કરો જેથી દરેક મેચ દેખાય"],
+    "Turn off every filter so every match can show": ["हर फ़िल्टर बंद करें ताकि हर मिलान दिख सके", "બધા ફિલ્ટર બંધ કરો જેથી દરેક મેળ દેખાય"],
+    "Turn off Hide shorts, Only unwatched and Only rated so every match can show": ["हाइड शॉर्ट्स, सिर्फ अनदेखे और सिर्फ रेटेड बंद करें ताकि हर मिलान दिख सके", "હાઇડ શોર્ટ્સ, ફક્ત ન જોયેલા અને ફક્ત રેટ કરેલા બંધ કરો જેથી દરેક મેળ દેખાય"],
+    "Turn off the length filters so every match can show": ["लंबाई के फ़िल्टर बंद करें ताकि हर मिलान दिख सके", "લંબાઈના ફિલ્ટર બંધ કરો જેથી દરેક મેળ દેખાય"],
     "Clear the scope and search every list": ["सीमा हटाकर हर सूची में खोजें", "\u0ab8\u0ac0\u0aae\u0abe\u0020\u0ab9\u0a9f\u0abe\u0ab5\u0ac0\u0aa8\u0ac7\u0020\u0aac\u0aa7\u0ac0\u0020\u0aaf\u0abe\u0aa6\u0ac0\u0aae\u0abe\u0a82\u0020\u0ab6\u0acb\u0aa7\u0acb"],
     "Include notes: on": ["नोट्स में भी खोजें: चालू", "નોંધોમાં પણ શોધો: ચાલુ"],
     "Include notes: off": ["नोट्स में भी खोजें: बंद", "નોંધોમાં પણ શોધો: બંધ"],
