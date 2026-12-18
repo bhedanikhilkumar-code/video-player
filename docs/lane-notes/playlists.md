@@ -1613,6 +1613,26 @@ Test: `tests/round12430-the-two-add-chips-say-which-way-they-go.browser.cjs` - r
 queue to this playlist`; the menu offers `Add queue`), green on the patch. It presses both chips and reads both stores,
 so it proves the two directions rather than the two words.
 
+## Round 12442 - an empty playlist is said one way on the card
+
+**What was false.** The card answers an empty playlist at eight chips, and it answered in two different sentences. Five
+chips say its own sentence, `No videos in this playlist yet.` - the sentence round 9823 named as the card's answer for an
+empty playlist. The three chips added later said `This playlist has no videos yet.` instead: `✔ All watched`,
+`↺ Mark unwatched` and `To Watch later`. One state, two sentences, and two different Hindi and Gujarati rows for it
+(`इस प्लेलिस्ट में अभी कोई वीडियो नहीं है.` against `इस प्लेलिस्ट में अभी वीडियो नहीं.`). A person pressing two chips on the
+same card reads two different answers to the same condition.
+
+**What is true now.** All eight chips say the card's own sentence, and the second sentence is gone from the tree with its
+translation row, which nothing else used. Measured by scanning every `if (!pl.items.length) { plSay(T("..."))` site in the
+page: eight sites, one sentence.
+
+**Why the sentence and not the chips.** The chips were right to refuse; only their words disagreed. The card's own
+sentence was already the majority and the one round 9823 recorded as the standard, so the later three move to it.
+
+Test: `tests/round12442-an-empty-playlist-is-said-one-way.cjs` - red on the base with `all 8 chips say the card's own
+sentence, not ["No videos in this playlist yet.","This playlist has no videos yet."]`, green after the three chips move,
+and red again when any one site is put back on the other sentence.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
