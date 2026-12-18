@@ -1811,3 +1811,18 @@ the practice-loop editor's shape with this card's own word for a note.
 
 Red first: on the bundle without this round the guard fails at "the other tab's note survives the Undo", reading a store holding
 "old words". With the read it passes and the toast says why.
+
+## Round 11812 (tooling) - a saved video with a duration a test controls
+
+Not a user-facing round: no Complete line, no release note. It exists so the moments card, the stall watch and the transport
+labels can be driven at all.
+
+Those paths read the duration from the player, and they need a library video - one with an id. A file opened through #lpFile
+gives a local player with no id, and the moments card refuses it outright: "This needs a saved video, not a file opened from
+this device." So the final-second path in seam 2 could not be reached, and guessing at it would have been worse than saying so.
+
+`tests/fake-saved-video.cjs` answers the iframe embed route with a player that reports a chosen duration and honours seekTo
+through the same postMessage path a real embed uses - it does not poke the app's duration by hand, so a fixture cannot lie
+about the number the app reads. `tests/round11812-...browser.cjs` proves the fixture on the three things a test needs: the app
+reads the fixture's duration (100), a seek to the last second lands at 99, and the moments card accepts this video as saved
+rather than refusing it and opens its name field.
