@@ -3447,7 +3447,10 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     span.appendChild(document.createTextNode((customName480(item.id) || item.title || (T("Video ") + item.id)) + (item.t >= 5 ? " · " + T("Resume") + " " + fmt(item.t) : "")));
     // Round 75: every list row shows how much of the video you have watched, using
     // the saved position from Recently watched, plus the Watched pill on every list.
-    var hst = findIn(lib.hist, item.id), hInfo = hst >= 0 ? lib.hist[hst] : null;
+    /* Round 12554 (w15): every row of every list asked whether it is in Recently watched, and each answer walked the history
+       - 1,070 rows painted at boot over a 200-row history, 214,000 rows read to draw the lists. The map 11368 keeps answers
+       the same question with the same first-row-wins rule. */
+    var hInfo = histRowById11368()[item.id] || null;
     var box = document.createElement("span"); box.appendChild(span);
     if (hInfo && hInfo.dur > 0 && hInfo.t >= 5 && !hInfo.done && hInfo.t < hInfo.dur - 5) {
       var pbar = document.createElement("span"); pbar.className = "cont-prog";
