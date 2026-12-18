@@ -924,3 +924,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12443 | playlists | 2026-12-18 | Round 12443 (playlists lane): the empty-playlist guard reads the toast that answers, and checks the card line stays quiet |
 | 11942 | w2 | 2026-12-18 | Round 11942: the rest of the guards that read a fixture nothing creates |
 | 12444 | w3-storage | 2026-12-18 | Round 12444: marking watched up to a row takes its saved position with it |
+| 11808 | round11808-two-dead-guards-say-what-their-stub-is-missing | 2026-12-18 | Two dead guards in the feed seam say what their stub is missing |
