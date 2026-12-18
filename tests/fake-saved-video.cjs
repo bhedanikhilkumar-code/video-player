@@ -8,6 +8,11 @@
 //
 // It does not fake a duration by hand on the app's side: the app asks the player for the duration and gets the one this
 // player reports, through the same postMessage path a real embed uses.
+//
+// Limitation, by design: the interval always reports playerState 1 and currentTime frozen at the last seekTo, so the app never
+// sees this video reach its end. That makes it the right instrument for a known duration and a seek, and the wrong one for
+// anything that needs an ended state - exit at end, the ended card, the up-next countdown. Round 9878's stub still covers
+// those. If a test needs an end, patch the interval in the fixture rather than faking the state inside the app.
 module.exports = async function fakeSavedVideo({ p, duration = 100, start = 0, id = 'dQw4w9WgXcQ' }) {
   const body = [
     '<!doctype html><meta charset="utf-8"><script>',

@@ -26850,8 +26850,16 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       rn.addEventListener("click", async function () {
         var nm = await vpAsk(T("Rename this moment"), m.name || fmt(m.t));
         if (nm === null) return;
+        /* Round 12303: on a refusal the name goes back. Measured with vp-marks.v1 refusing every write: rename "intro" to
+           "renamed" and the row read "renamed" while the store still held "intro" - the list claimed a rename the device never
+           took, and the next load took it back without a word. marksSave has already said the refusal through storageWarn, so
+           nothing more is said here and no repaint is needed: the row is still painted with the stored name. */
+        var oldName12303 = m.name;
         m.name = nm.trim().slice(0, 40);
-        /* Round 7429: the moment writers rounds 7427-7428 missed - marksSave() reports a refused write, so no success line unless the moment was stored. */var renameOk7429 = marksSave(); renderMarks(); if (renameOk7429 !== false) toast(T("Moment renamed"));
+        /* Round 7429: the moment writers rounds 7427-7428 missed - marksSave() reports a refused write, so no success line unless the moment was stored. */
+        var renameOk7429 = marksSave();
+        if (renameOk7429 === false) { m.name = oldName12303; return; }
+        renderMarks(); toast(T("Moment renamed"));
       });
       list.appendChild(go); list.appendChild(lp); list.appendChild(sh); list.appendChild(cardB); list.appendChild(rn); list.appendChild(del);
     });
