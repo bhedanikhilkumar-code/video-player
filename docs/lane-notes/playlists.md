@@ -1823,6 +1823,28 @@ and save it."`, green after both chips move to the card line, and red again when
 
 Test: `tests/round12542-a-locked-row-chip-answers-on-the-card-line.browser.cjs`.
 
+## Round 12549 - a playlist comes home from its own file whole: the settings ride with the rows
+
+**What was false.** The Export chip writes `{name, items}` and says `Playlist saved as a file. Share it or keep it as a
+backup.` The rows did come home whole - same order, nothing dropped, nothing duplicated, a fresh `(2)` name beside the
+original - but the playlist's own settings did not. Measured with a playlist carrying a note, a group, a default speed, a
+saved volume, a pin and a lock: the file held `name` and `items` only, and the import put back a bare playlist. A locked
+playlist came home unlocked, a noted one came home bare. A backup that quietly drops half the thing it backs up is the
+kind of promise a person relies on once and never checks.
+
+**What is true now.** The file carries a `settings` object - note, group, speed, volume, pin, lock - under the same rules
+Duplicate copies them by (note 80 characters, speed 0.25 to 3, volume one of 25/50/75/100, pin and lock booleans), and the
+import puts them back through the same checks. A file written before this round carries no `settings` and still imports as
+its rows alone, unlocked, which the guard reads too.
+
+**Measured.** Export then import of the same playlist: rows `[aaa, bbb, ccc]` in that order on both sides, and note,
+group, speed, volume, pin and lock equal on both sides. An old-style file imports its rows and comes in unlocked.
+
+**Shown able to fail.** Red on the base with `the note comes home: {"name":"Gym (2)","ids":[...]}`, green after the
+settings ride along, and red again when the lock is dropped from the file.
+
+Test: `tests/round12549-a-playlist-comes-home-whole.browser.cjs`.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a

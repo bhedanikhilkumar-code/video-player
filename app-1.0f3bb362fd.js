@@ -19143,8 +19143,19 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         }, T("Playlist restored"));
       });
       btn(T("Export"), "", function () {
+        /* Round 12549 (playlists lane): this file carried the name and the rows and nothing else, while the chip
+           says "keep it as a backup" - so a locked playlist came back unlocked and a noted one came back bare. The
+           playlist's own settings ride with it now, under the same rules Duplicate copies them by. */
         var data = { app: "hd-video-player", type: "playlist", version: 1, exportedAt: new Date().toISOString(),
-          name: pl.name, items: pl.items.map(function (x) { return { id: x.id, title: customName480(x.id) || x.title || "" }; }) };
+          name: pl.name, items: pl.items.map(function (x) { return { id: x.id, title: customName480(x.id) || x.title || "" }; }),
+          settings: (function () { var st = {};
+            if (typeof pl.note === "string" && pl.note) st.note = pl.note;
+            if (typeof pl.group === "string" && pl.group) st.group = pl.group;
+            if (typeof pl.speed === "number" && pl.speed >= 0.25 && pl.speed <= 3) st.speed = pl.speed;
+            if (typeof pl.vol === "number" && [25, 50, 75, 100].indexOf(pl.vol) >= 0) st.vol = pl.vol;
+            if (pl.pinned === true) st.pinned = true;
+            if (pl.lock === true) st.lock = true;
+            return st; })() };
         // Round 9828 (playlists lane): this chip had no try/catch while the .txt and .m3u chips beside it do, so a
         // download that could not start (the anchor's click throwing, as a blocked or sandboxed download does) threw
         // out of the handler and the card said nothing at all - tap and no answer. It answers in the words the two
@@ -19471,7 +19482,19 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
           if (!items.length) { plSay(T("That file had no YouTube links.")); return; }
           if (playlists.length >= PL_MAX) { plSay(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
           var base = nm, k = 2; while (plFind(nm) >= 0) { nm = (base.slice(0, 34) + " (" + k + ")"); k++; }
-          playlists.push({ name: nm, items: items }); var jSaveOk7425 = savePlaylists(); renderPlaylists();
+          /* Round 12549 (playlists lane): a file from this app carries the playlist's own settings now, and they come
+             back under the same rules Duplicate copies them by. A file without them - every file written before this
+             round - still imports, as the rows alone. */
+          var back12549 = { name: nm, items: items }, st12549 = (d.settings && typeof d.settings === "object") ? d.settings : null;
+          if (st12549) {
+            if (typeof st12549.note === "string" && st12549.note) back12549.note = st12549.note.slice(0, 80);
+            if (typeof st12549.group === "string" && st12549.group) back12549.group = st12549.group;
+            if (typeof st12549.speed === "number" && st12549.speed >= 0.25 && st12549.speed <= 3) back12549.speed = st12549.speed;
+            if (typeof st12549.vol === "number" && [25, 50, 75, 100].indexOf(st12549.vol) >= 0) back12549.vol = st12549.vol;
+            if (st12549.pinned === true) back12549.pinned = true;
+            if (st12549.lock === true) back12549.lock = true;
+          }
+          playlists.push(back12549); var jSaveOk7425 = savePlaylists(); renderPlaylists();
           if (jSaveOk7425 === false) { playlists.pop(); renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
           plSay(T("Imported playlist") + " \"" + nm + "\"" + T(" with ") + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + "." + (over489 ? " " + T("A playlist holds up to 50 videos - the other ") + over489 + T(" were left out.") : "") + (skip489 ? " " + plSkipped9821(skip489) : ""));
               } catch (e) { plSay(T("That file could not be read. Use a backup file made by this app.")); }
