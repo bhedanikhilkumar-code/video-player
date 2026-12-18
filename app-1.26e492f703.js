@@ -18449,7 +18449,11 @@ var repl124145 = vpAddedSincePEND(snap415);
         pl.lock = pl.lock === true ? undefined : true;
         var okLock9827 = savePlaylists(); renderPlaylists();
         if (okLock9827 === false) { pl.lock = lockPrev10085; renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
-        plSay(pl.lock === true ? T("Locked:") + " \"" + pl.name + "\" - " + T("Rename, Delete and removing videos need Unlock first.") : T("Unlocked:") + " \"" + pl.name + "\".");
+        /* Round 12475 (playlists lane): this sentence named Rename, Delete and removing videos while the lock refuses
+           fifteen chips - sorting, splitting, merging, updating, the queue add and the rest all answer "This playlist is
+           locked." A partial list reads as the rule and sends people at chips that refuse. The words here are the app's
+           own, the sentence every blocked chip already says, so nothing is promised that the lock does not do. */
+        plSay(pl.lock === true ? T("Locked:") + " \"" + pl.name + "\" - " + T("Unlock it with the Lock chip on the playlist.") : T("Unlocked:") + " \"" + pl.name + "\".");
       });
       lockBtn302.setAttribute("aria-pressed", String(pl.lock === true));
       btn(T("Play"), "", playPl);
@@ -19122,7 +19126,6 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         "\uD83D\uDD13 Lock": ["🔓 लॉक करें", "🔓 લૉક કરો"],
         "Locked:": ["लॉक है:", "લૉક છે:"],
         "Unlocked:": ["अनलॉक हुआ:", "અનલૉક થયું:"],
-        "Rename, Delete and removing videos need Unlock first.": ["नाम बदलने, हटाने और वीडियो निकालने के लिए पहले अनलॉक करें.", "નામ બદલવા, કાઢી નાખવા અને \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb દૂર કરવા માટે પહેલાં અનલૉક કરો."],
         "This playlist is locked.": ["यह प्लेलिस्ट लॉक है.", "આ પ્લેલિસ્ટ લૉક છે."],
         "Unlock it with the Lock chip on the playlist.": ["प्लेलिस्ट पर लॉक चिप से इसे अनलॉक करें.", "પ્લેલિસ્ટ પર લૉક ચિપથી તેને અનલૉક કરો."]
       });

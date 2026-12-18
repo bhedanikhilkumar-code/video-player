@@ -1721,6 +1721,29 @@ back by itself - a row without a chip is exactly what the guard now refuses.
 
 Test: `tests/round12453-the-card-carries-one-copy-chip.cjs` (the removal's own guard, extended).
 
+## Round 12475 - the lock's own sentence does not name a shorter list than the lock blocks
+
+**What was false.** Locking a playlist makes fifteen of its chips refuse: Sort by most played, Update, Add the queue to
+this playlist, Remove watched, Remove duplicates, Reverse order, Shuffle order, Merge into, Split, Keep first, By length,
+Sort A-Z, Rename, By rating and Delete - each one answering `This playlist is locked. Unlock it with the Lock chip on the
+playlist.` The chip that locks it answered `Locked: "<name>" - Rename, Delete and removing videos need Unlock first.`,
+which names two of the fifteen. Read as the rule, that sentence says sorting, splitting, merging, updating and the rest
+still work on a locked playlist. They do not.
+
+**What is true now.** The lock chip answers with the app's own sentence for a locked playlist - `Unlock it with the Lock
+chip on the playlist.` - the one every blocked chip already says. It promises nothing the lock does not do, and it names
+no partial list. No new Hindi or Gujarati: the sentence is an existing row, and the row that only the old sentence could
+spell is gone with it.
+
+**Measured.** The guard collects every `This playlist is locked.` site, reads the chip each one sits behind, and requires
+the lock's own sentence to name either none of those chips or all fifteen. On the base it names two: `["Rename",
+"Delete"]`, and the guard prints the thirteen it leaves out.
+
+**Shown able to fail.** Red on the base with that message, green after the sentence moves, and red again when the
+three-item sentence is put back.
+
+Test: `tests/round12475-the-lock-names-every-chip-it-blocks-or-none.cjs`.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
