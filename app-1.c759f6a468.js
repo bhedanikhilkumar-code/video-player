@@ -36547,7 +36547,15 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       var freshB407 = JSON.parse(localStorage.getItem(BIN_KEY) || "null");
       binItems = Array.isArray(freshB407) ? freshB407.filter(function (b) { return b && validItem(b.item) && (b.list === "favs" || b.list === "later") && typeof b.at === "number" && Date.now() - b.at < 30 * 86400000; }).slice(0, 20) : [];
       if (Array.isArray(freshB407) && binItems.length !== freshB407.length) { try { localStorage.setItem(BIN_KEY, JSON.stringify(binItems)); } catch (e3) {} }
-    } catch (e2) { binItems = []; }
+    } catch (e2) {
+      // Round 12531 (worker 19): the store another tab left unreadable is kept before this tab's empty list can replace
+      // it - the same copy the library, the playlists, the channels and the marks take, and the one the bin was missing.
+      var binRaw12531 = null; try { binRaw12531 = localStorage.getItem(BIN_KEY); } catch (eBinRaw) { binRaw12531 = null; }
+      var binCopied12531 = false;
+      if (binRaw12531 && binRaw12531.length <= 102400) { try { localStorage.setItem('vp-corrupt-' + BIN_KEY, binRaw12531); binCopied12531 = true; } catch (eBinCopy) {} }
+      try { if (typeof window.__vpCorruptNotice9389 === 'function') window.__vpCorruptNotice9389(BIN_KEY, binCopied12531); } catch (eBinNote) {}
+      binItems = [];
+    }
     binBaseline407 = JSON.stringify(binItems);
     binPrev = binSnap();
     if (typeof window.__vpBinPaint === "function") window.__vpBinPaint();
