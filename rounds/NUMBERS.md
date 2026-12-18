@@ -890,3 +890,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12420 | w19 | 2026-12-18 | Round 12420 (w19): repair - fourteen replace undos threw before they could offer Undo |
 | 11753 | 13 | 2026-12-18 | Round 11753 (lane 13): a link taking over closes the local file floating window |
 | 12421 | w3-storage | 2026-12-18 | Round 12421: a Start over clears the saved position, and a refused one says so |
+| 10743 | w12 | 2026-12-18 | Round 10743 (w12): the session line counts the video that was already playing |
