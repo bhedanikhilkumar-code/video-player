@@ -1027,3 +1027,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12535 | 13 | 2026-12-18 | Round 12535 (lane 13): a link loads again - the page was throwing on a name nobody defined |
 | 12532 | 13 | 2026-12-18 | Round 12532 (lane 13): the mini player follows the queue |
 | 12536 | w15 | 2026-12-18 | Round 12536 (w15): a guard that refuses a tree with two app-1 bundles in it |
+| 11950 | w2 | 2026-12-18 | Round 11950: a percentage past 100 is never printed |
