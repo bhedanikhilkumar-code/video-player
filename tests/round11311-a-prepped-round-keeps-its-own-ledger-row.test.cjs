@@ -18,6 +18,24 @@ const root = path.resolve(__dirname, '..');
 const LEDGER = path.join(root, 'rounds', 'NUMBERS.md');
 const original = fs.readFileSync(LEDGER, 'utf8');
 const NUMBER = '99001';
+// Round N (worker 4), from main: a crashed run of this guard left its probe row on the ledger, and round 11321's landing
+// swept that row into main - so from then on this guard found two rows for its own number and reported a double write that
+// was really its own litter. It clears any row for its number before it starts, and restores the ledger it found at the
+// end, so a leftover can never make it lie again. The assertion it makes - exactly one row after one write - is untouched.
+// The sweep the clearing below cannot be: a probe row that reached the ledger through a commit is litter every lane reads,
+// and a guard that silently cleared it would report green while main carried it. This asks the ledger as the tree carries it,
+// before anything is cleared. The probe range is the 9xxxx numbers - real rounds are in the twelve-thousands, so a five-digit
+// row beginning with 9 is a fixture that escaped a crashed run and was swept into a landing.
+const probeRows = original.split('\n').filter((l) => /^\| 9\d{4} /.test(l));
+assert.deepEqual(probeRows, [],
+  'the ledger carries no probe row - a crashed run\'s row reached main through another landing\'s sweep once already: ' +
+  JSON.stringify(probeRows));
+
+const stray = original.split('\n').filter((l) => l.startsWith('| ' + NUMBER + ' '));
+if (stray.length) {
+  fs.writeFileSync(LEDGER, original.split('\n').filter((l) => !l.startsWith('| ' + NUMBER + ' ')).join('\n'));
+  console.log('round11311: cleared ' + stray.length + ' leftover probe row(s) for ' + NUMBER + ' before running');
+}
 const modPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ledger-')), 'mod.py');
 
 const py = (body) => {

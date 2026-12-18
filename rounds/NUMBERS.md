@@ -700,8 +700,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11315 | w4 | 2026-12-18 | Round 11315 (w4): a whole landing can be driven without the network, so the landing path has a guard |
 | 11319 | ? | 2026-12-18 | Round 11319 (?): the storage check and the settings meter say when they cannot read the device |
 | 11321 | w4 | 2026-12-18 | Round 11321 (w4): every round that landed since the ledger's first day has a row |
-| 99001 | w4 | 2026-12-18 | Round 99001 (w4): a probe round |
-| 99103 | w4 | 2026-12-18 | Round 99103 (w4): a probe landing for the seam |
 | 11323 | w14-round-11323 | 2026-12-18 | Round 11323: a language pack used on the first visit is saved for offline |
 | 10724 | w12 | 2026-12-18 | Round 10724 (w12): the drift-off sound runs the thirty minutes it promises |
 | 11292 | w19 | 2026-12-18 | Round 11292 (w19): no test names the soak fixture path directly |
@@ -1094,3 +1092,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12615 | w4 | 2026-12-19 | Round 12615 (w4): the release could not recognise its own lock, and the beat's 422 crashed |
 | 12616 | w11 | 2026-12-19 | A pin: the privacy screen resumes only what it paused |
 | 12651 | w2 | 2026-12-19 | Round 12651: a playlist with absolute segment urls still builds its subtitle file |
+| 12652 | w4 | 2026-12-19 | Round 12652: drop the probe rows the ledger never meant to keep, and write the allocator rule down |
