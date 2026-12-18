@@ -33539,6 +33539,9 @@ var repl1241412 = vpAddedSincePEND(snap415);
           playQueueAt(i);
           if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
         });
+        /* Round 12542 (playlists lane): the two row chips below answered a locked playlist in a toast while the
+           fifteen chips on the card answer it on the card line. A refusal carries no Undo, so it belongs on the card
+           line; one sentence, one place, whichever chip a person pressed. */
         var ac = document.createElement("span"); ac.className = "plv-acts";
         [["▲", -1], ["▼", 1]].forEach(function (o) {
           var mv = document.createElement("button");
@@ -33569,7 +33572,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
             var tgt = plvTgt9813();
             if (tgt < 0 || tgt >= pl.items.length) return;
             // Round 304 fix 5: moving a row rewrites the saved order, so the lock covers it too.
-            if (pl.lock === true) { toast(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist."), 2200); return; }
+            if (pl.lock === true) { plSay(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist.")); return; }
             // Round 10002 (playlists lane): a refused write left the box showing an order the device never took, and
             // the next open showed the old one again. Round 8773 gave the library lists the rule that a refused write
             // leaves every list as the store holds it, so no path can show a row the device did not take; this box
@@ -33586,7 +33589,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
         rm.type = "button"; rm.className = "chip"; rm.textContent = "✕";
         rm.setAttribute("aria-label", T("Remove from playlist") + ": " + nm10093);
         rm.addEventListener("click", function () {
-          if (pl.lock === true) { toast(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist."), 2200); return; }
+          if (pl.lock === true) { plSay(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist.")); return; }
           // Round 10002 (playlists lane): the sentence was gated on the save but the row came off the page anyway, so
           // a refused remove vanished and came back at the next open - the same shape round 8773 fixed for the library.
           // The snapshot is taken BEFORE the row comes out, or the rollback restores the removal.
