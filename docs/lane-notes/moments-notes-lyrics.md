@@ -1869,3 +1869,54 @@ frozen at the last `seekTo`, so the app's own clock never advances and the app n
 through it lands at 0:00, whatever the seek slider says, and adding a moment through it does not even reach the name prompt. It is
 the right instrument for a known duration and a seek, and the wrong one for anything that needs the clock to move or an ended
 state. Its header now says so, in the file itself.
+
+## Round 12411 - a refused moment write keeps the list on the device
+
+Round 12303 asked the rename whether it put its change back on a refusal. This is the same question asked of the two moment
+writers left: adding a moment and deleting one.
+
+Measured with `vp-marks.v1` refusing every write:
+
+- adding a moment drew the row anyway - "▶ 0:00 · first" in the list while `vp-marks.v1` was still `null`, so a moment the
+  device never held sat there until the next load took it away;
+- deleting a moment took the row away while the store still held it, so a moment that does exist looked deleted. Round 11521
+  had already given this path the refusal sentence, but the row was gone before the sentence arrived.
+
+Both writes now read `marksSave()`'s answer before anything is repainted: the added moment is taken back off the list (and an
+emptied list is left behind only if the video had no moments), the deleted moment's list goes back, and neither repaints on a
+refusal because the row is already painted with what the device holds. The sentences are the app's own - `storageWarn` from
+`marksSave` for the add, 11521's "Could not save. Device storage may be full." for the delete.
+
+With this round all five moment writers read their write: clear (9816), shift (11329), rename (12303), add and delete here.
+
+Red first: on the bundle without this round the guard fails at "a refused add leaves no moment in the list", reading the row the
+device refused.
+
+### What the guard catches
+
+| mutation | wrong behaviour it produces | caught by |
+| --- | --- | --- |
+| drop the add rollback (`arr.pop()` and the empty-list cleanup) | a moment the device refused stays in the list | "a refused add leaves no moment in the list" and the row count |
+| drop the delete rollback (`marks[vid] = arr`) | the refused delete lands on the next save - the moment the device still held is written away by the next successful write - while the row stays as it was, so nothing shows it at the time | "the moment the delete was refused for is still stored after the next save" |
+| repaint before the rollback (the base order) | the same two lies, from the first paint | the same two assertions |
+
+The delete row is why the guard keeps writing after the refusal: with the rollback dropped the row still shows the moment,
+because nothing repaints it - the lie is in memory, and the next successful save carries the deletion to the device. A guard that
+stopped at the row would have called that mutation green.
+
+That is twice in a row. 12303's first guard read the row and let both of its mutations pass; this guard did the same before I rebuilt
+it. The pattern is the useful part: in the moments card a refused write leaves its lie in memory, not on the screen, and the screen
+only shows it after one more step - another tab's save there, the next successful write here. So a guard on a refused moment write
+has to take that step before it can see the lie, and a guard that stops at the row is decorative.
+
+Two premises, not behaviour: the store checks ("the store has no such moment" / "the store still holds the moment") prove the
+write really was refused, and the "Could not save" line is 11521's own sentence, which this round does not touch - it guards
+11521, and it stays so a later round cannot swallow it.
+
+### Correction to round 12303's fixture gap
+
+12303's section says adding a moment through `tests/fake-saved-video.cjs` never reaches the name prompt. That was wrong, and
+the fault was in the probe: it waited for the prompt by testing `offsetParent`, which is always null for a fixed-position
+element, so a prompt that was on screen read as missing. The add path is drivable through the fixture - this round's guard drives
+it twice. The rest of that gap stands: the interval reports `playerState: 1` with `currentTime` frozen at the last `seekTo`, so
+the app's clock never advances and a moment saved through the fixture lands at 0:00.
