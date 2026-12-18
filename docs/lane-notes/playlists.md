@@ -1502,6 +1502,27 @@ in the commit, and `already matches the base` in the landing log is the line tha
 
 Test: `tests/round9828-an-export-that-cannot-start-is-not-called-saved.browser.cjs` - red on the base, green here.
 
+## Round 11800 - the .m3u export carries the name the person gave the video
+
+**What was false.** The playlist card's `Save as .m3u` chip writes the one format other players read - VLC, Kodi, YouTube
+Music importers - and it put `x.title` in every `#EXTINF` line: the title the video was saved with, not the name the
+person gave it. The text export asks `customName480` (round 10093) and the JSON export asks it now too (round 11791), so
+this was the last of the three chips still carrying the replaced name. Measured by seeding
+`customNames480: {aaaaaaaaaaa: "My own name"}` over a stored title of `Old title` and reading the downloaded file:
+`#EXTINF:-1,Old title`.
+
+**What is true now.** The title line is worked out the same way the row works it out, so the file a person hands to
+another player names the videos the way the app names them: `#EXTINF:-1,My own name`, and the replaced name appears
+nowhere in the file.
+
+**The same line elsewhere.** The same `#EXTINF` line is written by two other chips in the app - the queue's own .m3u
+export and one more export further out. They carry the same defect and they are not this lane's surface; named here so
+whoever owns them does not have to find them again.
+
+Test: `tests/round11800-the-m3u-export-carries-the-name-the-person-gave.browser.cjs` - red on the base at the title line
+(`#EXTINF:-1,Old title`), green on the patch. Witnesses on the patched tree: round10093 (the text half) and round11791
+(the JSON half), both green - which is what makes this the third chip of one family rather than a one-off.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a

@@ -18773,7 +18773,11 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       btn(T("Save as .m3u"), "", function () {
         if (!pl.items.length) { plSay(T("No videos in this playlist yet.")); return; }
         var text = "#EXTM3U\n#PLAYLIST:" + pl.name + "\n" + pl.items.map(function (x) {
-          return "#EXTINF:-1," + String(x.title || x.id).replace(/[\r\n]+/g, " ").trim() + "\nhttps://www.youtube.com/watch?v=" + x.id;
+          /* Round 11800 (playlists lane): this line wrote x.title, the title the video was saved with, while the card and the
+             row show the name the person gave it - the text export asks customName480 (round 10093) and the JSON export does
+             now too (round 11791), so this was the last of the three chips still carrying the replaced name, in the one
+             format other players read. */
+          return "#EXTINF:-1," + String(customName480(x.id) || x.title || x.id).replace(/[\r\n]+/g, " ").trim() + "\nhttps://www.youtube.com/watch?v=" + x.id;
         }).join("\n") + "\n";
         try {
           var safe = pl.name.replace(/[^\w -]+/g, "").trim().replace(/\s+/g, "-").slice(0, 40);
