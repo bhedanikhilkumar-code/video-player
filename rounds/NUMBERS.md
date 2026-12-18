@@ -913,3 +913,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11806 | round11806-the-rating-card-does-not-say-saved-over-a-refused-write | 2026-12-18 | The rating card keeps the rating it could not save |
 | 12436 | w3-storage | 2026-12-18 | Round 12436: clearing a day takes its saved position with it |
 | 12437 | w6 | 2026-12-18 | Round 12437: a refused copy names the way that still works |
+| 12438 | w19 | 2026-12-18 | Round 12438 (w19): the multi-store undos keep what another tab added, in every store |
