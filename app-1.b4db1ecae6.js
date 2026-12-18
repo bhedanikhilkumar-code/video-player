@@ -35542,6 +35542,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
     // Round 9020: "Could not undo the import." said nothing about why or about the state the person was left in, and the
     // record it failed on lives only in this tab's session. The refusal happens before anything is written, so the
     // honest sentence says that too - the person clicking Undo is afraid a half-undo already happened.
+    "Could not undo the import - nothing was changed.": ["इम्पोर्ट वापस नहीं लिया जा सका - कुछ नहीं बदला गया.", "ઇમ્પોર્ટ પાછું લઈ શકાયું નહીં - કંઈ બદલાયું નથી."],
     "Could not undo the import - this tab's record of it cannot be read, and nothing was changed.": ["इम्पोर्ट वापस नहीं लिया जा सका - इस टैब में उसका रिकॉर्ड पढ़ा नहीं जा सकता, और कुछ नहीं बदला गया.", "ઇમ્પોર્ટ પાછું લઈ શકાયું નહીં - આ ટૅબમાં તેનો રેકોર્ડ વાંચી શકાતો નથી, અને કંઈ બદલાયું નથી."]
   });
   (function () {

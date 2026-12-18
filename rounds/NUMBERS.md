@@ -1022,3 +1022,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12529 | w6 | 2026-12-18 | Round 12529: a check that could not check anything does not say everything is fine |
 | 12530 | w15 | 2026-12-18 | Round 12530 (w15): the Saved label reads the favourites map, not a scan per history row |
 | 12528 | w14 | 2026-12-18 | Round 12528: an open page is told a new build is ready |
+| 11948 | w2 | 2026-12-18 | Round 11948: the completeness guard reads every row pairing, and its last missing sentence is translated |
