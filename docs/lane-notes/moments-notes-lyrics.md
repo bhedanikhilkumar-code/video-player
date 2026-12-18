@@ -1956,3 +1956,41 @@ step; drive the next step when it shows after.
 
 Premises, not behaviour: the two store checks prove each write really was refused, and the "offers the note it holds" checks
 before each tap prove the card started from the seeded note.
+
+## Round 12450 - auto lyrics says when it could not save
+
+The typed lyrics box has asked the store since 9332 and says "Not saved - export a backup before closing." when the device
+refused. The auto path - fetch this song's lyrics from the free LRCLIB library - never asked.
+
+Measured with `vp-lyrics.v1` refusing every write and a canned LRCLIB answer for the fixture video: the card's line read "Lyrics
+found - exact timing included. (LRCLIB: Fixture Song - Band)", the lyrics box stayed empty and the store stayed `null`. The words
+were announced as in hand and kept nowhere, and the only other word was the app-wide refusal note.
+
+The fix asks the same question the typed box asks: after the write, the store's answer is what memory holds (9324 leaves the
+stored value there when a write is refused), so if the lyrics this tab just wrote are gone, the card says "Not saved - export a
+backup before closing." instead of "Lyrics found", the sync times are not written either, and no note claims the auto lyrics.
+
+Red first: on the bundle without this round the guard fails at "the card does not say the lyrics were found and applied", reading
+"Lyrics found - exact timing included. (LRCLIB: Fixture Song - Band)".
+
+### What the guard catches
+
+| mutation | wrong behaviour it produces | caught by |
+| --- | --- | --- |
+| drop the refusal branch (the base behaviour) | "Lyrics found - exact timing included." over lyrics the device kept nowhere | "the card does not say the lyrics were found and applied" and "the card says they were not saved" |
+| keep the branch but announce the track before it | the "Auto lyrics: Fixture Song" note claims the fetch was applied when it was not - and it shows a step later, because the app-wide refusal note holds the line and this one queues behind it | "no note claims the auto lyrics were applied", which is why the guard reads the note line for ten seconds |
+
+Premises, not behaviour: the empty-store check proves the write really was refused, and the button check proves the flow ran.
+The "Not saved" sentence is the lyrics card's own, from 9332, not a new phrase.
+
+### Three shapes of a late lie, one rule
+
+This lane found three ways a refused write hides, and they need three different readers:
+
+- the moments card (12303, 12411) returns before it repaints, so the lie waits in memory and shows on the next write or the next
+  tab's save - the guard has to drive that step;
+- the notes card (12440) paints after the delete, so the lie is on screen at once - the row is exactly what to read;
+- here the false note is real but queued behind the app-wide refusal note, so it lands seconds later - the guard has to read the
+  note line long enough to see it.
+
+The rule: know when the lie appears before deciding what to read. On the screen now, after the next step, or behind another note.
