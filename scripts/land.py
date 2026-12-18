@@ -262,7 +262,9 @@ LOCK_POLL_PAUSE = float(os.environ.get('VP_LOCK_POLL_PAUSE', '2'))  # how often 
 # "held too long" and starts meaning "no heartbeat": a dead holder is detectable in half a minute instead of at a guessed age.
 # A hold now spans the prep, a round test and the merge, so nothing under the reserve plus a margin can be
 # abandoned. The guard reads this number against WAIT_RESERVE.
-LOCK_STALE_AFTER = int(os.environ.get('VP_LOCK_STALE_AFTER', '150'))   # no heartbeat for this long and the holder is dead
+# Round 11610 (w4), from main, w9 and w5: a call can wait 45 s (the reserve keeps the rest), so a 150 s threshold
+# could never be reached by a waiting lane - three attempts in a row did nothing. Two beats is 40 s, which fits.
+LOCK_STALE_AFTER = int(os.environ.get('VP_LOCK_STALE_AFTER', '40'))   # no heartbeat for this long and the holder is dead
 LOCK_BEAT = float(os.environ.get('VP_LOCK_BEAT', '20'))              # how often a holder re-points the ref while it works
 LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', str(LOCK_STALE_AFTER)))  # the name the rest of the file and lanes use
 
@@ -1357,6 +1359,28 @@ def lock_ref_present(root):
     return bool((out.stdout or '').strip())
 
 
+def branch_ref_present(root, branch):
+    """Whether the remote still carries a branch of that name, read over the git protocol - no REST calls.
+
+    Round 11610 (w4), from main, w9 and w5: a landing killed at the wall leaves the lock ref naming a round that no
+    longer exists. Its branch is the evidence that separates that from a lane still working: a killed lane either never
+    pushed (no branch) or had its branch deleted at the merge (no branch).
+    """
+    if not branch:
+        return True  # a lock that names nobody is not evidence of abandonment by itself
+    out = subprocess.run(['git', 'ls-remote', 'origin', 'refs/heads/' + branch], cwd=root, capture_output=True, text=True)
+    return bool((out.stdout or '').strip())
+
+
+def lock_abandoned(age, holder, holder_branch_present, beat=LOCK_BEAT):
+    """Whether a held lock is abandoned: it missed a beat and its holder has no branch on the remote.
+
+    Two beats is the safe floor for "the holder stopped working", but the proof that it is dead is the absent branch, so
+    this fires after one missed beat when that proof is there. Both fit inside a wait: the beat is 20 s.
+    """
+    return bool(holder) and not holder_branch_present and age >= beat
+
+
 def wait_for_lock_free(root, budget, pause=LOCK_POLL_PAUSE):
     """Wait until the lock ref is gone, over ls-remote only. True when it is free, False when the budget ran out.
 
@@ -1400,6 +1424,7 @@ def acquire_lock(tok, lane):
     wait_started = None
     wait_deadline = None
     reclaimed = False
+    abandoned = False
     broke = False
     while True:
         try:
@@ -1433,6 +1458,15 @@ def acquire_lock(tok, lane):
             except ValueError:
                 age = 0
             holder = info['message'].split(' by ')[-1] if ' by ' in info['message'] else ''
+            if not abandoned and lock_abandoned(age, holder, branch_ref_present(root, holder)):
+                print('land: the landing lock names %s, which has not beaten for %d s and has no branch on the remote, '
+                      'so it is abandoned whatever its age - breaking it and carrying on' % (holder, age))
+                abandoned = True
+                try:
+                    api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
+                except urllib.error.HTTPError:
+                    pass
+                continue
             if corpse_reclaimable(holder, lane, age) and not reclaimed:
                 print('land: the landing lock is held by this lane\'s own branch (%s), so it is a killed caller and '
                       'not another lane working - reclaiming it now instead of waiting for it to go stale' % lane)
