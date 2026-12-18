@@ -366,8 +366,9 @@ LOCK_POLL_PAUSE = float(os.environ.get('VP_LOCK_POLL_PAUSE', '2'))  # how often 
 # abandoned. The guard reads this number against WAIT_RESERVE.
 # Round 11610 (w4), from main, w9 and w5: a call can wait 45 s (the reserve keeps the rest), so a 150 s threshold
 # could never be reached by a waiting lane - three attempts in a row did nothing. Two beats is 40 s, which fits.
-LOCK_STALE_AFTER = int(os.environ.get('VP_LOCK_STALE_AFTER', '40'))   # no heartbeat for this long and the holder is dead
 LOCK_BEAT = float(os.environ.get('VP_LOCK_BEAT', '20'))              # how often a holder re-points the ref while it works
+LOCK_DEAD_AFTER = int(os.environ.get('VP_LOCK_DEAD_AFTER', str(int(LOCK_BEAT * 3))))
+LOCK_STALE_AFTER = int(os.environ.get('VP_LOCK_STALE_AFTER', str(LOCK_DEAD_AFTER)))   # no heartbeat for this long and the holder is dead
 LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', str(LOCK_STALE_AFTER)))  # the name the rest of the file and lanes use
 
 # Round 8546, from main: the lock waits instead of aborting. A lane that aborts and re-invokes pays a whole round trip, a
@@ -1381,7 +1382,7 @@ def corpse_reclaimable(holder, lane, age):
     no name match makes it a corpse. Only a quiet lock under this lane's own name is reclaimed without waiting for the stale
     threshold.
     """
-    return own_corpse(holder, lane) and age >= LOCK_BEAT * 2
+    return own_corpse(holder, lane) and age >= LOCK_DEAD_AFTER and bool(re.search(r'round-?\d+', holder))
 
 
 def lock_is_held(tok):
@@ -1554,7 +1555,7 @@ def lock_abandoned(age, holder, holder_branch_present, beat=LOCK_BEAT):
     Two beats is the safe floor for "the holder stopped working", but the proof that it is dead is the absent branch, so
     this fires after one missed beat when that proof is there. Both fit inside a wait: the beat is 20 s.
     """
-    return bool(holder) and not holder_branch_present and age >= beat
+    return bool(holder) and age >= LOCK_DEAD_AFTER
 
 
 def break_if_abandoned(root, tok):

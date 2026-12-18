@@ -1079,3 +1079,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12600 | w3-storage | 2026-12-19 | Round 12600: the debt from 12533 closed site by site, ten claims pinned by sentence |
 | 12588 | w13 | 2026-12-19 | Round 12588: a placeholder in a subject or a body is refused before the commit |
 | 12583 | w15 | 2026-12-19 | Round 12583 (w15): the long-session numbers, pinned so nobody re-measures them |
+| 12584 | w4 | 2026-12-19 | Round 12584 (w4): a lock is broken when the beat stops, not when a branch is missing |
