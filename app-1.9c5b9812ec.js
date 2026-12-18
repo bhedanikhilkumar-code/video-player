@@ -18171,7 +18171,6 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
   // restores the old order. No setting, no new saved data.
   Object.assign(TR_MSG, {
     "Sort a playlist A to Z": ["प्लेलिस्ट को A से Z क्रम में लगाएं", "પ્લેલિસ્ટને A થી Z ક્રમમાં ગોઠવો"],
-    "Sort A-Z": ["A-Z क्रम", "A-Z ક્રમ"],
     "Playlist sorted A to Z:": ["प्लेलिस्ट A से Z क्रम में लगी:", "પ્લેલિસ્ટ A થી Z ક્રમમાં ગોઠવાઈ:"],
     "This playlist is already in A to Z order.": ["यह प्लेलिस्ट पहले से A से Z क्रम में है.", "આ પ્લેલિસ્ટ પહેલેથી A થી Z ક્રમમાં છે."]
   });
@@ -18953,7 +18952,10 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         if (unknown.length) said += " " + (unknown.length === 1 ? T("1 video with unknown length stayed at the end") : unknown.length + " " + T("videos with unknown length stayed at the end"));
         if (okPl9825c !== false) toastUndo(said, function () { plUndoItems10148(pl, snap); }, T("Playlist restored"));
       });
-      btn(T("Sort A-Z"), "", function () {
+      /* Round 12503 (playlists lane): this chip said "Sort A-Z" while its own confirmation says "Playlist sorted A
+         to Z" and every other A-Z control in the app says "A to Z". One action, two spellings on the same press - the
+         label is the app's words now, and the row for the old spelling goes with it. */
+      btn(T("Sort A to Z"), "", function () {
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
         // stray tap here still rewrote a locked list - the exact accident the lock exists for.
         if (pl.lock === true) { plSay(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist.")); return; }
