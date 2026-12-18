@@ -38299,6 +38299,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
     "No restore points yet.": ["अभी कोई रिस्टोर पॉइंट नहीं.", "હજુ કોઈ રિસ્ટોર પોઇન્ટ નથી."],
     "Restore the lists from this point? Your current lists are saved as a restore point first.": ["इस पॉइंट की लिस्ट वापस लाएँ? आपकी मौजूदा लिस्ट पहले रिस्टोर पॉइंट में सेव हो जाएँगी.", "આ પોઇન્ટની યાદી પાછી લાવો? તમારી હાલની યાદી પહેલાં રિસ્ટોર પોઇન્ટમાં સેવ થશે."],
     "Lists restored.": ["लिस्ट वापस आ गईं.", "યાદી પાછી આવી ગઈ."],
+    "Could not save your current lists first, so nothing was restored.": ["मौजूदा लिस्ट पहले सेव नहीं हो सकी, इसलिए कुछ भी वापस नहीं लाया गया.", "તમારી હાલની યાદી પહેલાં સેવ થઈ શકી નહીં, તેથી કંઈ પણ પાછું લાવ્યું નથી."],
     "Restore point deleted.": ["रिस्टोर पॉइंट हटाया.", "રિસ્ટોર પોઇન્ટ કાઢ્યો."],
     "Peek": ["देखें", "જુઓ"],
     "Peek inside this restore point": ["इस रिस्टोर पॉइंट के अंदर देखें", "આ રિસ્ટોર પોઇન્ટમાં જુઓ"],
@@ -38462,7 +38463,12 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
       saveLib();renderLib();$('rpMsg').textContent=T('Lists restored.');paint();});
   }
   function restore(p){var q=(p.d.queue||[]).filter(validItem),f=(p.d.favs||[]).filter(validItem),l=(p.d.later||[]).filter(validItem),pl=(p.d.playlists||[]).filter(function(x){return x&&typeof x.name==='string'&&Array.isArray(x.items);});
-    add('before',false);lib.queue=q;lib.favs=f;lib.later=l;playlists.splice(0,playlists.length);pl.forEach(function(x){playlists.push(x);});if(window.__vpPlResumePrune9451)window.__vpPlResumePrune9451();qPos=-1;qAfter=-1;
+    // Round 12460 (worker 19): the confirm says the current lists are saved first, so that save has to land before the
+    // point replaces them. add() returns -2 when the store refuses the write; the restore then stops rather than
+    // replacing a list whose safety copy does not exist.
+    var okBefore12460 = add('before', false);
+    if (okBefore12460 === -2) { $('rpMsg').textContent = T('Could not save your current lists first, so nothing was restored.'); return; }
+    lib.queue=q;lib.favs=f;lib.later=l;playlists.splice(0,playlists.length);pl.forEach(function(x){playlists.push(x);});if(window.__vpPlResumePrune9451)window.__vpPlResumePrune9451();qPos=-1;qAfter=-1;
     saveLib();savePlaylists();renderLib();renderPlaylists();$('rpMsg').textContent=T('Lists restored.');paint();}
   function paint(){card.querySelector('summary').textContent=T('Restore points');var rpImp483=$('rpImport483');if(rpImp483){rpImp483.textContent=T('Import a point');rpImp483.setAttribute('aria-label',T('Import a restore point'));rpImp483.title=T('Import a restore point');}var rpAll484=$('rpExportAll484');if(rpAll484){rpAll484.textContent=T('Save all points as file');rpAll484.setAttribute('aria-label',T('Export all restore points'));rpAll484.title=T('Export all restore points');}card.querySelector('.r239-desc').textContent=T('Snapshots of your queue, favourites, Watch later and playlists. Restore one if a list goes wrong.');$('rpSave').textContent=T('Save a restore point now');
     var box=$('rpRows');box.textContent='';var a=load();
