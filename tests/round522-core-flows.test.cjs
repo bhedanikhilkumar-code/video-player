@@ -24,8 +24,12 @@ function decode(s) {
     .replace(/\\(.)/g, '$1');
 }
 const keys = new Set();
-for (const m of html.matchAll(/"((?:[^"\\\n]|\\.){2,}?)"\s*:\s*\[\s*"/g)) keys.add(decode(m[1]));
-for (const m of html.matchAll(/'((?:[^'\\\n]|\\.){2,}?)'\s*:\s*\[\s*'/g)) keys.add(decode(m[1]));
+// Round 11948 (w2): a row can be written four ways - "k": ["..."] and 'k': ["..."] in the table literal, and
+// TR_MSG["k"] = [...] or TR_MSG['k'] = [...] - and the value list can open with either quote. Reading only two of those
+// pairings made this guard report rows that are right there in the page (two of them below), and its module-level throw
+// then stopped every other check in this file from running at all.
+for (const m of html.matchAll(/"((?:[^"\\\n]|\\.){2,}?)"\s*:\s*\[\s*["']/g)) keys.add(decode(m[1]));
+for (const m of html.matchAll(/'((?:[^'\\\n]|\\.){2,}?)'\s*:\s*\[\s*["']/g)) keys.add(decode(m[1]));
 for (const m of html.matchAll(/TR_MSG\[\s*"((?:[^"\\]|\\.){2,}?)"\s*\]\s*=\s*\[/g)) keys.add(decode(m[1]));
 for (const m of html.matchAll(/TR_MSG\[\s*'((?:[^'\\]|\\.){2,}?)'\s*\]\s*=\s*\[/g)) keys.add(decode(m[1]));
 const calls = new Set();
