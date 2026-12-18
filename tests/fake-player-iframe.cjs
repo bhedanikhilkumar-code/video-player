@@ -26,6 +26,8 @@ const HTML = `<!doctype html>
 <script>
 window.__cmds = [];
 window.__ready = false;
+// what the fake was told about itself, reported back in infoDelivery the way a real player does
+var state = { muted: false, volume: 100, playerState: 1, time: 0 };
 // Round 8563: the app reloads a stalled video by creating a NEW iframe, and a command the app posted while a frame was being
 // replaced is gone without an error - postMessage does not report a target that never heard it. So every document the fake
 // serves stamps its own id and writes down every message that reached it, origin included, into the origin's localStorage:
@@ -55,6 +57,16 @@ window.addEventListener('message', function (e) {
     // stall watch and the player-side tests already use; it is extended here, not replaced.
     if (d.func === 'playVideo') reply({ event: 'onStateChange', info: 1 });
     if (d.func === 'pauseVideo') reply({ event: 'onStateChange', info: 2 });
+    // w16: the app learns the player's mute state from an infoDelivery that carries a muted flag, so a fake that swallowed
+    // the command left every mute surface frozen - the app sent "mute" and never heard back, so the button and the mini
+    // player's own mute chip both kept saying "not muted". The fake now keeps the state it was told and reports it, the
+    // way a real player does. Volume is reported the same way for the same reason.
+    if (d.func === 'mute') state.muted = true;
+    if (d.func === 'unMute') state.muted = false;
+    if (d.func === 'setVolume') state.volume = Number((d.args || [])[0]);
+    if (d.func === 'mute' || d.func === 'unMute' || d.func === 'setVolume') {
+      reply({ event: 'infoDelivery', info: { currentTime: state.time, duration: 60, playerState: state.playerState, muted: state.muted, volume: state.volume } });
+    }
     // Round 8560: the app reloads a stalled video by creating a NEW iframe, so a command sent just before a reload lives in a
     // frame that is gone by the time a test looks. The frame's own localStorage survives the reload - same origin - so every
     // command is mirrored there and a test reads the whole history, not the newest frame's empty list.
@@ -75,7 +87,7 @@ function ready() {
   // two events those code paths are unreachable. Nothing here decodes or plays anything.
   setTimeout(function () { reply({ event: 'onStateChange', info: 1 }); }, 60);
   setTimeout(function () {
-    reply({ event: 'infoDelivery', info: { currentTime: 0, duration: 60, playerState: 1, videoData: { video_id: 'fake-id', title: 'Fake video', author: 'Fake channel' } } });
+    reply({ event: 'infoDelivery', info: { currentTime: 0, duration: 60, playerState: 1, muted: state.muted, volume: state.volume, videoData: { video_id: 'fake-id', title: 'Fake video', author: 'Fake channel' } } });
   }, 120);
 }
 // The app may not send "listening" before it is ready to hear back; answer once on load as well.
