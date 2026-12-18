@@ -935,3 +935,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12448 | w3-storage | 2026-12-18 | Round 12448: a history undo brings the Continue card back with the record |
 | 12450 | moments-notes-lyrics | 2026-12-18 | Round 12450: auto lyrics says when it could not save |
 | 12452 | playlists | 2026-12-18 | Round 12452 (playlists lane): Make a copy refuses at the 30-playlist cap in the card sentence |
+| 12453 | playlists | 2026-12-18 | Round 12453 (playlists lane): Duplicate removed, one copy chip named "X copy" |

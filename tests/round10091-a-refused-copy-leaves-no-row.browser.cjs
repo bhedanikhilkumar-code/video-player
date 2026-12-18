@@ -1,4 +1,5 @@
 // Run: node tests/round10091-a-refused-copy-leaves-no-row.browser.cjs
+// Round 12453: Duplicate is gone, so this drives the one copy chip the card keeps.
 // Round 10091: two chips that make a copy of a playlist - Duplicate, and Make a copy beside it. Duplicate never read the
 // verdict; Make a copy read it and only returned. Either way a refused write left the copy on the card, so the card showed
 // a playlist the store did not hold and a reload lost it. Taking the copy back out is exact: it is one object.
@@ -30,29 +31,21 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   }, label);
 
   await refuseWrites();
-  assert.equal(await click('Duplicate'), 'clicked', 'the Duplicate chip is there');
-  await p.waitForTimeout(400);
-  assert.equal((await onCard()).length, 0, 'a refused duplicate leaves no row: ' + JSON.stringify(await onCard()));
-  assert.deepEqual(await stored(), ['Seed'], 'and the store holds only the original');
-  assert.match(await msg(), /Could not save/, 'and the refusal is named: ' + JSON.stringify(await msg()));
-
   assert.equal(await click('Make a copy'), 'clicked', 'the Make a copy chip is there');
   await p.waitForTimeout(400);
-  assert.equal((await onCard()).length, 0, 'a refused copy leaves no row either: ' + JSON.stringify(await onCard()));
-  assert.deepEqual(await stored(), ['Seed'], 'and the store still holds only the original');
+  assert.equal((await onCard()).length, 0, 'a refused copy leaves no row: ' + JSON.stringify(await onCard()));
+  assert.deepEqual(await stored(), ['Seed'], 'and the store holds only the original');
+  assert.match(await msg(), /Could not save/, 'and the refusal is named: ' + JSON.stringify(await msg()));
 
   await p.reload({ waitUntil: 'load' });
   await p.waitForFunction(() => window.__vpMainOk325);
   assert.equal((await onCard()).length, 0, 'the card after both refusals matches what a reload shows');
 
   await allowWrites();
-  assert.equal(await click('Duplicate'), 'clicked', 'Duplicate with room');
-  await p.waitForTimeout(400);
-  assert.ok((await stored()).length === 2, 'the copy is written: ' + JSON.stringify(await stored()));
   assert.equal(await click('Make a copy'), 'clicked', 'Make a copy with room');
   await p.waitForTimeout(400);
-  assert.ok((await stored()).length === 3, 'and the second copy is written: ' + JSON.stringify(await stored()));
+  assert.ok((await stored()).length === 2, 'the copy is written: ' + JSON.stringify(await stored()));
 
   assert.deepEqual(errors, []);
-  console.log('PASS a refused duplicate or copy leaves no row, and both still copy with room');
+  console.log('PASS a refused copy leaves no row, and the copy still copies with room');
 }).catch(e => { console.error(e); process.exitCode = 1; });
