@@ -459,7 +459,7 @@
     mp3QPaint536();
   });
   // ---- Download queue ----
-  var Q = [], qRun = false, qSeq = 0, qEl = $("dlQ"), qWrap = $("dlQWrap"), batchResults8873 = new Map();
+  var Q = [], qRun = false, qSeq = 0, qPaused11946 = false, qEl = $("dlQ"), qWrap = $("dlQWrap"), batchResults8873 = new Map();
   function links(txt) { return ((txt || "").match(/https?:\/\/[^\s,]+/gi) || []).filter(function (v, i, a) { return a.indexOf(v) === i; }); }
   // Round 9309: the two doors disagreed about what a link is. The info button prepends https:// when the scheme is
   // missing, so "example.com/a.mp4" works one button away, while Queue links refused it as though nothing had been
@@ -700,8 +700,19 @@
       clearWakeQ(); it.status = "error"; var c = e && e.code;
       batchResults8873.set(it.id, "error");
       it.err = ERR[c] || (c === "net" || e instanceof TypeError ? "Could not reach the server." : "Failed");
+      // Round 11946 (w2): a pause is not this row's problem alone - measured today, three queued links became three
+      // requests in seconds, each refused with rate_limited, because the queue started the next row immediately.
+      if (c === "rate_limited") qPaused11946 = true;
     }).then(function () {
-qRun = false; qRender(); qNext(); if (!qRun) queueResult9061();
+qRun = false; qRender();
+      // Round 11946 (w2): a pause stops the queue instead of marching it into the same refusal; the remaining rows stay
+      // waiting and the Start button resumes them.
+      if (qPaused11946) {
+        qPaused11946 = false;
+        statusEl.textContent = T("The free server is asking for a pause. The rest of the queue is waiting.");
+        return;
+      }
+      qNext(); if (!qRun) queueResult9061();
       // Round 355 new 1: the queue just went idle. If anything finished since the last idle
       // moment and the user turned the alert on, the main-closure chip posts one system
       // notification (it fires only while the page is in the background).

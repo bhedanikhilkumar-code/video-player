@@ -932,6 +932,7 @@ function sayQueueLine12435(txt) {
    "The file could not be made on the server. Try another format.": ["सर्वर पर फ़ाइल नहीं बन सकी. दूसरा फ़ॉर्मेट आज़माएं.", "સર્વર પર ફાઇલ બની ન શકી. બીજું ફોર્મેટ અજમાવો."],
    "That format is not available. Pick another one.": ["वह फ़ॉर्मेट उपलब्ध नहीं है. दूसरा चुनें.", "તે ફોર્મેટ ઉપલબ્ધ નથી. બીજું પસંદ કરો."],
    "That request is not supported.": ["वह अनुरोध समर्थित नहीं है.", "તે વિનંતી સપોર્ટેડ નથી."],
+   "The free server is asking for a pause. The rest of the queue is waiting.": ["फ्री सर्वर एक मिनट रुकने के लिए कह रहा है. कतार का बाकी हिस्सा इंतज़ार कर रहा है.", "ફ્રી સર્વર એક મિનિટ થોભવાનું કહે છે. કતારનો બાકીનો ભાગ રાહ જોઈ રહ્યો છે."],
    "The free server is asking for a pause. Wait a minute, then try again.": ["फ्री सर्वर एक मिनट रुकने के लिए कह रहा है. एक मिनट बाद फिर कोशिश करें.", "ફ્રી સર્વર એક મિનિટ થોભવાનું કહે છે. એક મિનિટ પછી ફરી પ્રયાસ કરો."],
    "A trimmed MP3 is made at 128k, whatever is picked here.": ["काटा गया MP3 यहाँ कुछ भी चुनने पर 128k पर बनता है.", "કાપેલું MP3 અહીં ગમે તે પસંદ કરો તો પણ 128k પર બને છે."],
    "The free server restarted and no longer has this task. Start the download again.": ["फ्री सर्वर फिर शुरू हुआ और अब यह काम उसके पास नहीं है. डाउनलोड फिर से शुरू करें.", "ફ્રી સર્વર ફરી શરૂ થયો અને હવે આ કામ તેની પાસે નથી. ડાઉનલોડ ફરીથી શરૂ કરો."],
