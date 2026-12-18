@@ -4071,3 +4071,21 @@ The guard is `tests/round@N@-every-input-meets-the-floor-on-a-finger.browser.cjs
 and prints any that is short rather than naming one control, presses three of them afterwards so a stretched box that stopped
 working fails, and checks a mouse keeps the compact 40 - including the word-in pill, which is the one this round changed at its
 source.
+
+## Round 12464 (w5, toast ordering): one guard for the boot note
+
+Round 11617 found the defect - on a 320x568 phone the boot note's Turn on chip covered the middle of the primary button - and its
+guard waited a flat 1500 ms before asserting the note was up. Round 12101 fixed that fragility by writing the wait into a NEW
+test file and left the original in place, so main carried two guards measuring the same three widths: one that waits for the
+note's show class, and one that does not. Measured on the tip, alone: 12101 passes, 11617 fails at 360x640 with the note's box
+already on screen at [610,638] - the note simply arrived after the sleep. A red test for timing is worse than no test, because
+every lane running the suite pays for it.
+
+This round retires 11617's copy and keeps 12101's, whose header now names both rounds so the history survives the file: 11617
+found the defect, 12101 wrote the guard that catches it. The ceiling stays proved rather than assumed - with the offer suppressed
+through `prefs.lowFxHinted`, the guard fails with its own sentence instead of passing quietly.
+
+**The rule, written down because it is general.** Fixing a copy instead of the original leaves the defect on main wearing a
+passing neighbour: the suite looks greener, the broken guard is still there, and the next lane to see it red has to work out
+which of the two is the real one. When a guard is wrong, the fix belongs on that file. The same shape appeared elsewhere tonight
+as an orphan translation row - the fix went in beside the problem rather than on it.
