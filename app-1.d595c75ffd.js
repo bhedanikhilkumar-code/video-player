@@ -19130,7 +19130,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     }
     renderPlaylists();
     var extra = list.length > 50 ? " " + T("Only the first 50 were saved.") : "";
-    toastUndo(T("Saved as playlist:") + " \"" + nm + "\" (" + items.length + ")." + extra, function () { var at = playlists.indexOf(pl); if (at >= 0) { playlists.splice(at, 1); var okP37467 = savePlaylists(); renderPlaylists(); } }, T("Playlist removed")); if (okP37467 === false) return;
+    toastUndo(T("Saved as playlist:") + " \"" + nm + "\" (" + items.length + ")." + extra, function () { var at = playlists.indexOf(pl); if (at >= 0) { playlists.splice(at, 1); var okUndoP37467 = savePlaylists(); renderPlaylists(); if (okUndoP37467 === false) window.toastFail9064(T('Could not save. Device storage may be full.')); } }, T("Playlist removed"));
   }
   /* Round 11281 (playlists lane): one save and two imports answered one press on both channels. Save as playlist put the
      sentence on the card line and the same sentence in the toast that carries the Undo, so the toast is the answer and the
@@ -38066,7 +38066,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function removeFound(){var ids={};found.forEach(function(v){ids[v.id]=1;});var snap=JSON.parse(JSON.stringify({queue:lib.queue,favs:lib.favs,later:lib.later,hist:lib.hist,playlists:playlists}));var curId=(qPos>=0&&lib.queue[qPos])?lib.queue[qPos].id:null;
     var keep=function(x){return !(x&&ids[x.id]);};lib.queue=lib.queue.filter(keep);lib.favs=lib.favs.filter(keep);lib.later=lib.later.filter(keep);lib.hist=lib.hist.filter(keep);playlists.forEach(function(p){p.items=(p.items||[]).filter(keep);});
     qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;
-    var n=found.length;found=[];var okLib7440_5 = saveLib();savePlaylists();renderLib();renderPlaylists();doneMsg='';paint(true);setDv((n===1?T('Unavailable video removed:'):T('Unavailable videos removed:'))+' '+n);
+    var n=found.length;found=[];var okLib7440_5 = saveLib();var okPl7440_5 = savePlaylists();renderLib();renderPlaylists();doneMsg='';paint(true);
+    // Round 11616 (w17): the line is a claim about the device, and both writers answer. The toast below already
+    // waited on saveLib()'s answer; this painted the count before either answer existed.
+    setDv((okLib7440_5 === false || okPl7440_5 === false) ? T('Could not save. Device storage may be full.') : (n===1?T('Unavailable video removed:'):T('Unavailable videos removed:'))+' '+n);
     if (okLib7440_5 !== false) toastUndo((n===1?T('Unavailable video removed:'):T('Unavailable videos removed:'))+' '+n,function(){lib.queue=snap.queue;lib.favs=snap.favs;lib.later=snap.later;lib.hist=snap.hist;playlists.splice(0,playlists.length);snap.playlists.forEach(function(p){playlists.push(p);});qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;saveLib();savePlaylists();renderLib();renderPlaylists();},T('Lists restored'));}
   function paint(after){card.querySelector('summary').textContent=T('Unavailable video check');card.querySelector('.r239-desc').textContent=T('Finds videos in your queue, favourites, Watch later, history and playlists that were deleted, made private or blocked, using their thumbnails.');$('dvGo').textContent=T('Check now');
     var box=$('dvRows');box.textContent='';
@@ -38228,7 +38231,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function keepOne(g){var snap=JSON.parse(JSON.stringify({queue:lib.queue,favs:lib.favs,later:lib.later,playlists:playlists}));var curId=(qPos>=0&&lib.queue[qPos])?lib.queue[qPos].id:null;
     var keep=g.order.filter(function(id){return g.ids[id].indexOf('Favourites')>=0;})[0]||g.order[0],drop={};g.order.forEach(function(id){if(id!==keep)drop[id]=1;});
     var f=function(x){return !(x&&drop[x.id]);};lib.queue=lib.queue.filter(f);lib.favs=lib.favs.filter(f);lib.later=lib.later.filter(f);playlists.forEach(function(p){p.items=(p.items||[]).filter(f);});
-    qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;var n=Object.keys(drop).length;var okLib7440_6 = saveLib();savePlaylists();renderLib();renderPlaylists();paint();$('rtMsg').textContent=T('Extra copies removed:')+' '+n;
+    qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;var n=Object.keys(drop).length;var okLib7440_6 = saveLib();var okPl7440_6 = savePlaylists();renderLib();renderPlaylists();paint();
+    // Round 11616 (w17): painted before the guard on the next line, and savePlaylists() was never read at all.
+    $('rtMsg').textContent = (okLib7440_6 === false || okPl7440_6 === false) ? T('Could not save. Device storage may be full.') : T('Extra copies removed:')+' '+n;
     if (okLib7440_6 !== false) toastUndo(T('Extra copies removed:')+' '+n,function(){lib.queue=snap.queue;lib.favs=snap.favs;lib.later=snap.later;playlists.splice(0,playlists.length);snap.playlists.forEach(function(p){playlists.push(p);});qPos=curId?lib.queue.findIndex(function(x){return x.id===curId;}):-1;saveLib();savePlaylists();renderLib();renderPlaylists();paint();},T('Lists restored'));}
   function paint(){card.querySelector('summary').textContent=T('Repeat titles');card.querySelector('.r239-desc').textContent=T('Finds videos saved twice under different links but with the same title.');var box=$('rtRows');box.textContent='';var gs=groups();
     if(!gs.length){var e=document.createElement('p');e.className='hint';e.textContent=T('No repeated titles found.');box.appendChild(e);return;}
@@ -39701,7 +39706,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     ab('Select none',function(){boxes.forEach(function(b){b.checked=false;});});
     ab('Remove selected',function(){var ids={};boxes.forEach(function(b){if(b.checked)ids[b.dataset.id]=1;});var n=Object.keys(ids).length;if(!n){M.textContent=T('Pick a video first.');return;}
       var snap=lib.favs.slice();lib.favs=lib.favs.filter(function(x){return !(x&&ids[x.id]);});var okLib7440_7 = saveLib();renderLib();
-      paint();M.textContent=T('Favourites removed:')+' '+n;if (okLib7440_7 !== false) toastUndo(T('Favourites removed:')+' '+n,function(){lib.favs=snap;saveLib();renderLib();},T('Favourites restored'));});
+      paint();M.textContent = okLib7440_7 === false ? T('Could not save. Device storage may be full.') : T('Favourites removed:')+' '+n;if (okLib7440_7 !== false) toastUndo(T('Favourites removed:')+' '+n,function(){lib.favs=snap;saveLib();renderLib();},T('Favourites restored'));});
     c.forEach(function(x){var r=document.createElement('label');r.className='lg-r';r.style.display='flex';var cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.dataset.id=x.id;cb.setAttribute('aria-label',(x.title||titleFor(x.id)||x.id));boxes.push(cb);r.appendChild(cb);
       var w=document.createElement('span');w.style.flex='1 1 auto';w.style.minWidth='0';var t=document.createElement('div');t.className='lg-t';t.dir='auto';t.textContent=x.title||titleFor(x.id)||x.id;w.appendChild(t);
       var rt=vpRateOf(x.id);var why=document.createElement('div');why.className='lg-w';why.textContent=(rt>=1&&rt<=2)?T('Rated 1-2 stars'):T('Never played');w.appendChild(why);r.appendChild(w);L.appendChild(r);});}
@@ -41795,7 +41800,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (!made) { msg.textContent = skipped ? (skipped === 1 ? T("1 folder did not fit - you can keep 30 playlists.") : T("{n} folders did not fit - you can keep 30 playlists.").replace("{n}", skipped)) : T("No bookmarks folder with new YouTube videos in that file."); return; }
         savePlaylists(); renderPlaylists();
         msg.textContent = T("Playlists made: {n}").replace("{n}", made) + (skipped ? " " + (skipped === 1 ? T("1 folder did not fit - you can keep 30 playlists.") : T("{n} folders did not fit - you can keep 30 playlists.").replace("{n}", skipped)) : "");
-        toastUndo(msg.textContent, function () { playlists.length = 0; snap.forEach(function (p) { playlists.push(p); }); savePlaylists(); renderPlaylists(); msg.textContent = T("Playlists removed."); }, T("Playlists removed."));
+        toastUndo(msg.textContent, function () { playlists.length = 0; snap.forEach(function (p) { playlists.push(p); }); var okUndoFolders = savePlaylists(); renderPlaylists(); msg.textContent = okUndoFolders === false ? T("Could not save. Device storage may be full.") : T("Playlists removed."); }, T("Playlists removed."));
       };
       rd.readAsText(f);
     }, false);
