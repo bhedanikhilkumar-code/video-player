@@ -19,7 +19,15 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp', '.css': 'text/css', '.webm': 'video/webm' };
 const over = {};
-const CLIP = fs.readFileSync('/tmp/clip.webm');
+// Round 11941 (w2): this guard plays the clip, so it needs real video bytes and cannot invent them. It used to die on
+// ENOENT; it now says what it needs and how to make it. Not a skip - a skip would hide the missing fixture again.
+const CLIP = (() => {
+  try { return fs.readFileSync('/tmp/clip.webm'); } catch (e) {
+    console.error('FAIL this guard needs a real webm clip at /tmp/clip.webm, and nothing in this repository creates one. '
+      + 'Make it with: sh scripts/make-clip.sh');
+    process.exit(1);
+  }
+})();
 
 function serve(req, res) {
   const url = new URL(req.url, 'http://localhost');

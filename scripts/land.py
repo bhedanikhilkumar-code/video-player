@@ -1305,6 +1305,7 @@ def lock_is_held(tok):
 _BEAT_STOP = None
 _BEAT_THREAD = None
 _RELEASE_REGISTERED = False  # round 11940: the release follows the take, not the path
+_RELEASED = False             # round 11941: one landing gives the lock back once
 _LOCK_LOST = False  # set when a beat finds the lock ref gone: the landing stops before the commit
 
 
@@ -1645,6 +1646,10 @@ def release_verdict(lane, holder, landed=None, release_error=None):
 
 
 def release_lock(tok, landed=None, lane=None):
+    global _RELEASED
+    if _RELEASED:
+        return True   # round 11941 (w2): the explicit release marks itself done, so the atexit one skips
+    _RELEASED = True
     """Give the lock back. Round 8499's own landing could not: the URL carried the refs/ prefix that the POST body
     needs and the URL path must not, so the delete was built with the prefix twice, answered 422, and the lock stayed
     held. A held lock is not a neutral failure - every other lane's next landing waits on it - so this is fixed in the
