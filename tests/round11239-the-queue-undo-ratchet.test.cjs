@@ -15,9 +15,10 @@ const html = require('./page-source.cjs')();
 // The number measured on main when this landed. Lower it in the round that removes a site; never raise it.
 // Round 11240 lowered this from 54 to 50: three reorder chips (round 11228) and "Keep next 10" stopped writing the
 // snapshot back. Lower it in the round that removes a site; never raise it.
-const RATCHET = 7;  // round 12414: the replace-the-queue family stopped writing snapshots back  // round 12309: ten add undos stopped writing the snapshot back  // round 12306: seven removal undos stopped writing the snapshot back  // round 12302: six reorder undos stopped writing the snapshot back  // round 12204: Move to top stopped writing the snapshot back  // round 11794: the pick bar's Remove stopped writing the snapshot back  // round 11335: Play next stopped writing the snapshot back  // round 11333: Keep only picked stopped writing the snapshot back  // round 11293: Move to end stopped writing the snapshot back  // round 11245: the Clear queue undo stopped writing the snapshot back
+const RATCHET = 2;  // round 12425: a refused-write rollback and a cross-list move are left, both named in the note
 
-const sites = [...html.matchAll(/lib\.queue = snap\w*/g)].map((m) => m[0]);
+const code = html.replace(/\/\/[^\n]*/g, '');  // round 12425: count code, not comments
+const sites = [...code.matchAll(/lib\.queue = snap\w*/g)].map((m) => m[0]);
 const by = {};
 sites.forEach((s) => { by[s] = (by[s] || 0) + 1; });
 const named = Object.keys(by).sort((a, b) => by[b] - by[a]).map((k) => by[k] + ' x ' + k).join(', ');
