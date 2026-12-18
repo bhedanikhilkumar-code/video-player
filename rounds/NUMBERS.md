@@ -797,3 +797,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11611 | w5 | 2026-12-18 | Round 11611 (w5, sorting): the queue card keeps its refusal beside the chip |
 | 11521 | w17 | 2026-12-18 | Round 11521 (w17): the moments handler reads every write it claims |
 | 11612 | w17 | 2026-12-18 | Round 11612 (w17): the three queue sentences read their write |
+| 11613 | w4 | 2026-12-18 | Round 11613 (w4): the abandoned branch has its root |
