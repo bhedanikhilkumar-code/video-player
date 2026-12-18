@@ -9305,7 +9305,11 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     if (curId && typeof marks !== "undefined" && marks && marks[curId]) {
       var mm293 = marks[curId];
       for (var mi293 = 0; mi293 < mm293.length; mi293++) {
-        if (Math.abs(mm293[mi293].t - hoverT293) <= 2.5) { tipTxt293 = fmt(mm293[mi293].t) + (mm293[mi293].name ? " - " + mm293[mi293].name : ""); tipNamed463 = true; break; }
+        // Round 11804: this printed the moment's own time in place of the cursor's without moving the bar, so a bubble
+        // over 0:52 read "0:50 - Chorus" and a click there landed at 0:52 - the preview named a place the click would not
+        // go. The chapter branch below has always kept the cursor's time and added the name; this one does the same now, so
+        // the bubble always says where the click lands and still says what is there.
+        if (Math.abs(mm293[mi293].t - hoverT293) <= 2.5) { tipTxt293 = fmt(hoverT293) + (mm293[mi293].name ? " - " + mm293[mi293].name : ""); tipNamed463 = true; break; }
       }
     }
     // Round 463 new 1: the hover tip names the chapter under the cursor. The tip already
