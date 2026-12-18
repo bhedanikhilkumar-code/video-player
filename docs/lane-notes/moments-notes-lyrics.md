@@ -2180,3 +2180,22 @@ is the expensive half - it sends the lane looking at the app instead of at its o
 This is the second silent patch miss today (the 12411 landing was the first, when another lane had reworded a sentence my patch
 matched exactly), so it is a pattern rather than bad luck: a patch that does not apply must fail loudly, and a bundle that does not
 parse must never reach a landing.
+
+## Round 12544 - the review desk counts the cards that remain
+
+The desk takes its total once, when the review starts, and shows `Card {index+1} of {total}`. A card deleted from another tab is
+dropped from the session as it is reached (`current()` shifts it out), but the total stayed where it was.
+
+Measured with three due cards and the card under review deleted behind the desk's back: the desk moved to the next card (Q2) and its
+own due line said "2 due now", while the progress line still read "Card 1 of 3". Two lines on the same card disagreed, and one of
+them counted a card that no longer exists.
+
+The fix takes the total from the session that remains - `index + session.length` - instead of the count from the start, so a card
+deleted elsewhere takes the total down with it. The arithmetic is the same when nothing changes: after each answer `index` goes up
+by one and `session` down by one.
+
+Red first: on the bundle without this round the guard fails at "the progress line does not count the deleted card", reading
+"Card 1 of 3".
+
+One mutation, and it is the base behaviour. Premises, not behaviour: the "of 3" check proves the review started with three cards,
+and the Q2 check proves the desk really moved rather than staying put.
