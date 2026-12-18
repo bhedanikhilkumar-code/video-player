@@ -876,3 +876,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11336 | w6 | 2026-12-18 | Round 11336: parked videos the browser refused to store say what to do about it |
 | 12406 | w4 | 2026-12-18 | Round 12406 (w4): the two desk guards whose rules changed shape |
 | 12407 | w6 | 2026-12-18 | Round 12407: queue modes the browser refused to store say what to do about it |
+| 12408 | w3-storage | 2026-12-18 | Round 12408: a pin keeps the three resume-record removals checked Rounds 12200, 12301 and 12401 were one defect at three |
