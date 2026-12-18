@@ -2512,6 +2512,17 @@ def preflight(root, base, patches, touched, markers_path, trust_plan=False, comm
     the tree must still carry one marker from each lane's most recent landing.
     """
     declared = _declared_hashes(patches)
+    if committing:
+        # Round 11797 (worker 4), from main: scripts/bundles.manifest records the bytes this tree shipped, and a relink rewrites it
+        # (vp-relink does that itself). A bundle round that does not name it commits a tree whose manifest still names the
+        # previous bundle, and the next lane's gate then fails on a mismatch that is not theirs - the same class as a change
+        # that commits as "no change". Refusing here is cheaper than leaving it for the next lane; --gate-only commits nothing,
+        # so it is not asked.
+        _guard = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'check-manifest-declared.py')
+        _run = subprocess.run([sys.executable, _guard, '--base', base, '--files'] + list(sorted(set(touched))),
+                              cwd=root, capture_output=True, text=True)
+        if _run.returncode != 0:
+            stop(4, (_run.stdout or _run.stderr).strip() or 'scripts/bundles.manifest moved and this round does not commit it')
     if not committing:
         # Round 8687, from a lane that could not ask "is main's tip green under the gate": --gate-only still demanded a patch module
         # declaring the base hash of every file it named, so a clean tree could not be gated without manufacturing a change. Nothing is
