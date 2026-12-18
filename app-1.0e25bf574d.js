@@ -1,3 +1,14 @@
+// Round 12435 (w16), widened by 12447: #queueModeMsg is a role="status" line inside the library card. Every sentence
+// the queue says goes through here. With the card open the line keeps it; with the card closed the line is inside a
+// display:none subtree, so a write is silence - the person pressed, nothing happened and nothing was said. The app's own
+// note carries the sentence in that case. tests/round12447 walks every write to the line in the bundle and fails on one
+// that skips this helper without a named reason.
+function sayQueueLine12435(txt) {
+  var m = document.getElementById("queueModeMsg");
+  if (m && m.getClientRects().length) { m.textContent = txt; return; }
+  if (typeof toast === "function") { toast(txt); return; }
+  if (m) m.textContent = txt;
+}
 // Round 9210 (worker 8): the last px font sizes in the app's own script are rem now, so they follow the browser's
 // default font size like the rest of the type scale instead of ignoring it.
 
@@ -7610,9 +7621,9 @@ var repl124144 = vpAddedSincePEND(snap415);
       if (data.info === 0 && abEnabled && abA != null && abB != null) abLoopBack(true);
       else if (data.info === 0 && prefs.loop) { send("seekTo", [0, true]); send("playVideo"); if (window.__vpLoopPulse) window.__vpLoopPulse("full", 0, 0); }
       else if (data.info === 0 && vidRepN > 1) { vidRepN -= 1; send("seekTo", [0, true]); send("playVideo"); renderVidRep(); toast(T("Repeats left: {n}").replace("{n}", vidRepN - 1 + 1)); if (window.__vpLoopPulse) window.__vpLoopPulse("full", 0, 0); }
-      else if (data.info === 0 && stopAfter) { stopAfter = false; renderStopAfter(); $("queueModeMsg").textContent = T("Stopped after this track, as you asked."); }
+      else if (data.info === 0 && stopAfter) { stopAfter = false; renderStopAfter(); sayQueueLine12435(T("Stopped after this track, as you asked.")); }
       else if (data.info === 0 && (lib.queue.length || qFeedPeek() >= 0) && queueModes.auto) {
-        if (!stillGate()) { if (typeof upnextBegin === "function") { upnextBegin(); } else if (qPos < 0) playQueueAt(0); else if (!playNext()) { if (!(window.__vpQLoop317 && window.__vpQLoop317())) { $("queueModeMsg").textContent = T("Queue finished. Tap a video to play again."); if (window.__vpPlaybackEnded355) window.__vpPlaybackEnded355("queue"); } } }
+        if (!stillGate()) { if (typeof upnextBegin === "function") { upnextBegin(); } else if (qPos < 0) playQueueAt(0); else if (!playNext()) { if (!(window.__vpQLoop317 && window.__vpQLoop317())) { sayQueueLine12435(T("Queue finished. Tap a video to play again.")); if (window.__vpPlaybackEnded355) window.__vpPlaybackEnded355("queue"); } } }
       }
       else if (data.info === 0 && typeof endedCardShow === "function") { endedCardShow(); if (window.__vpPlaybackEnded355) window.__vpPlaybackEnded355("video"); }
       if (data.info === 0 && prefs.fsExitEnd && !prefs.loop && !(abEnabled && abA != null && abB != null) && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
@@ -17626,15 +17637,6 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
     }
   }
 
-  // Round 12435 (w16): the refusal below is written into #queueModeMsg, a role="status" line inside the library card.
-  // The mini player's previous button and the "p" key both reach this handler with that card closed, and a status line
-  // inside a display:none subtree is silence - the person pressed, nothing happened and nothing was said. While the line
-  // is on screen it keeps the sentence; when it is not, the app's own note carries it.
-  function sayPrev12435(txt) {
-    var m = $("queueModeMsg");
-    if (m && m.getClientRects().length) { m.textContent = txt; return; }
-    toast(txt);
-  }
   $("prevQueueBtn").addEventListener("click",function(){
     // Round 325 fix 4: Next adopts the playing video's queue row before moving on
     // (round 292 fix 1), but Previous never did - a video opened from the link box,
@@ -17649,10 +17651,10 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
         else idx = findIn(lib.queue, h.id);
         if (idx >= 0 && idx !== qPos) { playQueueAt(idx, "back"); return; }
       }
-      sayPrev12435(T("No previous video in shuffle history."));
+      sayQueueLine12435(T("No previous video in shuffle history."));
       return;
     }
-    if(qPos > 0) playQueueAt(qPos-1); else if(queueModes.repeat && lib.queue.length) playQueueAt(lib.queue.length-1); else sayPrev12435(T("No previous video in queue order."));
+    if(qPos > 0) playQueueAt(qPos-1); else if(queueModes.repeat && lib.queue.length) playQueueAt(lib.queue.length-1); else sayQueueLine12435(T("No previous video in queue order."));
   });
   renderQueueModes();
 
@@ -26821,9 +26823,9 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     stillCard.querySelector(".sw-yes").addEventListener("click", function () {
       stillHide(); stillCount = 0;
       if (typeof upnextBegin === "function") upnextBegin();
-      else if (qPos < 0) playQueueAt(0); else if (!playNext()) { if (!(window.__vpQLoop317 && window.__vpQLoop317())) $("queueModeMsg").textContent = T("Queue finished. Tap a video to play again."); }
+      else if (qPos < 0) playQueueAt(0); else if (!playNext()) { if (!(window.__vpQLoop317 && window.__vpQLoop317())) sayQueueLine12435(T("Queue finished. Tap a video to play again.")); }
     });
-    stillCard.querySelector(".sw-no").addEventListener("click", function () { stillHide(); stillCount = 0; $("queueModeMsg").textContent = T("Paused here. Tap a video when you're back."); });
+    stillCard.querySelector(".sw-no").addEventListener("click", function () { stillHide(); stillCount = 0; sayQueueLine12435(T("Paused here. Tap a video when you're back.")); });
   }
   function stillAsk() {
     stillEnsureCard(); if (!stillCard) return;
@@ -26837,7 +26839,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     if (stillTimer) clearInterval(stillTimer);
     stillTimer = setInterval(function () {
       stillLeft--;
-      if (stillLeft <= 0) { stillHide(); stillCount = 0; $("queueModeMsg").textContent = T("Paused here. Tap a video when you're back."); }
+      if (stillLeft <= 0) { stillHide(); stillCount = 0; sayQueueLine12435(T("Paused here. Tap a video when you're back.")); }
       else sub.textContent = T("No taps for a while - pausing in ") + stillLeft + "s";
     }, 1000);
   }
@@ -28583,7 +28585,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   function upnextHide() { var b = $("upnextBar"); if (b) b.hidden = true; var im = $("upnextImg"); if (im) { im.hidden = true; im.removeAttribute("src"); } if (upnextTimer) { clearInterval(upnextTimer); upnextTimer = 0; } }
   function upnextCancel(silent) {
     upnextToken++; upnextHide();
-    if (!silent) { var qm = $("queueModeMsg"); if (qm) qm.textContent = T("Auto-next stopped. Tap Next when you're ready."); }
+    if (!silent) sayQueueLine12435(T("Auto-next stopped. Tap Next when you're ready."));
   }
   function upnextPeek() {
     if (!lib.queue.length) return -2;
@@ -28612,7 +28614,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     var tryNext = function () { if (playNext()) return true; if (qFeedPull()) return playNext(); return false; };
     var peek = upnextPeek();
     if (peek === -2 && qFeedPull()) peek = upnextPeek();
-    var fin = function () { if (window.__vpQLoop317 && window.__vpQLoop317()) return; var qm = $("queueModeMsg"); if (qm) qm.textContent = T("Queue finished. Tap a video to play again."); if (window.__vpPlaybackEnded355) window.__vpPlaybackEnded355("queue"); };
+    var fin = function () { if (window.__vpQLoop317 && window.__vpQLoop317()) return; sayQueueLine12435(T("Queue finished. Tap a video to play again.")); if (window.__vpPlaybackEnded355) window.__vpPlaybackEnded355("queue"); };
     if (peek === -2) { if (!tryNext()) fin(); return; }
     var bar = $("upnextBar"); if (!bar) { if (!tryNext()) fin(); return; }
     var uSecs = prefs.upnextSecs == null ? 5 : prefs.upnextSecs;
@@ -28659,7 +28661,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   }
   (function () {
     var goB = $("upnextGo"), cxB = $("upnextCancel");
-    if (goB) goB.addEventListener("click", function () { upnextToken++; upnextHide(); if (!playNext()) { var qm = $("queueModeMsg"); if (qm) qm.textContent = T("Queue finished. Tap a video to play again."); } });
+    if (goB) goB.addEventListener("click", function () { upnextToken++; upnextHide(); if (!playNext()) { sayQueueLine12435(T("Queue finished. Tap a video to play again.")); } });
     if (cxB) cxB.addEventListener("click", function () { upnextCancel(false); });
   })();
 
@@ -28680,7 +28682,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.v = n; b.setAttribute("aria-pressed", "false");
       b.addEventListener("click", function () {
         prefs.upnextSecs = n; savePrefs(); upnextSecsRender();
-        var qm = $("queueModeMsg"); if (qm) qm.textContent = n > 0 ? T("Up-next countdown set to ") + n + "s." : T("Up-next countdown off. The next video starts at once.");
+        sayQueueLine12435(n > 0 ? T("Up-next countdown set to ") + n + "s." : T("Up-next countdown off. The next video starts at once."));
       });
       upnextSecsChips.appendChild(b);
     });
