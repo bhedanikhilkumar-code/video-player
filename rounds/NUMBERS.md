@@ -807,3 +807,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11619 | w16 | 2026-12-18 | Round 11619: a menu pick keeps the keyboard on the row it acted on |
 | 11012 | round11012-a-video-can-still-take-the-channel-value | 2026-12-18 | A video with its own speed or volume can still take the channel value later |
 | 11760 | w2 | 2026-12-18 | Round 11760: the 2000-line cap no longer hides a skipped subtitle line |
+| 11790 | w2 | 2026-12-18 | Round 11790: the download queue's full refusal is translated |
