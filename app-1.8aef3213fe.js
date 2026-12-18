@@ -58154,6 +58154,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     "Snooze the alarm": ["अलार्म स्नूज़ करें", "અલાર્મ સ્નૂઝ કરો"],
     "Snooze 10 min": ["10 मिनट स्नूज़", "10 મિનિટ સ્નૂઝ"],
     "Snoozed for 10 minutes - keep this tab open, the ring needs it.": ["10 मिनट के लिए स्नूज़ हुआ - यह टैब खुली रखें, इसी में बजेगा.", "10 મિનિટ માટે સ્નૂઝ થયું - આ ટૅબ ખુલ્લી રાખો, એમાં જ વાગશે."],
+    "Quiet hours are on - the snoozed alarm did not ring.": ["शांत घंटे चालू हैं - स्नूज़ किया अलार्म नहीं बजा.", "શાંત કલાકો ચાલુ છે - સ્નૂઝ કરેલો અલાર્મ વાગ્યો નથી."],
     "The snoozed alarm is playing.": ["स्नूज़ किया अलार्म बज रहा है.", "સ્નૂઝ કરેલો અલાર્મ વાગી રહ્યો છે."]
   });
   (function () {
@@ -58175,7 +58176,10 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       if (snzT311) clearTimeout(snzT311);
       snzT311 = setTimeout(function () {
         snzT311 = null;
-        if (window.__vpQuiet293 && window.__vpQuiet293()) return;
+        // Round 10751 (w12): the chip told the person to keep the tab open for a ring ten minutes away, and quiet
+        // hours coming on in between dropped that ring without a word - the same silence round 10745 took out of the
+        // alarm itself. The snooze says it now instead of vanishing.
+        if (window.__vpQuiet293 && window.__vpQuiet293()) { toast(T("Quiet hours are on - the snoozed alarm did not ring.")); return; }
         if (window.__vpAlarmRing295) { try { window.__vpAlarmRing295(); } catch (e) {} }
         var al311 = prefs.alarm290 || {}, alPl311 = null;
         if (al311.src && Array.isArray(playlists)) {
