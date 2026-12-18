@@ -462,7 +462,7 @@
       // cleared nothing and the row went on saying the link may have expired over a Save that had just worked.
       var from = it.saveOk8878 || it.started8878;
       var left = from + saveTTL8878 - now;
-      it._saveAge8878.textContent = left <= 0 && !it.saveState8878 ? " " + T("Save link may have expired. Check Save to try it.") : "";
+      it._saveAge8878.textContent = left <= 0 && !it.saveState8878 ? " " + T("Save link may have expired. Open it to see.") : "";
       if (left > 0) next = Math.min(next, left);
     });
     if (isFinite(next)) saveAgeTimer8878 = setTimeout(saveAgePaint8878, next);
@@ -508,9 +508,12 @@
         else if (it.saveState8878 === "checking") st.textContent = T("Checking Save link…");
         else {
           var a = document.createElement("a"); a.href = it.file; a.download = it.name || ""; a.textContent = T("Save");
-          a.addEventListener("click", function (e) { e.preventDefault(); saveQueued8878(it); }); st.appendChild(a);
+          // Round 11810 (w2): measured against the live server, /files/ sends no Access-Control-Allow-Origin, so a browser
+          // cannot check the file from this page - the check failed every time and the click went nowhere with it.
+          // The link is followed now, which is the one thing that works from here, and the check still runs beside it.
+          a.addEventListener("click", function () { saveQueued8878(it); }); st.appendChild(a);
           var age = document.createElement("span"); it._saveAge8878 = age; st.appendChild(age);
-          if (it.saveState8878 === "retry") st.appendChild(document.createTextNode(" " + T("Could not check the Save link. Try Save again.")));
+          if (it.saveState8878 === "retry") st.appendChild(document.createTextNode(" " + T("This app cannot look at the file on the server from here. Open the link to see whether it is still there.")));
         }
       }
       else { st.className = "st err"; st.textContent = T(it.err || "Failed"); }

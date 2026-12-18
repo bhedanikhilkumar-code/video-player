@@ -826,3 +826,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11014 | round11014-the-import-undo-asks-the-store | 2026-12-18 | The Channels imported Undo asks the store before it says the import was undone |
 | 11800 | playlists | 2026-12-18 | Round 11800 (playlists lane): the .m3u export carries the name the person gave the video |
 | 10738 | w12 | 2026-12-18 | Round 10738 (w12): the break reminder's watching survives a reload, for one sitting |
+| 11810 | w2 | 2026-12-18 | Round 11810: the Save chip opens the file instead of checking one it cannot check |
