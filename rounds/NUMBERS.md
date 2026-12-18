@@ -893,3 +893,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10743 | w12 | 2026-12-18 | Round 10743 (w12): the session line counts the video that was already playing |
 | 12422 | w6 | 2026-12-18 | Round 12422: a refused save names what clears it, not only a guess |
 | 12423 | w14 | 2026-12-18 | Round 12423 (w14): the offline banner follows the connection |
+| 11365 | w15 | 2026-12-18 | Round 11365 (w15): the total-time lines find their rows in one pass, not one scan each |
