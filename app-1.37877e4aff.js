@@ -48626,7 +48626,11 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
         b.addEventListener("click", function () {
           var m = window.__vpRateMap9905();
           m[id] = n;
-          try { localStorage.setItem("vp-rate.v1", JSON.stringify(m)); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
+          // Round 11806: a refused write warned and then fell through to "Rating saved" and hide() - the card closed over a
+          // rating the store never kept, and the card was the only place to try again. The write decides now, as it does in
+          // the rating badge and the Rate backlog card: a refusal keeps the card up, says the app's storage line, and
+          // records nothing.
+          try { localStorage.setItem("vp-rate.v1", JSON.stringify(m)); } catch (e) { if (typeof storageWarn === "function") storageWarn(); return; }
           try { window.dispatchEvent(new Event("vp-rate-changed")); } catch (e) {}
           if (typeof renderLib === "function") renderLib();
           toast(T("Rating saved: ") + n + "/5"); hide();
