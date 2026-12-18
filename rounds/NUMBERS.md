@@ -1029,3 +1029,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12536 | w15 | 2026-12-18 | Round 12536 (w15): a guard that refuses a tree with two app-1 bundles in it |
 | 11950 | w2 | 2026-12-18 | Round 11950: a percentage past 100 is never printed |
 | 12537 | w15 | 2026-12-18 | Round 12537 (w15): the one-bundle guard itself, which the last landing did not carry |
+| 12538 | w15 | 2026-12-18 | Round 12538 (w15): a landing refuses when its commit does not carry every path it was given |
