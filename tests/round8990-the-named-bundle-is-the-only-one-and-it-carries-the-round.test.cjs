@@ -20,7 +20,7 @@ try {
 } catch (e) {
   assert.fail('check-bundles refused the tree: ' + String(e.stdout || '') + String(e.stderr || ''));
 }
-assert.ok(/app bundle\(s\) named by their own content hash and pointed at by index\.html/.test(out),
+assert.ok(/app bundle\(s\) named by index\.html and matching scripts\/bundles\.manifest/.test(out),
   'check-bundles should say the bundles are named and pointed at: ' + out.trim());
 
 // 2. the named bundle carries w15's round, by marker: the fix it introduced is in the bytes the page loads

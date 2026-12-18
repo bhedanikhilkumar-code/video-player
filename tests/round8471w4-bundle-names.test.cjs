@@ -22,6 +22,11 @@ const sha1_10 = (text) => crypto.createHash('sha1').update(text).digest('hex').s
 function tree(bundles, pageNames) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bundles8471-'));
   for (const [name, body] of Object.entries(bundles)) fs.writeFileSync(path.join(dir, name), body);
+  // Round N: the check also compares the tree against scripts/bundles.manifest, so a scratch tree carries one, recorded from
+  // the bytes it was built with - otherwise every case here would fail on the missing manifest rather than on its own rule.
+  fs.mkdirSync(path.join(dir, 'scripts'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'scripts', 'bundles.manifest'),
+    Object.entries(bundles).map(([name, body]) => name + ' ' + sha1_10(body)).join('\n') + '\n');
   const names = pageNames || Object.keys(bundles);
   fs.writeFileSync(path.join(dir, 'index.html'),
     '<!doctype html><html><body>\n' + names.map((n) => '<script src="' + n + '"></script>').join('\n') + '\n</body></html>\n');
@@ -43,7 +48,7 @@ check('a bundle named by the hash of its own content passes, and the page names 
   const dir = tree({ ['app-1.' + sha1_10(body) + '.js']: body });
   const r = run(dir);
   assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /1 app bundle\(s\) named by their own content hash/);
+  assert.match(r.out, /1 app bundle\(s\) named by index\.html and matching scripts\/bundles\.manifest/);
 });
 
 check('one byte added without a rename fails, naming the file and both hashes', () => {
@@ -75,11 +80,18 @@ check('a page that names a bundle the tree does not have fails', () => {
   assert.ok(r.out.includes('app-9.0123456789.js') && /no such file/.test(r.out), 'the message should name the missing bundle: ' + r.out);
 });
 
-check('a bundle whose name carries no hash at all fails', () => {
-  const dir = tree({ 'app-1.js': 'console.log("one");\n' });
+check('a bundle whose name carries no hash is tied by the manifest, and fails when the manifest does not record it', () => {
+  // Round N: a stable name is a legitimate naming now, and scripts/bundles.manifest is what ties it to its bytes. The old rule
+  // refused the name outright, which was right while every name carried its own hash and wrong the moment one did not.
+  const body = 'console.log("one");\n';
+  const dir = tree({ 'app-1.js': body });
+  const ok = run(dir);
+  assert.equal(ok.code, 0, 'a stable name recorded in the manifest passes: ' + ok.out);
+  fs.writeFileSync(path.join(dir, 'scripts', 'bundles.manifest'), 'app-1.js ' + sha1_10('some other bytes') + '\n');
   const r = run(dir);
-  assert.equal(r.code, 1, 'an unhashed bundle passed: ' + r.out);
-  assert.match(r.out, /carries no ten-hex hash/);
+  assert.equal(r.code, 1, 'a stable name whose recorded bytes do not match fails: ' + r.out);
+  assert.match(r.out, /bundles\.manifest/, 'the message names the manifest: ' + r.out);
+  assert.match(r.out, /--write/, 'and says how to record the new bytes: ' + r.out);
 });
 
 check('inside a git work tree the refusal names the commit that introduced it', () => {
