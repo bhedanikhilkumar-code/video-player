@@ -52338,6 +52338,17 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       wdOn = nextWd295;
       paint295w(); toast(T(wdOn ? "Stall watch: on" : "Stall watch: off"));
     });
+    // Round 11801: a reload is only a reload if a new frame for this video actually replaced the old one. loadVideo's first
+    // line returns untouched while playback is covered (the video lock or the privacy cover is open), so the old frame is
+    // still standing and "an iframe exists" says yes to a reload that never happened. Both halves of the watch ask this now.
+    function vpReload295() {
+      var before295 = iframe;
+      try {
+        linkInput.value = curId;
+        loadVideo(curTime >= 5 ? Math.floor(curTime) : null, null, qPos >= 0 ? qPos : undefined, true);
+      } catch (e) { return false; }
+      return !!iframe && iframe !== before295 && String(iframe.src || "").indexOf("/embed/" + curId) >= 0;
+    }
     setInterval(function () {
       try {
         if (!wdOn || !bufSince295 || Date.now() - bufSince295 < 20000) return;
@@ -52369,12 +52380,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
           // loadVideo builds a new frame from the saved preference - so the reload is the attempt, and it is what is recorded.
           var prevQ316 = prefs.quality;
           prefs.quality = nextQ316; savePrefs();
-          var reloadedQ316 = false;
-          try {
-            linkInput.value = curId;
-            loadVideo(curTime >= 5 ? Math.floor(curTime) : null, null, qPos >= 0 ? qPos : undefined, true);
-            reloadedQ316 = !!iframe;
-          } catch (e) { reloadedQ316 = false; }
+          var reloadedQ316 = vpReload295();
           lastGate295 = { ready: ready, hasIframe: !!iframe, hasWindow: !!(iframe && iframe.contentWindow),
                           reloaded: reloadedQ316, at: Date.now(), inDoc: !!(iframe && iframe.isConnected),
                           src: iframe ? iframe.src : null, frames: document.querySelectorAll('iframe').length };
@@ -52385,10 +52391,14 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
           toast(T("Still buffering - quality lowered once to {q} to keep it playing.").replace("{q}", qlab316));
           return;
         }
+        // Round 11801: this recorded the reload and put the note up before attempting either, so a reload that never left -
+        // loadVideo returns untouched while the video lock or the privacy cover is open - spent the video's one reload on
+        // nothing: the note claimed a reload, the video was marked handled, and the buffering clock was cleared, leaving the
+        // spinner turning with the watch gone quiet. The attempt decides now, as the drop below it has since 8561: a reload
+        // that did not leave records nothing and keeps the buffering clock, so the next tick tries again.
+        if (!vpReload295()) return;
         didFor295 = curId; bufSince295 = 0;
         toast(T("Buffering for a long time - reloading the video once..."));
-        linkInput.value = curId;
-        loadVideo(curTime >= 5 ? Math.floor(curTime) : null, null, qPos >= 0 ? qPos : undefined, true);
       } catch (e) {}
     }, 5000);
     function paint295w() {
