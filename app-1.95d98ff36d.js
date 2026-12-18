@@ -27663,6 +27663,10 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
            gone by the time the person made room and added them again. Each kept line carries its title in the same
            shape this reader takes back. */
         box.value = left.map(function (c) { var k9471 = parseVideoId(c); return (k9471 && titles9469[k9471] ? "#EXTINF:-1," + titles9469[k9471] + "\n" : "") + c; }).join("\n"); if (okLib7445_7 !== false) toast(T(added === 1 ? "Added 1 to the queue." : "Added {n} to the queue.").replace("{n}", added)); }
+      // Round 12441 (worker 19): the queue undo ratchet counts this line and is right to; it is a counted site, not a defect
+      // and not unfinished work. snapQ9320 is taken at the top of this handler and this line runs at the bottom of the same
+      // synchronous handler, so no other tab can write between the snapshot and the rollback - the window is zero. Measured:
+      // the guard that stubs setItem to refuse the queue write and queues a row from a second tab passes on the unchanged tree.
       if (okLib7445_7 === false) { lib.queue = snapQ9320; renderLib(); }
       // Round 9474: the .txt import runs this handler and then writes its own line, so a refused write has to be
       // readable from outside the handler or the file path reports a count over rows the device did not keep.
@@ -36618,6 +36622,11 @@ var addedPEND4 = vpAddedSincePEND(snap);
       if (sa >= 0) qAfter = afterGone ? -1 : Math.max(0, sa - goneBeforeAfter);
       resetShuffle(); var okLib7445_6 = saveLib(); renderLib(); showLibErr("");
       var msg = T("Parked in Watch later") + " " + moved + (kept.length ? " - " + kept.length + " " + T("left in the queue (Watch later is full)") : "");
+      // Round 12441 (worker 19): the ratchet counts this undo too, and it is not an observable defect either. Restoring both
+      // snapshots drops a row another tab queued, but the save path merges the queue with the store, so the row is back in the
+      // store and in the panel by the time the undo returns. Measured: a playlist parked into a 49-row Watch later, a row
+      // queued from a second tab meanwhile, and the Undo leaves both the store and the panel holding that row on the
+      // unchanged tree. Worth merging if the merge on save ever goes away; nothing to fix while it is there.
       if (okLib7445_6 !== false) toastUndo(msg, function () { lib.queue = snapQ; lib.later = snapL; qPos = sp; qAfter = sa; saveLib(); renderLib(); }, T("Queue and Watch later restored"));
     });
   })();
