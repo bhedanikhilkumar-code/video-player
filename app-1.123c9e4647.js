@@ -58858,7 +58858,12 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       if (li && li.parentNode) li.remove();
       if (okLib7443_14 !== false) toastUndo(T("Removed everywhere"), function () {
         lib.favs = snapF; lib.later = snapL; playlists.splice.apply(playlists, [0, playlists.length].concat(snapP));
-        lib.queue = snapQ12493; lib.hist = snapH12493; qPos = qPos12493;
+        /* Round 12519 (w3): this undo wrote the queue and history snapshots back, which is the shape the ratchet in
+           round 11239 counts - a snapshot write-back loses a row another tab queued between the removal and the undo. The
+           chip takes one row from each list, so the undo puts that row back where it was and leaves everything else alone. */
+        if (qi12491 >= 0 && findIn(lib.queue, id) < 0) lib.queue.splice(Math.min(qi12491, lib.queue.length), 0, snapQ12493[qi12491]);
+        if (hi12491 >= 0 && findIn(lib.hist, id) < 0) lib.hist.splice(Math.min(hi12491, lib.hist.length), 0, snapH12493[hi12491]);
+        qPos = qPos12493 >= 0 ? Math.min(qPos12493, lib.queue.length - 1) : qPos12493;
         saveLib(); renderLib();
         if (shelfTook12493 && window.__vpArchivePut388) window.__vpArchivePut388(shelfTook12493);
       }, T("Restore"));
