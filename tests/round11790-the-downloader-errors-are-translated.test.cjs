@@ -15,10 +15,17 @@ for (const m of page.matchAll(/"(The queue is full \(\d+ items\)\.[^"]*)"/g)) li
 assert.ok(literals.size >= 6, 'premise: the downloader error line still has literals of its own (' + literals.size + ' found)');
 
 const missing = [];
+const untranslated = [];
+const DEV = /[\u0900-\u097F]/, GUJ = /[\u0A80-\u0AFF]/;
 for (const s of literals) {
   const at = page.indexOf('"' + s + '": [');
   if (at < 0) { missing.push(s); continue; }
   const pair = page.slice(at, at + 500).match(/": \[\s*"([^"]*)"\s*,\s*"([^"]*)"\s*\]/);
   if (!pair || !pair[1] || !pair[2]) missing.push(s);
+  // Round 11938 (w2): this guard named a translated row and could not see whether it was translated - a row with the
+  // English sentence in both slots passed it. Measured 2026-12-18: replacing the Hindi of "That request is not
+  // supported." with the English left this guard green. The two strings must be in Devanagari and in Gujarati.
+  else if (!DEV.test(pair[1]) || !GUJ.test(pair[2])) untranslated.push(s + ' -> ' + JSON.stringify([pair[1], pair[2]]));
 }
 assert.deepEqual(missing, [], 'every downloader error sentence has a Hindi and a Gujarati row: missing ' + JSON.stringify(missing));
+assert.deepEqual(untranslated, [], 'every row is in its own script, not the English sentence twice: ' + JSON.stringify(untranslated));
