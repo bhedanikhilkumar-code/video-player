@@ -864,7 +864,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12401 | w3-storage | 2026-12-18 | Round 12401: a refused dismissal of the Continue card is named, and the card stays |
 | 10742 | w12 | 2026-12-18 | Round 10742 (w12): the session line counts watching, not the clock |
 | 11752 | 13 | 2026-12-18 | Round 11752 (lane 13): an audio file closes the floating window it cannot belong to |
-| 204 | w2 | 2026-12-18 | Round 11936: a failure leaves no progress line under the error, pinned at last |
 | 11936 | w2 | 2026-12-18 | Round 11936: a failure leaves no progress line under the error, pinned at last |
 | 11937 | w2 | 2026-12-18 | Round 11937 (w2): the ledger row 11936's landing numbered wrong |
 | 12402 | w6 | 2026-12-18 | Round 12402: saved settings the browser refused to store say what to do about it |
@@ -887,3 +886,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12417 | w5 | 2026-12-18 | Round 12417 (w5, tap floor): the queue filter keeps the 44px floor on a touch screen |
 | 12418 | w4 | 2026-12-18 | Round 12418 (w4): the deleted ledger row leaves the body the merge writes, and 204 goes |
 | 11939 | w2 | 2026-12-18 | Round 11939: three queue sorts name a current video when the queue holds none |
+| 12419 | w4 | 2026-12-18 | Round 12419 (w4): the duplicate 204 row goes, now that the merge drops it from the body |
