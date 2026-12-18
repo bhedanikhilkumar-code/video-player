@@ -1770,3 +1770,16 @@ command; `| head` on a list you are about to reason from costs a wrong answer th
 
 When a list is genuinely too long to read, say so and count it - "47 matches, the first 8 are..." - rather than
 presenting a slice as the set.
+
+## Press the control you mean to press, and prove it was enabled
+
+Round 12474's guard pressed a lyric chip and then read the note line for fourteen seconds. It passed with the fix removed -
+twice - and the reason was not the app: the chip was disabled, and `element.click()` on a disabled button is a silent no-op.
+The test had found the element, pressed nothing, and then asserted about a note that could never have been raised.
+
+A passing mutation is not always a weak guard. Sometimes it is a test that never ran, and the cheapest way to tell them apart is
+to assert the control before pressing it: exists, not disabled, and the state it needs is in place. The same guard now asserts
+`!chip.disabled` before the press, and the mutation fails in the right place.
+
+The habit: when a mutation survives, check that the test's own steps happened before doubting the guard. A guard is only as good
+as its precondition, and a precondition nobody asserts is a step that can quietly do nothing.
