@@ -1765,6 +1765,24 @@ the store and the next reload`.
 
 Test: `tests/round9316-a-playlist-undo-reaches-the-playlist.browser.cjs` (re-pointed, same file).
 
+## Round 12503 - the A-Z chip says the words the app says, and the words its own confirmation says
+
+**What was false.** The playlist card's sort chip read `Sort A-Z` while its own confirmation said `Playlist sorted A to Z:
+<name>` - two spellings of one action on one press. It was also the only chip label in the whole page that says `A-Z`:
+every other A-Z control in the app says `A to Z` (the playlist list's own sort chip, the queue's, Watch later's, the
+history's), sixty-four uses against this one.
+
+**What is true now.** The chip says `Sort A to Z`, the same words as its confirmation and the same words as every other
+A-Z control. The row that only the old spelling could spell is gone with it, and the label needed no new Hindi or
+Gujarati: the app already carries a `Sort A to Z` row for the list-level chip, so the card uses it.
+
+**Measured.** Every `btn(T(...))` label in the page that mentions A-Z is `Sort A to Z`; the base had one that was not.
+
+**Shown able to fail.** Red on the base with `every A-Z chip label says the app's words, found ["Sort A-Z"]`, green after
+the label moves, and red again when `Sort A-Z` is put back on the chip.
+
+Test: `tests/round12503-the-a-z-chip-says-the-apps-words.cjs`.
+
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
