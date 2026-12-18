@@ -35951,6 +35951,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         var tNm9964 = document.createElement("bdi"); tNm9964.dir = "auto"; tNm9964.textContent = (customName480(b.item.id) || b.item.title || b.item.id); t.appendChild(tNm9964);
         t.appendChild(document.createTextNode(" - " + T(b.list === "favs" ? "Favourites" : "Watch later")));
         var r = document.createElement("button"); r.type = "button"; r.className = "chip"; r.textContent = T("Restore");
+        // Round 11799 (w16): two rows in the bin gave two chips both called "Restore", so a screen reader announced the
+        // same name twice with nothing to tell the rows apart - the title sits beside the chip, and an accessible name
+        // comes from the control. It names the video the way "Remove: <title>" and "Pin: <title>" already do.
+        r.setAttribute("aria-label", T("Restore") + ": " + (customName480(b.item.id) || b.item.title || b.item.id));
         r.addEventListener("click", function () {
           var list = b.list === "favs" ? lib.favs : lib.later;
           if (findIn(list, b.item.id) >= 0) { toast(T("Already in that list.")); return; }
