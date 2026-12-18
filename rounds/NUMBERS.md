@@ -1076,3 +1076,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10754 | w12 | 2026-12-19 | Round 10754 (w12): the sleep timer stops the other tab |
 | 10755 | w12 | 2026-12-19 | Round 10755 (w12): the alarm stops the other tab |
 | 12578 | w19 | 2026-12-19 | Round 12578 (w19): the backup names the recovered copies it leaves out |
+| 12600 | w3-storage | 2026-12-19 | Round 12600: the debt from 12533 closed site by site, ten claims pinned by sentence |
