@@ -38590,18 +38590,36 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
   function restoreOne482(p,which){
     if(which==='playlists'){
       window.vpConfirm(T('Playlists')+'. '+T('Restore only this list from this point? Your current lists are saved as a restore point first.'),T('Restore')).then(function(ok){if(!ok)return;
-        add('before',false);var pl=(p.d.playlists||[]).filter(function(x){return x&&typeof x.name==='string'&&Array.isArray(x.items);});playlists.splice(0,playlists.length);pl.forEach(function(x){playlists.push(x);});if(window.__vpPlResumePrune9451)window.__vpPlResumePrune9451();savePlaylists();renderPlaylists();$('rpMsg').textContent=T('Lists restored.');paint();});
+        // Round 12502 (worker 19): the safety point and the write are both read here, as in the full restore (12460, 12499).
+        if (add('before', false) === -2) { $('rpMsg').textContent = T('Could not save your current lists first, so nothing was restored.'); return; }
+        var prevPl12502 = null; try { prevPl12502 = localStorage.getItem('vp-playlists.v1'); } catch (ePrevPl) { prevPl12502 = null; }
+        var pl=(p.d.playlists||[]).filter(function(x){return x&&typeof x.name==='string'&&Array.isArray(x.items);});playlists.splice(0,playlists.length);pl.forEach(function(x){playlists.push(x);});if(window.__vpPlResumePrune9451)window.__vpPlResumePrune9451();
+        var okPl12502 = savePlaylists();
+        if (okPl12502 === false) {
+          try { if (prevPl12502) { var pBack12502 = JSON.parse(prevPl12502); playlists.splice(0, playlists.length); (pBack12502 || []).forEach(function (x) { playlists.push(x); }); } } catch (eBackPl) {}
+          try { savePlaylists(); } catch (eBackSave) {}
+          renderPlaylists(); $('rpMsg').textContent = T('Could not restore your lists - nothing was changed.'); paint(); return;
+        }
+        renderPlaylists();$('rpMsg').textContent=T('Lists restored.');paint();});
       return;
     }
     var label=which==='queue'?T('Queue'):which==='favs'?T('Favourites'):T('Watch later');
     window.vpConfirm(label+'. '+T('Restore only this list from this point? Your current lists are saved as a restore point first.'),T('Restore')).then(function(ok){if(!ok)return;
-      add('before',false);
+      // Round 12502 (worker 19): the safety point and the write are both read here, as in the full restore (12460, 12499).
+      if (add('before', false) === -2) { $('rpMsg').textContent = T('Could not save your current lists first, so nothing was restored.'); return; }
+      var prevLib12502 = null; try { prevLib12502 = localStorage.getItem('vp-library.v1'); } catch (ePrevLib) { prevLib12502 = null; }
       // Round 7405: the queue was swapped but the "next play" spot (qAfter) still pointed into the old queue, so
       // Next played nothing (or the wrong row) after restoring. Both pointers belong to the list they came from.
       if(which==='queue'){lib.queue=(p.d.queue||[]).filter(validItem);qPos=-1;qAfter=-1;}
       else if(which==='favs'){lib.favs=(p.d.favs||[]).filter(validItem);}
       else{lib.later=(p.d.later||[]).filter(validItem);}
-      saveLib();renderLib();$('rpMsg').textContent=T('Lists restored.');paint();});
+      var okLib12502 = saveLib();
+      if (okLib12502 === false) {
+        try { if (prevLib12502) { var lBack12502 = JSON.parse(prevLib12502); lib.queue = lBack12502.queue || []; lib.favs = lBack12502.favs || []; lib.later = lBack12502.later || []; } } catch (eBackLib) {}
+        try { saveLib(); } catch (eBackSaveLib) {}
+        renderLib(); $('rpMsg').textContent = T('Could not restore your lists - nothing was changed.'); paint(); return;
+      }
+      renderLib();$('rpMsg').textContent=T('Lists restored.');paint();});
   }
   function restore(p){var q=(p.d.queue||[]).filter(validItem),f=(p.d.favs||[]).filter(validItem),l=(p.d.later||[]).filter(validItem),pl=(p.d.playlists||[]).filter(function(x){return x&&typeof x.name==='string'&&Array.isArray(x.items);});
     // Round 12460 (worker 19): the confirm says the current lists are saved first, so that save has to land before the
