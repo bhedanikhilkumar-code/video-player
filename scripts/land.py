@@ -2983,6 +2983,9 @@ def reexec_sandbox(root, theirs):
     copy. The whole scripts directory comes across now, and a tool the copy needs but did not get is named before the re-exec
     instead of after it.
     """
+    # Round 12543 (w15): this sandbox is what makes a land.py edit landable at all - the round that added it (12540) had to
+    # be landed with VP_LAND_REEXEC=1, because main did not yet carry the copy. From here on a lane whose land.py differs
+    # re-execs into a directory that holds the scripts it execs.
     tmp_dir = tempfile.mkdtemp(prefix='land-tooling-')
     with open(os.path.join(tmp_dir, 'land.py'), 'w', encoding='utf-8') as fh:
         fh.write(theirs)
