@@ -4784,28 +4784,44 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   }
   ["loadedmetadata", "loadeddata", "emptied"].forEach(function (e) { vid.addEventListener(e, syncPip9805); });
   syncPip9805();
+  // Round 11757 (lane 13): every answer line put "PiP" back after two seconds whatever had happened since, so an
+  // answer followed by a press that opened a window ended with the chip reading "PiP" over a floating window - the
+  // way out labelled as the way in. The reset now happens only while the chip still shows the answer it set and
+  // nothing is floating.
+  function answer11757(text) {
+    var said = T(text);
+    btn.textContent = said;
+    setTimeout(function () { if (btn.textContent === said && !document.pictureInPictureElement) btn.textContent = "PiP"; }, 2000);
+  }
   btn.addEventListener("click", function () {
     if (document.pictureInPictureElement) { document.exitPictureInPicture().catch(function () {}); return; }
+    if (linkOn11757) { answer11757("PiP is for local files"); return; }
     if (!vid.currentSrc || vid.readyState === 0) {
       // Round 9881 (lane 13): "Play a file first" is false while a YouTube link is playing - the card names the
       // video and says it is playing, and the press still asked the person to play one. This page cannot float a
       // link (the frame belongs to YouTube), so the answer names what PiP needs instead of denying the video.
       var linkOn9881 = !!document.querySelector("#frameBox iframe");
-      btn.textContent = T(linkOn9881 ? "PiP is for local files" : "Play a file first");
-      setTimeout(function () { btn.textContent = "PiP"; }, 2000); return;
+      answer11757(linkOn9881 ? "PiP is for local files" : "Play a file first"); return;
     }
-    vid.requestPictureInPicture().catch(function () {
-      btn.textContent = T("PiP not available"); setTimeout(function () { btn.textContent = "PiP"; }, 2000);
-    });
+    vid.requestPictureInPicture().catch(function () { answer11757("PiP not available"); });
   });
   // Round 11753 (lane 13): a local file floating in its own window kept that window when a YouTube link took the
   // player over. Measured: the local video in PiP, then a link opened - the local file paused, the lock screen card
   // switched to the link, and the floating window stayed open showing the paused local video, so the OS showed one
   // video while the app played another. Round 9852 settled the same rule for full screen: the surface that belongs to
   // one video ends when another takes over. This is the floating window's version of it.
+  // Round 11757 (lane 13): a link taking the player over left this chip offering itself for the local file that was
+  // still loaded, so a press floated that paused file while the app played the link - the operating system showing one
+  // video while the app played another, which round 11753 settled in the other order. Measured: a local video playing,
+  // a link opened (the card read the link's title and the local file was paused), then a press on this chip put the
+  // paused local file in the floating window. This page cannot float a link (9881's answer), so while a link is the
+  // source in front the press answers with that sentence instead of floating a file nobody is watching.
+  var linkOn11757 = false;
   document.addEventListener("vp-youtube-selected", function () {
+    linkOn11757 = true;
     if (document.pictureInPictureElement === vid) { try { document.exitPictureInPicture().catch(function () {}); } catch (e) {} }
   });
+  document.addEventListener("vp-local-playing", function () { linkOn11757 = false; });
   vid.addEventListener("enterpictureinpicture", function () { btn.textContent = T("Exit PiP"); });
   vid.addEventListener("leavepictureinpicture", function () { btn.textContent = "PiP"; });
 })();
