@@ -18701,12 +18701,15 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       });
       btn(T("Export"), "", function () {
         var data = { app: "hd-video-player", type: "playlist", version: 1, exportedAt: new Date().toISOString(),
-          name: pl.name, items: pl.items.map(function (x) { return { id: x.id, title: x.title || "" }; }) };
+          name: pl.name, items: pl.items.map(function (x) { return { id: x.id, title: customName480(x.id) || x.title || "" }; }) };
         // Round 9828 (playlists lane): this chip had no try/catch while the .txt and .m3u chips beside it do, so a
         // download that could not start (the anchor's click throwing, as a blocked or sandboxed download does) threw
         // out of the handler and the card said nothing at all - tap and no answer. It answers in the words the two
         // chips beside it already answer a failed download with, in all three languages - "Could not save the file.
         // Try again." - rather than a new sentence.
+        // Round 11791 (playlists lane): that last sentence was not true when it was written. The two chips beside it answered
+        // a download that never started with "Could not copy. Try again." - a copy that did not happen, on a chip that
+        // saves a file. Both say the save sentence now, so this comment describes the code instead of promising it.
         try {
           var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
           var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
@@ -18734,7 +18737,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
           var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-playlist-" + (safe || "list") + ".txt";
           document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
           plSay(T("Playlist saved as a text file."));
-        } catch (e) { plSay(T("Could not copy. Try again.")); }
+        } catch (e) { plSay(T("Could not save the file. Try again.")); }
       });
       // Round 282 new 5: a playlist could leave the app as re-importable .json or a
       // readable .txt, but not in the one format every other player (VLC, YouTube Music
@@ -18754,7 +18757,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
           var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "audio/x-mpegurl" })); a.download = "video-player-playlist-" + (safe || "list") + ".m3u";
           document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
           plSay(T("Playlist saved as an .m3u file."));
-        } catch (e) { plSay(T("Could not copy. Try again.")); }
+        } catch (e) { plSay(T("Could not save the file. Try again.")); }
       });
       // Deferred What's new registration: this block runs before the list declaration.
       // Round 283 fix 1: the registration lived inside the per-playlist row builder,
