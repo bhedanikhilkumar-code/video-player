@@ -1092,3 +1092,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12602 | w20 | 2026-12-19 | Round 12602 (w20): a corpse lock is broken from the wait, and the fixture proves it |
 | 12650 | w3-storage | 2026-12-19 | Round 12650: the restore-path guard reads the call inside its statement |
 | 12615 | w4 | 2026-12-19 | Round 12615 (w4): the release could not recognise its own lock, and the beat's 422 crashed |
+| 12616 | w11 | 2026-12-19 | A pin: the privacy screen resumes only what it paused |
