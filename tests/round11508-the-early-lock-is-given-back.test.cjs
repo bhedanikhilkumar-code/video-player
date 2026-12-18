@@ -20,7 +20,10 @@ assert.ok(acq > early, 'the acquire is in the early block: ' + early + ' < ' + a
 assert.ok(reg > acq, 'the release is registered there too, above any stop that can follow it: ' + acq + ' < ' + reg);
 const all = src.match(/atexit\.register\(release_lock, tok\)/g) || [];
 assert.equal(all.length, 2, 'registered once in the early block and once for the older path, not twice in one flow: ' + all.length);
-const mainFlow = src.indexOf('if not _held_early and _contends:');
-assert.ok(mainFlow > 0 && src.indexOf('atexit.register(release_lock, tok)', mainFlow) > mainFlow,
-  'the older acquire registers its own release under the same condition that takes it');
+// Round N (worker 4), from main: the release moved to where the lock is taken (round 11940's shape) - it is registered in
+// the successful take itself, which is the same condition that takes it, and the older path no longer has its own copy.
+const takeSite = src.indexOf('land: took the landing lock');
+const regSite = src.indexOf('atexit.register(release_lock, tok)', takeSite);
+assert.ok(takeSite > 0 && regSite > takeSite && regSite - takeSite < 900,
+  'the release is registered in the take itself, under the same condition that takes the lock');
 console.log('PASS the early acquire registers its release above it (acquire ' + acq + ' < register ' + reg + ')');

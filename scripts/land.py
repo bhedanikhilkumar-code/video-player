@@ -1429,6 +1429,7 @@ def heartbeat_once(tok, lane, tree, previous=None):
     # the step alone does not say which call drew the body.
     sent = {'method': 'POST', 'path': '/repos/%s/git/commits' % REPO,
             'body': {'message': 'land lock %s by %s' % (stamp, lane), 'tree': tree, 'parents': []}}
+    fresh = None
     try:
         fresh = api(sent['method'], sent['path'], sent['body'], tok=tok)['sha']
         step = 're-pointing the lock ref'
@@ -1442,7 +1443,24 @@ def heartbeat_once(tok, lane, tree, previous=None):
             raw = e.read().decode('utf8', 'replace')
         except Exception:
             pass
-        if e.code == 422:
+        # Round N (worker 4), from main and round8598's guard: the 422 branch below re-creates the lock ref from the commit
+        # this beat just wrote, so it needs that commit. When the FIRST call is the one that answers 422 - a commit that
+        # cannot be created, "Tree SHA does not exist" - there is no fresh commit, and the branch referenced `fresh` before
+        # it was assigned: an UnboundLocalError instead of the loud LOCK NOT BEATING line this function exists to print.
+        # A 422 from the commit is a different fault from a 422 from the ref, and only the second one has anything to
+        # re-create.
+        # Round N (worker 4), from main and round8598's second case: 422 does not mean the ref is gone. "Reference does not
+        # exist" does; "Update is not a fast forward" does not - it means the ref is there and pointing somewhere this beat
+        # cannot move it. The branch below re-creates the lock and announces that the ref had been deleted, so a ref that was
+        # never deleted got a line saying it was. The decision is made on evidence now: the body, or the ref read back, says
+        # gone or it does not, and a 422 that is not about a missing ref falls through to the LOCK NOT BEATING line.
+        ref_gone = 'does not exist' in raw.lower()
+        if e.code == 422 and step == 're-pointing the lock ref' and fresh and not ref_gone:
+            try:
+                api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok)
+            except urllib.error.HTTPError as read_back:
+                ref_gone = read_back.code == 404
+        if e.code == 422 and step == 're-pointing the lock ref' and fresh and ref_gone:
             # Round NUMBER (worker 4), from main and w12's two attempts: the ref was deleted while a beat was in flight, twice,
             # within seconds of being taken. A ref that is gone is a ref nobody holds, so taking it again is safe and costs one
             # call - stopping here burned the whole call and left every lane behind it queueing for nothing. The commit is the
@@ -1796,7 +1814,13 @@ def lock_lane(message):
     message is what tells the two apart, and it is the same field the waiting lane already prints.
     """
     message = message or ''
-    return message.split(' by ')[-1].strip() if ' by ' in message else ''
+    lane = message.split(' by ')[-1].strip() if ' by ' in message else ''
+    # Round N (worker 4), from main and round8603's guard: a lock message reads "land lock <stamp> by <lane> unit <units>",
+    # and the units tail was kept here. So the holder of a lock this lane had taken came back as "w4 unit all", never
+    # equalled the lane's own name, and release_verdict - which tells "my lock is still there" from "another lane took it in
+    # the gap" by exactly that comparison - reported a release that had failed as another lane's normal landing. That is the
+    # one direction of this mistake that costs every other lane a wait, and it is the sentence the release prints.
+    return lane.split(' unit ')[0].strip()
 
 
 def lock_holder(tok, sha):

@@ -33,6 +33,9 @@ out = {}
 for name, landed in (('landed', 'commit abc1234 and merge def5678'), ('unlanded', None)):
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
+        # Round N (worker 4), from main: one-shot per process (round 11941), so each case in this guard clears the flag -
+        # otherwise every case after the first returns True without reading the ref back or printing a line.
+        m._RELEASED = False
         ok = m.release_lock('tok', landed=landed, lane='w4')
     out[name] = {'ok': ok, 'said': buf.getvalue().strip()}
 print(json.dumps(out))

@@ -38,9 +38,11 @@ out['other_said'] = buf.getvalue().strip()
 print(json.dumps(out))
 `;
 const r = JSON.parse(execFileSync('python3', ['-c', py], { cwd: root, encoding: 'utf8' }).trim().split('\n').pop());
-assert.equal(r.gone, 'gone', 'a 422 Reference does not exist tells the loop the ref is gone: ' + JSON.stringify(r));
-assert.match(r.gone_said, /the lock ref is gone \(http 422 Reference does not exist\)/, 'and the landing says so in words: ' + JSON.stringify(r.gone_said));
-assert.match(r.gone_said, /read-back at the release is what\s+proves the outcome/, 'with what it means for the round: ' + JSON.stringify(r.gone_said));
+// Round N (worker 4), from main: the 422 that says the ref does not exist is no longer the end of the beat. A ref that is
+// gone is a ref nobody holds, so the loop takes it again from the commit it just wrote and carries on - stopping here cost a
+// whole landing and left every lane behind it queueing. The marker is still what a re-take that also fails returns.
+assert.equal(r.gone, 'fresh', 'a 422 Reference does not exist is taken again, so the beat goes on: ' + JSON.stringify(r));
+assert.match(r.gone_said, /the lock ref was deleted while this landing held it/, 'and the landing says what happened: ' + JSON.stringify(r.gone_said));
 assert.equal(r.other, null, 'a different failure is not treated as a gone ref: ' + JSON.stringify(r));
 assert.match(r.other_said, /http 500: \{"message":"boom"\}/, 'and it prints the API body, not a bare code: ' + JSON.stringify(r.other_said));
 console.log('round8597: a 422 on the heartbeat means the lock ref is gone, and the landing says so');

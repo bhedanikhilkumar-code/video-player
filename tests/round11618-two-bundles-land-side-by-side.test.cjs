@@ -103,5 +103,11 @@ assert.equal(u.overlap, false, 'the same bundle is not');
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 assert.ok(/def round_units\(files, page=False\)/.test(src), 'the unit decision is one function');
 assert.ok(/if units_disjoint\(units, _held_units\):/.test(src), 'and the acquire asks it before waiting');
-assert.ok(/if _late is not None:/.test(src), 'a lane that did not take the lock does not register a release for it');
+// Round N (worker 4), from main: the release is registered inside the take, so the question this asks - does a lane that
+// never took the lock register one - is answered by where the registration sits relative to the disjoint return.
+const take18 = src.indexOf('land: took the landing lock');
+const reg18 = src.indexOf('atexit.register(release_lock, tok)', take18);
+const disjoint18 = src.indexOf('if units_disjoint(units, _held_units):');
+assert.ok(take18 > 0 && reg18 > take18 && reg18 - take18 < 900, 'the release is registered in the take itself');
+assert.ok(disjoint18 > reg18, 'and a lane that did not take the lock registers nothing: the disjoint return comes after it');
 console.log('PASS two bundles land side by side and the same bundle still waits (' + u.relink1 + ' vs ' + u.relink5 + ')');

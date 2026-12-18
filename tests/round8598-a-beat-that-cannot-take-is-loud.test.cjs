@@ -39,6 +39,13 @@ def gone(method, path_, b=None, tok=None):
         return {'sha': 'fresh'}
     raise urllib.error.HTTPError('u', 422, 'x', {}, io.BytesIO(b'{"message":"Reference does not exist"}'))
 out['gone'] = drive(gone)
+def gone_twice(method, path_, b=None, tok=None):
+    # The commit is created and the ref is gone, and taking it back fails too - the case where this landing really has lost
+    # the lock, which is the only one that ends the beat with the marker.
+    if method == 'POST' and path_.endswith('/git/commits'):
+        return {'sha': 'fresh'}
+    raise urllib.error.HTTPError('u', 422, 'x', {}, io.BytesIO(b'{"message":"Reference does not exist"}'))
+out['gone_twice'] = drive(gone_twice)
 print(json.dumps(out))
 `;
 const r = JSON.parse(execFileSync('python3', ['-c', py], { cwd: root, encoding: 'utf8' }).trim().split('\n').pop());
@@ -47,7 +54,14 @@ assert.match(r.commit_fail[1], /LOCK NOT BEATING - creating the beat commit fail
 assert.match(r.commit_fail[1], /no longer has exclusivity/, 'and what the failure costs: ' + JSON.stringify(r.commit_fail[1]));
 assert.match(r.ref_fail[1], /LOCK NOT BEATING - re-pointing the lock ref failed/, 'the ref step is named separately: ' + JSON.stringify(r.ref_fail[1]));
 assert.match(r.ref_fail[1], /stale within \d+ s and may break it/, 'with the staleness window in the sentence: ' + JSON.stringify(r.ref_fail[1]));
-assert.equal(r.gone[0], 'gone', 'a gone ref still returns the marker: ' + JSON.stringify(r.gone));
-assert.match(r.gone[1], /the lock ref is gone \(http 422 Reference does not exist\)/, 'and keeps its own sentence: ' + JSON.stringify(r.gone[1]));
+// Round N (worker 4), from main: a ref deleted under a beat is taken again rather than given up on - a ref that is gone is
+// a ref nobody holds, and taking it back costs one call where stopping cost the whole landing. So a 422 "Reference does not
+// exist" whose re-take succeeds returns the fresh commit and says what happened, and only a re-take that also fails ends the
+// beat with the marker. The old expectation here - 'gone' on the first 422 - described the behaviour before the re-take.
+assert.equal(r.gone[0], 'fresh', 'a ref deleted under a beat is taken again, so the beat goes on: ' + JSON.stringify(r.gone));
+assert.match(r.gone[1], /the lock ref was deleted while this landing held it/, 'and says it was deleted and taken again: ' + JSON.stringify(r.gone[1]));
 assert.doesNotMatch(r.gone[1], /LOCK NOT BEATING/, 'without claiming the beat failed against a ref that is there: ' + JSON.stringify(r.gone[1]));
+assert.equal(r.gone_twice[0], 'gone', 'a re-take that also fails ends the beat with the marker: ' + JSON.stringify(r.gone_twice));
+assert.match(r.gone_twice[1], /the lock ref is gone \(http 422 Reference does not exist\) and could not be taken again/,
+  'and says the landing no longer holds it: ' + JSON.stringify(r.gone_twice[1]));
 console.log('round8598: a beat that cannot take says LOCK NOT BEATING, names the step, and says what it costs');
