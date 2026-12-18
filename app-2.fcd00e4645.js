@@ -353,14 +353,18 @@ function subMerge11952(url) {
     return r.text();
   }).then(function (text) {
     if (text.indexOf("#EXTM3U") !== 0) return text;
-    var base = url.replace(/[^/]*$/, ""), lines = text.split("\n"), off = 0, parts = [], chain = Promise.resolve();
+    var lines = text.split("\n"), off = 0, parts = [], chain = Promise.resolve();
+    // Round 12651 (w2): a playlist may list its segments as absolute urls, and `base + seg` asked for a url with a
+    // url inside it - measured: the fetch failed, the click fell through to opening the playlist, and no subtitle file
+    // was saved. Resolving against the playlist url handles relative, root-relative and absolute alike.
+    var segUrl12651 = function (seg) { try { return new URL(seg, url).href; } catch (e) { return seg; } };
     lines.forEach(function (L, i) {
       var m = L.match(/^#EXTINF:([0-9.]+)/);
       if (!m) return;
       var d = parseFloat(m[1]), seg = (lines[i + 1] || "").trim();
       if (!seg || /^#/.test(seg)) { off += d; return; }
       chain = chain.then(function () {
-        return fetch(base + seg).then(function (sr) { return sr.ok ? sr.text() : ""; }).then(function (body) {
+        return fetch(segUrl12651(seg)).then(function (sr) { return sr.ok ? sr.text() : ""; }).then(function (body) {
           if (body) parts.push(subShift11952(body, off));
           off += d;
         });

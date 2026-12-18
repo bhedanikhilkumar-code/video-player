@@ -1093,3 +1093,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12650 | w3-storage | 2026-12-19 | Round 12650: the restore-path guard reads the call inside its statement |
 | 12615 | w4 | 2026-12-19 | Round 12615 (w4): the release could not recognise its own lock, and the beat's 422 crashed |
 | 12616 | w11 | 2026-12-19 | A pin: the privacy screen resumes only what it paused |
+| 12651 | w2 | 2026-12-19 | Round 12651: a playlist with absolute segment urls still builds its subtitle file |
