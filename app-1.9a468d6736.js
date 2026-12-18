@@ -3668,6 +3668,41 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
       lib.hist = vpRowUndo9912(snapH, "hist", item, function () { return lib.hist; }); saveLib(); renderLib(); if (resGoneH) { try { if (resH != null) localStorage.setItem("vp-resume.v1", resH); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } } }, T("History restored")); } }
     } }, plRowAction(), queueRowAction(), markUpTo("hist")], "hist");
   }
+  /* Round 12471 (w15): the queue painter, lifted out of the library repaint so an action that changes only the queue can
+     paint only the queue. The block is moved and not changed, and the queue's own total line is refreshed with it. */
+  function paintQueue12471() {
+    fillList(queueList, lib.queue, T("Queue is empty. Add links with Add to queue."), T("Remove"), function (item, idx) {
+      // Round 3272 fix: the most common queue edit never moved the qAfter removal
+      // pointer - every clean-up chip had the same hole fixed one by one (rounds 292,
+      // 296, 297, 3269-3271), but the row Remove was missed. Removing a row above the
+      // pointer's row left it aiming one row late (Next skipped a video); removing the
+      // pointer's own row left it glued to the index. Undo also wiped the pointer to
+      // -1 even when the removal never touched it; it now restores what it found.
+      var snapQ = lib.queue.slice(), snapP = qPos, snapA = qAfter;
+      lib.queue.splice(idx, 1);
+      if (idx < qPos) qPos--; else if (idx === qPos) { qPos = -1; qAfter = idx; }
+      else if (idx < qAfter) qAfter--; else if (idx === qAfter) qAfter = -1;
+      /* Round 12471 (w15): removing a queue row changes the queue, and it repainted the whole library - 203 insertions into
+         Recently watched, 32 into Watch later and 32 into the favourites list, to take a row out of a 50-row queue. The queue
+         is the list that changed, so it is the list painted, on the removal and on the undo. */
+      var okLib7435_1 = saveLib(); paintQueue12471();
+      if (okLib7435_1 !== false) toastUndo(T("Removed from queue"), function () { // Round 9913 (w18): the queue undo put the row back whatever the queue held, and saveLib's cut to 50 then dropped
+      // the newest row - measured: a full queue, this tab removing one, another tab adding one, and the undo left the
+      // restored row in and the other tab's row out while "Queue restored" was on screen. The undo declines when
+      // there is no room, in the words the queue's own add chip uses, and withholds the done message.
+      var cur9913 = vpLibList9912("queue") || lib.queue;
+      if (findIn(cur9913, item.id) < 0 && cur9913.length >= 50) {
+        libWriteRefused8851 = true;
+        if (typeof window.toastFail9064 === "function") window.toastFail9064(T("The queue is full (50 videos)."));
+        return;
+      }
+      lib.queue = vpRowUndo9912(snapQ, "queue", item, function () { return lib.queue; }); qPos = snapP; qAfter = snapA; saveLib(); paintQueue12471(); focusRow9009(queueList, findIn(lib.queue, item.id)); }, T("Queue restored"));
+    }, function (item, idx) { playQueueAt(idx); }, [{ label: "\uD83D\uDD12", aria: function (item) { return item.pin ? T("Locked - clean-up chips keep it") : T("Lock in the queue"); }, cls: "pin-chip", on: function (item) { return !!item.pin; }, fn: function (item) { togglePinQueue297(item.id); } }, { label: T("Play next"), fn: function (item) { queuePlayNext(item); } }, favRowAction()], "queue", [
+      { label: T("Paste a link"), fn: function () { var lb = $("pasteLinkBtn"); if (lb) lb.click(); var li2 = $("link"); if (li2) li2.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); var inp = $("linkInput"); if (inp) setTimeout(function () { inp.focus(); }, 350); } },
+      { label: T("Import playlist"), fn: function () { var pb = $("plImportBtn"); if (pb) pb.click(); } }
+    ]);
+    if (typeof updateQueueTime === "function") updateQueueTime();
+  }
   function fillList(ul, items, emptyText, actionLabel, onAction, onOpen, extraAction, emptyIcon, emptyActions, showAge) {
     ul.textContent = "";
     if (!items.length) {
@@ -4264,33 +4299,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
     // dispatch (round ~150s) already guards each hook on its own; match that here.
     (window.__libPaint || []).forEach(function (f) { try { f(); } catch (e) {} });
     renderContinue();
-    fillList(queueList, lib.queue, T("Queue is empty. Add links with Add to queue."), T("Remove"), function (item, idx) {
-      // Round 3272 fix: the most common queue edit never moved the qAfter removal
-      // pointer - every clean-up chip had the same hole fixed one by one (rounds 292,
-      // 296, 297, 3269-3271), but the row Remove was missed. Removing a row above the
-      // pointer's row left it aiming one row late (Next skipped a video); removing the
-      // pointer's own row left it glued to the index. Undo also wiped the pointer to
-      // -1 even when the removal never touched it; it now restores what it found.
-      var snapQ = lib.queue.slice(), snapP = qPos, snapA = qAfter;
-      lib.queue.splice(idx, 1);
-      if (idx < qPos) qPos--; else if (idx === qPos) { qPos = -1; qAfter = idx; }
-      else if (idx < qAfter) qAfter--; else if (idx === qAfter) qAfter = -1;
-      var okLib7435_1 = saveLib(); renderLib();
-      if (okLib7435_1 !== false) toastUndo(T("Removed from queue"), function () { // Round 9913 (w18): the queue undo put the row back whatever the queue held, and saveLib's cut to 50 then dropped
-      // the newest row - measured: a full queue, this tab removing one, another tab adding one, and the undo left the
-      // restored row in and the other tab's row out while "Queue restored" was on screen. The undo declines when
-      // there is no room, in the words the queue's own add chip uses, and withholds the done message.
-      var cur9913 = vpLibList9912("queue") || lib.queue;
-      if (findIn(cur9913, item.id) < 0 && cur9913.length >= 50) {
-        libWriteRefused8851 = true;
-        if (typeof window.toastFail9064 === "function") window.toastFail9064(T("The queue is full (50 videos)."));
-        return;
-      }
-      lib.queue = vpRowUndo9912(snapQ, "queue", item, function () { return lib.queue; }); qPos = snapP; qAfter = snapA; saveLib(); renderLib(); focusRow9009(queueList, findIn(lib.queue, item.id)); }, T("Queue restored"));
-    }, function (item, idx) { playQueueAt(idx); }, [{ label: "\uD83D\uDD12", aria: function (item) { return item.pin ? T("Locked - clean-up chips keep it") : T("Lock in the queue"); }, cls: "pin-chip", on: function (item) { return !!item.pin; }, fn: function (item) { togglePinQueue297(item.id); } }, { label: T("Play next"), fn: function (item) { queuePlayNext(item); } }, favRowAction()], "queue", [
-      { label: T("Paste a link"), fn: function () { var lb = $("pasteLinkBtn"); if (lb) lb.click(); var li2 = $("link"); if (li2) li2.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); var inp = $("linkInput"); if (inp) setTimeout(function () { inp.focus(); }, 350); } },
-      { label: T("Import playlist"), fn: function () { var pb = $("plImportBtn"); if (pb) pb.click(); } }
-    ]);
+    paintQueue12471();
     /* Round 473 new 1: Mark watched up to here. A binge session leaves a trail of half-
        watched rows - a Short you skipped out of, a video you finished on the TV - and the
        only clean-up paths were one video at a time (the \u2714 chip) or everything (Clear
