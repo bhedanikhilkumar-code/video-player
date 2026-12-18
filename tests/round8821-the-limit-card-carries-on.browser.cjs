@@ -1,5 +1,8 @@
 // Round 8821: the daily-limit card's answers do what they say. Measured before this on a local file, limit 30 min and
 // 1900s already watched today: the card came up ("Daily limit reached", "You have watched 32 min today.") and paused
+// Round 10747 (w12): round 9043 then floored the minutes instead of rounding them, so the same 1900 s reads "31 min"
+// today - the card is right and this expectation had drifted, which is why this guard was red on a clean tree. The
+// figure is asserted against the floor now, not the rounding it used to have.
 // the file, and pressing "+15 min more" dismissed the card, said "15 more minutes added for today." and left the file
 // paused - the person had just said they wanted to carry on, and nothing said to press play. "Keep watching today"
 // was the same. The sleep card's own "Keep watching 10 more min" has resumed playback for them since it was written.
@@ -21,6 +24,10 @@ run(async({p,boot,pick,files,errors})=>{
       s.videos=s.videos||{};s.days=s.days||{};
       const d=new Date(),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       s.days[k]=1900;localStorage.setItem('vp-stats.v1',JSON.stringify(s));
+      // Round 10747 (w12): "+15 min more" now saves the grant for the day (vp-dlim-grant.v1, read back on boot), so
+      // the second and third rounds of this guard reloaded into 1900 s against a 30 + 15 minute limit and never
+      // reached the card - the setup drifted, not the card. Each round starts with the grant cleared.
+      localStorage.removeItem('vp-dlim-grant.v1');
     });
     await p.reload({waitUntil:'domcontentloaded'});
     await p.waitForFunction(()=>window.__vpMainOk325&&window.__vpLocalQueue443,null,{timeout:60000});
@@ -37,7 +44,7 @@ run(async({p,boot,pick,files,errors})=>{
   let s=await st();
   assert.equal(s.card,true,'the card comes up ('+s.card+')');
   assert.equal(s.head,'Daily limit reached','and says the limit was reached ('+s.head+')');
-  assert.match(s.body,/32 min/,'naming what has been watched today ('+s.body+')');
+  assert.match(s.body,/31 min/,'naming what has been watched today, floored as round 9043 floors it - 1900 s is 31 min 40 s ('+s.body+')');
   assert.equal(s.paused,true,'with the local file paused ('+s.paused+')');
   const at=+s.t;
   await press('more');
