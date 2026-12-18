@@ -49109,6 +49109,16 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       clearB.parentNode.appendChild(btn);
       btn.addEventListener("click", onForget);
     }
+    /* Round 12540: this undo put the per-video stores back with raw setItem inside a catch that swallowed the failure, so
+       "Everything restored." could be said over memories the device never took back - the list showed them and the next
+       open did not. It goes through one saver now, and that saver sets the shared undo-refusal flag the toast wrapper
+       already reads, so the sentence is withheld by construction rather than by this callback remembering to check.
+       Blind fix: this path needs a YouTube id and a title lookup the harness cannot give it, so the guard beside it is a
+       shape guard, not a driven one. */
+    function undoStoreWrite12548(k, v) {
+      try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; }
+      catch (e) { try { if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true); } catch (x) {} return false; }
+    }
     async function onForget() {
       if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
       if (!(await vpConfirm(T("Forget this video completely?") + " " + T("Its saved moments, note, resume position, per-video memories and history rows go. Favourite, Watch later, queue and playlist spots, the star rating and watch stats stay."), T("Forget everything")))) return;
@@ -49143,10 +49153,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       var okLib7443_10 = saveLib(); renderLib();
       // Round 8242: and the same rule as round 8241 - say it only when every write landed.
       if (okLib7443_10 !== false && okAll8242 !== false) toastUndo(T("Forgot everything about this video."), function () {
-        STORES.forEach(function (k) {
-          try { if (snap[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, snap[k]); } catch (e) {}
-          try { if (snap[k + ".o"] === null) localStorage.removeItem(k + ".o"); else localStorage.setItem(k + ".o", snap[k + ".o"]); } catch (e) {}
-        });
+        STORES.forEach(function (k) { undoStoreWrite12548(k, snap[k]); undoStoreWrite12548(k + ".o", snap[k + ".o"]); });
         if (snapMarks) marks[id] = snapMarks; marksSave(); renderMarks(); if (window.__vpSeekMarks) window.__vpSeekMarks();
         if (snapNote !== null) notes[id] = snapNote; notesSave(); if (typeof renderNotes === "function") renderNotes();
         lib.hist = snapHist; saveLib(); renderLib();
