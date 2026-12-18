@@ -58643,10 +58643,26 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       if (findIn(lib.favs, id) >= 0) names.push(T("Favourites"));
       if (findIn(lib.later, id) >= 0) names.push(T("Watch later"));
       playlists.forEach(function (p) { if (findIn(p.items, id) >= 0) names.push(p.name); });
+      // Round 12493 (w11): the chip says "Remove everywhere" and this line is where the video is described, but it named only
+      // the three lists the check itself searches - so a dead video sitting in the queue, in recently watched or on the
+      // archived shelf was listed as being in one place when it was in four. All six now, and the shelf is read from its
+      // own store rather than guessed at.
+      if (findIn(lib.queue, id) >= 0) names.push(T("Queue"));
+      if (findIn(lib.hist, id) >= 0) names.push(T("Recently watched"));
+      try {
+        var archList12493 = JSON.parse(localStorage.getItem("vp-archive388.v1") || "[]");
+        if (Array.isArray(archList12493) && archList12493.some(function (r) { return r && r.id === id; })) names.push(T("Archived"));
+      } catch (eArch12493) {}
       return names;
     }
     function removeEverywhere328(id, li) {
       var snapF = lib.favs.slice(), snapL = lib.later.slice(), snapP = JSON.parse(JSON.stringify(playlists));
+      // Round 12493 (w11): the queue, recently watched and the archived shelf are where a dead video also lives, and this chip
+      // says everywhere. The shelf's own module owns its store, so its row is taken through its own helper (round 388's
+      // take/put, which reports a refused write instead of pretending), kept in the snapshot below, and put back with its
+      // place by the Undo.
+      var snapQ12493 = lib.queue.slice(), snapH12493 = lib.hist.slice(), qPos12493 = qPos;
+      var shelfTook12493 = (window.__vpArchiveTake388 && window.__vpArchiveTake388(id)) || null;
       var n = 0;
       var fi = findIn(lib.favs, id); if (fi >= 0) { lib.favs.splice(fi, 1); n++; }
       var li2 = findIn(lib.later, id); if (li2 >= 0) { lib.later.splice(li2, 1); n++; }
@@ -58662,7 +58678,12 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       playlists.forEach(function (p) { var pi = findIn(p.items, id); if (pi >= 0) { p.items.splice(pi, 1); n++; } });
       var okLib7443_14 = saveLib(); renderLib();
       if (li && li.parentNode) li.remove();
-      if (okLib7443_14 !== false) toastUndo(T("Removed everywhere"), function () { lib.favs = snapF; lib.later = snapL; playlists.splice.apply(playlists, [0, playlists.length].concat(snapP)); saveLib(); renderLib(); }, T("Restore"));
+      if (okLib7443_14 !== false) toastUndo(T("Removed everywhere"), function () {
+        lib.favs = snapF; lib.later = snapL; playlists.splice.apply(playlists, [0, playlists.length].concat(snapP));
+        lib.queue = snapQ12493; lib.hist = snapH12493; qPos = qPos12493;
+        saveLib(); renderLib();
+        if (shelfTook12493 && window.__vpArchivePut388) window.__vpArchivePut388(shelfTook12493);
+      }, T("Restore"));
     }
     cancel328.addEventListener("click", function () { if (run) run.stop = true; });
     btn328.addEventListener("click", async function () {
