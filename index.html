@@ -5298,8 +5298,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var lines = chapterLines3309(list);
     if ((vid.currentSrc || vid.getAttribute("src") || "") !== src) return;
     ta.value = lines.join("\n");
-    if (window.__vpChEmbedded584) window.__vpChEmbedded584(true);
+    // Round 12794 (w11): the file was marked as imported BEFORE the paste was applied, so a paste that added nothing would
+    // still be remembered as done and the file would never be offered its embedded chapters again. The mark waits for
+    // the paste: the rows are counted around the click, and the file is only claimed once some arrived.
+    var chBefore12794 = document.querySelectorAll("#lpChList li").length;
     go.click(); ta.value = "";
+    if (document.querySelectorAll("#lpChList li").length > chBefore12794 && window.__vpChEmbedded584) window.__vpChEmbedded584(true);
   }
   var doneFor = "", artUrl = "", posterSet = false;
   function clear() { window.__vpAudioInfo = null; line.hidden = true; line.textContent = ""; box.hidden = true; body.textContent = ""; rows = []; if (artUrl) { URL.revokeObjectURL(artUrl); artUrl = ""; } if (posterSet) { vid.removeAttribute("poster"); posterSet = false; } }
