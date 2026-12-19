@@ -369,8 +369,14 @@ LOCK_POLL_PAUSE = float(os.environ.get('VP_LOCK_POLL_PAUSE', '2'))  # how often 
 # Round 11610 (w4), from main, w9 and w5: a call can wait 45 s (the reserve keeps the rest), so a 150 s threshold
 # could never be reached by a waiting lane - three attempts in a row did nothing. Two beats is 40 s, which fits.
 LOCK_BEAT = float(os.environ.get('VP_LOCK_BEAT', '20'))              # how often a holder re-points the ref while it works
-LOCK_DEAD_AFTER = int(os.environ.get('VP_LOCK_DEAD_AFTER', str(int(LOCK_BEAT * 3))))
-LOCK_STALE_AFTER = int(os.environ.get('VP_LOCK_STALE_AFTER', str(LOCK_DEAD_AFTER)))   # no heartbeat for this long and the holder is dead
+# Round 12758 (w16): three beats put the dead-holder threshold at 60 s, past the 45 s a waiting call can spend on the
+# lock (the call budget less the reserve the prep, the round test and the merge need), so a lock whose holder was killed
+# could not be broken inside any call - every lane that met one paid a whole call to find out and come back. Two beats is
+# 40 s, which fits inside that wait, and it is what round 11610 set and round 11506's guard asserts. The tolerance three
+# beats was reaching for is already carried by the evidence rule: a lock is abandoned only when the beats have stopped
+# AND the holder's branch is gone, so a live holder whose beat failed once keeps its lock on the branch alone.
+LOCK_DEAD_AFTER = int(os.environ.get('VP_LOCK_DEAD_AFTER', '40'))
+LOCK_STALE_AFTER = int(os.environ.get('VP_LOCK_STALE_AFTER', '40'))   # no heartbeat for this long and the holder is dead
 LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', str(LOCK_STALE_AFTER)))  # the name the rest of the file and lanes use
 
 # Round 8546, from main: the lock waits instead of aborting. A lane that aborts and re-invokes pays a whole round trip, a

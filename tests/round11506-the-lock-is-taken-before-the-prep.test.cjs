@@ -58,7 +58,7 @@ assert.ok(reserve < callBudget, 'and the reserve leaves room to wait at all insi
 assert.ok(out.stale < 45, 'the stale threshold fits inside the 45 s a call can wait, so an abandoned lock is breakable: ' + out.stale + ' s');
 
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
-const early = src.indexOf('if not wait_for_lock_free(root, _budget):');
+const early = src.indexOf('if not wait_for_lock_free(root, _budget, tok=tok):');
 const prep = src.indexOf("print('land: running --prep before the first attempt");
 const gate = src.indexOf("gate_tree(root, args.base, flags, args.patch, env, 'the prepared tree'");
 const commit = src.indexOf('sha, pr, title, stack_shas = push_and_merge(');
