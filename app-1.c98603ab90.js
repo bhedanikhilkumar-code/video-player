@@ -7750,7 +7750,7 @@ var repl124144 = vpAddedSincePEND(snap415);
       if ((sleepPaused || playbackCovered345()) && data.info === 1) { send("pauseVideo"); return; }
       if (data.info === 5) rateHudSkipUntil = Date.now() + 2500;
       playing = data.info === 1; if (data.info === 1) playedOnce = true;
-      if (data.info === 1 && typeof window.__vpMsPaint273 === "function") { try { window.__vpMsPaint273(); } catch (e9850) {} } document.documentElement.classList.toggle("vp-playing", playing); if (playing) failedQueueCount = 0; if (playing && typeof tabAutoPaused !== "undefined") tabAutoPaused = false;
+      if (data.info === 1 && typeof window.__vpMsPaint273 === "function") { try { window.__vpMsPaint273(); } catch (e9850) {} } document.documentElement.classList.toggle("vp-playing", playing); if (playing) failedQueueCount = 0; if (playing && typeof tabAutoPausedYT !== "undefined") tabAutoPausedYT = false;
       if (window.__vpStateFx) window.__vpStateFx(data.info);
       if (typeof qConsumeState === "function") qConsumeState(data.info);
       try { fadeInState(data.info); } catch (e) {}
@@ -29031,7 +29031,11 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   (window.__relang = window.__relang || []).push(upnextSecsRender);
 
   // Auto-pause: optionally pause when the tab is hidden, and resume on return. YouTube and local files.
-  var tabAutoPaused = false;
+  // Round 12695 (w11): the pair says "Pause when I leave this tab" and "Resume when I come back" - one flag said only
+  // that something had stopped, and the resume sent playVideo to the YouTube player whatever had actually paused, so
+  // coming back with a local file playing also started a YouTube video that was never playing. One flag per player
+  // now: leaving records which one it paused, and coming back resumes that one only.
+  var tabAutoPausedYT = false, tabAutoPausedLP = false;
   (function () {
     var ap = $("autoPauseChk"), ar = $("autoResumeChk");
     if (ap) { ap.checked = prefs.autoPause === true; ap.addEventListener("change", function () { prefs.autoPause = ap.checked; savePrefs(); }); }
@@ -29099,13 +29103,14 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) {
       if (prefs.autoPause === true) {
-        if (playing) { send("pauseVideo"); tabAutoPaused = true; }
-        var lvh = $("lpVideo"); if (lvh && !lvh.hidden && !lvh.paused) { lvh.pause(); tabAutoPaused = true; }
+        if (playing) { send("pauseVideo"); tabAutoPausedYT = true; }
+        var lvh = $("lpVideo"); if (lvh && !lvh.hidden && !lvh.paused) { lvh.pause(); tabAutoPausedLP = true; }
       }
-    } else if (prefs.autoResume === true && tabAutoPaused) {
-      tabAutoPaused = false;
-      if (iframe) send("playVideo");
-      var lvv = $("lpVideo"); if (lvv && !lvv.hidden && lvv.paused && lvv.currentTime > 0) { var pp = lvv.play(); if (pp && pp.catch) pp.catch(function () {}); }
+    } else if (prefs.autoResume === true && (tabAutoPausedYT || tabAutoPausedLP)) {
+      var resumeYT12695 = tabAutoPausedYT, resumeLP12695 = tabAutoPausedLP;
+      tabAutoPausedYT = false; tabAutoPausedLP = false;
+      if (resumeYT12695 && iframe) send("playVideo");
+      var lvv = $("lpVideo"); if (resumeLP12695 && lvv && !lvv.hidden && lvv.paused && lvv.currentTime > 0) { var pp = lvv.play(); if (pp && pp.catch) pp.catch(function () {}); }
     }
   });
 
