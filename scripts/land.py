@@ -3970,6 +3970,18 @@ def carry_ledger_row(root, base, files):
     return files
 
 
+def _rounds_for_report(rounds):
+    """The round list as the gate report carries it: only what a finish needs to rebuild the commits.
+
+    The file list is the EXPANDED one the gate approved, not the glob the lane typed, so the finish commits exactly the
+    paths the gate saw. A prep is carried but never re-run by a finish - the tree it produced is the one the gate hashed.
+    """
+    if not rounds:
+        return []
+    keys = ('message_file', 'title_file', 'body_file', 'files', 'patch', 'delete', 'test', 'prep')
+    return [{k: r.get(k) for k in keys} for r in rounds]
+
+
 def adopt_gate_report(args, rep):
     """Fill this call's arguments from the gate report, so the second half of a split landing does not retype the first.
 
@@ -3981,6 +3993,12 @@ def adopt_gate_report(args, rep):
     files are adopted with the rest, and the decision lives in this function so a guard can drive it without a network.
     """
     took = []
+    # Round 12806 (w4): a stack's finish rebuilds the rounds the gate report carries, so the commit loop
+    # runs and each round keeps its own commit and message. Without this the gated file list became one
+    # commit under the first round's subject - verified on 12774, seven files and 124 insertions in one.
+    if rep.get('rounds') and not getattr(args, 'rounds', None):
+        args.rounds = rep['rounds']
+        took.append('rounds')
     for key in ('files', 'delete', 'patch', 'test', 'branch', 'base', 'message_file', 'title_file', 'body_file'):
         if key in ('branch', 'base', 'message_file', 'title_file', 'body_file'):
             if not getattr(args, key, None) and rep.get(key):
@@ -4737,7 +4755,12 @@ def main():
                            'files': args.files, 'delete': args.delete, 'patch': args.patch, 'test': args.test,
                            'message_file': args.message_file, 'title_file': args.title_file, 'body_file': args.body_file,
                            'branch': args.branch, 'smoke_ok': True, 'smoke_line': smoke_line,
-                           'phase_log': phase_log}, fh)
+                           'phase_log': phase_log,
+                           # Round 12806 (w4): the round list travels with the report. A stack gated as two rounds
+                           # finished as ONE commit, because --from-gate rebuilt the file list and not the rounds,
+                           # so the commit loop never ran. The report is the record of what was gated, and the
+                           # finish must not be able to disagree with it.
+                           'rounds': _rounds_for_report(args.rounds)}, fh)
             print(gate_report_sentence(args.gate_report, digest, smoke_line))
         else:
             print('land: --gate-only, so nothing was committed')
