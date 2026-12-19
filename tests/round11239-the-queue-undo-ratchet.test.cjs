@@ -16,6 +16,16 @@ const html = require('./page-source.cjs')();
 // Round 11240 lowered this from 54 to 50: three reorder chips (round 11228) and "Keep next 10" stopped writing the
 // snapshot back. Lower it in the round that removes a site; never raise it.
 const RATCHET = 2;  // round 12425: a refused-write rollback and a cross-list move are left, both named in the note
+// Round 12839 (queue lane) corrected the count without changing it:
+// the ratchet counts the ASSIGNMENT by name, and this tree already carried a third snapshot-restore undo it could not
+// see - the snapshot card's Restore undo, which writes `prevQ` back (2 counted, at least 3 present). Counting a bare
+// identifier on the right-hand side is not the fix either: 13 sites match, 11 of them honest derivations after a merge
+// or a filter. The property is what matters and it now holds centrally: saveLibInner merges the store's lists with
+// this tab's base and its current list on every save (round 7472), so a snapshot assignment cannot overwrite a row
+// another tab wrote in between. tests/round12839-the-queue-undo-keeps-another-tabs-row.browser.cjs drives that property
+// on the snapshot-restore undo - act, write a foreign row into the store as another tab would, press Undo, require the
+// row to survive - and it goes red the moment the merge is removed. A new site cannot reintroduce the loss by choosing
+// another name, and it will not raise this number: drive the undo instead of counting the name.
 
 const code = html.replace(/\/\/[^\n]*/g, '');  // round 12425: count code, not comments
 const sites = [...code.matchAll(/lib\.queue = snap\w*/g)].map((m) => m[0]);
