@@ -1279,3 +1279,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12867 | w3-storage | 2026-12-20 | Round 12867 (w3-storage): a forgotten file takes its positions with it |
 | 12868 | w13 | 2026-12-20 | Round 12868 (w13): the FAQ quotes the line the app shows |
 | 12869 | queue | 2026-12-20 | Round 12869 (queue): the up-next strip follows Repeat queue when it is switched on |
+| 12870 | w14 | 2026-12-20 | Round 12870: the page's own check tries again |
