@@ -347,13 +347,14 @@ function subShift11952(text, offset) {
   }
   return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
+var subGap = { miss: 0, all: 0 };
 function subMerge11952(url) {
   return fetch(url).then(function (r) {
     if (!r.ok) throw new Error("playlist " + r.status);
     return r.text();
   }).then(function (text) {
     if (text.indexOf("#EXTM3U") !== 0) return text;
-    var lines = text.split("\n"), off = 0, parts = [], chain = Promise.resolve();
+    var lines = text.split("\n"), off = 0, parts = [], chain = Promise.resolve(), gap = { miss: 0, all: 0 };
     // Round 12651 (w2): a playlist may list its segments as absolute urls, and `base + seg` asked for a url with a
     // url inside it - measured: the fetch failed, the click fell through to opening the playlist, and no subtitle file
     // was saved. Resolving against the playlist url handles relative, root-relative and absolute alike.
@@ -364,13 +365,17 @@ function subMerge11952(url) {
       var d = parseFloat(m[1]), seg = (lines[i + 1] || "").trim();
       if (!seg || /^#/.test(seg)) { off += d; return; }
       chain = chain.then(function () {
+        gap.all++;
         return fetch(segUrl12651(seg)).then(function (sr) { return sr.ok ? sr.text() : ""; }).then(function (body) {
+          // A segment the server will not give up is a hole in the file, not a piece to drop quietly: measured,
+          // one 404 in three left a thirty-second gap and nothing was said about it.
+          if (!body) gap.miss++;
           if (body) parts.push(subShift11952(body, off));
           off += d;
         });
       });
     });
-    return chain.then(function () { return "WEBVTT\n\n" + parts.join("\n\n") + "\n"; });
+    return chain.then(function () { subGap = gap; return "WEBVTT\n\n" + parts.join("\n\n") + "\n"; });
   });
 }
 function subSave11952(url, lang) {
@@ -381,6 +386,13 @@ function subSave11952(url, lang) {
     a.download = String(lang || "subtitles").replace(/[^A-Za-z0-9_-]/g, "") + ".vtt";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    // Round <n> (w2): say when the file has holes in it - a person cannot tell a complete subtitle file from one that is
+    // missing half a minute in the middle.
+    if (subGap.miss > 0 && typeof window.toast === "function") {
+      window.toast(subGap.miss === 1
+        ? T("Saved, but 1 of {n} pieces could not be fetched - the file has a gap.").replace("{n}", String(subGap.all))
+        : T("Saved, but {m} of {n} pieces could not be fetched - the file has gaps.").replace("{m}", String(subGap.miss)).replace("{n}", String(subGap.all)));
+    }
   });
 }
 
