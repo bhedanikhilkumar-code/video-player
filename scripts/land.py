@@ -4133,7 +4133,26 @@ def resolve_round_deletes(root, n, delete, before):
     return out
 
 
-def stack_dirt(status_text, root=None):
+def stack_own_paths(rounds):
+    """The paths a stack is made of, when the stack is built from the working tree rather than from preps.
+
+    Round 12843 (w4), from w19's first lane stack: a stack refused a dirty tree, a stack round built from the tree has
+    nothing else to be built from, and the clean check named exactly the two files the stack was made of. So the three
+    rules could not all hold and no lane could stack a working-tree pair. When no round carries a prep, the tree's changes
+    ARE the rounds - each round's files are read from the disk as that round's turn comes - so those paths are the stack's
+    own work and not a lane's leftovers. A round that carries a prep produces its content itself, so a dirty copy of its
+    files is still refused: there the tree is not what lands.
+    """
+    if not rounds or any(r.get('prep') for r in rounds):
+        return set()
+    own = set()
+    for r in rounds:
+        for path in list(r.get('files') or []) + list(r.get('delete') or []):
+            own.add(path)
+    return own
+
+
+def stack_dirt(status_text, root=None, rounds=None):
     """The lines of `git status --porcelain` that make a stack's starting tree dirty.
 
     Round 11227, from w12: the desk writes the round's ledger line before the gate, and a stack's clean check ran after that
@@ -4148,9 +4167,12 @@ def stack_dirt(status_text, root=None):
     its path, and an untracked file no rule covers is still refused, so the hazard the check exists for is unchanged.
     """
     out = []
+    own = stack_own_paths(rounds)
     for line in (status_text or '').splitlines():
         status, path = line[:2], line[3:].strip()
         if path == LEDGER or '__pycache__' in path:
+            continue
+        if path in own:
             continue
         if status == '??':
             if any(part in UNTRACKED_NEVER_A_ROUND for part in path.strip('/').split('/')):
@@ -4465,8 +4487,9 @@ def main():
                                                               else ('message_file', 'title_file', 'body_file', 'files'))
     for flag in needed:
         if not getattr(args, flag):
-            stop(2, '--%s is required unless --resume names a pull request, --round names the rounds of a stack, or '
-                    '--from-gate reads it from the gate report' % flag.replace('_', '-'))
+            stop(2, '--%s is required. --branch and --base are named on every landing, and only --from-gate '
+                    'reads them from the report; --round exempts the message files and the file list, not these. '
+                    'Nothing was committed.' % flag.replace('_', '-'))
     load_stack(args)
 
     # Round 11128, from main through w16's three refused finishes: the report already carries the exact file list the
@@ -4857,8 +4880,12 @@ def main():
         # Round 11227: the desk's own ledger line and bytecode cache are not a dirty tree. Everything else is.
         # Round 12607 (w21): neither is an untracked path git ignores, nor node_modules - see stack_dirt for why the tree
         # that can pass the gate always has one. The root is passed so the ignore rules are the tree's own, not a guess.
+        _own = stack_own_paths(args.rounds)
+        if _own:
+            print('land: this stack is built from the working tree, so its own %d path(s) do not count as '
+                  'dirt: %s' % (len(_own), ', '.join(sorted(_own)[:4])))
         dirty = '\n'.join(stack_dirt(subprocess.run(['git', 'status', '--porcelain'], cwd=root,
-                                                    capture_output=True, text=True).stdout, root)).strip()
+                                                    capture_output=True, text=True).stdout, root, rounds=args.rounds)).strip()
         if dirty:
             stop(2, 'a stack must start from the base and this tree is not clean: %s. Nothing was committed. Untracked files '
                     'count - a probe file left in the tree is enough to refuse the stack - except the ones git itself ignores '
