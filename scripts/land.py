@@ -2744,6 +2744,25 @@ def round_number_of_landing(title_text, message_text):
     return title_n or message_n
 
 
+def prep_env(title_text, message_text, base_env=None):
+    """The environment a --prep command runs in, with the number this landing already knows exported into it.
+
+    Round TBD (w4), from main and w15. A prep that needs the number was being told it on the command line -
+    `--prep 'python3 scripts/prep-12699.py 12699'` - and land.py runs the prep itself, from an environment it builds,
+    so the number had to be exported before the land.py call or the prep refused inside a landing that already held
+    the lock. w15 lost a gate to exactly that. The thing that runs the prep is the thing that knows the number, so it
+    sets it here: VP_ROUND_NUMBER, and ROUND_NUMBER for a prep that reads the plain name. A prep that reads only the
+    environment now gets the number without being passed anything, and every prep in the fleet gets it the same way
+    rather than each one growing its own fallback.
+    """
+    env = dict(base_env if base_env is not None else os.environ)
+    number = round_number_of_landing(title_text or '', message_text or '')
+    if number:
+        env['VP_ROUND_NUMBER'] = str(number)
+        env['ROUND_NUMBER'] = str(number)
+    return env
+
+
 def taken_round_number(root, number, git=None):
     """The commit on origin/main whose subject already carries this round number, as (sha, subject), or None.
 
@@ -4175,7 +4194,8 @@ def main():
         print('land: origin/main moved %s commit(s) in files this round does not touch, so this round is re-applied on the new '
               'tip, its test is run again on that tree, and its row goes back on top' % _stale[1])
         subprocess.run(['git', 'reset', '--hard', '-q', _stale[0]], cwd=root, check=False)
-        _again = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True, env=dict(os.environ))
+        _again = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True,
+                                env=prep_env(_title, _message_text))
         if _again.returncode != 0:
             stop(2, 'the base moved in files this round does not touch, so it could be re-applied, but the prep failed on the '
                     'new tip: %s' % ((_again.stderr or _again.stdout).strip()[-300:] or 'no output'))
@@ -4339,7 +4359,7 @@ def main():
     if args.prep and not args.check_only:
         print('land: running --prep before the first attempt, so the plan and the base it lands on come from one run')
         prep_first = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True,
-                                    env=dict(os.environ))
+                                    env=prep_env(_title, _message_text))
         if prep_first.returncode != 0:
             stop(5, 'the --prep command failed (exit %d), so the round was not applied and nothing was committed. '
                     'Its last lines:' % prep_first.returncode,
@@ -4659,7 +4679,8 @@ def main():
     # and only on the rounds that would otherwise have conflicted.
     if args.prep and not args.check_only:
         def _run_prep_locked():
-            again = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True, env=dict(os.environ))
+            again = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True,
+                                   env=prep_env(_title, _message_text))
             if again.returncode != 0:
                 stop(5, 'the --prep command failed inside the lock (exit %d), so the round was not re-applied and nothing '
                         'was committed. Its last lines:' % again.returncode,
@@ -4989,7 +5010,8 @@ def main():
                 # Round 11608 (w4), from main and w6: only the lane that took the lock gives it back.
                 if _held_early:
                     release_lock(tok, lane=args.branch)
-                prep = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True, env=env)
+                prep = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True,
+                                      env=prep_env(_title, _message_text, env))
                 if prep.returncode != 0:
                     stop(5, 'the --prep command failed (exit %d), so the round was not re-applied. Its last lines:'
                          % prep.returncode, (prep.stdout + prep.stderr).strip().splitlines()[-12:])
