@@ -77787,6 +77787,17 @@ var repl1241414 = vpAddedSincePEND(snap478);
       while (ks.length > 40) { var k505 = ks.shift(); gone505.push(k505); delete m[k505]; }
       var ok505 = true;
       try { localStorage.setItem(HK, JSON.stringify(m)); /* Round 8208: the Recommended shelf rendered once at boot, so a file opened in this session was recorded and not shown until a reload. */ document.dispatchEvent(new Event("vp-lphist505-change")); } catch (e) { ok505 = false; if (window.vpStorageWarning276) window.vpStorageWarning276(); }
+      /* Round 12867 (w3-storage): a file the 40-file cap forgot kept its saved positions for good. hideRow removes them, but the cap
+         did not, so vp-lp-pos.v1 grew with rows for files the shelf no longer lists and nothing ever read or
+         removed them. The same rule as hideRow, applied when the cap forgets a file - and only when the write that
+         did the forgetting landed. */
+      if (ok505 && gone505.length) {
+        var pmGone505 = {}, posGone505 = 0;
+        try { pmGone505 = JSON.parse(localStorage.getItem("vp-lp-pos.v1") || "{}") || {}; } catch (eRead505) { pmGone505 = {}; }
+        if (!pmGone505 || typeof pmGone505 !== "object" || Array.isArray(pmGone505)) pmGone505 = {};
+        Object.keys(pmGone505).forEach(function (k) { if (gone505.indexOf(k.split("|")[0]) >= 0) { delete pmGone505[k]; posGone505++; } });
+        if (posGone505) { try { localStorage.setItem("vp-lp-pos.v1", JSON.stringify(pmGone505)); } catch (eP505) { if (window.vpStorageWarning276) window.vpStorageWarning276(); } }
+      }
       if (ok505 && gone505.length) { try { var msg505 = document.getElementById("lpRecsMsg505"); if (msg505) msg505.textContent = (gone505.length > 1 ? T("Recommended holds 40 files - {name} and {n} more dropped off it.").replace("{name}", gone505[0]).replace("{n}", gone505.length - 1) : T("Recommended holds 40 files - {name} dropped off it.").replace("{name}", gone505[0])); } catch (eM505) {} }
     };
     // Round 8881: the note above runs when the metadata arrives, and on a file whose length only the app knows there is
