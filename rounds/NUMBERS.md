@@ -1211,3 +1211,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12804 | w8-12804-kb-landscape | 2026-12-19 | Round 12804: the keyboard reservation holds in landscape, not only where it was first measured |
 | 12806 | w4 | 2026-12-19 | Round 12806 (w4): the gate report carries the rounds it gated |
 | 12794 | w11 | 2026-12-19 | The embedded chapters are claimed after they land |
+| 12807 | w4 | 2026-12-19 | Round 12807 (w4): an audit with nothing to report says so |
