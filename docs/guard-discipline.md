@@ -1788,3 +1788,19 @@ as its precondition, and a precondition nobody asserts is a step that can quietl
     `#lpSessionMsg` in the player, `#libError` in the library, `#plMsg` in the playlist card - not to toasts. Three paths were
     reported silent in one night by a probe watching only the toast, and all three were already handled. And never probe an
     action the UI does not offer: calling `play()` on an emptied video element found a "defect" no person can reach.
+
+67. **A fresh worktree has no identity, and the refusal comes after the lock.** A worktree of a bare clone carries no
+    `user.email`, so it commits as `Instinct Agent <agent@instinct.com>`; land.py refuses a commit that is not under the
+    owner's address, and it refuses it after taking the landing lock. Set `user.email` and `user.name` in the worktree
+    before the landing. Round 12848 (w3-storage) paid for this one: four refusals, three of them not about the change.
+
+68. **A bundle round renames its bundle, so no prep may name one.** The bundle is named after the hash of its own bytes:
+    editing it renames it, and so does another lane landing a bundle round while a lane prepares. Discover the bundle by
+    the anchor the prep edits, run `scripts/vp-relink.cjs`, take the new name from its output, and declare the old name
+    absent in the patch module or the gate will not authorise the rename. Read the old name from the base's own
+    `index.html` so the same prep is right on the re-apply inside the lock.
+
+69. **A detached landing is not a way past the wall: it is a shorter wall with no message.** A landing needs more than
+    one call's budget, and a process launched detached is killed when the call returns. It may already have committed and opened its pull request - then
+    `--resume <pr>` finishes the merge - but the shape that does not gamble is `--gate-only` in one call and `--from-gate`
+    in the next.
