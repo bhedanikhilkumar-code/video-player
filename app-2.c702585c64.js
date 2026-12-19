@@ -377,7 +377,10 @@ function subMerge11952(url) {
         });
       });
     });
-    return chain.then(function () { subGap = gap; return "WEBVTT\n\n" + parts.join("\n\n") + "\n"; });
+    // Round 12768 (w2): how many pieces became cues. Every piece can answer and every one of them can still be a miss -
+    // measured, a playlist whose three pieces all answered with an HTML page saved a file whose whole content was
+    // "WEBVTT" and said "Saved, but 3 of 3 pieces could not be fetched".
+    return chain.then(function () { gap.made = parts.length; subGap = gap; return "WEBVTT\n\n" + parts.join("\n\n") + "\n"; });
   });
 }
 function subSave11952(url, lang) {
@@ -388,8 +391,12 @@ function subSave11952(url, lang) {
     a.download = String(lang || "subtitles").replace(/[^A-Za-z0-9_-]/g, "") + ".vtt";
     // A playlist with no segments produced a file whose whole content was "WEBVTT" and nothing else: measured, and the
     // page said nothing. Nothing is saved for an empty build; the sentence says why.
-    if (!subGap.all) {
-      if (typeof window.toast === "function") window.toast(T("This subtitle file has no pieces - nothing was saved."));
+    // Round 12768 (w2): a file with no cue in it is not a file that was saved. Measured, every piece answering and every
+    // one of them a miss still saved "WEBVTT" alone and said "Saved, but 3 of 3 pieces could not be fetched".
+    if (!subGap.all || !subGap.made) {
+      if (typeof window.toast === "function") window.toast(!subGap.all
+        ? T("This subtitle file has no pieces - nothing was saved.")
+        : T("None of the {n} pieces could be fetched - nothing was saved.").replace("{n}", String(subGap.all)));
       return;
     }
     document.body.appendChild(a); a.click(); a.remove();
