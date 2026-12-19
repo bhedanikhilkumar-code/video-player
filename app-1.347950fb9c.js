@@ -28982,7 +28982,11 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   function upnextPeek() {
     if (!lib.queue.length) return -2;
     if (queueModes.shuffle) return -1;
-    var n = qPos + 1; if (n >= lib.queue.length) { if (!queueModes.repeat) return -2; n = 0; }
+    // Round 12747 (queue lane): the removal pointer is where the queue will start when the playing row is no longer in
+    // it - the rule __vpQNextStart292 uses for the strip and playNext uses for the advance. Without it the bar could not
+    // name the row that is really next after a Remove of the playing row, and upnextBegin skipped the bar entirely.
+    var n = (qPos < 0 && qAfter >= 0) ? qAfter : qPos + 1;
+    if (n >= lib.queue.length) { if (!queueModes.repeat) return -2; n = 0; }
     return n;
   }
   function upnextBegin() {
@@ -29001,7 +29005,11 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     // the Next button takes, so the remembered row plays and the skip-watched and
     // skip-shorts hops apply the same way. A video that is not in the queue still
     // falls through to the first row as before (playNext starts there too).
-    if (qPos < 0) { if (!playNext()) playQueueAt(0); return; }
+    // Round 12747 (queue lane): this branch used to jump straight to the next video whenever the playing row was not in
+    // the queue, so removing the playing row took the countdown with it and the next video started the moment this one
+    // ended, with nothing to cancel. When the removal pointer has a row, the end now goes through the bar like any other
+    // end; only a video that is not in the queue and has no remembered row keeps the immediate path.
+    if (qPos < 0 && qAfter < 0) { if (!playNext()) playQueueAt(0); return; }
     // Watch later feed (round 160): a failed playNext tries the feed once before giving up.
     var tryNext = function () { if (playNext()) return true; if (qFeedPull()) return playNext(); return false; };
     var peek = upnextPeek();
