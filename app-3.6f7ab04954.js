@@ -4373,7 +4373,11 @@
         while (t <= len8858 - 1 && fresh.length < 20) { fresh.push({ t: Math.floor(t), n: T("Part") + " " + (fresh.length + 1) }); t += step; }
         list.length = 0; fresh.forEach(function (x) { list.push(x); });
         chSave(); chRender();
-        setStickyMsg5570(function () { return T("Chapters split every {n} min.").replace("{n}", m); });
+        // Round 12766 (w11): the loop stops at the 20-chapter cap, and the line said "Chapters split every 5 min." for a
+        // file it had only covered part of - a two-hour file split every five minutes ended at 1:35:00 with the last
+        // 85 minutes unmarked and nothing saying so. When the cap is what stopped it, the line says that too.
+        var capped12766 = (t <= len8858 - 1);
+        setStickyMsg5570(function () { return T("Chapters split every {n} min.").replace("{n}", m) + (capped12766 ? " " + T("It stopped at 20 chapters - the rest of the file has none.") : ""); });
       });
     });
     chRow.parentNode.insertBefore(row, chRow.nextSibling);
@@ -4459,6 +4463,7 @@
     var hint = document.createElement("p"); hint.className = "hint"; hint.id = "lpChPasteHint"; box.appendChild(hint);
     var msg = document.createElement("span"); msg.className = "hint"; msg.id = "lpChPasteMsg"; msg.setAttribute("role", "status"); box.appendChild(msg);
     if (window.vpTrAdd) window.vpTrAdd({
+      "It stopped at 20 chapters - the rest of the file has none.": ["20 \u0905\u0927\u094d\u092f\u093e\u092f\u094b\u0902 \u092a\u0930 \u0930\u0941\u0915 \u0917\u092f\u093e - \u092c\u093e\u0915\u0940 \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0915\u094b\u0908 \u0905\u0927\u094d\u092f\u093e\u092f \u0928\u0939\u0940\u0902.", "20 \u0a9a\u0ac7\u0aaa\u0acd\u0a9f\u0ab0 \u0aaa\u0ab0 \u0a85\u0a9f\u0a95\u0acd\u0aaf\u0ac1\u0a82 - \u0aac\u0abe\u0a95\u0ac0\u0aa8\u0ac0 \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0a95\u0acb\u0a88 \u0a9a\u0ac7\u0aaa\u0acd\u0a9f\u0ab0 \u0aa8\u0aa5\u0ac0."],
       "No new chapters were added.": ["\u0915\u094b\u0908 \u0928\u092f\u093e \u0905\u0927\u094d\u092f\u093e\u092f \u0928\u0939\u0940\u0902 \u091c\u0941\u0921\u093c\u093e.", "\u0a95\u0acb\u0a88 \u0aa8\u0ab5\u0ac1\u0a82 \u0a9a\u0ac7\u0aaa\u0acd\u0a9f\u0ab0 \u0a89\u0aae\u0ac7\u0ab0\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82."],
       "skipped: too close to a chapter you already have.": ["\u091b\u094b\u0921\u093c\u093e: \u092a\u0939\u0932\u0947 \u0938\u0947 \u092e\u094c\u091c\u0942\u0926 \u0905\u0927\u094d\u092f\u093e\u092f \u0915\u0947 \u092c\u0939\u0941\u0924 \u092a\u093e\u0938 \u0939\u0948.", "\u0a9b\u0acb\u0aa1\u0acd\u0aaf\u0ac1\u0a82: \u0aaa\u0ab9\u0ac7\u0ab2\u0ac7\u0aa5\u0ac0 \u0ab9\u0abe\u0a9c\u0ab0 \u0a9a\u0ac7\u0aaa\u0acd\u0a9f\u0ab0\u0aa8\u0ac0 \u0aac\u0ab9\u0ac1 \u0aa8\u0a9c\u0ac0\u0a95 \u0a9b\u0ac7."]
     });
