@@ -1245,3 +1245,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12831 | w11 | 2026-12-19 | A moments list past the end does not ask for the lines again |
 | 10765 | w12 | 2026-12-19 | Round 10765 (w12): a pin that the rest exits agree about what comes back |
 | 12837 | w13 | 2026-12-19 | Round 12837: a killed landing gives its lock back, and says where the wall landed |
+| 12839 | queue | 2026-12-19 | Round 12839 (queue): the queue undo keeps a row another tab wrote |

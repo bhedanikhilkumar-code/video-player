@@ -205,3 +205,30 @@ prints, so using it to look a number up takes that number and holds it until the
 right to do it - a number picked and not claimed is how two lanes collide - but the read is a write, and the number is
 spent on whatever else the lane was doing. If a number is taken that way, fetch its claim ref, confirm the lane, and
 release it with --break-claim N --lane <lane> --why, rather than leaving a gap nobody can use.
+
+## Round 12839 - the queue undo keeps a row another tab wrote
+
+The ratchet at `tests/round11239` counts the queue undos that restore a snapshot by assignment (`lib.queue = snap...`) and
+holds the count at 2, on the rule that it may go down and never up. Its header claimed that what was left was a
+refused-write rollback and a cross-list move. It was already wrong: the snapshot card's Restore offers an Undo that writes
+`prevQ` back, the same class under a name the pattern cannot see, so the honest figure is 2 counted and at least 3 present.
+
+The wider pattern is not the answer. Counting a bare identifier on the right-hand side of the assignment matches 13 sites
+on today's tree, eleven of them honest derivations (`lib.queue = out` after a merge, `lib.queue = keep` after a filter),
+so a wider ratchet would mark honest code as defects and teach the next lane to ignore it.
+
+So the round measures the property instead of the name, and the property holds. `saveLibInner` reads the store on every
+save and merges its lists with this tab's base and its current list (round 7472), so whatever another tab wrote between
+the action and the Undo is carried through an in-memory snapshot assignment. The guard drives exactly that: save a
+snapshot, move a row, restore the snapshot, then write a row straight into the store the way another tab does, press the
+Undo, and require the foreign row to still be there while the order the restore took away comes back.
+
+Measured: on the base the store reads ["One","Two","Three","Four"] before the Undo and ["Two","One","Three","Four"] after
+it - the order restored, the foreign row kept. With the merge in `saveLibInner` disabled in a scratch copy the same guard
+fails with the store at ["Two","One","Three"], so the guard can fail and the merge is what it is measuring.
+
+What this does not claim: it drives one undo, the one the ratchet could not see. The two it counts are a refused-write
+rollback and a cross-list move, and neither is driven here. The header says so, and says that a future site should be
+held by driving its undo rather than by raising the count.
+
+Guard: `tests/round12839-the-queue-undo-keeps-another-tabs-row.browser.cjs`. No app change.
