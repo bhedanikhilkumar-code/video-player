@@ -874,7 +874,7 @@ def ledger_line(number, lane, title, today=None):
     return '| %s | %s | %s | %s |' % (number, lane, today, clean)
 
 
-def report_ledger_gaps(root):
+def report_ledger_gaps(root, base=None):
     """After the merge, say loudly whether every round that landed has a row.
 
     Round TBD (w4), from main and w13. The ledger can lose a row in the merge rather than in the round commit: a commit whose
@@ -927,22 +927,53 @@ def report_ledger_gaps(root):
             stamp, sha, subject = parts
             if datetime.datetime.fromtimestamp(int(stamp), ist).strftime('%Y-%m-%d') < started:
                 continue
-            if not re.search(r'Round (\d{4,6})(?:\s*\([^)]*\))?:', subject):
-                unnamed.append(sha[:8])
+            if re.search(r'Round (\d{4,6})(?:\s*\([^)]*\))?:', subject):
+                continue
+            # Round N (w4), from my own first version of this audit: a merge subject is not the only place a round
+            # names itself. Several lanes land with the number on the round commit and a plainer merge subject, so
+            # reading only the subject called 48 of 61 named landings unnamed. The second parent is the round commit,
+            # and a landing is unnamed only when neither it nor the merge says which round it is.
+            parents = subprocess.run(['git', 'rev-list', '--parents', '-n', '1', sha],
+                                      cwd=root, capture_output=True, text=True, timeout=15).stdout.split()
+            carried = ''
+            if len(parents) > 2:
+                carried = subprocess.run(['git', 'log', '-1', '--format=%s', parents[2]],
+                                         cwd=root, capture_output=True, text=True, timeout=15).stdout or ''
+            if not re.search(r'Round (\d{4,6})', carried):
+                unnamed.append(sha)
     except Exception:
         unnamed = []
+    # Round N (w4), from main: a hole older than the round that found it is a REPAIR, not a failure - the round that
+    # found it must not be reported as broken. It is judged against the base this landing actually ran on, not the tip
+    # at the time of the audit, so a landing that spans several merges does not report its neighbours' holes as new.
+    repairs = []
+    if base:
+        kept = []
+        for sha in unnamed:
+            try:
+                old = subprocess.run(['git', 'merge-base', '--is-ancestor', sha, base],
+                                     cwd=root, capture_output=True, timeout=15).returncode == 0
+            except Exception:
+                old = False
+            (repairs if old else kept).append(sha)
+        unnamed = kept
     if unnamed:
         print('ledger: %d merge(s) since %s name no round number at all: %s - each is a landing the record cannot see, so it '
               'has no row to check and this audit cannot vouch for it'
-              % (len(unnamed), started, ', '.join(unnamed[:12])))
-    missing = [n for n in landed if n not in have] + ['unnamed:' + sha for sha in unnamed]
+              % (len(unnamed), started, ', '.join(s[:8] for s in unnamed[:12])))
+    if repairs:
+        print('ledger: %d hole(s) older than this landing base are repairs, not failures, and stay named here until their '
+              'lanes repair them: %s' % (len(repairs), ', '.join(s[:8] for s in repairs[:12])))
+    missing = [n for n in landed if n not in have] + ['unnamed:' + s[:8] for s in unnamed]
+    missing += ['repair:unnamed:' + s[:8] for s in repairs]
     if missing:
         print('ledger: %d round(s) landed since %s have NO ROW: %s%s - repair in its own round'
               % (len(missing), started, ', '.join(missing[:12]), ' ...' if len(missing) > 12 else ''))
     else:
         print('ledger: every round that landed since %s has a row (%d checked)' % (started, len(landed)))
     # Round 12201 (w4), from w2's 11934: this used to print and return nothing, so a landing that merged without its row
-    # reported success and the hole was found by a lane reading the log. The caller fails the call on a non-empty list.
+    # reported success and the hole was found by a lane reading the log. The caller fails the call on a non-empty list,
+    # except for the entries prefixed repair: - those are named, not failed.
     return missing
 
 
@@ -4989,11 +5020,13 @@ def main():
         # Round 11338 (w4), from main and w12: the fetch that reads the merged tip must not run while the lock is held. It
         # moves the local origin/main past the tree the lock holds, and an in-lock gate then reads this lane's tree as
         # removing another lane's commits. Here the lock is already back and the merged head is what the report wants.
-        missing_rows = report_ledger_gaps(root)
+        missing_rows = report_ledger_gaps(root, base=args.base)
         if missing_rows:
             # Round 12201 (w4), from main: a hole reported after the merge is a hole that stays open. The merge is on main and
             # cannot be undone here, so the call fails instead of reporting success - the lane cannot walk away believing the
             # desk is clean, and the repair is a round of its own.
+            _new = [m for m in missing_rows if not m.startswith('repair:')]
+            missing_rows = _new or missing_rows
             _mine = str(_number) in missing_rows if _number else False
             stop(7, '%sThe ledger has no row for %d round(s) that landed since the day started: %s. The merge is on main (%s) and '
                     'cannot be undone here - nothing is lost, but this call fails rather than reporting a clean desk, and the row is '
