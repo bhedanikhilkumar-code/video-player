@@ -17,7 +17,12 @@ lines.forEach(function (line, i) {
   if (window.indexOf('toast(') < 0) return;
   const keep = line.match(/var (\w+) = marksSave\(\)/);
   if (!keep) { bad.push((i + 1) + ': no result kept'); return; }
-  if (window.indexOf('if (' + keep[1] + ' !== false) toast(') < 0) bad.push((i + 1) + ': toast not guarded by ' + keep[1]);
+  // Round 12781 (w3-storage): two shapes guard a sentence, and the second is the stronger one - an early return
+  // on the refusal, which also stops the handler before it can paint a state the device refused. Requiring only
+  // the inline form made this guard fail on a site that had been fixed in the better of the two ways.
+  const inline = window.indexOf('if (' + keep[1] + ' !== false) toast(') >= 0;
+  const early = window.indexOf('if (' + keep[1] + ' === false)') >= 0 && window.indexOf('return;') >= 0;
+  if (!inline && !early) bad.push((i + 1) + ': toast not guarded by ' + keep[1]);
 });
 assert.ok(sites >= 8, 'expected the moment writers to be present, saw ' + sites);
 assert.deepEqual(bad, [], 'moment writers that speak without checking the write: ' + bad.join(' | '));

@@ -27513,7 +27513,9 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
         toastUndo(T("Moment removed"), function () {
           var a2 = marks[vid] = marks[vid] || [];
           if (!a2.some(function (x) { return x.t === gone.t; }) && a2.length < 30) { a2.push(gone); a2.sort(function (x, y) { return x.t - y.t; }); }
-          marksSave(); if (curId === vid) renderMarks();
+          var okX12781 = marksSave(); if (curId === vid) renderMarks();
+          // Round 12781 (w3-storage): a refused write withholds the undo's "Moment restored".
+          if (okX12781 === false) window.libWriteRefused8851 = true;
         }, T("Moment restored"));
       });
       // Round 213 new: a moment's name was fixed at save time; the pencil renames it in place.
@@ -27605,7 +27607,9 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
         var have1020 = (live1020 && Array.isArray(live1020[vid])) ? live1020[vid] : [];
         var kept1020 = have1020.map(function (m) { return { t: m.t, name: m.name }; });
         snap.forEach(function (m) { if (!kept1020.some(function (x) { return x.t === m.t; })) kept1020.push({ t: m.t, name: m.name }); });
-        marks[vid] = kept1020.slice(0, 30); marksSave(); if (curId === vid) renderMarks();
+        marks[vid] = kept1020.slice(0, 30); var okR12781 = marksSave(); if (curId === vid) renderMarks();
+        // Round 12781 (w3-storage): the same rule one line up - a refused write withholds the sentence.
+        if (okR12781 === false) window.libWriteRefused8851 = true;
       }, T("Moments restored"));
     });
     renderMarks = (function (orig) { return function () { var r = orig.apply(this, arguments); paint(); return r; }; })(renderMarks);
@@ -27670,7 +27674,9 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
           for (var i1019 = 0; i1019 < a1019.length; i1019++) { if (a1019[i1019].name === s1019.name) { m1019 = a1019[i1019]; break; } }
           if (m1019) { m1019.t = s1019.t; done1019++; }
         });
-        marksSave(); if (curId === vid) renderMarks();
+        var ok1019 = marksSave(); if (curId === vid) renderMarks();
+        // Round 12781 (w3-storage): "Moments back in place" waits for the write, like the partial restore below it.
+        if (ok1019 === false) { window.libWriteRefused8851 = true; return; }
         if (done1019 < snap.length) { window.libWriteRefused8851 = true; toast(T("These moments changed in another tab. Try again.")); return; }
       }, T("Moments back in place"));
     }
