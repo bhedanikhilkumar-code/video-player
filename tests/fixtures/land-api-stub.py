@@ -23,7 +23,7 @@ def api(method, path, body=None, tok=None):
         with open(log, 'w', encoding='utf-8') as fh:
             json.dump(CALLS, fh)
     if '/matching-refs/' in path:
-        # Round NUMBER (w4): a guard that drives --claim has to see the claims that already exist. The claim refs come from
+        # Round 12708 (w4): a guard that drives --claim has to see the claims that already exist. The claim refs come from
         # VP_LAND_API_STUB_CLAIMS, {number: message}, so a guard can stage "w4 already holds this number" without a network.
         if not path.rstrip('/').endswith('claims'):
             return []
@@ -55,7 +55,23 @@ def api(method, path, body=None, tok=None):
     if method == 'DELETE':
         return {}
     if '/graphql' in path:
+        # Round 12708 (w4): a guard that lands a stack has to be able to read what each commit carried, and the landing
+        # reads a commit's tree back before it opens a pull request. The stub answers that read from the file changes it was
+        # handed, accumulated the way a stack builds one commit on the previous one.
+        changes = ((body or {}).get('variables') or {}).get('input', {}).get('fileChanges') or {}
+        tree = set(STATE.setdefault('tree_paths', []))
+        tree |= set(a.get('path') for a in changes.get('additions') or [])
+        tree -= set(d.get('path') for d in changes.get('deletions') or [])
+        STATE['tree_paths'] = sorted(tree)
+        carried = set(STATE.setdefault('commit_files', {}).get(STATE['commit']) or [])
+        carried |= set(a.get('path') for a in changes.get('additions') or [])
+        carried -= set(d.get('path') for d in changes.get('deletions') or [])
+        STATE['commit_files'][STATE['commit']] = sorted(carried)
         return {'data': {'createCommitOnBranch': {'commit': {'oid': STATE['commit']}}}}
+    if '/git/trees/' in path:
+        sha = path.split('/git/trees/')[1].split('?')[0]
+        paths = STATE.get('tree_paths') or []
+        return {'tree': [{'path': p, 'type': 'blob'} for p in paths]} if sha == 'f' * 40 else {'tree': []}
     if '/commits/' in path and path.endswith('/check-runs'):
         return {'check_runs': [{'name': 'Cloudflare Pages', 'status': 'completed', 'conclusion': 'success'}]}
     if '/commits/' in path and method == 'GET' and path.rsplit('/', 1)[-1] in (STATE.get('claim_sha') or {}):
@@ -71,7 +87,8 @@ def api(method, path, body=None, tok=None):
         tree = 'b' * 40 if sha == STATE['main'] else 'f' * 40   # the round's commit must not have the base's tree
         return {'sha': sha, 'commit': {'tree': {'sha': tree}, 'message': 'stub',
                                        'verification': {'verified': True, 'reason': 'valid'}},
-                'tree': {'sha': 'b' * 40}, 'files': []}
+                'tree': {'sha': 'b' * 40},
+                'files': [{'filename': p} for p in ((STATE.get('commit_files') or {}).get(sha) or [])]}
     if path.endswith('/pulls') and method == 'POST':
         return {'number': STATE['pr'], 'html_url': 'https://example.invalid/pull/1', 'state': 'open'}
     if '/pulls/' in path and '/merge' in path:
@@ -82,3 +99,36 @@ def api(method, path, body=None, tok=None):
                 'head': {'sha': STATE['commit']}, 'base': {'sha': STATE['main']},
                 'html_url': 'https://example.invalid/pull/1'}
     return {}
+
+
+def _load_prior():
+    """Carry the log forward across a re-exec.
+
+    Round 12708 (w4): land.py re-execs itself after the commit when VP_LAND_REEXEC=1, so the merge and the tree read happen
+    in a second process. A stub that started empty there answered "this commit carries nothing", and every offline landing
+    guard went red for a reason that had nothing to do with the round it was checking.
+    """
+    path = calls_path()
+    if not path or not os.path.exists(path):
+        return
+    try:
+        with open(path, encoding='utf-8') as fh:
+            prior = json.load(fh)
+    except Exception:
+        return
+    if not isinstance(prior, list):
+        return
+    CALLS.extend(prior)
+    tree = set(STATE.get('tree_paths') or [])
+    for c in prior:
+        if (c or {}).get('path') != '/graphql':
+            continue
+        changes = ((c.get('body') or {}).get('variables') or {}).get('input', {}).get('fileChanges') or {}
+        tree |= set(a.get('path') for a in changes.get('additions') or [])
+        tree -= set(d.get('path') for d in changes.get('deletions') or [])
+        STATE.setdefault('commit_files', {})[STATE['commit']] = sorted(tree)
+    if tree:
+        STATE['tree_paths'] = sorted(tree)
+
+
+_load_prior()

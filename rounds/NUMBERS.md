@@ -1126,3 +1126,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12671 | playlists | 2026-12-19 | Round 12671 (playlists lane): a refused split leaves one playlist |
 | 12705 | w11 | 2026-12-19 | Three videos saved in a playlist count as three |
 | 12706 | w13 | 2026-12-19 | Round 12706: pin the lock-screen card for a local file, and the system telling the app |
+| 12708 | w4 | 2026-12-19 | Round 12708: a bundle round names its bundle by glob and the stack resolves it per round |
