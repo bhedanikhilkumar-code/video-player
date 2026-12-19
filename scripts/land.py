@@ -904,7 +904,10 @@ def ledger_verdict(missing_rows, number=None):
     is the case nobody wrote a test for and the one that happens on a good day.
     """
     rows = failing_holes(missing_rows)
-    mine = str(number) in rows if number else False
+    if isinstance(number, (list, tuple, set)):
+        mine = any(str(n) in rows for n in number)
+    else:
+        mine = str(number) in rows if number else False
     return (bool(rows), mine, rows)
 
 
@@ -1188,6 +1191,36 @@ def merge_ledger_with_tip(root, number, lane, title, deletions=()):
     with open(path, 'w', encoding='utf-8', newline='\n') as fh:
         fh.write(body)
     return True
+
+
+def stack_row_numbers(rounds):
+    """(number, title) for every round of a stack, refused when a round's title names none.
+
+    Round 12815 (w4), from the stack path's own audit: a stack read its number from ONE title file - the first round's,
+    because load_stack puts rounds[0]'s three message files into args - and record_in_ledger ran once, so two commits
+    landed with one row between them. report_ledger_gaps finds landings by their subjects, so the second round came back
+    as a hole AFTER the merge: the work is on main, the row is missing, and the call fails on a desk it has already left
+    dirty. Failing its own audit with work on main is worse than refusing before the merge, so the number of every round
+    is read here, and a round whose title names none is a refusal rather than a round the record cannot see.
+    """
+    out = []
+    for n, rnd in enumerate(rounds or [], 1):
+        try:
+            title = open(rnd.get('title_file'), encoding='utf8').read().strip()
+        except Exception:
+            title = ''
+        try:
+            text = open(rnd.get('message_file'), encoding='utf8').read()
+        except Exception:
+            text = ''
+        number = round_number_of_landing(title, text)
+        if not number:
+            stop(2, 'round %d of this stack names no round number: its title file is %s and its first line is %r. A stack '
+                    'records one row per round, and a round with no number has no row to record - the audit finds landings '
+                    'by their subjects, so this one would come back as a hole after the merge. Nothing was committed.'
+                 % (n, rnd.get('title_file'), (title.splitlines() or [''])[0][:120] or '(empty)'))
+        out.append((number, title))
+    return out
 
 
 def record_in_ledger(root, number, lane, title):
@@ -4365,6 +4398,19 @@ def main():
             if LEDGER not in (args.files or []):
                 args.files = list(args.files or []) + [LEDGER]
             print('land: recorded round %s in %s for %s, and this round commits that line' % (_number, LEDGER, _lane))
+    # Round 12815 (w4): a stack lands several rounds as several commits, so it needs a row for each of them, claimed here
+    # before the gate like every other claim. The rows themselves are written after the rounds have prepared
+    # themselves, because a round's prep may reset the tree and take an earlier row with it.
+    _row_pairs = [(_number, _title)] if _number else []
+    if args.rounds:
+        _row_pairs = stack_row_numbers(args.rounds)
+        for _rn, _rtitle in _row_pairs:
+            if str(_rn) in recorded_numbers:
+                continue
+            claim_check(root, token(), _rn, _lane)
+            recorded_numbers.append(_rn)
+        print('land: this stack lands %d round(s) and needs a row for each: %s'
+              % (len(_row_pairs), ', '.join(str(_n) for _n, _t in _row_pairs)))
     def _keep_ledger_row(files):
         """Put this round's row back after a prep has reset the tree, and make sure the list and the module carry it.
 
@@ -4669,6 +4715,25 @@ def main():
         if last_plan:
             args.base = last_plan['base']
             print('land: the last prep applied onto %s, which is the base this stack lands on' % args.base[:8])
+        if _row_pairs:
+            _wrote = []
+            for _rn, _rtitle in _row_pairs:
+                if record_in_ledger(root, _rn, _lane, _rtitle):
+                    _wrote.append(str(_rn))
+            _missing = [str(_n) for _n, _t in _row_pairs if ledger_row(root, str(_n)) is None]
+            if _missing:
+                stop(6, 'round(s) %s of this stack could not be written into %s, so this landing would merge without '
+                        'their rows. Nothing was committed.' % (', '.join(_missing), LEDGER))
+            if _wrote:
+                print('land: recorded %s in %s, one row for each round of this stack' % (', '.join(_wrote), LEDGER))
+            # the ledger travels in the LAST round's commit: that is the commit that completes the stack, so the record
+            # of every round in it lands with the last thing the stack landed rather than with the first
+            if LEDGER not in (args.rounds[-1].get('files') or []):
+                args.rounds[-1]['files'] = list(args.rounds[-1].get('files') or []) + [LEDGER]
+                args.files = list(args.files) + [LEDGER] if LEDGER not in args.files else args.files
+            _blobs = [(p, b) for p, b in args.round_blobs[-1] if p != LEDGER]
+            _blobs.append((LEDGER, open(os.path.join(root, LEDGER), 'rb').read()))
+            args.round_blobs[-1] = _blobs
 
     # Round 8570: the guard sample still follows every file the tree shows as changed, because a guard that names a dirty file is
     # worth running; the base-hash declaration follows only the files this landing writes, because those are the only ones a stale
@@ -5132,9 +5197,10 @@ def main():
                            title_text=open(_title_file, encoding='utf8').read())
     # Round 11215: the row this landing wrote has to travel with the landing, in both paths.
     args.files = carry_ledger_row(root, args.base, args.files)
-    if _number and merge_ledger_with_tip(root, _number, _lane, _title,
-                                         _declared_deletions | declared_row_deletions(args.patch, root)) and LEDGER not in args.files:
-        args.files = list(args.files) + [LEDGER]
+    for _rn, _rtitle in (_row_pairs or []):
+        if merge_ledger_with_tip(root, _rn, _lane, _rtitle,
+                                 _declared_deletions | declared_row_deletions(args.patch, root)) and LEDGER not in args.files:
+            args.files = list(args.files) + [LEDGER]
     # Round 11344 (w4), from main and w5: a beat that could not re-point the lock means another lane may break it as
     # stale while this landing runs, so two commits can land where one was meant. That is the one outcome worth losing a
     # round to: stop here, before anything is pushed, and say what the lane should do.
@@ -5173,7 +5239,7 @@ def main():
             # Round 12201 (w4), from main: a hole reported after the merge is a hole that stays open. The merge is on main and
             # cannot be undone here, so the call fails instead of reporting success - the lane cannot walk away believing the
             # desk is clean, and the repair is a round of its own.
-            _fails, _mine, missing_rows = ledger_verdict(missing_rows, _number)
+            _fails, _mine, missing_rows = ledger_verdict(missing_rows, recorded_numbers or _number)
             if not _fails:
                 # Round 12807 (w4): nothing to report is a clean desk, and it says so. An empty list used to reach the
                 # stop below and fail the call with a blank after the colon.
@@ -5183,7 +5249,7 @@ def main():
                 stop(7, '%sThe ledger has no row for %d round(s) that landed since the day started: %s. The merge is on main (%s) and '
                         'cannot be undone here - nothing is lost, but this call fails rather than reporting a clean desk, and the row is '
                         'repaired in its own round.'
-                     % ('round %s is on main and its row is missing. ' % _number if _mine else '',
+                     % ('round(s) %s are on main and their rows are missing. ' % ', '.join(str(n) for n in (recorded_numbers or [_number])) if _mine else '',
                         len(missing_rows), ', '.join(missing_rows[:12]), merge['sha']))
         if not args.no_watch:
             watch_pages(merge['sha'], tok)
