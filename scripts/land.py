@@ -3974,7 +3974,21 @@ def main():
                     'be matched by the landing that follows it, so that landing would refuse its own number.'
                  % ('number' if args.number else ('claim' if args.claim else 'break-claim')))
         if args.number:
-            print(number_sentence(os.path.abspath(args.repo_dir or '.'), tok, lane))
+            # Round NUMBER (w4), from main and three lanes who lost a number to this output in one night: the sentence is the
+            # number plus the commentary around it - a notice that the local copy is behind origin/main, the numbers that were
+            # skipped and why. Printed as one block the number is not the first line, and a lane that took the first line got a
+            # diagnostic: w9 exited without a number after its claim had already been made, and the number was orphaned. The
+            # number is the interface, so it goes to stdout alone; the commentary goes to stderr, where a pipe cannot read it
+            # by accident.
+            # Exactly one line may reach stdout, and it is the first bare-numeric one; a diagnostic that happens to be
+            # digits on its own line would otherwise ride out beside the number and a lane would have two to choose from.
+            _printed = False
+            for _line in number_sentence(os.path.abspath(args.repo_dir or '.'), tok, lane).splitlines():
+                if _line.strip().isdigit() and not _printed:
+                    print(_line)
+                    _printed = True
+                else:
+                    print(_line, file=sys.stderr)
         if args.claim:
             claim_number(tok, args.claim, lane, args.why)
         if args.break_claim:
