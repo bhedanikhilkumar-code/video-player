@@ -1,0 +1,14 @@
+title = "Video Player secret scanning"
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+description = "Reviewed localStorage key names, not credentials; keep this list explicit. probe9420 is the probe key tests/round9420-the-storage-card-counts-characters.browser.cjs writes to measure the storage card's figures - a name, never a value."
+regexTarget = "secret"
+regexes = ['''^vp-(practice-loops|chanspeed|chanqual|later-nudge|lyrics-ui|greet296|interval-routines440|circuit-presets421|latersort|remind517|chapters|sections|fs-rotate|lang-offer|suboff314|probe9420)\.v1$''']
+[[rules.allowlists]]
+description = "Test hooks that echo a key name onto window are code, not credentials: the right-hand side is an unquoted bare identifier, so it can only name a variable the page itself defines and can never be a pasted secret. A quoted credential in the same shape is still reported, because the quotes do not match this pattern."
+regexTarget = "line"
+regexes = ['''^\s*window\.__[A-Za-z0-9_$]+\s*=\s*[A-Za-z0-9_$]+\s*;?\s*$''']
