@@ -3335,7 +3335,11 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     // the row that fell off is named, but only when the write that dropped it landed - a refused save forgot nothing
     if (droppedH9409 && okH9409 !== false) {
       try {
-        var nmH9409 = droppedH9409.title || titleFor(droppedH9409.id) || droppedH9409.id;
+        // Round 12876 (worker 5, toast ordering): the note named the dropped row by its stored title, so a video the
+        // person renamed was announced by a name the app does not show - the favourites row for the same video read the
+        // name they gave it, in the same page, while the note used another. Every other place that names a video asks
+        // customName480 first (the info card, the queue strip, the Continue card, the announcements); this one now does too.
+        var nmH9409 = customName480(droppedH9409.id) || droppedH9409.title || titleFor(droppedH9409.id) || droppedH9409.id;
         toast(T("History is full at {n} videos - forgot {name}.").replace("{n}", histCapMax395()).replace("{name}", nmH9409));
       } catch (eH9409) {}
     }
