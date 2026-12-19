@@ -1804,3 +1804,16 @@ as its precondition, and a precondition nobody asserts is a step that can quietl
     one call's budget, and a process launched detached is killed when the call returns. It may already have committed and opened its pull request - then
     `--resume <pr>` finishes the merge - but the shape that does not gamble is `--gate-only` in one call and `--from-gate`
     in the next.
+
+## 66. A catch in a guard names the error it means to catch, or the guard's own breakage reads as the app's answer
+
+Round 12852 (w3): a block reached for `PK2` inside the recent-files IIFE, where only `HK` exists - the panel's `PK2` is a
+different scope - and it threw inside the catch that same round had just introduced. The probe then reported what looked
+exactly like a refusal. The importer's `PK2`-free loop had the same shape earlier the same evening.
+
+The rule: a catch standing between a guard and its verdict names the error it expects, and lets everything else out. Not
+because naming catches is tidy, but because the guard's whole job is to tell a refusal from a success, and a catch that
+swallows a `ReferenceError` deletes that distinction - the harness's own typo becomes indistinguishable from the behaviour
+under test, and it fails in the direction that reads as good news. Two forms satisfy it: catch the specific type
+(`catch (e) { if (!(e instanceof ExpectedRefusal)) throw e; ... }`), or assert the error's type before acting on it. A
+guard whose harness cannot go red on its own breakage is measuring itself.
