@@ -9863,6 +9863,8 @@ html.low-fx #sleepPill .sp-dot{animation:none}
 @media (prefers-reduced-motion:reduce){#sleepPill{transition:none}#sleepPill .sp-dot{animation:none}}
 </style>
 <script>
+/* Round 12698 (w15): a custom property on documentElement inherits, so every write re-styles the whole page. The six writes in this file go through one door that does not open when the value is already in place. */
+window.__vpRootVarH = window.__vpRootVarH || function (name, val) { var st = document.documentElement.style; var v = String(val); if (st.getPropertyValue(name) === v) return; st.setProperty(name, v); };
 (function () {
   var label = document.getElementById("sleepLabel"), extend = document.getElementById("sleepExtend"), card = document.getElementById("ctl-sleep");
   if (!label || !extend || !card) return;
@@ -9901,7 +9903,7 @@ html.low-fx #sleepPill .sp-dot{animation:none}
     var kb = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
     // Round 3374: a collapsing browser bar is not a keyboard (a software keyboard is at least 216px).
     if (kb < 120) kb = 0;
-    document.documentElement.style.setProperty("--vp-pill-kb", kb + "px");
+    window.__vpRootVarH("--vp-pill-kb", kb + "px");
   }
   if (window.visualViewport) {
     window.visualViewport.addEventListener("resize", kbFit7540);
@@ -9923,7 +9925,7 @@ html.low-fx #sleepPill .sp-dot{animation:none}
   // on top of it, swallowing the taps on +10 and the x. Record the pill's real height.
   if (window.ResizeObserver) new ResizeObserver(function () {
     var rr = pill.getBoundingClientRect();
-    if (rr.height) document.documentElement.style.setProperty("--vp-pill-h", Math.round(rr.height) + "px");
+    if (rr.height) window.__vpRootVarH("--vp-pill-h", Math.round(rr.height) + "px");
   }).observe(pill);
   // Round 7515 (vp-pill-focus-7515): the pill is where a keyboard user lands to read or stop the
   // countdown, and when it went away - dismissed from its own X, or the timer running out - the
@@ -10776,6 +10778,8 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
 })();
 </script>
 <script>
+/* Round 12698 (w15): a custom property on documentElement inherits, so every write re-styles the whole page. The six writes in this file go through one door that does not open when the value is already in place. */
+window.__vpRootVarH = window.__vpRootVarH || function (name, val) { var st = document.documentElement.style; var v = String(val); if (st.getPropertyValue(name) === v) return; st.setProperty(name, v); };
 /* Picture look (round 63): colour presets for the video picture - Normal, Vivid, Warm, Cool,
    Black & white, Cinema. A CSS filter on the YouTube frame and the local-file player only; the
    video itself is not touched. Remembered on the device. */
@@ -10815,7 +10819,7 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     var f = "none";
     LOOKS.forEach(function (l) { if (l[0] === cur) f = l[2]; });
     if (typeof window.__vpNightWarmFilter === "function") f = window.__vpNightWarmFilter(f);
-    document.documentElement.style.setProperty("--vp-look", f === "none" ? "brightness(1)" : f);
+    window.__vpRootVarH("--vp-look", f === "none" ? "brightness(1)" : f);
     lab.textContent = T("Picture look");
     row.setAttribute("aria-label", T("Picture look: change the colours of the video"));
     Array.prototype.forEach.call(chipsEl.children, function (b) {
@@ -10832,6 +10836,8 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
 })();
 </script>
 <script>
+/* Round 12698 (w15): a custom property on documentElement inherits, so every write re-styles the whole page. The six writes in this file go through one door that does not open when the value is already in place. */
+window.__vpRootVarH = window.__vpRootVarH || function (name, val) { var st = document.documentElement.style; var v = String(val); if (st.getPropertyValue(name) === v) return; st.setProperty(name, v); };
 /* Flip picture (round 63): Mirror (left-right) and Upside down for the video picture. Handy for
    learning dance, guitar or drawing from a tutorial. Only the picture is flipped; the controls
    stay normal. Works on the YouTube frame and local files. Remembered on the device. */
@@ -10848,7 +10854,7 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ h: fh, v: fv })); } catch (e) {} }
   function paint() {
     var r = document.documentElement.style;
-    r.setProperty("--vp-fx", fh ? "-1" : "1"); r.setProperty("--vp-fy", fv ? "-1" : "1");
+    window.__vpRootVarH("--vp-fx", fh ? "-1" : "1"); window.__vpRootVarH("--vp-fy", fv ? "-1" : "1");
     lab.textContent = T("Flip picture");
     row.setAttribute("aria-label", T("Flip picture: mirror the video or turn it upside down"));
     document.getElementById("flipHT").textContent = T("Mirror"); document.getElementById("flipVT").textContent = T("Upside down");
@@ -10863,6 +10869,8 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
 })();
 </script>
 <script>
+/* Round 12698 (w15): a custom property on documentElement inherits, so every write re-styles the whole page. The six writes in this file go through one door that does not open when the value is already in place. */
+window.__vpRootVarH = window.__vpRootVarH || function (name, val) { var st = document.documentElement.style; var v = String(val); if (st.getPropertyValue(name) === v) return; st.setProperty(name, v); };
 /* Picture zoom (round 64): 100 / 115 / 130 percent zoom on the YouTube picture. The frame crops the
    edges, so black bars or empty borders disappear. Works with Flip picture. The YouTube control bar
    crops too at 130%, use the app seek bar. Remembered on the device. */
@@ -10878,7 +10886,7 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
   var KEY = "vp-zoom.v1", cur = 1;
   try { var n = parseFloat(localStorage.getItem(KEY)); if (n === 1 || n === 1.15 || n === 1.3) cur = n; } catch (e) {}
   function paint() {
-    document.documentElement.style.setProperty("--vp-z", String(cur));
+    window.__vpRootVarH("--vp-z", String(cur));
     lab.textContent = T("Picture zoom");
     row.setAttribute("aria-label", T("Picture zoom: crop the edges of the video to fill the frame"));
     chips.forEach(function (b) { var on = parseFloat(b.dataset.z) === cur; b.classList.toggle("active", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
