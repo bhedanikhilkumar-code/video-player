@@ -2150,3 +2150,28 @@ exist in the new context. A count that inflates itself is worth less than one th
 The guard is `tests/round12811-the-circuit-loop-picker-keeps-the-loop-it-names.browser.cjs`. It picks a loop, lets
 another tab reverse the list, repaints the card, and requires the picker to still name the chosen loop. Red on the
 base on "the picker still names the loop that was chosen: it names First", green with the repair.
+
+## Round 12822 - one video has one name in the panels and the export too
+
+The lane's rule since round 10093 is that one video has one name: every path that prints a title asks `customName480`
+first. Six rounds applied it - the rows and labels (10093), the text and JSON exports (11791, 11800), Copy list (11813),
+the playlist search (12614), the all-playlists chips (12733) - and three paths in this seam still printed the stored
+title.
+
+Measured on the tip: two playlists holding videos the person had named "My lecture" and "Other lecture". The app's own
+answer for the first is "My lecture" (`window.customName480`, the helper exposed at load for exactly this). The Compare
+panel printed "Stored gym title" and "Stored hindi title", the Session run sheet printed "Stored gym title", and the
+browser-bookmarks export wrote the stored title into its links. The card and every list called that video "My lecture"
+while these three called it something else on the same screen.
+
+The repair is the expression every other path uses - `customName480(x.id) || x.title || titleFor(x.id) || x.id` - in the
+Compare panel's group builder, the run sheet's row name, and the bookmarks export's link text. No new T() keys.
+
+The count, so the next path has a number to beat: the app now asks `customName480` in 74 places including its own
+definition - 73 call sites, three of them added here. The rule kept being re-found by hand because nothing enforces it
+at one place; the count is the closest thing to an enforcement this lane can leave behind, so a path that prints a
+title without asking should be checked against it rather than against memory.
+
+The guard is `tests/round12822-the-video-keeps-its-name-in-the-panels-and-the-export.browser.cjs`. It names a video, then
+reads the name off the Compare panel, the run sheet and the captured bookmarks file, and requires each to be the name
+the app itself reports. Red on the base on the Compare panel, green with the repair.
