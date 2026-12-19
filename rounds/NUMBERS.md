@@ -1264,3 +1264,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12854 | w3-storage | 2026-12-20 | Round 12854 (w3-storage): the shelf writes back the rows it could not read |
 | 12855 | w11 | 2026-12-20 | The two doors into the moments store agree about a chapter past the end |
 | 12856 | playlists | 2026-12-20 | Round 12856 (playlists): the announcements use the name the app uses |
+| 12857 | w14 | 2026-12-20 | Round 12857: the check ends its own request |

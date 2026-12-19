@@ -35497,7 +35497,15 @@ var repl1241412 = vpAddedSincePEND(snap415);
       // and it is the honest answer here: nothing was fetched, so nothing is claimed.
       if (navigator.onLine === false) { if (uMsg) uMsg.textContent = T("You are offline - the check needs internet."); return; }
       uBtn.disabled = true; if (uMsg) uMsg.textContent = T("Checking for an update...");
-      function uDone(t) { uBtn.disabled = false; if (uMsg) uMsg.textContent = t; }
+      // Round 12857 (worker 14): a request that is accepted and never answered used to leave this chip disabled and saying it
+      // was checking for as long as the page was open - Chrome gives up on nothing in a minute and a half. The check now ends its
+      // own request at sixty seconds from the press: between the five seconds a visible failure answers in and the twenty-seven a
+      // slow-but-working fetch answered in on the measured line (round 12842), so it cannot cut a fetch that would have finished.
+      // The abort is what answers, through the failure handler the check already had, so nothing new is said. The wait does not
+      // get shorter; it gets finite.
+      var abortCheck = new AbortController();
+      var abortTimer = setTimeout(function () { try { abortCheck.abort(); } catch (e) {} }, 60000);
+      function uDone(t) { clearTimeout(abortTimer); uBtn.disabled = false; if (uMsg) uMsg.textContent = t; }
       navigator.serviceWorker.getRegistration().then(function (reg) {
         // Round 9860 (worker 14): no registration is not "nothing newer exists". A deploy that cannot hand out
         // /sw.js leaves the page with none, and the chip answered "You have the latest version." for a check
@@ -35530,7 +35538,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
         // press started a second full download, and marked the check settled, so the first answer was thrown away when it
         // arrived. While the fetch is in flight the chip now stays disabled and keeps its own "Checking" sentence.
 docPending = true;
-          fetch("/index.html?check=" + Date.now(), { cache: "no-store", credentials: "same-origin" }).then(function (r) {
+          fetch("/index.html?check=" + Date.now(), { cache: "no-store", credentials: "same-origin", signal: abortCheck.signal }).then(function (r) {
             return r.ok ? r.text() : "";
           }).then(function (text) {
             docPending = false;
