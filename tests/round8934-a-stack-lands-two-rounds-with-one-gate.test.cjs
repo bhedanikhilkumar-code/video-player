@@ -32,7 +32,11 @@ const BASE = require('node:child_process').execFileSync('git', ['rev-parse', 'HE
 const run = (args) => {
   try {
     const out = execFileSync('python3', ['-B', 'scripts/land.py', '--branch', 'w4/probe-stack', '--base', BASE, '--no-prep', '--no-watch'].concat(args), {
-      cwd: root, encoding: 'utf8', env: Object.assign({}, process.env, { VP_LAND_REEXEC: '1' }), stdio: ['ignore', 'pipe', 'pipe'],
+      cwd: root, encoding: 'utf8', env: Object.assign({}, process.env, { VP_LAND_REEXEC: '1',
+        // Round %s, from my own 11:09 abort: the probe takes its own lock ref, so a gate that runs this file while
+        // a real landing holds refs/locks/land does not wait for the lock its own gate is holding. round8504 uses
+        // the same throwaway ref for its probe.
+        VP_LOCK_REF: 'refs/locks/probe-stack' }), stdio: ['ignore', 'pipe', 'pipe'],
     });
     return { code: 0, text: out };
   } catch (e) {
