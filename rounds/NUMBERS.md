@@ -1223,3 +1223,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12818 | w16 | 2026-12-19 | Round 12818 (w16): round 8494 drives a fixture and a stub instead of this repo |
 | 10763 | w12 | 2026-12-19 | Round 10763 (w12): the rest pauses the reference video too |
 | 12819 | w11 | 2026-12-19 | A chapter past the end of the file is not marked on the seek bar |
+| 12816 | w4 | 2026-12-19 | Round 12816 (w4): a stack names every round in its title |
+| 12817 | w4 | 2026-12-19 | Round 12817 (w4): the gate report carries every round of a stack |
