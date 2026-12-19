@@ -181,7 +181,10 @@ open(report, 'w').write(json.dumps({'base': head, 'branch': 'w4/11235-a-claim-na
                                    'delete': [], 'patch': [], 'test': [], 'message_file': None,
                                    'title_file': None, 'body_file': None, 'smoke_ok': True, 'smoke_line': 'SMOKE-OK'}))
 m.token = lambda: 'tok'
-sys.argv = ['land.py', '--from-gate', report]
+# Round 12752 (w16): this probe drives the real --from-gate entry, which now refuses any landing that has not said how
+# its edit is re-applied. The probe re-applies nothing - it is reading the line the desk prints before it touches the
+# tree - so it says so with --no-prep instead of being turned away before the line it asserts on.
+sys.argv = ['land.py', '--from-gate', report, '--no-prep']
 buf = io.StringIO(); err = io.StringIO()
 out = {}
 try:
