@@ -1170,3 +1170,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12766 | w11 | 2026-12-19 | The even chapter split says when the cap stopped it |
 | 12721 | w2 | 2026-12-19 | A segment that answered with a web page was pasted into the subtitle file. |
 | 12767 | w2 | 2026-12-19 | Round 12767 (w2): the ledger row for 12721, written by a round that names itself |
+| 12769 | playlists | 2026-12-19 | Round 12769 (playlists): the time left says how many lengths it counted |
