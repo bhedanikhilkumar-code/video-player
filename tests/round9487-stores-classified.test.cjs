@@ -35,7 +35,10 @@ const DEVICE_ONLY = {
   'vp-dl-queue.v1': 'the download queue this device was still working through, kept so a reload can put the rows back as waiting - the tasks behind them belong to this device\'s session and expire in fifteen minutes, so another device or a restore would only get rows it cannot run',
   // Round 12754 (w3-storage): both are about a sitting on this device, the way vp-sleep-end.v1 is.
   'vp-breakwatch.v1': 'the watching counted since the last break in this sitting - the app itself drops it after ten minutes away, and it means nothing on another device',
-  'vp-break301.v1': 'the end time of a break running right now, measured against this device\'s clock'
+  'vp-break301.v1': 'the end time of a break running right now, measured against this device\'s clock',
+  // Round 12781 (w3-storage): the eye-rest reminder's counter is the break reminder's shape exactly - a sitting on
+  // this device, dropped after ten minutes away, meaning nothing on another one.
+  'vp-eyewatch.v1': 'the watching counted since the last eye-rest prompt in this sitting - dropped after ten minutes away, and it means nothing on another device'
 };
 
 // Stores the backup carries under a field of its own rather than under the storage key.
