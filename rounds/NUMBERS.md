@@ -1181,3 +1181,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12776 | w13 | 2026-12-19 | Round 12776: the now-playing header names the state the player is in |
 | 12777 | w11 | 2026-12-19 | A chapter past the end is not too short to loop |
 | 12778 | w16 | 2026-12-19 | Round 12778 (w16): the mkpatch guard checks the base hash against the base bytes |
+| 12780 | w16 | 2026-12-19 | Round 12780 (w16): the gap-report guard finds the call it means |

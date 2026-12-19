@@ -10,7 +10,11 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8').split('\n');
-const callAt = src.findIndex((l) => l.trim() === 'report_ledger_gaps(root)');
+// Round NUMBER (w16): the call site now reads `missing_rows = report_ledger_gaps(root, base=args.base)`, so a line
+// that trims to exactly the old text no longer exists and the guard could not find the call at all. It matches the
+// call by shape now - the assignment or the bare call - and the order it asserts is unchanged: the report runs
+// after the lock is back, never while it is held.
+const callAt = src.findIndex((l) => /(^|= )report_ledger_gaps\(/.test(l.trim()));
 const releaseAt = src.findIndex((l) => l.trim().startsWith("release_lock(tok, landed='commit %s and merge %s'"));
 assert.ok(callAt > 0, 'the gap report is called at all');
 assert.ok(releaseAt > 0, 'the lock is released on the merged path');
