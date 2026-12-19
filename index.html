@@ -9130,7 +9130,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   card.innerHTML='<h3 id="vpBreakT" role="status"></h3><p></p><div class="row"><button class="chip" type="button" id="vpBreakPause"></button><button class="chip" type="button" id="vpBreakGo"></button></div>';
   card.querySelector("h3").textContent=T("Time for a short break?");card.querySelector("p").textContent=T("Rest your eyes for a minute.");
   card.querySelector("#vpBreakPause").textContent=T("Pause for a break");card.querySelector("#vpBreakGo").textContent=T("Keep watching");
-  card.querySelector("#vpBreakPause").onclick=function(){if(window.__vpPauseForBreak)window.__vpPauseForBreak();var v=document.getElementById("lpVideo");if(v&&!v.paused)v.pause();dismiss();};
+  card.querySelector("#vpBreakPause").onclick=function(){if(window.__vpPauseForBreak)window.__vpPauseForBreak();var v=document.getElementById("lpVideo");if(v&&!v.paused)v.pause();/* Round 10763 (w12): and the reference video, which this app plays beside the file - see the timed break's own pause. */var rN=document.getElementById("lcVideo445");if(rN&&!rN.paused)rN.pause();dismiss();};
   card.querySelector("#vpBreakGo").onclick=dismiss;document.body.append(card);
  }
  function render(){label.textContent=T("Break reminder");hint.textContent=T("Suggests a rest after this much active watching.");chips.textContent="";choices.forEach(function(n){var b=document.createElement("button");b.type="button";b.className="chip"+(n===minutes?" active":"");b.setAttribute("aria-pressed",String(n===minutes));b.textContent=n?n+" "+T("min"):T("Off");b.onclick=function(){minutes=n;dismiss();last=Date.now();try{localStorage.setItem(key,String(n));}catch(e){}render();};chips.append(b);});}
@@ -12022,6 +12022,10 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     wasPlaying301 = !!(pausedMedia301 && (pausedMedia301.local || pausedMedia301.youtube));
     if (window.__vpPauseForBreak) window.__vpPauseForBreak();
     if (pausedMedia301 && pausedMedia301.local) pausedMedia301.local.video.pause();
+    // Round 10763 (w12): the app can play two videos at once - the compare card's reference beside the file - and it knows
+    // it: the sleep timer stops the reference too, and this card's own snapshot resumes it. The pause was the half that
+    // missed it, so one of the two videos talked through a rest whose sentence is "the video waits paused".
+    if (pausedMedia301 && pausedMedia301.reference) { try { pausedMedia301.reference.video.pause(); } catch (e) {} }
     window.toast(wasPlaying301 ? T("Paused for your break.") : T("Nothing is playing to pause - the rest card still counts down."));
     window.vpAsk(T("Break time"), "2", {}).then(function (ans) {
       if (ans === null) { closeCard301(true); return; }

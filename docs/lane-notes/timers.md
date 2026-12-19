@@ -218,3 +218,11 @@ which is the same gate round 12742 fixed for the Auto sleep timer next door. The
 (`window.__vpWindDownTick`), so the hour it waits for can be driven in a test, and a device file playing counts as a video
 playing. When a timer's gate asks "is a video playing", check which player it is really asking about: this app has three,
 and only one of them sets that class.
+
+## A pause has to reach every player the app started (2026-12-19)
+
+This app can play two videos at once - the compare card's reference beside the file - and the sleep timer already stops both
+(round 445's guard) and the rest card's snapshot already resumes both. What neither rest path did was pause the second one,
+so "Take a break" and the reminder's "Pause for a break" left one video talking through a card whose sentence is "the video
+waits paused". When a stop is written, count the players: the file, the YouTube frame, and the reference. The reference is
+easy to forget because it is a card, not the player.
