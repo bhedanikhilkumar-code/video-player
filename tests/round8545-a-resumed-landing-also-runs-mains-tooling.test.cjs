@@ -1,0 +1,79 @@
+#!/usr/bin/env node
+// Round 8545 (worker 4, from main). Round 8544 made the landing re-exec into origin/main's land.py when the copy it is
+// running differs, so a lane's stale clone cannot run old tooling. The resumed path was left out of it - `if not
+// args.resume` - and that is the case that needed it most: a call that dies at the Pages poll leaves a pull request behind,
+// and finishing that pull request from a clone that has since gone stale merges with the tooling that stuck it.
+//
+// This proves the behaviour, not the wiring. A throwaway clone whose scripts/land.py is one line behind its own origin/main,
+// run with an argument list the landing refuses, prints the line naming the copy it re-exec'd into and then refuses from
+// that copy. The same clone with main's exact copy prints no such line and refuses where it stands.
+//
+// The door is half closed, and the test says which half. A clone that predates round 8544 has no re-exec in it, and nothing
+// inside that file can add one, so it runs its own copy until the lane pulls once. From the first landing after that pull,
+// every later change to land.py reaches it by itself.
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync, spawnSync } = require('node:child_process');
+
+const root = path.join(__dirname, '..');
+const mainSha = execFileSync('git', ['rev-parse', 'origin/main'], { cwd: root, encoding: 'utf8' }).trim();
+
+// A clone with no remote, and origin/main named by hand: this test must not depend on the network, and a fetch inside it
+// would decide which copy is "main's".
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vp-8545-'));
+const clone = path.join(tmp, 'clone');
+execFileSync('git', ['clone', '-q', root, clone], { stdio: 'pipe' });
+execFileSync('git', ['remote', 'remove', 'origin'], { cwd: clone, stdio: 'pipe' });
+execFileSync('git', ['update-ref', 'refs/remotes/origin/main', mainSha], { cwd: clone, stdio: 'pipe' });
+const mainCopy = execFileSync('git', ['show', mainSha + ':scripts/land.py'], { cwd: clone, encoding: 'utf8' });
+assert.ok(mainCopy.length > 20000, 'main\'s copy of land.py is read out of the clone: ' + mainCopy.length + ' bytes');
+const driftedCopy = mainCopy + '\n# a lane\'s copy, one land.py change behind main\n';
+
+// VP_LAND_REEXEC is cleared for the child runs: a caller that sets it - a land.py round has to, see the contract - would
+// otherwise hand the guard down and the drifted copy would sit still, which is the one thing this test must not accept.
+const childEnv = { ...process.env };
+delete childEnv.VP_LAND_REEXEC;
+const run = () => spawnSync('python3', ['scripts/land.py', '--branch', 'x'],
+  { cwd: clone, encoding: 'utf8', timeout: 60000, env: childEnv });
+const text = (r) => (r.stdout || '') + (r.stderr || '');
+
+// 1. A copy that has drifted re-execs into main's, and the refusal that comes back is that copy's.
+fs.writeFileSync(path.join(clone, 'scripts', 'land.py'), driftedCopy);
+const drifted = run();
+assert.match(text(drifted), /re-execs into that one/,
+  'a drifted copy says which copy it is running: ' + text(drifted).split('\n').slice(0, 2).join(' | '));
+assert.match(text(drifted), /--base is required/, 'and the landing then continues from main\'s copy');
+assert.equal(drifted.status, 2, 'exiting with the landing\'s own refusal code, not a crash');
+
+// 2. The case it must ACCEPT without re-exec: a copy that is already main's runs as it is, silently.
+fs.writeFileSync(path.join(clone, 'scripts', 'land.py'), mainCopy);
+const current = run();
+assert.ok(!/re-execs into that one/.test(text(current)), 'main\'s own copy does not re-exec: ' + text(current));
+assert.match(text(current), /--base is required/, 'it goes straight to the same refusal');
+assert.equal(current.status, 2, 'with the same exit code');
+
+// 3. The resume gate that round 8544 left in, gone: this round is about a resumed landing.
+const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
+const callAt = src.indexOf('reexec_from_main(os.path.abspath(args.repo_dir');
+assert.ok(callAt > 0, 'the landing calls it');
+assert.ok(!/args\.resume/.test(src.slice(callAt - 300, callAt)),
+  'and not only for a fresh landing: a resume runs main\'s tooling too');
+
+// 4. The copy from before 8544 has no re-exec at all - the limit this round writes down.
+// Found by content, not by a sha: main moves every few minutes, so "main's parent" is not a copy from before 8544.
+const intro = execFileSync('git', ['log', '--format=%H', '-S', 'def reexec_from_main', '--', 'scripts/land.py'],
+  { cwd: root, encoding: 'utf8' }).trim().split('\n').pop();
+const before = execFileSync('git', ['show', intro + '^:scripts/land.py'], { cwd: root, encoding: 'utf8' });
+assert.ok(!/VP_LAND_REEXEC/.test(before), 'the pre-8544 copy cannot re-exec, which is why the contract names the bootstrap');
+
+// 5. The bootstrap trap, in the words a bundle round reads: a change to land.py sets the guard itself.
+const doc = fs.readFileSync(path.join(root, 'docs', 'lane-notes', 'w11.md'), 'utf8');
+const section = doc.slice(doc.indexOf('### The prep contract a bundle round needs'), doc.indexOf('## Round 9838'));
+assert.match(section, /VP_LAND_REEXEC=1/, 'the contract names the bootstrap');
+assert.match(section, /lands the old behaviour/, 'and says what a landing does without it');
+assert.match(section, /half closed/, 'and names the limit: a clone from before 8544 runs its own copy until it pulls');
+
+fs.rmSync(tmp, { recursive: true, force: true });
+console.log('round8545: a drifted clone re-execs into main\'s land.py on a fresh landing and on a resume, a copy that is already main\'s does not, and the prep contract carries the bootstrap and its limit');
