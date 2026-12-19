@@ -26,6 +26,9 @@ const child = spawn('python3', ['scripts/land.py',
   '--files', 'scripts/land.py',
   '--test', 'tests/round8565-a-killed-landing-leaves-its-identifiers.test.cjs',
   '--no-watch',
+  // Round 12802 (w16): a landing has to say how its edit is re-applied, and this probe re-applies nothing - it is killed
+  // before it could. Without this it is refused before the first line this guard asserts on.
+  '--no-prep',
 ], { cwd: root, env: Object.assign({}, process.env, { VP_LAND_REEXEC: '1' }) });
 
 let out = '';
