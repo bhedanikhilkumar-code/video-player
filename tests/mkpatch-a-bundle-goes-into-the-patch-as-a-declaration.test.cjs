@@ -31,7 +31,14 @@ try {
   const text = fs.readFileSync(out, 'utf8');
   assert.ok(new RegExp('WHOLEFILE_0 = "' + bundle.replace('.', '\\.') + ' [0-9a-f]{64} [0-9a-f]{64}"').test(text),
     'the bundle is declared by its two hashes');
-  assert.ok(/BASEFILE_0 = "app-1\.0123456789\.js [0-9a-f]{64}"/.test(text), 'and its base hash is declared');
+  // Round NUMBER (w16): mkpatch declares the base hash inside WHOLEFILE_0 now - the first hash is the base file, the
+// second the new one - and the separate BASEFILE_ line is gone. The rule this guard exists for is unchanged: the
+// base hash has to be declared, or a patch can be applied to a bundle it was not written against. It is checked
+// against the base file's own bytes now rather than by matching a constant name that has moved once already.
+const baseHash = require('node:crypto').createHash('sha256')
+  .update(execFileSync('git', ['show', 'HEAD:' + bundle], { cwd: dir })).digest('hex');
+assert.ok(new RegExp('WHOLEFILE_0 = "' + bundle.replace('.', '\\.') + ' ' + baseHash + ' [0-9a-f]{64}"').test(text),
+  'and its base hash is declared, checked against the base file\'s own bytes (' + baseHash.slice(0, 8) + ')');
   assert.ok(!/base64\.b64decode\(r'''[A-Za-z0-9+\/=]{40,}/.test(text), 'the bundle body is not inlined');
   assert.ok(/base64\.b64decode/.test(text), 'the small file still carries its body, where the line audit runs');
   assert.ok(/REMOVED = /.test(text), 'and a removed-line record is written');
