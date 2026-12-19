@@ -4184,6 +4184,15 @@ var repl124141 = vpAddedSincePEND(snapA475);
         // passes the queue total never counted, so its "ends ~" clock landed early.
         if (typeof vidRepN === "number" && vidRepN > 1) secs += (vidRepN - 1) * dCur;
       }
+    } else if (curId) {
+      // Round 12748 (queue lane): the playing video is not in the queue at all - its row was removed, or it was loaded
+      // from the link box - and this total left it out entirely, so "ends ~" jumped earlier by exactly the time the
+      // video still has to run while the rows below kept their own "starts ~" tags, which include it. Measured on the
+      // tip, three ten-minute rows, the first playing with a minute left, its row removed: the queue claimed to end
+      // before its own last row was over. Count what is left of it, the way paintQueueStarts already does for the tags.
+      var dOut12748 = infoCache[curId] && infoCache[curId].dur;
+      if (!(typeof dOut12748 === "number" && dOut12748 > 0)) { var hiOut12748 = histDurQ11365[curId]; if (typeof hiOut12748 === "number" && hiOut12748 > 0) dOut12748 = hiOut12748; }
+      if (typeof dOut12748 === "number" && dOut12748 > 0) secs += Math.max(0, dOut12748 - Math.min(Math.floor(curTime), dOut12748));
     }
     var sp = prefs.speed > 0 ? prefs.speed : 1;
     var txt = lib.queue.length + " " + T(lib.queue.length === 1 ? "video in queue" : "videos in queue");

@@ -1153,3 +1153,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10758 | w12 | 2026-12-19 | Round 10758 (w12): the break pauses the other tab too |
 | 12746 | w3-storage | 2026-12-19 | Round 12746 (core lane): the Remembered videos list holds the speed memory, and forgets it |
 | 12747 | queue | 2026-12-19 | Round 12747 (queue): the up-next countdown survives removing the playing row |
+| 12748 | queue | 2026-12-19 | Round 12748 (queue): the queue ends after its own last row has played |
