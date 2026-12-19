@@ -50691,12 +50691,18 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
         try { thumbSet(img, item.id, "mqdefault.jpg"); } catch (e) {}
         b.appendChild(img);
         var tx = document.createElement("span");
-        var tt = document.createElement("span"); tt.className = "uq3-t"; tt.dir = "auto"; tt.textContent = item.title || (T("Video ") + item.id);
+        // Round 12762 (queue lane): the strip names a video the way its queue row does. Renaming writes prefs.customNames480
+        // and every row, the info card and the history lines print customName480(id) || title || id - but this line printed
+        // item.title, so a renamed video read "My Own Name" in its row and "Video B" on the strip above it, and the chip
+        // said one thing to the eye and another to a screen reader. Measured on the tip: row "My Own Name", strip text
+        // "Video B", strip aria-label "Video B - My Own Name". One name, used for both.
+        var nm12762 = customName480(item.id) || item.title || (T("Video ") + item.id);
+        var tt = document.createElement("span"); tt.className = "uq3-t"; tt.dir = "auto"; tt.textContent = nm12762;
         tx.appendChild(tt);
         var lenSec = (typeof infoCache === "object" && infoCache && infoCache[item.id] && infoCache[item.id].dur) || 0;
         if (lenSec > 0) { var dd = document.createElement("span"); dd.className = "uq3-d"; dd.textContent = fmt(lenSec); tx.appendChild(dd); }
         b.appendChild(tx);
-        b.setAttribute("aria-label", (customName480(item.id) || item.title || (T("Video ") + item.id)));
+        b.setAttribute("aria-label", nm12762);
         b.addEventListener("click", function () {
           var row = queueList.querySelector('.lib-item[data-vid="' + item.id + '"] .lib-open');
           if (row) row.click();
