@@ -61228,8 +61228,32 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     // person can act on, and both script blocks can read them, so the question is asked here, once.
     // 0 = neither, 1 = next only, 2 = previous only, 3 = both; the two buttons are named in the order they appear.
     function fileSteps8660() { var n = document.getElementById("lpNext"), p = document.getElementById("lpPrev"); var nn = !!(n && !n.disabled), pp = !!(p && !p.disabled); return (nn && pp) ? 3 : (nn ? 1 : (pp ? 2 : 0)); }
-    function notMediaLine8660() { var s = fileSteps8660(); return s === 3 ? "This file is not a video or audio file. Choose a media file or Previous file or Next file." : s === 2 ? "This file is not a video or audio file. Choose a media file or Previous file." : s === 1 ? "This file is not a video or audio file. Choose a media file or Next file." : /* Round 8906: with no Previous or Next to step to, the plain sentence left a person with a dead player and no word about the file that had been playing - the toast said "1 file replaced" and offered the undo, and the error said nothing about either. Measured: the pick replaces the playing file (readyState 4 to 0) and Alt+Z brings a working file back at readyState 4 and clears this line. */"This file is not a video or audio file. Choose a media file. The file that was playing was replaced - press Alt+Z to bring it back."; }
-    function emptyFileLine8660() { var s = fileSteps8660(); return s === 3 ? "This file is empty (0 bytes). Choose another file or Previous file or Next file." : s === 2 ? "This file is empty (0 bytes). Choose another file or Previous file." : s === 1 ? "This file is empty (0 bytes). Choose another file or Next file." : /* Round 8911: the same gap 8909 closed for a file that is not media - with no Previous or Next to step to, a 0-byte pick replaced the file that was playing (readyState 4 to 0) and the line said nothing about it. Measured: Alt+Z brings a working file back at readyState 4 and clears this line. */"This file is empty (0 bytes). Choose another file. The file that was playing was replaced - press Alt+Z to bring it back."; }
+    // Round 12731 (lane 13): the sentence that offers Alt+Z was written for a pick that replaces a playing file, and it was
+    // used in the state where there is no Previous and no Next as well - which is the state a first-ever pick lands in.
+    // Measured: a fresh page, nothing ever played, a text file picked, and the line claimed "The file that was playing
+    // was replaced - press Alt+Z to bring it back", then Alt+Z did nothing at all. The clause now follows the undo that
+    // makes it true: while the toast's Undo chip is armed the sentence keeps the offer, and the moment the chip goes the
+    // line loses it, so the promise never outlives the key. Both sentences already exist and are translated, so this adds
+    // no string to the Hindi or Gujarati rows.
+    function vpUndoArmed9075() { var el = document.getElementById("vpToast"); return !!(el && el.classList.contains("show") && el.querySelector(".vp-undo")); }
+    window.__vpUndoArmed9075 = vpUndoArmed9075;
+    function vpReplaceSentence9075(full, plain) {
+      if (!vpUndoArmed9075()) return plain;
+      var want = full, tries = 0;
+      var t = setInterval(function () {
+        tries++;
+        var el = document.getElementById("lpSessionMsg");
+        var shown = el ? el.textContent : "";
+        var mine = shown === want || shown === (typeof T === "function" ? T(want) : want);
+        if (!mine || !vpUndoArmed9075() || tries > 60) {
+          if (mine && !vpUndoArmed9075()) el.textContent = (typeof T === "function" ? T(plain) : plain);
+          clearInterval(t);
+        }
+      }, 500);
+      return full;
+    }
+    function notMediaLine8660() { var s = fileSteps8660(); return s === 3 ? "This file is not a video or audio file. Choose a media file or Previous file or Next file." : s === 2 ? "This file is not a video or audio file. Choose a media file or Previous file." : s === 1 ? "This file is not a video or audio file. Choose a media file or Next file." : /* Round 8906: with no Previous or Next to step to, the plain sentence left a person with a dead player and no word about the file that had been playing - the toast said "1 file replaced" and offered the undo, and the error said nothing about either. Measured: the pick replaces the playing file (readyState 4 to 0) and Alt+Z brings a working file back at readyState 4 and clears this line. */vpReplaceSentence9075("This file is not a video or audio file. Choose a media file. The file that was playing was replaced - press Alt+Z to bring it back.", "This file is not a video or audio file. Choose a media file."); }
+    function emptyFileLine8660() { var s = fileSteps8660(); return s === 3 ? "This file is empty (0 bytes). Choose another file or Previous file or Next file." : s === 2 ? "This file is empty (0 bytes). Choose another file or Previous file." : s === 1 ? "This file is empty (0 bytes). Choose another file or Next file." : /* Round 8911: the same gap 8909 closed for a file that is not media - with no Previous or Next to step to, a 0-byte pick replaced the file that was playing (readyState 4 to 0) and the line said nothing about it. Measured: Alt+Z brings a working file back at readyState 4 and clears this line. */vpReplaceSentence9075("This file is empty (0 bytes). Choose another file. The file that was playing was replaced - press Alt+Z to bring it back.", "This file is empty (0 bytes). Choose another file."); }
     // Round 8669: the fourth sentence of this family, the one 8660 recorded as unreachable. It is reachable - an .mp4
     // whose container is fine and whose codec the browser refuses - and it offered Next in every state, including the
     // LAST file of a batch where Next is greyed out. It reads the same four-state answer the other three do.
