@@ -2169,11 +2169,17 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
       var kb = Math.max(0, window.innerHeight - (vv7541.height + vv7541.offsetTop));
       if (kb < 120) kb = 0;
       window.__vpKbPx7541 = kb;
-      document.documentElement.style.setProperty("--vp-kb", kb + "px");
-      document.documentElement.classList.toggle("vp-kb-open", kb > 0);
+      // Round 12668 (w15): --vp-kb is inherited, so every write re-styles the whole page - 72 ms at 14,000 nodes - and this
+      // ran on every visual-viewport scroll and on every note. The property and the class are one state, so they are written
+      // together and neither is touched when it already says this: a skip that left html.vp-kb-open behind would cost the
+      // restyle anyway, and a stale property is what the focusin nudge at the bottom of this file reads back and bails on.
+      var stKb12668 = document.documentElement.style, vKb12668 = kb + "px";
+      if (stKb12668.getPropertyValue("--vp-kb") !== vKb12668) stKb12668.setProperty("--vp-kb", vKb12668);
+      if (document.documentElement.classList.contains("vp-kb-open") !== (kb > 0)) document.documentElement.classList.toggle("vp-kb-open", kb > 0);
     }
     vv7541.addEventListener("resize", kbFit7541);
     vv7541.addEventListener("scroll", kbFit7541);
+    window.__vpKbFit7541 = kbFit7541;
     kbFit7541();
   })();
   // Round 9263: notes replaced each other in the same instant. A pick that ends a drill painted "Drill ended -
@@ -2390,7 +2396,9 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
       // lifting the note by the bar height left it floating a bar's width above the bottom edge.
       if (kb < 120) kb = 0;
       window.__vpKbPx7541 = kb;
-      document.documentElement.style.setProperty("--vp-kb", kb + "px");
+      // Round 12668 (w15): this recomputed the same number and wrote the same property a second time for every note, and
+      // without the class, so the two writers could disagree. The visual-viewport fit owns it now and this asks it.
+      if (window.__vpKbFit7541) window.__vpKbFit7541();
     } catch (e) {}
     if (!toastEl) toastBuild();
     // Round 3449 (worker 4): remember what had focus before the note took over, so dismissing it can

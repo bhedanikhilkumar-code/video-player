@@ -1102,3 +1102,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12614 | playlists | 2026-12-19 | Round 12614 (playlists lane): a playlist search finds the name the row shows |
 | 12665 | w11 | 2026-12-19 | A pin: captions come on while muted and go off only if they came on that way |
 | 12582 | moments-notes-lyrics | 2026-12-19 | Round 12582: the Undo puts every store back |
+| 12668 | w15 | 2026-12-19 | Round 12668 (w15): --vp-kb has one writer, and it writes only when the keyboard moved |
