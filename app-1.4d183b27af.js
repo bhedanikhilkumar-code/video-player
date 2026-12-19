@@ -14624,6 +14624,10 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (!prefs.dailyLimit || dlimCard) return;
     var today = dayKey(new Date());
     if (dlimDay !== today) { dlimDay = today; dlimExtra = 0; dlimGrantSave(0); }
+    // Round 10756 (w12): the grant is a fact about the day, not about the tab that made it. "+15 min more" in one tab
+    // was invisible to a tab opened before it, which still believed the limit you set and interrupted you at the same
+    // minute the other tab had just excused. Read from the store on every tick, so whichever tab grants, all of them know.
+    dlimExtra = dlimGrantLoad();
     var v = document.getElementById("lpVideo");
     var active = (window.__vpIsPlaying && window.__vpIsPlaying()) || (v && !v.hidden && !v.paused && !v.ended && v.readyState >= 2);
     if (active && dlimTodaySecs() >= prefs.dailyLimit * 60 + dlimExtra) {
