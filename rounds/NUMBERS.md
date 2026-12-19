@@ -1267,3 +1267,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12857 | w14 | 2026-12-20 | Round 12857: the check ends its own request |
 | 12858 | w11 | 2026-12-20 | A moment at the end of the video is not saved, by either door |
 | 12859 | w5 | 2026-12-20 | Round 12859 (w5, layout): the Continue card keeps its buttons on screen |
+| 12860 | w19 | 2026-12-20 | Round 12860 (w19, pin): 10903 reads the bin rows it claims to check, against the number the button says |
+| 12844 | w19 | 2026-12-20 | Round 12844 (w19, pin): 12414 pairs each capture with the undo that follows it |

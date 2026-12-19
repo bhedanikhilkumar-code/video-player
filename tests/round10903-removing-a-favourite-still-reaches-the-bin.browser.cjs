@@ -27,12 +27,21 @@ harness(async ({ p, boot }) => {
     const panel = document.getElementById('binPanel');
     const list = document.getElementById('binList');
     if (panel && panel.hidden) { const b = document.getElementById('binBtn'); if (b) b.click(); await new Promise((r) => setTimeout(r, 200)); }
-    return { favs: (st.favs || []).length, binText: (document.getElementById('binBtn') || {}).textContent, binRows: document.querySelectorAll('#binList li').length };
+    var btnTxt = (document.getElementById('binBtn') || {}).textContent || '';
+    var said = (/\((\d+)\)/.exec(btnTxt) || [])[1];
+    return { favs: (st.favs || []).length, binText: btnTxt, binRows: document.querySelectorAll('#binList .bin-row').length, binSaid: said ? Number(said) : 0 };
   });
 
   assert.strictEqual(after.favs, before.favs - 1, 'the store did not lose exactly one favourite: ' + before.favs + ' -> ' + after.favs);
   assert.ok(/\(1\)/.test(after.binText || ''), 'the recently-removed button does not count the removal: ' + JSON.stringify(after.binText));
   assert.ok(/Recently removed/.test(after.binText || ''), 'the bin button no longer names the list: ' + JSON.stringify(after.binText));
+
+  // Round 12860 (w19): this guard's own header says the removal lands in "Recently removed" with a count on the button
+  // and a row in the panel, and it asserted only the count. Its row count read '#binList li', which matches nothing - the
+  // rows are div.bin-row - so it printed "with 0 row(s)" on every run and nobody could tell a bin that painted its row
+  // from one that painted none. The rows are read and counted now, against the number the button says.
+  assert.ok(after.binRows >= 1, 'the removed favourite is a row in the bin panel: ' + after.binRows + ' row(s), button says ' + JSON.stringify(after.binText));
+  assert.strictEqual(after.binRows, after.binSaid, 'the button counts the rows the panel shows: ' + after.binSaid + ' said, ' + after.binRows + ' shown');
 
   console.log('PASS round10903: 2,000 favourites -> ' + after.favs + ' after one removal, bin says "' + after.binText + '" with ' + after.binRows + ' row(s)');
 }).catch((e) => { console.error('FAIL ' + e.message); process.exit(1); });
