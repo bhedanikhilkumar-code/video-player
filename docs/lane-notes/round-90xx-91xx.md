@@ -4164,3 +4164,39 @@ visible without anyone pretending they are fixed.
 
 Local gate green. Cloudflare was not waited for: the rest of the matrix was queued when this was merged, which is the standing
 rule while CI is starved.
+
+## Round 12840 (w5, large text): a control stays inside its container at 200% text
+
+With the browser's default font size at 32px - the setting a person actually changes - the app's text doubles (body 15px to
+30px) and four controls grow past the right edge of a phone screen with no sideways scroll to reach them: `#alarmSrcSel292`
+by 34px at 390 and 81px at 320, `#tnoteFindIn383` and `#findAllIn388` by 88 and 151, `#xkAct280` by 48 and 95. The right part
+of each is unreachable, not scrollable.
+
+**The measurement trap, written down because I fell into it first.** The app writes its large-text rules in em inside media
+queries, and em in a media query resolves against the browser's default font size, not against the root element's computed
+size. Setting `html{font-size:32px}` doubles the text and leaves the app's own `@media (max-width:19em)` evaluating to 304px,
+so the text grows and the layout rule does not fire. That produced a fifth "broken" control, the gesture pad's `#gpRight`,
+which is not broken at all: under the real mechanism its own 19em query matches and it wraps, measuring 121 wide ending at
+321 of 390 and 93 ending at 258 of 320. A fix there would have changed a control that already works, at every text size, for
+every user. The honest instrument is the browser's default font size itself - CDP `Page.setFontSizes` with standard 32 - and
+the guard proves it took by asserting the em query now matches.
+
+**The general shape, worth copying.** A guard for a responsive or text-size property should assert that the condition it is
+testing actually holds in the environment, not only that the app behaves under it - otherwise it is testing the environment.
+This round's guard asserts the body text is 30px, the root is 32px, and `matchMedia('(max-width:19em)')` matches, before it
+measures anything. Under the wrong mechanism the third assertion fails, so the guard refuses to run on an environment that
+does not reproduce the state it is about.
+
+The rule is one line for every control: `max-width:100%;box-sizing:border-box` on button, select, input, textarea and
+role=button. It is global, so the guard holds two things at once: the four controls come back inside at 32px on 390 and 320,
+and at the default 16px every sampled control keeps exactly the width and height it had on the base - alarm source 210x44,
+the two find boxes 215x44, actions 218x44, the gesture hint 60x62, play 290x52, the length sort 112x44, the copy chip 111x48,
+and the first six chips 60, 44, 112, 107, 44, 58. A rule that rescues the large-text case by flattening a deliberately wide
+control would be a worse trade than the bug.
+
+Not in this round, and measured so nobody has to re-measure: 320 portrait at the default text size is clean (no sideways
+scroll, nothing clipped, the dock 268 wide inside 320), and a 163-character title wraps in the queue row and truncates to two
+lines in the strip. The strip's truncation is text-overflow:clip, so it ends mid-word with no ellipsis - cosmetic, and left
+alone.
+
+Local gate green. Cloudflare was not waited for while the matrix is starved.
