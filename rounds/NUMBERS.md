@@ -1193,7 +1193,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12791 | w19 | 2026-12-19 | Round 12791 (w19): the three ledger rows it was owed, and the phantom row that goes |
 | 12792 | w16 | 2026-12-19 | Round 12792 (w16): a guard that cannot run says so, with the reason |
 | 12793 | w16 | 2026-12-19 | Round 12793 (w16): a live lock is not broken on one missed beat |
-| 12774 | w4 | 2026-12-19 | Round 12774 (w4): the favourite button says whether it is one |
+| 12774 | w4 | 2026-12-19 | Round 12774 (w4): the favourite button says whether it is one, and the ledger filter beside it (two rounds, one commit) |
 | 12781 | w3-storage | 2026-12-19 | Round 12781 (w3-storage): the three moment undos ask the write before they claim a restore |
 | 12795 | w16 | 2026-12-19 | Round 12795 (w16): the manifest probe names a round number |
 | 99999 | w4 | 2026-12-19 | Round 99999 (w4): a landing refuses a manifest it does not commit |
@@ -1231,3 +1231,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12814 | w3-storage | 2026-12-19 | Round 12814 (w3-storage): a restore keeps every legal-but-unusual row |
 | 12825 | w16 | 2026-12-19 | Round 12825 (w16): a guard that drives land.py gets a fixture and a stub in one line |
 | 12826 | w4 | 2026-12-19 | Round 12826 (w4): a row can be corrected, not only removed |
+| 12827 | w4 | 2026-12-19 | Round 12827 (w4): 12774s row says what that landing carried |
