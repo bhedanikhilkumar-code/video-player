@@ -4029,7 +4029,7 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     for (var si = 0; si < lib.queue.length; si++) if (si !== qPos) pool.push(si);
     if (!pool.length) pool.push(0);
     var idx = pool[Math.floor(Math.random() * pool.length)];
-    toast(T("Shuffle play: ") + (lib.queue[idx].title || lib.queue[idx].id));
+    /* Round 12856 (playlists lane): the announcements printed the stored title, so a renamed video was announced by its old name. */ toast(T("Shuffle play: ") + (customName480(lib.queue[idx].id) || lib.queue[idx].title || lib.queue[idx].id));
     playQueueAt(idx);
   });
   (window.__relang = window.__relang || []).push(function () { if (shufflePlayBtn) { shufflePlayBtn.textContent = T("🎲 Shuffle play"); shufflePlayBtn.setAttribute("aria-label", T("Play a random video from the queue")); } });
@@ -4891,14 +4891,14 @@ var repl124141 = vpAddedSincePEND(snapA475);
       endedCardHide();
       var pick = pool[Math.floor(Math.random() * pool.length)];
       linkInput.value = "https://youtu.be/" + pick.id; loadBtn.click();
-      toast(T("Surprise! Playing: ") + (pick.title || pick.id));
+      toast(T("Surprise! Playing: ") + (customName480(pick.id) || pick.title || pick.id));
     });
     $("vpEndedLater").addEventListener("click", function () {
       if (!lib.later.length) { window.toastFail9064(T("Nothing in Watch later yet.")); return; }
       endedCardHide();
       var pick = lib.later[0];
       linkInput.value = "https://youtu.be/" + pick.id; loadBtn.click();
-      toast(T("Watch later") + ": " + (pick.title || pick.id));
+      toast(T("Watch later") + ": " + (customName480(pick.id) || pick.title || pick.id));
     });
     $("vpEndedX").addEventListener("click", function () { endedCardHide(); });
   }
@@ -6040,7 +6040,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     var pick = pool[Math.floor(Math.random() * pool.length)];
     linkInput.value = "https://youtu.be/" + pick.id; loadBtn.click();
     window.scrollTo({ top: 0, behavior: window.vpReducedMotion() ? "auto" : "smooth" });
-    toast(T("Surprise! Playing: ") + (pick.title || pick.id));
+    toast(T("Surprise! Playing: ") + (customName480(pick.id) || pick.title || pick.id));
   });
   (window.__relang = window.__relang || []).push(function () { if (laterSurpriseBtn) { laterSurpriseBtn.textContent = T("🎲 Surprise me"); laterSurpriseBtn.setAttribute("aria-label", T("Play a random unwatched video from Watch later")); } });
   if (laterSurpriseBtn) laterSurpriseBtn.setAttribute("aria-label", T("Play a random unwatched video from Watch later"));
@@ -6090,7 +6090,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     var pick = pool[Math.floor(Math.random() * pool.length)];
     linkInput.value = "https://youtu.be/" + pick.id; loadBtn.click();
     window.scrollTo({ top: 0, behavior: window.vpReducedMotion() ? "auto" : "smooth" });
-    toast(T("Surprise! Playing: ") + (pick.title || pick.id));
+    toast(T("Surprise! Playing: ") + (customName480(pick.id) || pick.title || pick.id));
   });
   (window.__relang = window.__relang || []).push(function () { if (histSurpriseBtn) { histSurpriseBtn.textContent = T("🎲 Surprise me"); histSurpriseBtn.setAttribute("aria-label", T("Play a random unwatched video from Recently watched")); } });
   if (histSurpriseBtn) histSurpriseBtn.setAttribute("aria-label", T("Play a random unwatched video from Recently watched"));
@@ -13059,7 +13059,7 @@ var repl124144 = vpAddedSincePEND(snap415);
           // so a device that refused the write kept the pulled row in the queue, the pull counted and the video marked, and
           // the pull answered "a video is playing" over a queue the device does not have - the fifth branch of the family.
           if (okLib7437_5 === false) return feedPullRollback11004(cand.id);
-          if (okLib7437_5 !== false) toast(T("Next up from search") + " \u201C" + cand.term + "\u201D: " + (cand.title || cand.id));
+          if (okLib7437_5 !== false) toast(T("Next up from search") + " \u201C" + cand.term + "\u201D: " + (customName480(cand.id) || cand.title || cand.id));
           return true;
         }
       }
@@ -29079,7 +29079,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       var pick = pool[Math.floor(Math.random() * pool.length)];
       linkInput.value = "https://youtu.be/" + pick.id; loadBtn.click();
       window.scrollTo({ top: 0, behavior: window.vpReducedMotion() ? "auto" : "smooth" });
-      toast(T("Surprise! Playing: ") + (pick.title || pick.id));
+      toast(T("Surprise! Playing: ") + (customName480(pick.id) || pick.title || pick.id));
     });
   })();
 
@@ -38149,7 +38149,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
       if (!pool.length) { window.toastFail9064(T("Nothing upcoming in the queue to pick from.")); return; }
       var pick = pool[Math.floor(Math.random() * pool.length)];
       var it = lib.queue[pick];
-      toast(T("Playing a random pick:") + " " + (it.title || it.id));
+      toast(T("Playing a random pick:") + " " + (customName480(it.id) || it.title || it.id));
       playQueueAt(pick);
       if (frameBox && frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
     });
