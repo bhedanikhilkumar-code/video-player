@@ -2886,6 +2886,10 @@ def prep_env(title_text, message_text, base_env=None):
     """
     env = dict(base_env if base_env is not None else os.environ)
     number = round_number_of_landing(title_text or '', message_text or '')
+    # Round 12782 (w4): the hint a prep's patch application reads. scripts/applypatch.py retries with --3way
+    # when the plain apply refuses a base that moved, and refuses instead when the patch's pre-image is
+    # missing - that mode of git apply writes the post-image over whatever is there.
+    env['VP_APPLY_3WAY'] = '1'
     if number:
         env['VP_ROUND_NUMBER'] = str(number)
         env['ROUND_NUMBER'] = str(number)
