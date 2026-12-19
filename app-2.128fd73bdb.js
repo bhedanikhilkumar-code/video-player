@@ -213,7 +213,11 @@
           if (e && e.code === "rate_limited") throw e;
           if (++tries > 3) throw e;
           if (onWake) onWake(tries);
-          return new Promise(function (r) { setTimeout(r, tries * 6000); }).then(post);
+          // Round 12801 (w2): 6 + 12 + 18 is thirty-six seconds, and the line above promises a minute. Measured
+          // with the host refusing connections, this schedule is the whole of the wait. It now adds up to the minute
+          // the app asked the person to wait, which is what a free server waking from sleep takes to answer.
+          var cfg8728r = window.__vpWakeCfg8728 || {};
+          return new Promise(function (r) { setTimeout(r, tries * (cfg8728r.retryBase || 11000)); }).then(post);
         });
     }
     return post().then(function (r) {
@@ -233,8 +237,12 @@
             // other miss keeps the blip tolerance it had, and when it runs out the sentence names the answer that
             // came back rather than blaming the connection for a server that answered.
             if (e && e.code === "no_task") return rej(e);
-            if (++misses > 10) return rej(e && e.code ? e : { code: "net" });
-            if (onWake && misses > 3) onWake(0); setTimeout(poll, 2500);
+            // Round 12801 (w2): ten misses at 2.5 s is about thirty-six seconds, and the line above promises a
+            // minute. A free server waking from sleep takes about fifty seconds, so this abandoned requests that would
+            // have answered. The budget now lasts the minute the app asked the person to wait.
+            var cfg8728 = window.__vpWakeCfg8728 || {};
+            if (++misses > (cfg8728.misses || 24)) return rej(e && e.code ? e : { code: "net" });
+            if (onWake && misses > 3) onWake(0); setTimeout(poll, cfg8728.poll || 2500);
           });
         })();
       });
@@ -249,11 +257,21 @@
   // moments. Six seconds is long enough that a warm server never shows it, and a minute is the promise the first line
   // makes, so the second is what is true after that minute has passed. Returns one clear for both.
   function armWakeLine(el) {
-    var w6 = setTimeout(function () { if (busy) el.innerHTML = '<span class="dl-spin"></span>' + T("Waking up the free server. This can take up to a minute, please wait."); }, 6000);
-    var w60 = setTimeout(function () { if (busy) el.innerHTML = '<span class="dl-spin"></span>' + T("Still waking the free server - this is taking longer than a minute."); }, 60000);
+    // Round 12801 (w2): the promise was drawn and replaced by the retry line a tenth of a second later, so a person never
+    // read it, and the minute it named never arrived because the retries gave up at thirty-six seconds. The promise holds
+    // while it is true; the line that replaces it is the one that is true after it expires.
+    var cfg8728 = window.__vpWakeCfg8728 || {};
+    el._woke8728 = false; el._late8728 = false;
+    var w6 = setTimeout(function () { if (busy) { el._woke8728 = true; el.innerHTML = '<span class="dl-spin"></span>' + T("Waking up the free server. This can take up to a minute, please wait."); } }, cfg8728.wake6 || 6000);
+    var w60 = setTimeout(function () { if (busy) { el._late8728 = true; el.innerHTML = '<span class="dl-spin"></span>' + T("Still waking the free server - this is taking longer than a minute."); } }, cfg8728.wake60 || 60000);
     return function () { clearTimeout(w6); clearTimeout(w60); };
   }
   function dlWakeMsg(el, isText, host7623) {
+    // Round 12801 (w2): nothing promised yet, so "still" would be a wait that has not happened; and while the promise is
+    // on screen and still true it says more than "still trying", so the retry stays quiet unless it can add the one thing
+    // the promise cannot - the link the attempt is about, when the box no longer shows it.
+    if (!el._woke8728) return;
+    if (!host7623 && !el._late8728) return;
     var m = host7623
       ? T("Still waking the free server for {host} - trying again automatically...").replace("{host}", host7623)
       : T("Still waking the free server - trying again automatically...");
