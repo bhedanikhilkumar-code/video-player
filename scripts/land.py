@@ -1944,7 +1944,7 @@ def acquire_lock(tok, lane, root='.', units=None):
             # round 12437, merged at 12:00:21 IST with its lock stamped 12:00:26 and no branch on the remote.
             global _RELEASE_REGISTERED
             if not _RELEASE_REGISTERED:
-                atexit.register(release_lock, tok)
+                atexit.register(release_lock_phased, tok)
                 install_term_release(tok)
                 _RELEASE_REGISTERED = True
             # Round 8590: from here the ref carries a heartbeat, so another lane can tell a working holder from a dead one.
@@ -2100,6 +2100,14 @@ def phase(name):
     """
     print('land: phase %s at %.1fs' % (name, time.time() - _PHASE_T0), flush=True)
 
+
+
+def release_lock_phased(tok, landed=None, lane=None):
+    """Give the lock back, and say when. Round 12878 (w4): the lock is released at exit in the ordinary path, so its cost
+    is invisible in the log unless the release itself prints a phase. Nothing else about the release changes."""
+    ok = release_lock(tok, landed=landed, lane=lane)
+    phase('lock')
+    return ok
 
 def install_term_release(tok):
     """Give the lock back when a wall kills this call.
@@ -4852,7 +4860,7 @@ def main():
         # Round 11508 (w4), from my own leaked lock: the atexit that gives the lock back was registered only at the
         # main-flow acquire below, so a call that stopped between the two - a prep that fails, any refusal in that window
         # - exited still holding it. One leaked at 04:26:38 and every lane would have waited out the stale threshold.
-        atexit.register(release_lock, tok)
+        atexit.register(release_lock_phased, tok)
         install_term_release(tok)
         print('land: took the landing lock before the prep after %.1f s of waiting, leaving %.0f s for the prep, a %d s'
               ' round test and the merge' % (time.time() - _wait_from, CALL_BUDGET - (time.time() - _wait_from), ROUND_TEST))
@@ -5475,12 +5483,14 @@ def main():
         # --resume with the lock still held, and why the fleet queued behind its own corpses. The lock is the only thing after
         # the merge that blocks another lane; a deleted branch pending is a state any lane can recover from, a held lock is not.
         if _held_early:
-            release_lock(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
+            release_lock_phased(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
         claim_gone = all([clear_own_claim(tok, n, args.branch) for n in recorded_numbers])
+        phase('claim')
         # Round 11338 (w4), from main and w12: the fetch that reads the merged tip must not run while the lock is held. It
         # moves the local origin/main past the tree the lock holds, and an in-lock gate then reads this lane's tree as
         # removing another lane's commits. Here the lock is already back and the merged head is what the report wants.
         missing_rows = report_ledger_gaps(root, base=args.base)
+        phase('ledger')
         if missing_rows:
             # Round 12201 (w4), from main: a hole reported after the merge is a hole that stays open. The merge is on main and
             # cannot be undone here, so the call fails instead of reporting success - the lane cannot walk away believing the
@@ -5601,7 +5611,7 @@ def main():
                     merge = merge_once(pr, title)
                     # Round 11608 (w4), from main and w6: only the lane that took the lock gives it back.
                     if _held_early:
-                        release_lock(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
+                        release_lock_phased(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
                     verify_merged(root, merge['sha'], args.test, env)
                     if not args.no_watch:
                         watch_pages(merge['sha'], tok)
@@ -5640,6 +5650,7 @@ def main():
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
     print('  PR #%s %s' % (pr['number'], pr['html_url']))
     drop_branch(tok, args.branch, root)
+    phase('branch')
     require_merged(args)
 
 

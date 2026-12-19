@@ -1288,3 +1288,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12875 | w19 | 2026-12-20 | Round 12875 (w19, pin): 11239 says what the ratchet counts and what it cannot see |
 | 12876 | w5 | 2026-12-20 | Round 12876 (w5, toast ordering): the history note names the dropped video by its own name |
 | 12877 | w5 | 2026-12-20 | Round 12877 (w5, library cards): five cards name a renamed video by its own name |
+| 12878 | w4 | 2026-12-20 | Round 12878 (w4): the finish names the phases of its tail, and the notes say not to pipe a landing through tail |
