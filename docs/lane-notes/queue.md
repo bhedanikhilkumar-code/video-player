@@ -60,3 +60,28 @@ is defensible, and a person who asked for something being congratulated about so
 this chip by the store and the strip rather than by the toast, which is why it does not flake. Nobody has measured which
 messages lose to a badge, or how often; if a badge is ever seen replacing something a person needs to read, that is the
 round.
+
+## Removing the playing row took the up-next countdown with it (round 12747)
+
+The countdown is the app's only chance to cancel an auto-next: "Up-next countdown: 5s" is the default, and when a video
+ends the bar names the next one and counts down before it plays. `upnextBegin()` had an early branch for `qPos < 0` -
+the playing row is no longer in the queue - that called `playNext()` straight away and returned. So after a Remove of
+the playing row, the next video started the instant the video ended: no bar, nothing to cancel, while the strip had been
+promising "Plays after this: Video B, Video C" the whole time.
+
+Measured on the tip, queue of three, A playing, A's row removed, then A finished: 700 ms later Video B was playing and
+the bar had never been shown.
+
+The repair gives that path the same bar. `upnextPeek()` honours the removal pointer (`qAfter`) the way
+`__vpQNextStart292()` already did for the strip and `playNext()` does for the advance, and `upnextBegin()` falls through
+to the bar when that pointer has a row. Only a video that is not in the queue and has no remembered row keeps the old
+immediate path, because that is a different promise (the strip still names the queue's first row there, and making that
+count down as well would change a behaviour nothing here measured).
+
+The guard is `tests/round12747-the-countdown-survives-removing-the-playing-row.browser.cjs`. Red on the base on "the
+up-next bar appears at the end even though the playing row was removed", green with the repair, and it holds both ends:
+nothing starts while the bar counts, and the row the bar named is the row that plays after it.
+
+Two traps. First, the state needs a Remove of the *playing* row; a Remove of any other row goes through the bar as usual,
+which is why a guard that removes a different row measures nothing. Second, the fake player's finish is enough here -
+unlike the skip-watched state - because the end of a video is what the app reads, not a watched mark.
