@@ -3422,6 +3422,49 @@ def lane_from_title(title):
     return m.group(1) if m else ''
 
 
+
+def round_numbers(text):
+    """Every round number a title names, in order, without duplicates.
+
+    A stack's title carries one round per round it landed - "Round 12861 (w4): ... and Round 12862 (w4): ..." - and a
+    resume that read only the first left the rest held.
+    """
+    seen = []
+    for m in re.finditer(r'\bRound\s+(\d{3,6})\b', text or ''):
+        if m.group(1) not in seen:
+            seen.append(m.group(1))
+    return seen
+
+
+def clear_claims_after_resume(tok, title):
+    """Clear every claim this landing took, and none it did not.
+
+    w19's stack B: a --resume released the first round's claim and left the second round's number held. The resume path is
+    the ordinary path for a landing cut past its merge, so every cut stack left claims behind - numbers no landing can
+    match, which is the dead weight the allocator cannot see past.
+
+    The holder is the only evidence a claim is this landing's, so it is read once and each number is cleared only when the
+    claim names the lane the title names. A title that mentions another lane's round - a repair round naming what it
+    repairs - leaves that claim alone, because clear_own_claim deletes the ref without asking who holds it.
+    """
+    numbers = round_numbers(title)
+    if not numbers:
+        return True
+    lane = lane_from_title(title)
+    try:
+        held = claims_now(tok) or {}
+    except Exception:
+        held = {}
+    ok = True
+    for number in numbers:
+        holder = claim_lane(held.get(str(number)) or {})
+        if lane and holder and not same_lane(holder, lane):
+            print('land: %s is held by %s and this landing is %s, so the resume leaves it alone'
+                  % (claim_ref(number), holder, lane))
+            continue
+        ok = clear_own_claim(tok, number, lane or 'the resumed landing') and ok
+    return ok
+
 def clear_claim_after_resume(tok, title):
     """Clear the claim of the round a resumed landing just merged, and say so if it survives."""
     number = round_number(title or '')
@@ -3490,7 +3533,7 @@ def resume(pr_number):
         print('LANDED commit=%s merge=%s' % (sha, merge_sha))
         print('  proof: GitHub says this pull request is merged; the merge commit is its merge_commit_sha')
         # Round 11236: the claim goes with the round on this path too, not only on the merge path.
-        clear_claim_after_resume(tok, title)
+        clear_claims_after_resume(tok, title)
         drop_branch(tok, pull['head']['ref'], os.environ.get('VP_REPO_DIR') or os.getcwd())
         watch_pages(pages_on, tok)
         return
@@ -3543,7 +3586,7 @@ def resume(pr_number):
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
     # Round 11236: same here. The merge path clears the claim in main(); a resume merges by another route and used to leave
     # the claim on the remote, which is the defect the round that added the cleanup was written to prevent.
-    clear_claim_after_resume(tok, title)
+    clear_claims_after_resume(tok, title)
     # resume() has no args: the branch is the pull request's own head, and the tree is the one the caller is in.
     drop_branch(tok, pull['head']['ref'], os.environ.get('VP_REPO_DIR') or os.getcwd())
     # Round 11138: a resumed landing owes the same Pages read as any other, and it was the second thing a killed call

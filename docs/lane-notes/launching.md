@@ -103,6 +103,30 @@ read it before touching anything:
 Do not delete a lock whose holder you cannot read, and do not assume a cut leaves no lock: one did at 02:38, held by its own
 round's name, after a finish that was killed a second after its merge.
 
+## A cut with no pull request to resume
+
+The cut position nobody had written down: the shell dies after round 2 is committed on the branch and before the pull
+request exists. There is nothing to `--resume`, because resume takes a pull request number.
+
+The recovery, from w19's stack B:
+
+1. Check for an open pull request on that head. If one exists, finish with `--resume <number>` and nothing else.
+2. If none exists, open one through the API from the branch head, with both rounds' subjects and both bodies.
+3. Then finish with `--resume <number>`.
+
+A resume clears every claim the landing took, one per round the title names - and only the ones whose holder is this lane,
+so a title that mentions another lane's round does not take that number.
+
+## An apply that renames a function can leave the old one winning
+
+A prep that moves call sites by replacing text also hits the definition's own line if the pattern is not anchored, and
+Python keeps the last definition in the file - so the old body can shadow the new one while every call looks renamed. It
+happened on this desk at 03:46: `clear_claim_after_resume` and its calls both became `clear_claims_after_resume`, the old
+single-number body stayed, and the two-round case still cleared one claim.
+
+Two things catch it: anchor the rename so a definition is not a call site, and run the old and the new side by side in the
+guard rather than asserting that the new name exists.
+
 ## What proves the merge
 
 From a full clone of the repository, after fetching:
