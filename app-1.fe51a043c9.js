@@ -38381,8 +38381,14 @@ function hideB(){banner.hidden=true;}
 function paint(){lab.textContent=T('Wind-down reminder:');chips.textContent='';hours.forEach(function(hr,i){var b=document.createElement('button');b.type='button';b.className='chip'+(prefs.windDown===hr?' active':'');b.setAttribute('aria-pressed',String(prefs.windDown===hr));b.textContent=hr===0?T('Off'):T(labels[i]);b.onclick=function(){prefs.windDown=hr;savePrefs();paint();};chips.appendChild(b);});bp.textContent=T('Winding down? A sleep timer can stop playback for you.');bGo.textContent=T('Start 30-min timer');bNo.textContent=T('Not now');if(prefs.windDown===0)hideB();}
 bGo.onclick=function(){var m=$('sleepMinutes'),s=$('sleepStart');if(m&&s){m.value=30;s.click();}hideB();};
 bNo.onclick=hideB;
-function tick(){if(!prefs.windDown)return;var now=new Date(),hr=now.getHours();if(!(hr>=prefs.windDown||hr<4))return;var dk=dayKey(new Date(now.getTime()-6*3600000));if(prefs.windLast===dk)return;if(sleepEnd)return;if(!document.documentElement.classList.contains('vp-playing'))return;prefs.windLast=dk;savePrefs();banner.hidden=false;}
-setInterval(tick,30000);
+/* Round 10762 (w12): the tick is named so the hour it waits for can be driven - its own clock is a thirty second
+   interval and that hour comes round once a night. */
+window.__vpWindDownTick=function tick(){if(!prefs.windDown)return;var now=new Date(),hr=now.getHours();if(!(hr>=prefs.windDown||hr<4))return;var dk=dayKey(new Date(now.getTime()-6*3600000));if(prefs.windLast===dk)return;if(sleepEnd)return;/* Round 10762 (w12): the gate read the html class `vp-playing`, which is toggled from the YouTube player's own flag,
+   so a night of downloaded files never earned the nudge the setting promises - the same gate round 12742 fixed for the
+   Auto sleep timer next door. A device file playing is a video playing. */
+var lpWD=$('lpVideo'),lpWDLive=!!(lpWD&&!lpWD.hidden&&!lpWD.paused&&!lpWD.ended&&lpWD.readyState>=2);
+if(!document.documentElement.classList.contains('vp-playing')&&!lpWDLive)return;prefs.windLast=dk;savePrefs();banner.hidden=false;}
+setInterval(window.__vpWindDownTick,30000);
 (window.__relang=window.__relang||[]).push(paint);paint();})();
 
 Object.assign(TR_MSG, {"This month's recap": ["इस महीने का सार", "આ મહિનાનો સાર"], "This month (last 30 days)": ["इस महीने (पिछले 30 दिन)", "આ મહિનો (છેલ્લા 30 દિવસ)"], "Nothing watched in the last 30 days.": ["पिछले 30 दिनों में कुछ नहीं देखा.", "છેલ્લા 30 દિવસમાં કંઈ જોયું નથી."], "Busiest day": ["सबसे व्यस्त दिन", "સૌથી વ્યસ્ત દિવસ"], "across": ["कुल", "કુલ"]});
