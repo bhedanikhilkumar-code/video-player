@@ -384,6 +384,12 @@ function subSave11952(url, lang) {
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = String(lang || "subtitles").replace(/[^A-Za-z0-9_-]/g, "") + ".vtt";
+    // A playlist with no segments produced a file whose whole content was "WEBVTT" and nothing else: measured, and the
+    // page said nothing. Nothing is saved for an empty build; the sentence says why.
+    if (!subGap.all) {
+      if (typeof window.toast === "function") window.toast(T("This subtitle file has no pieces - nothing was saved."));
+      return;
+    }
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
     // Round <n> (w2): say when the file has holes in it - a person cannot tell a complete subtitle file from one that is
