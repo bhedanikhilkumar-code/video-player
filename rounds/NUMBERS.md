@@ -1151,3 +1151,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12744 | queue | 2026-12-19 | Round 12744 (queue): Play next works on a freshly loaded page |
 | 12745 | w11 | 2026-12-19 | The typed chapter list stops asking for lines it just read |
 | 10758 | w12 | 2026-12-19 | Round 10758 (w12): the break pauses the other tab too |
+| 12746 | w3-storage | 2026-12-19 | Round 12746 (core lane): the Remembered videos list holds the speed memory, and forgets it |

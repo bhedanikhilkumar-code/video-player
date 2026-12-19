@@ -12,6 +12,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 
 | file | sections | what it holds |
 | --- | --- | --- |
+| [core.md](lane-notes/core.md) | 1 | The core playback lane: the player, the speed and quality controls, loop and A-B, seeking, and the per-video memories those controls write. |
 | [library.md](lane-notes/library.md) | 1 | The library and search lane: the automatic backup's three-video gate, what the card's own line promises, and the reminder that still speaks for a device holding only notes. |
 | [w19.md](lane-notes/w19.md) | 39 | Multi-tab and data integrity: what a store the app could not read is kept as and what clearing it costs, the backup that names what it leaves out, the rollbacks that put both stores back, and the traps this lane paid for. |
 | [ci.md](lane-notes/ci.md) | 6 | The Actions queue and its API: why cancel accepts and does nothing, force-cancel, and why a concurrency group keyed on the ref was one group for every run. |
