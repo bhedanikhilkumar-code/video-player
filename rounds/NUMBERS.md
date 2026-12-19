@@ -1217,3 +1217,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10762 | w12 | 2026-12-19 | Round 10762 (w12): the wind-down reminder reaches a downloaded file |
 | 12811 | playlists | 2026-12-19 | Round 12811 (playlists): the circuit loop picker keeps the loop it names |
 | 12812 | w14 | 2026-12-19 | Round 12812: the note names why the reload did not work |
+| 12813 | w11 | 2026-12-19 | Saving chapters as moments names a full list |
