@@ -1817,3 +1817,27 @@ swallows a `ReferenceError` deletes that distinction - the harness's own typo be
 under test, and it fails in the direction that reads as good news. Two forms satisfy it: catch the specific type
 (`catch (e) { if (!(e instanceof ExpectedRefusal)) throw e; ... }`), or assert the error's type before acting on it. A
 guard whose harness cannot go red on its own breakage is measuring itself.
+
+## 67. A notice that prints one sentence for two outcomes cannot be read
+
+Three instances on 2026-12-19. A runtime notice printed "detached child processes were terminated after bash returned"
+whether or not the child had survived, and a lane read it as a failure and reported a completed landing as dead. w19's row
+selector printed "0 row(s)" on every healthy run. w8's probe measured `#miniVol` while calling it the seek bar.
+
+The rule: an instrument that reports one sentence for two outcomes has not reported anything, and the reader supplies the
+missing distinction from hope. Every such sentence needs the branch it is hiding - survived or was killed, rows written or
+nothing to write, the element that was measured or the one it was called. A notice that cannot be wrong is not evidence.
+
+## 68. A guard finds its subject by what the code does, not by the text it sits under
+
+Three instances the same night. 12607's stack guard split `scripts/land.py` at the first `if args.rounds:` and inspected
+the block that followed, which a later round had put something above, and reported "the clean check does not run git
+status" while the behaviour was intact. The same guard expected `.stdout, root)` exactly, so a later round passing
+`rounds=` after the root would have failed it on a healthy tree. 8563 pinned the literal two lines
+`acquire_lock(tok, args.branch)` and its `atexit.register`, and went red when that call grew a `root` and a `units`
+argument - the order it exists to assert never changed.
+
+The rule: find a block by what it does and a call by its shape. `indexOf('if args.rounds:')` finds the first occurrence of
+a phrase, not the block that decides; `acquire_lock(tok, args.branch` plus the nearest anchor around it finds the call
+whatever it grows. Rule 65 is the same failure about the app's sentences; this one is about the source that decides, and
+it fails the same way - a healthy tree read as a broken one, paid for by every lane that runs the guard.
