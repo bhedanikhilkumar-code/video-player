@@ -4318,6 +4318,19 @@ def round_steps_from(root, rounds, blobs=None):
     return steps
 
 
+
+def declare_ledger_for_stack(rounds, base, root='.'):
+    """Declare rounds/NUMBERS.md in the LAST round's module, the way the single path declares it.
+
+    The single landing calls declare_ledger_in_module before its gate. The stack path added the ledger to the last
+    round's file list and never declared it in the module, so a stack could only land when the last round's prep
+    happened to declare a file land.py writes - a workaround the next lane would not know to copy.
+    """
+    if not rounds:
+        return False
+    module = rounds[-1].get('patch') or []
+    return declare_ledger_in_module(module, base, root)
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--branch')
@@ -4965,6 +4978,9 @@ def main():
             _blobs = [(p, b) for p, b in args.round_blobs[-1] if p != LEDGER]
             _blobs.append((LEDGER, open(os.path.join(root, LEDGER), 'rb').read()))
             args.round_blobs[-1] = _blobs
+            if declare_ledger_for_stack(args.rounds, args.base, root):
+                print('land: the last round\'s module now declares %s, so the gate can authorise the stack\'s row'
+                      % LEDGER)
 
     # Round 8570: the guard sample still follows every file the tree shows as changed, because a guard that names a dirty file is
     # worth running; the base-hash declaration follows only the files this landing writes, because those are the only ones a stale
