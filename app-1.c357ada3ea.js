@@ -994,9 +994,9 @@ function sayQueueLine12435(txt) {
    "Nothing was added. Skipped {n} YouTube link(s) (not downloadable).": ["कुछ नहीं जोड़ा गया. {n} YouTube लिंक (डाउनलोड नहीं हो सकते) छोड़े.", "કંઈ ઉમેરાયું નથી. {n} YouTube લિંક (ડાઉનલોડ થઈ શકતી નથી) છોડી."],
    "Nothing was added. Skipped 1 YouTube link (not downloadable).": ["कुछ नहीं जोड़ा गया. 1 YouTube लिंक (डाउनलोड नहीं हो सकता) छोड़ा.", "કંઈ ઉમેરાયું નથી. 1 YouTube લિંક (ડાઉનલોડ થઈ શકતી નથી) છોડી."],
    // Round 9312a: the state that was printed as a zero count, and its singular.
-   "All {failed} downloads failed.": ["सभी {failed} डाउनलोड विफल हुए.", "બધા {failed} ડાઉનલોડ નિષ્ફળ થયા."],
+   "All {failed} downloads failed.": ["सभी {failed} डाउनलोड विफल हुए।", "બધા {failed} ડાઉનલોડ નિષ્ફળ થયા."],
     "The download finished.": ["डाउनलोड पूरा हुआ।", "ડાઉનલોડ પૂર્ણ થયું."],
-   "The download failed.": ["डाउनलोड विफल हुआ.", "ડાઉનલોડ નિષ્ફળ થયું."],
+   "The download failed.": ["डाउनलोड विफल हुआ।", "ડાઉનલોડ નિષ્ફળ થયું."],
    "Added {n} to the queue.": ["कतार में {n} जोड़े.", "કતારમાં {n} ઉમેર્યા."],
    // Round 9826 (playlists lane): the plural key above was the only one this line had, so one pasted link said
    // "कतार में 1 जोड़े." and "કતારમાં 1 ઉમેર્યા." - a plural verb for one thing. English never showed it, because the
@@ -62357,7 +62357,8 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     "Alert when done: on": ["\u092a\u0942\u0930\u093e \u0939\u094b\u0928\u0947 \u092a\u0930 \u0938\u0942\u091a\u0928\u093e: \u091a\u093e\u0932\u0942", "\u0aaa\u0ac2\u0ab0\u0ac1\u0a82 \u0aa5\u0abe\u0aaf \u0aa4\u0acd\u0aaf\u0abe\u0ab0\u0ac7 \u0ab8\u0ac2\u0a9a\u0aa8\u0abe: \u0a9a\u0abe\u0ab2\u0ac1"],
     "Alert when done: off": ["\u092a\u0942\u0930\u093e \u0939\u094b\u0928\u0947 \u092a\u0930 \u0938\u0942\u091a\u0928\u093e: \u092c\u0902\u0926", "\u0aaa\u0ac2\u0ab0\u0ac1\u0a82 \u0aa5\u0abe\u0aaf \u0aa4\u0acd\u0aaf\u0abe\u0ab0\u0ac7 \u0ab8\u0ac2\u0a9a\u0aa8\u0abe: \u0aac\u0a82\u0aa7"],
     "Downloads finished": ["\u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u092a\u0942\u0930\u0947 \u0939\u0941\u090f", "\u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0aaa\u0ac2\u0ab0\u0abe \u0aa5\u0aaf\u0abe"],
-    "{done} downloads finished.": ["{done} \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u092a\u0942\u0930\u0947 \u0939\u0941\u090f.", "{done} \u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0aaa\u0ac2\u0ab0\u0abe \u0aa5\u0aaf\u0abe."],
+    "{done} downloads finished.": ["{done} \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u092a\u0942\u0930\u0947 \u0939\u0941\u090f\u0964", "{done} \u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0aaa\u0ac2\u0ab0\u0abe \u0aa5\u0aaf\u0abe."],
+    "{done} download finished.": ["{done} \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u092a\u0942\u0930\u093e \u0939\u0941\u0906\u0964", "{done} \u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0aaa\u0ac2\u0ab0\u0acb \u0aa5\u0aaf\u0acb."],
     // Round 10495 (w2): the counted template had an agreeing verb in both halves, so the count 1 broke one half in
     // either order ("1 पूरे हुए" is not Hindi, and neither is "1 नहीं हुए"). A label and a value carry no agreement at all:
     // "पूर्ण" and "विफल" are invariant, and they mirror the Gujarati rather than inventing a second construction.
@@ -62377,6 +62378,13 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     "Playback ended alerts off.": ["\u092a\u094d\u0932\u0947\u092c\u0948\u0915 \u0938\u0942\u091a\u0928\u093e \u092c\u0902\u0926.", "\u0aaa\u0acd\u0ab2\u0ac7\u0aac\u0ac5\u0a95 \u0ab8\u0ac2\u0a9a\u0aa8\u0abe \u0aac\u0a82\u0aa7."],
     "Notifications allowed. You will get one alert when playback ends.": ["\u0928\u094b\u091f\u093f\u092b\u093f\u0915\u0947\u0936\u0928 \u091a\u093e\u0932\u0942. \u092a\u094d\u0932\u0947\u092c\u0948\u0915 \u0916\u093c\u0924\u094d\u092e \u0939\u094b\u0928\u0947 \u092a\u0930 \u090f\u0915 \u0938\u0942\u091a\u0928\u093e \u092e\u093f\u0932\u0947\u0917\u0940.", "\u0aa8\u0acb\u0a9f\u0abf\u0aab\u0abf\u0a95\u0ac7\u0ab6\u0aa8 \u0a9a\u0abe\u0ab2\u0ac1. \u0aaa\u0acd\u0ab2\u0ac7\u0aac\u0ac5\u0a95 \u0aaa\u0ac2\u0ab0\u0acb \u0aa5\u0abe\u0aaf \u0aa4\u0acd\u0aaf\u0abe\u0ab0\u0ac7 \u0a8f\u0a95 \u0ab8\u0ac2\u0a9a\u0aa8\u0abe \u0aae\u0ab3\u0ab6\u0ac7."]
 });
+  // Round 12786 (w2): the all-done sentence agreed with the plural at a count of one - measured, one finished download read
+  // "1 डाउनलोड पूरे हुए." and "1 ડાઉનલોડ પૂરા થયા.", which are wrong in both
+  // languages. The singular has its own row and is chosen here, so the count decides the grammar rather than the template.
+  window.__vpDlDoneMsg8728 = function (done, failed) {
+    if (failed > 0) return T("{done} finished, {failed} failed.").replace("{done}", done).replace("{failed}", failed);
+    return T(done === 1 ? "{done} download finished." : "{done} downloads finished.").replace("{done}", done);
+  };
   (function () {
     var anchor = $("dlQClear"); if (!anchor || !anchor.parentNode) return;
     var btn = document.createElement("button");
@@ -62401,7 +62409,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       if (!prefs.dlAlert355 || !("Notification" in window) || Notification.permission !== "granted") return;
       if (!document.hidden) return;
       try {
-        var body = failed > 0 ? T("{done} finished, {failed} failed.").replace("{done}", done).replace("{failed}", failed) : T("{done} downloads finished.").replace("{done}", done);
+        var body = window.__vpDlDoneMsg8728(done, failed);
         var n = new Notification(T("Downloads finished"), { body: body, tag: "vp-dl-done" });
         n.onclick = function () { try { window.focus(); } catch (e) {} };
       } catch (e) {}

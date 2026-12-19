@@ -1185,3 +1185,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10760 | w12 | 2026-12-19 | Round 10760 (w12): a timer that ran out while the app was closed is over |
 | 12783 | w2 | 2026-12-19 | Round 12783 (w2): the empty-subtitle sentence in Hindi is a guard, not a one-off measurement |
 | 12784 | playlists | 2026-12-19 | Round 12784 (playlists): the Compare panel keeps the playlist it names |
+| 12786 | w2 | 2026-12-19 | Round 12786 (w2): the download result sentences agree with their count |
