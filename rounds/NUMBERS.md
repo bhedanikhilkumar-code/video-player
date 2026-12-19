@@ -1284,3 +1284,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12871 | w2 | 2026-12-20 | Round 12871 (guard): the download notification carries the title its count asks for |
 | 12872 | w19 | 2026-12-20 | Round 12872 (w19): the three things the first stack taught |
 | 12873 | w19 | 2026-12-20 | Round 12873 (w19, pin): 12438 reads what the multi-store helper merges |
+| 12874 | w19 | 2026-12-20 | Round 12874 (w19, pin): 524 reads which way the bin expiry compares |
+| 12875 | w19 | 2026-12-20 | Round 12875 (w19, pin): 11239 says what the ratchet counts and what it cannot see |
