@@ -3767,6 +3767,37 @@ def carry_ledger_row(root, base, files):
     return files
 
 
+def adopt_gate_report(args, rep):
+    """Fill this call's arguments from the gate report, so the second half of a split landing does not retype the first.
+
+    Round N (worker 4), from main and three lanes in one night: the report carries the base, the tree hash, the files, the
+    patch and the three message files, and the finish call adopted only the first of those. A lane that finished with
+    --from-gate alone - which the abort text tells it to do - reached the round-number check with no --title-file and died
+    there with "expected str, bytes or os.PathLike object, not NoneType", after the lock was taken and after its own test
+    had run: the work was done and the landing died on an argument it had already given the first half. The three message
+    files are adopted with the rest, and the decision lives in this function so a guard can drive it without a network.
+    """
+    took = []
+    for key in ('files', 'delete', 'patch', 'test', 'branch', 'base', 'message_file', 'title_file', 'body_file'):
+        if key in ('branch', 'base', 'message_file', 'title_file', 'body_file'):
+            if not getattr(args, key, None) and rep.get(key):
+                setattr(args, key, rep[key])
+                took.append(key)
+            continue
+        mine = list(getattr(args, key) or [])
+        if not mine:
+            setattr(args, key, list(rep.get(key) or []))
+            took.append(key)
+            continue
+        unseen = [f for f in mine if f not in (rep.get(key) or [])]
+        if unseen:
+            stop(2, 'the gate saw a different --%s than this call names, so it gated a different round: %s was not in '
+                    'the gate\'s list. Nothing was committed.' % (key, ', '.join(unseen[:3])))
+    if not args.files:
+        stop(2, 'the --from-gate report names no files, so there is nothing to commit. Nothing was committed.')
+    return took
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--branch')
@@ -3930,29 +3961,7 @@ def main():
         # lanes to finish with --from-gate alone - so a lane that did exactly that was then told, one at a time, that the
         # branch and the base were missing. Both are taken from the report when the call does not name them, the same way
         # the file list is, and for the same reason: the report exists so the second call does not retype the first one.
-        took = []
-        for key in ('files', 'delete', 'patch', 'test', 'branch', 'base'):
-            if key in ('branch', 'base'):
-                if not getattr(args, key) and rep.get(key):
-                    setattr(args, key, rep[key])
-                    took.append(key)
-                continue
-            mine = list(getattr(args, key) or [])
-            if not mine:
-                setattr(args, key, list(rep.get(key) or []))
-                took.append(key)
-                continue
-            # Round TBD (w4), from w9: a stack's gate records the union of both rounds' files plus rounds/NUMBERS.md, and
-            # the finish call names only its own round's list - so an exact comparison refused every stacked round with
-            # "the gate saw a different --files". What the check is for is that this call is not naming a file the gate
-            # never saw; a call naming a subset of what the gate gated is the normal stack case, and a call naming
-            # anything the gate did not see is still refused.
-            unseen = [f for f in mine if f not in (rep.get(key) or [])]
-            if unseen:
-                stop(2, 'the gate saw a different --%s than this call names, so it gated a different round: %s was not in '
-                        'the gate\'s list. Nothing was committed.' % (key, ', '.join(unseen[:3])))
-        if not args.files:
-            stop(2, 'the --from-gate report names no files, so there is nothing to commit. Nothing was committed.')
+        took = adopt_gate_report(args, rep)
         if took:
             print('land: --from-gate - %s came from the report, which is the list the gate approved, not from this '
                   'command line' % ', '.join('--' + k for k in took))
