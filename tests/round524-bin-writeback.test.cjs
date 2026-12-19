@@ -18,10 +18,21 @@ assert(html.indexOf('window.__vpMainOk325 = true') > 0, 'main flag');
 const load = html.match(/try \{ var bin0 = JSON\.parse[\s\S]*?\} catch \(e\) \{\}/);
 assert(load, 'bin load block exists');
 assert(/if \(binItems\.length !== bin0\.length\) \{ try \{ localStorage\.setItem\(BIN_KEY, JSON\.stringify\(binItems\)\); \} catch \(e1\) \{\} \}/.test(load[0]), 'load writes back when entries were dropped');
+// Round 12874 (w19): the write-back assertions read that the cleaned list is what gets stored, and nothing here reads which
+// way the expiry compares. Flip it - Date.now() - b.at > 30 * 86400000 - and the bin keeps only the rows older than a
+// month and drops every fresh removal on the next load, while this pin still printed OK. round7332, round7359 and
+// round3316 go red on that flip, so the behaviour is held elsewhere; what lies is this pin, and a lane auditing coverage
+// off it would believe the expiry direction was checked here.
+assert(/Date\.now\(\) - b\.at < 30 \* 86400000/.test(load[0]),
+  'the load keeps the rows newer than thirty days, rather than the expired ones: '
+  + (load[0].match(/Date\.now\(\) - b\.at [<>=!]+ 30 \* 86400000/) || ['no comparison found'])[0]);
 
 const sync = html.match(/binItems = Array\.isArray\(freshB407\)[\s\S]*?binBaseline407 = JSON\.stringify\(binItems\);/);
 assert(sync, 'cross-tab bin re-read exists');
 assert(/if \(Array\.isArray\(freshB407\) && binItems\.length !== freshB407\.length\) \{ try \{ localStorage\.setItem\(BIN_KEY, JSON\.stringify\(binItems\)\); \} catch \(e3\) \{\} \}/.test(sync[0]), 'cross-tab re-read writes back when entries were dropped');
+assert(/Date\.now\(\) - b\.at < 30 \* 86400000/.test(sync[0]),
+  'and the cross-tab re-read keeps the same direction: '
+  + (sync[0].match(/Date\.now\(\) - b\.at [<>=!]+ 30 \* 86400000/) || ['no comparison found'])[0]);
 
 // The 30-day expiry and 20-row cap still guard both reads.
 assert.equal((html.match(/30 \* 86400000/g) || []).length >= 3, true, '30-day expiry on load, sync and merge');
