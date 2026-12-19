@@ -1247,3 +1247,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12837 | w13 | 2026-12-19 | Round 12837: a killed landing gives its lock back, and says where the wall landed |
 | 12839 | queue | 2026-12-19 | Round 12839 (queue): the queue undo keeps a row another tab wrote |
 | 12840 | w5 | 2026-12-19 | Round 12840 (w5, large text): a control stays inside its container at 200% text |
+| 12841 | w16 | 2026-12-19 | Round 12841 (guard): two guards stop asserting a shape land.py no longer has |
