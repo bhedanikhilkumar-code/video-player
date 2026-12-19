@@ -25,10 +25,28 @@ fs.appendFileSync(path.join(wt, 'docs', 'guard-discipline.md'), '\n<!-- phase gu
 // script in it. Testing the landed script against a tree it did not come from would prove the wrong file.
 fs.copyFileSync(path.join(root, 'scripts', 'prepush-check.sh'), path.join(wt, 'scripts', 'prepush-check.sh'));
 const log = path.join(os.tmpdir(), 'phase-guard-' + process.pid + '.log');
-const env = {
-  ...process.env,
-  NODE_PATH: '/home/sandbox/vp-test-tools/node_modules:/tmp/base-8306/node_modules',
-};
+// Round NUMBER (w16): the gate's static check imports acorn from node_modules, and a worktree of origin/main carries no
+// devDependencies - so this guard refused every time on "the stripper needs the acorn parser" and read as a defect on
+// main. NODE_PATH does not help an ESM import, which is why the two absolute paths here never did anything; the parser
+// has to be resolvable from the worktree itself. The lane's own node_modules is linked in, and a lane without it says so
+// rather than accusing main.
+// The gate needs two things a clean worktree never has: acorn for the stripper and playwright for the page check. The
+// lane keeps them in different places, so every package either of them carries is linked into the worktree by name.
+const depDirs = [path.join(root, 'node_modules'), '/tmp/vp-test-tools/node_modules'].filter((d) => fs.existsSync(d));
+const have = (name) => depDirs.some((d) => fs.existsSync(path.join(d, name)));
+if (!have('acorn') || !have('playwright')) {
+  console.log('SKIP this lane is missing acorn or playwright, so the gate cannot run its checks here');
+  execFileSync('git', ['worktree', 'remove', '--force', wt], { cwd: root, stdio: 'ignore' });
+  process.exit(0);
+}
+fs.mkdirSync(path.join(wt, 'node_modules'), { recursive: true });
+for (const d of depDirs) {
+  for (const name of fs.readdirSync(d)) {
+    if (name.startsWith('.')) continue;
+    try { fs.symlinkSync(path.join(d, name), path.join(wt, 'node_modules', name), 'dir'); } catch (e) {}
+  }
+}
+const env = { ...process.env };
 
 const runGate = () => {
   const started = Date.now();
