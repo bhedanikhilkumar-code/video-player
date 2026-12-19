@@ -1119,3 +1119,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12604 | w5 | 2026-12-19 | Round 12604 (w5, tap floor): a chip is 44 wide on a finger, not only 44 tall |
 | 12698 | w15 | 2026-12-19 | Round 12698 (w15): the six root variables in index.html go through the same door |
 | 12699 | w13 | 2026-12-19 | Round 12699: pin the card at the end of a file - it says none, keeps the name, and restarts from the beginning |
+| 12666 | w2 | 2026-12-19 | Round 12666: the subtitle builder saved a file with a silent hole in it |
+| 12674 | w2 | 2026-12-19 | The ledger did not record round 12666, and this repairs it |
