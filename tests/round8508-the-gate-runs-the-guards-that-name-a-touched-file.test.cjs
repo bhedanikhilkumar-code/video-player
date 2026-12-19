@@ -3,7 +3,8 @@
 // Six of the 36 node guards that name index.html were red on main tonight and nothing ran them: the gate runs ci-static,
 // not the round tests, so a guard that rots stays green as far as a landing can see. Running all 36 costs about 67 s,
 // too much on top of a landing, and splitting pure-node from spawn halves does not help (36 s against 33 s). Selecting by
-// touched file is proportional, and a guard over the budget is skipped by name rather than silently.
+// touched file is proportional, and a guard over the budget is named rather than silently passed (round 10809: it is
+// named as a budget failure now, not as a skip - the assertions below say which).
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -26,7 +27,13 @@ assert.ok(okRun[0] >= 20, 'the guards that name index.html are found and run: ' 
 const failRun = run(R1 + callIt('lambda p: R()', ['index.html']));
 assert.equal(failRun[2], okRun[0], 'a failing runner marks every one of them failed: ' + JSON.stringify(failRun));
 const slowRun = run('def runner(p): raise subprocess.TimeoutExpired("node", 5)\n' + callIt('runner', ['index.html']));
-assert.equal(slowRun[1], okRun[0], 'a guard over the budget is recorded as skipped, not as passed: ' + JSON.stringify(slowRun));
+// Round 12835 (w16): round 10809 reversed this deliberately. A guard killed at its budget used to be recorded as skipped
+// by name; it is now retried alone and, if it still cannot finish, counted as a failure and reported as over budget -
+// "the landing fails as a budget failure instead of recording a skip nobody reads". This guard asserted the old rule and
+// has been red since, which is a sweep reporting a false failure rather than a hole. What still matters is that a guard
+// that cannot finish is never counted as run, and never quietly disappears.
+assert.equal(slowRun[1], 0, 'a guard killed at its budget is no longer filed as a skip: ' + JSON.stringify(slowRun));
+assert.equal(slowRun[2], okRun[0], 'it is a failure the landing reports, so a hole cannot pass as green: ' + JSON.stringify(slowRun));
 assert.equal(slowRun[0], 0, 'with nothing counted as run: ' + JSON.stringify(slowRun));
 const noneRun = run(R0 + callIt('lambda p: R()', ['docs/lane-notes/w4.md']));
 assert.deepEqual(noneRun, [0, 0, 0], 'a landing that touches no page or script runs no guards: ' + JSON.stringify(noneRun));

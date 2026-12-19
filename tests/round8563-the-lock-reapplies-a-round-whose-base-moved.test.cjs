@@ -64,10 +64,15 @@ assert.deepEqual(out.nobase, ['unknown', 0.0], 'no prep base re-applies nothing:
 assert.equal(out.prepped_after_nobase, 1, 'the prep did not run again with no base to compare');
 
 // Shape assertion, and only that: the check is made inside the lock, after it is taken and before the commit.
+//
+// Round 12835 (w16): this pinned the whole two-line call, 'acquire_lock(tok, args.branch)' followed by its
+// atexit.register on the next line, and went red when the call grew a root and a units argument - a change to the lock,
+// not to the order this guard is about. What it means to say is that a lock is taken before the base check, so it finds
+// the check first and then the nearest lock call above it, which survives the call growing arguments.
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
-const lockAt = src.indexOf('acquire_lock(tok, args.branch)\n    atexit.register(release_lock, tok)');
-const checkAt = src.indexOf('reprep_if_base_moved(args.base', lockAt);   // the call, not the definition above main()
-assert.ok(lockAt > 0, 'the lock is taken where this expects it');
+const checkAt = src.indexOf('reprep_if_base_moved(args.base');   // the call, not the definition above main()
+const lockAt = src.lastIndexOf('acquire_lock(tok, args.branch', checkAt);
+assert.ok(lockAt > 0, 'the lock is taken before the base check, and this guard can see it');
 assert.ok(checkAt > lockAt, 'the base check is made after the lock is taken');
 assert.ok(src.indexOf('def push_and_merge(') > checkAt, 'and before the commit is made');
 
