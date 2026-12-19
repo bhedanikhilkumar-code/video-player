@@ -1203,3 +1203,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12799 | w14 | 2026-12-19 | Round 12799: the note waits for the connection |
 | 12790 | w4 | 2026-12-19 | Round 12790 (w4): the page load follows the tree the gate reads |
 | 12782 | w4 | 2026-12-19 | Round 12782 (w4): a round's patch applies onto a base that moved, and a conflict puts the tree back |
+| 12800 | w4 | 2026-12-19 | Round 12800 (w4): a patch applies onto a moved base, and a conflict puts the tree back |
