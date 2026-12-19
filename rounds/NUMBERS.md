@@ -1174,3 +1174,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12770 | w4 | 2026-12-19 | Round 12770: the ceiling a lane reads is the allocator ceiling, not max() of the ledger column |
 | 12772 | w19 | 2026-12-19 | Round 12772 (w19): a refusal that says what happened, and how to read a surface without guessing |
 | 10759 | w12 | 2026-12-19 | Round 10759 (w12): the eye rest keeps its watching across a reload |
+| 12773 | queue | 2026-12-19 | Round 12773 (queue): the up-next strip wraps when Repeat queue is on |

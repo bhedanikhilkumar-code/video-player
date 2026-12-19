@@ -50696,7 +50696,12 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
         next = shuffleBag.slice(-3).reverse().map(function (i) { return lib.queue[i]; }).filter(function (x) { return !!x; });
       } else {
         var start = (typeof window.__vpQNextStart292 === "function" && window.__vpQNextStart292() >= 0) ? window.__vpQNextStart292() : ((typeof qPos === "number" && qPos >= 0) ? qPos + 1 : 0);
-        next = lib.queue.slice(start, start + 3);
+        // Round 12773 (queue lane): with Repeat queue on the queue wraps to its first row, which is the row the countdown
+        // bar names through upnextPeek - but this slice stopped at the end and the strip hid itself, so the bar counted
+        // down to a video the strip said was not coming. Measured on the tip, queue of four, last row playing, Repeat on:
+        // the strip hidden while the bar read "Next in 4s: Video A", and Video A then played. The wrap is playNext's rule.
+        if (start >= lib.queue.length && queueModes.repeat && lib.queue.length) next = lib.queue.slice(0, 3);
+        else next = lib.queue.slice(start, start + 3);
       }
       if (!next.length) { host.hidden = true; return; }
       var lab = document.createElement("span"); lab.className = "uq3-lab"; lab.textContent = T("Plays after this:");
