@@ -2015,6 +2015,27 @@ def watch_pages(merge_sha, tok, limit=150):
 GUARD_BUDGET = re.compile(r'GUARD-BUDGET:\s*(\d+(?:\.\d+)?)\s*s')
 
 
+def leading_comment(src):
+    """The comment block at the top of a guard, and nothing after the first line of code.
+
+    Round TBD (w4), from my own aborted 12734. round8519 writes a fixture whose source carries
+    GUARD-BUDGET: 0.1 s inside a string literal, and guard_budget searched the WHOLE file - so it read the fixture
+    declaration as the guard own, held a guard that takes 0.6 s to 0.1 s, and refused to sample it. A declaration
+    inside a string is not a declaration. The budget lives in the comment block above the code, so that is the only
+    place this looks, and a guard that declares nothing gets the default.
+    """
+    out = []
+    for line in (src or '').splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if stripped.startswith('#!') or stripped.startswith('//') or stripped.startswith('/*') or stripped.startswith('*') or stripped.endswith('*/'):
+            out.append(line)
+            continue
+        break
+    return chr(10).join(out)
+
+
 def guard_budget(src, default=30.0):
     """The budget a guard declares for itself, or the default.
 
@@ -2028,7 +2049,7 @@ def guard_budget(src, default=30.0):
     ten second range was skipped at the gate and never ran on a landing at all. Thirty seconds never trips that tail, and
     a guard that does exceed thirty is genuinely broken rather than merely slow.
     """
-    m = GUARD_BUDGET.search(src or '')
+    m = GUARD_BUDGET.search(leading_comment(src))
     if not m:
         return default
     try:
