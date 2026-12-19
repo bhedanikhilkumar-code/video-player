@@ -4262,7 +4262,11 @@
         var len8858 = chLen8858();
         if (!len8858) return;
         if (loopA !== null && loopB !== null && Math.abs(loopA - ch.t) < 0.5) { resetLocalLoop(); chRender(); return; }
-        var end = (i + 1 < list.length) ? list[i + 1].t : len8858;
+        // Round 12788 (w11): the loop end was the next chapter's start whatever the file's length, so a chapter list from a
+        // longer copy of the same file (the import takes any positive time) set the loop to "0:02 - 10:00" on a
+        // 12-second file - a range the file does not have, and a loop that never came round because the playhead never
+        // reached 10:00. The end is the next chapter or the end of the file, whichever comes first.
+        var end = (i + 1 < list.length) ? Math.min(list[i + 1].t, len8858) : len8858;
         // Round 12777 (w11): a chapter list can arrive from a longer copy of the same file (the import takes any positive
         // time), and the loop chip read a start past the end as a chapter with no room left - "This chapter is too short
         // to loop." over a 10:00 chapter in a 12-second file, where the chapter is not short at all. It names the real
