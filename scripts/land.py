@@ -916,7 +916,26 @@ def report_ledger_gaps(root):
             continue
         if datetime.datetime.fromtimestamp(int(parts[0]), ist).strftime('%Y-%m-%d') >= started:
             landed.append(m.group(1))
-    missing = [n for n in landed if n not in have]
+    unnamed = []
+    try:
+        merges = subprocess.run(['git', 'log', 'origin/main', '--merges', '--format=%ct %H %s', '-n', '600'],
+                                cwd=root, capture_output=True, text=True, timeout=30)
+        for line in (merges.stdout or '').splitlines():
+            parts = line.split(' ', 2)
+            if len(parts) < 3:
+                continue
+            stamp, sha, subject = parts
+            if datetime.datetime.fromtimestamp(int(stamp), ist).strftime('%Y-%m-%d') < started:
+                continue
+            if not re.search(r'Round (\d{4,6})(?:\s*\([^)]*\))?:', subject):
+                unnamed.append(sha[:8])
+    except Exception:
+        unnamed = []
+    if unnamed:
+        print('ledger: %d merge(s) since %s name no round number at all: %s - each is a landing the record cannot see, so it '
+              'has no row to check and this audit cannot vouch for it'
+              % (len(unnamed), started, ', '.join(unnamed[:12])))
+    missing = [n for n in landed if n not in have] + ['unnamed:' + sha for sha in unnamed]
     if missing:
         print('ledger: %d round(s) landed since %s have NO ROW: %s%s - repair in its own round'
               % (len(missing), started, ', '.join(missing[:12]), ' ...' if len(missing) > 12 else ''))
@@ -4157,6 +4176,16 @@ def main():
     except Exception:
         _title = ''
     _number = round_number_of_landing(_title, _message_text)
+    # Round N (w4), from w2's 12721 landing at 12:27: everything below hangs off `if _number` - the claim check, the
+    # ledger row, the row put back after a prep, and therefore the post-merge audit, which finds landings by their
+    # subjects. So a landing whose title and message carry no round number lands with no claim check, no row, and no
+    # way for the audit to know it existed; 12721 is on main now with no row and no number anywhere in its merge or
+    # its commit. The absence of a number is a refusal before the gate, not a quiet skip.
+    if not _number:
+        stop(2, 'this landing names no round number. The title file and the message must open with "Round <N>: ...", '
+                'and this one names none, so it would land with no claim check, no row in %s, and nothing for the '
+                'post-merge audit to find - a round the record cannot see. The title file is %s and its first line '
+                'is: %s' % (LEDGER, args.title_file, (_title.splitlines() or [''])[0][:120] or '(empty)'))
     # Round 12415 (w4): read once, from the modules the lane passed. The prep's plan replaces args.patch later (it names the
     # module the prep wrote), so reading it at the merge would lose a declaration the lane made on the command line.
     _declared_deletions = declared_row_deletions(args.patch, root)
