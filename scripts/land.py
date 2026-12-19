@@ -2846,6 +2846,33 @@ def round_number_of_landing(title_text, message_text):
     return title_n or message_n
 
 
+def page_load_decision(files, status_text, asked=False):
+    """Whether this landing needs the page load, and why.
+
+    Round 12790 (w4), from the stack refused at 14:22: the boot set was read from `git status` BEFORE the preps ran, so a
+    round whose prep is what changes index.html decided "no boot file in the changed set" and skipped the page load -
+    the only check that catches a broken boot. A landing that never ran it looks exactly like one that passed it.
+    The decision is here so the landing can ask again once the preps have produced the tree the gate will read, and so
+    a guard can drive both orders without a network.
+    """
+    boot = set()
+    for path in list(files or []):
+        base = os.path.basename(path)
+        if path in ('index.html', 'sw.js') or base.startswith('app-'):
+            boot.add(path)
+    for line in (status_text or '').splitlines():
+        if len(line) > 3:
+            path = line[3:].strip()
+            base = os.path.basename(path)
+            if path in ('index.html', 'sw.js') or base.startswith('app-'):
+                boot.add(path)
+    if asked:
+        return True, 'asked for explicitly'
+    if boot:
+        return True, 'changed set touches the boot path: ' + ', '.join(sorted(boot)[:3])
+    return False, 'no boot file in the changed set'
+
+
 def prep_env(title_text, message_text, base_env=None):
     """The environment a --prep command runs in, with the number this landing already knows exported into it.
 
@@ -4413,7 +4440,7 @@ def main():
     status = subprocess.run(['git', 'status', '--porcelain'], cwd=root, capture_output=True, text=True).stdout
     changed = [l[3:].strip() for l in status.splitlines() if len(l) > 3]
     boot = [c for c in changed if c == 'index.html' or c == 'sw.js' or os.path.basename(c).startswith('app-')]
-    with_load = args.with_load or bool(boot)
+    with_load, why = page_load_decision(args.files, status, args.with_load)
     # Worker 14's 9860 note never landed: a --files entry whose content already matches the base commits as no change
     # and the gate is happy, so a lane sees green and loses the file. Say which is which in the same output.
     for path in args.files:
@@ -4591,6 +4618,14 @@ def main():
     if args.check_only:
         print('land: check-only - preflight passed, nothing committed')
         return
+    # Round 12790 (w4): ask again now that the preps have produced the tree this gate will read. The first ask happened
+    # before any prep ran, and a round whose prep is what changes index.html was invisible to it.
+    _status_late = subprocess.run(['git', 'status', '--porcelain'], cwd=root, capture_output=True, text=True).stdout
+    _with_load_late, _why_late = page_load_decision(args.files, _status_late, args.with_load)
+    if _with_load_late and not with_load:
+        with_load, why = _with_load_late, _why_late + ' (read after the preps ran)'
+        print('land: page load on - the prepared tree changes the boot path, which the changed set read before the prep '
+              'could not see')
     flags = ['--with-load'] if with_load else []
     # Round 11146, from main through w15's six lost attempts: the gate's expensive phases record themselves as they finish,
     # keyed by a hash of the tree, so a call killed at the wall resumes at the first phase it has not proved instead of
@@ -4600,7 +4635,6 @@ def main():
         phase_log = args.gate_report + '.phases'
         flags = flags + ['--phase-log', phase_log]
         print('land: gate phases are recorded in %s, so a call killed mid-gate resumes rather than restarts' % phase_log)
-    why = 'asked for explicitly' if args.with_load else ('changed set touches the boot path: ' + ', '.join(boot[:3]) if boot else 'no boot file in the changed set')
     print('land: page load %s (%s)' % ('on' if with_load else 'off', why))
 
     # 1a. Modules. The load guard and every --test file require playwright, and on this box it is not always in the
