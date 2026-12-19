@@ -14,37 +14,24 @@
 // this repo, and no POST to /repos/*/git/refs for a refs/heads ref is recorded by the stub.
 //
 // The fixture is built with git init plus an alternates file rather than cloned: git clone copies 320 MB in 40 s here
-// because the source is shallow, and a git init, an alternates line and one update-ref take 1.7 s.
+//
+// Round 12835 (guard): this guard takes its fixture and its stub from tests/fixture-repo.cjs now. The setup it carried
+// was correct and was the reason the next guard would have been written the old way; one line that cannot be got half
+// right is the point of the helper.
 const assert = require('node:assert/strict');
-const { execFileSync, spawnSync } = require('node:child_process');
+const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 
-const root = path.resolve(__dirname, '..');
-const STUB = path.join(root, 'tests', 'fixtures', 'land-api-stub.py');
-const head = execFileSync('git', ['rev-parse', 'origin/main'], { cwd: root, encoding: 'utf8' }).trim();
+const { fixtureRepo, ROOT } = require('./fixture-repo.cjs');
 
-const work = fs.mkdtempSync(path.join(os.tmpdir(), 'vp-8494-'));
-const FIXTURE = path.join(work, 'repo');
-const CALLS = path.join(work, 'calls.json');
-fs.mkdirSync(FIXTURE);
-const git = (...a) => execFileSync('git', a, { cwd: FIXTURE, encoding: 'utf8' }).trim();
-git('init', '-q', '.');
-fs.writeFileSync(path.join(FIXTURE, '.git', 'objects', 'info', 'alternates'), path.join(root, '.git', 'objects') + '\n');
-git('update-ref', 'refs/heads/main', head);
-git('symbolic-ref', 'HEAD', 'refs/heads/main');
-git('reset', '-q', '--hard', 'main');
-git('update-ref', 'refs/remotes/origin/main', head);
-
-const ENV = { ...process.env, PYTHONDONTWRITEBYTECODE: '1', VP_CALL_BUDGET: '900', VP_LAND_REEXEC: '1',
-  VP_LAND_API_STUB: STUB, VP_LAND_API_STUB_LOG: CALLS, VP_LAND_API_STUB_MAIN: head };
-const rootBranches = () => execFileSync('git', ['branch', '--list', '--format=%(refname)'], { cwd: root, encoding: 'utf8' }).trim();
-const branchesBefore = rootBranches();
+const fx = fixtureRepo();
+const head = fx.head;
+const branchesBefore = fx.rootBranches();
 
 const py = (expr) => JSON.parse(execFileSync('python3', ['-c',
   'import json, sys; sys.path.insert(0, "scripts"); import land; print(json.dumps(' + expr + '))'],
-  { cwd: FIXTURE, encoding: 'utf8', env: ENV }).trim().split('\n').pop());
+  { cwd: fx.dir, encoding: 'utf8', env: fx.env }).trim().split('\n').pop());
 
 // Which files make a landing a bundle round.
 assert.deepEqual(py('land.needs_prep(["index.html", "docs/x.md"])'), ['index.html'], 'index.html is a bundle file');
@@ -59,18 +46,18 @@ assert.deepEqual(py('land.needs_prep(["index.html"], ["app-7.abc1234567.js"])'),
   'and so is one that only appears on the delete side: ' + JSON.stringify(py('land.needs_prep(["index.html"], ["app-7.abc1234567.js"])')));
 
 // And the refusal, run for real: the script stops before it commits anything, with the sentence a lane can act on.
-// Round 12809 (w16): the probe's three message files were /dev/null, and land.py refuses an empty message file before it
-// reads --files - so the bundle refusal this guard exists for never ran, and the guard was red for a reason that had
-// nothing to do with bundles. The files carry a round line now, which is what a real landing hands it.
-const msg = path.join(work, 'm.txt');
-const title = path.join(work, 't.txt');
-const body = path.join(work, 'b.txt');
+// The three message files carry a round line: land.py refuses an empty message file before it reads --files, and a probe
+// handed /dev/null stops at that refusal and tests nothing about bundles - which is how this guard spent months red for
+// a reason that had nothing to do with the thing it exists to check.
+const msg = path.join(fx.work, 'm.txt');
+const title = path.join(fx.work, 't.txt');
+const body = path.join(fx.work, 'b.txt');
 fs.writeFileSync(msg, 'Round 9999 (w4): a probe bundle round\n');
 fs.writeFileSync(title, 'Round 9999 (w4): a probe bundle round\n');
 fs.writeFileSync(body, 'A probe body.\n');
-const run = (extra) => spawnSync('python3', [path.join(root, 'scripts', 'land.py'), '--branch', 'probe-bundle-round', '--base', head,
+const run = (extra) => fx.run(['--branch', 'probe-bundle-round', '--base', head,
   '--message-file', msg, '--title-file', title, '--body-file', body,
-  '--files', 'index.html', '--repo-dir', FIXTURE].concat(extra), { cwd: FIXTURE, encoding: 'utf8', timeout: 30000, env: ENV });
+  '--files', 'index.html'].concat(extra));
 const refused = run([]);
 assert.equal(refused.status, 2, 'a bundle round with no --prep exits 2: ' + refused.stdout + refused.stderr);
 assert.match(refused.stdout + refused.stderr, /must pass --prep/, 'and says what is missing: ' + refused.stdout);
@@ -92,10 +79,9 @@ assert.ok(!/must pass --prep/.test(escaped.stdout + escaped.stderr),
   '--no-prep is not refused by the bundle check: ' + escaped.stdout + escaped.stderr);
 
 // The probe ran somewhere disposable, and the only API it could reach was the stub.
-assert.notStrictEqual(git('rev-parse', '--show-toplevel'), root, 'the probe must run in a fixture, not in this repo');
-assert.strictEqual(rootBranches(), branchesBefore, 'a refusal probe must not leave a branch in this repo');
-const calls = fs.existsSync(CALLS) ? JSON.parse(fs.readFileSync(CALLS, 'utf8')) : [];
-const pushed = calls.filter((c) => c.method === 'POST' && /\/git\/refs$/.test(c.path) && /refs\/heads\//.test(JSON.stringify(c.body || {})));
-assert.deepStrictEqual(pushed, [], 'no probe may create a branch through the API, and every call it made went to the stub');
-fs.rmSync(work, { recursive: true, force: true });
+assert.notStrictEqual(execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: fx.dir, encoding: 'utf8' }).trim(), ROOT,
+  'the probe must run in a fixture, not in this repo');
+assert.strictEqual(fx.rootBranches(), branchesBefore, 'a refusal probe must not leave a branch in this repo');
+assert.deepStrictEqual(fx.pushed(), [], 'no probe may create a branch through the API, and every call it made went to the stub');
+fx.cleanup();
 console.log('round8494: a bundle round without --prep is refused before anything is committed, --no-prep is the escape, and both probes ran in a fixture whose only API was the stub');
