@@ -25,38 +25,21 @@
 // The fixture is built rather than cloned: `git clone` against this repo takes 40 s because the source is shallow and git
 // ignores --local and --shared, which is most of a guard's budget before a single landing runs. A git init, an alternates
 // file pointing at this repo's objects and one update-ref take 1.7 s and give the same thing: a real repository with its
-// own refs that shares nothing writable with this one. It stands on origin/main rather than on this checkout, because a
-// lane's tree is often a few commits behind while it works and a guard that reads its own HEAD as the tip accuses the
-// landing of being behind when the lane is.
-
+//
+// Round 12835 (guard): this guard now takes its fixture and its stub from tests/fixture-repo.cjs. The thirty lines of
+// setup it carried were correct and were the reason the next guard was written the old way; one line that cannot be got
+// half right is the point of the helper.
 const assert = require('assert');
 const { execFileSync } = require('child_process');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..');
+const { fixtureRepo, ROOT } = require('./fixture-repo.cjs');
+
 const LAND = process.env.VP_LAND_PY || path.join(ROOT, 'scripts', 'land.py');
-const STUB = path.join(ROOT, 'tests', 'fixtures', 'land-api-stub.py');
-const head = execFileSync('git', ['rev-parse', 'origin/main'], { cwd: ROOT, encoding: 'utf8' }).trim();
-
-// the fixture: a repository of its own, whose objects it borrows read-only from this one
-const work = fs.mkdtempSync(path.join(os.tmpdir(), 'vp-8994-'));
-const FIXTURE = path.join(work, 'repo');
-const CALLS = path.join(work, 'calls.json');
-fs.mkdirSync(FIXTURE);
-const git = (...a) => execFileSync('git', a, { cwd: FIXTURE, encoding: 'utf8' }).trim();
-git('init', '-q', '.');
-fs.writeFileSync(path.join(FIXTURE, '.git', 'objects', 'info', 'alternates'), path.join(ROOT, '.git', 'objects') + '\n');
-git('update-ref', 'refs/heads/main', head);
-git('symbolic-ref', 'HEAD', 'refs/heads/main');
-git('reset', '-q', '--hard', 'main');
-git('update-ref', 'refs/remotes/origin/main', head);
-
-const ENV = { ...process.env, PYTHONDONTWRITEBYTECODE: '1', VP_CALL_BUDGET: '900', VP_LAND_REEXEC: '1',
-  VP_LAND_API_STUB: STUB, VP_LAND_API_STUB_LOG: CALLS, VP_LAND_API_STUB_MAIN: head };
-const rootBranches = () => execFileSync('git', ['branch', '--list', '--format=%(refname)'], { cwd: ROOT, encoding: 'utf8' }).trim();
-const branchesBefore = rootBranches();
+const fx = fixtureRepo();
+const head = fx.head;
+const branchesBefore = fx.rootBranches();
 
 const hashOfTree = (where) => execFileSync('python3', ['-c', [
   'import importlib.util, json',
@@ -64,37 +47,33 @@ const hashOfTree = (where) => execFileSync('python3', ['-c', [
   'm = importlib.util.module_from_spec(spec)',
   'spec.loader.exec_module(m)',
   'print(json.dumps(m.tree_hash(' + JSON.stringify(where) + ')))',
-].join('\n')], { cwd: where, encoding: 'utf8', env: ENV }).trim().replace(/"/g, '');
+].join('\n')], { cwd: where, encoding: 'utf8', env: fx.env }).trim().replace(/"/g, '');
 
 // 1. the hash follows the tree: an untracked file changes it, removing the file restores it
-const base = hashOfTree(FIXTURE);
-const probe = path.join(FIXTURE, 'tests', '.tree-hash-probe.tmp');
+const base = hashOfTree(fx.dir);
+const probe = path.join(fx.dir, 'tests', '.tree-hash-probe.tmp');
 fs.writeFileSync(probe, 'a probe\n');
-const withFile = hashOfTree(FIXTURE);
+const withFile = hashOfTree(fx.dir);
 fs.rmSync(probe);
-const after = hashOfTree(FIXTURE);
+const after = hashOfTree(fx.dir);
 assert.notStrictEqual(withFile, base, 'an untracked file should change the tree hash');
 assert.strictEqual(after, base, 'removing it should restore the tree hash');
 
 // fixtures for the two refusals
-const msg = path.join(work, 'm.txt');
-const title = path.join(work, 't.txt');
-const body = path.join(work, 'b.txt');
+const msg = path.join(fx.work, 'm.txt');
+const title = path.join(fx.work, 't.txt');
+const body = path.join(fx.work, 'b.txt');
 fs.writeFileSync(msg, 'Round 8994: the gate split probe\n');
 fs.writeFileSync(title, 'The gate split probe\n');
 fs.writeFileSync(body, 'A probe body.\n');
 
 const runFromGate = (report, files) => {
-  const rep = path.join(work, 'report.json');
+  const rep = path.join(fx.work, 'report.json');
   fs.writeFileSync(rep, JSON.stringify(report));
-  try {
-    return { code: 0, out: execFileSync('python3', [LAND, '--branch', 'lane4/gate-split-probe',
-      '--base', head, '--message-file', msg, '--title-file', title, '--body-file', body,
-      '--files', ...files, '--no-prep', '--from-gate', rep, '--repo-dir', FIXTURE],
-      { cwd: FIXTURE, encoding: 'utf8', env: ENV, stdio: ['ignore', 'pipe', 'pipe'] }) };
-  } catch (e) {
-    return { code: e.status, out: String(e.stdout || '') + String(e.stderr || '') };
-  }
+  const out = fx.run(['--branch', 'lane4/gate-split-probe', '--base', head,
+    '--message-file', msg, '--title-file', title, '--body-file', body,
+    '--files', ...files, '--no-prep', '--from-gate', rep]);
+  return { code: out.status, out: String(out.stdout || '') + String(out.stderr || '') };
 };
 
 // 2. a tree that is not the one the gate saw is refused, and the refusal names both hashes
@@ -106,17 +85,16 @@ assert.ok(/Nothing was committed/.test(wrongTree.out), 'the refusal should say n
 assert.ok(/deadbeefdead/.test(wrongTree.out), 'the refusal should name the hash the gate saw');
 
 // 3. a file the gate never saw is refused even when the hash matches - the gate must have seen this round
-const wrongFiles = runFromGate({ base: head, tree_hash: hashOfTree(FIXTURE), gate: '', files: ['docs/GUIDE.md'], delete: [], patch: [], test: [] }, ['docs/GUIDE.md', 'README.md']);
+const wrongFiles = runFromGate({ base: head, tree_hash: hashOfTree(fx.dir), gate: '', files: ['docs/GUIDE.md'], delete: [], patch: [], test: [] }, ['docs/GUIDE.md', 'README.md']);
 assert.notStrictEqual(wrongFiles.code, 0, 'a file the gate did not see should refuse: ' + wrongFiles.out.slice(-300));
 assert.ok(/the gate saw a different --files/.test(wrongFiles.out),
   'the refusal should name the argument that differs: ' + wrongFiles.out.slice(-400));
 
 // 4. the refusals ran somewhere disposable, and the only API they could reach was the stub
-assert.notStrictEqual(git('rev-parse', '--show-toplevel'), ROOT, 'the probe must run in a fixture, not in this repo');
-assert.strictEqual(rootBranches(), branchesBefore, 'a refusal probe must not leave a branch in this repo');
-const calls = fs.existsSync(CALLS) ? JSON.parse(fs.readFileSync(CALLS, 'utf8')) : [];
-const pushed = calls.filter((c) => c.method === 'POST' && /\/git\/refs$/.test(c.path) && /refs\/heads\//.test(JSON.stringify(c.body || {})));
-assert.deepStrictEqual(pushed, [], 'no probe may create a branch through the API, and every call it made went to the stub');
+assert.notStrictEqual(execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: fx.dir, encoding: 'utf8' }).trim(), ROOT,
+  'the probe must run in a fixture, not in this repo');
+assert.strictEqual(fx.rootBranches(), branchesBefore, 'a refusal probe must not leave a branch in this repo');
+assert.deepStrictEqual(fx.pushed(), [], 'no probe may create a branch through the API, and every call it made went to the stub');
 // the stub really is the door land.py's api() goes through here: a call the guard makes itself comes back recorded
 execFileSync('python3', ['-c', [
   'import importlib.util',
@@ -124,11 +102,10 @@ execFileSync('python3', ['-c', [
   'm = importlib.util.module_from_spec(spec)',
   'spec.loader.exec_module(m)',
   'm.api("GET", "/repos/x/y/git/ref/heads/main", tok=m.token())',
-].join('\n')], { cwd: FIXTURE, encoding: 'utf8', env: ENV });
-const recorded = JSON.parse(fs.readFileSync(CALLS, 'utf8'));
-assert.ok(recorded.some((c) => c.path === '/repos/x/y/git/ref/heads/main'),
+].join('\n')], { cwd: fx.dir, encoding: 'utf8', env: fx.env });
+assert.ok(fx.calls().some((c) => c.path === '/repos/x/y/git/ref/heads/main'),
   'the stub must be the door api() uses, or a probe could reach GitHub while this guard passed');
-fs.rmSync(work, { recursive: true, force: true });
+fx.cleanup();
 
 console.log('round 8994: the tree hash follows the tree, a tree that is not the one the gate saw is refused with both '
   + 'hashes, a file the gate never saw is refused, and both refusals ran in a fixture whose only API was the stub');
