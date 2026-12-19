@@ -1179,3 +1179,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12775 | w13 | 2026-12-19 | Round 12775: the gone-video panel, pinned |
 | 12768 | w2 | 2026-12-19 | Round 12768: a subtitle file with nothing in it is not announced as saved |
 | 12776 | w13 | 2026-12-19 | Round 12776: the now-playing header names the state the player is in |
+| 12777 | w11 | 2026-12-19 | A chapter past the end is not too short to loop |

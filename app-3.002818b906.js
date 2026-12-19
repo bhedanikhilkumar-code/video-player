@@ -4263,6 +4263,11 @@
         if (!len8858) return;
         if (loopA !== null && loopB !== null && Math.abs(loopA - ch.t) < 0.5) { resetLocalLoop(); chRender(); return; }
         var end = (i + 1 < list.length) ? list[i + 1].t : len8858;
+        // Round 12777 (w11): a chapter list can arrive from a longer copy of the same file (the import takes any positive
+        // time), and the loop chip read a start past the end as a chapter with no room left - "This chapter is too short
+        // to loop." over a 10:00 chapter in a 12-second file, where the chapter is not short at all. It names the real
+        // reason now; the short-chapter message stays for a chapter that is really too short.
+        if (ch.t >= len8858) { setFailMsg5553("This chapter is past the end of the file, so there is nothing to loop."); return; }
         if (end - ch.t < 0.5) { setFailMsg5553("This chapter is too short to loop."); return; }
         loopA = ch.t; loopB = end; lpLoopCount = 0; loopText();
         vid.currentTime = ch.t; localPlay();
@@ -4463,6 +4468,7 @@
     var hint = document.createElement("p"); hint.className = "hint"; hint.id = "lpChPasteHint"; box.appendChild(hint);
     var msg = document.createElement("span"); msg.className = "hint"; msg.id = "lpChPasteMsg"; msg.setAttribute("role", "status"); box.appendChild(msg);
     if (window.vpTrAdd) window.vpTrAdd({
+      "This chapter is past the end of the file, so there is nothing to loop.": ["\u092f\u0939 \u0905\u0927\u094d\u092f\u093e\u092f \u092b\u093c\u093e\u0907\u0932 \u0915\u0947 \u0905\u0902\u0924 \u0938\u0947 \u0906\u0917\u0947 \u0939\u0948, \u0907\u0938\u0932\u093f\u090f \u0932\u0942\u092a \u0915\u0930\u0928\u0947 \u0915\u094b \u0915\u0941\u091b \u0928\u0939\u0940\u0902.", "\u0a86 \u0a9a\u0ac7\u0aaa\u0acd\u0a9f\u0ab0 \u0aab\u0abe\u0a87\u0ab2\u0aa8\u0abe \u0a85\u0a82\u0aa4\u0aa5\u0ac0 \u0a86\u0a97\u0ab3 \u0a9b\u0ac7, \u0a8f\u0a9f\u0ab2\u0ac7 \u0ab2\u0ac2\u0aaa \u0a95\u0ab0\u0ab5\u0abe \u0a9c\u0ac7\u0ab5\u0ac1\u0a82 \u0a95\u0a82\u0a88 \u0aa8\u0aa5\u0ac0."],
       "It stopped at 20 chapters - the rest of the file has none.": ["20 \u0905\u0927\u094d\u092f\u093e\u092f\u094b\u0902 \u092a\u0930 \u0930\u0941\u0915 \u0917\u092f\u093e - \u092c\u093e\u0915\u0940 \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0915\u094b\u0908 \u0905\u0927\u094d\u092f\u093e\u092f \u0928\u0939\u0940\u0902.", "20 \u0a9a\u0ac7\u0aaa\u0acd\u0a9f\u0ab0 \u0aaa\u0ab0 \u0a85\u0a9f\u0a95\u0acd\u0aaf\u0ac1\u0a82 - \u0aac\u0abe\u0a95\u0ac0\u0aa8\u0ac0 \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0a95\u0acb\u0a88 \u0a9a\u0ac7\u0aaa\u0acd\u0a9f\u0ab0 \u0aa8\u0aa5\u0ac0."],
       "No new chapters were added.": ["\u0915\u094b\u0908 \u0928\u092f\u093e \u0905\u0927\u094d\u092f\u093e\u092f \u0928\u0939\u0940\u0902 \u091c\u0941\u0921\u093c\u093e.", "\u0a95\u0acb\u0a88 \u0aa8\u0ab5\u0ac1\u0a82 \u0a9a\u0ac7\u0aaa\u0acd\u0a9f\u0ab0 \u0a89\u0aae\u0ac7\u0ab0\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82."],
       "skipped: too close to a chapter you already have.": ["\u091b\u094b\u0921\u093c\u093e: \u092a\u0939\u0932\u0947 \u0938\u0947 \u092e\u094c\u091c\u0942\u0926 \u0905\u0927\u094d\u092f\u093e\u092f \u0915\u0947 \u092c\u0939\u0941\u0924 \u092a\u093e\u0938 \u0939\u0948.", "\u0a9b\u0acb\u0aa1\u0acd\u0aaf\u0ac1\u0a82: \u0aaa\u0ab9\u0ac7\u0ab2\u0ac7\u0aa5\u0ac0 \u0ab9\u0abe\u0a9c\u0ab0 \u0a9a\u0ac7\u0aaa\u0acd\u0a9f\u0ab0\u0aa8\u0ac0 \u0aac\u0ab9\u0ac1 \u0aa8\u0a9c\u0ac0\u0a95 \u0a9b\u0ac7."]
