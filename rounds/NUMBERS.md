@@ -1218,3 +1218,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12811 | playlists | 2026-12-19 | Round 12811 (playlists): the circuit loop picker keeps the loop it names |
 | 12812 | w14 | 2026-12-19 | Round 12812: the note names why the reload did not work |
 | 12813 | w11 | 2026-12-19 | Saving chapters as moments names a full list |
+| 12803 | w3-storage | 2026-12-19 | Round 12803 (w3-storage): a refused undo withholds its sentence and still says the write was refused |
