@@ -1140,3 +1140,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12707 | w2 | 2026-12-19 | The ledger did not record round 12697 either, and this repairs it |
 | 12710 | queue | 2026-12-19 | Round 12710 (queue): the queue keeps its reorder controls after a removal |
 | 12729 | w11 | 2026-12-19 | A pin that the rewind waits for the 30-second pause it names |
+| 12730 | w4 | 2026-12-19 | Round 12730: the stack note says what 12708 proved and the two things a stack needs |
