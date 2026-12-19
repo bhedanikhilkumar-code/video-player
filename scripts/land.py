@@ -1932,8 +1932,10 @@ def acquire_lock(tok, lane, root='.', units=None):
             api('POST', '/repos/%s/git/refs' % REPO, {'ref': LOCK_REF, 'sha': lock_commit}, tok=tok)
             waited = time.monotonic() - wait_started if wait_started is not None else 0
             if waited:
+                phase('lock')
                 print('land: took the landing lock after waiting %s (%s)' % (spell_seconds(waited), LOCK_REF))
             else:
+                phase('lock')
                 print('land: took the landing lock (%s)' % LOCK_REF)
             _PHASE['last'] = 'took the landing lock, before the commit'
             # Round 11940 (w2): the release is registered here, where the lock is taken, not only on the early take.
@@ -1943,6 +1945,7 @@ def acquire_lock(tok, lane, root='.', units=None):
             global _RELEASE_REGISTERED
             if not _RELEASE_REGISTERED:
                 atexit.register(release_lock, tok)
+                install_term_release(tok)
                 _RELEASE_REGISTERED = True
             # Round 8590: from here the ref carries a heartbeat, so another lane can tell a working holder from a dead one.
             start_heartbeat(tok, lane, tree)
@@ -2085,6 +2088,40 @@ def release_verdict(lane, holder, landed=None, release_error=None):
     return False, lines
 
 
+_PHASE_T0 = time.time()
+
+
+def phase(name):
+    """Print where the finish has reached, as it gets there.
+
+    Round N (lane 13): the wall that kills a finish call also kills any summary printed at the end, so a log that reported its
+    phases at the end would say nothing on the one occasion it matters. Each line carries the seconds since the process
+    started and is flushed at once, so the last line on stdout is the phase the wall landed in.
+    """
+    print('land: phase %s at %.1fs' % (name, time.time() - _PHASE_T0), flush=True)
+
+
+def install_term_release(tok):
+    """Give the lock back when a wall kills this call.
+
+    Round N (lane 13): atexit does not run when a signal kills the process, so a finish call cut at its wall left the lock
+    behind - three of them in one evening (12775, 12797 and 12820), each a merged round with a corpse on refs/locks/land for
+    the next lane to read and wait out. The handler takes the same release path, so the read-back still proves the ref is
+    gone rather than trusting that the delete was sent.
+    """
+    import signal
+    def _term(signum, frame):
+        try:
+            release_lock(tok)
+        finally:
+            os._exit(128 + signum)
+    for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        try:
+            signal.signal(sig, _term)
+        except Exception:
+            pass
+
+
 def release_lock(tok, landed=None, lane=None):
     global _RELEASED
     if _RELEASED:
@@ -2164,6 +2201,7 @@ def merge_line(base, sha, merge_sha, pr_number, stack_shas):
     """
     proof = ' && '.join('git cat-file -t %s && git merge-base --is-ancestor %s origin/main' % (s, s)
                         for s in (stack_shas or [sha]))
+    phase('merge')
     return ('land: MERGED PR #%s base=%s commit=%s merge=%s - prove it with: %s; if this call died before the cleanup, '
             'finish it with: python3 scripts/land.py --resume %s'
             % (pr_number, base, sha, merge_sha, proof, pr_number))
@@ -3883,6 +3921,7 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
         tail = (run.stdout + run.stderr).strip().splitlines()[-12:]
         stop(3, gate_refusal_sentence(where, run.returncode, patches), tail)
     oks = sum(1 for l in run.stdout.splitlines() if l.startswith('prepush-check: OK'))
+    phase('gate')
     print('land: gate OK on %s - %d OK lines, no NO line, against %s, in %.1f s' % (where, oks, base[:8], seconds))
     return run.stdout, seconds
 
@@ -4778,6 +4817,7 @@ def main():
         # main-flow acquire below, so a call that stopped between the two - a prep that fails, any refusal in that window
         # - exited still holding it. One leaked at 04:26:38 and every lane would have waited out the stale threshold.
         atexit.register(release_lock, tok)
+        install_term_release(tok)
         print('land: took the landing lock before the prep after %.1f s of waiting, leaving %.0f s for the prep, a %d s'
               ' round test and the merge' % (time.time() - _wait_from, CALL_BUDGET - (time.time() - _wait_from), ROUND_TEST))
     if not _contends and not args.check_only:
@@ -5114,6 +5154,7 @@ def main():
             tail = (run.stdout + run.stderr).strip().splitlines()[-12:]
             stop(5, test_failed_sentence(t, run.returncode), tail)
         ran.append(t)
+        phase('tests')
         print('land: %s passed' % t)
     if ran:
         print('land: %d test file(s) ran: %s' % (len(ran), ', '.join(ran)))
@@ -5282,6 +5323,7 @@ def main():
             stop(2, 'the landing changes nothing: the commit %s has the same tree as the base %s, so the patch applied to '
                     'nothing. Nothing was merged and no pull request exists. Re-apply the round onto a fresh fetch and '
                     'land again.' % (new_sha, args.base))
+        phase('commit')
         print('land: committed %s (verified %s) on branch %s' % (new_sha, str(ver.get('verified')).lower(), args.branch),
               flush=True)
         if not ver.get('verified'):
@@ -5318,6 +5360,7 @@ def main():
                 # Round 12708 (worker 4), from main and w2's killed call: the "finish it with --resume <PR>" line was printed
                 # with the merge report, which is after the merge - so a call cut at the wall left a merged round, a branch to
                 # delete and no PR number, and the lane reconstructed it by hand. The number is printed the moment it exists.
+                phase('pr')
                 print('land: opened PR #%s - if this call dies before it prints a sha, finish it with: python3 scripts/land.py '
                       '--resume %s' % (pull['number'], pull['number']), flush=True)
                 break
