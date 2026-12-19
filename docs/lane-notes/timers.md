@@ -275,3 +275,28 @@ The snooze confirmation was the one that did not, so the change is on that call 
 A lead, not a defect, and left as it was: "The snoozed alarm is playing." ten minutes later still queues. Nothing has
 measured that broken; it is a different moment from the tap, and a change made because it looks like its neighbour is how
 a fix starts undoing another. If the ring note ever is measured late, the flag on that call is the first thing to try.
+
+## The snooze sentence waits out two badges (2026-12-20)
+
+10717 measures the snooze promise and it holds: the chip appears when the alarm rings, the tap pauses the player, and ten
+minutes of page clock later the alarm rings again and the video is playing. What did not hold was the guard's own window.
+The first play unlocks two badges - "First watch" at the play, "Night owl" after it - and the toast line is shared and
+serialised, four seconds each, so measured here the snooze sentence came up at 9.25s against a ten-second budget. Any
+third note put it past the window and the guard called a kept promise broken.
+
+The tap was not eaten. The toast is `pointer-events: none` and sits at y 636 while the snooze chip is at y 12992, so no
+overlay can take the tap; the guard clicks the element directly, which never goes through hit-testing at all. The question
+was never the pointer - it was the queue.
+
+Left open, not fixed here: a person who taps "Snooze 10 min" hears two badges for eight seconds before their own
+confirmation. Round 9062's rule in the toast says a note that answers something the person just picked takes the line at
+once, and this confirmation is that kind of note but does not pass the flag that would let it. That is a change to the
+shared toast component, not to a timer, so it is another lane's call.
+
+## How this lane's numbers land in the ledger (2026-12-20)
+
+`rounds/NUMBERS.md` is not one counter. Each lane owns a block - this one is 107xx, while 128xx belongs to w14 and the
+other lanes working tonight - and the table appends in landing order rather than in numeric order. So a 107xx row lands
+below the 128xx rows that landed before it, and 10766 sits at the bottom of the file after 12870. It reads like a number
+out of sequence in an audit and it is not one: the row is unique, it is this lane's next free number, and its position is
+the time it landed.

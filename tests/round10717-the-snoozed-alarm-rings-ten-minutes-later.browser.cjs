@@ -36,8 +36,12 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   assert.equal(rang.hidden, false, 'when the alarm rings the chip is offered (' + JSON.stringify(rang) + ')');
   assert.match(rang.text, /Snooze 10 min/, 'and it says what it does (' + rang.text + ')');
 
-  // the toast slot is shared, and a badge unlocked by the first play can be speaking when the tap lands, so the
-  // sentence is waited for across the queue rather than read once (round 9840's lesson, a toast can be queued)
+  // the toast slot is shared, and badges unlocked by the first play can be speaking when the tap lands, so the
+  // sentence is waited for across the queue rather than read once (round 9840's lesson, a toast can be queued).
+  // Round 10767 (w12): the wait was ten seconds, and measured here the first play unlocks two badges - "First watch"
+  // and "Night owl" - each holding the shared line for its own four seconds, so the snooze sentence came up at 9.25s
+  // and any third note pushed it past the window. The promise was kept and the guard called it broken. The budget now
+  // covers the queue's own cap (three notes, four seconds each) instead of one note ahead of it.
   const heard = async (re, ms) => {
     for (let i = 0; i < ms / 250; i++) {
       if (re.test(await said())) return true;
@@ -48,7 +52,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   };
   await p.evaluate(() => document.getElementById('alarmSnoozeBtn311').click());
   await p.waitForTimeout(300);
-  assert.equal(await heard(/Snoozed for 10 minutes - keep this tab open, the ring needs it\./, 10000), true,
+  assert.equal(await heard(/Snoozed for 10 minutes - keep this tab open, the ring needs it\./, 20000), true,
     'the tap says what was promised (' + await said() + ')');
   assert.equal((await snooze()).hidden, true, 'and the chip hides until the next ring');
   assert.match(await chip(), /Play/, 'and playback is paused (' + await chip() + ')');

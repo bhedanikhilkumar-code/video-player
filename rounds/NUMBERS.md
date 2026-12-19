@@ -1299,3 +1299,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12885 | w2 | 2026-12-20 | Round 12885: the alert chip says whether the browser will deliver the alert |
 | 12886 | w13 | 2026-12-20 | Round 12886 (w13): the rush speed reaches every sentence |
 | 12887 | w4 | 2026-12-20 | Round 12887 (w4): the claim release reads one ref, and a rate limit is a number rather than a sleep |
+| 10767 | w12 | 2026-12-20 | Round 10767 (w12): the snooze sentence waits out two badges |
