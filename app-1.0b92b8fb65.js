@@ -3770,6 +3770,12 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
       { label: T("Import playlist"), fn: function () { var pb = $("plImportBtn"); if (pb) pb.click(); } }
     ]);
     if (typeof updateQueueTime === "function") updateQueueTime();
+    // Round 12710 (queue lane): this painter is the whole of a queue edit since round 12471, and the reorder controls
+    // are added by decorateQueue, which used to run only on the library repaint. Removing a row therefore painted the
+    // rows that were left with no drag grip and no up/down chips, and the undo put the row back without them: the queue
+    // could not be reordered at all until something else repainted the library. Measured on the tip, a queue of four:
+    // 4 grips and 8 move chips, then 0 and 0 after one Remove, still 0 and 0 after its Undo.
+    if (typeof decorateQueue === "function") decorateQueue();
   }
   function fillList(ul, items, emptyText, actionLabel, onAction, onOpen, extraAction, emptyIcon, emptyActions, showAge) {
     ul.textContent = "";
@@ -14888,6 +14894,10 @@ var repl124144 = vpAddedSincePEND(snap415);
   function decorateQueue() {
     Array.prototype.forEach.call(queueList.children, function (li, idx) {
       if (!li.querySelector || !li.querySelector(".lib-open")) return;
+      // Round 12710 (queue lane): the queue-only painter decorates the rows it paints, and the library repaint that
+      // called it decorates again a few lines later - so a row that already carries its controls is left alone. Without
+      // this, every full repaint added a second grip and a second pair of chips to every row.
+      if (li.querySelector(".q-move")) return;
       li.dataset.qi = idx;
       var grp = document.createElement("span");
       grp.className = "q-move";
