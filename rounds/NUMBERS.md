@@ -1256,3 +1256,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12848 | w3-storage | 2026-12-20 | Round 12848 (w3-storage): the three refusals a bundle landing costs |
 | 12849 | w2 | 2026-12-20 | Round 12849: the subtitle colour a person picks reaches the captions the browser draws |
 | 12850 | w4 | 2026-12-20 | Round 12850 (w4): what a lane needs before its first stack |
+| 12851 | w2 | 2026-12-20 | Round 12851 (pin): the gap sentence holds the position of the piece after the hole |
