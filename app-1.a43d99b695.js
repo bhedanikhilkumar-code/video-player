@@ -4114,8 +4114,14 @@ var repl124141 = vpAddedSincePEND(snapA475);
   }
   // Move a queued video to right after the one playing now (or to the top when nothing is playing).
   function queuePlayNext(item) {
-    var idx = lib.queue.indexOf(item);
+    /* Round 12744 (queue lane): this looked its row up by identity, and the object a row captures is not the one
+       lib.queue holds once the boot's own save and round 7472's cross-tab merge replace it - which is the normal boot
+       path. indexOf answered -1, the function returned without a word, and Play next was inert on every freshly loaded
+       page; pressing Remove first repainted the rows with the live objects, which is why the existing tests passed.
+       The row is found by id now, like every other chip on the row, and the row that is in the queue is the one moved. */
+    var idx = findIn(lib.queue, item && item.id);
     if (idx < 0) return;
+    var row = lib.queue[idx];
     if (idx === qPos) { toast(T("Already playing")); return; }
     // Round 297 fix 5: with the playing video outside the queue (qAfter remembering the
     // row that took its place), Play next inserted the row at the very top instead of the
@@ -4128,18 +4134,18 @@ var repl124141 = vpAddedSincePEND(snapA475);
     if (qPos < 0 && qAfter >= 0) {
       if (idx < qAfter) qAfter--;
       at = Math.min(qAfter, lib.queue.length);
-      lib.queue.splice(at, 0, item);
+      lib.queue.splice(at, 0, row);
       qAfter = at;
     } else {
-      lib.queue.splice(at, 0, item);
+      lib.queue.splice(at, 0, row);
     }
     resetShuffle();
-    queueForceNext465([item.id]);
+    queueForceNext465([row.id]);
     var okLib7432_2 = saveLib(); renderLib();
     // Round 11109 (w16): the note said only "Will play next" - no video named, so a person who moved focus to
     // another row between the press and the note could not tell which video it was about, while the chip that was
     // pressed did name it. The note carries the name now, in the app's own colon shape ("Play next: Video A").
-    if (okLib7432_2 !== false) toast(T("Will play next") + ": " + (customName480(item && item.id) || (item && item.title) || T("video")));
+    if (okLib7432_2 !== false) toast(T("Will play next") + ": " + (customName480(row && row.id) || (row && row.title) || T("video")));
   }
   // Queue total time (round 82): how long the whole queue runs, from the lengths the app
   // has learned for videos you played; unknown lengths are said so honestly.
