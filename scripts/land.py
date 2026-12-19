@@ -4065,6 +4065,7 @@ def main():
     # pin, a docs round or another lane's ledger row can land while a lane preps, and refusing that made every such move
     # cost a re-prep. The order here is the contract: reset to the tip, re-apply the round, RE-RUN its test on the tree
     # that will be committed, and only then carry on. Dropping the re-test would land an untested tree.
+    reapplied_for_gate = False
     _stale = stale_base(root, args.base)
     _ours = list(args.files or []) + list(args.delete or [])
     if _stale and args.prep and not move_touches_ours(root, args.base, _stale[0], _ours):
@@ -4083,31 +4084,48 @@ def main():
                      % (_t, ((_ran.stdout or '') + (_ran.stderr or '')).strip()[-400:] or 'no output'))
             print('land: %s passed again on the tree this landing will commit' % _t)
         args.base = _stale[0]
+        reapplied_for_gate = bool(args.from_gate)
     # Round 8980: a base that was already behind origin/main when the prep ran lands work the repo has moved past.
     stale = stale_base(root, args.base)
     if stale:
         stop(2, stale_base_sentence(args.base, stale[0], stale[1]))
 
     smoke_from_gate = None
+    gate_report_void = False
     if args.from_gate:
         # Round 8994: the second half of a split landing. The hash is recomputed from this tree, never taken from the
         # caller - a caller that passed the hash of a different tree would pass the check the hash exists to make.
         if rep is None:
             stop(2, 'the --from-gate report was not read, so nothing was committed')
-        if rep.get('base') != args.base:
+        if reapplied_for_gate:
+            # Round NUMBER (w4), from main and w5's three dead finish calls: the re-apply block above exists to land a round
+            # whose base moved in files it does not touch. It resets to the new tip, re-applies the round, and re-runs the
+            # round's test on the tree that will be committed - and then this check refused the landing, because the gate
+            # report names the base the gate saw. The tool proved the tree and then threw the proof away, six seconds after
+            # the gate that had already passed. A report for a re-applied tree describes bytes that will not be committed,
+            # so it is void here and the gate runs again below, on the tree that will be committed and against the base it
+            # commits on. A call that did NOT re-apply still has to match its report, which is the next branch: the check is
+            # not removed, it is asked of the tree it is true of.
+            print('land: --from-gate - the report gated a tree against %s, and this call re-applied the round onto %s, so the '
+                  'report describes a tree that will not be committed. The gate runs again on the re-applied tree, against '
+                  'the base it commits on.' % (str(rep.get('base'))[:8], args.base[:8]))
+            gate_report_void = True
+            rep = None
+        elif rep.get('base') != args.base:
             stop(2, 'the gate passed a tree against %s and this call names %s as its base, so the two are not the same '
                     'landing. Nothing was committed.' % (str(rep.get('base'))[:8], args.base[:8]))
-        now = tree_hash(root)
-        if now != rep.get('tree_hash'):
-            stop(2, 'the tree changed since the gate passed: the gate saw %s and this tree is %s, so the bytes the gate '
-                    'approved are not the bytes that would be committed. Nothing was committed. Re-run the gate on this '
-                    'tree.' % (str(rep.get('tree_hash'))[:12], now[:12]))
-        gate = rep.get('gate') or ''
-        if rep.get('smoke_ok'):
-            smoke_from_gate = rep.get('smoke_line') or 'SMOKE-OK (no line in the report)'
-        gate_seconds = 0.0
-        print('land: --from-gate - the gate passed this tree at %s and the hash matches, so the gate is not run again'
-              % str(rep.get('tree_hash'))[:12])
+        if not gate_report_void:
+            now = tree_hash(root)
+            if now != rep.get('tree_hash'):
+                stop(2, 'the tree changed since the gate passed: the gate saw %s and this tree is %s, so the bytes the gate '
+                        'approved are not the bytes that would be committed. Nothing was committed. Re-run the gate on this '
+                        'tree.' % (str(rep.get('tree_hash'))[:12], now[:12]))
+            gate = rep.get('gate') or ''
+            if rep.get('smoke_ok'):
+                smoke_from_gate = rep.get('smoke_line') or 'SMOKE-OK (no line in the report)'
+            gate_seconds = 0.0
+            print('land: --from-gate - the gate passed this tree at %s and the hash matches, so the gate is not run again'
+                  % str(rep.get('tree_hash'))[:12])
 
     # Patch values go onto the gate's command line, so a value that starts with '-' is a flag in disguise. Refuse it
     # here rather than letting a landing smuggle --with-load (or anything else) past the gate's own rules.
@@ -4387,7 +4405,7 @@ def main():
             if not os.path.exists(os.path.join(root, p)):
                 stop(2, 'the patch module %r does not exist after the rounds prepared themselves, so the gate has nothing '
                         'to read for it. A stack round whose prep writes its module has to write it to this path.' % p)
-    if not args.from_gate:
+    if not args.from_gate or gate_report_void:
         gate, gate_seconds = gate_tree(root, args.base, flags, args.patch, env, 'the prepared tree', ref=args.base, timeout=share)
     # Round 8584: the gate has just measured itself, so say what the rest of this round needs while there is still time to act on it.
     need = wall_needed(gate_seconds, bool(held))

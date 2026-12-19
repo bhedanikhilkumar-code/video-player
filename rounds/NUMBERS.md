@@ -1111,3 +1111,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12688 | moments-notes-lyrics | 2026-12-19 | Round 12688: the notes family names the store it clears |
 | 12689 | w15 | 2026-12-19 | Round 12689 (w15): every root variable write goes through one door that skips an unchanged value |
 | 12690 | w4 | 2026-12-19 | Round 12690: the slow guard declares its own budget |
+| 12654 | w4 | 2026-12-19 | Round 12654: a finish call that re-applied onto a moved tip gates the tree it will commit |
