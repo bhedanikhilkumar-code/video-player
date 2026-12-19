@@ -1,0 +1,655 @@
+#!/usr/bin/env python3
+"""Run the node guards and say which of them are red, slow, or fine.
+
+Round 8519 (worker 4). `land.py` has told lanes to run this script since the guard gate landed, and the script was not
+in the tree - the message pointed at a file nobody could run. This is that file.
+
+Why it exists: the gate only runs the guards that NAME a file a landing touches. A guard that rots stays green as far as
+any landing can see, so red guards accumulate on `main` and each one is somebody else's to fix. A sweep names them all at
+once, with the time each one costs, so a lane can go and fix the rot where it belongs instead of discovering it one
+landing at a time.
+
+Two budgets. Five seconds is the default, and a guard that declares `GUARD-BUDGET: <n> s` in its own source gets that
+instead - the same declaration `land.py` reads, so the sweep and the gate never disagree about what is slow.
+
+Browser guards (`tests/*.browser.cjs`) need a browser launch and about twenty seconds each, and there are thousands of them, so
+the sweep runs a deterministic sample instead of all of them (round 8567, from main). Before that they were only counted, and a
+browser guard was therefore enforced on the rounds that happened to name it - the toast pixels, the stall ladder, the keyboard
+reservation and the dock cap all came out of that hole in one night. The sample is ordered by the sha1 of each guard's path, so
+the same tree brings the same guards every night and two nights are comparable; the output prints how many exist, how many ran,
+how the sample was chosen, how many were left and which failed.
+
+usage: python3 scripts/sweep-guards.py [--only SUBSTR] [--budget SECONDS] [--limit N] [--root DIR] [--json] [--quiet]
+exit: 0 every guard that ran passed; 1 one or more are red.
+"""
+import argparse
+import concurrent.futures
+import glob
+import hashlib
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+import time
+
+DEFAULT_BUDGET = 5.0
+# Round 8569: the sample is the newest guards first, so the size is a count of the code still in flux rather than a share of
+# 5,284 files. Measured on this box (2026-12-17): a single browser guard costs 25 s to 69 s, and four of the newest at four at a
+# time did not finish inside 110 s - so forty newest would be ten minutes or more, and twenty is the size that fits a nightly.
+# VP_BROWSER_SAMPLE sets a different size, and the sweep prints what the sample cost so the size can be argued with.
+DEFAULT_BROWSER_SAMPLE = int(os.environ.get('VP_BROWSER_SAMPLE', '20'))
+# Round 8535: the declaration only counts at the start of a line, as a comment of its own. Without the anchor a guard
+# that QUOTES a declaration - round8519's fixture writes one inside a string - was measured against the fixture's
+# 0.1 s and reported as slow, which is the sweep lying about the file it is reading.
+GUARD_BUDGET = re.compile(r'^//\s*GUARD-BUDGET:\s*([0-9]+(?:\.[0-9]+)?)\s*s', re.M)
+
+
+def box_state():
+    """What else the box was doing when a guard's time was measured.
+
+    Round 8538. Twice in one hour my sweep reported timeouts that were the machine rather than the guards: at ten to twenty
+    node processes on a box fifteen other lanes share, a one-second guard took thirty. A timing that does not say what else
+    was running is a measurement of the machine, so every record carries the load average and the number of node processes
+    that were alive when it finished.
+    """
+    try:
+        load = round(os.getloadavg()[0], 2)
+    except OSError:
+        load = None
+    nodes = 0
+    try:
+        for name in os.listdir('/proc'):
+            if not name.isdigit():
+                continue
+            try:
+                with open('/proc/%s/cmdline' % name, 'rb') as fh:
+                    if b'node' in fh.read(200):
+                        nodes += 1
+            except OSError:
+                continue
+    except OSError:
+        nodes = None
+    return {'load': load, 'node_procs': nodes}
+
+
+MAX_JOBS = 6
+
+
+def box_width():
+    """How many jobs this box can run honestly: one per CPU, never more than MAX_JOBS.
+
+    Round 8577, from main. The defaults were a fixed 4, and the nightly call passed 6, on a box with one CPU - where this
+    harness's own header records four browsers at once taking boot from about 2.9 s to 31-32 s. A guard that passes alone in
+    3.4 s then hit a 30 s wall and was recorded as red at 3b44de0f, and lanes spent hours routing around a gate that had not
+    failed. One job per CPU makes the sweep slower and its reds mean something, which is the trade main asked for.
+    """
+    try:
+        cpus = os.cpu_count() or 1
+    except NotImplementedError:
+        cpus = 1
+    return max(1, min(MAX_JOBS, cpus))
+
+
+def live_and_zombie_browsers():
+    """How many chrome processes are alive and how many are dead and uncollected, from one pass over /proc.
+
+    Round 8577, from w14. A killed run leaves its browser behind: measured on this box, 970 chrome processes, every one of them
+    a zombie waiting for a parent that never collected it, 1,457 processes in total on one CPU. A reaper would reap nothing -
+    they are already dead - so what a lane needs is to see the number before it trusts a time it measures.
+    """
+    live = zombie = 0
+    try:
+        for name in os.listdir('/proc'):
+            if not name.isdigit():
+                continue
+            try:
+                with open('/proc/%s/comm' % name, 'rb') as fh:
+                    if b'chrome' not in fh.read(40):
+                        continue
+                with open('/proc/%s/stat' % name, 'rb') as fh:
+                    stat = fh.read(400).decode('ascii', 'replace').rsplit(')', 1)[-1].split()
+                if stat and stat[0] == 'Z':
+                    zombie += 1
+                else:
+                    live += 1
+            except OSError:
+                continue
+    except OSError:
+        return None, None
+    return live, zombie
+
+
+def pressure_state():
+    """What this container is actually starved of, from its own cgroup, not from the host's load average.
+
+    Round 11142, from main, after I blamed the machine for a number I had made myself. os.getloadavg() inside a container is
+    the host's load average: this box reported 3.1 to 6.4 while /proc/loadavg showed 1 runnable process and 0 in
+    uninterruptible wait, and 986 of its 1,061 processes were zombies holding no CPU at all. Every timing line that quoted
+    that number was describing someone else's box, in both directions - it made lanes discount real measurements and trust
+    false ones.
+
+    /sys/fs/cgroup/cpu.pressure is this container's own stall time: the share of the window in which work was runnable and
+    waiting for a CPU. That is the number a lane needs, with the runnable count and the zombie count beside it - the zombies
+    are pid pressure, not load, and nobody had looked at them in a week.
+    """
+    out = {'cpu_pressure_avg10': None, 'cpu_pressure_avg60': None, 'runnable': None, 'zombies': None}
+    try:
+        with open('/sys/fs/cgroup/cpu.pressure', encoding='utf-8') as fh:
+            for token in fh.read().split():
+                if token.startswith('avg10='):
+                    out['cpu_pressure_avg10'] = float(token.split('=', 1)[1])
+                elif token.startswith('avg60='):
+                    out['cpu_pressure_avg60'] = float(token.split('=', 1)[1])
+    except (OSError, ValueError):
+        pass
+    runnable = zombies = 0
+    try:
+        for name in os.listdir('/proc'):
+            if not name.isdigit():
+                continue
+            try:
+                with open('/proc/%s/stat' % name, encoding='utf-8', errors='replace') as fh:
+                    stat = fh.read()
+                state = stat[stat.rfind(')') + 2:][:1]
+            except OSError:
+                continue
+            if state == 'R':
+                runnable += 1
+            elif state == 'Z':
+                zombies += 1
+        out['runnable'] = runnable
+        out['zombies'] = zombies
+    except OSError:
+        pass
+    return out
+
+
+def pressure_line(prefix):
+    """One line naming what this container is short of, for a lane deciding whether to trust a time."""
+    p = pressure_state()
+    if p['cpu_pressure_avg10'] is None:
+        return ('%s cpu pressure unreadable (no /sys/fs/cgroup/cpu.pressure here), %s runnable, %s zombie process(es) - a '
+                'time from this run cannot be read as the guard\'s'
+                % (prefix, p['runnable'] if p['runnable'] is not None else '?',
+                   p['zombies'] if p['zombies'] is not None else '?'))
+    return ('%s cpu pressure some avg10=%.1f%% avg60=%.1f%% (this container\'s own stall time), %s runnable, %s zombie '
+            'process(es) (pid pressure, not load - they hold no CPU). A time from this run is the box, not the guard.'
+            % (prefix, p['cpu_pressure_avg10'], p['cpu_pressure_avg60'] or 0.0,
+               p['runnable'] if p['runnable'] is not None else '?',
+               p['zombies'] if p['zombies'] is not None else '?'))
+
+
+def box_line(jobs):
+    """One line naming the box a run is measuring, so no time from it is read as the guard's."""
+    try:
+        cpus = os.cpu_count() or 1
+    except NotImplementedError:
+        cpus = 1
+    live, zombie = live_and_zombie_browsers()
+    return pressure_line('sweep: box - %d CPU(s), %d job(s) at once; ' % (cpus, jobs)) + \
+        ' (%s live and %s zombie chrome process(es))' % ('?' if live is None else live, '?' if zombie is None else zombie)
+
+
+SWEEP_NODE_PATH = None
+_LANE_BY_ROUND = None
+
+
+def resolve_node_path(root):
+    """The node_modules directory the guards have to run against, resolved the way land.py resolves it.
+
+    Round 11132, from main, through my own full sweep: the sweep ran guards without NODE_PATH and reported three of them
+    red - round10041, round10042 and round11108 - that all pass when run with the directory the landing exports. They need
+    acorn. A sweep that does not run a guard in the environment the landing runs it in sends a false red to a lane that
+    owns nothing, which is the wrong-person hazard in the one tool that is supposed to catch rot. So the search order is
+    land.py's, and the line naming the directory is printed with every run.
+    """
+    want = [os.path.join(root, 'node_modules')]
+    if os.environ.get('VP_NODE_PATH'):
+        want.insert(0, os.environ['VP_NODE_PATH'])
+    for extra in (os.path.expanduser('~/node_modules'), '/tmp/pw/node_modules', '/downloads/pw/node_modules'):
+        want.append(extra)
+    want += sorted(glob.glob('/tmp/*/node_modules'))
+    want += [d for d in os.environ.get('NODE_PATH', '').split(':') if d]
+    found = []
+    for name in ('acorn', 'playwright'):
+        for cand in want:
+            if not os.path.isdir(os.path.join(cand, name)):
+                continue
+            probe = subprocess.run(['node', '-e', "require.resolve('%s')" % name], cwd=root,
+                                   capture_output=True, text=True, env=dict(os.environ, NODE_PATH=cand))
+            if probe.returncode == 0:
+                found.append(cand)
+                break
+    return ':'.join(dict.fromkeys(found)) or None
+
+
+def guard_owner(root, rel):
+    """The lane a guard says owns it, read from the guard's own first lines, or '' when it names none.
+
+    Round 11130, from main: a red on main is nobody's until it is somebody's, and the sweep printed reds to whichever lane
+    happened to run it. Guards here open with a header that names the round and the lane - "Round 8556 (worker 4, from
+    main)" - so the owner is in the file and does not need a second list to keep in step. No owner is a real answer and
+    prints as "unowned" rather than being guessed.
+    """
+    try:
+        with open(os.path.join(root, rel), encoding='utf-8', errors='replace') as fh:
+            head = ''.join(fh.readline() for _ in range(40))
+    except OSError:
+        return ''
+    m = re.search(r'\((?:worker|w)\s*(\d+)\b', head)
+    if m:
+        return 'w%s' % m.group(1)
+    # Round 11132, from main: a guard whose header predates that convention still has its round in its filename, and the
+    # lane notes record which lane took which round - so the fallback is the notes, not a guess. A round the notes do not
+    # name stays unowned, which is an answer a person can act on.
+    r = re.search(r'round(\d+)', os.path.basename(rel), re.I)
+    if not r:
+        return ''
+    return lane_for_round(root, r.group(1))
+
+
+def lane_for_round(root, number):
+    """The lane the notes say took this round number, or '' when no note names it."""
+    global _LANE_BY_ROUND
+    if _LANE_BY_ROUND is None:
+        _LANE_BY_ROUND = {}
+        notes = os.path.join(root, 'docs', 'lane-notes')
+        try:
+            names = sorted(os.listdir(notes))
+        except OSError:
+            names = []
+        for name in names:
+            lane = re.match(r'(w\d+)\.md$', name)
+            if not lane:
+                continue
+            try:
+                with open(os.path.join(notes, name), encoding='utf-8', errors='replace') as fh:
+                    text = fh.read()
+            except OSError:
+                continue
+            for num in re.findall(r'[Rr]ound\s+(\d{3,6})\b', text):
+                _LANE_BY_ROUND.setdefault(num, lane.group(1))
+    return _LANE_BY_ROUND.get(number, '')
+
+
+def by_owner(root, rows):
+    """{lane: [(guard, why)]} for a list of red or timed-out results, in a stable order."""
+    out = {}
+    for r in rows:
+        lane = guard_owner(root, r['guard']) or 'unowned'
+        why = ('timed out at %ss' % r['seconds']) if r.get('timed_out') else 'exit %s: %s' % (r.get('code'), r.get('last_line'))
+        out.setdefault(lane, []).append((r['guard'], why))
+    return {k: sorted(out[k]) for k in sorted(out)}
+
+
+def owner_lines(root, rows, kind='RED'):
+    """The sweep's reds grouped by the lane that owns them, one block per lane (round 11130).
+
+    A lane cannot message another lane, so the grouping is what a lane reports to main, and main hands each red to its
+    owner. A red printed with no owner is a red that stays on main until somebody trips over it, which is the night this
+    line exists for.
+    """
+    grouped = by_owner(root, rows)
+    if not grouped:
+        return []
+    lines = []
+    for lane, items in grouped.items():
+        lines.append('sweep: %s %s - %d guard(s), tell %s: %s'
+                     % (kind, lane, len(items), lane, ', '.join(g for g, _ in items)))
+        for guard, why in items:
+            lines.append('sweep:     %s  %s' % (guard, why))
+    return lines
+
+
+def declared_budget(path):
+    """The budget a guard declares for itself, or the default."""
+    try:
+        with open(path, encoding='utf-8', errors='replace') as fh:
+            head = fh.read(4000)
+    except OSError:
+        return DEFAULT_BUDGET
+    m = GUARD_BUDGET.search(head)
+    return float(m.group(1)) if m else DEFAULT_BUDGET
+
+
+def guards(root, only=None, limit=None, after=0):
+    """Every node guard in the tree, in a stable order, filtered by --only."""
+    tdir = os.path.join(root, 'tests')
+    if not os.path.isdir(tdir):
+        return []
+    names = sorted(n for n in os.listdir(tdir) if n.endswith('.test.cjs'))
+    if only:
+        names = [n for n in names if only in n]
+    if after:
+        names = names[after:]
+    if limit:
+        names = names[:limit]
+    return names
+
+
+def browser_guards(root):
+    """Every browser guard in the tree, in a stable order."""
+    tdir = os.path.join(root, 'tests')
+    if not os.path.isdir(tdir):
+        return []
+    return sorted(n for n in os.listdir(tdir) if n.endswith('.browser.cjs'))
+
+
+def added_times(root):
+    """When each file under tests/ was added, from one pass over the log. Empty when git cannot answer.
+
+    Round 8569, from main. Recency is the point of the selection: a browser guard belongs to a round, and a round's guard covers
+    behaviour that was changing when it was written - the code still in flux. A uniform sample of 5,284 guards runs any one of
+    them about once every two years, which is a smoke test rather than coverage. One `git log` pass costs about eight seconds here
+    and gives the commit that added each guard; a file the log does not know falls back to the hash rotation.
+    """
+    try:
+        r = subprocess.run(['git', 'log', '--diff-filter=A', '--name-only', '--format=@@%ct', '--', 'tests'],
+                           cwd=root, capture_output=True, text=True, timeout=180)
+    except Exception:
+        return {}
+    if r.returncode != 0:
+        return {}
+    ts, seen = None, {}
+    for line in r.stdout.splitlines():
+        if line.startswith('@@'):
+            try:
+                ts = int(line[2:])
+            except ValueError:
+                ts = None
+            continue
+        p = line.strip()
+        if p and ts and p not in seen:
+            seen[p] = ts
+    return seen
+
+
+def sample_browser(root, names, size):
+    """The newest guards first, then the hash rotation for whatever capacity is left.
+
+    Round 8569, from main. The newest guards are the ones attached to code that is still moving, so they run every night; the rest
+    of the capacity goes to the sha1 rotation so an old guard is still looked at eventually, and the same tree always brings the
+    same rotation. Returns (chosen, newest, rotation), and the caller prints the two halves separately.
+    """
+    if size <= 0 or not names:
+        return ([], [], [])
+    times = added_times(root)
+    known = [n for n in names if ('tests/' + n) in times]
+    newest = sorted(known, key=lambda n: (-times['tests/' + n], n))[:size]
+    rest = [n for n in names if n not in set(newest)]
+    left = max(0, size - len(newest))
+    rotation = sorted(sorted(rest, key=lambda n: hashlib.sha1(n.encode()).hexdigest())[:left])
+    return (sorted(newest + rotation), newest, rotation)
+
+
+def run_one(root, name, timeout):
+    """Run one guard and report what it cost and whether it passed."""
+    path = os.path.join(root, 'tests', name)
+    env = dict(os.environ)
+    if SWEEP_NODE_PATH:
+        env['NODE_PATH'] = SWEEP_NODE_PATH
+    started = time.time()
+    before = box_state()          # sampled at launch: after the guard exits there is nothing left to count
+    proc = subprocess.Popen(['node', path], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                            env=env, start_new_session=True)
+    try:
+        stdout, stderr = proc.communicate(timeout=timeout)
+        code, out = proc.returncode, (stdout or '') + (stderr or '')
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            proc.kill()
+        try:
+            proc.communicate(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
+        code, out = 124, 'timed out after %d s' % timeout
+        # Round 8528: a guard still running when the sweep's clock runs out is slow, not red - it never reported a
+        # verdict. Counting it as red puts a guard that needs a browser in the same list as one whose assertion fails.
+    seconds = time.time() - started
+    tail = [l for l in out.strip().splitlines() if l.strip()][-1:] or ['']
+    # Round 8688, from w18's worktree and my own nightly red: the last line of a guard that dies in node's module loader is
+    # "Node.js v22.23.5", which names neither the module nor the path - so a sweep that dies "with no cause" was reporting the wrong
+    # line rather than hiding one. The cause is the most specific error line in the output, kept beside the last line rather than
+    # replacing it, because for an assertion failure the last line is often the useful one.
+    # The most specific line wins, not the last one that matches: node prints "Error: Cannot find module 'x'" and then, further down,
+    # "code: 'MODULE_NOT_FOUND'," - and the second names no module. Priority order, first hit for each pattern.
+    cause = ''
+    for pattern in (r'Cannot find module', r'Cannot find package', r'SyntaxError', r'TypeError:', r'ReferenceError:',
+                    r'Error:', r'MODULE_NOT_FOUND'):
+        hit = next((l.strip() for l in out.strip().splitlines() if re.search(pattern, l)), '')
+        if hit:
+            cause = hit[:200]
+            break
+    record = {'guard': 'tests/' + name, 'ok': code == 0, 'code': code, 'seconds': round(seconds, 2),
+              'timed_out': code == 124, 'killed': code is not None and code < 0, 'budget': declared_budget(path), 'last_line': tail[0][:200],
+              'cause': cause}
+    record.update(before)
+    return record
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description='Run the node guards and name the red, the slow and the fine.')
+    ap.add_argument('--only', help='run only the guards whose filename contains this substring')
+    ap.add_argument('--budget', type=float, default=None,
+                    help='seconds a guard may take before it is called slow (default: the guard\'s own GUARD-BUDGET, '
+                         'else 5)')
+    ap.add_argument('--limit', type=int, help='run at most this many guards')
+    ap.add_argument('--after', type=int, default=0, help='skip the first N guards of the filtered list')
+    ap.add_argument('--jobs', type=int, default=None,
+                    help='run this many guards at once (default: one per CPU, capped at %d - a wider sweep measures the box, '
+                         'not the guards)' % MAX_JOBS)
+    ap.add_argument('--force', action='store_true',
+                    help='run wider than %d at once anyway; the times will measure the box, not the guards' % MAX_JOBS)
+    ap.add_argument('--timeout', type=int, default=180, help='kill a guard after this many seconds (default 180)')
+    ap.add_argument('--root', default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                    help='the tree to sweep (default: the one this script is in)')
+    ap.add_argument('--browser-sample', type=int, default=DEFAULT_BROWSER_SAMPLE,
+                    help='run this many browser guards, newest first and then the sha1 rotation (default %d, or '
+                         'VP_BROWSER_SAMPLE); 0 runs none' % DEFAULT_BROWSER_SAMPLE)
+    ap.add_argument('--browser-jobs', type=int, default=None,
+                    help='run this many browser guards at once (default: one per CPU, capped at %d; a browser launch is '
+                         'heavy, so this is capped)' % MAX_JOBS)
+    ap.add_argument('--browser-timeout', type=int, default=120,
+                    help='kill a browser guard after this many seconds (default 120)')
+    ap.add_argument('--no-browser', action='store_true', help='skip the browser sample entirely')
+    ap.add_argument('--json', action='store_true', help='machine-readable result')
+    ap.add_argument('--quiet', action='store_true', help='only the summary and the red list')
+    ap.add_argument('--log', help='append one JSON line per finished guard to this file as it completes, so a call that '
+                                  'is killed still leaves the guards it did run and the next call resumes with --after N '
+                                  'where N is the number of lines already in the log')
+    ap.add_argument('--resume', metavar='LOG',
+                    help='continue a sweep from the log a killed one left: the same file as --log, with --after taken '
+                         'from the lines already in it (round 11132, from main - most of the suite has never run, and a '
+                         'sweep that completes over a day is worth more than one that stops at 1,339 of 2,006)')
+    args = ap.parse_args(argv)
+
+    # Round 11132: --resume is the same log with the offset read from it, so a lane continuing a killed sweep does not
+    # count lines by hand and cannot get the count wrong.
+    if args.resume:
+        args.log = args.resume
+        try:
+            with open(args.resume, encoding='utf-8', errors='replace') as fh:
+                args.after = sum(1 for line in fh if line.strip())
+        except OSError:
+            args.after = 0
+        print('sweep: resuming from %s at guard %d' % (args.resume, args.after))
+
+    # Round 11132: the same module directory the landing exports, so a red here is a red there. Named out loud, because a
+    # sweep that silently ran without it reported three false reds in one night.
+    global SWEEP_NODE_PATH
+    SWEEP_NODE_PATH = resolve_node_path(args.root)
+    if not args.json:
+        print('sweep: NODE_PATH=%s (the same directory the landing exports; without it a guard that needs acorn reads as '
+              'red)' % (SWEEP_NODE_PATH or 'none found - guards needing acorn will fail here and pass on a landing'))
+
+    # Round 8577, from main: the width is the box's, not a constant. One CPU gets one job, and the run says so before it
+    # starts rather than leaving a lane to infer it from a timeout.
+    jobs = args.jobs if args.jobs is not None else box_width()
+    browser_jobs = args.browser_jobs if args.browser_jobs is not None else box_width()
+    if not args.json:
+        print(box_line(jobs))
+
+    # Round 8538: refuse to run wider than the box can honestly carry. Fifteen lanes share this machine, and at twenty
+    # node processes a one-second guard took thirty - which the sweep then recorded as the guard's cost.
+    if jobs > MAX_JOBS and not args.force:
+        print('sweep: --jobs %d is wider than this box can measure honestly (max %d). At twenty node processes a one '
+              'second guard took thirty, and the sweep reported that as the guard being slow. Use --force if you only '
+              'want to know whether the guards pass, not what they cost.' % (jobs, MAX_JOBS))
+        return 2
+    names = guards(args.root, args.only, args.limit, args.after)
+    tdir = os.path.join(args.root, 'tests')
+    browser = len([n for n in os.listdir(tdir) if n.endswith('.browser.cjs')]) if os.path.isdir(tdir) else 0
+    if not names:
+        print('sweep: no guard matches %r under %s' % (args.only or 'every guard', args.root))
+        return 0
+
+    results = []
+    done = 0
+    log = open(args.log, 'a', encoding='utf8') if args.log else None
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        futures = [pool.submit(run_one, args.root, name, args.timeout) for name in names]
+        for name, fut in zip(names, futures):
+            r = fut.result()
+            done += 1
+            if args.budget is not None:
+                r['budget'] = args.budget
+            results.append(r)
+            if log is not None:
+                log.write(json.dumps(r) + '\n')
+                log.flush()
+            if not args.quiet:
+            # Round 8519: --json promises one JSON document on stdout, so the progress lines go to stderr when it is
+            # set. A caller piping the result into a parser was getting "sweep: [1/1] ok ..." where the JSON should be.
+                # Round 8577, from main: a guard killed at the wall printed RED here, and a lane reading the progress line
+                # could not tell it from an assertion failure. It never reported a verdict, so it says TIME.
+                print('sweep: [%d/%d] %s %s %.2fs' % (done, len(names),
+                                                     'ok  ' if r['ok'] else ('TIME' if r.get('timed_out') else 'RED '),
+                                                     r['guard'], r['seconds']),
+                      file=sys.stderr if args.json else sys.stdout)
+
+    # Round 8567: the browser sample runs after the node sweep, on its own small pool, because a browser launch is heavy and
+    # twenty of them at once would measure the box rather than the guards.
+    all_browser = browser_guards(args.root)
+    bsample, bnewest, brotation = ([], [], []) if args.no_browser else sample_browser(args.root, all_browser,
+                                                                                       args.browser_sample)
+    browser_results = []
+    if bsample:
+        if not args.quiet:
+            print('sweep: running %d of %d browser guard(s) - %d newest by the commit that added each one, %d from the '
+                  'sha1 rotation' % (len(bsample), len(all_browser), len(bnewest), len(brotation)),
+                  file=sys.stderr if args.json else sys.stdout)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, browser_jobs)) as pool:
+            bfutures = [pool.submit(run_one, args.root, name, args.browser_timeout) for name in bsample]
+            for name, fut in zip(bsample, bfutures):
+                r = fut.result()
+                browser_results.append(r)
+                if not args.quiet:
+                    print('sweep: browser %s %s %.1fs' % ('ok  ' if r['ok'] else 'RED ', r['guard'], r['seconds']),
+                          file=sys.stderr if args.json else sys.stdout)
+    b_red = [r for r in browser_results if not r['ok'] and not r.get('timed_out')]
+    b_timeout = [r for r in browser_results if r.get('timed_out')]
+    browser_numbers = {'browser_exist': len(all_browser), 'browser_ran': len(browser_results),
+                       'browser_newest': bnewest, 'browser_rotation': brotation,
+                       'browser_sample_rule': '%d newest by the commit that added each guard, then the sha1 rotation for the '
+                                              'rest, so the code still in flux is looked at every night and an old guard still '
+                                              'comes round' % len(bnewest),
+                       'browser_left': max(0, len(all_browser) - len(browser_results)),
+                       'browser_red': b_red, 'browser_timed_out': b_timeout}
+
+    timed_out = [r for r in results if r.get('timed_out')]
+    # Round 11134, from main, through the first long resume run: three guards came back code -9 with no output and were
+    # reported RED - round647, round648, round656 - and all three pass when run alone. A negative exit code is a signal,
+    # not a verdict: the kernel or the group kill took the process, so the guard never said anything. Counting that as a
+    # red sends a lane to fix a guard that is fine, which is the same fault as the missing NODE_PATH one round earlier.
+    killed = [r for r in results if r.get('killed')]
+    red = [r for r in results if not r['ok'] and not r.get('timed_out') and not r.get('killed')]
+    slow = [r for r in results if r['ok'] and r['seconds'] > r['budget']]
+    ok = [r for r in results if r['ok'] and r['seconds'] <= r['budget']]
+
+    if args.json:
+        payload = {'ran': len(results), 'ok': len(ok), 'red': red, 'slow': slow, 'timed_out': timed_out,
+                   'box': {'cpus': os.cpu_count() or 1, 'jobs': jobs, 'browser_jobs': browser_jobs},
+                   'browser_guards_not_run': browser}
+        # Round 8686, from main: the JSON carried the names of the reds, the slow and the timed-out, and no times at all - so a lane
+        # reading a sweep could see that nothing was red and still not know which guard is the reason its gate does not fit inside the
+        # wall. A slow guard is exactly what makes a gate too big, and the sweep is the only place that sees every guard, so every
+        # guard's seconds travel with its name now. The red/slow/timed-out lists stay as they were for anything already reading them.
+        payload['guards'] = [{'guard': r['guard'], 'ok': r['ok'], 'seconds': r['seconds'], 'budget': r['budget'],
+                              'timed_out': bool(r.get('timed_out'))} for r in results]
+        # Round 11130, from main: a red is nobody's until it is somebody's, so every red and every guard that did not
+        # finish carries the lane its own header names, and the grouped form travels with it - the lane running the
+        # sweep reports this to main, who hands each red to its owner.
+        for r in red + timed_out:
+            r['owner'] = guard_owner(args.root, r['guard']) or 'unowned'
+        payload['by_owner'] = by_owner(args.root, red + timed_out)
+        payload['browser'] = [{'guard': r['guard'], 'ok': r['ok'], 'seconds': r['seconds'],
+                               'timed_out': bool(r.get('timed_out'))} for r in browser_results]
+        payload.update(browser_numbers)
+        print(json.dumps(payload, indent=2))
+        return 1 if (red or b_red) else 0
+
+    loads = [r['load'] for r in results if r.get('load') is not None]
+    nodes = [r['node_procs'] for r in results if r.get('node_procs') is not None]
+    # Round 8577, from main: the count line has to separate a guard that failed from one that never finished, because a
+    # lane that reads "already-red" for something that never ran will route around a guard that may be fine.
+    print('sweep: %d guard(s) ran - %d fine, %d over budget, %d RED, %d did not finish in %ds, %d killed by a signal'
+          % (len(results), len(ok), len(slow), len(red), len(timed_out), args.timeout, len(killed)))
+    if loads:
+        print('sweep: provenance - jobs %d, %s to %s node processes alive. A time measured while this container is '
+              'stalled is the machine, not the guard.' % (jobs, min(nodes) if nodes else '?', max(nodes) if nodes else '?'))
+        print(pressure_line('sweep: provenance -'))
+    # Round 8567: the five numbers main asked for, so a browser guard that rots is visible on a night nobody named it.
+    print('sweep: browser guards - %d exist, %d ran (%d newest by add commit, %d by sha1 rotation), %d left to the next '
+          'sweep, %d RED' % (len(all_browser), len(browser_results), len(bnewest), len(brotation),
+                             browser_numbers['browser_left'], len(b_red)))
+    for r in slow:
+        print('sweep: slow  %s %.2fs over a %.1fs budget' % (r['guard'], r['seconds'], r['budget']))
+    for r in timed_out:
+        print('sweep: TIMEOUT %s was still running at %.0fs against the %ds wall, with %d job(s) on %d CPU(s) - it did not '
+              'finish, so it is not red and it is not passing. Re-run it alone before believing anything about it.'
+              % (r['guard'], r['seconds'], args.timeout, jobs, os.cpu_count() or 1))
+    for r in red:
+        print('sweep: RED   %s exit %d: %s' % (r['guard'], r['code'], r['last_line']))
+    for r in killed:
+        print('sweep: KILLED %s after %.1fs with signal %d and no verdict - a signal is not a red, so re-run it alone '
+              'before believing anything about it' % (r['guard'], r['seconds'], -r['code']))
+    for r in b_red:
+        print('sweep: BROWSER RED %s exit %d: %s' % (r['guard'], r['code'], r['last_line']))
+    for r in b_timeout:
+        print('sweep: BROWSER TIMEOUT %s was still running at %.0fs against the %ds wall, with %d job(s) on %d CPU(s) - it '
+              'did not finish, so it is not red and it is not passing. Re-run it alone before believing anything about it.'
+              % (r['guard'], r['seconds'], args.browser_timeout, browser_jobs, os.cpu_count() or 1))
+    if red:
+        print('sweep: fix a red guard where it belongs - it is rot on main, not a landing\'s to route around')
+    # Round 11130, from main: the grouping is the part that gets acted on. A red that is named but unowned is the shape
+    # that kept five guards red on main for a day, so the block is printed whenever anything is red or unfinished, and
+    # the reach line says why a sweep is the only place most of these ever run.
+    for line in owner_lines(args.root, red + timed_out):
+        print(line)
+    if red or b_red or timed_out or b_timeout:
+        print('sweep: reach - %d node guard(s) and %d browser guard(s) exist, and a landing runs only the guards whose own '
+              'name mentions a file it touches plus a fixed sample, so the rest are run here and nowhere else'
+              % (len(results), len(all_browser)))
+    # Round 11132, from main: most of the suite has never run, and a number that climbs is the only way to see a sweep
+    # finishing over a day instead of stopping at 1,339 of 2,006. This says what this run covered and what the log holds.
+    done_before = 0
+    if args.log:
+        try:
+            with open(args.log, encoding='utf-8', errors='replace') as fh:
+                done_before = sum(1 for line in fh if line.strip())
+        except OSError:
+            done_before = 0
+    covered = done_before if args.log else len(results)
+    print('sweep: coverage - this run covered %d guard(s) of %d; the log at %s holds %d, so %d node guard(s) and %d of '
+          'the %d browser guards are still to run'
+          % (len(results), len(names), args.log or '(none)', covered, max(0, len(names) - covered),
+             browser_numbers['browser_left'], len(all_browser)))
+    return 1 if (red or b_red) else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
