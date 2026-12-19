@@ -74,6 +74,35 @@ cat /tmp/setsid-probe.txt
 A refused gate costs nothing: the number is released, nothing was committed, and the fix is a prep change and another
 gate in the next window.
 
+## Do not pipe a landing through tail
+
+`python3 scripts/land.py ... | tail -40` deletes the evidence it was used to find: the phase lines go to stdout, and `tail`
+keeps only the last lines, so the phases a lane needs to see where a cut landed are the first thing to go. One lane lost
+every phase line of every landing this way and could not say where its wall was.
+
+Redirect the whole run to a file and read the file:
+
+```sh
+... python3 scripts/land.py ... > /tmp/land-$N.log 2>&1 &
+grep 'land: phase' /tmp/land-$N.log
+```
+
+The file keeps every line, and the line a cut landed on is still there when the call is gone.
+
+## A lock your own round left behind
+
+A finish cut at the wall can leave `refs/locks/land` held by the round that was cut. The holder's name is the evidence, so
+read it before touching anything:
+
+1. Read the lock ref and its holder. If the holder names your own round - `w13-12868-faqwake` was w13's 12868 - it is a
+   corpse, not another lane's lock.
+2. Delete the ref through the API, not with git push.
+3. Read the refs back and confirm there are none. A delete call that returned is not a ref that is gone.
+4. Delete the branch the cut left behind, the same way, and read that back too.
+
+Do not delete a lock whose holder you cannot read, and do not assume a cut leaves no lock: one did at 02:38, held by its own
+round's name, after a finish that was killed a second after its merge.
+
 ## What proves the merge
 
 From a full clone of the repository, after fetching:
