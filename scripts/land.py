@@ -1449,7 +1449,11 @@ def corpse_reclaimable(holder, lane, age):
     no name match makes it a corpse. Only a quiet lock under this lane's own name is reclaimed without waiting for the stale
     threshold.
     """
-    return own_corpse(holder, lane) and age >= LOCK_DEAD_AFTER and bool(re.search(r'round-?\d+', holder))
+    # Round 12763 (w16): the round-marker test on the holder went, and it never said why it was there. A lock that has
+    # stopped beating under this lane's own name is this lane's dead hold whatever the holder is called; the shape of the
+    # name is not evidence about whether the work is alive, and requiring a round number in it left a corpse under a plain
+    # lane name unreclaimable for the full stale threshold.
+    return own_corpse(holder, lane) and age >= LOCK_DEAD_AFTER
 
 
 def lock_is_held(tok):
@@ -1677,7 +1681,11 @@ def lock_abandoned(age, holder, holder_branch_present, beat=LOCK_BEAT, round_mer
     # Round 12606 (worker 4), from main: the beat answers "is something running", not "is this round still in flight".
     # A zombie from hours ago kept re-beating a lock for a round already on main, so the age threshold could never fire
     # on it and lanes waited behind a lock nobody held. A merged round whose claim is gone is dead whatever the beat says.
-    return bool(holder) and (age >= LOCK_DEAD_AFTER or round_merged)
+    # Round 12763 (w16): this docstring has promised one rule since 12467 and the body has implemented another. The branch
+    # argument was accepted and never read, so the case the break-from-the-wait path exists for - a holder that stopped
+    # beating and whose branch is gone - waited the whole stale threshold instead of one beat. The name of the holder is
+    # not evidence about whether its work is alive, so nothing here reads it.
+    return bool(holder) and (round_merged or (age >= beat and not holder_branch_present) or age >= LOCK_DEAD_AFTER)
 
 
 def break_if_abandoned(root, tok):

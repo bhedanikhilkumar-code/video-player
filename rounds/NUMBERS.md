@@ -1165,3 +1165,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12754 | w3-storage | 2026-12-19 | Round 12754 (w3-storage): the two stores the break reminder keeps are named on the storage card |
 | 12760 | w8-12760-clock-lesson | 2026-12-19 | a guard that depends on the wall clock measures the hour it was run in |
 | 12762 | queue | 2026-12-19 | Round 12762 (queue): the up-next strip wraps when Repeat queue is on |
+| 12763 | w16 | 2026-12-19 | Round 12763 (w16): the lock rule the code documents, at both call sites |
