@@ -22,6 +22,12 @@ SOURCE_TIME=$(git show -s --format=%ct HEAD)
 find dist/video-player -exec touch -h -d "@$SOURCE_TIME" {} +
 (cd dist && find video-player -type f -print | LC_ALL=C sort | zip -X -q "video-player-$VERSION.zip" -@)
 npm pack ./dist/video-player --pack-destination dist
+# Round 12669 (lane 13): the parity check below used to run only after the publish, against a fresh registry download - and a
+# published version is immutable, so a tarball that lost a file could be caught but never replaced. The same comparison
+# runs on the tarball npm just packed, before anything is published. The registry comparison stays where it is: that one
+# proves the registry holds what was published, which is a different fact from what was packed.
+packed_tgz=$(ls -t dist/*.tgz | head -1)
+sh scripts/check-packed-parity.sh dist/video-player "$packed_tgz"
 (cd dist && sha256sum ./*.zip ./*.tgz > SHA256SUMS.txt)
 cat > dist/release-notes.md <<'NOTES'
 Static browser app distribution. The ZIP and npm tarball contain the same allowlisted app files. See the bundled README for static hosting, BUILD-INFO.json for the exact source commit, and SHA256SUMS.txt for archive checksums.
