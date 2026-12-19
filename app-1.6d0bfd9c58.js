@@ -48345,6 +48345,25 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       }
       if (Math.abs(prefs.speed - lastSet) > 0.001) { mem[curId] = prefs.speed; touch(curId); persist(); lastSet = prefs.speed; }
     }, 1000);
+    // Round N (core): the Remembered videos card is the one place that answers "what does the app remember, and where
+    // do I clean it up?", and it could neither show nor forget this memory: the chip's store was in neither its list nor
+    // its clear, so a video remembered only for its speed opened at that speed for ever, under a card that said nothing
+    // was remembered. These hooks are the shape the lyric times already use - the card forgets through the module that
+    // owns the memory, so the running page forgets with the store, and an Undo puts it back into the page, not only into
+    // the store.
+    window.__vpSpeedMemForget278 = function (id) {
+      if (!Object.prototype.hasOwnProperty.call(mem, id)) return { had: false, kept: false, val: undefined };
+      var valN = mem[id];
+      delete mem[id];
+      order = order.filter(function (x) { return x !== id; });
+      var keptN = persist() === false;
+      paint();
+      return { had: true, kept: keptN, val: valN };
+    };
+    window.__vpSpeedMemRestore278 = function (id, val) {
+      if (typeof val !== "number") return;
+      mem[id] = val; touch(id); persist(); paint();
+    };
     Object.assign(TR_MSG, {
       "Remember this speed": ["यह गति याद रखें", "આ ગતિ યાદ રાખો"],
       "This memory is for YouTube videos, not local files.": ["यह याद YouTube वीडियो के लिए है, लोकल फ़ाइलों के लिए नहीं.", "આ યાદ YouTube વિડિયો માટે છે, લોકલ ફાઇલો માટે નહીં."],
@@ -48696,7 +48715,11 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     // (round 357, vp-zoommem.v1 and its order key) is a per-video memory like the four above, and it was in neither list:
     // a video remembered only for its zoom never appeared here, and "Forget everything" left it behind - the one control a
     // person reaches for when they want the app to stop remembering. It is listed and forgotten with the rest now.
-    var KEYS = ["vp-vmem.v1", "vp-abmem.v1", "vp-rotmem.v1", "vp-picmem.v1", "vp-zoommem.v1"];
+    // Round N (core): the "Remember this speed" chip keeps a per-video store of its own (vp-speedmem.v1, round 278).
+    // The card above it lists every video the app remembers something for, "its speed" among them, and this store was in
+    // neither the list nor the clear - so the card said nothing was remembered while a video still opened at its saved
+    // speed, and "Forget everything" left that memory behind. It is listed, forgotten and undone with the rest now.
+    var KEYS = ["vp-vmem.v1", "vp-abmem.v1", "vp-rotmem.v1", "vp-picmem.v1", "vp-zoommem.v1", "vp-speedmem.v1"];
     function read(k) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return (v && typeof v === "object" && !Array.isArray(v)) ? v : {}; } catch (e) { return {}; } }
     function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
     Object.assign(TR_MSG, {
@@ -48734,6 +48757,9 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       if (read("vp-rotmem.v1")[id] != null) bits.push(T("rotation"));
       if (read("vp-picmem.v1")[id]) bits.push(T("picture look"));
       if (read("vp-zoommem.v1")[id] != null) bits.push(T("Zoom memory"));
+      // Round N (core): the chip's store is a speed memory too, and the word is said once even when both stores hold one.
+      var spdMemN = read("vp-speedmem.v1")[id];
+      if (typeof spdMemN === "number" && !(vm && typeof vm.speed === "number")) bits.push(T("speed"));
       // Round 12506 (w11): the tap-to-sync lyric times are a per-video memory like the rest, and they were in neither the list
       // nor the clear. They are listed here and cleared through the lyrics module's own forget path, which reads the
       // store's answer back and keeps the times in memory when the write is refused - so the card never claims a deletion
@@ -48797,12 +48823,15 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
           // Round 8241: say Forgotten. only when it was; a refused write leaves the memory in place and the one
           // storage warning speaks for it instead.
           var lyrTook12506 = (window.__vpLyrSyncForget && window.__vpLyrSyncForget(id)) || null;
+          var spdTookN = (window.__vpSpeedMemForget278 && window.__vpSpeedMemForget278(id)) || null;
           var forgotOk8241 = forget(id); paint();
+          if (spdTookN && spdTookN.kept) forgotOk8241 = false;
           if (lyrTook12506 && lyrTook12506.kept) forgotOk8241 = false;
           if (forgotOk8241 !== true) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (eW8241) {} return; }
           toastUndo(T("Forgotten."), function () {
             Object.keys(snap).forEach(function (k) { try { if (snap[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, snap[k]); } catch (e) {} });
             if (lyrTook12506 && lyrTook12506.had && window.__vpLyrSyncRestore) window.__vpLyrSyncRestore(id, lyrTook12506.res);
+            if (spdTookN && spdTookN.had && window.__vpSpeedMemRestore278) window.__vpSpeedMemRestore278(id, spdTookN.val);
             paint();
           });
         });
@@ -48817,16 +48846,21 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       // reports each one. One refusal withholds the count and the one storage warning speaks instead.
       var okClear8243 = true;
       var lyrTookAll12506 = [];
+      var spdTookAllN = [];
       ids.forEach(function (vid) {
         var took12506 = (window.__vpLyrSyncForget && window.__vpLyrSyncForget(vid)) || null;
         if (took12506 && took12506.had) lyrTookAll12506.push({ id: vid, res: took12506.res });
         if (took12506 && took12506.kept) okClear8243 = false;
+        var spdTookN = (window.__vpSpeedMemForget278 && window.__vpSpeedMemForget278(vid)) || null;
+        if (spdTookN && spdTookN.had) spdTookAllN.push({ id: vid, val: spdTookN.val });
+        if (spdTookN && spdTookN.kept) okClear8243 = false;
         if (forget(vid) !== true) okClear8243 = false;
       }); paint();
       if (!okClear8243) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (eW8243) {} return; }
       toastUndo(T(ids.length === 1 ? "Forgot 1 video." : "Forgot {n} videos.").replace("{n}", ids.length), function () {
         Object.keys(snap).forEach(function (k) { try { if (snap[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, snap[k]); } catch (e) {} });
         if (window.__vpLyrSyncRestore) lyrTookAll12506.forEach(function (t) { window.__vpLyrSyncRestore(t.id, t.res); });
+        if (window.__vpSpeedMemRestore278) spdTookAllN.forEach(function (t) { window.__vpSpeedMemRestore278(t.id, t.val); });
         paint();
       });
     });
