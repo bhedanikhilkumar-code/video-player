@@ -13376,5 +13376,16 @@ html.pad-live #playerDock { visibility: hidden !important; pointer-events: none 
    only; the row keeps its height because the seek bar beside it is taller, and a mouse keeps the compact 25. */
 @media (hover:none) and (pointer:coarse){#timeLabel[role="button"]{min-height:44px}}
 </style>
+
+<style id="control-max-width">
+/* Round 12840 (worker 5, large text): a control stays inside its container whatever the text size. Measured with the browser's
+   default font size at 32px - the real mechanism, since this app's own large-text rules are em inside media queries and those
+   resolve against the browser default, not against the root element's computed size - four controls grew past the right edge
+   of a 390px screen and were cut off with no sideways scroll to reach them: #alarmSrcSel292 by 34px, #tnoteFindIn383 and
+   #findAllIn388 by 88px, #xkAct280 by 48px (and by 81, 151 and 95 on a 320px screen). The gesture pad is not in this rule:
+   its own 19em query already wraps its labels under that same mechanism, and it measures inside the viewport at both widths.
+   box-sizing keeps the width the container's width, not the content's; a control that already fits is unchanged. */
+button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
+</style>
 </body>
           </html>
