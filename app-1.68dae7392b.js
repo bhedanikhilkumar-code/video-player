@@ -44924,6 +44924,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     "Rushing at {n}x - let go to return": ["{n}x \u0930\u092B\u093C\u094D\u0924\u093E\u0930 - \u091B\u094B\u0921\u093C\u0947\u0902 \u0924\u094B \u0935\u093E\u092A\u0938", "{n}x \u0A9D\u0AA1\u0AAA - \u0A9B\u0ACB\u0AA1\u0ACB \u0A8F\u0A9F\u0AB2\u0AC7 \u0AAA\u0ABE\u0A9B\u0AC0"],
     "Hold to rush at {n}x": ["{n}x \u0930\u092B\u093C\u094D\u0924\u093E\u0930 \u0915\u0947 \u0932\u093F\u090F \u0926\u092C\u093E\u0915\u0930 \u0930\u0916\u0947\u0902", "{n}x \u0A9D\u0AA1\u0AAA \u0AAE\u0ABE\u0A9F\u0AC7 \u0AA6\u0AAC\u0ABE\u0AB5\u0AC0 \u0AB0\u0ABE\u0A96\u0ACB"],
     "Press and hold to rush at {n}x - let go and your speed comes back.": ["\u0926\u092C\u093E\u0915\u0930 \u0930\u0916\u0947\u0902 \u0924\u094B \u0935\u0940\u0921\u093F\u092F\u094B {n}x \u0930\u092B\u093C\u094D\u0924\u093E\u0930 \u0938\u0947 \u091A\u0932\u0947\u0917\u093E - \u091B\u094B\u0921\u093C\u0924\u0947 \u0939\u0940 \u0906\u092A\u0915\u0940 \u0930\u092B\u093C\u094D\u0924\u093E\u0930 \u0935\u093E\u092A\u0938.", "\u0AA6\u0AAC\u0ABE\u0AB5\u0AC0 \u0AB0\u0ABE\u0A96\u0ACB \u0A8F\u0A9F\u0AB2\u0AC7 \u0AB5\u0AC0\u0AA1\u0ABF\u0AAF\u0ACB {n}x \u0A9D\u0AA1\u0AAA\u0AC7 \u0A9A\u0ABE\u0AB2\u0AB6\u0AC7 - \u0A9B\u0ACB\u0AA1\u0AA4\u0ABE\u0A82 \u0A9C \u0AA4\u0AAE\u0ABE\u0AB0\u0AC0 \u0A9D\u0AA1\u0AAA \u0AAA\u0ABE\u0A9B\u0AC0."],
+    "Press and hold the pad for {n}x speed; let go to get your speed back.": ["{n}x स्पीड के लिए पैड दबाए रखें; छोड़ते ही अपनी स्पीड वापस.", "{n}x સ્પીડ માટે પેડ દબાવી રાખો; છોડતા જ તમારી સ્પીડ પાછળ."],
     "{n}x speed while held.": ["\u0926\u092C\u093E\u090F \u0930\u0916\u0928\u0947 \u092A\u0930 {n}x \u0938\u094D\u092A\u0940\u0921.", "\u0AA6\u0AAC\u0ABE\u0AB5\u0AC0 \u0AB0\u0ABE\u0A96\u0AA4\u0ABE\u0A82 {n}x \u0AB8\u0ACD\u0AAA\u0AC0\u0AA1."],
     "Rush speed": ["\u0930\u0936 \u0938\u094D\u092A\u0940\u0921", "\u0AB0\u0AB6 \u0AB8\u0ACD\u0AAA\u0AC0\u0AA1"],
     "Rush speed: how fast Hold to rush plays.": ["\u0930\u0936 \u0938\u094D\u092A\u0940\u0921: \u0926\u092C\u093E\u0915\u0930 \u0930\u0916\u0928\u0947 \u092A\u0930 \u0935\u0940\u0921\u093F\u092F\u094B \u0915\u093F\u0924\u0928\u0940 \u0924\u0947\u091C\u093C \u091A\u0932\u0947.", "\u0AB0\u0AB6 \u0AB8\u0ACD\u0AAA\u0AC0\u0AA1: \u0AA6\u0AAC\u0ABE\u0AB5\u0AC0 \u0AB0\u0ABE\u0A96\u0AA4\u0ABE\u0A82 \u0AB5\u0AC0\u0AA1\u0ABF\u0AAF\u0ACB \u0A95\u0AC7\u0A9F\u0AB2\u0AC0 \u0AA4\u0AC7\u0A9C \u0A9A\u0ABE\u0AB2\u0AC7."],
@@ -44956,7 +44957,16 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       lab.textContent = T("Rush speed");
       hint2.textContent = T("Rush speed: how fast Hold to rush plays.");
       Array.prototype.forEach.call(chips.children, function (c) { var on = Number(c.dataset.value) === rushRate(); c.classList.toggle("active", on); c.setAttribute("aria-pressed", on ? "true" : "false"); c.disabled = prefs.speedCap294 > 0 && Number(c.dataset.value) > prefs.speedCap294; });
-      var hb = $("hold2xBtn"); if (hb) hb.textContent = "\u25B8\u25B8 " + T("Hold") + ": " + rushRate() + "x";
+      var rr = rushRate();
+      var hb = $("hold2xBtn"); if (hb) { hb.textContent = "\u25B8\u25B8 " + T("Hold") + ": " + rr + "x"; hb.setAttribute("aria-label", T("Hold to rush at {n}x").replace("{n}", rr)); }
+      var h2 = $("hold2xHint"); if (h2) h2.textContent = T("Press and hold to rush at {n}x - let go and your speed comes back.").replace("{n}", rr);
+      var gh = $("gpHoldHint"); if (gh) gh.textContent = T("Press and hold the pad for {n}x speed; let go to get your speed back.").replace("{n}", rr);
+      var pd = $("gesturePad");
+      if (pd) {
+        var plabel = pd.getAttribute("aria-label") || "", pnow = T("Press and hold for {n}x speed.").replace("{n}", rr);
+        [1.5, 2, 3].forEach(function (v) { var pold = T("Press and hold for {n}x speed.").replace("{n}", v); if (pold !== pnow && plabel.indexOf(pold) >= 0) plabel = plabel.split(pold).join(pnow); });
+        pd.setAttribute("aria-label", plabel);
+      }
     }
     (window.__relang = window.__relang || []).push(paintRush);
     paintRush();

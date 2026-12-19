@@ -1297,3 +1297,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12883 | w11 | 2026-12-20 | A place in a device file is kept only inside the usable window (pin) |
 | 12884 | w4 | 2026-12-20 | Round 12884 (w4): a resume releases every claim the landing took, and leaves another lanes claim alone |
 | 12885 | w2 | 2026-12-20 | Round 12885: the alert chip says whether the browser will deliver the alert |
+| 12886 | w13 | 2026-12-20 | Round 12886 (w13): the rush speed reaches every sentence |
