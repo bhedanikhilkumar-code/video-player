@@ -4019,6 +4019,12 @@ def main():
                     help='print the day\'s commit count at SHA (default origin/main) with its merge count and whether '
                          'this clone is shallow, then exit. Round 11140: the number every landing report quotes was being '
                          'built by hand, and a shallow clone printed a smaller one without saying so.')
+    ap.add_argument('--highest', action='store_true',
+                    help='print the round number the allocator would believe, alone on stdout, and name on stderr every '
+                         'number above that run it refused to believe, then exit. Any lane that needs a ceiling - to '
+                         'sweep claims, or to check whether a number is taken - calls this rather than computing max() '
+                         'over rounds/NUMBERS.md, which is how a 227939 row became the top of the file in a pipeline '
+                         'while the allocator itself was ignoring it.')
     ap.add_argument('--number', action='store_true',
                     help='print the next free round number, alone on the first line so it can be piped, and every number '
                          'skipped with the reason (a claim ref or a ledger line), then exit. Picking IS claiming: the '
@@ -4048,6 +4054,14 @@ def main():
     ap.add_argument('--from-gate', help='finish a landing whose gate already passed: read the report, recompute the tree '
                                        'hash from this tree, and refuse if it is not the tree the gate saw')
     args = ap.parse_args()
+
+    # Round %s (w4), from my own 11:48 sweep: the safe ceiling already existed as highest_round(), and the way to
+    # break it was to re-derive it by hand in a shell pipeline. So the function is reachable: --highest prints the
+    # number the allocator would believe and names on stderr every number above that run it refused to believe.
+    # It runs before the re-exec and before any token is read, because it is a read of this worktree and nothing else.
+    if args.highest:
+        print(highest_round(os.path.abspath(args.repo_dir or '.')))
+        return 0
 
     # Round 8544, and round 8545 for the resumed half: one place that keeps a lane's tooling current, rather than sixteen
     # habits. A resumed landing is the case that needed it most - a call that died at the Pages poll leaves a pull request
