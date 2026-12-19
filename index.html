@@ -2135,6 +2135,12 @@ html.big-text.lp-cc-m video::cue { font-size: calc(var(--vp-subfs-m) * 1.25); }
 html.big-text.lp-cc-l video::cue { font-size: calc(var(--vp-subfs-l) * 1.25); }
 :root.lp-bg-none video::cue { background: transparent; text-shadow: 0 0 3px #000, 0 0 3px #000, 1px 1px 2px #000, -1px -1px 2px #000; }
 :root.lp-bg-solid video::cue { background: #000; text-shadow: none; }
+/* Round 12849 (w2): the Own subtitle look colour reached the app's own line and its live sample, and never the
+   captions the browser draws from a subtitle file - so with a file loaded into the library row, picking Yellow left the
+   sample yellow and the captions white: one choice, two answers, the same one-surface gap rounds 9245, 9247 and 9250
+   closed for contrast, reading and size. The colour comes from the same property the own line reads, so the two cannot
+   drift. High contrast still forces white here, as it did before this round. */
+video::cue { color: var(--vp-subcol, #fff); }
 /* Round 9245 (w2): High contrast and the operating system's stronger-contrast setting reached the app's own caption
    bar and the YouTube cue box, but never the captions the browser draws from a <track> - those kept the default
    translucent black behind them, so the mode that exists to make text legible skipped exactly the captions a person
