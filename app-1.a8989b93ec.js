@@ -19600,8 +19600,12 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
     // the person had saved playlists that simply held no videos - the wrong one of the two reasons. Two reasons, two of the
     // app's own sentences.
     if (!withItems.length) { plSay(playlists.length ? T("No playlist has any videos yet.") : T("No saved playlists yet.")); return; }
+    /* Round 12733 (playlists lane): both of these chips build their rows from the title a video was saved with, while
+       every per-playlist path - the row, its labels, the text, JSON and .m3u exports and the Copy list chip (rounds
+       10093, 11791, 11800, 11813) - asks customName480 first. So one video left the app under two names depending on
+       which chip was pressed, and the all-playlists file used a name the app never shows. Same name everywhere. */
     var text = withItems.map(function (p) {
-      return p.name + "\n\n" + p.items.map(function (x, i) { return (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n");
+      return p.name + "\n\n" + p.items.map(function (x, i) { return (i + 1) + ". " + (customName480(x.id) || x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n");
     }).join("\n\n----\n\n") + "\n";
     try {
       var a = document.createElement("a");
@@ -19635,8 +19639,12 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
     // the person had saved playlists that simply held no videos - the wrong one of the two reasons. Two reasons, two of the
     // app's own sentences.
     if (!withItems.length) { plSay(playlists.length ? T("No playlist has any videos yet.") : T("No saved playlists yet.")); return; }
+    /* Round 12733 (playlists lane): both of these chips build their rows from the title a video was saved with, while
+       every per-playlist path - the row, its labels, the text, JSON and .m3u exports and the Copy list chip (rounds
+       10093, 11791, 11800, 11813) - asks customName480 first. So one video left the app under two names depending on
+       which chip was pressed, and the all-playlists file used a name the app never shows. Same name everywhere. */
     var text = withItems.map(function (p) {
-      return p.name + "\n\n" + p.items.map(function (x, i) { return (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n");
+      return p.name + "\n\n" + p.items.map(function (x, i) { return (i + 1) + ". " + (customName480(x.id) || x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n");
     }).join("\n\n----\n\n") + "\n";
     // Round 7356: the same skip the text export had - empty playlists are left out of the text, but the
     // line said "All N playlists copied" with N counting only the non-empty ones.
