@@ -127,6 +127,24 @@ single-number body stayed, and the two-round case still cleared one claim.
 Two things catch it: anchor the rename so a definition is not a call site, and run the old and the new side by side in the
 guard rather than asserting that the new name exists.
 
+## A rate limit is a number, not a sleep
+
+When GitHub rate-limits a call, the response says when the limit resets. `api()` waits out a short one and prints a phase
+line; a limit that resets later than 20 seconds is reported with its number and the call stops, because a lane can act on
+"resets in 40 minutes" and cannot act on a silent wait.
+
+This came from a finish that printed every phase by 44 s, printed its Pages line, and then produced nothing for 74 seconds
+until the wall killed it: two in-place waits of up to 60 s, with the branch delete queued behind them.
+
+## Waiting before the launch spends the same budget
+
+A sleep in the call that launches a landing is time spent inside the call, and the fetch, the claim and the launch share
+one budget with it. A lane that sleeps 100 seconds and then fetches, claims and starts a gate will be killed before the
+gate exists - not because the landing is slow, but because the wait used the time the landing needed.
+
+Launch first, then return. If the slot has not started yet, wait in a call that does nothing else, so the wait cannot eat
+the work.
+
 ## What proves the merge
 
 From a full clone of the repository, after fetching:

@@ -140,6 +140,12 @@ def api(method, path, body=None, tok=None):
             attempts += 1
             if wait is None or attempts >= 3:
                 raise
+            if wait > RATE_LIMIT_MAX_WAIT:
+                print('land: rate limited, and the limit resets in %d s - longer than this call will wait (%d s). Not '
+                      'sleeping through it: the request was %s %s. A lane can act on that number; it cannot act on a '
+                      'silent wait.' % (wait, RATE_LIMIT_MAX_WAIT, method, path))
+                raise
+            phase('ratelimit')
             print('land: that is a rate limit, so this call waits %d s and tries the same request again (attempt %d of 3)'
                   % (min(wait, 60), attempts))
             time.sleep(min(wait, 60))
@@ -404,6 +410,9 @@ LOCK_POLL = float(os.environ.get('VP_LOCK_POLL', '3'))       # sleep between pol
 # happens in lockstep too, so the queue keeps colliding with itself. A lane-derived offset desynchronises them: the same lane always
 # waits the same amount, so the ordering is stable and reproducible, but no two lanes share a moment.
 LOCK_STAGGER = float(os.environ.get('VP_LOCK_STAGGER', '6'))  # the spread of the lane-derived offset, in seconds
+# Round 12887 (w4): a rate limit that resets later than this is reported, not slept through - two in-place
+# waits of 60 s are what 74 seconds of silence looked like in a finish that died at the wall.
+RATE_LIMIT_MAX_WAIT = int(os.environ.get('VP_RATE_LIMIT_MAX_WAIT', '20'))
 CALL_BUDGET = int(os.environ.get('VP_CALL_BUDGET', '105'))   # the wall a lane's shell allows, less a small margin
 # Round 8602, from main's arithmetic through w2's four-attempt landing: a bundle round of the shape this repo produces needs about
 # 120 s of wall and a lane's shell allows 105, so the round is killed after the merge and the branch and cleanup are what get dropped.
@@ -817,6 +826,23 @@ def claim_number(tok, number, lane, why, quiet=False, race_ok=False):
               % (number, lane, claim_ref(number)))
 
 
+
+def claim_holder(tok, number):
+    """The claim ref for one number, or {} when it is not there.
+
+    Round 12887 (w4): clearing a claim used claims_now, which reads every claim ref on the repository and then one commit per
+    ref - the read that cost 11.5 s of a 36.1 s finish and left the bucket empty for the call that followed. One claim is
+    proved by one ref: a 404 on refs/claims/<n> is the claim being gone, and a 200 is it surviving with its holder in hand.
+    """
+    try:
+        return api('GET', claim_api_path(number), tok=tok) or {}
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return {}
+        raise
+
+
+
 def clear_own_claim(tok, number, lane):
     """Delete this landing's claim and prove it is gone.
 
@@ -839,7 +865,7 @@ def clear_own_claim(tok, number, lane):
             print('land: the claim on %s could not be deleted (http %s). Delete %s by hand.'
                   % (number, e.code, claim_ref(number)))
             return False
-    still = claims_now(tok).get(number)
+    still = claim_holder(tok, number)
     if still:
         print('land: FAILED CLEANUP - %s still exists after the merge, held by %s. The round is on main; the number is '
               'not free.' % (claim_ref(number), claim_lane(still) or 'a lane that did not name itself'))
@@ -3451,13 +3477,14 @@ def clear_claims_after_resume(tok, title):
     if not numbers:
         return True
     lane = lane_from_title(title)
-    try:
-        held = claims_now(tok) or {}
-    except Exception:
-        held = {}
+    def holder_of(number):
+        try:
+            return claim_holder(tok, number)
+        except Exception:
+            return {}
     ok = True
     for number in numbers:
-        holder = claim_lane(held.get(str(number)) or {})
+        holder = claim_lane(holder_of(number))
         if lane and holder and not same_lane(holder, lane):
             print('land: %s is held by %s and this landing is %s, so the resume leaves it alone'
                   % (claim_ref(number), holder, lane))
