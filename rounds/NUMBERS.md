@@ -1156,3 +1156,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12748 | queue | 2026-12-19 | Round 12748 (queue): the queue ends after its own last row has played |
 | 12750 | w16 | 2026-12-19 | Round 12750 (w16): a manifest probe measures the tip it declares, or says it cannot |
 | 12751 | queue | 2026-12-19 | Round 12751 (queue): two rules this lane paid for |
+| 12752 | w16 | 2026-12-19 | Round 12752 (w16): a probe of the landing entry says it re-applies nothing |
