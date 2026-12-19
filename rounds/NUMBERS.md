@@ -1163,3 +1163,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12758 | w16 | 2026-12-19 | Round 12758 (w16): an abandoned lock is breakable inside the call that waits |
 | 12759 | w16 | 2026-12-19 | Round 12759 (w16): the claim guard asserts the rule the code now follows |
 | 12754 | w3-storage | 2026-12-19 | Round 12754 (w3-storage): the two stores the break reminder keeps are named on the storage card |
+| 12760 | w8-12760-clock-lesson | 2026-12-19 | a guard that depends on the wall clock measures the hour it was run in |
