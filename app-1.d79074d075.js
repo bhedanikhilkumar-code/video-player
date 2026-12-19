@@ -18567,11 +18567,14 @@ var repl124145 = vpAddedSincePEND(snap415);
         cover.addEventListener("click", playPl);
         li.appendChild(cover);
       }
-      var plKnown = 0, plSecs = 0, plUnw326 = 0, plUnwSecs326 = 0, plWatched326 = 0;
+      // Round 12769 (playlists lane): the line's time-left figure counts only the unwatched videos whose length the app has
+      // learned, and it used to state the result as the time the rest of the playlist needs. It carries the same
+      // qualifier the total carries now, for the figure it actually qualifies: plUnwKnown326 of plUnw326.
+      var plKnown = 0, plSecs = 0, plUnw326 = 0, plUnwSecs326 = 0, plUnwKnown326 = 0, plWatched326 = 0;
       pl.items.forEach(function (x) {
         var d = plItemDuration(x); if (d > 0) { plKnown++; plSecs += d; }
         var hi326 = findIn(lib.hist, x.id);
-        if (hi326 >= 0 && lib.hist[hi326].done) { plWatched326++; } else { plUnw326++; if (d > 0) plUnwSecs326 += d; }
+        if (hi326 >= 0 && lib.hist[hi326].done) { plWatched326++; } else { plUnw326++; if (d > 0) { plUnwSecs326 += d; plUnwKnown326++; } }
       });
       if (plKnown) {
         var ln = document.createElement("span"); ln.className = "pl-len";
@@ -18589,7 +18592,7 @@ var repl124145 = vpAddedSincePEND(snap415);
         // feature finder and What's new included.
         if (plWatched326 > 0 && plUnw326 > 0) {
           var um326 = Math.max(1, Math.round(plUnwSecs326 / 60)), uh326 = Math.floor(um326 / 60), up326 = um326 % 60;
-          ln.textContent += " · " + plUnw326 + " " + T("unwatched") + (plUnwSecs326 > 0 ? " · ~ " + (uh326 ? uh326 + " " + T("hr") + (up326 > 0 ? " " + up326 + " " + T("min") : "") : up326 + " " + T("min")) + " " + T("left") : "");
+          ln.textContent += " · " + plUnw326 + " " + T("unwatched") + (plUnwSecs326 > 0 ? " · ~ " + (uh326 ? uh326 + " " + T("hr") + (up326 > 0 ? " " + up326 + " " + T("min") : "") : up326 + " " + T("min")) + " " + T("left") : "") + (plUnwSecs326 > 0 && plUnwKnown326 < plUnw326 ? " · " + plUnwKnown326 + "/" + plUnw326 + " " + T("lengths known") : "");
         }
         top.appendChild(ln);
       }

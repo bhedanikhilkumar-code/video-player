@@ -2043,3 +2043,26 @@ then renumbered has left a second, wrong number in every commit message that men
 - A refused write leaves every list as the store holds it, and that rule is per press as well as per Undo: rounds
   10002, 10148, 10151 and 12671 each closed one path that showed a change the device did not take. When a chip writes
   a playlist, the snapshot, the restore and the repaint belong on the press itself, not only in its Undo.
+
+## Round 12769 - the time left says how many lengths it counted
+
+The playlist card's length line ends with a figure about the unwatched videos: "2 unwatched · ~ 10 min left". That
+figure sums the unwatched videos whose length the app has learned and says nothing about the ones it has not, while the
+total at the front of the same line carries its own qualifier ("2/3 lengths known"). The qualifier is not a substitute:
+its denominator is the whole playlist, watched videos included, so a playlist whose missing length belongs to a watched
+video prints the qualifier while the left figure is complete, and one whose missing length belongs to an unwatched
+video prints the same qualifier while the left figure is short. The sentence promises a remaining time it cannot know.
+
+Measured on the tip, three videos - the first watched at 1 hr, the second unwatched at 10 min, the third unwatched with
+no learned length: "~ 1 hr 10 min · 2/3 lengths known · 2 unwatched · ~ 10 min left". The rest of that playlist is at
+least ten minutes and can be hours.
+
+The repair adds the count of what the figure counted, in the words the total already uses, so nothing new is owed in
+Hindi or Gujarati: "~ 1 hr 10 min · 2/3 lengths known · 2 unwatched · ~ 10 min left · 1/2 lengths known". When every
+unwatched length is known the qualifier is not printed at all, so a fully learned playlist reads exactly as before -
+that is why the older guard for the hours wording still passes unchanged.
+
+The guard is `tests/round12769-the-time-left-says-how-many-lengths-it-counted.browser.cjs`. Red on the base on "the time
+left counts only the unwatched videos whose length the app knows and says nothing about the ones it left out", green
+with the repair. It asserts the condition rather than a wording: if the line prints a time left, that part must carry
+a lengths-known count. Dropping the time and leaving the count would also pass it, which is the other honest repair.
