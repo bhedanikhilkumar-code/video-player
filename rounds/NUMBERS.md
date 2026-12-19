@@ -1202,3 +1202,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12798 | playlists | 2026-12-19 | Round 12798 (playlists): the session run sheet keeps the playlist it names |
 | 12799 | w14 | 2026-12-19 | Round 12799: the note waits for the connection |
 | 12790 | w4 | 2026-12-19 | Round 12790 (w4): the page load follows the tree the gate reads |
+| 12782 | w4 | 2026-12-19 | Round 12782 (w4): a round's patch applies onto a base that moved, and a conflict puts the tree back |
