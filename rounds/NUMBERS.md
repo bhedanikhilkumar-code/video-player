@@ -1208,3 +1208,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12802 | w16 | 2026-12-19 | Round 12802 (w16): three guards catch up with the refusals land.py grew |
 | 12801 | w2 | 2026-12-19 | Round 12801 (w2): the promise holds, and the minute it names is the minute the app waits |
 | 12805 | w19 | 2026-12-19 | Round 12805 (w19): the ledger's holes written down - ten landings with no number, and 88888 explained |
+| 12804 | w8-12804-kb-landscape | 2026-12-19 | Round 12804: the keyboard reservation holds in landscape, not only where it was first measured |
