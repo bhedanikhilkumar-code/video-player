@@ -69172,6 +69172,16 @@ var repl1241414 = vpAddedSincePEND(snap478);
       var junk505 = 0;
       Object.keys(hist).forEach(function (k) { if (!hist[k] || typeof hist[k] !== "object") { delete hist[k]; junk505++; } });
       if (junk505) { try { localStorage.setItem(HK, JSON.stringify(hist)); } catch (eJ505) { if (window.vpStorageWarning276) window.vpStorageWarning276(); } }
+      /* Round 12882 (w3-storage): the same hole round 12854 closed for the history map, one store over. A position row this loop cannot
+         read - a string, a null, a row whose time is zero - was skipped and left in the store for good, where nothing
+         reads it and nothing removes it. The cleaned map is written back once, and the next render finds nothing to
+         delete, so this cannot write in a loop. */
+      var posJunk505 = 0;
+      Object.keys(pos).forEach(function (k) {
+        var e = pos[k], s = (typeof e === "number") ? e : ((e && typeof e === "object" && typeof e.t === "number") ? e.t : NaN);
+        if (!(s > 0)) { delete pos[k]; posJunk505++; }
+      });
+      if (posJunk505) { try { localStorage.setItem(PK2, JSON.stringify(pos)); } catch (ePj505) { if (window.vpStorageWarning276) window.vpStorageWarning276(); } }
       Object.keys(pos).reverse().forEach(function (k) {
         if (items.length >= 4) return;
         // Round 9384: a place is stored with the time of the activity that produced it now, so the shelf reads the
