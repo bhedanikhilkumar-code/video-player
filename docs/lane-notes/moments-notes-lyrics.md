@@ -2272,3 +2272,42 @@ Undo, so the lyric half is proved by the fourth row instead.
 
 Premises, not behaviour: the six-store check before the forget and the six-store check after it prove the forget really cleared
 everything, so the Undo's failure cannot be mistaken for a forget that did nothing.
+
+## Round 12688 - the notes family names the store it clears
+
+The app keeps four kinds of note for a video: the written note, the timed note, the photo note and the voice note. Three chips act
+on the written one only - Clear all notes, Copy all notes, Save all notes as text file - and the notes card they sit in shows the
+other three kinds on the same screen. All three said "No notes saved yet." over a card that was at that moment listing a voice note,
+and Clear all notes said "All notes cleared (1)" over three stores that still held the video.
+
+Measured before claiming anything: a video with a timed note, a photo note and a voice note, no written note, and the chip said
+"No notes saved yet." while the card's own voice notes library listed that video. With a written note as well, the chip cleared it
+and said "All notes cleared (1)" while the timed, photo and voice notes stayed.
+
+The words now name the store: "Clear all written notes", "No written notes saved yet.", "Written notes cleared". The shared empty
+sentence is one key used by all three chips, so qualifying it fixes the false claim in all three at once. The Hindi uses the app's
+own "लिखा हुआ नोट" (from "लिखा हुआ नोट होना चाहिए") and the Gujarati its own "લખેલી નોંધ" (from "લખેલી નોંધ હોવી જોઈએ"); no new phrase
+is introduced.
+
+The two export chips are the same family and the same false claim, so they are in this round too: "📋 Copy all notes" and "Save all
+notes as text file" become "📋 Copy all written notes" and "Save all written notes as text file", with "Written notes copied" and
+"Written notes saved as a text file" behind them. Without that, the honest empty sentence would sit above a button that still claimed
+every note, which is a worse shape than either the old one or the fixed one.
+
+### What the guard catches
+
+| mutation | wrong behaviour it produces | caught by |
+| --- | --- | --- |
+| the empty sentence back to "No notes saved yet." (the base behaviour) | "no notes saved" over a card listing a voice note | "it does not say no notes are saved while the card lists one" |
+| the chip label back to "Clear all notes" (the base behaviour) | a promise over four kinds that acts on one | "the chip names the notes it clears" |
+| the success sentence back to "All notes cleared" | "all notes cleared" over three stores that still hold the video | "the clear does not claim every note when it clears one kind" |
+| the chip widened to clear the voice note too | the voice note disappears without being asked for | "the voice note is still there" |
+| the copy chip's label back to "Copy all notes" | a button claiming every note over a store holding the written one | "the copy chip names the notes it copies" |
+| the save chip's label back to "Save all notes as text file" | the same, for the file export | "the save chip names the notes it saves" |
+
+One mutation is not a mutation: reverting only the TR_MSG entry for the empty sentence leaves the three T() calls asking for the
+new key, T() falls back to the key text, and the sentence on screen is unchanged - it passed, and that is correct, because nothing
+the person sees changed. The real mutation reverts the entry and all three calls together, and that one is red.
+
+Premises, not behaviour: the card really lists the voice note, and the timed, photo and voice notes are still in their stores after
+the clear, so the sentence cannot pass by the app having nothing to say.

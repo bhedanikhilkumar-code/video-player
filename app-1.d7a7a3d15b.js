@@ -588,13 +588,13 @@ function sayQueueLine12435(txt) {
    "That file is too big. Use a text file under 200 KB.": ["फ़ाइल बहुत बड़ी है। 200 KB से छोटी टेक्स्ट फ़ाइल चुनें।", "ફાઇલ ઘણી મોટી છે. 200 KB થી નાની ટેક્સ્ટ ફાઇલ પસંદ કરો."],
    "{n} of {m} videos - your search and filters narrow the file.": ["{m} में से {n} वीडियो - आपकी खोज और फ़िल्टर फ़ाइल को छोटा करते हैं.", "{m} માંથી {n} વિડિયો - તમારી શોધ અને ફિલ્ટર ફાઇલને નાની કરે છે."],
    "Watch later saved as a text file": ["बाद में देखें लिस्ट टेक्स्ट फ़ाइल में सेव हुई", "પછી જોવાની યાદી ટેક્સ્ટ ફાઇલમાં સચવાઈ"],
-   "Notes saved as a text file": ["नोट्स टेक्स्ट फ़ाइल में सेव हुए", "નોંધો ટેક્સ્ટ ફાઇલમાં સચવાઈ"],
-   "No notes saved yet.": ["अभी कोई नोट सेव नहीं है।", "હજી કોઈ નોંધ સચવાઈ નથી."],
+   "Written notes saved as a text file": ["लिखे नोट्स टेक्स्ट फ़ाइल में सेव हुए", "લખેલી નોંધો ટેક્સ્ટ ફાઇલમાં સચવાઈ"],
+   "No written notes saved yet.": ["अभी कोई लिखा हुआ नोट सेव नहीं है।", "હજી કોઈ લખેલી નોંધ સચવાઈ નથી."],
    "Favourites saved as a text file": ["पसंदीदा टेक्स्ट फ़ाइल में सेव हुए", "મનપસંદ ટેક્સ્ટ ફાઇલમાં સચવાયા"],
    "No favourites yet.": ["अभी कोई पसंदीदा नहीं है।", "હજી કોઈ મનપસંદ નથી."],
    "Save a few videos first (Favourites, Watch later or history), then Surprise me can pick one.": ["पहले कुछ वीडियो सेव करें (पसंदीदा, बाद में देखें या हिस्ट्री), फिर 🎲 सरप्राइज़ दें एक चुन सकता है।", "પહેલા થોડા વીડિયો સાચવો (મનપસંદ, પછી જુઓ કે ઇતિહાસ), પછી 🎲 સરપ્રાઇઝ આપો એક પસંદ કરી શકશે."],
    "Surprise! Playing: ": ["सरप्राइज़! चल रहा है: ", "સરપ્રાઇઝ! ચાલે છે: "],
-   "Save all notes as text file": ["सभी नोट्स टेक्स्ट फ़ाइल में सेव करें", "બધી નોંધો ટેક્સ્ટ ફાઇલમાં સાચવો"],
+   "Save all written notes as text file": ["सभी लिखे नोट्स टेक्स्ट फ़ाइल में सेव करें", "બધી લખેલી નોંધો ટેક્સ્ટ ફાઇલમાં સાચવો"],
    "Queue saved as a text file": ["कतार टेक्स्ट फ़ाइल में सेव हुई", "કતાર ટેક્સ્ટ ફાઇલમાં સચવાઈ"],
    "Queue copied as a list": ["कतार लिस्ट कॉपी हुई", "કતાર યાદી કોપી થઈ"],
    "YouTube": ["YouTube", "YouTube"],
@@ -25764,8 +25764,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#favTxtBtn", "Save as text file", "टेक्स्ट फ़ाइल में सेव करें"],
     ["#histTxtBtn", "Save as text file", "टेक्स्ट फ़ाइल में सेव करें"],
     ["#surpriseBtn", "🎲 Surprise me", "🎲 सरप्राइज़ दें"],
-    ["#noteTxtBtn", "Save all notes as text file", "सभी नोट्स टेक्स्ट फ़ाइल में सेव करें"],
-    ["#notesCopyAllBtn", "📋 Copy all notes", "📋 सभी नोट्स कॉपी करें"],
+    ["#noteTxtBtn", "Save all written notes as text file", "सभी लिखे नोट्स टेक्स्ट फ़ाइल में सेव करें"],
+    ["#notesCopyAllBtn", "📋 Copy all written notes", "📋 सभी लिखे नोट्स कॉपी करें"],
     ["#queueTxtBtn", "Save queue as text file", "कतार को टेक्स्ट फ़ाइल में सेव करें"],
     ["#queueM3uBtn300", "Save queue as .m3u", "कतार को .m3u में सेव करें"],
     /* Round 10118: this picker accepts .txt, .md, .csv, .m3u and .m3u8, so its label says which links it can use
@@ -28332,17 +28332,17 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   // wiping a study session meant loading every video. One chip clears every saved note and one
   // Undo toast puts the exact notes back (a note typed meanwhile on the same video is kept).
   Object.assign(TR_MSG, {
-    "🗑 Clear all notes": ["🗑 सभी नोट्स मिटाएं", "🗑 બધી નોંધો સાફ કરો"],
-    "All notes cleared": ["सभी नोट्स मिटाए", "બધી નોંધો સાફ થઈ"],
-    "Clear all notes with Undo": ["सभी नोट्स मिटाएं - 'पहले जैसा करें' से वापस लाएं", "બધી નોંધો સાફ કરો - 'પાછું લાવો' થી પાછી લાવો"]
+    "🗑 Clear all written notes": ["🗑 सभी लिखे नोट्स मिटाएं", "🗑 બધી લખેલી નોંધો સાફ કરો"],
+    "Written notes cleared": ["लिखे नोट्स मिटाए", "લખેલી નોંધો સાફ થઈ"],
+    "Clear all written notes with Undo": ["सभी लिखे नोट्स मिटाएं - 'पहले जैसा करें' से वापस लाएं", "બધી લખેલી નોંધો સાફ કરો - 'પાછું લાવો' થી પાછી લાવો"]
   });
   (function () {
     var b = $("notesClearAllBtn"); if (!b) return;
-    function paint() { b.textContent = T("🗑 Clear all notes"); }
+    function paint() { b.textContent = T("🗑 Clear all written notes"); }
     b.addEventListener("click", function () {
       noteFlush();
       var ids = Object.keys(notes).filter(function (id) { return typeof notes[id] === "string" && notes[id].trim(); });
-      if (!ids.length) { window.toastFail9064(T("No notes saved yet.")); return; }
+      if (!ids.length) { window.toastFail9064(T("No written notes saved yet.")); return; }
       // Round 9322: the notes were deleted, saved without reading the result, and then the note said "All notes
       // cleared". On a full device the notes left the screen, stayed in the device store, and the next reload
       // brought them back under a note that said they were cleared. A refusal puts them back and says so; the
@@ -28356,7 +28356,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
         return;
       }
       renderNotes(); if (typeof renderLib === "function") renderLib();
-      toastUndo(T("All notes cleared") + " (" + ids.length + ")", function () {
+      toastUndo(T("Written notes cleared") + " (" + ids.length + ")", function () {
         Object.keys(snap).forEach(function (id) { if (typeof notes[id] !== "string" || !notes[id].trim()) notes[id] = snap[id]; });
         var okUndo9322 = notesSave(); renderNotes(); if (typeof renderLib === "function") renderLib();
         if (typeof window.__vpUndoWriteRefused8851 === "function") window.__vpUndoWriteRefused8851(okUndo9322 === false);
@@ -28837,21 +28837,21 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     var nb = $("noteTxtBtn");
     if (nb) nb.addEventListener("click", function () {
       var ids = Object.keys(notes).filter(function (id) { return typeof notes[id] === "string" && notes[id].trim(); });
-      if (!ids.length) { window.toastFail9064(T("No notes saved yet.")); return; }
-      dl(ids.map(function (id) { return (titleFor(id) || id) + "\nhttps://youtu.be/" + id + "\n" + notes[id].trim(); }).join("\n\n----\n\n") + "\n", "video-player-notes.txt", "Notes saved as a text file");
+      if (!ids.length) { window.toastFail9064(T("No written notes saved yet.")); return; }
+      dl(ids.map(function (id) { return (titleFor(id) || id) + "\nhttps://youtu.be/" + id + "\n" + notes[id].trim(); }).join("\n\n----\n\n") + "\n", "video-player-notes.txt", "Written notes saved as a text file");
     });
     // Round 214 new 4: Copy all notes - notes could leave the app only as a downloaded file,
     // while every other list (favourites, history, queue, one note) had a Copy chip. This copies
     // the same title + link + note text to the clipboard in one tap, hang-safe via vpCopySafe.
     Object.assign(TR_MSG, {
-      "All notes copied": ["सभी नोट्स कॉपी हुए", "બધી નોંધો કોપી થઈ"]
+      "Written notes copied": ["लिखे नोट्स कॉपी हुए", "લખેલી નોંધો કોપી થઈ"]
     });
     var nca = $("notesCopyAllBtn");
     if (nca) nca.addEventListener("click", function () {
       var ids = Object.keys(notes).filter(function (id) { return typeof notes[id] === "string" && notes[id].trim(); });
-      if (!ids.length) { window.toastFail9064(T("No notes saved yet.")); return; }
+      if (!ids.length) { window.toastFail9064(T("No written notes saved yet.")); return; }
       var text = ids.map(function (id) { return (titleFor(id) || id) + "\nhttps://youtu.be/" + id + "\n" + notes[id].trim(); }).join("\n\n----\n\n") + "\n";
-      if (window.vpCopySafe) window.vpCopySafe(text, function (ok) { toast(ok ? T("All notes copied") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); });
+      if (window.vpCopySafe) window.vpCopySafe(text, function (ok) { toast(ok ? T("Written notes copied") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); });
       else window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand."));
     });
     var fb = $("favTxtBtn");
@@ -29955,7 +29955,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   // and Gujarati phones (the same class of gap as the round 220 What's new fix, one
   // list over). Found by checking every FEATS name against the translation table.
   Object.assign(TR_MSG, {
-    "Copy all notes": ["सभी नोट्स कॉपी करें", "બધી નોંધો કૉપી કરો"],
+    "Copy all written notes": ["सभी लिखे नोट्स कॉपी करें", "બધી લખેલી નોંધો કૉપી કરો"],
     "Wake all snoozed videos": ["सभी स्नूज़ किए वीडियो जगाएं", "બધા સ્નૂઝ કરેલા વીડિયો જગાડો"],
     "Clear finished downloads": ["पूरे हुए डाउनलोड हटाएँ", "પૂરા થયેલા ડાઉનલોડ હટાવો"],
     "Often used controls": ["अक्सर इस्तेमाल होने वाले कंट्रोल", "ઘણીવાર વપરાતા કંટ્રોલ"],
