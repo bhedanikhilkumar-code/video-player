@@ -5746,7 +5746,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 (function () {
   "use strict";
   if ("serviceWorker" in navigator && location.protocol === "https:") {
-    var pendingUpdate = false, updateToastShown = false;
+    var pendingUpdate = false, updateToastShown = false, noteShownAt12528 = 0;
     var T0 = window.T || function (x) { return x; };
     // Round 215 fix: when the new worker took over, the toast claimed "App updated to
     // the latest version." - but the page keeps running the code it was loaded with
@@ -5758,12 +5758,20 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // ready - a worker that installed (below) and a deploy that never touched sw.js (app-1 asks for this). Both say the
     // same sentence and offer the same chip, so the note is raised here once and the second caller finds it already shown.
     function tellNewer12528() {
-      if (updateToastShown) return false;
-      updateToastShown = true;
+      // Round 12787 (worker 14): the note used to be raised once per page load and then forgotten - its own timer takes
+      // it away after twenty seconds and the page's check returns early because it has already told this page once, so a
+      // person watching a video or away from the screen never heard it. It may now be raised again by the return-to-tab
+      // listener below, on the app's own sentence and chip; "showing" is what keeps it from being raised twice over itself.
+      var showing12528 = document.getElementById("vpToast");
+      if (showing12528 && showing12528.classList.contains("show")) return false;
       if (!window.toast) return false;
+      updateToastShown = true;
+      noteShownAt12528 = Date.now();
       window.toast(T0("A new version is ready - reload the page to use it."), 20000);
       var tEl = document.getElementById("vpToast");
       if (!tEl) return true;
+      // A re-raise must not leave the previous chip behind it.
+      Array.prototype.forEach.call(tEl.querySelectorAll("button.vp-offer"), function (b) { if (b.parentNode) b.parentNode.removeChild(b); });
       var rb = document.createElement("button");
       rb.type = "button"; rb.className = "chip vp-offer";
       rb.textContent = T0("Reload now");
@@ -5779,6 +5787,17 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       return true;
     }
     window.__vpUpdateTell12528 = tellNewer12528;
+    // Round 12787 (worker 14): coming back to the tab says it again, after ten minutes. The fact was proved by the check
+    // that first raised the note and this page is still running the bundle it was loaded with, so nothing is fetched here
+    // and nothing new is claimed. The ten minutes is the floor - a note that fired on every tab switch would be a worse app
+    // than one that says nothing at all.
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden || !updateToastShown) return;
+      var t = document.getElementById("vpToast");
+      if (t && t.classList.contains("show")) return;
+      if (Date.now() - noteShownAt12528 < 600000) return;
+      tellNewer12528();
+    });
     // Round 12657 (worker 14): the read-back for the press above. Which bundle this page is running is the whole test:
     // the same one the record names means the reload did not deliver the new build, so the note and its chip come back.
     // Nothing is fetched here - the reload already happened, and asking an unreachable site again would fail the same way.
