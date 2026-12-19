@@ -18971,7 +18971,15 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         var np = { name: nm, items: snap.slice(keepN).map(function (x) { return { id: x.id, title: x.title || "" }; }) };
         pl.items = snap.slice(0, keepN);
         playlists.splice(idx + 1, 0, np);
-        var okQ37469 = savePlaylists(); renderPlaylists(); if (okQ37469 === false) return;
+        /* Round 12671 (playlists lane): the split was written and its answer read, but a refusal only returned - so
+           the card listed "Mix part 2" while the device still held the two playlists it had, and the source list looked
+           trimmed until the next open. A refused write leaves every list as the store holds it (round 10002), and this
+           same chip's Undo already keeps that rule (round 10151); the press keeps it now. The store's own sentence -
+           "Your latest changes may be lost - export a backup" - is the one left on the card, because it names what a
+           person can do about it. */
+        var okQ37469 = savePlaylists();
+        if (okQ37469 === false) { var atSN12671 = playlists.indexOf(np); if (atSN12671 >= 0) playlists.splice(atSN12671, 1); pl.items = snap; renderPlaylists(); return; }
+        renderPlaylists();
         toastUndo(T("Playlist split:") + " \"" + pl.name + "\" " + keepN + " + \"" + nm + "\" " + np.items.length + ".", function () {
           /* Round 10151: same shape as the merge beside it - the write was read and a refusal only returned, so the card
              showed one playlist while the store still held two. A refused restore puts the split back and says why. */
