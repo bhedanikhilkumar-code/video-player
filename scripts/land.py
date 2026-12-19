@@ -1673,10 +1673,17 @@ def claim_is_gone(number, tok):
         return e.code == 404
 
 def lock_abandoned(age, holder, holder_branch_present, beat=LOCK_BEAT, round_merged=False):
-    """Whether a held lock is abandoned: it missed a beat and its holder has no branch on the remote.
+    """Whether a held lock is abandoned: its holder has stopped beating for two beats, or its round has merged.
 
-    Two beats is the safe floor for "the holder stopped working", but the proof that it is dead is the absent branch, so
-    this fires after one missed beat when that proof is there. Both fit inside a wait: the beat is 20 s.
+    Round 12793 (w16): this used to fire after ONE missed beat when the holder's branch was absent, on the reading that an
+    absent branch proves the holder is dead. It does not: a lane takes the lock and then runs its prep and its gate before
+    it pushes, so for the first thirty to ninety seconds it has no branch and is working. Breaking that lock is the
+    collision the heartbeat exists to prevent, and round12584 was written about exactly that case.
+
+    The heartbeat is the liveness signal and it beats every LOCK_BEAT from a thread, through a long gate as well, so a
+    live holder's stamp is never older than one beat plus jitter. Two beats is the floor: it tolerates one beat that
+    failed to take, and it is inside the 45 s a waiting call can spend on the lock, so a corpse is still breakable inside
+    one call. A merged round whose claim is gone is dead whatever the beat says (round 12606).
     """
     # Round 12606 (worker 4), from main: the beat answers "is something running", not "is this round still in flight".
     # A zombie from hours ago kept re-beating a lock for a round already on main, so the age threshold could never fire
@@ -1685,7 +1692,7 @@ def lock_abandoned(age, holder, holder_branch_present, beat=LOCK_BEAT, round_mer
     # argument was accepted and never read, so the case the break-from-the-wait path exists for - a holder that stopped
     # beating and whose branch is gone - waited the whole stale threshold instead of one beat. The name of the holder is
     # not evidence about whether its work is alive, so nothing here reads it.
-    return bool(holder) and (round_merged or (age >= beat and not holder_branch_present) or age >= LOCK_DEAD_AFTER)
+    return bool(holder) and (age >= LOCK_DEAD_AFTER or round_merged)
 
 
 def break_if_abandoned(root, tok):
