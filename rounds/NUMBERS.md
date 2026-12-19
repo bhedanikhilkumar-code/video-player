@@ -1106,3 +1106,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10756 | w12 | 2026-12-19 | Round 10756 (w12): the granted minutes hold in the other tab |
 | 12669 | w13 | 2026-12-19 | Round 12669: check the packed tarball before publishing, not only after |
 | 12670 | w19 | 2026-12-19 | Round 12670 (w19): a recovered copy can be saved before it is cleared |
+| 12662 | w3-storage | 2026-12-19 | Round 12662: the queue and Watch later pins name sentences, not a total |
