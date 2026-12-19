@@ -4237,3 +4237,35 @@ holds every button inside both the card and the viewport at 390 and 320 with the
 it also asserts body 30px and that the app's own 19em query matches, so a wrong text-size mechanism fails the guard).
 
 Local gate green. Cloudflare was not waited for while the matrix is starved.
+
+## Round 12876 (w5, toast ordering): the history note names the dropped video by its own name
+
+History is the one list whose size the person chooses, so a drop is certain there, and the note that says which row went is
+the only record of it. It built the name as `droppedH9409.title || titleFor(...)`, so it read the stored title and never the
+name the person gave the video.
+
+Seeded with history at its default cap of 20, the oldest row carrying the custom name "Holiday clip" over the stored title
+"Old Title", and a favourites row for the same video, then any video loaded:
+
+- the note read "History is full at 20 videos - forgot Old Title."
+- the favourites row on the same page read "Holiday clip"
+
+Both names visible at once, about one video. The note sent a person looking for something the app does not call that.
+
+The fix is one term at the front of the fallback chain: `customName480(droppedH9409.id) ||` before the stored title. Every
+other place that names a video already asks it first - the info card, the queue strip, the Continue card, and the
+announcements fixed in 12856 - so this was the last one that read the stored title instead.
+
+The guard seeds that state, loads a video through the app's own Load video button, waits for the note to actually show, and
+then holds both ends of the disagreement: the note carries the custom name and not the stored one, and the favourites row
+carries the custom name. Red on the base: the note reads "forgot Old Title".
+
+**The shape, for whoever hunts this next:** `x.title || titleFor(x.id)` reads the stored title first and beats the rename;
+`titleFor(x.id)` alone is correct, because the lookup asks customName480 itself. Any other place with that precedence is the
+same bug wearing different code.
+
+**Correction, recorded here because it was reported wrong first:** the per-video-memory notice (`titleFor(gone7643[0])`) is
+NOT one of these - titleFor asks customName480 first, so it already names a renamed video correctly.
+
+
+Bundle round: app-1 carries `addHistory`, so the tree is relinked and `scripts/bundles.manifest` is in the file list.

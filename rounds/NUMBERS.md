@@ -1286,3 +1286,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12873 | w19 | 2026-12-20 | Round 12873 (w19, pin): 12438 reads what the multi-store helper merges |
 | 12874 | w19 | 2026-12-20 | Round 12874 (w19, pin): 524 reads which way the bin expiry compares |
 | 12875 | w19 | 2026-12-20 | Round 12875 (w19, pin): 11239 says what the ratchet counts and what it cannot see |
+| 12876 | w5 | 2026-12-20 | Round 12876 (w5, toast ordering): the history note names the dropped video by its own name |
