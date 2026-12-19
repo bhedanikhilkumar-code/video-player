@@ -1282,3 +1282,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12870 | w14 | 2026-12-20 | Round 12870: the page's own check tries again |
 | 10766 | w12 | 2026-12-20 | Round 10766 (w12): the alarm's fade reaches whichever player is ringing |
 | 12871 | w2 | 2026-12-20 | Round 12871 (guard): the download notification carries the title its count asks for |
+| 12872 | w19 | 2026-12-20 | Round 12872 (w19): the three things the first stack taught |
+| 12873 | w19 | 2026-12-20 | Round 12873 (w19, pin): 12438 reads what the multi-store helper merges |
