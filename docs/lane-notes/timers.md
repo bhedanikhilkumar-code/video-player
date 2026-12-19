@@ -233,3 +233,17 @@ Round 10763 found the two rest cards pausing the file and the YouTube frame whil
 on, and the eye rest had the same hole - it is the third control in this seam that stops playback for a rest. All three now
 count the players the app can start: the file, the YouTube frame, and the reference. When a stop or a resume is written in
 this seam, grep the other stops before closing the round; the hole has been in three of them in one evening.
+
+## The resume side, walked together (2026-12-19)
+
+Three exits decide independently when to bring playback back - the timed break's own end, its "I'm back", and the eye rest's
+exits - and nothing walked them together until this round. They agree: the sleep timer holding stops every one of them (two
+go through `__vpResumePlayback346`, which returns early while `sleepPaused`, and the eye rest carries the same guard), the
+person's own tap still starts what they stopped (10734), and a rest that paused nothing starts nothing (10735). The guard is
+`tests/round10765-the-rest-exits-agree.browser.cjs`, and it fails naming the exit and the state that disagreed.
+
+Two conflicts were looked for and could not be reached, which is worth keeping: a break card ending underneath the eye
+overlay would restart the video behind a card asking the person to look away, but the eye tick only counts while something
+is playing and a break card pauses what it found, so the overlay cannot open over a running break; and the stall watch
+cannot reload under a rest because a pause clears the buffering clock it acts on. The eye rest's twenty-second end is the
+same call as its "Skip rest" (`eyeClose268(true)`), and 10707 pins that it resumes, so the walk covers the exits that differ.
