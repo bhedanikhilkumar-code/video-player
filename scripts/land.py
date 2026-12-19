@@ -880,6 +880,16 @@ def ledger_line(number, lane, title, today=None):
     return '| %s | %s | %s | %s |' % (number, lane, today, clean)
 
 
+def failing_holes(missing_rows):
+    """The holes a landing must fail on: the ones that are not repairs.
+
+    Round N (w4), from my own 12757: the caller filtered the repairs with `_new or missing_rows`, which falls straight back
+    to the full list when every hole is a repair - so the filter existed and did nothing, and every landing since merged
+    and then aborted on holes older than itself. The decision is one function now, so a guard can drive it.
+    """
+    return [m for m in (missing_rows or []) if not m.startswith('repair:')]
+
+
 def report_ledger_gaps(root, base=None):
     """After the merge, say loudly whether every round that landed has a row.
 
@@ -5060,8 +5070,8 @@ def main():
             # Round 12201 (w4), from main: a hole reported after the merge is a hole that stays open. The merge is on main and
             # cannot be undone here, so the call fails instead of reporting success - the lane cannot walk away believing the
             # desk is clean, and the repair is a round of its own.
-            _new = [m for m in missing_rows if not m.startswith('repair:')]
-            missing_rows = _new or missing_rows
+            _new = failing_holes(missing_rows)
+            missing_rows = _new
             _mine = str(_number) in missing_rows if _number else False
             stop(7, '%sThe ledger has no row for %d round(s) that landed since the day started: %s. The merge is on main (%s) and '
                     'cannot be undone here - nothing is lost, but this call fails rather than reporting a clean desk, and the row is '

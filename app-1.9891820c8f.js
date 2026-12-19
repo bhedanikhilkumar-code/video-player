@@ -4800,6 +4800,12 @@ var repl124141 = vpAddedSincePEND(snapA475);
   function updateFavBtn() {
     var on = curId && findIn(lib.favs, curId) >= 0;
     favBtn.textContent = on ? T("★ In favourites") : T("☆ Add to favourites");
+    // Round 12774 (w4): this button toggles a stored fact, and it said so only in its own words - "Add to favourites"
+    // became "In favourites". A screen reader does not reliably re-announce the name of the button the person is
+    // standing on, so the state was invisible there. The mini player already carries the same fact as aria-pressed,
+    // so the app promised toggle state for this one fact in one place and not in the other. The words stay as they
+    // are; the state joins them where a screen reader reads it.
+    favBtn.setAttribute("aria-pressed", on ? "true" : "false");
     favBtn.classList.toggle("active", !!on);
     updateWatchedBtn();
   }

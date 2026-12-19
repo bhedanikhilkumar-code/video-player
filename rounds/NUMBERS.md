@@ -1193,3 +1193,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12791 | w19 | 2026-12-19 | Round 12791 (w19): the three ledger rows it was owed, and the phantom row that goes |
 | 12792 | w16 | 2026-12-19 | Round 12792 (w16): a guard that cannot run says so, with the reason |
 | 12793 | w16 | 2026-12-19 | Round 12793 (w16): a live lock is not broken on one missed beat |
+| 12774 | w4 | 2026-12-19 | Round 12774 (w4): the favourite button says whether it is one |
