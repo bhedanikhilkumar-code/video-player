@@ -8,7 +8,8 @@ import json
 import os
 
 CALLS = []
-STATE = {'main': os.environ.get('VP_LAND_API_STUB_MAIN') or 'a' * 40, 'commit': 'd' * 40, 'merge': 'c' * 40, 'pr': 1}
+STATE = {'main': os.environ.get('VP_LAND_API_STUB_MAIN') or 'a' * 40, 'commit': 'd' * 40, 'merge': 'c' * 40, 'pr': 1,
+         'claims': json.loads(os.environ.get('VP_LAND_API_STUB_CLAIMS') or '{}')}
 
 
 def calls_path():
@@ -22,7 +23,16 @@ def api(method, path, body=None, tok=None):
         with open(log, 'w', encoding='utf-8') as fh:
             json.dump(CALLS, fh)
     if '/matching-refs/' in path:
-        return []
+        # Round NUMBER (w4): a guard that drives --claim has to see the claims that already exist. The claim refs come from
+        # VP_LAND_API_STUB_CLAIMS, {number: message}, so a guard can stage "w4 already holds this number" without a network.
+        if not path.rstrip('/').endswith('claims'):
+            return []
+        out = []
+        for number, message in sorted((STATE.get('claims') or {}).items()):
+            sha = str(number).rjust(40, '9')[-40:]
+            STATE.setdefault('claim_sha', {})[sha] = message
+            out.append({'ref': 'refs/claims/' + str(number), 'object': {'sha': sha}})
+        return out
     if path.endswith('/git/ref/heads/main'):
         return {'object': {'sha': STATE['main']}}
     if '/git/ref/' in path and method == 'GET':
@@ -32,6 +42,11 @@ def api(method, path, body=None, tok=None):
         import urllib.error
         raise urllib.error.HTTPError(path, 404, 'Not Found', {}, None)
     if path.endswith('/git/refs') and method == 'POST':
+        # a claim that already exists answers the way GitHub does, so the caller takes the "already held" branch
+        ref = (body or {}).get('ref') or ''
+        if ref.startswith('refs/claims/') and ref.rsplit('/', 1)[-1] in (STATE.get('claims') or {}):
+            import urllib.error
+            raise urllib.error.HTTPError(path, 422, 'Reference already exists', {}, None)
         return {}
     if path.endswith('/git/commits') and method == 'POST':
         return {'sha': 'e' * 40}
@@ -43,6 +58,9 @@ def api(method, path, body=None, tok=None):
         return {'data': {'createCommitOnBranch': {'commit': {'oid': STATE['commit']}}}}
     if '/commits/' in path and path.endswith('/check-runs'):
         return {'check_runs': [{'name': 'Cloudflare Pages', 'status': 'completed', 'conclusion': 'success'}]}
+    if '/commits/' in path and method == 'GET' and path.rsplit('/', 1)[-1] in (STATE.get('claim_sha') or {}):
+        return {'sha': path.rsplit('/', 1)[-1], 'message': STATE['claim_sha'][path.rsplit('/', 1)[-1]],
+                'commit': {'message': STATE['claim_sha'][path.rsplit('/', 1)[-1]]}}
     if '/commits/' in path and method == 'GET' and path.rsplit('/', 1)[-1] == STATE['merge']:
         # the merge commit has both parents, so the landing can prove what it did
         return {'sha': STATE['merge'], 'parents': [{'sha': STATE['main']}, {'sha': STATE['commit']}],
