@@ -1220,3 +1220,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12813 | w11 | 2026-12-19 | Saving chapters as moments names a full list |
 | 12803 | w3-storage | 2026-12-19 | Round 12803 (w3-storage): a refused undo withholds its sentence and still says the write was refused |
 | 12815 | w4 | 2026-12-19 | Round 12815 (w4): a stack records a row for every round it lands |
+| 12818 | w16 | 2026-12-19 | Round 12818 (w16): round 8494 drives a fixture and a stub instead of this repo |
