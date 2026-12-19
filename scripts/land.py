@@ -5105,7 +5105,77 @@ def main():
 
     # 2. The commit, the PR and the merge, as one step, so a conflicted round can be re-applied and this same step run
     # again inside the same call.
+def shared_round_files(rounds):
+    """The paths two rounds of a stack both name, not counting the ledger.
+
+    Round 12829 (w4), from the split-stack design: the per-round bytes exist only while the preps run, so a --from-gate
+    finish has none of them. The tree hash it already checks binds every byte in the tree, which is enough to attribute
+    them when each file belongs to exactly one round. When two rounds name one file it is not enough, and that is the
+    only case a split finish cannot serve - so the case is named here rather than discovered at the first commit.
+    The ledger is exempt: it is the landing's own record, written once for the stack (round 12708).
+    """
+    seen = {}
+    shared = []
+    for n, rnd in enumerate(rounds or [], 1):
+        for path in list(rnd.get('files') or []) + list(rnd.get('delete') or []):
+            if path == LEDGER:
+                continue
+            # a path named twice by the SAME round is not shared: a deletion-only round names its path in both
+            # lists, and counting that as a conflict would refuse a stack that has nothing to attribute ambiguously
+            if path in seen and seen[path] != n and path not in shared:
+                shared.append(path)
+            seen[path] = n
+    return shared
+
+
+def check_round_blobs(rounds, blobs):
+    """Refuse a split stack that cannot attribute its bytes, before anything is pushed.
+
+    Round 12829 (w4), from main: this check is at the top of the push, not inside the step builder, so a stack whose rounds
+    share a file refuses for that reason and not for whatever the first commit would have tripped over instead. A lane
+    gets the true reason once.
+    """
+    if not rounds or blobs:
+        return
+    shared = shared_round_files(rounds)
+    if shared:
+        stop(2, 'rounds of this stack name the same file (%s) and this finish has none of the bytes the gate read, so it '
+                'cannot say which round a byte belongs to. Nothing was committed and nothing was pushed. Land this stack '
+                'in one call: the preps run there and each round\'s bytes are read as it produces them. A stack whose '
+                'rounds touch different files finishes either way.' % ', '.join(shared[:3]))
+
+
+def round_steps_from(root, rounds, blobs=None):
+    """One (message lines, additions, deletions) per commit, in the order the stack lands them.
+
+    Round 12829 (w4), from the split-stack design. With the gate's blobs - the one-call path - each commit carries the bytes
+    read right after its round's prep. Without them - a --from-gate finish - each round reads its OWN files from the
+    tree, which is safe because the finish has already recomputed the tree hash and refused a tree that is not the one
+    the gate approved: the disk is the gated tree, and check_round_blobs has already refused the only case where a file
+    could belong to two rounds.
+    """
+    steps = []
+    for n, rnd in enumerate(rounds or []):
+        with open(rnd['message_file'], encoding='utf8') as fh:
+            rmsg = fh.read().rstrip().split('\n')
+        delete = list(rnd.get('delete') or [])
+        if blobs and n < len(blobs):
+            radd = [{'path': path, 'contents': base64.b64encode(blob).decode()} for path, blob in blobs[n]]
+        else:
+            radd = []
+            for path in (rnd.get('files') or []):
+                if path in delete:
+                    continue
+                with open(os.path.join(root, path), 'rb') as fh:
+                    radd.append({'path': path, 'contents': base64.b64encode(fh.read()).decode()})
+        steps.append((rmsg, radd, delete))
+    return steps
+
+
     def push_and_merge(base, files, delete, patches):
+        # Round 12829 (w4): before the branch ref exists, and before anything reads a byte to commit - a stack
+        # whose rounds share a file refuses here, with the file named, on a finish that has no blobs.
+        check_round_blobs(args.rounds, getattr(args, 'round_blobs', None))
         def round_steps():
             """One (message lines, additions, deletions) per commit, in the order the stack lands them.
 
@@ -5114,16 +5184,7 @@ def main():
             instead of collapsing into one commit that carries two rounds' files under one message.
             """
             if args.rounds:
-                steps = []
-                for n, rnd in enumerate(args.rounds):
-                    with open(rnd['message_file'], encoding='utf8') as fh2:
-                        rmsg = fh2.read().rstrip().split('\n')
-                    # the bytes read right after this round's prep, not the disk: after the last prep every earlier tree is
-                    # gone, and reading the disk here would put the final content of a shared file in the first commit.
-                    radd = [{'path': path, 'contents': base64.b64encode(blob).decode()}
-                            for path, blob in args.round_blobs[n]]
-                    steps.append((rmsg, radd, rnd.get('delete') or []))
-                return steps
+                return round_steps_from(root, args.rounds, getattr(args, 'round_blobs', None))
             msg = open(args.message_file, encoding='utf8').read().rstrip().split('\n')
             additions = []
             # Round 8990, from main: a deletion-only round must name the deleted path in --files (the landing path refuses
