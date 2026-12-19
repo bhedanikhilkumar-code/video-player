@@ -1,8 +1,10 @@
 // Round 12672 (worker 8): a guard for two surfaces that were measured clean and had no guard of their own.
 // 1. The gesture pad's three gestures at a 32px default: a swipe up changes the volume, a swipe right seeks forward, and
 //    a press-and-hold borrows 2x speed - each answering in its own flash, and the flash staying inside the pad's box.
-// 2. The mini dock's transport at the same size: #miniTools is a 104px window onto 796px of tools, so the seek bar is
-//    only reachable by scrolling the strip; the guard scrolls it and checks the bar lands inside the dock's own box.
+// 2. The mini dock's transport at the same size: #miniTools is a 104px window onto 796px of tools, so the volume control is
+//    only reachable by scrolling the strip; the guard scrolls it and checks that control lands inside the dock's own box.
+//    (It measures #miniVol, the dock's volume control - not #seek, which is the main player's bar, thousands of pixels up
+//    the page once the dock is docked. The message used to say seek bar, which claimed coverage that did not exist.)
 // Both are measured facts from tonight, written down so a later change cannot break them silently.
 const assert = require('node:assert/strict');
 require('./round445-harness.cjs')(async ({ p, c, boot }) => {
@@ -71,7 +73,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
       inDock: b ? (b.top >= r.top - 1 && b.bottom <= r.bottom + 1) : null, seekW: b ? Math.round(b.width) : 0, seekH: b ? Math.round(b.height) : 0 }; });
   assert.ok(strip, 'the dock has a tools strip to scroll');
   assert.ok(strip.scrollTop > 0, 'the tools strip scrolls at a 32px default (scrollTop ' + strip.scrollTop + ' of ' + strip.scrollH + ' in a ' + strip.clientH + 'px window)');
-  assert.ok(strip.inDock, 'the seek bar lands inside the dock once the strip is scrolled (seek ' + strip.seek + ' against the dock ' + strip.dock + ')');
-  assert.ok(strip.seekH >= 44, 'the seek bar keeps its 44px touch height (' + strip.seekW + 'x' + strip.seekH + ')');
-  console.log('PASS: pad gestures at 32px - volume "' + vol.flash + '", seek "' + seek.flash + '", hold "' + hold.flash + '", all inside the pad; dock transport reachable after scrolling the strip to ' + strip.scrollTop + ' of ' + strip.scrollH + ', seek ' + strip.seek + ' inside the dock ' + strip.dock);
+  assert.ok(strip.inDock, 'the volume control lands inside the dock once the strip is scrolled (vol ' + strip.seek + ' against the dock ' + strip.dock + ')');
+  assert.ok(strip.seekH >= 44, 'the volume control keeps its 44px touch height (' + strip.seekW + 'x' + strip.seekH + ')');
+  console.log('PASS: pad gestures at 32px - volume "' + vol.flash + '", seek "' + seek.flash + '", hold "' + hold.flash + '", all inside the pad; dock transport reachable after scrolling the strip to ' + strip.scrollTop + ' of ' + strip.scrollH + ', vol ' + strip.seek + ' inside the dock ' + strip.dock);
 });
