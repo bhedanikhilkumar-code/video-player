@@ -45586,13 +45586,25 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
   // Only a video that this feature paused is resumed, and skipping the rest is always possible.
   function eyeDue268(playedSec, mins) { return [20, 30, 45].indexOf(mins) >= 0 && playedSec >= mins * 60; }
   var eyePlayed268 = 0, eyeBreak268 = null, eyeOverlay268 = null, eyeLeft268 = 0, eyeTimer268 = null, eyeLocalPlayed268 = false;
+  // Round 10759 (w12): the eye rest counts the same "active watching" the break reminder next door counts, and round 10738
+  // gave that one a store for a sitting - a reload inside ten minutes keeps what was watched, and a return after that
+  // starts fresh. This counter lived only in the page, so every reload began again at zero and the rest the setting
+  // promises never came for anyone who reloads or whose phone puts the app away and brings it back, with nothing said.
+  var eyeWatchKey268 = "vp-eyewatch.v1", eyeWatchWin268 = 600000;
+  function eyeWatchSave268() { try { localStorage.setItem(eyeWatchKey268, JSON.stringify({ sec: Math.round(eyePlayed268), at: Date.now() })); } catch (e) {} }
+  function eyeWatchClear268() { try { localStorage.removeItem(eyeWatchKey268); } catch (e) {} }
+  try {
+    var ew268 = JSON.parse(localStorage.getItem(eyeWatchKey268) || "null");
+    if (ew268 && typeof ew268.sec === "number" && ew268.sec >= 0 && typeof ew268.at === "number" && (Date.now() - ew268.at) <= eyeWatchWin268) eyePlayed268 = Math.min(Math.round(ew268.sec), 45 * 60);
+    else if (ew268) eyeWatchClear268();
+  } catch (e) { eyeWatchClear268(); }
   function eyeClose268(resume) {
     if (eyeTimer268) { clearInterval(eyeTimer268); eyeTimer268 = null; }
     if (eyeOverlay268) {
       try { if (eyeOverlay268.matches(":popover-open") && eyeOverlay268.hidePopover) eyeOverlay268.hidePopover(); } catch (e) {}
       eyeOverlay268.hidden = true;
     }
-    var did = eyeBreak268; eyeBreak268 = null; eyePlayed268 = 0;
+    var did = eyeBreak268; eyeBreak268 = null; eyePlayed268 = 0; eyeWatchClear268();
     if (window.__vpPlayHold) window.__vpPlayHold.eye = false;
     if (resume && did && ready && iframe && !sleepPaused) send("playVideo");
     // Round 8820: the local file carries on by itself after the break, as the overlay's own sentence says.
@@ -45654,6 +45666,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       if (document.hidden) return;
       if (!(prefs.eyeRest > 0) || eyeBreak268 || !(playing || lpLive8820) || (window.__vpQuiet293 && window.__vpQuiet293())) return;
       eyePlayed268++;
+      eyeWatchSave268();
       if (eyeDue268(eyePlayed268, prefs.eyeRest)) eyeOpen268();
     } catch (e) {}
   };
@@ -45677,7 +45690,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     var chips = document.createElement("span"); chips.className = "chips"; chips.setAttribute("role", "group"); chips.setAttribute("aria-labelledby", "eyeCard268H"); row.appendChild(chips);
     var btns = [[0, "Off"], [20, "20 min"], [30, "30 min"], [45, "45 min"]].map(function (o) {
       var c = document.createElement("button"); c.type = "button"; c.className = "chip"; c.dataset.value = String(o[0]); c.dataset.label = o[1];
-      c.addEventListener("click", function () { prefs.eyeRest = o[0]; eyePlayed268 = 0; savePrefs(); paint(); toast(o[0] ? T("Eye rest is {n} minutes.").replace("{n}", o[0]) : T("Eye rest is off.")); });
+      c.addEventListener("click", function () { prefs.eyeRest = o[0]; eyePlayed268 = 0; eyeWatchClear268(); savePrefs(); paint(); toast(o[0] ? T("Eye rest is {n} minutes.").replace("{n}", o[0]) : T("Eye rest is off.")); });
       chips.appendChild(c); return c;
     });
     function paint() {
