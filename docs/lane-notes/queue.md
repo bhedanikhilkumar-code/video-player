@@ -106,3 +106,16 @@ of the video and the subtraction then takes the whole length off. The contradict
 The repair is one branch in `updateQueueTime`, next to the subtraction it already does: when the playing video's row is
 not in the queue, count what is left of it - `infoCache` first, then the history row's learned length - the same two
 sources `paintQueueStarts` uses for the tags.
+
+## Two rules this lane paid for (round 12751)
+
+The guard sweep is a sample, not a census. `scripts/sweep-guards.py` ran 24 of 87 candidates at 12:37 and 24 again at
+12:39, and the reds it surfaced were not the same set: two the first time, five the second, because the sample is drawn
+fresh on each run. A green sweep therefore does not mean every guard naming a touched file passed, and a red list from
+one sweep is not the picture. All five of the second sweep's reds were red on clean merged main as well, so the way to
+settle a surprising red is to re-run that guard on merged main before calling it this round's fault.
+
+Reset the tree with `git reset --hard`, never `git clean`, in this repo. `node_modules` is not ignored here, so
+`git clean` treats it as dirt: one `git clean -fd` at 12:39 deleted playwright and gutted acorn, and the next two gate
+runs aborted with "the stripper needs the acorn parser" while a guard died with "Cannot find module 'playwright'".
+None of those three failures was about the round under test, and each cost a window to read.
