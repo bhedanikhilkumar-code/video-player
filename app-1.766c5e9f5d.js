@@ -27883,7 +27883,11 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
         var sec = typeof window.vpParseTime === "function" ? window.vpParseTime(m[1]) : NaN;
         if (!isFinite(sec)) return;
         var name = (m[2] || "").trim().slice(0, 40);
-        if (duration > 0 && sec > duration) { pastEnd++; return; }
+        // Round 12858 (w11): a time exactly at the end of the video was saved as a moment there - a 60-second video took
+        // "1:00 End", the dot sat at the far right and tapping it ran to the end and stopped, so the row marked a place with
+        // nothing to play. The chapter rows and the seek-bar marks already treat a time at or past the end as not in the
+        // video (12819, 12828, 12855); the moments store does too now, at the same boundary, in the same words.
+        if (duration > 0 && sec >= duration) { pastEnd++; return; }
         if (arr.some(function (x) { return x.t === sec; })) return;
         if (arr.length >= 30) { full++; return; }
         arr.push({ t: sec, name: name }); added++;
@@ -57584,7 +57588,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       // treat such a chapter as not in this video; this door does too, and says why in the typed box's own words.
       rows.forEach(function (r) {
         var t = Math.max(0, Math.floor(r.a));
-        if (duration > 0 && t > duration) { pastM++; return; }
+        if (duration > 0 && t >= duration) { pastM++; return; }
         if (arr.length >= 30) { fullM++; return; }
         if (arr.some(function (x) { return Math.abs(x.t - t) < 2; })) return;
         arr.push({ t: t, name: (r.name || "").slice(0, 40) }); added++;
