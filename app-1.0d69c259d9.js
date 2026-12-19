@@ -35512,7 +35512,8 @@ var repl1241412 = vpAddedSincePEND(snap415);
       // The abort is what answers, through the failure handler the check already had, so nothing new is said. The wait does not
       // get shorter; it gets finite.
       var abortCheck = new AbortController();
-      var abortTimer = setTimeout(function () { try { abortCheck.abort(); } catch (e) {} }, 60000);
+      var CHECK_ABORT_MS12528 = 60000; window.__vpCheckAbortMs12528 = CHECK_ABORT_MS12528;
+      var abortTimer = setTimeout(function () { try { abortCheck.abort(); } catch (e) {} }, CHECK_ABORT_MS12528);
       function uDone(t) { clearTimeout(abortTimer); uBtn.disabled = false; if (uMsg) uMsg.textContent = t; }
       navigator.serviceWorker.getRegistration().then(function (reg) {
         // Round 9860 (worker 14): no registration is not "nothing newer exists". A deploy that cannot hand out
@@ -35592,7 +35593,13 @@ docPending = true;
       var now = Date.now();
       if (last && now - last < FLOOR) return;
       last = now; busy = true;
-      fetch("/index.html?check=" + now, { cache: "no-store", credentials: "same-origin" }).then(function (r) {
+      // Round 12870 (worker 14): this fetch had no timeout, so a request that is accepted and never answered left busy true
+      // for the life of the page - the check never ran again and a person never heard about a new build for the rest of the
+      // visit, with nothing on screen to say why. It ends its own request on the same sixty seconds the chip uses, from the one
+      // constant above, and stays silent when it gives up: nobody asked this check to run.
+      var autoAbort12528 = new AbortController();
+      var autoTimer12528 = setTimeout(function () { try { autoAbort12528.abort(); } catch (e) {} }, window.__vpCheckAbortMs12528 || 60000);
+      fetch("/index.html?check=" + now, { cache: "no-store", credentials: "same-origin", signal: autoAbort12528.signal }).then(function (r) {
         return r.ok ? r.text() : "";
       }).then(function (text) {
         var m = /<script\b[^>]*\ssrc\s*=\s*["']([^"']*app-1\.[^"']+\.js)["']/i.exec(text || "");
@@ -35600,7 +35607,7 @@ docPending = true;
         if (!served || served === running12528()) return;
         told = true;
         if (typeof window.__vpUpdateTell12528 === "function") window.__vpUpdateTell12528();
-      }, function () {}).then(function () { busy = false; });
+      }, function () {}).then(function () { clearTimeout(autoTimer12528); busy = false; });
     }
     document.addEventListener("visibilitychange", function () { if (!document.hidden) ask12528(); });
     setInterval(ask12528, PERIOD);
