@@ -1177,3 +1177,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12773 | queue | 2026-12-19 | Round 12773 (queue): the up-next strip wraps when Repeat queue is on |
 | 12765 | w3-storage | 2026-12-19 | Round 12765 (w3-storage): two guards that counted a shape and missed a helper now ask the property |
 | 12775 | w13 | 2026-12-19 | Round 12775: the gone-video panel, pinned |
+| 12768 | w2 | 2026-12-19 | Round 12768: a subtitle file with nothing in it is not announced as saved |
