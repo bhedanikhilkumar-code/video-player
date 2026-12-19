@@ -10599,18 +10599,26 @@ var repl124144 = vpAddedSincePEND(snap415);
       toast(T(prefs.sleepArm318.on ? "Auto sleep timer on" : "Auto sleep timer off"));
     });
     function todayStr() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-    setInterval(function () {
+    /* Round 12742 (worker 8, recovered from timers-9843-auto-arm): the tick is a named function, the way the eye-rest and
+       break-reminder ticks are, so a test can drive the hour it waits for - its own clock is a 30-second interval and
+       that hour comes round once a night. And a device file playing is a video playing: the gate below read the YouTube
+       player's own flags, so a night of downloaded files never armed the timer this setting promises to arm, although
+       the sleep timer it arms pauses a device file (round 300). */
+    window.__vpSleepArmTick318 = function () {
       if (!prefs.sleepArm318.on) return;
       if (new Date().getHours() !== prefs.sleepArm318.at) return;
       if (prefs.sleepArm318.last === todayStr()) return;
       if (sleepEnd || sleepTick) return;
-      if (!playing || !curId) return;
+      var lpArm318 = $("lpVideo");
+      var lpArmLive318 = !!(lpArm318 && !lpArm318.hidden && !lpArm318.paused && !lpArm318.ended && lpArm318.readyState >= 2);
+      if (!(playing && curId) && !lpArmLive318) return;
       var mins = 30;
       try { var lm = Number(localStorage.getItem("vp-sleep-last.v1")); if ([10, 15, 30, 45, 60].indexOf(lm) >= 0) mins = lm; } catch (e) {}
       prefs.sleepArm318.last = todayStr(); savePrefs();
       sleepSet(mins);
       toast(T("Auto sleep timer set for tonight: ") + mins + " " + T("min"));
-    }, 30000);
+    };
+    setInterval(window.__vpSleepArmTick318, 30000);
     (window.__relang = window.__relang || []).push(paint);
     paint();
   })();
