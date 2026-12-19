@@ -193,3 +193,12 @@ every reload began again at zero, so the rest "after this much watching" never c
 now writes its count to `vp-eyewatch.v1` on every tick and reads it back at load inside the same ten-minute window, and the
 count is cleared when the rest is taken or the setting changes. Two features counting the same thing should keep it the same
 way - when one of them learns to survive a reload, look for the other before the next round has to.
+
+## The other half of a restored timer: an end that has already passed (2026-12-19)
+
+Restoring a timer from the store is only half of it. The sleep timer accepted any saved end within the last 24 hours and
+fired it at load, so a timer set last night was still a live timer this morning: the card repainted to Off so nothing wrong
+was said, but the fire recorded the stop - `sleepPaused` and `__vpSleepStopped300` - and those hold back the app's own
+resumes and stand the queue's advance and recovery down until the person presses play. Two rules now: a stored end that has
+passed while the page was closed is dropped at load (10757 for the break, this round for the sleep timer), and a restored
+timer only ever records a stop it actually made.
