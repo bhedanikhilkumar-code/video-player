@@ -85,3 +85,24 @@ nothing starts while the bar counts, and the row the bar named is the row that p
 Two traps. First, the state needs a Remove of the *playing* row; a Remove of any other row goes through the bar as usual,
 which is why a guard that removes a different row measures nothing. Second, the fake player's finish is enough here -
 unlike the skip-watched state - because the end of a video is what the app reads, not a watched mark.
+
+## The queue's end clock lost the playing video when its row was removed (round 12748)
+
+The queue's line sums the rows it holds and takes off the part of the playing video already watched - but only while
+that video's row is still in the queue. Remove the row and the video plays on while the total stops counting it, so
+"ends ~" jumps earlier by exactly the time the video still has to run. The rows below keep their "starts ~" tags,
+which do include that time, so the line above can claim the queue ends before its own last row has finished.
+
+Measured on the tip, three ten-minute rows, the first playing with a minute left, its row removed: "2 videos in queue ·
+about 20 min · ends ~12:07 PM" while its own last row was tagged "~11:58 AM" and runs ten minutes.
+
+The guard is `tests/round12748-the-queue-ends-after-its-last-row-starts.browser.cjs`, and the way it is written matters
+more than the fix: it does not compare the clock to a stopwatch, it reads two numbers off the same screen - the last
+remaining row's "starts ~" tag and the queue's "ends ~" clock - and requires the end to be at least the last row's
+start plus its length. A guard built on the player's reported time would have measured the fake: the same seed read
+"about 3 min" before a Remove in one run and "about 2 min" in the next, because a later infoDelivery reports the end
+of the video and the subtraction then takes the whole length off. The contradiction assertion cannot drift that way.
+
+The repair is one branch in `updateQueueTime`, next to the subtraction it already does: when the playing video's row is
+not in the queue, count what is left of it - `infoCache` first, then the history row's learned length - the same two
+sources `paintQueueStarts` uses for the tags.
