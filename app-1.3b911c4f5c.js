@@ -10929,9 +10929,16 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (sleepEnd + 600000 - Date.now() > 720 * 60000) { toast(T("The timer can't run longer than 12 hours."), 0, { kind: "sleep" }); return; }
     sleepEnd += 600000;
     try { localStorage.setItem("vp-sleep-end.v1", String(sleepEnd)); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
+    if (sleepClockTxt) { sleepClockTxt = sleepStopClock(sleepEnd); try { vpSafeSet475("vp-sleep-clock.v1", JSON.stringify({ end: sleepEnd, txt: sleepClockTxt })); } catch (e) {} }
+    // Round 10761 (w12): "+10 min" pressed inside the fade left the video faded. The tick fades the sound down in the last
+    // minute and remembers the level it started from so the fire can put it back; moving the end ten minutes out takes it
+    // out of the fade window, so the fade branch stops running and nothing gave the level back - the person who decided, as
+    // the picture dimmed, to stay up another ten minutes got ten minutes of near silence. The ten minutes and the sound
+    // come back together.
     // Round 204 fix: extending a clock-time timer left the old clock time on the label and in
     // storage, so "Pauses in 24:00 (12:22 AM)" lied about the new stop time.
     if (sleepClockTxt) { sleepClockTxt = sleepStopClock(sleepEnd); try { vpSafeSet475("vp-sleep-clock.v1", JSON.stringify({ end: sleepEnd, txt: sleepClockTxt })); } catch (e) {} }
+    sleepFadeRestore();
     sleepRender();
     toast("+10 " + T("min") + " - " + T("Pauses in ") + fmt(Math.max(0, Math.ceil((sleepEnd - Date.now()) / 1000))), 0, { kind: "sleep" });
   });

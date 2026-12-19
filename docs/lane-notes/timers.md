@@ -202,3 +202,10 @@ was said, but the fire recorded the stop - `sleepPaused` and `__vpSleepStopped30
 resumes and stand the queue's advance and recovery down until the person presses play. Two rules now: a stored end that has
 passed while the page was closed is dropped at load (10757 for the break, this round for the sleep timer), and a restored
 timer only ever records a stop it actually made.
+
+## A faded timer is only faded while it is fading (2026-12-19)
+
+The sleep timer's fade lowers the sound in the last minute and remembers the level it faded from, and only the fire put it
+back - so "+10 min" pressed inside the fade gave ten more minutes at a whisper, because the end was no longer in the fade
+window and the fade branch had nothing left to do. Anything that moves a timer's end has to ask what state the countdown
+had already put the app in: the fade belongs to the window, not to the timer, and leaving the window has to undo it.

@@ -1198,3 +1198,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12795 | w16 | 2026-12-19 | Round 12795 (w16): the manifest probe names a round number |
 | 99999 | w4 | 2026-12-19 | Round 99999 (w4): a landing refuses a manifest it does not commit |
 | 12797 | w13 | 2026-12-19 | Round 12797: the documented keys do what the list says |
+| 10761 | w12 | 2026-12-19 | Round 10761 (w12): "+10 min" gives the sound back |
