@@ -62409,6 +62409,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     "Alert when done: on": ["\u092a\u0942\u0930\u093e \u0939\u094b\u0928\u0947 \u092a\u0930 \u0938\u0942\u091a\u0928\u093e: \u091a\u093e\u0932\u0942", "\u0aaa\u0ac2\u0ab0\u0ac1\u0a82 \u0aa5\u0abe\u0aaf \u0aa4\u0acd\u0aaf\u0abe\u0ab0\u0ac7 \u0ab8\u0ac2\u0a9a\u0aa8\u0abe: \u0a9a\u0abe\u0ab2\u0ac1"],
     "Alert when done: off": ["\u092a\u0942\u0930\u093e \u0939\u094b\u0928\u0947 \u092a\u0930 \u0938\u0942\u091a\u0928\u093e: \u092c\u0902\u0926", "\u0aaa\u0ac2\u0ab0\u0ac1\u0a82 \u0aa5\u0abe\u0aaf \u0aa4\u0acd\u0aaf\u0abe\u0ab0\u0ac7 \u0ab8\u0ac2\u0a9a\u0aa8\u0abe: \u0aac\u0a82\u0aa7"],
     "Downloads finished": ["\u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u092a\u0942\u0930\u0947 \u0939\u0941\u090f", "\u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0aaa\u0ac2\u0ab0\u0abe \u0aa5\u0aaf\u0abe"],
+    "Download finished": ["डाउनलोड पूरा हुआ", "ડાઉનલોડ પૂરું થયું"],
     "{done} downloads finished.": ["{done} \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u092a\u0942\u0930\u0947 \u0939\u0941\u090f\u0964", "{done} \u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0aaa\u0ac2\u0ab0\u0abe \u0aa5\u0aaf\u0abe."],
     "{done} download finished.": ["{done} \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u092a\u0942\u0930\u093e \u0939\u0941\u0906\u0964", "{done} \u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0aaa\u0ac2\u0ab0\u0acb \u0aa5\u0aaf\u0acb."],
     // Round 10495 (w2): the counted template had an agreeing verb in both halves, so the count 1 broke one half in
@@ -62433,6 +62434,11 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
   // Round 12786 (w2): the all-done sentence agreed with the plural at a count of one - measured, one finished download read
   // "1 डाउनलोड पूरे हुए." and "1 ડાઉનલોડ પૂરા થયા.", which are wrong in both
   // languages. The singular has its own row and is chosen here, so the count decides the grammar rather than the template.
+  // Round 12832 (w2): the title was the one line the count never reached. One finished download arrived as "डाउनलोड पूरे
+  // हुए" over a body that says "1 डाउनलोड पूरा हुआ।" - a plural title above a singular sentence, in the same notification.
+  window.__vpDlDoneTitle8728 = function (done) {
+    return T(done === 1 ? "Download finished" : "Downloads finished");
+  };
   window.__vpDlDoneMsg8728 = function (done, failed) {
     if (failed > 0) return T("{done} finished, {failed} failed.").replace("{done}", done).replace("{failed}", failed);
     return T(done === 1 ? "{done} download finished." : "{done} downloads finished.").replace("{done}", done);
@@ -62462,7 +62468,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       if (!document.hidden) return;
       try {
         var body = window.__vpDlDoneMsg8728(done, failed);
-        var n = new Notification(T("Downloads finished"), { body: body, tag: "vp-dl-done" });
+        var n = new Notification(window.__vpDlDoneTitle8728(done), { body: body, tag: "vp-dl-done" });
         n.onclick = function () { try { window.focus(); } catch (e) {} };
       } catch (e) {}
     };
