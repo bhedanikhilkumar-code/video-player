@@ -1251,3 +1251,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12842 | w14 | 2026-12-19 | Round 12842: the slow check says it is still checking |
 | 12843 | w4 | 2026-12-19 | Round 12843 (w4): a stack may start from its own work, and the branch message says what is required |
 | 12824 | w19 | 2026-12-20 | Round 12824 (w19, pin): 12306 reads the position each removal undo hands the helper |
+| 12845 | w4 | 2026-12-20 | Round 12845 (w4): a ledger row is one line in the shape the file reads back |
