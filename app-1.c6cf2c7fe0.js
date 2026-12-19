@@ -18487,7 +18487,19 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     var title = document.createElement("h2"); title.id = "plCompareTitle202";
     var lab = document.createElement("label"); lab.htmlFor = "plCompareSelect202";
     var select = document.createElement("select"); select.id = "plCompareSelect202";
-    playlists.forEach(function (other, i) { if (other === pl) return; var op = document.createElement("option"); op.value = String(i); op.textContent = other.name; select.appendChild(op); });
+    // Round 12784 (playlists lane): the dropdown carried each playlist's position in the list, and paint() read the
+    // playlist at that position. Another tab saving a playlist reorders this list under the open panel, so the panel
+    // named one playlist and compared against another - measured: gym against hindi, the other tab saved news first,
+    // and picking the option labelled news compared gym against hindi while the dropdown said news. The choice is the
+    // playlist's name now, and the options are rebuilt from the list the panel is looking at.
+    function fillOptions() {
+      var keep = select.value;
+      select.textContent = "";
+      playlists.forEach(function (other) { if (other === pl) return; var op = document.createElement("option"); op.value = other.name; op.textContent = other.name; select.appendChild(op); });
+      var still = Array.prototype.some.call(select.options, function (o) { return o.value === keep; });
+      if (still) select.value = keep; else if (select.options.length) select.value = select.options[0].value;
+    }
+    fillOptions();
     var hint = document.createElement("p"); hint.className = "hint";
     var results = document.createElement("div"); results.setAttribute("aria-live", "polite");
     var close = document.createElement("button"); close.type = "button"; close.className = "chip cmp-close";
@@ -18495,7 +18507,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     function unique(items) { var seen = {}; return items.filter(function (x) { if (!x || !x.id || seen[x.id]) return false; seen[x.id] = true; return true; }); }
     function paint() {
       title.textContent = T("Compare playlists"); lab.textContent = T("Choose another playlist"); hint.textContent = T("Unique videos only. Neither playlist is changed."); close.textContent = T("Close comparison");
-      var other = playlists[Number(select.value)]; results.textContent = ""; if (!other) return;
+      var other = playlists.filter(function (x) { return x.name === select.value; })[0]; results.textContent = ""; if (!other) return;
       var aa = unique(pl.items), bb = unique(other.items), aid = {}, bid = {};
       aa.forEach(function(x){aid[x.id]=true;}); bb.forEach(function(x){bid[x.id]=true;});
       function group(name, items) {
@@ -18511,7 +18523,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     select.addEventListener("change", paint); close.addEventListener("click", function(){dlg.close();});
     dlg.addEventListener("click", function(e){if(e.target===dlg){var r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();}});
     dlg.addEventListener("close", function(){ if(compareDlg202===dlg){compareDlg202=null;comparePaint202=null;} dlg.remove(); var idx=playlists.indexOf(pl);var origin=plList.querySelector('[data-playlist-index="'+idx+'"] .pl-more-btn');if(origin)origin.focus({preventScroll:true}); });
-    compareDlg202 = dlg; comparePaint202 = paint; document.body.appendChild(dlg); paint();
+    compareDlg202 = dlg; comparePaint202 = function () { fillOptions(); paint(); }; document.body.appendChild(dlg); paint();
     // Round 3522 (worker 4): Tab past the last control landed on the page body for a press - the same shape
     // the passport review and the sleep sheet had. The shared trap keeps it inside.
     if (window.vpTabTrap3519) window.vpTabTrap3519(dlg);
@@ -18528,6 +18540,9 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
   function renderPlaylists() {
     plList.textContent = "";
     plSortRefresh();
+    // Round 12784 (playlists lane): every playlist write and the other tab's merge pass this funnel, so the open Compare
+    // panel rebuilds its options and repaints here rather than only when the language changes.
+    if (comparePaint202) comparePaint202();
     var lh = $("lhPlaylists"); if (lh) lh.textContent = T("Saved playlists") + (playlists.length ? " (" + playlists.length + ")" : "");
     if (!playlists.length) { plList.appendChild(emptyLi(T("No saved playlists yet. Fill the queue, type a name above and tap Save."), "playlist")); return; }
     var order = plDisplayOrder();

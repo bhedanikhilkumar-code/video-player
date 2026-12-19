@@ -2066,3 +2066,29 @@ The guard is `tests/round12769-the-time-left-says-how-many-lengths-it-counted.br
 left counts only the unwatched videos whose length the app knows and says nothing about the ones it left out", green
 with the repair. It asserts the condition rather than a wording: if the line prints a time left, that part must carry
 a lengths-known count. Dropping the time and leaving the count would also pass it, which is the other honest repair.
+
+## Round 12784 - the Compare panel keeps the playlist it names
+
+The Compare playlists panel built its dropdown when it opened, with each option's value set to the playlist's position
+in the list, and resolved the choice with `playlists[Number(select.value)]`. That is the trap this lane wrote down after
+round 10179 - a selection is a playlist, not a position - and the Add to playlist picker and the popover were fixed then.
+The Compare panel was the third place that remembered a playlist by where it sat, and it was left.
+
+Measured on the tip: three playlists - gym (Two), hindi (Three), news (Four). Open Compare on gym, pick hindi, and the
+panel compares against hindi. Another tab then saves the same three in the order news, gym, hindi. The panel's dropdown
+still offers "hindi" and "news" - it never rebuilt its options - and picking "news" now compares gym against hindi:
+the panel says "news" and the groups read "In both (0) · Only in gym (1) · Only in hindi (1)", with news's own video
+(Four) nowhere on the panel. A person comparing two lists gets a confident wrong answer with nothing on screen to
+suggest it. The same cause has a second symptom: a playlist another tab adds while the panel is open never enters the
+dropdown at all.
+
+The repair keeps the choice by name, the way the picker does, and rebuilds the options from the list the panel is
+looking at. The rebuild runs from `renderPlaylists`, the funnel every playlist write and the other tab's storage merge
+already pass - the panel already had a repaint function for a language change, so nothing new is introduced, and a path
+that skips the funnel cannot leave the panel drifting again. No new T() keys.
+
+The guard is `tests/round12784-the-compare-panel-keeps-the-playlist-it-names.browser.cjs`. It reads the panel the way a
+person does: the group the panel heads with a playlist's name must hold that playlist's videos. Its first assertion -
+picking hindi before the other tab saves - passes on the base, so the reorder is what reddens it, not a panel broken
+from the start. Red on the base on "the comparison is against the playlist the panel names: the panel says news and
+compared [In both (0), Only in gym (1), Only in hindi (1)]", green with the repair.
