@@ -12,7 +12,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 
 | file | sections | what it holds |
 | --- | --- | --- |
-| [w19.md](lane-notes/w19.md) | 37 | Multi-tab and data integrity: what a store the app could not read is kept as and what clearing it costs, the backup that names what it leaves out, the rollbacks that put both stores back, and the traps this lane paid for. |
+| [w19.md](lane-notes/w19.md) | 38 | Multi-tab and data integrity: what a store the app could not read is kept as and what clearing it costs, the backup that names what it leaves out, the rollbacks that put both stores back, and the traps this lane paid for. |
 | [ci.md](lane-notes/ci.md) | 6 | The Actions queue and its API: why cancel accepts and does nothing, force-cancel, and why a concurrency group keyed on the ref was one group for every run. |
 | [w2.md](lane-notes/w2.md) | 70 | The captions, settings, shortcut-help and i18n lane. Everything whose branch names w2. |
 | [w7.md](lane-notes/w7.md) | 1 | The downloader, the download queue and its status line, and which note holds the line. |
@@ -34,7 +34,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [w18.md](lane-notes/w18.md) | 3 | Multi-tab and data integrity: two tabs writing the same store, stale state in one tab, the backup round trip, and the storage card that did not follow another tab. |
 | [moments-notes-lyrics.md](lane-notes/moments-notes-lyrics.md) | 3 | The moment list and the markers a person adds, the notes text, and the lyric lines: what each surface promises, the instrument notes for driving these cards, and the clear that claimed a clear over words the store still held. |
 
-1466 sections in all, which is the sum of the rows. Each row's count is the number of `## ` headings in its file, and a
+1467 sections in all, which is the sum of the rows. Each row's count is the number of `## ` headings in its file, and a
 lane that appends a section should raise both its row and this total; `grep -c '^## ' docs/lane-notes/*.md` rechecks
 every row at once. The split was made by blaming each heading, following it to the merge commit that brought it in, and
 reading the branch name off that pull request - so a section sits in the file its own branch names, not in the file its

@@ -54463,6 +54463,13 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     "Show 1 more entry \u00b7 {size}": ["1 \u0914\u0930 \u090f\u0902\u091f\u094d\u0930\u0940 \u0926\u093f\u0916\u093e\u090f\u0902 \u00b7 {size}", "1 \u0ab5\u0aa7\u0ac1 \u0a8f\u0aa8\u0acd\u0a9f\u0acd\u0ab0\u0ac0 \u0aac\u0aa4\u0abe\u0ab5\u0acb \u00b7 {size}"],
     "Show only the biggest 8": ["\u0938\u093f\u0930\u094d\u092b\u093c 8 \u0938\u092c\u0938\u0947 \u092c\u0921\u093c\u0940 \u0926\u093f\u0916\u093e\u090f\u0902", "\u0aab\u0a95\u0acd\u0aa4 8 \u0ab8\u0acc\u0aa5\u0ac0 \u0aae\u0acb\u0a9f\u0ac0 \u0aac\u0aa4\u0abe\u0ab5\u0acb"]
   });
+  // Round N (worker 19): the words the recovered-copy row's new chip needs, in both languages.
+  Object.assign(TR_MSG, {
+    "Save a copy": ["\u090f\u0915 \u0915\u0949\u092a\u0940 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902", "\u0a8f\u0a95 \u0aa8\u0a95\u0ab2 \u0ab8\u0abe\u0a9a\u0ab5\u0acb"],
+    "Save a copy of {k}": ["\u0907\u0938\u0915\u0940 \u0915\u0949\u092a\u0940 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902: {k}", "\u0a86\u0aa8\u0ac0 \u0aa8\u0a95\u0ab2 \u0ab8\u0abe\u0a9a\u0ab5\u0acb: {k}"],
+    "Recovered copy saved as a text file": ["\u0930\u093f\u0915\u0935\u0930 \u0915\u0940 \u0917\u0908 \u0915\u0949\u092a\u0940 \u091f\u0947\u0915\u094d\u0938\u094d\u091f \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0939\u094b \u0917\u0908.", "\u0ab0\u0abf\u0a95\u0ab5\u0ab0 \u0a95\u0ab0\u0ac7\u0ab2\u0ac0 \u0aa8\u0a95\u0ab2 \u0a9f\u0ac7\u0a95\u0acd\u0ab8\u0acd\u0a9f \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0ab8\u0abe\u0a9a\u0ab5\u0abe\u0a88."],
+    "Could not save that copy - the browser would not make the file.": ["\u0935\u0939 \u0915\u0949\u092a\u0940 \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u094b \u0938\u0915\u0940 - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0928\u0947 \u092b\u093c\u093e\u0907\u0932 \u0928\u0939\u0940\u0902 \u092c\u0928\u093e\u0908.", "\u0a8f \u0aa8\u0a95\u0ab2 \u0ab8\u0abe\u0a9a\u0ab5\u0ac0 \u0ab6\u0a95\u0abe\u0a88 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0\u0ac7 \u0aab\u0abe\u0a87\u0ab2 \u0aac\u0aa8\u0abe\u0ab5\u0ac0 \u0aa8\u0ab9\u0ac0\u0a82."]
+  });
   (function () {
     var card = $("storageCard298"), rows = $("storageRows298"), hint = $("storageHint298"), sum = $("storageSum298");
     if (!card || !rows) return;
@@ -54574,6 +54581,27 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         var top9465 = document.createElement("span"); top9465.style.cssText = "display:flex;align-items:baseline;gap:6px;min-width:0";
         nmName9462.style.cssText = "display:block;min-width:0;flex:1 1 auto;overflow-wrap:anywhere";
         top9465.appendChild(nmName9462); top9465.appendChild(sz);
+        // Round N (worker 19): a recovered copy is the only copy of data the app could not read, the backup does not carry
+        // it, and the card says so - but the row offered only Clear, so the sentence told the person to copy it out with no
+        // way to do it. The bytes are downloaded exactly as stored, before any second tap.
+        var saveCopyN = null;
+        if (it[0].indexOf("vp-corrupt-") === 0) {
+          saveCopyN = document.createElement("button"); saveCopyN.type = "button"; saveCopyN.className = "chip";
+          saveCopyN.style.cssText = "align-self:start;margin-top:3px";
+          saveCopyN.textContent = T("Save a copy");
+          saveCopyN.setAttribute("aria-label", T("Save a copy of {k}").replace("{k}", it[0]));
+          saveCopyN.addEventListener("click", function () {
+            var rawN = ""; try { rawN = String(localStorage.getItem(it[0]) || ""); } catch (eRawN) { rawN = ""; }
+            try {
+              var aN = document.createElement("a");
+              aN.href = URL.createObjectURL(new Blob([rawN], { type: "text/plain" }));
+              aN.download = "video-player-recovered-" + it[0].replace(/^vp-corrupt-/, "").replace(/[^A-Za-z0-9._-]/g, "_") + ".txt";
+              document.body.appendChild(aN); aN.click(); aN.remove();
+              setTimeout(function () { URL.revokeObjectURL(aN.href); }, 4000);
+              toast(T("Recovered copy saved as a text file"));
+            } catch (eSaveN) { window.toastFail9064(T("Could not save that copy - the browser would not make the file.")); }
+          });
+        }
         var cl = document.createElement("button"); cl.type = "button"; cl.className = "chip";
         // Round 9464 (w2): centring the chip in the row kept its column but not its height - a long key such as
         // vp-media-collections349.v1 wraps the key line, the row grew to 94px, and the chip sat 24px down instead
@@ -54616,7 +54644,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         });
         var cell9463 = document.createElement("span"); cell9463.style.cssText = "display:block;min-width:0";
         cell9463.appendChild(top9465); cell9463.appendChild(nm);
-        r.appendChild(cell9463); r.appendChild(cl);
+        r.appendChild(cell9463); if (saveCopyN) r.appendChild(saveCopyN); r.appendChild(cl);
         rows.appendChild(r);
       }
       var shown298 = showAll298 ? items : items.slice(0, 8);
