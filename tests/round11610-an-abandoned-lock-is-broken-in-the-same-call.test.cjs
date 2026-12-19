@@ -22,6 +22,7 @@ print(json.dumps({
   'fresh_absent': m.lock_abandoned(5, 'round11328-shift-undo-by-name', False),
   'quiet_absent': m.lock_abandoned(25, 'round11328-shift-undo-by-name', False),
   'quiet_present': m.lock_abandoned(25, 'round11328-shift-undo-by-name', True),
+  'past_threshold_present': m.lock_abandoned(45, 'round11328-shift-undo-by-name', True),
   'no_holder': m.lock_abandoned(200, '', False),
   'main_branch': m.branch_ref_present('.', 'main'),
   'no_such_branch': m.branch_ref_present('.', 'round-that-never-existed-xyz'),
@@ -32,6 +33,7 @@ const out = JSON.parse(execFileSync('python3', [file], { cwd: root, encoding: 'u
 assert.equal(out.fresh_absent, false, 'a lock that is still beating is never abandoned, whatever its branch says');
 assert.equal(out.quiet_absent, true, 'a lock that missed a beat and has no branch on the remote is abandoned - the killed landing');
 assert.equal(out.quiet_present, false, 'a lock that missed a beat but still has its branch is a lane working, so it is left alone');
+assert.equal(out.past_threshold_present, true, 'and past the threshold the branch does not save it: a lane killed between the push and the merge keeps its branch, and that is the most common death we have');
 assert.equal(out.no_holder, false, 'a lock that names nobody is not abandoned on this evidence alone');
 assert.equal(out.main_branch, true, 'the branch read finds a branch that exists');
 assert.equal(out.no_such_branch, false, 'and reports a branch that does not');
@@ -47,8 +49,11 @@ const break_site = src.indexOf('so it is abandoned whatever its age');
 const carry_on = src.indexOf('continue', break_site);
 assert.ok(break_site > 0 && carry_on > break_site, 'the breaking lane carries on in the same call rather than returning a refusal');
 assert.ok(/has no branch on the remote/.test(src), 'and it says which evidence it used');
-const acq = src.indexOf('if not _held_early and _contends:');
+// Round 12763 (w16): the register moved up to the early acquire in 11508, so the anchor is that acquire and the room
+// is what the comment explaining the move takes. The property is the same: the release is registered right after
+// the lock is taken, before the work that can be killed.
+const acq = src.indexOf('_early = acquire_lock(tok, args.branch, root=root, units=_units)');
 const reg = src.indexOf('atexit.register(release_lock, tok)', acq);
-assert.ok(reg > acq && reg - acq < 400, 'the release is registered immediately after the acquire, before the work that can be killed');
+assert.ok(acq > 0 && reg > acq && reg - acq < 600, 'the release is registered immediately after the acquire, before the work that can be killed');
 console.log('PASS an abandoned lock is broken in the same call (' + out.beat + ' s beat, ' + out.stale + ' s threshold, '
   + out.wait_budget + ' s wait)');
