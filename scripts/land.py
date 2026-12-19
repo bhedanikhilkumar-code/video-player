@@ -680,7 +680,11 @@ def highest_round(root, git=None, ledger=None):
     """
     git = git or (lambda *a: subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
     out = git('log', 'origin/main', '--format=%s', '-n', '4000').stdout or ''
-    numbers = {int(n) for n in re.findall(r'Round (\d{4,6})', out)}
+    numbers = set()
+    for _line in out.splitlines():
+        _n = round_number_in(_line)
+        if _n:
+            numbers.add(int(_n))
     if ledger is None:
         try:
             ledger = ledger_numbers_at(root)
@@ -941,11 +945,11 @@ def report_ledger_gaps(root, base=None):
         parts = line.split(' ', 1)
         if len(parts) < 2:
             continue
-        m = re.search(r'Round (\d{4,6})(?:\s*\([^)]*\))?:', parts[1])
-        if not m or m.group(1) in landed:
+        _num = round_number_in(parts[1])
+        if not _num or _num in landed:
             continue
         if datetime.datetime.fromtimestamp(int(parts[0]), ist).strftime('%Y-%m-%d') >= started:
-            landed.append(m.group(1))
+            landed.append(_num)
     unnamed = []
     try:
         merges = subprocess.run(['git', 'log', 'origin/main', '--merges', '--format=%ct %H %s', '-n', '600'],
@@ -957,7 +961,7 @@ def report_ledger_gaps(root, base=None):
             stamp, sha, subject = parts
             if datetime.datetime.fromtimestamp(int(stamp), ist).strftime('%Y-%m-%d') < started:
                 continue
-            if re.search(r'Round (\d{4,6})(?:\s*\([^)]*\))?:', subject):
+            if round_number_in(subject):
                 continue
             # Round N (w4), from my own first version of this audit: a merge subject is not the only place a round
             # names itself. Several lanes land with the number on the round commit and a plainer merge subject, so
@@ -969,7 +973,7 @@ def report_ledger_gaps(root, base=None):
             if len(parents) > 2:
                 carried = subprocess.run(['git', 'log', '-1', '--format=%s', parents[2]],
                                          cwd=root, capture_output=True, text=True, timeout=15).stdout or ''
-            if not re.search(r'Round (\d{4,6})', carried):
+            if not round_number_in(carried):
                 unnamed.append(sha)
     except Exception:
         unnamed = []
@@ -1007,6 +1011,29 @@ def report_ledger_gaps(root, base=None):
     return missing
 
 
+ROUND_IN_SUBJECT = re.compile(r'(?:\bRound\s+)?(\d{4,6})(?:\s*\(([^)]*)\))?:\s*(.*)$')
+
+
+def round_parts(subject):
+    """(number, lane, title) from a commit subject, or None.
+
+    Round 12810 (w4), from w19: the audit matched on the literal word Round, so "Merge pull request: 12672: a guard for the
+    pad" and "12672 (worker 8): ..." read as unnamed. Three landings were written that way, w19 wrote their rows by hand,
+    and the audit then reported those repaired rounds as holes on every landing. The number is the same fact however the
+    subject spells it; this is the one place that decides what a subject names.
+    """
+    m = ROUND_IN_SUBJECT.search(subject or '')
+    if not m:
+        return None
+    return m.group(1), (m.group(2) or '').strip(), (m.group(3) or '').strip()
+
+
+def round_number_in(subject):
+    """The round number a subject names, however it writes it."""
+    parts = round_parts(subject)
+    return parts[0] if parts else None
+
+
 def gap_rows(subjects, ledger):
     """The rows for landed rounds the ledger has none of, one line each.
 
@@ -1026,17 +1053,18 @@ def gap_rows(subjects, ledger):
         parts = line.split(' ', 1)
         if len(parts) < 2:
             continue
-        m = re.search(r'Round (\d{4,6})(?:\s*\(([^)]+)\))?:\s*(.*)', parts[1])
-        if not m or m.group(1) in have:
+        _p = round_parts(parts[1])
+        if not _p or _p[0] in have:
             continue
+        _num, _lane_in, _title_in = _p
         day = datetime.datetime.fromtimestamp(int(parts[0]), IST).strftime('%Y-%m-%d')
         if day < started:
             continue
-        lane = (m.group(2) or '?').strip()
-        text = 'Round %s (%s): %s' % (m.group(1), lane, m.group(3).strip()) if m.group(2) else \
-               'Round %s: %s' % (m.group(1), m.group(3).strip())
-        out.append(ledger_line(m.group(1), lane, text, today=day))
-        have.add(m.group(1))
+        lane = (_lane_in or '?').strip()
+        text = 'Round %s (%s): %s' % (_num, lane, _title_in.strip()) if _lane_in else \
+               'Round %s: %s' % (_num, _title_in.strip())
+        out.append(ledger_line(_num, lane, text, today=day))
+        have.add(_num)
     return out
 
 
