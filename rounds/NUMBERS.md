@@ -1133,3 +1133,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10757 | w12 | 2026-12-19 | Round 10757 (w12): the break keeps its clock across a reload |
 | 12653 | w5 | 2026-12-19 | Round 12653 (w5, tap floor): the time readout is a button, and it is 44 tall on a finger |
 | 12715 | w4 | 2026-12-19 | Round 12715: the landing exports the number it claimed into the prep environment |
+| 12716 | w3-storage | 2026-12-19 | Round 12716: a refused rollback says which state the rows are in |
