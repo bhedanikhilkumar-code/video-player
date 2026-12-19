@@ -1238,3 +1238,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12823 | w19 | 2026-12-19 | Round 12823 (w19, pin): 11020 reads what the restore writes, not only that a branch exists |
 | 12832 | w2 | 2026-12-19 | Round 12832 (w2): one finished download is not titled in the plural |
 | 12833 | w8-12833-dock-landscape | 2026-12-19 | Round 12833: the dock transport is reachable in landscape, and 12672 says what it measures |
+| 12834 | queue | 2026-12-19 | Round 12834 (queue): the queue row does not announce a move the store refused |
