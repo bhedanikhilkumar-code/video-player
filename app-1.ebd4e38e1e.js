@@ -19936,6 +19936,21 @@ var repl124149 = vpAddedSincePEND(snap415);
   // vp-ctl-use.v1 (a chip-use counter) and vp-lp-pos.v1 - so the loop lives in memory and is gone on reload. Nothing on
   // screen promises otherwise either: the storage card names only keys that exist, and this one never does. The export and
   // import below stay, so a backup carrying the store from a build that did write it still restores.
+  /* Round 12836 (w3-storage): the recent files list holds 40 rows - the writer that records an open trims to 40 and names the file it
+     forgot (round 9442) - but the import wrote the store exactly as the file carried it, so a backup holding 45
+     recent files left 45 rows in a 40-row list and the result line said "Recent local files restored: 45."; the
+     next open then forgot five of them in a message about opening a file. The import keeps the 40 most recently
+     opened, the way the writer does, and the result line names the ones that did not fit. */
+  function cleanLpHist505(v) {
+    var o = {}, ks, i, k, e;
+    cleanLpHist505.lastDropped = 0;
+    if (!v || typeof v !== "object" || Array.isArray(v)) return o;
+    ks = Object.keys(v).filter(function (k) { var e = v[k]; return typeof k === "string" && !!k && !!e && typeof e === "object" && !Array.isArray(e); });
+    ks.sort(function (a, b) { return ((v[a] && v[a].t) || 0) - ((v[b] && v[b].t) || 0); });
+    while (ks.length > 40) { ks.shift(); cleanLpHist505.lastDropped++; }
+    for (i = 0; i < ks.length; i++) { k = ks[i]; o[k] = v[k]; }
+    return o;
+  }
   function cleanLpLoops7459(v) {
     var o = {}, ks, i, k, e, a, b;
     if (!v || typeof v !== "object" || Array.isArray(v)) return o;
@@ -20268,7 +20283,8 @@ var repl124149 = vpAddedSincePEND(snap415);
     "Your lists were restored, but something later in the file could not be read.": ["आपकी सूचियाँ वापस आ गईं, पर फ़ाइल में इसके बाद का कुछ हिस्सा पढ़ा नहीं जा सका.", "તમારી યાદીઓ પાછી આવી, પણ ફાઇલમાં એના પછીનો કંઈક ભાગ વાંચી શકાયો નહીં."],
     "Not added because the queue is full at {n}: ": ["जोड़े नहीं गए क्योंकि कतार भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે કતાર ભરાઈ ગઈ છે ({n} સુધી): "],
     "Not added because Watch later is full at {n}: ": ["जोड़े नहीं गए क्योंकि बाद में देखें सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે પછી જુઓ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
-    "Not added because the playlist holds {n} videos at most: ": ["जोड़े नहीं गए क्योंकि एक प्लेलिस्ट में {n} वीडियो तक आते हैं: ", "ઉમેર્યા નથી કારણ કે એક પ્લેલિસ્ટમાં {n} વીડિયો સુધી આવે છે: "]
+    "Not added because the playlist holds {n} videos at most: ": ["जोड़े नहीं गए क्योंकि एक प्लेलिस्ट में {n} वीडियो तक आते हैं: ", "ઉમેર્યા નથી કારણ કે એક પ્લેલિસ્ટમાં {n} વીડિયો સુધી આવે છે: "],
+    "Not added because the recent files list is full at {n}: ": ["जोड़े नहीं गए क्योंकि हाल की फ़ाइलों की सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે તાજેતરની ફાઇલોની યાદી ભરાઈ ગઈ છે ({n} સુધી): "]
   });
   Object.assign(TR_MSG, {
     "Recently removed included: ": ["हाल में हटाए गए शामिल: ", "તાજેતરમાં હટાવેલા સામેલ: "],
@@ -20715,7 +20731,7 @@ var repl124149 = vpAddedSincePEND(snap415);
              refusal was counted nowhere - an empty ledger then read as proof the library already held the file. */
           var rawRefused11288 = 0;
           ["vp-lp.v1", "vp-lp-pos.v1", "vp-lphist.v1", "vp-playback-cues.v1", "vp-ytcues.v1", "vp-lpview.v1", "vp-chapters.v1", "vp-suboff.v1", "vp-suboff314.v1", "vp-srtwritten.v1", "vp-lock288.v1", "vp-land-auto.v1", "vp-ctl-use.v1", "vp-search-hist.v1", "vp-chanmap.v1", "vp-focus.v1", "vp-scratch.v1", "vp-flip.v1", "vp-keymap.v1", "vp-tags.v1", "vp-plan.v1", "vp-review.v1", "vp-today.v1", "vp-saved-searches.v1", "vp-media-shelf346.v1", "vp-media-progress347.v1", "vp-media-collections349.v1", "vp-circuit-presets421.v1", "vp-interval-routines440.v1", "vp-offline-sessions435.v1", "vp-plresume.v1", "vp-recall.v1", "vp-activity.v1", "vp-smart.v1", "vp-profiles.v1", "vp-chintro.v1", "vp-abmem.v1", "vp-abmem.v1.o", "vp-speedmem.v1", "vp-rotmem.v1", "vp-picmem.v1", "vp-zoommem.v1", "vp-zoommem.v1.o", "vp-sections.v1", "vp-recent-hide.v1", "vp-resume.v1", "vp-lyrics-ui.v1", "vp-vnotes.v1", "vp-vphotos.v1", "vp-tnotes306.v1", "vp-archive388.v1", "vp-restorepoints.v1", "vp-offline-links.v1", "vp-pal-recent.v1", "vp-pal-pins.v1", "vp-remind517.v1", "vp-hsort5654.v1", "vp-lensort5645.v1", "vp-qsort5648.v1", "vp-sortaz5646.v1", "vp-favdir5655.v1", "vp-qdir5655.v1", "vp-ldir5655.v1"].forEach(function (k) {
-            if (s[k] !== undefined) { try { if(k==="vp-playback-cues.v1")s[k]=window.__vpCleanCueSheets509(s[k]); if(k==="vp-hsort5654.v1"||k==="vp-lensort5645.v1"||k==="vp-qsort5648.v1"||k==="vp-sortaz5646.v1"||k==="vp-favdir5655.v1"||k==="vp-qdir5655.v1"||k==="vp-ldir5655.v1")s[k]=cleanSortModes7460(s[k]); if(k==="vp-restorepoints.v1")s[k]=cleanRestorePoints483(s[k]); if(k==="vp-offline-links.v1")s[k]=cleanOfflineLinks484(s[k]); if(k==="vp-pal-pins.v1")s[k]=cleanPalKeys486(s[k],8); if(k==="vp-remind517.v1")s[k]=window.__vpCleanRemind517(s[k]); if(k==="vp-pal-recent.v1")s[k]=cleanPalKeys486(s[k],5); if(k==="vp-media-shelf346.v1")s[k]=cleanMediaShelf346(s[k]); if(k==="vp-media-progress347.v1")s[k]=cleanMediaProgress347(s[k]); if(k==="vp-media-collections349.v1")s[k]=cleanMediaCollections349(s[k]); if(k==="vp-circuit-presets421.v1")s[k]=cleanCircuitPresets421(s[k]); if(k==="vp-interval-routines440.v1")s[k]=cleanIntervalRoutines440(s[k]); if(k==="vp-offline-sessions435.v1")s[k]=cleanOfflineSessions435(s[k]); if (!impSet3314(k, JSON.stringify(s[k]))) { rawRefused11288++; return; } if(k==="vp-circuit-presets421.v1")document.dispatchEvent(new Event("vp-circuit-presets421-change")); if(k==="vp-interval-routines440.v1")document.dispatchEvent(new Event("vp-interval-routines440-change")); if(k==="vp-offline-sessions435.v1")document.dispatchEvent(new Event("vp-offline-sessions435-change")); if(k==="vp-media-shelf346.v1")document.dispatchEvent(new Event("vp-media-shelf346-change")); if(k==="vp-media-collections349.v1")document.dispatchEvent(new Event("vp-media-collections349-change")); if(k==="vp-playback-cues.v1")document.dispatchEvent(new Event("vp-playback-cues509-change")); if(k==="vp-activity.v1"&&window.__vpActivityReload262)window.__vpActivityReload262(); if(k==="vp-restorepoints.v1")document.dispatchEvent(new Event("vp-restorepoints483-change")); if(k==="vp-offline-links.v1")document.dispatchEvent(new Event("vp-offline-links484-change")); if(k==="vp-remind517.v1")document.dispatchEvent(new Event("vp-remind517-change")); gotSettings = true; } catch (e) {} }
+            if (s[k] !== undefined) { try { if(k==="vp-playback-cues.v1")s[k]=window.__vpCleanCueSheets509(s[k]); if(k==="vp-hsort5654.v1"||k==="vp-lensort5645.v1"||k==="vp-qsort5648.v1"||k==="vp-sortaz5646.v1"||k==="vp-favdir5655.v1"||k==="vp-qdir5655.v1"||k==="vp-ldir5655.v1")s[k]=cleanSortModes7460(s[k]); if(k==="vp-restorepoints.v1")s[k]=cleanRestorePoints483(s[k]); if(k==="vp-offline-links.v1")s[k]=cleanOfflineLinks484(s[k]); if(k==="vp-pal-pins.v1")s[k]=cleanPalKeys486(s[k],8); if(k==="vp-remind517.v1")s[k]=window.__vpCleanRemind517(s[k]); if(k==="vp-pal-recent.v1")s[k]=cleanPalKeys486(s[k],5); if(k==="vp-lphist.v1"){s[k]=cleanLpHist505(s[k]);window.__vpHistDrop505=cleanLpHist505.lastDropped||0;} if(k==="vp-media-shelf346.v1")s[k]=cleanMediaShelf346(s[k]); if(k==="vp-media-progress347.v1")s[k]=cleanMediaProgress347(s[k]); if(k==="vp-media-collections349.v1")s[k]=cleanMediaCollections349(s[k]); if(k==="vp-circuit-presets421.v1")s[k]=cleanCircuitPresets421(s[k]); if(k==="vp-interval-routines440.v1")s[k]=cleanIntervalRoutines440(s[k]); if(k==="vp-offline-sessions435.v1")s[k]=cleanOfflineSessions435(s[k]); if (!impSet3314(k, JSON.stringify(s[k]))) { rawRefused11288++; return; } if(k==="vp-circuit-presets421.v1")document.dispatchEvent(new Event("vp-circuit-presets421-change")); if(k==="vp-interval-routines440.v1")document.dispatchEvent(new Event("vp-interval-routines440-change")); if(k==="vp-offline-sessions435.v1")document.dispatchEvent(new Event("vp-offline-sessions435-change")); if(k==="vp-media-shelf346.v1")document.dispatchEvent(new Event("vp-media-shelf346-change")); if(k==="vp-media-collections349.v1")document.dispatchEvent(new Event("vp-media-collections349-change")); if(k==="vp-playback-cues.v1")document.dispatchEvent(new Event("vp-playback-cues509-change")); if(k==="vp-activity.v1"&&window.__vpActivityReload262)window.__vpActivityReload262(); if(k==="vp-restorepoints.v1")document.dispatchEvent(new Event("vp-restorepoints483-change")); if(k==="vp-offline-links.v1")document.dispatchEvent(new Event("vp-offline-links484-change")); if(k==="vp-remind517.v1")document.dispatchEvent(new Event("vp-remind517-change")); gotSettings = true; } catch (e) {} }
           });
           // Round 8248: the markers come back with the backup, cleaned the way the app keeps them - a non-empty key
           // that is a file identity, value 1, the newest 200 kept.
@@ -20823,6 +20839,9 @@ var repl124149 = vpAddedSincePEND(snap415);
           if (s.rawKeys && typeof s.rawKeys === "object" && !Array.isArray(s.rawKeys)) {
             Object.keys(VP_RAW_KEYS).forEach(function (k) {
               var v = s.rawKeys[k];
+              /* Round 12836 (w3-storage): the export writes this store in the settings block and in rawKeys, and this loop runs
+                 last, so the cap above would be undone here on a backup that carries both. */
+              if (k === "vp-lphist.v1" && typeof v === "string") { try { v = JSON.stringify(cleanLpHist505(JSON.parse(v))); window.__vpHistDrop505 = cleanLpHist505.lastDropped || 0; } catch (eH505) {} }
               if (typeof v === "string" && VP_RAW_KEYS[k].test(v)) { if (impSet3314(k, v)) { gotSettings = true; pvCount7646(k, v); } else rawRefused11288++; }
             });
           }
@@ -20922,6 +20941,10 @@ var repl124149 = vpAddedSincePEND(snap415);
            before this import asks the same sentence with 50, and "A playlist holds up to 50 videos" is the app's own
            words - so one drop was told two ways and the result named a rule the app does not have. */
         if (plItemDrop8228) add7650(T("Not added because the playlist holds {n} videos at most: ").replace("{n}", 50) + plItemDrop8228 + ".", true);
+        /* Round 12836 (w3-storage): every other capped list the import trims says so in the same line; the recent files list was
+           the one that did not, because it had no cleaner on the way in. */
+        var histDrop505 = 0; try { histDrop505 = window.__vpHistDrop505 || 0; } catch (eHist505) {}
+        if (histDrop505) add7650(T("Not added because the recent files list is full at {n}: ").replace("{n}", 40) + histDrop505 + ".", true);
         // Round 8223: rows no reader could ever show were dropped in silence. Named in the same line as what
         // came back, and kept in the ledger the storage card shows, so the count survives the message.
         if (badRows8223) add7650(T("Left out saved rows it could not read: ") + badRows8223 + ".", true);

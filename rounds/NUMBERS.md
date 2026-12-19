@@ -1240,3 +1240,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12833 | w8-12833-dock-landscape | 2026-12-19 | Round 12833: the dock transport is reachable in landscape, and 12672 says what it measures |
 | 12834 | queue | 2026-12-19 | Round 12834 (queue): the queue row does not announce a move the store refused |
 | 12835 | w16 | 2026-12-19 | Round 12835 (guard): the two pushable census guards drive a fixture through the helper |
+| 12836 | w3-storage | 2026-12-19 | Round 12836 (w3-storage): an import keeps the recent files list at its own 40 |
