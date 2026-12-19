@@ -57569,9 +57569,14 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     momBtn307.addEventListener("click", function () {
       if (!curId || state !== "ok" || !rows.length) { window.toastFail9064(T("No chapters to save - this video has no community chapters.")); return; }
       var arr = marks[curId] = marks[curId] || [];
-      var added = 0, fullM = 0;
+      var added = 0, fullM = 0, pastM = 0;
+      // Round 12855 (w11): a chapter that starts past the end of the video was saved as a moment at a time this video
+      // does not have - a 60-second video took a moment at 1:35, and its dot sat at the far right where tapping it ran to
+      // the end. The typed moments box (round 12831), the chapter rows, the seek-bar marks and the Next part chip all
+      // treat such a chapter as not in this video; this door does too, and says why in the typed box's own words.
       rows.forEach(function (r) {
         var t = Math.max(0, Math.floor(r.a));
+        if (duration > 0 && t > duration) { pastM++; return; }
         if (arr.length >= 30) { fullM++; return; }
         if (arr.some(function (x) { return Math.abs(x.t - t) < 2; })) return;
         arr.push({ t: t, name: (r.name || "").slice(0, 40) }); added++;
@@ -57581,8 +57586,10 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       // saved as moments." - they were not saved, there was no room. The full list is named now, and the line that
       // reports what did land says what could not.
       var fullSayM = fullM ? " " + T("The moments list is full at 30 - delete one first.") : "";
-      if (added) { var chapOk7429 = marksSave(); renderMarks(); if (chapOk7429 !== false) toast(added + T(" chapters saved as moments.") + fullSayM); }
-      else if (fullM) toast(T("The moments list is full at 30 - delete one first."));
+      var pastSayM = pastM ? " " + pastM + " " + T("skipped: past the end of the video.") : "";
+      if (added) { var chapOk7429 = marksSave(); renderMarks(); if (chapOk7429 !== false) toast(added + T(" chapters saved as moments.") + fullSayM + pastSayM); }
+      else if (fullM) toast(T("The moments list is full at 30 - delete one first.") + pastSayM);
+      else if (pastM) toast(T("No new moments were added.") + pastSayM);
       else toast(T("All chapters are already saved as moments."));
     });
     (window.__relang = window.__relang || []).push(paintMom307); paintMom307();
