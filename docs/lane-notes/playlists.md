@@ -2175,3 +2175,24 @@ title without asking should be checked against it rather than against memory.
 The guard is `tests/round12822-the-video-keeps-its-name-in-the-panels-and-the-export.browser.cjs`. It names a video, then
 reads the name off the Compare panel, the run sheet and the captured bookmarks file, and requires each to be the name
 the app itself reports. Red on the base on the Compare panel, green with the repair.
+
+## Round 12856 - the announcements use the name the app uses
+
+The rule from round 10093 - one video has one name, and every path that prints a title asks `customName480` first - was
+applied to the lists, the exports, the panels and the copy. It was not applied to the announcements, which print a video
+at the moment it starts: eight toast sites read the stored title straight off the row.
+
+Measured on the tip: a queue row whose stored title is "Old later title" and whose name is "Later lecture". Pressing
+Shuffle play announced "Shuffle play: Old later title", and the queue's Surprise me announced "Playing a random pick: Old
+stored title". The rest of the app calls that video "Later lecture" on the same screen.
+
+The eight sites, all reachable with a renamed video in hand because each names a video the person already holds and is
+about to play: Shuffle play; Surprise! Playing (four sites, three of them different entry points that share the sentence);
+Watch later; Next up from search; Playing a random pick. None is excluded - I looked for one that could not fire with a
+renamed video and did not find it.
+
+The repair is the same one expression in each: `customName480(id) || title || id`. No new T() keys.
+
+The guard is `tests/round12856-the-announcements-use-the-name-the-app-uses.browser.cjs`. It renames a video that is in the
+queue, presses Shuffle play and the queue's Surprise me, and reads the toast each time. Red on the base on
+"Shuffle play: Old later title", green with the repair.
