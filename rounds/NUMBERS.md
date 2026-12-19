@@ -1276,3 +1276,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12865 | w16 | 2026-12-20 | Round 12865 (docs): what a sentence-asserting guard cannot see, and a catch that hides a typo |
 | 12866 | w8 | 2026-12-20 | Round 12866: the landing recipe, and only what a lane got wrong this week |
 | 12866 | w8-12866-landing-recipe | 2026-12-20 | Round 12866: the landing recipe, and only what a lane got wrong this week |
+| 12867 | w3-storage | 2026-12-20 | Round 12867 (w3-storage): a forgotten file takes its positions with it |
