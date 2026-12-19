@@ -2114,3 +2114,39 @@ The guard is `tests/round12798-the-session-run-sheet-keeps-the-playlist-it-names
 lets another tab reorder the list, reopens the sheet, and requires the sheet to name the chosen playlist and plan its
 video. Red on the base on "the sheet still plans the playlist that was chosen: it names news and plans [Four]", green
 with the repair.
+
+## Round 12811 - the circuit loop picker keeps the loop it names, and the positional count
+
+The Practice circuit card's loop picker carried each loop's position in the video's saved-loop list: options were
+`String(i)`, the previous choice was restored as that index, and Add loop resolved it with
+`(practiceLoops[curId] || [])[Number(picker.value)]`. The list is persisted under `vp-practice-loops.v1` and the other
+tab's merge replaces it, so it can change under the open card.
+
+Measured on the tip: two loops - "First" (0:01-0:05) and "Second" (0:10-0:20). Open the card, pick "Second", and
+another tab saves the same two in the reverse order. The card repaints and the picker names "First": a press on Add
+loop would put the wrong range in the circuit.
+
+The repair keys the option to the loop itself - its name and its range - rather than its name alone or its position.
+A loop is a range, so a name is only as stable as whatever wrote it and two loops can share one; the range makes the
+identity. A loop that no longer exists leaves the picker on its placeholder instead of pointing at whatever took its
+place. No new T() keys.
+
+This closes the positional-selection count for this lane. Four sites in the bundle had the shape - an option value
+built from an index and the choice resolved by that index:
+
+1. the Add to playlist picker - safe by construction, not by luck: it keeps the choice as `data-pl-name` and
+   re-derives the index on every render (round 10179);
+2. the Compare playlists panel - fixed in round 12784;
+3. the Session run sheet - fixed in round 12798;
+4. this one.
+
+One look-alike is deliberately excluded: the ws joint modal builds `String(i)` options over a fixed two-item array of
+direction names and indexes that same fixed array, so the position is the identity there. The ws byte-lane picker is
+also excluded, and the reason is semantic rather than mechanical: its list is computed from the file the WAV inspector
+analyzed, not from stored state another tab can change, and a byte lane index means nothing across two files, so
+restoring "lane 5" into another file's lanes is not a choice carried to the wrong item but a choice that does not
+exist in the new context. A count that inflates itself is worth less than one that says what it left out and why.
+
+The guard is `tests/round12811-the-circuit-loop-picker-keeps-the-loop-it-names.browser.cjs`. It picks a loop, lets
+another tab reverse the list, repaints the card, and requires the picker to still name the chosen loop. Red on the
+base on "the picker still names the loop that was chosen: it names First", green with the repair.

@@ -64417,7 +64417,10 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       if (source && curId !== source) { active = false; expected = null; rows = []; source = curId; status = "Circuit stopped."; }
       var selected = picker.value; picker.textContent = "";
       var placeholder = document.createElement("option"); placeholder.value = ""; placeholder.textContent = T("Choose a saved loop"); picker.appendChild(placeholder);
-      (practiceLoops[curId] || []).forEach(function (lp, i) { var o = document.createElement("option"); o.value = String(i); o.textContent = lp.name + " · " + fmt(lp.a) + " - " + fmt(lp.b); picker.appendChild(o); });
+      // Round 12811 (playlists lane): the picker carried each loop's position in the list, so another tab saving this video's
+      // loops reordered them under the open card and the choice moved to a different loop - measured: "Second" chosen, the
+      // list reversed, and the picker named "First". A loop is a range, so the choice is keyed to the loop itself.
+      (practiceLoops[curId] || []).forEach(function (lp) { var o = document.createElement("option"); o.value = "lp:" + lp.name + "\u0000" + lp.a + "\u0000" + lp.b; o.textContent = lp.name + " · " + fmt(lp.a) + " - " + fmt(lp.b); picker.appendChild(o); });
       picker.value = selected; picker.setAttribute("aria-label", T("Choose a saved loop")); picker.disabled = active;
       $("circuitAdd421").textContent = T("Add loop to circuit"); $("circuitAdd421").disabled = active || rows.length >= 12 || !(practiceLoops[curId] || []).length;
       list.textContent = "";
@@ -64459,7 +64462,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     circuitWhy("circuitNext421", function () { return "Start the circuit first."; });
     circuitWhy("circuitClear421", function () { return "Add a loop first."; });
     $("circuitAdd421").addEventListener("click", function () {
-      var lp = picker.value !== "" && (practiceLoops[curId] || [])[Number(picker.value)];
+      var lp = picker.value !== "" && (practiceLoops[curId] || []).filter(function (x) { return "lp:" + x.name + "\u0000" + x.a + "\u0000" + x.b === picker.value; })[0];
       if (!lp || active || rows.length >= 12) return;
       source = curId; rows.push({ name: lp.name, a: lp.a, b: lp.b, passes: 1 }); status = ""; paint();
     });
