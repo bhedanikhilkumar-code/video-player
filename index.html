@@ -5761,7 +5761,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // Round 12528 (worker 14): the note and its chip are one thing, and there are now two ways to learn a new build is
     // ready - a worker that installed (below) and a deploy that never touched sw.js (app-1 asks for this). Both say the
     // same sentence and offer the same chip, so the note is raised here once and the second caller finds it already shown.
-    function tellNewer12528() {
+    function tellNewer12528(msg12528) {
       // Round 12787 (worker 14): the note used to be raised once per page load and then forgotten - its own timer takes
       // it away after twenty seconds and the page's check returns early because it has already told this page once, so a
       // person watching a video or away from the screen never heard it. It may now be raised again by the return-to-tab
@@ -5775,7 +5775,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // event can raise the note the moment the press would work; the floor starts when the note is actually shown.
       if (navigator.onLine === false) return false;
       noteShownAt12528 = Date.now();
-      window.toast(T0("A new version is ready - reload the page to use it."), 20000);
+      // Round 12812 (worker 14): the first raise keeps the app's sentence. The read-back below passes its own, so a
+      // press that came back on the same bundle says why it did not work instead of offering the same press again.
+      window.toast(T0(msg12528 || "A new version is ready - reload the page to use it."), 20000);
       var tEl = document.getElementById("vpToast");
       if (!tEl) return true;
       // A re-raise must not leave the previous chip behind it.
@@ -5834,7 +5836,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       try { rec = JSON.parse(raw); } catch (e) { rec = null; }
       if (!rec || typeof rec.bundle !== "string" || !rec.bundle) return;
       if (rec.bundle !== running12528()) return;
-      setTimeout(function () { tellNewer12528(); }, 1200);
+      setTimeout(function () { tellNewer12528("Could not reach the server."); }, 1200);
     });
     navigator.serviceWorker.addEventListener("controllerchange", function () {
       if (!pendingUpdate) return;
