@@ -35504,7 +35504,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
         // that never ran - on the page that was not even saved for offline. The app already has the honest
         // sentence for a check that could not run.
         if (!reg) { uDone(T("Could not check - this page has no saved copy to update yet. Reload it and try again.")); return; }
-        var found = false, settled = false;
+        var found = false, settled = false, docPending = false;
         function fin(t) { if (settled) return; settled = true; uDone(t); }
         reg.addEventListener("updatefound", function () {
           found = true;
@@ -35525,15 +35525,21 @@ var repl1241412 = vpAddedSincePEND(snap415);
         function uNewer11604(fin) {
           var running = "";
           try { var el = document.querySelector('script[src*="app-1."]'); running = el ? (el.getAttribute("src") || "") : ""; } catch (e) {}
+                  // Round 12842 (worker 14): the twenty-second fallback used to speak for a check whose document fetch was
+        // still in flight - it said an update was downloading when none had been found, handed the chip back, so a second
+        // press started a second full download, and marked the check settled, so the first answer was thrown away when it
+        // arrived. While the fetch is in flight the chip now stays disabled and keeps its own "Checking" sentence.
+docPending = true;
           fetch("/index.html?check=" + Date.now(), { cache: "no-store", credentials: "same-origin" }).then(function (r) {
             return r.ok ? r.text() : "";
           }).then(function (text) {
+            docPending = false;
             var m = /<script\b[^>]*\ssrc\s*=\s*["']([^"']*app-1\.[^"']+\.js)["']/i.exec(text || "");
             var served = m ? m[1].replace(/^\.\//, "") : "";
             if (!served) { fin(T("Could not check. Try again.")); return; }
             if (served.replace(/^\//, "") !== running.replace(/^\//, "")) { fin(T("A new version is ready - reload the page to use it.")); return; }
             fin(T("You have the latest version."));
-          }, function () { fin(T("Could not check. Try again.")); });
+          }, function () { docPending = false; fin(T("Could not check. Try again.")); });
         }
         reg.update().then(function () {
           setTimeout(function () { if (!found) uNewer11604(fin); }, 4000);
@@ -35543,7 +35549,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
           // the chip disabled for the rest of the visit. After 20 seconds the check says
           // honestly that the download is still going (it finishes on its own) and hands
           // the chip back.
-          setTimeout(function () { if (!settled) fin(T("The update is still downloading - it will finish on its own. Check again in a minute.")); }, 20000);
+          setTimeout(function () { if (!settled && !docPending) fin(T("The update is still downloading - it will finish on its own. Check again in a minute.")); }, 20000);
         }, function () { fin(T("Could not check. Try again.")); });
       }, function () { uDone(T("Could not check. Try again.")); });
     });
