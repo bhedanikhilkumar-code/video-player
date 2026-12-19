@@ -1166,3 +1166,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12760 | w8-12760-clock-lesson | 2026-12-19 | a guard that depends on the wall clock measures the hour it was run in |
 | 12762 | queue | 2026-12-19 | Round 12762 (queue): the up-next strip wraps when Repeat queue is on |
 | 12763 | w16 | 2026-12-19 | Round 12763 (w16): the lock rule the code documents, at both call sites |
+| 12764 | w13 | 2026-12-19 | Round 12764: each import door names its own files |

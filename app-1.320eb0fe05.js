@@ -803,6 +803,7 @@ function sayQueueLine12435(txt) {
    " and ": [" और ", " અને "],
    "playlist": ["प्लेलिस्ट", "પ્લેલિસ્ટ"],
    "Settings restored. Reloading to apply\u2026": ["सेटिंग वापस आ गईं. लागू करने के लिए रीलोड हो रहा है\u2026", "સેટિંગ પાછી આવી. લાગુ કરવા રીલોડ થાય છે\u2026"],
+   "That file could not be read. Use an .m3u playlist or a playlist file made by this app.": ["वह फ़ाइल नहीं पढ़ी जा सकी. इस ऐप की बनाई प्लेलिस्ट फ़ाइल या .m3u फ़ाइल इस्तेमाल करें.", "એ ફાઇલ વાંચી શકાઈ નહીં. આ ઍપની બનાવેલી પ્લેલિસ્ટ ફાઇલ અથવા .m3u ફાઇલ વાપરો."],
    "That file could not be read. Use a backup file made by this app.": ["वह फ़ाइल नहीं पढ़ी जा सकी. इसी ऐप की बनाई बैकअप फ़ाइल इस्तेमाल करें.", "તે ફાઇલ વાંચી ન શકાઈ. આ જ એપની બનાવેલી બેકઅપ ફાઇલ વાપરો."],
    "Notes included: ": ["नोट्स शामिल: ", "નોંધો સામેલ: "],
    "Nothing in this file to restore.": ["इस फ़ाइल में वापस लाने के लिए कुछ नहीं है.", "આ ફાઇલમાં પાછું લાવવા માટે કંઈ નથી."],
@@ -19588,7 +19589,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
           playlists.push(back12549); var jSaveOk7425 = savePlaylists(); renderPlaylists();
           if (jSaveOk7425 === false) { playlists.pop(); renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
           plSay(T("Imported playlist") + " \"" + nm + "\"" + T(" with ") + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + "." + (over489 ? " " + T("A playlist holds up to 50 videos - the other ") + over489 + T(" were left out.") : "") + (skip489 ? " " + plSkipped9821(skip489) : "") + (st12549 && !used12564 ? " " + T("Your settings could not be read from that file.") : ""));
-              } catch (e) { plSay(T("That file could not be read. Use a backup file made by this app.")); }
+              } catch (e) { plSay(T("That file could not be read. Use an .m3u playlist or a playlist file made by this app.")); }
       };
       rd.readAsText(f);
     });
