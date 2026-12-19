@@ -209,3 +209,12 @@ The sleep timer's fade lowers the sound in the last minute and remembers the lev
 back - so "+10 min" pressed inside the fade gave ten more minutes at a whisper, because the end was no longer in the fade
 window and the fade branch had nothing left to do. Anything that moves a timer's end has to ask what state the countdown
 had already put the app in: the fade belongs to the window, not to the timer, and leaving the window has to undo it.
+
+## A reminder that only counted one player (2026-12-19)
+
+The Wind-down reminder's tick asked whether the page was playing by reading the html class `vp-playing`, and that class is
+toggled from the YouTube player's own flag - so a night of downloaded files never earned the nudge the setting promises,
+which is the same gate round 12742 fixed for the Auto sleep timer next door. The tick is named now
+(`window.__vpWindDownTick`), so the hour it waits for can be driven in a test, and a device file playing counts as a video
+playing. When a timer's gate asks "is a video playing", check which player it is really asking about: this app has three,
+and only one of them sets that class.

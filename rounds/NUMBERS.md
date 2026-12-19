@@ -1214,3 +1214,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12807 | w4 | 2026-12-19 | Round 12807 (w4): an audit with nothing to report says so |
 | 12809 | w16 | 2026-12-19 | Round 12809 (w16): round 8994 drives a fixture and a stub instead of this repo |
 | 12810 | w4 | 2026-12-19 | Round 12810 (w4): a subject names its round any way it writes it |
+| 10762 | w12 | 2026-12-19 | Round 10762 (w12): the wind-down reminder reaches a downloaded file |
