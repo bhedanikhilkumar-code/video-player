@@ -20989,6 +20989,12 @@ var repl124149 = vpAddedSincePEND(snap415);
   // count added the number of playlists instead of the videos inside them - three videos saved in one playlist counted
   // as one, so the backup never came for the case the sentence describes. It counts the saved rows now.
   function bkCount() { var n = lib.queue.length + lib.favs.length + lib.later.length; (playlists || []).forEach(function (p) { n += (p && p.items ? p.items.length : 0); }); if (typeof marks === "object" && marks) n += Object.keys(marks).length; if (typeof notes === "object" && notes) n += Object.keys(notes).length; return n; }
+  // Round 12728 (library lane): the Automatic backup line says "It waits until you have saved at least three videos", and
+  // the schedule's gate asked bkCount(), which also counts a video for having a note or a saved moment - so three notes on
+  // videos saved in no list downloaded a backup file by itself, over a sentence that said it would wait. The gate counts
+  // the saved rows the sentence names now. bkCount keeps its wider count for the reminder card, whose job is to say that
+  // this device holds data at all - a device whose only data is notes still needs that nudge, and its own guard holds it.
+  function bkSavedCount12728() { var n = lib.queue.length + lib.favs.length + lib.later.length; (playlists || []).forEach(function (p) { n += (p && p.items ? p.items.length : 0); }); return n; }
   function bkAgeText(ts) {
     if (!ts) return T("No backup yet.");
     var d = vpDayDiff8777(ts);
@@ -54043,7 +54049,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       try {
         var c = choice(); if (!c) return;
         var last = bkLast(); if (last && (Date.now() - last) <= c * 864e5) return;
-        if (bkCount() < 3) return;
+        if (bkSavedCount12728() < 3) return;
         vpSaveBackup282(); bkMark();
         toast(T("Backup downloaded automatically."));
       } catch (e) {}

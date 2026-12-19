@@ -12,6 +12,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 
 | file | sections | what it holds |
 | --- | --- | --- |
+| [library.md](lane-notes/library.md) | 1 | The library and search lane: the automatic backup's three-video gate, what the card's own line promises, and the reminder that still speaks for a device holding only notes. |
 | [w19.md](lane-notes/w19.md) | 39 | Multi-tab and data integrity: what a store the app could not read is kept as and what clearing it costs, the backup that names what it leaves out, the rollbacks that put both stores back, and the traps this lane paid for. |
 | [ci.md](lane-notes/ci.md) | 6 | The Actions queue and its API: why cancel accepts and does nothing, force-cancel, and why a concurrency group keyed on the ref was one group for every run. |
 | [w2.md](lane-notes/w2.md) | 70 | The captions, settings, shortcut-help and i18n lane. Everything whose branch names w2. |
@@ -35,7 +36,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [queue.md](lane-notes/queue.md) | 1 | The queue and the up-next strip: the reorder controls the queue-only painter dropped after a removal and its undo, what the strip promises, and what this lane ruled out. |
 | [moments-notes-lyrics.md](lane-notes/moments-notes-lyrics.md) | 3 | The moment list and the markers a person adds, the notes text, and the lyric lines: what each surface promises, the instrument notes for driving these cards, and the clear that claimed a clear over words the store still held. |
 
-1469 sections in all, which is the sum of the rows. Each row's count is the number of `## ` headings in its file, and a
+1470 sections in all, which is the sum of the rows. Each row's count is the number of `## ` headings in its file, and a
 lane that appends a section should raise both its row and this total; `grep -c '^## ' docs/lane-notes/*.md` rechecks
 every row at once. The split was made by blaming each heading, following it to the merge commit that brought it in, and
 reading the branch name off that pull request - so a section sits in the file its own branch names, not in the file its
