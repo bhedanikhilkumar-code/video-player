@@ -171,3 +171,17 @@ person was still owed. Anything that promises a time has to answer the reload qu
 does the page do with it when it comes back? The break keeps its end in `vp-break301.v1` now, comes back with the minutes
 that are actually left, holds whatever the app started playing meanwhile, and clears the stamp when it ends - and a break
 whose end passed while the page was closed does not come back at all.
+
+## The break reaches the other tab too (2026-12-19)
+
+The fourth holder of the multi-tab seam: Take a break paused the tab it was asked in, and this app pauses the tab you leave
+when a video starts in another one, so the ordinary two-tab session took a break over a video that kept talking in the
+other tab - under a card whose own sentence is "Rest a little - the video waits paused." Round 10757 had just put the
+break's end in the store for the reload, and the store is what fixed this: a tab that is already open reads `vp-break301.v1`
+on a two-second tick and answers a break once - it pauses what it is playing, says "Paused here - a break started in another
+tab.", and gives it back with "Carrying on - the break finished in another tab." when the break ends. The tab running the
+card holds itself and does not police the person; a tab that has already answered a break does not pause it again, so a
+person who starts the video again during their own break is not fought.
+
+That is the rule the seam keeps paying out: state that two tabs must agree on belongs in the store, and every tab reads it
+on its own tick rather than waiting to be told.

@@ -4778,7 +4778,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.a43d99b695.js"></script>
+<script src="app-1.f7a77c8701.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -11943,6 +11943,37 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     if (window.toast) window.toast(T("Your break is still counting down."));
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", restore301); else setTimeout(restore301, 0);
+  // Round 10758 (w12): the break paused the tab it was asked in, and this app pauses the tab you leave when a video starts
+  // in another one - so the ordinary two-tab session takes a break over a video that keeps talking in the other tab. Since
+  // round 10757 the break's end is in the store, so every tab can know a break is running; the tab that was already open
+  // never looked. Each tab answers a break once: it pauses what it is playing, says why, and gives it back when the break
+  // ends. A person who starts the video again during the break is not fought - the tab has already answered this one.
+  var brkSeen301 = 0, brkHeld301 = null;
+  function brkEnd301() { var v = 0; try { v = Number(localStorage.getItem(BRK_KEY301)) || 0; } catch (e) { v = 0; } return v; }
+  function brkHold301() {
+    var snap = window.__vpCapturePlayback346 ? window.__vpCapturePlayback346() : null;
+    if (!snap || !(snap.local || snap.youtube || snap.reference)) return;
+    if (window.__vpPauseForBreak) window.__vpPauseForBreak();
+    if (snap.local) { try { snap.local.video.pause(); } catch (e) {} }
+    if (snap.reference) { try { snap.reference.video.pause(); } catch (e) {} }
+    brkHeld301 = snap;
+    if (window.toast) window.toast(T("Paused here - a break started in another tab."));
+  }
+  function brkRelease301() {
+    var snap = brkHeld301; brkHeld301 = null;
+    if (snap && window.__vpResumePlayback346) window.__vpResumePlayback346(snap);
+    if (snap && window.toast) window.toast(T("Carrying on - the break finished in another tab."));
+  }
+  setInterval(function () {
+    try {
+      if (card301) return;
+      var end = brkEnd301();
+      if (!end || end <= Date.now()) { if (brkHeld301) brkRelease301(); brkSeen301 = 0; return; }
+      if (end === brkSeen301) return;
+      brkSeen301 = end;
+      brkHold301();
+    } catch (e) {}
+  }, 2000);
   btn301.addEventListener("click", function () {
     var v = document.getElementById("lpVideo");
     pausedMedia301 = window.__vpCapturePlayback346 ? window.__vpCapturePlayback346() : null;
