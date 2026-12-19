@@ -1932,6 +1932,25 @@ asked to keep.
 `["Mix","Other"]`; green after the restore; the same assertion red again with the restore taken out.
 
 Test: `tests/round12671-a-refused-split-leaves-one-playlist.browser.cjs`.
+## Round 12733 - every playlists export names the video the same way
+
+**What was false.** One playlist exported on its own names a video the way the person named it: the row, its labels, the
+text, JSON and .m3u exports and the Copy list chip all ask `customName480` first (rounds 10093, 11791, 11800, 11813
+closed them one at a time). The two chips that export EVERY playlist still built their rows from `x.title`, the title the
+video was saved with. So one video left the app under two different names depending on which chip was pressed, and the
+all-playlists file used a name the app never shows.
+
+**What is true now.** Both all-playlists chips name a video exactly as every other path does: the person's name, the
+saved title, then the id. A file of every playlist and a file of one playlist now agree about what a video is called.
+
+**Measured.** A playlist holding one video saved as `Old title` and renamed `My own name`: the single-playlist export
+carried `My own name` before and after; the all-playlists file carried `Old title` before and `My own name` now; the
+copy-all chip the same.
+
+**Shown able to fail.** Red on the base with the all-playlists file reading `Seed / 1. Old title`; green after the two
+call sites; the same assertion red again with `x.title` put back.
+
+Test: `tests/round12733-every-playlists-export-names-the-video-the-same-way.browser.cjs`.
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
