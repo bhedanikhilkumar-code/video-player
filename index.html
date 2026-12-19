@@ -5766,6 +5766,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (showing12528 && showing12528.classList.contains("show")) return false;
       if (!window.toast) return false;
       updateToastShown = true;
+      // Round 12799 (worker 14): while the page knows it is offline the note is not raised - the reload it offers cannot
+      // fetch the build, and the banner is already saying the true thing. The fact is kept (updateToastShown) so the online
+      // event can raise the note the moment the press would work; the floor starts when the note is actually shown.
+      if (navigator.onLine === false) return false;
       noteShownAt12528 = Date.now();
       window.toast(T0("A new version is ready - reload the page to use it."), 20000);
       var tEl = document.getElementById("vpToast");
@@ -5793,9 +5797,22 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // than one that says nothing at all.
     document.addEventListener("visibilitychange", function () {
       if (document.hidden || !updateToastShown) return;
+      // Round 12799 (worker 14): offline, a re-raise would re-offer a press that cannot fetch anything.
+      if (navigator.onLine === false) return;
       var t = document.getElementById("vpToast");
       if (t && t.classList.contains("show")) return;
       if (Date.now() - noteShownAt12528 < 600000) return;
+      tellNewer12528();
+    });
+    // Round 12799 (worker 14): the connection coming back is the moment the press starts working, so the note is raised
+    // then - the one path that can reach a person who was offline when the build arrived. It goes through the same ten
+    // minutes, so a connection that flaps cannot raise it on every flap; a note that was never shown has no floor to clear
+    // and goes up straight away. Nothing is fetched here either: the fact is the one the check already proved.
+    window.addEventListener("online", function () {
+      if (!updateToastShown) return;
+      var t = document.getElementById("vpToast");
+      if (t && t.classList.contains("show")) return;
+      if (noteShownAt12528 && Date.now() - noteShownAt12528 < 600000) return;
       tellNewer12528();
     });
     // Round 12657 (worker 14): the read-back for the press above. Which bundle this page is running is the whole test:

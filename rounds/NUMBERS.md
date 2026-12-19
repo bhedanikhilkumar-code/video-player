@@ -1200,3 +1200,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12797 | w13 | 2026-12-19 | Round 12797: the documented keys do what the list says |
 | 10761 | w12 | 2026-12-19 | Round 10761 (w12): "+10 min" gives the sound back |
 | 12798 | playlists | 2026-12-19 | Round 12798 (playlists): the session run sheet keeps the playlist it names |
+| 12799 | w14 | 2026-12-19 | Round 12799: the note waits for the connection |
