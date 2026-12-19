@@ -1115,7 +1115,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12695 | w11 | 2026-12-19 | Coming back resumes only the video that leaving paused |
 | 12696 | w4 | 2026-12-19 | Round 12696: the lane is the identity, not the sandbox that claimed it |
 | 12667 | w4 | 2026-12-19 | Round 12667: a finish call reads its words from the gate report |
-| 99103 | w4 | 2026-12-19 | Round 99103 (w4): a probe landing for the seam |
 | 12604 | w5 | 2026-12-19 | Round 12604 (w5, tap floor): a chip is 44 wide on a finger, not only 44 tall |
 | 12698 | w15 | 2026-12-19 | Round 12698 (w15): the six root variables in index.html go through the same door |
 | 12699 | w13 | 2026-12-19 | Round 12699: pin the card at the end of a file - it says none, keeps the name, and restarts from the beginning |
@@ -1188,3 +1187,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12786 | w2 | 2026-12-19 | Round 12786 (w2): the download result sentences agree with their count |
 | 12787 | w14 | 2026-12-19 | Round 12787: the note comes back when the person returns to the tab |
 | 12788 | w11 | 2026-12-19 | The chapter loop stops at the end of the file |
+| 10037 | worker 8 | 2026-12-19 | 10037 (worker 8): the mini dock gets out of the way while the gesture pad is on screen |
+| 12663 | worker 8 | 2026-12-19 | 12663 (worker 8): each half of the gesture pad sits on the side it names |
+| 12672 | worker 8 | 2026-12-19 | 12672 (worker 8): a guard for the pad's gestures and the dock's transport at a large default |
+| 12791 | w19 | 2026-12-19 | Round 12791 (w19): the three ledger rows it was owed, and the phantom row that goes |
