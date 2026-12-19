@@ -1,0 +1,994 @@
+
+(function () {
+  "use strict";
+  var API = "https://vp-downloader.onrender.com";
+  var $ = function (id) { return document.getElementById(id); };
+  var urlIn = $("dlUrl"), infoBtn = $("dlInfoBtn"), statusEl = $("dlStatus"), errEl = $("dlError"), box = $("dlBox"),
+      fmtSel = $("dlFmt"), vBtn = $("dlVideoBtn"), mBtn = $("dlMp3Btn"), bar = $("dlBar"), fill = $("dlBarFill"), subsEl = $("dlSubs");
+  var info = null, busy = false, warmed = false, lastFile = null;
+  var T = window.T || function (x) { return x; };
+  var ERR = {
+    youtube_blocked: "YouTube links can't be downloaded here. Play them in the player above.",
+    // Round 9795 (w2): bad_url covers two things - text that is not a link, and a well-formed https link the server
+    // refuses as a destination (measured: 192.168.1.1 and a dead host both come back bad_url). The old sentence told
+    // the second person to enter a full https link they had already entered.
+    bad_url: "That link cannot be used. Enter a full https:// link to a public video page.",
+    busy: "The server is busy. Try again in a moment.",
+    site_blocked: "This site blocked the free server (common with Vimeo and Facebook). Try another site.",
+    unsupported: "This site or link is not supported.",
+    too_long: "The video is too long.",
+    bad_range: "The From/To time is not valid. 'To' must be later than 'From'.",
+    // Round 9790 (w2): the server sends this one code both for a link that is not public and for a site that blocks
+    // the free server (measured: a public Vimeo link and a Vimeo id that does not exist both come back extract_failed),
+    // so the sentence names both causes instead of asserting the one it cannot know.
+    extract_failed: "Could not get a video from this link. The link may be private, or the site may block the free server - try another link.",
+    net_slow: "The site was too slow for the free server. Try again in a moment.",
+    // Round 9796 (w2): two codes the server really sends had no sentence, so both fell through to "Something went wrong."
+    // too_large is reachable from the panel's own buttons - a TED talk, a site this panel names as an example, comes back
+    // too_large on the real server; bad_kind is not reachable today and is here so no code the server sends is nameless.
+    // Round 11943 (w2): measured today, From/To does not save a video the server has already refused as too
+    // large (TED with from=10 to=20 came back too_large), so the sentence no longer offers it.
+    too_large: "That video is too large for the free server. Try a shorter video.",
+    bad_kind: "The server did not understand that download type. Try the video or MP3 button.",
+    no_file: "The file could not be made on the server. Try another format.",
+    bad_format: "That format is not available. Pick another one.",
+    bad_type: "That request is not supported.",
+    bad_quality: "That MP3 quality is not available. Pick 128k, 192k or 320k.",
+    // Round 11934 (w2): two answers the server really gives had no sentence of their own - a 404 for a task it no
+    // longer holds (measured today on the live server) and a body that is not JSON at all.
+    // Round 11945 (w2): measured today, the free server answers HTTP 429 with code rate_limited and the message "Please
+    // wait a minute before trying again." - a state with no sentence of its own, which fell through to "Something went
+    // wrong. Please try again." and named neither the cause nor the wait.
+    rate_limited: "The free server is asking for a pause. Wait a minute, then try again.",
+    no_task: "The free server restarted and no longer has this task. Start the download again.",
+    bad_answer: "The free server answered with something that was not a task. Try again in a minute."
+  };
+  function isYT(u) {
+    try { var h = new URL(u).hostname.toLowerCase(); return /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com|youtubekids\.com|yt\.be)$/.test(h); } catch (e) { return false; }
+  }
+  var retryFn = null, retryBtn = $("dlRetryBtn"), lastErrMsg = "";
+  var copyBtn = $("dlCopyErr"), lastRaw = "";
+  function showErr(m) { lastErrMsg = m || ""; errEl.textContent = T(m); errEl.hidden = !m; if (m && window.vpExpandSection) window.vpExpandSection("dl"); if (!m) { retryBtn.hidden = true; copyBtn.hidden = true; } }
+  copyBtn.addEventListener("click", function () {
+    var t = "Downloader error: " + errEl.textContent + (lastRaw ? " | " + lastRaw : "") + " | " + (info && info.url || urlIn.value);
+    vpCopySafe(t, function (ok) {
+      if (ok) { toast(T("Copied")); copyBtn.textContent = T("Copied"); setTimeout(function () { copyBtn.textContent = T("Copy error"); }, 1500); }
+      else window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand."));
+    });
+  });
+  var HK = "vp-dl-hist", histEl = $("dlHist"), histWrap = $("dlHistWrap");
+  // Round 8210: five readers of vp-dl-hist each decided for themselves what a usable download row was,
+  // and the Recent downloads card decided nothing at all - a row with no url still drew a chip, and
+  // clicking it typed "undefined" into the downloader box and started a fetch for it. One cleaner now
+  // serves the card, the backup export, the restore, Copy list and Save as text file, so a row that
+  // cannot be downloaded is never drawn, never carried in a backup and never written into a list.
+  window.__dlHistClean = function (v) {
+    var out = [], i, x;
+    if (!Array.isArray(v)) return out;
+    for (i = 0; i < v.length; i++) {
+      x = v[i];
+      if (!x || typeof x !== "object" || Array.isArray(x)) continue;
+      if (typeof x.url !== "string" || !x.url || x.url.length > 2000) continue;
+      var t = window.__vpStatedTime(x.t); if (t === null) t = 0;
+      out.push({ url: x.url, title: typeof x.title === "string" ? x.title.slice(0, 200) : "", kind: x.kind === "mp3" ? "mp3" : x.kind === "audio" ? "audio" : "video", t: t });
+    }
+    return out;
+  };
+  function histGet() { try { return window.__dlHistClean(JSON.parse(localStorage.getItem(HK))); } catch (e) { return []; } }
+  // Round 928: a refused write here was a bare catch, so a finished download that storage would not keep simply
+  // never appeared on this card and nothing was said - the person saw a download finish and then an empty list.
+  // The card's own clear button (8245) already puts the app's storage warning in front of the person when a
+  // removal is refused, and the downloader's saveDlUrl already warns on a refused write; the add now does too.
+  function histAdd(it) { var h = histGet().filter(function (x) { return !(x.url === it.url && x.kind === it.kind); }); h.unshift(it); try { localStorage.setItem(HK, JSON.stringify(h.slice(0, 10))); } catch (e) { try { if (typeof window.vpStorageWarn475 === "function") window.vpStorageWarn475(); } catch (eW928) {} } histRender(); }
+  function histRender() {
+    var h = histGet(); histWrap.hidden = !h.length; histEl.innerHTML = "";
+    h.forEach(function (it) {
+      var li = document.createElement("li"), b = document.createElement("button");
+      b.className = "chip"; b.type = "button"; b.style.textAlign = "left";
+      b.textContent = (it.kind === "mp3" ? "MP3 - " : it.kind === "audio" ? T("Audio - ") : T("Video - "));
+      var hNm8878 = document.createElement("bdi"); hNm8878.dir = "auto"; hNm8878.textContent = it.title || it.url; b.appendChild(hNm8878); /* Round 8211: the downloader writes a third kind - the "Audio file (no conversion)" button saves kind "audio" - and the queue card already names it. This card called every audio download a video. */
+      b.title = it.url; b.addEventListener("click", function () { urlIn.value = it.url; infoBtn.click(); });
+      li.appendChild(b); histEl.appendChild(li);
+    });
+  }
+  $("dlHistClear").addEventListener("click", function () {
+    var snap = null; try { snap = localStorage.getItem(HK); } catch (e) {}
+    // Round 8245: the clear said "Recent downloads cleared" and offered Undo whether or not the removal landed - a
+    // refused removal left the list in storage and the card said it was gone. The removal is checked first now, and a
+    // refusal puts the app's one storage warning in front of the person instead of a claim.
+    var gone8245 = false;
+    try { localStorage.removeItem(HK); gone8245 = localStorage.getItem(HK) === null; } catch (eG8245) { gone8245 = false; }
+    histRender();
+    if (!gone8245) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (eW8245) {} return; }
+    if (snap) window.vpToastUndo(T("Recent downloads cleared"), function () {
+      // Round 9305: the undo checks that the restore reached the device, so a refused write cannot leave the note
+      // claiming the list came back. The toast helper turns a refused write into its own failure sentence.
+      var back9305 = false;
+      try { localStorage.setItem(HK, snap); back9305 = localStorage.getItem(HK) !== null; } catch (e9305) { back9305 = false; }
+      if (typeof window.__vpUndoWriteRefused8851 === "function") window.__vpUndoWriteRefused8851(!back9305);
+      histRender();
+    }, T("Recent downloads restored"));
+  });
+  histRender();
+  // Round 204 fix: the default status line was captured at load time, so on a page opened in
+  // Hindi or Gujarati every later language switch restored that language's line under the new
+  // UI. Keep the English source text as the translation key instead.
+  var DEF_DL_STATUS = "YouTube links can't be downloaded - play them in the player above. For other sites (for example TikTok, TED, SoundCloud, Streamable) paste the link here.";
+  var dlRelang = function () {
+    retryBtn.textContent = T("Retry"); copyBtn.textContent = T("Copy error");
+    // Round 9059: the error line was translated once, when the failure happened, so a switch mid-failure left it
+    // in the old language while the chips, the status line, the queue and the recent list all moved.
+    if (lastErrMsg) errEl.textContent = T(lastErrMsg);
+    // Round 927: the queue owns the status line while it runs (9061), but this pass wrote the default sentence over
+    // it whenever the formats box was closed - so switching language mid-batch replaced "Downloading 2 / 5" with the
+    // card's opening line and the person lost the only place the batch's position was shown. A running queue repaints
+    // its own line in the new language instead.
+    if (!busy && box.hidden && !errEl.textContent) {
+      if (typeof qRun !== "undefined" && qRun) queueLine9061();
+      else statusEl.textContent = qCameBack922
+        ? (qCameBack922 === 1 ? T("1 queued download came back and is waiting. Tap Start downloads.") : T("{n} queued downloads came back and are waiting. Tap Start downloads.").replace("{n}", qCameBack922))
+        : T(DEF_DL_STATUS);
+    }
+    if (typeof Q !== "undefined") qRender();
+    histRender();
+  };
+  (window.__relang = window.__relang || []).push(dlRelang);
+  dlRelang();
+  window.__dlHistRender = histRender;
+  function setBusy(b, msg) { busy = b; infoBtn.disabled = vBtn.disabled = mBtn.disabled = b; if (msg) { qCameBack922 = 0; statusEl.textContent = T(msg); } }
+  /* Leaving the page kills a running download - warn first (browser shows its own text). */
+  window.addEventListener("beforeunload", function (e) {
+    if (!busy && !qRun) return;
+    e.preventDefault();
+    e.returnValue = "";
+  });
+  function parseT(v) {
+    v = (v || "").trim(); if (!v) return null;
+    if (!/^\d+(:\d{1,2}){0,2}(\.\d+)?$/.test(v)) return NaN;
+    var p = v.split(":").map(Number); if (p.some(isNaN)) return NaN;
+    return p.reduce(function (a, x) { return a * 60 + x; }, 0);
+  }
+  function mb(n) { return n ? " (~" + (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + " MB)" : ""; }
+  // Round 9483 (w2): a download's length printed m:ss with no hour field, so a two-hour file read "120:00" on the
+  // download card while every other length in the app reads "2:00:00". It asks the shared clock, keeping this
+  // shape as the fallback for a first paint before that block has run.
+  function dur(s) {
+    if (!s) return "";
+    if (typeof window.__vpClock8816 === "function") return window.__vpClock8816(Math.max(0, s), false);
+    s = Math.round(s); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+  }
+
+  function warm() { if (warmed) return; warmed = true; try { fetch(API + "/health", { mode: "no-cors" }).catch(function () { warmed = false; }); } catch (e) { warmed = false; } }
+  urlIn.addEventListener("focus", warm);
+  document.getElementById("dl").addEventListener("pointerdown", warm, { once: true });
+  function saveDlUrl(u) { try { localStorage.setItem("vp-dl-url", JSON.stringify({ u: u, ts: Date.now() })); } catch (e) { try { if (typeof window.vpStorageWarn475 === "function") window.vpStorageWarn475(); } catch (e2) {} } }
+  try {
+    var rawDl = localStorage.getItem("vp-dl-url");
+    if (rawDl) {
+      if (rawDl.charAt(0) === "{") {
+        var od = JSON.parse(rawDl);
+        if (od && od.u && Date.now() - (od.ts || 0) < 3600000) urlIn.value = od.u;
+        else localStorage.removeItem("vp-dl-url");
+      } else { urlIn.value = rawDl; saveDlUrl(rawDl); }
+    }
+  } catch (e) {}
+  retryBtn.addEventListener("click", function () { if (retryFn) { showErr(""); retryFn(); } });
+  $("dlPasteBtn").addEventListener("click", function () {
+    if (!navigator.clipboard || !navigator.clipboard.readText) return showErr("Paste is not available in this browser. Paste the link yourself.");
+    navigator.clipboard.readText().then(function (t) { urlIn.value = (t || "").replace(/\s+/g, " ").trim(); showErr(""); warm(); }).catch(function () { showErr("Clipboard permission was denied. Paste the link yourself."); });
+  });
+  urlIn.addEventListener("keydown", function (e) { if (e.key === "Enter") infoBtn.click(); });
+  urlIn.addEventListener("input", function () {
+    if (!info || busy) return;
+    var cur = urlIn.value.trim(), shown = info.url || "";
+    if (cur !== shown && "https://" + cur !== shown) { info = null; box.hidden = true; statusEl.textContent = T("Link changed. Tap Get formats to look it up again."); }
+  });
+
+  function api(path, opts) {
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 90000);
+    opts = opts || {}; opts.signal = c.signal;
+    return fetch(API + path, opts).then(function (r) {
+      clearTimeout(t);
+      // Round 11934 (w2): measured against the live free server, /tasks/<id> for a task it no longer holds answers
+      // HTTP 404 with an HTML page, not JSON. r.json() then threw a SyntaxError carrying no code, the poll loop read
+      // that as a dropped connection and asked the same dead id ten more times, and the person was told to check a
+      // connection that was working. A 404 is the server saying it does not have this task: no retry brings it back.
+      if (r.status === 404) { var gone = new Error("no_task"); gone.code = "no_task"; throw gone; }
+      return r.json().catch(function () { var bad = new Error("bad_answer"); bad.code = "bad_answer"; throw bad; });
+    });
+  }
+  // Round 534 new 1: automatic wake-retry. The free server sleeps and a cold start can
+  // drop or time out the first request; that used to fail the task at once and make the
+  // user tap Retry. Now the start request retries by itself a few times with growing
+  // pauses, and the poll loop tolerates a longer blip, while the status line says what
+  // is happening. Giving up still shows the same error and Retry chip as before.
+  function runTask(body, onProg, onWake, onPost) {
+    var tries = 0;
+    function post() {
+      if (onPost) onPost();
+      return api("/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+        .catch(function (e) {
+          // Round 11945 (w2): a rate-limited answer is the server asking for a minute, not a dropped connection - asking
+          // again 6, 12 and 18 seconds later is the opposite of what it asked for.
+          if (e && e.code === "rate_limited") throw e;
+          if (++tries > 3) throw e;
+          if (onWake) onWake(tries);
+          return new Promise(function (r) { setTimeout(r, tries * 6000); }).then(post);
+        });
+    }
+    return post().then(function (r) {
+      if (r.error) throw r.error;
+      return new Promise(function (res, rej) {
+        var misses = 0, polls = 0;
+        (function poll() {
+          if (++polls > 900) return rej({ code: "net" });
+          api("/tasks/" + r.id).then(function (s) {
+            misses = 0;
+            if (s.status === "done") return res(s);
+            if (s.status === "error") return rej(s.error || { code: "extract_failed" });
+            if (onProg) onProg(s.progress || 0);
+            setTimeout(poll, 1500);
+          }).catch(function (e) {
+            // Round 11934 (w2): a 404 says the server does not have this task; asking again cannot change that. Any
+            // other miss keeps the blip tolerance it had, and when it runs out the sentence names the answer that
+            // came back rather than blaming the connection for a server that answered.
+            if (e && e.code === "no_task") return rej(e);
+            if (++misses > 10) return rej(e && e.code ? e : { code: "net" });
+            if (onWake && misses > 3) onWake(0); setTimeout(poll, 2500);
+          });
+        })();
+      });
+    });
+  }
+  // Round 7623: while a lookup is retrying, the person can clear the link box - and then the line says a
+  // server is being woken without saying for which link, which is the one moment the card is doing something
+  // they cannot identify. When the box no longer shows the link the attempt is about, the line names its host.
+  // While the box still shows it the line stays exactly as it was: naming it there would be repeating back
+  // what is on screen two lines above.
+  // Round 9998 (w2): the two wake lines, in one place, so the lookup and the download say the same thing at the same
+  // moments. Six seconds is long enough that a warm server never shows it, and a minute is the promise the first line
+  // makes, so the second is what is true after that minute has passed. Returns one clear for both.
+  function armWakeLine(el) {
+    var w6 = setTimeout(function () { if (busy) el.innerHTML = '<span class="dl-spin"></span>' + T("Waking up the free server. This can take up to a minute, please wait."); }, 6000);
+    var w60 = setTimeout(function () { if (busy) el.innerHTML = '<span class="dl-spin"></span>' + T("Still waking the free server - this is taking longer than a minute."); }, 60000);
+    return function () { clearTimeout(w6); clearTimeout(w60); };
+  }
+  function dlWakeMsg(el, isText, host7623) {
+    var m = host7623
+      ? T("Still waking the free server for {host} - trying again automatically...").replace("{host}", host7623)
+      : T("Still waking the free server - trying again automatically...");
+    if (isText) el.textContent = m; else el.innerHTML = '<span class="dl-spin"></span>' + m;
+  }
+  function fail(e) {
+    var code = e && e.code;
+    showErr(ERR[code] || (code === "net" || (e && e.name === "AbortError") || e instanceof TypeError
+      ? "Could not reach the server. Check your connection or try again in a minute (the free server may be asleep)." : "Something went wrong. Please try again."));
+    setBusy(false, "");
+    // Round 204 fix: a failed lookup or download left the status line spinning "Waking up
+    // the free server..." (or a frozen "Downloading... 34%") under the red error - still
+    // promising progress after everything had stopped. Clear the line; the error box and
+    // the Retry chip carry what happened and what to do next.
+    statusEl.textContent = "";
+    bar.hidden = true;
+    lastRaw = (e && (e.code || "") + " " + (e.message || "")).slice(0, 200);
+    copyBtn.hidden = false;
+    if (retryFn && code !== "youtube_blocked" && code !== "bad_url" && code !== "bad_range") retryBtn.hidden = false;
+  }
+
+  infoBtn.addEventListener("click", function () {
+    showErr(""); var u = urlIn.value.trim();
+    if (!u) return showErr("Paste a link first.");
+    if (links(u).length > 1) return showErr("Several links found. Tap Queue links to download them one after another.");
+    if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+    var uOk = false; try { var pu = new URL(u); uOk = (pu.protocol === "http:" || pu.protocol === "https:") && pu.hostname.indexOf(".") > 0 && !/\s/.test(u); } catch (e) {}
+    if (!uOk) return showErr(ERR.bad_url);
+    if (isYT(u)) return showErr(ERR.youtube_blocked);
+    saveDlUrl(u);
+    retryFn = function () { infoBtn.click(); };
+    box.hidden = true; subsEl.innerHTML = "";
+    setBusy(true, "Looking up formats...");
+    // Round 9707 (w2): the six-second line promises "up to a minute" and never expires. The request is allowed ninety
+    // seconds before it aborts, and the start is then retried up to three times, so between sixty seconds and the
+    // first retry the card still told the person to wait for a minute that had already passed. Measured with a
+    // request that never answers: at 7 s and again at 65 s the line read the same promise, and only the 90-second
+    // abort changed it. The promise now expires at the minute it names, and what replaces it is true at that moment.
+    var clearWake = armWakeLine(statusEl);
+    var wake7623 = function () {
+      var cur = urlIn.value.trim(), same = (cur === u || "https://" + cur === u), host = "";
+      if (!same) { try { host = new URL(u).hostname.replace(/^www\./i, ""); } catch (e) { host = ""; } }
+      dlWakeMsg(statusEl, false, host);
+    };
+    runTask({ type: "info", url: u }, null, wake7623).then(function (s) {
+      clearWake(); info = s.result; info.url = u; render(); setBusy(false, "Ready. Pick a format and download.");
+    }).catch(function (e) { clearWake(); fail(e); });
+  });
+
+  // Round 10400 (w2): the format dropdown was built inside render() with a raw-English first option and the words
+  // " + audio merge" spliced into the labels, and nothing rebuilt it when the language changed - so the one control a
+  // person uses to pick a format was English at load and stayed English after a switch. Measured by reading this card
+  // in English and again in Hindi: the option read "Best available (auto)" in both. It is its own function now, keeps
+  // whatever format is selected, and repaints with the language like every other label in the card.
+  function fmtBuild10400() {
+    if (!info) return;
+    var keep = fmtSel.value;
+    var fs = (info.formats || []).filter(function (f) { return f.kind !== "audio"; });
+    fs.sort(function (a, b) { return (b.height || 0) - (a.height || 0) || (b.tbr || 0) - (a.tbr || 0); });
+    var seen = {}, html = '<option value="best">' + T("Best available (auto)") + '</option>';
+    fs.forEach(function (f) {
+      var key = f.height + f.ext + f.kind; if (seen[key]) return; seen[key] = 1;
+      var lab = (f.height ? f.height + "p " : (f.note || "") + " ") + (f.ext || "") + mb(f.size) + (f.kind === "video" ? " + " + T("audio merge") : "");
+      html += '<option value="' + String(f.id).replace(/[^\w.+\-]/g, "") + '" data-mux="' + (f.kind === "video+audio" || f.kind === "other" ? 1 : 0) + '">' + lab.replace(/[<>&]/g, "") + "</option>";
+    });
+    fmtSel.innerHTML = html;
+    if (keep) { fmtSel.value = keep; if (fmtSel.selectedIndex < 0) fmtSel.value = "best"; }
+  }
+  (window.__relang = window.__relang || []).push(fmtBuild10400);
+  // Round 11952 (w2): a TED talk's subtitle link is an HLS playlist, not a subtitle file. Measured: the info result carries
+// .../ar.m3u8 served as application/vnd.apple.mpegurl, listing ar.vtt?segment=0&duration=30 and its neighbours, each a
+// WebVTT whose cues start at 00:00 for its own window. The card called that "(vtt)" and opened it in a new tab, so a
+// person got a playlist. The segments and the playlist both allow this origin, so the page can build the file itself.
+function vtTime11952(t) {
+  if (t < 0) t = 0;
+  var h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t - h * 3600 - m * 60;
+  return ("0" + h).slice(-2) + ":" + ("0" + m).slice(-2) + ":" + (sec < 10 ? "0" : "") + sec.toFixed(3);
+}
+function subShift11952(text, offset) {
+  var out = [], lines = String(text).replace(/\r/g, "").split("\n");
+  for (var i = 0; i < lines.length; i++) {
+    var L = lines[i];
+    var m = L.match(/^(\d{2}):(\d{2}):(\d{2})[.,](\d{3})\s*-->\s*(\d{2}):(\d{2}):(\d{2})[.,](\d{3})(.*)$/);
+    if (m) {
+      var a = (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) + (+m[4]) / 1000 + offset;
+      var b = (+m[5]) * 3600 + (+m[6]) * 60 + (+m[7]) + (+m[8]) / 1000 + offset;
+      out.push(vtTime11952(a) + " --> " + vtTime11952(b) + (m[9] || ""));
+    } else if (/^WEBVTT/.test(L) || /^NOTE\b/.test(L) || /^X-TIMESTAMP-MAP/.test(L)) {
+      continue;
+    } else out.push(L);
+  }
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+var subGap = { miss: 0, all: 0 };
+function subMerge11952(url) {
+  return fetch(url).then(function (r) {
+    if (!r.ok) throw new Error("playlist " + r.status);
+    return r.text();
+  }).then(function (text) {
+    if (text.indexOf("#EXTM3U") !== 0) return text;
+    var lines = text.split("\n"), off = 0, parts = [], chain = Promise.resolve(), gap = { miss: 0, all: 0 };
+    // Round 12651 (w2): a playlist may list its segments as absolute urls, and `base + seg` asked for a url with a
+    // url inside it - measured: the fetch failed, the click fell through to opening the playlist, and no subtitle file
+    // was saved. Resolving against the playlist url handles relative, root-relative and absolute alike.
+    var segUrl12651 = function (seg) { try { return new URL(seg, url).href; } catch (e) { return seg; } };
+    lines.forEach(function (L, i) {
+      var m = L.match(/^#EXTINF:([0-9.]+)/);
+      if (!m) return;
+      var d = parseFloat(m[1]), seg = (lines[i + 1] || "").trim();
+      if (!seg || /^#/.test(seg)) { off += d; return; }
+      chain = chain.then(function () {
+        gap.all++;
+        return fetch(segUrl12651(seg)).then(function (sr) { return sr.ok ? sr.text() : ""; }).then(function (body) {
+          // A segment the server will not give up is a hole in the file, not a piece to drop quietly: measured,
+          // one 404 in three left a thirty-second gap and nothing was said about it.
+          if (!body) gap.miss++;
+          if (body) parts.push(subShift11952(body, off));
+          off += d;
+        });
+      });
+    });
+    return chain.then(function () { subGap = gap; return "WEBVTT\n\n" + parts.join("\n\n") + "\n"; });
+  });
+}
+function subSave11952(url, lang) {
+  return subMerge11952(url).then(function (text) {
+    var blob = new Blob([text], { type: "text/vtt" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = String(lang || "subtitles").replace(/[^A-Za-z0-9_-]/g, "") + ".vtt";
+    // A playlist with no segments produced a file whose whole content was "WEBVTT" and nothing else: measured, and the
+    // page said nothing. Nothing is saved for an empty build; the sentence says why.
+    if (!subGap.all) {
+      if (typeof window.toast === "function") window.toast(T("This subtitle file has no pieces - nothing was saved."));
+      return;
+    }
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    // Round <n> (w2): say when the file has holes in it - a person cannot tell a complete subtitle file from one that is
+    // missing half a minute in the middle.
+    if (subGap.miss > 0 && typeof window.toast === "function") {
+      window.toast(subGap.miss === 1
+        ? T("Saved, but 1 of {n} pieces could not be fetched - the file has a gap.").replace("{n}", String(subGap.all))
+        : T("Saved, but {m} of {n} pieces could not be fetched - the file has gaps.").replace("{m}", String(subGap.miss)).replace("{n}", String(subGap.all)));
+    }
+  });
+}
+
+function render() {
+    $("dlTitle").textContent = info.title || "Video";
+    $("dlSub").textContent = [info.site, dur(info.duration)].filter(Boolean).join(" - ");
+    var th = $("dlThumb"); if (info.thumbnail && /^https:/.test(info.thumbnail)) { th.src = info.thumbnail; th.hidden = false; } else th.hidden = true;
+    fmtBuild10400();
+    var subs = info.subtitles || {}, sh = "";
+    Object.keys(subs).forEach(function (lang) {
+      var s = subs[lang][0]; if (!s) return;
+      var su = String(s.url || "").replace(/["'<>\s]/g, ""); if (!/^https:/.test(su)) return;
+      // Round 11952 (w2): an HLS playlist is not a subtitle file, so the row says what it is and the click builds the file.
+      var isList11952 = /\.m3u8(\?|$)/i.test(su);
+      sh += '<a href="' + su + '" data-vtt11952="' + (isList11952 ? su : "") + '" data-lang11952="' + String(lang).replace(/[^A-Za-z0-9_-]/g, "") + '" target="_blank" rel="noopener noreferrer">' + T("Subtitles") + ': ' + String(lang).replace(/[<>&"]/g, "") + " (" + String(isList11952 ? "stream" : (s.ext || "")).replace(/[<>&"]/g, "") + ")</a>";
+    });
+    subsEl.innerHTML = sh;
+    // Round 11952 (w2): the click builds the subtitle file for a playlist instead of opening the playlist itself.
+    if (!subsEl.__vtt11952) {
+      subsEl.__vtt11952 = true;
+      subsEl.addEventListener("click", function (ev) {
+        var a = ev.target && ev.target.closest ? ev.target.closest("a[data-vtt11952]") : null;
+        if (!a || !a.getAttribute("data-vtt11952")) return;
+        ev.preventDefault();
+        var lang = a.getAttribute("data-lang11952") || "subtitles";
+        subSave11952(a.getAttribute("data-vtt11952"), lang).catch(function () { window.open(a.href, "_blank"); });
+      });
+    }
+    box.hidden = false;
+  }
+
+  function download(kind) {
+    if (busy || !info) return; showErr("");
+    var from = parseT($("dlFrom").value), to = parseT($("dlTo").value);
+    if (isNaN(from) || isNaN(to) || (from !== null && to !== null && to <= from)) return showErr(ERR.bad_range);
+    retryFn = function () { download(kind); };
+    var opt = fmtSel.options[fmtSel.selectedIndex], body = { type: "download", url: info.url, kind: kind };
+    if (kind === "video" && opt.value !== "best") { body.format = opt.value; if (opt.dataset.mux === "1") body.mux = true; }
+    if (kind === "mp3") body.quality = mp3Q536;
+    if (from !== null) body.from = from; if (to !== null) body.to = to;
+    bar.hidden = false; fill.style.width = "3%";
+    setBusy(true, kind === "mp3" ? "Making the MP3..." : kind === "audio" ? "Fetching the audio..." : "Downloading...");
+    // Round 9998 (w2): this path set "Downloading..." and a 3% bar before the start request had been answered, and
+    // nothing changed that sentence until the task id came back. Measured with a start request that never answers: at
+    // 0 s, 7 s and 63 s the line still read "Downloading...". The lookup path has said what it is doing since its
+    // six-second line, and since Round 9707 that line expires; this path now arms the same two lines and clears them at
+    // the first real progress report, so the line names a download only once one exists.
+    var clearWake = armWakeLine(statusEl);
+    runTask(body, function (p) { clearWake(); fill.style.width = Math.max(5, p) + "%"; statusEl.textContent = (kind === "mp3" ? T("Making the MP3... ") : kind === "audio" ? T("Fetching the audio... ") : T("Downloading... ")) + p + "%"; }, function () { dlWakeMsg(statusEl); })
+      .then(function (s) { clearWake();
+        fill.style.width = "100%"; setBusy(false, T("Done! Your download will start: ") + (s.name || "file"));
+        histAdd({ url: info.url, title: info.title, kind: kind, t: Date.now() });
+        // Round 920: the address carries the task's own id, so a second download of the same request was a
+        // different file with no saved place at all - the person started at zero and nothing said why. Each
+        // copy keeps its own place under its own address; a fresh copy starts from the last place saved for
+        // the same request (source, kind, format, quality, range), so a re-download picks up where the
+        // previous copy was left, and two copies on the device do not overwrite each other.
+        var req920 = "dl|" + body.url + "|" + body.kind + "|" + (body.format || "best") + "|" + (body.quality || "") + "|" + (body.from == null ? "" : body.from) + "|" + (body.to == null ? "" : body.to);
+        try {
+          var addr920 = "dl|" + API + s.file, pm920 = JSON.parse(localStorage.getItem("vp-lp-pos.v1") || "{}");
+          var rq920 = JSON.parse(localStorage.getItem("vp-dl-req.v1") || "{}"), prev920 = rq920[req920];
+          var n920 = function (e) { return typeof e === "number" ? e : (e && typeof e === "object" && typeof e.t === "number" ? e.t : 0); }; if (prev920 && n920(pm920[prev920]) > 0 && !(n920(pm920[addr920]) > 0)) { pm920[addr920] = pm920[prev920]; localStorage.setItem("vp-lp-pos.v1", JSON.stringify(pm920)); }
+          // Round 921: this map grew with every request ever downloaded and nothing ever left it. The newest
+          // thirty are enough to seed a re-download of anything a person still comes back to; the rest are
+          // addresses the server dropped fifteen minutes after their task. Re-adding the key moves it to the end,
+          // so the newest survives and the oldest is the one that goes.
+          delete rq920[req920]; rq920[req920] = addr920;
+          var keys921 = Object.keys(rq920);
+          for (var i921 = 0; i921 < keys921.length - 30; i921++) delete rq920[keys921[i921]];
+          localStorage.setItem("vp-dl-req.v1", JSON.stringify(rq920));
+        } catch (e920) {}
+        lastFile = API + s.file; $("dlPlayBtn").hidden = false; var a = document.createElement("a"); a.href = API + s.file; a.download = s.name || ""; document.body.appendChild(a); a.click(); a.remove();
+      }).catch(function (e) { clearWake(); fail(e); });
+  }
+  // Round 922: a batch that was still waiting comes back once the page's own start-up has run, because the
+  // queue it lives in is declared further down this block than this line.
+  setTimeout(qRestore922, 0);
+  $("dlPlayBtn").addEventListener("click", function () { if (lastFile && window.vpPlayUrl) window.vpPlayUrl(lastFile, "dl|" + lastFile); });
+  // Round 919: this button plays the address the server handed over, and the server keeps that file for
+  // fifteen minutes. When it is gone the player's own line says the address is wrong - advice nobody here
+  // can act on, since the person never typed it - and the line under the download still says the download
+  // is on its way. Both describe one expired address, so both say the same true thing instead.
+  var dlExpired919 = "This download link has expired - the server keeps each file for 15 minutes. Download it again here.";
+  (function () {
+    var v919 = $("lpVideo");
+    if (!v919) return;
+    v919.addEventListener("error", function () {
+      if (!lastFile || v919.currentSrc !== lastFile) return;
+      // The player's own listener for the same event writes its address sentence after this one runs, so
+      // this says it again on the next task, where it is the last word rather than the first.
+      function say919() {
+        if (!lastFile || v919.currentSrc !== lastFile) return;
+        if (window.lpSay3451) window.lpSay3451("lpSessionMsg", dlExpired919);
+        statusEl.textContent = T(dlExpired919);
+      }
+      say919(); setTimeout(say919, 0);
+    });
+    // A language switch rebuilds the player's own line from its stored key; this keeps the sentence that
+    // replaced it, and only while the element still carries it and still holds this download's address.
+    (window.__relang = window.__relang || []).push(function () {
+      var el = document.getElementById("lpSessionMsg");
+      if (!el || el._k3451 !== dlExpired919 || !lastFile || v919.currentSrc !== lastFile) return;
+      el.textContent = T(dlExpired919);
+    });
+  })();
+  try { $("dlBulkMp3").checked = localStorage.getItem("vp-dl-mp3") === "1"; } catch (e) {}
+  $("dlBulkMp3").addEventListener("change", function () { try { localStorage.setItem("vp-dl-mp3", this.checked ? "1" : "0"); } catch (e) {} });
+  // Round 536 new 1: MP3 quality choice. Every MP3 used to come out at a fixed 192 kbps -
+  // needlessly big for a speech podcast, not full quality for a song. Three chips
+  // (128k / 192k / 320k, 192 keeping the old behaviour) apply to Download MP3, + Queue MP3
+  // and the bulk MP3 queue, and the queue row names the picked bitrate. The choice is
+  // saved on this device (same localStorage pattern as the MP3-only checkbox above) and
+  // the server validates it, rejecting anything else with bad_quality.
+  var mp3Q536 = "192";
+  try { var q0_536 = localStorage.getItem("vp-dl-mp3q"); if (q0_536 === "128" || q0_536 === "192" || q0_536 === "320") mp3Q536 = q0_536; } catch (e) {}
+  function mp3QPaint536() {
+    var lab = $("dlMp3QLab536"), hint = $("dlMp3QHint536"), c = $("dlMp3QChips536"); if (!c) return;
+    if (lab) lab.textContent = T("MP3 quality:");
+    // Round 11944 (w2): a range forces 128k - measured today, mp3 320 with from=10 to=20 came back at 128,677 bps
+    // while the whole file at the same pick is 320,105 - so the hint says that while a range is set, and the two range
+    // fields repaint the hint as they are typed.
+    [["dlFrom"], ["dlTo"]].forEach(function (ids) {
+      var el = $(ids[0]);
+      if (el && !el.__ranged11944) { el.__ranged11944 = 1; el.addEventListener("input", mp3QPaint536); }
+    });
+    var ranged536 = !!((($("dlFrom") || {}).value || "").trim() || (($("dlTo") || {}).value || "").trim());
+    if (hint) hint.textContent = ranged536 ? T("A trimmed MP3 is made at 128k, whatever is picked here.") : T("128k smaller file - 320k best sound");
+    $("dlMp3QRow536").setAttribute("aria-label", T("MP3 quality"));
+    // Keep the same controls through a click or translation, so focus stays put.
+    if (!c.children.length) ["128", "192", "320"].forEach(function (q) {
+      var b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.dataset.quality = q;
+      b.addEventListener("click", function () {
+        mp3Q536 = q; try { localStorage.setItem("vp-dl-mp3q", q); } catch (e) {}
+        mp3QPaint536(); toast(T("MP3 quality set to {q} kbps.").replace("{q}", q));
+      });
+      c.appendChild(b);
+    });
+    Array.prototype.forEach.call(c.children, function (b) {
+      var q = b.dataset.quality;
+      b.textContent = q + "k"; b.setAttribute("aria-pressed", q === mp3Q536 ? "true" : "false"); b.classList.toggle("active", q === mp3Q536);
+      b.setAttribute("aria-label", T("MP3 quality") + " " + q + " kbps");
+    });
+  }
+  mp3QPaint536();
+  (window.__relang = window.__relang || []).push(mp3QPaint536);
+  window.addEventListener("storage", function (e) {
+    if (e.key !== "vp-dl-mp3q" && e.key !== null) return;
+    var value = e.key === null ? null : e.newValue;
+    mp3Q536 = ["128", "192", "320"].indexOf(value) >= 0 ? value : "192";
+    mp3QPaint536();
+  });
+  // ---- Download queue ----
+  var Q = [], qRun = false, qSeq = 0, qPaused11946 = false, qEl = $("dlQ"), qWrap = $("dlQWrap"), batchResults8873 = new Map();
+  function links(txt) { return ((txt || "").match(/https?:\/\/[^\s,]+/gi) || []).filter(function (v, i, a) { return a.indexOf(v) === i; }); }
+  // Round 9309: the two doors disagreed about what a link is. The info button prepends https:// when the scheme is
+  // missing, so "example.com/a.mp4" works one button away, while Queue links refused it as though nothing had been
+  // pasted. The bulk path now reads a link the way the info path does - same prepend, same URL check - and keeps
+  // only what passes it, so text that genuinely holds no link still gets the no-links sentence.
+  function linkCandidates9309(txt) {
+    var out = [], seen = {};
+    (txt || "").split(/[\s,]+/).forEach(function (tok) {
+      if (!tok) return;
+      var u = tok;
+      if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+      var ok = false;
+      try { var pu = new URL(u); ok = (pu.protocol === "http:" || pu.protocol === "https:") && pu.hostname.indexOf(".") > 0 && !/\s/.test(u); } catch (e) { ok = false; }
+      if (!ok || seen[u]) return;
+      seen[u] = 1; out.push(u);
+    });
+    return out;
+  }
+  urlIn.addEventListener("paste", function (e) {
+    var t = e.clipboardData && e.clipboardData.getData("text"); if (!t || !/\s/.test(t.trim())) return;
+    e.preventDefault(); t = t.replace(/\s+/g, " ").trim();
+    urlIn.setRangeText(t, urlIn.selectionStart, urlIn.selectionEnd, "end");
+  });
+  function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } }
+  // Round 8878: the server ages files from task creation, not from completion. The local
+  // clock only changes the label; the file route answers whether this copy is still there.
+  var saveAgeTimer8878 = 0, saveTTL8878 = 15 * 60 * 1000;
+  function saveAgePaint8878() {
+    clearTimeout(saveAgeTimer8878);
+    var now = Date.now(), next = Infinity;
+    Q.forEach(function (it) {
+      if (it.status !== "done" || !it.started8878 || !it._saveAge8878) return;
+      // Round 9138: the countdown runs from the last moment this row's file was known to be there, not only
+      // from the task's creation. A Save check that comes back 200 proves the file alive, so the warning it
+      // had already earned is a claim the row now knows is false - before this, a check that found the file
+      // cleared nothing and the row went on saying the link may have expired over a Save that had just worked.
+      var from = it.saveOk8878 || it.started8878;
+      var left = from + saveTTL8878 - now;
+      it._saveAge8878.textContent = left <= 0 && !it.saveState8878 ? " " + T("Save link may have expired. Open it to see.") : "";
+      if (left > 0) next = Math.min(next, left);
+    });
+    if (isFinite(next)) saveAgeTimer8878 = setTimeout(saveAgePaint8878, next);
+  }
+  window.addEventListener("focus", saveAgePaint8878);
+  document.addEventListener("visibilitychange", saveAgePaint8878);
+  function saveQueued8878(it) {
+    if (it.saveState8878 === "checking" || it.saveState8878 === "gone") return;
+    var url = it.file, c = new AbortController(), timer = setTimeout(function () { c.abort(); }, 12000);
+    it.saveState8878 = "checking"; qRender();
+    fetch(url, { method: "HEAD", cache: "no-store", redirect: "error", signal: c.signal }).then(function (response) {
+      if (Q.indexOf(it) < 0 || it.file !== url) return;
+      if (response.status === 404 || response.status === 410) { it.saveState8878 = "gone"; return; }
+      if (!response.ok) throw new Error("Save link check failed");
+      it.saveState8878 = "";
+      it.saveOk8878 = Date.now();
+      // The browser's own downloader takes the file from the checked address, in a frame that is never
+      // shown: the transfer streams instead of waiting for the whole file, and a file that disappears
+      // now cannot put the server's error page in front of the person or replace this page.
+      var frame = document.createElement("iframe");
+      frame.hidden = true; frame.src = url; document.body.appendChild(frame);
+      setTimeout(function () { frame.remove(); }, 600000);
+    }).catch(function () {
+      if (Q.indexOf(it) >= 0 && it.file === url) it.saveState8878 = "retry";
+    }).finally(function () {
+      clearTimeout(timer);
+      if (Q.indexOf(it) >= 0 && it.file === url) qRender();
+    });
+  }
+  function qRender() {
+    qWrap.hidden = !Q.length; qEl.innerHTML = "";
+    Q.forEach(function (it) {
+      var li = document.createElement("li"); li.className = "dl-q-item";
+      var l = document.createElement("span"); l.className = "l";
+      l.textContent = (it.body.kind === "mp3" ? "MP3 " + (it.body.quality || "192") + "k - " : it.body.kind === "audio" ? T("Audio - ") : T("Video - "));
+      var qNm8878 = document.createElement("bdi"); qNm8878.dir = "auto"; qNm8878.textContent = it.title || hostOf(it.body.url); l.appendChild(qNm8878);
+      var st = document.createElement("span"); st.className = "st";
+      if (it.status === "waiting") st.textContent = T("Waiting");
+      else if (it.status === "running") st.textContent = dlPct11950(it.progress);
+      else if (it.status === "done") {
+        it._saveAge8878 = null;
+        if (it.saveState8878 === "gone") st.textContent = T("Save link is no longer available. Download again from this row.");
+        else if (it.saveState8878 === "checking") st.textContent = T("Checking Save link…");
+        else {
+          var a = document.createElement("a"); a.href = it.file; a.download = it.name || ""; a.textContent = T("Save");
+          // Round 11810 (w2): measured against the live server, /files/ sends no Access-Control-Allow-Origin, so a browser
+          // cannot check the file from this page - the check failed every time and the click went nowhere with it.
+          // The link is followed now, which is the one thing that works from here, and the check still runs beside it.
+          a.addEventListener("click", function () { saveQueued8878(it); }); st.appendChild(a);
+          var age = document.createElement("span"); it._saveAge8878 = age; st.appendChild(age);
+          if (it.saveState8878 === "retry") st.appendChild(document.createTextNode(" " + T("This app cannot look at the file on the server from here. Open the link to see whether it is still there.")));
+        }
+      }
+      else { st.className = "st err"; st.textContent = T(it.err || "Failed"); }
+      it._st = st;
+      var right = document.createElement("span"); right.className = "row"; right.style.gap = "8px"; right.appendChild(st);
+      if (it.status === "error") { var rb = document.createElement("button"); rb.className = "chip"; rb.type = "button"; rb.textContent = T("Retry"); rb.addEventListener("click", function () { it.status = "waiting"; it.err = ""; qRender(); qNext(); }); right.appendChild(rb); }
+      if (it.status === "done" && it.saveState8878 === "gone") {
+        var again = document.createElement("button"); again.className = "chip"; again.type = "button"; again.textContent = T("Download again");
+        again.addEventListener("click", function () { it.status = "waiting"; it.file = ""; it.saveState8878 = ""; if (!qNext()) qRender(); /* Round 10190 (w2): a finished row put back joins the list again, so the count is rewritten here too. */ if (qRun) queueLine9061(); }); right.appendChild(again);
+      }
+      if (it.status !== "running") { var xb = document.createElement("button"); xb.className = "chip"; xb.type = "button"; xb.textContent = "x"; xb.setAttribute("aria-label", T("Remove from queue")); xb.addEventListener("click", function () { Q = Q.filter(function (q) { return q !== it; }); qRender(); /* Round 10190 (w2): the count grew with the list and never shrank - a waiting row removed while the queue ran left */ /* the card saying "Downloading 1 / 3" over two rows. Measured after the join fix of Round 10180. */ if (qRun) queueLine9061(); }); right.appendChild(xb); }
+      li.appendChild(l); li.appendChild(right); qEl.appendChild(li);
+    });
+    saveAgePaint8878();
+    qRetryRender();
+    if (typeof qClearFinRender === "function") qClearFinRender();
+    if (typeof qCopyRender === "function") qCopyRender();
+    // Round 9311: the Save as text file chip beside Copy list was painted once at load and again on a language pass,
+    // but never from the queue's own render - so at load the queue was empty, the chip was hidden, and it stayed
+    // hidden however many links were queued. The feature was unreachable unless the person happened to switch
+    // language. Copy list was wired in here; this is the same call it needed.
+    if (typeof qTxtRender === "function") qTxtRender();
+    qSave922();
+  }
+  // Round 922: the queue lived only in memory, so a reload - or a phone dropping the tab - lost every item
+  // still waiting, with nothing said. The rows come back as waiting ones and nothing starts by itself: the
+  // server task ids they were given stop working fifteen minutes after their task, so re-attaching to them
+  // would put a row on screen that cannot do what it says. Only rows that had not finished are kept.
+  var qKey922 = "vp-dl-queue.v1", qCameBack922 = 0;
+  function qSave922() {
+    var keep = [];
+    try {
+      keep = Q.filter(function (it) { return it.status === "waiting" || it.status === "running"; })
+        .map(function (it) { return { body: it.body, title: it.title || "" }; });
+      if (keep.length) localStorage.setItem(qKey922, JSON.stringify(keep));
+      else localStorage.removeItem(qKey922);
+    } catch (e922) {
+      // Round 9290: a refused write here lost the whole waiting batch on the next reload and said nothing. The
+      // card is one entry; this is the work the person set up, and they find out when they come back to a page
+      // that no longer has it. The app's own storage warning now says so at the moment the write is refused -
+      // but only when there was something to keep, because a refused removal of an empty store loses nothing.
+      // Round 9306: a refused removal is not nothing. The old rows stay in the store, so the next reload brings
+      // back a queue the person had just cleared - the removal looked done on screen and came undone on the next
+      // open. 9294 warned only when there was something to keep; this asks the store what is actually there.
+      var stillThere9306 = false;
+      try { stillThere9306 = localStorage.getItem(qKey922) !== null; } catch (eG9306) { stillThere9306 = false; }
+      if (keep.length || stillThere9306) { try { if (typeof window.vpStorageWarn475 === "function") window.vpStorageWarn475(); } catch (eW9290) {} }
+    }
+    // Round 923: the came-back sentence describes rows that are still waiting, so it goes when they do -
+    // otherwise a person who removes them all is still told they are waiting.
+    if (!keep.length && qCameBack922) { qCameBack922 = 0; if (!busy && !errEl.textContent) statusEl.textContent = T(DEF_DL_STATUS); }
+  }
+  function qRestore922() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(qKey922) || "null"); } catch (eR922) { saved = null; }
+    if (!saved || !saved.length || Q.length) return;
+    saved.forEach(function (row) {
+      if (!row || !row.body || typeof row.body !== "object" || !row.body.url) return;
+      Q.push({ id: ++qSeq, body: row.body, title: row.title || "", status: "waiting", progress: 0 });
+    });
+    if (!Q.length) return;
+    qRender();
+    // The count is the useful part: "restored" alone leaves a person counting rows to know what happened. The
+    // flag keeps the line repaintable, because the downloader's own language pass writes the default sentence
+    // over it whenever the box is closed - which is exactly the state a restore lands in.
+    qCameBack922 = Q.length;
+    statusEl.textContent = (qCameBack922 === 1 ? T("1 queued download came back and is waiting. Tap Start downloads.") : T("{n} queued downloads came back and are waiting. Tap Start downloads.")).replace("{n}", qCameBack922);
+  }
+  function qAdd(body, title, deferPaint) {
+    /* Round 8261: this sentence named "Clear finished items first", and that chip is hidden whenever nothing is finished
+       (qClearFinRender) - which is the ordinary way a queue of twenty gets there, since twenty pending items are the
+       common shape. It names a control that exists in the state it is printed in. */
+    if (Q.length >= 20) { showErr(Q.some(function (q) { return q.status === "done" || q.status === "error"; }) ? "The queue is full (20 items). Clear finished items first." : "The queue is full (20 items). Remove an item to make room."); return false; }
+    Q.push({ id: ++qSeq, body: body, title: title, status: "waiting", progress: 0 });
+    if (!deferPaint && !qNext()) qRender();
+    // Round 10180 (w2): the card's count is written when a row starts, so a row that joined a running queue left the
+    // line saying "Downloading 1 / 1" while the list under it held two rows and the second read "Waiting" - measured
+    // at 7 s and again at 63 s on a held start request. The count is a fact about the list, so it is rewritten when
+    // the list grows; qNext has already written it correctly when this row started something.
+    if (qRun) queueLine9061();
+    return true;
+  }
+  // Round 9061: the card's status line belongs to the interactive flow, so while the queue ran it still showed the last
+  // interactive result - typically "Done! Your download will start: ..." from the row that had just finished - over a row
+  // that said "Downloading 45%". The queue now owns the line while it runs and says where it is in the list, which the
+  // interactive line never does, so the two can never say opposite things at the same moment; when the list drains the
+  // line says the queue's own result, using the same two sentences the drained-queue notification already uses.
+  function queuePos9061() {
+    var at = 0, total = 0;
+    for (var i = 0; i < Q.length; i++) { total++; if (Q[i].status === "running") at = i + 1; }
+    return { at: at, total: total };
+  }
+  function queueLine9061() {
+    var p = queuePos9061();
+    if (!p.at) return;
+    statusEl.textContent = T("Downloading ") + p.at + " / " + p.total;
+  }
+  function queueResult9061() {
+    var done = 0, failed = 0;
+    for (var i = 0; i < Q.length; i++) { if (Q[i].status === "done") done++; else if (Q[i].status === "error") failed++; }
+    if (!done && !failed) return;
+    // Round 9312a: a batch where every row failed printed "0 finished, 2 failed" - a zero where a result belongs,
+    // and a count that drags the wrong plural along in Hindi and Gujarati. Nothing finished is a state, so it is
+    // named as one, with a singular sentence of its own because "All 1 downloads failed" is not English. The failed
+    // count stays, because that is what the person has to act on.
+    statusEl.textContent = failed
+      // Round 10300 (w2): the mixed sentence is a plural in Hindi and Gujarati, so a batch of one finished and one
+      // failed read "1 पूरे हुए, 1 नहीं हुआ." - a plural verb on a count of one. English past participles do not
+      // inflect, which is why the English row never showed it. This pair gets its own sentence in all three
+      // languages, the way Round 9312a gave "All 1 downloads failed." its singular; every other combination keeps
+      // the plural row. Measured on the card in each language before and after.
+      ? (done ? (done === 1 && failed === 1 ? T("1 finished, 1 failed.") : T("{done} finished, {failed} failed.").replace("{done}", done).replace("{failed}", failed))
+        : failed === 1 ? T("The download failed.") : T("All {failed} downloads failed.").replace("{failed}", failed))
+      // Round 10200 (w2): the failure side has had a singular since Round 9312a - one failed download says "The
+      // download failed." rather than "All 1 downloads failed." - and the success side never did, so a single
+      // queued download that finished left the card reading "1 downloads finished.": a plural on a count of one,
+      // in all three languages, because the Hindi and Gujarati rows are plurals too. The singular is its own
+      // sentence, with its own rows, and it is used when the batch is exactly one.
+      : done === 1 ? T("The download finished.") : T("{done} downloads finished.").replace("{done}", done);
+  }
+  // Round 11950 (w2): the server counts one stream and then merges, so its progress can pass 100 while the file is still
+// being packed. The card printed that number as it came - measured at 130, a person read "Downloading 130%".
+function dlPct11950(p) {
+  var n = Math.floor(Number(p) || 0);
+  if (n < 0) n = 0;
+  if (n >= 100) return T("Finishing - the server is packing the file.");
+  return T("Downloading ") + n + "%";
+}
+
+function qNext() {
+    if (qRun) return;
+    var it = null; for (var i = 0; i < Q.length; i++) if (Q[i].status === "waiting") { it = Q[i]; break; }
+    if (!it) return;
+    // Round 923: the queue is moving again, so nothing is waiting to be started and the came-back sentence
+    // must not come back on the next language pass.
+    qCameBack922 = 0;
+    qRun = true; it.status = "running"; it.progress = 0; qRender(); queueLine9061();
+    // Round 10160 (w2): this row said "Downloading 0%" from the moment it started, before its start request had been
+    // answered - the card's Download button had the same fault and Round 10130 gave it the two waking lines. Measured
+    // with a start request that never answers: at 0 s, 7 s and 63 s the row still read "Downloading 0%", and the row's
+    // own onWake only fires after a failed start request, so a cold server had no line here at all. The same two lines
+    // now go on the row as plain text, and the first progress report gives the row back.
+    var clearWakeQ = (function (el) {
+      if (!el) return function () {};
+      var w6 = setTimeout(function () { if (it.status === "running" && el.isConnected) el.textContent = T("Waking up the free server. This can take up to a minute, please wait."); }, 6000);
+      var w60 = setTimeout(function () { if (it.status === "running" && el.isConnected) el.textContent = T("Still waking the free server - this is taking longer than a minute."); }, 60000);
+      return function () { clearTimeout(w6); clearTimeout(w60); };
+    })(it._st);
+    // Round 204 fix: progress ticks rebuilt the whole queue list many times a second - churning
+    // the DOM, dropping keyboard focus and re-reading every row to screen-reader users. Now only
+    // the running row's status text updates between full renders (state changes still render fully).
+    runTask(it.body, function (p) { clearWakeQ(); it.progress = p; if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = dlPct11950(p); else qRender(); }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }, function () { it.started8878 = Date.now(); it.saveOk8878 = 0; }).then(function (s) {
+      clearWakeQ(); it.status = "done"; it.file = API + s.file; it.name = s.name; batchResults8873.set(it.id, "done");
+      histAdd({ url: it.body.url, title: it.title || hostOf(it.body.url), kind: it.body.kind, t: Date.now() });
+      var a = document.createElement("a"); a.href = it.file; a.download = it.name || ""; document.body.appendChild(a); a.click(); a.remove();
+    }).catch(function (e) {
+      clearWakeQ(); it.status = "error"; var c = e && e.code;
+      batchResults8873.set(it.id, "error");
+      it.err = ERR[c] || (c === "net" || e instanceof TypeError ? "Could not reach the server." : "Failed");
+      // Round 11946 (w2): a pause is not this row's problem alone - measured today, three queued links became three
+      // requests in seconds, each refused with rate_limited, because the queue started the next row immediately.
+      if (c === "rate_limited") qPaused11946 = true;
+    }).then(function () {
+qRun = false; qRender();
+      // Round 11946 (w2): a pause stops the queue instead of marching it into the same refusal; the remaining rows stay
+      // waiting and the Start button resumes them.
+      if (qPaused11946) {
+        qPaused11946 = false;
+        statusEl.textContent = T("The free server is asking for a pause. The rest of the queue is waiting.");
+        return;
+      }
+      qNext(); if (!qRun) queueResult9061();
+      // Round 355 new 1: the queue just went idle. If anything finished since the last idle
+      // moment and the user turned the alert on, the main-closure chip posts one system
+      // notification (it fires only while the page is in the background).
+      if (!qRun) {
+        // Round 8873: the panel retains old failures, but a batch alert describes just this run.
+        // A retry in the same run supersedes that row's earlier result rather than counting twice.
+        var done = 0, failed = 0;
+        batchResults8873.forEach(function (result) { if (result === "done") done++; else failed++; });
+        batchResults8873.clear();
+        // Round 9145: the result sentence lives inside the downloader card, so a person who shut the card while a
+        // batch ran was told nothing when it finished - the line was written off screen and out of the accessibility
+        // tree, and nothing else on the page said a word. Shut, the same sentence is said as a note; open, the line
+        // already carries it and the note stays quiet so one result is not announced twice.
+        if (done > 0 && !document.hidden) {
+          var dlSec9145 = document.getElementById("dl");
+          if (dlSec9145 && dlSec9145.classList.contains("sec-collapsed") && statusEl.textContent && typeof window.toast === "function") window.toast(statusEl.textContent);
+        }
+        if (done > 0 && window.__vpDlQDrained355) window.__vpDlQDrained355(done, failed);
+      }
+    });
+    return true;
+  }
+  // Round 204 new: one chip retries every failed download at once - a cold-started free server
+  // used to mean tapping Retry on each row of a failed batch.
+  // Round 924: a restored batch says it is waiting, and until now nothing on the card could start it - the
+  // only ways a row began were adding another item or retrying a failure. This chip is the control the sentence
+  // names, and it is on screen exactly when there is a waiting row and nothing is running.
+  var qRetryBtn = $("dlQRetry"), qStartBtn = $("dlQStart");
+  function qStartRender924() {
+    if (!qStartBtn) return;
+    qStartBtn.hidden = qRun || !Q.some(function (q) { return q.status === "waiting"; });
+    qStartBtn.textContent = T("Start downloads");
+  }
+  if (qStartBtn) qStartBtn.addEventListener("click", function () { qNext(); });
+  function qRetryRender() { if (!qRetryBtn) return; qRetryBtn.hidden = !Q.some(function (q) { return q.status === "error"; }); qRetryBtn.textContent = T("Retry failed"); qStartRender924(); qClearRender925(); }
+  // Round 925: Clear was the one chip in the queue head that stayed on screen when it had nothing to take.
+  // An empty queue offers nothing to clear, and Clear deliberately keeps running rows, so a queue whose only
+  // row is running offers nothing either - pressing it there did nothing and said nothing. It follows the same
+  // rule as Start, Retry, Clear finished, Copy list and Save as text file: on screen only when it can act.
+  function qClearRender925() {
+    var b = $("dlQClear"); if (!b) return;
+    b.hidden = !Q.some(function (q) { return q.status !== "running"; });
+  }
+  // Round 214 new 1: "Clear finished" - Clear removed every waiting row too, and the queue is
+  // capped at 20, so after a batch you had to tap x on each finished row to make room. This chip
+  // drops only done/error rows, keeps waiting and running ones, and offers Undo like Clear does.
+  var qClearFinBtn = $("dlQClearFin");
+  function qClearFinRender() { if (!qClearFinBtn) return; qClearFinBtn.hidden = !Q.some(function (q) { return q.status === "done" || q.status === "error"; }); }
+  if (qClearFinBtn) qClearFinBtn.addEventListener("click", function () {
+    var snap = Q.slice();
+    Q = Q.filter(function (q) { return q.status !== "done" && q.status !== "error"; });
+    qRender();
+    var n = snap.length - Q.length;
+    // Round 9307: the note was assembled as a translated fragment plus a number, so Hindi and Gujarati got English
+    // word order with the count glued on the end. It is one whole-sentence row with the number as a placeholder now,
+    // the way the queue's own added-count row reads (worker 2's round 9604).
+    if (n) window.vpToastUndo(T("Cleared {n} finished downloads.").replace("{n}", n), function () { Q = snap; qRender(); }, T("Finished downloads restored"));
+  });
+  (window.__relang = window.__relang || []).push(qClearFinRender);
+
+  // Copy the download queue (round 219 new 3): the recent-downloads list had a Copy list
+  // chip, but the live queue did not, so moving a waiting batch to another device (or noting
+  // what is still coming) meant re-typing every link. The chip (shown only while the queue
+  // holds something) copies the items numbered - title, MP3 marker and status, then the
+  // link - through the shared hang-safe vpCopySafe helper, with the copy-tick feedback the
+  // other Copy list chips give. Hindi and Gujarati text, What's new and feature finder included.
+  var qCopyBtn = $("dlQCopyBtn");
+  function qCopyRender() { if (qCopyBtn) { qCopyBtn.hidden = !Q.length; qCopyBtn.textContent = T("Copy list"); qCopyBtn.setAttribute("aria-label", T("Copy the download queue")); } }
+  if (qCopyBtn) qCopyBtn.addEventListener("click", function () {
+    if (!Q.length) { showErr(T("Nothing in the download queue yet.")); return; }
+    var btn = this;
+    var text = Q.map(function (it, i) {
+      var tags = [];
+      if (it.body && it.body.kind === "mp3") tags.push("MP3");
+      if (it.status === "waiting") tags.push(T("Waiting"));
+      else if (it.status === "running") tags.push(dlPct11950(it.progress));
+      else if (it.status === "done") tags.push(T("Done"));
+      else tags.push(T("Failed"));
+      return (i + 1) + ". " + (it.title || hostOf(it.body.url)) + (tags.length ? " (" + tags.join(", ") + ")" : "") + "\n" + it.body.url;
+    }).join("\n");
+    vpCopySafe(text, function (ok) { if (ok && typeof copyTick === "function") copyTick(btn); toast(ok ? T("Download queue copied") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); });
+  });
+  (window.__relang = window.__relang || []).push(qCopyRender);
+  qCopyRender();
+
+  // Save the download queue as a text file (round 222 new 5): the live queue could be
+  // copied to the clipboard, but keeping a waiting batch as a file (or moving it to a
+  // machine whose clipboard you cannot reach) meant pasting somewhere first. One chip,
+  // shown only while the queue holds something, saves the same numbered list - title, MP3
+  // marker and status, then the link - straight to a video-player-downloads.txt download,
+  // the same etiquette as the Watch later and notes text saves. Hindi and Gujarati text,
+  // What's new (capped) and feature finder included.
+  var qTxtBtn = $("dlQTxtBtn");
+  function qTxtRender() { if (qTxtBtn) { qTxtBtn.hidden = !Q.length; qTxtBtn.textContent = T("Save as text file"); qTxtBtn.setAttribute("aria-label", T("Save the download queue as a text file")); } }
+  if (qTxtBtn) qTxtBtn.addEventListener("click", function () {
+    if (!Q.length) { showErr(T("Nothing in the download queue yet.")); return; }
+    var text = Q.map(function (it, i) {
+      var tags = [];
+      if (it.body && it.body.kind === "mp3") tags.push("MP3");
+      if (it.status === "waiting") tags.push(T("Waiting"));
+      else if (it.status === "running") tags.push(dlPct11950(it.progress));
+      else if (it.status === "done") tags.push(T("Done"));
+      else tags.push(T("Failed"));
+      return (i + 1) + ". " + (it.title || hostOf(it.body.url)) + (tags.length ? " (" + tags.join(", ") + ")" : "") + "\n" + it.body.url;
+    }).join("\n") + "\n";
+    try {
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-downloads.txt";
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      toast(T("Download queue saved as a text file"));
+    } catch (e) { window.toastFail9064(T("Could not save the text file. Try again.")); }
+  });
+  (window.__relang = window.__relang || []).push(qTxtRender);
+  qTxtRender();
+  if (qRetryBtn) qRetryBtn.addEventListener("click", function () {
+    var n = 0;
+    Q.forEach(function (q) { if (q.status === "error") { q.status = "waiting"; q.err = ""; q.progress = 0; n++; } });
+    qRender();
+    // Round 9302: this sentence was written to the status line and replaced in the same tick, because qNext hands
+    // the line to the queue at once (9061) - so "Retrying 5 failed downloads." was never on screen. The count is what
+    // the person wants after tapping the chip, so it goes where the queue taking the line cannot erase it.
+    if (n) { toast(T("Retrying {n} failed downloads.").replace("{n}", n)); qNext(); }
+  });
+  (window.__relang = window.__relang || []).push(qRetryRender);
+  $("dlQClear").addEventListener("click", function () {
+    var snap = Q.slice();
+    Q = Q.filter(function (q) { return q.status === "running"; }); qRender();
+    if (snap.length - Q.length > 0) window.vpToastUndo(T("Download queue cleared"), function () { Q = snap; qRender(); }, T("Download queue restored"));
+  });
+  $("dlQAllBtn").addEventListener("click", function () {
+    showErr(""); var ls = linkCandidates9309(urlIn.value), kind = $("dlBulkMp3").checked ? "mp3" : "video", added = 0, skipped = 0;
+    // Round 9308: one sentence answered two faults. An empty box and a box full of text with no link in it
+    // both got "Paste one or more links first", which tells the second person to do what they already did.
+    // The empty box keeps that sentence; text that holds no link is told what a link has to look like.
+    if (!ls.length) return showErr(urlIn.value.trim() ? "No links in what you pasted. Each link has to start with https:// - separate several with a space." : "Paste one or more links first (separated by spaces).");
+    ls.forEach(function (u) { if (isYT(u)) { skipped++; return; } var b536 = { type: "download", url: u, kind: kind }; if (kind === "mp3") b536.quality = mp3Q536; if (qAdd(b536, null, true)) added++; });
+    // Round 9304: the skipped count is the only place a person learns a pasted link was refused, and this sentence
+    // went to a line the queue takes in the same tick (9061) whenever anything was added - and was not written at all
+    // when the queue was already running. The skip count goes to a toast, which survives both. The line keeps the
+    // all-skipped case, where nothing starts and it is the only thing on screen.
+    // Round 9604 (w2): the count went in between two translated fragments, which is English word order - Hindi and
+    // Gujarati put it elsewhere, so "Skipped 3 YouTube link(s)" read as "छोड़े 3 YouTube लिंक" and "Added 3 to the
+    // queue" as "जोड़े गए 3 कतार में". Each sentence is now one row with {n} where the count goes, and the row decides
+    // where that is in its own language.
+    // Round 9312b: when every pasted link was refused the line said "Added 0 to the queue." - a number that tells
+    // a person nothing they cannot see, and one that drags a plural with it in Hindi and Gujarati. Nothing added is
+    // a state, so it is named as one, and it goes to a toast because the queue takes the status line in the same
+    // tick whenever anything is added. The refused count is the news, so it stays, with a singular sentence of its
+    // own - "Skipped 1 YouTube link(s)" is not what a person should have to read.
+    if (!added && skipped) toast(T(skipped === 1 ? "Nothing was added. Skipped 1 YouTube link (not downloadable)." : "Nothing was added. Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped));
+    else if (skipped && added) toast(T("Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped));
+    if (!qRun && added) statusEl.textContent = T("Added {n} to the queue.").replace("{n}", added) + (skipped ? " " + T("Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped) : "");
+    // Round 8875: queue the whole batch before painting; starting it already paints the running row.
+    if (added) { if (!qNext()) qRender(); warm(); }
+  });
+  function qFromInfo(kind) {
+    if (!info) return; showErr("");
+    var from = parseT($("dlFrom").value), to = parseT($("dlTo").value);
+    if (isNaN(from) || isNaN(to) || (from !== null && to !== null && to <= from)) return showErr(ERR.bad_range);
+    var opt = fmtSel.options[fmtSel.selectedIndex], body = { type: "download", url: info.url, kind: kind };
+    if (kind === "video" && opt.value !== "best") { body.format = opt.value; if (opt.dataset.mux === "1") body.mux = true; }
+    if (kind === "mp3") body.quality = mp3Q536;
+    if (from !== null) body.from = from; if (to !== null) body.to = to;
+    if (qAdd(body, info.title)) { if (!qRun) statusEl.textContent = T("Added to the queue."); toast(T("Added to the queue.")); }
+  }
+  $("dlQVideoBtn").addEventListener("click", function () { qFromInfo("video"); });
+  $("dlQMp3Btn").addEventListener("click", function () { qFromInfo("mp3"); });
+  // Round 536 new 2: original-audio download. MP3 conversion re-encodes on the free
+  // server, so a long mix can take minutes; "audio" keeps the site's own best audio track
+  // with no conversion - much faster and untouched quality. The file keeps its real
+  // extension (m4a/webm/opus), which phone players and this app's local player open, and
+  // dlPlayBtn can play it back right after it finishes.
+  $("dlAudioBtn536").addEventListener("click", function () { download("audio"); });
+  $("dlQAudioBtn536").addEventListener("click", function () { qFromInfo("audio"); });
+  vBtn.addEventListener("click", function () { download("video"); });
+  mBtn.addEventListener("click", function () { download("mp3"); });
+})();
+
+window.__vpBundlesOk9022=window.__vpBundlesOk9022||{};window.__vpBundlesOk9022["app-2"]=true;
