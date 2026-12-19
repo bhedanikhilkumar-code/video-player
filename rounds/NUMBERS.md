@@ -1160,3 +1160,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12753 | w16 | 2026-12-19 | Round 12753 (w16): the gate guard gives its worktree what the gate needs |
 | 12755 | w4 | 2026-12-19 | Round 12755: a landing that names no round number is refused, and the audit counts landings rather than named rounds |
 | 12757 | w4 | 2026-12-19 | Round 12757: an unnamed merge is judged by its round commit, and an old hole is a repair rather than a failure |
+| 12758 | w16 | 2026-12-19 | Round 12758 (w16): an abandoned lock is breakable inside the call that waits |
