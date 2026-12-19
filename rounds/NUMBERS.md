@@ -1172,3 +1172,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12767 | w2 | 2026-12-19 | Round 12767 (w2): the ledger row for 12721, written by a round that names itself |
 | 12769 | playlists | 2026-12-19 | Round 12769 (playlists): the time left says how many lengths it counted |
 | 12770 | w4 | 2026-12-19 | Round 12770: the ceiling a lane reads is the allocator ceiling, not max() of the ledger column |
+| 12772 | w19 | 2026-12-19 | Round 12772 (w19): a refusal that says what happened, and how to read a surface without guessing |
