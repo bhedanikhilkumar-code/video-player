@@ -7,6 +7,13 @@
 // The hash is what makes it honest, and the rule is that the second call COMPUTES it from the tree it is about to commit
 // and compares - it is never taken from the caller, because a caller passing the hash of a different tree would pass the
 // check the hash exists to make. This guard drives the refusals rather than the happy path.
+//
+// GUARD-BUDGET: 90 s
+// This guard drives two whole landings as subprocesses - a gate and a finish each - so it takes about 46 s. The sweep
+// gives a guard 30 s unless the guard declares its own budget, and a guard over its budget is a hole rather than a pass.
+// It is in the named set for every round that touches scripts/land.py, so it is never sampled away: without this line
+// every land.py round aborted in the sweep at "could not finish inside the budget it declares for itself".
+
 const assert = require('assert');
 const { execFileSync } = require('child_process');
 const fs = require('fs');
