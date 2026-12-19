@@ -31,3 +31,32 @@ drag path still does not shift the removal pointer (`qAfter`) the way the arrow 
 but both the strip and Next read that one pointer, so the two surfaces agree with each other; not a defect this round.
 Open question for a later round: with "Repeat queue" on and the last row playing, the strip hides while the countdown bar
 says "Next in 5s: Video A" and then plays it - two surfaces disagreeing about the same fact in the same second.
+
+## Round 12744 - Play next works on a freshly loaded page
+
+**What was false.** `queuePlayNext` found its row with `lib.queue.indexOf(item)` - by object identity. The item a row
+captures when it is painted is not the object `lib.queue` holds once the boot's own save and round 7472's cross-tab merge
+replace the queue, which is the normal boot path. `indexOf` answered -1, the function returned without a word, and the
+Play next chip did nothing at all on every freshly loaded page: the stored queue unchanged, the up-next strip unchanged,
+no note. Press Remove on any row first and the repaint hands the rows the live objects, which is why the same chip worked
+and why every existing test of Play next passed - the repaint hides the defect.
+
+**What is true now.** The row is found by id (`findIn(lib.queue, item && item.id)`), like every other chip on a queue row,
+and the object moved is the one the queue holds rather than the row's captured copy.
+
+**Measured.** Queue A,B,C,D with A playing, Shuffle off, a real click on C's Play next chip on a page nobody has
+repainted: the store was `[A,B,C,D]` before and is `[A,C,B,D]` now, and the up-next strip reads
+`Plays after this:Video C` instead of `Video B`. Pressing Play next on the playing row still answers `Already playing`
+and changes nothing.
+
+**Shown able to fail.** Red on the base with the queue still `[A,B,C,D]` after the click; green with the id lookup; the
+same assertion red again with `indexOf` put back.
+
+Test: `tests/round12744-play-next-works-on-a-freshly-loaded-page.browser.cjs`.
+
+**Open question, not a defect this round.** Building the guard showed that an achievement toast ("Badge unlocked: First
+watch") can replace the note an action just wrote within the same second - here "Will play next: Video C". Newest-wins
+is defensible, and a person who asked for something being congratulated about something else is not; the guard proves
+this chip by the store and the strip rather than by the toast, which is why it does not flake. Nobody has measured which
+messages lose to a badge, or how often; if a badge is ever seen replacing something a person needs to read, that is the
+round.
