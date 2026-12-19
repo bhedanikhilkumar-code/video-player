@@ -944,6 +944,7 @@ function sayQueueLine12435(txt) {
    "The file could not be made on the server. Try another format.": ["सर्वर पर फ़ाइल नहीं बन सकी. दूसरा फ़ॉर्मेट आज़माएं.", "સર્વર પર ફાઇલ બની ન શકી. બીજું ફોર્મેટ અજમાવો."],
    "That format is not available. Pick another one.": ["वह फ़ॉर्मेट उपलब्ध नहीं है. दूसरा चुनें.", "તે ફોર્મેટ ઉપલબ્ધ નથી. બીજું પસંદ કરો."],
    "That request is not supported.": ["वह अनुरोध समर्थित नहीं है.", "તે વિનંતી સપોર્ટેડ નથી."],
+   "This subtitle file has no pieces - nothing was saved.": ["इस सबटाइटल फ़ाइल में कोई हिस्सा नहीं है - कुछ सेव नहीं हुआ.", "આ સબટાઇટલ ફાઇલમાં કોઈ ભાગ નથી - કંઈ સેવ થયું નથી."],
    "Saved, but 1 of {n} pieces could not be fetched - the file has a gap.": ["सेव हो गया, पर {n} में से 1 हिस्सा नहीं मिला - फ़ाइल में एक जगह खाली है.", "સેવ થયું, પણ {n}માંથી 1 ભાગ મળ્યો નહીં - ફાઇલમાં એક જગ્યા ખાલી છે."],
    "Saved, but {m} of {n} pieces could not be fetched - the file has gaps.": ["सेव हो गया, पर {n} में से {m} हिस्से नहीं मिले - फ़ाइल में जगहें खाली हैं.", "સેવ થયું, પણ {n}માંથી {m} ભાગ મળ્યા નહીં - ફાઇલમાં જગ્યાઓ ખાલી છે."],
    "Finishing - the server is packing the file.": ["पूरा हो रहा है - सर्वर फ़ाइल तैयार कर रहा है.", "પૂર્ણ થઈ રહ્યું છે - સર્વર ફાઇલ તૈયાર કરી રહ્યું છે."],
