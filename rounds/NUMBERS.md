@@ -1109,3 +1109,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12662 | w3-storage | 2026-12-19 | Round 12662: the queue and Watch later pins name sentences, not a total |
 | 12686 | w11 | 2026-12-19 | One forgotten video is "Forgot 1 video." |
 | 12688 | moments-notes-lyrics | 2026-12-19 | Round 12688: the notes family names the store it clears |
+| 12689 | w15 | 2026-12-19 | Round 12689 (w15): every root variable write goes through one door that skips an unchanged value |

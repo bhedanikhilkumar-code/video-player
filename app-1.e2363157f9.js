@@ -3,6 +3,16 @@
 // panel named by a control takes a group role named by that control; where the control is a section toggle with no id of
 // its own, the name comes from the section's own heading. A group, not a region: twenty-six more regions would turn the
 // landmark list into noise.
+/* Round 12689 (w15): a custom property on documentElement inherits, so every write to one re-styles every node on the page -
+   72 ms at 14,000 nodes. Fourteen writes were left doing that, and several write the value already in place: two window
+   resizes with nothing changed wrote --vp-rot 0deg and --vp-rs 1 twice each, both no-ops, and each paid for a full-page
+   recalc. This is the one door every root variable goes through now, and it does not open when nothing would change. */
+function rootVarW15(name, val) {
+  var st = document.documentElement.style;
+  var v = String(val);
+  if (st.getPropertyValue(name) === v) return;
+  st.setProperty(name, v);
+}
 (function () {
   function nameOf(btn) {
     if (btn.id) return btn.id;
@@ -2038,8 +2048,8 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
          360px dock) and never corrected - a transform does not change the layout box, so nothing
          re-fired once it settled. offsetWidth/offsetHeight are the layout box: no transform, no
          wrong size for everything that has to clear the dock. */
-      document.documentElement.style.setProperty("--vp-dock-h", d.offsetHeight + "px");
-      document.documentElement.style.setProperty("--vp-dock-w", d.offsetWidth + "px");
+      rootVarW15("--vp-dock-h", d.offsetHeight + "px");
+      rootVarW15("--vp-dock-w", d.offsetWidth + "px");
     }).observe(d);
     return true;
   }
@@ -10309,7 +10319,7 @@ var repl124144 = vpAddedSincePEND(snap415);
   sleepPicStyle.textContent = "#sleepDimLayer{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:6;border-radius:inherit;transition:opacity .95s linear}@media (prefers-reduced-motion:reduce){#sleepDimLayer{transition:none}}";
   document.head.appendChild(sleepPicStyle);
   (function () { var fb = $("frameBox"); if (!fb) return; sleepDimLayer = document.createElement("div"); sleepDimLayer.id = "sleepDimLayer"; sleepDimLayer.setAttribute("aria-hidden", "true"); fb.appendChild(sleepDimLayer); })();
-  function sleepPicRestore() { if (sleepDimLayer) sleepDimLayer.style.opacity = "0"; document.documentElement.style.setProperty("--vp-sleepfade", "brightness(1)"); }
+  function sleepPicRestore() { if (sleepDimLayer) sleepDimLayer.style.opacity = "0"; rootVarW15("--vp-sleepfade", "brightness(1)"); }
   function sleepFadeRestore() {
     sleepPicRestore();
     if (fadeBaseLp306 != null) { var lv306 = $("lpVideo"); if (lv306) lv306.volume = fadeBaseLp306; fadeBaseLp306 = null; }
@@ -10396,7 +10406,7 @@ var repl124144 = vpAddedSincePEND(snap415);
       // same restore when the timer fires or is cleared.
       var lpV306 = $("lpVideo"), lpLive306 = !!(lpV306 && !lpV306.hidden && !lpV306.paused && !lpV306.ended);
       var lpFade306 = (prefs.sleepPicFade && (lpLive306 || referencePlaying445()) && leftMs <= fadeWin507) ? Math.min(0.9, Math.max(0, (1 - leftMs / fadeWin507) * 0.9)) : 0;
-      document.documentElement.style.setProperty("--vp-sleepfade", "brightness(" + (1 - lpFade306).toFixed(3) + ")");
+      rootVarW15("--vp-sleepfade", "brightness(" + (1 - lpFade306).toFixed(3) + ")");
       return;
     }
     clearInterval(sleepTick); sleepTick = null; sleepEnd = 0; sleepPaused = true; sleepTimerEnded = true;
@@ -32926,8 +32936,8 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   }
   function rotApply() {
     var rs = document.documentElement.style;
-    rs.setProperty("--vp-rot", (prefs.rot | 0) + "deg");
-    rs.setProperty("--vp-rs", String(rotScale()));
+    rootVarW15("--vp-rot", (prefs.rot | 0) + "deg");
+    rootVarW15("--vp-rs", String(rotScale()));
   }
   function rotRender() {
     if (!rotRow) return;
@@ -45178,7 +45188,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
   var picDefs266 = [["picBright","Brightness"],["picContrast","Contrast"],["picSat","Colour strength"]];
   var picStyle266 = document.createElement("style"); picStyle266.textContent = '#picture266{padding:18px;margin:16px 0;border:1px solid var(--hairline);border-radius:22px;background:var(--card);box-shadow:inset 0 1px 0 #ffffff44,0 10px 30px #0001;backdrop-filter:blur(18px)}#picture266 summary,#pan266 summary{cursor:pointer;font-weight:700}html.simple-mode #picture266,html.simple-mode #pan266,html.simple-mode #swipeRow266{display:none!important}#picture266 .pic-control{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:8px;margin:14px 0}#picture266 input[type=range]{grid-column:1/-1;width:100%;min-width:0}#picture266 output{text-align:end}html.high-contrast #picture266,html.high-contrast #pan266{border:2px solid currentColor;backdrop-filter:none}'; document.head.appendChild(picStyle266);
   picDefs266.forEach(function(d){var row=document.createElement("div");row.className="pic-control";var label=document.createElement("label"),out=document.createElement("output"),input=document.createElement("input");input.id=d[0]+"266";input.type="range";input.className="slider";input.min="50";input.max="150";input.step="1";label.htmlFor=input.id;out.htmlFor=input.id;out.id=d[0]+"Out266";row.append(label,out,input);$("picRows266").appendChild(row);input.addEventListener("input",function(){prefs[d[0]]=Number(input.value);savePrefs();picPaint266();});});
-  function picPaint266(){picture266.querySelector("summary").textContent=T("Picture tuning");picture266.querySelector("p").textContent=T("Adjust the picture, not the video file. Works with Picture look on YouTube and local files. Saved on this device and in backup.");picDefs266.forEach(function(d){var input=$(d[0]+"266");input.value=prefs[d[0]];input.previousSibling.textContent=prefs[d[0]]+"%";input.parentNode.querySelector("label").textContent=T(d[1]);input.setAttribute("aria-valuetext",prefs[d[0]]+"%");});$("picReset266").textContent=T("Reset picture tuning");document.documentElement.style.setProperty("--vp-adjust","brightness("+prefs.picBright/100+") contrast("+prefs.picContrast/100+") saturate("+prefs.picSat/100+")");}
+  function picPaint266(){picture266.querySelector("summary").textContent=T("Picture tuning");picture266.querySelector("p").textContent=T("Adjust the picture, not the video file. Works with Picture look on YouTube and local files. Saved on this device and in backup.");picDefs266.forEach(function(d){var input=$(d[0]+"266");input.value=prefs[d[0]];input.previousSibling.textContent=prefs[d[0]]+"%";input.parentNode.querySelector("label").textContent=T(d[1]);input.setAttribute("aria-valuetext",prefs[d[0]]+"%");});$("picReset266").textContent=T("Reset picture tuning");rootVarW15("--vp-adjust","brightness("+prefs.picBright/100+") contrast("+prefs.picContrast/100+") saturate("+prefs.picSat/100+")");}
   $("picReset266").addEventListener("click",function(){picDefs266.forEach(function(d){prefs[d[0]]=100;});savePrefs();picPaint266();});
   (window.__relang=window.__relang||[]).push(picPaint266);picPaint266();
   WNEW.unshift(["Picture tuning", "#picture266"]);WNEW.length=Math.min(10,WNEW.length);wnewRender();
@@ -45197,7 +45207,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
   var panDefs266=[["picX","Horizontal focus"],["picY","Vertical focus"]];
   panDefs266.forEach(function(d){var row=document.createElement("div"),lab=document.createElement("label"),out=document.createElement("output"),input=document.createElement("input");row.style.cssText="display:grid;grid-template-columns:1fr 50px;gap:8px;margin:16px 0";input.type="range";input.className="slider";input.min=0;input.max=100;input.id=d[0]+"266";input.style.cssText="width:100%;grid-column:1/-1";lab.htmlFor=input.id;out.htmlFor=input.id;row.append(lab,out,input);$("panRows266").appendChild(row);input.addEventListener("input",function(){prefs[d[0]]=Number(input.value);savePrefs();panPaint266();});});
   var panStyle266=document.createElement("style");panStyle266.textContent='#frameBox iframe{translate:calc((50 - var(--vp-pan-x,50)) * (var(--vp-z,1) - 1) * 1%) calc((50 - var(--vp-pan-y,50)) * (var(--vp-z,1) - 1) * 1%)}';document.head.appendChild(panStyle266);
-  function panPaint266(){pan266.querySelector("summary").textContent=T("Zoom framing");pan266.querySelector("p").textContent=T("Choose which part stays visible at 115% or 130% zoom. YouTube only. At 100% the picture stays centred. Flip and rotation stay available.");panDefs266.forEach(function(d){var i=$(d[0]+"266");i.value=prefs[d[0]];i.parentNode.querySelector("label").textContent=T(d[1]);i.previousSibling.textContent=prefs[d[0]]+"%";i.setAttribute("aria-valuetext",prefs[d[0]]+"%");});$("panReset266").textContent=T("Centre the crop");document.documentElement.style.setProperty("--vp-pan-x",prefs.picX);document.documentElement.style.setProperty("--vp-pan-y",prefs.picY);}
+  function panPaint266(){pan266.querySelector("summary").textContent=T("Zoom framing");pan266.querySelector("p").textContent=T("Choose which part stays visible at 115% or 130% zoom. YouTube only. At 100% the picture stays centred. Flip and rotation stay available.");panDefs266.forEach(function(d){var i=$(d[0]+"266");i.value=prefs[d[0]];i.parentNode.querySelector("label").textContent=T(d[1]);i.previousSibling.textContent=prefs[d[0]]+"%";i.setAttribute("aria-valuetext",prefs[d[0]]+"%");});$("panReset266").textContent=T("Centre the crop");rootVarW15("--vp-pan-x",prefs.picX);rootVarW15("--vp-pan-y",prefs.picY);}
   $("panReset266").addEventListener("click",function(){prefs.picX=prefs.picY=50;savePrefs();panPaint266();});(window.__relang=window.__relang||[]).push(panPaint266);panPaint266();
   WNEW.unshift(["Zoom framing","#pan266"]);WNEW.length=Math.min(10,WNEW.length);wnewRender();
 
@@ -68380,8 +68390,8 @@ var repl1241414 = vpAddedSincePEND(snap478);
     function paint() {
       var k = cur.split("-")[0], s = cur.split("-")[1], sim = /-sim$/.test(cur);
       var m = document.getElementById("vpCvdM503");
-      if (k === "off") document.documentElement.style.setProperty("--vp-cvd", "brightness(1)");
-      else { m.setAttribute("values", values(k, s, sim)); document.documentElement.style.setProperty("--vp-cvd", "url(#vpCvd503)"); }
+      if (k === "off") rootVarW15("--vp-cvd", "brightness(1)");
+      else { m.setAttribute("values", values(k, s, sim)); rootVarW15("--vp-cvd", "url(#vpCvd503)"); }
       lab.textContent = T("Colour-vision assist");
       row.setAttribute("aria-label", T("Colour-vision assist: shift colours so they are easier to tell apart"));
       kBtns.forEach(function (b) { b.textContent = T(b.dataset.t); var on = b.dataset.k === k; b.classList.toggle("active", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
@@ -68470,9 +68480,9 @@ var repl1241414 = vpAddedSincePEND(snap478);
     window.__vpSubLookOldKey503 = set;
     function paint() {
       var col = COLS.filter(function (p) { return p[0] === c; })[0][2], r = document.documentElement.style, b = bgNow503();
-      r.setProperty("--vp-subcol", col);
-      r.setProperty("--vp-subbg", b === "solid" ? "#000" : b === "none" ? "transparent" : "rgba(10,10,18,.62)");
-      r.setProperty("--vp-subsh", b === "none" ? "-2px 0 #000,2px 0 #000,0 -2px #000,0 2px #000,0 0 5px #000" : "0 1px 3px rgba(0,0,0,.9)");
+      rootVarW15("--vp-subcol", col);
+      rootVarW15("--vp-subbg", b === "solid" ? "#000" : b === "none" ? "transparent" : "rgba(10,10,18,.62)");
+      rootVarW15("--vp-subsh", b === "none" ? "-2px 0 #000,2px 0 #000,0 -2px #000,0 2px #000,0 0 5px #000" : "0 1px 3px rgba(0,0,0,.9)");
       lab.textContent = T("Own subtitle look");
       row.setAttribute("aria-label", T("Own subtitle look: text colour and backing for your own subtitle line"));
       sample.textContent = T("Aa 123");
