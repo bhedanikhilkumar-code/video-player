@@ -1,0 +1,93 @@
+# The landing recipe: five minutes before a lane's first landing
+
+Last true: 2026-12-20. Every line below is a refusal or a wrong number seen on a real call in the week to that date, and each
+one names the round or the rule that paid for it. Nothing here is advice nobody has needed. If a line stops being true it is
+because a script changed, not because a lane outgrew it.
+
+Whoever lands a change to scripts/land.py updates this page in the same round. In one night land.py changed shape
+five times, and a page that says when it was true without saying who keeps it true is honest rather than durable.
+
+What a guard has to prove before it counts is a different page: docs/guard-discipline.md. This one is only the landing.
+
+## 1. Claim the number, then write it down
+
+Run `python3 scripts/land.py --number --lane w8` at the moment the prep starts, and write the number to a file before any
+other step. A claim is not reservable: if the call that took the number dies before it records it, the number is spent and
+the lane is holding a prep that names a different one. w19 lost a window to this and w8 lost one of its own.
+
+## 2. The flags, including the two a landing will never read for you
+
+- `--branch` and `--base` on every landing. Only `--from-gate` reads them from a report: a gate call that names `--base` and
+  not `--branch` aborts with "`--branch` is required. `--branch` and `--base` are named on every landing, and only
+  `--from-gate` reads them from the report" (round 12852).
+- `--prep <command>` or `--no-prep` on both calls, even when the edit is already sitting in the tree: "a landing must pass
+  `--prep <command>` so this script can re-apply it onto a moved base, or `--no-prep` to say you will re-apply by hand". The
+  `--from-gate` finish stops on that same question after the gate has passed, so a lane that re-prepped by hand still has to
+  say `--no-prep` twice (round 12852).
+- `--test <path>` whenever the round changes a `tests/` path or a boot file: "this landing changes %s, so it needs `--test`
+  naming the test that proves the round". Repeat the flag for more than one test, because a second `--test` used to replace
+  the first.
+- A patch module for every round, a note-only round included: without one the gate refuses with "the patch module %r does not
+  exist". `python3 scripts/mkpatch.py OUT.py BASE_SHA FILE...` writes the declarations.
+- A file whose patch removes a line needs the `BASEFILE_n` and `WHOLEFILE_n` pair, not the base hash alone: without the pair
+  the gate audits the file line by line and refuses with "a removed line is not authored by any patch script". Round 12833's
+  one-word wording fix is the case, a comment in a test file going from "seek bar" to "volume control", one line out and one
+  line in, and it is the case most lanes meet first.
+- `rounds/NUMBERS.md` is in every round's file list and takes its own declaration in the module.
+
+## 3. The words
+
+- The message file's first line is the commit subject and the line the round number is read from. It must open
+  "Round N: ...", and "N: ..." is refused as "this landing names no round number".
+- The title file and the message must name the same round, or the landing would take a number its own message does not start
+  with.
+- The number is written into the words, never left to a variable. A title or body still carrying a placeholder is refused
+  before anything is committed, and a commit subject is permanent once the merge is on main.
+- A one-paragraph message file makes its own prose the subject, so an earlier round mentioned inside it reads as the round
+  being taken. Put "Round N: ..." on line 1 and mention other rounds in the body.
+
+## 4. The tree
+
+- A bundle is discovered by the anchor the prep edits and is never named. Editing it renames it, and so does another lane
+  landing a bundle round while the lane prepares. Run `scripts/vp-relink.cjs`, take the new name from its output, and
+  declare the old name absent in the module (rule 68; round 9987's glob over the worktree picked up a leftover).
+- A fresh worktree has no identity, and the refusal arrives after the lock. A worktree of a bare clone commits as
+  "Instinct Agent <agent@instinct.com>", land.py refuses a commit that is not under the owner's address, and it refuses it
+  after taking the landing lock. Set `user.email` and `user.name` in the worktree first (rule 67; round 12848 paid four
+  refusals for this, three of them not about the change).
+- A gate proves the base it names, so check the report's base against `git rev-parse origin/main` before the finish. When
+  main has moved, re-prep on the new tip and gate again rather than landing against a stale base. Round 12852 re-prepped
+  because main went from 54cd55a4 to c366fc0a between its prep and its slot, and the gate then proved the tree that landed.
+
+## 5. Two calls, not one
+
+A landing that does not fit one call is `--gate-only` in the first call and `--from-gate <report>` in the second, and the
+second reads the first's report. The gate takes the landing lock even when nobody holds it, so the gate phase needs about
+55 s of budget and the finish about 56 s.
+
+The wall is 120 seconds and it is fixed: a lane's shell refuses anything longer, 180 was refused outright at 22:43, which is
+why land.py's CALL_BUDGET is 105. The shape to use is the split, because it needs no background process at all: gate-only in
+one call, from-gate in the next, each inside the wall. A detached launch with `setsid` does survive the return, which w3's
+probe showed by writing its file forty seconds after the call had returned, but the runtime prints its terminated-children
+notice whether or not the child survived, so a lane that reads that notice as a failure is misreading it, and that is what
+happened to a landing tonight that had already completed. Check a detached launch with a file on the far side of the return
+and never with the notice. The exact command lines, including the detached form and the notice caveat, are in docs/lane-notes/launching.md.
+
+If the call dies anyway, read what the repo says happened before treating it as a failure. A merge that landed and a call
+that died after it look identical from the outside, and the difference decides whether the next move is `--resume <pr>` or
+a rebuild: check the branch and the round's row in `rounds/NUMBERS.md`, not the lock, because the dying call has already
+released the lock itself and its state tells you nothing. Round 12854 died two lines past a merge that was fine, with only
+the branch deletion left, and `--resume` finished it.
+
+## 6. The count
+
+Two figures at the same sha, from a bare clone: `git clone --bare --filter=tree:0 --single-branch --branch main`, then
+`git rev-parse --is-shallow-repository` false, then `git rev-list --count --since=...` for 12-19 and for 12-20, and the
+difference is the closed day. A since-midnight figure that spans the boundary is wrong by the new day's commits: the count
+reported after round 12852 read 404 since 2026-12-19 where 16 of those were today's, so the closed day was 388 rather than
+the 396 that had been quoted from a figure taken at another sha (round 12853).
+
+## 7. Two rounds in one landing
+
+One gate, one pull request, one merge, and one commit per round: docs/lane-notes/stacks.md, written from the first stack
+that landed and the three gates that stopped the fleet's first lane stack. This page does not repeat it.
