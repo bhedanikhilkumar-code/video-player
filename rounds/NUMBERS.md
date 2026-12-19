@@ -1212,3 +1212,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12806 | w4 | 2026-12-19 | Round 12806 (w4): the gate report carries the rounds it gated |
 | 12794 | w11 | 2026-12-19 | The embedded chapters are claimed after they land |
 | 12807 | w4 | 2026-12-19 | Round 12807 (w4): an audit with nothing to report says so |
+| 12809 | w16 | 2026-12-19 | Round 12809 (w16): round 8994 drives a fixture and a stub instead of this repo |
