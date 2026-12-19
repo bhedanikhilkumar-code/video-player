@@ -119,3 +119,25 @@ Reset the tree with `git reset --hard`, never `git clean`, in this repo. `node_m
 `git clean` treats it as dirt: one `git clean -fd` at 12:39 deleted playwright and gutted acorn, and the next two gate
 runs aborted with "the stripper needs the acorn parser" while a guard died with "Cannot find module 'playwright'".
 None of those three failures was about the round under test, and each cost a window to read.
+
+## The strip named a renamed video by its old title (round 12762)
+
+Renaming a video is a normal thing to do here: the info card's Rename chip writes `prefs.customNames480`, and every list
+row, the info card and the history lines print `customName480(id) || title || id`. The up-next strip's visible text did
+not - it printed `item.title` - while its own aria-label did. So a video renamed "My Own Name" read "My Own Name" in its
+queue row and "Video B" on the strip one line above it.
+
+Measured on the tip, queue of three, the middle one renamed: queue row "My Own Name", strip text "Video B", strip
+aria-label "Video B - My Own Name". The chip therefore said one thing to the eye and another to a screen reader, and the
+two surfaces that describe the same video disagreed about its name.
+
+The repair is one name used twice: `customName480(id) || title || "Video id"`, computed once and used for the visible
+text and for the chip's name. The guard is
+`tests/round12762-the-strip-names-a-renamed-video-by-its-own-name.browser.cjs`, red on the base on "the strip names the
+renamed video by its own name, not by its old title (got \"Video B\")", green with the repair, and it also holds a video
+nobody renamed at "Video C" in both places so the change cannot spread to the ordinary case.
+
+Two traps. First, the state is seeded the way the Rename chip leaves it, in `vp-prefs.v1`'s `customNames480`, keyed by the
+eleven-character id - a shorter key is dropped by the loader and the guard then measures an unrenamed video. Second, the
+aria-label was already right, so a guard that read only the accessible name would have passed on the base; the defect is
+in the text, and a guard here has to read the text the eye sees as well as the name the browser computes.
