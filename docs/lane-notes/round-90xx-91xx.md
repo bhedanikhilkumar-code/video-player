@@ -4089,3 +4089,48 @@ through `prefs.lowFxHinted`, the guard fails with its own sentence instead of pa
 passing neighbour: the suite looks greener, the broken guard is still there, and the next lane to see it red has to work out
 which of the two is the real one. When a guard is wrong, the fix belongs on that file. The same shape appeared elsewhere tonight
 as an orphan translation row - the fix went in beside the problem rather than on it.
+
+## Round 12604 (w5, tap floor): a chip is 44 wide on a finger, not only 44 tall
+
+The app's own chip standard is 44x44 and it declares that twice: `html.big-tap .chip{min-width:44px}` for the bigger-target
+setting, and `min-width:44px` for the queue's move chips (`.q-mv`, `.q-grip`) under `(hover:none) and (pointer:coarse)`. Round
+336 fix 2 set `min-height:44px` for `.chip` under that same query. Every other chip got the height and its width was left to its
+text. Measured on a 390x844 touch screen with the sections
+open: 23 chips under 44 wide - the rotation chips at 36 and 41, the grid chip at 41, `#metroDn331` at 39, the speed and BPM
+steps at 42. A thumb that misses a 42-wide chip by 2px lands on its neighbour, and on the BPM steps the neighbour is a different
+value.
+
+One rule, not 23 edits: `.chip{min-width:44px}` inside the same coarse-pointer query. It is the rule the app already applies to
+its own move chips, widened from two ids to the class that every chip shares. A mouse keeps the compact chip, because that
+pointer does not need the floor and the desktop row is tight.
+
+| state | before | now |
+| --- | --- | --- |
+| 390x844, coarse pointer, 1321 controls surveyed, chips | 23 under 44 wide (36 to 43) | 0 |
+| 390x844, mouse, first chip | 36 wide | 36, unchanged |
+| 320x568, coarse pointer, chips | 23 under 44 wide | 0, and no sideways scroll |
+| 320x568, coarse pointer, `html.big-tap` | 0 under 44 | 0, unchanged |
+| mini dock, 390 and 320 | every chip already 44 wide | same widths, row does not overflow |
+
+The guard is `tests/round12604-a-chip-is-44-wide-on-a-finger.browser.cjs`. It surveys every visible control in the app - 1321 of
+them with the sections open - and prints the short ones by family rather than naming one, so the count is the proof: the chips
+go 23 to 0 and the guard fails on any chip left short. It presses three chips afterwards (the length sort, the share copy, the
+dedupe) so a chip that got wider and stopped working fails, checks a mouse keeps 36, and checks the bigger-target setting and
+the mini dock are unchanged: the mini dock already sets min-width 44 on its own chips, so this rule is invisible there, and the
+guard proves that rather than assuming it.
+
+**The finding this round does not fix, written down so the next lane does not have to re-measure it.** 32 short controls remain
+that are not chips: 31 calendar day cells (30 `ac-d` at 39x44 plus the `ac-d.today` cell - the month grid, where the cell width
+is set by the seven-column layout and a 44 floor would need the grid to change) and the time readout (`#timeLabel`, 124x25, which
+reports a tap target it does not honour). Both are different families with different fixes, so they are reported here as a finding rather than folded
+into a rule that would silently do nothing for them. The guard prints their count on every run, so the number is visible
+without a second measurement.
+
+**The landing shape, measured, because it cost this round two slots.** A round's gate half is 74 s - it carries fetch, reset,
+prep, the claim check, the gate itself (34.3 s), the smoke load and the report - and the finish half is 60 s (a 35 s guard, the
+commit, the push, the pull request and the merge). That is 134 s against a 120 s shell, so the two halves cannot share one bash
+call however the budget is split inside it. Gate in one turn, finish in the next, always; the only exposure then is the lane's own
+turn latency, and a finish that refuses a moved base is the correct refusal rather than a lost round.
+
+Local gate green. Cloudflare was not waited for: the rest of the matrix was queued when this was merged, which is the standing
+rule while CI is starved. The evidence for this round is the local gate run and the guard, not a CI badge.

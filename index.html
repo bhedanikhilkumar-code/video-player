@@ -13250,5 +13250,14 @@ html.pad-live #playerDock { visibility: hidden !important; pointer-events: none 
   }, { threshold: 0 }).observe(pad);
 })();
 </script>
+
+<style id="chip-min-width-floor">
+/* Round 12604 (worker 5, tap floor): a chip is 44 wide on a finger, like the queue's move chips already are. The chip floor set
+   min-height 44 and left the width to the text, so icon-only chips - the rotation and grid chips, the speed and BPM steps, the
+   plain numeric chips - measured 36 to 43 wide: a thumb that misses by 4px lands on the neighbour. One rule, not 23 edits.
+   The mini dock already sets min-width 44 on its own chips, so this changes nothing there (measured: same widths, no row
+   overflow at 390 or 320). A mouse keeps the compact chip, because that pointer does not need the floor. */
+@media (hover:none) and (pointer:coarse){.chip{min-width:44px}}
+</style>
 </body>
           </html>
