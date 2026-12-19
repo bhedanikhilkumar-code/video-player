@@ -1114,3 +1114,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12654 | w4 | 2026-12-19 | Round 12654: a finish call that re-applied onto a moved tip gates the tree it will commit |
 | 12695 | w11 | 2026-12-19 | Coming back resumes only the video that leaving paused |
 | 12696 | w4 | 2026-12-19 | Round 12696: the lane is the identity, not the sandbox that claimed it |
+| 12667 | w4 | 2026-12-19 | Round 12667: a finish call reads its words from the gate report |
+| 99103 | w4 | 2026-12-19 | Round 99103 (w4): a probe landing for the seam |
