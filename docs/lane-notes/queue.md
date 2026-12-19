@@ -1,0 +1,121 @@
+## The queue-only painter took the reorder controls with it (round 12710)
+
+Round 12471 lifted the queue's paint out of the library repaint into `paintQueue12471`, so a queue edit stopped repainting
+Recently watched and Watch later. `decorateQueue`, which adds the drag grip and the up and down chips to every row, stayed
+behind in the library repaint. Every row painted by the queue-only path - a Remove, its Undo, and the same on the row that
+is playing - therefore came back with no grip and no chips.
+
+Measured on the tip, a queue of four: 4 grips and 8 move chips; after one Remove, 3 rows, 0 grips, 0 chips; after its
+Undo, 4 rows and still 0 and 0. The queue cannot be reordered at all until something else repaints the whole library, and
+the grip's own name ("Drag to reorder: ...") goes with it, so a screen reader user loses the control rather than its look.
+
+The repair keeps the cheap paint and puts the decoration on it: `paintQueue12471` ends with `decorateQueue()`, and
+`decorateQueue` skips a row that already carries `.q-move`. The second half is load-bearing - the library repaint calls
+`paintQueue12471` and then `decorateQueue` again, so without the skip every full repaint stacked a second grip and a second
+arrow pair on every row, and the fix would have traded a missing control for a doubled one.
+
+The guard is `tests/round12710-the-queue-keeps-its-reorder-controls-after-a-removal.browser.cjs`. Red on the base on "the
+row dQw4w9WgXcQ carries its drag grip after a row was removed (got 0)", green with the repair. Two mutations, each red on a
+different line: dropping the `decorateQueue()` call reddens the removal step; dropping the `.q-move` skip reddens the very
+first paint with 2 grips per row.
+
+Two traps worth keeping. First, the removal path looks like a repaint, so a probe that removes a row and then drags it
+passes by doing nothing - the drag helper's own `if (!grip) return` reads as success, and the row simply never moves.
+Second, the up-next strip is built from `lib.queue` and rebuilt by a MutationObserver on the queue list, so this hole never
+reached it: a sweep that measures the strip after a removal comes back clean and says nothing about the rows.
+
+Ruled out in the same measurement, so nobody repeats them: the strip lists the three rows after the playing one in queue
+order, a chip plays exactly its own row, removing the playing row makes it name the row that took its place and Next plays
+that row, a drag reorder is followed by the strip and by Next alike, and the countdown bar names the row Next plays. The
+drag path still does not shift the removal pointer (`qAfter`) the way the arrow chips do through `moveQueued` (round 3282),
+but both the strip and Next read that one pointer, so the two surfaces agree with each other; not a defect this round.
+Open question for a later round: with "Repeat queue" on and the last row playing, the strip hides while the countdown bar
+says "Next in 5s: Video A" and then plays it - two surfaces disagreeing about the same fact in the same second.
+
+## Round 12744 - Play next works on a freshly loaded page
+
+**What was false.** `queuePlayNext` found its row with `lib.queue.indexOf(item)` - by object identity. The item a row
+captures when it is painted is not the object `lib.queue` holds once the boot's own save and round 7472's cross-tab merge
+replace the queue, which is the normal boot path. `indexOf` answered -1, the function returned without a word, and the
+Play next chip did nothing at all on every freshly loaded page: the stored queue unchanged, the up-next strip unchanged,
+no note. Press Remove on any row first and the repaint hands the rows the live objects, which is why the same chip worked
+and why every existing test of Play next passed - the repaint hides the defect.
+
+**What is true now.** The row is found by id (`findIn(lib.queue, item && item.id)`), like every other chip on a queue row,
+and the object moved is the one the queue holds rather than the row's captured copy.
+
+**Measured.** Queue A,B,C,D with A playing, Shuffle off, a real click on C's Play next chip on a page nobody has
+repainted: the store was `[A,B,C,D]` before and is `[A,C,B,D]` now, and the up-next strip reads
+`Plays after this:Video C` instead of `Video B`. Pressing Play next on the playing row still answers `Already playing`
+and changes nothing.
+
+**Shown able to fail.** Red on the base with the queue still `[A,B,C,D]` after the click; green with the id lookup; the
+same assertion red again with `indexOf` put back.
+
+Test: `tests/round12744-play-next-works-on-a-freshly-loaded-page.browser.cjs`.
+
+**Open question, not a defect this round.** Building the guard showed that an achievement toast ("Badge unlocked: First
+watch") can replace the note an action just wrote within the same second - here "Will play next: Video C". Newest-wins
+is defensible, and a person who asked for something being congratulated about something else is not; the guard proves
+this chip by the store and the strip rather than by the toast, which is why it does not flake. Nobody has measured which
+messages lose to a badge, or how often; if a badge is ever seen replacing something a person needs to read, that is the
+round.
+
+## Removing the playing row took the up-next countdown with it (round 12747)
+
+The countdown is the app's only chance to cancel an auto-next: "Up-next countdown: 5s" is the default, and when a video
+ends the bar names the next one and counts down before it plays. `upnextBegin()` had an early branch for `qPos < 0` -
+the playing row is no longer in the queue - that called `playNext()` straight away and returned. So after a Remove of
+the playing row, the next video started the instant the video ended: no bar, nothing to cancel, while the strip had been
+promising "Plays after this: Video B, Video C" the whole time.
+
+Measured on the tip, queue of three, A playing, A's row removed, then A finished: 700 ms later Video B was playing and
+the bar had never been shown.
+
+The repair gives that path the same bar. `upnextPeek()` honours the removal pointer (`qAfter`) the way
+`__vpQNextStart292()` already did for the strip and `playNext()` does for the advance, and `upnextBegin()` falls through
+to the bar when that pointer has a row. Only a video that is not in the queue and has no remembered row keeps the old
+immediate path, because that is a different promise (the strip still names the queue's first row there, and making that
+count down as well would change a behaviour nothing here measured).
+
+The guard is `tests/round12747-the-countdown-survives-removing-the-playing-row.browser.cjs`. Red on the base on "the
+up-next bar appears at the end even though the playing row was removed", green with the repair, and it holds both ends:
+nothing starts while the bar counts, and the row the bar named is the row that plays after it.
+
+Two traps. First, the state needs a Remove of the *playing* row; a Remove of any other row goes through the bar as usual,
+which is why a guard that removes a different row measures nothing. Second, the fake player's finish is enough here -
+unlike the skip-watched state - because the end of a video is what the app reads, not a watched mark.
+
+## The queue's end clock lost the playing video when its row was removed (round 12748)
+
+The queue's line sums the rows it holds and takes off the part of the playing video already watched - but only while
+that video's row is still in the queue. Remove the row and the video plays on while the total stops counting it, so
+"ends ~" jumps earlier by exactly the time the video still has to run. The rows below keep their "starts ~" tags,
+which do include that time, so the line above can claim the queue ends before its own last row has finished.
+
+Measured on the tip, three ten-minute rows, the first playing with a minute left, its row removed: "2 videos in queue ·
+about 20 min · ends ~12:07 PM" while its own last row was tagged "~11:58 AM" and runs ten minutes.
+
+The guard is `tests/round12748-the-queue-ends-after-its-last-row-starts.browser.cjs`, and the way it is written matters
+more than the fix: it does not compare the clock to a stopwatch, it reads two numbers off the same screen - the last
+remaining row's "starts ~" tag and the queue's "ends ~" clock - and requires the end to be at least the last row's
+start plus its length. A guard built on the player's reported time would have measured the fake: the same seed read
+"about 3 min" before a Remove in one run and "about 2 min" in the next, because a later infoDelivery reports the end
+of the video and the subtraction then takes the whole length off. The contradiction assertion cannot drift that way.
+
+The repair is one branch in `updateQueueTime`, next to the subtraction it already does: when the playing video's row is
+not in the queue, count what is left of it - `infoCache` first, then the history row's learned length - the same two
+sources `paintQueueStarts` uses for the tags.
+
+## Two rules this lane paid for (round 12751)
+
+The guard sweep is a sample, not a census. `scripts/sweep-guards.py` ran 24 of 87 candidates at 12:37 and 24 again at
+12:39, and the reds it surfaced were not the same set: two the first time, five the second, because the sample is drawn
+fresh on each run. A green sweep therefore does not mean every guard naming a touched file passed, and a red list from
+one sweep is not the picture. All five of the second sweep's reds were red on clean merged main as well, so the way to
+settle a surprising red is to re-run that guard on merged main before calling it this round's fault.
+
+Reset the tree with `git reset --hard`, never `git clean`, in this repo. `node_modules` is not ignored here, so
+`git clean` treats it as dirt: one `git clean -fd` at 12:39 deleted playwright and gutted acorn, and the next two gate
+runs aborted with "the stripper needs the acorn parser" while a guard died with "Cannot find module 'playwright'".
+None of those three failures was about the round under test, and each cost a window to read.
