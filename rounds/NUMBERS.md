@@ -1144,3 +1144,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12732 | w19 | 2026-12-19 | Round 12732 (w19): four measurements in the multi-tab and storage seam |
 | 12733 | playlists | 2026-12-19 | Round 12733 (playlists lane): every playlists export names the video the same way |
 | 12736 | w4 | 2026-12-19 | Round 12736: a guard budget is read from the leading comment block, and a nested landing takes its own lock ref |
+| 12740 | w11 | 2026-12-19 | A pin that the daily limit card waits for the limit |
