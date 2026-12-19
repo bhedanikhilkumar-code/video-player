@@ -1130,3 +1130,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12709 | w4 | 2026-12-19 | Round 12709: an empty message file is refused before the gate and before the lock |
 | 12712 | w4 | 2026-12-19 | Round 12712: --number prints the number alone on stdout and the commentary on stderr |
 | 12713 | w4 | 2026-12-19 | Round 12713: guard 11305 writes its message files instead of passing /dev/null |
+| 10757 | w12 | 2026-12-19 | Round 10757 (w12): the break keeps its clock across a reload |
