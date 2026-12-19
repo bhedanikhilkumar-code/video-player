@@ -1,0 +1,44 @@
+# Lane notes: index
+
+Every lane used to append to this one file, so a landing that touched it collided with every other lane landing at
+the same moment - a rebase and a force-push each time, for a file nobody reads in order. The notes now live one
+file per lane under `docs/lane-notes/`, and this page is the index. It holds no notes of its own.
+
+Append to the file for your lane. If your lane has no file here yet, add one named after its branch prefix and a
+row to this table; do not append to another lane's file, and do not rewrite what is in it.
+
+Before writing a guard, read [guard-discipline.md](guard-discipline.md). Six rules, each one paid for by the round that
+got it wrong first, with that round named beside it so the sentence can be checked rather than trusted.
+
+| file | sections | what it holds |
+| --- | --- | --- |
+| [core.md](lane-notes/core.md) | 1 | The core playback lane: the player, the speed and quality controls, loop and A-B, seeking, and the per-video memories those controls write. |
+| [library.md](lane-notes/library.md) | 1 | The library and search lane: the automatic backup's three-video gate, what the card's own line promises, and the reminder that still speaks for a device holding only notes. |
+| [w19.md](lane-notes/w19.md) | 40 | Multi-tab and data integrity: what a store the app could not read is kept as and what clearing it costs, the backup that names what it leaves out, the rollbacks that put both stores back, and the traps this lane paid for. |
+| [ci.md](lane-notes/ci.md) | 6 | The Actions queue and its API: why cancel accepts and does nothing, force-cancel, and why a concurrency group keyed on the ref was one group for every run. |
+| [w2.md](lane-notes/w2.md) | 70 | The captions, settings, shortcut-help and i18n lane. Everything whose branch names w2. |
+| [w7.md](lane-notes/w7.md) | 1 | The downloader, the download queue and its status line, and which note holds the line. |
+| [round-96xx-97xx.md](lane-notes/round-96xx-97xx.md) | 92 | The same captions lane, from before its branches were named w2/ - cue selects, cloze cards, the caption reader, the sheet. Frozen: append to w2.md. |
+| [w3.md](lane-notes/w3.md) | 109 | The storage lane: saves, the write order, what a refused write frees. |
+| [round-94xx-95xx.md](lane-notes/round-94xx-95xx.md) | 7 | Rounds whose branches named no lane: dead keys, formatters, an offer on the wrong surface. Frozen unless a round lands under that branch prefix again. |
+| [history.md](lane-notes/history.md) | 7 | Sections from branches that predate the per-lane naming, and one-rule / clean-sweep notes. Frozen. |
+| [round-90xx-91xx.md](lane-notes/round-90xx-91xx.md) | 83 | The finder lane: the Search-everything box, its filter, sorting, match highlighting and rows. |
+| [w6.md](lane-notes/w6.md) | 43 | One section from the hang lane. |
+| [w8.md](lane-notes/w8.md) | 8 | Fetching main in this box, and measuring a surface after it has stopped moving. |
+| [round-88xx-89xx.md](lane-notes/round-88xx-89xx.md) | 2 | The core playback lane: the controls, seeking, media loading, and the length reader every surface asks. Rounds whose branches named no lane. |
+| [w4.md](lane-notes/w4.md) | 25 | The player's visual design and accessibility: focus, contrast, tap targets, the sweeps that measure them, the widths where a layout stops holding, what a measuring instrument owes the page, and how a count about the suite can be wrong. |
+| [w17.md](lane-notes/w17.md) | 71 | Long strings and mixed direction: a number inside a sentence (the count-of-a-set audit and the Getting started line that ignored its count), the two sites that still shorten a name by UTF-16 units, and the placeholder audit that came back clean. |
+| [playlists.md](lane-notes/playlists.md) | 6 | The playlists card: create, rename, playlist order, row order, the .m3u import, and what a row that is unavailable does. |
+| [w11.md](lane-notes/w11.md) | 4 | The channel chips, the ratings, and the feed stop rule: what the surfaces promise at 390 wide, the round that found the Feed limit describing two of its five feeds, and the traps this lane paid for. |
+| [w13.md](lane-notes/w13.md) | 3 | Full screen, picture-in-picture and the media session: what the OS is handed, what each surface promises, and the file that had no picture to float. |
+| [w14.md](lane-notes/w14.md) | 4 | Offline and update: the service worker, the cache, the update prompt, what a person sees with no network, and the round that found the update check claiming the latest version with the network down. |
+| [w15.md](lane-notes/w15.md) | 6 | Performance and long sessions: big stores, 200+ rows, scroll and render cost, memory over an hour of use, and the clear that a no-op guard turned into nothing. |
+| [w18.md](lane-notes/w18.md) | 3 | Multi-tab and data integrity: two tabs writing the same store, stale state in one tab, the backup round trip, and the storage card that did not follow another tab. |
+| [queue.md](lane-notes/queue.md) | 7 | The queue and the up-next strip: the reorder controls the queue-only painter dropped after a removal and its undo, what the strip promises, what this lane ruled out, and two rules it paid for. |
+| [moments-notes-lyrics.md](lane-notes/moments-notes-lyrics.md) | 3 | The moment list and the markers a person adds, the notes text, and the lyric lines: what each surface promises, the instrument notes for driving these cards, and the clear that claimed a clear over words the store still held. |
+
+1478 sections in all, which is the sum of the rows. Each row's count is the number of `## ` headings in its file, and a
+lane that appends a section should raise both its row and this total; `grep -c '^## ' docs/lane-notes/*.md` rechecks
+every row at once. The split was made by blaming each heading, following it to the merge commit that brought it in, and
+reading the branch name off that pull request - so a section sits in the file its own branch names, not in the file its
+subject suggests. `git log` on any moved section recovers the same answer.
