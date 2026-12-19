@@ -32,6 +32,9 @@ window.__fakeState = state;   // what the fake currently reports; tests read it 
 // w16: a driver needs to finish a video deterministically. The app reads duration and currentTime from infoDelivery, so
 // the fake keeps both in step with what it posts, and __fakeFinish() ends the video the way a real player does: time at
 // the duration, playerState 0, then onStateChange 0, once, and only while it is playing.
+// Round 12775 (lane 13): a driver for the error path - a real player answers a video that is gone with onError 100 or
+// 150, and the app's panel is what a person reads then. This posts the same message, so a test can measure that panel.
+window.__fakeError = function (code) { reply({ event: 'onError', info: code }); };
 window.__fakeFinish = function () {
   stopTick();
   state.time = state.duration;
