@@ -69081,7 +69081,13 @@ var repl1241414 = vpAddedSincePEND(snap478);
       var hist = readMap(HK), pos = readMap(PK2), items = [], seen = {};
       // Round 7347: a damaged entry (a null, a string where a record belongs) threw in the sort and the
       // counts below, so one junk key emptied the whole shelf. Only real records are read now.
-      Object.keys(hist).forEach(function (k) { if (!hist[k] || typeof hist[k] !== "object") delete hist[k]; });
+      /* Round 12854 (w3-storage): this deleted a row no reader could use from the map in memory only, so the store kept it and every
+         render deleted it again - the shelf showed the right rows while the device carried rows nothing can read, and
+         the storage card counted them. The cleaned map is written back once, and the next render finds nothing to
+         delete, so this cannot write in a loop. */
+      var junk505 = 0;
+      Object.keys(hist).forEach(function (k) { if (!hist[k] || typeof hist[k] !== "object") { delete hist[k]; junk505++; } });
+      if (junk505) { try { localStorage.setItem(HK, JSON.stringify(hist)); } catch (eJ505) { if (window.vpStorageWarning276) window.vpStorageWarning276(); } }
       Object.keys(pos).reverse().forEach(function (k) {
         if (items.length >= 4) return;
         // Round 9384: a place is stored with the time of the activity that produced it now, so the shelf reads the
