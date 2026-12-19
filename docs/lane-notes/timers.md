@@ -226,3 +226,10 @@ This app can play two videos at once - the compare card's reference beside the f
 so "Take a break" and the reminder's "Pause for a break" left one video talking through a card whose sentence is "the video
 waits paused". When a stop is written, count the players: the file, the YouTube frame, and the reference. The reference is
 easy to forget because it is a card, not the player.
+
+## The third control that pauses for a rest (2026-12-19)
+
+Round 10763 found the two rest cards pausing the file and the YouTube frame while the compare card's reference video played
+on, and the eye rest had the same hole - it is the third control in this seam that stops playback for a rest. All three now
+count the players the app can start: the file, the YouTube frame, and the reference. When a stop or a resume is written in
+this seam, grep the other stops before closing the round; the hole has been in three of them in one evening.

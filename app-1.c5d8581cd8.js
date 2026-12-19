@@ -45652,7 +45652,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
   // glass card asks you to look away for 20 seconds (the 20-20-20 habit), then it carries on.
   // Only a video that this feature paused is resumed, and skipping the rest is always possible.
   function eyeDue268(playedSec, mins) { return [20, 30, 45].indexOf(mins) >= 0 && playedSec >= mins * 60; }
-  var eyePlayed268 = 0, eyeBreak268 = null, eyeOverlay268 = null, eyeLeft268 = 0, eyeTimer268 = null, eyeLocalPlayed268 = false;
+  var eyePlayed268 = 0, eyeBreak268 = null, eyeOverlay268 = null, eyeLeft268 = 0, eyeTimer268 = null, eyeLocalPlayed268 = false, eyeRefPlayed268 = false;
   // Round 10759 (w12): the eye rest counts the same "active watching" the break reminder next door counts, and round 10738
   // gave that one a store for a sitting - a reload inside ten minutes keeps what was watched, and a return after that
   // starts fresh. This counter lived only in the page, so every reload began again at zero and the rest the setting
@@ -45679,7 +45679,11 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       var lpR8820 = $("lpVideo");
       if (lpR8820) { try { var pr8820 = lpR8820.play(); if (pr8820 && pr8820.catch) pr8820.catch(function () {}); } catch (e) {} }
     }
-    eyeLocalPlayed268 = false;
+    if (resume && did && eyeRefPlayed268 && !sleepPaused) {
+      var refR268 = $("lcVideo445");
+      if (refR268) { try { var prr268 = refR268.play(); if (prr268 && prr268.catch) prr268.catch(function () {}); } catch (e) {} }
+    }
+    eyeLocalPlayed268 = false; eyeRefPlayed268 = false;
   }
   function eyePaintOverlay268() {
     if (!eyeOverlay268) return;
@@ -45711,6 +45715,13 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     var lpP8820 = $("lpVideo");
     eyeLocalPlayed268 = !!(lpP8820 && !lpP8820.paused);
     if (eyeLocalPlayed268) { try { lpP8820.pause(); } catch (e) {} }
+    // Round 10764 (w12): the app can play the compare card's reference video beside the file, and this rest paused only the
+    // file and the YouTube frame - so the person looked away for the twenty seconds they were asked for while the second
+    // video kept talking. Round 10763 closed the same hole in the two rest cards; this is the third control that pauses
+    // playback for a rest.
+    var refP268 = $("lcVideo445");
+    eyeRefPlayed268 = !!(refP268 && !refP268.hidden && !refP268.paused && !refP268.ended);
+    if (eyeRefPlayed268) { try { refP268.pause(); } catch (e) {} }
     if (ready && iframe) send("pauseVideo");
     eyeTimer268 = setInterval(function () { eyeLeft268--; if (eyeLeft268 <= 0) { eyeClose268(true); toast(T("Eyes rested - carrying on.")); } else eyePaintOverlay268(); }, 1000);
   }
