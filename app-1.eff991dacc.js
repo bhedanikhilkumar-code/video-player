@@ -49162,15 +49162,24 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       /* Round 12558: the four stores above are not the only per-video things a person made. The timed note, the photo note, the
          voice note and the lyric timing keep their own modules, each with a copy in memory that a save merges - so they are
          cleared through their own removal, and a refusal anywhere withholds the "Forgot everything" line. */
+      var undo12582 = [];
       [["__vpTnoteForget", "timed note"], ["__vpVphotoForget", "photo note"], ["__vpVnoteForget", "voice note"], ["__vpLyrSyncForget", "lyric timing"]].forEach(function (p) {
         var fn = window[p[0]];
         if (typeof fn !== "function") return;
-        try { var r = fn(id); if (!r || r.kept) okAll8242 = false; } catch (e) { okAll8242 = false; }
+        try {
+          var r = fn(id);
+          if (!r || r.kept) { okAll8242 = false; return; }
+          /* Round 12582: what the forget took, the Undo has to be able to put back - 12558 cleared four stores the undo did not
+             know about, so it said "Everything restored." over four notes that stayed gone. */
+          if (r.had) undo12582.push([p[0].replace("Forget", "Restore"), id, r.res]);
+        } catch (e) { okAll8242 = false; }
       });
       lib.hist = lib.hist.filter(function (h) { return h && h.id !== id; });
       var okLib7443_10 = saveLib(); renderLib();
       // Round 8242: and the same rule as round 8241 - say it only when every write landed.
       if (okLib7443_10 !== false && okAll8242 !== false) toastUndo(T("Forgot everything about this video."), function () {
+        /* Round 12582: the four stores the forget reaches are put back through their own restore, in the same Undo. */
+        undo12582.forEach(function (x) { var fn = window[x[0]]; if (typeof fn === "function") { try { fn(x[1], x[2]); } catch (e) {} } });
         STORES.forEach(function (k) { undoStoreWrite12548(k, snap[k]); undoStoreWrite12548(k + ".o", snap[k + ".o"]); });
         if (snapMarks) marks[id] = snapMarks; marksSave(); renderMarks(); if (window.__vpSeekMarks) window.__vpSeekMarks();
         if (snapNote !== null) notes[id] = snapNote; notesSave(); if (typeof renderNotes === "function") renderNotes();
@@ -52801,6 +52810,12 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
   /* Round 12558: Forget the playing video never reached this store, so a timed note, a photo note or a voice note outlived a
      sentence that said everything about the video was gone. The store's own answer decides, not memory: a refused write puts the
      entry back, so a later save cannot carry a deletion the device never took. */
+  /* Round 12582: the Undo under "Forgot everything" restores what the forget cleared, so each removal needs its other half. */
+  window.__vpVnoteRestore = function (id, res) {
+    if (!id || res == null) return;
+    try { vnotes[id] = JSON.parse(res); } catch (e) { return; }
+    vnSave();
+  };
   window.__vpVnoteForget = function (id) {
     if (!id || vnotes[id] === undefined) return { gone: true, kept: false, res: null, had: false };
     var had = vnotes[id], res = JSON.stringify(had);
@@ -54267,6 +54282,12 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
   /* Round 12558: Forget the playing video never reached this store, so a timed note, a photo note or a voice note outlived a
      sentence that said everything about the video was gone. The store's own answer decides, not memory: a refused write puts the
      entry back, so a later save cannot carry a deletion the device never took. */
+  /* Round 12582: the Undo under "Forgot everything" restores what the forget cleared, so each removal needs its other half. */
+  window.__vpVphotoRestore = function (id, res) {
+    if (!id || res == null) return;
+    try { vphotos[id] = JSON.parse(res); } catch (e) { return; }
+    vpSave();
+  };
   window.__vpVphotoForget = function (id) {
     if (!id || vphotos[id] === undefined) return { gone: true, kept: false, res: null, had: false };
     var had = vphotos[id], res = JSON.stringify(had);
@@ -56600,6 +56621,12 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     /* Round 12558: Forget the playing video never reached this store, so a timed note, a photo note or a voice note outlived a
      sentence that said everything about the video was gone. The store's own answer decides, not memory: a refused write puts the
      entry back, so a later save cannot carry a deletion the device never took. */
+  /* Round 12582: the Undo under "Forgot everything" restores what the forget cleared, so each removal needs its other half. */
+  window.__vpTnoteRestore = function (id, res) {
+    if (!id || res == null) return;
+    try { tnotes[id] = JSON.parse(res); } catch (e) { return; }
+    tnSave();
+  };
   window.__vpTnoteForget = function (id) {
     if (!id || tnotes[id] === undefined) return { gone: true, kept: false, res: null, had: false };
     var had = tnotes[id], res = JSON.stringify(had);

@@ -2239,3 +2239,36 @@ survived.
 | the hook keeps memory but not the store (the shape of a naive fix) | the store keeps it and the next save carries it on | the same assertion, which reads the stores and not memory |
 
 Premises, not behaviour: the six-store check before the forget proves each store really held the video.
+
+## Round 12582 - the Undo puts every store back
+
+12558 made "Forget everything about this video" reach the timed note, the photo note, the voice note and the lyric timing. The Undo
+under it did not follow: it put back the four per-video memory stores, the moments, the typed note and the history row, and said
+"Everything restored." over four notes that stayed gone.
+
+The lesson, in the words it should be kept in: **12558 removed a false claim and created a false claim of the same shape one step
+later, because the Undo never followed the forget.** That is the pattern to look for - a fix that moves a promise without moving the
+thing that keeps it.
+
+This round gives each of the three removals its other half - `__vpTnoteRestore`, `__vpVphotoRestore`, `__vpVnoteRestore`, beside the
+lyric timing's restore from 12505 - and the forget records what it took (`{ id, res }` per store) so the Undo can put each entry
+back through the module that owns it.
+
+Red first: on the bundle without this round the guard fails at "the Undo put every store back", listing the four that stayed empty.
+
+### What the guard catches
+
+| mutation | wrong behaviour it produces | caught by |
+| --- | --- | --- |
+| drop the restore calls from the Undo (the base behaviour) | "Everything restored." over four notes that stayed gone | "the Undo put every store back", naming all four |
+| record the entry but never call the restore | the same, because the snapshot is taken and unused | the same assertion |
+| make `__vpTnoteRestore` write nothing | the timed note stays gone, the other three come back | the same assertion, naming only the timed note |
+| skip recording the lyric timing, forget still clears it | the timing stays gone while the toast says everything | the same assertion, naming only the lyric timing |
+| `__vpVnoteRestore` writes into the photo note's map | the voice note stays gone and the photo note is overwritten | the same assertion, naming only the voice note |
+
+One mutation is caught at the premise rather than at the Undo: removing the lyric timing from the forget list itself fails
+"the forget cleared every store", because that list is the forget's list too. It is a real catch, but it proves the forget, not the
+Undo, so the lyric half is proved by the fourth row instead.
+
+Premises, not behaviour: the six-store check before the forget and the six-store check after it prove the forget really cleared
+everything, so the Undo's failure cannot be mistaken for a forget that did nothing.

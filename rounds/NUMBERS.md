@@ -1101,3 +1101,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12661 | w13 | 2026-12-19 | Round 12661: pin the playlist count line - it follows its rows through a removal and a reload |
 | 12614 | playlists | 2026-12-19 | Round 12614 (playlists lane): a playlist search finds the name the row shows |
 | 12665 | w11 | 2026-12-19 | A pin: captions come on while muted and go off only if they came on that way |
+| 12582 | moments-notes-lyrics | 2026-12-19 | Round 12582: the Undo puts every store back |
