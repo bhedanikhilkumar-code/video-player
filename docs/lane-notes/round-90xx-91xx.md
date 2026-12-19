@@ -4200,3 +4200,40 @@ lines in the strip. The strip's truncation is text-overflow:clip, so it ends mid
 alone.
 
 Local gate green. Cloudflare was not waited for while the matrix is starved.
+
+## Round 12859 (w5, layout): the Continue card keeps its buttons on screen
+
+The Continue card is a flex row of three things: the text, a `span.row` holding the Continue / Start / Queue / x chips, and the
+"Always" checkbox. That span carried an inline `flex:none`, so it sized itself to its content - a 356px line of four chips -
+inside a card that is 268px wide on a 320 phone and 324px on a 390. Nothing could shrink, so the chips ran past the card and
+past the screen. Seeded with a resume point written the way the app writes one (`vp-resume.v1` plus a history row):
+
+| state | Queue chip | dismiss x |
+| --- | --- | --- |
+| 390, default text | inside | 12px past the viewport |
+| 320, default text | 23px past | 75px past |
+| 390, 32px default | 147px past | 203px past |
+| 320, 32px default | 210px past | 266px past |
+
+No sideways scroll in any of them, so the right part of each button was unreachable - including the dismiss button, at the
+default text size, on a phone that is still in use.
+
+The fix is in the markup rather than a stylesheet, because the rule that stops it shrinking is an inline style: `flex:none`
+becomes `flex:0 1 auto;min-width:0` on the Continue card's row. The row can then shrink and its own `flex-wrap` puts the chips
+on a second line when they do not fit.
+
+The later nudge carries the same inline style, so it was measured too rather than assumed to have the defect: seeded with an
+item that has waited three days, it shows at 390 and 320 with the default text and with a 32px default, and its two chips end
+at 273 and 266 - inside both the card and the screen in all four. It is left exactly as it is; the same one-line change would
+cover it if a longer label ever pushes it over.
+
+**The cost, stated because it is a change to the normal case.** The card is taller at every width, because it is showing
+buttons that used to be off the screen: 165 to 221 tall at 390 with the default text, 186 to 242 at 320. That is the honest
+trade - a card that fits is worth more than a card that is short and hides its own dismiss button - but it is a visible
+change at default text, not only at large text, and it belongs in the round message rather than in a footnote.
+
+The guard seeds the resume the way the app writes it and proves the card is actually up before it measures anything, then
+holds every button inside both the card and the viewport at 390 and 320 with the default text and with a 32px default (where
+it also asserts body 30px and that the app's own 19em query matches, so a wrong text-size mechanism fails the guard).
+
+Local gate green. Cloudflare was not waited for while the matrix is starved.

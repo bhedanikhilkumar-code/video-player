@@ -1266,3 +1266,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12856 | playlists | 2026-12-20 | Round 12856 (playlists): the announcements use the name the app uses |
 | 12857 | w14 | 2026-12-20 | Round 12857: the check ends its own request |
 | 12858 | w11 | 2026-12-20 | A moment at the end of the video is not saved, by either door |
+| 12859 | w5 | 2026-12-20 | Round 12859 (w5, layout): the Continue card keeps its buttons on screen |
