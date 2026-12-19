@@ -9,6 +9,14 @@
 //
 // It counts the assignment, not the site's sentence: a fix replaces the assignment (with a filter, an insert, or a
 // merge), and a chip that keeps a snapshot variable for another purpose is not what this measures.
+//
+// What it counts, exactly, and what it does not (round 12875, w19): assignments matching /lib\.queue = snap\w*/. A snapshot
+// written back under another name - `lib.queue = prevQ` - counts zero, so this number is the size of one naming convention
+// and not the size of the family. w19 measured that by adding such a site to a tree at 2: the ratchet held at 2 and printed
+// ok. Do not quote the number as the family's size, and do not widen the pattern to a bare identifier on the right-hand
+// side either - measured on the same tree, that reads 13, eleven of them honest local derivations (lib.queue = out after a
+// merge, lib.queue = keep after a filter). The family's real evidence is behavioural, one undo at a time with a queue
+// another tab has written to.
 const assert = require('node:assert/strict');
 const html = require('./page-source.cjs')();
 
