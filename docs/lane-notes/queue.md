@@ -141,3 +141,28 @@ Two traps. First, the state is seeded the way the Rename chip leaves it, in `vp-
 eleven-character id - a shorter key is dropped by the loader and the guard then measures an unrenamed video. Second, the
 aria-label was already right, so a guard that read only the accessible name would have passed on the base; the defect is
 in the text, and a guard here has to read the text the eye sees as well as the name the browser computes.
+
+## With Repeat queue on, the strip said nothing followed while the bar said the first row did (round 12773)
+
+The up-next strip ("Plays after this:") slices the queue from the row after the playing one and hides itself when that
+slice is empty. The up-next countdown bar names the row the queue will actually play, through `upnextPeek()`, which wraps
+to the first row when Repeat queue is on - the same rule `playNext` applies at the end of the queue. So at the last row
+with Repeat on, two surfaces on one screen disagreed in the same second.
+
+Measured on the tip, queue of four, last row playing, Repeat queue on: strip hidden, bar "Next in 4s: Video A", then
+Video A playing and the strip back to B, C, D. With Repeat off: both hidden, "Queue finished. Tap a video to play again.",
+and both are right. With one row queued and Repeat on: the bar names that same video, which is what comes back.
+
+Which surface was wrong is a measurement, not a preference: the bar matched what played in all three states, and the
+strip's `build()` simply had no wrap branch. The repair gives it the same one - when the slice would be empty and Repeat
+is on, take the first three rows from the top. Shuffle is untouched (the strip reads the bag, and the bar says "a
+shuffled pick" because the bag is random) and Repeat off is untouched (hiding is the truth there).
+
+A trap for every guard in this area: the fake player's own finish does NOT mark the video watched - the history row it
+leaves reads done:false - so a guard that seeds a skip-watched state by playing a video to its end with the fake is
+measuring its own seed. Seed the history row in the app's own shape (id, title, ts, t, dur, done) or drive the app's
+mark-watched control, never the fake player's end. Measured both ways: a seeded row without t and dur is dropped on
+load and Skip watched then plays the row it should skip, while the full shape makes Next skip it and play the next one.
+The guard is `tests/round12773-the-strip-wraps-when-repeat-queue-is-on.browser.cjs`. Red on the base on "so the strip is
+not empty: the strip names nothing while the bar says 'Next in 4s: Video A'", green with the repair, and its last two
+cases hold the two states the repair must not change. Mutation: dropping the wrap branch reddens the first case.
