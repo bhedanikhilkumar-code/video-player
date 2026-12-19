@@ -53655,6 +53655,18 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       var a = prefs.alarm290; if (!a || !(a.vol > 0)) return;
       savedV295 = prefs.volume; savedM295 = !!muted; restoreAt295 = Date.now() + 15 * 60 * 1000;
       try { send("setVolume", [a.vol]); window.__vpVolAutoT = Date.now(); if (muted) send("unMute"); } catch (e) {}
+      // Round 10766 (w12): the ring volume only ever went to the YouTube frame, so a device-file alarm rang at whatever the
+      // evening volume happened to be - the volume the person set for the alarm never reached it, and the fade-in on top of
+      // it had nothing to raise. The player that is ringing gets the ring volume.
+      try {
+        var lpa295 = $("lpVideo");
+        if (lpa295 && !lpa295.hidden && !lpa295.paused && !lpa295.ended) {
+          prefs.volume = a.vol;
+          if (typeof vol !== "undefined" && vol) vol.value = a.vol;
+          lpa295.volume = Math.max(0, Math.min(1, a.vol / 100));
+          if (typeof paintVolLabel === "function") paintVolLabel();
+        }
+      } catch (e) {}
     };
     function restore295v() {
       if (savedV295 === null) return;
@@ -53662,6 +53674,9 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       try {
         prefs.volume = v; if (typeof vol !== "undefined" && vol) vol.value = v; savePrefs();
         send("setVolume", [effVol()]); window.__vpVolAutoT = Date.now(); if (m) send("mute");
+        // Round 10766 (w12): the element the ring raised has to be given the evening volume back too, or the alarm leaves
+        // the person's volume where the ring put it.
+        try { var lpr295 = $("lpVideo"); if (lpr295) lpr295.volume = Math.max(0, Math.min(1, v / 100)); } catch (e) {}
         if (typeof paintVolLabel === "function") paintVolLabel();
       } catch (e) {}
     }
@@ -55650,15 +55665,36 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         if (!a || !(a.vol > 0) || span <= 0) return;
         var target = a.vol, start = Math.min(target, 20);
         if (target <= start) return;
-        send("setVolume", [start]); window.__vpVolAutoT = Date.now();
+        // Round 10766 (w12): the fade wrote its steps to the YouTube frame only, and its step gate read the html class
+        // vp-playing - the YouTube-only class - so a downloaded alarm took the "playback stopped" branch on the first tick
+        // and never reached the ring volume at all. A step now goes to whichever player is ringing, and the gate asks
+        // whether anything is actually playing rather than whether the frame is.
+        function ringing297() {
+          if (document.documentElement.classList.contains("vp-playing")) return true;
+          var lp = $("lpVideo");
+          return !!(lp && !lp.hidden && !lp.paused && !lp.ended);
+        }
+        function put297(v) {
+          try { send("setVolume", [v]); window.__vpVolAutoT = Date.now(); } catch (e) {}
+          try {
+            var lp = $("lpVideo");
+            if (lp && !lp.hidden && !lp.paused && !lp.ended) {
+              prefs.volume = v;
+              if (typeof vol !== "undefined" && vol) vol.value = v;
+              lp.volume = Math.max(0, Math.min(1, v / 100));
+              if (typeof paintVolLabel === "function") paintVolLabel();
+            }
+          } catch (e) {}
+        }
+        put297(start);
         var steps = 5, n = 0;
         fadeTimer297 = setInterval(function () {
           n++;
-          if (!document.documentElement.classList.contains("vp-playing") || n >= steps) {
-            if (n >= steps && document.documentElement.classList.contains("vp-playing")) { try { send("setVolume", [target]); window.__vpVolAutoT = Date.now(); } catch (e) {} }
+          if (!ringing297() || n >= steps) {
+            if (n >= steps && ringing297()) put297(target);
             clearInterval(fadeTimer297); fadeTimer297 = 0; return;
           }
-          try { send("setVolume", [Math.round(start + (target - start) * n / steps)]); window.__vpVolAutoT = Date.now(); } catch (e) {}
+          put297(Math.round(start + (target - start) * n / steps));
         }, Math.max(5000, Math.round(span * 1000 / steps)));
       } catch (e) {}
     };

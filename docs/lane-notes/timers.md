@@ -247,3 +247,15 @@ overlay would restart the video behind a card asking the person to look away, bu
 is playing and a break card pauses what it found, so the overlay cannot open over a running break; and the stall watch
 cannot reload under a rest because a pause clears the buffering clock it acts on. The eye rest's twenty-second end is the
 same call as its "Skip rest" (`eyeClose268(true)`), and 10707 pins that it resumes, so the walk covers the exits that differ.
+
+## The alarm's fade reached the wrong player (2026-12-19)
+
+The alarm's fade-in promises "starts soft and rises to the ring volume over this long", and both halves went to the YouTube
+frame: the ring volume itself was one `send("setVolume")`, and the fade's step gate read the html class `vp-playing`, which
+only the YouTube player sets. A downloaded alarm therefore rang at the evening volume with no fade and not the ring volume -
+the setting looked like it worked and did nothing. The ring volume, the fade's steps and the restore now all reach whichever
+player is ringing, and the gate asks whether anything is playing rather than whether the frame is.
+
+This is the fifth surface in this seam to ask the wrong player, after the break reminder (12742), the wind-down reminder
+(10762), the rest cards (10763) and the eye rest (10764). The question to ask of any timed behaviour that touches playback:
+which player is it really talking to?
