@@ -60031,14 +60031,22 @@ var addedPEND7 = vpAddedSincePEND(snapQ);
          them back where the store still has them and says so. */
       if (okArchP7333 === false || okLib7438_7 === false) {
         archData388 = snapA; lib.later = snapL;
-        saveArch388(); saveLib(); renderLib(); renderArch388(); paintArch388();
-        window.toastFail9064(T("Could not archive them - the browser is blocking this device's storage. They are still in Watch later."));
+        /* Round RN (w3): the rollback's own verdict was read by nobody. If the device refuses the write that puts the rows
+           back as well, "they are still in Watch later" is true of this screen and false of the store: the next open shows
+           them archived. The sentence now says which of the two happened. */
+        var backA_RN = saveArch388(); var backL_RN = saveLib(); renderLib(); renderArch388(); paintArch388();
+        window.toastFail9064(backA_RN === false || backL_RN === false
+          ? T("Could not archive them, and the device refused to put them back - they are back in Watch later on this screen, but the next open may still show them archived.")
+          : T("Could not archive them - the browser is blocking this device's storage. They are still in Watch later."));
         return;
       }
       renderLib(); renderArch388(); paintArch388();
       if (okLib7438_7 !== false) toastUndo(T("Archived.") + " (" + moved + ")" + (fullN7333 ? " - " + T("The archive is full at 200 videos - left in Watch later: ") + fullN7333 : ""), function () {
         archData388 = snapA; lib.later = snapL;
-        saveArch388(); saveLib(); renderLib(); renderArch388(); paintArch388();
+        /* Round RN (w3): same hole on the undo - if the write that brings the rows back is refused, the undo did not stick
+           and the person is told nothing at all. */
+        var backAU_RN = saveArch388(); var backLU_RN = saveLib(); renderLib(); renderArch388(); paintArch388();
+        if (backAU_RN === false || backLU_RN === false) setTimeout(function () { try { window.toastFail9064(T("Brought back on this screen, but the device refused the save - the next open may still show them archived.")); } catch (e_RN) {} }, 1000);
       }, T("Archived rows brought back"));
     });
     bRm.addEventListener("click", function () {
@@ -62780,6 +62788,10 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     "Archive - hide from Watch later, keep it saved": ["संग्रहित करें - बाद में देखें से हटाएं, सेव रखें", "સંગ્રહિત કરો - પછી જુઓ માંથી હટાવો, સાચવેલું રહે"],
     "Unarchive": ["वापस लाएं", "પાછું લાવો"],
     "Archived.": ["संग्रहित किया.", "સંગ્રહિત કર્યું."],
+    "Could not archive them, and the device refused to put them back - they are back in Watch later on this screen, but the next open may still show them archived.": ["उन्हें संग्रहित नहीं किया जा सका, और डिवाइस ने उन्हें वापस रखने से भी मना कर दिया - इस स्क्रीन पर वे बाद में देखें में लौट आए हैं, पर अगली बार खोलने पर वे अब भी संग्रहित दिख सकते हैं।", "તેમને સંગ્રહિત કરી શકાયા નહીં, અને ડિવાઇસે તેમને પાછા મૂકવાની પણ ના પાડી - આ સ્ક્રીન પર તેઓ પછી જુઓમાં પાછા આવ્યા છે, પણ આગલી વાર ખોલતાં તેઓ હજી સંગ્રહિત દેખાઈ શકે છે."],
+    "Brought back on this screen, but the device refused the save - the next open may still show them archived.": ["इस स्क्रीन पर वापस आ गए, पर डिवाइस ने सहेजने से मना कर दिया - अगली बार खोलने पर वे अब भी संग्रहित दिख सकते हैं।", "આ સ્ક્રીન પર પાછા આવ્યા, પણ ડિવાઇસે સાચવવાની ના પાડી - આગલી વાર ખોલતાં તેઓ હજી સંગ્રહિત દેખાઈ શકે છે."],
+    "Could not archive it, and the device refused to put it back - it is back in Watch later on this screen, but the next open may still show it archived.": ["इसे संग्रहित नहीं किया जा सका, और डिवाइस ने इसे वापस रखने से भी मना कर दिया - इस स्क्रीन पर यह बाद में देखें में लौट आया है, पर अगली बार खोलने पर यह अब भी संग्रहित दिख सकता है।", "તેને સંગ્રહિત કરી શકાયું નહીં, અને ડિવાઇસે તેને પાછું મૂકવાની પણ ના પાડી - આ સ્ક્રીન પર તે પછી જુઓમાં પાછું આવ્યું છે, પણ આગલી વાર ખોલતાં તે હજી સંગ્રહિત દેખાઈ શકે છે."],
+    "Could not put them back, and the device refused to undo that - they are on the shelf on this screen, but the next open may show them in Watch later.": ["उन्हें वापस नहीं लाया जा सका, और डिवाइस ने उसे पलटने से भी मना कर दिया - इस स्क्रीन पर वे शेल्फ़ पर हैं, पर अगली बार खोलने पर वे बाद में देखें में दिख सकते हैं।", "તેમને પાછા લાવી શકાયા નહીં, અને ડિવાઇસે તેને ઉલટાવવાની પણ ના પાડી - આ સ્ક્રીન પર તેઓ શેલ્ફ પર છે, પણ આગલી વાર ખોલતાં તેઓ પછી જુઓમાં દેખાઈ શકે છે."],
     "Could not archive them - the browser is blocking this device's storage. They are still in Watch later.": ["\u0909\u0928\u094d\u0939\u0947\u0902 \u0938\u0902\u0917\u094d\u0930\u0939 \u092e\u0947\u0902 \u0928\u0939\u0940\u0902 \u0930\u0916\u093e \u091c\u093e \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u0915\u0940 \u0938\u094d\u091f\u094b\u0930\u0947\u091c \u0915\u094b \u092c\u0902\u0926 \u0915\u0930 \u0930\u0939\u093e \u0939\u0948. \u0935\u0947 \u0905\u092c \u092d\u0940 \u092c\u093e\u0926 \u092e\u0947\u0902 \u0926\u0947\u0916\u0947\u0902 \u092e\u0947\u0902 \u0939\u0948\u0902.", "\u0aa4\u0ac7\u0aae\u0aa8\u0ac7 \u0a86\u0ab0\u0acd\u0a95\u0abe\u0a87\u0ab5\u0aae\u0abe\u0a82 \u0aae\u0ac2\u0a95\u0ac0 \u0a36\u0a95\u0abe\u0aaf\u0abe \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0 \u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8\u0aa8\u0ac0 \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0ac7\u0a9c \u0aac\u0acd\u0ab2\u0acb\u0a95 \u0a95\u0ab0\u0ac0 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7. \u0aa4\u0ac7 \u0ab9\u0a9c\u0ac0 \u0aaa\u0aa3 \u0aaa\u0a9b\u0ac0 \u0a9c\u0ac1\u0a93\u0aae\u0abe\u0a82 \u0a9b\u0ac7."],
     // Round 11336: a refused write of the Archived shelf during a backup import said only "Could not store the parked
     // videos - the browser refused the save." - true, and a dead end, because the rest of the backup has already been
@@ -62923,8 +62935,12 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
          arrived on the shelf: lost between the two stores. A refusal puts the row back where the store still has it. */
       if (okArch7449d === false || okLib7438_8 === false) {
         archData388 = snapArchT; lib.later = snapLat;
-        saveArch388(); saveLib(); renderLib(); renderArch388(); paintArch388();
-        window.toastFail9064(T("Could not archive it - the browser is blocking this device's storage. It is still in Watch later."));
+        /* Round RN (w3): the rollback's verdict, read. A refused rollback means the row is back on this screen and still
+           archived in the store, so the next open disagrees with what the person was just told. */
+        var backAS_RN = saveArch388(); var backLS_RN = saveLib(); renderLib(); renderArch388(); paintArch388();
+        window.toastFail9064(backAS_RN === false || backLS_RN === false
+          ? T("Could not archive it, and the device refused to put it back - it is back in Watch later on this screen, but the next open may still show it archived.")
+          : T("Could not archive it - the browser is blocking this device's storage. It is still in Watch later."));
         return;
       }
       renderLib(); renderArch388(); paintArch388();
@@ -63065,8 +63081,12 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
          shelf where the store still has them and says so. */
       if (okArch7449e === false || okLib7438_9 === false) {
         archData388 = snapA; lib.later = snapL;
-        saveArch388(); saveLib(); renderLib(); renderArch388(); paint392();
-        window.toastFail9064(T("Could not put them back - the browser is blocking this device's storage. They are still on the shelf."));
+        /* Round RN (w3): the mirror of the archive paths - a refused rollback here leaves the rows on the shelf on this
+           screen and in Watch later in the store, so the sentence says which happened rather than promising the shelf. */
+        var backAP_RN = saveArch388(); var backLP_RN = saveLib(); renderLib(); renderArch388(); paint392();
+        window.toastFail9064(backAP_RN === false || backLP_RN === false
+          ? T("Could not put them back, and the device refused to undo that - they are on the shelf on this screen, but the next open may show them in Watch later.")
+          : T("Could not put them back - the browser is blocking this device's storage. They are still on the shelf."));
         return;
       }
       renderLib(); renderArch388(); paint392();
