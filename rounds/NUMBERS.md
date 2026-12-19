@@ -1129,3 +1129,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12708 | w4 | 2026-12-19 | Round 12708: a bundle round names its bundle by glob and the stack resolves it per round |
 | 12709 | w4 | 2026-12-19 | Round 12709: an empty message file is refused before the gate and before the lock |
 | 12712 | w4 | 2026-12-19 | Round 12712: --number prints the number alone on stdout and the commentary on stderr |
+| 12713 | w4 | 2026-12-19 | Round 12713: guard 11305 writes its message files instead of passing /dev/null |

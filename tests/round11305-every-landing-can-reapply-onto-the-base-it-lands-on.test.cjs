@@ -8,12 +8,25 @@
 // the check and fails later for its own reason.
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const zeros = '0'.repeat(40);
+// Round TBD (w4): the three message files used to be /dev/null here, which was a shortcut that worked only while land.py
+// read them at commit time. Round 12709 refuses an empty message file before the gate, so the shortcut made this guard
+// fail on the message file instead of reaching the --prep check it is about. Real files, so the check under test is the
+// first thing that fires.
+const words = fs.mkdtempSync(path.join(os.tmpdir(), 'round11305-'));
+const msg = path.join(words, 'message.txt');
+const ttl = path.join(words, 'title.txt');
+const bod = path.join(words, 'body.txt');
+fs.writeFileSync(msg, 'Round 11305: every landing that commits a file says how it re-applies\n\nA probe for the --prep check.\n');
+fs.writeFileSync(ttl, 'Round 11305: every landing that commits a file says how it re-applies\n');
+fs.writeFileSync(bod, 'A probe for the --prep check.\n');
 const run = (extra) => spawnSync('python3', ['scripts/land.py', '--branch', 'probe-tracked-only', '--base', zeros,
-  '--message-file', '/dev/null', '--title-file', '/dev/null', '--body-file', '/dev/null',
+  '--message-file', msg, '--title-file', ttl, '--body-file', bod,
   '--files', 'docs/lane-notes/w4.md', '--repo-dir', root].concat(extra),
   { cwd: root, encoding: 'utf8', timeout: 30000, env: Object.assign({}, process.env, { VP_LAND_REEXEC: '1' }) });
 
