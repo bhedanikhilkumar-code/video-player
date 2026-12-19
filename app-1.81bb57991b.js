@@ -7565,6 +7565,9 @@ var repl124144 = vpAddedSincePEND(snap415);
   $("stopAfterBtn").addEventListener("click", function () {
     stopAfter = !stopAfter; renderStopAfter();
     $("queueModeMsg").textContent = stopAfter ? T("Stop after this track") + ": " + T("on") + ". " + T("It stops once, then goes back to normal.") : T("Stop after this track") + ": " + T("off") + ".";
+      /* Round 12879 (queue lane): the same refresh round 12869 gave the queue-mode switch - this switch changes what plays
+         next and moves no node in the queue list either. */
+      if (window.__vpUpNext3Refresh) window.__vpUpNext3Refresh();
   });
   (window.__relang = window.__relang || []).push(renderStopAfter);
   renderStopAfter();
@@ -50835,6 +50838,10 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     function build() {
       host.textContent = "";
       if (typeof lib !== "object" || !lib || !Array.isArray(lib.queue) || !lib.queue.length) { host.hidden = true; return; }
+      /* Round 12879 (queue lane): the strip answers "what plays after this?", and Stop after this track is the app saying
+         the answer is nothing. It read the queue and the queue modes and nothing else, so it went on naming rows that
+         will not play, next to the queue line that says it stops. */
+      if (stopAfter) { host.hidden = true; return; }
       // Round 289 fix 4: with Shuffle on, the strip showed the next three rows in LIST order,
       // but playNext draws from the shuffle bag - so "Plays after this" named videos that were
       // not coming at all. With Shuffle on and a bag already drawn, show the bag's own order
