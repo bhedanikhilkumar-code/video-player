@@ -62534,6 +62534,8 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     "Alert when downloads finish": ["\u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u092a\u0942\u0930\u093e \u0939\u094b\u0928\u0947 \u092a\u0930 \u0938\u0942\u091a\u0928\u093e", "\u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0aaa\u0ac2\u0ab0\u0ac1\u0a82 \u0aa5\u0abe\u0aaf \u0aa4\u0acd\u0aaf\u0abe\u0ab0\u0ac7 \u0ab8\u0ac2\u0a9a\u0aa8\u0abe"],
     "Alert when done: on": ["\u092a\u0942\u0930\u093e \u0939\u094b\u0928\u0947 \u092a\u0930 \u0938\u0942\u091a\u0928\u093e: \u091a\u093e\u0932\u0942", "\u0aaa\u0ac2\u0ab0\u0ac1\u0a82 \u0aa5\u0abe\u0aaf \u0aa4\u0acd\u0aaf\u0abe\u0ab0\u0ac7 \u0ab8\u0ac2\u0a9a\u0aa8\u0abe: \u0a9a\u0abe\u0ab2\u0ac1"],
     "Alert when done: off": ["\u092a\u0942\u0930\u093e \u0939\u094b\u0928\u0947 \u092a\u0930 \u0938\u0942\u091a\u0928\u093e: \u092c\u0902\u0926", "\u0aaa\u0ac2\u0ab0\u0ac1\u0a82 \u0aa5\u0abe\u0aaf \u0aa4\u0acd\u0aaf\u0abe\u0ab0\u0ac7 \u0ab8\u0ac2\u0a9a\u0aa8\u0abe: \u0aac\u0a82\u0aa7"],
+    "Alert when done: blocked": ["पूरा होने पर सूचना: अवरुद्ध", "પૂરું થાય ત્યારે સૂચના: અવરોધિત"],
+    "Alert when done: needs permission": ["पूरा होने पर सूचना: अनुमति चाहिए", "પૂરું થાય ત્યારે સૂચના: પરવાનગી જોઈએ"],
     "Downloads finished": ["\u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u092a\u0942\u0930\u0947 \u0939\u0941\u090f", "\u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0aaa\u0ac2\u0ab0\u0abe \u0aa5\u0aaf\u0abe"],
     "Download finished": ["डाउनलोड पूरा हुआ", "ડાઉનલોડ પૂરું થયું"],
     "{done} downloads finished.": ["{done} \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u092a\u0942\u0930\u0947 \u0939\u0941\u090f\u0964", "{done} \u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0aaa\u0ac2\u0ab0\u0abe \u0aa5\u0aaf\u0abe."],
@@ -62575,10 +62577,22 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     btn.type = "button"; btn.className = "chip"; btn.id = "dlQAlertBtn355";
     anchor.parentNode.insertBefore(btn, anchor.nextSibling);
     function paint() {
-      btn.textContent = "\uD83D\uDD14 " + T(prefs.dlAlert355 ? "Alert when done: on" : "Alert when done: off");
+      // Round 12885 (w2): the chip read "on" whenever the choice was on, and the alert only fires when the browser has
+      // granted notifications - so a choice restored onto a browser that never granted, or one revoked in the browser
+      // settings later, was promised an alert that could not arrive. Measured: with permission denied the chip still said
+      // "Alert when done: on" with aria-pressed true. The choice stays the person's; the label now says whether the
+      // browser will deliver it.
+      var perm355 = ("Notification" in window) ? (window.Notification.permission || "default") : "none";
+      var label355 = prefs.dlAlert355
+        ? (perm355 === "granted" ? "Alert when done: on" : perm355 === "denied" ? "Alert when done: blocked" : "Alert when done: needs permission")
+        : "Alert when done: off";
+      btn.textContent = "\uD83D\uDD14 " + T(label355);
       btn.setAttribute("aria-pressed", String(!!prefs.dlAlert355));
-      btn.setAttribute("aria-label", T("Alert when downloads finish"));
+      btn.setAttribute("aria-label", T(label355));
     }
+    // A permission can change in the browser's own settings while the page sits in the background, so the label is
+    // repainted when the person comes back rather than staying stale until a reload.
+    document.addEventListener("visibilitychange", paint);
     btn.addEventListener("click", function () {
       if (prefs.dlAlert355) { prefs.dlAlert355 = false; savePrefs(); paint(); toast(T("Download alerts off.")); return; }
       if (!("Notification" in window)) { window.toastFail9064(T("This browser cannot send notifications.")); return; }
