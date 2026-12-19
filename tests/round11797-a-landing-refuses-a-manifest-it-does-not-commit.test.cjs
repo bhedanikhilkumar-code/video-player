@@ -27,7 +27,18 @@ const message = path.join(scratch, 'message.txt');
 fs.writeFileSync(title, 'Round NUMBER (w4): a landing refuses a manifest it does not commit\n');
 fs.writeFileSync(body, 'A probe round, never landed.\n');
 fs.writeFileSync(message, 'Round NUMBER (w4): a landing refuses a manifest it does not commit\n\nA probe round, never landed.\n');
-const base = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+// Round 12750 (w16): the base this probe declares has to be the tip land.py itself compares against, and the tree it
+// runs on has to be at that tip - the entry refuses a tree that is behind its own base before it ever looks at the
+// manifest, so on a lagging tree this probe measured the wrong refusal every time main moved. It reads origin/main
+// after a fetch and skips, saying why, when the tree it stands in is behind it: a guard does not move a lane's tree.
+execFileSync('git', ['fetch', '-q', 'origin', 'main'], { cwd: root, encoding: 'utf8' });
+const base = execFileSync('git', ['rev-parse', 'origin/main'], { cwd: root, encoding: 'utf8' }).trim();
+const here = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+if (here !== base) {
+  console.log('SKIP this tree is at ' + here.slice(0, 8) + ' and origin/main is at ' + base.slice(0, 8) +
+    ' - the probe needs the tree at the tip it declares');
+  process.exit(0);
+}
 try {
   fs.appendFileSync(manifest, 'app-9.deadbeef00.js deadbeef00\n');
   const r = spawnSync('python3', [land, '--branch', 'w4/probe-manifest-refusal', '--lane', 'w4', '--base', base,
