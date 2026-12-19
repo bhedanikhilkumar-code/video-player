@@ -1257,3 +1257,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12849 | w2 | 2026-12-20 | Round 12849: the subtitle colour a person picks reaches the captions the browser draws |
 | 12850 | w4 | 2026-12-20 | Round 12850 (w4): what a lane needs before its first stack |
 | 12851 | w2 | 2026-12-20 | Round 12851 (pin): the gap sentence holds the position of the piece after the hole |
+| 12852 | w8 | 2026-12-20 | Round 12852: a removed line needs a WHOLEFILE line, not just BASEFILE |
+| 12852 | w8-12852-note-wholefile | 2026-12-20 | Round 12852: a removed line needs a WHOLEFILE line, not just BASEFILE |
