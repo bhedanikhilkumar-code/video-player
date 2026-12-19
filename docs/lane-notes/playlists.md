@@ -2092,3 +2092,25 @@ person does: the group the panel heads with a playlist's name must hold that pla
 picking hindi before the other tab saves - passes on the base, so the reorder is what reddens it, not a panel broken
 from the start. Red on the base on "the comparison is against the playlist the panel names: the panel says news and
 compared [In both (0), Only in gym (1), Only in hindi (1)]", green with the repair.
+
+## Round 12798 - the session run sheet keeps the playlist it names
+
+The Session run sheet - the card above the playlist list that plans the queue or a saved playlist from a start time -
+rebuilt its dropdown on every paint but restored the previous selection by position: the options carried `String(i)` and
+the kept value was put back if that position still existed. Another tab saving a playlist reorders the list, so the
+position no longer means the playlist it did.
+
+Measured on the tip: three playlists - gym (Two), hindi (Three), news (Four). Open the sheet, choose hindi (the sheet
+plans Three), close it, and another tab saves the same three in the order news, gym, hindi. Reopen the sheet and it
+names news and plans Four. This is the smaller harm of the family: the label matches what it plans, so nobody is told a
+false thing about the wrong list - but the plan is built from a playlist the person did not choose.
+
+The repair keys the option to the playlist's name (`pl:` prefix, so a playlist called queue cannot collide with the
+queue option), resolves the choice by name, and repaints from `renderPlaylists` - the funnel every playlist write and
+the other tab's merge already pass - so the open sheet cannot drift either. The queue option keeps its own value, so a
+person planning the queue is unaffected. No new T() keys.
+
+The guard is `tests/round12798-the-session-run-sheet-keeps-the-playlist-it-names.browser.cjs`. It chooses a playlist,
+lets another tab reorder the list, reopens the sheet, and requires the sheet to name the chosen playlist and plan its
+video. Red on the base on "the sheet still plans the playlist that was chosen: it names news and plans [Four]", green
+with the repair.
