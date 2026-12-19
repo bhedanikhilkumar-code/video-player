@@ -7741,7 +7741,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     try { data = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch (err) { return; }
     if (!data || typeof data !== "object") return;
     if (data.event === "onReady") {
-      ready = true; playBtn.disabled = false;
+      ready = true; playBtn.disabled = false; npPillPaint();
       if (playbackCovered345()) send("pauseVideo");
       skelShow(false);
       clearTimeout(loadWatchdog); showPlayerRetry(false); showPlayerYt(false); playerError.hidden = true;
@@ -8676,7 +8676,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     addHistory(id);
     showInfo(id);
     document.dispatchEvent(new Event("vp-video-loaded"));
-    ready = false; playing = false; playedOnce = false; document.documentElement.classList.remove("vp-playing"); duration = 0; playBtn.disabled = true; playBtn.textContent = T("▶ Play");
+    ready = false; playing = false; playedOnce = false; document.documentElement.classList.remove("vp-playing"); duration = 0; playBtn.disabled = true; playBtn.textContent = T("▶ Play"); npPillPaint();
     if (typeof sleepFadeRestore === "function") sleepFadeRestore();
     timeLabel.textContent = "0:00 / 0:00"; seek.value = 0; seek.max = 1; seekBuffered = 0; if (typeof paintSeekFill === "function") paintSeekFill();
     if (typeof paintEndsAt === "function") paintEndsAt(0);
@@ -22272,6 +22272,15 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // Now playing play-count (round 89): a small line under the video info says how many times
   // this device has played the loaded video ("First time playing" on the first), from the
   // on-device stats. It refreshes with the stats, on every video load and on language change.
+  // Round 12776 (lane 13): the now-playing card is on screen from the moment a link is loaded - its queue and copy actions
+  // work before the video does - so its header used to say "Now playing" over a video that had not arrived, beside a
+  // button that said "Play". The header now names the state the player is actually in: the player's own ready flag,
+  // false from a load until onReady, and back to "Now playing" the moment it is true.
+  function npPillPaint() {
+    var el = $("npPillT"); if (!el) return;
+    el.textContent = T(ready ? "Now playing" : "Not playing yet");
+  }
+  (window.__relang = window.__relang || []).push(npPillPaint);
   function updateNpWatched() {
     var n = $("npWatched"); if (!n) return;
     if (typeof stats === "undefined" || !stats || !stats.videos) { n.hidden = true; n.textContent = ""; return; }
@@ -23391,6 +23400,13 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "locked": ["बंद है", "બંધ છે"],
     "Badge unlocked": ["बैज खुला", "બૅજ ખુલ્યો"],
     "Badges unlocked": ["बैज खुले", "બૅજ ખુલ્યા"]
+  });
+  // Round 12776 (lane 13): the header is one of two states rather than one fixed label, and the selector row that used to
+  // carry "Now playing" is gone - a selector row repaints on every language switch and would put "Now playing" back over
+  // a loading video. Only the new state needs a row: "Now playing" already has one, and a second with different words is
+  // what the static check refuses.
+  Object.assign(TR_MSG, {
+    "Not playing yet": ["अभी नहीं चल रहा", "હજી ચાલી રહ્યું નથી"]
   });
   var BADGES = [
     { id: "first", icon: "\uD83C\uDFAC", label: "First watch", rule: "Earned at your first play", test: function () { return stats.plays >= 1; } },
@@ -25407,7 +25423,6 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#ambGlowBtn", "✨ Ambient light", "✨ एम्बिएंट लाइट"],
     ["#lockBtn", "🔒 Lock touch", "🔒 टच लॉक"],
     ["#fsRotBtn", "🔄 Auto-rotate", "🔄 ऑटो-रोटेट"],
-    ["#npPillT", "Now playing", "अब चल रहा है"],
     ["#qrBtn", "QR code", "QR कोड"],
     ["#nextBtn", "Next ⏭", "अगला ⏭"],
     ["#clearQueueBtn", "Clear", "साफ़ करें"],
@@ -26001,7 +26016,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
  "#plBtn": "પ્લેલિસ્ટ કતારમાં ઉમેરો",
  "#fsBtn": "⛶ ફુલ સ્ક્રીન",
  "#shareBtn": "🔗 આ સમયથી શેર કરો", "#waBtn": "📲 વોટ્સએપ",
- "#cinemaBtn": "🎬 સિનેમા", "#ambGlowBtn": "✨ એમ્બિયન્ટ લાઇટ", "#lockBtn": "🔒 ટચ લૉક", "#fsRotBtn": "🔄 ઓટો-રોટેટ", "#npPillT": "હવે ચાલે છે",
+ "#cinemaBtn": "🎬 સિનેમા", "#ambGlowBtn": "✨ એમ્બિયન્ટ લાઇટ", "#lockBtn": "🔒 ટચ લૉક", "#fsRotBtn": "🔄 ઓટો-રોટેટ", 
  "#qrBtn": "QR કોડ",
  "#nextBtn": "આગળનો ⏭",
  "#clearQueueBtn": "સાફ કરો",
