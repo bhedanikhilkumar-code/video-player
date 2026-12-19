@@ -57468,6 +57468,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     "\ud83d\udcbe Save chapters as moments": ["\ud83d\udcbe अध्यायों को पलों में सेव करें", "\ud83d\udcbe પ્રકરણોને ક્ષણોમાં સાચવો"],
     "No chapters to save - this video has no community chapters.": ["सेव करने को कोई अध्याय नहीं - इस वीडियो के कोई कम्युनिटी अध्याय नहीं हैं.", "સાચવવા માટે કોઈ પ્રકરણ નથી - આ વીડિયોના કોઈ કમ્યુનિટી પ્રકરણો નથી."],
     " chapters saved as moments.": [" अध्याय पलों में सेव हुए.", " પ્રકરણો ક્ષણોમાં સાચવાયા."],
+    "The moments list is full at 30 - delete one first.": ["\u092a\u0932\u094b\u0902 \u0915\u0940 \u0938\u0942\u091a\u0940 30 \u092a\u0930 \u092d\u0930 \u0917\u0908 \u0939\u0948 - \u092a\u0939\u0932\u0947 \u090f\u0915 \u0939\u091f\u093e\u090f\u0902.", "\u0a95\u0acd\u0ab7\u0aa3\u0acb\u0aa8\u0ac0 \u0aaf\u0abe\u0aa6\u0ac0 30 \u0aaa\u0ab0 \u0aad\u0ab0\u0abe\u0a88 \u0a9b\u0ac7 - \u0aaa\u0ab9\u0ac7\u0ab2\u0abe \u0a8f\u0a95 \u0a95\u0abe\u0aa2\u0acb."],
     "All chapters are already saved as moments.": ["सभी अध्याय पहले से पलों में सेव हैं.", "બધા પ્રકરણો પહેલેથી ક્ષણોમાં સાચવેલા છે."],
     "Now playing: ": ["\u0905\u092d\u0940 \u091a\u0932 \u0930\u0939\u093e \u0939\u0948: ", "\u0ab9\u0ab5\u0ac7 \u0a9a\u0abe\u0ab2\u0ac0 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7: "],
     // Round 313 fix 1: the community-chapter buttons (rounds 306-307) translated their on-screen
@@ -57513,15 +57514,20 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     momBtn307.addEventListener("click", function () {
       if (!curId || state !== "ok" || !rows.length) { window.toastFail9064(T("No chapters to save - this video has no community chapters.")); return; }
       var arr = marks[curId] = marks[curId] || [];
-      var added = 0;
+      var added = 0, fullM = 0;
       rows.forEach(function (r) {
         var t = Math.max(0, Math.floor(r.a));
-        if (arr.length >= 30) return;
+        if (arr.length >= 30) { fullM++; return; }
         if (arr.some(function (x) { return Math.abs(x.t - t) < 2; })) return;
         arr.push({ t: t, name: (r.name || "").slice(0, 40) }); added++;
       });
       if (!arr.length) delete marks[curId];
-      if (added) { var chapOk7429 = marksSave(); renderMarks(); if (chapOk7429 !== false) toast(added + T(" chapters saved as moments.")); }
+      // Round 12813 (w11): a moments list already at its 30 skipped every chapter and then said "All chapters are already
+      // saved as moments." - they were not saved, there was no room. The full list is named now, and the line that
+      // reports what did land says what could not.
+      var fullSayM = fullM ? " " + T("The moments list is full at 30 - delete one first.") : "";
+      if (added) { var chapOk7429 = marksSave(); renderMarks(); if (chapOk7429 !== false) toast(added + T(" chapters saved as moments.") + fullSayM); }
+      else if (fullM) toast(T("The moments list is full at 30 - delete one first."));
       else toast(T("All chapters are already saved as moments."));
     });
     (window.__relang = window.__relang || []).push(paintMom307); paintMom307();
