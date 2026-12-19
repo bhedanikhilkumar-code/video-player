@@ -99,7 +99,10 @@ try {
   git(['commit', '-qm', 'base']);
   const base = git(['rev-parse', 'HEAD']);
   git(['update-ref', 'refs/remotes/origin/main', base]);
-  for (const [name, text] of [['m', 'a probe round'], ['t', 'probe'], ['b', 'probe']]) {
+  // Round 12802 (w16): land.py refuses a title and a message that do not open with a round number now, so a fixture whose
+  // title is the word "probe" is turned away before the suffix check this guard exists for. The fixture names a number
+  // that is not a round of its own; the suffix warning is still the thing asserted.
+  for (const [name, text] of [['m', 'Round 9999 (w4): a probe round'], ['t', 'Round 9999 (w4): a probe round'], ['b', 'Round 9999 (w4): a probe round']]) {
     fs.writeFileSync(path.join(tmpRepo, name + '.txt'), text + '\n');
   }
   fs.writeFileSync(path.join(tmpRepo, suffixed), '// probe\n');

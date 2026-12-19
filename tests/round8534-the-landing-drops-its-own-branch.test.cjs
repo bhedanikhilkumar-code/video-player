@@ -36,7 +36,10 @@ assert.ok(landedSites >= 3, 'the helper and both call sites exist: ' + landedSit
 for (const proof of ["print('  proof: on GitHub, and a parent of the merge", "print('  PR #%s %s'"]) {
   const at = src.indexOf(proof);
   assert.ok(at > 0, 'the proof line is there: ' + proof);
-  const after = src.slice(at, at + 400);
+  // Round 12802 (w16): the delete follows the proof, and the room between them is 486 characters now - the window was 400
+  // and read red without the order having changed at all. The window is a proxy for "after", so it is widened to what the
+  // code actually takes rather than the order being asserted some other way.
+  const after = src.slice(at, at + 800);
   assert.match(after, /drop_branch\(tok,/, 'and drop_branch follows it: ' + proof);
 }
 
