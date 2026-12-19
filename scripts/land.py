@@ -4018,6 +4018,26 @@ def main():
                   'command line' % ', '.join('--' + k for k in took))
             print('land:   files: %s' % ', '.join(args.files))
 
+    # Round N (worker 4), from main and w12's attempt: the message, title and body files are read at COMMIT time, so a round
+    # whose message file was never written passed the gate, ran its own test, took the lock and then died at the commit - all
+    # the work done, nothing landed, and the failure arrived at the last moment it could. They are checked here instead, before
+    # the gate, named by path: a file that does not exist or is empty is a round that could not have committed, and saying so
+    # first turns a failure after everything into a failure before anything.
+    for _label, _path in (('--message-file', args.message_file), ('--title-file', args.title_file),
+                          ('--body-file', args.body_file)):
+        if not _path:
+            continue
+        try:
+            _text = open(_path, encoding='utf-8').read()
+        except OSError as _e:
+            stop(2, 'the %s %r could not be read (%s), so nothing was gated and nothing was committed. Write the file, then '
+                    'land: this is checked before the gate precisely so a missing file costs a second rather than a round.'
+                 % (_label, _path, _e))
+        if not _text.strip():
+            stop(2, 'the %s %r is empty, so this round has nothing to commit under: the message file\'s first line is the '
+                    'subject the round number is read from and the merge carries. Nothing was gated and nothing was '
+                    'committed.' % (_label, _path))
+
     # 0. A bundle round says how it re-applies itself. This is the one rule that has to be checked rather than
     # remembered: three rounds in one evening died to the relink race while every lane knew about it.
     bundle = needs_prep(args.files, args.delete)
