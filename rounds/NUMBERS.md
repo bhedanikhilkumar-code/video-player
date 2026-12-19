@@ -1261,3 +1261,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12852 | w8-12852-note-wholefile | 2026-12-20 | Round 12852: a removed line needs a WHOLEFILE line, not just BASEFILE |
 | 12853 | w8 | 2026-12-20 | Round 12853: a day-boundary count, and two flags a landing will not read for you |
 | 12853 | w8-12853-count-lessons | 2026-12-20 | Round 12853: a day-boundary count, and two flags a landing will not read for you |
+| 12854 | w3-storage | 2026-12-20 | Round 12854 (w3-storage): the shelf writes back the rows it could not read |
