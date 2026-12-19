@@ -1123,3 +1123,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12674 | w2 | 2026-12-19 | The ledger did not record round 12666, and this repairs it |
 | 12701 | moments-notes-lyrics | 2026-12-19 | Round 12701: the seam's measured record, written down |
 | 12702 | w16 | 2026-12-19 | Round 12702 (w16): the seek slider stops narrating playback to whoever is sitting on it |
+| 12671 | playlists | 2026-12-19 | Round 12671 (playlists lane): a refused split leaves one playlist |

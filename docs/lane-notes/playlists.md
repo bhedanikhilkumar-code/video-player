@@ -1911,6 +1911,27 @@ reads both names; the same assertion red again with the old predicate put back.
 
 Test: `tests/round12614-a-playlist-search-finds-the-name-the-row-shows.browser.cjs`.
 
+## Round 12671 - a refused split leaves one playlist
+
+**What was false.** Split writes two playlists and reads the write, and the Undo beside it was given the rule in round
+10151 that a refusal puts the card back. The press itself only returned. So with a device that refuses the playlist
+write, the card listed `Mix part 2` - a playlist the device never took - and the source list looked trimmed to the two
+videos the split kept, until the next open put both back. A person could rename or fill a playlist that did not exist.
+
+**What is true now.** A refused split takes the second playlist back out, puts the source rows back, repaints, and
+leaves the store's own sentence on the card (`Could not save: browser storage is full or blocked. Your latest changes
+may be lost - export a backup.`), which names what a person can do about it. This is the rule round 10002 gave the
+Videos box and round 10151 gave this chip's Undo, on the press itself.
+
+**Measured.** With the playlist store refusing every write: the card lists exactly the playlists the store holds
+(`Mix`, `Other`), the source playlist still shows its three videos, and the card says the save was refused. With the
+store working the same press really splits: `Mix`, `Mix part 2`, `Other`, the first part holding the two videos it was
+asked to keep.
+
+**Shown able to fail.** Red on the base with the card listing `["Mix","Mix part 2","Other"]` against a store holding
+`["Mix","Other"]`; green after the restore; the same assertion red again with the restore taken out.
+
+Test: `tests/round12671-a-refused-split-leaves-one-playlist.browser.cjs`.
 ## Round numbers: renumber before the landing, not after
 
 Round 10006 (merge 24737d38, commit bebeaa8f, the backup pair) turned out to be a number w5 was already building a
@@ -2000,3 +2021,6 @@ then renumbered has left a second, wrong number in every commit message that men
   prep re-verifies and reuses at the slot is the rule working; a number picked at the start of a long wait and
   held through a gate, a wait and a land is the failure the rule exists to stop. The prep reads the claim with
   git ls-remote and instantiates every file of the round from its template at that moment.
+- A refused write leaves every list as the store holds it, and that rule is per press as well as per Undo: rounds
+  10002, 10148, 10151 and 12671 each closed one path that showed a change the device did not take. When a chip writes
+  a playlist, the snapshot, the restore and the repaint belong on the press itself, not only in its Undo.
