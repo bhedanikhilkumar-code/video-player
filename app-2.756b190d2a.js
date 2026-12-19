@@ -369,8 +369,10 @@ function subMerge11952(url) {
         return fetch(segUrl12651(seg)).then(function (sr) { return sr.ok ? sr.text() : ""; }).then(function (body) {
           // A segment the server will not give up is a hole in the file, not a piece to drop quietly: measured,
           // one 404 in three left a thirty-second gap and nothing was said about it.
-          if (!body) gap.miss++;
-          if (body) parts.push(subShift11952(body, off));
+          // A piece that answers 200 with a web page is not a piece: measured, an HTML challenge page was pasted into the
+          // file as a cue line. Anything that is not a WebVTT document counts as a miss, the same way a refusal does.
+          if (!body || !/^\uFEFF?\s*WEBVTT/.test(body)) { gap.miss++; off += d; return; }
+          parts.push(subShift11952(body, off));
           off += d;
         });
       });
