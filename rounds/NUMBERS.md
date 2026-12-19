@@ -1187,3 +1187,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12784 | playlists | 2026-12-19 | Round 12784 (playlists): the Compare panel keeps the playlist it names |
 | 12786 | w2 | 2026-12-19 | Round 12786 (w2): the download result sentences agree with their count |
 | 12787 | w14 | 2026-12-19 | Round 12787: the note comes back when the person returns to the tab |
+| 12788 | w11 | 2026-12-19 | The chapter loop stops at the end of the file |
