@@ -1175,3 +1175,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12772 | w19 | 2026-12-19 | Round 12772 (w19): a refusal that says what happened, and how to read a surface without guessing |
 | 10759 | w12 | 2026-12-19 | Round 10759 (w12): the eye rest keeps its watching across a reload |
 | 12773 | queue | 2026-12-19 | Round 12773 (queue): the up-next strip wraps when Repeat queue is on |
+| 12765 | w3-storage | 2026-12-19 | Round 12765 (w3-storage): two guards that counted a shape and missed a helper now ask the property |

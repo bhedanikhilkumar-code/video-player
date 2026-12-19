@@ -66,6 +66,16 @@ const ctx = vm.createContext({
 });
 vm.runInContext(mergeSrc, ctx);
 assert.equal(typeof ctx.vpMergeSave467, 'function', 'the real merge helper is in the context');
+// Round 12765 (w3-storage): round 11005 moved the kept-row check into a helper that lives outside the slice this test
+// evals, so the slice threw ReferenceError before it asserted anything - the guard had been dead since then, which
+// reads exactly like a red and is worse. The real helper is loaded into the context, brace matched, the same way the
+// merge helper above is: a stub would pass whatever the app did.
+const ks = html.indexOf('function chKept11005(');
+assert.ok(ks > 0, 'the kept-row guard helper is where this test expects it');
+let kd = 0, k = html.indexOf('{', ks);
+for (; k < html.length; k++) { if (html[k] === '{') kd++; else if (html[k] === '}') { kd--; if (!kd) break; } }
+vm.runInContext(html.slice(ks, k + 1), ctx);
+assert.equal(typeof ctx.chKept11005, 'function', 'the real kept-row helper is in the context');
 vm.runInContext(html.slice(a, b + end.length), ctx);
 assert.ok(listeners.click && listeners.click.length, 'the captions chip registered its click handler');
 
