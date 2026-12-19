@@ -1270,3 +1270,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12860 | w19 | 2026-12-20 | Round 12860 (w19, pin): 10903 reads the bin rows it claims to check, against the number the button says |
 | 12844 | w19 | 2026-12-20 | Round 12844 (w19, pin): 12414 pairs each capture with the undo that follows it |
 | 12861 | w4 | 2026-12-20 | Round 12861 (w4): the stack clean-check guard finds its own block, and the stack path declares the ledger |
+| 12862 | w4 | 2026-12-20 | Round 12862 (w4): the two command lines a lane copies, and why setsid is not the same as & |
