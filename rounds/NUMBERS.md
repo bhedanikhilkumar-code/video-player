@@ -1232,3 +1232,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12825 | w16 | 2026-12-19 | Round 12825 (w16): a guard that drives land.py gets a fixture and a stub in one line |
 | 12826 | w4 | 2026-12-19 | Round 12826 (w4): a row can be corrected, not only removed |
 | 12827 | w4 | 2026-12-19 | Round 12827 (w4): 12774s row says what that landing carried |
+| 12828 | w11 | 2026-12-19 | The next chapter chip does not end the video on a chapter past the end |

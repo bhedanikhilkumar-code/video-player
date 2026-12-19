@@ -4447,8 +4447,12 @@
     });
     next.addEventListener("click", function () {
       var l = chCur(); if (!l || !l.length) { setFailMsg5553("No chapters yet - add one first."); return; }
-      var cur = vid.currentTime, target = -1;
-      l.forEach(function (ch) { if (ch.t > cur + 0.5 && (target < 0 || ch.t < target)) target = ch.t; });
+      var cur = vid.currentTime, target = -1, len12828 = chLen8858();
+      // Round 12828 (w11): a chapter list can arrive from a longer copy of the same file, and Next took that chapter's
+      // time all the same - the player clamped the seek to the end, so "Next chapter" ended the video and the line that
+      // named where it went ("Next chapter 10:00") was overwritten a moment later by "Finished". A chapter that starts
+      // past the end of this file is not a stop inside it. The row's own jump still goes to the end and names why (8154).
+      l.forEach(function (ch) { if (ch.t > cur + 0.5 && (!len12828 || ch.t < len12828) && (target < 0 || ch.t < target)) target = ch.t; });
       if (target < 0) { setFailMsg5553("This is the last chapter."); return; }
       vid.currentTime = target; localPlay();
       setStickyMsg5570(function () { return T("Next chapter") + " " + chFmt(target); });
