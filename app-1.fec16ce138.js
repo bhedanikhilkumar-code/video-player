@@ -27890,7 +27890,12 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       });
       if (!arr.length) delete marks[curId];
       if (added) { marksSave(); renderMarks(); ta.value = ""; }
-      msg.textContent = added ? (T("Added ") + added + (added === 1 ? T(" moment.") : T(" moments."))) : T("No new times found - write lines like 1:23 Chorus.");
+      // Round 12831 (w11): a moments list whose times all sit past the end of the video said "No new times found - write
+      // lines like 1:23 Chorus." right beside "2 skipped: past the end of the video." - the times were found and read, so
+      // the hint asked for the lines the person had just written. Round 12745 fixed the same sentence in the chapter
+      // box; this is its twin. The format hint is for lines that did not parse at all.
+      var droppedM = pastEnd + full;
+      msg.textContent = added ? (T("Added ") + added + (added === 1 ? T(" moment.") : T(" moments."))) : (droppedM ? T("No new moments were added.") : T("No new times found - write lines like 1:23 Chorus."));
       if (pastEnd) msg.textContent += " " + pastEnd + " " + T("skipped: past the end of the video.");
       if (full) msg.textContent += " " + full + " " + T("skipped: a video keeps up to 30 moments.");
     });
@@ -30026,6 +30031,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   Object.assign(TR_MSG, {});
   Object.assign(TR_MSG, {"skipped: past the end of the video.": ["छोड़े गए: वीडियो के अंत के बाद का समय.", "છોડ્યા: વીડિયોના અંત પછીનો સમય."]});
   Object.assign(TR_MSG, {"skipped: a video keeps up to 30 moments.": ["छोड़े गए: एक वीडियो में 30 पल तक रहते हैं.", "છોડ્યા: એક વીડિયોમાં 30 ક્ષણો સુધી રહે છે."]});
+  Object.assign(TR_MSG, {"No new moments were added.": ["कोई नया पल नहीं जोड़ा गया.", "કોઈ નવી ક્ષણ ઉમેરાઈ નથી."]});
   Object.assign(TR_MSG, {"Copy as chapters": ["चैप्टर की तरह कॉपी करें", "ચેપ્ટર તરીકે કૉપી કરો"]});
   Object.assign(TR_MSG, {"Intro": ["शुरुआत", "શરૂઆત"]});
   Object.assign(TR_MSG, {});
