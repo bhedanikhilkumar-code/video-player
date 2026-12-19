@@ -1295,3 +1295,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10768 | w12 | 2026-12-20 | Round 10768 (w12): the answer to the tap takes the line |
 | 12882 | w3-storage | 2026-12-20 | Round 12882 (w3-storage): the shelf writes back the positions it could not read |
 | 12883 | w11 | 2026-12-20 | A place in a device file is kept only inside the usable window (pin) |
+| 12884 | w4 | 2026-12-20 | Round 12884 (w4): a resume releases every claim the landing took, and leaves another lanes claim alone |
