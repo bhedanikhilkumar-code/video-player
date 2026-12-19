@@ -166,3 +166,42 @@ load and Skip watched then plays the row it should skip, while the full shape ma
 The guard is `tests/round12773-the-strip-wraps-when-repeat-queue-is-on.browser.cjs`. Red on the base on "so the strip is
 not empty: the strip names nothing while the bar says 'Next in 4s: Video A'", green with the repair, and its last two
 cases hold the two states the repair must not change. Mutation: dropping the wrap branch reddens the first case.
+
+## Round 12834 - the queue row does not announce a move the store refused
+
+The queue row has three write paths and only one of them read the answer. Remove checks it - `if (okLib7435_1 !== false)
+toastUndo(...)` - which is round 12803's shape and is the reference the other two should have had. The Move up/down chips
+(`moveQueued`) and the drag reorder (`onUp`) called `saveLib()` and went on to announce the move: "Moved down: <name> -
+Video n of t" on the queue's status line, and "Queue order updated." from the drag.
+
+That line is not a toast. A toast goes away; a status line stays, describing a queue the app is not in, next to a list
+that visibly contradicts it. And `saveLib` already answers a refusal - since round 9445 it restores every list from what
+the store holds and says the one refusal sentence - so the success sentence was a second, false answer on top of the true
+one.
+
+Measured with the store simulated as refusing: the store still held ["One","Two","Three"] while the chips' line read
+"Moved down: One - Video 2 of 3" and the drag's line read "Queue order updated.". Both paths were announced-write bugs,
+not repaint bugs: nothing moved in the store and both said it did.
+
+The instrument is a stub, and the guard's header says so: `Storage.prototype.setItem` throws for the library key, which is
+how a blocked, private-mode or revoked store behaves. A store filled to the byte is not a refusal for these writes - a
+same-size replacement frees its own space, and the row's Remove still succeeded on a full store - so filling it measured
+nothing and is not what this round rests on.
+
+The repair is to read the answer in both paths and return before writing the success sentence; the refusal is already
+said, once, by `saveLib`. No new T() keys and no second phrasing for the same failure.
+
+The drag IS measured. The grip's pointer listeners are on the grip itself (with `setPointerCapture`), not on the document,
+so the guard dispatches `pointerdown`, `pointermove` and `pointerup` on the grip. It runs that drag first with a healthy
+store as a control and asserts the row actually moved (["One","Two","Three"] -> ["Two","One","Three"]), so a grip that
+cannot move anything cannot pass by saying nothing; then it stubs the store and drags again. That control is the answer to
+the lane's known trap, and it is why the drag is covered here rather than left as an argued repair.
+
+Guard: `tests/round12834-the-queue-row-does-not-announce-a-refused-move.browser.cjs`. Red on the base (rc=1, "a refused move
+does not say the row moved: the line reads "Moved down: One - Video 2 of 3""), green with the repair.
+
+A note for the next lane, from a claim this one took by accident: scripts/land.py --number --lane <lane> claims what it
+prints, so using it to look a number up takes that number and holds it until the landing or a break. The allocator is
+right to do it - a number picked and not claimed is how two lanes collide - but the read is a write, and the number is
+spent on whatever else the lane was doing. If a number is taken that way, fetch its claim ref, confirm the lane, and
+release it with --break-claim N --lane <lane> --why, rather than leaving a gap nobody can use.

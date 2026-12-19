@@ -14921,7 +14921,11 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (qAfter === from) qAfter = to;
     else if (from < qAfter && to >= qAfter) qAfter--;
     else if (from > qAfter && to <= qAfter) qAfter++;
-    saveLib(); renderLib();
+    /* Round 12834 (playlists lane): saveLib() already restores every list and says the one refusal sentence when the store
+       refuses a write (round 9445). This path ignored that answer and wrote "Moved up/down: ..." over it, so the queue's
+       status line claimed a move the list underneath had already been put back from. */
+    if (saveLib() === false) { renderLib(); return; }
+    renderLib();
     // Round 11106 (w16): a person moving a row with the chips heard nothing about the move - the chip's own name does
     // not change, the row's name does not change, and the drag path's "Queue order updated." is not written here at
     // all. The queue's own status line now says which row moved and where it landed, in the app's existing position
@@ -14978,7 +14982,10 @@ var repl124144 = vpAddedSincePEND(snap415);
           var oldQ = qPos;
           lib.queue = order.map(function (oi) { return lib.queue[oi]; });
           qPos = oldQ < 0 ? -1 : order.indexOf(oldQ);
-          saveLib(); renderLib();
+          /* Round 12834 (playlists lane): same as the chips above - a refused write has already been answered by saveLib(),
+             and "Queue order updated." over it describes a queue the store never took. */
+          if (saveLib() === false) { renderLib(); return; }
+          renderLib();
           var mm = $("queueModeMsg"); if (mm) mm.textContent = T("Queue order updated.");
         }
         grip.addEventListener("pointermove", onMove);
