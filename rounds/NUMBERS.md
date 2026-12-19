@@ -1149,3 +1149,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12728 | library | 2026-12-19 | Round 12728 (library lane): the automatic backup waits for the videos its line names |
 | 12744 | queue | 2026-12-19 | Round 12744 (queue lane): Play next works on a freshly loaded page |
 | 12744 | queue | 2026-12-19 | Round 12744 (queue): Play next works on a freshly loaded page |
+| 12745 | w11 | 2026-12-19 | The typed chapter list stops asking for lines it just read |

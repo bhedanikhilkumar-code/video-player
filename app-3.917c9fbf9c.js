@@ -4459,6 +4459,7 @@
     var hint = document.createElement("p"); hint.className = "hint"; hint.id = "lpChPasteHint"; box.appendChild(hint);
     var msg = document.createElement("span"); msg.className = "hint"; msg.id = "lpChPasteMsg"; msg.setAttribute("role", "status"); box.appendChild(msg);
     if (window.vpTrAdd) window.vpTrAdd({
+      "No new chapters were added.": ["\u0915\u094b\u0908 \u0928\u092f\u093e \u0905\u0927\u094d\u092f\u093e\u092f \u0928\u0939\u0940\u0902 \u091c\u0941\u0921\u093c\u093e.", "\u0a95\u0acb\u0a88 \u0aa8\u0ab5\u0ac1\u0a82 \u0a9a\u0ac7\u0aaa\u0acd\u0a9f\u0ab0 \u0a89\u0aae\u0ac7\u0ab0\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82."],
       "skipped: too close to a chapter you already have.": ["\u091b\u094b\u0921\u093c\u093e: \u092a\u0939\u0932\u0947 \u0938\u0947 \u092e\u094c\u091c\u0942\u0926 \u0905\u0927\u094d\u092f\u093e\u092f \u0915\u0947 \u092c\u0939\u0941\u0924 \u092a\u093e\u0938 \u0939\u0948.", "\u0a9b\u0acb\u0aa1\u0acd\u0aaf\u0ac1\u0a82: \u0aaa\u0ab9\u0ac7\u0ab2\u0ac7\u0aa5\u0ac0 \u0ab9\u0abe\u0a9c\u0ab0 \u0a9a\u0ac7\u0aaa\u0acd\u0a9f\u0ab0\u0aa8\u0ac0 \u0aac\u0ab9\u0ac1 \u0aa8\u0a9c\u0ac0\u0a95 \u0a9b\u0ac7."]
     });
     ul.parentNode.insertBefore(box, ul);
@@ -4491,7 +4492,13 @@
         list.push({ t: sec, n: name }); added++;
       });
       if (added) { chSave(); chRender(); ta.value = ""; }
-      msg.textContent = added ? (T("Added ") + added + (added === 1 ? T(" chapter.") : T(" chapters."))) : T("No new times found - write lines like 1:23 Chorus.");
+      // Round 12745 (w11): a well-formed list whose times all sit past the end of the file said "No new times found - write
+      // lines like 1:23 Chorus." right beside "2 skipped: past the end of the video." - the times were found and read, so
+      // the first sentence told the person to write the lines they had just written. The format hint is for lines that
+      // did not parse at all; when lines were read and dropped for a named reason, the message says only that nothing was
+      // added and the skip clauses carry the reason.
+      var chDropped12745 = pastEnd + full + near;
+      msg.textContent = added ? (T("Added ") + added + (added === 1 ? T(" chapter.") : T(" chapters."))) : (chDropped12745 ? T("No new chapters were added.") : T("No new times found - write lines like 1:23 Chorus."));
       if (pastEnd) msg.textContent += " " + pastEnd + " " + T("skipped: past the end of the video.");
       if (full) msg.textContent += " " + full + " " + T("skipped: a file keeps up to 20 chapters.");
       if (near) msg.textContent += " " + near + " " + T("skipped: too close to a chapter you already have.");
