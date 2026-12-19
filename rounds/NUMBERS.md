@@ -1272,3 +1272,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12861 | w4 | 2026-12-20 | Round 12861 (w4): the stack clean-check guard finds its own block, and the stack path declares the ledger |
 | 12862 | w4 | 2026-12-20 | Round 12862 (w4): the two command lines a lane copies, and why setsid is not the same as & |
 | 12863 | w13 | 2026-12-20 | Round 12863: the check card names the button it shows |
+| 12864 | w16 | 2026-12-20 | Round 12864 (guard): a landing with no base stops at argument parsing, and a test says so |
