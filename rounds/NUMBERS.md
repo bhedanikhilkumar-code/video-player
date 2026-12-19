@@ -1292,3 +1292,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12879 | queue | 2026-12-20 | Round 12879 (queue): the up-next strip hides when the app will stop after this track |
 | 12880 | w16 | 2026-12-20 | Round 12880 (docs): two rules about instruments that cannot tell their outcomes apart |
 | 12881 | w5 | 2026-12-20 | Round 12881 (w5, precedence sweep): four places name a renamed video by its own name |
+| 10768 | w12 | 2026-12-20 | Round 10768 (w12): the answer to the tap takes the line |

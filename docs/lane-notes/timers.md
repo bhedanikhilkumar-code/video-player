@@ -259,3 +259,19 @@ player is ringing, and the gate asks whether anything is playing rather than whe
 This is the fifth surface in this seam to ask the wrong player, after the break reminder (12742), the wind-down reminder
 (10762), the rest cards (10763) and the eye rest (10764). The question to ask of any timed behaviour that touches playback:
 which player is it really talking to?
+
+## The answer to the tap takes the line (2026-12-20)
+
+The snooze confirmation queued behind whatever was speaking. Measured with the first play's two badges on the line: the
+tap was taken at once - chip hidden, playback paused - and the sentence arrived at 9.25s, after "First watch" and "Night
+owl" had each had their four seconds. The person asked a question and the app answered with something else for eight
+seconds.
+
+Round 9062 already settled the rule for this kind of note: a note that answers something the person just picked takes the
+line at once, and what it displaces goes back in the queue rather than being lost. Twelve other confirmations in this app
+already pass `now: true` - the clipboard note, "Stats copied", "Went back 15 seconds after the break", the month report.
+The snooze confirmation was the one that did not, so the change is on that call rather than on the component's default.
+
+A lead, not a defect, and left as it was: "The snoozed alarm is playing." ten minutes later still queues. Nothing has
+measured that broken; it is a different moment from the tap, and a change made because it looks like its neighbour is how
+a fix starts undoing another. If the ring note ever is measured late, the flag on that call is the first thing to try.
