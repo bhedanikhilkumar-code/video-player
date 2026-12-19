@@ -4269,3 +4269,33 @@ NOT one of these - titleFor asks customName480 first, so it already names a rena
 
 
 Bundle round: app-1 carries `addHistory`, so the tree is relinked and `scripts/bundles.manifest` is in the file list.
+
+## Round 12877 (w5, library cards): five cards name a renamed video by its own name
+
+One video, renamed "Holiday clip" over the stored title "Old Title", in the queue, favourites, Watch later and history. The
+main rows read "Holiday clip". Five cards on the same screen read "Old Title":
+
+| card | what read the stored title |
+| --- | --- |
+| `#mixCard` | the mix builder's own list, a `<bdi>` per row |
+| `#arList` | each row's `.ar-n`, and the row's Play chip label |
+| `#sessCard` | each row's `.ss-t` |
+| `#dueCard` | each row's `.due-t` |
+| `#tagsCard` | the tag picker's `<option>`s |
+
+Each built the name as `x.title || titleFor(x.id) || x.id`, which reads the stored title first, so the rename lost. `titleFor`
+already asks `customName480` itself - the lookup was there the whole time and the stored title simply won the race. Every main
+row names a video the other way round, which is why one screen showed both names at once, and why a screen reader said the old
+name on the Play chips while the page showed the new one.
+
+The fix is display-only, at seven places across those five cards: the custom name goes in front of the stored title. The same
+expression also fills `lib.queue` and playlist rows with a title, and those are deliberately left alone - a stored row keeps the
+stored title, so clearing a rename cannot leave a stale name frozen into a list.
+
+The guard seeds that one video into all four lists, expands the library, and holds all five cards to the custom name, including
+the two Play chips' aria-labels. Red on the base: every one of the five reads "Old Title".
+
+**The same shape, left alone and unproven here:** `t.textContent` and the `lg-` rows at 40920/40921, the line at 41149, and the
+`li` at 44494 still read `x.title || titleFor(x.id)`. Same one-line change, each needs its own proof before it is claimed.
+
+Bundle round: app-1 carries these cards, so the tree is relinked and `scripts/bundles.manifest` is in the file list.
