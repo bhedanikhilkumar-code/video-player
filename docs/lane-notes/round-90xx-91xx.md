@@ -4299,3 +4299,33 @@ the two Play chips' aria-labels. Red on the base: every one of the five reads "O
 `li` at 44494 still read `x.title || titleFor(x.id)`. Same one-line change, each needs its own proof before it is claimed.
 
 Bundle round: app-1 carries these cards, so the tree is relinked and `scripts/bundles.manifest` is in the file list.
+
+## Round 12881 (w5, precedence sweep): four places name a renamed video by its own name
+
+Four places read a stored title ahead of the lookup that knows the person's rename, so one video could be called "Holiday clip"
+in the rows and "Old Title" in four other places on the same page. Each built the name as `x.title || titleFor(x.id)`;
+`titleFor` asks `customName480` itself, so the lookup was always there and the stored title won the race.
+
+| # | place | field | red on the base |
+| --- | --- | --- | --- |
+| 1 | Smart collections preview | `li.textContent` | preview read "Old Title" |
+| 2 | Smart collections search | `matches()` filter | typing "Holiday" answered "0 matches" |
+| 3 | favourites let-go list | checkbox `aria-label` | label read "Old Title" |
+| 4 | history-by-date card | `.hd-t` time line | row read "Old Title" |
+
+The let-go card's own row text belongs to the five-cards round; if that round has not landed, this one carries its two
+`t.textContent` lines too, so the row and its checkbox label cannot disagree on the tree that lands here.
+
+Each site has its own guard file and a runner runs all four, so one site cannot pass on its neighbour's green. A shared cause is
+exactly the trap: four places with one expression invite one assertion and four claims, and the site that reads a different field
+- an accessible name, a filter, a time line - then passes without ever being checked.
+
+The change is display only. The same expression also fills `lib.queue` and playlist rows with a title; those are left as they
+are, because writing a custom name into a stored row would freeze a rename into the list and outlive the fix.
+
+**Count, for the next hunter:** four places with this precedence were found in one lane *after* it had already been reported
+converged. The rows all agreed with each other, so nothing looked wrong until one video was given two names and the page was read
+for both. A seam is not converged because its features work; it is converged when the same fact is read in every place that shows
+it. Survey with the browser before closing.
+
+Bundle round: app-1 carries all four places, so the tree is relinked and `scripts/bundles.manifest` is in the file list.
