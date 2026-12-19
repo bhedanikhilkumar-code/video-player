@@ -31,7 +31,9 @@ one a fire to discover, so the whole shape is written here and on the guard page
     python3 scripts/land.py --branch LANE/round-N --base "$(git rev-parse HEAD)" \
         --message-file M --title-file T --body-file B \
         --files index.html app-1.NEW.js tests/roundN-....browser.cjs --delete app-1.OLD.js \
-    # 2. how the round re-applies: --prep for a bundle round (its script resets, applies, relinks, prints the plan), or
+    # 2. how the round re-applies: --prep for a bundle round (its script applies onto the tree it is given - no reset, no
+    #    checkout, because a stack's rounds are cumulative and a resetting prep is refused for round two - then relinks and
+    #    prints the plan), or
     #    --no-prep when this landing path re-applies from scratch, or --reapply SCRIPT for a round whose files must all
     #    hold still at once (it runs inside the lock, on the base the lock holds)
         --prep 'sh ./scripts/round-N-prep.sh' \
@@ -149,7 +151,7 @@ def api(method, path, body=None, tok=None):
 def rate_limit_wait(code, body, headers, now=None):
     """How long a 403 or 429 says to wait, or None when it is not a rate limit at all.
 
-    Round NUMBER (worker 4), from main and w16's 403: a refused write used to raise without printing anything. GitHub's
+    Round 12708 (worker 4), from main and w16's 403: a refused write used to raise without printing anything. GitHub's
     secondary limit arrives as a 403 with a Retry-After, a "secondary rate limit" body, or a zero in X-RateLimit-Remaining.
     A permission refusal returns None: it must not be retried, and a lane told to wait for one would lose its whole call.
     """
@@ -194,7 +196,7 @@ def refusal_note(method, path, code, body, headers):
 def still_present(tree_paths, deleted):
     """The paths a round asked to delete that its own commit still carries.
 
-    Round NUMBER (worker 4), from main and three orphan bundles in one night: a landing whose commit dropped a deletion
+    Round 12708 (worker 4), from main and three orphan bundles in one night: a landing whose commit dropped a deletion
     left the old bundle on main while index.html pointed at the new one, and check-bundles - which reads the TREE, not
     the commit - had passed on the tree that was gated. The deletion was the thing that went missing.
     """
@@ -205,7 +207,7 @@ def still_present(tree_paths, deleted):
 def absent_paths(tree_paths, files, deleted=()):
     """The paths a landing was handed that its own commit does not carry.
 
-    Round NUMBER (worker 4), from main and w15's 12536: that landing committed docs/lane-notes/w15.md and
+    Round 12708 (worker 4), from main and w15's 12536: that landing committed docs/lane-notes/w15.md and
     rounds/NUMBERS.md, left the test file named in --files untracked in the worktree, and reported success - so main
     carried a lane note describing a guard that was not in the tree. A false claim of exactly the kind this fleet
     spends its evenings removing from the app, made by our own tool.
@@ -604,7 +606,7 @@ def same_claimant(claim, lane, identity=None):
     message = (claim or {}).get('message') or ''
     if not same_lane(claim_lane(claim), lane):
         return False
-    # Round NUMBER (w4), from main and w15's nine calls spent finding it: the id a claim records is the sandbox that created
+    # Round 12708 (w4), from main and w15's nine calls spent finding it: the id a claim records is the sandbox that created
     # it, and a sandbox does not survive a restart. A lane that claimed a number and then lost its sandbox was told its own
     # claim belonged to "a lane that did not name itself", so the second half of a split landing could never re-claim the
     # number it was holding, and every lane worked around it by reading the ref by hand. The lane IS the identity; the id is
@@ -1470,7 +1472,7 @@ def heartbeat_once(tok, lane, tree, previous=None):
             except urllib.error.HTTPError as read_back:
                 ref_gone = read_back.code == 404
         if e.code == 422 and step == 're-pointing the lock ref' and fresh and ref_gone:
-            # Round NUMBER (worker 4), from main and w12's two attempts: the ref was deleted while a beat was in flight, twice,
+            # Round 12708 (worker 4), from main and w12's two attempts: the ref was deleted while a beat was in flight, twice,
             # within seconds of being taken. A ref that is gone is a ref nobody holds, so taking it again is safe and costs one
             # call - stopping here burned the whole call and left every lane behind it queueing for nothing. The commit is the
             # same one this beat just wrote, so the re-created lock still names this lane and this tree.
@@ -2601,7 +2603,7 @@ def round_units(files, page=False):
     units = set()
     for f in files:
         base = os.path.basename(f)
-        m = re.match(r'(app-\d+)\.[0-9a-f]+\.js$', base)
+        m = re.match(r'(app-\d+)\.[0-9a-f]+\.js$', base) or re.match(r'(app-\d+)\.\*\.js$', base)
         if m:
             units.add(m.group(1))
         elif f == 'scripts/land.py':
@@ -2673,7 +2675,7 @@ PR_TITLE_LIMIT = 256
 def round_title_pairs(rounds, message_file, title_file):
     """The (message file, title file) pair each commit of a landing is numbered by, one per round.
 
-    Round NUMBER (w21), from the first two-round stack that ever landed: the per-round number check looped over every
+    Round 12708 (w21), from the first two-round stack that ever landed: the per-round number check looped over every
     round's message file but passed ONE title for all of them - args.title_file, which the --round handling sets to the
     first round's title. Round A was compared against its own title and passed; round B was compared against round A's and
     refused with "the title says round X and the message file opens with round Y". A stack whose rounds carry different
@@ -2686,7 +2688,7 @@ def round_title_pairs(rounds, message_file, title_file):
 def fit_pr_title(text, limit=PR_TITLE_LIMIT):
     """A pull request title GitHub will accept: the subject, cut at a word boundary when it will not fit.
 
-    Round NUMBER (w21), from the same landing: the title was the whole title file, and a lane's title file is usually a copy
+    Round 12708 (w21), from the same landing: the title was the whole title file, and a lane's title file is usually a copy
     of its message - subject and body - so a stack's title ran past GitHub's 256-character limit and every create answered
     422 "title is too long". The commits were pushed and there was no pull request to merge them, which is the worst shape a
     landing can fail in: work on a branch nobody is watching, and a lane that has to notice. A title that names the round and
@@ -2848,7 +2850,7 @@ def round_warning(root, message_text, allow=None, git=None):
 def no_module_sentence(patches, declared):
     """Say "the prep printed no patch line" when that is what happened, instead of blaming every file one by one.
 
-    Round NUMBER (worker 4), from main through w13's round: the prep printed the base and the files but never its
+    Round 12708 (worker 4), from main through w13's round: the prep printed the base and the files but never its
     "patch <path>" line, so land.py had no module to read declarations from and reported every file as an undeclared
     base hash. The machinery was right and the message was accurate, and it still cost an hour, because a missing
     module and a stale module look the same from the file that gets named.
@@ -3113,7 +3115,7 @@ def pr_files(pr_number, tok):
 def reapply_stop_sentence(pr_number, pull, files=()):
     """What a lane does when its pull request conflicts, said with the PR number in it.
 
-    Round NUMBER (worker 4), from main and w14's two lost calls: the refusal said "re-apply the round onto the new base"
+    Round 12708 (worker 4), from main and w14's two lost calls: the refusal said "re-apply the round onto the new base"
     and stopped there, so the lane had to reconstruct its own landing command from memory - and w14 only found the PR
     number in the refusal text. The sentence now carries the number, the branch, the round and the files the pull request
     already holds, and says the one thing that makes a re-apply safe for the contended file: rounds/NUMBERS.md is the
@@ -3181,7 +3183,7 @@ def resume(pr_number):
              % (pr_number, why))
     if verdict == 'reapply':
         close_pull(pr_number, close_reason('unmovable'), tok=tok)
-        # Round NUMBER (worker 4), from main and w14's two lost calls: the refusal said "re-apply onto the new base" and
+        # Round 12708 (worker 4), from main and w14's two lost calls: the refusal said "re-apply onto the new base" and
         # left the lane to rebuild its own command, and closed the pull request without saying what the number was for.
         # The sentence now carries the number, the branch, the round, the files the pull request held, and the fact that
         # rounds/NUMBERS.md is rewritten by the landing - the one file every lane contends for, so a re-apply loses nothing.
@@ -3531,7 +3533,7 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
     # origin/main, so a tree prepared on a base main has since moved past is reported as removing another lane's files - a
     # removal it never authored. The prepared-tree call names the base that tree was built from; the in-lock calls do not need
     # to, because the tree there was just re-applied onto the base the lock holds.
-    # Round NUMBER (worker 4), from main and w13's count of 66: the box carries orphan chrome processes whose parent is 1, and
+    # Round 12708 (worker 4), from main and w13's count of 66: the box carries orphan chrome processes whose parent is 1, and
     # every lane's timing is read through them. The cleanup runs before the gate, is best-effort, and never fails a landing.
     try:
         clean = subprocess.run(['python3', os.path.join(root, 'scripts', 'clean-orphan-chrome.py')],
@@ -3718,6 +3720,55 @@ def git_ignores(root, path):
                               capture_output=True).returncode == 0
     except OSError:
         return False
+
+
+def expand_round_files(root, n, files):
+    """Resolve the bundle globs in one stack round's file list against the tree its own prep has just produced.
+
+    Round 12708 (w4), from main's own throughput question: a bundle round's file name only exists after that round's
+    relink, and for the second round of a stack it depends on the first round's relink - so a lane cannot type it in the
+    --round file before the landing starts. A round may name app-N.*.js and the stack resolves it here, on the tree that
+    round produced. Exactly one match is the file. Two matches refuse by name rather than picking one, because picking one
+    would silently drop a file from the commit - verified, green, and missing a file.
+    """
+    out = []
+    for path in files:
+        if '*' not in path:
+            out.append(path)
+            continue
+        hits = sorted(p for p in glob.glob(os.path.join(root, path)) if os.path.isfile(p))
+        rel = [os.path.relpath(h, root) for h in hits]
+        if len(rel) != 1:
+            stop(2, 'round %d of the stack names %s and the tree its prep produced matches %d file(s)%s. Nothing was '
+                    'committed. A bundle glob has to resolve to exactly one file: two matches means one of them would be '
+                    'dropped from the commit, and none means the prep did not produce the bundle it promised.'
+                 % (n, path, len(rel), (': ' + ', '.join(rel)) if rel else ''))
+        out.append(rel[0])
+    return out
+
+
+def resolve_round_deletes(root, n, delete, before):
+    """Resolve the bundle globs in one stack round's delete list: the bundles its relink replaced.
+
+    A round's delete list has the same problem as its file list - the name it replaces is the previous round's output, which
+    only exists once that round has relinked. A glob in the delete list means "the bundles this round's prep replaced": the
+    files it matched before the prep, each of which has to be gone afterwards. A match that is still there is a refusal,
+    because a deletion that did not happen and is declared anyway is a commit that claims something it did not do.
+    """
+    out = []
+    for path in delete or []:
+        if '*' not in path:
+            out.append(path)
+            continue
+        hits = [os.path.relpath(h, root) for h in sorted(before.get(path) or [])]
+        still = [h for h in hits if os.path.exists(os.path.join(root, h))]
+        if not hits or still:
+            stop(2, 'round %d of the stack names %s in its delete list, and %s. Nothing was committed. A delete glob names '
+                    'the bundles this round\'s prep replaced: it has to match at least one file before the prep, and every '
+                    'match has to be gone after it.' % (n, path, 'nothing matched it before the prep' if not hits else
+                    'these are still in the tree: ' + ', '.join(still)))
+        out.extend(hits)
+    return out
 
 
 def stack_dirt(status_text, root=None):
@@ -4116,7 +4167,7 @@ def main():
         if rep is None:
             stop(2, 'the --from-gate report was not read, so nothing was committed')
         if reapplied_for_gate:
-            # Round NUMBER (w4), from main and w5's three dead finish calls: the re-apply block above exists to land a round
+            # Round 12708 (w4), from main and w5's three dead finish calls: the re-apply block above exists to land a round
             # whose base moved in files it does not touch. It resets to the new tip, re-applies the round, and re-runs the
             # round's test on the tree that will be committed - and then this check refused the landing, because the gate
             # report names the base the gate saw. The tool proved the tree and then threw the proof away, six seconds after
@@ -4303,6 +4354,7 @@ def main():
         last_plan = None
         for n, rnd in enumerate(args.rounds, 1):
             cmd = rnd.get('prep')
+            _del_before = {p: sorted(glob.glob(os.path.join(root, p))) for p in (rnd.get('delete') or []) if '*' in p}
             if cmd:
                 print('land: round %d of %d - running its prep, then reading the bytes it produced' % (n, len(args.rounds)))
                 run = subprocess.run(['sh', '-c', cmd], cwd=root, capture_output=True, text=True, env=dict(os.environ))
@@ -4312,6 +4364,8 @@ def main():
                 plan_n = parse_prep_output(run.stdout)
                 if plan_n['base'] and plan_n['files']:
                     last_plan = plan_n
+            rnd['files'] = expand_round_files(root, n, rnd['files'])
+            rnd['delete'] = resolve_round_deletes(root, n, rnd.get('delete') or [], _del_before)
             blobs = []
             for path in rnd['files']:
                 with open(os.path.join(root, path), 'rb') as fh:
@@ -4324,6 +4378,12 @@ def main():
             if args.round_blobs:
                 earlier = dict((path, blob) for prev in args.round_blobs for path, blob in prev)
                 for path, blob in blobs:
+                    # Round 12708 (w4): the ledger is the landing's own record, written once for the stack, not a file a
+                    # round's prep edits. Two rounds both listing it therefore leave it byte-identical, and the refusal
+                    # below read that as a round whose prep did nothing - so a stack whose rounds both name the ledger
+                    # could not land at all. That refusal is about a round's own work; the ledger is not a round's work.
+                    if path == LEDGER:
+                        continue
                     if path in earlier and earlier[path] == blob:
                         stop(2, 'round %d of the stack left %s byte-identical to what round %d\'s snapshot held, so its prep '
                                 'changed nothing there. Nothing was committed. A round whose prep changes nothing produces a commit '
@@ -4332,6 +4392,9 @@ def main():
                                 'previous round\'s tree, and start the first round from a clean base.'
                              % (n, path, n - 1))
             args.round_blobs.append(blobs)
+        args.files = [p for r in args.rounds for p in r['files']]
+        args.delete = [p for r in args.rounds for p in (r.get('delete') or [])]
+        globals()['_STACK_RESTORE'] = (root, sorted(set(args.files + args.delete)))
         if last_plan:
             args.base = last_plan['base']
             print('land: the last prep applied onto %s, which is the base this stack lands on' % args.base[:8])
@@ -4716,7 +4779,7 @@ def main():
               flush=True)
         if not ver.get('verified'):
             stop(4, 'the commit is not Verified (%s), so it is not reported as landed' % ver.get('reason'))
-        # Round NUMBER (worker 4), from main and w15's 12536: a landing that commits fewer files than it was handed used
+        # Round 12708 (worker 4), from main and w15's 12536: a landing that commits fewer files than it was handed used
         # to report success, and main carried a note describing a guard that was not in the tree. The commit's own tree is
         # read and every path in --files must be in it, or the landing stops here and names what is missing.
         tree_paths = commit_tree_paths(commit_info['commit']['tree']['sha'], tok)
@@ -4745,7 +4808,7 @@ def main():
             try:
                 pull = api('POST', '/repos/%s/pulls' % REPO,
                            {'title': pr_title, 'head': args.branch, 'base': 'main', 'body': pr_body}, tok=tok)
-                # Round NUMBER (worker 4), from main and w2's killed call: the "finish it with --resume <PR>" line was printed
+                # Round 12708 (worker 4), from main and w2's killed call: the "finish it with --resume <PR>" line was printed
                 # with the merge report, which is after the merge - so a call cut at the wall left a merged round, a branch to
                 # delete and no PR number, and the lane reconstructed it by hand. The number is printed the moment it exists.
                 print('land: opened PR #%s - if this call dies before it prints a sha, finish it with: python3 scripts/land.py '
@@ -4778,7 +4841,7 @@ def main():
 
     # Round 8610: the number is checked here, inside the lock and immediately before the push, because a number that was free at
     # prep time can be taken by the time the lock is ours - which is how w5 lost 10006 and how w10 landed on top of another lane.
-    # Round NUMBER (w21): each round of a stack is numbered by its OWN title - see round_title_pairs for why this loop
+    # Round 12708 (w21): each round of a stack is numbered by its OWN title - see round_title_pairs for why this loop
     # used to refuse every stack whose rounds carry different numbers, which is every stack.
     for _msg_file, _title_file in round_title_pairs(args.rounds, args.message_file, args.title_file):
         check_round_number(root, open(_msg_file, encoding='utf8').read(), allow=args.allow_taken_round,
