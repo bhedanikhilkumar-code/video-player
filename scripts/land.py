@@ -604,9 +604,18 @@ def same_claimant(claim, lane, identity=None):
     message = (claim or {}).get('message') or ''
     if not same_lane(claim_lane(claim), lane):
         return False
+    # Round NUMBER (w4), from main and w15's nine calls spent finding it: the id a claim records is the sandbox that created
+    # it, and a sandbox does not survive a restart. A lane that claimed a number and then lost its sandbox was told its own
+    # claim belonged to "a lane that did not name itself", so the second half of a split landing could never re-claim the
+    # number it was holding, and every lane worked around it by reading the ref by hand. The lane IS the identity; the id is
+    # a note about where the claim was made. Two sandboxes that both call themselves w4 are the same lane, which is what a
+    # lane is - and a different lane name is still refused, which is the case this check exists for.
     theirs = identity_of(message)
     mine = lane_identity() if identity is None else identity
-    return not (theirs and mine and theirs != mine)
+    if theirs and mine and theirs != mine:
+        print('land: %s holds %s from another sandbox (%s, this one is %s) - the lane is the same lane, so the claim is '
+              'its own' % (lane, claim_lane(claim), theirs, mine))
+    return True
 
 
 def same_lane(a, b):
