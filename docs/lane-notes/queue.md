@@ -232,3 +232,24 @@ rollback and a cross-list move, and neither is driven here. The header says so, 
 held by driving its undo rather than by raising the count.
 
 Guard: `tests/round12839-the-queue-undo-keeps-another-tabs-row.browser.cjs`. No app change.
+
+## Round 12869 - the up-next strip follows Repeat queue when it is switched on
+
+The up-next strip ("Plays after this:") is rebuilt by a MutationObserver watching `childList` on the queue list, so it
+follows every add, remove and reorder. A queue MODE is not a node: switching Repeat queue on at the last row left the
+strip hidden, while round 12773 had given it the wrap rule that makes the first rows follow. Same state, two routes, two
+answers - seeded with Repeat on at load the strip reads One, Two, Three at the last row, and switched on live it read
+nothing.
+
+Measured on the base: queue of three, last row playing, Repeat off - strip hidden (the truth there). Press Repeat queue:
+store `vp-queue-modes.v1` reads repeat true, and the strip is still hidden. Seeded with Repeat on, the same position reads
+One, Two, Three, which is the promise the round holds it to.
+
+The repair publishes the strip's own debounced rebuild (`window.__vpUpNext3Refresh`) and calls it from the queue-mode
+switch, next to `renderQueueModeMsg()`. Shuffle takes the same call for the same reason - it changes which rows are next
+without moving a node - and that half is argued, not asserted: the bag is random, so a guard would have to read the app's
+own shuffle state to say what the strip should show, and this round does not reach for that.
+
+Guard: `tests/round12869-the-strip-follows-repeat-queue-when-it-is-switched-on.browser.cjs`. Three steps: Repeat off at the
+last row the strip hides, switched on it names One, Two, Three, switched off again it hides. Red on the base on the middle
+step, green with the repair.
