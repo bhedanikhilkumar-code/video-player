@@ -38,7 +38,12 @@ print(json.dumps({
 }))
 `);
 const out = JSON.parse(execFileSync('python3', [file], { cwd: root, encoding: 'utf8', env: Object.assign({}, process.env, { VP_LAND_REEXEC: '1', VP_LANE_ID: 'box-B' }) }).trim().split('\n').pop());
-assert.equal(out.theirs, false, 'a claim under this lane\'s name written by another box is not this lane\'s');
+// Round NUMBER (w16): round 12708 reversed this rule on purpose, and the reason is in land.py: a sandbox does not
+// survive a restart, so a lane that claimed a number and lost its box could never re-claim its own number - every
+// lane worked around it by reading the ref by hand. The lane is the identity; the id is a note about where the
+// claim was made. So another box under this lane's name IS this lane's claim, and a different lane name is still
+// refused. This guard asserts that rule, not the one it was written against.
+assert.equal(out.theirs, true, 'a claim under this lane\'s name from another box is this lane\'s own - the lane is the identity (12708)');
 assert.equal(out.mine, true, 'and this box re-entering its own claim still works');
 assert.equal(out.old, true, 'a claim written before ids existed keeps the name-only reading rather than becoming unlandable');
 assert.equal(out.other, false, 'another lane\'s name is another lane, whatever the id');
