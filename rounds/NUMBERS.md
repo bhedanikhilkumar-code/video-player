@@ -1230,3 +1230,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12822 | playlists | 2026-12-19 | Round 12822 (playlists): one video keeps one name in the panels and the export |
 | 12814 | w3-storage | 2026-12-19 | Round 12814 (w3-storage): a restore keeps every legal-but-unusual row |
 | 12825 | w16 | 2026-12-19 | Round 12825 (w16): a guard that drives land.py gets a fixture and a stub in one line |
+| 12826 | w4 | 2026-12-19 | Round 12826 (w4): a row can be corrected, not only removed |

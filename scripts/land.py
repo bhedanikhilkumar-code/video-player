@@ -1071,6 +1071,41 @@ def gap_rows(subjects, ledger):
     return out
 
 
+def declared_row_replacements(patches, root=None):
+    """The ledger rows a round declares it is CORRECTING: REPLACED_ROWS = {"12774": "| 12774 | w4 | ... |"}.
+
+    Round 12826 (w4), from 12774's own row. That landing was a two-round stack committed as one, so its row names one round
+    and the second round has no number anywhere on main. merge_ledger_with_tip could not fix the text: without a
+    declaration the tip's row won and the corrected row was dropped as already seen; with DELETED_ROWS the corrected row
+    was dropped as deleted. A record that can only remove is a record that accumulates small lies - a row that is true
+    and incomplete stays that way for good. A replacement is a rewrite and not a delete plus an insert, because a delete
+    plus an insert loses the row's position and races the extras that are added after it.
+    """
+    import ast
+    out = {}
+    for path in patches or []:
+        full = path if os.path.isabs(path) or not root else os.path.join(root, path)
+        try:
+            tree = ast.parse(open(full, encoding='utf-8').read())
+        except (OSError, SyntaxError):
+            continue
+        for node in tree.body:
+            if not isinstance(node, ast.Assign):
+                continue
+            names = [t.id for t in node.targets if isinstance(t, ast.Name)]
+            if 'REPLACED_ROWS' not in names:
+                continue
+            try:
+                value = ast.literal_eval(node.value)
+            except (ValueError, SyntaxError):
+                continue
+            if isinstance(value, dict):
+                for k, v in value.items():
+                    if str(k).strip().isdigit() and str(v).strip().startswith('|'):
+                        out[str(k).strip()] = str(v).strip()
+    return out
+
+
 def declared_row_deletions(patches, root=None):
     """The ledger rows a round declares it is removing: DELETED_ROWS = "204 205" (or DELETE_ROW_n) in the patch module.
 
@@ -1104,7 +1139,7 @@ def declared_row_deletions(patches, root=None):
     return out
 
 
-def merge_ledger_with_tip(root, number, lane, title, deletions=()):
+def merge_ledger_with_tip(root, number, lane, title, deletions=(), replacements=None):
     """Write the ledger as the tip has it plus this round's row, never the worktree copy as it stands.
 
     Round TBD (w4), from main and w10. A landing committed the ledger snapshot its prep had taken, so it deleted every row
@@ -1156,6 +1191,23 @@ def merge_ledger_with_tip(root, number, lane, title, deletions=()):
     for line in extra:
         body += line + '\n'
         seen.add(line.split('|')[1].strip())
+    # Round 12826 (w4): a declared correction rewrites the row in place, after the deletions and after the extras so it is
+    # the last word on that line. A number the ledger does not have is left alone: a replacement corrects a row, it does
+    # not invent one.
+    for _num, _line in (replacements or {}).items():
+        _num = str(_num).strip()
+        if _num in deletions:
+            continue
+        if not any(l.startswith('|') and l.count('|') >= 4 and l.split('|')[1].strip() == _num for l in body.splitlines()):
+            continue
+        _kept = []
+        for _l in body.splitlines():
+            if _l.startswith('|') and _l.count('|') >= 4 and _l.split('|')[1].strip() == _num:
+                _kept.append(_line.strip())
+            else:
+                _kept.append(_l)
+        body = '\n'.join(_kept).rstrip('\n') + '\n'
+        print('land: row %s is corrected in %s as the patch module declares' % (_num, LEDGER))
     added = False
     if number and str(number) not in seen:
         body += ledger_line(number, lane, title) + '\n'
@@ -4389,6 +4441,7 @@ def main():
     # Round 12415 (w4): read once, from the modules the lane passed. The prep's plan replaces args.patch later (it names the
     # module the prep wrote), so reading it at the merge would lose a declaration the lane made on the command line.
     _declared_deletions = declared_row_deletions(args.patch, root)
+    _declared_replacements = declared_row_replacements(args.patch, root)
     recorded_numbers = []
     if _number:
         _lane = args.lane or (re.search(r'\((w\d+)\)', _title).group(1) if re.search(r'\((w\d+)\)', _title) else args.branch)
@@ -4420,7 +4473,7 @@ def main():
         if not _number:
             return files
         wrote = merge_ledger_with_tip(root, _number, _lane, _title,
-                                      _declared_deletions | declared_row_deletions(args.patch, root))
+                                      _declared_deletions | declared_row_deletions(args.patch, root), replacements=_declared_replacements)
         # Round 12201 (w4), from w2's 11934 (merge 01acee8c): the append below used to be unconditional, so a landing whose row
         # was never written still carried the ledger in its file list. Committing a clean file changes nothing, so the merge had
         # no row, the worktree was clean afterwards, and the only trace was the audit's warning AFTER the merge - the hole w2
@@ -5199,7 +5252,7 @@ def main():
     args.files = carry_ledger_row(root, args.base, args.files)
     for _rn, _rtitle in (_row_pairs or []):
         if merge_ledger_with_tip(root, _rn, _lane, _rtitle,
-                                 _declared_deletions | declared_row_deletions(args.patch, root)) and LEDGER not in args.files:
+                                 _declared_deletions | declared_row_deletions(args.patch, root), replacements=_declared_replacements) and LEDGER not in args.files:
             args.files = list(args.files) + [LEDGER]
     # Round 11344 (w4), from main and w5: a beat that could not re-point the lock means another lane may break it as
     # stale while this landing runs, so two commits can land where one was meant. That is the one outcome worth losing a
