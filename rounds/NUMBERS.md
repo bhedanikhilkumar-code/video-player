@@ -1255,3 +1255,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12847 | w4 | 2026-12-20 | Round 12847 (w4): the merge line carries what a killed call needs to finish |
 | 12848 | w3-storage | 2026-12-20 | Round 12848 (w3-storage): the three refusals a bundle landing costs |
 | 12849 | w2 | 2026-12-20 | Round 12849: the subtitle colour a person picks reaches the captions the browser draws |
+| 12850 | w4 | 2026-12-20 | Round 12850 (w4): what a lane needs before its first stack |
