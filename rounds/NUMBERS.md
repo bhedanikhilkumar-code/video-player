@@ -1227,3 +1227,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12817 | w4 | 2026-12-19 | Round 12817 (w4): the gate report carries every round of a stack |
 | 10764 | w12 | 2026-12-19 | Round 10764 (w12): the eye rest pauses the reference video too |
 | 12820 | w13 | 2026-12-19 | Round 12820: the collection hint names a control that is there |
+| 12822 | playlists | 2026-12-19 | Round 12822 (playlists): one video keeps one name in the panels and the export |
