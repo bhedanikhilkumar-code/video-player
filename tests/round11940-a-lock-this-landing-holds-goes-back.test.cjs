@@ -11,10 +11,21 @@
 // the way a finished landing does, and reads the ref back. Red before the fix, green after it.
 const assert = require('node:assert/strict');
 const { execFileSync, spawnSync } = require('node:child_process');
+const fs = require('node:fs');
 
 const ROOT = '/tmp/vp2';
 const REF = 'refs/locks/w2-fixture-11940';
 const TOK = '/tmp/tok.txt';
+
+// Round 12792 (w16): this guard drives a lane-local fixture - a clone at /tmp/vp2 and a token at /tmp/tok.txt - and it
+// takes a real lock on a real ref. On a box without the fixture the first execFileSync fails with ENOENT on the cwd and
+// the guard reads as a defect on main. A guard that cannot run says what it is missing instead of accusing the tree.
+for (const needed of [ROOT, TOK]) {
+  if (!fs.existsSync(needed)) {
+    console.log('SKIP this box has no ' + needed + ', so the fixture this guard drives is not here');
+    process.exit(0);
+  }
+}
 
 const cleanup = () => {
   spawnSync('python3', ['-c', `

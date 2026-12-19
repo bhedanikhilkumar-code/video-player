@@ -60,8 +60,16 @@ except SystemExit as e:
 except Exception as e:
     print(json.dumps({'ok': False, 'error': type(e).__name__ + ': ' + str(e)}))
 `);
-const out = JSON.parse(execFileSync('python3', [file], { cwd: root, encoding: 'utf8',
-  env: Object.assign({}, process.env, { VP_LAND_REEXEC: '1', VP_LAND_API_STUB: stub, VP_STUB_LOG: log }) }).trim().split('\n').pop());
+// Round 12792 (w16): land.py prints its own "land: ..." lines around the result now, so the last line of stdout is not
+// always the JSON this guard writes. It takes the last line that parses as JSON and asserts on that; a run that printed
+// no JSON at all still fails, with the tail of the output in the message.
+const printed = execFileSync('python3', [file], { cwd: root, encoding: 'utf8',
+  env: Object.assign({}, process.env, { VP_LAND_REEXEC: '1', VP_LAND_API_STUB: stub, VP_STUB_LOG: log }) }).trim().split('\n');
+let out = null;
+for (let i = printed.length - 1; i >= 0; i--) {
+  try { out = JSON.parse(printed[i]); break; } catch (e) {}
+}
+assert.ok(out, 'the run printed a JSON result: ' + printed.slice(-3).join(' | '));
 const calls = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse) : [];
 
 assert.ok(!out.error, 'the abandoned branch runs without a NameError: ' + JSON.stringify(out));

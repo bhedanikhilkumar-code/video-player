@@ -12,6 +12,15 @@ const vm = require('node:vm');
 const path = require('node:path');
 const fs = require('node:fs');
 
+// Round 12792 (w16): the strip imports acorn from node_modules, and a lane without devDependencies has none - the guard
+// then dies on the import and reads as a defect on main, which is what happened to round11146 this morning. A guard that
+// cannot run says so with the reason.
+try { require.resolve('acorn', { paths: [path.join(__dirname, '..')] }); }
+catch (e) {
+  console.log('SKIP this lane has no acorn in node_modules, so the strip cannot be run here');
+  process.exit(0);
+}
+
 const MODULE = path.join(__dirname, '..', 'scripts', 'strip-script.mjs');
 const rows = [];
 
