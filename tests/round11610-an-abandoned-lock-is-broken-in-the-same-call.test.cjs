@@ -31,7 +31,10 @@ print(json.dumps({
 const out = JSON.parse(execFileSync('python3', [file], { cwd: root, encoding: 'utf8', env: Object.assign({}, process.env, { VP_LAND_REEXEC: '1' }) }).trim().split('\n').pop());
 
 assert.equal(out.fresh_absent, false, 'a lock that is still beating is never abandoned, whatever its branch says');
-assert.equal(out.quiet_absent, true, 'a lock that missed a beat and has no branch on the remote is abandoned - the killed landing');
+// Round 12793 (w16): 25 s with no branch is a lane that has taken the lock and not pushed yet - its prep and its gate run
+// before the push - so the branch cannot be the proof and one missed beat cannot be either. The threshold inside the
+// wait is what breaks a corpse, and the case below it is the one that matters.
+assert.equal(out.quiet_absent, false, 'a lock 25 s old with no branch yet is a lane that has not pushed, not a corpse');
 assert.equal(out.quiet_present, false, 'a lock that missed a beat but still has its branch is a lane working, so it is left alone');
 assert.equal(out.past_threshold_present, true, 'and past the threshold the branch does not save it: a lane killed between the push and the merge keeps its branch, and that is the most common death we have');
 assert.equal(out.no_holder, false, 'a lock that names nobody is not abandoned on this evidence alone');

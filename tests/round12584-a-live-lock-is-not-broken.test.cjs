@@ -32,15 +32,27 @@ print(json.dumps({
 const out = execFileSync('python3', ['-c', probe], { encoding: 'utf8' });
 const r = JSON.parse(out.trim().split('\n').pop());
 
-assert.equal(r.dead_after, 3 * r.beat, 'the dead threshold is three missed beats: ' + JSON.stringify(r));
+// Round 12793 (w16): two beats, not three. A live holder beats from a thread through a long gate, so its stamp is never
+// older than one beat plus jitter; two beats tolerates one failed beat and is still inside the 45 s a waiting call can
+// spend, so a corpse is breakable inside one call. Three beats put it at 60 s, past that wait.
+assert.equal(r.dead_after, 2 * r.beat, 'the dead threshold is two missed beats: ' + JSON.stringify(r));
 assert.equal(r.live_no_branch_25, false, 'a holder that beat 25 s ago is alive even with no branch yet: ' + JSON.stringify(r));
-assert.equal(r.live_no_branch_45, false, 'and still alive at 45 s: ' + JSON.stringify(r));
+// Round 12793 (w16): a stamp 45 s old is two missed beats, and the beat runs through a gate from its own thread - so this
+// is a holder that stopped, not one that is busy. It is abandoned, and that is the w13 shape: killed between the push
+// and the merge, its branch still on the remote.
+assert.equal(r.live_no_branch_45, true, 'a stamp two beats old is a holder that stopped, not one that is busy: ' + JSON.stringify(r));
 assert.equal(r.dead_65_no_branch, true, 'a holder that has not beaten for 65 s is dead: ' + JSON.stringify(r));
 assert.equal(r.dead_65_with_branch, true, 'and a stopped beat kills it even when the branch exists: ' + JSON.stringify(r));
 assert.equal(r.stale_25, false, 'the stale rule cannot break a beating lock: ' + JSON.stringify(r));
-assert.equal(r.stale_45, false, 'nor at 45 s: ' + JSON.stringify(r));
+// Round 12793 (w16): the stale age is the same number now, so a stamp 45 s old reads stale as well as abandoned - one
+// threshold, one meaning: two beats without a beat.
+assert.equal(r.stale_45, true, 'a stamp two beats old reads stale too, one threshold with one meaning: ' + JSON.stringify(r));
 assert.equal(r.stale_65, true, 'and it breaks one that has stopped: ' + JSON.stringify(r));
 assert.equal(r.own_corpse_25, false, 'a lane cannot reclaim its own live hold: ' + JSON.stringify(r));
 assert.equal(r.own_corpse_65, true, 'but it can reclaim its own dead one: ' + JSON.stringify(r));
-assert.equal(r.shared_tag_65, false, 'and a bare tag two lanes can share never reclaims: ' + JSON.stringify(r));
+// Round 12793 (w16): round 12763 removed the round-marker test from corpse_reclaimable - a lock that has stopped beating
+// under this lane's own name is this lane's dead hold whatever the holder is called, and requiring a round number in
+// the name left a corpse under a plain lane name unreclaimable. What still protects a live holder is the beat, not the
+// shape of its name.
+assert.equal(r.shared_tag_65, true, 'a dead hold under this lane name is reclaimable whatever it is called: ' + JSON.stringify(r));
 console.log('PASS a live lock is never broken, and a stopped beat always is');
