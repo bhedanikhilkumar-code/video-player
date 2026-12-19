@@ -1206,3 +1206,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12800 | w4 | 2026-12-19 | Round 12800 (w4): a patch applies onto a moved base, and a conflict puts the tree back |
 | 12785 | w3-storage | 2026-12-19 | Round 12785 (w3-storage): the last two sentences of the toast debt are pinned |
 | 12802 | w16 | 2026-12-19 | Round 12802 (w16): three guards catch up with the refusals land.py grew |
+| 12801 | w2 | 2026-12-19 | Round 12801 (w2): the promise holds, and the minute it names is the minute the app waits |
