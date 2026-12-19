@@ -13291,5 +13291,13 @@ html.pad-live #playerDock { visibility: hidden !important; pointer-events: none 
    overflow at 390 or 320). A mouse keeps the compact chip, because that pointer does not need the floor. */
 @media (hover:none) and (pointer:coarse){.chip{min-width:44px}}
 </style>
+
+<style id="timelabel-tap-floor">
+/* Round 12653 (worker 5, tap floor): the time readout is a real button - app-1 gives the span role=button, tabindex 0 and a
+   handler that switches elapsed and time left - and round 8457 sized it to 24px, the mouse standard. On a finger it stayed
+   124x25 while every other control in the panel clears 44: a tap target the app does not honour. 44 tall on a coarse pointer
+   only; the row keeps its height because the seek bar beside it is taller, and a mouse keeps the compact 25. */
+@media (hover:none) and (pointer:coarse){#timeLabel[role="button"]{min-height:44px}}
+</style>
 </body>
           </html>

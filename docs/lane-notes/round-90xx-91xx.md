@@ -4134,3 +4134,33 @@ turn latency, and a finish that refuses a moved base is the correct refusal rath
 
 Local gate green. Cloudflare was not waited for: the rest of the matrix was queued when this was merged, which is the standing
 rule while CI is starved. The evidence for this round is the local gate run and the guard, not a CI badge.
+
+## Round 12653 (w5, tap floor): the time readout is a button, and it is 44 tall on a finger
+
+The time readout is a real control: app-1 gives `#timeLabel` `role="button"`, `tabindex="0"` and a click handler that switches
+elapsed time and time left, and round 8531 gave it a hover wash, a press and a focus ring so it answers the pointer. Round 8457
+then sized it to `min-height:24px` - the mouse standard - with the reasoning written in the file: "the row keeps its height
+because the seek bar beside it is taller". On a finger it measured 124x25 while every other control in the transport panel
+clears 44. That is the same class as tonight's other findings: the app reporting a tap target it does not honour.
+
+One coarse rule, no layout change: `#timeLabel[role="button"]{min-height:44px}` under `(hover:none) and (pointer:coarse)`.
+
+| state | before | now |
+| --- | --- | --- |
+| 390x844, coarse pointer | 124x25 | 124x44, and the transport row keeps its height |
+| 320x568, coarse pointer | 234x25 | 234x44, the row grows 19px, nothing overlaps |
+| 390x844, mouse | 25 | 25, unchanged |
+
+The guard is `tests/round12653-the-time-readout-is-44-tall-on-a-finger.browser.cjs`. It proves the control is reachable before it
+measures it - scrolls it into view, then `elementFromPoint` at its centre must return the label itself - holds it at 44 tall at
+390 and 320, taps it and checks `aria-pressed` actually flips so a taller readout that stopped switching fails, checks no sibling
+in its row overlaps it after the growth and that the page does not scroll sideways, and checks a mouse keeps 25.
+
+**The finding, carried forward.** The guard prints the short controls that remain app-wide on every run. Before this round and
+before the chip width round it was 55: 23 chips, 30 calendar day cells and the readout. The chip width round takes the 23, this
+round takes the readout, and the 31 calendar day cells (30 `ac-d` at 39x44 plus `ac-d.today`) stay by the desk's instruction - a 44 floor there means
+changing the seven-column month grid, which is a layout round with real fallout. The guard prints them so the number stays
+visible without anyone pretending they are fixed.
+
+Local gate green. Cloudflare was not waited for: the rest of the matrix was queued when this was merged, which is the standing
+rule while CI is starved.
