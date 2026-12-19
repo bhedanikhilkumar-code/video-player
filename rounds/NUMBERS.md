@@ -1234,3 +1234,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12827 | w4 | 2026-12-19 | Round 12827 (w4): 12774s row says what that landing carried |
 | 12828 | w11 | 2026-12-19 | The next chapter chip does not end the video on a chapter past the end |
 | 12829 | w4 | 2026-12-19 | Round 12829 (w4): a split stack commits each rounds own bytes |
+| 12830 | w4 | 2026-12-19 | Round 12830 (w4): the stack helpers sit outside main, so main finishes |
