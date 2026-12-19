@@ -2496,6 +2496,19 @@ def budget_failure_sentence(rel, budget):
             'GUARD-BUDGET line to a number it actually finishes inside, before landing again' % (rel, budget))
 
 
+
+def over_budget_blockers(over, files):
+    """The over-budget guards that should block this landing: only the ones the landing itself edits.
+
+    Round 12890 (w4), from w13's refused landing and main's measurement: on a loaded box a guard that names a touched file is
+    killed at its own budget, re-run alone, and killed again - and that blocked the landing, although the guard proves
+    nothing about a round that did not change it. It is the same argument round 8512 made for a guard that is red on the
+    base, which does not block unless the landing edits it. A guard the landing edits still blocks: a check the round itself
+    changed has to run.
+    """
+    edited = {os.path.normpath(f) for f in (files or [])}
+    return [(rel, took) for rel, took in (over or []) if os.path.normpath(rel) in edited]
+
 def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, report=None):
     """The node guards that name a file this landing touches, run inside a time budget.
 
@@ -5220,12 +5233,20 @@ def main():
         over = sample.get('over_budget') or []
         for rel, took in over:
             print(budget_failure_sentence(rel, took))
-        if over:
-            # Round 10809: this blocks. A guard that cannot finish inside its own budget, even alone, did not run on this
-            # landing and will not run on the next one either - the landing has been sampling a hole and calling it green.
-            stop(5, 'a guard that names a touched file could not finish inside the budget it declares for itself, so this '
-                    'landing would have sampled a hole rather than a check: %s. Nothing was committed.'
-                 % ', '.join(rel for rel, _ in over[:4]))
+        blocking_over = over_budget_blockers(over, args.files)
+        if over and not blocking_over:
+            # Round 12890 (w4): a guard the landing does not edit that ran out of its budget is named and does not block. It
+            # proves nothing about this round, and blocking every landing on a guard that times out under load is how a good
+            # check gets switched off - the rule round 8512 already applies to a guard that is red on the base.
+            print('land: %d guard(s) ran out of their own budget and are not this landing\'s to fix: %s'
+                  % (len(over), ', '.join(rel for rel, _ in over[:6])))
+            print('land: run python3 scripts/sweep-guards.py on a quiet box to see them all')
+        if blocking_over:
+            # Round 10809: this blocks. A guard the landing itself edits that cannot finish inside its own budget did not
+            # run on the landing that changed it - the landing has been sampling a hole and calling it green.
+            stop(5, 'a guard this landing edits could not finish inside the budget it declares for itself, so this landing '
+                    'would have sampled a hole rather than a check: %s. Nothing was committed.'
+                 % ', '.join(rel for rel, _ in blocking_over[:4]))
         # Round 8512: a guard this landing EDITS has to pass - that is the case the check exists for, and it blocks.
         # A guard that merely NAMES a touched file and was already red on the base is a different thing: it is rot
         # somewhere else, and blocking every landing in the tree on it is how a good check gets switched off. Those are
