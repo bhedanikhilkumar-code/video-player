@@ -20958,7 +20958,10 @@ var repl124149 = vpAddedSincePEND(snap415);
   // refused write like the other direct writers. The snooze is only cleared once the mark itself landed, which the
   // statement order already gives: a throw leaves it alone.
   function bkMark() { try { localStorage.setItem(BK_LAST, String(Date.now())); localStorage.removeItem(BK_SNOOZE); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } bkRender(); }
-  function bkCount() { var n = lib.queue.length + lib.favs.length + lib.later.length + playlists.length; if (typeof marks === "object" && marks) n += Object.keys(marks).length; if (typeof notes === "object" && notes) n += Object.keys(notes).length; return n; }
+  // Round 12705 (w11): the Automatic backup hint says it waits until "you have saved at least three videos", and this
+  // count added the number of playlists instead of the videos inside them - three videos saved in one playlist counted
+  // as one, so the backup never came for the case the sentence describes. It counts the saved rows now.
+  function bkCount() { var n = lib.queue.length + lib.favs.length + lib.later.length; (playlists || []).forEach(function (p) { n += (p && p.items ? p.items.length : 0); }); if (typeof marks === "object" && marks) n += Object.keys(marks).length; if (typeof notes === "object" && notes) n += Object.keys(notes).length; return n; }
   function bkAgeText(ts) {
     if (!ts) return T("No backup yet.");
     var d = vpDayDiff8777(ts);
