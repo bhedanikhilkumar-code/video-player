@@ -58893,7 +58893,11 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         toast(T("The snoozed alarm is playing."));
         ringShow311();
       }, 10 * 60 * 1000);
-      toast(T("Snoozed for 10 minutes - keep this tab open, the ring needs it."));
+      // Round 10768 (w12): the answer to the tap queued behind whatever was speaking, so a person who tapped "Snooze 10
+      // min" heard the first play's two badge notes for eight seconds and their own confirmation at 9.25s - the app
+      // answered a question with something else. A note that answers what the person just picked takes the line at once
+      // (round 9062's rule, and twelve other confirmations pass now: true); the badge it displaces goes back in the queue.
+      toast(T("Snoozed for 10 minutes - keep this tab open, the ring needs it."), 4000, { now: true });
     });
     (window.__relang = window.__relang || []).push(paint311); paint311();
   })();
