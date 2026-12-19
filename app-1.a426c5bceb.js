@@ -9597,7 +9597,15 @@ var repl124144 = vpAddedSincePEND(snap415);
     else timeLabel.textContent = fmt(t) + " / " + fmt(duration);
     // The slider's raw value (seconds) is meaningless announced aloud; give the
     // seek bar the same spoken time as the visible label, including scrubbing.
-    seek.setAttribute("aria-valuetext", timeLabel.textContent);
+    // Round 12702 (w16): the spoken value was rewritten from the playback clock, so a person who tabbed to the slider to
+    // seek was told the time again every second and could not hear anything else. The value belongs to the person while
+    // they are on the control; it stays current on either side of that - written when they leave, and the browser reads it
+    // when they arrive.
+    if (document.activeElement !== seek) seek.setAttribute("aria-valuetext", timeLabel.textContent);
+    if (!seek.__vpSeekBlur527) {
+      seek.__vpSeekBlur527 = 1;
+      seek.addEventListener("blur", function () { seek.setAttribute("aria-valuetext", timeLabel.textContent); });
+    }
     paintEndsAt(t);
     if (typeof paintPct === "function") paintPct(t);
   }
