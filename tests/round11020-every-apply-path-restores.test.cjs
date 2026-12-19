@@ -31,9 +31,9 @@ function decl(marker) {
 }
 
 const applies = [
-  ['speed', '  function chSpeedApply(id) {', 'No saved speed for {c}.', 'chSpeedPrev'],
-  ['volume', '  function chVolApply(id) {', 'no saved volume for {c}.', 'chVolPrev'],
-  ['captions', '  function chCcApply(id) {', 'no saved captions for {c}.', 'chCcPrev']
+  ['speed', '  function chSpeedApply(id) {', 'No saved speed for {c}.', 'chSpeedPrev', 'speed'],
+  ['volume', '  function chVolApply(id) {', 'no saved volume for {c}.', 'chVolPrev', 'volume'],
+  ['captions', '  function chCcApply(id) {', 'no saved captions for {c}.', 'chCcPrev', 'cc']
 ];
 
 for (const chip of applies) {
@@ -46,6 +46,15 @@ for (const chip of applies) {
   // decides whether anything is put back at all.
   assert.ok(new RegExp('(===|!==)\\s*' + chip[3]).test(body), 'and restores only while nothing has moved it since: ' + chip[3]);
   assert.ok(new RegExp(chip[3] + '\\s*!=').test(body), 'and keeps the previous value it compares against: ' + chip[3]);
+  // Round 12823 (w19): every assertion above reads the shape of the branch and none of them reads what it writes, so
+  // `prefs.speed = prefs.speed` - the smallest possible lie - kept all of them green while the chip said "Speed back to
+  // 1.5x" over a store that never moved. The restore has to write the value the sentence names, and save it.
+  const branchAt = body.indexOf('if (!k)');
+  assert.ok(branchAt >= 0, 'the ' + chip[0] + ' chip handles a channel with no entry');
+  const branch = body.slice(branchAt, closeOf(body, branchAt));
+  assert.ok(new RegExp('prefs\\.' + chip[4] + '\\s*=\\s*back\\s*;').test(branch),
+    'the ' + chip[0] + ' restore writes the previous value back into prefs.' + chip[4] + ', not into itself: ' + branch.slice(0, 240));
+  assert.ok(/savePrefs\(\)/.test(branch), 'and saves it, so the device holds what the sentence names');
 }
 
 console.log('PASS all three per-channel apply paths restore the previous value (' + applies.length + ' chips)');
