@@ -17851,6 +17851,10 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
     $(x[0]).addEventListener("click", function() { queueModes[x[1]] = !queueModes[x[1]]; if (!queueModes.shuffle) shuffleForcedNext465 = []; resetShuffle(); renderQueueModes();
       vpSafeSet475("vp-queue-modes.v1", JSON.stringify(queueModes));
       renderQueueModeMsg();
+      /* Round 12869 (queue lane): Repeat changes what plays after the last row and Shuffle changes which rows are next,
+         and neither moves a node in the queue list, so the strip kept describing the queue as it was before the
+         switch. Same state reached by a reload answered correctly, which is how this was found. */
+      if (window.__vpUpNext3Refresh) window.__vpUpNext3Refresh();
     });
   });
   // Round 476 fix 2: queue playback modes were the last whole-write store with no storage
@@ -50869,6 +50873,9 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     }
     var mo = null, pending = false;
     function schedule() { if (pending) return; pending = true; setTimeout(function () { pending = false; build(); }, 120); }
+    /* Round 12869 (queue lane): the observer below follows nodes, and a queue mode is not a node. The strip is the only
+       surface that has to be told, so it publishes its own debounced rebuild and the mode switch calls it. */
+    window.__vpUpNext3Refresh = schedule;
     if (typeof MutationObserver === "function") { mo = new MutationObserver(schedule); mo.observe(queueList, { childList: true }); }
     (window.__relang = window.__relang || []).push(build);
     build();
