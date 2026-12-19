@@ -10970,6 +10970,12 @@ var repl124144 = vpAddedSincePEND(snap415);
   // Round 3300: a saved end that is not a time within the next 25 hours (a hand-edited or damaged value such as
   // 1e300) showed "Pauses in 2.7e+293:24:36 (Invalid Date)" and never fired. It is dropped instead.
   if (sleepEnd && !(sleepEnd > Date.now() - 86400000 && sleepEnd < Date.now() + 90000000)) { sleepEnd = 0; try { localStorage.removeItem("vp-sleep-end.v1"); } catch (e) {} }
+  // Round 10760 (w12): an end that passed while the app was closed is over. It used to be restored and fired at load - the
+  // card repainted to Off, so nothing wrong was said, but the fire recorded the stop all the same: sleepPaused, which every
+  // resume path checks, and __vpSleepStopped300, which stands the queue down and cancels its recovery. A timer from last
+  // night then held back the app's own resumes and the queue's advance until the person pressed play. Round 10757 settled
+  // the same question for the break: a timer whose time passed while the page was closed does not come back.
+  if (sleepEnd && sleepEnd <= Date.now()) { sleepEnd = 0; try { localStorage.removeItem("vp-sleep-end.v1"); } catch (e) {} }
   // Round 226 fix 2: after a reload with a timer still running the Off chip stayed lit (the
   // chips were marked Off before the saved timer was read back), so the card said Off and
   // "Pauses in 12:00" at once. A restored timer now lights no preset, like a clock timer.
