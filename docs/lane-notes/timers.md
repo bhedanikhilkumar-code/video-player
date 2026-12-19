@@ -185,3 +185,11 @@ person who starts the video again during their own break is not fought.
 
 That is the rule the seam keeps paying out: state that two tabs must agree on belongs in the store, and every tab reads it
 on its own tick rather than waiting to be told.
+
+## A counter is a clock too (2026-12-19)
+
+Round 10738 gave the break reminder's watching a store for one sitting and the eye rest next door kept counting in the page:
+every reload began again at zero, so the rest "after this much watching" never came for anyone who reloads. The eye rest
+now writes its count to `vp-eyewatch.v1` on every tick and reads it back at load inside the same ten-minute window, and the
+count is cleared when the rest is taken or the setting changes. Two features counting the same thing should keep it the same
+way - when one of them learns to survive a reload, look for the other before the next round has to.
