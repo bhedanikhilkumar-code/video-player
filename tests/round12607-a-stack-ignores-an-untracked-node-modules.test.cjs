@@ -97,9 +97,14 @@ check('the ledger row and the bytecode cache are still skipped, as round 11227 l
 
 check('the clean check hands stack_dirt the tree, so the ignore rules are its own', () => {
   const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
-  const block = src.split('if args.rounds:')[1].split('if dirty:')[0];
+  // the first 'if args.rounds:' block is not the clean check any more: a later round added an earlier block with
+  // that same header, so find the block that names stack_dirt rather than the first one with that name
+  const block = src.split('if args.rounds:').slice(1)
+    .map((part) => part.split('if dirty:')[0])
+    .filter((part) => /stack_dirt\(/.test(part))[0] || '';
   assert.match(block, /stack_dirt\(subprocess\.run\(\['git', 'status', '--porcelain'\]/, 'the clean check does not run git status');
-  assert.match(block, /\.stdout, root\)/, 'the clean check does not pass the root, so git check-ignore is never asked');
+  // a later round passes rounds= as well, so the root is matched by position rather than as the only argument
+  assert.match(block, /\.stdout,\s*root/, 'the clean check does not pass the root, so git check-ignore is never asked');
 });
 
 if (bad) { console.log(bad + ' check(s) failed'); process.exit(1); }
