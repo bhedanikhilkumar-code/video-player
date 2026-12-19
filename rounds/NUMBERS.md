@@ -1241,3 +1241,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12834 | queue | 2026-12-19 | Round 12834 (queue): the queue row does not announce a move the store refused |
 | 12835 | w16 | 2026-12-19 | Round 12835 (guard): the two pushable census guards drive a fixture through the helper |
 | 12836 | w3-storage | 2026-12-19 | Round 12836 (w3-storage): an import keeps the recent files list at its own 40 |
+| 12838 | w4 | 2026-12-19 | Round 12838 (w4): a re-exec refuses a broken target, and a landing that never merged says so |

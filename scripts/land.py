@@ -63,6 +63,7 @@ Steps, each of which stops the run on failure:
   4. prove    the commit exists on GitHub and is a parent of the merge commit. Only then is a sha printed.
 """
 import argparse
+import ast
 import atexit
 import base64
 import concurrent.futures
@@ -1934,6 +1935,7 @@ def acquire_lock(tok, lane, root='.', units=None):
                 print('land: took the landing lock after waiting %s (%s)' % (spell_seconds(waited), LOCK_REF))
             else:
                 print('land: took the landing lock (%s)' % LOCK_REF)
+            _PHASE['last'] = 'took the landing lock, before the commit'
             # Round 11940 (w2): the release is registered here, where the lock is taken, not only on the early take.
             # The retry path takes the lock again after releasing the early one, and both post-merge releases are guarded
             # by `if _held_early` - so a landing that hit a merge conflict and then merged kept its lock: measured on
@@ -3630,6 +3632,43 @@ def needs_reexec(mine, theirs):
     return bool(theirs) and theirs != mine
 
 
+_PHASE = {'last': 'start', 'merged': False}
+
+
+def reexec_target_ok(text):
+    """Whether a land.py is worth exec'ing into: its main() has to run to the end of the file.
+
+    Round 12838 (w4), from my own 12829 at 21:26: a module-level def written at column 0 inside main() ends main() there,
+    so everything after it - push_and_merge, merge_once, the merge and the audit - becomes a nested function nobody calls,
+    and a landing takes its lock, runs its tests and exits 0 having committed nothing. The re-exec compares bytes and knows
+    nothing about shape, so it happily exec'd into a file like that. Three silent finishes came out of it. A target whose
+    main() stops more than forty lines before the end of the file is not a land.py to run.
+    """
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return False
+    main = next((n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'main'), None)
+    if main is None:
+        return False
+    return len(text.split('\n')) - main.end_lineno <= 40
+
+
+def require_merged(args):
+    """A landing that reaches the end of main() without a commit and a merge exits non-zero.
+
+    Round 12838 (w4), from the same three attempts: every one of them printed nothing, returned None and exited 0. The
+    exit code is what a lane reads, so a call that did nothing has to say so with the code and name the phase it got to.
+    """
+    if getattr(args, 'gate_only', False) or getattr(args, 'check_only', False) or getattr(args, 'resume', None) is not None:
+        return
+    if _PHASE.get('merged'):
+        return
+    print('ABORT: this landing reached the end of main() without a commit and a merge, so nothing was committed. '
+          'The last phase it reached was %s.' % _PHASE.get('last'))
+    sys.exit(9)
+
+
 def reexec_from_main(root, argv):
     """Re-exec into origin/main's land.py, once, when this copy is older.
 
@@ -3645,6 +3684,11 @@ def reexec_from_main(root, argv):
         return
     theirs = tooling_source(root)
     if not needs_reexec(mine, theirs):
+        return
+    if not reexec_target_ok(theirs):
+        print('land: origin/main\'s land.py does not run to the end of its own file, so this copy is not '
+              're-exec\'d into it - a target like that takes its lock and exits without committing. '
+              'Running this copy instead.')
         return
     tmp = os.path.join(reexec_sandbox(root, theirs), 'land.py')
     print("land: this copy of land.py is older than origin/main's, so the landing re-execs into that one "
@@ -5334,6 +5378,8 @@ def main():
         # before the watch, and before any verification that needs the network. The base is named with it, because a commit on its
         # own does not say what it was built on, and the command beside it is the proof a lane can run when this line is all it has.
         print(merge_line(args.base, sha, merge['sha'], pr.get('number'), stack_shas))
+        _PHASE['merged'] = True
+        _PHASE['last'] = 'merged'
         # Round 11226: the claim this landing took goes with the landing. It is cleared here, before the lock goes back,
         # because a claim that outlives its round is a number no other lane can ever use and nothing later in this call
         # would have noticed.
@@ -5508,6 +5554,7 @@ def main():
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
     print('  PR #%s %s' % (pr['number'], pr['html_url']))
     drop_branch(tok, args.branch, root)
+    require_merged(args)
 
 
 if __name__ == '__main__':
