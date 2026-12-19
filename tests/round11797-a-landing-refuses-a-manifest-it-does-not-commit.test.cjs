@@ -24,7 +24,11 @@ const before = fs.readFileSync(manifest);
 const title = path.join(scratch, 'title.txt');
 const body = path.join(scratch, 'body.txt');
 const message = path.join(scratch, 'message.txt');
-fs.writeFileSync(title, 'Round NUMBER (w4): a landing refuses a manifest it does not commit\n');
+// Round NUMBER (w16): land.py now refuses a title whose first line names no round number - a landing that names none
+// would arrive with no claim check, no ledger row and nothing for the post-merge audit to find. The probe is not a
+// landing, so it names a number that is not a round of its own: a placeholder is now a refusal in itself, and the
+// refusal this guard exists for is the manifest one.
+fs.writeFileSync(title, 'Round 99999 (w4): a landing refuses a manifest it does not commit\n');
 fs.writeFileSync(body, 'A probe round, never landed.\n');
 fs.writeFileSync(message, 'Round NUMBER (w4): a landing refuses a manifest it does not commit\n\nA probe round, never landed.\n');
 // Round 12750 (w16): the base this probe declares has to be the tip land.py itself compares against, and the tree it
