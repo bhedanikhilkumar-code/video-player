@@ -45990,7 +45990,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
   }
   Object.assign(TR_MSG, {
     "Check saved videos": ["सेव किए वीडियो जाँचें", "સાચવેલા વીડિયો તપાસો"],
-    "Finds videos in your queue, Watch later and favourites that were removed or made private. Nothing is deleted until you press Remove.": ["कतार, बाद में देखें और पसंदीदा में वे वीडियो ढूँढता है जो हटा दिए गए या निजी हो गए. जब तक आप हटाएँ नहीं दबाते, कुछ नहीं हटता.", "કતાર, પછી જુઓ અને મનપસંદમાં એવા વીડિયો શોધે છે જે હટાવાયા કે ખાનગી થયા. તમે હટાવો દબાવો નહીં ત્યાં સુધી કશું હટતું નથી."],
+    "Finds videos in your queue, Watch later and favourites that were removed or made private. Press Check now, then Remove these - nothing is deleted until you do.": ["कतार, बाद में देखें और पसंदीदा में वे वीडियो ढूँढता है जो हटा दिए गए या निजी हो गए. पहले अभी जाँचें दबाएं, फिर इन्हें हटाएँ - तब तक कुछ नहीं हटता.", "કતાર, પછી જુઓ અને મનપસંદમાં એવા વીડિયો શોધે છે જે હટાવાયા કે ખાનગી થયા. પહેલાં હમણાં તપાસો દબાવો, પછી આને હટાવો - ત્યાં સુધી કશું હટતું નથી."],
     "Check now": ["अभी जाँचें", "હમણાં તપાસો"],
     "Checking {a} of {b}...": ["{a} में से {b} जाँचे जा रहे हैं...", "{b} માંથી {a} તપાસાય છે..."],
     "Nothing saved to check yet.": ["जाँचने के लिए अभी कुछ सेव नहीं है.", "તપાસવા માટે હજી કશું સાચવ્યું નથી."],
@@ -46017,7 +46017,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     var status = document.createElement("p"); status.className = "label"; status.id = "chkStatus268"; status.setAttribute("role", "status"); card.appendChild(status);
     var list = document.createElement("ul"); list.className = "lib-list"; list.id = "chkList268"; card.appendChild(list);
     function paint() {
-      hint.textContent = T("Finds videos in your queue, Watch later and favourites that were removed or made private. Nothing is deleted until you press Remove.");
+      hint.textContent = T("Finds videos in your queue, Watch later and favourites that were removed or made private. Press Check now, then Remove these - nothing is deleted until you do.");
       go.textContent = T("Check now"); rm.textContent = T("Remove these"); un.textContent = T("Undo"); go.disabled = chk268.running;
       list.textContent = "";
       var s = "";
