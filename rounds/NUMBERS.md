@@ -1274,3 +1274,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12863 | w13 | 2026-12-20 | Round 12863: the check card names the button it shows |
 | 12864 | w16 | 2026-12-20 | Round 12864 (guard): a landing with no base stops at argument parsing, and a test says so |
 | 12865 | w16 | 2026-12-20 | Round 12865 (docs): what a sentence-asserting guard cannot see, and a catch that hides a typo |
+| 12866 | w8 | 2026-12-20 | Round 12866: the landing recipe, and only what a lane got wrong this week |
+| 12866 | w8-12866-landing-recipe | 2026-12-20 | Round 12866: the landing recipe, and only what a lane got wrong this week |
