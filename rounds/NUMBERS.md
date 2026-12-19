@@ -1236,3 +1236,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12829 | w4 | 2026-12-19 | Round 12829 (w4): a split stack commits each rounds own bytes |
 | 12830 | w4 | 2026-12-19 | Round 12830 (w4): the stack helpers sit outside main, so main finishes |
 | 12823 | w19 | 2026-12-19 | Round 12823 (w19, pin): 11020 reads what the restore writes, not only that a branch exists |
+| 12832 | w2 | 2026-12-19 | Round 12832 (w2): one finished download is not titled in the plural |
