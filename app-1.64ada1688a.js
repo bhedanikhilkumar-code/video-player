@@ -37386,7 +37386,10 @@ var addedPEND4 = vpAddedSincePEND(snap);
       // name showed them as "Other data (vp-...)". They are found by listing the storage keys the code touches
       // rather than by reading this list, which is what tests/round9202 does on every run.
       "vp-backup-last.v1": "Last backup", "vp-chapters-embedded.v1": "Chapters inside files", "vp-corrupt-": "Recovered copy", "vp-dl-req.v1": "Download request", "vp-storage-probe9063": "Storage check",
-      "vp-goal-cheer.v1": "Goal celebration", "vp-remind517.v1": "Reminder report", "vp-sleep-clock.v1": "Sleep timer" };
+      "vp-goal-cheer.v1": "Goal celebration", "vp-remind517.v1": "Reminder report", "vp-sleep-clock.v1": "Sleep timer",
+      // Round 12754 (w3-storage): the two stores the break reminder keeps were written by the page and named
+      // nowhere, so the one card that shows a person what is stored listed them as "Other data (vp-...)".
+      "vp-breakwatch.v1": "Break reminder count", "vp-break301.v1": "Break in progress" };
     // Round 9462 (w2): the same names, for the Manage app storage card, which listed every entry by its raw
     // key - so the one place a person can permanently delete their notes offered a row reading "vp-notes.v1".
     // Round 9407: the copies 9388-9405 keep of an unreadable store are named too, so the storage check card and this one
@@ -37456,7 +37459,9 @@ var addedPEND4 = vpAddedSincePEND(snap);
     "Chapters inside files": ["फ़ाइलों के अंदर के चैप्टर", "ફાઇલોની અંદરના ચેપ્ટર"],
     "Goal celebration": ["लक्ष्य का जश्न", "લક્ષ્યની ઉજવણી"],
     "Reminder report": ["रिमाइंडर रिपोर्ट", "રિમાઇન્ડર રિપોર્ટ"],
-    "Sleep timer": ["स्लीप टाइमर", "સ્લીપ ટાઇમર"]
+    "Sleep timer": ["स्लीप टाइमर", "સ્લીપ ટાઇમર"],
+    "Break reminder count": ["ब्रेक याद दिलाने की गिनती", "બ્રેક યાદ કરાવવાની ગણતરી"],
+    "Break in progress": ["ब्रेक चल रहा है", "બ્રેક ચાલુ છે"]
   });
     // Round 6084 fix (w2): the subtitle timing store listed in this panel as "Other data
     // (vp-suboff.v1)" - a key with no name of its own, next to Settings and Notes. It has one now.

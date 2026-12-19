@@ -75,6 +75,7 @@ const EXPORTED_ELSEWHERE = {
   'vp-chancc.v1': 'exported as chanCcs',
   'vp-sleep-end.v1': 'a running sleep timer\'s end time, cleared on reset and deliberately not restored',
   'vp-dl-url': 'the last download link, cleared on reset and deliberately not restored',
+  'vp-breakwatch.v1': 'the watching counted since the last break in this sitting, cleared on reset and deliberately not restored - it is a count for this device, not data to carry',
 };
 
 const reset = resetList();
