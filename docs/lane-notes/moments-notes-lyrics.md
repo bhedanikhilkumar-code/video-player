@@ -2311,3 +2311,50 @@ the person sees changed. The real mutation reverts the entry and all three calls
 
 Premises, not behaviour: the card really lists the voice note, and the timed, photo and voice notes are still in their stores after
 the clear, so the sentence cannot pass by the app having nothing to say.
+
+## The seam's record after the 12582-12688 night
+
+### What landed from this lane
+
+12303 refused moment rename keeps the stored name; 12411 refused moment add and delete keep the list; 12440 refused photo and voice note
+deletes keep the note; 12450 and 12458 auto lyrics never claim a save or a timing it did not make; 12474 lyric timing chips never claim a
+refused write; 12489 refused timed-note delete keeps the note; 12501 per-video tag removal reads its own write; 12505 the lyric timing
+store gets a forget and a restore for the Remembered videos card; 12517 and 12544 the review desk's "1 day" and its remaining-card count;
+12558 forget everything clears the four stores that fix added; 12582 the Undo puts those four back; 12688 the notes family names the
+store it clears, export chips included.
+
+### The lesson the seam keeps teaching
+
+A fix that moves a promise without moving the thing that keeps it. 12558 removed a false claim and created one of the same shape one step
+later, because the Undo never followed the forget. 12688 is the same shape one level out: three chips and one shared sentence speaking
+for four stores while acting on one.
+
+### Readings to keep, so the next person starts from them
+
+- The app keeps four kinds of note per video: written (vp-notes.v1), timed (vp-tnotes306.v1), photo (vp-vphotos.v1), voice
+  (vp-vnotes.v1). The notes card shows all four.
+- Convention, now consistent: unqualified "notes" means the written kind; the other three are always qualified. The library's
+  "Include notes: on/off" searches the written note only and is consistent with that, so it is not a defect.
+- "Notes for this video 0 / 600" is the textarea's character budget, not a count of the video's notes. With a timed note and a voice note
+  saved it still reads 0 / 600, and that is not a false claim.
+- "Find everywhere" names four sources in its hint and reads exactly those four stores (vp-marks, vp-tnotes306, vp-notes, vp-lyrics).
+  Honest, four named and four read.
+- Timed notes count reads "📝 One note" for one. Moments has "1 new moment added." beside "{n} new moments added.", and 10411 fixed
+  "1 moments across 1 video". Both fine, measured, no round.
+- Tags across two tabs: with alpha and beta saved, a second tab that adds gamma produces alpha, beta, gamma - the add merges rather than
+  overwriting. The add path is not a lost update.
+
+### The tag question, with how to drive it
+
+Untested: a tag removed in one tab while another tab holds it. The tags card is #tagsCard (a details element) with #tgVid, #tgIn, #tgAdd
+and #tgChips; #tgList is EMPTY until the card is expanded or a video's tags are listed, so a probe must open the card first, then find the
+per-video remove chip (12501's "Remove tag from ..."). page.context().newPage() gives a real second tab on the same origin and the same
+localStorage - verified working. The probe: in A remove beta; in B add gamma from the tab that still holds beta in memory; read
+vp-tags.v1. If beta comes back, the save wrote a stale list over the newer one and that is the round. If it stays gone, there is no round
+and the seam should say so.
+
+### Lifecycle seam, measured
+
+Queue removal and history-row removal leave every store alone (right). "Forget everything" was the only silent orphan, fixed by 12558. A
+saved lyric timing is never attached to a local file, because curId is null for local files, so the store is never keyed by one. "Find
+dead videos" needs the real internet and cannot be measured in the harness; reported as unmeasurable, no defect claimed.
