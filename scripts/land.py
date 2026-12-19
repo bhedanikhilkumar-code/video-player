@@ -890,6 +890,20 @@ def failing_holes(missing_rows):
     return [m for m in (missing_rows or []) if not m.startswith('repair:')]
 
 
+def ledger_verdict(missing_rows, number=None):
+    """Whether the post-merge audit fails, and on what.
+
+    Round 12807 (w4), from w3's 16:21 landing: failing_holes filtered the thirteen repairs to nothing, and the caller still
+    failed - "The ledger has no row for 0 round(s) that landed since the day started: " - because the stop sat inside the
+    block that ran when the UNFILTERED list was non-empty. An empty list is the one outcome that means everything is fine,
+    and it read as a failure with a blank after the colon. The decision is here so a guard can drive the empty case, which
+    is the case nobody wrote a test for and the one that happens on a good day.
+    """
+    rows = failing_holes(missing_rows)
+    mine = str(number) in rows if number else False
+    return (bool(rows), mine, rows)
+
+
 def report_ledger_gaps(root, base=None):
     """After the merge, say loudly whether every round that landed has a row.
 
@@ -5131,14 +5145,18 @@ def main():
             # Round 12201 (w4), from main: a hole reported after the merge is a hole that stays open. The merge is on main and
             # cannot be undone here, so the call fails instead of reporting success - the lane cannot walk away believing the
             # desk is clean, and the repair is a round of its own.
-            _new = failing_holes(missing_rows)
-            missing_rows = _new
-            _mine = str(_number) in missing_rows if _number else False
-            stop(7, '%sThe ledger has no row for %d round(s) that landed since the day started: %s. The merge is on main (%s) and '
-                    'cannot be undone here - nothing is lost, but this call fails rather than reporting a clean desk, and the row is '
-                    'repaired in its own round.'
-                 % ('round %s is on main and its row is missing. ' % _number if _mine else '',
-                    len(missing_rows), ', '.join(missing_rows[:12]), merge['sha']))
+            _fails, _mine, missing_rows = ledger_verdict(missing_rows, _number)
+            if not _fails:
+                # Round 12807 (w4): nothing to report is a clean desk, and it says so. An empty list used to reach the
+                # stop below and fail the call with a blank after the colon.
+                print('ledger: every round that landed since the day started has a row, so this landing leaves a clean '
+                      'desk - the hole(s) it was shown are repairs, not failures')
+            else:
+                stop(7, '%sThe ledger has no row for %d round(s) that landed since the day started: %s. The merge is on main (%s) and '
+                        'cannot be undone here - nothing is lost, but this call fails rather than reporting a clean desk, and the row is '
+                        'repaired in its own round.'
+                     % ('round %s is on main and its row is missing. ' % _number if _mine else '',
+                        len(missing_rows), ', '.join(missing_rows[:12]), merge['sha']))
         if not args.no_watch:
             watch_pages(merge['sha'], tok)
     except urllib.error.HTTPError as e:
