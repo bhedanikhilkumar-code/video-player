@@ -1252,3 +1252,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12843 | w4 | 2026-12-19 | Round 12843 (w4): a stack may start from its own work, and the branch message says what is required |
 | 12824 | w19 | 2026-12-20 | Round 12824 (w19, pin): 12306 reads the position each removal undo hands the helper |
 | 12845 | w4 | 2026-12-20 | Round 12845 (w4): a ledger row is one line in the shape the file reads back |
+| 12847 | w4 | 2026-12-20 | Round 12847 (w4): the merge line carries what a killed call needs to finish |
