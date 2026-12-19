@@ -1216,3 +1216,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12810 | w4 | 2026-12-19 | Round 12810 (w4): a subject names its round any way it writes it |
 | 10762 | w12 | 2026-12-19 | Round 10762 (w12): the wind-down reminder reaches a downloaded file |
 | 12811 | playlists | 2026-12-19 | Round 12811 (playlists): the circuit loop picker keeps the loop it names |
+| 12812 | w14 | 2026-12-19 | Round 12812: the note names why the reload did not work |
