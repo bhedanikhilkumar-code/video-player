@@ -1291,3 +1291,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12878 | w4 | 2026-12-20 | Round 12878 (w4): the finish names the phases of its tail, and the notes say not to pipe a landing through tail |
 | 12879 | queue | 2026-12-20 | Round 12879 (queue): the up-next strip hides when the app will stop after this track |
 | 12880 | w16 | 2026-12-20 | Round 12880 (docs): two rules about instruments that cannot tell their outcomes apart |
+| 12881 | w5 | 2026-12-20 | Round 12881 (w5, precedence sweep): four places name a renamed video by its own name |
