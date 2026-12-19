@@ -4303,6 +4303,12 @@
     var list = chCur(), len8858 = chLen8858();
     if (!list || !len8858) return;
     list.forEach(function (ch) {
+      // Round 12819 (w11): a chapter list can arrive from a longer copy of the same file, and the bar clamped such a
+      // chapter's mark to the far right - a mark that says a chapter starts at the end of this file, where none does.
+      // Measured: a 12-second file with chapters at 0:02 and 10:00 drew a mark at 100% for a chapter that starts
+      // eight minutes past the end. The row keeps the chapter and names the reason when it is used (round 12777);
+      // the bar marks only the starts that exist in this file.
+      if (!(ch.t < len8858)) return;
       var tick = document.createElement("i"); tick.className = "ch-tick";
       tick.style.left = Math.min(100, Math.max(0, ch.t / len8858 * 100)) + "%";
       bar.appendChild(tick);
