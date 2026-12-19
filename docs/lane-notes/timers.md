@@ -162,3 +162,12 @@ Three rounds in one night found the same shape: state that is true in the tab th
 Read this as one seam, not three bugs. Before adding a timer, a grant or a switch, ask which tabs hold a copy of it: anything kept in memory at boot goes stale the moment another tab writes, and the tab you are watching in is the one that goes stale. The BroadcastChannel the one-tab rule opens (vp-onetab.v1) is the existing way to reach the others; the store is the other, and reading it on every tick is usually the cheaper answer.
 
 A trigger belongs on a wake that checks a source, never on one that exists to land at a time. A slot wake is unconditional: a relevance filter on it is how a scheduled landing silently does not happen - one fired tonight, the filter judged its own wording unmet, and the slot passed with the round still staged.
+
+## A timer's clock outlives the page (2026-12-19)
+
+The sleep timer keeps its end in `vp-sleep-end.v1` and comes back counting after a reload; the Take a break card kept its
+end in a variable, so a reload cancelled a break that was still running - no card, no video, no word about the minutes the
+person was still owed. Anything that promises a time has to answer the reload question: where does the end live, and what
+does the page do with it when it comes back? The break keeps its end in `vp-break301.v1` now, comes back with the minutes
+that are actually left, holds whatever the app started playing meanwhile, and clears the stamp when it ends - and a break
+whose end passed while the page was closed does not come back at all.

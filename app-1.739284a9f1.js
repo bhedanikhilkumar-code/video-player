@@ -30074,6 +30074,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     "I'm back": ["मैं आ गया", "હું પાછો આવ્યો"],
     "{n} min left": ["{n} मिनट बाकी", "{n} મિનિટ બાકી"],
     "Break over - welcome back!": ["ब्रेक ख़त्म - फिर से स्वागत!", "બ્રેક પૂરો - ફરી સ્વાગત!"],
+    "Your break is still counting down.": ["आपका ब्रेक अभी भी चल रहा है.", "તમારો બ્રેક હજી ચાલુ છે."],
     "Paused for your break.": ["आपके ब्रेक के लिए रोका गया.", "તમારા બ્રેક માટે રોક્યું."],
     "Nothing is playing to pause - the rest card still counts down.": ["रोकने को कुछ नहीं चल रहा - रेस्ट कार्ड फिर भी गिनती करेगा.", "રોકવા કંઈ ચાલતું નથી - રેસ્ટ કાર્ડ છતાં ગણતરી કરશે."]
   });

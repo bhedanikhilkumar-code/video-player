@@ -4778,7 +4778,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.b701d62d16.js"></script>
+<script src="app-1.739284a9f1.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -11858,9 +11858,10 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
    the eyes ask first. A Take a break chip beside the reminder chips pauses the video
    (YouTube through __vpPauseForBreak, and a local file), shows the glass rest card for
    the picked minutes (1, 2 or 5) with a live countdown, and the I'm back chip - or the
-   countdown's end - resumes play only if it was playing when the break began. Nothing
-   is saved. Hindi/Gujarati strings live in the main closure; feature finder and
-   What's new included. */
+   countdown's end - resumes play only if it was playing when the break began. The end
+   of the break is kept in vp-break301.v1 (round 10757), the way the sleep timer keeps
+   its own, so a reload does not cancel a break that is still running. Hindi/Gujarati
+   strings live in the main closure; feature finder and What's new included. */
 (function () {
   "use strict";
   var T = window.T || function (s) { return s; };
@@ -11870,6 +11871,11 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   host301.appendChild(btn301);
   chips301.parentNode.appendChild(host301);
   var card301 = null, tick301 = null, end301 = 0, wasPlaying301 = false, pausedMedia301 = null, userPlayed301 = false, playWatch301 = null;
+  // Round 10757 (w12): the break's clock lived only in this variable. The sleep timer keeps its end in vp-sleep-end.v1 and
+  // comes back counting after a reload; this card did not, so a reload or a phone putting the app away cancelled a break
+  // that was still running - no card, no video, and no word about the minutes the person was still owed. The end is a
+  // time, so it outlives the page it was set in.
+  var BRK_KEY301 = "vp-break301.v1";
   function paint301() {
     btn301.textContent = "\u2615 " + T("Take a break");
     btn301.setAttribute("aria-label", T("Take a break") + " - " + T("Take a break now - the video pauses and a rest card counts down"));
@@ -11887,16 +11893,18 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   function closeCard301(resume, auto) {
     var snapshot = pausedMedia301, person = userPlayed301;
     clearCard301(); wasPlaying301 = false; pausedMedia301 = null; userPlayed301 = false;
+    try { localStorage.removeItem(BRK_KEY301); } catch (e) {}
     if (resume && !(auto && person) && window.__vpResumePlayback346) window.__vpResumePlayback346(snapshot);
   }
-  function openCard301(mins) {
+  function openCardAt301(endAbs) {
     // Round 367 fix 2: the break reminder's card and this card both used the id vpBreak
     // with only their own variable as a guard, so a timed break and an auto reminder could
     // stand up two cards with the same id at once (getElementById then finds only one).
     // Both sides now respect a card already up: the reminder stays quiet while any rest
     // card is showing, and opening a timed break retires a showing reminder first.
     clearCard301();
-    end301 = Date.now() + mins * 60000;
+    end301 = endAbs;
+    try { localStorage.setItem(BRK_KEY301, String(end301)); } catch (e) {}
     var otherRest301 = document.getElementById("vpBreak"); if (otherRest301) otherRest301.remove();
     card301 = document.createElement("section"); card301.id = "vpBreak"; card301.setAttribute("aria-labelledby", "takeBreakT301");
     card301.innerHTML = '<h3 id="takeBreakT301" role="status"></h3><p></p><div class="row"><button class="chip" type="button" id="takeBreakBack301"></button></div>';
@@ -11919,6 +11927,22 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     }
     left(); tick301 = setInterval(left, 1000);
   }
+  function openCard301(mins) { openCardAt301(Date.now() + mins * 60000); }
+  // Round 10757 (w12): what the page does with a break that was still running when it was last closed. A break whose time
+  // has passed while the page was away is over and stays gone; one that is still running comes back with the minutes that
+  // are actually left, holds whatever the app has started playing in the meantime, and says why the card is there.
+  function restore301() {
+    var end = 0; try { end = Number(localStorage.getItem(BRK_KEY301)) || 0; } catch (e) { end = 0; }
+    if (!end) return;
+    if (end <= Date.now()) { try { localStorage.removeItem(BRK_KEY301); } catch (e) {} return; }
+    if (card301) return;
+    pausedMedia301 = window.__vpCapturePlayback346 ? window.__vpCapturePlayback346() : null;
+    wasPlaying301 = !!(pausedMedia301 && (pausedMedia301.local || pausedMedia301.youtube));
+    if (wasPlaying301) { if (window.__vpPauseForBreak) window.__vpPauseForBreak(); if (pausedMedia301.local) { try { pausedMedia301.local.video.pause(); } catch (e) {} } }
+    openCardAt301(end);
+    if (window.toast) window.toast(T("Your break is still counting down."));
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", restore301); else setTimeout(restore301, 0);
   btn301.addEventListener("click", function () {
     var v = document.getElementById("lpVideo");
     pausedMedia301 = window.__vpCapturePlayback346 ? window.__vpCapturePlayback346() : null;
