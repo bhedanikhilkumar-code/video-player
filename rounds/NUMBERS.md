@@ -1330,3 +1330,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12916 | w19 | 2026-12-20 | Round 12916 (w19): each bin row says how long ago its removal happened |
 | 10770 | w12 | 2026-12-20 | Round 10770 (w12): the sleep countdown reads as a number first |
 | 12918 | w16 | 2026-12-20 | Round 12918 (w16): the static-check summary names what failed\n |
+| 12917 | w19 | 2026-12-20 | Round 12917 (w19): the library's empty states at 320, 390 and 1000, and why the history sentence stays |
