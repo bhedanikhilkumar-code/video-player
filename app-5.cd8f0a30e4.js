@@ -467,6 +467,17 @@
   // Round 9256 (w2): the <track> row says the same sentence now, so it asks the same builder rather than keeping a
   // second copy of it that could drift.
   window.__vpLoadedLine9152 = loadedLine9152;
+  // Round 12955 (w11): a refused file left the file already loaded for this video in place and said only that this
+  // one was unusable, so a person could not tell whether the subtitles they had were still there. Measured on the base:
+  // with good.srt loaded, picking a .txt renamed .srt said "No subtitle lines found in that file." - and the +0.5 s
+  // chip straight after still worked on good.srt and read "Subtitles loaded: good.srt (3 lines) · Shifted by +0.5
+  // s". The file had never been touched and nothing said so. The <track> row beside it has said "Your previous
+  // subtitles are unchanged." since round 499, so the same refusal told a person two different things depending on
+  // which row refused it. One sentence, composed in one place, so every refusal this row makes says it.
+  function refuseLine314(text) {
+    var kept = !!(curVid && store[curVid]);
+    return T(text) + (kept ? " " + T("Your previous subtitles are unchanged.") : "");
+  }
   function paint() {
     up.textContent = T("📄 Own subtitle file");
     var en = entry();
@@ -505,7 +516,7 @@
     offBtn.textContent = T(shown ? "Own subtitles: on" : "Own subtitles: off");
     offBtn.setAttribute("aria-pressed", shown ? "true" : "false");
     if (window.__vpSubSync314Mirror) window.__vpSubSync314Mirror(en ? en.off : null);
-    if (!en) { msg.dataset.for = ""; msg.textContent = T(refuse314 || (curVid && evicted314[curVid] ? "The subtitle file for this video was dropped - this tab keeps files for five videos." : "Subtitles file stays in this tab only - nothing is uploaded.")); ov.hidden = true; lastLine = ""; subCapVar9226(); }
+    if (!en) { msg.dataset.for = ""; msg.textContent = refuse314 ? refuseLine314(refuse314) : T(curVid && evicted314[curVid] ? "The subtitle file for this video was dropped - this tab keeps files for five videos." : "Subtitles file stays in this tab only - nothing is uploaded."); ov.hidden = true; lastLine = ""; subCapVar9226(); }
     else if (!msg.textContent || msg.dataset.for !== curVid) { msg.dataset.for = curVid; msg.textContent = loadedLine9152(en.name, en.cues.length) + shiftNote9259(en) + dropNote9229(en); }
   }
   // Round 8101 new (w2): the sync row and the F6/F7/F8 keys cannot see this store - they read the
@@ -682,8 +693,8 @@
     if (f.size > 600 * 1024) {
       refuse314 = "That file is too large for subtitles (600 KB max).";
       msg.dataset.for = "";
-      msg.textContent = T(refuse314) + " " + T("The \u201cLoad .srt / .vtt / .ass / .ssa / .lrc file\u201d row takes it up to 2 MB.");
-      toast(T(refuse314));
+      msg.textContent = refuseLine314(refuse314) + " " + T("The \u201cLoad .srt / .vtt / .ass / .ssa / .lrc file\u201d row takes it up to 2 MB.");
+      toast(refuseLine314(refuse314));
       return;
     }
     var rd = new FileReader();
@@ -700,7 +711,7 @@
       // Round 8204: an .ass or .ssa file loaded through the <track> row and was refused here, because
       // this row read srt, vtt and lrc only. It goes through the same converter the other row uses.
       if (!cues.length && /^\s*\[Events\]/im.test(text314) && window.__vpAssVtt) cues = parse(window.__vpAssVtt(text314));
-      if (!cues.length) { refuse314 = "No subtitle lines found in that file."; msg.dataset.for = ""; msg.textContent = T(refuse314); toast(T(refuse314)); return; }
+      if (!cues.length) { refuse314 = "No subtitle lines found in that file."; msg.dataset.for = ""; msg.textContent = refuseLine314(refuse314); toast(refuseLine314(refuse314)); return; }
       if (order.indexOf(curVid) < 0) { order.push(curVid); if (order.length > 5) { var drop = order.shift(); if (drop !== curVid) { delete store[drop]; evicted314[drop] = true; } } }
       refuse314 = null;
       // Round 9230 (w2): the lines this row keeps can still start after the video ends, and it said nothing about
@@ -751,7 +762,7 @@
         }).catch(function () {});
       }
     };
-    rd.onerror = function () { refuse314 = "File could not be read."; msg.dataset.for = ""; msg.textContent = T(refuse314); toast(T(refuse314)); };
+    rd.onerror = function () { refuse314 = "File could not be read."; msg.dataset.for = ""; msg.textContent = refuseLine314(refuse314); toast(refuseLine314(refuse314)); };
     rd.readAsArrayBuffer(f);
   });
   // Round 316 new 4: save corrected subtitles - the -0.5s/+0.5s nudges fixed a file that

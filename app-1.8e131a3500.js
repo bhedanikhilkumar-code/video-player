@@ -68736,6 +68736,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
   // full screen, without copying either file into the library or sending it anywhere.
   Object.assign(TR_MSG, {
     'No readable subtitles were found. Your previous subtitles are unchanged.':['पढ़ने योग्य सबटाइटल नहीं मिले. पहले वाले सबटाइटल नहीं बदले हैं.','વાંચી શકાય એવા સબટાઇટલ મળ્યા નથી. પહેલાંના સબટાઇટલ બદલાયા નથી.'],
+    'Your previous subtitles are unchanged.':['पहले वाले सबटाइटल नहीं बदले हैं.','પહેલાંના સબટાઇટલ બદલાયા નથી.'],
     'Dual subtitles for local files':['लोकल फ़ाइल में दो सबटाइटल','લોકલ ફાઇલમાં બે સબટાઇટલ'],
     'Open the normal subtitle file above, then add another language here. Companion captions appear at the top of the local video, including full screen. Files stay in this tab and clear when the video changes.':['ऊपर सामान्य सबटाइटल खोलें, फिर यहां दूसरी भाषा जोड़ें. दूसरे सबटाइटल लोकल वीडियो में ऊपर दिखते हैं, पूरी स्क्रीन में भी. फ़ाइलें इसी टैब में रहती हैं और वीडियो बदलने पर हट जाती हैं.','ઉપર સામાન્ય સબટાઇટલ ખોલો, પછી અહીં બીજી ભાષા ઉમેરો. બીજા સબટાઇટલ લોકલ વીડિયોની ઉપર દેખાય છે, પૂર્ણ સ્ક્રીનમાં પણ. ફાઇલો આ ટૅબમાં રહે છે અને વીડિયો બદલાતાં દૂર થાય છે.'],
     'Save bilingual subtitles':['दो भाषाओं के सबटाइटल सेव करें','બે ભાષાના સબટાઇટલ સાચવો'],
