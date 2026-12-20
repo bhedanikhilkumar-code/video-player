@@ -66,7 +66,21 @@ test(async ({ p, boot }) => {
   await p.evaluate(() => document.getElementById('dlQAlertBtn355').click());
   await p.waitForTimeout(300);
   // the app's own language button: Hindi -> Gujarati -> English -> Hindi
-  const nextLang = async () => { await p.evaluate(() => document.getElementById('langBtn').click()); await p.waitForTimeout(700); };
+  // Round 12907 (w2): the language swap is not instant on a loaded machine - measured at 3.6 s and 5.7 s under a
+  // 6x CPU throttle - so this waits for the chip to show the new language instead of sleeping for 700 ms. Waiting on
+  // the stored language is not enough: prefs.lang flips on the click and the page repaints seconds later, so a guard
+  // that waits for the store still reads the previous language off the screen. Wait for what you assert.
+  const nextLang = async () => {
+    const before = await p.evaluate(() => document.getElementById('dlQAlertBtn355').textContent);
+    await p.evaluate(() => document.getElementById('langBtn').click());
+    try {
+      await p.waitForFunction((b) => document.getElementById('dlQAlertBtn355').textContent !== b, before, { timeout: 45000 });
+    } catch (e) {
+      const now = await p.evaluate(() => document.getElementById('dlQAlertBtn355').textContent);
+      assert.fail('the chip did not change language within 45 s: it still reads ' + JSON.stringify(now) + ' and read ' + JSON.stringify(before) + ' before the click');
+    }
+    await p.waitForTimeout(150);
+  };
   await setPermission('denied');
   await p.waitForTimeout(300);
   await nextLang();
