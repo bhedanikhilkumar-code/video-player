@@ -11,6 +11,9 @@
 // The door is half closed, and the test says which half. A clone that predates round 8544 has no re-exec in it, and nothing
 // inside that file can add one, so it runs its own copy until the lane pulls once. From the first landing after that pull,
 // every later change to land.py reaches it by itself.
+// GUARD-BUDGET: 180 s - this guard spawns scripts/land.py, and that probe measured 52.98 s alone and goes over 60 s inside
+// a 47-guard sweep. The number is the measurement plus margin, not a round number: the sweep judged it at its default
+// budget, which is why a round that touched land.py failed for the guard's own budget rather than for its change.
 const assert = require('node:assert');
 const fs = require('node:fs');
 const os = require('node:os');
