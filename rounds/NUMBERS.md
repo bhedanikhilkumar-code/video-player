@@ -1147,7 +1147,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12731 | w13 | 2026-12-19 | Round 12731: the not-media line stops inventing a replaced file |
 | 12728 | library | 2026-12-19 | Round 12728 (library lane): the automatic backup waits for the videos its line names |
 | 12744 | queue | 2026-12-19 | Round 12744 (queue lane): Play next works on a freshly loaded page |
-| 12744 | queue | 2026-12-19 | Round 12744 (queue): Play next works on a freshly loaded page |
 | 12745 | w11 | 2026-12-19 | The typed chapter list stops asking for lines it just read |
 | 10758 | w12 | 2026-12-19 | Round 10758 (w12): the break pauses the other tab too |
 | 12746 | w3-storage | 2026-12-19 | Round 12746 (core lane): the Remembered videos list holds the speed memory, and forgets it |
@@ -1258,9 +1257,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12850 | w4 | 2026-12-20 | Round 12850 (w4): what a lane needs before its first stack |
 | 12851 | w2 | 2026-12-20 | Round 12851 (pin): the gap sentence holds the position of the piece after the hole |
 | 12852 | w8 | 2026-12-20 | Round 12852: a removed line needs a WHOLEFILE line, not just BASEFILE |
-| 12852 | w8-12852-note-wholefile | 2026-12-20 | Round 12852: a removed line needs a WHOLEFILE line, not just BASEFILE |
 | 12853 | w8 | 2026-12-20 | Round 12853: a day-boundary count, and two flags a landing will not read for you |
-| 12853 | w8-12853-count-lessons | 2026-12-20 | Round 12853: a day-boundary count, and two flags a landing will not read for you |
 | 12854 | w3-storage | 2026-12-20 | Round 12854 (w3-storage): the shelf writes back the rows it could not read |
 | 12855 | w11 | 2026-12-20 | The two doors into the moments store agree about a chapter past the end |
 | 12856 | playlists | 2026-12-20 | Round 12856 (playlists): the announcements use the name the app uses |
@@ -1275,7 +1272,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12864 | w16 | 2026-12-20 | Round 12864 (guard): a landing with no base stops at argument parsing, and a test says so |
 | 12865 | w16 | 2026-12-20 | Round 12865 (docs): what a sentence-asserting guard cannot see, and a catch that hides a typo |
 | 12866 | w8 | 2026-12-20 | Round 12866: the landing recipe, and only what a lane got wrong this week |
-| 12866 | w8-12866-landing-recipe | 2026-12-20 | Round 12866: the landing recipe, and only what a lane got wrong this week |
 | 12867 | w3-storage | 2026-12-20 | Round 12867 (w3-storage): a forgotten file takes its positions with it |
 | 12868 | w13 | 2026-12-20 | Round 12868 (w13): the FAQ quotes the line the app shows |
 | 12869 | queue | 2026-12-20 | Round 12869 (queue): the up-next strip follows Repeat queue when it is switched on |
@@ -1306,7 +1302,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10769 | w12 | 2026-12-20 | Round 10769 (w12): a snooze that woke while the app was closed says so |
 | 12893 | w4 | 2026-12-20 | Round 12893 (w4): a guard that needs the whole tree says so, and the sweep names it |
 | 12894 | w8 | 2026-12-20 | Round 12894: a clipped label is a range rect, and a sweep must not count a thing inside itself |
-| 12894 | w8-12894-clip-method | 2026-12-20 | Round 12894: a clipped label is a range rect, and a sweep must not count a thing inside itself |
 | 12895 | w2 | 2026-12-20 | Round 12895: the playback-ended chip says whether the browser will deliver the alert |
 | 12896 | w5 | 2026-12-20 | Round 12896 (w5, vm sandboxes): no guard may call a name its sandbox does not provide |
 | 12897 | w4 | 2026-12-20 | Round 12897 (w4): a phase says what it is about to do before it does it |
@@ -1335,16 +1330,13 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12920 | w3-storage | 2026-12-20 | Round 12920 (w3-storage): the restore card has one primary action, not three equals |
 | 12921 | w19 | 2026-12-20 | Round 12921 (w19): the cleared-recently chip says one as one |
 | 12922 | w8 | 2026-12-20 | Round 12922: the alert chip is only visible with a queued download, and two of its labels need a browser setting |
-| 12922 | w8-12922-chip-note | 2026-12-20 | Round 12922: the alert chip is only visible with a queued download, and two of its labels need a browser setting |
 | 12924 | w11 | 2026-12-20 | Round 12924 (w11): the chapters paste counts the times it already had |
 | 12923 | w4 | 2026-12-20 | Round 12923 (w4): the Pages watch says what it is waiting for |
 | 12925 | w13 | 2026-12-20 | Round 12925 (w13): the pad flash shows which half |
 | 12926 | w14 | 2026-12-20 | Round 12926: the empty shelf says what it is |
 | 12929 | queue | 2026-12-20 | Round 12929 (queue): two closures and a harness fact from the queue seam |
 | 12930 | w3-storage | 2026-12-20 | Round 12930 (w3-storage): the undo affordance reads as the action, not as a third grey control |
-| 12930 | w3/round12930 | 2026-12-20 | Round 12930 (w3-storage): the undo affordance reads as the action, not as a third grey control |
 | 12931 | w8 | 2026-12-20 | Round 12931: the download queue's remove chip keeps 44 in every script |
-| 12931 | w8-12931-queue-chip-44 | 2026-12-20 | Round 12931: the download queue's remove chip keeps 44 in every script |
 | 12927 | w4 | 2026-12-20 | Round 12927 (w4): a stray bundle is cleared before the gate |
 | 12932 | w3-storage | 2026-12-20 | Round 12932 (w3-storage): the shelf's empty state reads as a state |
 | 10771 | w12 | 2026-12-20 | Round 10771 (w12): the last ten seconds look like the last ten seconds |
@@ -1360,3 +1352,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12943 | w14 | 2026-12-20 | Round 12943: the banner says what it is first |
 | 12944 | w11 | 2026-12-20 | Round 12944 (w11): lyrics longer than the limit are kept, not silently cut |
 | 12946 | w2 | 2026-12-20 | Round 12946: what a landing actually costs, measured across four attempts |
+| 12945 | w4 | 2026-12-20 | Round 12945 (w4): the ledger keeps one row per number, and says which lane it kept |

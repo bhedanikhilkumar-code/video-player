@@ -1335,6 +1335,10 @@ def merge_ledger_with_tip(root, number, lane, title, deletions=(), replacements=
     added = False
     if number and str(number) not in seen:
         body += ledger_line(number, lane, title) + '\n'
+        # Round 12945 (w4): the row went into the body but not into `seen`, so the gap fill below and the deletion check
+        # still believed this number was absent - a declared deletion of it would not have been honoured, and the fill
+        # could add the same number a second time.
+        seen.add(str(number))
         added = True
     # Round 11334 (w4), from main: a repair that has to be run again whenever the window opens is not a fix, so the same
     # write that unions the tip fills every row a landed round has not got. The subjects are the record; the ledger
@@ -1349,6 +1353,25 @@ def merge_ledger_with_tip(root, number, lane, title, deletions=(), replacements=
             body += gap + '\n'
             seen.add(gap_number)
             added = True
+    # Round 12945 (w4): one row per number, enforced where the file is written. The tip is where the eight pairs live, so
+    # collapsing here repairs them on the first landing that runs this and stops a ninth, and every collapse is printed
+    # with both lanes - the number, the lane that is kept and the lane that is dropped - so the repair is in the landing's
+    # own output rather than a quiet change in a file every lane reads.
+    _first_row = {}
+    _kept, _collapsed = [], []
+    for _line in body.splitlines():
+        if _line.startswith('|') and _line.count('|') >= 4 and _line.split('|')[1].strip().isdigit():
+            _num = _line.split('|')[1].strip()
+            if _num in _first_row:
+                _collapsed.append((_num, _first_row[_num], _line))
+                continue
+            _first_row[_num] = _line
+        _kept.append(_line)
+    for _num, _keep, _drop in _collapsed:
+        print('land: round %s had two rows in %s - kept %s and collapsed %s'
+              % (_num, LEDGER, _keep.split('|')[2].strip(), _drop.split('|')[2].strip()))
+    if _collapsed:
+        body = '\n'.join(_kept).rstrip('\n') + '\n'
     for _gone in sorted(deletions):
         print('land: row %s is removed from %s, as the patch module declares' % (_gone, LEDGER))
     _had = set(l.split('|')[1].strip() for l in rows(mine))
@@ -1410,6 +1433,16 @@ def record_in_ledger(root, number, lane, title):
         body = LEDGER_HEAD
     if line in body:
         return False
+    # Round 12945 (w4): a row is the record of a NUMBER, not of a line of text. One landing writes the row twice because its
+    # two invocations can spell the lane two ways - --lane names the lane, and a call that omits it falls through to the
+    # branch - and this used to append a second row for a round that already had one, because the whole line differed by
+    # that one word. Eight rounds landed with two rows that way. The number is what the ledger is keyed on, so a number
+    # that already has a row is refused here, and the lane it already names is printed rather than a second row written.
+    for _existing in body.splitlines():
+        if _existing.startswith('|') and _existing.count('|') >= 4 and _existing.split('|')[1].strip() == str(number):
+            print('land: round %s already has a row in %s as %s, so this landing writes none under %s'
+                  % (number, LEDGER, _existing.split('|')[2].strip(), lane))
+            return False
     if not body.endswith('\n'):
         body += '\n'
     os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
