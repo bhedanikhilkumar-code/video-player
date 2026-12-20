@@ -59383,6 +59383,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     "Stopped here - the alarm is ringing in another tab.": ["यहां रोका गया - अलार्म दूसरे टैब में बज रहा है.", "અહીં રોકાયું - અલાર્મ બીજા ટૅબમાં વાગી રહ્યો છે."],
    "Snoozed for 10 minutes - keep this tab open, the ring needs it.": ["10 मिनट के लिए स्नूज़ हुआ - यह टैब खुली रखें, इसी में बजेगा.", "10 મિનિટ માટે સ્નૂઝ થયું - આ ટૅબ ખુલ્લી રાખો, એમાં જ વાગશે."],
     "Quiet hours are on - the snoozed alarm did not ring.": ["शांत घंटे चालू हैं - स्नूज़ किया अलार्म नहीं बजा.", "શાંત કલાકો ચાલુ છે - સ્નૂઝ કરેલો અલાર્મ વાગ્યો નથી."],
+    "The alarm is off - the snoozed ring did not come.": ["अलार्म बंद है - स्नूज़ की गई घंटी नहीं बजी.", "અલાર્મ બંધ છે - સ્નૂઝ કરેલો અલાર્મ વાગ્યો નહીં."],
     "The snoozed alarm is playing.": ["स्नूज़ किया अलार्म बज रहा है.", "સ્નૂઝ કરેલો અલાર્મ વાગી રહ્યો છે."]
   });
   (function () {
@@ -59407,6 +59408,10 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         // Round 10751 (w12): the chip told the person to keep the tab open for a ring ten minutes away, and quiet
         // hours coming on in between dropped that ring without a word - the same silence round 10745 took out of the
         // alarm itself. The snooze says it now instead of vanishing.
+        // Round 10776 (w12): the switch above this row is the strongest thing a person can say about the alarm, and it
+        // can be said after a snooze is taken - the queued ring never asked again, so an alarm switched off a minute
+        // after being snoozed rang ten minutes later and started playing. The ring asks the switch first now.
+        if (!(prefs.alarm290 && prefs.alarm290.on)) { toast(T("The alarm is off - the snoozed ring did not come.")); return; }
         if (window.__vpQuiet293 && window.__vpQuiet293()) { toast(T("Quiet hours are on - the snoozed alarm did not ring.")); return; }
         if (window.__vpAlarmRing295) { try { window.__vpAlarmRing295(); } catch (e) {} }
         var al311 = prefs.alarm290 || {}, alPl311 = null;
