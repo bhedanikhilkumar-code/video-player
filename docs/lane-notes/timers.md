@@ -496,3 +496,17 @@ Three rules it is built to: every line is a record of a write the app made, with
 means no card, not an empty one; and it can never claim more than the app knows - a night with the app closed writes
 nothing, so a card can never imply the timers were being watched. The record rides the same store the alarm card's own note
 uses (13067), so the seam's two answers agree: the card for the night, the alarm card for the morning.
+
+## The timer's line waits for the fact it reports (2026-12-21)
+
+Round 13087 repairs 13072, landed 45 minutes earlier. That round put the night's timer events on one card and wrote two
+of them before the condition that decides whether they happened, so the card could say a thing had happened when it had
+not. "The sleep timer paused the video at 3:36 AM." was written at the top of the timer's end branch, before the app
+worked out whether the timer had stopped anything - it has known that since round 8809, where sleepStoppedPlay8477
+decides whether "Keep watching" is offered. And "Quiet hours kept the 6:30 AM alarm silent." was written in front of the
+quiet-hours test rather than inside it, so an alarm that rang with quiet hours off recorded both that it was silenced and
+that it rang: that was the ordinary case, most alarms ring with quiet hours off, and the card lied on nearly every ring
+until this landed. The sleep write now sits behind the flag and a timer that stopped nothing says "The sleep timer ended
+at 3:36 AM; nothing was playing."; the quiet write sits inside the branch that silences. Both sentences are in Hindi and
+Gujarati in the same round, and the guard asserts the sentences a person reads rather than the event keys - including the
+pair, that one ring never reads as both kept silent and rang.

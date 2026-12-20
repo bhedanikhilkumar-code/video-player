@@ -1503,3 +1503,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13091 | w13 | 2026-12-21 | Round 13091 (w13): a cleared log is a cleared log |
 | 13092 | w16 | 2026-12-21 | Round 13092 (w16): the two lists under Favourites say which is which |
 | 13100 | w19 | 2026-12-21 | Round 13100 (w19): the place store across two tabs, measured and left unguarded |
+| 13087 | w12 | 2026-12-21 | Round 13087 (w12): the card says what the timer did, not what it did not |
