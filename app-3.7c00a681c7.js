@@ -2922,6 +2922,26 @@
       return ts(r.t) + " --> " + ts(end) + "\n" + r.x;
     }).join("\n\n") + "\n";
   }
+  // Round 12950 (w11): a timing line the converter cannot normalise is handed to the browser as caption TEXT (round
+  // 5901 keeps a bare arrow from being rewritten), so the cue it belonged to never exists and its words are gone. The
+  // load line reported only the cues that survived - "Subtitles loaded: film.srt (5 lines)" for a ten-line file - as if
+  // the file had five. The own-subtitle row beside it has named these since round 9683 ("N lines had a timing that
+  // could not be read."); the same file told a person two different things depending on which row loaded it. This counts
+  // the arrow lines whose two sides are not both readable times, using the same shape the converter tests.
+  window.__vpBadTimingLines12950 = function (text) {
+    var TS = /^\s*(?:\d+:)?\d{1,2}:\d{1,2}(?:[,.]\d{1,3})?\s*$/;
+    var n = 0;
+    String(text || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n").forEach(function (l) {
+      if (l.indexOf("-->") < 0) return;
+      var m = /^(\s*)(\S+)(\s*-->\s*)(\S+)/.exec(l);
+      if (!m) return;
+      if (TS.test(m[2]) && TS.test(m[4])) return;
+      // "A --> B" and "5 --> 10" are caption words with an arrow in them, not a broken timing.
+      if (!/\d\s*:/.test(m[2] + m[4])) return;
+      n++;
+    });
+    return n;
+  };
   function srtToVtt(text) {
     text = String(text || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
     if (text.indexOf("-->") < 0 && /^\s*\[\d+:\d+(?:[.:]\d+)?\]/m.test(text)) return lrcToVtt(text);
@@ -3868,6 +3888,9 @@
     // that is what the person chose; the row says so and names the chip that turns them back on.
     if (subNote443.kind === "loaded" && window.__vpSubHidden5957 && window.__vpSubHidden5957()) line += " " + T("Captions are off. The Subtitles chip turns them back on.");
     if (ex.blank) line += " " + window.__vpCountLine("1 line has no text.", "{n} lines have no text.", ex.blank, { n: ex.blank });
+    // Round 12950 (w11): the count above is the cues the browser kept, and on a file with unreadable timing lines that is
+    // not the number of lines the file had. The row names the difference in the own row's words.
+    if (ex.badTime) line += " " + window.__vpCountLine("1 line had a timing that could not be read.", "{n} lines had a timing that could not be read.", ex.badTime, { n: ex.badTime });
     subMsg.textContent = line;
   }
   function setSubNote443(kind, name, extra) { subNote443 = kind ? { kind: kind, name: name || "", extra: extra || null } : null; paintSubNote443(); }
@@ -4069,7 +4092,9 @@
     rd.onload = function () {
       if (!stillCurrent443()) return;
       subReader443 = null;
-      var vtt = srtToVtt(subDecode(rd.result));
+      var subRaw12950 = subDecode(rd.result);
+      var badTiming12950 = window.__vpBadTimingLines12950 ? window.__vpBadTimingLines12950(subRaw12950) : 0;
+      var vtt = srtToVtt(subRaw12950);
       // Round 9364 (w2): the same NOTE line the own-subtitle row reads - a file this app saved already has
       // the shift in its cue times, so grab() below must not add the remembered correction again.
       window.__vpNote9364 = window.__vpShiftNote9364 ? window.__vpShiftNote9364(vtt) : null;
@@ -4092,7 +4117,7 @@
       subText9232 = vtt; subName9232 = f.name;
       subHidden = keepHidden9692; subTogglePaint();
       toast(T("Subtitles loaded"));
-      setSubNote443("loaded", f.name);
+      setSubNote443("loaded", f.name, { badTime: badTiming12950 });
       if (window.__vpDropOwn9231) window.__vpDropOwn9231("Your own subtitles were replaced by this file.");
       // Round 9225 (w2): read the cues the browser kept, once they are there, and name the ones that cannot show.
       var noteCues9225 = function () {
@@ -4103,7 +4128,7 @@
         var lenCue = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(vid) : null;
         var shapes9230 = (window.__vpShapes9230 && lenCue) ? window.__vpShapes9230(cues, lenCue) : { past: 0, back: 0, zero: 0 };
         var past9225 = shapes9230.past, back9225 = shapes9230.back, blank9225 = shapes9230.blank;
-        setSubNote443("loaded", f.name, { n: cues.length, past: past9225, back: back9225, zero: shapes9230.zero || 0, blank: blank9225 });
+        setSubNote443("loaded", f.name, { n: cues.length, past: past9225, back: back9225, zero: shapes9230.zero || 0, blank: blank9225, badTime: badTiming12950 });
       };
       if (subTrack.addEventListener) subTrack.addEventListener("load", noteCues9225);
       setTimeout(noteCues9225, 400);

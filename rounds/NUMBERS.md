@@ -1357,3 +1357,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10772 | w12 | 2026-12-20 | Round 10772 (w12): the last ten seconds differ in a still frame |
 | 12949 | w19 | 2026-12-20 | Round 12949 (w19): restoring a bin row keeps focus in the panel |
 | 12948 | w11 | 2026-12-20 | Round 12948 (w11): the saved lyrics row plays the video it names |
+| 12950 | w11 | 2026-12-20 | Round 12950 (w11): the subtitle file card names the lines it could not read |
