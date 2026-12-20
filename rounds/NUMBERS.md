@@ -1364,3 +1364,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12958 | w4 | 2026-12-20 | Round 12958 (w4): the base says which reds it already had |
 | 12957 | w13 | 2026-12-20 | Round 12957 (w13): the drawn zones are the zones it tests |
 | 12955 | w11 | 2026-12-20 | Round 12955 (w11): the own subtitle row says a refused file left the previous file alone |
+| 12959 | w8 | 2026-12-20 | Round 12959: the download card's line counts the rows still to do |

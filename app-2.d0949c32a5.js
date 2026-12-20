@@ -757,8 +757,16 @@ function render() {
   // interactive line never does, so the two can never say opposite things at the same moment; when the list drains the
   // line says the queue's own result, using the same two sentences the drained-queue notification already uses.
   function queuePos9061() {
-    var at = 0, total = 0;
-    for (var i = 0; i < Q.length; i++) { total++; if (Q[i].status === "running") at = i + 1; }
+    // Round 12959 (worker 8): at counted the running row's index in the whole list, so a finished row ahead of it made
+    // the line read "Downloading 2 / 2" over a row that said 40% - the header claimed the batch was on its last item
+    // while an item was still downloading. at is the running row's place among the rows still to do; total stays the
+    // list's own length, which is what 10180 fixed when a row joined a running queue and the line did not grow.
+    var at = 0, total = Q.length, left = 0;
+    for (var i = 0; i < Q.length; i++) {
+      if (Q[i].status === "done" || Q[i].status === "error") continue;
+      left++;
+      if (Q[i].status === "running") at = left;
+    }
     return { at: at, total: total };
   }
   function queueLine9061() {
