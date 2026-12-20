@@ -579,6 +579,40 @@ function render() {
   });
   // ---- Download queue ----
   var Q = [], qRun = false, qSeq = 0, qPaused11946 = false, qEl = $("dlQ"), qWrap = $("dlQWrap"), batchResults8873 = new Map();
+  // Round 12974 (w16): the queue's only live region was the card's batch line, so a person who cannot see the list heard
+  // "Downloading 1 / 3" and then nothing until "1 finished, 1 failed." - four row state changes in between, and a removal
+  // that said only that a denominator had changed. This region speaks the states a person can act on - a row starting,
+  // a row reaching Finishing, finishing, failing, and being taken out of a running batch - and never the progress ticks,
+  // which interrupt everything else the person is doing and say nothing they can use. Polite, not assertive: a download
+  // queue is not an emergency.
+  var qSrEl = null;
+  function qSr(msg) {
+    if (!msg) return;
+    if (!qSrEl || !qSrEl.isConnected) {
+      qSrEl = document.getElementById("dlQSr");
+      if (!qSrEl) {
+        qSrEl = document.createElement("span");
+        qSrEl.id = "dlQSr"; qSrEl.className = "sr-only";
+        qSrEl.setAttribute("role", "status");
+        qSrEl.setAttribute("aria-live", "polite");
+        qSrEl.setAttribute("aria-atomic", "true");
+        var host = document.getElementById("dlQ") || document.body;
+        (host.parentNode || document.body).appendChild(qSrEl);
+      }
+    }
+    qSrEl.textContent = msg;
+  }
+  // The one new sentence this round needs, added when it is first used: TR_MSG is not defined yet where this file starts,
+  // and a top-level Object.assign here threw "TR_MSG is not defined" on load - measured, the page still booted and the
+  // whole download card was dead.
+  function qSrRemoved() {
+    if (typeof TR_MSG === "object" && TR_MSG && !TR_MSG["Removed from the queue."]) {
+      Object.assign(TR_MSG, {
+        "Removed from the queue.": ["\u0915\u0924\u093e\u0930 \u0938\u0947 \u0939\u091f\u093e\u092f\u093e \u0917\u092f\u093e.", "\u0a95\u0aa4\u0abe\u0ab0\u0aae\u0abe\u0a82\u0aa5\u0ac0 \u0a95\u0abe\u0aa2\u0ac0 \u0aa8\u0abe\u0a96\u0acd\u0aaf\u0ac1\u0a82."]
+      });
+    }
+    return T("Removed from the queue.");
+  }
   function links(txt) { return ((txt || "").match(/https?:\/\/[^\s,]+/gi) || []).filter(function (v, i, a) { return a.indexOf(v) === i; }); }
   // Round 9309: the two doors disagreed about what a link is. The info button prepends https:// when the scheme is
   // missing, so "example.com/a.mp4" works one button away, while Queue links refused it as though nothing had been
@@ -679,7 +713,11 @@ function render() {
         var again = document.createElement("button"); again.className = "chip"; again.type = "button"; again.textContent = T("Download again");
         again.addEventListener("click", function () { it.status = "waiting"; it.file = ""; it.saveState8878 = ""; if (!qNext()) qRender(); /* Round 10190 (w2): a finished row put back joins the list again, so the count is rewritten here too. */ if (qRun) queueLine9061(); }); right.appendChild(again);
       }
-      if (it.status !== "running") { var xb = document.createElement("button"); xb.className = "chip"; xb.type = "button"; xb.textContent = "x"; xb.setAttribute("aria-label", T("Remove from queue")); xb.addEventListener("click", function () { Q = Q.filter(function (q) { return q !== it; }); qRender(); /* Round 10190 (w2): the count grew with the list and never shrank - a waiting row removed while the queue ran left */ /* the card saying "Downloading 1 / 3" over two rows. Measured after the join fix of Round 10180. */ if (qRun) queueLine9061(); }); right.appendChild(xb); }
+      if (it.status !== "running") { var xb = document.createElement("button"); xb.className = "chip"; xb.type = "button"; xb.textContent = "x"; xb.setAttribute("aria-label", T("Remove from queue")); xb.addEventListener("click", function () { var wasRun12974 = qRun; Q = Q.filter(function (q) { return q !== it; }); qRender();
+        // Round 12974 (w16): taking a row out of a running batch changed only the denominator in the batch line, so a
+        // person who cannot see the list heard a number change and could not tell a row that finished from one that
+        // failed from one that was taken away. Said plainly, in the app's words.
+        if (wasRun12974) qSr(qSrRemoved() + ": " + (it.title || hostOf(it.body.url))); /* Round 10190 (w2): the count grew with the list and never shrank - a waiting row removed while the queue ran left */ /* the card saying "Downloading 1 / 3" over two rows. Measured after the join fix of Round 10180. */ if (qRun) queueLine9061(); }); right.appendChild(xb); }
       li.appendChild(l); li.appendChild(right); qEl.appendChild(li);
     });
     saveAgePaint8878();
@@ -814,6 +852,8 @@ function qNext() {
     // must not come back on the next language pass.
     qCameBack922 = 0;
     qRun = true; it.status = "running"; it.progress = 0; qRender(); queueLine9061();
+    // Round 12974 (w16): the row that just started is said, because the batch line only says a number.
+    qSr(T("Downloading ") + (it.title || hostOf(it.body.url)));
     // Round 10160 (w2): this row said "Downloading 0%" from the moment it started, before its start request had been
     // answered - the card's Download button had the same fault and Round 10130 gave it the two waking lines. Measured
     // with a start request that never answers: at 0 s, 7 s and 63 s the row still read "Downloading 0%", and the row's
@@ -828,12 +868,17 @@ function qNext() {
     // Round 204 fix: progress ticks rebuilt the whole queue list many times a second - churning
     // the DOM, dropping keyboard focus and re-reading every row to screen-reader users. Now only
     // the running row's status text updates between full renders (state changes still render fully).
-    runTask(it.body, function (p) { clearWakeQ(); it.progress = p; if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = dlPct11950(p); else qRender(); }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }, function () { it.started8878 = Date.now(); it.saveOk8878 = 0; }).then(function (s) {
+    runTask(it.body, function (p) { clearWakeQ(); it.progress = p; if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = dlPct11950(p); else qRender();
+      // Round 12974 (w16): Finishing is a state, not a progress tick - it is said once for this row and never again, and
+      // the ticks either side of it stay silent.
+      if (p >= 100 && !it.saidFin12974) { it.saidFin12974 = 1; qSr(T("Finishing - the server is packing the file.")); } }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }, function () { it.started8878 = Date.now(); it.saveOk8878 = 0; }).then(function (s) {
       clearWakeQ(); it.status = "done"; it.file = API + s.file; it.name = s.name; batchResults8873.set(it.id, "done");
+      qSr(T("Done") + ": " + (it.name || it.title || hostOf(it.body.url)));
       histAdd({ url: it.body.url, title: it.title || hostOf(it.body.url), kind: it.body.kind, t: Date.now() });
       var a = document.createElement("a"); a.href = it.file; a.download = it.name || ""; document.body.appendChild(a); a.click(); a.remove();
     }).catch(function (e) {
       clearWakeQ(); it.status = "error"; var c = e && e.code;
+      qSr(T("The download failed.") + ": " + (it.title || hostOf(it.body.url)));
       batchResults8873.set(it.id, "error");
       it.err = ERR[c] || (c === "net" || e instanceof TypeError ? "Could not reach the server." : "Failed");
       // Round 11946 (w2): a pause is not this row's problem alone - measured today, three queued links became three
