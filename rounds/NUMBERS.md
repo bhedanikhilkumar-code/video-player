@@ -1340,3 +1340,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12923 | w4 | 2026-12-20 | Round 12923 (w4): the Pages watch says what it is waiting for |
 | 12925 | w13 | 2026-12-20 | Round 12925 (w13): the pad flash shows which half |
 | 12926 | w14 | 2026-12-20 | Round 12926: the empty shelf says what it is |
+| 12929 | queue | 2026-12-20 | Round 12929 (queue): two closures and a harness fact from the queue seam |
