@@ -53112,6 +53112,11 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
         al.last = today; savePrefs();
         if (lateMin10749 >= 2) toast(T("The {time} alarm - {n} minutes late.").replace("{time}", timeStr()).replace("{n}", lateMin10749));
         if (window.__vpAlarmRing295) { try { window.__vpAlarmRing295(); } catch (ringErr295) {} }
+        // Round 10775 (w12): the snooze chip is offered for ten minutes after a ring, but the offer sat at the end of
+        // this path, past the branch that starts the music - and that branch returns when the alarm has nothing to
+        // play. So the one ring a person could not answer with ten more minutes was the ring where the bell was all
+        // they got, which is exactly when a second ring is the point. The chip is offered at the ring itself.
+        if (window.__vpAlarmJustRang311) { try { window.__vpAlarmJustRang311(); } catch (e311) {} }
         var alPl = null;
         if (al.src && typeof playlists !== "undefined" && Array.isArray(playlists)) {
           for (var pi = 0; pi < playlists.length; pi++) { if (playlists[pi].name === al.src) { alPl = playlists[pi]; break; } }
@@ -53127,7 +53132,6 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
         else { window.toastFail9064(T("Nothing to play - load a video or fill the queue first.")); return; }
         try { $("player").scrollIntoView({ block: "start" }); } catch (e) {}
         toast(T("Your daily alarm is playing."));
-        if (window.__vpAlarmJustRang311) { try { window.__vpAlarmJustRang311(); } catch (e311) {} }
       } catch (e) {}
     }, 15000);
     (window.__relang = window.__relang || []).push(paint); paint();
