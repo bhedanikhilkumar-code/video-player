@@ -78597,7 +78597,10 @@ var repl1241414 = vpAddedSincePEND(snap478);
         var pmGone505 = {}, posGone505 = 0;
         try { pmGone505 = JSON.parse(localStorage.getItem("vp-lp-pos.v1") || "{}") || {}; } catch (eRead505) { pmGone505 = {}; }
         if (!pmGone505 || typeof pmGone505 !== "object" || Array.isArray(pmGone505)) pmGone505 = {};
-        Object.keys(pmGone505).forEach(function (k) { if (gone505.indexOf(k.split("|")[0]) >= 0) { delete pmGone505[k]; posGone505++; } });
+        /* Round 13031 (w3-storage): a saved place is keyed "file:<name>|<size>|<modified>", so the first bar-segment is "file:<name>"
+           and the history holds bare names - the comparison never matched and the place stayed after the cap had
+           forgotten the file. Same reader as the shelf's hide row: take the prefix off before comparing. */
+        Object.keys(pmGone505).forEach(function (k) { var knP505 = String(k).split("|")[0].replace(/^file:/, ""); if (gone505.indexOf(knP505) >= 0) { delete pmGone505[k]; posGone505++; } });
         if (posGone505) { try { localStorage.setItem("vp-lp-pos.v1", JSON.stringify(pmGone505)); } catch (eP505) { if (window.vpStorageWarning276) window.vpStorageWarning276(); } }
       }
       if (ok505 && gone505.length) { try { var msg505 = document.getElementById("lpRecsMsg505"); if (msg505) msg505.textContent = (gone505.length > 1 ? T("Recommended holds 40 files - {name} and {n} more dropped off it.").replace("{name}", gone505[0]).replace("{n}", gone505.length - 1) : T("Recommended holds 40 files - {name} dropped off it.").replace("{name}", gone505[0])); } catch (eM505) {} }
