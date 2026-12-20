@@ -3077,6 +3077,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       var li = document.createElement("li"); li.dataset.k = x.k;
       var when = awayClock(x.ts);
       if (x.k === "sleep") li.textContent = T("The sleep timer paused the video at {t}.").replace("{t}", when);
+      else if (x.k === "sleepidle") li.textContent = T("The sleep timer ended at {t}; nothing was playing.").replace("{t}", when);
       else if (x.k === "alarm") li.textContent = T("The alarm rang at {t}.").replace("{t}", when);
       else if (x.k === "quiet") li.textContent = T("Quiet hours kept the {t} alarm silent.").replace("{t}", when);
       else return;
@@ -10680,7 +10681,6 @@ var repl124144 = vpAddedSincePEND(snap415);
       return;
     }
     clearInterval(sleepTick); sleepTick = null; sleepEnd = 0; sleepPaused = true; sleepTimerEnded = true;
-    if (window.__vpAwayLog) { try { window.__vpAwayLog("sleep"); } catch (eAw313072) {} }
     // Round 9810 (timers lane): "+10 min" and "-10 min" belong to a timer that is running. This path writes the
     // finished sentence straight into the label instead of going through sleepRender, so those two chips kept standing
     // beside a timer that was off - and both handlers open with "if (!sleepEnd) return;", so pressing one did nothing
@@ -10704,6 +10704,8 @@ var repl124144 = vpAddedSincePEND(snap415);
     // playback is paused now. A file that ended on its own is paused too, and the "Keep watching" chip was offered
     // for it - ten minutes of countdown with nothing to watch. Recorded here, where the timer does the stopping.
     sleepStoppedPlay8477 = !!(playing || (function () { var q = $("lpVideo"); return !!(q && !q.hidden && !q.paused && !q.ended); })());
+    // Round 13087 (w12): the timer's line waits for the fact it reports - written after the flag, so an idle timer is not called a pause
+    if (window.__vpAwayLog) { try { window.__vpAwayLog(sleepStoppedPlay8477 ? "sleep" : "sleepidle"); } catch (eAw313087) {} }
     // Round 10754 (w12): and the tabs that are not this one, because the video may have moved to one of them.
     if (window.__vpSleepOtherTabs10754) { try { window.__vpSleepOtherTabs10754(); } catch (e10754) {} }
     send("pauseVideo"); playing = false; playBtn.textContent = T("▶ Play"); var lpSl300 = $("lpVideo"); sleepPausedLocal8830 = !!(lpSl300 && !lpSl300.paused); if (lpSl300 && !lpSl300.paused) { try { lpSl300.pause(); } catch (e) {} }
@@ -53397,7 +53399,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         if (al.skip === tgtKey10750) { al.last = today; al.skip = ""; savePrefs(); return; }
         // Round 13067 (w12): the toast below is said at the alarm's own minute, which is the minute quiet hours exist
         // for - so the one person who needed to know was asleep. The day is recorded in the store and the card says it.
-        if (window.__vpAwayLog) { try { window.__vpAwayLog("quiet"); } catch (eAw113072) {} } if (window.__vpQuiet293 && window.__vpQuiet293()) { al.last = today; al.note = "quiet " + today; savePrefs(); paint(); toast(T("Quiet hours are on - the {time} alarm did not ring.").replace("{time}", timeStr())); return; }
+        if (window.__vpQuiet293 && window.__vpQuiet293()) { if (window.__vpAwayLog) { try { window.__vpAwayLog("quiet"); } catch (eAw113087) {} } al.last = today; al.note = "quiet " + today; savePrefs(); paint(); toast(T("Quiet hours are on - the {time} alarm did not ring.").replace("{time}", timeStr())); return; }
         al.last = today; if (al.note) { al.note = ""; savePrefs(); paint(); }
         if (window.__vpAwayLog) { try { window.__vpAwayLog("alarm"); } catch (eAw213072) {} }
         if (lateMin10749 >= 2) toast(T("The {time} alarm - {n} minutes late.").replace("{time}", timeStr()).replace("{n}", lateMin10749));
@@ -67090,6 +67092,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
   ]
 });
     TR_MSG["Passport caption language"] = ["पासपोर्ट की सबटाइटल भाषा", "પાસપોર્ટની સબટાઇટલ ભાષા"];
+TR_MSG["The sleep timer ended at {t}; nothing was playing."] = ["स्लीप टाइमर {t} पर खत्म हुआ; कुछ नहीं चल रहा था।", "સ્લીપ ટાઇમર {t} વાગ્યે પૂરો થયો; કંઈ ચાલી રહ્યું નહોતું."]
 TR_MSG["While you were away"] = ["जब आप दूर थे", "જ્યારે તમે દૂર હતા"]
 TR_MSG["The sleep timer paused the video at {t}."] = ["स्लीप टाइमर ने {t} पर वीडियो रोक दिया।", "સ્લીપ ટાઇમરે {t} વાગ્યે વિડિયો થોભાવ્યો."]
 TR_MSG["The alarm rang at {t}."] = ["अलार्म {t} पर बजा।", "એલાર્મ {t} વાગ્યે વાગ્યો."]
