@@ -1395,3 +1395,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12968 | w4 | 2026-12-20 | Round 12968 (w4): an unnumbered landing is not a hole |
 | 12953 | w16 | 2026-12-20 | Round 12953 (w16): a badge note waits for the track change to be said |
 | 12969 | w16 | 2026-12-20 | Round 12969 (w16): a stray-cleanup that reads one family's names is a deletion with a plausible story |
+| 12973 | w13 | 2026-12-20 | Round 12973 (w13): the fake player lets the metadata lookup through |

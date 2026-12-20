@@ -147,13 +147,21 @@ setInterval(function () {
 </script>
 </body></html>`;
 
+// Round 12973 (w13). These two routes answered EVERY request to youtube.com with the player page, so the app's own
+// oEmbed metadata lookup - https://www.youtube.com/oembed?... - came back as HTML where it asked for JSON. The app's
+// catch swallowed the parse error, infoCache stayed empty and the lock screen stayed blank, which made every metadata
+// reading taken with this fixture installed a false null: the request was made and the fixture answered it with the
+// wrong document. The fixture now answers the player document - the embed page and a watch page, the two URLs the app
+// puts in an iframe - and falls through for everything else, so a lookup reaches the test's own route or the network.
+// A route that swallows every request on a host is not a fixture, it is a wall with a picture on it.
+const PLAYER_DOCUMENT = /^https?:\/\/www\.youtube(-nocookie)?\.com\/(embed|watch)(\/|\?|$)/;
 async function install(page) {
-  await page.route('https://www.youtube-nocookie.com/**', (route) =>
-    route.fulfill({ status: 200, contentType: 'text/html', body: HTML })
-  );
-  await page.route('https://www.youtube.com/**', (route) =>
-    route.fulfill({ status: 200, contentType: 'text/html', body: HTML })
-  );
+  const answer = (route) =>
+    PLAYER_DOCUMENT.test(route.request().url())
+      ? route.fulfill({ status: 200, contentType: 'text/html', body: HTML })
+      : route.fallback();
+  await page.route('https://www.youtube-nocookie.com/**', answer);
+  await page.route('https://www.youtube.com/**', answer);
 }
 
 // Round 8560: the app reloads a stalled video by creating a new iframe, so after the first stall there are two frames on the
