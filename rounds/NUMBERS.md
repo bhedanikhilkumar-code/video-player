@@ -1475,3 +1475,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13056 | w17 | 2026-12-20 | Round 13056 (w17): the picker asks the direction of the name it prints |
 | 13059 | w16 | 2026-12-20 | Round 13059 (w16): the retry chip arrives said |
 | 13055 | w4 | 2026-12-21 | Round 13055 (w4): the landing machinery - lines, not paths, and a guard that can run in a landing |
+| 13060 | w19 | 2026-12-21 | Round 13060 (w19): the bin panel names the 30 days it keeps a removal |
