@@ -700,7 +700,13 @@ function render() {
           // Round 11810 (w2): measured against the live server, /files/ sends no Access-Control-Allow-Origin, so a browser
           // cannot check the file from this page - the check failed every time and the click went nowhere with it.
           // The link is followed now, which is the one thing that works from here, and the check still runs beside it.
-          a.addEventListener("click", function () { saveQueued8878(it); }); st.appendChild(a);
+          // Round 12984 (worker 8): the Save link is the one control a person presses when a download has
+          // already gone wrong, and it took the app away when it did: the handler checked the file and the anchor
+          // then followed its own href, so a file the server had forgotten answered 404 with an HTML page and the
+          // browser navigated to it - while the row saying "Save link is no longer available" was written in a page
+          // already leaving. The check and the hidden iframe below are the whole save; the default action is the hole
+          // the iframe exists to close.
+          a.addEventListener("click", function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); saveQueued8878(it); }); st.appendChild(a);
           var age = document.createElement("span"); it._saveAge8878 = age; st.appendChild(age);
           if (it.saveState8878 === "retry") st.appendChild(document.createTextNode(" " + T("This app cannot look at the file on the server from here. Open the link to see whether it is still there.")));
         }
@@ -875,7 +881,12 @@ function qNext() {
       clearWakeQ(); it.status = "done"; it.file = API + s.file; it.name = s.name; batchResults8873.set(it.id, "done");
       qSr(T("Done") + ": " + (it.name || it.title || hostOf(it.body.url)));
       histAdd({ url: it.body.url, title: it.title || hostOf(it.body.url), kind: it.body.kind, t: Date.now() });
-      var a = document.createElement("a"); a.href = it.file; a.download = it.name || ""; document.body.appendChild(a); a.click(); a.remove();
+      // Round 12984 (worker 8): the same hole as the Save link, on the path almost everyone meets - a queued row
+      // saved itself with a real anchor clicked straight at the server's file, so a file the server had forgotten
+      // answered 404 with an HTML page and replaced the app. The hidden frame the manual Save uses does the same job
+      // and cannot put an error page in front of the person.
+      var frameAuto = document.createElement("iframe"); frameAuto.hidden = true; frameAuto.src = it.file; document.body.appendChild(frameAuto);
+      setTimeout(function () { frameAuto.remove(); }, 600000);
     }).catch(function (e) {
       clearWakeQ(); it.status = "error"; var c = e && e.code;
       qSr(T("The download failed.") + ": " + (it.title || hostOf(it.body.url)));
