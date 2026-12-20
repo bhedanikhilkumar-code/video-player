@@ -1359,3 +1359,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12948 | w11 | 2026-12-20 | Round 12948 (w11): the saved lyrics row plays the video it names |
 | 12950 | w11 | 2026-12-20 | Round 12950 (w11): the subtitle file card names the lines it could not read |
 | 12952 | w13 | 2026-12-20 | Round 12952 (w13): the pad draws its tap zones |
+| 12951 | w3-storage | 2026-12-20 | Round 12951 (w3-storage): the empty-state card is one named rule, and three surfaces read it |

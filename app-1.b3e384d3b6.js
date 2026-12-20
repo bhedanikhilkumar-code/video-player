@@ -43643,7 +43643,7 @@ var addedPEND5 = vpAddedSincePEND(snap);
       if (changed) { if (log.length > MAXN) log.length = MAXN; persist(); if (card && card.open) paint(); }
       return r;
     };
-    card = mkCard("activityCard", "weeklyCard", '<div class="row" id="alChips" role="group"></div><ul class="lib-list" id="alList" style="list-style:none;padding:0;margin:6px 0"></ul><p class="hint" role="status" id="alMore9435"></p><p class="hint" role="status" id="alBad9440"></p><p class="hint" role="status" id="alSave9441"></p><p class="hint" id="alEmpty"></p><p><button type="button" class="chip" id="alClear"></button></p>'); if (!card) return;
+    card = mkCard("activityCard", "weeklyCard", '<div class="row" id="alChips" role="group"></div><ul class="lib-list" id="alList" style="list-style:none;padding:0;margin:6px 0"></ul><p class="hint" role="status" id="alMore9435"></p><p class="hint" role="status" id="alBad9440"></p><p class="hint" role="status" id="alSave9441"></p><p class="hint vp-empty" id="alEmpty"></p><p><button type="button" class="chip" id="alClear"></button></p>'); if (!card) return;
     var filt = "all";
     function ago(t) {
       var m = Math.floor((Date.now() - t) / 60000);
@@ -65913,15 +65913,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       "Selection restored.": ["चुनाव वापस आ गया.", "પસંદગી પાછી આવી."]
     });
     var card = document.createElement("details"); card.id = "localQueueEditor443"; card.className = "lp-workbench";
-    /* Round 12941 (w3-storage): with nothing open, the queue editor's whole empty state was one 13px hint running 764px of a
-       790px panel - the same bare line the Recommended shelf had before the round that gave it a card. This is the
-       second surface to take that treatment, so the rule stays inline here; a third surface should make it one named
-       rule in the stylesheet that all three read, because two uses is not enough to know the shape is right. */
-    var stQEmpty12941 = document.createElement("style"); stQEmpty12941.id = "lqeEmptyStyle12941";
-    stQEmpty12941.textContent = "#lqeEmpty443{max-width:48ch;margin:16px auto;padding:18px;border-radius:14px;"
-      + "border:1px solid rgba(120,140,150,.22);background:rgba(120,140,150,.06);text-align:center;line-height:1.5}";
-    document.head.appendChild(stQEmpty12941);
-    card.innerHTML = '<summary id="lqeTitle443"></summary><p class="hint" id="lqeHint443"></p><button type="button" class="chip" id="lqeUndo443"></button><p class="hint" id="lqeEmpty443"></p><ol id="lqeList443" style="padding:0;list-style:none;max-height:340px;overflow-y:auto;overscroll-behavior:contain"></ol><p class="hint" role="status" id="lqeStatus443"></p>';
+    card.innerHTML = '<summary id="lqeTitle443"></summary><p class="hint" id="lqeHint443"></p><button type="button" class="chip" id="lqeUndo443"></button><p class="hint vp-empty" id="lqeEmpty443"></p><ol id="lqeList443" style="padding:0;list-style:none;max-height:340px;overflow-y:auto;overscroll-behavior:contain"></ol><p class="hint" role="status" id="lqeStatus443"></p>';
     video.after(card);
     var state = "";
     function api() { return window.__vpLocalQueue443; }
@@ -69478,15 +69470,17 @@ var repl1241414 = vpAddedSincePEND(snap478);
     document.addEventListener("vp-lphist505-change", render);
     window.addEventListener("storage", function (e) { if (!e.key || e.key === "vp-lphist.v1") render(); });
 
-    box.innerHTML = '<h3 id="lpRecsH505"></h3><p class="hint" id="lpRecsHint505"></p><p class="hint" id="lpRecsEmpty505" hidden></p><ul class="lib-list" id="lpRecsList505"></ul><p class="hint" id="lpRecsMsg505" role="status"></p>';
+    box.innerHTML = '<h3 id="lpRecsH505"></h3><p class="hint" id="lpRecsHint505"></p><p class="hint vp-empty" id="lpRecsEmpty505" hidden></p><ul class="lib-list" id="lpRecsList505"></ul><p class="hint" id="lpRecsMsg505" role="status"></p>';
     var st = document.createElement("style");     st.id = "lpRecsStyle505";
-    /* Round 12932 (w3-storage): with nothing on the shelf, the only thing on it was one line of 13px text running the full
-       width of the panel - 790px in a wide layout - with no surface, no measure and nothing saying the shelf is
-       empty rather than broken. The state is a block now: a readable measure, its own surface, and centred. */
-    var stEmpty12932 = document.createElement("style"); stEmpty12932.id = "lpRecsEmptyStyle12932";
-    stEmpty12932.textContent = "#lpRecsEmpty505{max-width:48ch;margin:16px auto;padding:18px;border-radius:14px;"
+    /* Round 12951 (w3-storage): the empty-state card was two copies of the same six declarations, one per surface, and a third
+       surface was about to become a third copy. It is one named rule now: the shelf, the queue editor and the saved
+       activity list all read `.vp-empty`, and the two inline rules that were written per element are gone. The
+       measure caps at min(48ch, 100%) because the activity list sits in a 294px card where a fixed 48ch would be
+       wider than its parent - the rule carries a shape, not a value. */
+    var stEmptyRule12951 = document.createElement("style"); stEmptyRule12951.id = "vpEmptyRule12951";
+    stEmptyRule12951.textContent = "p.vp-empty{max-width:min(48ch,100%);margin:16px auto;padding:18px;border-radius:14px;"
       + "border:1px solid rgba(120,140,150,.22);background:rgba(120,140,150,.06);text-align:center;line-height:1.5}";
-    document.head.appendChild(stEmpty12932);
+    document.head.appendChild(stEmptyRule12951);
     st.textContent = "#lpRecs505{margin-top:12px}#lpRecs505 .rec-sub{display:block;font-size:0.75rem;opacity:.72;margin-top:2px}#lpRecs505 .rec-bar{display:block;height:4px;border-radius:99px;background:rgba(120,140,150,.28);margin-top:6px;overflow:hidden}#lpRecs505 .rec-fill{display:block;height:100%;border-radius:99px;background:var(--accent,#3a8a77)}";
     document.head.appendChild(st);
     function place() {
