@@ -3258,6 +3258,21 @@ def stop(code, msg, extra=None):
 
 
 
+def recovered_commit_sha(ref_sha, expected, commit_info):
+    """The sha of a commit the branch carries on top of `expected`, or None when there is not one.
+
+    Round 13041 (w2): a createCommitOnBranch answer is not the repository. w12's 13020 got a truthy errors array - a
+    server-side error on a 20 MB mutation - while the commit was created anyway; land.py printed "nothing was merged" and threw
+    away a verified commit, and the same payload by curl at a quieter moment came back 200. So after a refusal the branch is
+    read: if it carries a commit whose parent is the expected head, that commit is the round's and the landing carries on from
+    it. Only a branch still sitting on the expected head means the commit really did not happen.
+    """
+    if not ref_sha or ref_sha == expected:
+        return None
+    parents = [p.get('sha') for p in ((commit_info or {}).get('parents') or [])]
+    return ref_sha if expected in parents else None
+
+
 def commit_refused(res):
     """Whether a createCommitOnBranch answer is a refusal. Truthiness, not presence.
 
@@ -6008,11 +6023,31 @@ def main():
             # still a success - and this branch then aborted a landing whose commit had already been created, printing
             # json.dumps(None) = "null" as the only detail (w12's 13020: 20 MB mutation, commit made, "nothing was merged").
             # The test is the value now, and a real message is printed whole up to 2000 characters instead of 400.
+            expected = shas[-1] if shas else base
             if commit_refused(res):
-                stop(4, 'the commit for %s did not happen, so nothing was merged'
-                     % (('round %d of %d of the stack' % (step_no, len(args.rounds))) if args.rounds else 'the round'),
-                     [commit_refusal_detail(res)])
-            shas.append(res['data']['createCommitOnBranch']['commit']['oid'])
+                # Round 13041 (w2): read the branch before believing the answer - see recovered_commit_sha.
+                ref_sha = None
+                try:
+                    ref_sha = api('GET', '/repos/%s/git/ref/heads/%s' % (REPO, args.branch), tok=tok)['object']['sha']
+                except Exception as e:
+                    print('land: the branch could not be read after a refused commit answer (%s), so the answer decides' % e)
+                carried = None
+                if ref_sha and ref_sha != expected:
+                    try:
+                        carried = recovered_commit_sha(ref_sha, expected, api('GET', '/repos/%s/commits/%s' % (REPO, ref_sha), tok=tok))
+                    except Exception:
+                        carried = None
+                if carried:
+                    print('land: the commit answer was a refusal (%s), but the branch carries %s on top of %s - so the commit '
+                          'was created and the answer was wrong about it. Carrying on from that commit.'
+                          % (commit_refusal_detail(res), carried[:8], expected[:8]))
+                    shas.append(carried)
+                else:
+                    stop(4, 'the commit for %s did not happen, so nothing was merged'
+                         % (('round %d of %d of the stack' % (step_no, len(args.rounds))) if args.rounds else 'the round'),
+                         [commit_refusal_detail(res)])
+            else:
+                shas.append(res['data']['createCommitOnBranch']['commit']['oid'])
             if args.rounds:
                 print('land: round %d of %d committed %s on branch %s' % (step_no, len(args.rounds), shas[-1], args.branch))
         new_sha = shas[-1]
