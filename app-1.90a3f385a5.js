@@ -1846,7 +1846,11 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     function why() {
       // the player's own open/closed state: the load path sets hidden = false and the close path sets it true again
       var v = document.getElementById("lpVideo");
-      var loaded = !!(v && !v.hidden);
+      /* Round 12911 (w11): a link is a video too. This read #lpVideo alone - the local-file player - so with a YouTube
+         video open and no moments yet the whole row told the person "Load a video first.", the one step they had just
+         taken. The app's own iframe variable is the link player: loadVideo builds it, and every path that opens a file
+         removes it again, so "a video is open" is either player. */
+      var loaded = !!(v && !v.hidden) || !!iframe;
       return loaded ? "Save a moment first." : "Load a video first.";
     }
     window.vpWhyCard(card, why, "moments", "#markCopyBtn, #markChapBtn, #markPrevBtn, #markNextBtn, #markNoteBtn339");
