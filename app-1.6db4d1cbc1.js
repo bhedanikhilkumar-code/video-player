@@ -55177,6 +55177,17 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
   (function () {
     var card = $("storageCard298"), rows = $("storageRows298"), hint = $("storageHint298"), sum = $("storageSum298");
     if (!card || !rows) return;
+    /* Round 12965 (w3-storage): three of the entries this card lists are written back by the app itself when it reloads -
+       measured on the real page: clearing Settings (vp-prefs.v1) brought it back at 3932 characters with the
+       volume reset to its default, Player controls (vp-lp.v1) came back at 213 and the tip of the day
+       (vp-tips.v1) at 28, while vp-tour.v1 stayed gone. So clearing them frees no space; it only resets what
+       they hold. The row says so before the first tap, and the card stops counting them as space a person can
+       reclaim - which is what its "nearly full, clear an entry" advice was pointing at. */
+    Object.assign(TR_MSG, {
+      "Settings, player controls and the tip of the day are written back when the app reloads, so clearing them frees no space.": ["\u0938\u0947\u091f\u093f\u0902\u0917\u094d\u0938, \u092a\u094d\u0932\u0947\u092f\u0930 \u0915\u0902\u091f\u094d\u0930\u094b\u0932 \u0914\u0930 \u0906\u091c \u0915\u093e \u0938\u0941\u091d\u093e\u0935 \u0910\u092a \u0915\u0947 \u092b\u093f\u0930 \u0938\u0947 \u0916\u0941\u0932\u0928\u0947 \u092a\u0930 \u0935\u093e\u092a\u0938 \u0932\u093f\u0916 \u0926\u093f\u090f \u091c\u093e\u0924\u0947 \u0939\u0948\u0902, \u0907\u0938\u0932\u093f\u090f \u0909\u0928\u094d\u0939\u0947\u0902 \u092e\u093f\u091f\u093e\u0928\u0947 \u0938\u0947 \u0915\u094b\u0908 \u091c\u0917\u0939 \u0928\u0939\u0940\u0902 \u091b\u0942\u091f\u0924\u0940.", "\u0ab8\u0ac7\u0a9f\u0abf\u0a82\u0a97\u0acd\u0ab8, \u0aaa\u0acd\u0ab2\u0ac7\u0aaf\u0ab0 \u0a95\u0a82\u0a9f\u0acd\u0ab0\u0acb\u0ab2 \u0a85\u0aa8\u0ac7 \u0a86\u0a9c\u0aa8\u0ac0 \u0a9f\u0abf\u0aaa \u0a8f\u0aaa \u0aab\u0ab0\u0ac0 \u0a96\u0ac1\u0ab2\u0ac7 \u0aa4\u0acd\u0aaf\u0abe\u0ab0\u0ac7 \u0aaa\u0abe\u0a9b\u0abe\u0a82 \u0ab2\u0a96\u0abe\u0aaf \u0a9b\u0ac7, \u0aa4\u0ac7\u0aa5\u0ac0 \u0aa4\u0ac7\u0aae\u0aa8\u0ac7 \u0a95\u0abe\u0aa2\u0ab5\u0abe\u0aa5\u0ac0 \u0a95\u0acb\u0a88 \u0a9c\u0a97\u0acd\u0aaf\u0abe \u0a9b\u0ac2\u0a9f\u0aa4\u0ac0 \u0aa8\u0aa5\u0ac0."],
+      "frees nothing": ["\u0915\u0941\u091b \u091c\u0917\u0939 \u0928\u0939\u0940\u0902 \u091b\u0942\u091f\u0924\u0940", "\u0a95\u0a82\u0a88 \u0a9c\u0a97\u0acd\u0aaf\u0abe \u0a9b\u0ac2\u0a9f\u0aa4\u0ac0 \u0aa8\u0aa5\u0ac0"]
+    });
+    var rewrite298 = { "vp-prefs.v1": 1, "vp-lp.v1": 1, "vp-tips.v1": 1 };
     var arm298 = "";
     var showAll298 = false;
     // Round 7659: a photo note is stored as an ASCII data URL, so its length is its size; doubling it read as twice the photo.
@@ -55198,11 +55209,12 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       if (sum) sum.textContent = T("Manage app storage");
       if (hint) hint.textContent = T("The biggest entries, biggest first. Clearing is permanent - export a backup first.");
       rows.textContent = "";
-      var items = [], total = 0, i, k, v, blockedNEXT = false;
+      var items = [], total = 0, rewriteTotal298 = 0, i, k, v, blockedNEXT = false;
       try {
         for (i = 0; i < localStorage.length; i++) {
           k = localStorage.key(i); if (!k || k.indexOf("vp-") !== 0) continue;
           v = String(localStorage.getItem(k) || ""); total += k.length + v.length;
+          if (rewrite298[k]) rewriteTotal298 += k.length + v.length;
           items.push([k, k.length + v.length]);
         }
         /* Round 11310: a browser that refuses access to the device's storage threw here and the catch swallowed it, so
@@ -55214,9 +55226,10 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
          (round 9420), so from 80% of it the card says so, with the one action that helps; with room to spare it says what
          it always said. */
       if (hint && blockedNEXT) hint.textContent = T("Could not read this device's storage - the browser is blocking it. Nothing here can be cleared until it allows access.");
-      else if (hint) hint.textContent = total >= 4160000
+      else if (hint) hint.textContent = (total - rewriteTotal298) >= 4160000
         ? T("Nearly full: a browser gives this app about 5 MB and this device is close to it. Clear an entry or export a backup first.")
         : T("The biggest entries, biggest first. Clearing is permanent - export a backup first.");
+      if (hint && !blockedNEXT && rewriteTotal298 > 0) hint.textContent += " " + T("Settings, player controls and the tip of the day are written back when the app reloads, so clearing them frees no space.");
       // Round 9489 (w2): at phone width the separator before the size dangled at the line break - "8 entries ·" then
       // "7.8 KB" alone - and a dot at the end of a line reads like a cut-off list. The count and the size are one
       // unit in brackets now, and the unit wraps whole rather than splitting at its own dot.
@@ -55276,6 +55289,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         nmName9462.style.cssText = "display:block;min-width:0;overflow-wrap:anywhere";
         var nm = document.createElement("code"); nm.textContent = it[0]; nm.className = "vp-key3391";
         var sz = document.createElement("span"); sz.className = "hint"; sz.textContent = fmtB298(it[1]);
+        if (rewrite298[it[0]]) sz.textContent += " \u00b7 " + T("frees nothing");
         // Round 9465 (w2): the size sat on the key's line, so a long key that wrapped pushed "0.0 KB" onto a line
         // of its own - the numbers a person scans for on this card were the ragged part while the chip was
         // straight. The size rides the name's line now, held to the right edge of the cell, and the key keeps a
