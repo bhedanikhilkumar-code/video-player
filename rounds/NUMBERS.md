@@ -1361,3 +1361,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12952 | w13 | 2026-12-20 | Round 12952 (w13): the pad draws its tap zones |
 | 12951 | w3-storage | 2026-12-20 | Round 12951 (w3-storage): the empty-state card is one named rule, and three surfaces read it |
 | 12956 | w14 | 2026-12-20 | Round 12956: the update chip says which state it is in |
+| 12958 | w4 | 2026-12-20 | Round 12958 (w4): the base says which reds it already had |
