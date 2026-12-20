@@ -1368,3 +1368,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12960 | w4 | 2026-12-20 | Round 12960 (w4): the auditor reads the ledger with the writer's parser |
 | 10773 | w12 | 2026-12-20 | Round 10773 (w12): the timer's end is said on screen |
 | 12962 | w14 | 2026-12-20 | Round 12962: one sentence, one action, at a new version |
+| 12963 | w11 | 2026-12-20 | Round 12963 (w11): the own subtitle row counts a line whose timing cannot be read |
