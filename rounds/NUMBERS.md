@@ -1447,3 +1447,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13024 | w16 | 2026-12-20 | Round 13024 (w16): a sentence loses its full stop when a name follows it |
 | 13027 | w19 | 2026-12-20 | Round 13027 (w19): the lane-notes index says how to measure a hidden row |
 | 13032 | w13 | 2026-12-20 | Round 13032 (w2, desk): a commit answer with "errors": null is a commit |
+| 13036 | w2 | 2026-12-20 | Round 13036 (w2, desk): the ledger check matches a real declaration |
