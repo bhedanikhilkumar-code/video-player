@@ -4816,7 +4816,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.69643d1442.js"></script>
+<script src="app-1.4dec10e569.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -9942,6 +9942,15 @@ html.low-fx #sleepPillPlus:active{transform:none}
 html.cinema-on #sleepPill{display:none}
 html.vp-sleep-soon #sleepPill{border-color:rgba(255,171,64,.65);box-shadow:0 10px 30px rgba(0,0,0,.25),0 0 16px rgba(255,150,50,.4)}
 html.vp-sleep-soon #sleepPill .sp-dot{background:#ffab40;box-shadow:0 0 10px #ffab40;animation-duration:1.1s}
+/* Round 10771 (w12): the last ten seconds of a running timer looked exactly like the fifty before them. The pill beats a
+   ring once a second for those ten. It is a pseudo-element with a shadow rather than a ring at a negative inset: an
+   inset of -3px added 3px of scrollable overflow and round 8713 caught it (145 in 142), and a shadow paints outward
+   without touching the box. Calm motion, low-fx and reduced-motion keep it still. */
+#sleepPill::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:0 0 0 2px rgba(255,171,64,.75)}
+html.vp-sleep-ten #sleepPill::after{animation:vpSleepTenBeat 1s ease-in-out infinite}
+@keyframes vpSleepTenBeat{0%,100%{opacity:0}50%{opacity:1}}
+html.low-fx.vp-sleep-ten #sleepPill::after,html.calm-motion.vp-sleep-ten #sleepPill::after{animation:none;opacity:.85}
+@media (prefers-reduced-motion:reduce){html.vp-sleep-ten #sleepPill::after{animation:none;opacity:.85}}
 html.high-contrast.vp-sleep-soon #sleepPill{border:2px solid var(--ink);box-shadow:none}
 html.high-contrast.vp-sleep-soon #sleepPill .sp-dot{background:var(--ink);box-shadow:none}
 html.low-fx #sleepPill{backdrop-filter:none;-webkit-backdrop-filter:none}
