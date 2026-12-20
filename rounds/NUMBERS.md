@@ -1405,3 +1405,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12974 | w16 | 2026-12-20 | Round 12974 (w16): the queue says its states, and never its progress |
 | 12979 | w19 | 2026-12-20 | Round 12979 (w19): removing a history row with the keyboard keeps focus in the list |
 | 12980 | w2 | 2026-12-20 | Round 12980 (guard): the pick panel language check reads any Devanagari as the right word |
+| 12982 | w3-storage | 2026-12-20 | Round 12982 (w3-storage): the lane note records what the destructive controls do, driven |
