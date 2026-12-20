@@ -284,12 +284,27 @@ self.addEventListener("message", function(e) {
       var r = await cache.match(path);
       files.push({path:path, saved:!!(r && r.ok)});
     }
+    // Round 12970 (worker 14): the page names the script it runs, and the loop below only counts app scripts the cache still
+    // holds - so a bundle the browser evicted was not listed at all, the total shrank with it, and the check answered "Offline copy
+    // ready" for a page that could not start. Measured: with app-1 dropped from the cache the chip said 10/10 ready and the app then
+    // failed to boot with the site unreachable. The named script is checked by name here, so a missing one makes the answer
+    // incomplete, and its name is not counted a second time by the cache walk below.
+    var namedShellScripts = [];
+    var homeDoc = await cache.match("/");
+    if (homeDoc && homeDoc.ok) {
+      namedShellScripts = appScriptPaths(await homeDoc.clone().text());
+      for (var namedPath of namedShellScripts) {
+        var namedCopy = await cache.match(namedPath);
+        files.push({path:namedPath, saved:!!(namedCopy && namedCopy.ok)});
+      }
+    }
     // Round 9156: the saved app-*.js files are part of the shell, so status counts them; a page
     // without the script it names is not an offline app.
     var keys = await cache.keys();
     for (var key of keys) {
       var name = new URL(key.url).pathname;
       if ((!APP_SCRIPT.test(name) && !LANG_PACK.test(name)) || SHELL.indexOf(name) >= 0) continue;
+      if (namedShellScripts.indexOf(name) >= 0) continue; // the page named it, and it was counted above
       var copy = await cache.match(key);
       files.push({path:name, saved:!!(copy && copy.ok)});
     }

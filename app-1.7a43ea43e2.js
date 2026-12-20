@@ -36153,7 +36153,7 @@ docPending = true;
       offlineRequest342("VP_OFFLINE_STATUS342").then(function (r) {
         if (!r || !r.ok || !Array.isArray(r.files)) throw Error("update");
         var total = r.files.length, n = r.files.filter(function (f) { return f.saved; }).length;
-        last = function () { oMsg.textContent = T(n === total ? "Offline copy ready: {n}/{total} app files saved. YouTube and streaming links need internet; device files and saved offline copies do not." : "Offline copy incomplete: {n}/{total} files saved. Connect and tap Repair offline app.").replace("{n}", n).replace("{total}", total); };
+        last = function () { oMsg.textContent = T(n === total ? "Offline copy ready: {n}/{total} app files saved. YouTube and streaming links need internet; device files and saved offline copies do not." : "Offline copy incomplete: {n} of {total} app files saved - use Repair offline app.").replace("{n}", n).replace("{total}", total); };
         last();
       }).catch(function (err) {
         // Round 9861 (worker 14): "unsupported" only means there is no active worker, which a private window and
@@ -61722,7 +61722,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     "Inspect the app page and every icon. Repair fetches a fresh copy and replaces the page only after all files pass checks. No videos are downloaded; lists, settings and notes stay as they are.": ["ऐप पेज और हर आइकन जाँचें. सुधार में नई कॉपी आती है और सभी फ़ाइलें सही मिलने पर ही पेज बदलेगा. वीडियो डाउनलोड नहीं होते; लिस्ट, सेटिंग्स और नोट्स नहीं बदलेंगे.", "ઍપ પેજ અને દરેક આઇકન તપાસો. સુધારામાં નવી નકલ આવે છે અને બધી ફાઇલો સાચી હોય પછી જ પેજ બદલાશે. વીડિયો ડાઉનલોડ નથી થતા; યાદીઓ, સેટિંગ્સ અને નોટ્સ બદલાશે નહીં."],
     "Offline app repair": ["ऑफ़लाइन ऐप की मरम्मत", "ઑફલાઇન ઍપની મરામત"],
     "Offline copy ready: {n}/{total} app files saved. YouTube and streaming links need internet; device files and saved offline copies do not.": ["ऑफ़लाइन कॉपी तैयार: {n}/{total} ऐप फ़ाइलें सेव हैं. YouTube और स्ट्रीमिंग लिंक के लिए इंटरनेट चाहिए; डिवाइस फ़ाइलों और सेव ऑफ़लाइन कॉपियों के लिए नहीं.", "ઑફલાઇન નકલ તૈયાર: {n}/{total} ઍપ ફાઇલો સેવ છે. YouTube અને સ્ટ્રીમિંગ લિંક માટે ઇન્ટરનેટ જોઈએ; ડિવાઇસની ફાઇલો અને સાચવેલી ઑફલાઇન નકલો માટે નહીં."],
-    "Offline copy incomplete: {n}/{total} files saved. Connect and tap Repair offline app.": ["ऑफ़लाइन कॉपी अधूरी: {n}/{total} फ़ाइलें सेव हैं. इंटरनेट जोड़ें और ऑफ़लाइन ऐप ठीक करें दबाएं.", "ઑફલાઇન નકલ અધૂરી: {n}/{total} ફાઇલો સેવ છે. ઇન્ટરનેટ જોડો અને ઑફલાઇન ઍપ સુધારો દબાવો."],
+    "Offline copy incomplete: {n} of {total} app files saved - use Repair offline app.": ["ऑफ़लाइन कॉपी अधूरी: {total} में से {n} फ़ाइलें सेव - ऑफ़लाइन ऐप ठीक करें दबाएं.", "ઑફલાઇન નકલ અધૂરી: {total} માંથી {n} ફાઇલો સેવ - ઑફલાઇન ઍપ સુધારો દબાવો."],
     "Offline repair finished. Your library is unchanged.": ["ऑफ़लाइन सुधार पूरा. लाइब्रेरी नहीं बदली.", "ઑફલાઇન સુધારો પૂરો. લાઇબ્રેરી બદલાઈ નથી."],
     "Downloading and checking app files...": ["ऐप फ़ाइलें लाकर जाँच रहे हैं...", "ઍપ ફાઇલો લાવીને તપાસીએ છીએ..."],
     "Saving checked files: {n}/{total}": ["जाँची फ़ाइलें सेव हो रही हैं: {n}/{total}", "તપાસેલી ફાઇલો સેવ થાય છે: {n}/{total}"],
@@ -61759,7 +61759,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       files.textContent="";var text="";
       if(result&&Array.isArray(result.files)){
         var n=result.files.filter(function(x){return x.saved;}).length,total=result.files.length;
-        text=(repaired?T("Offline repair finished. Your library is unchanged.")+" ":"")+T(n===total?"Offline copy ready: {n}/{total} app files saved. YouTube and streaming links need internet; device files and saved offline copies do not.":"Offline copy incomplete: {n}/{total} files saved. Connect and tap Repair offline app.").replace("{n}",n).replace("{total}",total);
+        text=(repaired?T("Offline repair finished. Your library is unchanged.")+" ":"")+T(n===total?"Offline copy ready: {n}/{total} app files saved. YouTube and streaming links need internet; device files and saved offline copies do not.":"Offline copy incomplete: {n} of {total} app files saved - use Repair offline app.").replace("{n}",n).replace("{total}",total);
         result.files.forEach(function(f){var li=document.createElement("li");li.textContent=(f.saved?"✓ ":"! ")+f.path+" - "+T(f.saved?"Saved":"Missing");files.appendChild(li);});
       }
       if(error)text=T(error);if(working)text=T(working);if(step)text=T("Saving checked files: {n}/{total}").replace("{n}",step.progress).replace("{total}",step.total);
