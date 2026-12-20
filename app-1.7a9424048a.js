@@ -62570,6 +62570,8 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     "Download alerts off.": ["\u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0938\u0942\u091a\u0928\u093e \u092c\u0902\u0926.", "\u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0ab8\u0ac2\u0a9a\u0aa8\u0abe \u0aac\u0a82\u0aa7."],
       "Alert at the end: on": ["\u0905\u0902\u0924 \u092e\u0947\u0902 \u0938\u0942\u091a\u0928\u093e: \u091a\u093e\u0932\u0942", "\u0a85\u0a82\u0aa4\u0ac7 \u0ab8\u0ac2\u0a9a\u0aa8\u0abe: \u0a9a\u0abe\u0ab2\u0ac1"],
     "Alert at the end: off": ["\u0905\u0902\u0924 \u092e\u0947\u0902 \u0938\u0942\u091a\u0928\u093e: \u092c\u0902\u0926", "\u0a85\u0a82\u0aa4\u0ac7 \u0ab8\u0ac2\u0a9a\u0aa8\u0abe: \u0aac\u0a82\u0aa7"],
+    "Alert at the end: blocked": ["अंत में सूचना: अवरुद्ध", "અંતે સૂચના: અવરોધિત"],
+    "Alert at the end: needs permission": ["अंत में सूचना: अनुमति चाहिए", "અંતે સૂચના: પરવાનગી જોઈએ"],
     "Alert when playback ends": ["\u092a\u094d\u0932\u0947\u092c\u0948\u0915 \u0916\u093c\u0924\u094d\u092e \u0939\u094b\u0928\u0947 \u092a\u0930 \u0938\u0942\u091a\u0928\u093e", "\u0aaa\u0acd\u0ab2\u0ac7\u0aac\u0ac5\u0a95 \u0aaa\u0ac2\u0ab0\u0acb \u0aa5\u0abe\u0aaf \u0aa4\u0acd\u0aaf\u0abe\u0ab0\u0ac7 \u0ab8\u0ac2\u0a9a\u0aa8\u0abe"],
     "Playback ended": ["\u092a\u094d\u0932\u0947\u092c\u0948\u0915 \u092a\u0942\u0930\u093e \u0939\u0941\u0906", "\u0aaa\u0acd\u0ab2\u0ac7\u0aac\u0ac5\u0a95 \u0aaa\u0ac2\u0ab0\u0acb \u0aa5\u0aaf\u0acb"],
     "The queue finished.": ["\u0915\u093c\u0924\u093e\u0930 \u092a\u0942\u0930\u0940 \u0939\u094b \u0917\u0908.", "\u0a95\u0aa4\u0abe\u0ab0 \u0aaa\u0ac2\u0ab0\u0ac0 \u0aa5\u0a88."],
@@ -62653,10 +62655,19 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     btn.type = "button"; btn.className = "chip"; btn.id = "qEndAlertBtn355";
     anchor.appendChild(btn);
     function paint() {
-      btn.textContent = "\uD83D\uDD14 " + T(prefs.qEndAlert355 ? "Alert at the end: on" : "Alert at the end: off");
+      // Round 12895 (w2): the twin of round 12885's fix. This chip read "on" whenever the choice was on, and the alert it
+      // promises only fires when the browser has granted notifications - so a choice restored onto a browser that never
+      // granted, or one revoked in the browser settings later, was promised an alert that could not arrive. Measured:
+      // with permission denied the chip still said "Alert at the end: on" with aria-pressed true.
+      var perm355e = ("Notification" in window) ? (window.Notification.permission || "default") : "none";
+      var label355e = prefs.qEndAlert355
+        ? (perm355e === "granted" ? "Alert at the end: on" : perm355e === "denied" ? "Alert at the end: blocked" : "Alert at the end: needs permission")
+        : "Alert at the end: off";
+      btn.textContent = "\uD83D\uDD14 " + T(label355e);
       btn.setAttribute("aria-pressed", String(!!prefs.qEndAlert355));
-      btn.setAttribute("aria-label", T("Alert when playback ends"));
+      btn.setAttribute("aria-label", T(label355e));
     }
+    document.addEventListener("visibilitychange", paint);
     btn.addEventListener("click", function () {
       if (prefs.qEndAlert355) { prefs.qEndAlert355 = false; savePrefs(); paint(); toast(T("Playback ended alerts off.")); return; }
       if (!("Notification" in window)) { window.toastFail9064(T("This browser cannot send notifications.")); return; }
