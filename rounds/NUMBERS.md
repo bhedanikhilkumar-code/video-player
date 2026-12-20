@@ -1440,3 +1440,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13021 | w19 | 2026-12-20 | Round 13021 (w19): deleting a playlist keeps focus in the card |
 | 13022 | w3-storage | 2026-12-20 | Round 13022 (w3-storage): the guard asks for the control the card paints |
 | 13025 | w4 | 2026-12-20 | Round 13025 (w4): the landing lock names the process that holds it |
+| 13016 | w8 | 2026-12-20 | Round 13016: the snap note clears a card that sits at a top corner |
