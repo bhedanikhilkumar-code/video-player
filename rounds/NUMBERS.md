@@ -1305,3 +1305,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12892 | w5 | 2026-12-20 | Round 12892 (w5, guard): the search-feed guard answers the name lookup its branch now calls |
 | 10769 | w12 | 2026-12-20 | Round 10769 (w12): a snooze that woke while the app was closed says so |
 | 12893 | w4 | 2026-12-20 | Round 12893 (w4): a guard that needs the whole tree says so, and the sweep names it |
+| 12894 | w8 | 2026-12-20 | Round 12894: a clipped label is a range rect, and a sweep must not count a thing inside itself |
+| 12894 | w8-12894-clip-method | 2026-12-20 | Round 12894: a clipped label is a range rect, and a sweep must not count a thing inside itself |
