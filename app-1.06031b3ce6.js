@@ -37101,6 +37101,15 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
         var t = document.createElement("span"); t.className = "hint bin-t";
         var tNm9964 = document.createElement("bdi"); tNm9964.dir = "auto"; tNm9964.textContent = (customName480(b.item.id) || b.item.title || b.item.id); t.appendChild(tNm9964);
         t.appendChild(document.createTextNode(" - " + T(b.list === "favs" ? "Favourites" : "Watch later")));
+        // Round 12916 (w19): the bin keeps a removal for 30 days and drops it after that, and every row read the same
+        // whether it was removed a minute ago or twenty-nine days ago - so the one thing a person deciding whether to
+        // restore now or later cannot see is how long they have. The age rides the row, from the translated pieces the
+        // rest of the app already uses ("today", "yesterday", "N days ago"), so no new words.
+        try {
+          var ageD12916 = Math.floor((Date.now() - Number(b.at)) / 86400000);
+          var ageT12916 = ageD12916 <= 0 ? T("today") : ageD12916 === 1 ? T("yesterday") : ageD12916 + T(" days ago");
+          t.appendChild(document.createTextNode(" \u00b7 " + ageT12916));
+        } catch (eAge12916) {}
         var r = document.createElement("button"); r.type = "button"; r.className = "chip"; r.textContent = T("Restore");
         // Round 11799 (w16): two rows in the bin gave two chips both called "Restore", so a screen reader announced the
         // same name twice with nothing to tell the rows apart - the title sits beside the chip, and an accessible name
