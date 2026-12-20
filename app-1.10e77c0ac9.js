@@ -38056,7 +38056,15 @@ var addedPEND4 = vpAddedSincePEND(snap);
       items.sort(function (a, b) { return b.n - a.n; });
       return { tot: tot, items: items, blocked: blockedNEXT };
     }
-    function kb(n) { return n >= 1048576 ? (n / 1048576).toFixed(2) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+    /* Round 13009 (w3-storage): the panel had its own size reader and it rounded every store under 1 KB up to "1 KB" and the
+           total down to a whole KB, so its rows added up to more than the total they sat under while the card
+           above it - which reads the same characters through window.__vpSize9485 - called those stores 0.1 KB.
+           One reader, asked for by name the way fmt8127 asks for it; the local shape is only the fallback for a
+           page where the formatter has not been defined yet. */
+    function kb(n) {
+      if (typeof window.__vpSize9485 === "function") return window.__vpSize9485(n);
+      return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB";
+    }
     var showAll7668 = false;
     function paint() {
       btn.textContent = T("Storage check");
