@@ -1,5 +1,31 @@
 // Distinct structural checks are named TAP subtests, never repeated to pad counts.
-const {test} = require('node:test');
+const {test: nodeTest} = require('node:test');
+
+// Round 12918 (w16): the summary a lane reads when one of these checks fails. Before this the last nine lines said
+// "# pass 128 / # fail 1" and nothing else - the name of the check that failed was thirteen lines further up, inside
+// 780 lines of TAP, so a lane had to grep for "not ok" to find out what broke. The counts still print; the names of the
+// failures now print after them, where a lane is already looking.
+const passed = [];
+const failed = [];
+const test = (name, fn) => nodeTest(name, async (t) => {
+  try {
+    await fn(t);
+    passed.push(name);
+  } catch (e) {
+    const first = String((e && e.message) || e).split('\n')[0];
+    // the whole message is in the TAP above; this line is the pointer, so it is bounded and says it was cut
+    failed.push({name, message: first.length > 200 ? first.slice(0, 200) + ' ...(' + first.length + ' chars)' : first});
+    throw e;
+  }
+});
+process.on('exit', () => {
+  if (!failed.length) {
+    console.error('\n# static checks: ' + passed.length + ' passed');
+    return;
+  }
+  console.error('\n# static checks: ' + passed.length + ' passed, ' + failed.length + ' failed');
+  for (const f of failed) console.error('# FAILED: ' + f.name + '\n#   ' + f.message);
+});
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
