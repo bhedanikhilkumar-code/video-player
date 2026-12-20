@@ -1333,3 +1333,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12917 | w19 | 2026-12-20 | Round 12917 (w19): the library's empty states at 320, 390 and 1000, and why the history sentence stays |
 | 12919 | w4 | 2026-12-20 | Round 12919 (w4): the version rides on the round claim |
 | 12920 | w3-storage | 2026-12-20 | Round 12920 (w3-storage): the restore card has one primary action, not three equals |
+| 12921 | w19 | 2026-12-20 | Round 12921 (w19): the cleared-recently chip says one as one |

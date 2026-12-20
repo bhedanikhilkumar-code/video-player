@@ -6249,7 +6249,11 @@ var repl124143 = vpAddedSincePEND(snapSh412);
       var e = live[k];
       if (!e) return;
       var mins = Math.max(0, Math.round((Date.now() - e.at) / 60000));
-      var when = mins < 1 ? T("just now") : (mins < 60 ? T("{n} minutes ago").replace("{n}", mins) : T("{n} hours ago").replace("{n}", Math.round(mins / 60)));
+      var hours9378 = Math.round(mins / 60);
+      // Round 12919 (w19): the chip says how long ago the clear happened, and it said one as many - a clear 61
+      // minutes old read "1 hours ago", one 45 seconds old read "1 minutes ago", both on screen the moment a person
+      // clears a list and looks at the row offering it back. Two rows the app did not have, beside the plural ones.
+      var when = mins < 1 ? T("just now") : (mins < 60 ? (mins === 1 ? T("1 minute ago") : T("{n} minutes ago").replace("{n}", mins)) : (hours9378 === 1 ? T("1 hour ago") : T("{n} hours ago").replace("{n}", hours9378)));
       var b = document.createElement("button");
       b.type = "button"; b.className = "chip"; b.dataset.restore9378 = k;
       b.textContent = T("Restore") + " " + T(RESTORE_LISTS9378[k]) + " (" + (e.rows.length === 1 ? T("1 video") : T("{n} videos").replace("{n}", e.rows.length)) + (e.total > e.rows.length ? " " + T("of {n}").replace("{n}", e.total) : "") + " · " + when + ")";
@@ -49891,6 +49895,8 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     "only the most recent {n} of {m} are kept": ["{m} में से सिर्फ़ सबसे नए {n} रखे गए हैं", "{m} માંથી ફક્ત નવા {n} રાખ્યા છે"],
     "{n} minutes ago": ["{n} मिनट पहले", "{n} મિનિટ પહેલાં"],
     "{n} hours ago": ["{n} घंटे पहले", "{n} કલાક પહેલાં"],
+    "1 minute ago": ["1 मिनट पहले", "1 મિનિટ પહેલાં"],
+    "1 hour ago": ["1 घंटा पहले", "1 કલાક પહેલાં"],
     "1 video": ["1 वीडियो", "1 વીડિયો"],
     "Watch later grouped by channel": ["बाद में देखें चैनल से समूहित", "પછી જુઓ ચેનલ પ્રમાણે જૂથમાં"],
     "Watch later fold": ["बाद में देखें लिस्ट मोड़", "પછી જુઓ યાદી ઘટાડો"]
