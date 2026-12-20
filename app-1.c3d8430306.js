@@ -1612,6 +1612,14 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
   // caption search each folded both sides; the shortcut sheet's finder did not, so one word found
   // 24 rows in one box and none in the other. One fold now, and all three finders ask it.
   window.__vpFoldHi = function (t) { return String(t || "").toLowerCase().replace(/[\u0901\u0902\u093C\u0A81\u0A82\u0ABC\u200C\u200D]/g, ""); };
+  /* Round 12938 (w11): one name per video, held in one place. Every find card shows each hit as "name - time text",
+     and the name is the video title or, when the app has no title for it, "Video <id>". Three of the four cards matched
+     against something else - the moments finder and the timed-notes finder against the title alone (repaired one at a
+     time in 12934 and 12935), the notes finder against the note text alone - so a row could not be found by the name it
+     displayed. The label and its folded form live here now, and the cards match against these. The global finder
+     (round 388) already searched this label and is deliberately untouched. */
+  window.__vpFindLabel = function (id) { return titleFor(id) || (T("Video ") + id); };
+  window.__vpFindLabelFolded = function (id) { return window.__vpFoldHi(window.__vpFindLabel(id)); };
   // Round 9527 (w2): the palette indexes card titles as the page draws them, and a reader who knows the English
   // title - from a screenshot, from a friend - typed it and got nothing while the card sat on screen in Hindi.
   // Measured before this: on a Hindi page "Favourites duel", "Handout options", "Trends", "Goals" and "Subtitle
@@ -28954,8 +28962,14 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
         // was found by that spelling only, and the reader who writes the other one was told no notes
         // match. Both sides fold now, and the match is mapped back to the characters it came from so
         // the snippet is cut around the word as the note writes it.
-        var fv5612 = foldRun5612(v), fi5612 = fv5612.folded.indexOf(fq5612); if (fi5612 < 0) return;
-        var at5612 = fv5612.starts[fi5612], end5612 = fv5612.ends[fi5612 + fq5612.length - 1];
+        var fv5612 = foldRun5612(v), fi5612 = fv5612.folded.indexOf(fq5612);
+        /* Round 12938 (w11): this card searched the note text alone, so the video name its own rows display - a title,
+           or "Video <id>" when the app has no title - found nothing. The name is searched through the same label the other
+           finders use; when the hit is the name rather than the words, the row shows the note's opening instead of an
+           empty cut where the match would have been. */
+        var byName5612 = fi5612 < 0;
+        if (byName5612 && window.__vpFindLabelFolded(id).indexOf(fq5612) < 0) return;
+        var at5612 = byName5612 ? 0 : fv5612.starts[fi5612], end5612 = byName5612 ? 0 : fv5612.ends[fi5612 + fq5612.length - 1];
         total++;
         if (hits >= 8) return;
         hits++;
@@ -29068,11 +29082,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       var hits = 0, total = 0;
       Object.keys(marks).forEach(function (id) {
         var arr = marks[id]; if (!Array.isArray(arr)) return;
-        /* Round 12934 (w11): this finder searched the video title only, and a result row whose video has no title shows
-           "Video <id>" - so typing the name the row itself displayed answered "No moments match.". It searches the
-           name it shows now, the same label the app's global finder has always used (titleFor or "Video <id>"). The
-           timestamped-notes finder carries the same line and is not touched here; it is its own component. */
-        var vt = window.__vpFoldHi(titleFor(id) || (T("Video ") + id));
+        var vt = window.__vpFindLabelFolded(id); // round 12938: the one label every finder shows and searches
         arr.forEach(function (m) {
           if (!m || typeof m.t !== "number" || !isFinite(m.t)) return;
           var name = typeof m.name === "string" ? m.name : "";
@@ -57516,10 +57526,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       var allF383 = readAllF383(), hits = 0, total = 0;
       Object.keys(allF383).forEach(function (id) {
         var arr = allF383[id]; if (!Array.isArray(arr)) return;
-        /* Round 12935 (w11): the twin of round 12934. The row below shows titleFor or "Video <id>", and this line searched
-           the title alone - so typing the name the row itself displayed answered "No timed notes match.". It searches
-           the label it shows now, the one the moments finder (12934) and the global finder already use. */
-        var vt = window.__vpFoldHi(titleFor(id) || (T("Video ") + id));
+        var vt = window.__vpFindLabelFolded(id); // round 12938: the one label every finder shows and searches
         arr.forEach(function (n) {
           if (!window.__vpNoteUsable8217(n)) return;
           if (window.__vpFoldHi(n.x).indexOf(fq5612) < 0 && vt.indexOf(fq5612) < 0) return;
