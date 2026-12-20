@@ -46296,7 +46296,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     var chips = document.createElement("span"); chips.className = "chips"; chips.setAttribute("role", "group"); chips.setAttribute("aria-labelledby", "eyeCard268H"); row.appendChild(chips);
     var btns = [[0, "Off"], [20, "20 min"], [30, "30 min"], [45, "45 min"]].map(function (o) {
       var c = document.createElement("button"); c.type = "button"; c.className = "chip"; c.dataset.value = String(o[0]); c.dataset.label = o[1];
-      c.addEventListener("click", function () { prefs.eyeRest = o[0]; eyePlayed268 = 0; eyeWatchClear268(); savePrefs(); paint(); toast(o[0] ? T("Eye rest is {n} minutes.").replace("{n}", o[0]) : T("Eye rest is off.")); });
+      c.addEventListener("click", function () { if (o[0] === 0 && eyeBreak268) { /* Round 10777 (w12): the switch takes its own rest back */ try { eyeClose268(true); } catch (eOff10777) {} } prefs.eyeRest = o[0]; eyePlayed268 = 0; eyeWatchClear268(); savePrefs(); paint(); toast(o[0] ? T("Eye rest is {n} minutes.").replace("{n}", o[0]) : T("Eye rest is off.")); });
       chips.appendChild(c); return c;
     });
     function paint() {

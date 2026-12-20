@@ -442,3 +442,16 @@ again with the video playing. The ring asks the switch first now, and says why t
 The rule for this seam: a timer that fires later than the switch that owns it must read the switch when it fires, not
 when it was set. The same question belongs to every queued ring, break and countdown that outlives the control it came
 from.
+
+## The eye rest's Off did not take the rest back (2026-12-20)
+
+The eye-rest card's Off chip is the person saying "no rests". It said "Eye rest is off." and reset the counter, and said
+nothing to a rest already running: the overlay stayed up for the rest of its twenty seconds, the video stayed paused for
+it, and at zero the app said "Eyes rested - carrying on." Measured on the tip with Eye rest at 20 minutes and a video
+playing: twenty minutes of the app's own tick opens the rest and pauses playback, the Off tap stores 0 and says its
+sentence, and the overlay is still open with the video still paused. The switch takes its own rest back now, and gives
+playback back with it.
+
+This is the same shape as the snooze that rang after its alarm was switched off, one control over: a rest that is running
+belongs to the switch that started it, and that switch can be turned off while the rest is still counting. When a
+setting owns a timer, read the setting's own handler before closing the round.
