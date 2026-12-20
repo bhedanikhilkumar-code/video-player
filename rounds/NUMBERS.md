@@ -1458,3 +1458,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13035 | w8 | 2026-12-20 | Round 13035: the foot is free when the card is overhead |
 | 13043 | w2 | 2026-12-20 | Round 13043 (w2, desk): the tooling guards declare their own budget |
 | 13041 | w2 | 2026-12-20 | Round 13041 (w2, desk): the branch decides whether a commit happened |
+| 13042 | w3-storage | 2026-12-20 | Round 13042 (w3-storage): the storage card counts what the tour just wrote |

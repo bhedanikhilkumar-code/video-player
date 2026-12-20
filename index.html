@@ -6271,7 +6271,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (e.key === "Tab") trapTab(e);
   }
   function close() {
-    try { localStorage.setItem(KEY, "1"); } catch (e) {}
+    /* Round 13042 (w3-storage): the storage card paints once at boot and this marker is written after that paint, so the card kept its
+       boot count - "3 entries", with the tour's own store missing from its list - while the check panel, painted on
+       demand, counted it. The card's repaint hook is asked for here, the same one its other writers use. */
+    try { localStorage.setItem(KEY, "1"); if (window.__vpStorageQueue298) window.__vpStorageQueue298(); } catch (e) {}
     ov.classList.add("tour-out");
     setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 220);
     document.removeEventListener("keydown", onKey, true);
