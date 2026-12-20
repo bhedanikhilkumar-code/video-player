@@ -3832,6 +3832,74 @@ def _declared_hashes(patch_paths):
     return out
 
 
+def _wholefile_absent(patch_paths):
+    """The paths a patch module declares as gone: WHOLEFILE_n = "<path> <base sha256> absent".
+
+    Round 13082 (w14), from the night of 20 Dec. The gate authorises a removed file wholesale only through that pair; without
+    it, prepush-check falls back to auditing every removed line of the file one grep at a time. On the 12 MB bundle a bundle
+    round retires, that is 78,839 lines: three gate attempts were killed at 116 s, 114 s and 100 s with no verdict, and the
+    same gate passed in 52 s once the pair was there.
+    """
+    import ast
+    out = set()
+    for path in patch_paths:
+        try:
+            tree = ast.parse(open(path, encoding='utf-8').read())
+        except Exception:
+            continue
+        for node in tree.body:
+            if not isinstance(node, ast.Assign):
+                continue
+            for target in node.targets:
+                if not isinstance(target, ast.Name) or not target.id.startswith('WHOLEFILE_'):
+                    continue
+                if not isinstance(node.value, ast.Constant):
+                    continue
+                parts = str(node.value.value or '').split()
+                if len(parts) == 3 and parts[2] == 'absent':
+                    out.add(parts[0])
+    return out
+
+
+def _removal_carried(root, base, path, patch_paths):
+    """Whether a module carries every removed line of a file, which is the gate's other way to authorise a removal.
+
+    prepush-check accepts a removed file either by the WHOLEFILE pair or by carrying each removed line in the module - the
+    second is what mkpatch writes into REMOVED for a file small enough to keep inline. The refusal in preflight must accept
+    both, or it would fire on a round the gate passes, which is how a refusal gets routed around. mkpatch writes the removed
+    lines one per line, so a line-set of the module is the same comparison the gate makes against its authored list.
+    """
+    blob = subprocess.run(['git', 'cat-file', 'blob', '%s:%s' % (base, path)], cwd=root,
+                          capture_output=True).stdout
+    if not blob:
+        return True  # the base does not carry it, so there is no removal to authorise
+    wanted = [l for l in blob.decode('utf-8', 'replace').splitlines() if l]
+    if not wanted:
+        return True
+    have = set()
+    for p in patch_paths:
+        try:
+            have.update(open(p, encoding='utf-8', errors='replace').read().splitlines())
+        except Exception:
+            continue
+    return all(l in have for l in wanted)
+
+
+def delete_not_declared_sentence(path, patch_paths, base):
+    """What a lane is told when it deletes a file its module never declares.
+
+    The committing path used to refuse this with "Add BASEFILE_n = ...", which is the one declaration that does not help: the
+    gate reads a BASEFILE pair as "this tree's copy, unchanged", the opposite of a deletion, and then audits the removed lines
+    anyway. --gate-only skipped the check altogether, so the gate spent the whole wall before anyone heard anything.
+    """
+    return ('the patch module %s does not declare the deletion of %s, so the gate has no hash pair to authorise the removal '
+            'and audits every removed line of it one grep at a time - measured on a 12 MB bundle: 78,839 lines, over 116 s, '
+            'and no verdict. Declare it as WHOLEFILE_n = "%s <sha256 of %s:%s> absent"; scripts/mkpatch.py writes that line '
+            'when the path is in the list you give it, so pass the delete target to mkpatch - or carry every removed line of '
+            'it in the module, which is the gate\'s other way to authorise a removal. Nothing was committed.'
+            % (', '.join(str(p) for p in patch_paths) or '(no --patch was given)', path, path, base[:8], path))
+
+
 def _basefile_paths(patch_paths):
     """Only the paths a module declares as BASEFILE_n.
 
@@ -3890,7 +3958,7 @@ def dropped_paths(files, delete, carried):
     return [p for p in wanted if p not in carried]
 
 
-def preflight(root, base, patches, touched, markers_path, trust_plan=False, committing=True):
+def preflight(root, base, patches, touched, markers_path, trust_plan=False, committing=True, deletes=()):
     """Refuse a patch written against a file that has moved, and a tree that lost another lane's work.
 
     Round 8739: round 9388 rewrote app-1 from a copy taken before round 8738 merged and took that change out of the tree,
@@ -3898,6 +3966,16 @@ def preflight(root, base, patches, touched, markers_path, trust_plan=False, comm
     the other lanes' merges. Two checks close that: the patch must declare the base hash of every file it touches, and
     the tree must still carry one marker from each lane's most recent landing.
     """
+    # Round 13082 (w14): a path in --delete the module never declared is refused here, before the gate, and for --gate-only
+    # as well - the gate reads the module whatever this call commits, and the fallback it takes costs the whole wall.
+    if deletes:
+        gone = _wholefile_absent(patches)
+        for _p in sorted(set(deletes)):
+            if _p in gone:
+                continue
+            if _removal_carried(root, base, _p, patches):
+                continue  # the gate's other route: every removed line carried in the module
+            stop(4, delete_not_declared_sentence(_p, patches, base))
     declared = _declared_hashes(patches)
     if committing:
         # Round 11797 (worker 4), from main: scripts/bundles.manifest records the bytes this tree shipped, and a relink rewrites it
@@ -5498,14 +5576,9 @@ def main():
         else:
             print('land: %s is new' % path)
 
-    # Worker 16's four lost attempts: a renamed bundle declared as BASEFILE_n instead of WHOLEFILE_n "<old> <sha>
-    # absent" passes preflight and then sends the gate into a line-by-line check of an 11 MB file it is deleting, which
-    # dies at the two-minute wall with nothing printed. Name the shape here, before the gate, in one line.
-    for path in _basefile_paths(args.patch):
-        if path in args.delete:
-            print('land: WARNING %s is declared BASEFILE_* in a module that also deletes it. Declare it as '
-                  'WHOLEFILE_n = "%s <sha256 of %s:%s> absent" instead, or the gate checks the deleted file line by '
-                  'line and dies at the wall.' % (path, path, args.base[:8], path))
+    # Round 13082 (w14): worker 16's warning about a bundle declared BASEFILE_n while being deleted used to sit here. It
+    # described exactly this failure and lanes still lost the wall to it, so the shape is refused in preflight now, in one
+    # sentence that names the line to write. A warning beside the road is not a check.
 
     # An attachment arrives as round9830-one-star.browser-699f17df.cjs, and a lane that puts that path in --files
     # commits it under a name no other test in the repo carries - a follow-up test that references it will guess the
@@ -5682,7 +5755,8 @@ def main():
     # committed and in --check-only too, because a subject cannot be fixed after the merge.
     check_placeholders_in_words(([r['message_file'] for r in args.rounds] if args.rounds else [args.message_file])
                                 + [args.title_file, args.body_file])
-    preflight(root, args.base, args.patch, landing_files(args.files, args.delete), args.markers, committing=not args.gate_only)
+    preflight(root, args.base, args.patch, landing_files(args.files, args.delete), args.markers,
+             committing=not args.gate_only, deletes=args.delete)
     if args.check_only:
         print('land: check-only - preflight passed, nothing committed')
         return
@@ -5970,7 +6044,7 @@ def main():
             if plan_again['patch'] is not None:
                 args.patch = plan_again['patch']
             args.files = _keep_ledger_row(args.files)
-            preflight(root, args.base, args.patch, sorted(set(args.files + args.delete)), args.markers)
+            preflight(root, args.base, args.patch, sorted(set(args.files + args.delete)), args.markers, deletes=args.delete)
 
         outcome, spent = reprep_if_base_moved(args.base, main_tip(tok), _run_prep_locked, _adopt_locked)
         if outcome == 're-prepped':
@@ -6008,7 +6082,8 @@ def main():
             args.delete = plan_rp['delete']
         if plan_rp['patch'] is not None:
             args.patch = plan_rp['patch']
-        preflight(root, args.base, args.patch, landing_files(args.files, args.delete), args.markers, trust_plan=True)
+        preflight(root, args.base, args.patch, landing_files(args.files, args.delete), args.markers, trust_plan=True,
+             deletes=args.delete)
 
         def _run_one_rp(test):
             run = subprocess.run(['node', test], cwd=root, capture_output=True, text=True, env=env)
@@ -6326,7 +6401,7 @@ def main():
                 files2 = plan['files']
                 delete2 = plan['delete'] if plan['delete'] is not None else args.delete
                 patches2 = plan['patch'] if plan['patch'] is not None else args.patch
-                preflight(root, plan['base'], patches2, sorted(set(files2 + delete2)), args.markers)
+                preflight(root, plan['base'], patches2, sorted(set(files2 + delete2)), args.markers, deletes=delete2)
                 # Round 8503: with the prep outside the lock, the round's own test can run on the re-applied tree at no
                 # cost to the hold - so the invariant is that a commit land.py merges has had its test run on the tree
                 # it is committing. Worker 6's 8818 landed with the honest caveat that its re-applied commit was a
