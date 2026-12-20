@@ -1,3 +1,6 @@
+// GUARD-BUDGET: 60 s - round 13047 (w3-storage): the default 30 s is a quiet box, and this guard drives a real
+// landing against a real remote; on a night with ten lanes it crossed 30 s once and stopped a landing that had passed
+// the gate. Measured with nothing else running: 13 s on the base twice and 13 s on the prepared tree twice.
 // Round 12602 (w20), from main: 12467 taught the wait to ask the abandonment rule, with the remote stubbed. This is
 // the whole path - a bare remote that really holds refs/locks/land, a lock naming a branch the remote never had, older than
 // a beat, and a landing that must break it and go on rather than stop with "another lane held the landing lock".
