@@ -65490,13 +65490,31 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       // Round 11257: a browser with no storage leaves this button dead, so it says why through the app's own helper.
       if(!window.indexedDB&&window.vpWhyDisabled)window.vpWhyDisabled(pick,"offline-save",T("This browser cannot save offline copies right now. Your original files are unchanged."));
       var broken10511=rows.filter(function(x){return !x.usable437;});brokenBtn10511.textContent=T("Remove the broken copies")+(broken10511.length?" ("+broken10511.length+")":"");brokenBtn10511.hidden=!broken10511.length;brokenBtn10511.disabled=busy;
-      $("offlineCount432").textContent=rows.length?(function(){var ok10510=rows.filter(function(x){return x.usable437;}),by10510=ok10510.reduce(function(n,x){return n+x.size;},0);return T("Offline files: {n} · {size} of 250 MB").replace('{n}',ok10510.length).replace('{size}',(typeof window.__vpSize9485==="function")?window.__vpSize9485(by10510):((by10510/1048576).toFixed(1)+" MB"));})():T("No offline files yet. Choose files you own from this device.");
+      // Round 12926 (worker 14): with nothing saved this card still showed the bundle export, the session builder and the
+      // saved-sessions panel - three panels that exist to act on files - while the sentence explaining the empty shelf sat above
+      // them, 388px on the desktop page and 618px on the phone away from the region where a saved file would appear. The empty
+      // shelf now says what it is where the files would be, and the panels that need files wait until there are files. The words
+      // are the app's own, from the same key, in every language.
+      var hasRows12528 = rows.length > 0;
+      $("offlineCount432").hidden = !hasRows12528;
+      $("offlineCount432").textContent=hasRows12528?(function(){var ok10510=rows.filter(function(x){return x.usable437;}),by10510=ok10510.reduce(function(n,x){return n+x.size;},0);return T("Offline files: {n} · {size} of 250 MB").replace('{n}',ok10510.length).replace('{size}',(typeof window.__vpSize9485==="function")?window.__vpSize9485(by10510):((by10510/1048576).toFixed(1)+" MB"));})():"";
+      if (bundleBox437) bundleBox437.hidden = !hasRows12528;
+      if (sessionCard) sessionCard.hidden = !hasRows12528;
+      if (savedCard435) savedCard435.hidden = !hasRows12528;
       // Round 8129 (w2): removing copies was one at a time, each behind its own confirm, so a shelf at
       // its own limit of 20 files took twenty confirms to empty. One button, one confirm, and the
       // confirm says how many and how much - "Are you sure?" tells a person nothing to be sure about.
       var clearAll8129 = $("offlineClearAll8129");
       if (clearAll8129) { clearAll8129.hidden = !rows.length; clearAll8129.disabled = busy || !rows.length; clearAll8129.textContent = T("Remove all offline copies"); clearAll8129.setAttribute("aria-label", T("Remove all offline copies")); }
-      list.textContent='';rows.forEach(function(row){
+      list.textContent='';
+      if (!hasRows12528) {
+        var empty12528 = document.createElement("p");
+        empty12528.className = "offline-empty12528";
+        empty12528.setAttribute("role", "status");
+        empty12528.textContent = T("No offline files yet. Choose files you own from this device.");
+        list.appendChild(empty12528);
+      }
+      rows.forEach(function(row){
         var article=document.createElement('article');article.className='offline-row432';var name=document.createElement('strong');name.textContent=row.name;
         var size=document.createElement('p');size.className='hint';size.textContent=(typeof window.__vpSize9485==="function")?window.__vpSize9485(row.size):((row.size/1048576).toFixed(1)+" MB");var actions=document.createElement('div');actions.className='row';
         var open=document.createElement('button');open.type='button';open.className='chip offline-open432';open.textContent=T("Open offline copy");open.setAttribute('aria-label',T("Open offline copy")+': '+row.name);open.disabled=busy;
