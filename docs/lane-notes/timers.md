@@ -319,3 +319,21 @@ sentence waits.
 
 The lesson for this seam: a note raised during the boot is not a note a person reads. Anything that fires from a repaint
 has to ask whether the app is finished loading before it says anything.
+
+## The countdown reads as a number first (2026-12-20)
+
+A UI round rather than a defect round, so it is measured rather than asserted. The sleep card's countdown was one flat
+run at one size - "Pauses in 0:59 (06:29 AM)" - with the number, the words and the clock time all at 14px/600. Measured
+with a one-minute timer armed and the panel open: label 355x21, the whole run 165px, no spans.
+
+After: the number and the clock time have their own spans. The number is 16.1px/700 with tabular figures and holds
+32.22px across every tick; the clock time is 12.04px at 0.62 opacity; the whole run is 160.34px, a touch narrower than
+before, and the label is 355x24.
+
+The pill was tried first with the same treatment and failed round 3380: three lines at 320px, still three at 1.08em, so it
+is not only the size - the spans change how the run breaks inside the pill's flex button. The pill keeps its flat mirror,
+which is why 3380, 3533, 8713 and 9105 all still pass. If the pill is ever to carry this, it needs a width plan of its
+own, not a smaller number.
+
+Open, worth trying as its own round: tabular figures alone on the pill, nothing else. In most fonts a tabular 1 is wider
+than a proportional one, so it may widen the run even at the same size - measure it at 320px before believing it fits.

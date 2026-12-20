@@ -10429,7 +10429,16 @@ var repl124144 = vpAddedSincePEND(snap415);
     // not only for clock-set timers as before - "pauses in 45 minutes" still leaves you doing the math.
     var sleepStopTxt = sleepEnd ? (sleepClockTxt || sleepStopClock(sleepEnd)) : "";
     sleepLabel.setAttribute("aria-live", "off");
-    sleepLabel.textContent = sleepEnd ? T("Pauses in ") + fmt(left) + (sleepStopTxt ? " (" + sleepStopTxt + ")" : "") : T("Off");
+    // Round 10770 (w12): the card's countdown was one flat run at one size - "Pauses in 0:59 (06:29 AM)" - so the number
+    // a person checks read no louder than the words around it, and the clock time sat at the same weight as the
+    // countdown itself. The number and the clock time carry their own spans now: the number takes the weight and the
+    // tabular figures, the clock time steps back. The pill mirrors this label as FLAT text on purpose, so this card can
+    // lead with the number while the pill keeps the one run it has to fit: the pill's own countdown was given the same
+    // spans first and broke round 3380 - three lines at 320px - so changing the pill to carry this means giving it a
+    // width plan of its own, not a smaller number, and 3380 stays the guard that says whether it fits.
+    sleepLabel.innerHTML = sleepEnd
+      ? T("Pauses in ") + '<span class="sp-num">' + fmt(left) + '</span>' + (sleepStopTxt ? ' <span class="sp-sub">(' + sleepStopTxt + ')</span>' : '')
+      : T("Off");
     if (sleepExtend) sleepExtend.hidden = !sleepEnd;
     if (typeof sleepShrinkPaint === "function") sleepShrinkPaint();
     if (typeof sleepMorePaint === "function") sleepMorePaint();
