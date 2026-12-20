@@ -12,13 +12,33 @@ Number, lane and title come from the subject; the date is the day the commit lan
 count both use. A row that exists is never rewritten and a number is never renumbered.
 """
 import datetime
+import os
 import re
 import subprocess
 import sys
 
 LEDGER = 'rounds/NUMBERS.md'
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
-SUBJECT = re.compile(r'Round (\d{4,6})(?:\s*\(([^)]+)\))?:\s*(.*)')
+# Round 12960 (w4): the parser is land.py's, not a second opinion about the same text. This file used to carry its own
+# regex that required the word "Round", while land.py - which writes the rows - treats the word as optional. Five rows on
+# main looked like rounds that never landed because of it. Two regexes that agree today agree until one is edited, and the
+# one that gets edited is the writer, so the auditor would go wrong silently. Import the reader the writer uses.
+def _round_parts():
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = importlib.util.spec_from_file_location('land_for_repair', os.path.join(here, 'land.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.round_parts
+
+
+ROUND_PARTS = _round_parts()
+
+# Round 12960 (w4): the writer's parser searches, which is right for a subject the landing wrote itself and wrong for
+# every commit subject on main. A commit that quotes an error message - "9017: 1 toast(s) not guarded by plOk7430d" - is
+# not a round, and reading it as one invents a round that never landed. So the auditor keeps its own rule for whether a
+# subject is a round subject at all, and only then uses the writer's parser to read the parts.
+ROUND_SUBJECT = re.compile(r'^(?:Merge pull request:\s*)?(?:Round\s+)?\d{3,6}(?=[\s:(])')
 
 
 def landed_rounds(limit=3000):
@@ -33,13 +53,17 @@ def landed_rounds(limit=3000):
         if len(parts) < 2:
             continue
         ts, subject = parts
-        m = SUBJECT.search(subject)
-        if not m or m.group(1) in seen:
+        if not ROUND_SUBJECT.match(subject or ''):
             continue
-        lane = (m.group(2) or '?').strip()
-        title = m.group(3).strip().replace('|', '/')
+        got = ROUND_PARTS(subject)
+        if not got or got[0] in seen:
+            continue
+        number, lane_in, title_in = got
+        lane = (lane_in or '?').strip()
+        title = (title_in or '').strip().replace('|', '/')
         day = datetime.datetime.fromtimestamp(int(ts), IST).strftime('%Y-%m-%d')
-        seen[m.group(1)] = (lane, 'Round %s (%s): %s' % (m.group(1), lane, title), day)
+        text = ('Round %s (%s): %s' % (number, lane, title)) if lane_in else ('Round %s: %s' % (number, title))
+        seen[number] = (lane, text, day)
     return seen
 
 
