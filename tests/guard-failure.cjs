@@ -70,4 +70,31 @@ function fail(round, what, detail) {
   process.exit(1);
 }
 
+// Round 12909 (w16): a guard that throws instead of asserting printed fifteen lines, six of them node internals, with the
+// error and the place it happened on lines 5 and 6. The block above is for a red assertion; this is for the other way a
+// guard goes wrong, and it says the one thing that matters at that moment - the guard is broken, not the app.
+process.on('uncaughtException', (err) => {
+  const round = process.env.VP_GUARD_ROUND || 'a guard';
+  const stack = String((err && err.stack) || '');
+  const frames = stack.split('\n')
+    .filter((line) => /^\s+at /.test(line) && !/\(node:|node:internal/.test(line))
+    .map((line) => line.trim().replace(/^at\s+/, ''));
+  // The distinction this handler exists to make: an assertion that fails arrives here as an exception too, and calling
+  // that "the guard is broken" would be worse than the fifteen lines it replaces - it would tell a lane the app is fine
+  // when the app is exactly what failed. node's assert marks its own failures, so the two cases are told apart by that
+  // mark and nothing else.
+  const isAssertion = Boolean(err) && (err.code === 'ERR_ASSERTION' || err.name === 'AssertionError');
+  if (isAssertion) {
+    fail(round, oneLine(err.message) || 'an assertion failed',
+      { expected: err.expected, got: err.actual, at: frames[0] || 'unknown' });
+  }
+  const out = ['', 'FAIL ' + round + ': the guard threw instead of asserting',
+    '  ' + ((err && err.name) || 'Error') + ': ' + ((err && err.message) || String(err)),
+    '  at: ' + (frames[0] || 'unknown')];
+  if (frames.length > 1) out.push('  also at: ' + frames.slice(1, 3).join(' | '));
+  out.push('  note: the guard is broken, not the app - no assertion ran');
+  console.error(out.join('\n'));
+  process.exit(1);
+});
+
 module.exports = { fail };
