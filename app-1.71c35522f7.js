@@ -19623,6 +19623,16 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
           return;
         }
         plSay(T("Deleted."));
+        // Round 13021 (w19): the deleted row took the menu and the control that opened it with it, so a keyboard user
+        // who deleted a playlist landed on the page body. Focus goes to the next playlist's More actions chip - the
+        // control that got them there - and to the playlist name field once the card is empty, where a new playlist
+        // would be typed. The refused write above returns before this and leaves the row where the person was.
+        try {
+          var plFocus13021 = null, plRows13021 = plList ? plList.querySelectorAll(".pl-item") : null;
+          if (plRows13021 && plRows13021.length) plFocus13021 = plRows13021[Math.min(idx, plRows13021.length - 1)].querySelector(".pl-more-btn");
+          if (plFocus13021) plFocus13021.focus();
+          else if (plName) plName.focus();
+        } catch (ePlFocus13021) {}
         // Round 7360: when the name was taken again (or the list was full) this undo returned without a word
         // and the toast still said "Playlist restored", so the button promised a restore it did not make.
         toastUndo(T("Playlist deleted:") + " " + gone.name, function () {
