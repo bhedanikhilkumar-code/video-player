@@ -2556,6 +2556,28 @@ html.mini-on:is(.mini-c-tl,.mini-c-tr) body:has(#playerDock.is-mini) #vpToast { 
    pill height, since the pill now sits at the foot where the note has to clear it. */
 html.mini-on:is(.mini-c-tl,.mini-c-tr) body:has(#playerDock.is-mini) #sleepPill { bottom: max(calc(var(--vp-pill-kb,0px) + 8px), calc(38px + env(safe-area-inset-bottom,0px))); }
 html.mini-on:is(.mini-c-tl,.mini-c-tr) body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast { bottom: min(calc(44px + env(safe-area-inset-bottom,0px) + var(--vp-pill-h,52px) + var(--vp-kb,0px) + var(--vp-cap-h,0px)), var(--vp-note-room,100dvh)); }
+/* Round 13061 (worker 8): on a short landscape phone the dock takes nearly the whole width, so the note's
+   beside-the-dock width - 100vw minus the dock, minus 44, minus both side insets - goes to 4px, and to zero once a
+   notch's side insets are counted. The note then measured 34 wide and 296 tall with its text box 0 wide: a sliver
+   holding a close button and no words, and with the insets its top sat 9px above the screen. A note that has nowhere
+   to sit beside the dock takes the strip under it at the full usable width instead, the way it already does in
+   portrait, and its text shares that row with the close button so the strip's 77px is enough for both. */
+@media (orientation:landscape) and (max-height:520px){
+  html.mini-on:is(.mini-c-tl,.mini-c-tr) body:has(#playerDock.is-mini) #vpToast.vp-note-stack{
+    left:calc(12px + env(safe-area-inset-left,0px));
+    right:calc(12px + env(safe-area-inset-right,0px));
+    width:auto;max-width:none;
+    bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px));
+    max-height:calc(100dvh - var(--vp-dock-h,194px) - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+    transform:none;
+  }
+  html.mini-on:is(.mini-c-tl,.mini-c-tr) body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast.vp-note-stack{
+    bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px));
+  }
+  html.mini-on:is(.mini-c-tl,.mini-c-tr) body:has(#playerDock.is-mini) #vpToast.vp-note-stack .vp-toast-text3391{
+    flex:1 1 auto;white-space:normal;
+  }
+}
 /* Round 3353: with the mini player docked the page keeps 316px clear at the bottom so the
    end of the page is not behind the dock, but the browser's own scroll-into-view (Tab to a
    control, an anchor jump, focus after a search) still lined a control up with the very
