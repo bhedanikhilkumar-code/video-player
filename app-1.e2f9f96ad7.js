@@ -10619,6 +10619,12 @@ var repl124144 = vpAddedSincePEND(snap415);
     // it. Round 8809 already made the chip that carries the recap conditional on the timer having stopped
     // something playing (sleepStoppedPlay8477); the sentence follows the same fact now.
     sleepLabel.textContent = T(sleepStoppedPlay8477 ? "Sleep timer finished - paused. Press Play to continue." : "Sleep timer finished.") + sessMsg279;
+    // Round 10773 (w12): the timer's end was said only in this card's own line, and the card is a panel that is closed
+    // while a person watches - so the pill vanished and the video paused with nothing on screen saying why. Measured
+    // with a video playing: at the fire the pill hides, playback pauses, and the note region stays empty for the whole
+    // five seconds after it. The same sentence, with the same condition round 9016 gave it, takes the note line at once
+    // (round 9062's rule: a note that answers what the person just set does not queue behind anything).
+    try { toast(T(sleepStoppedPlay8477 ? "Sleep timer finished - paused. Press Play to continue." : "Sleep timer finished.") + sessMsg279, 4000, { now: true }); } catch (eNote) {}
     if (typeof sleepRepeatPaint === "function") sleepRepeatPaint();
     if (typeof sleepMorePaint === "function") sleepMorePaint();
   }
