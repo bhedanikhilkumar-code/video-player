@@ -4801,7 +4801,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.06031b3ce6.js"></script>
+<script src="app-1.96e99b5770.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -9863,6 +9863,12 @@ html.low-fx :focus-visible { box-shadow: none !important; }
 
 <style id="r40-sleep-pill">
 #sleepPillGo{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+/* Round 10770 (w12): the card's countdown is one run of words and numbers at one size. The number is the thing a person
+   glances at, so it carries the weight and the tabular figures (proportional digits make the run breathe once a second
+   on iOS), and the clock time beside it steps back. Both are em, so big-text still scales the whole line. The pill keeps
+   its flat mirror on purpose: it has a width to fit, and round 3380 holds it to two lines at 320px. */
+#sleepLabel .sp-num{font-size:1.15em;font-weight:700;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+#sleepLabel .sp-sub{font-size:.86em;opacity:.62;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
 #sleepPillPlus{border:1px solid var(--hairline);background:rgba(127,127,127,.14);color:inherit;font:inherit;font-size:0.75rem;font-weight:700;border-radius:99px;padding:5px 11px;cursor:pointer;white-space:nowrap}
 #sleepPillOff{border:1px solid var(--hairline);background:rgba(127,127,127,.14);color:inherit;font:inherit;font-size:0.75rem;font-weight:700;border-radius:99px;padding:5px 9px;cursor:pointer;line-height:1.2}
 #sleepPillOff:hover{background:rgba(224,82,82,.25);border-color:rgba(224,82,82,.5)}
