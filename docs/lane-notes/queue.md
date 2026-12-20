@@ -286,3 +286,28 @@ different words is how the Repeat disagreement in 12773 started.
 Guard: `tests/round12879-the-strip-hides-when-the-app-will-stop-after-this-track.browser.cjs`. Three steps: playing with
 nothing stopping it the strip names Two and Three, with the stop on it hides while the line says it stops, with the stop off
 it names them again. Red on the base on the middle step, green with the repair.
+
+## Round 12910 - the queue marks the row that plays next
+
+The queue list marks the row that is PLAYING (an inset teal accent and a 12% tint) and said nothing at all about the row
+that is NEXT: measured on the tip with three rows and the first playing, the playing row read box-shadow
+rgb(58, 138, 119) 3px inset and color(srgb .227 .541 .467 / .12), and the next row read box-shadow none and
+rgba(0, 0, 0, 0) - identical to the row after it. The strip and the countdown bar both name the next row; the list did not.
+
+The mark is painted from `upnextPeek()`, the one authority the bar and the strip already read, and from the shuffle bag
+when Shuffle is on - so the list cannot disagree with the two surfaces that already name the next row. That is the same
+rule rounds 12747 and 12773 settled: one pointer, three surfaces.
+
+What a person gets: the queue answers "where does playback go?" in the list itself, without reading the strip, and the
+mark moves with playback rather than with the list order.
+
+Two deliberate choices. The accent is an inset box-shadow, not a border, so the row does not reflow by three pixels when
+the mark arrives and leaves; and the background and shadow transition over 180 ms, so the mark is legible as a state
+change rather than a snap, and it is off under calm-motion and low-fx like every other transition in this app.
+
+With Shuffle on and no bag drawn there is no next row in list order, so nothing is marked - the strip takes the same
+position, and a mark there would be a guess.
+
+Guard: `tests/round12910-the-queue-marks-the-row-that-plays-next.browser.cjs`. It prints the computed styles as its reading
+and asserts the mark is on the next row only, that it is visible as an accent and not only a class, that it transitions,
+that Next moves it, and that Shuffle with no bag marks nothing. Red on the base on the first assertion.

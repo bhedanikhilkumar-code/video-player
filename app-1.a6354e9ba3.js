@@ -7567,7 +7567,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     $("queueModeMsg").textContent = stopAfter ? T("Stop after this track") + ": " + T("on") + ". " + T("It stops once, then goes back to normal.") : T("Stop after this track") + ": " + T("off") + ".";
       /* Round 12879 (queue lane): the same refresh round 12869 gave the queue-mode switch - this switch changes what plays
          next and moves no node in the queue list either. */
-      if (window.__vpUpNext3Refresh) window.__vpUpNext3Refresh();
+      if (window.__vpUpNext3Refresh) window.__vpUpNext3Refresh(); if (typeof paintQueueNextRow === "function") paintQueueNextRow();
   });
   (window.__relang = window.__relang || []).push(renderStopAfter);
   renderStopAfter();
@@ -14976,7 +14976,37 @@ var repl124144 = vpAddedSincePEND(snap415);
       mm11106.textContent = T(to < from ? "Moved up" : "Moved down") + ": " + '\u2068' + nm11106 + '\u2069' + " - " + T("Video {n} of {t}").replace("{n}", String(to + 1)).replace("{t}", String(lib.queue.length));
     }
   }
-  function decorateQueue() {
+  /* Round 12910 (queue lane, UI): the queue list showed which row is playing and nothing about which row is next. The strip
+   and the countdown bar both name the next row; the list did not, so a person reading the queue could not see where
+   playback goes. This paints the mark from upnextPeek() - the one authority the bar and the strip already read, and the
+   shuffle bag when Shuffle is on - so the list cannot disagree with them. An inset accent rather than a border, so the
+   row does not reflow by three pixels when the mark arrives, and a background transition, so the mark moves legibly
+   instead of snapping between rows. */
+  (function () {
+    if (document.getElementById("qNextStyle")) return;
+    var st = document.createElement("style"); st.id = "qNextStyle";
+    st.textContent = ".lib-item.q-next{box-shadow:inset 3px 0 0 var(--teal);background:color-mix(in srgb, var(--teal) 8%, transparent);transition:background-color .18s ease, box-shadow .18s ease}"
+      + ".lib-item.q-next .q-next-pill{flex:none;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:0.625rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);border:1px solid color-mix(in srgb, var(--teal) 45%, transparent);background:color-mix(in srgb, var(--teal) 12%, transparent)}"
+      + "html.calm-motion .lib-item.q-next,html.low-fx .lib-item.q-next{transition:none}";
+    document.head.appendChild(st);
+  })();
+  function paintQueueNextRow() {
+    if (typeof queueList === "undefined" || !queueList) return;
+    var at = (typeof upnextPeek === "function") ? upnextPeek() : -2;
+    /* Round 12910: Stop after this track means nothing plays next, so nothing is marked - the same rule the strip takes. */
+    if (typeof stopAfter !== "undefined" && stopAfter) at = -2;
+    if (queueModes.shuffle && Array.isArray(shuffleBag) && shuffleBag.length) at = shuffleBag[shuffleBag.length - 1];
+    Array.prototype.forEach.call(queueList.children, function (li, idx) {
+      if (!li || !li.classList) return;
+      var on = idx === at;
+      li.classList.toggle("q-next", on);
+      var pill = li.querySelector ? li.querySelector(".q-next-pill") : null;
+      if (on && !pill) { pill = document.createElement("span"); pill.className = "q-next-pill"; pill.textContent = T("Next"); li.appendChild(pill); }
+      else if (!on && pill) pill.remove();
+    });
+  }
+function decorateQueue() {
+    paintQueueNextRow();
     Array.prototype.forEach.call(queueList.children, function (li, idx) {
       if (!li.querySelector || !li.querySelector(".lib-open")) return;
       // Round 12710 (queue lane): the queue-only painter decorates the rows it paints, and the library repaint that
@@ -17891,7 +17921,7 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
       /* Round 12869 (queue lane): Repeat changes what plays after the last row and Shuffle changes which rows are next,
          and neither moves a node in the queue list, so the strip kept describing the queue as it was before the
          switch. Same state reached by a reload answered correctly, which is how this was found. */
-      if (window.__vpUpNext3Refresh) window.__vpUpNext3Refresh();
+      if (window.__vpUpNext3Refresh) window.__vpUpNext3Refresh(); if (typeof paintQueueNextRow === "function") paintQueueNextRow();
     });
   });
   // Round 476 fix 2: queue playback modes were the last whole-write store with no storage
