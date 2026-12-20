@@ -1450,3 +1450,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13036 | w2 | 2026-12-20 | Round 13036 (w2, desk): the ledger check matches a real declaration |
 | 13033 | w11 | 2026-12-20 | Round 13033 (w11): the workbench asks before the reader drops a typed edit |
 | 13031 | w3-storage | 2026-12-20 | Round 13031 (w3-storage): the history cap takes the saved place with it |
+| 13020 | w2 | 2026-12-20 | Round 13020 (w2): the queue's Clear watched names the lock |
