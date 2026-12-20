@@ -9969,6 +9969,17 @@ html.vp-sleep-ten #sleepPill::after{animation:vpSleepTenBeat 1s ease-in-out infi
 @keyframes vpSleepTenBeat{0%,100%{opacity:0}50%{opacity:1}}
 html.low-fx.vp-sleep-ten #sleepPill::after,html.calm-motion.vp-sleep-ten #sleepPill::after{animation:none;opacity:.85}
 @media (prefers-reduced-motion:reduce){html.vp-sleep-ten #sleepPill::after{animation:none;opacity:.85}}
+/* Round 10772 (w12): measured, the ten-second beat was invisible in a still frame - the ring was amber inside a pill
+   already amber from a minute out, and the border band moved by about four units. The last ten seconds now carry a
+   colour of their own, hotter than the minute's amber and 3px wide, and the dot's beat quickens with it: the band moves
+   by about 42 units instead. The resting pill and the minute state are untouched on purpose - the amber from a minute
+   out is what makes ten seconds legible as a change, so the rest state must not move to meet it. The beat stays; this
+   adds a still frame difference to it. */
+html.vp-sleep-ten #sleepPill{border-color:rgba(255,106,0,.95);box-shadow:0 10px 30px rgba(0,0,0,.25),0 0 18px rgba(255,106,0,.55)}
+html.vp-sleep-ten #sleepPill::after{box-shadow:0 0 0 3px rgba(255,106,0,.9)}
+html.vp-sleep-ten #sleepPill .sp-dot{background:#ff6a00;box-shadow:0 0 14px #ff6a00;animation-duration:.6s}
+html.high-contrast.vp-sleep-ten #sleepPill{border:2px solid var(--ink);box-shadow:none}
+html.high-contrast.vp-sleep-ten #sleepPill .sp-dot{background:var(--ink);box-shadow:none}
 html.high-contrast.vp-sleep-soon #sleepPill{border:2px solid var(--ink);box-shadow:none}
 html.high-contrast.vp-sleep-soon #sleepPill .sp-dot{background:var(--ink);box-shadow:none}
 html.low-fx #sleepPill{backdrop-filter:none;-webkit-backdrop-filter:none}

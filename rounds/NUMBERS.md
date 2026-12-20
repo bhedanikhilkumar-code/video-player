@@ -1354,3 +1354,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12946 | w2 | 2026-12-20 | Round 12946: what a landing actually costs, measured across four attempts |
 | 12945 | w4 | 2026-12-20 | Round 12945 (w4): the ledger keeps one row per number, and says which lane it kept |
 | 12947 | w2 | 2026-12-20 | Round 12947 (guard): the download sentences guard asks the notification, not only the chooser |
+| 10772 | w12 | 2026-12-20 | Round 10772 (w12): the last ten seconds differ in a still frame |

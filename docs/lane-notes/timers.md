@@ -357,3 +357,20 @@ Calm motion, low-fx and reduced-motion keep the ring still and show it steady at
 Worth knowing for the next timer that wants attention: the app already has three motion opt-outs (html.low-fx,
 html.calm-motion, prefers-reduced-motion) and every new animation has to respect all three; a new one that does not is a
 guard failure waiting for the person who uses them.
+
+## A beat nobody can see in a still frame is half a signal (2026-12-20)
+
+10771 gave the last ten seconds a beat, and the numbers said it worked: the ring's opacity ran 0 to 0.92 once a second.
+Then the screenshots were read and it did not: the ring was amber inside a pill already amber from a minute out, and the
+border band moved by about four units - (250.5, 233.4, 211.9) at thirty seconds against (250.6, 231.8, 207.9) at six.
+
+The follow-up gives the last ten seconds a colour of their own: border rgba(255,106,0,.95), a 3px ring at the same
+colour, the dot at #ff6a00 beating at 0.6s instead of 1.1s. The band now moves by about 42 units (top/bottom blue 211.9
+to 170.2, edge blue 199.9 to 156.6), measured off the same two screenshots.
+
+The beat stays. Motion is what a person watching sees; the colour is what a person glancing sees, and a timer's last ten
+seconds has to work for both. The minute state keeps its amber deliberately - the change needs somewhere to move from,
+and a rest state that moves to meet it leaves nothing to say.
+
+The lesson: a measured change is not the same as a visible one. Read the pixels, not only the computed styles, because
+opacity animating on a surface that is already lit passes every number and changes nothing.
