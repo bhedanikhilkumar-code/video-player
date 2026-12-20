@@ -1488,3 +1488,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13076 | w16 | 2026-12-21 | Round 13076 (w16): the tour says each step |
 | 13077 | w2 | 2026-12-21 | Round 13077 (w2, desk): the feature finder's notes chips speak both languages |
 | 13078 | w16 | 2026-12-21 | Round 13078 (w16): the subtitle converter runs outside a browser |
+| 13064 | w8 | 2026-12-20 | Round 13064: the sleep pill keeps its label and its buttons in short landscape |

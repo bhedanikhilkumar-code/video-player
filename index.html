@@ -2578,6 +2578,24 @@ html.mini-on:is(.mini-c-tl,.mini-c-tr) body:has(#playerDock.is-mini):has(#sleepP
     flex:1 1 auto;white-space:normal;
   }
 }
+/* Round 13064 (worker 8): the sleep pill is the note's twin and fails the same way - its max-width comes from the same
+   100vw minus the dock minus 44 minus both side insets formula, so on a short landscape phone it measured 22 wide with a
+   max-width of 4px, its label 46 wide painting out to 572 against a pill that ends at 556, and its two 44px controls out
+   to 589. With a notch it was 22 wide with a max-width of 0 and the controls painted to 542 against a pill ending at 509:
+   a control nobody can read or hit. At a top corner on a short landscape screen the pill takes the strip under the dock
+   at the full usable width, inside both side insets, and wraps its controls below the label when the row is too narrow. */
+@media (orientation:landscape) and (max-height:520px){
+  html.mini-on:is(.mini-c-tl,.mini-c-tr) body:has(#playerDock.is-mini) #sleepPill{
+    left:calc(12px + env(safe-area-inset-left,0px));
+    right:calc(12px + env(safe-area-inset-right,0px));
+    width:auto;max-width:none;
+    bottom:max(calc(var(--vp-pill-kb,0px) + 8px),calc(14px + env(safe-area-inset-bottom,0px)));
+    flex-wrap:wrap;overflow:hidden;
+  }
+  html.mini-on:is(.mini-c-tl,.mini-c-tr) body:has(#playerDock.is-mini) #sleepPillGo{
+    min-width:0;max-width:100%;flex:1 1 auto;
+  }
+}
 /* Round 3353: with the mini player docked the page keeps 316px clear at the bottom so the
    end of the page is not behind the dock, but the browser's own scroll-into-view (Tab to a
    control, an anchor jump, focus after a search) still lined a control up with the very
