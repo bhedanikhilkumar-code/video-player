@@ -2527,6 +2527,13 @@ html.mini-on body { padding-bottom: calc(var(--vp-dock-h, 316px) + 12px); }
    part plus the 12px gap (dock height + 20 - keyboard height, floored at 0), so the video keeps the space it occupies
    and the page gets its room back. */
 html.vp-kb-open.mini-on body { padding-bottom: max(0px, calc(var(--vp-dock-h, 316px) + 20px - var(--vp-kb, 0px))); }
+/* Round 13008 (worker 8): the room reserved for the docked player is a bottom padding, which is right only while
+   the card lives at a bottom corner. The drag grip moves it to any of the four corners, and at a top corner the
+   card sits overhead while the page still carried the whole reservation at its end - measured at 360x640: dock
+   at top 8 with html.mini-c-tl, body padding-bottom 430px and the document exactly as tall as with the card at
+   the bottom (74487), so every page ended in 418px of empty band for a player that was not there. With the card
+   overhead nothing at the foot of the page is covered, so the reservation goes and the 12px page edge stays. */
+html.mini-on:is(.mini-c-tl,.mini-c-tr) body { padding-bottom: 12px; }
 /* Round 3353: with the mini player docked the page keeps 316px clear at the bottom so the
    end of the page is not behind the dock, but the browser's own scroll-into-view (Tab to a
    control, an anchor jump, focus after a search) still lined a control up with the very
