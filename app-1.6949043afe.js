@@ -3609,9 +3609,33 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       var lab2 = typeof extraAction.label === "function" ? extraAction.label(item) : extraAction.label;
       var aria2 = typeof extraAction.aria === "function" ? extraAction.aria(item) : lab2;
       act2.textContent = lab2; act2.setAttribute("aria-label", aria2 + ": " + (customName480(item.id) || item.title || item.id)); act2.title = aria2;
+      // Round 12953 (w19): an extra chip that takes its row out of the list is a removal control like the row's own
+      // action chip, and round 9008's focus home is written around that action chip only - extra chips bypass it. It is
+      // marked here so the focus move can recognise it and find the same control in the row that takes its place.
+      if (extraAction.removes) act2.classList.add("lib-act-remove");
       if (extraAction.cls) act2.classList.add(extraAction.cls);
       if (extraAction.on) { var on2 = !!extraAction.on(item); act2.classList.toggle("active", on2); act2.setAttribute("aria-pressed", String(on2)); }
-      act2.addEventListener("click", function () { extraAction.fn(item, act2); });
+      act2.addEventListener("click", function () {
+        // Round 12953 (w19): round 9008 gives a pressed action chip a focus home after it removes its row - the row that
+        // took its place, or the list's empty line. Extra chips never went through that path, so history's Remove, which
+        // is an extra chip, threw a keyboard user to the top of the page. The same home is applied here for a chip that
+        // removes its row, and it lands on the same control in the row that took the place.
+        var listEl12953 = li.parentNode, nextRow12953 = li.nextElementSibling;
+        var hadF12953 = !!(document.activeElement === act2);
+        extraAction.fn(item, act2);
+        if (!extraAction.removes || !hadF12953 || !listEl12953) return;
+        try {
+          var rowsF12953 = listEl12953.querySelectorAll(".lib-item");
+          if (!rowsF12953.length) {
+            var emptyF12953 = listEl12953.querySelector(".lib-empty");
+            if (emptyF12953) { emptyF12953.tabIndex = -1; emptyF12953.focus(); }
+            return;
+          }
+          var targetF12953 = (nextRow12953 && nextRow12953.isConnected && nextRow12953.classList.contains("lib-item")) ? nextRow12953 : rowsF12953[rowsF12953.length - 1];
+          var chipF12953 = targetF12953.querySelector(".lib-act-remove") || targetF12953.querySelector(".lib-act") || targetF12953.querySelector("button");
+          if (chipF12953) chipF12953.focus();
+        } catch (eF12953) {}
+      });
       li.appendChild(act2);
     });
     // Round 480 new 1: a rename pencil on every list row (queue, Favourites, Watch
@@ -3757,7 +3781,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       if (lib.hist[hi320].keep320 === true) delete lib.hist[hi320].keep320; else lib.hist[hi320].keep320 = true;
       var okLib7432_9 = saveLib(); renderLib();
       if (okLib7432_9 !== false) toast(lib.hist[hi320].keep320 === true ? T("Kept in history") : T("No longer kept"));
-    } }, { label: T("Remove"), fn: function (item) {
+    } }, { label: T("Remove"), removes: true, fn: function (item) {
       var i = findIn(lib.hist, item.id);
       // Round 7457: this row chip said "Removed from history." from the row it had just taken out of
       // memory, whatever saveLib() returned, so on a full device the row was back at the next open and
