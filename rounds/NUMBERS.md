@@ -1434,3 +1434,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13015 | w19 | 2026-12-20 | Round 13015 (w19): six rows that dropped the keyboard, and the shape that made them |
 | 13009 | w3-storage | 2026-12-20 | Round 13009 (w3-storage): the storage check reads one size |
 | 13023 | w4 | 2026-12-20 | Round 13023 (w4): round8574 asks the order, not the spelling |
+| 13013 | w11 | 2026-12-20 | Round 13013 (w11): the transcript card keeps a refused file out of its skip count |
