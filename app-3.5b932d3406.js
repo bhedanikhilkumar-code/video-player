@@ -5721,9 +5721,8 @@ window.__vpBundlesOk9022=window.__vpBundlesOk9022||{};window.__vpBundlesOk9022["
   (function () {
     var K = "vp-local-drop.v1";
     function boot() {
-    try { Object.assign(TR_MSG, {
-      "This file was picked from your device, so it cannot be reopened after a reload. Pick {f} again to carry on.": ["\u092f\u0939 \u092b\u093c\u093e\u0907\u0932 \u0906\u092a\u0915\u0947 \u0921\u093f\u0935\u093e\u0907\u0938 \u0938\u0947 \u091a\u0941\u0928\u0940 \u0917\u0908 \u0925\u0940, \u0907\u0938\u0932\u093f\u090f \u0930\u0940\u0932\u094b\u0921 \u0915\u0947 \u092c\u093e\u0926 \u0907\u0938\u0947 \u092b\u093f\u0930 \u0928\u0939\u0940\u0902 \u0916\u094b\u0932\u093e \u091c\u093e \u0938\u0915\u0924\u093e. \u0906\u0917\u0947 \u092c\u0922\u093c\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f {f} \u092b\u093f\u0930 \u0938\u0947 \u091a\u0941\u0928\u0947\u0902.", "\u0a86 \u0aab\u0abe\u0a87\u0ab2 \u0aa4\u0aae\u0abe\u0ab0\u0abe \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8\u0aae\u0abe\u0a82\u0aa5\u0ac0 \u0aaa\u0ab8\u0a82\u0aa6 \u0a95\u0ab0\u0ac0 \u0ab9\u0aa4\u0ac0, \u0a8f\u0a9f\u0ab2\u0ac7 \u0ab0\u0ac0\u0ab2\u0acb\u0aa1 \u0aaa\u0a9b\u0ac0 \u0aa4\u0ac7 \u0aab\u0ab0\u0ac0 \u0a96\u0ac2\u0ab2\u0ac0 \u0ab6\u0a95\u0aa4\u0ac0 \u0aa8\u0aa5\u0ac0. \u0a86\u0a97\u0ab3 \u0ab5\u0aa7\u0abe\u0ab0\u0ab5\u0abe {f} \u0aab\u0ab0\u0ac0 \u0aaa\u0ab8\u0a82\u0aa6 \u0a95\u0ab0\u0acb."]
-    }); } catch (e0) {}
+    // Round 13019 (w2): the row lives in app-1's TR_MSG with the rest of the dictionary now, so the sentence answers in
+    // Hindi and Gujarati before this note has ever been raised. It used to be assigned here, on the way to the T() call.
     var vid = document.getElementById("lpVideo"), inp = document.getElementById("lpFile");
     if (!vid || !inp) return;
 

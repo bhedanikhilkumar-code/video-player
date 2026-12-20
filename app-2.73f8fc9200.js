@@ -602,15 +602,10 @@ function render() {
     }
     qSrEl.textContent = msg;
   }
-  // The one new sentence this round needs, added when it is first used: TR_MSG is not defined yet where this file starts,
-  // and a top-level Object.assign here threw "TR_MSG is not defined" on load - measured, the page still booted and the
-  // whole download card was dead.
+  // Round 13019 (w2): the row lives in app-1's TR_MSG with the rest of the dictionary now, so the sentence answers in
+  // Hindi and Gujarati before this path has ever run. It used to be assigned here, on the way to the T() call, because a
+  // top-level assign in this file threw "TR_MSG is not defined" on load.
   function qSrRemoved() {
-    if (typeof TR_MSG === "object" && TR_MSG && !TR_MSG["Removed from the queue."]) {
-      Object.assign(TR_MSG, {
-        "Removed from the queue.": ["\u0915\u0924\u093e\u0930 \u0938\u0947 \u0939\u091f\u093e\u092f\u093e \u0917\u092f\u093e.", "\u0a95\u0aa4\u0abe\u0ab0\u0aae\u0abe\u0a82\u0aa5\u0ac0 \u0a95\u0abe\u0aa2\u0ac0 \u0aa8\u0abe\u0a96\u0acd\u0aaf\u0ac1\u0a82."]
-      });
-    }
     return T("Removed from the queue.");
   }
   function links(txt) { return ((txt || "").match(/https?:\/\/[^\s,]+/gi) || []).filter(function (v, i, a) { return a.indexOf(v) === i; }); }
