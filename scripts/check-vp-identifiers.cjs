@@ -20,8 +20,9 @@ if (!bundles.length) {
   process.exit(1);
 }
 // every bundle, because a helper defined in one is called from another, and the page's own inline script
-const everything = bundles.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n') + '\n' +
-  fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+// Round 13001 (w2): the page as a browser assembles it, through the reader the app's own tests use - every bundle the page
+// loads, inlined where the page loads it, plus the page's own inline script.
+const everything = require(path.join(__dirname, '..', 'tests', 'page-source.cjs'))(root);
 
 const called = new Set();
 for (const m of everything.matchAll(/\b(vp[A-Za-z0-9_$]*)\s*\(/g)) called.add(m[1]);

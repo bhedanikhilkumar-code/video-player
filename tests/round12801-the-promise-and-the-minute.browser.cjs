@@ -64,9 +64,10 @@ test(async ({ p, boot }) => {
   const fs = require('node:fs');
   const path = require('node:path');
   const root = path.join(__dirname, '..');
-  const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const named = (page.match(/src="(app-2\.[0-9a-f]{10}\.js)"/) || [])[1];
-  assert.ok(named, 'index.html names an app-2 bundle: ' + JSON.stringify(page.match(/src="app-[^"]*"/g)));
+  // Round 13001 (w2): the bundle the page loads, through the reader the app's own tests use.
+  const namedScripts = require('./page-source.cjs').namedScripts();
+  const named = namedScripts.filter((n) => /^app-2\.[0-9a-f]{10}\.js$/.test(n))[0];
+  assert.ok(named, 'the page names an app-2 bundle: ' + JSON.stringify(namedScripts));
   const code = fs.readFileSync(path.join(root, named), 'utf8');
   const m = code.match(/retryBase \|\| (\d+)/);
   assert.ok(m, 'the retry schedule is written as a number the guard can read: ' + JSON.stringify(code.match(/retryBase[^)]*/)));

@@ -95,9 +95,10 @@ test(async ({ p, boot }) => {
   assert.equal(enNeeds.text, 'Alert when done: needs permission', 'the second new sentence is rendered in English as well: ' + JSON.stringify(enNeeds));
 
   const root = path.join(__dirname, '..');
-  const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const named = (page.match(/src="(app-1\.[0-9a-f]{10}\.js)"/) || [])[1];
-  assert.ok(named, 'index.html names an app-1 bundle: ' + JSON.stringify(page.match(/src="app-[^"]*"/g)));
+  // Round 13001 (w2): the bundle the page loads, through the reader the app's own tests use.
+  const namedScripts = require('./page-source.cjs').namedScripts();
+  const named = namedScripts.filter((n) => /^app-1\.[0-9a-f]{10}\.js$/.test(n))[0];
+  assert.ok(named, 'the page names an app-1 bundle: ' + JSON.stringify(namedScripts));
   const dict = fs.readFileSync(path.join(root, named), 'utf8');
   assert.notEqual(dict.indexOf(GU_NEEDS), -1, 'the one sentence this guard does not render in Gujarati travels as a row: ' + JSON.stringify(GU_NEEDS));
 

@@ -80,9 +80,10 @@ test(async ({ p, boot }) => {
   // The two rows, exactly as the dictionary carries them, read from the app-1 bundle this tree ships.
   const path = require('node:path');
   const root = path.join(__dirname, '..');
-  const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const named = (page.match(/src="(app-1\.[0-9a-f]{10}\.js)"/) || [])[1];
-  assert.ok(named, 'index.html names an app-1 bundle: ' + JSON.stringify(page.match(/src="app-[^"]*"/g)));
+  // Round 13001 (w2): the bundle the page loads, through the reader the app's own tests use.
+  const namedScripts = require('./page-source.cjs').namedScripts();
+  const named = namedScripts.filter((n) => /^app-1\.[0-9a-f]{10}\.js$/.test(n))[0];
+  assert.ok(named, 'the page names an app-1 bundle: ' + JSON.stringify(namedScripts));
   const dict = fs.readFileSync(path.join(root, named), 'utf8');
   const KEY = '"None of the {n} pieces could be fetched - nothing was saved."';
   const at = dict.indexOf(KEY);

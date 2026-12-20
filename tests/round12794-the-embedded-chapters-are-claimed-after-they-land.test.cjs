@@ -10,10 +10,11 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+// Round 13001 (w2): the page as a browser assembles it - the embedded import is inline, so it is still here.
+const html = require('./page-source.cjs')();
 
 const start = html.indexOf('function addChapters(');
-assert.ok(start > 0, 'index.html still carries the embedded chapter import');
+assert.ok(start > 0, 'the page still carries the embedded chapter import');
 const end = html.indexOf('var doneFor =', start);
 assert.ok(end > start, 'the import function has an end');
 const body = html.slice(start, end);

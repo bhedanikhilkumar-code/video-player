@@ -44,9 +44,9 @@ function args(s) {
   return parts;
 }
 
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const bundles = [...new Set([...html.matchAll(/app-[0-9]\.[0-9a-f]{10}\.js/g)].map((m) => m[0]))];
-assert.ok(bundles.length >= 4, 'index.html names the bundles: ' + bundles.join(', '));
+// Round 13001 (w2): the bundles the page loads, through the reader the app's own tests use.
+const bundles = require('./page-source.cjs').namedScripts().filter((n) => /^app-[0-9]\.[0-9a-f]{10}\.js$/.test(n));
+assert.ok(bundles.length >= 4, 'the page names the bundles: ' + bundles.join(', '));
 const PER_VIDEO = /vp-(vmem|abmem|rotmem|picmem)\.v1/;
 let checked = 0;
 const offenders = [];

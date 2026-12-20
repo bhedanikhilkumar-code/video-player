@@ -22,12 +22,10 @@ const SAMPLES = ['0', '1', '2', '3', '5', '7', '10', '30', '60', '90', '128', '1
   'data:image/png;base64,' + 'A'.repeat(120)];
 
 // The page as the browser assembles it: index.html with every script it loads inlined where the page loads it.
+// Round 13001 (w2): the assembled page comes from the reader the app's own tests use, with this script's DIR, instead of
+// a second copy of the inlining written out here - one reader, so the two cannot drift.
 function pageSource(root) {
-  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  return html.replace(/<script\b[^>]*\bsrc="([^"]+\.js)"[^>]*><\/script>/g, (whole, src) => {
-    try { return '\n<script>\n' + fs.readFileSync(path.join(root, src.replace(/^\.?\//, '')), 'utf8') + '\n</script>\n'; }
-    catch (e) { return whole; }
-  });
+  return require(path.join(__dirname, '..', 'tests', 'page-source.cjs'))(root);
 }
 
 // The map literal: every "store": /validator/ pair between `VP_RAW_KEYS = {` and the closing `};`.

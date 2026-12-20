@@ -7,9 +7,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const bundle = /app-1\.[0-9a-f]+\.js/.exec(html);
-assert.ok(bundle, 'the page names its bundle');
+// Round 13001 (w2): the bundle the page loads, asked of the reader the app's own tests use, so this file cannot end up
+// measuring a page with no script in it.
+const bundle = require('./page-source.cjs').namedScripts().filter((n) => /^app-1\.[0-9a-f]+\.js$/.test(n));
+assert.ok(bundle.length, 'the page names its bundle: ' + JSON.stringify(bundle));
 const src = fs.readFileSync(path.join(root, bundle[0]), 'utf8');
 
 assert.match(src, /var favCapDrawn10014 = FAV_MATCH_CAP10014, favCapQuery10014 = null;/, 'the drawn cap and the query it belongs to are state');

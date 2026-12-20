@@ -6,8 +6,11 @@
 // script is still inline, so a file can move to it before the extraction lands.
 const fs = require('node:fs');
 const path = require('node:path');
-const root = path.join(__dirname, '..');
-module.exports = function pageSource() {
+const defaultRoot = path.join(__dirname, '..');
+// Round 13001 (w2): an optional root, so the two gate-shaped scripts that run against another tree can read that tree's
+// assembled page instead of hand-rolling their own copy. The default is the app this file lives in, exactly as before.
+module.exports = function pageSource(root) {
+  root = root || defaultRoot;
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   return html.replace(/<script\b[^>]*\bsrc="([^"]+\.js)"[^>]*><\/script>/g, function (whole, src) {
     const file = path.join(root, src.replace(/^\.?\//, ''));
@@ -29,7 +32,8 @@ module.exports = function pageSource() {
 // Round 8998: the names of the external scripts the page loads, so a test that needs the file list does not read
 // index.html itself. Round 9351 refuses a test that reads index.html directly, because reading it alone returns a page
 // with no script in it once the app lives in its own file - and three tests were doing exactly that to find the names.
-module.exports.namedScripts = function namedScripts() {
+module.exports.namedScripts = function namedScripts(root) {
+  root = root || defaultRoot;
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   return [...new Set([...html.matchAll(/<script\b[^>]*\bsrc="([^"]+\.js)"/g)].map((m) => m[1].replace(/^\.?\//, '')))];
 };
