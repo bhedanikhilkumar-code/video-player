@@ -709,7 +709,7 @@ function render() {
     };
     qWrap.hidden = !Q.length;
     Q.forEach(function (it) {
-      var li = document.createElement("li"); li.className = "dl-q-item";
+      var li = document.createElement("li"); li.className = "dl-q-item"; li.tabIndex = -1;
       var l = document.createElement("span"); l.className = "l";
       l.textContent = (it.body.kind === "mp3" ? "MP3 " + (it.body.quality || "192") + "k - " : it.body.kind === "audio" ? T("Audio - ") : T("Video - "));
       var qNm8878 = document.createElement("bdi"); qNm8878.dir = "auto"; qNm8878.textContent = it.title || hostOf(it.body.url); l.appendChild(qNm8878);
@@ -764,6 +764,16 @@ function render() {
         var qCandsN = qcN.querySelectorAll("[data-qkind]");
         for (var qjN = 0; qjN < qCandsN.length; qjN++) {
           if (qCandsN[qjN].getAttribute("data-qkind") === qFocusN.kind) { qBackN = qCandsN[qjN]; break; }
+        }
+      }
+      // Round 13038 (w16): 12987 put the caret back on the same control after a render. A control can also be gone -
+      // the Remove chip of a row that starts downloading, the Retry chip of a row that is retried - and then the caret
+      // fell to the page, so a person reading the queue with a keyboard lost their place in it the moment the row they
+      // were on changed state. It goes to the row now: the row holds the caret, the region has already said what
+      // changed, and the next Tab is the row's own controls rather than the top of the page.
+      if (!qBackN) {
+        for (var qk13038 = 0; qk13038 < qEl.children.length; qk13038++) {
+          if (qEl.children[qk13038].__qid === qFocusN.id) { qBackN = qEl.children[qk13038]; break; }
         }
       }
       if (qBackN && qBackN !== document.activeElement) qBackN.focus();
