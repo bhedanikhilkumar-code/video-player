@@ -33861,7 +33861,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     var binChk8239 = 0, binNow8239 = Date.now();
     (Array.isArray(d.bin) ? d.bin : []).forEach(function (b) {
       if (!b || !validItem(b.item) || (b.list !== "favs" && b.list !== "later") || typeof b.at !== "number") return;
-      if (binNow8239 - b.at > 30 * 86400000) return;
+      if (binNow8239 - b.at > BIN_KEEP_DAYS * 86400000) return;
       binChk8239++;
     });
     if (binChk8239) parts.push(T("Recently removed") + " " + binChk8239);
@@ -37234,9 +37234,14 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
     // answers and the 20-removal cap line stayed English in Hindi and Gujarati.
     "Bin is already empty": ["बिन पहले से खाली है", "બિન પહેલેથી ખાલી છે"],
     "Bin restored": ["बिन वापस आ गई", "બિન પાછી આવી"],
-    "The bin keeps the last 20 removals - anything older cannot be brought back.": ["बिन में पिछले 20 हटाए हुए ही रहते हैं - उससे पुराने वापस नहीं आ सकते.", "બિનમાં છેલ્લા 20 દૂર કરેલા જ રહે છે - તેનાથી જૂનાં પાછાં ન આવે."]
+    "The bin keeps the last 20 removals - anything older cannot be brought back.": ["बिन में पिछले 20 हटाए हुए ही रहते हैं - उससे पुराने वापस नहीं आ सकते.", "બિનમાં છેલ્લા 20 દૂર કરેલા જ રહે છે - તેનાથી જૂનાં પાછાં ન આવે."],
+    "Videos you take out of Favourites or Watch later wait here for {n} days.": ["पसंदीदा या बाद में देखें से हटाए वीडियो यहां {n} दिन रहते हैं.", "મનપસંદ કે પછી જોવામાંથી કાઢેલા વીડિયો અહીં {n} દિવસ રહે છે."]
   });
   var BIN_KEY = "vp-bin.v1", binItems = [], binPrev = null;
+  // Round 13060 (w19): the bin's 30-day window had no name. It is one constant now - the load filter, the cross-tab
+  // re-read, the import merge and the backup check all read it, and the panel names the window from the same value, so
+  // the sentence a person reads cannot drift from the rule that drops their row.
+  var BIN_KEEP_DAYS = 30;
   var binDropped8240 = 0;
   var binExpired9431 = 0;
   try { var bin0 = JSON.parse(localStorage.getItem(BIN_KEY) || "null"); if (Array.isArray(bin0)) {
@@ -37250,10 +37255,10 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
     bin0.forEach(function (bE9431) {
       var shape9439 = bE9431 && validItem(bE9431.item) && (bE9431.list === "favs" || bE9431.list === "later") && typeof bE9431.at === "number";
       if (!shape9439) { binUnread9439++; return; }
-      if (Date.now() - bE9431.at >= 30 * 86400000) binExpired9431++;
+      if (Date.now() - bE9431.at >= BIN_KEEP_DAYS * 86400000) binExpired9431++;
     });
     try { window.__vpBinExpired9431 = binExpired9431; window.__vpBinUnread9439 = binUnread9439; } catch (eB9431) {}
-    binItems = bin0.filter(function (b) { return b && validItem(b.item) && (b.list === "favs" || b.list === "later") && typeof b.at === "number" && Date.now() - b.at < 30 * 86400000; }).slice(0, 20); if (binItems.length !== bin0.length) { try { localStorage.setItem(BIN_KEY, JSON.stringify(binItems)); } catch (e1) {} } } } catch (e) {}
+    binItems = bin0.filter(function (b) { return b && validItem(b.item) && (b.list === "favs" || b.list === "later") && typeof b.at === "number" && Date.now() - b.at < BIN_KEEP_DAYS * 86400000; }).slice(0, 20); if (binItems.length !== bin0.length) { try { localStorage.setItem(BIN_KEY, JSON.stringify(binItems)); } catch (e1) {} } } } catch (e) {}
   // Round 407 fix 3: bin changes in another tab never reached this one. The Recently
   // removed bin read vp-bin.v1 once at load, so a video restored or the bin emptied in a
   // second tab left this tab's count and rows stale until a reload - the same cross-tab
@@ -37268,7 +37273,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
     if (JSON.stringify(binItems) !== binBaseline407) return;
     try {
       var freshB407 = JSON.parse(localStorage.getItem(BIN_KEY) || "null");
-      binItems = Array.isArray(freshB407) ? freshB407.filter(function (b) { return b && validItem(b.item) && (b.list === "favs" || b.list === "later") && typeof b.at === "number" && Date.now() - b.at < 30 * 86400000; }).slice(0, 20) : [];
+      binItems = Array.isArray(freshB407) ? freshB407.filter(function (b) { return b && validItem(b.item) && (b.list === "favs" || b.list === "later") && typeof b.at === "number" && Date.now() - b.at < BIN_KEEP_DAYS * 86400000; }).slice(0, 20) : [];
       if (Array.isArray(freshB407) && binItems.length !== freshB407.length) { try { localStorage.setItem(BIN_KEY, JSON.stringify(binItems)); } catch (e3) {} }
     } catch (e2) {
       // Round 12531 (worker 19): the store another tab left unreadable is kept before this tab's empty list can replace
@@ -37377,6 +37382,14 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
         }
       } catch (eDrop12901) {}
       if (!binItems.length) { var p = document.createElement("p"); p.className = "hint"; p.textContent = T("Nothing removed lately. Videos you take out of Favourites or Watch later wait here for 30 days."); listEl.appendChild(p); return; }
+      // Round 13060 (w19): the panel stated one limit and stayed silent about the other. The 20-row cap is named
+      // when it bites and the empty panel names the 30-day window, but the panel holding rows named neither the window
+      // nor anything else - a row 25 days old looked permanent and vanished the next day with nothing beside it to say
+      // so. The window is stated above the rows now, in the words the empty panel already uses, and the number comes
+      // from the same constant the load filter reads, so the sentence cannot drift from the rule that drops the row.
+      var pw13060 = document.createElement("p"); pw13060.className = "hint"; pw13060.id = "binKeep13060";
+      pw13060.textContent = T("Videos you take out of Favourites or Watch later wait here for {n} days.").replace("{n}", BIN_KEEP_DAYS);
+      listEl.appendChild(pw13060);
       binItems.forEach(function (b, i) {
         var row = document.createElement("div"); row.className = "row bin-row";
         var t = document.createElement("span"); t.className = "hint bin-t";
@@ -37456,7 +37469,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       var n = 0, now = Date.now(), had = {};
       binItems.forEach(function (x) { had[x.list + ":" + x.item.id] = 1; });
       arr.forEach(function (b) {
-        if (!b || !validItem(b.item) || (b.list !== "favs" && b.list !== "later") || typeof b.at !== "number" || now - b.at > 30 * 86400000) return;
+        if (!b || !validItem(b.item) || (b.list !== "favs" && b.list !== "later") || typeof b.at !== "number" || now - b.at > BIN_KEEP_DAYS * 86400000) return;
         if (findIn(b.list === "favs" ? lib.favs : lib.later, b.item.id) >= 0) return;
         if (binItems.some(function (x) { return x.list === b.list && x.item.id === b.item.id; })) return;
         binItems.push({ list: b.list, at: b.at, item: binItem3315({ id: b.item.id, title: typeof b.item.title === "string" ? b.item.title.slice(0, 200) : "", why: b.item.why, due: b.item.due, pin: b.item.pin, ts: b.item.ts }) }); n++;
