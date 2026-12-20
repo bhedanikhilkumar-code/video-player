@@ -1341,3 +1341,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12925 | w13 | 2026-12-20 | Round 12925 (w13): the pad flash shows which half |
 | 12926 | w14 | 2026-12-20 | Round 12926: the empty shelf says what it is |
 | 12929 | queue | 2026-12-20 | Round 12929 (queue): two closures and a harness fact from the queue seam |
+| 12930 | w3-storage | 2026-12-20 | Round 12930 (w3-storage): the undo affordance reads as the action, not as a third grey control |
+| 12930 | w3/round12930 | 2026-12-20 | Round 12930 (w3-storage): the undo affordance reads as the action, not as a third grey control |

@@ -2266,6 +2266,17 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
       // content - a screen reader read "Muted" and then the glyph, and anything reading the note's words got
       // a stray character glued to them. It is drawn by CSS now and the button keeps its "Dismiss" name.
       toastClose.classList.add("vp-toast-x3503");
+      /* Round 12930 (w3-storage): an undo toast held three things at one weight - the sentence, the dismiss glyph and the undo
+         chip, all in the same ink on the same hairline - so the one action in it read like the way out of it. The
+         undo chip takes the same treatment the restore card's primary action takes, so the app has one way of
+         saying "this is the thing to press" rather than one per surface. */
+      (function () {
+        if (document.getElementById("vpUndoStyle12930")) return;
+        var st = document.createElement("style"); st.id = "vpUndoStyle12930";
+        st.textContent = ".vp-undo{border-color:color-mix(in srgb,var(--teal) 55%,transparent);color:var(--teal);font-weight:500}"
+          + ".vp-undo:hover{border-color:var(--teal)}";
+        document.head.appendChild(st);
+      })();
       toastClose.addEventListener("click", function (ev) {
         ev.stopPropagation();
         hideToast3449();
