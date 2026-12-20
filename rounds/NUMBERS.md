@@ -1428,3 +1428,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13001 | w2 | 2026-12-20 | Round 13001 (w2): the thirteen files that still read the page directly |
 | 13011 | w4 | 2026-12-20 | Round 13011 (w4): an inherited red is measured at the base, not assumed green |
 | 13012 | w4 | 2026-12-20 | Round 13012 (w4): an inherited red is measured at the base, not assumed green |
+| 13008 | w8 | 2026-12-20 | Round 13008: a card at a top corner does not pad the foot of the page |
