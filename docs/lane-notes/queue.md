@@ -311,3 +311,29 @@ position, and a mark there would be a guess.
 Guard: `tests/round12910-the-queue-marks-the-row-that-plays-next.browser.cjs`. It prints the computed styles as its reading
 and asserts the mark is on the next row only, that it is visible as an accent and not only a class, that it transitions,
 that Next moves it, and that Shuffle with no bag marks nothing. Red on the base on the first assertion.
+
+## Round 12929 - two closures and a harness fact from the queue seam
+
+Three things this lane measured and did not change, written down so nobody repaints them.
+
+**The mode row already answers "what is on".** Measured on the tip: a chip carrying `aria-pressed="true"` reads
+`background rgba(58, 138, 119, 0.22)`, `color color(srgb .132 .314 .271)` and a 1.5px rim; a chip that is off, and every
+action chip, reads `background rgba(0, 0, 0, 0)` and `color rgb(31, 26, 28)`. Count the teal fills and you have the number
+of modes that are on. Checked for shuffle, skip-shorts, auto-next and stop-after, each switched on in turn. The actions
+carry no `aria-pressed` at all, so they stay plain by construction. No round here: the row already works.
+
+**"Alert at the end" is gated on the notification permission, not dead.** The handler turns the alert on only when
+`Notification.permission` is `granted`; when it is `default` it calls `Notification.requestPermission()` and waits for the
+answer; when it is `denied` it toasts that notifications are blocked, and round 12895 already made the label read
+"blocked" or "needs permission" rather than "on". Measured both ways on one page: with permission left at `default` the
+chip stayed "off", `aria-pressed` false, and said nothing; after granting notifications the same click read "on", set
+`aria-pressed` true, stored `prefs.qEndAlert355` and toasted "Notifications allowed."
+
+**A harness fact for the permission chips.** In headless Chrome an unresolved `requestPermission()` leaves the chip silent,
+so a guard that clicks it without granting notifications measures nothing and reads exactly like a dead handler. Grant on
+the context first - `p.context().grantPermissions(["notifications"])` - and then click for real. The download alert chip
+(round 12885) is in the same family.
+
+The shape both closures share, for the next round: a control that asks for something the person cannot give from where
+they are. In one case the app was already honest about it; in the other it had been made honest an hour earlier. Find out
+what the control is waiting for before deciding it is broken.
