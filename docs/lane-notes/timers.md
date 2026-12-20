@@ -455,3 +455,17 @@ playback back with it.
 This is the same shape as the snooze that rang after its alarm was switched off, one control over: a rest that is running
 belongs to the switch that started it, and that switch can be turned off while the rest is still counting. When a
 setting owns a timer, read the setting's own handler before closing the round.
+
+## A silenced alarm leaves a record (2026-12-20)
+
+Round 10745 gave the quiet-hours alarm a sentence, and it is a toast: said once, at the alarm's own minute. Quiet hours are
+the hours a person is asleep, so the one person who needed to know was the one who could not see it - and the card kept
+saying its static hint, which cannot tell "quiet hours took it" from "the alarm is broken". Measured on the tip with the
+alarm on 06:30 and quiet hours 06:00-07:00, page clock pinned at 06:30:20: no ring, the toast says quiet hours, and
+#alarmLab290 still says only "Plays your video every day at the same time...". The day is marked in the store now
+(prefs.alarm290.note) and the card carries "Quiet hours kept the 6:30 AM alarm silent today." until the alarm next rings,
+across a reload.
+
+The shape is the inverse of tonight's other finds. Those were the app saying something it had not checked; this was the app
+doing something and saying nothing anyone could find. When a timer is suppressed on purpose, the word has to survive the
+moment it was said - a toast at 6:30 is a message left on a table in a dark room.
