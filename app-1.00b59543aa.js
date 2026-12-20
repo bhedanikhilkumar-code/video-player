@@ -13330,8 +13330,8 @@ var repl124144 = vpAddedSincePEND(snap415);
     // Round N: the line that says what a gesture did was plain grey text on the page, and when no gesture had been made
     // yet it was still there as a 21px line of nothing. It is a status pill now, and it is out of the way until it has
     // something to say - the line keeps its height either way, so nothing moves when it appears.
-    var gmSt = document.createElement("style"); gmSt.id = "r12938-gp-msg";
-    gmSt.textContent = "#gpMsg{display:inline-flex;align-items:center;min-height:21px;padding:0 10px;border-radius:999px;"
+    var gmSt = document.createElement("style"); gmSt.id = "r12964-gp-msg-fit";
+    gmSt.textContent = "#gpMsg{display:inline-flex;align-items:center;width:fit-content;max-width:100%;min-height:21px;padding:0 10px;border-radius:999px;"
       + "font-variant-numeric:tabular-nums;background:var(--soft);box-shadow:inset 0 0 0 1px var(--hairline);"
       + "transition:opacity .18s ease,transform .18s ease,background-color .18s ease}"
       + "#gpMsg:empty{opacity:0;transform:translateY(3px);background:transparent;box-shadow:none}"

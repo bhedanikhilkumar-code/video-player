@@ -1370,3 +1370,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12962 | w14 | 2026-12-20 | Round 12962: one sentence, one action, at a new version |
 | 12963 | w11 | 2026-12-20 | Round 12963 (w11): the own subtitle row counts a line whose timing cannot be read |
 | 12965 | w3-storage | 2026-12-20 | Round 12965 (w3-storage): three of the storage card's four entries free nothing when cleared |
+| 12966 | w13 | 2026-12-20 | Round 12966 (w13): the status pill is as wide as what it says |
