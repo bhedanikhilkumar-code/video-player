@@ -65861,6 +65861,14 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       "Selection restored.": ["चुनाव वापस आ गया.", "પસંદગી પાછી આવી."]
     });
     var card = document.createElement("details"); card.id = "localQueueEditor443"; card.className = "lp-workbench";
+    /* Round 12941 (w3-storage): with nothing open, the queue editor's whole empty state was one 13px hint running 764px of a
+       790px panel - the same bare line the Recommended shelf had before the round that gave it a card. This is the
+       second surface to take that treatment, so the rule stays inline here; a third surface should make it one named
+       rule in the stylesheet that all three read, because two uses is not enough to know the shape is right. */
+    var stQEmpty12941 = document.createElement("style"); stQEmpty12941.id = "lqeEmptyStyle12941";
+    stQEmpty12941.textContent = "#lqeEmpty443{max-width:48ch;margin:16px auto;padding:18px;border-radius:14px;"
+      + "border:1px solid rgba(120,140,150,.22);background:rgba(120,140,150,.06);text-align:center;line-height:1.5}";
+    document.head.appendChild(stQEmpty12941);
     card.innerHTML = '<summary id="lqeTitle443"></summary><p class="hint" id="lqeHint443"></p><button type="button" class="chip" id="lqeUndo443"></button><p class="hint" id="lqeEmpty443"></p><ol id="lqeList443" style="padding:0;list-style:none;max-height:340px;overflow-y:auto;overscroll-behavior:contain"></ol><p class="hint" role="status" id="lqeStatus443"></p>';
     video.after(card);
     var state = "";
