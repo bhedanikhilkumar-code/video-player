@@ -1,7 +1,13 @@
-// The adds family (round PENDING): ten undos take back a queue add. Each action records the rows it added while it runs and
-// the undo filters on that, so a row another tab queued since survives. This file is a count pin, not a per-site rule: it
-// says ten sites carry the pair and that no add undo goes back to writing a snapshot. No guard drives an add path, and the
-// lane note says so - that is a weaker claim than rounds 12302 and 12306 got, where a site was driven in a browser.
+// The adds family (round 12914): ten undos take back a queue add. Each action records the rows it added while it runs and
+// the undo filters on that, so a row another tab queued since survives.
+//
+// What this file proves, and what it does not. It proves ten sites carry the pair, that no add undo goes back to writing a
+// snapshot, and - since round 12914 - that each site's undo is handed the capture that site took, not another site's. That last
+// one is what a count cannot see: hand one undo another site's list and it takes back rows it never added while leaving the
+// ones it did, with the count still at ten. What it still does not prove is behaviour: no guard drives an add path, so a
+// helper that filtered wrongly would pass this. That is a weaker claim than rounds 12302 and 12306 got, where a site was
+// driven in a browser, and it is written here so the next person trusts the header rather than reading the count as
+// completeness.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -19,5 +25,23 @@ assert.match(src, /function vpAddedSincePEND\(snapshot\)/, 'the capture helper i
 assert.match(src, /function vpUndoAddPEND\(added\)/, 'the undo helper is still there');
 assert.match(src, /vpQueueOrderWrite11240\(lib\.queue\);\n    libBase7472 = libSnap7472\(\);/,
   'the add undo still writes the queue order as it placed it, which is what keeps a restored row from losing to a newer one');
+// Round 12914 (w19): the counts above prove every add site records what it added and every undo is handed a capture. Neither
+// reads WHICH capture, so a site handed another site's list still counts ten while its undo takes back rows it never added
+// and leaves the ones it did. No guard drives an add path - this pin's own header says so - and no other test mentions
+// these names, so nothing else looks at it.
+const caps = [];
+const capRe = /var (addedPEND\d+) = vpAddedSincePEND\(/g;
+let cm;
+while ((cm = capRe.exec(src))) caps.push({ name: cm[1], at: cm.index });
+const calls = [];
+const callRe = /vpUndoAddPEND\((addedPEND\d+)\)/g;
+let km;
+while ((km = callRe.exec(src))) calls.push({ name: km[1], at: km.index });
+const crossed = [];
+caps.forEach(function (c) {
+  const next = calls.filter(function (k) { return k.at > c.at; })[0];
+  if (!next || next.name !== c.name) crossed.push(c.name + ' -> ' + (next ? next.name : '(none)'));
+});
+assert.deepEqual(crossed, [], 'each add undo takes back the rows its own site added: ' + JSON.stringify(crossed));
 
 console.log('add undos that take back exactly what they added: ' + undos + ' sites');

@@ -1324,3 +1324,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12910 | queue | 2026-12-20 | Round 12910 (queue): the queue list marks the row that plays next |
 | 12911 | w11 | 2026-12-20 | Round 12911 (w11): the moments card's reason counts a link video as a video |
 | 12912 | w13 | 2026-12-20 | Round 12912 (w13): the Hold chip keeps its size |
+| 12914 | w19 | 2026-12-20 | Round 12914 (w19, pin): 12309 pairs each add capture with the undo that follows it |
