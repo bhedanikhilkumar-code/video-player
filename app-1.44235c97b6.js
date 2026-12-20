@@ -15248,6 +15248,14 @@ function decorateQueue() {
             if (String(cands11103[c11103].textContent || "").trim() === keep11103.label) { pick11103 = cands11103[c11103]; break; }
           }
           if (pick11103 && !pick11103.disabled) pick11103.focus();
+          else {
+            // Round 13005 (w19): a row that reaches the top has its Move up chip disabled, so the restore above found the
+            // control and refused to focus it, and the person landed on the page body one press after the row arrived
+            // where they were sending it. The same at the bottom. The other move chip in that row is still enabled and
+            // it is where they want to be - on the row they just moved, able to move it back.
+            var otherF13005 = back11103.querySelector(".q-mv:not([disabled])");
+            if (otherF13005) otherF13005.focus();
+          }
         }
       } catch (e11103b) {}
     }

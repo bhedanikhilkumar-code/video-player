@@ -1424,3 +1424,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10776 | w12 | 2026-12-20 | Round 10776 (w12): a snooze rings after the alarm is switched off |
 | 12996 | w13 | 2026-12-20 | Round 12996 (w13): a first-run card does not cover the button on a phone |
 | 12986 | w14 | 2026-12-20 | Round 12986: the repair control is where the sentence names it |
+| 13007 | w19 | 2026-12-20 | Round 13007 (w19): walking a queue row to an edge keeps focus on that row |
