@@ -2970,7 +2970,10 @@
   // the file had five. The own-subtitle row beside it has named these since round 9683 ("N lines had a timing that
   // could not be read."); the same file told a person two different things depending on which row loaded it. This counts
   // the arrow lines whose two sides are not both readable times, using the same shape the converter tests.
-  window.__vpBadTimingLines12950 = function (text) {
+  // Round 13078 (w2): the sibling assignment twenty lines up already asks whether window exists before touching it; this
+  // one did not, so any harness that runs the converter outside a browser threw "window is not defined" at the first line of
+  // the function - which is how five subtitle guards went red without the app changing at all.
+  if (typeof window !== "undefined") window.__vpBadTimingLines12950 = function (text) {
     var TS = /^\s*(?:\d+:)?\d{1,2}:\d{1,2}(?:[,.]\d{1,3})?\s*$/;
     var n = 0;
     String(text || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n").forEach(function (l) {
