@@ -1496,3 +1496,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13082 | w14 | 2026-12-21 | Round 13082: a delete the module never declared stops before the gate |
 | 13083 | w16 | 2026-12-21 | Round 13083 (w16): the two lists under Watch later say which is which |
 | 13084 | w13 | 2026-12-21 | Round 13084 (w13): the pad follows the step you set |
+| 13086 | w19 | 2026-12-21 | Round 13086 (w19): a restored place is stamped at the import |
