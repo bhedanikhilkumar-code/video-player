@@ -37000,6 +37000,23 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
         dp8240.textContent = binDropped8240 === 1 ? T("The list holds 20 - the oldest entry was dropped.") : T("The list holds 20 - {n} older entries were dropped.").replace("{n}", binDropped8240);
         listEl.appendChild(dp8240);
       }
+      // Round 12901 (w19): the load drops entries older than 30 days (round 9431) and entries whose shape this build cannot
+      // read (round 9439), and the sentence about them was written once into the library's own line at boot. The person who
+      // notices a shorter bin opens the bin, so the same sentence is said here too - the same strings, so they are already
+      // translated, and above the rows, because it is the reason there are fewer of them.
+      try {
+        var dropExp12901 = Number(window.__vpBinExpired9431 || 0), dropUnread12901 = Number(window.__vpBinUnread9439 || 0);
+        if (dropExp12901 > 0) {
+          var pe12901 = document.createElement("p"); pe12901.className = "hint"; pe12901.id = "binDropped9431";
+          pe12901.textContent = dropExp12901 === 1 ? T("The recently removed list keeps 30 days - the oldest item was dropped.") : T("The recently removed list keeps 30 days - {n} older items were dropped.").replace("{n}", dropExp12901);
+          listEl.appendChild(pe12901);
+        }
+        if (dropUnread12901 > 0) {
+          var pu12901 = document.createElement("p"); pu12901.className = "hint"; pu12901.id = "binDroppedUnread9439";
+          pu12901.textContent = dropUnread12901 === 1 ? T("1 entry in the recently removed list could not be read and was dropped.") : T("{n} entries in the recently removed list could not be read and were dropped.").replace("{n}", dropUnread12901);
+          listEl.appendChild(pu12901);
+        }
+      } catch (eDrop12901) {}
       if (!binItems.length) { var p = document.createElement("p"); p.className = "hint"; p.textContent = T("Nothing removed lately. Videos you take out of Favourites or Watch later wait here for 30 days."); listEl.appendChild(p); return; }
       binItems.forEach(function (b, i) {
         var row = document.createElement("div"); row.className = "row bin-row";
