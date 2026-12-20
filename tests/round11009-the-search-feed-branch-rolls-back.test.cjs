@@ -44,6 +44,9 @@ function pull(saveOk) {
     saveLib: function () { return saveOk; },
     renderLib: function () {},
     toast: function (m) { said.push(String(m)); },
+    // Round 12856 made this branch announce the video by the name the person gave it, so the wrapper calls customName480.
+    // The sandbox answers it the way the page does, or the guard reports the app broken for a global it never provided.
+    customName480: function (id) { return id === 'cand9' ? 'Cand 9 (mine)' : ''; },
     T: function (x) { return x; },
     findIn: function (arr, id) { return (arr || []).findIndex(function (x) { return x && x.id === id; }); },
     qFeedPeek: function () { return 400000; },
@@ -69,5 +72,6 @@ assert.equal(took.queue.length, 1, 'the row is in the queue');
 assert.equal(took.count, 1, 'the pull is counted');
 assert.equal(took.ids.cand9, 1, 'and the video is marked');
 assert.ok(took.said.some(function (m) { return m.indexOf('Next up from search') >= 0; }), 'and it names the search and the video: ' + JSON.stringify(took.said));
+assert.ok(took.said.some(function (m) { return m.indexOf('Cand 9 (mine)') >= 0; }), 'and it names the video by the name the app shows, not the stored title: ' + JSON.stringify(took.said));
 
 console.log('PASS the search feed branch rolls back a pull the device refused');

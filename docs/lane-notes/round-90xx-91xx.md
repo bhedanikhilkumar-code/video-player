@@ -4329,3 +4329,22 @@ for both. A seam is not converged because its features work; it is converged whe
 it. Survey with the browser before closing.
 
 Bundle round: app-1 carries all four places, so the tree is relinked and `scripts/bundles.manifest` is in the file list.
+
+## Round 12892 (w5, guard): the search-feed guard answers the name lookup its branch now calls
+
+`round11009-the-search-feed-branch-rolls-back` was red on main with `ReferenceError: customName480 is not defined`. It lifts the
+search-feed wrapper out of index.html and runs it in a `vm` sandbox with a hand-written list of the app's globals. Round 12856
+made that branch announce the video by the name the person gave it, so the wrapper calls `customName480` - which the sandbox
+never provided.
+
+Measured before changing anything, because the two answers are different rounds:
+
+- in a real page `typeof customName480` is `"function"`, `typeof window.customName480` is `"function"`, and they are the same
+  object, so a bare reference resolves at runtime
+- round 12856's own guard, which drives the announcements in a page, passes on main
+- the stack names `evalmachine.<anonymous>`, the sandboxed copy, not the page
+
+So the app is fine and the guard was wrong. The sandbox now answers the call, and the guard also asserts the announcement uses
+the name the app shows - so it covers the branch's naming as well as its rollback, rather than only silencing the error.
+
+Test-only round: one guard file, no bundle, no index.html change.
