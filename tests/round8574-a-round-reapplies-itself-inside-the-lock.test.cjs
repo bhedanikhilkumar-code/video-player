@@ -58,11 +58,17 @@ assert.equal(out.slow.plan, null, 'a script that runs past its budget yields no 
 assert.match(out.slow.err, /still running at 1 s and was killed/, 'and says it was killed at the budget: ' + JSON.stringify(out.slow.err));
 assert.ok(out.slow.bounded_seconds < 4, 'and the call returned promptly rather than holding the lock: ' + out.slow.bounded_seconds + ' s');
 
-// Shape assertion, labelled: the call sits inside the lock, before the commit.
+// Shape assertion, labelled: the call sits inside the lock, before the commit. Round 13023 (w4): this used to look for the
+// exact text of the acquire call and the atexit that follows it, so it went red the first time the acquire took a new
+// argument (root=, units=) and the atexit was replaced by release_lock_phased - a call whose arguments changed, with the
+// order this round exists to check still right. It asks the order now instead of the spelling.
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
-const lockAt = src.indexOf('acquire_lock(tok, args.branch)\n    atexit.register(release_lock, tok)');
+const mainAt = src.indexOf('def main(');
 const callAt = src.indexOf('if args.reapply and not args.check_only:');
-assert.ok(lockAt > 0 && callAt > lockAt, 'the re-apply runs after the lock is taken');
-assert.ok(src.indexOf('def push_and_merge(') > callAt, 'and before the commit is made');
+assert.ok(mainAt > 0 && callAt > mainAt, 'the re-apply sits inside main()');
+const acquireAt = src.lastIndexOf('acquire_lock(', callAt);
+assert.ok(acquireAt > mainAt, 'the re-apply runs after the lock is taken');
+const commitAt = src.indexOf('push_and_merge(', callAt);
+assert.ok(commitAt > callAt, 'and before the commit is made');
 
 console.log('round8574: --reapply runs a round\'s own script inside the lock, bounded, and refuses cleanly when it fails or overruns');
