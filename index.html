@@ -3303,6 +3303,14 @@ label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-heig
   color:var(--ink2);text-align:center;line-height:1.5;
 }
 </style>
+<style id="round12943-offline-lead">
+/* Round 12943 (worker 14): the offline banner was one 14px/600 paragraph - 3.24 lines on the desktop page and 5.24 on the phone - so
+   "You're offline.", the only part that is a state, read exactly like the sentence about YouTube needing a connection. The same
+   sentences now separate at the boundary they already had: the lead at 15px/700, the detail at 13px/500 with 4px between them.
+   Colour is untouched, so the contrast on the banner's gradient is the contrast it always had. */
+.offline-banner .offline-lead12528{display:block;font-size:15px;font-weight:700;line-height:1.35}
+.offline-banner .offline-detail12528{display:block;margin-top:4px;font-size:13px;font-weight:500;line-height:1.5}
+</style>
 </head>
 
 
@@ -3762,7 +3770,8 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
   </div>
 
   <div class="offline-banner" id="offlineBanner" role="alert" hidden>
-    You're offline. Your library and settings stay on this device. Device files and saved offline copies can play without internet. YouTube, streaming links and online downloads need a connection.
+    <strong class="offline-lead12528" id="offlineLead">You're offline.</strong>
+    <span class="offline-detail12528" id="offlineDetail">Your library and settings stay on this device. Device files and saved offline copies can play without internet. YouTube, streaming links and online downloads need a connection.</span>
   </div>
 
   <div class="install-help" id="installHelp" role="status" hidden>
@@ -4825,7 +4834,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.18b83f1f29.js"></script>
+<script src="app-1.e29142b513.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
