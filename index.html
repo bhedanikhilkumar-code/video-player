@@ -344,7 +344,10 @@ window.vpReducedMotion = function () {
   .info-card[hidden] { display: none; }
   .info-card img { width: 112px; height: 63px; object-fit: cover; border-radius: 10px; background: #141114; flex: none; }
   .info-text { min-width: 0; flex: 1; }
-  .info-title { font-weight: 700; font-size:0.9375rem; line-height: 1.3; overflow-wrap: anywhere; }
+  /* Round 12905 (worker 5, title block): the headline broke wherever the line ran out, so its last line was often a stub
+     - 140px against a 230px longest line at 320. Balanced wrapping evens the block, and a hair of negative tracking at
+     display weight keeps it from reading as body text. Same size, same weight, same line count, same card height. */
+  .info-title { font-weight: 700; font-size:0.9375rem; line-height: 1.3; letter-spacing: -0.005em; text-wrap: balance; overflow-wrap: anywhere; }
   .info-meta { color: var(--ink2); font-size:0.8125rem; margin-top: 2px; display: flex; flex-wrap: wrap; gap: 2px 12px; }
   .info-meta a, .info-yt { color: var(--teal); text-decoration: none; font-weight: 600; }
   :root[data-theme="dark"] .info-meta a, :root[data-theme="dark"] .info-yt { color: #7fd2bf; }
