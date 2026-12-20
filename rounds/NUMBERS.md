@@ -1359,3 +1359,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12942 | w11 | 2026-12-20 | Round 12942 (w11): a note longer than the limit is kept, not silently cut |
 | 12943 | w14 | 2026-12-20 | Round 12943: the banner says what it is first |
 | 12944 | w11 | 2026-12-20 | Round 12944 (w11): lyrics longer than the limit are kept, not silently cut |
+| 12946 | w2 | 2026-12-20 | Round 12946: what a landing actually costs, measured across four attempts |
