@@ -1312,3 +1312,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12897 | w4 | 2026-12-20 | Round 12897 (w4): a phase says what it is about to do before it does it |
 | 12899 | w19 | 2026-12-20 | Round 12899 (w19, pin): 11016 reads that a refused channel restore takes the channel back off the card |
 | 12898 | w13 | 2026-12-20 | Round 12898 (w13): the counting chip shows how much is left |
+| 12902 | w3-storage | 2026-12-20 | Round 12902 (w3-storage): a restore point reads as a row you can tap |

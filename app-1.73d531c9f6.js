@@ -38952,6 +38952,20 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
   card.innerHTML='<summary></summary><p class="hint r239-desc"></p><div class="row"><button type="button" class="chip" id="rpSave"></button><button type="button" class="chip" id="rpImport483"></button><button type="button" class="chip" id="rpExportAll484"></button><input type="file" id="rpImportFile483" accept="application/json,.json" hidden></div><div id="rpRows"></div><p class="hint" id="rpMsg" role="status"></p>';
   host.parentNode.insertBefore(card,host);
   // Round 484 fix 1: a malformed snapshot crashed the card instead of being cleaned.
+  /* Round 12902 (w3-storage): the rows were a bare flex line - no padding, no radius, no border, a transparent background - so a
+     point, its counts and its three buttons all sat at the same weight in a 153px block, and the button that
+     restores it was the same size as the one that deletes it. Each point is a row you can see the edges of and
+     tap, and the motion is the app's own easing, not a new one. */
+  (function () {
+    var st = document.createElement('style'); st.id = 'rpRowStyle12902';
+    st.textContent = '#rpRows .row{padding:10px 12px;margin:8px 0;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);align-items:center;transition:background .18s cubic-bezier(.22,.61,.36,1),border-color .18s cubic-bezier(.22,.61,.36,1),transform .18s cubic-bezier(.22,.61,.36,1)}'
+      + '#rpRows .row:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}'
+      + '#rpRows .row:active{transform:scale(.995)}'
+      + '#rpRows .row .chip{min-height:34px;min-width:34px}'
+      ;
+    document.head.appendChild(st);
+  })();
+
   // Round 483's import takes a point file from anywhere and kept its lists as they came,
   // so a hand-edited or corrupt file could file a point whose queue was a string, whose
   // favourites were a number or whose playlists were junk: the row then counted a
