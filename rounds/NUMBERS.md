@@ -1467,3 +1467,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13052 | w11 | 2026-12-20 | Round 13052 (w11): the sleep pill's controls sit by the player's |
 | 13054 | w16 | 2026-12-20 | Round 13054 (w16): the free server's wake lines are said out loud |
 | 13058 | w8 | 2026-12-20 | Round 13058: the card stops at the keyboard when it hangs from the top |
+| 13051 | w13 | 2026-12-20 | Round 13051 (w13): the card of a playing link says it is playing |

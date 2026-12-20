@@ -47651,6 +47651,12 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       });
     } catch (e) {}
       msActions273(true);
+      // Round 13051 (lane 13): claiming the card is not the same as telling it what the player is doing. A link's
+      // card was painted with its title, its channel and its two buttons and left reading "none" - the only
+      // publisher of the state is the player's own state message, and this paint can land after the one that
+      // arrives with the load, so the card of a playing video had nothing to draw as playing. The paint says the
+      // state the app is showing, which is the class it toggles from that same message.
+      if (typeof window.__vpMsState273 === "function") window.__vpMsState273(document.documentElement.classList.contains("vp-playing"));
   }
   // Round 9850 (lane 13): the load event was the only publisher, so a link resumed after a local file had taken
   // the card over played with an empty lock screen until it was reloaded. The player reports playing through
