@@ -1491,3 +1491,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13064 | w8 | 2026-12-20 | Round 13064: the sleep pill keeps its label and its buttons in short landscape |
 | 13080 | w3-storage | 2026-12-21 | Round 13080 (w3-storage): the heat strip remembers as many files as the shelf does |
 | 13081 | w16 | 2026-12-21 | Round 13081 (w16): the queue says which list it is |
+| 13053 | w14 | 2026-12-21 | Round 13053: a slow repair is not a broken one |
