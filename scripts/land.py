@@ -3290,7 +3290,10 @@ def declares_ledger(module):
         if not one or not os.path.exists(one):
             continue
         with open(one, encoding='utf-8') as fh:
-            if re.search(r'^(?:BASEFILE|WHOLEFILE)_\\d+ = "%s ' % re.escape(LEDGER), fh.read(), re.M):
+            # Round 13036 (w2): this pattern was r'^(?:BASEFILE|WHOLEFILE)_\\d+ = "%s ' - a double backslash inside a raw
+            # string, so it asked for a literal backslash then "d" and never matched a line mkpatch writes. land.py said
+            # "now declares rounds/NUMBERS.md" and then aborted on this check, on every landing path, blocking every lane.
+            if re.search(r'^(?:BASEFILE|WHOLEFILE)_\d+ = "%s ' % re.escape(LEDGER), fh.read(), re.M):
                 return True
     return False
 
