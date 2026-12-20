@@ -300,3 +300,22 @@ other lanes working tonight - and the table appends in landing order rather than
 below the 128xx rows that landed before it, and 10766 sits at the bottom of the file after 12870. It reads like a number
 out of sequence in an audit and it is not one: the row is unique, it is this lane's next free number, and its position is
 the time it landed.
+
+## A snooze that woke while the app was closed said nothing (2026-12-20)
+
+The lane note carried this as the next thing to measure: the Watch later row snooze, and its sentence "A snoozed video is
+back in Watch later" at the moment a snooze expires. Measured both halves.
+
+The open page is fine, and is now held by a guard: a row snoozed for eight seconds with the page open comes back at the
+ten-second wake check and says so. The boot path was broken. A row whose snooze ran out while the app was closed does
+come back - the wake-up check rides the first list repaint - but the sentence was raised 80ms into the boot, before the
+app had built its own note region for the page, and the load replaced the region it was painted into. Instrumented: the
+note was on the element at 280ms and gone before 500ms, and empty from then on. The person found the video back with no
+explanation.
+
+A delay alone did not fix it (a note raised at 1.5s into the boot vanished the same way). The note now waits for the page
+to finish loading, then raises itself 80ms later; the row still comes back at the first repaint, so nothing but the
+sentence waits.
+
+The lesson for this seam: a note raised during the boot is not a note a person reads. Anything that fires from a repaint
+has to ask whether the app is finished loading before it says anything.

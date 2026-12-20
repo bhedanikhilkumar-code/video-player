@@ -33423,7 +33423,16 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   renderLib = function () {
     var woken = 0, now = Date.now();
     lib.later.forEach(function (it) { if (typeof it.snoozeUntil === "number" && it.snoozeUntil > 0 && it.snoozeUntil <= now) { delete it.snoozeUntil; woken++; } });
-    if (woken) { var okLib7443_5 = saveLib(); setTimeout(function () { if (okLib7443_5 !== false) toast(woken === 1 ? T("A snoozed video is back in Watch later") : woken + " " + T("snoozed videos are back in Watch later")); }, 80); }
+    if (woken) {
+      var okLib7443_5 = saveLib();
+      // Round 10769 (w12): the sentence for a snooze that ran out while the app was closed was raised 80ms into the boot,
+      // into the note region the load then replaced - measured, it was on the element at 280ms and gone before 500ms, so
+      // the row came back with nothing said about it. The note waits for the page to finish loading; the row itself
+      // still comes back at the first repaint, so nothing is delayed except the sentence.
+      var sayWoken7443 = function () { if (okLib7443_5 !== false) toast(woken === 1 ? T("A snoozed video is back in Watch later") : woken + " " + T("snoozed videos are back in Watch later")); };
+      if (document.readyState === "complete") setTimeout(sayWoken7443, 80);
+      else window.addEventListener("load", function () { setTimeout(sayWoken7443, 80); }, { once: true });
+    }
     baseRenderLibSnz();
   };
   renderLib();
