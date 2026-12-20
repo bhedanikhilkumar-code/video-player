@@ -28005,7 +28005,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     addB.addEventListener("click", function () {
       if (!curId) { msg.textContent = T("Load a video first, then add chapters."); return; }
       var arr = marks[curId] = marks[curId] || [];
-      var added = 0, pastEnd = 0, full = 0;
+      var added = 0, pastEnd = 0, full = 0, dup12924 = 0;
       // Round 205 fix 3: lines copied from a YouTube description often come as "[1:23] Chorus",
       // "(2:00) Bridge" or "• 0:45 Verse", and minutes can pass 99 ("125:30"); those were dropped
       // silently, while times past the end of the video were saved. Both are handled now.
@@ -28020,7 +28020,11 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
         // nothing to play. The chapter rows and the seek-bar marks already treat a time at or past the end as not in the
         // video (12819, 12828, 12855); the moments store does too now, at the same boundary, in the same words.
         if (duration > 0 && sec >= duration) { pastEnd++; return; }
-        if (arr.some(function (x) { return x.t === sec; })) return;
+        /* Round 12924 (w11): a line whose time the list already holds was dropped without a count, so pasting the same
+           chapter list twice answered "No new times found - write lines like 1:23 Chorus." - the times were found and
+           read, and the box asked for the lines the person had just written. It is the twin of round 12831, which fixed
+           the same sentence for times past the end of the video; the repeat is counted and named like the other two. */
+        if (arr.some(function (x) { return x.t === sec; })) { dup12924++; return; }
         if (arr.length >= 30) { full++; return; }
         arr.push({ t: sec, name: name }); added++;
       });
@@ -28030,10 +28034,11 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       // lines like 1:23 Chorus." right beside "2 skipped: past the end of the video." - the times were found and read, so
       // the hint asked for the lines the person had just written. Round 12745 fixed the same sentence in the chapter
       // box; this is its twin. The format hint is for lines that did not parse at all.
-      var droppedM = pastEnd + full;
+      var droppedM = pastEnd + full + dup12924;
       msg.textContent = added ? (T("Added ") + added + (added === 1 ? T(" moment.") : T(" moments."))) : (droppedM ? T("No new moments were added.") : T("No new times found - write lines like 1:23 Chorus."));
       if (pastEnd) msg.textContent += " " + pastEnd + " " + T("skipped: past the end of the video.");
       if (full) msg.textContent += " " + full + " " + T("skipped: a video keeps up to 30 moments.");
+      if (dup12924) msg.textContent += " " + dup12924 + " " + T("skipped: already in the list.");
     });
   })();
   function setMarkBtns(n) { ["markCopyBtn", "markChapBtn", "markPrevBtn", "markNextBtn", "markNoteBtn339"].forEach(function (id) { var b = $(id); if (b) b.disabled = !n; }); renderSeekMarks(); }
@@ -30165,6 +30170,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   Object.assign(TR_MSG, {});
   Object.assign(TR_MSG, {});
   Object.assign(TR_MSG, {});
+  Object.assign(TR_MSG, {"skipped: already in the list.": ["छोड़े गए: पहले से लिस्ट में हैं.", "છોડ્યા: પહેલેથી યાદીમાં છે."]});
   Object.assign(TR_MSG, {"skipped: past the end of the video.": ["छोड़े गए: वीडियो के अंत के बाद का समय.", "છોડ્યા: વીડિયોના અંત પછીનો સમય."]});
   Object.assign(TR_MSG, {"skipped: a video keeps up to 30 moments.": ["छोड़े गए: एक वीडियो में 30 पल तक रहते हैं.", "છોડ્યા: એક વીડિયોમાં 30 ક્ષણો સુધી રહે છે."]});
   Object.assign(TR_MSG, {"No new moments were added.": ["कोई नया पल नहीं जोड़ा गया.", "કોઈ નવી ક્ષણ ઉમેરાઈ નથી."]});
