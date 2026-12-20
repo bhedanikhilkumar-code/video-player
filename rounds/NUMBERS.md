@@ -1400,3 +1400,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12964 | w11 | 2026-12-20 | Round 12964 (w11): the folder card reads which source is in front |
 | 12975 | w11 | 2026-12-20 | Round 12975 (w11): the folder card offers the language-suffixed file it counts |
 | 12976 | w11 | 2026-12-20 | Round 12976 (w11): the folder card says how many files it skipped and why |
+| 12978 | w3-storage | 2026-12-20 | Round 12978 (w3-storage): the storage-card total test measures the base and cannot hang a wall |
