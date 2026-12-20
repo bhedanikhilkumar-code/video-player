@@ -69377,7 +69377,14 @@ var repl1241414 = vpAddedSincePEND(snap478);
     window.addEventListener("storage", function (e) { if (!e.key || e.key === "vp-lphist.v1") render(); });
 
     box.innerHTML = '<h3 id="lpRecsH505"></h3><p class="hint" id="lpRecsHint505"></p><p class="hint" id="lpRecsEmpty505" hidden></p><ul class="lib-list" id="lpRecsList505"></ul><p class="hint" id="lpRecsMsg505" role="status"></p>';
-    var st = document.createElement("style"); st.id = "lpRecsStyle505";
+    var st = document.createElement("style");     st.id = "lpRecsStyle505";
+    /* Round 12932 (w3-storage): with nothing on the shelf, the only thing on it was one line of 13px text running the full
+       width of the panel - 790px in a wide layout - with no surface, no measure and nothing saying the shelf is
+       empty rather than broken. The state is a block now: a readable measure, its own surface, and centred. */
+    var stEmpty12932 = document.createElement("style"); stEmpty12932.id = "lpRecsEmptyStyle12932";
+    stEmpty12932.textContent = "#lpRecsEmpty505{max-width:48ch;margin:16px auto;padding:18px;border-radius:14px;"
+      + "border:1px solid rgba(120,140,150,.22);background:rgba(120,140,150,.06);text-align:center;line-height:1.5}";
+    document.head.appendChild(stEmpty12932);
     st.textContent = "#lpRecs505{margin-top:12px}#lpRecs505 .rec-sub{display:block;font-size:0.75rem;opacity:.72;margin-top:2px}#lpRecs505 .rec-bar{display:block;height:4px;border-radius:99px;background:rgba(120,140,150,.28);margin-top:6px;overflow:hidden}#lpRecs505 .rec-fill{display:block;height:100%;border-radius:99px;background:var(--accent,#3a8a77)}";
     document.head.appendChild(st);
     function place() {
