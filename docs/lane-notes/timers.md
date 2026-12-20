@@ -469,3 +469,30 @@ across a reload.
 The shape is the inverse of tonight's other finds. Those were the app saying something it had not checked; this was the app
 doing something and saying nothing anyone could find. When a timer is suppressed on purpose, the word has to survive the
 moment it was said - a toast at 6:30 is a message left on a table in a dark room.
+
+## While you were away (2026-12-20)
+
+The seam's timers keep their promises at hours nobody is watching, and the only trace was a toast at the minute it
+happened - a message left in a dark room. This is the first function of the night rather than a fix: the sleep timer's end,
+the alarm ringing and an alarm quiet hours silenced each write what they did, with the time they did it, to one small
+store; the next open shows them on one card, in time order, and says nothing at all when there is nothing to say.
+
+It is a named dialog whose one control takes focus as it opens, so a screen reader announces it and a keyboard user is on
+the dismiss rather than at the end of the document - except when the person is already typing in a field, where the card
+leaves the caret alone and waits to be reached with Tab - and Escape takes the card down from wherever focus is, so a
+keyboard user never has to tab to it at all. It is stamped as seen when it is shown, so a second open does not repeat the
+same three lines - new events bring it back once.
+
+Every sentence the card can say has a Hindi and a Gujarati row in the app's translation table: T() falls back to English
+when a row is missing, so a card that only reads in English never throws and never gets noticed.
+ This round's own guard
+could not see that - it reads English - and the prepush coverage check is what refused the tree on four missing rows. The
+rows themselves are mine: the check asks only that a row exists, so the wording has not been read by anyone who speaks
+Hindi or Gujarati. The first attempt inserted them at the first "TR_MSG[" in the file, which sits inside T() and split the
+line; the bundle stopped parsing, and the guard's report of that is a 60-second timeout waiting for the page to boot, which
+names nothing. The static check named it.
+
+Three rules it is built to: every line is a record of a write the app made, with that write's own time; nothing happened
+means no card, not an empty one; and it can never claim more than the app knows - a night with the app closed writes
+nothing, so a card can never imply the timers were being watched. The record rides the same store the alarm card's own note
+uses (13067), so the seam's two answers agree: the card for the night, the alarm card for the morning.

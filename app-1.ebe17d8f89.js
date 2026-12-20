@@ -3040,6 +3040,69 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
 
   // Recent videos and favourites, saved in this browser only.
   var LIB_KEY = "vp-library.v1", HIST_MAX = 20;
+  // Round 13072 (w12): "While you were away" - the timers keep their promises at hours nobody is watching, and until now the
+  // only trace was a toast at the minute it happened. Each timer writes what it did, with the time it did it, to one small
+  // store; the next open shows them on one card and says nothing at all when there is nothing to say. It records only what
+  // the app itself did - a night with the app closed writes nothing, so the card cannot claim the timers were watched.
+  var AWAY_KEY = "vp-away.v1", AWAY_SEEN = "vp-away-seen.v1", AWAY_MAX = 6;
+  function awayRead() {
+    try { var a = JSON.parse(localStorage.getItem(AWAY_KEY) || "[]"); return Array.isArray(a) ? a.filter(function (x) { return x && typeof x.k === "string" && typeof x.ts === "number" && isFinite(x.ts); }).slice(-AWAY_MAX) : []; } catch (e) { return []; }
+  }
+  window.__vpAwayLog = function (k) {
+    try {
+      var a = awayRead(); a.push({ k: String(k).slice(0, 12), ts: Date.now() });
+      localStorage.setItem(AWAY_KEY, JSON.stringify(a.slice(-AWAY_MAX)));
+    } catch (e) {}
+  };
+  function awayClock(ts) {
+    var d = new Date(ts);
+    try { return d.toLocaleTimeString(document.documentElement.lang === "hi" ? "hi-IN" : document.documentElement.lang === "gu" ? "gu-IN" : undefined, { hour: "numeric", minute: "2-digit" }); }
+    catch (e) { return d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); }
+  }
+  function awayCard() {
+    var ev = awayRead(); if (!ev.length) return;
+    var seen = 0; try { seen = Number(localStorage.getItem(AWAY_SEEN) || 0) || 0; } catch (e) {}
+    var fresh = ev.filter(function (x) { return x.ts > seen; });
+    if (!fresh.length) return;
+    try { localStorage.setItem(AWAY_SEEN, String(Date.now())); } catch (e) {}
+    var card = document.createElement("section"); card.id = "vpAway";
+    // A card that appears unbidden has to say it is there and be reachable without hunting: a named dialog, and the one
+    // control it carries takes focus when it opens, so a keyboard user lands on it and a screen reader announces the name.
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-labelledby", "vpAwayT");
+    card.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:9998;width:min(430px,calc(100vw - 32px));padding:16px 18px;box-sizing:border-box;border:1px solid var(--hairline);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 16px 50px #0005;text-align:left";
+    var h = document.createElement("h3"); h.id = "vpAwayT"; h.textContent = T("While you were away"); h.style.cssText = "margin:0 0 8px;font-size:1rem"; card.appendChild(h);
+    var ul = document.createElement("ul"); ul.id = "vpAwayList"; ul.style.cssText = "margin:0 0 10px;padding-left:18px;font-size:0.9375rem;line-height:1.5";
+    fresh.slice().sort(function (a, b) { return a.ts - b.ts; }).forEach(function (x) {
+      var li = document.createElement("li"); li.dataset.k = x.k;
+      var when = awayClock(x.ts);
+      if (x.k === "sleep") li.textContent = T("The sleep timer paused the video at {t}.").replace("{t}", when);
+      else if (x.k === "alarm") li.textContent = T("The alarm rang at {t}.").replace("{t}", when);
+      else if (x.k === "quiet") li.textContent = T("Quiet hours kept the {t} alarm silent.").replace("{t}", when);
+      else return;
+      ul.appendChild(li);
+    });
+    if (!ul.children.length) return;
+    card.appendChild(ul);
+    var row = document.createElement("div"); row.className = "row"; row.style.cssText = "justify-content:flex-end";
+    var go = document.createElement("button"); go.type = "button"; go.className = "chip"; go.id = "vpAwayGo"; go.textContent = T("Got it");
+    // Escape closes it too, so a keyboard user dismisses it without tabbing to it - the case the focus exception leaves
+    // open. Deliberately not preventDefault'd: this is a notice, not a modal, so the key keeps whatever else it does.
+    function awayClose() { try { document.removeEventListener("keydown", awayKey, true); } catch (eAw413072) {} card.remove(); }
+    function awayKey(e) { if (e && (e.key === "Escape" || e.key === "Esc")) awayClose(); }
+    go.addEventListener("click", awayClose);
+    document.addEventListener("keydown", awayKey, true);
+    row.appendChild(go); card.appendChild(row);
+    document.body.append(card);
+    // the one control, focused as the card opens: the tab order reaches it here rather than at the end of the document.
+    // But not out of a box someone is already typing in - a card that pulls the caret out of the link field mid-URL is
+    // worse than one you reach with Tab - so the move happens only when focus is not in an editable field.
+    var ae = document.activeElement;
+    var typing = !!(ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.isContentEditable));
+    if (!typing) { try { go.focus(); } catch (e) {} }
+  }
+  window.__vpAwayCard = awayCard;
+  window.addEventListener("load", function () { setTimeout(awayCard, 900); });
   /* Round 13071 (w3-storage): the recent files list holds this many rows, and this is the one place the number is written. The writer
      that records an open, the import cleaner and the place store all read it from here, so a later change to the shelf's
      size cannot leave the saved places holding a different number - which is how the store came to trim to 30 while the
@@ -10617,6 +10680,7 @@ var repl124144 = vpAddedSincePEND(snap415);
       return;
     }
     clearInterval(sleepTick); sleepTick = null; sleepEnd = 0; sleepPaused = true; sleepTimerEnded = true;
+    if (window.__vpAwayLog) { try { window.__vpAwayLog("sleep"); } catch (eAw313072) {} }
     // Round 9810 (timers lane): "+10 min" and "-10 min" belong to a timer that is running. This path writes the
     // finished sentence straight into the label instead of going through sleepRender, so those two chips kept standing
     // beside a timer that was off - and both handlers open with "if (!sleepEnd) return;", so pressing one did nothing
@@ -53302,8 +53366,9 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         if (al.skip === tgtKey10750) { al.last = today; al.skip = ""; savePrefs(); return; }
         // Round 13067 (w12): the toast below is said at the alarm's own minute, which is the minute quiet hours exist
         // for - so the one person who needed to know was asleep. The day is recorded in the store and the card says it.
-        if (window.__vpQuiet293 && window.__vpQuiet293()) { al.last = today; al.note = "quiet " + today; savePrefs(); paint(); toast(T("Quiet hours are on - the {time} alarm did not ring.").replace("{time}", timeStr())); return; }
+        if (window.__vpAwayLog) { try { window.__vpAwayLog("quiet"); } catch (eAw113072) {} } if (window.__vpQuiet293 && window.__vpQuiet293()) { al.last = today; al.note = "quiet " + today; savePrefs(); paint(); toast(T("Quiet hours are on - the {time} alarm did not ring.").replace("{time}", timeStr())); return; }
         al.last = today; if (al.note) { al.note = ""; savePrefs(); paint(); }
+        if (window.__vpAwayLog) { try { window.__vpAwayLog("alarm"); } catch (eAw213072) {} }
         if (lateMin10749 >= 2) toast(T("The {time} alarm - {n} minutes late.").replace("{time}", timeStr()).replace("{n}", lateMin10749));
         if (window.__vpAlarmRing295) { try { window.__vpAlarmRing295(); } catch (ringErr295) {} }
         // Round 10775 (w12): the snooze chip is offered for ten minutes after a ring, but the offer sat at the end of
@@ -66994,6 +67059,10 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
   ]
 });
     TR_MSG["Passport caption language"] = ["पासपोर्ट की सबटाइटल भाषा", "પાસપોર્ટની સબટાઇટલ ભાષા"];
+TR_MSG["While you were away"] = ["जब आप दूर थे", "જ્યારે તમે દૂર હતા"]
+TR_MSG["The sleep timer paused the video at {t}."] = ["स्लीप टाइमर ने {t} पर वीडियो रोक दिया।", "સ્લીપ ટાઇમરે {t} વાગ્યે વિડિયો થોભાવ્યો."]
+TR_MSG["The alarm rang at {t}."] = ["अलार्म {t} पर बजा।", "એલાર્મ {t} વાગ્યે વાગ્યો."]
+TR_MSG["Quiet hours kept the {t} alarm silent."] = ["क्वाइट आवर्स ने {t} का अलार्म बजने नहीं दिया।", "ક્વાયટ કલાકોએ {t} નો એલાર્મ વાગવા દીધો નહીં."]
 TR_MSG["Could not play"] = ["नहीं चल सका", "ચાલી શક્યું નહીં"]
 TR_MSG["Finished - press play to watch again."] = ["खत्म - दोबारा देखने के लिए प्ले दबाएं.", "ખતમ - ફરી જોવા માટે પ્લે દબાવો."]
 TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", "{name} ચાલી શક્યું નહીં"]
