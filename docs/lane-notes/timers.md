@@ -374,3 +374,21 @@ and a rest state that moves to meet it leaves nothing to say.
 
 The lesson: a measured change is not the same as a visible one. Read the pixels, not only the computed styles, because
 opacity animating on a surface that is already lit passes every number and changes nothing.
+
+## The timer's end was said in a closed panel (2026-12-20)
+
+Three transitions either side of the last ten seconds, measured one at a time. Two were clean: +10 min inside the last
+ten seconds works and clears both the ten state and the minute state (0:05 to 10:04, the ring gone, the note saying
+"+10 min - Pauses in 10:04"), and a +10 that crosses from under a minute back into minutes clears the amber with it.
+
+The third was not. With a video playing and the timer restored to end in eight seconds: at the fire the pill hides,
+playback pauses, and the note region stays empty for the whole five seconds after it. The app's own sentence - "Sleep
+timer finished - paused. Press Play to continue." - is written into the sleep card's label, and the card is a panel that
+is closed while a person is watching. The one moment the timer exists for was the one moment the app said nothing on
+screen.
+
+The fix raises the same sentence as a note at once, and keeps round 9016's condition: with nothing playing at the end it
+says "Sleep timer finished." rather than claiming a pause that never happened. The guard holds both halves.
+
+The lesson: a sentence in a panel is not a sentence the person hears. When a timer ends, ask where the person is looking -
+it is not the settings card.
