@@ -35664,6 +35664,8 @@ var repl1241412 = vpAddedSincePEND(snap415);
   Object.assign(TR_MSG, {
     "Remove videos you finished from Recently watched": ["पूरे देखे हुए वीडियो हाल में देखे गए से हटाएं", "પૂરા જોયેલા વીડિયો તાજેતરમાં જોયેલા માંથી કાઢો"],
     "No finished videos in history.": ["हिस्ट्री में कोई पूरा देखा वीडियो नहीं.", "હિસ્ટ્રીમાં કોઈ પૂરો જોયેલો વીડિયો નથી."],
+    // Round 13018 (w2): the pin is named by every other history tidy-up chip; this one said the list was empty instead.
+    "Every finished row is pinned - unpin one first.": ["हर पूरी देखी पंक्ति पिन की हुई है - पहले एक अनपिन करें.", "દરેક પૂરી જોયેલી પંક્તિ પિન થયેલી છે - પહેલા એક અનપિન કરો."],
     "1 finished video removed from history": ["1 पूरा देखा वीडियो हिस्ट्री से हटाया", "1 પૂરો જોયેલો વીડિયો હિસ્ટ્રીમાંથી કાઢ્યો"],
     "finished videos removed from history": ["पूरे देखे वीडियो हिस्ट्री से हटाए", "પૂરા જોયેલા વીડિયો હિસ્ટ્રીમાંથી કાઢ્યા"]
   });
@@ -35675,7 +35677,11 @@ var repl1241412 = vpAddedSincePEND(snap415);
     var snap = lib.hist.slice();
     var keep = lib.hist.filter(function (x) { return !(x && x.done === true) || x.keep320 === true; });
     var n = snap.length - keep.length;
-    if (!n) { showLibErr(T("No finished videos in history.")); return; }
+    // Round 13018 (w2): the kept rows are counted before the answer, so a pin that is the only thing in the way is named
+    // rather than read as an empty list - the same way Clear history, Remove older, Clear this day and Remove quick opens
+    // already answer in this card.
+    var pinOnly13018 = snap.filter(function (x) { return x && x.done === true && x.keep320 === true; }).length;
+    if (!n) { showLibErr(T(pinOnly13018 > 0 ? "Every finished row is pinned - unpin one first." : "No finished videos in history.")); return; }
     showLibErr("");
     lib.hist = keep; var okLib7439_11 = saveLib(); renderLib();
     if (typeof renderContinue === "function") renderContinue();
