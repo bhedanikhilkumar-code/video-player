@@ -1471,3 +1471,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13049 | w19 | 2026-12-20 | Round 13049 (w19): the restore names the recently removed rows it brings back |
 | 13047 | w3-storage | 2026-12-20 | Round 13047 (w3-storage): a copied file keeps the place it was left at |
 | 13057 | w6 | 2026-12-20 | Round 13057: an Undo that could not restore the memories no longer says it did |
+| 13065 | w6 | 2026-12-20 | Round 13065: the claimed version travels in the patch module |
