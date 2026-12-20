@@ -3040,6 +3040,11 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
 
   // Recent videos and favourites, saved in this browser only.
   var LIB_KEY = "vp-library.v1", HIST_MAX = 20;
+  /* Round 13071 (w3-storage): the recent files list holds this many rows, and this is the one place the number is written. The writer
+     that records an open, the import cleaner and the place store all read it from here, so a later change to the shelf's
+     size cannot leave the saved places holding a different number - which is how the store came to trim to 30 while the
+     shelf held 40. */
+  window.__vpRecentMax12836 = 40;
   var lib = { hist: [], favs: [], queue: [], later: [] };
   // Round 320 new 3: rows marked Keep (the pin chip below) survive the 20-row history
   // cap too - the cap drops the oldest rows that are not kept, and only ever goes past
@@ -20212,7 +20217,7 @@ var repl124149 = vpAddedSincePEND(snap415);
     if (!v || typeof v !== "object" || Array.isArray(v)) return o;
     ks = Object.keys(v).filter(function (k) { var e = v[k]; return typeof k === "string" && !!k && !!e && typeof e === "object" && !Array.isArray(e); });
     ks.sort(function (a, b) { return ((v[a] && v[a].t) || 0) - ((v[b] && v[b].t) || 0); });
-    while (ks.length > 40) { ks.shift(); cleanLpHist505.lastDropped++; }
+    while (ks.length > window.__vpRecentMax12836) { ks.shift(); cleanLpHist505.lastDropped++; }
     for (i = 0; i < ks.length; i++) { k = ks[i]; o[k] = v[k]; }
     return o;
   }
@@ -78640,7 +78645,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
          vanished from the Recommended shelf as if the app had never known it - the same silence 7643 fixed for per-video
          memory. It names the file, and only when the write that did the forgetting landed. */
       var gone505 = [];
-      while (ks.length > 40) { var k505 = ks.shift(); gone505.push(k505); delete m[k505]; }
+      while (ks.length > window.__vpRecentMax12836) { var k505 = ks.shift(); gone505.push(k505); delete m[k505]; }
       var ok505 = true;
       try { localStorage.setItem(HK, JSON.stringify(m)); /* Round 8208: the Recommended shelf rendered once at boot, so a file opened in this session was recorded and not shown until a reload. */ document.dispatchEvent(new Event("vp-lphist505-change")); } catch (e) { ok505 = false; if (window.vpStorageWarning276) window.vpStorageWarning276(); }
       /* Round 12867 (w3-storage): a file the 40-file cap forgot kept its saved positions for good. hideRow removes them, but the cap
