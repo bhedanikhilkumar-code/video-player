@@ -42,11 +42,11 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [timers.md](lane-notes/timers.md) | 34 | The timers and reminders: the sleep timer, the break reminder, the Take a break chip, the stall watch and the snooze - what each one does when the time it promises arrives. |
 | [w16.md](lane-notes/w16.md) | 71 | Screen-reader semantics and live regions: roles, labels, announcements and focus order. |
 | [w21.md](lane-notes/w21.md) | 1 | The landing tool's own rounds: the stack clean-check that refused work no commit can carry. |
-1852 sections in all, which is the sum of the rows. Each row's count is the number of `## ` headings in its file, and a
-lane that appends a section should raise both its row and this total; `grep -c '^## ' docs/lane-notes/*.md` rechecks
-every row at once. The split was made by blaming each heading, following it to the merge commit that brought it in, and
-reading the branch name off that pull request - so a section sits in the file its own branch names, not in the file its
-subject suggests. `git log` on any moved section recovers the same answer.
+The rows above sum to 1852 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
+`awk -F'|' '/^\| \[/{gsub(/ /,"",$3); s+=$3} END {print s}' docs/lane-notes.md`. A row's number is meant to be the
+number of `## ` headings in its file, `grep -c '^## ' docs/lane-notes/<file>`, and a lane that appends a section
+raises its row and this total with it. Whether each row still matches its file is a separate check, and this line
+does not claim it: the number above is only ever the sum of the rows as they are written.
 
 ## Measuring a row that is hidden
 
