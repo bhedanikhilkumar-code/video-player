@@ -112,13 +112,6 @@ window.addEventListener('message', function (e) {
         reply({ event: 'infoDelivery', info: { currentTime: state.time, duration: state.duration, playerState: state.playerState, muted: state.muted, volume: state.volume } });
       }
     }
-    if (d.func === 'setPlaybackRate') {
-      var rate = Number((d.args || [])[0]);
-      if (isFinite(rate) && rate > 0) {
-        state.rate = rate;
-        reply({ event: 'onPlaybackRateChange', info: rate });
-      }
-    }
     if (d.func === 'playVideo') startTick();
     if (d.func === 'pauseVideo') stopTick();
     if (d.func === 'mute') state.muted = true;
@@ -280,8 +273,18 @@ async function commands(page) {
 async function clear(page) {
   const f = playerFrame(page);
   if (!f) return;
+  // Round 13091 (lane 13): this emptied the current document's array and left the localStorage mirror alone, while
+  // commands() prefers that mirror - and the mirror is cumulative across reloads. So a cleared log still answered with
+  // every command the whole test had sent: absence assertions went falsely red, and presence assertions went falsely
+  // green, which is worse. Clearing the mirror is the side to fix rather than making commands() read only the current
+  // document: the mirror exists because a command sent to a frame that was being replaced is gone without an error
+  // (round 8563), and that history is worth keeping for anyone who asks for it - a test that says "from here on" is
+  // asking for the log to start again, and now it does.
   try {
-    await f.evaluate(() => { window.__cmds = []; });
+    await f.evaluate(() => {
+      window.__cmds = [];
+      try { localStorage.removeItem('__vpFakeCmds'); } catch (e) {}
+    });
   } catch (e) {}
 }
 
