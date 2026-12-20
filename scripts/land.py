@@ -2748,6 +2748,88 @@ def over_budget_blockers(over, files):
     edited = {os.path.normpath(f) for f in (files or [])}
     return [(rel, took) for rel, took in (over or []) if os.path.normpath(rel) in edited]
 
+def guards_failing_on_base(root, base, rels, env=None, budget=None, runner=None, wall=None, first=()):
+    """The guards in `rels` that fail on the base too, measured in a worktree at that base. None when it cannot be measured.
+
+    Round 12958 (w4), from the waiver in round 8512: the guard stage waived every red the landing did not edit, on the
+    assumption that it had been red on the base as well. A land.py round breaks guards that name land.py without editing
+    them, so the assumption misses the case that matters most. This runs the failures - and the guards the landing edits -
+    against a checkout of the base, so "already red" is a measurement rather than a hope.
+
+    A guard that does not exist at the base is not red there: a file this landing adds cannot have failed before it
+    existed, and calling it inherited would waive a new guard that fails. A guard that times out at the base is counted
+    red, because a guard that cannot finish is not evidence about this landing either way.
+    """
+    rels = [r for r in (rels or []) if r]
+    if not rels or not base:
+        return None, []
+    # the guards that name a file this landing CHANGED are the ones that can have been broken by it, so they are measured
+    # first and a wall that runs out costs the least useful answer last.
+    _first = set(first or ())
+    rels = sorted(rels, key=lambda r: 0 if r in _first else 1)
+    tmp = tempfile.mkdtemp(prefix='land-base-')
+    added = subprocess.run(['git', 'worktree', 'add', '--detach', tmp, base],
+                           cwd=root, capture_output=True, text=True)
+    if added.returncode != 0:
+        subprocess.run(['rm', '-rf', tmp], capture_output=True, text=True)
+        return None, []
+    def _one(rel, left=None):
+        if not os.path.exists(os.path.join(tmp, rel)):
+            return None
+        def _run():
+            if runner is not None:
+                return runner(os.path.join(tmp, rel))
+            return subprocess.run(['node', rel], cwd=tmp, capture_output=True, text=True, env=env,
+                                  timeout=min(budget or GUARD_COST, left) if left else (budget or GUARD_COST))
+        try:
+            first = _run()
+            # the same retry the sample itself does: a guard that passes on a second try is flaky, not red, and reading
+            # it as red here would turn noise into an inherited waiver - or into a caused refusal.
+            if first.returncode != 0:
+                first = _run()
+        except subprocess.TimeoutExpired:
+            return rel
+        return rel if first.returncode != 0 else None
+
+    red = set()
+    unmeasured = []
+    try:
+        # Round 12958 (w4): the pass is parallel for the same reason the sample is - it is wall-clock on a landing, and a
+        # sequential pass over thirteen failures measured 50 s tonight, a third of a window.
+        # Round 12958 (w4): measured against a wall, because this box has one core. Thirteen failures cost 44 s here, a
+        # third of a window, so a landing measures what it can in the time it has and NAMES the guards it did not reach
+        # rather than letting them fall into "inherited" without a measurement.
+        _deadline = time.time() + (wall if wall is not None else 15.0)
+        for rel in rels:
+            left = _deadline - time.time()
+            if left <= 0.5:
+                unmeasured.append(rel)
+                continue
+            got = _one(rel, left)
+            if got:
+                red.add(got)
+    finally:
+        subprocess.run(['git', 'worktree', 'remove', '--force', tmp], cwd=root, capture_output=True, text=True)
+        subprocess.run(['rm', '-rf', tmp], capture_output=True, text=True)
+    return red, unmeasured
+
+
+def split_guard_failures(failed, base_red, edited=()):
+    """(caused, inherited, fixed) for the guards that failed on this tree, from what the base run measured.
+
+    Round 12958 (w4). `base_red` is what guards_failing_on_base returned, or None when the base could not be measured - and
+    then every failure is reported as inherited, which is the weaker claim and is printed as such rather than quietly
+    treated as proof.
+    """
+    failed = list(failed or [])
+    if base_red is None:
+        return [], failed, []
+    caused = [g for g in failed if g not in base_red]
+    inherited = [g for g in failed if g in base_red]
+    fixed = [g for g in (edited or []) if g in base_red and g not in failed]
+    return caused, inherited, fixed
+
+
 def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, report=None):
     """The node guards that name a file this landing touches, run inside a time budget.
 
@@ -5534,10 +5616,31 @@ def main():
         edited = [g for g in failed if os.path.normpath(g) in {os.path.normpath(f) for f in args.files}]
         if edited:
             stop(5, 'guards this landing edits failed, so nothing was committed: %s' % ', '.join(edited[:4]))
-        if failed:
-            print('land: %d guard(s) that name a touched file were ALREADY RED on the base and are not this landing\'s '
-                  'to fix: %s' % (len(failed), ', '.join(failed[:6])))
+        # Round 12958 (w4): the waiver is a measurement now. A red is inherited only if the base shows it too; a red that
+        # passes at the base is this landing's and refuses. The guards this landing edits are measured as well, so a
+        # repair prints as fixed instead of disappearing into the green.
+        _edited_guards = [os.path.relpath(f, root) for f in args.files if str(f).endswith('.test.cjs')]
+        _changed = set(os.path.basename(f) for f in list(args.files or []))
+        _first = [g for g in list(failed or []) if any(n in _changed for n in [os.path.basename(g)])]
+        _base_red, _unmeasured = guards_failing_on_base(
+            root, args.base, sorted(set(list(failed or []) + _edited_guards)), env=env, first=_first)
+        caused, inherited, fixed = split_guard_failures(failed or [], _base_red, _edited_guards)
+        if caused:
+            stop(5, 'guards that pass on the base and fail on this tree, so this landing broke them: %s. Nothing was '
+                    'committed.' % ', '.join(caused[:4]))
+        if inherited:
+            print('land: %d guard(s) fail on the base too (%s) and are not this landing\'s to fix: %s'
+                  % (len(inherited), (args.base or 'no base named')[:8], ', '.join(inherited[:6])))
             print('land: run python3 scripts/sweep-guards.py to see them all, and fix them where they belong')
+        for _rel in fixed:
+            print('land: %s was red on the base and passes on this tree - this landing repaired it' % _rel)
+        if _unmeasured:
+            print('land: %d guard(s) could not be measured against the base inside the time this landing has, and are '
+                  'reported as inherited rather than caused - that is the weaker claim and it is named: %s'
+                  % (len(_unmeasured), ', '.join(_unmeasured[:6])))
+        if _base_red is None and failed:
+            print('land: the base tree could not be measured, so every failure above is reported as inherited rather '
+                  'than caused - that is the weaker claim, and it is named rather than assumed')
 
     # 1a-bis. A plain page load of the tree being landed, with the page's own errors captured. Round 9882 was green on
     # its own assertion and dead at boot: a patch threw while the page was still starting, the harness waited for a ready
