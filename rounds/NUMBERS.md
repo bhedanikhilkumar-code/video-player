@@ -1449,3 +1449,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13032 | w13 | 2026-12-20 | Round 13032 (w2, desk): a commit answer with "errors": null is a commit |
 | 13036 | w2 | 2026-12-20 | Round 13036 (w2, desk): the ledger check matches a real declaration |
 | 13033 | w11 | 2026-12-20 | Round 13033 (w11): the workbench asks before the reader drops a typed edit |
+| 13031 | w3-storage | 2026-12-20 | Round 13031 (w3-storage): the history cap takes the saved place with it |
