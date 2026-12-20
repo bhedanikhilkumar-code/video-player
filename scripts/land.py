@@ -4811,6 +4811,8 @@ def main():
                          "it was asked to prove and still report success.")
     ap.add_argument('--page', action='store_true',
                     help='this round edits index.html beyond its own bundle script line, so it excludes every bundle round')
+    ap.add_argument('--dry-run', dest='dry_run', action='store_true',
+                    help='compose the landing, print what it would do, and stop before anything that costs anything')
     ap.add_argument('--contends', dest='contends', action='store_true', default=None,
                     help='take the landing lock even though no declared file is contended')
     ap.add_argument('--no-contends', dest='contends', action='store_false',
@@ -5085,6 +5087,20 @@ def main():
     # module the prep wrote), so reading it at the merge would lose a declaration the lane made on the command line.
     _declared_deletions = declared_row_deletions(args.patch, root)
     _declared_replacements = declared_row_replacements(args.patch, root)
+    # Round 12983 (w4), from my own accident: a dry run has to be a mode of the thing that lands, not a copy of it with
+    # one line edited. This stops after everything is composed and before the first thing that costs anything - no claim,
+    # no lock, no prep, no gate, no commit, no push, no merge - and says so in its own output, so a lane can tell a dry
+    # run from a live one by reading the line rather than by trusting the invocation.
+    if args.dry_run:
+        print('land: DRY RUN - nothing is claimed, locked, prepped, gated, committed, pushed or merged')
+        print('land: would land branch %s on base %s' % (args.branch, (args.base or '')[:8] or '(none)'))
+        print('land: would commit %d file(s): %s' % (len(args.files or []), ', '.join(args.files or []) or '(none)'))
+        print('land: would run %d test(s): %s' % (len(args.test or []), ', '.join(args.test or []) or '(none)'))
+        print('land: would run prep %s' % (args.prep or '(none)'))
+        if _number:
+            print('land: would write a row for round %s under lane %s' % (_number, args.lane or args.branch or '?'))
+        print('land: stopped here, before the claim - a dry run claims no number and holds no lock')
+        return
     recorded_numbers = []
     if _number:
         _lane = args.lane or (re.search(r'\((w\d+)\)', _title).group(1) if re.search(r'\((w\d+)\)', _title) else args.branch)
