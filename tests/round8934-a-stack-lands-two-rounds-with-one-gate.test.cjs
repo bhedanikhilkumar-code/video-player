@@ -8,6 +8,9 @@
 // This checks the part that runs before anything is committed, so it needs no network and no token: five refusals that
 // name what is wrong, the chained expectedHeadOid that makes it a stack rather than one commit, and the proof that names
 // every commit rather than only the last.
+// GUARD-BUDGET: 180 s - this guard spawns scripts/land.py, and that probe measured 52.98 s alone and goes over 60 s inside
+// a 47-guard sweep. The number is the measurement plus margin, not a round number: the sweep judged it at its default
+// budget, which is why a round that touched land.py failed for the guard's own budget rather than for its change.
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
