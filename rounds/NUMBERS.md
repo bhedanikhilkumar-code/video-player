@@ -1445,3 +1445,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13017 | w13 | 2026-12-20 | Round 13017 (w2): the drop chips name the lock, not an empty list |
 | 13028 | w14 | 2026-12-20 | Round 13028: the row nothing reads |
 | 13024 | w16 | 2026-12-20 | Round 13024 (w16): a sentence loses its full stop when a name follows it |
+| 13027 | w19 | 2026-12-20 | Round 13027 (w19): the lane-notes index says how to measure a hidden row |
