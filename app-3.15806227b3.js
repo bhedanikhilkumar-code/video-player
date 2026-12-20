@@ -5664,6 +5664,18 @@
   (function () {
     var wrap = $("lpSeekWrap"); if (!wrap || !wrap.parentNode) return;
     var HK = "vp-hot288.v1", NB = 60, heat = null, heatKey = "", lastTick = 0;
+  /* Round 13080 (w3-storage): the heat store held 25 records and the shelf holds 40, so a person with forty files half-watched kept
+     heat for the last twenty-five opened and the strip for a file still on the shelf came back empty with nothing said.
+     Space was never the reason - twenty-five records of sixty buckets are about five kilobytes of a five megabyte budget -
+     so the number is the shelf's, read from the constant round 13071 wrote for it. This trim takes no number of its own and
+     returns the keys it dropped. */
+  window.__vpTrimHeat13080 = function (m) {
+    var keep = window.__vpRecentMax12836, dropped = [];
+    if (!(keep > 0)) return dropped;
+    var ks = Object.keys(m);
+    while (ks.length > keep) { var k = ks.shift(); dropped.push(k); delete m[k]; }
+    return dropped;
+  };
     var st = document.createElement("style");
     st.textContent = "#lpHotCvs288{display:block;width:100%;height:7px;margin-top:2px;border-radius:99px}#lpHotRow288{margin-top:6px}";
     document.head.appendChild(st);
@@ -5676,7 +5688,7 @@
     wrap.parentNode.insertBefore(row, wrap.nextSibling);
     wrap.parentNode.insertBefore(hint, row);
     function readAll() { try { var m = JSON.parse(localStorage.getItem(HK) || "{}"); return m && typeof m === "object" ? m : {}; } catch (e) { return {}; } }
-    function writeAll(m) { try { var ks = Object.keys(m); while (ks.length > 25) { delete m[ks[0]]; ks = Object.keys(m); } localStorage.setItem(HK, JSON.stringify(m)); } catch (e) {} }
+    function writeAll(m) { try { window.__vpTrimHeat13080(m); localStorage.setItem(HK, JSON.stringify(m)); } catch (e) {} }
     function curKey() { var f = (localIndex >= 0 && localIndex < localFiles.length) ? localFiles[localIndex] : null; return f ? f.name + "|" + f.size : ""; }
     function draw() {
       var w = strip.clientWidth || 300, dpr = Math.min(2, window.devicePixelRatio || 1);
