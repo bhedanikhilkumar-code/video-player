@@ -286,8 +286,19 @@
   window.__vpTrimPlaces13071 = function (m) {
     var keep = window.__vpRecentMax12836;
     if (!(keep > 0)) return m;
+    /* Round 13085 (w19): the trim took Object.keys(m) from the front - insertion order - so a place whose own stamp
+       was newer than its position went first. Two writer paths leave the two out of step: a write skipped because the
+       position was not worth keeping, and a write skipped because another tab had written later; both leave the key
+       where it was. Measured on a store one short of its cap whose first key carried the newest stamp: the next write
+       dropped that newest place. The trim drops the oldest stamp now; a record carrying none (a place written before
+       the stamp existed) sorts as the oldest, which is the order it was already evicted in, and equal stamps keep
+       insertion order, so the earlier-written of two equally old places goes. */
     var keys = Object.keys(m);
-    while (keys.length > keep) delete m[keys.shift()];
+    if (keys.length > keep) {
+      var stamp13079 = function (k) { var e = m[k]; return (e && typeof e === "object" && typeof e.a === "number" && isFinite(e.a)) ? e.a : 0; };
+      keys.sort(function (x, y) { return stamp13079(x) - stamp13079(y); });
+      while (keys.length > keep) delete m[keys.shift()];
+    }
     return m;
   };
   try { var sv = JSON.parse(localStorage.getItem(LK) || "null"); if (sv) { if (sv.gain >= 100 && sv.gain <= 300) lp.gain = sv.gain; // Round 9210 (w2): this read 0.0625 to 3, and the speed chips run to 4 - so every rate above 3 that a person
