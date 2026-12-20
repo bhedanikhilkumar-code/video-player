@@ -6706,6 +6706,10 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     // duplicate is final and the chip says what it did instead of promising a restore.
     if (okLib7435_6 !== false) toast(removed === 1 ? T("1 duplicate removed") : removed + " " + T("duplicates removed"));
   });
+  // Round 13020 (w2): the sentence this round adds, with its rows, next to the chip that says it.
+  Object.assign(TR_MSG, {
+    "Only pinned videos before this one - pinned rows stay.": ["इससे पहले सिर्फ़ पिन किए वीडियो हैं - पिन पंक्तियाँ रहती हैं.", "આ પહેલાં ફક્ત પિન કરેલા વીડિયો - પિન પંક્તિઓ રહે છે."]
+  });
   var clearPlayedBtn = $("clearPlayedBtn");
   if (clearPlayedBtn) clearPlayedBtn.addEventListener("click", function () {
     // Watched = everything before the queue position of the video playing now.
@@ -6724,7 +6728,11 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     var gone11210 = [];
     for (var g11210 = 0; g11210 < qPos; g11210++) if (!lib.queue[g11210].pin) gone11210.push({ at: g11210, row: lib.queue[g11210] });
     var n = gone11210.length;
-    if (n <= 0) { showLibErr(T("No watched videos before the current one.")); return; }
+    // Round 13020 (w2): pinned rows above the playing one survive this chip, and when they were all that was there the
+    // count came out 0 and the chip answered "No watched videos before the current one." over the rows it had just kept -
+    // the same sentence, word for word, that the queue gives when there is nothing there at all. The card's other clean-up
+    // chips name the lock when pins are all that is left (Clear upcoming, Keep next 10); this was the last one that did not.
+    if (n <= 0) { if (keptPin.length) { showLibErr(T("Only pinned videos before this one - pinned rows stay.")); return; } showLibErr(T("No watched videos before the current one.")); return; }
     lib.queue = keptPin.concat(lib.queue.slice(qPos)); qPos = keptPin.length; var okLib7438_4 = saveLib(); renderLib(); showLibErr("");
     if (okLib7438_4 !== false) toastUndo(n === 1 ? T("1 watched video removed") : n + " " + T("watched videos removed"), function () {
       var back11210 = vpRemovedUndo11210(gone11210, playing11210, sp);
