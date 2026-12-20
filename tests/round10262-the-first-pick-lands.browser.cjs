@@ -100,7 +100,11 @@ const QUEUE = [{ id: 'aaaaaaaaaaa', title: 'Zebra' }, { id: 'bbbbbbbbbbb', title
     await p.waitForTimeout(600);
     const hi = await state();
     assert.equal(await p.evaluate(() => document.documentElement.lang), 'hi', 'the page is in Hindi');
-    assert.match(hi.text, /[\u0900-\u097F]/, 'the count sentence is in Hindi: ' + JSON.stringify(hi.text));
+    // Round 12980 (w2): this check was the script range /[\u0900-\u097F]/, so any Devanagari passed. Measured: with the
+    // plural row replaced by a different Devanagari word the whole test still passed and printed hi "2 गलत".
+    // The sentence is asserted word for word now, against the words a person should read - not the range the script
+    // is written in, and not a string read back out of the dictionary the code under test also reads.
+    assert.equal(hi.text, '2 चुने', 'the count sentence is the app\'s own Hindi words: ' + JSON.stringify(hi.text));
     assert.equal(hi.role, 'status', 'the region survives the language repaint: ' + JSON.stringify(hi.role));
 
     console.log('ok: chip ' + chip.w + 'x' + chip.h + ' | first ' + JSON.stringify(first.text) + ' | second ' + JSON.stringify(second.text)
