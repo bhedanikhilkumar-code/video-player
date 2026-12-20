@@ -923,8 +923,12 @@ function qNext() {
     // now go on the row as plain text, and the first progress report gives the row back.
     var clearWakeQ = (function (el) {
       if (!el) return function () {};
-      var w6 = setTimeout(function () { if (it.status === "running" && el.isConnected) el.textContent = T("Waking up the free server. This can take up to a minute, please wait."); }, 6000);
-      var w60 = setTimeout(function () { if (it.status === "running" && el.isConnected) el.textContent = T("Still waking the free server - this is taking longer than a minute."); }, 60000);
+      // Round 13054 (w16): the two wake lines are the card's answer to a cold free server - round 10160 put them on the
+      // row so a person is not left with "Downloading 0%" for a minute - and they were written only into the row's text, so
+      // a person who cannot see the list was left with exactly the silence those lines exist to break. Both are said now,
+      // once each, when they appear on the row.
+      var w6 = setTimeout(function () { if (it.status === "running" && el.isConnected) { el.textContent = T("Waking up the free server. This can take up to a minute, please wait."); qSr(T("Waking up the free server. This can take up to a minute, please wait.")); } }, 6000);
+      var w60 = setTimeout(function () { if (it.status === "running" && el.isConnected) { el.textContent = T("Still waking the free server - this is taking longer than a minute."); qSr(T("Still waking the free server - this is taking longer than a minute.")); } }, 60000);
       return function () { clearTimeout(w6); clearTimeout(w60); };
     })(it._st);
     // Round 204 fix: progress ticks rebuilt the whole queue list many times a second - churning
