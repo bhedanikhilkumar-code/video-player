@@ -7140,7 +7140,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     }
     if (t !== offset) { offset = t; apply(); subOffSave6006(offset); if (window.__vpSubOff314) window.__vpSubOff314("abs", t); }
     paintVal();
-    say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOff() + "."; });
+    // Round 12995 (w11): apply() above already builds the whole sentence - how far the timing moved, the cues a shift
+    // pushed before the start, and the lines it pushed past the end of the video - and this line then replaced it with
+    // a shorter one that named neither count. Measured on the base with a 10-second clip and three cues at 1-4 s: the
+    // +5 s chips read "Subtitles shifted by +10.0 s. 3 lines now start after the video ends." while typing 10 and
+    // pressing Set read "Subtitles shifted by +10.0 s." - the same state, the same missing captions, no word about
+    // them. Typing a negative value lost "Cues removed before the start" the same way. The typed path says what the
+    // chips say now, in the same words.
+    say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOff() + "." + (shiftedAway5531 ? " " + T("Cues removed before the start:") + " " + shiftedAway5531 : "") + pastEndNote5531(); });
   }
   typedGo.addEventListener("click", typedSet9391);
   typed.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); typedSet9391(); } });
