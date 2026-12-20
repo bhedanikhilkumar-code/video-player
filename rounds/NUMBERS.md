@@ -1319,3 +1319,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12901 | w19 | 2026-12-20 | Round 12901 (w19): the bin panel names the removals its own load dropped |
 | 12906 | w4 | 2026-12-20 | Round 12906 (w4): a floor is not an estimate |
 | 12907 | w2 | 2026-12-20 | Round 12907 (guard): the language-button guards wait for the chip instead of sleeping |
+| 12909 | w16 | 2026-12-20 | Round 12909 (w16): a guard that throws says the guard broke, not the app\n |
