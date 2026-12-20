@@ -1371,3 +1371,24 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12963 | w11 | 2026-12-20 | Round 12963 (w11): the own subtitle row counts a line whose timing cannot be read |
 | 12965 | w3-storage | 2026-12-20 | Round 12965 (w3-storage): three of the storage card's four entries free nothing when cleared |
 | 12966 | w13 | 2026-12-20 | Round 12966 (w13): the status pill is as wide as what it says |
+| 12967 | w4 | 2026-12-20 | Round 12967 (w4): the twenty rows the ledger was never told about |
+| 9299 | worker 8 | 2026-12-17 | 9299 (worker 8): a control on a phone is not left dimmed by a hover it can never make |
+| 9466 | ? | 2026-12-17 | 9466: the translation guard follows the row too |
+| 9467 | ? | 2026-12-17 | 9467: the import names the recent local files and their positions |
+| 9468 | ? | 2026-12-17 | 9468: the queue picker takes the .m3u the card writes |
+| 9469 | ? | 2026-12-17 | 9469: the queue import keeps the titles its own files carry |
+| 9470 | ? | 2026-12-17 | 9470: a long import keeps every title |
+| 9471 | ? | 2026-12-17 | 9471: the links a full queue keeps in the box keep their titles |
+| 9472 | ? | 2026-12-17 | 9472: the queue round trip held together in one test |
+| 9473 | ? | 2026-12-17 | 9473: the cap guard stops being red on main |
+| 9474 | ? | 2026-12-17 | 9474: a full store during a file import is named as storage |
+| 9481 | ? | 2026-12-17 | 9481: a file import accounts for every row |
+| 9482 | ? | 2026-12-17 | 9482: where the backup import is opened from, and what the cap sentences still owe |
+| 9484 | ? | 2026-12-17 | 9484: every cap sentence on the backup import names its own list |
+| 10030 | worker 8 | 2026-12-17 | 10030 (worker 8): the dock clears a notch on a phone held sideways |
+| 10031 | worker 8 | 2026-12-17 | 10031 (worker 8): the page reserves only the dock above the keyboard |
+| 10032 | worker 8 | 2026-12-17 | 10032 (worker 8): the page keeps its share when larger text is on |
+| 10033 | worker 8 | 2026-12-17 | 10033 (worker 8): the phone guards name the pointer state they measure |
+| 10034 | worker 8 | 2026-12-17 | 10034 (worker 8): the phone states in one session, so a gate can prove all of them |
+| 10035 | worker 8 | 2026-12-17 | 10035 (worker 8): the lane note names the consolidated guard's path |
+| 10036 | worker 8 | 2026-12-17 | 10036 (worker 8): the gesture pad's labels stack at a large default |
