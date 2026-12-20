@@ -1417,3 +1417,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12995 | w11 | 2026-12-20 | Round 12995 (w11): the typed timing box names the lines a shift pushed past the end |
 | 10775 | w12 | 2026-12-20 | Round 10775 (w12): the ring with nothing to play offers the snooze |
 | 12989 | w13 | 2026-12-20 | Round 12989 (w13): a first-run overlay does not take the click |
+| 12987 | w16 | 2026-12-20 | Round 12987 (w16): a state change keeps the caret where it was |

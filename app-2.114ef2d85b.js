@@ -682,7 +682,27 @@ function render() {
     });
   }
   function qRender() {
-    qWrap.hidden = !Q.length; qEl.innerHTML = "";
+    // Round 12987 (w16): a state change rebuilt the whole list, and the rebuild threw the caret out of it. Measured with
+    // three links queued and the third row's Remove control focused: one state change later document.activeElement was
+    // BODY while that row was still on the page, and in a batch that happens every few seconds - the list was unusable
+    // by keyboard while it ran. So the rows that did not change are kept as they are (their own nodes move into the new
+    // list rather than being rebuilt), and the caret is put back by the row's own id and the control's kind, never by
+    // position. A row whose own state changed is the only one whose nodes are new.
+    var qFocusN = null, qActN = document.activeElement;
+    if (qActN && qActN !== document.body && qEl.contains(qActN)) {
+      var qLiN = qActN;
+      while (qLiN && qLiN !== qEl && qLiN.__qid == null) qLiN = qLiN.parentNode;
+      if (qLiN && qLiN.__qid != null) qFocusN = { id: qLiN.__qid, kind: qActN.getAttribute("data-qkind") || "" };
+    }
+    var qKeptN = {};
+    Array.prototype.forEach.call(qEl.children, function (li) { if (li.__qid != null) qKeptN[li.__qid] = li; });
+    var qFragN = document.createDocumentFragment();
+    var qPlaceN = function (it, li, sig) {
+      var old = qKeptN[it.id];
+      if (old && old.__qsig === sig) { delete qKeptN[it.id]; qFragN.appendChild(old); return; }
+      li.__qid = it.id; li.__qsig = sig; qFragN.appendChild(li);
+    };
+    qWrap.hidden = !Q.length;
     Q.forEach(function (it) {
       var li = document.createElement("li"); li.className = "dl-q-item";
       var l = document.createElement("span"); l.className = "l";
@@ -696,7 +716,7 @@ function render() {
         if (it.saveState8878 === "gone") st.textContent = T("Save link is no longer available. Download again from this row.");
         else if (it.saveState8878 === "checking") st.textContent = T("Checking Save link…");
         else {
-          var a = document.createElement("a"); a.href = it.file; a.download = it.name || ""; a.textContent = T("Save");
+          var a = document.createElement("a"); a.href = it.file; a.download = it.name || ""; a.setAttribute("data-qkind", "save"); a.textContent = T("Save");
           // Round 11810 (w2): measured against the live server, /files/ sends no Access-Control-Allow-Origin, so a browser
           // cannot check the file from this page - the check failed every time and the click went nowhere with it.
           // The link is followed now, which is the one thing that works from here, and the check still runs beside it.
@@ -714,18 +734,35 @@ function render() {
       else { st.className = "st err"; st.textContent = T(it.err || "Failed"); }
       it._st = st;
       var right = document.createElement("span"); right.className = "row"; right.style.gap = "8px"; right.appendChild(st);
-      if (it.status === "error") { var rb = document.createElement("button"); rb.className = "chip"; rb.type = "button"; rb.textContent = T("Retry"); rb.addEventListener("click", function () { it.status = "waiting"; it.err = ""; qRender(); qNext(); }); right.appendChild(rb); }
+      if (it.status === "error") { var rb = document.createElement("button"); rb.className = "chip"; rb.type = "button"; rb.setAttribute("data-qkind", "retry"); rb.textContent = T("Retry"); rb.addEventListener("click", function () { it.status = "waiting"; it.err = ""; qRender(); qNext(); }); right.appendChild(rb); }
       if (it.status === "done" && it.saveState8878 === "gone") {
-        var again = document.createElement("button"); again.className = "chip"; again.type = "button"; again.textContent = T("Download again");
+        var again = document.createElement("button"); again.className = "chip"; again.type = "button"; again.setAttribute("data-qkind", "again"); again.textContent = T("Download again");
         again.addEventListener("click", function () { it.status = "waiting"; it.file = ""; it.saveState8878 = ""; if (!qNext()) qRender(); /* Round 10190 (w2): a finished row put back joins the list again, so the count is rewritten here too. */ if (qRun) queueLine9061(); }); right.appendChild(again);
       }
-      if (it.status !== "running") { var xb = document.createElement("button"); xb.className = "chip"; xb.type = "button"; xb.textContent = "x"; xb.setAttribute("aria-label", T("Remove from queue")); xb.addEventListener("click", function () { var wasRun12974 = qRun; Q = Q.filter(function (q) { return q !== it; }); qRender();
+      if (it.status !== "running") { var xb = document.createElement("button"); xb.className = "chip"; xb.type = "button"; xb.textContent = "x"; xb.setAttribute("data-qkind", "remove"); xb.setAttribute("aria-label", T("Remove from queue")); xb.addEventListener("click", function () { var wasRun12974 = qRun; Q = Q.filter(function (q) { return q !== it; }); qRender();
         // Round 12974 (w16): taking a row out of a running batch changed only the denominator in the batch line, so a
         // person who cannot see the list heard a number change and could not tell a row that finished from one that
         // failed from one that was taken away. Said plainly, in the app's words.
         if (wasRun12974) qSr(qSrRemoved() + ": " + (it.title || hostOf(it.body.url))); /* Round 10190 (w2): the count grew with the list and never shrank - a waiting row removed while the queue ran left */ /* the card saying "Downloading 1 / 3" over two rows. Measured after the join fix of Round 10180. */ if (qRun) queueLine9061(); }); right.appendChild(xb); }
-      li.appendChild(l); li.appendChild(right); qEl.appendChild(li);
+      li.appendChild(l); li.appendChild(right);
+      qPlaceN(it, li, [it.body.kind, it.title || "", it.status, it.status === "running" ? Math.min(99, Math.floor(it.progress || 0)) : "", it.err || "", it.saveState8878 || ""].join("|"));
     });
+    // The list is swapped in one go, and the caret is put back on the same row's same control. Moving a focused node out of
+    // the document blurs it, which is why a row that was kept needs this as much as one that was rebuilt.
+    qEl.innerHTML = "";
+    qEl.appendChild(qFragN);
+    if (qFocusN) {
+      var qBackN = null;
+      for (var qiN = 0; qiN < qEl.children.length && !qBackN; qiN++) {
+        var qcN = qEl.children[qiN];
+        if (qcN.__qid !== qFocusN.id) continue;
+        var qCandsN = qcN.querySelectorAll("[data-qkind]");
+        for (var qjN = 0; qjN < qCandsN.length; qjN++) {
+          if (qCandsN[qjN].getAttribute("data-qkind") === qFocusN.kind) { qBackN = qCandsN[qjN]; break; }
+        }
+      }
+      if (qBackN && qBackN !== document.activeElement) qBackN.focus();
+    }
     saveAgePaint8878();
     qRetryRender();
     if (typeof qClearFinRender === "function") qClearFinRender();
