@@ -8695,6 +8695,10 @@ var repl124144 = vpAddedSincePEND(snap415);
     return t;
   }
   function loadVideo(startSec, endSec, queueIndex, autoplay, queueId8965) {
+    // Round 12964 (w11): a link never goes through show(url, local), which is where a device file says what it is, so the
+    // one place that says which source is in front is written here too. Without this the card still read "no video yet"
+    // with a link playing.
+    window.__vpSourceLocal = false;
     if (playbackCovered345()) return;
     if (typeof picCompareReset266 === "function" && typeof compare266 !== "undefined" && compare266) picCompareReset266();
     if (vidRepN !== 0) { vidRepN = 0; renderVidRep(); }
@@ -48283,6 +48287,7 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     "Choose a video to match subtitles.": ["सबटाइटल मिलाने के लिए वीडियो चुनें.", "સબટાઇટલ મેળવવા વીડિયો પસંદ કરો."],
     "No subtitle batch selected.": ["सबटाइटल बैच नहीं चुना.", "સબટાઇટલ બૅચ પસંદ નથી."],
     "Nothing was added: only SRT/VTT files under 2 MB are used, up to 200 files.": ["कुछ भी नहीं जुड़ा: सिर्फ़ 2 MB से छोटी SRT/VTT फ़ाइलें ली जाती हैं, 200 फ़ाइलों तक.", "કંઈ ઉમેરાયું નથી: ફક્ત 2 MB થી નાની SRT/VTT ફાઇલો લેવાય છે, 200 ફાઇલો સુધી."],
+    'This card matches local video files. A link has no file name to match.':['यह कार्ड सिर्फ़ लोकल वीडियो फ़ाइलों से मिलाता है. लिंक के पास मिलाने के लिए फ़ाइल नाम नहीं होता.','આ કાર્ડ ફક્ત લોકલ વિડિયો ફાઇલો સાથે મેળ કરે છે. લિંક પાસે મેળ કરવા ફાઇલ નામ હોતું નથી.'],
     "Some files were skipped (SRT/VTT, up to 2 MB each, 200 files maximum).": ["कुछ फ़ाइलें छोड़ी गईं (SRT/VTT, हर फ़ाइल अधिकतम 2 MB, अधिकतम 200 फ़ाइलें).", "કેટલીક ફાઇલો છોડાઈ (SRT/VTT, દરેક વધુમાં વધુ 2 MB, વધુમાં વધુ 200 ફાઇલો)."]
   });
   (function(){
@@ -48296,7 +48301,13 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       // Round 9521 (w2): when every file was skipped the card said "No subtitle batch selected." beside "Some files were
       // skipped", which reads as if they had never chosen anything and as if something had been kept. Nothing had.
       $('batchWarning276').textContent=T(files.length?'Some files were skipped (SRT/VTT, up to 2 MB each, 200 files maximum).':'Nothing was added: only SRT/VTT files under 2 MB are used, up to 200 files.');$('batchClear276').disabled=!files.length;var row=$('batchMatches276');row.textContent='';matches.forEach(function(f){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=f.name;b.style.cssText='max-width:100%;white-space:normal;overflow-wrap:anywhere';b.addEventListener('click',function(){apply(f);});row.appendChild(b);});}
-    function match(){matches=[];detail='';if(!files.length){state='';paint();return;}var name=v.dataset.fileName276;if(!name){state='Choose a video to match subtitles.';paint();return;}var key=stem(name),exact=files.filter(function(f){return stem(f.name)===key;});matches=exact.length?exact:files.filter(function(f){return stem(f.name).indexOf(key+'.')===0;});if(exact.length===1){apply(exact[0]);return;}state=matches.length?'Choose a matching subtitle':'No filename match for this video.';paint();}
+    // Round 12964 (w11): this card matched against the last local file's name whether or not that file was the video in
+    // the player. Measured on the base: with film.mp4 open and film.srt picked it read "Matched subtitle film.srt";
+    // opening a YouTube link over it left that sentence and its chip standing - a match for a video that was not
+    // playing - and with a link open and no local file ever chosen it said "Choose a video to match subtitles." to
+    // someone who had chosen one. Both faces are one cause: the source was inferred from the DOM. It is read from
+    // window.__vpSourceLocal now, and when a link is the one in front the row says what this card is for.
+    function match(){matches=[];detail='';if(!files.length){state='';paint();return;}var name=window.__vpSourceLocal===true?v.dataset.fileName276:'';if(!name){state=window.__vpSourceLocal===false?'This card matches local video files. A link has no file name to match.':'Choose a video to match subtitles.';paint();return;}var key=stem(name),exact=files.filter(function(f){return stem(f.name)===key;});matches=exact.length?exact:files.filter(function(f){return stem(f.name).indexOf(key+'.')===0;});if(exact.length===1){apply(exact[0]);return;}state=matches.length?'Choose a matching subtitle':'No filename match for this video.';paint();}
     $('batchPick276').addEventListener('click',function(){$('batchFiles276').click();});
     $('batchFiles276').addEventListener('change',function(){var all=Array.from(this.files||[]);files=all.filter(function(f){return /\.(srt|vtt)$/i.test(f.name)&&f.size<=2*1024*1024;}).slice(0,200);rejected=files.length!==all.length;this.value='';match();});
     $('batchClear276').addEventListener('click',function(){files=[];matches=[];state='';detail='';rejected=false;paint();});
