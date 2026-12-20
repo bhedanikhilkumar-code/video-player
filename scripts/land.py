@@ -2470,7 +2470,13 @@ def watch_pages(merge_sha, tok, limit=150):
     # Round 11343 (w4): one REST call per wait, and the waits grow, so watching costs about six calls instead of
     # twenty-five. The verdict is the same, and the lane still owns a red Pages the moment it is known.
     t0 = time.time()
-    for wait in pages_poll_delays(limit):
+    delays = pages_poll_delays(limit)
+    # Round 12923 (w4), from three logs with the same shape: every phase done inside 32 s and then 86 s of silence until the
+    # wall. The watch was polling with growing delays and printing nothing between them, so a lane reading its own log saw a
+    # finish that stopped mid-sentence. It says what it is about to wait for now, and the phase line puts the wait in the same
+    # series as everything else.
+    print('land: watching the Pages check on %s for up to %d s, outside the landing lock' % (merge_sha[:8], limit), flush=True)
+    for attempt, wait in enumerate(delays, 1):
         try:
             runs = api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, merge_sha), tok=tok).get('check_runs', [])
         except Exception as e:
@@ -2484,6 +2490,10 @@ def watch_pages(merge_sha, tok, limit=150):
             else:
                 print('land: the Pages check on %s is %s' % (merge_sha[:8], ', '.join(states)))
             return settled and not red
+        phase('pages')
+        print('land: the Pages check on %s has not settled yet (%s); read %d of %d, waiting %d s, %.0f s of the watch left'
+              % (merge_sha[:8], ', '.join(states) or 'no check on the head yet', attempt, len(delays), wait,
+                 max(0.0, limit - (time.time() - t0))), flush=True)
         time.sleep(wait)
     print('land: the Pages check on %s had not settled when this call stopped watching (%d s); the lane that merged '
           'owns the result.' % (merge_sha[:8], limit))
