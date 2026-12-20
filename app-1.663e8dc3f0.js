@@ -29853,7 +29853,10 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
         b.setAttribute("aria-label", T("Play this video with its lyrics") + ": " + (titleFor(id) || id));
         b.addEventListener("click", function () {
           if (!lyricsUi.show) { lyricsUi.show = true; lyricsUiSave(); lyricsPaintBtns(); lyricsPaintOv(); }
-          playAt(id, 0);
+          /* Round 12948 (w11): the row called playAt, which is not in this scope - tapping a saved-lyrics row threw
+             "playAt is not defined", the link box stayed empty and nothing played, under an aria-label promising it
+             would. It uses the play path every other card uses: the link box and loadVideo. */
+          linkInput.value = "https://youtu.be/" + id; loadVideo(0, null, -1, true);
         });
         r.appendChild(b); box.appendChild(r);
       });
