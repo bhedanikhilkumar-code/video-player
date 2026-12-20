@@ -14956,6 +14956,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     var txt = document.createElement("span"); txt.className = "lk-txt";
     txt.textContent = "\uD83D\uDD12 " + T("Touch locked") + " \u00b7 " + T("hold to unlock");
     pill.appendChild(lockFillEl); pill.appendChild(txt); lockVeil.appendChild(pill);
+    pill.setAttribute("aria-label", T("Touch locked") + " \u00b7 " + T("hold to unlock"));
     // The veil swallows every gesture outside the pill so nothing underneath (including
     // the YouTube player itself) reacts to stray taps; the pill is the only live spot.
     ["pointerdown", "pointerup", "pointermove", "pointercancel", "click", "dblclick", "wheel", "contextmenu"].forEach(function (ev) {
@@ -14997,6 +14998,8 @@ var repl124144 = vpAddedSincePEND(snap415);
     var t = lockVeil && lockVeil.querySelector(".lk-txt");
     if (t) t.textContent = "\uD83D\uDD12 " + T("Touch locked") + " \u00b7 " + T("hold to unlock");
     if (lockVeil) lockVeil.setAttribute("aria-label", T("Touch locked") + ". " + T("hold to unlock"));
+    var pillR = lockVeil && lockVeil.querySelector(".vp-lock-pill");
+    if (pillR) pillR.setAttribute("aria-label", T("Touch locked") + " \u00b7 " + T("hold to unlock"));
   });
   lockBtnRender();
 
