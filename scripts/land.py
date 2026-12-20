@@ -1426,6 +1426,28 @@ def stack_row_numbers(rounds):
     return out
 
 
+def landing_lane(args, title):
+    """The lane a landing records, named once: --lane, then the title's own parenthetical, then the branch.
+
+    Round 12994 (w4), from the duplicate rows 12945 collapsed: this was computed inline at the claim site and answered
+    again, differently, where a stack claims its numbers - so one landing could write `w3-storage` and `w3/round12930` for
+    the same round. The collapse made that harmless; one function makes it impossible. The parenthetical is read as a lane
+    whatever shape it has, because the lanes on this desk write w3-storage, w3/round12930 and w8-12922-chip-note as well as
+    the plain (w4), and a reader that only knows the plain one falls through to the branch and spells the same lane twice.
+
+    A parenthetical is a lane only when it starts with a w and a digit and holds nothing but word characters, dots, slashes
+    and hyphens - so (w4), (w3-storage), (w3/round12930) and (w8-12922-chip-note) are lanes, and (fix), (guard) and
+    (from main) are not. Anything in brackets being a lane would write a lane called "fix", which is worse than the
+    fall-through it replaces because it looks deliberate.
+    """
+    if getattr(args, 'lane', None):
+        return args.lane
+    m = re.search(r'\((w[\w./-]*)\)', title or '')
+    if m:
+        return m.group(1)
+    return getattr(args, 'branch', '') or ''
+
+
 def record_in_ledger(root, number, lane, title):
     """Put this round's line in rounds/NUMBERS.md, before the gate, so the gate sees the file it will commit."""
     path = os.path.join(root, LEDGER)
@@ -4917,7 +4939,7 @@ def main():
     # --break-claim is the deliberate, explained way to free a number a dead lane is holding.
     if args.number or args.claim or args.break_claim:
         tok = token()
-        lane = args.lane or args.branch or ''
+        lane = landing_lane(args, '')
         # Round 11219, from w10 and w16: --number used to claim under whatever it could find - the placeholder "an unnamed
         # lane", or, once the reason text was read as the holder, the literal name "--number" - and the landing that
         # followed refused its own number. A claim that names nobody is worse than no convenience at all, so the lane is
@@ -5103,7 +5125,7 @@ def main():
         return
     recorded_numbers = []
     if _number:
-        _lane = args.lane or (re.search(r'\((w\d+)\)', _title).group(1) if re.search(r'\((w\d+)\)', _title) else args.branch)
+        _lane = landing_lane(args, _title)
         claim_check(root, token(), _number, _lane)
         recorded_numbers.append(_number)
         if record_in_ledger(root, _number, _lane, _title):
