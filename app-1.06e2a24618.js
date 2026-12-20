@@ -29641,7 +29641,12 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   function lyricsFlush() {
     if (lyricsTimer) { clearTimeout(lyricsTimer); lyricsTimer = null; }
     var b = $("lyricsBox"); if (!b || !lyricsShown) return;
-    var v = b.value.slice(0, 4000), idFlush9332 = lyricsShown;
+    /* Round 12944 (w11): the twin of 12942, in the card next door. The box holds 4000 characters and the store cut every
+       save to 4000 as well - so a longer lyric, which only a store written before the limit can hold (the box's own
+       maxlength stops a person typing past it), was shown in full, counted "4501 / 4000", and then silently cut on the
+       next keystroke under a "Lyrics saved" line. Measured on the base: 4500 characters, one character typed, the store
+       holding 4000. The box is the limit; what it holds is what is saved. */
+    var v = b.value, idFlush9332 = lyricsShown;
     if (v.trim()) lyrics[idFlush9332] = v; else delete lyrics[idFlush9332];
     lyricsSave();
     // Round 9332: the status asks the store. lyricsSave() returns true whatever the device did, because the merge

@@ -1358,3 +1358,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12941 | w3-storage | 2026-12-20 | Round 12941 (w3-storage): the queue's empty state reads as a state |
 | 12942 | w11 | 2026-12-20 | Round 12942 (w11): a note longer than the limit is kept, not silently cut |
 | 12943 | w14 | 2026-12-20 | Round 12943: the banner says what it is first |
+| 12944 | w11 | 2026-12-20 | Round 12944 (w11): lyrics longer than the limit are kept, not silently cut |
