@@ -1314,3 +1314,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12898 | w13 | 2026-12-20 | Round 12898 (w13): the counting chip shows how much is left |
 | 12900 | w11 | 2026-12-20 | Round 12900 (w11): the play pill on a list row follows the count |
 | 12903 | w11 | 2026-12-20 | Round 12903 (w11): a fresh load of the same video counts as a start |
+| 12902 | w3-storage | 2026-12-20 | Round 12902 (w3-storage): a restore point reads as a row you can tap |
