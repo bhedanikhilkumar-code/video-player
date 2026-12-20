@@ -69663,6 +69663,16 @@ var repl1241414 = vpAddedSincePEND(snap478);
   (function () {
     var fileIn = document.getElementById("lpFile"); if (!fileIn) return;
     var HK = "vp-lphist.v1", PK2 = "vp-lp-pos.v1";
+    /* Round 12992 (w3-storage): a saved place is keyed "file:<name>|<size>|<modified>" - the player's own identity for a
+       device file - but the shelf read the name as everything before the first bar, so it carried the
+       "file:" prefix into the row title ("file:video.mp4"), never matched the same file in the history
+       store (which is keyed on the bare name), and so showed one file twice: once as a Continue row and
+       once as a Played row. The same mismatch left the place behind when the history row was hidden, so
+       a hidden file stayed on the shelf. One reader for both, and it takes the prefix off. */
+    function recName505(k) {
+      var n = String(k == null ? "" : k).split("|")[0];
+      return n.indexOf("file:") === 0 ? n.slice(5) : n;
+    }
     var box = document.createElement("div"); box.id = "lpRecs505";
     // Round 8208: the shelf follows the history it reads, in this tab and from another one.
     document.addEventListener("vp-lphist505-change", render);
@@ -69735,7 +69745,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
       var m = readMap(HK); delete m[name];
       try { localStorage.setItem(HK, JSON.stringify(m)); } catch (e) { H("lpRecsMsg505").textContent = T("Could not hide that file: browser storage is full or blocked."); render(); return; }
       var pm = readMap(PK2), changed = false;
-      Object.keys(pm).forEach(function (k) { if (k.split("|")[0] === name) { delete pm[k]; changed = true; } });
+      Object.keys(pm).forEach(function (k) { if (recName505(k) === name) { delete pm[k]; changed = true; } });
       var posOk = true;
       if (changed) { try { localStorage.setItem(PK2, JSON.stringify(pm)); } catch (e) { posOk = false; } }
       H("lpRecsMsg505").textContent = posOk ? T("Hidden. It returns if you play it again.") : T("Hidden, but its saved position could not be removed: browser storage is full or blocked.");
@@ -69769,7 +69779,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
         // Round 9384: a place is stored with the time of the activity that produced it now, so the shelf reads the
         // number out of either shape - a bare number is what every device held before this round. Without this the
         // shelf silently lost every Continue row, because Number({t:35,a:...}) is NaN.
-        var entry9384 = pos[k], name = k.split("|")[0], secs = (typeof entry9384 === "number") ? entry9384 : ((entry9384 && typeof entry9384 === "object" && typeof entry9384.t === "number") ? entry9384.t : NaN);
+        var entry9384 = pos[k], name = recName505(k), secs = (typeof entry9384 === "number") ? entry9384 : ((entry9384 && typeof entry9384 === "object" && typeof entry9384.t === "number") ? entry9384.t : NaN);
         if (!name || seen[name] || !(secs > 0)) return;
         var d = hist[name] && hist[name].d, sub = T("Continue from ") + fmt(secs);
         if (d > 0) sub += " · " + Math.min(99, Math.round(secs * 100 / d)) + "%";
