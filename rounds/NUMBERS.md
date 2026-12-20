@@ -1317,3 +1317,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12902 | w3-storage | 2026-12-20 | Round 12902 (w3-storage): a restore point reads as a row you can tap |
 | 12904 | w16 | 2026-12-20 | Round 12904 (w16): the block a failing guard prints says what failed, both sides, and where\n |
 | 12901 | w19 | 2026-12-20 | Round 12901 (w19): the bin panel names the removals its own load dropped |
+| 12906 | w4 | 2026-12-20 | Round 12906 (w4): a floor is not an estimate |

@@ -1432,10 +1432,7 @@ def wall_note(budget=None, wall=None, prep=None, wait=None, guards=True, lock_fr
     # Round 11340 (w4), from w19: a round that passes --no-guards does not pay the guard pass, and a lane that
     # already holds a free lock does not pay a wait for it. Adding both to every round made the estimate say a landing
     # would not fit when it would: the fetch fix landed in 68 s of a 118 s call under an estimate of 151.
-    if not guards:
-        wall = max(0, wall - GUARD_COST)
-    if lock_free:
-        wait = 0
+    prep, wall, wait = shape_costs(prep, guards, lock_free, wall, wait)
     if budget >= prep + wall + wait:
         return ''
     if budget < wall:
@@ -1449,11 +1446,83 @@ def wall_note(budget=None, wall=None, prep=None, wait=None, guards=True, lock_fr
     else:
         short = ('the wall and the preparation are covered but a wait for the lock is not - a landing holds it for about %d s, so '
                  'this call arrives at the lock with nothing left to wait with' % wait)
-    return ('land: this call allows %d s; a round of this shape needs about %d s of work (%d prep + %d wall) plus up to %d s '
-            'waiting for the lock. This call is short on %s. If it dies before the commit, nothing landed; if it dies after the '
-            'merge, the branch deletion and the cleanup are what get dropped. Give the shell more time or raise VP_CALL_BUDGET.'
-            % (budget, prep + wall, prep, wall, wait, short))
+    return floor_line(budget, prep, wall, wait, short)
 
+
+
+_FLOOR_S = None
+
+
+def shape_costs(prep=None, guards=True, lock_free=False, wall=None, wait=None):
+    """(prep, wall, wait) for a round of this shape, adjusted for the two things a lane can skip.
+
+    Round 12906 (w4): the same three numbers wall_note prints, in one place, so the floor a lane is told and the floor a finish
+    compares itself against cannot drift apart. A round that passes --no-guards does not pay the guard pass; a lane holding a
+    free lock does not pay a wait for it.
+    """
+    wall = REQUIRED_WALL if wall is None else int(wall)
+    wait = LOCK_WAIT_TYPICAL if wait is None else int(wait)
+    prep = PREP_FLOOR if prep is None else int(prep)
+    if not guards:
+        wall = max(0, wall - GUARD_COST)
+    if lock_free:
+        wait = 0
+    return prep, wall, wait
+
+
+def floor_for_shape(prep=None, guards=True, lock_free=False):
+    """The number a lane is told a round of this shape needs before it does anything."""
+    p, w, wt = shape_costs(prep, guards, lock_free)
+    return p + w + wt
+
+
+def floor_line(budget, prep, wall, wait, short):
+    """What a round of this shape pays before it does anything, said as a floor rather than as an estimate.
+
+    Round 12906 (w4), from w2's 12895 and 12885: the opening line read as an estimate of that round - 208 s against a 105 s call
+    - and the call took 89.3 s. It was never an estimate; it is the shape's floor, and it is printed before the gate has run.
+    Labelling it as an estimate made lanes over-budget or skip a round they could have landed. Every number and every piece of
+    advice is unchanged: the advice is what a lane acts on.
+    """
+    return ('land: this call allows %d s. A round of this shape has a floor of about %d s of work (%d prep + %d wall) plus '
+            'up to %d s waiting for the lock. That is the shape\'s floor, not an estimate of this round - the gate has not run '
+            'yet, so nothing has measured this one. This call is short on %s. If it dies before the commit, nothing landed; if '
+            'it dies after the merge, the branch deletion and the cleanup are what get dropped. Give the shell more time or raise '
+            'VP_CALL_BUDGET.' % (budget, prep + wall, prep, wall, wait, short))
+
+
+def estimate_line(gate_seconds, need, budget, held):
+    """What this round needs, now that the gate has run and something has been measured.
+
+    Round 12906 (w4): the one figure in a landing that is an estimate, and it says so, because the gate's own time is what it is
+    derived from. A lane can act on this one; it could not act on a constant wearing the same word.
+    """
+    if need > budget:
+        return ('land: the gate took %.1f s, so this is an estimate rather than a floor: this round needs about %d s of wall '
+                'with the lock %s and this call has %d s. If the lock is held when this call reaches it, the wait will be cut '
+                'off by the wall - finish this round with VP_CALL_BUDGET=%d, run detached (docs/guard-discipline.md). Do not drop '
+                '--no-guards for time: a landing that will not fit is resumed, not stripped.'
+                % (gate_seconds, need, 'held' if held else 'free', budget, need))
+    return ('land: the gate took %.1f s, so this is an estimate rather than a floor: this round needs about %d s of this %d s '
+            'call' % (gate_seconds, need, budget))
+
+
+def floor_verdict(floor_s, gate_seconds, call_seconds):
+    """What the floor said against what this landing actually took, printed by every landing that finishes.
+
+    Round 12906 (w4), from main: a constant is corrected from the ledger or not at all. Every finish prints its own floor against
+    its own time, so the series exists whether or not anyone is arguing about the number that night. A split landing pays the
+    gate in an earlier call, so the gate's own seconds travel with the report and are added back here.
+    """
+    if not floor_s:
+        return ''
+    total = float(gate_seconds or 0.0) + float(call_seconds or 0.0)
+    if gate_seconds:
+        where = 'gate %.1f s in an earlier call + %.1f s here' % (gate_seconds, call_seconds)
+    else:
+        where = '%.1f s in this call' % call_seconds
+    return ('land: floor said %d s for this shape; this landing took %.1f s (%s), %s the floor by %.1f s'
+            % (floor_s, total, where, 'over' if total > floor_s else 'under', abs(floor_s - total)))
 
 def lock_stale(committer_iso, now=None, max_age=LOCK_MAX_AGE):
     """Whether a lock has gone quiet long enough to break.
@@ -4695,6 +4764,8 @@ def main():
         marker = open(args.message_file, encoding='utf8').read().strip().split('\n')[0][:110]
     except Exception:
         marker = ''
+    global _FLOOR_S
+    _FLOOR_S = floor_for_shape(prep_for_files(args.files), guards=not args.no_guards)
     _wall = wall_note(prep=prep_for_files(args.files), guards=not args.no_guards)
     if _wall:
         print(_wall)
@@ -4869,7 +4940,7 @@ def main():
             gate = rep.get('gate') or ''
             if rep.get('smoke_ok'):
                 smoke_from_gate = rep.get('smoke_line') or 'SMOKE-OK (no line in the report)'
-            gate_seconds = 0.0
+            gate_seconds = float(rep.get('gate_seconds') or 0.0)
             print('land: --from-gate - the gate passed this tree at %s and the hash matches, so the gate is not run again'
                   % str(rep.get('tree_hash'))[:12])
 
@@ -5201,13 +5272,7 @@ def main():
         gate, gate_seconds = gate_tree(root, args.base, flags, args.patch, env, 'the prepared tree', ref=args.base, timeout=share)
     # Round 8584: the gate has just measured itself, so say what the rest of this round needs while there is still time to act on it.
     need = wall_needed(gate_seconds, bool(held))
-    if need > CALL_BUDGET:
-        print('land: the gate took %.1f s, so this round needs about %d s of wall with the lock %s and this call has %d s. If the '
-              'lock is held when this call reaches it, the wait will be cut off by the wall - finish this round with '
-              'VP_CALL_BUDGET=%d, run detached (docs/guard-discipline.md). Do not drop --no-guards for time: a landing that will not '
-              'fit is resumed, not stripped.' % (gate_seconds, need, 'held' if held else 'free', CALL_BUDGET, need))
-    else:
-        print('land: the gate took %.1f s, so this round needs about %d s of this %d s call' % (gate_seconds, need, CALL_BUDGET))
+    print(estimate_line(gate_seconds, need, CALL_BUDGET, bool(held)))
     if args.gate_only:
         for l in gate.splitlines():
             if l.startswith('prepush-check: OK') or 'page load' in l or 'offline shell' in l:
@@ -5230,6 +5295,7 @@ def main():
                            'files': args.files, 'delete': args.delete, 'patch': args.patch, 'test': args.test,
                            'message_file': args.message_file, 'title_file': args.title_file, 'body_file': args.body_file,
                            'branch': args.branch, 'smoke_ok': True, 'smoke_line': smoke_line,
+                           'gate_seconds': round(gate_seconds, 1),
                            'phase_log': phase_log,
                            # Round 12806 (w4): the round list travels with the report. A stack gated as two rounds
                            # finished as ONE commit, because --from-gate rebuilt the file list and not the rounds,
@@ -5772,6 +5838,7 @@ def main():
     drop_branch(tok, args.branch, root)
     phase('branch')
     require_merged(args)
+    print(floor_verdict(_FLOOR_S, gate_seconds, time.time() - _PHASE_T0))
 
 
 if __name__ == '__main__':
