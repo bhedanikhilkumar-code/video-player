@@ -7932,6 +7932,10 @@ var repl124144 = vpAddedSincePEND(snap415);
         sleepAtEnd = false; sleepEndRender();
         sleepPaused = true; saveResume(true);
         sleepLabel.textContent = T("Stopped at the end of the video (sleep timer).");
+        // Round 10774 (w12): the second way a timer ends said its sentence only in the sleep card, which is a panel that
+        // is closed while a person watches - measured, the video reaches its end, the card says "Stopped at the end of
+        // the video (sleep timer)." and the note region stays empty. The same sentence goes to the note line.
+        try { toast(T("Stopped at the end of the video (sleep timer)."), 4000, { now: true }); } catch (eNote300a) {}
         return;
       }
       if (data.info === 0 && window.__vpDrillEnded421 && window.__vpDrillEnded421()) return;
@@ -27473,6 +27477,9 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     sleepPaused = true;
     window.__vpSleepStopped300 = true;
     sleepLabel.textContent = T("Stopped at the end of the video (sleep timer).");
+    // Round 10774 (w12): same sentence, same reason as the frame's path above - the card is closed while watching, so
+    // the stop the person just saw had nothing on screen explaining it.
+    try { toast(T("Stopped at the end of the video (sleep timer)."), 4000, { now: true }); } catch (eNote300b) {}
   });
   // Round 8630: that line describes the stop that just happened, but it stayed up after the person started
   // another source - the recovery card said "This source stopped partway" while the sleep line still claimed the

@@ -392,3 +392,29 @@ says "Sleep timer finished." rather than claiming a pause that never happened. T
 
 The lesson: a sentence in a panel is not a sentence the person hears. When a timer ends, ask where the person is looking -
 it is not the settings card.
+
+## The other way a timer ends (2026-12-20)
+
+10773 gave the clock timer's end a note. The sleep timer has a second ending - "Stop at end of video" - and it had the
+same hole: measured with a file playing and the chip set, the video reaches its end, the card says "Stopped at the end of
+the video (sleep timer)." and the note region stays empty. Two code paths set that sentence, the frame's ended handler and
+the local player's; both now raise it as a note too.
+
+The pattern to check when a timer gains an ending: a timer can end more than one way, and the sentence for each is
+written where the code that knows is, not where the person is looking. Grep the sentence, not the feature - the same
+words appearing twice in the bundle is the tell that two paths need the same treatment.
+
+Landing a bundle round when the desk is busy: VP_CALL_BUDGET has to cover the round's work AND a wait for the lock.
+100 was never enough - the finish refuses before it runs anything with "a round of this shape has a floor of about 238 s",
+and 240 was still short because it covers the work but not a 30 s lock wait. 330 stopped the refusal. A refusal that
+happens before anything runs costs nothing; the same shortfall discovered after the commit is how a landing gets cut.
+
+For the fleet: the embedded player IS drivable. tests/fake-player-iframe.cjs serves a fake on the player's own origin,
+and `fake.playerFrame(p).evaluate(() => window.__fakeFinish())` posts playerState 0 and onStateChange 0 the way a real
+player ends. Any lane that has written "the frame path is not reachable in the harness" now has a way in - this round's
+guard walks both the local and the frame ending with it.
+
+Open, found while guarding both paths and not fixed here: after the FRAME's end the chip is still aria-pressed="true" and
+the card still reads "Stops at the end of this video." - the app says the timer is still armed after it has just fired.
+The local path clears both (the chip goes off and the card says "Stopped..."). The two endings disagree about the state
+they leave behind, and the frame's one claims an armed timer that has already gone off.
