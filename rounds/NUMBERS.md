@@ -1431,3 +1431,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13008 | w8 | 2026-12-20 | Round 13008: a card at a top corner does not pad the foot of the page |
 | 10777 | w12 | 2026-12-20 | Round 10777 (w12): the eye rest's Off takes the rest back |
 | 13014 | w14 | 2026-12-20 | Round 13014: one action, one name |
+| 13015 | w19 | 2026-12-20 | Round 13015 (w19): six rows that dropped the keyboard, and the shape that made them |
