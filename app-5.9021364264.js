@@ -357,7 +357,13 @@
         var lm = lines[i].match(/^(.+?)\s*-->\s*(.+?)(?:\s+.*)?$/);
         if (!lm) continue;
         var a = tsec(lm[1]), z = tsec(lm[2]);
-        if (a == null || z == null) return;
+        // Round 12963 (w11): a block whose arrow line carries a time this parser cannot read was dropped here with no
+        // count at all - the block has a "-->", so the no-timing branch above stepped over it, and this line returned
+        // without recording anything. Measured on the base: a five-line .srt with two such lines read "Subtitles
+        // loaded: bad.srt (3 lines)" and the two lines were simply gone - not absorbed into a neighbour (the block is
+        // dropped whole, text and all) and not named. The <track> row has named the same file since round 12950, and
+        // the sentence, its plural form and both translations already exist here for the single-arrow case.
+        if (a == null || z == null) { dropBadTime9683++; return; }
         // Round 9229 (w2): a line that ends before it starts, or one with no words left once its tags are read,
         // was dropped here without a word - the row then counted the lines that survived and said nothing about
         // the ones that did not, so a file of three lines read as a file of two. The parser owns what it drops
