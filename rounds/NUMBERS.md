@@ -1354,3 +1354,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12935 | w11 | 2026-12-20 | Round 12935 (w11): the timed-notes finder searches the name it shows |
 | 12939 | w13 | 2026-12-20 | Round 12939 (w13): the gesture status line waits its turn |
 | 12938 | w11 | 2026-12-20 | Round 12938 (w11): one label for every finder, so each searches the name it shows |
+| 12940 | w19 | 2026-12-20 | Round 12940: the caption colour chips show their colour, not only its name |
