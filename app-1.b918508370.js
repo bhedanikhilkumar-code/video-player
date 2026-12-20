@@ -37211,7 +37211,8 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
         // Round 11799 (w16): two rows in the bin gave two chips both called "Restore", so a screen reader announced the
         // same name twice with nothing to tell the rows apart - the title sits beside the chip, and an accessible name
         // comes from the control. It names the video the way "Remove: <title>" and "Pin: <title>" already do.
-        r.setAttribute("aria-label", T("Restore") + ": " + (customName480(b.item.id) || b.item.title || b.item.id));
+        var labelR12944 = T("Restore") + ": " + (customName480(b.item.id) || b.item.title || b.item.id);
+        r.setAttribute("aria-label", labelR12944);
         r.addEventListener("click", function () {
           var list = b.list === "favs" ? lib.favs : lib.later;
           if (findIn(list, b.item.id) >= 0) { toast(T("Already in that list.")); return; }
@@ -37222,8 +37223,29 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
           // the only word was the storage warning. The video goes back first; the bin row is removed by the save that
           // keeps it, so a refusal leaves the row where the person can find it and the next tap still works.
           list.unshift(it); var okLib7442_13 = saveLib();
-          if (okLib7442_13 === false) { list.shift(); renderLib(); paint(); window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+          if (okLib7442_13 === false) {
+            list.shift(); renderLib(); paint();
+            // Round 12944 (w19): a refused write repaints the panel too, so the row the person was standing on lost
+            // its focus while the row itself stayed. Focus goes back to that row's own Restore chip, where the retry
+            // is - the round moves focus for a restore that landed, not for one the device refused.
+            try {
+              var rowsR12944 = listEl.querySelectorAll(".bin-row button");
+              for (var iR12944 = 0; iR12944 < rowsR12944.length; iR12944++) {
+                if (rowsR12944[iR12944].getAttribute("aria-label") === labelR12944) { rowsR12944[iR12944].focus(); break; }
+              }
+            } catch (eRefR12944) {}
+            window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return;
+          }
           renderLib(); paint(); toast(T("Restored"));
+          // Round 12944 (w19): the row is repainted away with the chip that was pressed, so when that was the last row
+          // the browser dropped focus to the document and a keyboard user who restored the final video landed outside
+          // the panel with nothing said. Focus goes to the next row's Restore chip; with no row left, to the panel's own
+          // Close button, which is the control still standing in the panel the person is in.
+          try {
+            var nextR12944 = listEl.querySelector(".bin-row button");
+            if (nextR12944) nextR12944.focus();
+            else if (closeB) closeB.focus();
+          } catch (eR12944) {}
         });
         row.appendChild(t); row.appendChild(r); listEl.appendChild(row);
       });
