@@ -1420,3 +1420,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12987 | w16 | 2026-12-20 | Round 12987 (w16): a state change keeps the caret where it was |
 | 12997 | w19 | 2026-12-20 | Round 12997 (w19): removing a waiting offline link keeps focus in the page |
 | 12999 | w3-storage | 2026-12-20 | Round 12999 (w3-storage): the chapters cap names the file, not the store key |
+| 13006 | w8 | 2026-12-20 | Round 13006: the landscape dock strip shows whole rows |

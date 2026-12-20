@@ -2897,7 +2897,13 @@ html.high-contrast #prName262,html.high-contrast #smName262,html.high-contrast #
   /* The name row is 26px at 16 and 44 at 32, which is the whole difference between the card fitting under 60% of a
      320-tall screen and not; the name is on the page and the dock's own "Back to player" chip keeps the route back. */
   #playerDock.is-mini #miniTitle { display:none; }
-  #playerDock.is-mini #miniTools { grid-column:2; grid-row:1; flex:none; min-height:44px; max-height:64px; overflow-y:auto; }
+  /* Round 13006 (worker 8): 64px is one row of 44px chips plus 14px of the next, so the strip's second row showed as
+     a sliver - the drag handle, which the dock inserts first on purpose, measured 8px of its 44 at 844x390 with its
+     centre hit-testing to the seek bar. Two whole rows is r342's own intent for this strip and this is that number:
+     2 * 44px + 6px gap + the strip's 12px of padding. The landscape dock grows 40px, from 152 to about 192 against
+     its 224px cap. At large text the 200px column fits one chip per row, so that case stays as it is and the lane
+     note records it. */
+  #playerDock.is-mini #miniTools { grid-column:2; grid-row:1; flex:none; min-height:44px; max-height:calc(2 * 44px + 6px + 12px); overflow-y:auto; }
   #playerDock.is-mini #miniBar { grid-column:2; grid-row:2; }
   #playerDock.is-mini #miniTime:not([hidden]) { grid-column:2; grid-row:3; }
 }
