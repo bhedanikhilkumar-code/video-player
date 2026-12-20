@@ -23745,7 +23745,19 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     BADGES.forEach(function (b) { if (earned[b.id] && !prefs.badges[b.id]) { prefs.badges[b.id] = true; fresh.push(b); } });
     if (fresh.length) {
       savePrefs();
-      toast("\uD83C\uDFC6 " + T(fresh.length === 1 ? "Badge unlocked" : "Badges unlocked") + ": " + fresh.map(function (b) { return T(b.label); }).join(", "), 4000);
+      // Round 12953 (w16): this note is about the badge, not about the video, and the badge row is checked on a repaint -
+      // tapping the star is one. Tapped during the countdown to the next video it put "Badge unlocked" over the line that
+      // was saying which video was coming. The note waits for that beat now. The badge itself is earned and saved above
+      // before this point, so waiting loses nothing: leave the page inside the window and the note is there on return,
+      // reload the page and the badge chip already says it, so the note is not repeated.
+      var badgeNoteN = "\uD83C\uDFC6 " + T(fresh.length === 1 ? "Badge unlocked" : "Badges unlocked") + ": " + fresh.map(function (b) { return T(b.label); }).join(", ");
+      var badgeNoteAtN = Date.now();
+      var showBadgeNoteN = function () {
+        var waitN = window.__vpNoteWait268 ? window.__vpNoteWait268() : 0;
+        if (waitN > 0 && Date.now() - badgeNoteAtN < 15000) { setTimeout(showBadgeNoteN, waitN + 40); return; }
+        toast(badgeNoteN, 4000);
+      };
+      showBadgeNoteN();
     }
     // Round 8505 feature: the row said how to read a badge but never how many of them were earned -
     // thirteen chips whose earned ones are told apart by colour alone, so "how far along am I" took
@@ -29379,6 +29391,11 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     // how long it is, and anything else on the page can still be heard.
     var srUp513 = $("upnextSr");
     if (srUp513) srUp513.textContent = $("upnextT").textContent;
+    // Round 12953 (w16): the countdown just started and the new video's title follows it on the same beat - a note
+    // raised now talks over both. Hold any note that is not about the video until the countdown it just started has run
+    // out and the new title has been said. The countdown's own length is the app's fact, so a slow phone holds exactly
+    // as long as its countdown does.
+    if (window.__vpTrackBeat268) window.__vpTrackBeat268(uSecs * 1000 + 2500);
     // Round 413 new 1: say what is coming next. Voice announcements (round 268) read the
     // title when a video STARTS, but with eyes off the screen an unwanted auto-next pick was
     // only discovered once it was already playing - too late to cancel it calmly. When the
@@ -45996,6 +46013,22 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
   function announceLine268(title, tmpl) { title = String(title || "").replace(/\s+/g, " ").trim(); return title ? tmpl.replace("{t}", title.slice(0, 140)) : ""; }
   function speechLang268() { return prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US"; }
   var annId268 = null, annTries268 = 0, annBusy268 = false, annChap268 = "";
+  // Round 12953 (w16): the badge note and the track change landed on one beat. When a video starts, the app tells the
+  // person what is playing in three places - the countdown line's status region, the title on the Now playing card, and,
+  // with Voice announcements on, the spoken title - and a note raised in that moment talks over all three, so the one
+  // sentence about the video is the one that is not heard. A note that is not about the video waits for the beat to
+  // pass. How long is the app's own fact, not a delay picked here: the countdown knows the seconds it started, and a
+  // spoken title holds until the voice says it has finished.
+  var trackBeat268 = 0, trackHoldCap268 = 15000;
+  window.__vpTrackBeat268 = function (ms) { var u = Date.now() + (ms > 0 ? ms : 0); if (u > trackBeat268) trackBeat268 = u; };
+  // How long a note that is not about the video waits before it takes the line; 0 means now.
+  window.__vpNoteWait268 = function () {
+    var left = trackBeat268 - Date.now();
+    if (left < 0) left = 0;
+    // the spoken title is the third telling of the same beat, so a note also waits while the voice is still speaking
+    if (annBusy268 && left < 600) left = 600;
+    return left > trackHoldCap268 ? trackHoldCap268 : left;
+  };
   function speak268(text) {
     if (!window.speechSynthesis || !window.SpeechSynthesisUtterance || !text) return false;
     try {

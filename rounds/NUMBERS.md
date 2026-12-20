@@ -1393,3 +1393,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10035 | worker 8 | 2026-12-17 | 10035 (worker 8): the lane note names the consolidated guard's path |
 | 10036 | worker 8 | 2026-12-17 | 10036 (worker 8): the gesture pad's labels stack at a large default |
 | 12968 | w4 | 2026-12-20 | Round 12968 (w4): an unnumbered landing is not a hole |
+| 12953 | w16 | 2026-12-20 | Round 12953 (w16): a badge note waits for the track change to be said |
