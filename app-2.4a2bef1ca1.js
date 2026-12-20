@@ -586,6 +586,16 @@ function render() {
   // which interrupt everything else the person is doing and say nothing they can use. Polite, not assertive: a download
   // queue is not an emergency.
   var qSrEl = null;
+  // Round 13024 (w16): two of the queue's sentences are written as whole sentences, with a full stop, and round 12974 joined a
+  // row's name to them with a colon - so a screen reader was told "Removed from the queue.: soundcloud.com" and "The
+  // download failed.: soundcloud.com". Heard, that is a full stop followed by a colon. The name goes on after the sentence
+  // with the sentence's own full stop taken off, in all three languages: Hindi ends on a danda, Gujarati and English on a
+  // full stop. Nothing else about the sentence changes, and the strings themselves stay as they are because the card
+  // prints them whole elsewhere.
+  function qSrWith(sentence, name) {
+    var sN = String(sentence || "").replace(/[.\u0964]+$/, "");
+    qSr(sN + ": " + name);
+  }
   function qSr(msg) {
     if (!msg) return;
     if (!qSrEl || !qSrEl.isConnected) {
@@ -738,7 +748,7 @@ function render() {
         // Round 12974 (w16): taking a row out of a running batch changed only the denominator in the batch line, so a
         // person who cannot see the list heard a number change and could not tell a row that finished from one that
         // failed from one that was taken away. Said plainly, in the app's words.
-        if (wasRun12974) qSr(qSrRemoved() + ": " + (it.title || hostOf(it.body.url))); /* Round 10190 (w2): the count grew with the list and never shrank - a waiting row removed while the queue ran left */ /* the card saying "Downloading 1 / 3" over two rows. Measured after the join fix of Round 10180. */ if (qRun) queueLine9061(); }); right.appendChild(xb); }
+        if (wasRun12974) qSrWith(qSrRemoved(), it.title || hostOf(it.body.url)); /* Round 10190 (w2): the count grew with the list and never shrank - a waiting row removed while the queue ran left */ /* the card saying "Downloading 1 / 3" over two rows. Measured after the join fix of Round 10180. */ if (qRun) queueLine9061(); }); right.appendChild(xb); }
       li.appendChild(l); li.appendChild(right);
       qPlaceN(it, li, [it.body.kind, it.title || "", it.status, it.status === "running" ? Math.min(99, Math.floor(it.progress || 0)) : "", it.err || "", it.saveState8878 || ""].join("|"));
     });
@@ -911,7 +921,7 @@ function qNext() {
       // the ticks either side of it stay silent.
       if (p >= 100 && !it.saidFin12974) { it.saidFin12974 = 1; qSr(T("Finishing - the server is packing the file.")); } }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }, function () { it.started8878 = Date.now(); it.saveOk8878 = 0; }).then(function (s) {
       clearWakeQ(); it.status = "done"; it.file = API + s.file; it.name = s.name; batchResults8873.set(it.id, "done");
-      qSr(T("Done") + ": " + (it.name || it.title || hostOf(it.body.url)));
+      qSrWith(T("Done"), it.name || it.title || hostOf(it.body.url));
       histAdd({ url: it.body.url, title: it.title || hostOf(it.body.url), kind: it.body.kind, t: Date.now() });
       // Round 12984 (worker 8): the same hole as the Save link, on the path almost everyone meets - a queued row
       // saved itself with a real anchor clicked straight at the server's file, so a file the server had forgotten
@@ -921,7 +931,7 @@ function qNext() {
       setTimeout(function () { frameAuto.remove(); }, 600000);
     }).catch(function (e) {
       clearWakeQ(); it.status = "error"; var c = e && e.code;
-      qSr(T("The download failed.") + ": " + (it.title || hostOf(it.body.url)));
+      qSrWith(T("The download failed."), it.title || hostOf(it.body.url));
       batchResults8873.set(it.id, "error");
       it.err = ERR[c] || (c === "net" || e instanceof TypeError ? "Could not reach the server." : "Failed");
       // Round 11946 (w2): a pause is not this row's problem alone - measured today, three queued links became three
