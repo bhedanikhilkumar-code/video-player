@@ -4193,7 +4193,10 @@
       // Round 7342 added the warning; round 7349 names the file. The store keeps its keys in
       // insertion order, not by age, so "the oldest file" was a claim the app cannot make - the
       // dropped key's own file name is what the user can check.
-      while (ks.length > 50) { var dk466 = ks.shift(); chDropped466.push(String(dk466).split("|")[0]); delete latest[dk466]; }
+      while (ks.length > 50) { var dk466 = ks.shift(); /* Round 12999 (w3-storage): a chapter list is keyed "file:<name>|<size>|<modified>", the player's own identity for a device
+           file, so the cap named the store key to the person: the chapters saved for "file:other0.webm" were
+           dropped. The row says the file name now - the same reader the Recommended shelf uses, one bundle over. */
+        chDropped466.push(String(dk466).split("|")[0].replace(/^file:/, "")); delete latest[dk466]; }
       localStorage.setItem(CH_KEY, JSON.stringify(latest)); chStore = latest; chBase466 = chSnap466(chStore);
       if (chDropped466.length === 1) { try { toast(T("Chapter lists are full at 50 files. The chapters saved for \"{f}\" were dropped.").replace("{f}", chDropped466[0].slice(0, 40))); } catch (eT) {} }
       else if (chDropped466.length > 1) { try { toast(T("Chapter lists are full at 50 files. Chapter lists for {n} files were dropped.").replace("{n}", chDropped466.length)); } catch (eT) {} }
