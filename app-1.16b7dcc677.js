@@ -21468,7 +21468,44 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
 
   // ---- Offline: clear banner + stop video loads with a clear message ----
   var offlineBanner = $("offlineBanner");
-  function netState() { if (offlineBanner) offlineBanner.hidden = navigator.onLine !== false; }
+  // Round 12908 (worker 14): the banner popped in over 400ms and vanished between frames, so the page under it jumped 86px on
+  // desktop and 126px on a phone in one frame - an enter with motion and an exit with none. The leave is now driven by the
+  // transition itself, so a backgrounded tab that stops painting still ends where the transition ends, and this timer ends it
+  // regardless: the collapse can never outlive the timer or the timer cut the collapse, because both read one constant. Going
+  // offline cancels a leave in flight, because a flap must end with the banner fully shown, never half-collapsed. A browser that
+  // asks for reduced motion gets the plain hide rather than 260ms of motion it asked not to have.
+  var OFFLINE_LEAVE_MS12528 = 260;
+  window.__vpOfflineLeaveMs12528 = OFFLINE_LEAVE_MS12528;
+  var offlineLeaveTimer12528 = 0;
+  function offlineCalm12528() {
+    try { if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true; } catch (e) {}
+    var cl12528 = document.documentElement.classList;
+    return cl12528.contains("calm-motion") || cl12528.contains("low-fx");
+  }
+  function offlineSettle12528() {
+    offlineBanner.classList.remove("vp-offline-leave12528");
+    offlineBanner.style.height = "";
+    offlineBanner.style.overflow = "";
+    offlineBanner.style.opacity = "";
+  }
+  function netState() {
+    if (!offlineBanner) return;
+    if (offlineLeaveTimer12528) { clearTimeout(offlineLeaveTimer12528); offlineLeaveTimer12528 = 0; }
+    if (navigator.onLine === false) { offlineSettle12528(); offlineBanner.hidden = false; return; }
+    if (offlineBanner.hidden) return;
+    if (offlineCalm12528()) { offlineSettle12528(); offlineBanner.hidden = true; return; }
+    offlineBanner.style.height = offlineBanner.offsetHeight + "px";
+    offlineBanner.style.overflow = "hidden";
+    void offlineBanner.offsetHeight;
+    offlineBanner.classList.add("vp-offline-leave12528");
+    offlineBanner.style.height = "0px";
+    offlineBanner.style.opacity = "0";
+    offlineLeaveTimer12528 = setTimeout(function () {
+      offlineLeaveTimer12528 = 0;
+      offlineSettle12528();
+      offlineBanner.hidden = true;
+    }, OFFLINE_LEAVE_MS12528);
+  }
   window.addEventListener("offline", netState);
   window.addEventListener("online", netState);
   netState();
