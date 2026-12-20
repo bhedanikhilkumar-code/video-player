@@ -1411,3 +1411,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10774 | w12 | 2026-12-20 | Round 10774 (w12): the end-of-video stop is said on screen |
 | 12985 | w13 | 2026-12-20 | Round 12985 (w13): the lock screen names the file that is playing |
 | 12990 | w19 | 2026-12-20 | Round 12990 (w19): forgetting a remembered video keeps focus in the card |
+| 12991 | w2 | 2026-12-20 | Round 12991 (guard): the lyrics hint guard pins the Hindi and Gujarati sentences, not their script |
