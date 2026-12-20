@@ -6674,23 +6674,31 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     // Round 9913's rule at this site: an undo with no room says so with the queue's own cap row and withholds the note.
     if (back11245.refused) { if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true); try { window.toastFail9064(T("The queue is full (50 videos).")); } catch (e11245) {} }
   }, T("Queue restored")); });
+  // Round 13029 (w2): the sentence this round adds, with its rows, next to the chip that says it.
+  Object.assign(TR_MSG, {
+    "The only duplicates are pinned - unpin one first.": ["डुप्लिकेट सिर्फ़ पिन किए हुए हैं - पहले एक अनपिन करें।", "ડુપ્લિકેટ ફક્ત પિન કરેલા છે - પહેલા એક અનપિન કરો."]
+  });
   var dedupeQueueBtn = $("dedupeQueueBtn");
   if (dedupeQueueBtn) dedupeQueueBtn.addEventListener("click", function () {
     // Round 292 fix 5: rows before the qAfter removal pointer shifting down never moved
     // the pointer, so after a dedupe Next started a video late (seen as: remove the
     // playing row, dedupe away a duplicate above it, Next skips one). The pointer now
     // follows the row it remembered, and Undo restores it.
-    var seen = {}, nq = [], nqPos = -1, removed = 0, snap = lib.queue.slice(), sp = qPos, sa = qAfter, qAfterNew = qAfter, dupGone9981 = [];
+    var seen = {}, nq = [], nqPos = -1, removed = 0, pinDup13029 = 0, snap = lib.queue.slice(), sp = qPos, sa = qAfter, qAfterNew = qAfter, dupGone9981 = [];
     lib.queue.forEach(function (it, i) {
       // Round 3271 fix: removing the pointer's own row left qAfter dangling past the
       // shorter queue, so Next played nothing with a real row waiting - the same hole
       // rounds 3269/3270 closed in Drop 30+ min and Drop Shorts. Clear it like they do.
+      if (seen[it.id] && it.pin) pinDup13029++;
       if (seen[it.id] && !it.pin) { removed++; dupGone9981.push({ r: it, i: i }); if (i < sa) qAfterNew--; else if (i === sa) qAfterNew = -1; return; }
       seen[it.id] = true;
       if (i === qPos) nqPos = nq.length;
       nq.push(it);
     });
-    if (!removed) { showLibErr(T("No duplicates in the queue.")); return; }
+    // Round 13029 (w2): a pinned copy survives this chip (round 297's rule), so a queue whose only duplicates are pinned
+    // took nothing, counted 0, and answered "No duplicates in the queue." over the two copies on screen. The pinned copies
+    // are counted before the answer, the way the card's other clean-up chips name the pin when the pin is the way.
+    if (!removed) { if (pinDup13029 > 0) { showLibErr(T("The only duplicates are pinned - unpin one first.")); return; } showLibErr(T("No duplicates in the queue.")); return; }
     lib.queue = nq; qPos = nqPos; qAfter = qAfterNew; var okLib7435_6 = saveLib(); renderLib(); showLibErr("");
     // Round 9982 (w18): this chip offered an Undo it could not keep. The queue's own write merges one entry per id, so a
     // duplicate put back on screen is dropped by the next save - measured: the row came back, the store kept two, and a
