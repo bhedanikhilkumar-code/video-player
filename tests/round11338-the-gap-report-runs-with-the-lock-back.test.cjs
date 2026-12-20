@@ -15,7 +15,10 @@ const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8').split
 // call by shape now - the assignment or the bare call - and the order it asserts is unchanged: the report runs
 // after the lock is back, never while it is held.
 const callAt = src.findIndex((l) => /(^|= )report_ledger_gaps\(/.test(l.trim()));
-const releaseAt = src.findIndex((l) => l.trim().startsWith("release_lock(tok, landed='commit %s and merge %s'"));
+// Round 12933 (w4): the release now prints a phase before it runs, so it is release_lock_phased. This guard's subject was
+// never the function's name - it is where the release sits relative to the work - so the anchor accepts either name and
+// every assertion below is unchanged.
+const releaseAt = src.findIndex((l) => /^release_lock(?:_phased)?\(tok, landed=/.test(l.trim()));
 assert.ok(callAt > 0, 'the gap report is called at all');
 assert.ok(releaseAt > 0, 'the lock is released on the merged path');
 assert.ok(callAt > releaseAt, 'the gap report runs after the lock is back, never while it is held (call ' + callAt + ', release ' + releaseAt + ')');

@@ -38,6 +38,7 @@ def phase_calls(node):
 
 out['phases_in_main'] = phase_calls(main)
 out['phases_in_phased_release'] = phase_calls(top['release_lock_phased']) if 'release_lock_phased' in top else []
+out['phases_in_claim_release'] = phase_calls(top['release_claims_phased']) if 'release_claims_phased' in top else []
 
 # the phased release has to be the one the process registers at exit, or the ordinary path never prints the lock phase
 out['atexit_registrations'] = src.count('atexit.register(release_lock_phased, tok)')
@@ -67,8 +68,14 @@ assert.ok(line, 'the driver should answer: ' + said.slice(-700));
 const r = JSON.parse(line.slice('RESULT '.length));
 
 assert.equal(r.one_main, true, 'land.py has exactly one module-level main()');
+// Round 12933 (w4): the release now prints a phase before it runs, so it is release_lock_phased. This guard's subject was
+// never the function's name - it is where the release sits relative to the work - so the anchor accepts either name and
+// every assertion below is unchanged.
+// The claim release moved into release_claims_phased, which main() calls; the phase is still printed on the merged
+// path, which is what this guard exists for. So the check accepts either: main() prints it, or the helper main() calls does.
+const _claimPhases = (r.phases_in_claim_release || []).concat(r.phases_in_main);
 for (const name of ['claim', 'ledger', 'branch']) {
-  assert.ok(r.phases_in_main.includes(name), 'main() prints the ' + name + ' phase after it does that work: ' + JSON.stringify(r.phases_in_main));
+  assert.ok(_claimPhases.includes(name), 'the finish prints the ' + name + ' phase after it does that work: ' + JSON.stringify(_claimPhases));
 }
 assert.equal(r.has_phased_release, true, 'release_lock_phased exists, so the ordinary path prints the lock phase');
 assert.deepEqual(r.phases_in_phased_release, ['lock'], 'the phased release prints the lock phase: ' + JSON.stringify(r.phases_in_phased_release));

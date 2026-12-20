@@ -56,7 +56,11 @@ assert.ok(/has no branch on the remote/.test(src), 'and it says which evidence i
 // is what the comment explaining the move takes. The property is the same: the release is registered right after
 // the lock is taken, before the work that can be killed.
 const acq = src.indexOf('_early = acquire_lock(tok, args.branch, root=root, units=_units)');
-const reg = src.indexOf('atexit.register(release_lock, tok)', acq);
+// Round 12933 (w4): the release now prints a phase before it runs, so it is release_lock_phased. This guard's subject was
+// never the function's name - it is where the release sits relative to the work - so the anchor accepts either name and
+// every assertion below is unchanged.
+const _m = src.slice(acq).match(/atexit\.register\(release_lock(?:_phased)?, tok\)/);
+const reg = _m ? acq + _m.index : -1;
 assert.ok(acq > 0 && reg > acq && reg - acq < 600, 'the release is registered immediately after the acquire, before the work that can be killed');
 console.log('PASS an abandoned lock is broken in the same call (' + out.beat + ' s beat, ' + out.stale + ' s threshold, '
   + out.wait_budget + ' s wait)');
