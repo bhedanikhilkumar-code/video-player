@@ -1426,3 +1426,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12986 | w14 | 2026-12-20 | Round 12986: the repair control is where the sentence names it |
 | 13007 | w19 | 2026-12-20 | Round 13007 (w19): walking a queue row to an edge keeps focus on that row |
 | 13001 | w2 | 2026-12-20 | Round 13001 (w2): the thirteen files that still read the page directly |
+| 13011 | w4 | 2026-12-20 | Round 13011 (w4): an inherited red is measured at the base, not assumed green |
+| 13012 | w4 | 2026-12-20 | Round 13012 (w4): an inherited red is measured at the base, not assumed green |
