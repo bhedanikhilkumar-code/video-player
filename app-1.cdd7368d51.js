@@ -35742,13 +35742,16 @@ var repl1241412 = vpAddedSincePEND(snap415);
     function uPaint() { uBtn.textContent = T("Check for updates"); }
     (window.__relang = window.__relang || []).push(uPaint); uPaint();
     uBtn.addEventListener("click", function () {
-      if (!("serviceWorker" in navigator) || location.protocol !== "https:") { if (uMsg) uMsg.textContent = T("Update check needs a secure (https) page."); return; }
+      if (!("serviceWorker" in navigator) || location.protocol !== "https:") { if (uMsg) { uMsg.textContent = T("Update check needs a secure (https) page."); uMsg.classList.remove("vp-chipmsg-checking12528", "vp-chipmsg-ok12528", "vp-chipmsg-ready12528"); uMsg.classList.add("vp-chipmsg-failed12528"); } return; }
       // Round 9812 (worker 14): with the network down the browser's update check resolves without fetching
       // anything, so `found` stayed false and the four-second fallback below said "You have the latest version."
       // for a comparison that never happened. Offline is a state the app already names (round 9064's sentence),
       // and it is the honest answer here: nothing was fetched, so nothing is claimed.
-      if (navigator.onLine === false) { if (uMsg) uMsg.textContent = T("You are offline - the check needs internet."); return; }
-      uBtn.disabled = true; if (uMsg) uMsg.textContent = T("Checking for an update...");
+      if (navigator.onLine === false) { if (uMsg) { uMsg.textContent = T("You are offline - the check needs internet."); uMsg.classList.remove("vp-chipmsg-checking12528", "vp-chipmsg-ok12528", "vp-chipmsg-ready12528"); uMsg.classList.add("vp-chipmsg-failed12528"); } return; }
+      uBtn.disabled = true; uBtn.setAttribute("aria-busy", "true");
+      // Round 12956 (worker 14): every state of this chip rendered as the same muted hint, so in progress, action needed and
+      // failed looked identical until the sentence was read. Each state now carries its own class, and the button says it is busy.
+      if (uMsg) { uMsg.textContent = T("Checking for an update..."); uMsg.classList.remove("vp-chipmsg-ok12528", "vp-chipmsg-ready12528", "vp-chipmsg-failed12528"); uMsg.classList.add("vp-chipmsg-checking12528"); }
       // Round 12857 (worker 14): a request that is accepted and never answered used to leave this chip disabled and saying it
       // was checking for as long as the page was open - Chrome gives up on nothing in a minute and a half. The check now ends its
       // own request at sixty seconds from the press: between the five seconds a visible failure answers in and the twenty-seven a
@@ -35758,7 +35761,17 @@ var repl1241412 = vpAddedSincePEND(snap415);
       var abortCheck = new AbortController();
       var CHECK_ABORT_MS12528 = 60000; window.__vpCheckAbortMs12528 = CHECK_ABORT_MS12528;
       var abortTimer = setTimeout(function () { try { abortCheck.abort(); } catch (e) {} }, CHECK_ABORT_MS12528);
-      function uDone(t) { clearTimeout(abortTimer); uBtn.disabled = false; if (uMsg) uMsg.textContent = t; }
+      function uDone(t) {
+      clearTimeout(abortTimer); uBtn.disabled = false; uBtn.removeAttribute("aria-busy");
+      // The tone follows the answer the app already gives, in whatever language it is in: the sentence is compared to the app's
+      // own strings through T(), so a Hindi or Gujarati answer is classified by the same rule as the English one.
+      if (uMsg) {
+        uMsg.textContent = t;
+        uMsg.classList.remove("vp-chipmsg-checking12528", "vp-chipmsg-ok12528", "vp-chipmsg-ready12528", "vp-chipmsg-failed12528");
+        uMsg.classList.add(t === T("A new version is ready - reload the page to use it.") ? "vp-chipmsg-ready12528" :
+          (t === T("You have the latest version.") ? "vp-chipmsg-ok12528" : "vp-chipmsg-failed12528"));
+      }
+    }
       navigator.serviceWorker.getRegistration().then(function (reg) {
         // Round 9860 (worker 14): no registration is not "nothing newer exists". A deploy that cannot hand out
         // /sw.js leaves the page with none, and the chip answered "You have the latest version." for a check
