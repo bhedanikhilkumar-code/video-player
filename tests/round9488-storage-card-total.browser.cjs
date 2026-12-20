@@ -14,8 +14,20 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     localStorage.setItem('vp-search-hist.v1', JSON.stringify(Array.from({ length: 40 }, (_, i) => 'query number ' + i)));
     localStorage.setItem('vp-tags.v1', JSON.stringify({ a: ['tag1', 'tag2', 'tag3'] }));
   });
-  await p.reload({ waitUntil: 'domcontentloaded' });
-  await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 });
+  // Round 12978 (w3-storage): the reload waited 120 s for the app's ready flag. When that flag did not arrive the test ate the whole
+  // wall and said nothing, which is why the red above went unseen - a hang is not a slow test, it is a test reporting
+  // nothing. The wait is bounded, it asks the page to load first, and a missing flag fails with its own sentence.
+  async function readyAfterReload() {
+    await p.reload({ waitUntil: 'load' });
+    try {
+      await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 20000 });
+      return true;
+    } catch (e) {
+      await p.waitForTimeout(1000);
+      try { await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 10000 }); return true; } catch (e2) { return false; }
+    }
+  }
+  assert.ok(await readyAfterReload(), 'the app reached its ready flag after the reload within 30 s, rather than the test hanging on a 120 s wait');
   await p.evaluate(() => { document.querySelectorAll('section.collapsible.sec-collapsed').forEach((s) => { const t = s.querySelector('.sec-toggle'); if (t) t.click(); }); });
   await p.waitForTimeout(900);
 
@@ -32,13 +44,30 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.ok(got.text.indexOf('entries') >= 0 || got.text.indexOf('entry') >= 0, 'the count is named (' + got.text + ')');
 
   // The size it states is the same size the column states for the whole.
+  // Round 12978 (w3-storage): this test compared __vpSize9485's plain space against a summary that joins the figure to its unit with
+  // non-breaking spaces (round 9425), so it has been red since that round - and on a clean base it hung instead, which is
+  // why nobody saw the red. Both sides are normalised now: the next change to that summary does not have to know which
+  // space the code chose. An inherited red is not a passing test, it is a test nobody is looking at.
+  const norm = (s) => String(s == null ? '' : s).replace(/[\u00a0\u2007\u202f]/g, ' ');
   const expected = await p.evaluate((bytes) => (typeof window.__vpSize9485 === 'function' ? window.__vpSize9485(bytes) : null), got.bytes);
-  assert.ok(expected && got.text.indexOf(expected) >= 0, 'the total uses the column\'s size shape (' + expected + ' in "' + got.text + '")');
+  assert.ok(expected && norm(got.text).indexOf(norm(expected)) >= 0, 'the total uses the column\'s size shape (' + expected + ' in "' + got.text + '")');
 
   // And it is translated like the rest of the card.
   await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('vp-prefs.v1') || '{}'); s.lang = 'hi'; s.langPick360 = true; localStorage.setItem('vp-prefs.v1', JSON.stringify(s)); });
-  await p.reload({ waitUntil: 'domcontentloaded' });
-  await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 });
+  // Round 12978 (w3-storage): the reload waited 120 s for the app's ready flag. When that flag did not arrive the test ate the whole
+  // wall and said nothing, which is why the red above went unseen - a hang is not a slow test, it is a test reporting
+  // nothing. The wait is bounded, it asks the page to load first, and a missing flag fails with its own sentence.
+  async function readyAfterReload() {
+    await p.reload({ waitUntil: 'load' });
+    try {
+      await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 20000 });
+      return true;
+    } catch (e) {
+      await p.waitForTimeout(1000);
+      try { await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 10000 }); return true; } catch (e2) { return false; }
+    }
+  }
+  assert.ok(await readyAfterReload(), 'the app reached its ready flag after the reload within 30 s, rather than the test hanging on a 120 s wait');
   await p.evaluate(() => { document.querySelectorAll('section.collapsible.sec-collapsed').forEach((s) => { const t = s.querySelector('.sec-toggle'); if (t) t.click(); }); });
   await p.waitForTimeout(800);
   const hi = await p.evaluate(() => (document.getElementById('storageSum298') || {}).textContent.trim());
