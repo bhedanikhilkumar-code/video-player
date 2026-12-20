@@ -39,11 +39,17 @@ assert.match(py('land.lock_sentence("", 5)'), /a lane that did not name itself/,
   'and says so when the holder did not name itself');
 
 // The wiring: the lock is taken once the token is in hand, before the first commit, and released however the call ends.
+// Round 13025 (w4): these three used to match the acquire and the atexit by their exact argument lists, so they went red
+// the day the acquire took root= and units= and the release became release_lock_phased - a call whose arguments changed,
+// with the order this test exists to check still right. They ask the property now, not the spelling.
 const source = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
-assert.match(source, /acquire_lock\(tok, args\.branch\)/, 'the landing takes the lock');
-assert.match(source, /atexit\.register\(release_lock, tok\)/, 'and releases it however the call ends, including on a stop');
-assert.ok(source.indexOf('acquire_lock(tok, args.branch)') < source.indexOf('push_and_merge(args.base'),
-  'the lock is taken before the first commit, not after it');
+const mainAt = source.indexOf('def main(');
+const commitAt = source.indexOf('push_and_merge(args.', mainAt);
+const acquireAt = source.lastIndexOf('acquire_lock(', commitAt);
+assert.ok(mainAt > 0 && commitAt > mainAt && acquireAt > mainAt, 'the landing takes the lock inside main()');
+assert.match(source, /atexit\.register\(release_\w+, tok\)/,
+  'and registers a release however the call ends, including on a stop');
+assert.ok(acquireAt < commitAt, 'the lock is taken before the first commit, not after it');
 assert.match(source, /refs\/locks\/land/, 'and it is the ref, not a file in the working tree');
 // The first landing under this lock could not release it: the URL carried the refs/ prefix that the POST body needs and
 // the URL path must not, so the delete went to /git/refs/refs/locks/land, answered 422, and the lock stayed held.
