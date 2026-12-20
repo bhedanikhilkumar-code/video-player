@@ -13332,6 +13332,21 @@ var repl124144 = vpAddedSincePEND(snap415);
       + "html.calm-motion #gpMsg,html.low-fx #gpMsg{transition:opacity .18s ease}"
       + "@media (prefers-reduced-motion:reduce){#gpMsg{transition:opacity .18s ease;transform:none}}";
     document.head.appendChild(gmSt);
+    // Round N: the pad is a row of labels inside a dashed box, so the two places you can double-tap to skip are wherever
+    // the words happen to sit. The two outer thirds are the tap zones in the code, and they are drawn as panels now, with
+    // the middle third left open because that one plays and pauses. The panels are pseudo-elements with pointer-events
+    // off, so nothing about the gesture changes - only where it looks like it happens.
+    var gzSt = document.createElement("style"); gzSt.id = "r12951-gp-zones";
+    gzSt.textContent = "#gesturePad::before,#gesturePad::after{content:\"\";position:absolute;top:9px;bottom:9px;width:calc(35% - 8px);"
+      + "border-radius:12px;background:linear-gradient(160deg,rgba(58,138,119,.11),rgba(58,138,119,.045));"
+      + "box-shadow:inset 0 0 0 1px rgba(58,138,119,.24);pointer-events:none;z-index:0}"
+      + "#gesturePad::before{left:8px}#gesturePad::after{right:8px}"
+      + "#gesturePad .gp-half,#gesturePad .gp-vol{position:relative;z-index:1}"
+      + ":root[data-theme=\"dark\"] #gesturePad::before,:root[data-theme=\"dark\"] #gesturePad::after,"
+      + ":root[data-theme=\"midnight\"] #gesturePad::before,:root[data-theme=\"midnight\"] #gesturePad::after"
+      + "{background:linear-gradient(160deg,rgba(127,210,191,.13),rgba(127,210,191,.05));box-shadow:inset 0 0 0 1px rgba(127,210,191,.26)}"
+      + "html.high-contrast #gesturePad::before,html.high-contrast #gesturePad::after{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink)}";
+    document.head.appendChild(gzSt);
     var pad = $("gesturePad"), flash = $("gpFlash"), msg = $("gpMsg");
     if (!pad) return;
     var lastTap = 0, lastSide = "", sx = 0, sy = 0, tracking = false, flashTimer = 0;
