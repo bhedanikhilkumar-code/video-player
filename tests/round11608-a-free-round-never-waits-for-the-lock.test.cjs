@@ -110,7 +110,18 @@ assert.equal(rule.unrelated, false, 'a move in a bundle and the page is not, bec
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 assert.ok(/if not _held_early and _contends:/.test(src), 'the main-flow acquire is skipped for a free round');
 assert.ok(!/_moved_contended/.test(src), 'the refusal on any contended move is gone, because on a moving tip it meant a free round could never pass');
-const releases = src.split('\n').filter(l => l.trim().startsWith('release_lock(tok'));
-const guarded = src.split('\n').filter((l, i, all) => l.trim().startsWith('release_lock(tok') && i > 0 && /^\s*if _held_early:\s*$/.test(all[i - 1]));
-assert.equal(guarded.length, releases.length, 'every release is behind the flag that says this call took the lock: ' + guarded.length + '/' + releases.length);
+// Round 13030 (w4): the scan was over the whole file, so the call inside release_lock_phased - the wrapper the atexit
+// registers, whose job is to release in phases - counted as a release site in the main flow, and the guard went red on a
+// file where every main-flow release is behind the flag. That is a check whose scope is wider than the thing it checks.
+// The property is about the main flow, so the scan is main()'s body, and it counts the phased releases too rather than only
+// the direct one: the question is whether a release can run when this call did not take the lock.
+const mainAt = src.indexOf('def main(');
+const nextDef = src.slice(mainAt + 1).search(/\ndef /);
+const mainBody = nextDef === -1 ? src.slice(mainAt) : src.slice(mainAt, mainAt + 1 + nextDef);
+const mainLines = mainBody.split('\n');
+const isRelease = (l) => l.trim().startsWith('release_lock(') || l.trim().startsWith('release_lock_phased(');
+const releases = mainLines.filter(isRelease);
+const guarded = mainLines.filter((l, i) => isRelease(l) && i > 0 && /^\s*if _held_early:\s*$/.test(mainLines[i - 1]));
+assert.ok(releases.length > 0, 'the main flow releases the lock it took');
+assert.equal(guarded.length, releases.length, 'every release in the main flow is behind the flag that says this call took the lock: ' + guarded.length + '/' + releases.length);
 console.log('PASS a free round proceeds on unrelated moves, refuses on its own, and never waits for or deletes the lock');
