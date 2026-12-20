@@ -417,19 +417,45 @@ def run_one(root, name, timeout):
     # replacing it, because for an assertion failure the last line is often the useful one.
     # The most specific line wins, not the last one that matches: node prints "Error: Cannot find module 'x'" and then, further down,
     # "code: 'MODULE_NOT_FOUND'," - and the second names no module. Priority order, first hit for each pattern.
-    cause = ''
-    for pattern in (r'Cannot find module', r'Cannot find package', r'SyntaxError', r'TypeError:', r'ReferenceError:',
-                    r'Error:', r'MODULE_NOT_FOUND'):
-        hit = next((l.strip() for l in out.strip().splitlines() if re.search(pattern, l)), '')
-        if hit:
-            cause = hit[:200]
-            break
+    cause = cause_of(code, out)
     record = {'guard': 'tests/' + name, 'ok': code == 0, 'code': code, 'seconds': round(seconds, 2),
               'timed_out': code == 124, 'killed': code is not None and code < 0, 'budget': declared_budget(path), 'last_line': tail[0][:200],
               'cause': cause}
     record.update(before)
     return record
 
+
+
+NO_OUTPUT = 'failed with no output'
+
+
+def cause_of(code, out):
+    """Why this guard is red, in one line: the most specific line it printed, or that it printed nothing.
+
+    Round 12891 (w4), from the quiet-box sweep at 05:14: seventeen of twenty-one reds had an empty cause. The search below only
+    knew module-loader and thrown-Error shapes, and a node assertion failure prints "AssertionError [ERR_ASSERTION]: ...",
+    which is none of them - so the guards whose reason is a failed assertion were exactly the ones that arrived with no
+    reason. A red nobody can act on is a permanent entry on a list that teaches everyone to skim it.
+    """
+    if code == 0:
+        return ''
+    text = (out or '').strip()
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    if not lines:
+        return NO_OUTPUT
+    for pattern in (r'Cannot find module', r'Cannot find package', r'SyntaxError', r'TypeError:', r'ReferenceError:',
+                    r'AssertionError', r'Error:', r'MODULE_NOT_FOUND'):
+        hit = next((l for l in lines if re.search(pattern, l)), '')
+        if hit:
+            return hit[:200]
+    # nothing names a kind of failure, so take the guard's own last useful line: not the runtime banner and not a stack frame,
+    # because "Node.js v22.23.5" is what a sweep reported for a guard that died in the module loader before round 8688.
+    useful = [l for l in lines if not re.match(r'^Node\.js v', l) and not l.startswith('at ')]
+    if useful:
+        return useful[-1][:200]
+    # it printed, but only the runtime banner or stack frames - that names no reason either, and reporting the
+    # banner is what round 8688 was written to stop.
+    return NO_OUTPUT
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description='Run the node guards and name the red, the slow and the fine.')

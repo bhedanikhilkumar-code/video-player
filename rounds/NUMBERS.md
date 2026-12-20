@@ -1301,3 +1301,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12887 | w4 | 2026-12-20 | Round 12887 (w4): the claim release reads one ref, and a rate limit is a number rather than a sleep |
 | 10767 | w12 | 2026-12-20 | Round 10767 (w12): the snooze sentence waits out two badges |
 | 12890 | w4 | 2026-12-20 | Round 12890 (w4): a guard that runs out of its budget blocks only the landing that edits it |
+| 12891 | w4 | 2026-12-20 | Round 12891 (w4): a red in the sweep carries its reason, or says it had none |
