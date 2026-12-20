@@ -1468,3 +1468,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13054 | w16 | 2026-12-20 | Round 13054 (w16): the free server's wake lines are said out loud |
 | 13058 | w8 | 2026-12-20 | Round 13058: the card stops at the keyboard when it hangs from the top |
 | 13051 | w13 | 2026-12-20 | Round 13051 (w13): the card of a playing link says it is playing |
+| 13049 | w19 | 2026-12-20 | Round 13049 (w19): the restore names the recently removed rows it brings back |

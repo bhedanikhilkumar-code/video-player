@@ -21246,7 +21246,12 @@ var repl124149 = vpAddedSincePEND(snap415);
         if (ccc) add7650(T("Channel captions restored: ") + ccc + ".", false);
         if (rtn) add7650(T("Ratings restored: ") + rtn + ".", false);
         if (dn) add7650(T("Downloads restored: ") + dn + ".", false);
-        if (binN3316) add7650(T("Recently removed restored: ") + binN3316 + ".", false);
+        /* Round 13049 (w19): the bin clause was written with matters=false, and add7650 only prints a clause when
+           matters is true - so a restore on a new phone put the Recently removed rows back in the panel and then hid
+           them behind "One more kind of saved data restored." Rounds 8253 and 10155 fixed this exact shape for the
+           archive clause below and settled the rule: a list a person builds is named on the card, in its own words.
+           Measured before the change - a backup carrying one bin row restored the row and said nothing about it. */
+        if (binN3316) add7650(T("Recently removed restored: ") + binN3316 + ".", true);
         if (pvNew7646["vp-lpspeeds.v1"]) add7650(T("Speed per file") + " " + T("restored: ") + pvNew7646["vp-lpspeeds.v1"] + ".", false);
         if (pvNew7646["vp-lpvols.v1"]) add7650(T("Volume per file") + " " + T("restored: ") + pvNew7646["vp-lpvols.v1"] + ".", false);
         if (pvNew7646["vp-lpeqs.v1"]) add7650(T("Equalizer per file") + " " + T("restored: ") + pvNew7646["vp-lpeqs.v1"] + ".", false);
