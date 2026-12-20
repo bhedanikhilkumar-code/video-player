@@ -49500,7 +49500,9 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
           var qi = findIn(lib.queue, id);
           loadVideo(0, null, qi >= 0 ? qi : undefined, true);
         });
-        var del = document.createElement("button"); del.className = "chip"; del.type = "button"; del.textContent = T("Remove");
+        // Round 12983 (w19): the row's remove chip is marked so the focus home below can find the same control in the
+        // row that takes its place - the row's first button is the open-video one, which is a different control.
+        var del = document.createElement("button"); del.className = "chip vmem-del280"; del.type = "button"; del.textContent = T("Remove");
         del.setAttribute("aria-label", T("Remove") + " " + (vTitle280 || id));
         del.addEventListener("click", function () {
           var snap = {};
@@ -49509,10 +49511,26 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
           // storage warning speaks for it instead.
           var lyrTook12506 = (window.__vpLyrSyncForget && window.__vpLyrSyncForget(id)) || null;
           var spdTookN = (window.__vpSpeedMemForget278 && window.__vpSpeedMemForget278(id)) || null;
+          var posF12983 = Array.prototype.indexOf.call(ul.querySelectorAll(".lib-item"), li);
           var forgotOk8241 = forget(id); paint();
           if (spdTookN && spdTookN.kept) forgotOk8241 = false;
           if (lyrTook12506 && lyrTook12506.kept) forgotOk8241 = false;
           if (forgotOk8241 !== true) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (eW8241) {} return; }
+          // Round 12983 (w19): the repaint above removed the chip that was pressed and left no focus home, so a keyboard
+          // user landed on the page body - or, if the browser moved focus at all, on the next row's open-video button,
+          // which is a different control from the one pressed. Focus goes to the same Remove chip in the row that took
+          // the place, and to the card's own empty line when nothing is left.
+          try {
+            var rowsF12983 = ul.querySelectorAll(".lib-item");
+            if (!rowsF12983.length) {
+              var emptyF12983 = $("vmemEmpty280");
+              if (emptyF12983) { emptyF12983.tabIndex = -1; emptyF12983.focus(); }
+            } else {
+              var targetF12983 = rowsF12983[Math.min(posF12983, rowsF12983.length - 1)];
+              var chipF12983 = targetF12983.querySelector(".vmem-del280");
+              if (chipF12983) chipF12983.focus();
+            }
+          } catch (eF12983) {}
           toastUndo(T("Forgotten."), function () {
             Object.keys(snap).forEach(function (k) { try { if (snap[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, snap[k]); } catch (e) {} });
             if (lyrTook12506 && lyrTook12506.had && window.__vpLyrSyncRestore) window.__vpLyrSyncRestore(id, lyrTook12506.res);
