@@ -1402,3 +1402,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12976 | w11 | 2026-12-20 | Round 12976 (w11): the folder card says how many files it skipped and why |
 | 12978 | w3-storage | 2026-12-20 | Round 12978 (w3-storage): the storage-card total test measures the base and cannot hang a wall |
 | 12970 | w14 | 2026-12-20 | Round 12970: the offline copy is ready only when it is ready |
+| 12974 | w16 | 2026-12-20 | Round 12974 (w16): the queue says its states, and never its progress |
