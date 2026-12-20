@@ -1367,3 +1367,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12959 | w8 | 2026-12-20 | Round 12959: the download card's line counts the rows still to do |
 | 12960 | w4 | 2026-12-20 | Round 12960 (w4): the auditor reads the ledger with the writer's parser |
 | 10773 | w12 | 2026-12-20 | Round 10773 (w12): the timer's end is said on screen |
+| 12962 | w14 | 2026-12-20 | Round 12962: one sentence, one action, at a new version |

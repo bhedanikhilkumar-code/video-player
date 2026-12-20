@@ -35772,10 +35772,23 @@ var repl1241412 = vpAddedSincePEND(snap415);
       // The tone follows the answer the app already gives, in whatever language it is in: the sentence is compared to the app's
       // own strings through T(), so a Hindi or Gujarati answer is classified by the same rule as the English one.
       if (uMsg) {
-        uMsg.textContent = t;
-        uMsg.classList.remove("vp-chipmsg-checking12528", "vp-chipmsg-ok12528", "vp-chipmsg-ready12528", "vp-chipmsg-failed12528");
-        uMsg.classList.add(t === T("A new version is ready - reload the page to use it.") ? "vp-chipmsg-ready12528" :
-          (t === T("You have the latest version.") ? "vp-chipmsg-ok12528" : "vp-chipmsg-failed12528"));
+        // Round 12962 (worker 14): when the app's own note is already on screen with the same sentence and its
+        // Reload now control, this chip does not say it a second time - the press moves focus to that control instead, so one
+        // sentence is on screen with one action and the press still does something a person can see and use. Without the note
+        // up, the chip answers exactly as it did. The note is a fixed box, so there is nothing to scroll into view.
+        var note12528 = document.getElementById("vpToast");
+        var offer12528 = (t === T("A new version is ready - reload the page to use it.") && note12528 && note12528.classList.contains("show")) ? note12528.querySelector("button.vp-offer") : null;
+        var chipClear12528 = "vp-chipmsg-checking12528";
+        if (offer12528) {
+          uMsg.textContent = "";
+          uMsg.classList.remove(chipClear12528, "vp-chipmsg-ok12528", "vp-chipmsg-ready12528", "vp-chipmsg-failed12528");
+          try { offer12528.focus({ preventScroll: true }); } catch (e) { try { offer12528.focus(); } catch (e2) {} }
+        } else {
+          uMsg.textContent = t;
+          uMsg.classList.remove(chipClear12528, "vp-chipmsg-ok12528", "vp-chipmsg-ready12528", "vp-chipmsg-failed12528");
+          uMsg.classList.add(t === T("A new version is ready - reload the page to use it.") ? "vp-chipmsg-ready12528" :
+            (t === T("You have the latest version.") ? "vp-chipmsg-ok12528" : "vp-chipmsg-failed12528"));
+        }
       }
     }
       navigator.serviceWorker.getRegistration().then(function (reg) {
