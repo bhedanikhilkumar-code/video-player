@@ -3279,6 +3279,17 @@ label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-heig
     margin-bottom 260ms cubic-bezier(.4,0,.2,1);
 }
 </style>
+<style id="round12926-offline-empty">
+/* Round 12926 (worker 14): the empty state of the offline shelf. Measured with nothing saved: 654px of card at 1000px and 955px
+   at 390px, with the sentence that explains the empty shelf sitting above three panels that exist to act on files and 388px (desktop)
+   and 618px (phone) above the region where a saved file would appear. The sentence now renders here, where the files would be: a
+   dashed panel, centred and quieter than a row, so an empty shelf reads as an empty space waiting for files rather than as a feature
+   with nothing in it. */
+#offlineShelf432 .offline-empty12528{
+  margin:10px 0 0;padding:22px 18px;border:1px dashed var(--hairline);border-radius:16px;background:var(--soft);
+  color:var(--ink2);text-align:center;line-height:1.5;
+}
+</style>
 </head>
 
 
@@ -4801,7 +4812,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.30e896ec4b.js"></script>
+<script src="app-1.ac59bc95ba.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
