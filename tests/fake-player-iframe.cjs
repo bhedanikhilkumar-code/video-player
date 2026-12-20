@@ -29,6 +29,28 @@ window.__ready = false;
 // what the fake was told about itself, reported back in infoDelivery the way a real player does
 var state = { muted: false, volume: 100, playerState: 1, time: 0, duration: 60 };
 window.__fakeState = state;   // what the fake currently reports; tests read it instead of guessing
+// Round 13051 (lane 13): a test that needs the player at a known time had to wait for the tick to reach it, so
+// every seek it measured carried the time the app happened to have. This puts the fake at a time and reports it
+// the way a real player does, so a gesture's arithmetic can be measured as a number instead of a direction.
+window.__fakeAt = function (t) {
+  state.time = t;
+  reply({ event: 'infoDelivery', info: { currentTime: state.time, duration: state.duration, playerState: state.playerState, muted: state.muted, volume: state.volume } });
+};
+// One delivery is not enough to pin the app's clock: between deliveries it moves its own time forward, and a seek
+// measured a moment later carries that drift instead of the time the test set. This keeps reporting the same time
+// until the test lets go, so a gesture's arithmetic can be measured against a number that held still.
+window.__fakeHold = function (t) {
+  window.__fakeRelease();
+  state.time = t;
+  var beat = function () {
+    reply({ event: 'infoDelivery', info: { currentTime: state.time, duration: state.duration, playerState: state.playerState, muted: state.muted, volume: state.volume } });
+  };
+  beat();
+  window.__fakeHoldTimer = setInterval(beat, 120);
+};
+window.__fakeRelease = function () {
+  if (window.__fakeHoldTimer) { clearInterval(window.__fakeHoldTimer); window.__fakeHoldTimer = 0; }
+};
 // w16: a driver needs to finish a video deterministically. The app reads duration and currentTime from infoDelivery, so
 // the fake keeps both in step with what it posts, and __fakeFinish() ends the video the way a real player does: time at
 // the duration, playerState 0, then onStateChange 0, once, and only while it is playing.
@@ -79,6 +101,17 @@ window.addEventListener('message', function (e) {
     // playerState 1 and a currentTime frozen at 0, the app never considers itself playing, so every promise about what the
     // device does while a link plays (the wake lock, auto-rotate) was unmeasurable here. The tick is an interval, so it
     // runs on Playwright's fake clock when a test installs one and on real time otherwise.
+    // Round 13070 (lane 13): the fake recorded a seek and never moved, so the app sat waiting for a player that
+    // would report the new position - its own clock froze at whatever it was before the seek, and every pad gesture
+    // measured after one was measured against that frozen clock. A real player moves when it is told to, so this one
+    // does too: the time it holds becomes the target, and it reports it the way it reports everything else.
+    if (d.func === 'seekTo') {
+      var to = Number((d.args || [])[0]);
+      if (isFinite(to)) {
+        state.time = to;
+        reply({ event: 'infoDelivery', info: { currentTime: state.time, duration: state.duration, playerState: state.playerState, muted: state.muted, volume: state.volume } });
+      }
+    }
     if (d.func === 'playVideo') startTick();
     if (d.func === 'pauseVideo') stopTick();
     if (d.func === 'mute') state.muted = true;
@@ -103,10 +136,24 @@ function startTick() {
   if (tick) return;
   state.playerState = 1;
   tick = setInterval(function () {
+    if (window.__stalled) return;
     state.time += 0.25;
     reply({ event: 'infoDelivery', info: { currentTime: state.time, duration: state.duration, playerState: 1, muted: state.muted, volume: state.volume } });
   }, 250);
 }
+// A test that needs the player forty seconds in cannot spend forty seconds getting there, and teleporting it there
+// breaks the app's own clock: between deliveries the app moves its own time forward, and a seek measured right after a
+// jump carries whatever the app thought the time was. This runs the same tick faster instead, so the app's clock
+// arrives at the time the way it does for a person watching.
+window.__fakeFast = function (on) {
+  if (tick) { clearInterval(tick); tick = 0; }
+  if (!on) { startTick(); return; }
+  state.playerState = 1;
+  tick = setInterval(function () {
+    state.time += 0.25;
+    reply({ event: 'infoDelivery', info: { currentTime: state.time, duration: state.duration, playerState: 1, muted: state.muted, volume: state.volume } });
+  }, 25);
+};
 function stopTick() {
   if (tick) { clearInterval(tick); tick = 0; }
   state.playerState = 2;
@@ -139,10 +186,15 @@ window.__buffer = function (on) {
   reply({ event: 'onStateChange', info: on ? 3 : 1 });
   if (on) window.__stalled = true; else window.__stalled = false;
 };
+// Round 13074 (lane 13): this interval kept a clock of its own (window.__t) while startTick reports state.time, and both
+// ran at once - so every delivery alternated between the real position and a clock that started at 0 on load and never
+// heard a seek. The app followed both, and the position it handed the operating system for the lock screen alternated
+// ten seconds apart after any skip. One clock now: this reports state.time and mirrors it into __t, which fake.time(page)
+// reads and other tests rely on.
 setInterval(function () {
   if (!window.__ready || window.__stalled) return;
-  window.__t = Math.round((window.__t + 0.25) * 100) / 100;
-  reply({ event: 'infoDelivery', info: { currentTime: window.__t, duration: 60, playerState: 1 } });
+  window.__t = state.time;
+  reply({ event: 'infoDelivery', info: { currentTime: state.time, duration: state.duration, playerState: state.playerState, muted: state.muted, volume: state.volume } });
 }, 250);
 </script>
 </body></html>`;
