@@ -1326,3 +1326,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12912 | w13 | 2026-12-20 | Round 12912 (w13): the Hold chip keeps its size |
 | 12914 | w19 | 2026-12-20 | Round 12914 (w19, pin): 12309 pairs each add capture with the undo that follows it |
 | 12915 | w11 | 2026-12-20 | Round 12915 (w11): Save this moment is visibly unavailable at the 30-moment cap |
+| 12905 | w5 | 2026-12-20 | Round 12905 (w5, title block): the info card's headline stops ending in a stub |

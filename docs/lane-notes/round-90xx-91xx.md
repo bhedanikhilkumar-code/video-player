@@ -4377,3 +4377,23 @@ A guard that lifts by concatenation (`indexOf('  function ' + n + '(')`) cannot 
 files as skipped rather than guessing - 14 of them today - so the check claims only what it can prove, and says so in its own
 output rather than passing silently. A check that reports "7 fixed, 14 I could not look at" is a measurement; a check that says
 "all clear" over a tree it half-read is the thing this round exists to prevent.
+
+## Round 12905 (w5, title block): the info card's headline stops ending in a stub
+
+The info card's title is the line a person reads to know what is playing, and it was set with default wrapping, so each line
+filled to the last word that fit and the block ended wherever the text ran out.
+
+| viewport | before: lines | before: last / longest | after: lines | after: last / longest |
+| --- | --- | --- | --- | --- |
+| 390 | 3 (291, 270, 228) | 0.78 | 3 (254, 250, 277) | 1.00 |
+| 320 | 4 (202, 213, 230, 140) | 0.61 | 4 (200, 181, 206, 191) | 0.93 |
+
+Same line count, same title height (59 / 78), same card height (472 / 492). The space did not change; the breaking did.
+
+`letter-spacing: -0.005em` goes with it - at 700 weight and 15px the default tracking reads loose for a headline.
+
+**Measured and rejected:** 17px evened the block further (last/longest 0.92 at both widths) but cost a fourth line at 390 and
+30px of card height. A bigger headline that pushes the card's actions down the page is a worse trade than a stub last line.
+
+The guard seeds a 108-character title, loads it, and holds both readings at 390 and 320 plus the unchanged parts - line count,
+card height, and a short title still on one line with no overflow.
