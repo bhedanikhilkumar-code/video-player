@@ -28563,7 +28563,12 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     if (noteTimer) { clearTimeout(noteTimer); noteTimer = null; }
     var b = $("noteBox"), st = $("noteStatus");
     if (!b || !noteShown || !notes) return;
-    var v = b.value.slice(0, 600);
+    /* Round 12942 (w11): the box holds 600 characters and the store cut every save to 600 as well - so a note longer
+       than the limit, which only a restored backup or an older version can produce (the box's own maxlength stops a
+       person typing past it), was shown in full, counted "901 / 600", and then silently cut to 600 on the next
+       keystroke under a "Note saved" line. Measured on the base: a 900-character note, one more character typed, the
+       store holding 600. The box is the limit; what it holds is what is saved. */
+    var v = b.value;
     var hadNote = typeof notes[noteShown] === "string" && !!notes[noteShown].trim();
     if (v.trim()) notes[noteShown] = v; else delete notes[noteShown];
     var stored = notesSave();
