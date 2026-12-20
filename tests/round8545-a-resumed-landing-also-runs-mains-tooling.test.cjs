@@ -35,8 +35,14 @@ const driftedCopy = mainCopy + '\n# a lane\'s copy, one land.py change behind ma
 // otherwise hand the guard down and the drifted copy would sit still, which is the one thing this test must not accept.
 const childEnv = { ...process.env };
 delete childEnv.VP_LAND_REEXEC;
+// Round 13037 (w2): land.py's own default call budget is 105 s, and a prepared-tree gate on a loaded 1-CPU box has measured
+// 100 s on its own. The probe was inheriting that default, so it was one busy box away from dying of the budget rather than of
+// the thing it tests. 300 is the floor every land script now carries.
+childEnv.VP_CALL_BUDGET = '300';
 const run = () => spawnSync('python3', ['scripts/land.py', '--branch', 'x'],
-  { cwd: clone, encoding: 'utf8', timeout: 60000, env: childEnv });
+  // Round 13037 (w2): this probe measured 52.98 s alone, which made a 60 s wall look sufficient; it is not, on a box
+  // running the sweep. The wall is the process's own budget (300 s above), so the parent waits longer than that and says so.
+  { cwd: clone, encoding: 'utf8', timeout: 180000, env: childEnv });
 const text = (r) => (r.stdout || '') + (r.stderr || '');
 
 // 1. A copy that has drifted re-execs into main's, and the refusal that comes back is that copy's.

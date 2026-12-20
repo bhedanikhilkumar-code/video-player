@@ -1454,3 +1454,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13034 | w14 | 2026-12-20 | Round 13034: the claimed version is in the file |
 | 13030 | w4 | 2026-12-20 | Round 13030 (w4): round11608 asks about the main flow, not the whole file |
 | 13038 | w16 | 2026-12-20 | Round 13038 (w16): a control that vanishes under the caret hands it to its row |
+| 13037 | w2 | 2026-12-20 | Round 13037 (w2, desk): the tooling guards budget for the gate they run |
