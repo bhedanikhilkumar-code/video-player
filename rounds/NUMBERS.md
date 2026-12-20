@@ -1398,3 +1398,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12973 | w13 | 2026-12-20 | Round 12973 (w13): the fake player lets the metadata lookup through |
 | 12961 | w2 | 2026-12-20 | Round 12961: the pick counters say one as one |
 | 12964 | w11 | 2026-12-20 | Round 12964 (w11): the folder card reads which source is in front |
+| 12975 | w11 | 2026-12-20 | Round 12975 (w11): the folder card offers the language-suffixed file it counts |
