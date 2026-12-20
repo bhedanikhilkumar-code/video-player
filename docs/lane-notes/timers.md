@@ -418,3 +418,15 @@ Open, found while guarding both paths and not fixed here: after the FRAME's end 
 the card still reads "Stops at the end of this video." - the app says the timer is still armed after it has just fired.
 The local path clears both (the chip goes off and the card says "Stopped..."). The two endings disagree about the state
 they leave behind, and the frame's one claims an armed timer that has already gone off.
+
+## The snooze was offered only when something played (2026-12-20)
+
+The alarm's snooze chip promises ten minutes more after a ring, and it was reachable only at the very end of the ring
+path - past the branch that starts the music. When the alarm had nothing to play, that branch says "Nothing to play -
+load a video or fill the queue first." and returns, so a ring that woke a person with a bell and nothing else offered no
+snooze at all. Measured on the tip with the page clock pinned at 06:30:20 and no source: rung 1, the day marked, chip
+hidden, no show timer created; the same page with one playlist seeded shows the chip and rings again ten minutes later.
+The chip is offered at the ring now, before the play branch, so every ring offers it.
+
+The lesson is the shape of the path, not the chip: a promise made by a ring belongs where the ring happens, not after
+the work the ring goes on to do. Anything else added to the play branch would have hidden the chip again.
