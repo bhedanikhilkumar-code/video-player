@@ -29045,7 +29045,11 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       var hits = 0, total = 0;
       Object.keys(marks).forEach(function (id) {
         var arr = marks[id]; if (!Array.isArray(arr)) return;
-        var vt = window.__vpFoldHi(titleFor(id) || "");
+        /* Round 12934 (w11): this finder searched the video title only, and a result row whose video has no title shows
+           "Video <id>" - so typing the name the row itself displayed answered "No moments match.". It searches the
+           name it shows now, the same label the app's global finder has always used (titleFor or "Video <id>"). The
+           timestamped-notes finder carries the same line and is not touched here; it is its own component. */
+        var vt = window.__vpFoldHi(titleFor(id) || (T("Video ") + id));
         arr.forEach(function (m) {
           if (!m || typeof m.t !== "number" || !isFinite(m.t)) return;
           var name = typeof m.name === "string" ? m.name : "";

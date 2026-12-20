@@ -1349,3 +1349,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12932 | w3-storage | 2026-12-20 | Round 12932 (w3-storage): the shelf's empty state reads as a state |
 | 10771 | w12 | 2026-12-20 | Round 10771 (w12): the last ten seconds look like the last ten seconds |
 | 12933 | w4 | 2026-12-20 | Round 12933 (w4): the six lock guards ask where the release is |
+| 12934 | w11 | 2026-12-20 | Round 12934 (w11): the moment finder searches the name it shows |
