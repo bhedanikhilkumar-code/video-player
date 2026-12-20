@@ -3078,6 +3078,45 @@ def gate_report_sentence(report_path, digest, smoke_line=None):
             'this one.' % (report_path, digest[:12], (' (%s)' % smoke_line) if smoke_line else '', report_path))
 
 
+
+def clear_stray_bundles(root):
+    """Delete untracked app-1.* bundles this tree does not name, and say what it cleared.
+
+    Round 12927 (w4), from w19's 12917: the relink writes a new app-1.<hash>.js, the landing commits the renamed one, and the
+    bundle the relink wrote and did not commit stays behind as an untracked stray. index.html does not name it and nothing
+    committed it, and check-bundles refuses the whole tree on the next round from that worktree - a round lost to a file the
+    desk could have cleared in a millisecond.
+
+    A stray the tree DOES name is left alone: that is a bundle somebody is about to commit, and clearing it would be the desk
+    destroying work rather than tidying. Only files git reports as untracked are candidates at all.
+    """
+    try:
+        status = subprocess.run(['git', 'status', '--porcelain'], cwd=root, capture_output=True, text=True).stdout
+    except OSError:
+        return []
+    untracked = [line[3:].strip() for line in status.splitlines() if line.startswith('?? ')]
+    named = set()
+    for path in ('index.html', 'scripts/bundles.manifest'):
+        try:
+            with open(os.path.join(root, path), encoding='utf-8', errors='replace') as fh:
+                named.update(re.findall(r'app-1\.[0-9A-Za-z]+\.js', fh.read()))
+        except OSError:
+            continue
+    cleared = []
+    for rel in untracked:
+        base = os.path.basename(rel)
+        if not re.match(r'^app-1\.[0-9A-Za-z]+\.js$', base) or base in named:
+            continue
+        try:
+            os.remove(os.path.join(root, rel))
+            cleared.append(rel)
+        except OSError:
+            continue
+    if cleared:
+        print('land: cleared %d stray bundle(s) this tree does not name, left behind by an earlier relink: %s'
+              % (len(cleared), ', '.join(cleared)))
+    return cleared
+
 def stale_base(root, base, git=None):
     """(upstream sha, commits ahead) when origin/main is not the base, or None.
 
@@ -5375,6 +5414,10 @@ def main():
             if not os.path.exists(os.path.join(root, p)):
                 stop(2, 'the patch module %r does not exist after the rounds prepared themselves, so the gate has nothing '
                         'to read for it. A stack round whose prep writes its module has to write it to this path.' % p)
+    # Round 12927 (w4): a stray bundle an earlier relink left behind fails check-bundles and takes the whole round with it,
+    # so it is cleared here - before the gate reads the tree, and saying what it cleared.
+    if not args.from_gate:
+        clear_stray_bundles(root)
     if not args.from_gate or gate_report_void:
         gate, gate_seconds = gate_tree(root, args.base, flags, args.patch, env, 'the prepared tree', ref=args.base, timeout=share)
     # Round 8584: the gate has just measured itself, so say what the rest of this round needs while there is still time to act on it.

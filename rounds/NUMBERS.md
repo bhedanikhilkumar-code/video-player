@@ -1345,3 +1345,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12930 | w3/round12930 | 2026-12-20 | Round 12930 (w3-storage): the undo affordance reads as the action, not as a third grey control |
 | 12931 | w8 | 2026-12-20 | Round 12931: the download queue's remove chip keeps 44 in every script |
 | 12931 | w8-12931-queue-chip-44 | 2026-12-20 | Round 12931: the download queue's remove chip keeps 44 in every script |
+| 12927 | w4 | 2026-12-20 | Round 12927 (w4): a stray bundle is cleared before the gate |
