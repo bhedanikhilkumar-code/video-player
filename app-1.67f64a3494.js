@@ -7735,6 +7735,28 @@ var repl124144 = vpAddedSincePEND(snap415);
   }
 
   var rateHudSkipUntil = 0;
+  /* Round 12900 (w11): the ▶ pill on a list row is drawn with the row, and the play counter repainted only the
+     stats card - so a row already on screen kept the count it was drawn with. Measured on the base: three plays of one
+     video left vp-stats.v1 at plays 3 and the card reading "3 plays", while the video's history row still read "▶ 2"
+     until the next load rebuilt the list. The pill is filled in place now, the way paintChans468 fills a row's channel
+     line when the channel is learned later, and it is the row builder's own rule (only counts of 2+ show) applied again
+     so a count that drops back under two takes the pill away. */
+  function paintPlayBadges12900(id) {
+    if (!id || typeof stats !== "object" || !stats || !stats.videos) return;
+    var rec = stats.videos[id], n = (rec && typeof rec.plays === "number") ? rec.plays : 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.lib-item[data-vid="' + id + '"]'), function (li) {
+      var open = li.querySelector(".lib-open");
+      if (!open) return;
+      var b = open.querySelector(".play-badge");
+      if (n > 1) {
+        if (!b) { b = document.createElement("i"); b.className = "note-badge play-badge"; open.appendChild(b); }
+        b.textContent = "▶ " + n;
+        b.title = T("Played {n} times").replace("{n}", n);
+        b.setAttribute("aria-label", T("Played {n} times").replace("{n}", n));
+      } else if (b && b.parentNode) { b.parentNode.removeChild(b); }
+    });
+  }
+  window.__vpPaintPlayBadges12900 = paintPlayBadges12900;
   // Round 7539 fix: the play counter, in one place so a start after the video ended counts and a
   // resume after a pause does not. Returns true when this call counted a play.
   function vpCountPlay7539(id, isPlaying) {
@@ -7742,6 +7764,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (lastPlayId === id) return false;
     lastPlayId = id;
     stats.plays += 1; statsRec(id).plays += 1; statsPlayDay9936(id); saveStats(); renderStats();
+    paintPlayBadges12900(id); // round 12900: the rows on screen follow the count too
     return true;
   }
   function vpPlayEnded7539() { lastPlayId = null; }
