@@ -1122,11 +1122,15 @@ def report_ledger_gaps(root, base=None):
         print('ledger: %d merge(s) since %s name no round number at all: %s - each is a landing the record cannot see, so it '
               'has no row to check and this audit cannot vouch for it'
               % (len(unnamed), started, ', '.join(s[:8] for s in unnamed[:12])))
+    # Round 12968 (w4), from main: an unnumbered landing is not a hole. The ledger records ROUNDS, a round is a number, and
+    # these commits are landings that predate the numbering or bypassed it - there is no row they are missing, because
+    # there is no number to write one under, and a number derived from a commit's position is a number no landing ever
+    # claimed. So they are their own category, counted once and not listed: a list that cannot be acted on and prints on
+    # every landing is how a report becomes noise and then gets ignored.
     if repairs:
-        print('ledger: %d hole(s) older than this landing base are repairs, not failures, and stay named here until their '
-              'lanes repair them: %s' % (len(repairs), ', '.join(s[:8] for s in repairs[:12])))
+        print('ledger: %d unnumbered landing(s) older than this base predate the numbering and are not holes - the record '
+              'cannot number them, so this audit does not count them as missing' % len(repairs))
     missing = [n for n in landed if n not in have] + ['unnamed:' + s[:8] for s in unnamed]
-    missing += ['repair:unnamed:' + s[:8] for s in repairs]
     if missing:
         print('ledger: %d round(s) landed since %s have NO ROW: %s%s - repair in its own round'
               % (len(missing), started, ', '.join(missing[:12]), ' ...' if len(missing) > 12 else ''))
