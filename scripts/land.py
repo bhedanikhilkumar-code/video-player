@@ -3258,6 +3258,43 @@ def stop(code, msg, extra=None):
 
 
 
+def commit_refused(res):
+    """Whether a createCommitOnBranch answer is a refusal. Truthiness, not presence.
+
+    Round 13032 (w2): the commit step tested `'errors' in res`, which is presence. GitHub answers a successful mutation with no
+    errors key at all, but an answer that carries an explicit null is still a success - and that test aborted a landing whose
+    commit had already been created, printing json.dumps(None) = "null" as the only detail (w12's 13020: a 20 MB mutation, the
+    commit made, "ABORT: the commit for the round did not happen, so nothing was merged"). The value is what decides now.
+    """
+    return bool((res or {}).get('errors'))
+
+
+def commit_refusal_detail(res):
+    """What to print when a commit was refused: the server's own errors, whole enough to act on.
+
+    Round 13032 (w2): the detail was cut at 400 characters, which could end a real message before its cause. 2000 holds every
+    GitHub error seen in this file with room to spare, and the cut is only there so a runaway answer cannot fill a log.
+    """
+    return json.dumps((res or {}).get('errors'))[:2000]
+
+
+def declares_ledger(module):
+    """Whether a patch module declares rounds/NUMBERS.md, the file every landing writes a row into.
+
+    Round 13032 (w2): declare_ledger_in_module appends that declaration after the prep settles the file list. Anything that
+    rewrites the module from scratch after that point - a prep rerun, a second mkpatch, a wrapper - silently drops it, and the
+    gate then refuses the row as a file no patch authored, which reads like a patch problem rather than a missing declaration.
+    This is the check that says which one it is.
+    """
+    for one in (module if isinstance(module, (list, tuple)) else [module]):
+        if not one or not os.path.exists(one):
+            continue
+        with open(one, encoding='utf-8') as fh:
+            if re.search(r'^(?:BASEFILE|WHOLEFILE)_\\d+ = "%s ' % re.escape(LEDGER), fh.read(), re.M):
+                return True
+    return False
+
+
 def tree_hash(root):
     """A hash of the working tree as the gate saw it: tracked changes against HEAD, plus every untracked file's bytes.
 
@@ -5258,6 +5295,13 @@ def main():
             out.append(LEDGER)
         if declare_ledger_in_module(args.patch, args.base, root):
             print('land: %s now declares %s, so the gate can authorise the row' % (args.patch, LEDGER))
+        # Round 13032 (w2): the declaration above is appended to the module the prep produced, so anything that regenerates
+        # that module afterwards drops it and the gate refuses the row as unauthored. Refusing here names the cause instead.
+        if args.patch and not declares_ledger(args.patch):
+            stop(2, 'the patch module %s does not declare %s after the prep ran, so the row this landing writes could not be '
+                    'gated. Something rewrote the module after land.py declared the ledger in it - a prep rerun, a second '
+                    'mkpatch, or a wrapper around either. Regenerate the module from the prep that runs inside the lock, and '
+                    'let land.py append the declaration; nothing was committed.' % (args.patch, LEDGER))
         return out
 
     if len(args.base) != 40 or any(c not in '0123456789abcdef' for c in args.base.lower()):
@@ -5956,10 +6000,15 @@ def main():
                            'fileChanges': {'additions': sadditions,
                                            'deletions': [{'path': p} for p in sdelete]},
                            'expectedHeadOid': shas[-1] if shas else base}}, tok)
-            if 'errors' in res:
+            # Round 13032 (w2): this tested `'errors' in res`, which is presence and not truthiness. GitHub answers a
+            # successful createCommitOnBranch with no errors key at all, but a response that carries an explicit null is
+            # still a success - and this branch then aborted a landing whose commit had already been created, printing
+            # json.dumps(None) = "null" as the only detail (w12's 13020: 20 MB mutation, commit made, "nothing was merged").
+            # The test is the value now, and a real message is printed whole up to 2000 characters instead of 400.
+            if commit_refused(res):
                 stop(4, 'the commit for %s did not happen, so nothing was merged'
                      % (('round %d of %d of the stack' % (step_no, len(args.rounds))) if args.rounds else 'the round'),
-                     [json.dumps(res['errors'])[:400]])
+                     [commit_refusal_detail(res)])
             shas.append(res['data']['createCommitOnBranch']['commit']['oid'])
             if args.rounds:
                 print('land: round %d of %d committed %s on branch %s' % (step_no, len(args.rounds), shas[-1], args.branch))
