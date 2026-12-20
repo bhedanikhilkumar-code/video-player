@@ -44104,6 +44104,9 @@ var addedPEND5 = vpAddedSincePEND(snap);
     // workbench was gone - measured: edit a line in first.vtt, open second.vtt, and the edit is not there and nothing
     // says why. The lines as loaded are kept, and choosing another file asks first only when they differ.
     var loaded263=null,skippedCount263=0;
+    // Round 13013 (w11): true while the notice on screen is about a file that was refused, so the skip count - which
+    // belongs to the file that is open - is not printed beside it.
+    var refused263=false;
     function dirty263(){if(!loaded263||!cues.length)return false;if(cues.length!==loaded263.length)return true;for(var i=0;i<cues.length;i++){var a=cues[i],b=loaded263[i];if(!b||a.start!==b.start||a.end!==b.end||a.text!==b.text)return true;}return false;}
     // Round 9533 (w2): an edit lived only in this tab - reload or close and it was gone with no word, which is the same
     // "the app knows, nobody asked" shape as the file switch in round 9532. The browser shows its own sentence, so this
@@ -44183,7 +44186,7 @@ var addedPEND5 = vpAddedSincePEND(snap);
 // that was both longer than the 2000-line cap and had a line whose timing could not be used reported only the
 // cap. The broken line vanished with no word about it, on a card that names broken lines for every file under
 // the cap. Both facts are now said, each translated on its own so neither sentence falls back to English.
-var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line whose timing or text could not be used.'):T('Skipped {n} subtitle lines whose timing or text could not be used.').replace('{n}',String(skippedCount263))):'';var capLine261=notice?T(notice).replace('{f}',noticeFile).replace('{old}',fileName).replace('{n}',String(skippedCount263)):'';$('trNotice261').textContent=(capLine261&&skipLine261)?capLine261+' '+skipLine261:(capLine261||skipLine261);
+var skipLine261=(!refused263&&skippedCount263)?(skippedCount263===1?T('Skipped 1 subtitle line whose timing or text could not be used.'):T('Skipped {n} subtitle lines whose timing or text could not be used.').replace('{n}',String(skippedCount263))):'';var capLine261=notice?T(notice).replace('{f}',noticeFile).replace('{old}',fileName).replace('{n}',String(skippedCount263)):'';$('trNotice261').textContent=(capLine261&&skipLine261)?capLine261+' '+skipLine261:(capLine261||skipLine261);
       var query5592=$('trSearch261').value.trim().toLowerCase(),matches=filtered(query5592),pages=Math.max(1,Math.ceil(matches.length/PAGE));page=Math.min(page,pages-1);$('trPrev261').disabled=page===0;$('trNext261').disabled=page>=pages-1;$('trCurrent261').disabled=!cues.length;// Round 9509 (w2): with no file open the card counted nothing - "0 lines · page 1 of 1" under "No subtitle file
       // loaded." - and with a search that matched nothing it printed the same counter above "No matching lines." The
       // counter only earns its place when there is something in it, so it appears with the first line and not before.
@@ -44213,10 +44216,16 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
       // words "No readable subtitle lines found." - true of the new file, and read as if it described the list. The
       // sentence now names the file that failed and says what is still open.
       if(!a.length){noticeFile=f.name;var k263=a.dropped&&a.noText===a.dropped?'dropped':'empty';// Round 9648 (w2): the file-name line above already says no file is open, so the notice does not say it again.
-      notice=k263==='dropped'&&!fileName?'Every subtitle line in {f} has a timing line but no text.':fileNoteKey263(k263,f.name,fileName);skippedCount263=a.dropped||0;paint();return;}// Round 9610 (w2): a cue whose end comes before its start, whose times cannot be read or whose text is empty was
+      notice=k263==='dropped'&&!fileName?'Every subtitle line in {f} has a timing line but no text.':fileNoteKey263(k263,f.name,fileName);/* Round 13013 (w11): the count this branch wrote belongs to the file that was REFUSED, and the line it feeds sits
+next to a notice that says the file already open is unchanged - so one sentence described two files. Measured on the
+base: good lines loaded, then a prose file refused, read "No readable subtitle lines found in prose.srt. Nothing
+changed - skippy.srt is still open. Skipped 1 subtitle line whose timing or text could not be used." The 1 was
+prose.srt's, read as if it belonged to the file that is open, which had skipped 2. The counter is the open file's and
+stays its own; the skip clause is withheld while a refusal is on screen. */
+refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before its start, whose times cannot be read or whose text is empty was
       // dropped by the parser without a word - a three-line file showed "2 lines" and the person was told nothing about
       // the line that vanished. The count now reaches the card's own notice line.
-      skippedCount263=a.dropped||0;notice=a.length>2000?'Only the first 2000 subtitle lines were loaded.':'';noticeFile='';cues=a.slice(0,2000);loaded263=cues.map(function(x){return {start:x.start,end:x.end,text:x.text};});fileName=f.name;page=0;$('trSearch261').value='';paint();listeners.forEach(function(fn){fn();});}catch(e){if(request!==fileRead263)return;noticeFile=f.name;notice=fileNoteKey263('read',f.name,fileName);paint();}});
+      refused263=false;skippedCount263=a.dropped||0;notice=a.length>2000?'Only the first 2000 subtitle lines were loaded.':'';noticeFile='';cues=a.slice(0,2000);loaded263=cues.map(function(x){return {start:x.start,end:x.end,text:x.text};});fileName=f.name;page=0;$('trSearch261').value='';paint();listeners.forEach(function(fn){fn();});}catch(e){if(request!==fileRead263)return;noticeFile=f.name;notice=fileNoteKey263('read',f.name,fileName);paint();}});
     $('trSearch261').addEventListener('input',function(){page=0;paint();});$('trPrev261').addEventListener('click',function(){if(page>0)page--;paint();});$('trNext261').addEventListener('click',function(){page++;paint();});$('trCurrent261').addEventListener('click',function(){var t=clock(),i=cues.findIndex(function(c){return t>=c.start&&t<c.end;});if(i<0){var mm261=mismatch261();toast(mm261?mismatchSentence261(mm261):T('No subtitle at the current time.'));return;}$('trSearch261').value='';page=Math.floor(i/PAGE);paint();var b=card.querySelector('[data-cue261="'+i+'"]');if(b)b.scrollIntoView({block:'nearest'});});$('trTarget261').addEventListener('change',function(){listeners.forEach(function(fn){fn();});highlight();});var timer=null;card.addEventListener('toggle',function(){clearInterval(timer);if(card.open){highlight();timer=setInterval(function(){if(card.open&&!document.hidden)highlight();},500);}});(window.__relang=window.__relang||[]).push(paint);paint();return {decode:decode,read:function(){return cues.map(function(x){return Object.assign({},x);});},parse:parse,replace:function(a){cues=a.map(function(x){return Object.assign({},x);}).sort(function(a,b){return a.start-b.start||a.end-b.end;});page=0;paint();listeners.forEach(function(fn){fn();});},seek:seek,pause:pause,clock:clock,listen:function(fn){listeners.push(fn);},truncated:function(){return /^Only the first/.test(notice);},fileName:function(){return fileName;},saved:function(){loaded263=cues.map(function(x){return {start:x.start,end:x.end,text:x.text};});}};
   })();
 
