@@ -39094,6 +39094,16 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
   var card=document.createElement('details');card.id='restoreCard';card.className='r239-card';
   card.innerHTML='<summary></summary><p class="hint r239-desc"></p><div class="row"><button type="button" class="chip" id="rpSave"></button><button type="button" class="chip" id="rpImport483"></button><button type="button" class="chip" id="rpExportAll484"></button><input type="file" id="rpImportFile483" accept="application/json,.json" hidden></div><div id="rpRows"></div><p class="hint" id="rpMsg" role="status"></p>';
   host.parentNode.insertBefore(card,host);
+  /* Round 12920 (w3-storage): three chips sat in the card's action row at the same weight - Save a point, Import a point, Save all
+     points as file - so the thing to do first read exactly like the two things to do rarely. The primary takes
+     the app's own active-chip treatment, which is the look a chosen chip already has, without claiming the
+     toggle state that class means. */
+  (function () {
+    var st = document.createElement('style'); st.id = 'rpPrimary12920';
+    st.textContent = '#rpSave{border-color:color-mix(in srgb,var(--teal) 55%,transparent);color:var(--teal);font-weight:500}'
+      + '#rpSave:hover{border-color:var(--teal)}';
+    document.head.appendChild(st);
+  })();
   // Round 484 fix 1: a malformed snapshot crashed the card instead of being cleaned.
   /* Round 12902 (w3-storage): the rows were a bare flex line - no padding, no radius, no border, a transparent background - so a
      point, its counts and its three buttons all sat at the same weight in a 153px block, and the button that
