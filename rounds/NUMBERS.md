@@ -1313,3 +1313,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12899 | w19 | 2026-12-20 | Round 12899 (w19, pin): 11016 reads that a refused channel restore takes the channel back off the card |
 | 12898 | w13 | 2026-12-20 | Round 12898 (w13): the counting chip shows how much is left |
 | 12900 | w11 | 2026-12-20 | Round 12900 (w11): the play pill on a list row follows the count |
+| 12903 | w11 | 2026-12-20 | Round 12903 (w11): a fresh load of the same video counts as a start |
