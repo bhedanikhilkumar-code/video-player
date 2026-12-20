@@ -1500,3 +1500,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13088 | w13 | 2026-12-21 | Round 13088 (w13): the fake answers a rate change |
 | 13089 | w8 | 2026-12-21 | Round 13089: the note and the pill keep their words at any dock corner |
 | 13090 | w3-storage | 2026-12-21 | Round 13090 (w3-storage): the most-watched store rides the backup |
+| 13091 | w13 | 2026-12-21 | Round 13091 (w13): a cleared log is a cleared log |
