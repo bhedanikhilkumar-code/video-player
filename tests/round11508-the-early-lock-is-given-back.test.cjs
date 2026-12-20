@@ -14,16 +14,21 @@ const root = path.resolve(__dirname, '..');
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 const early = src.indexOf('if _contends and not args.check_only and not args.gate_only and not args.from_gate:');
 const acq = src.indexOf('acquire_lock(tok, args.branch, root=root, units=_units)', early);
-const reg = src.indexOf('atexit.register(release_lock, tok)', early);
+// Round 12933 (w4): the release now prints a phase before it runs, so it is release_lock_phased. This guard's subject was
+// never the function's name - it is where the release sits relative to the work - so the anchor accepts either name and
+// every assertion below is unchanged.
+const REG_AT = /atexit\.register\(release_lock(?:_phased)?, tok\)/;
+const findReg = (from) => { const m = src.slice(from).match(REG_AT); return m ? from + m.index : -1; };
+const reg = findReg(early);
 assert.ok(early > 0, 'the early lock block is there');
 assert.ok(acq > early, 'the acquire is in the early block: ' + early + ' < ' + acq);
 assert.ok(reg > acq, 'the release is registered there too, above any stop that can follow it: ' + acq + ' < ' + reg);
-const all = src.match(/atexit\.register\(release_lock, tok\)/g) || [];
+const all = src.match(/atexit\.register\(release_lock(?:_phased)?, tok\)/g) || [];
 assert.equal(all.length, 2, 'registered once in the early block and once for the older path, not twice in one flow: ' + all.length);
 // Round N (worker 4), from main: the release moved to where the lock is taken (round 11940's shape) - it is registered in
 // the successful take itself, which is the same condition that takes it, and the older path no longer has its own copy.
 const takeSite = src.indexOf('land: took the landing lock');
-const regSite = src.indexOf('atexit.register(release_lock, tok)', takeSite);
+const regSite = findReg(takeSite);
 assert.ok(takeSite > 0 && regSite > takeSite && regSite - takeSite < 900,
   'the release is registered in the take itself, under the same condition that takes the lock');
 console.log('PASS the early acquire registers its release above it (acquire ' + acq + ' < register ' + reg + ')');

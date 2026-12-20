@@ -12,8 +12,14 @@ const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 const mergeAt = src.indexOf('merge = merge_once(');
 assert.ok(mergeAt > 0, 'the merge call is in the file');
 const tail = src.slice(mergeAt);
-const releaseAt = tail.search(/release_lock\(tok, landed=/);
-const claimAt = tail.search(/clear_own_claim\(tok/);
+// Round 12933 (w4): the release now prints a phase before it runs, so it is release_lock_phased. This guard's subject was
+// never the function's name - it is where the release sits relative to the work - so the anchor accepts either name and
+// every assertion below is unchanged.
+const releaseAt = tail.search(/release_lock(?:_phased)?\(tok, landed=/);
+// Round 12933 (w4): the claim clearing moved into release_claims_phased, which main() calls. The order this asserts is
+// unchanged - the lock is back before the numbers are given back - so the anchor accepts either the inline call or the
+// helper that now carries it.
+const claimAt = tail.search(/clear_own_claim\(tok|release_claims_phased\(tok/);
 const auditAt = tail.search(/report_ledger_gaps\(root\)/);
 assert.ok(releaseAt > 0, 'the release is after the merge');
 assert.ok(claimAt > releaseAt, 'and before the claim clearing: release at ' + releaseAt + ', claim at ' + claimAt);

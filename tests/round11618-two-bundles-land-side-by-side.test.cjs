@@ -106,7 +106,11 @@ assert.ok(/if units_disjoint\(units, _held_units\):/.test(src), 'and the acquire
 // Round N (worker 4), from main: the release is registered inside the take, so the question this asks - does a lane that
 // never took the lock register one - is answered by where the registration sits relative to the disjoint return.
 const take18 = src.indexOf('land: took the landing lock');
-const reg18 = src.indexOf('atexit.register(release_lock, tok)', take18);
+// Round 12933 (w4): the release now prints a phase before it runs, so it is release_lock_phased. This guard's subject was
+// never the function's name - it is where the release sits relative to the work - so the anchor accepts either name and
+// every assertion below is unchanged.
+const _m18 = src.slice(take18).match(/atexit\.register\(release_lock(?:_phased)?, tok\)/);
+const reg18 = _m18 ? take18 + _m18.index : -1;
 const disjoint18 = src.indexOf('if units_disjoint(units, _held_units):');
 assert.ok(take18 > 0 && reg18 > take18 && reg18 - take18 < 900, 'the release is registered in the take itself');
 assert.ok(disjoint18 > reg18, 'and a lane that did not take the lock registers nothing: the disjoint return comes after it');
