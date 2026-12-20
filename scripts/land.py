@@ -824,8 +824,105 @@ def claim_number(tok, number, lane, why, quiet=False, race_ok=False):
     if not quiet:
         print('land: claimed number %s for %s - the ref is %s, and it goes when the round lands'
               % (number, lane, claim_ref(number)))
+        # Round 12919 (w4): the version rides on the same claim. A lane that has a number has the version that number carries,
+        # so it never has to ask which one to cut and cannot cut over one that is already published.
+        try:
+            claim_version(tok, os.getcwd(), number, lane, why)
+        except SystemExit:
+            raise
+        except Exception as e:
+            print('land: the version for number %s was not claimed (%s) - claim it by hand before cutting a release'
+                  % (number, e))
 
 
+
+
+VERSION_PREFIX = 'versions/'
+# The desk's version ledger starts here: w10 holds v36.2 by main's word on 2026-12-20, and the next claim takes v36.3.
+VERSION_START = 'v36.3'
+
+
+def version_ref(version):
+    return 'refs/' + VERSION_PREFIX + version
+
+
+def version_key(version):
+    """(major, minor) for a version tag or claim name, or None when it is not one."""
+    m = re.match(r'^v?(\d+)\.(\d+)$', str(version or '').strip())
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def bump_version(version):
+    """The next version under w10's scheme: minor runs 0-9, then the major goes up. After v36.1 comes v36.2, after v36.9 v37.0."""
+    major, minor = version_key(version)
+    return 'v%d.0' % (major + 1) if minor >= 9 else 'v%d.%d' % (major, minor + 1)
+
+
+def tags_on_origin(root):
+    """Every version tag origin has, read from git rather than from package.json - the package can lag, and a stale read is
+    how a lane publishes over a version that already exists.
+
+    Round 12919 (w4): package.json read 36.1.0 on the night this landed, which agreed exactly with the highest tag on origin.
+    That agreement is the coincidence worth writing down: it is the case where a derivation that trusted the file would have
+    looked correct, and the case after a lane bumps the file without cutting a tag is where it would not.
+    """
+    out = subprocess.run(['git', 'ls-remote', '--tags', 'origin'], cwd=root, capture_output=True, text=True).stdout
+    return {line.split('refs/tags/')[-1].replace('^{}', '').strip() for line in out.splitlines() if 'refs/tags/' in line}
+
+
+def versions_claimed(tok):
+    """Every version a lane has already claimed, whether or not its round landed. The claim is the record because a tag may
+    never be cut for an abandoned round, and re-issuing a version somebody may already have tagged is the one mistake here
+    that cannot be undone."""
+    try:
+        refs = api('GET', '/repos/%s/git/matching-refs/%s' % (REPO, VERSION_PREFIX), tok=tok) or []
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return set()
+        raise
+    return {r['ref'].split('refs/' + VERSION_PREFIX)[-1] for r in refs}
+
+
+def next_version(root, tok):
+    """The next version to hand out: derived from the tags on origin and the version claims, never from package.json."""
+    seen = {v for v in (tags_on_origin(root) | versions_claimed(tok)) if version_key(v)}
+    if not seen:
+        return VERSION_START
+    return bump_version(max(seen, key=version_key))
+
+
+def claim_version(tok, root, number, lane, why=''):
+    """Take the version that rides with this round number, and refuse if its tag already exists.
+
+    Round 12919 (w4): two lanes picking the same version is the only irreversible mistake in this pipeline, so the version is
+    allocated the same way the number is - by creating a ref - and a tag that already exists refuses the claim instead of
+    letting a lane cut over a published version.
+    """
+    version = next_version(root, tok)
+    if version in tags_on_origin(root):
+        stop(2, 'version %s already has a tag on origin, so it is published and cannot be cut again. Nothing was claimed; '
+                'run --number again and the next version is offered.' % version)
+    main = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
+    tree = api('GET', '/repos/%s/commits/%s' % (REPO, main), tok=tok)['commit']['tree']['sha']
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    message = ('version %s claimed %s by %s with round %s - %s%s'
+               % (version, stamp, lane, number, (why or 'no purpose given').strip(), identity_tag()))
+    sha = api('POST', '/repos/%s/git/commits' % REPO, {'message': message, 'tree': tree, 'parents': []}, tok=tok)['sha']
+    try:
+        api('POST', '/repos/%s/git/refs' % REPO, {'ref': version_ref(version), 'sha': sha}, tok=tok)
+    except urllib.error.HTTPError as e:
+        if e.code in (422, 409):
+            stop(2, 'version %s was claimed by another lane between the read and the claim, so this round does not have it. '
+                    'Nothing was committed; run --number again for the next version.' % version)
+        stop(5, 'the claim for version %s could not be created (http %s). GitHub said: %s' % (version, e.code, http_detail(e)))
+    print('land: version %s rides with number %s for %s - the ref is %s, and it stays even if the round is abandoned'
+          % (version, number, lane, version_ref(version)))
+    # Round 12919 (w4), from main: a lane handed a number and not told where it goes will put it nowhere. The release workflow
+    # requires package.json to match the tag exactly, so a tag cut without the bump is a red workflow and a version that is
+    # spent and unusable. One line, at the moment the lane is given the version, is the whole instruction.
+    print("land: put %s in package.json in this round's own commit - the release workflow requires the file and the tag to "
+          "match exactly, and a tag cut without the bump is a red workflow and a spent version" % version)
+    return version
 
 def claim_holder(tok, number):
     """The claim ref for one number, or {} when it is not there.
