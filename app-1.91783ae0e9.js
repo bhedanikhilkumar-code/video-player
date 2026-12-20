@@ -6240,6 +6240,18 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     renderLib();
     if (typeof renderContinue === "function") renderContinue();
     restoreDrop9378(key);
+    // Round 12923 (w19): the pressed chip is rebuilt away by the repaint above, so the browser dropped focus to the
+    // document - a keyboard user who restored a list landed at the top of the page with nothing said. Focus goes to
+    // the next chip still offering a clear back; with none left, to the heading of the list that just came back, which
+    // is where the person wants to look and what the repaint has already put on screen.
+    try {
+      var nextF9378 = document.querySelector("#clearRestore9378 [data-restore9378]");
+      if (nextF9378) nextF9378.focus();
+      else {
+        var headF9378 = document.getElementById({ hist: "lhHist", queue: "lhQueue", favs: "lhFavs", later: "lhLater" }[key] || "");
+        if (headF9378) { if (!headF9378.hasAttribute("tabindex")) headF9378.setAttribute("tabindex", "-1"); headF9378.focus(); }
+      }
+    } catch (eF9378) {}
     var said9378 = T(RESTORED9378[key]) + " \u00b7 " + (e.rows.length === 1 ? T("1 video") : T("{n} videos").replace("{n}", e.rows.length));
     // Round 9381: "replaced" was the wrong verb - the row was removed, not changed, and a person reading it would look
     // for a row that still exists. The sentence names the removal now, with the same leading separator and the same
