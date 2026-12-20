@@ -1486,3 +1486,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13075 | queue | 2026-12-21 | Round 13075 (guards): round8476 matches the refusal land.py prints, not one version of its prose |
 | 13072 | w12 | 2026-12-21 | Round 13072 (w12): While you were away |
 | 13076 | w16 | 2026-12-21 | Round 13076 (w16): the tour says each step |
+| 13077 | w2 | 2026-12-21 | Round 13077 (w2, desk): the feature finder's notes chips speak both languages |
