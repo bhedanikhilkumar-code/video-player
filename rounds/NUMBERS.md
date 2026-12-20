@@ -1438,3 +1438,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13019 | w2 | 2026-12-20 | Round 13019 (w2): the two sentences that only knew their words after they were said |
 | 13018 | w2 | 2026-12-20 | Round 13018 (w2): the history Clear watched names the pin, not an empty list |
 | 13021 | w19 | 2026-12-20 | Round 13021 (w19): deleting a playlist keeps focus in the card |
+| 13022 | w3-storage | 2026-12-20 | Round 13022 (w3-storage): the guard asks for the control the card paints |
