@@ -67482,8 +67482,26 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
           var added = queueAdd("https://youtu.be/" + item.id);
           if (!(added && queueAddLastOk7455 === false)) toast(added ? T("Added to the queue.") : T("Already in the queue - nothing new was added."));
         });
-        var x = document.createElement("button"); x.className = "chip"; x.type = "button"; x.textContent = "\u2715"; x.setAttribute("aria-label", T("Remove") + " - " + (t.textContent || item.id));
-        x.addEventListener("click", function () { offRemove(item.id); paintOff470(); });
+        // Round 12997 (w19): the remove chip is marked so the focus home below can find the same control in the row
+        // that takes its place - the row's first chip is Play, which is a different control.
+        var x = document.createElement("button"); x.className = "chip ol470-del"; x.type = "button"; x.textContent = "\u2715"; x.setAttribute("aria-label", T("Remove") + " - " + (t.textContent || item.id));
+        x.addEventListener("click", function () {
+          // Round 12997 (w19): the repaint removed the chip that was pressed and left no focus home, so a keyboard user
+          // landed on the page body - and when the last link went the card hid itself, leaving nothing in it to focus.
+          // Focus goes to the same Remove chip in the row that took the place, and to the link field once the card is empty.
+          var posF12997 = Array.prototype.indexOf.call(card470.querySelectorAll(".ol470-row"), row);
+          offRemove(item.id); paintOff470();
+          try {
+            var rowsF12997 = card470.querySelectorAll(".ol470-row");
+            if (rowsF12997.length) {
+              var targetF12997 = rowsF12997[Math.min(posF12997, rowsF12997.length - 1)];
+              var chipF12997 = targetF12997.querySelector(".ol470-del");
+              if (chipF12997) chipF12997.focus();
+            } else if (linkInput) {
+              linkInput.focus();
+            }
+          } catch (eF12997) {}
+        });
         row.appendChild(t); row.appendChild(play); row.appendChild(q); row.appendChild(x);
         card470.appendChild(row);
       });
