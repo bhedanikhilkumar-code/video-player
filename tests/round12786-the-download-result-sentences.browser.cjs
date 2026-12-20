@@ -55,9 +55,10 @@ test(async ({ p, boot }) => {
   assert.equal(mixed[0].title, 'डाउनलोड पूरे हुए', 'with the plural title over it: ' + JSON.stringify(mixed[0]));
 
   const root = path.join(__dirname, '..');
-  const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const named = (page.match(/src="(app-1\.[0-9a-f]{10}\.js)"/) || [])[1];
-  assert.ok(named, 'index.html names an app-1 bundle: ' + JSON.stringify(page.match(/src="app-[^"]*"/g)));
+  // Round 13001 (w2): the bundle the page loads, through the reader the app's own tests use.
+  const namedScripts = require('./page-source.cjs').namedScripts();
+  const named = namedScripts.filter((n) => /^app-1\.[0-9a-f]{10}\.js$/.test(n))[0];
+  assert.ok(named, 'the page names an app-1 bundle: ' + JSON.stringify(namedScripts));
   const dict = fs.readFileSync(path.join(root, named), 'utf8').replace(/\\u([0-9a-fA-F]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
 
   for (const [name, row] of [['singular', GU_ONE], ['plural', GU_TWO]]) {
