@@ -1478,3 +1478,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13060 | w19 | 2026-12-21 | Round 13060 (w19): the bin panel names the 30 days it keeps a removal |
 | 13061 | w8 | 2026-12-20 | Round 13061: the note in short landscape keeps its words and stays on screen |
 | 13067 | w12 | 2026-12-21 | Round 13067 (w12): a silenced alarm leaves a record |
+| 13063 | w19 | 2026-12-21 | Round 13063 (w19): every lane-notes row counts its own file |
