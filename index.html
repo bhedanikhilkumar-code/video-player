@@ -4920,7 +4920,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.8979fd67f6.js"></script>
+<script src="app-1.c4c8b82dd9.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -13585,5 +13585,24 @@ html.pad-live #playerDock { visibility: hidden !important; pointer-events: none 
    box-sizing keeps the width the container's width, not the content's; a control that already fits is unchanged. */
 button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
 </style>
+<script>
+/* Round 13083 (w16): the two lists under the "Watch later" heading carried no accessible name, so a person moving by
+   lists heard "list, 1 item" twice with nothing telling them apart. Each is named from what it holds: the videos
+   saved for later, and the reminders. The names come from the dictionary and follow a language change. */
+(function () {
+  function nameListsW16() {
+    if (typeof window.T !== "function") return false;
+    var a = document.getElementById("laterList"), b = document.getElementById("remList517");
+    if (a) a.setAttribute("aria-label", T("Watch later"));
+    if (b) b.setAttribute("aria-label", T("Reminders"));
+    return !!(a && b);
+  }
+  (window.__relang = window.__relang || []).push(nameListsW16);
+  if (!nameListsW16()) {
+    document.addEventListener("DOMContentLoaded", nameListsW16);
+    window.addEventListener("load", nameListsW16);
+  }
+})();
+</script>
 </body>
           </html>

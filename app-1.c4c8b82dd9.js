@@ -50761,7 +50761,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     "Play now": ["अभी चलाएं", "હમણાં ચલાવો"],
     "Play next": ["अगला चलाएं", "આગળ ચલાવો"],
     "Add to queue": ["कतार में डालें", "કતારમાં નાખો"],
-    "Watch later": ["बाद में देखें", "પછી જુઓ"],
+    "Watch later": ["बाद में देखें", "પછી જુઓ"], "Reminders": ["रिमाइंडर", "રિમાઇન્ડર"],
     "Favourite": ["पसंदीदा", "મનપસંદ"],
     "Remove from this list": ["इस लिस्ट से हटाएं", "આ યાદીમાંથી કાઢો"],
     "Removed.": ["हटाया गया.", "કાઢી નાખ્યું."],
