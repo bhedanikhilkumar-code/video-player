@@ -430,3 +430,15 @@ The chip is offered at the ring now, before the play branch, so every ring offer
 
 The lesson is the shape of the path, not the chip: a promise made by a ring belongs where the ring happens, not after
 the work the ring goes on to do. Anything else added to the play branch would have hidden the chip again.
+
+## A queued ring has to ask the switch again (2026-12-20)
+
+The snooze queues a ring ten minutes out and never asked again whether the alarm was still on. The daily alarm's own
+switch sits in the same row and can be tapped a second after the snooze: it says "Daily alarm off." and the queued ring
+rang anyway, ten minutes later, and started playing. Measured on the tip with the page clock pinned at 06:30:20 and one
+playlist seeded: rung 1, the chip offered, the tap says its sentence, the switch turns the alarm off, and the ring fires
+again with the video playing. The ring asks the switch first now, and says why the ring it promised did not come.
+
+The rule for this seam: a timer that fires later than the switch that owns it must read the switch when it fires, not
+when it was set. The same question belongs to every queued ring, break and countdown that outlives the control it came
+from.
