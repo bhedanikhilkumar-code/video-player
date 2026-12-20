@@ -36174,17 +36174,30 @@ docPending = true;
   (function () {
     var oBtn = $("offlineCheckBtn"), oMsg = $("offlineCheckMsg"); if (!oBtn || !oMsg) return;
     var last = null; // function that repaints the last answer in the current language
+    // Round 12986 (worker 14): the answer named a control that lived three screens away, inside a closed card
+    // (measured on a 390x780 phone: 2541 px below the sentence, card closed). The sentence says "use Repair offline
+    // app", so the control it names is offered in the same row, and pressing it opens the card and starts the repair
+    // where the file list fills in. It is offered only for an incomplete copy: a ready copy gets no repair.
+    var fixChip = document.createElement("button");
+    fixChip.type = "button"; fixChip.className = "chip"; fixChip.id = "offlineFixNow342"; fixChip.hidden = true;
+    oMsg.after(fixChip);
+    fixChip.addEventListener("click", function () {
+      var card = $("offlineRepair342"), go = $("offlineRepairBtn342");
+      if (!card || !go) return;
+      card.open = true; card.scrollIntoView({ block: "center" }); go.click(); go.focus();
+    });
     function oPaint() { oBtn.textContent = T("Check offline readiness"); if (last) last(); }
     (window.__relang = window.__relang || []).push(oPaint); oPaint();
     oBtn.addEventListener("click", function () {
-      if (!window.caches || !caches.keys) { last = function () { oMsg.textContent = T("Offline saving is not available here (private window or a page that is not secure)."); }; last(); return; }
+      if (!window.caches || !caches.keys) { last = function () { oMsg.textContent = T("Offline saving is not available here (private window or a page that is not secure)."); fixChip.hidden = true; }; last(); return; }
       oMsg.textContent = T("Checking...");
+      fixChip.hidden = true;
       // Ask the active worker about every required file in ITS cache, not the first
       // old cache containing a page. A page alone does not mean all icons are saved.
       offlineRequest342("VP_OFFLINE_STATUS342").then(function (r) {
         if (!r || !r.ok || !Array.isArray(r.files)) throw Error("update");
         var total = r.files.length, n = r.files.filter(function (f) { return f.saved; }).length;
-        last = function () { oMsg.textContent = T(n === total ? "Offline copy ready: {n}/{total} app files saved. YouTube and streaming links need internet; device files and saved offline copies do not." : "Offline copy incomplete: {n} of {total} app files saved - use Repair offline app.").replace("{n}", n).replace("{total}", total); };
+        last = function () { oMsg.textContent = T(n === total ? "Offline copy ready: {n}/{total} app files saved. YouTube and streaming links need internet; device files and saved offline copies do not." : "Offline copy incomplete: {n} of {total} app files saved - use Repair offline app.").replace("{n}", n).replace("{total}", total); fixChip.textContent = T("Repair offline app"); fixChip.hidden = n === total; };
         last();
       }).catch(function (err) {
         // Round 9861 (worker 14): "unsupported" only means there is no active worker, which a private window and
@@ -36193,7 +36206,7 @@ docPending = true;
         // sentence that stops a person looking further. The page can answer for itself: the API and the secure
         // context are both readable, so the cause comes from them, and each state keeps its own sentence.
         var cannot = !navigator.serviceWorker || !window.isSecureContext;
-        last = function () { oMsg.textContent = T(err.message !== "unsupported" ? "Reload the app to activate the updated offline tools, then try again." : cannot ? "Offline saving is not available here (private window or a page that is not secure)." : "Not saved for offline yet. Open the app once with internet and check again."); }; last();
+        last = function () { oMsg.textContent = T(err.message !== "unsupported" ? "Reload the app to activate the updated offline tools, then try again." : cannot ? "Offline saving is not available here (private window or a page that is not secure)." : "Not saved for offline yet. Open the app once with internet and check again."); fixChip.hidden = true; }; last();
       });
     });
   })();
