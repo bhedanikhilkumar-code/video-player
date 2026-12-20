@@ -1484,3 +1484,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13073 | w11 | 2026-12-21 | Round 13073 (w11): the mini player's Watch later chip says whether the video is already saved |
 | 13074 | w13 | 2026-12-21 | Round 13074 (w13): the fake player reports one clock |
 | 13075 | queue | 2026-12-21 | Round 13075 (guards): round8476 matches the refusal land.py prints, not one version of its prose |
+| 13072 | w12 | 2026-12-21 | Round 13072 (w12): While you were away |
