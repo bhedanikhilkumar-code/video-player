@@ -362,6 +362,10 @@ except Exception:
 
 LOCK_REF = os.environ.get('VP_LOCK_REF', 'refs/locks/land')            # the name in the POST body
 LOCK_PATH = LOCK_REF[5:] if LOCK_REF.startswith('refs/') else LOCK_REF
+# Round 13025 (w4): the lock names the process that holds it, not only the branch. w16 lost two windows to a lock whose
+# message said which branch held it and nothing about whether that branch's run was still alive, so a killed call and a
+# live lane read exactly the same. The message carries the pid and a per-run id now.
+RUN_ID = os.environ.get('VP_RUN_ID') or os.urandom(5).hex()
 LOCK_POLL_PAUSE = float(os.environ.get('VP_LOCK_POLL_PAUSE', '2'))  # how often a waiting lane reads the lock ref over git  # the same ref in a URL: no refs/ prefix there
 # Round 8590, from main: the lock gets a heartbeat, and round 8589's constants come back with it - 8585 rebuilt land.py from a
 # backup taken before 8589 landed, so the re-declared wait and age were silently reverted for one landing. Both are here again, in
@@ -2084,6 +2088,62 @@ def lock_abandoned(age, holder, holder_branch_present, beat=LOCK_BEAT, round_mer
     return bool(holder) and (age >= LOCK_DEAD_AFTER or round_merged)
 
 
+def parse_lock_message(message):
+    """{'at', 'lane', 'units', 'pid', 'run'} from a lock commit's message. One reader for the format, old shape and new.
+
+    Round 13025 (w4): the lock message was read by three separate splits - ' by ', ' unit ', and a strip - and every one of
+    them would have had to learn the pid the day it arrived. This is the one reader; what a holder MEANS is decided
+    somewhere else, because the format and the rule are two questions.
+    """
+    text = (message or '').strip()
+    at = None
+    if text.startswith('land lock '):
+        at = text[len('land lock '):].split(' ')[0]
+    lane = ''
+    if ' by ' in text:
+        lane = text.split(' by ', 1)[1].split(' unit ', 1)[0].split(' pid ', 1)[0].strip()
+    units = []
+    if ' unit ' in text:
+        raw = text.split(' unit ', 1)[1].split(' pid ', 1)[0].strip()
+        units = [] if raw in ('', 'all') else [u.strip() for u in raw.split(',') if u.strip()]
+    pid = None
+    if ' pid ' in text:
+        raw = text.split(' pid ', 1)[1].strip().split(' ')[0]
+        pid = int(raw) if raw.isdigit() else None
+    run = ''
+    if ' run ' in text:
+        run = text.split(' run ', 1)[1].strip().split(' ')[0]
+    return {'at': at, 'lane': lane, 'units': units, 'pid': pid, 'run': run}
+
+
+def lock_pid_alive(pid):
+    """Whether the pid a lock message names is still running on this box."""
+    if not pid:
+        return False
+    try:
+        os.kill(int(pid), 0)
+    except ProcessLookupError:
+        return False
+    except (PermissionError, OSError):
+        return True
+    return True
+
+
+def lock_holder_state(message, lane):
+    """What a lock message says about the holder relative to `lane`: other, mine-unknown, mine-dead or mine-alive.
+
+    Round 13025 (w4), from w16's two lost windows: the branch alone cannot answer this. A killed call and a live run of the
+    same branch write the same branch name, so a lane either waited out its own ghost or broke a live sibling's lock. The
+    pid answers it; the run id says which run it was when a person reads the message.
+    """
+    info = parse_lock_message(message)
+    if not info['lane'] or info['lane'] != lane:
+        return 'other', info
+    if info['pid'] is None:
+        return 'mine-unknown', info
+    return ('mine-alive' if lock_pid_alive(info['pid']) else 'mine-dead'), info
+
+
 def break_if_abandoned(root, tok):
     """Break a lock whose holder is provably dead, from inside the wait. True when the lock is gone because of it.
 
@@ -2104,8 +2164,7 @@ def break_if_abandoned(root, tok):
                    .replace(tzinfo=datetime.timezone.utc)).total_seconds())
     except ValueError:
         return False
-    holder = info['message'].split(' by ')[-1] if ' by ' in info['message'] else ''
-    holder = holder.split(' unit ')[0].strip()
+    holder = parse_lock_message(info['message'])['lane']
     number = holder_round(holder)
     merged = bool(number) and round_on_main(number, root) and claim_is_gone(number, tok)
     if not lock_abandoned(age, holder, branch_ref_present(root, holder), round_merged=merged):
@@ -2171,7 +2230,8 @@ def acquire_lock(tok, lane, root='.', units=None):
     tree = api('GET', '/repos/%s/commits/%s' % (REPO, main), tok=tok)['commit']['tree']['sha']
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     lock_commit = api('POST', '/repos/%s/git/commits' % REPO,
-                      {'message': 'land lock %s by %s unit %s' % (stamp, lane, ','.join(sorted(units or ())) or 'all'),
+                      {'message': 'land lock %s by %s unit %s pid %d run %s'
+                                  % (stamp, lane, ','.join(sorted(units or ())) or 'all', os.getpid(), RUN_ID),
                        'tree': tree, 'parents': []}, tok=tok)['sha']
     wait_started = None
     wait_deadline = None
@@ -2226,6 +2286,20 @@ def acquire_lock(tok, lane, root='.', units=None):
             _held_units = set()
             if ' unit ' in info['message']:
                 _held_units = {u.strip() for u in info['message'].split(' unit ', 1)[1].split(',') if u.strip()}
+            _state, _holder = lock_holder_state(info['message'], lane)
+            if _state == 'mine-dead':
+                print('land: the landing lock names this round\'s own branch (%s), and the process that took it (pid %s, '
+                      'run %s) is gone - this branch\'s own killed run, so it is broken now rather than waited on'
+                      % (lane, _holder['pid'], _holder['run'] or 'unnamed'))
+                try:
+                    api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
+                except urllib.error.HTTPError:
+                    pass
+                continue
+            if _state == 'mine-alive':
+                print('land: the landing lock names this round\'s own branch (%s) and the process that took it (pid %s) is '
+                      'still running, so this is a live run of the same branch rather than a corpse - waiting for it'
+                      % (lane, _holder['pid']))
             if units_disjoint(units, _held_units):
                 print('land: the landing lock is held by %s on %s, and this round writes %s - different units, so this '
                       'round carries on without the lock and the merge is what proves the two never overlapped'
@@ -2240,7 +2314,7 @@ def acquire_lock(tok, lane, root='.', units=None):
                 except urllib.error.HTTPError:
                     pass
                 continue
-            if corpse_reclaimable(holder, lane, age) and not reclaimed:
+            if corpse_reclaimable(holder, lane, age) and not reclaimed and _state != 'mine-alive':
                 print('land: the landing lock is held by this lane\'s own branch (%s), so it is a killed caller and '
                       'not another lane working - reclaiming it now instead of waiting for it to go stale' % lane)
                 reclaimed = True
