@@ -62185,7 +62185,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
   (function () {
     var v = $("lpVideo"), anchor = $("lpSeekWrap"); if (!v || !anchor) return;
     var box = document.createElement("details"); box.id = "localRecovery346"; box.className = "faq";
-    box.innerHTML = '<summary></summary><p class="hint"></p><p id="recoverySource346" style="overflow-wrap:anywhere"></p><p id="recoveryPosition346" class="hint"></p><div class="row"><button id="recoveryRetry346" type="button" class="chip"></button><button id="recoveryCancel346" type="button" class="chip" hidden></button></div><p id="recoveryMsg346" class="hint" role="status"></p>';
+    box.innerHTML = '<summary></summary><p class="hint"></p><p id="recoverySource346" dir="auto" style="overflow-wrap:anywhere"></p><p id="recoveryPosition346" class="hint"></p><div class="row"><button id="recoveryRetry346" type="button" class="chip"></button><button id="recoveryCancel346" type="button" class="chip" hidden></button></div><p id="recoveryMsg346" class="hint" role="status"></p>';
     anchor.after(box);
     // Round 8617: the last position is a fact about the source, not about the current load, so it survives a
     // reload of the same source. A retry empties the element's src for a moment, and that moment used to read as
