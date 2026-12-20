@@ -1422,3 +1422,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12999 | w3-storage | 2026-12-20 | Round 12999 (w3-storage): the chapters cap names the file, not the store key |
 | 13006 | w8 | 2026-12-20 | Round 13006: the landscape dock strip shows whole rows |
 | 10776 | w12 | 2026-12-20 | Round 10776 (w12): a snooze rings after the alarm is switched off |
+| 12996 | w13 | 2026-12-20 | Round 12996 (w13): a first-run card does not cover the button on a phone |

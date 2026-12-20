@@ -63443,7 +63443,9 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
         + ".lp360-pick{min-height:48px;font-size:1rem;width:100%}"
         + ".lp360-x{margin-top:12px;font-size:0.8125rem;background:none;border:0;color:var(--ink2,#555);text-decoration:underline;cursor:pointer;min-height:44px}"
         + "html.calm-motion .lp360-card,html.low-fx .lp360-card{animation:none}"
-        + "@media (prefers-reduced-motion:reduce){#lp360{transition:none}.lp360-card{animation:none}}";
+        + "@media (prefers-reduced-motion:reduce){#lp360{transition:none}.lp360-card{animation:none}}"
+        + ".lp360-inline{position:static!important;inset:auto!important;width:auto!important;height:auto!important;display:block!important;padding:12px!important;background:transparent!important;z-index:auto!important;pointer-events:auto!important}"
+        + ".lp360-inline .lp360-card{max-width:none!important;margin:0 auto!important;box-shadow:none!important}";
       document.head.appendChild(st);
       ov360 = document.createElement("div");
       ov360.id = "lp360";
@@ -63463,6 +63465,20 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       // the tour appears or re-promotes while the card is up.
       function show360() {
         if (!ov360 || ov360.matches(":popover-open")) return;
+        // Round 12992 (lane 13): a floating card sits on top of the page own controls on a phone - at 390x844 it covered
+        // the load button, so the click landed on a language button instead. Narrow screens get the card in the page,
+        // just after the link card, where nothing on the working surface is underneath it.
+        var narrow360 = false; try { narrow360 = window.matchMedia("(max-width:560px)").matches; } catch (eNar360) {}
+        if (narrow360) {
+          try { ov360.removeAttribute("popover"); } catch (ePop360b) {}
+          ov360.classList.add("lp360-inline");
+          var host360 = document.getElementById("linkInput");
+          var sec360 = host360 ? (host360.closest("section, form") || host360.parentNode) : null;
+          if (sec360 && sec360.parentNode) sec360.parentNode.insertBefore(ov360, sec360.nextSibling);
+          else document.body.insertBefore(ov360, document.body.firstChild);
+          var fn360 = ov360.querySelector(".lp360-pick"); if (fn360) { try { fn360.focus({preventScroll:true}); } catch (eFoc360b) { try { fn360.focus(); } catch (eFoc360c) {} } }
+          return;
+        }
         try { ov360.showPopover(); } catch (ePop360) {}
         var f = ov360.querySelector(".lp360-pick"); if (f) { try { f.focus(); } catch (eFoc360) {} }
       }
