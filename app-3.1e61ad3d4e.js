@@ -2398,6 +2398,12 @@
   }
   var baseShowPv = show;
   show = function (url, local) {
+    // Round 12964 (w11): every source the player shows passes through here, and `local` is the only thing in the app that
+    // knows whether it is a device file or a link. The subtitle-folder card used to infer it from the DOM and got it wrong
+    // both ways (the local element keeps its blob src and its file name after a link takes over; the frame keeps its
+    // iframe after a local file does). One place says it now and the card reads it. The local file name is left alone:
+    // positions, speeds and the local queue all read it.
+    window.__vpSourceLocal = !!local;
     baseShowPv(url, local);
     thumbOk = false; thumbSeekT = -1; lpThumb.hidden = true;
     if (local) thumbVid.src = url;
