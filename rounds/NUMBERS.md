@@ -1334,3 +1334,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12919 | w4 | 2026-12-20 | Round 12919 (w4): the version rides on the round claim |
 | 12920 | w3-storage | 2026-12-20 | Round 12920 (w3-storage): the restore card has one primary action, not three equals |
 | 12921 | w19 | 2026-12-20 | Round 12921 (w19): the cleared-recently chip says one as one |
+| 12922 | w3-storage | 2026-12-20 | Round 12922 (w3-storage): the undo affordance reads as the action, not as a third grey control |
+| 12922 | w3/round12922 | 2026-12-20 | Round 12922 (w3-storage): the undo affordance reads as the action, not as a third grey control |
