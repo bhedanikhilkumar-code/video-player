@@ -2834,6 +2834,17 @@ def guards_failing_on_base(root, base, rels, env=None, budget=None, runner=None,
             got = _one(rel, left)
             if got:
                 red.add(got)
+        # Round 13012 (w4): the wall bounds the first pass, not the decision. A guard the wall did not reach came back
+        # "not red on the base", and split_guard_failures reads that as this landing having broken it - so a red inherited
+        # from main refused every page landing that drew it in its sample. Measured at 15:11 today: the guard sample ran
+        # 30 guards, 4 failed, and the base pass named two of them as caused when both exit 1 in a clean worktree at the
+        # base; on this one-core box the wall had run out before it reached them. The guards left here are only the ones
+        # that already failed on the tree, so each gets its own budget and "unmeasured" is left meaning what it says.
+        for rel in list(unmeasured):
+            got = _one(rel, None)
+            if got:
+                red.add(got)
+            unmeasured.remove(rel)
     finally:
         subprocess.run(['git', 'worktree', 'remove', '--force', tmp], cwd=root, capture_output=True, text=True)
         subprocess.run(['rm', '-rf', tmp], capture_output=True, text=True)
@@ -5668,8 +5679,16 @@ def main():
             root, args.base, sorted(set(list(failed or []) + _edited_guards)), env=env, first=_first)
         caused, inherited, fixed = split_guard_failures(failed or [], _base_red, _edited_guards)
         if caused:
-            stop(5, 'guards that pass on the base and fail on this tree, so this landing broke them: %s. Nothing was '
-                    'committed.' % ', '.join(caused[:4]))
+            # Round 13012 (w4): a refusal says which measurement it rests on. A guard the base pass never reached is not
+            # a guard that passed there, and naming it as broken by this landing is how a red inherited from main stops
+            # every page landing that happens to draw it in its sample.
+            _unknown = [g for g in caused if g in set(_unmeasured or ())]
+            _broke = [g for g in caused if g not in set(_unmeasured or ())]
+            if _broke:
+                stop(5, 'guards that pass on the base and fail on this tree, so this landing broke them: %s. Nothing was '
+                        'committed.' % ', '.join(_broke[:4]))
+            stop(5, 'guards that could not be measured at the base inside their own budget, so this landing cannot say '
+                    'whether it broke them: %s. Nothing was committed.' % ', '.join(_unknown[:4]))
         if inherited:
             print('land: %d guard(s) fail on the base too (%s) and are not this landing\'s to fix: %s'
                   % (len(inherited), (args.base or 'no base named')[:8], ', '.join(inherited[:6])))
