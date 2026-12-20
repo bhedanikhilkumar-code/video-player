@@ -3311,6 +3311,16 @@ label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-heig
 .offline-banner .offline-lead12528{display:block;font-size:15px;font-weight:700;line-height:1.35}
 .offline-banner .offline-detail12528{display:block;margin-top:4px;font-size:13px;font-weight:500;line-height:1.5}
 </style>
+<style id="round12956-chipmsg-states">
+/* Round 12956 (worker 14): the update chip answered in five sentences that all rendered as the same 13px/400 muted hint, so a check
+   in progress, a new version waiting and a failure looked identical until the sentence was read. Each state now has a tone from the
+   app's existing tokens - muted while checking, ordinary ink for "latest", the app's teal for "a new version is ready", the app's red
+   for a failure - and the two terminal tones carry weight as well as colour, so the state is not carried by hue alone. */
+#updateCheckMsg.vp-chipmsg-checking12528{color:var(--ink2);font-weight:400}
+#updateCheckMsg.vp-chipmsg-ok12528{color:var(--ink);font-weight:600}
+#updateCheckMsg.vp-chipmsg-ready12528{color:var(--teal);font-weight:600}
+#updateCheckMsg.vp-chipmsg-failed12528{color:var(--red);font-weight:600}
+</style>
 </head>
 
 
@@ -4834,7 +4844,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.b3e384d3b6.js"></script>
+<script src="app-1.cdd7368d51.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
