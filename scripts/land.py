@@ -2128,11 +2128,41 @@ def phase(name):
 
 
 
+
+def phase_before(name, what):
+    """Say what this call is about to do, before it does it.
+
+    Round 12897 (w4), from 12891 and 12893: both landings lost their last log line, and both lost it in the same place - the
+    phase that names the release is printed after the release, so a cut during the release leaves no trace of it. The line
+    exists to diagnose a cut landing, so it has to be written before the thing that gets cut. The phase after the work keeps
+    its old name, so every measurement taken before this round stays comparable.
+    """
+    phase(name)
+    print('land: %s' % what, flush=True)
+
 def release_lock_phased(tok, landed=None, lane=None):
     """Give the lock back, and say when. Round 12878 (w4): the lock is released at exit in the ordinary path, so its cost
-    is invisible in the log unless the release itself prints a phase. Nothing else about the release changes."""
+    is invisible in the log unless the release itself prints a phase. Nothing else about the release changes.
+
+    Round 12897 (w4): and say it is ABOUT to happen first, because the release is what a cut interrupts - 12891 and 12893 both
+    ended with no lock phase at all, which is the line a lane reads to find out whether a cut landing left a corpse."""
+    phase_before('unlock', 'giving the landing lock back')
     ok = release_lock(tok, landed=landed, lane=lane)
     phase('lock')
+    return ok
+
+
+def release_claims_phased(tok, numbers, lane):
+    """Give the round numbers back, and say when - before and after, for the same reason as the lock.
+
+    Round 12897 (w4): phase('claim') was printed after the numbers were given back, so a landing cut between the merge and the
+    claim release left a log that could not say whether the numbers were still held.
+    """
+    numbers = list(numbers or [])
+    phase_before('unclaim', 'giving back the round number(s) this landing took: %s'
+                 % (', '.join(str(n) for n in numbers) if numbers else 'none'))
+    ok = all([clear_own_claim(tok, n, lane) for n in numbers])
+    phase('claim')
     return ok
 
 def install_term_release(tok):
@@ -5575,8 +5605,7 @@ def main():
         # the merge that blocks another lane; a deleted branch pending is a state any lane can recover from, a held lock is not.
         if _held_early:
             release_lock_phased(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
-        claim_gone = all([clear_own_claim(tok, n, args.branch) for n in recorded_numbers])
-        phase('claim')
+        claim_gone = release_claims_phased(tok, recorded_numbers, args.branch)
         # Round 11338 (w4), from main and w12: the fetch that reads the merged tip must not run while the lock is held. It
         # moves the local origin/main past the tree the lock holds, and an in-lock gate then reads this lane's tree as
         # removing another lane's commits. Here the lock is already back and the merged head is what the report wants.
