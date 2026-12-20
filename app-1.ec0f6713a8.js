@@ -44150,7 +44150,12 @@ var addedPEND5 = vpAddedSincePEND(snap);
     // Round 13013 (w11): true while the notice on screen is about a file that was refused, so the skip count - which
     // belongs to the file that is open - is not printed beside it.
     var refused263=false;
-    function dirty263(){if(!loaded263||!cues.length)return false;if(cues.length!==loaded263.length)return true;for(var i=0;i<cues.length;i++){var a=cues[i],b=loaded263[i];if(!b||a.start!==b.start||a.end!==b.end||a.text!==b.text)return true;}return false;}
+    // Round 13033 (w11): the workbench below keeps a typed edit in its box until Apply is pressed, and this card's
+    // dirty check only looked at the lines it had already been given - so choosing a second file threw a typed edit away
+    // with no question and leaving the tab gave no warning, while the workbench's own line switch did ask. The workbench
+    // registers its box here and both surfaces read it through dirty263, so the three cannot drift apart again.
+    function pending263(){try{return typeof window.__vpEditPending262==='function'&&!!window.__vpEditPending262();}catch(e){return false;}}
+    function dirty263(){if(pending263())return true;if(!loaded263||!cues.length)return false;if(cues.length!==loaded263.length)return true;for(var i=0;i<cues.length;i++){var a=cues[i],b=loaded263[i];if(!b||a.start!==b.start||a.end!==b.end||a.text!==b.text)return true;}return false;}
     // Round 9533 (w2): an edit lived only in this tab - reload or close and it was gone with no word, which is the same
     // "the app knows, nobody asked" shape as the file switch in round 9532. The browser shows its own sentence, so this
     // only has to be the thing that makes it speak, and only while the open lines differ from the ones loaded.
@@ -45088,9 +45093,13 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
   // away without a word - the handler refilled the box from the newly selected cue. A reader who tabbed to the
   // list mid-edit lost the edit silently. Switching asks first now, and the line being edited stays on screen
   // until the question is answered.
+  // Round 13033 (w11): one predicate answers "does the box hold an edit Apply has not taken", so the line switch here,
+  // the reader's file choose and the beforeunload warning all answer it the same way. It reads the cue the box is
+  // actually showing, not the last one selected, because a reload of the list can move the selection underneath it.
+  function boxDirty262(){var x=transcript261.read()[Number($('edCue262').value)];return !!x&&($('edText262').value!==String(x.text)||Number($('edStart262').value)!==Number(x.start)||Number($('edEnd262').value)!==Number(x.end));}
   $('edCue262').onchange=function(){
     var box=this,next=Number(box.value),a=transcript261.read(),cur=a[selected];
-    var dirty=!!cur&&($('edText262').value!==String(cur.text)||Number($('edStart262').value)!==Number(cur.start)||Number($('edEnd262').value)!==Number(cur.end));
+    var dirty=boxDirty262();
     if(!dirty||typeof window.vpConfirm!=='function'){selected=next;fill();return;}
     var prev=selected;box.value=String(prev);
     window.vpConfirm(T('Discard your edit to this line?'),T('Discard')).then(function(ok){
@@ -45115,6 +45124,9 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     $('edUndo262').onclick=function(){if(!old)return;var a=old;old=null;own=true;transcript261.replace(a);own=false;refresh();clear5537();};
     function stamp(t){var ms=Math.round(t*1000),h=Math.floor(ms/3600000);ms%=3600000;var m=Math.floor(ms/60000);ms%=60000;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(Math.floor(ms/1000)).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0');}
     function editedName262(){var src=(transcript261.fileName&&transcript261.fileName())||'';var base=String(src).replace(/\.[^.]*$/,'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().replace(/^\.+/,'').slice(0,80).trim();return (base?base+'-edited':'edited-subtitles')+'.vtt';}$('edExport262').onclick=function(){var a=transcript261.read();if(!a.length)return;var text='WEBVTT\n\n'+a.map(function(x){return stamp(x.start)+' --> '+stamp(x.end)+'\n'+x.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}).join('\n\n')+'\n',url=URL.createObjectURL(new Blob([text],{type:'text/vtt;charset=utf-8'})),link=document.createElement('a');link.href=url;setTimeout(function(){URL.revokeObjectURL(url);},5000);var cut262=!!(transcript261.truncated&&transcript261.truncated()),name262=editedName262();link.download=name262;link.click();if(transcript261.saved)transcript261.saved();say5537(function(){$('edMsg262').textContent=T('Saved')+': '+name262+(cut262?' - '+T('Only the first 2000 subtitle lines were loaded.'):'');});};
+    // Round 13033 (w11): the reader asks before it replaces the lines this box is editing, so it has to see a typed
+    // edit too; the workbench publishes the predicate and the reader's dirty check calls it.
+    window.__vpEditPending262=function(){return boxDirty262();};
     transcript261.listen(function(){if(!own){old=null;selected=0;clear5537();}refresh();});(window.__relang=window.__relang||[]).push(paint);refresh();
   })();
   WNEW.unshift(['Subtitle workbench','#subtitleEdit262']);WNEW.length=Math.min(10,WNEW.length);wnewRender();
