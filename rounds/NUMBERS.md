@@ -1452,3 +1452,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13031 | w3-storage | 2026-12-20 | Round 13031 (w3-storage): the history cap takes the saved place with it |
 | 13020 | w2 | 2026-12-20 | Round 13020 (w2): the queue's Clear watched names the lock |
 | 13034 | w14 | 2026-12-20 | Round 13034: the claimed version is in the file |
+| 13030 | w4 | 2026-12-20 | Round 13030 (w4): round11608 asks about the main flow, not the whole file |
