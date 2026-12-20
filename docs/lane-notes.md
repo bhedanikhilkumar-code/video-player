@@ -42,3 +42,23 @@ lane that appends a section should raise both its row and this total; `grep -c '
 every row at once. The split was made by blaming each heading, following it to the merge commit that brought it in, and
 reading the branch name off that pull request - so a section sits in the file its own branch names, not in the file its
 subject suggests. `git log` on any moved section recovers the same answer.
+
+## Measuring a row that is hidden
+
+The library's search hides rows instead of removing them: a filtered-out row keeps its node, its place in the DOM and its
+classes, and only stops being laid out. A probe that counts `.lib-item` nodes therefore reads "nothing changed" for every
+query - which is how round 13015's note came to record the search as unmeasured when it was working all along.
+
+Count what is laid out, never what exists: `el.offsetParent !== null`, or `getBoundingClientRect()` with a non-zero width
+and height. The rule is not about the search: it applies to every surface that filters, folds or hides - the folded Watch
+later rows, the rows behind a closed section, the panel a toggle has hidden.
+
+And when a probe shows nothing changing, suspect the instrument before the app. The shape that works: one query matching
+exactly one seeded row in one list, with the other lists expected to reach zero visible rows, so a blind probe fails loudly
+instead of reading as a clean result.
+
+The same blindness has a second form, and it outlives the probe: a guard that seeds a store by hand keeps passing after the
+app changes the shape it writes. Round 12867 covers "a forgotten file takes its positions with it" and is green against a
+seed of `{"file-1.mp4|v1": ...}`, a key shape the app stopped writing when round 7548 keyed per-file memory by
+`"file:<name>|<size>|<modified>"` - against the real shape the comparison never matches and the file's saved place is left
+behind. So seed through the app's own path, or read the shape from the code that writes it, and never by hand.
