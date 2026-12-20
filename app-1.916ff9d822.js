@@ -41371,6 +41371,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     row.insertBefore(b, anchor.nextSibling);
     var hint = document.createElement("p"); hint.className = "hint"; hint.id = "hold2xHint";
     row.parentNode.insertBefore(hint, row.nextSibling);
+    var hcSt = document.createElement("style"); hcSt.id = "r12913-hold-chip";
+    hcSt.textContent = "#hold2xBtn{transition:transform .16s ease,background-image .2s ease}"
+      + "#hold2xBtn.rushing{transform:scale(.97);background-image:linear-gradient(90deg,rgba(58,138,119,.30),rgba(58,138,119,.16));animation:vpHoldPulse 1.2s ease-in-out infinite}"
+      + "@keyframes vpHoldPulse{0%,100%{box-shadow:inset 0 0 0 1px var(--teal),0 0 0 0 rgba(58,138,119,.35)}50%{box-shadow:inset 0 0 0 1px var(--teal),0 0 0 7px rgba(58,138,119,0)}}"
+      + "html.calm-motion #hold2xBtn.rushing,html.low-fx #hold2xBtn.rushing{animation:none}"
+      + "@media (prefers-reduced-motion:reduce){#hold2xBtn.rushing{animation:none}}";
+    document.head.appendChild(hcSt);
     var held = false, prevSpeed = 1;
     function rushOn() {
       if (held) return;
@@ -41378,15 +41385,18 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       held = true; prevSpeed = prefs.speed;
       window.__vpHoldRushT = Date.now(); // round 253 fix 5: this rush is borrowed, not chosen
       send("setPlaybackRate", [rushRate()]);
-      b.classList.add("active"); b.setAttribute("aria-pressed", "true");
-      b.textContent = T("Rushing at {n}x - let go to return").replace("{n}", rushRate());
+      b.classList.add("active", "rushing"); b.setAttribute("aria-pressed", "true");
+      // Round N: the chip grew by 119px the moment it was pressed - "Hold: 2x" became "Rushing at 2x - let go to
+      // return" - and wrapped onto a second line under the finger. The sentence moves to the hint line below, which is
+      // a paragraph of its own and moves nothing, and the chip shows the rush with a fill and a press instead.
+      hint.textContent = T("Rushing at {n}x - let go to return").replace("{n}", rushRate());
     }
     function rushOff() {
       if (!held) return;
       held = false;
       send("setPlaybackRate", [prevSpeed]);
-      b.classList.remove("active"); b.setAttribute("aria-pressed", "false");
-      b.textContent = "\u25B8\u25B8 " + T("Hold") + ": " + rushRate() + "x";
+      b.classList.remove("active", "rushing"); b.setAttribute("aria-pressed", "false");
+      hint.textContent = T("Press and hold to rush at {n}x - let go and your speed comes back.").replace("{n}", rushRate());
     }
     b.addEventListener("pointerdown", function (e) { e.preventDefault(); rushOn(); });
     ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { b.addEventListener(ev, rushOff); });
@@ -41396,9 +41406,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); rushOn(); } });
     b.addEventListener("keyup", function (e) { if (e.key === "Enter" || e.key === " ") rushOff(); });
     (window.__relang = window.__relang || []).push(function () {
-      if (!held) b.textContent = "\u25B8\u25B8 " + T("Hold") + ": " + rushRate() + "x";
       b.setAttribute("aria-label", T("Hold to rush at {n}x").replace("{n}", rushRate()));
-      hint.textContent = T("Press and hold to rush at {n}x - let go and your speed comes back.").replace("{n}", rushRate());
+      hint.textContent = held
+        ? T("Rushing at {n}x - let go to return").replace("{n}", rushRate())
+        : T("Press and hold to rush at {n}x - let go and your speed comes back.").replace("{n}", rushRate());
     });
     b.setAttribute("aria-label", T("Hold to rush at {n}x").replace("{n}", rushRate()));
     hint.textContent = T("Press and hold to rush at {n}x - let go and your speed comes back.").replace("{n}", rushRate());
