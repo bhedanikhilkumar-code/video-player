@@ -2649,8 +2649,13 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       // The app says nothing rather than something false; a path that wants to explain a failure sets the 8851 flag or
       // speaks for itself, as the queue's cap refusal does.
       var threw11213 = false;
-      try { undoFn(); } catch (e) { threw11213 = true; }
-      if (doneMsg && !libWriteRefused8851 && !threw11213) toast(doneMsg);
+/* Round 13057: the verdict is taken where the write happens and returned to the undo wrapper, because a shared
+   flag cannot carry it - saveLib() sets that flag from its own write, so a successful library save later in the
+   same callback wiped the refusal 12548 had just recorded and "Everything restored." was said over per-video
+   stores the device had refused. A callback that knows its write failed returns false and is believed. */
+      var said13057;
+      try { said13057 = undoFn(); } catch (e) { threw11213 = true; }
+      if (doneMsg && said13057 !== false && !libWriteRefused8851 && !threw11213) toast(doneMsg);
     });
     toastEl._undo = b;
     toastEl.appendChild(b);
@@ -49647,10 +49652,12 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
             }
           } catch (eF12983) {}
           toastUndo(T("Forgotten."), function () {
-            Object.keys(snap).forEach(function (k) { try { if (snap[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, snap[k]); } catch (e) {} });
+            var ok13057 = true;
+            Object.keys(snap).forEach(function (k) { try { if (snap[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, snap[k]); } catch (e) { ok13057 = false; } });
             if (lyrTook12506 && lyrTook12506.had && window.__vpLyrSyncRestore) window.__vpLyrSyncRestore(id, lyrTook12506.res);
             if (spdTookN && spdTookN.had && window.__vpSpeedMemRestore278) window.__vpSpeedMemRestore278(id, spdTookN.val);
             paint();
+            if (!ok13057) { try { if (typeof storageWarn === "function") storageWarn(); } catch (e) {} return false; }
           });
         });
         li.appendChild(open); li.appendChild(del); ul.appendChild(li);
@@ -49676,10 +49683,12 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       }); paint();
       if (!okClear8243) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (eW8243) {} return; }
       toastUndo(T(ids.length === 1 ? "Forgot 1 video." : "Forgot {n} videos.").replace("{n}", ids.length), function () {
-        Object.keys(snap).forEach(function (k) { try { if (snap[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, snap[k]); } catch (e) {} });
+        var ok13057 = true;
+        Object.keys(snap).forEach(function (k) { try { if (snap[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, snap[k]); } catch (e) { ok13057 = false; } });
         if (window.__vpLyrSyncRestore) lyrTookAll12506.forEach(function (t) { window.__vpLyrSyncRestore(t.id, t.res); });
         if (window.__vpSpeedMemRestore278) spdTookAllN.forEach(function (t) { window.__vpSpeedMemRestore278(t.id, t.val); });
         paint();
+        if (!ok13057) { try { if (typeof storageWarn === "function") storageWarn(); } catch (e) {} return false; }
       });
     });
     (window.__relang = window.__relang || []).push(paint);
@@ -50126,10 +50135,12 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       if (okLib7443_10 !== false && okAll8242 !== false) toastUndo(T("Forgot everything about this video."), function () {
         /* Round 12582: the four stores the forget reaches are put back through their own restore, in the same Undo. */
         undo12582.forEach(function (x) { var fn = window[x[0]]; if (typeof fn === "function") { try { fn(x[1], x[2]); } catch (e) {} } });
-        STORES.forEach(function (k) { undoStoreWrite12548(k, snap[k]); undoStoreWrite12548(k + ".o", snap[k + ".o"]); });
+        var ok13057 = true;
+        STORES.forEach(function (k) { if (!undoStoreWrite12548(k, snap[k])) ok13057 = false; if (!undoStoreWrite12548(k + ".o", snap[k + ".o"])) ok13057 = false; });
         if (snapMarks) marks[id] = snapMarks; marksSave(); renderMarks(); if (window.__vpSeekMarks) window.__vpSeekMarks();
         if (snapNote !== null) notes[id] = snapNote; notesSave(); if (typeof renderNotes === "function") renderNotes();
         lib.hist = snapHist; saveLib(); renderLib();
+        if (!ok13057) { try { if (typeof storageWarn === "function") storageWarn(); } catch (e) {} return false; }
       }, T("Everything restored."));
       // Round 8242: a refusal says so, through the one storage warning the rest of the app uses.
       else if (!okAll8242) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (eW8242) {} }
@@ -67353,7 +67364,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       linkInput.value = "https://youtu.be/" + r.id;
       var qi = findIn(lib.queue, r.id);
       loadVideo(0, null, qi >= 0 ? qi : undefined, true);
-      toastUndo(T("Playing from the beginning"), function () { try { localStorage.setItem(RK, JSON.stringify(r)); } catch (e2) {} if (hiSo456 >= 0) { lib.hist[hiSo456].t = hadSo456; saveLib(); renderLib(); } }, T("Position restored"));
+      toastUndo(T("Playing from the beginning"), function () { var ok13057 = true; try { localStorage.setItem(RK, JSON.stringify(r)); } catch (e2) { ok13057 = false; } if (hiSo456 >= 0) { lib.hist[hiSo456].t = hadSo456; saveLib(); renderLib(); } if (!ok13057) { try { if (typeof storageWarn === "function") storageWarn(); } catch (e) {} return false; } }, T("Position restored"));
     });
     q456.addEventListener("click", function () {
       var r = resumeRec; if (!r || !r.id) return;
