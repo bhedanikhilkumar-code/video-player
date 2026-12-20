@@ -778,6 +778,10 @@ html.big-tap :is(#sleepPillGo,#sleepPillPlus,#sleepPillOff){min-height:44px;min-
   .dl-q-item .st { color: var(--ink2); font-size:0.8125rem; }
   .dl-q-item .st.err { color: var(--red); }
   .dl-q-item a { color: var(--teal); font-weight: 600; }
+  /* Round NEW (worker 8): the row's remove chip is labelled "x", and at 320 wide in Gujarati it measured 41x48 - the
+     chip rule sets min-height only, so its width came from the label and the padding and depended on the script. The
+     same treatment the library rows already carry keeps every control in this row at 44 by 44. */
+  .dl-q-item .chip { min-width: 44px; }
   .resume { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--soft); font-size:0.875rem; }
   .resume span:first-child { min-width: 0; overflow-wrap: anywhere; }
   footer { text-align: center; color: var(--ink2); font-size:0.8125rem; margin-top: 24px; }
