@@ -1858,6 +1858,12 @@ function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__
     // moment and Copy moments link all read the video's moment count - so they take the same sentence rather than a
     // second copy of it.
     window.vpWhyCard(card, why, "moments", "#markClearBtn, #markShiftBackBtn, #markShiftFwdBtn, #markRandBtn, #markLinkBtn299");
+    /* Round 12915 (w11): Save this moment is the one control in this row that has to stay live with no moments - it is
+       the control the sentence above names - and at 30 moments it was the one that stayed live when it could not act,
+       answering "Moment list is full (30)." only after the press. It is disabled at the cap now and carries that same
+       sentence as its reason, so the rule is read before the press rather than learned by failing at it. The click
+       guard stays, because a moment added in another tab can reach the cap between paints. */
+    window.vpWhyCard(card, function () { return "Moment list is full (30)."; }, "moments", "#markAddBtn");
   })();
   // Round 8404: the file row. Prev and Next are disabled both when nothing is open and when the reader is already at
   // that end of the list - two different facts - so their sentence is a function of state. "No file" is read from the
@@ -27625,6 +27631,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     var items = (curId && marks && marks[curId]) ? marks[curId].slice() : [];
     items.sort(function (a, b) { return a.t - b.t; });
     setMarkBtns(items.length);
+    var addFull12915 = $("markAddBtn"); if (addFull12915) addFull12915.disabled = items.length >= 30; // round 12915: full list, visibly
     if (!items.length) {
       var empty = document.createElement("span"); empty.className = "hint";
       empty.textContent = curId ? T("No moments saved for this video yet.") : window.__vpNoVideo10490("Load a video first, then save a moment.");
