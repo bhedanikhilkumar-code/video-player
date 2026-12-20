@@ -13637,5 +13637,24 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   }
 })();
 </script>
+<script>
+/* Round 13092 (w16): the two lists under the "Favourites" heading carried no accessible name, so a person moving by
+   lists heard "list, 1 item" twice with nothing telling them apart. Each is named from what it holds: the
+   favourites themselves, and the ratings. The names come from the dictionary and follow a language change. */
+(function () {
+  function nameFavListsW16() {
+    if (typeof window.T !== "function") return false;
+    var a = document.getElementById("favList"), b = document.getElementById("rbList");
+    if (a) a.setAttribute("aria-label", T("Favourites"));
+    if (b) b.setAttribute("aria-label", T("Ratings"));
+    return !!(a && b);
+  }
+  (window.__relang = window.__relang || []).push(nameFavListsW16);
+  if (!nameFavListsW16()) {
+    document.addEventListener("DOMContentLoaded", nameFavListsW16);
+    window.addEventListener("load", nameFavListsW16);
+  }
+})();
+</script>
 </body>
           </html>
