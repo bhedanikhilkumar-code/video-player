@@ -84,6 +84,10 @@ for (const c of cases) {
     chanCur: () => ({ n: 'Chan A', u: '' }),
     MutationObserver: function () { this.observe = () => {}; }
   });
+// Round 12896 (worker 5, vm sandboxes): the lifted source calls storageWarn, and this sandbox never listed it - a name the
+// app defines, missing from a hand-written list, is the shape that made round 11009 red. The stub answers and does
+// nothing, which is what these guards need from it; scripts/vm-context-survey.py is what keeps the list honest.
+Object.assign(ctx, { storageWarn: function () {} });
   ctx[c.store + 'ClearBtn'] = btn;
   ctx[c.store + 'Render'] = () => {};
   ctx[c.store + 'Btn'] = null;

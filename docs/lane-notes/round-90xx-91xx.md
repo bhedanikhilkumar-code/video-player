@@ -4348,3 +4348,32 @@ So the app is fine and the guard was wrong. The sandbox now answers the call, an
 the name the app shows - so it covers the branch's naming as well as its rollback, rather than only silencing the error.
 
 Test-only round: one guard file, no bundle, no index.html change.
+
+## Round 12896 (w5, vm sandboxes): no guard may call a name its sandbox does not provide
+
+`round11009-the-search-feed-branch-rolls-back` was red on main because the search-feed branch had started calling
+`customName480` (round 12856) and its hand-written sandbox never listed it. The app was fine; the guard reported a broken app on
+a path that works.
+
+That is one instance of a shape. A census of every guard that lifts app source into a `vm` sandbox found 88 files calling
+`vm.createContext`; 19 of them lift a named app function whose body calls a name their context does not provide. Exactly one of
+those was red - the one that had been hit - and the other 18 were green because their assertions never reach the call that would
+throw. Not safety: luck of the path.
+
+**Two numbers, deliberately different.** The census counted 19 guards calling *any* name their context lacks; the survey that
+ships here counts 7, because it only counts names the app itself defines - the set worth answering. 7 is not a correction of 19;
+it is the subset this round can fix.
+
+This round makes the shape safe rather than fixing the instance:
+
+1. `scripts/vm-context-survey.py` reads index.html and every bundle it names, finds each guard's lifted function, and reports
+   names the body calls that the context does not provide and the app does define. `--check` exits 1 when there are any.
+2. The seven guards that trip it today now answer the names they call - `storageWarn` in all seven, `vpReadObj467` in one - as
+   stubs that answer and do nothing, which is what those paths need from them.
+3. A guard runs the survey and fails if any guard calls a name its sandbox does not provide, so the next round that adds a
+   global cannot quietly leave an old sandbox behind. The eighteen edits are cleanup; this is the part that keeps them right.
+
+A guard that lifts by concatenation (`indexOf('  function ' + n + '(')`) cannot be read statically. The survey lists those
+files as skipped rather than guessing - 14 of them today - so the check claims only what it can prove, and says so in its own
+output rather than passing silently. A check that reports "7 fixed, 14 I could not look at" is a measurement; a check that says
+"all clear" over a tree it half-read is the thing this round exists to prevent.
