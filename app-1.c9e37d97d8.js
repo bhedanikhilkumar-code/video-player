@@ -2859,7 +2859,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   // a phone it covered the Welcome tour's Next button. The tour overlay now joins the
   // top layer after it each time it opens (same move the rest cards made).
   var tourTopSt = document.createElement("style");
-  tourTopSt.textContent = "#tourOverlay[popover]{inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:visible;color:inherit}";
+  tourTopSt.textContent = "#tourOverlay[popover]{inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:visible;color:inherit;pointer-events:none}#tourOverlay[popover] > *{pointer-events:auto}";
   document.head.appendChild(tourTopSt);
   new MutationObserver(function (muts) {
     muts.forEach(function (m) {
@@ -63428,9 +63428,9 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     function open360() {
       if (ov360) return;
       var st = document.createElement("style");
-      st.textContent = "#lp360{position:fixed;inset:0;width:100%;height:100%;margin:0;border:0;z-index:10010;display:flex;align-items:center;justify-content:center;background:rgba(8,10,18,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);padding:20px;opacity:1;transition:opacity .2s ease}"
+      st.textContent = "#lp360{position:fixed;inset:0;width:100%;height:100%;margin:0;border:0;z-index:10010;display:flex;align-items:center;justify-content:center;padding:20px;opacity:1;transition:opacity .2s ease;pointer-events:none}"
         + "#lp360.lp360-out{opacity:0;pointer-events:none}"
-        + ".lp360-card{background:var(--card,#fff);color:var(--ink,#111);border-radius:var(--radius,14px);box-shadow:0 12px 40px rgba(0,0,0,.35);max-width:340px;width:100%;padding:24px 22px 18px;text-align:center;border:1px solid rgba(255,255,255,.35);animation:lp360in .34s cubic-bezier(.2,.8,.2,1)}"
+        + ".lp360-card{background:var(--card,#fff);color:var(--ink,#111);border-radius:var(--radius,14px);box-shadow:0 12px 40px rgba(0,0,0,.35);max-width:340px;width:100%;padding:24px 22px 18px;text-align:center;border:1px solid rgba(255,255,255,.35);animation:lp360in .34s cubic-bezier(.2,.8,.2,1);pointer-events:auto}"
         + "@keyframes lp360in{from{opacity:0;transform:translateY(16px) scale(.95)}}"
         + ".lp360-card h2{margin:0 0 4px;font-size:1.1875rem}"
         + ".lp360-card p{margin:0 0 16px;font-size:0.875rem;color:var(--ink2,#555)}"
@@ -63471,7 +63471,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
         if (!ov360) { clearInterval(iv360); iv360 = null; return; }
         waited360 += 100;
         if (document.getElementById("tourOverlay")) sawTour360 = true;
-        if ((sawTour360 && waited360 >= 800) || waited360 >= 3000) {
+        if ((sawTour360 && waited360 >= 800) || waited360 >= 100) {
           clearInterval(iv360); iv360 = null;
           show360();
           setTimeout(bump360, 450); setTimeout(bump360, 1100);
