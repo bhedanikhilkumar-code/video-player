@@ -2527,6 +2527,12 @@ html.mini-on body { padding-bottom: calc(var(--vp-dock-h, 316px) + 12px); }
    part plus the 12px gap (dock height + 20 - keyboard height, floored at 0), so the video keeps the space it occupies
    and the page gets its room back. */
 html.vp-kb-open.mini-on body { padding-bottom: max(0px, calc(var(--vp-dock-h, 316px) + 20px - var(--vp-kb, 0px))); }
+/* Round 13058 (worker 8): the docked card cap uses 100dvh, which does not know the keyboard is open, so a card at a
+   top corner ran past the keyboard top edge - measured at 360x640 with a 300px keyboard, card 8..426 against a
+   keyboard top at 340, so the seek bar and the tools row sat behind the keyboard where no scroll reaches them. At a
+   top corner the card hangs from the top, so its height stops at the visible band; a bottom-corner card keeps the
+   behaviour round 10031 chose, staying where it is. */
+html.vp-kb-open.mini-on:is(.mini-c-tl,.mini-c-tr) #playerDock.is-mini { max-height: calc(100dvh - var(--vp-kb,0px) - 16px - env(safe-area-inset-top,0px)); }
 /* Round 13008 (worker 8): the room reserved for the docked player is a bottom padding, which is right only while
    the card lives at a bottom corner. The drag grip moves it to any of the four corners, and at a top corner the
    card sits overhead while the page still carried the whole reservation at its end - measured at 360x640: dock
