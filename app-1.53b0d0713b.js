@@ -6588,6 +6588,14 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     "Upcoming queue cleared": ["आगे की कतार साफ़ हुई", "આગળની કતાર સાફ થઈ"],
     "Clear upcoming but keep the playing video": ["चलता वीडियो रखें, आगे की कतार साफ़ करें", "ચાલતો વીડિયો રાખો, આગળની કતાર સાફ કરો"]
   });
+  // Round 13017 (w2): every queue clean-up chip that skips locked rows answers the same way - "nothing to do" only when
+  // nothing matched, and the lock named when the only rows it would have taken are pinned. Measured before this round: a
+  // queue holding one pinned upcoming Short, and Drop Shorts said "No upcoming Short (under a minute) with a learned
+  // length." while that row sat in the list, still locked. Clear upcoming and Keep next 10 already answered this way.
+  function queueNoOp13017(pinned, noneText, pinnedText) {
+    if (pinned > 0) return T(pinnedText || "Only pinned videos upcoming - pinned rows stay.");
+    return noneText ? T(noneText) : "";
+  }
   var clearUpcomingBtn = $("clearUpcomingBtn");
   if (clearUpcomingBtn) clearUpcomingBtn.addEventListener("click", function () {
     // Round 406 fix 2: adopt the playing row first, or a video loaded outside the queue
@@ -6606,7 +6614,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     var tail = lib.queue.slice(base), kept = [];
     tail.forEach(function (x, ti) { if (x.pin) { if (sa === base + ti) qAfterNew = base + kept.length; kept.push(x); } });
     var dropped = tail.length - kept.length;
-    if (dropped <= 0) { toast(T("Only pinned videos upcoming - pinned rows stay.")); return; }
+    if (dropped <= 0) { toast(queueNoOp13017(kept.length)); return; }
     if (sa >= base && qAfterNew === sa) qAfterNew = -1;
     // Round 11212 (worker 19): the Undo wrote the whole queue snapshot back (lib.queue = snap; qPos = sp; qAfter = sa),
     // so a row another tab queued between the clear and the undo was dropped while the note said "Queue restored" - the
@@ -36792,7 +36800,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       // follows a pinned row that stays.
       cut.forEach(function (x, ci) { if (x && x.pin) { if (sa === start + KEEP + ci) qAfterNew = start + KEEP + keptPin.length; keptPin.push(x); } });
       if (sa >= start + KEEP && qAfterNew === qAfter) qAfterNew = -1;
-      if (extra - keptPin.length <= 0) { toast(T("Only pinned videos past the kept ten - pinned rows stay.")); return; }
+      if (extra - keptPin.length <= 0) { toast(queueNoOp13017(keptPin.length, "", "Only pinned videos past the kept ten - pinned rows stay.")); return; }
       lib.queue = lib.queue.slice(0, start + KEEP).concat(keptPin); qAfter = qAfterNew; resetShuffle(); var okLib7438_12 = saveLib(); renderLib(); showLibErr("");
       if (okLib7438_12 !== false) toastUndo(T("Queue trimmed: kept the next 10, removed") + " " + (extra - keptPin.length), function () {
         var back11240 = vpRemovedUndo11210(gone11240, playing11240, 0);
@@ -37589,7 +37597,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
       // Round 406 fix 2: adopt the playing row first, or qPos = -1 lets the drop reach
       // the PLAYING row when its learned length passes 30 minutes.
       qAdoptPlaying292();
-      var start = qPos + 1, n = 0, snap = lib.queue.slice(), sp = qPos, sa = qAfter;
+      var start = qPos + 1, n = 0, pinOnly13017 = 0, snap = lib.queue.slice(), sp = qPos, sa = qAfter;
       // Round 296 fix 3: dropped rows never moved the qAfter removal pointer - the same
       // hole Remove duplicates had (round 292 fix 5). When the playing video is not in the
       // queue, qAfter remembers the row that took its place; a long video dropped above
@@ -37608,10 +37616,13 @@ var addedPEND4 = vpAddedSincePEND(snap);
         // so Next could restart the video already playing (when a later row shared its
         // id) instead of seeing the queue as over. Keep next 10 (round 296 fix 4) clears
         // the pointer when its row is trimmed away; Drop 30+ min now does the same.
-        if (typeof d === "number" && d > 1800 && !x.pin) { n++; if (i < sa) qAfterNew--; else if (i === sa) qAfterNew = -1; return false; }
+        if (typeof d === "number" && d > 1800) {
+          if (x.pin) { pinOnly13017++; return true; }
+          n++; if (i < sa) qAfterNew--; else if (i === sa) qAfterNew = -1; return false;
+        }
         return true;
       });
-      if (!n) { window.toastFail9064(T("No upcoming video with a learned length over 30 minutes.")); return; }
+      if (!n) { window.toastFail9064(queueNoOp13017(pinOnly13017, "No upcoming video with a learned length over 30 minutes.")); return; }
       lib.queue = keep; qAfter = qAfterNew; resetShuffle(); var okLib7438_13 = saveLib(); renderLib(); showLibErr("");
       if (okLib7438_13 !== false) toastUndo(T("Queue trimmed: long videos removed") + " " + n, function () {
       // Round 12306 (worker 19), the removal family: the Undo wrote the queue snapshot back, so a row another tab
@@ -42018,7 +42029,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // from under playback - the same adoption hole round 410 fix 1 closed for Park the
       // rest. The qAfter pointer handling below (round 297 fix 1) is unchanged.
       qAdoptPlaying292();
-      var start = qPos + 1, n = 0, snap = lib.queue.slice(), sp = qPos, sa = qAfter, qAfterNew = qAfter;
+      var start = qPos + 1, n = 0, pinOnly13017 = 0, snap = lib.queue.slice(), sp = qPos, sa = qAfter, qAfterNew = qAfter;
       var keep = lib.queue.filter(function (x, i) {
         if (i < start) return true;
         // Round 5619: the lookup stopped at the player cache and a history row, so a row
@@ -42029,10 +42040,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         // Round 3270 fix: dropping the pointer's own row left qAfter glued to the index -
         // the same hole round 3269 closed in Drop 30+ min. The pointer now clears when
         // its row is dropped, so Next sees the queue as over instead of replaying a row.
-        if (typeof d === "number" && d > 0 && d < 61 && !x.pin) { n++; if (i < sa) qAfterNew--; else if (i === sa) qAfterNew = -1; return false; }
+        if (typeof d === "number" && d > 0 && d < 61) {
+          if (x.pin) { pinOnly13017++; return true; }
+          n++; if (i < sa) qAfterNew--; else if (i === sa) qAfterNew = -1; return false;
+        }
         return true;
       });
-      if (!n) { window.toastFail9064(T("No upcoming Short (under a minute) with a learned length.")); return; }
+      if (!n) { window.toastFail9064(queueNoOp13017(pinOnly13017, "No upcoming Short (under a minute) with a learned length.")); return; }
       lib.queue = keep; qAfter = qAfterNew; resetShuffle(); var okLib7438_14 = saveLib(); renderLib(); showLibErr("");
       if (okLib7438_14 !== false) toastUndo(T("Queue trimmed: Shorts removed") + " " + n, function () {
       // Round 12306 (worker 19), the removal family: the Undo wrote the queue snapshot back, so a row another tab
