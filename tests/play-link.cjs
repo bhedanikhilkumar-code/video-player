@@ -84,4 +84,114 @@ async function releasePad(p, opts) {
   }, o.half || PAD_HALF);
 }
 
-module.exports = { playLink, holdPad, releasePad, LINK, PAD_HALF };
+
+// The app's own currentTime, read from the hook it hands the media session. A seek's arithmetic is only measurable
+// against a known time: every number I took before this carried whatever the player's tick happened to be at.
+// Call trackPosition BEFORE boot(); the hook is installed on the page's own script, so it has to be wrapped first.
+async function trackPosition(p) {
+  await p.context().addInitScript(() => {
+    window.__vpPosLog = [];
+    const iv = setInterval(() => {
+      if (typeof window.__vpMsPos273 === 'function' && !window.__vpMsPos273.__wrapped) {
+        const o = window.__vpMsPos273;
+        const w = function (pos, dur) { window.__vpPosLog.push([pos, dur]); return o.apply(this, arguments); };
+        w.__wrapped = 1;
+        window.__vpMsPos273 = w;
+        clearInterval(iv);
+      }
+    }, 15);
+  });
+}
+
+async function position(p) {
+  const last = await p.evaluate(() => (window.__vpPosLog || []).slice(-1)[0] || null);
+  return last ? { pos: last[0], dur: last[1] } : null;
+}
+
+// Put the fake player at a time and let it report it the way a real player does.
+async function fakeAt(p, t) {
+  const fr = p.frames().find((f) => /youtube/.test(f.url()));
+  if (!fr) throw new Error('fakeAt: the fake player frame is not on the page');
+  await fr.evaluate((t) => window.__fakeAt(t), t);
+  await p.waitForTimeout(40);
+  return position(p);
+}
+
+// Pin the fake player at a time until release. The app moves its own clock forward between deliveries, so a single
+// delivery is not a measurement of the gesture's arithmetic - it is a measurement of how long the test took to get
+// there. Call fakeRelease when the gesture is done.
+async function fakeHold(p, t) {
+  const fr = p.frames().find((f) => /youtube/.test(f.url()));
+  if (!fr) throw new Error('fakeHold: the fake player frame is not on the page');
+  await fr.evaluate((t) => window.__fakeHold(t), t);
+  await p.waitForTimeout(200);
+  return position(p);
+}
+
+async function fakeRelease(p) {
+  const fr = p.frames().find((f) => /youtube/.test(f.url()));
+  if (fr) await fr.evaluate(() => window.__fakeRelease());
+}
+
+// Put the player at a time and let its own tick carry on from there. Unlike fakeAt this does not deliver anything
+// itself: the next tick reports the new time, so the app learns it the way it learns every other position.
+async function fakeSetTime(p, t) {
+  const fr = p.frames().find((f) => /youtube/.test(f.url()));
+  if (!fr) throw new Error('fakeSetTime: the fake player frame is not on the page');
+  await fr.evaluate((t) => { window.__fakeState.time = t; }, t);
+}
+
+// Run the player's clock faster so a test can reach a time without waiting for it, and put it back afterwards.
+async function fakeFast(p, on) {
+  const fr = p.frames().find((f) => /youtube/.test(f.url()));
+  if (!fr) throw new Error('fakeFast: the fake player frame is not on the page');
+  await fr.evaluate((on) => window.__fakeFast(on), !!on);
+}
+
+// A double tap on one half of the pad. The coordinates matter as much as the element: the app decides which side was
+// tapped from where the press landed, not from which element received it, so a tap aimed at the right half with a
+// left-half coordinate is a left tap. The centre of the half is where a finger lands.
+async function padTap(p, half) {
+  const sel = half || PAD_HALF;
+  const at = await p.evaluate((s) => {
+    const el = document.querySelector(s);
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  }, sel);
+  if (!at) throw new Error('padTap: no ' + sel);
+  for (let i = 0; i < 2; i++) {
+    await p.evaluate(([s, at]) => {
+      const el = document.querySelector(s);
+      const mk = (t, b) => new PointerEvent(t, { bubbles: true, cancelable: true, composed: true, pointerId: 11, pointerType: 'touch', isPrimary: true, buttons: b, clientX: at.x, clientY: at.y });
+      el.dispatchEvent(mk('pointerdown', 1));
+      el.dispatchEvent(mk('pointerup', 0));
+    }, [sel, at]);
+    await p.waitForTimeout(90);
+  }
+  await p.waitForTimeout(400);
+}
+
+// A swipe on the pad. The app reads the distance from where the press started, so the first move must be in the
+// direction of the swipe - a move list that jumps back to the previous gesture's end reads as the opposite swipe.
+async function padSwipe(p, dir) {
+  const paths = {
+    up: [[420, 600], [420, 570], [420, 540], [420, 510], [420, 480], [420, 450]],
+    down: [[420, 450], [420, 480], [420, 510], [420, 540], [420, 570], [420, 600]],
+    left: [[420, 600], [390, 600], [350, 600], [310, 600], [270, 600]],
+    right: [[420, 600], [450, 600], [490, 600], [530, 600], [570, 600]]
+  };
+  const path = paths[dir];
+  if (!path) throw new Error('padSwipe: unknown direction ' + dir);
+  const fire = (ev, xy, buttons) => p.evaluate(([ev, xy, buttons]) => {
+    const pad = document.getElementById('gesturePad');
+    if (!pad) throw new Error('padSwipe: no #gesturePad');
+    pad.dispatchEvent(new PointerEvent(ev, { bubbles: true, cancelable: true, composed: true, pointerId: 9, pointerType: 'touch', isPrimary: true, buttons: buttons, clientX: xy[0], clientY: xy[1] }));
+  }, [ev, xy, buttons]);
+  await fire('pointerdown', path[0], 1);
+  for (const xy of path.slice(1)) await fire('pointermove', xy, 1);
+  await fire('pointerup', path[path.length - 1], 0);
+  await p.waitForTimeout(400);
+}
+
+module.exports = { playLink, holdPad, releasePad, trackPosition, position, fakeAt, fakeHold, fakeRelease, fakeFast, fakeSetTime, padTap, padSwipe, LINK, PAD_HALF };
