@@ -13290,8 +13290,21 @@ var repl124144 = vpAddedSincePEND(snap415);
     var lastTap = 0, lastSide = "", sx = 0, sy = 0, tracking = false, flashTimer = 0;
     function padReady() { return !!iframe && !controls.hidden; }
     function say(t) { msg.textContent = t; }
-    function showFlash(text) {
-      flash.textContent = text; flash.classList.add("show");
+    var gsSt = document.createElement("style"); gsSt.id = "r12927-gp-side";
+    gsSt.textContent = ".gp-flash{transform:translateY(4px) scale(.96);transition:opacity .18s ease,transform .18s ease}"
+      + ".gp-flash.show{transform:none}"
+      + ".gp-flash.left{right:50%;background:linear-gradient(90deg,rgba(58,138,119,.20),rgba(58,138,119,.04))}"
+      + ".gp-flash.right{left:50%;background:linear-gradient(270deg,rgba(58,138,119,.20),rgba(58,138,119,.04))}"
+      + "html.calm-motion .gp-flash,html.low-fx .gp-flash{transition:opacity .18s ease;transform:none}"
+      + "@media (prefers-reduced-motion:reduce){.gp-flash{transition:opacity .18s ease;transform:none}}";
+    document.head.appendChild(gsSt);
+    function showFlash(text, side) {
+      // Round N: a side double-tap washed the whole pad, so the flash said what happened but not where. The wash now
+      // covers the half that was tapped, which is the only visual confirmation of the side when the left-handed
+      // layout has swapped them.
+      flash.textContent = text; flash.classList.remove("left", "right");
+      if (side === "left" || side === "right") flash.classList.add(side);
+      flash.classList.add("show");
       if (flashTimer) clearTimeout(flashTimer);
       flashTimer = setTimeout(function () { flash.classList.remove("show"); }, 450);
     }
@@ -13398,7 +13411,7 @@ var repl124144 = vpAddedSincePEND(snap415);
         window.__vpPadSkip3348 = { at: now, side: side, restore: function () { manualSeek(padFrom3348, "padSkip3350"); } };
         seekBy((side === "left" ? -st : st) * (prefs.leftHand303 ? -1 : 1), "padSkip3350");
         if (window.__vpBuzz) window.__vpBuzz(10);
-        showFlash((((side === "left") !== !!prefs.leftHand303) ? "-" : "+") + st + "s");
+        showFlash((((side === "left") !== !!prefs.leftHand303) ? "-" : "+") + st + "s", side);
         say((((side === "left") !== !!prefs.leftHand303) ? T("Back") : T("Forward")) + " " + st + T(" seconds, now at ") + fmt(curTime) + ".");
       } else { lastTap = now; lastSide = side; }
     });
