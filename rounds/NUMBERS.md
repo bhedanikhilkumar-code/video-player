@@ -1493,3 +1493,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13081 | w16 | 2026-12-21 | Round 13081 (w16): the queue says which list it is |
 | 13053 | w14 | 2026-12-21 | Round 13053: a slow repair is not a broken one |
 | 13085 | w19 | 2026-12-21 | Round 13085 (w19): the saved-place cap drops the least recently used place |
+| 13082 | w14 | 2026-12-21 | Round 13082: a delete the module never declared stops before the gate |
