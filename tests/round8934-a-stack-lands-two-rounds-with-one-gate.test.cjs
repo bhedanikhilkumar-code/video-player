@@ -49,6 +49,56 @@ const run = (args) => {
   }
 };
 
+// Round 13044 (w4): the two checks below ask land.py's own functions rather than a landing run, so their verdict does
+// not depend on a vault token, a git identity or where origin/main happens to be. Round 12829 moved the per-round bytes
+// into round_steps_from and put the shared-file refusal in front of the others; both are still the same property.
+const HARNESS = [
+  "import base64, contextlib, importlib.util, io, json, os, sys, tempfile",
+  "ROOT = sys.argv[1]",
+  "spec = importlib.util.spec_from_file_location('land', os.path.join(ROOT, 'scripts', 'land.py'))",
+  "land = importlib.util.module_from_spec(spec)",
+  "spec.loader.exec_module(land)",
+  "tmp = tempfile.mkdtemp()",
+  "shared = 'shared-note.md'",
+  "open(os.path.join(tmp, shared), 'w').write('final\\n')",
+  "def msg(n):",
+  "    p = os.path.join(tmp, 'm%d.txt' % n)",
+  "    open(p, 'w').write('Round 90%d: probe %d\\n' % (n, n))",
+  "    return p",
+  "rounds = [{'message_file': msg(1), 'files': [shared], 'delete': [], 'prep': 'true'},",
+  "          {'message_file': msg(2), 'files': [shared], 'delete': [], 'prep': 'true'}]",
+  "out = {}",
+  "steps = land.round_steps_from(tmp, rounds, [[(shared, b'first\\n')], [(shared, b'second\\n')]])",
+  "out['first'] = base64.b64decode(steps[0][1][0]['contents']).decode()",
+  "out['second'] = base64.b64decode(steps[1][1][0]['contents']).decode()",
+  "steps = land.round_steps_from(tmp, rounds, None)",
+  "out['disk'] = base64.b64decode(steps[0][1][0]['contents']).decode()",
+  "out['shared'] = land.shared_round_files(rounds)",
+  "buf = io.StringIO()",
+  "code = 0",
+  "try:",
+  "    with contextlib.redirect_stdout(buf):",
+  "        land.check_round_blobs(rounds, None)",
+  "except SystemExit as e:",
+  "    code = e.code",
+  "out['without'] = code",
+  "out['withoutMessage'] = buf.getvalue().strip()",
+  "code2 = 0",
+  "try:",
+  "    land.check_round_blobs(rounds, [[(shared, b'first\\n')], [(shared, b'second\\n')]])",
+  "except SystemExit as e:",
+  "    code2 = e.code",
+  "out['with'] = 'ok' if code2 == 0 else 'exit %s' % code2",
+  "out['different'] = land.shared_round_files([{'message_file': msg(3), 'files': ['a.md']}, {'message_file': msg(4), 'files': ['b.md']}])",
+  "print(json.dumps(out))",
+].join('\n');
+let _behaviour = null;
+const behaviour = () => {
+  if (_behaviour) return _behaviour;
+  const out = execFileSync('python3', ['-B', write('behaviour.py', HARNESS), root], { cwd: root, encoding: 'utf8' });
+  _behaviour = JSON.parse(out.trim().split('\n').pop());
+  return _behaviour;
+};
 let failed = 0;
 const check = (name, fn) => {
   try { fn(); console.log('PASS ' + name); }
@@ -102,18 +152,16 @@ check('two rounds that name the same file are refused, with the reason', () => {
 });
 
 check('two rounds may share a file when each carries its own prep', () => {
-  // Round 8939 lifts the same-file refusal when both rounds carry a prep. Round 8941 then refuses earlier for a
-  // different reason: a stack starts from a clean tree, and a test run happens on the landing's own dirty tree, so
-  // what this asserts is that the SAME-FILE refusal is not the one that fired.
-  const shared = path.join(tmp, 'shared-note.md');
-  fs.writeFileSync(shared, 'note\n');
-  const a = round(6, { files: [shared], prep: 'true' });
-  const b = round(7, { files: [shared], prep: 'true' });
-  const r = run(['--stack', '--round', a, '--round', b]);
-  assert.ok(!/both name/.test(r.text), 'the same-file refusal fired for rounds that carry preps: ' + r.text);
-  // Round 8944: which of the two later refusals fires depends on whether the tree is dirty, and a test that only ran inside a
-  // landing was always dirty. Assert the stable fact - the same-file refusal is not what stopped it, and something did.
-  assert.match(r.text, /a stack must start from the base|byte-identical to what round/, 'neither later refusal fired: ' + r.text);
+  // Round 13044 (w4): this used to drive a whole landing and accept whichever refusal happened to fire - in a clean tree
+  // none did, on a box without the vault token it died in claim_check first, and with a token the base-behind check fired.
+  // The property is in two functions, so it is asked of them: shared_round_files names the file two rounds share, and
+  // check_round_blobs refuses that stack only when the finish has no bytes to attribute.
+  const b = behaviour();
+  assert.deepEqual(b.shared, ['shared-note.md'], 'shared_round_files does not name the file two rounds share');
+  assert.equal(b.with, 'ok', 'a stack whose rounds share a file was refused even though each round carries its own bytes');
+  assert.equal(b.without, 2, 'a stack whose rounds share a file and has no bytes was not refused');
+  assert.match(b.withoutMessage, /rounds of this stack name the same file \(shared-note\.md\)/, 'the refusal does not name the file: ' + b.withoutMessage);
+  assert.deepEqual(b.different, [], 'two rounds on different files were called shared');
 });
 
 check('a stack refuses to start from a dirty tree', () => {
@@ -139,7 +187,13 @@ check('the commits stack on each other rather than collapsing into one', () => {
   // Round 8939: the gate runs once on the final tree, so it reads the LAST round's module - a round-one module declares
   // round one's tree and would fail preflight against the final tree by construction.
   assert.match(src, /args\.patch = list\(rounds\[-1\]\.get\('patch'\) or \[\]\)/, 'the gate does not read the last round\'s module');
-  assert.match(src, /for path, blob in args\.round_blobs\[n\]/, 'the commits are built from the disk, not from the snapshots');
+  // Round 13044 (w4): the line this used to grep for was an inline loop that round 12829 moved into round_steps_from,
+  // where the snapshots arrive as a parameter. Ask the helper instead: a round whose file changed on disk after its prep
+  // still commits the bytes its prep produced, and the disk is read only when there are no snapshots at all.
+  const b = behaviour();
+  assert.equal(b.first, 'first\n', 'the first commit did not carry its own snapshot: ' + JSON.stringify(b.first));
+  assert.equal(b.second, 'second\n', 'the second commit did not carry its own snapshot: ' + JSON.stringify(b.second));
+  assert.equal(b.disk, 'final\n', 'with no snapshots the helper does not read the disk');
 });
 
 check('the proof names every commit in the stack, not only the last', () => {

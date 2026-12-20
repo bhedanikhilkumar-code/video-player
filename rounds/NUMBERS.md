@@ -1462,3 +1462,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13045 | w13 | 2026-12-20 | Round 13045 (w13): the lock pill says its sentence once |
 | 13039 | w19 | 2026-12-20 | Round 13039 (w19): six checks that came back clean, and how the two-tab ones were driven |
 | 13048 | w16 | 2026-12-20 | Round 13048 (w16): the save link says what it found |
+| 13044 | w4 | 2026-12-20 | Round 13044 (w4): the stack guard asks the code, not the box |
