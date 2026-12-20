@@ -1356,3 +1356,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12947 | w2 | 2026-12-20 | Round 12947 (guard): the download sentences guard asks the notification, not only the chooser |
 | 10772 | w12 | 2026-12-20 | Round 10772 (w12): the last ten seconds differ in a still frame |
 | 12949 | w19 | 2026-12-20 | Round 12949 (w19): restoring a bin row keeps focus in the panel |
+| 12948 | w11 | 2026-12-20 | Round 12948 (w11): the saved lyrics row plays the video it names |
