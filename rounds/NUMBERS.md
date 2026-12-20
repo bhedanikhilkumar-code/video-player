@@ -1481,3 +1481,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13063 | w19 | 2026-12-21 | Round 13063 (w19): every lane-notes row counts its own file |
 | 13062 | w19 | 2026-12-21 | Round 13062 (w19): the lane-notes index states a total its own check produces |
 | 13071 | w3-storage | 2026-12-21 | Round 13071 (w3-storage): the place store remembers as many files as the shelf does |
+| 13073 | w11 | 2026-12-21 | Round 13073 (w11): the mini player's Watch later chip says whether the video is already saved |
