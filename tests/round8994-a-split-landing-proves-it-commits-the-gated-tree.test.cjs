@@ -35,6 +35,7 @@ const fs = require('fs');
 const path = require('path');
 
 const { fixtureRepo, ROOT } = require('./fixture-repo.cjs');
+const { fail } = require('./guard-failure.cjs');
 
 const LAND = process.env.VP_LAND_PY || path.join(ROOT, 'scripts', 'land.py');
 const fx = fixtureRepo();
@@ -78,17 +79,25 @@ const runFromGate = (report, files) => {
 
 // 2. a tree that is not the one the gate saw is refused, and the refusal names both hashes
 const wrongTree = runFromGate({ base: head, tree_hash: 'deadbeef'.repeat(8), gate: '', files: ['docs/GUIDE.md'], delete: [], patch: [], test: [] }, ['docs/GUIDE.md']);
-assert.notStrictEqual(wrongTree.code, 0, 'a mismatched tree hash should refuse: ' + wrongTree.out.slice(-300));
-assert.ok(/the tree changed since the gate passed/.test(wrongTree.out),
-  'the refusal should say the tree changed: ' + wrongTree.out.slice(-400));
-assert.ok(/Nothing was committed/.test(wrongTree.out), 'the refusal should say nothing was committed');
-assert.ok(/deadbeefdead/.test(wrongTree.out), 'the refusal should name the hash the gate saw');
+// Round 12880 (w16): the four assertions below print a failure block rather than a sentence with the evidence cut onto
+// it. Same claims, same values - the whole refusal is what "got" is, and the helper decides how much of it to print.
+if (wrongTree.code === 0) fail('8994', 'a mismatched tree hash was not refused', { expected: 'a non-zero exit', got: 'exit 0', at: 'the tree-hash probe' });
+if (!/the tree changed since the gate passed/.test(wrongTree.out)) {
+  fail('8994', 'the refusal does not say the tree changed', { expected: 'the tree changed since the gate passed', got: wrongTree.out, at: 'the tree-hash probe' });
+}
+if (!/Nothing was committed/.test(wrongTree.out)) {
+  fail('8994', 'the refusal does not say nothing was committed', { expected: 'Nothing was committed', got: wrongTree.out, at: 'the tree-hash probe' });
+}
+if (!/deadbeefdead/.test(wrongTree.out)) {
+  fail('8994', 'the refusal does not name the hash the gate saw', { expected: 'the gate saw deadbeefdead', got: wrongTree.out, at: 'the tree-hash probe' });
+}
 
 // 3. a file the gate never saw is refused even when the hash matches - the gate must have seen this round
 const wrongFiles = runFromGate({ base: head, tree_hash: hashOfTree(fx.dir), gate: '', files: ['docs/GUIDE.md'], delete: [], patch: [], test: [] }, ['docs/GUIDE.md', 'README.md']);
-assert.notStrictEqual(wrongFiles.code, 0, 'a file the gate did not see should refuse: ' + wrongFiles.out.slice(-300));
-assert.ok(/the gate saw a different --files/.test(wrongFiles.out),
-  'the refusal should name the argument that differs: ' + wrongFiles.out.slice(-400));
+if (wrongFiles.code === 0) fail('8994', 'a file the gate never saw was not refused', { expected: 'a non-zero exit', got: 'exit 0', at: 'the file-set probe' });
+if (!/the gate saw a different --files/.test(wrongFiles.out)) {
+  fail('8994', 'the refusal does not name the argument that differs', { expected: 'the gate saw a different --files', got: wrongFiles.out, at: 'the file-set probe' });
+}
 
 // 4. the refusals ran somewhere disposable, and the only API they could reach was the stub
 assert.notStrictEqual(execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: fx.dir, encoding: 'utf8' }).trim(), ROOT,
