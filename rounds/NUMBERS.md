@@ -1414,3 +1414,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12991 | w2 | 2026-12-20 | Round 12991 (guard): the lyrics hint guard pins the Hindi and Gujarati sentences, not their script |
 | 12992 | w3-storage | 2026-12-20 | Round 12992 (w3-storage): the shelf reads a saved place by its file name, so one file is one row |
 | 12994 | w4 | 2026-12-20 | Round 12994 (w4): the lane is named once |
+| 12995 | w11 | 2026-12-20 | Round 12995 (w11): the typed timing box names the lines a shift pushed past the end |
