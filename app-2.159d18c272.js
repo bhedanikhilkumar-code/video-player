@@ -666,10 +666,14 @@ function render() {
   function saveQueued8878(it) {
     if (it.saveState8878 === "checking" || it.saveState8878 === "gone") return;
     var url = it.file, c = new AbortController(), timer = setTimeout(function () { c.abort(); }, 12000);
-    it.saveState8878 = "checking"; qRender();
+    // Round 13048 (w16): the queue says its row states out loud since 12974, but not the save link's. A person
+    // who taps Save hears nothing while the app looks, and nothing when the answer is that the file is gone - the two
+    // sentences that tell them what to do next lived only in the row's text. All three are states, not progress: the
+    // check starting, the file being gone, and the app not being able to look.
+    it.saveState8878 = "checking"; qRender(); qSr(T("Checking Save link…"));
     fetch(url, { method: "HEAD", cache: "no-store", redirect: "error", signal: c.signal }).then(function (response) {
       if (Q.indexOf(it) < 0 || it.file !== url) return;
-      if (response.status === 404 || response.status === 410) { it.saveState8878 = "gone"; return; }
+      if (response.status === 404 || response.status === 410) { it.saveState8878 = "gone"; qSr(T("Save link is no longer available. Download again from this row.")); return; }
       if (!response.ok) throw new Error("Save link check failed");
       it.saveState8878 = "";
       it.saveOk8878 = Date.now();
@@ -680,7 +684,7 @@ function render() {
       frame.hidden = true; frame.src = url; document.body.appendChild(frame);
       setTimeout(function () { frame.remove(); }, 600000);
     }).catch(function () {
-      if (Q.indexOf(it) >= 0 && it.file === url) it.saveState8878 = "retry";
+      if (Q.indexOf(it) >= 0 && it.file === url) { it.saveState8878 = "retry"; qSr(T("This app cannot look at the file on the server from here. Open the link to see whether it is still there.")); }
     }).finally(function () {
       clearTimeout(timer);
       if (Q.indexOf(it) >= 0 && it.file === url) qRender();
