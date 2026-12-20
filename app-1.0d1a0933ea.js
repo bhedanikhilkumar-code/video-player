@@ -16779,6 +16779,9 @@ function decorateQueue() {
   // row showed no mark and read like a wrong answer. The video that matched is named under the
   // playlist name instead.
   TR_MSG["Channel:"] = ["चैनल:", "ચેનલ:"];
+  /* Round 13090 (w3-storage): the two sentences this round adds to the import result line, in the three languages the app speaks. */
+  TR_MSG["Not added because the most-watched lists are full: "] = ["सबसे ज़्यादा देखे गए वीडियो की सूची भरी है, इसलिए नहीं जोड़ा: ", "સૌથી વધુ જોયેલા વીડિયોની યાદી ભરેલી છે, તેથી ઉમેર્યું નથી: "];
+  TR_MSG["The most-watched list in this backup could not be read."] = ["इस बैकअप में सबसे ज़्यादा देखे गए वीडियो की सूची पढ़ी नहीं जा सकी।", "આ બેકઅપમાં સૌથી વધુ જોયેલા વીડિયોની યાદી વાંચી શકાઈ નથી."];
   function libPlMatchLine5562(li, terms, parsed) {
     var nameEl = li.querySelector(".pl-name");
     var lowName = (nameEl ? nameEl.textContent : "").toLowerCase();
@@ -20510,6 +20513,10 @@ var repl124149 = vpAddedSincePEND(snap415);
     // Round 7459: the remembered practice loops per device file go into the backup with the other per-file
     // memories, cleaned first so a corrupt store cannot leave the device.
     try { var lpExp7459 = localStorage.getItem("vp-lploops.v1"); if (lpExp7459 !== null) data.settings["vp-lploops.v1"] = cleanLpLoops7459(JSON.parse(lpExp7459)); } catch (e) {}
+    /* Round 13090 (w3-storage): the most-watched store rode no backup - the export list and the import list both missed it, so a restore on a
+       new phone kept the history, the places, the chapters and the practice loops and quietly lost the heat for every file.
+       It goes in with the loops, through the cleaner the import also runs. */
+    try { var hotExp13090 = localStorage.getItem("vp-hot288.v1"); if (hotExp13090 !== null) data.settings["vp-hot288.v1"] = window.__vpCleanHeat13090(JSON.parse(hotExp13090)); } catch (e) {}
     data.settings.rawKeys = {};
     Object.keys(VP_RAW_KEYS).forEach(function (k) { try { var v = localStorage.getItem(k); if (v !== null && VP_RAW_KEYS[k].test(v)) data.settings.rawKeys[k] = v; } catch (e) { expUnreadableNEXT++; } });
     data.unreadable = expUnreadableNEXT;
@@ -21220,6 +21227,10 @@ var repl124149 = vpAddedSincePEND(snap415);
           // Round 7459: the remembered practice loops per device file come back with the rest of the backup,
           // cleaned by the same function the export uses.
           if (s["vp-lploops.v1"] !== undefined) { try { if (impSet3314("vp-lploops.v1", JSON.stringify(cleanLpLoops7459(s["vp-lploops.v1"])))) gotSettings = true; else impSilent11301 = true; } catch (e) {} }
+          /* Round 13090 (w3-storage): the most-watched store comes back with the rest, cleaned by the same function the export uses, and the
+             result line says how many did not fit rather than reporting a complete restore. */
+          var hotDrop13090 = 0, hotBad13090 = false;
+          if (s["vp-hot288.v1"] !== undefined) { try { var hotIn13090 = window.__vpCleanHeat13090(s["vp-hot288.v1"]); hotDrop13090 = window.__vpCleanHeat13090.lastDropped || 0; hotBad13090 = (window.__vpCleanHeat13090.lastRefused || 0) > 0 && !Object.keys(hotIn13090).length; if (impSet3314("vp-hot288.v1", JSON.stringify(hotIn13090))) gotSettings = true; else impSilent11301 = true; } catch (e) {} }
           // Round 7646: the per-file speed, volume and equalizer stores ride the backup as raw keys and came
           // back silently. Count what this import actually wrote, so the result names only the ones that landed.
           var pvNew7646 = {};
@@ -21246,7 +21257,7 @@ var repl124149 = vpAddedSincePEND(snap415);
            - use a backup file made by this app.": false twice, since the file is one of this app's own backups and it
            did carry rows that were refused. It now says what happened, and falls through to the one block that names
            every list and its cap instead of carrying a second copy of two of them. */
-        var refused10113 = capN + binDrop7332 + hcapN3319 + pcapN3320 + ncapN3323 + ccapN3324 + lcapN3325 + mcapN3325 + pnLoopsDrop3327;
+        var refused10113 = capN + binDrop7332 + hcapN3319 + pcapN3320 + ncapN3323 + ccapN3324 + lcapN3325 + mcapN3325 + pnLoopsDrop3327 + hotDrop13090;
         var baseLine10112 = null; if (!qn && !fn && !pn && !ln && !mn && !nn && !nl && !nSyn && !cn && !csn && !cqn && !cvn && !ccc && !rtn && !dn && !hn && !sn && !gotSettings) { /* Round 11251: this chose between "did not fit" and "not a backup made by this app" and tested only the cap counters, so a file carrying nothing but rows no reader can use - one of this app's own backups - was answered with the sentence reserved for someone else's file, and then contradicted by the clause that counted those rows. Round 11013 (worker 11): the list of counters this reads left out the channel captions, so a file carrying nothing but saved per-channel captions was told "Nothing new to import - use a backup file made by this app." one line under "Channel captions restored: 2." Every other store counter the summary can print is in the list; this one was not. */ baseLine10112 = refused10113 ? T("Nothing new was added to your lists - the rows it carried did not fit.") : (badRows8223 ? T("Nothing new was added to your lists - the rows it carried could not be read.") : T("Nothing new to import - use a backup file made by this app.")); libBackupMsg.textContent = baseLine10112; }
         // Round 7424: the import counted and announced queue, favourites and playlists even when
         // the device refused to store them. Round 3314 routed every one-word setting through a
@@ -21275,6 +21286,8 @@ var repl124149 = vpAddedSincePEND(snap415);
         if (lcapN3325) libBackupMsg.textContent += " " + T("Not added because the lyrics list is full at {n}: ").replace("{n}", 100) + lcapN3325 + ".";
         if (mcapN3325) libBackupMsg.textContent += " " + T("Not added because the moment lists are full: ") + mcapN3325 + ".";
         if (pnLoopsDrop3327) libBackupMsg.textContent += " " + T("Not added because the practice loop lists are full: ") + pnLoopsDrop3327 + ".";
+        if (hotDrop13090) libBackupMsg.textContent += " " + T("Not added because the most-watched lists are full: ") + hotDrop13090 + ".";
+        if (hotBad13090) libBackupMsg.textContent += " " + T("The most-watched list in this backup could not be read.");
         // Round 526 fix 1: Watch later items always imported (ln counted them, and the
         // preview dialog named them), but the done message never said so - a backup that
         // only added Watch later entries read "Imported 0 queued, 0 favourites and 0
@@ -38070,7 +38083,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
     host.parentNode.insertBefore(btn, host);
     var panel = document.createElement("div"); panel.className = "pl-paste"; panel.id = "storChkPanel"; panel.hidden = true;
     host.parentNode.parentNode.insertBefore(panel, host.parentNode.nextSibling);
-    var NAMES = { "vp-library.v1": "Library (lists and history)", "vp-pics-prepared.v1": "Prepared pictures", "vp-notes.v1": "Notes", "vp-lyrics.v1": "Lyrics", "vp-stats.v1": "Watch stats", "vp-dl-hist": "Downloads", "vp-prefs.v1": "Settings", "vp-suboff.v1": "Subtitle timing", "vp-suboff314.v1": "Subtitle timing", "vp-srtwritten.v1": "Saved subtitle files", "vp-tour.v1": "First-run tour", "vp-tips.v1": "Tip of the day", "vp-tips-hide.v1": "Tips hidden", "vp-tips-off.v1": "Tips turned off", "vp-lpspeeds.v1": "Speed per file", "vp-lpvols.v1": "Volume per file", "vp-lpeqs.v1": "Equalizer per file", "vp-lploops.v1": "Practice loops per file", "vp-lpview.v1": "Player view", "vp-lp.v1": "Player controls", "vp-lp-pos.v1": "Playback positions", "vp-playback-cues.v1": "Saved cue sheets", "vp-today.v1": "Today's goal", "vp-scratch.v1": "Scratch pad",
+    var NAMES = { "vp-library.v1": "Library (lists and history)", "vp-hot288.v1": "Most-watched moments", "vp-pics-prepared.v1": "Prepared pictures", "vp-notes.v1": "Notes", "vp-lyrics.v1": "Lyrics", "vp-stats.v1": "Watch stats", "vp-dl-hist": "Downloads", "vp-prefs.v1": "Settings", "vp-suboff.v1": "Subtitle timing", "vp-suboff314.v1": "Subtitle timing", "vp-srtwritten.v1": "Saved subtitle files", "vp-tour.v1": "First-run tour", "vp-tips.v1": "Tip of the day", "vp-tips-hide.v1": "Tips hidden", "vp-tips-off.v1": "Tips turned off", "vp-lpspeeds.v1": "Speed per file", "vp-lpvols.v1": "Volume per file", "vp-lpeqs.v1": "Equalizer per file", "vp-lploops.v1": "Practice loops per file", "vp-lpview.v1": "Player view", "vp-lp.v1": "Player controls", "vp-lp-pos.v1": "Playback positions", "vp-playback-cues.v1": "Saved cue sheets", "vp-today.v1": "Today's goal", "vp-scratch.v1": "Scratch pad",
       // Round 247 fix 5: playlists (often the biggest item), video tags, the weekly plan and review reminders showed as "Other data (vp-...)".
       "vp-playlists.v1": "Playlists", "vp-tags.v1": "Video tags", "vp-plan.v1": "Weekly plan", "vp-review.v1": "Review reminders", "vp-restorepoints.v1": "Restore points",
       // Round 7654: the restore ledger kept on the device (round 7650) had no name here, so the storage card

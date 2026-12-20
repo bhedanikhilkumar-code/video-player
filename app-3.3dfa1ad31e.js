@@ -5680,6 +5680,33 @@
      Space was never the reason - twenty-five records of sixty buckets are about five kilobytes of a five megabyte budget -
      so the number is the shelf's, read from the constant round 13071 wrote for it. This trim takes no number of its own and
      returns the keys it dropped. */
+  /* Round 13090 (w3-storage): vp-hot288.v1 held the most-watched moments for the files a person plays and rode no backup - the export
+     list and the import list both missed it, so a restore on a new phone kept the history, the places, the chapters and the
+     practice loops and quietly lost the heat for every file. It goes in with the loops (round 7459) through one cleaner that
+     both directions run: an entry that is not a heat record is refused, a bucket that is not a number is zeroed rather than
+     drawn, and the store lands inside the shelf's own cap rather than above it. */
+  window.__vpCleanHeat13090 = function (v) {
+    var out = {}, refused = 0, ks, i, j, k, e, b, n;
+    window.__vpCleanHeat13090.lastDropped = 0;
+    window.__vpCleanHeat13090.lastRefused = 0;
+    if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e0) { v = null; } }
+    if (!v || typeof v !== 'object' || Array.isArray(v)) { window.__vpCleanHeat13090.lastRefused = 1; return out; }
+    ks = Object.keys(v);
+    for (i = 0; i < ks.length; i++) {
+      k = ks[i]; e = v[k];
+      if (typeof k !== 'string' || k.indexOf('|') < 0 || k.length > 200 || !e || typeof e !== 'object'
+          || Array.isArray(e) || !Array.isArray(e.b)) { refused++; continue; }
+      b = [];
+      for (j = 0; j < e.b.length && j < 60; j++) {
+        n = e.b[j];
+        b.push(typeof n === 'number' && isFinite(n) && n > 0 ? Math.min(n, 1000000) : 0);
+      }
+      out[k] = { b: b };
+    }
+    window.__vpCleanHeat13090.lastRefused = refused;
+    window.__vpCleanHeat13090.lastDropped = window.__vpTrimHeat13080(out).length;
+    return out;
+  };
   window.__vpTrimHeat13080 = function (m) {
     var keep = window.__vpRecentMax12836, dropped = [];
     if (!(keep > 0)) return dropped;

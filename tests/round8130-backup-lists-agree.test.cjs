@@ -62,7 +62,7 @@ const NOT_CARRIED = {
 // Round 8248: vp-chapters-embedded.v1 is one of these - it keeps the markers that stop a deleted embedded chapter
 // coming back, and the export writes it beside the raw-key loop, the way the stores above are written as their own
 // fields. It belongs here for the same reason they do: carried, and carried some other way than a list entry.
-const structural = new Set(['vp-library.v1', 'vp-prefs.v1', 'vp-queue-modes.v1', 'vp-notes.v1', 'vp-rate.v1', 'vp-stats.v1', 'vp-dl-hist', 'vp-tags.v1', 'vp-chapters.v1', 'vp-lploops.v1', 'vp-chapters-embedded.v1']);
+const structural = new Set(['vp-library.v1', 'vp-hot288.v1', 'vp-prefs.v1', 'vp-queue-modes.v1', 'vp-notes.v1', 'vp-rate.v1', 'vp-stats.v1', 'vp-dl-hist', 'vp-tags.v1', 'vp-chapters.v1', 'vp-lploops.v1', 'vp-chapters-embedded.v1']);
 const rawSet = new Set(rawKeys.map((r) => r.key));
 for (const m of src.matchAll(/VP_RAW_KEYS\["(vp-[^"]+)"\]/g)) rawSet.add(m[1]);
 const carried = new Set([...exported, ...rawSet, ...structural]);
