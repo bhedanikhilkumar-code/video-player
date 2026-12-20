@@ -3262,6 +3262,20 @@ label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-heig
   .skip-link { left: 4px; right: 4px; max-width: calc(100vw - 8px); overflow-wrap: anywhere; }
 }
 </style>
+<style id="round12908-offline-leave">
+/* Round 12908 (worker 14): the offline banner entered over 400ms and left between frames, so everything under it jumped 86px
+   on desktop and 126px on a phone in a single frame. The leave now collapses it on the same curve family the enter uses, driven
+   by the transition rather than by a script that steps the height each frame: a backgrounded tab that stops painting still lands
+   where the transition says it lands. 260ms is window.__vpOfflineLeaveMs12528 in the bundle, and the two must stay one number.
+   Padding and margin collapse with the height because the app sets box-sizing: border-box everywhere, where height: 0 on its own
+   would leave the 24px of vertical padding standing. pointer-events: none so a banner on its way out cannot take a tap. */
+.offline-banner.vp-offline-leave12528{
+  padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0;opacity:0;overflow:hidden;pointer-events:none;
+  transition:height 260ms cubic-bezier(.4,0,.2,1),opacity 170ms linear,
+    padding-top 260ms cubic-bezier(.4,0,.2,1),padding-bottom 260ms cubic-bezier(.4,0,.2,1),
+    margin-bottom 260ms cubic-bezier(.4,0,.2,1);
+}
+</style>
 </head>
 
 
@@ -4784,7 +4798,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.218a74f2ee.js"></script>
+<script src="app-1.16b7dcc677.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a

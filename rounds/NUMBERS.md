@@ -1320,3 +1320,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12906 | w4 | 2026-12-20 | Round 12906 (w4): a floor is not an estimate |
 | 12907 | w2 | 2026-12-20 | Round 12907 (guard): the language-button guards wait for the chip instead of sleeping |
 | 12909 | w16 | 2026-12-20 | Round 12909 (w16): a guard that throws says the guard broke, not the app\n |
+| 12908 | w14 | 2026-12-20 | Round 12908: the offline banner leaves as it arrives |
