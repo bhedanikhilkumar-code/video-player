@@ -36383,7 +36383,7 @@ docPending = true;
         // sentence that stops a person looking further. The page can answer for itself: the API and the secure
         // context are both readable, so the cause comes from them, and each state keeps its own sentence.
         var cannot = !navigator.serviceWorker || !window.isSecureContext;
-        last = function () { oMsg.textContent = T(err.message !== "unsupported" ? "Reload the app to activate the updated offline tools, then try again." : cannot ? "Offline saving is not available here (private window or a page that is not secure)." : "Not saved for offline yet. Open the app once with internet and check again."); fixChip.hidden = true; }; last();
+        last = function () { oMsg.textContent = T(err.message !== "unsupported" ? "This is taking longer than expected. The app may still finish saving; check the offline copy again in a minute." : cannot ? "Offline saving is not available here (private window or a page that is not secure)." : "Not saved for offline yet. Open the app once with internet and check again."); fixChip.hidden = true; }; last();
       });
     });
   })();
@@ -62075,7 +62075,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     "Saving checked files: {n}/{total}": ["जाँची फ़ाइलें सेव हो रही हैं: {n}/{total}", "તપાસેલી ફાઇલો સેવ થાય છે: {n}/{total}"],
     "Could not download a valid app copy. Your previous saved page was kept. Check the connection and try again.": ["ऐप की सही कॉपी नहीं मिली. पुराना सेव पेज रखा है. कनेक्शन जाँचकर फिर कोशिश करें.", "ઍપની સાચી નકલ ન મળી. જૂનું સેવ પેજ રાખ્યું છે. કનેક્શન તપાસીને ફરી પ્રયાસ કરો."],
     "Could not save the repair. Your previous saved page was kept. Free some browser storage and try again.": ["सुधार सेव नहीं हुआ. पुराना सेव पेज रखा है. ब्राउज़र में जगह खाली करके फिर कोशिश करें.", "સુધારો સેવ ન થયો. જૂનું સેવ પેજ રાખ્યું છે. બ્રાઉઝરમાં જગ્યા ખાલી કરીને ફરી પ્રયાસ કરો."],
-    "Reload the app to activate the updated offline tools, then try again.": ["नए ऑफ़लाइन टूल चालू करने के लिए ऐप फिर खोलें, फिर कोशिश करें.", "નવાં ઑફલાઇન સાધનો ચાલુ કરવા ઍપ ફરી ખોલો, પછી પ્રયાસ કરો."],
+    "This is taking longer than expected. The app may still finish saving; check the offline copy again in a minute.": ["इसमें ज़्यादा समय लग रहा है. ऐप अभी भी सेव कर सकता है; एक मिनट बाद ऑफ़लाइन कॉपी फिर जाँचें.", "આમાં વધુ સમય લાગી રહ્યો છે. ઍપ હજી સેવ કરી શકે છે; એક મિનિટ પછી ઑફલાઇન નકલ ફરી તપાસો."],
     "Missing": ["गायब", "ગાયબ"], "Saved": ["सेव", "સેવ"]
   });
   function offlineRequest342(type, onProgress) {
@@ -62086,7 +62086,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
         var ch = new MessageChannel(), timer;
         function finish(err,data) { clearTimeout(timer); ch.port1.close(); if(err)reject(err);else resolve(data); }
         ch.port1.onmessage = function(e) { if (e.data && e.data.progress) { if(onProgress)onProgress(e.data); return; } finish(null,e.data); };
-        timer = setTimeout(function() { finish(Error("update")); },20000);
+        timer = setTimeout(function() { finish(Error("update")); },45000);
         reg.active.postMessage({type:type},[ch.port2]);
       }).catch(reject);
     });
@@ -62118,7 +62118,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
         var r=await offlineRequest342(fix?"VP_OFFLINE_REPAIR342":"VP_OFFLINE_STATUS342",function(p){step=p;paint();});
         if(!r||!r.ok)error=r&&r.error==="network"?"Could not download a valid app copy. Your previous saved page was kept. Check the connection and try again.":"Could not save the repair. Your previous saved page was kept. Free some browser storage and try again.";
         else {result=r;repaired=fix;}
-      }catch(e){error=e.message==="unsupported"?"Offline saving is not available here (private window or a page that is not secure).":"Reload the app to activate the updated offline tools, then try again.";}
+      }catch(e){error=e.message==="unsupported"?"Offline saving is not available here (private window or a page that is not secure).":"This is taking longer than expected. The app may still finish saving; check the offline copy again in a minute.";}
       finally{busy=false;working="";step=null;paint();}
     }
     check.onclick=function(){run(false);};repair.onclick=function(){run(true);};(window.__relang=window.__relang||[]).push(paint);paint();
