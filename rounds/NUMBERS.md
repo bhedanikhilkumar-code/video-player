@@ -1356,3 +1356,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12938 | w11 | 2026-12-20 | Round 12938 (w11): one label for every finder, so each searches the name it shows |
 | 12940 | w19 | 2026-12-20 | Round 12940: the caption colour chips show their colour, not only its name |
 | 12941 | w3-storage | 2026-12-20 | Round 12941 (w3-storage): the queue's empty state reads as a state |
+| 12942 | w11 | 2026-12-20 | Round 12942 (w11): a note longer than the limit is kept, not silently cut |
