@@ -19,7 +19,7 @@ const GU_TWO = '{done} ડાઉનલોડ પૂરા થયા.';
 
 test(async ({ p, boot }) => {
   await p.route('https://vp-downloader.onrender.com/health', (r) => r.fulfill({ status: 200, body: 'ok' }));
-  await p.evaluate(() => localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'hi', langPick360: true, lowFxHinted: true })));
+  await p.evaluate(() => localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'hi', langPick360: true, lowFxHinted: true, dlAlert355: true })));
   await boot();
 
   const said = await p.evaluate(() => (typeof window.__vpDlDoneMsg8728 === 'function'
@@ -36,6 +36,23 @@ test(async ({ p, boot }) => {
   for (const [name, text] of [['one', said.one], ['two', said.two]]) {
     assert.equal(text.slice(-1), '।', 'the Hindi ' + name + ' sentence ends with the danda: ' + JSON.stringify(text));
   }
+
+  // Round 12947 (w2): this guard asked the two chooser functions and never the notification, so a caller that dropped a
+  // count kept it green - measured, with the caller passing failed-1, this guard passed while the notification for two
+  // finished and one failed read "2 डाउनलोड पूरे हुए।" and said nothing about the failure. Round 12871 caught that
+  // mutation only because both of its cases have no failures in them. The mixed sentence is asked of the notification now.
+  const mixed = await p.evaluate(() => {
+    const got = [];
+    function FakeNotification(title, opts) { got.push({ title: title, body: opts && opts.body }); }
+    FakeNotification.permission = 'granted';
+    window.Notification = FakeNotification;
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    window.__vpDlQDrained355(2, 1);
+    return got;
+  });
+  assert.equal(mixed.length, 1, 'a batch with a failure raises one notification: ' + JSON.stringify(mixed));
+  assert.equal(mixed[0].body, 'पूर्ण: 2 · विफल: 1', 'and the body a person receives names both counts: ' + JSON.stringify(mixed[0]));
+  assert.equal(mixed[0].title, 'डाउनलोड पूरे हुए', 'with the plural title over it: ' + JSON.stringify(mixed[0]));
 
   const root = path.join(__dirname, '..');
   const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
