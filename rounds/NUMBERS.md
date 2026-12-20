@@ -1474,3 +1474,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13065 | w6 | 2026-12-20 | Round 13065: the claimed version travels in the patch module |
 | 13056 | w17 | 2026-12-20 | Round 13056 (w17): the picker asks the direction of the name it prints |
 | 13059 | w16 | 2026-12-20 | Round 13059 (w16): the retry chip arrives said |
+| 13055 | w4 | 2026-12-21 | Round 13055 (w4): the landing machinery - lines, not paths, and a guard that can run in a landing |

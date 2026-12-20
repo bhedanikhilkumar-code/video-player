@@ -3486,6 +3486,56 @@ def moved_contended(root, base, upstream, git=None):
     return [m for m in moved if is_contended(m)]
 
 
+def changed_line_ranges(root, base, upstream, path, git=None):
+    """The base-side line ranges a diff changes, as inclusive (first, last) pairs.
+
+    Round 13055 (w4), from main's ruling on the desk's ceiling: the move test below compared PATHS, while the thing git
+    merges is lines. Two bundle rounds write different script tags in index.html, so the file moves under both and neither
+    conflicts - and every such move cost a lane a five-minute window. Both diffs here are taken against the SAME base, so
+    their base-side ranges are comparable: `upstream` is the tip that moved, and None means this tree's own change.
+    """
+    git = git or (lambda *a: subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
+    if upstream:
+        out = git('diff', '-U0', '%s..%s' % (base, upstream), '--', path)
+    else:
+        out = git('diff', '-U0', base, '--', path)
+    ranges = []
+    for line in (out.stdout or '').splitlines():
+        m = re.match(r'^@@ -(\d+)(?:,(\d+))? \+', line)
+        if not m:
+            continue
+        start = int(m.group(1))
+        count = int(m.group(2)) if m.group(2) is not None else 1
+        # a pure insertion (count 0) sits between start and start+1, and two of them at the same place do conflict
+        ranges.append((start, start + count - 1) if count else (start, start + 1))
+    return ranges
+
+
+def ranges_overlap(a, b):
+    """Whether two inclusive line ranges share a line."""
+    return not (a[1] < b[0] or b[1] < a[0])
+
+
+def move_overlaps_ours(root, base, upstream, ours, git=None):
+    """The paths the tip moved in whose changed lines overlap the lines this round changes.
+
+    Round 13055 (w4). A path both sides touch is not by itself a conflict: index.html carries one script tag per bundle,
+    and two rounds relinking different bundles edit different lines of it. So a moved path blocks only when the lines
+    overlap. A path whose ranges cannot be read - a binary, a file one side created, a git that fails - blocks, because
+    the refusal is the cheap side of that uncertainty.
+    """
+    git = git or (lambda *a: subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
+    out = git('diff', '--name-only', '%s..%s' % (base, upstream))
+    moved = {l.strip() for l in (out.stdout or '').splitlines() if l.strip()}
+    mine = {f for f in (ours or []) if f and f != LEDGER}
+    hits = []
+    for path in sorted(moved & mine):
+        theirs = changed_line_ranges(root, base, upstream, path, git)
+        our = changed_line_ranges(root, base, None, path, git)
+        if not theirs or not our or any(ranges_overlap(a, b) for a in our for b in theirs):
+            hits.append(path)
+    return hits
+
 def move_touches_ours(root, base, upstream, ours, git=None):
     """Whether anything origin/main moved in, since this landing's base, is a path this round also touches.
 
@@ -3495,12 +3545,12 @@ def move_touches_ours(root, base, upstream, ours, git=None):
     when none of the paths that moved are ours. The ledger is always safe, because the union rebuilds it from the tip.
 
     `git` is injectable, the way stale_base takes it, so the cases can be proved without building them in a repo.
+
+    Round 13055 (w4): the test is now line-level, not path-level. Two rounds that relink different bundles both touch
+    index.html and edit different lines of it, so the path alone said conflict where git merges the two cleanly. The
+    path still blocks when the changed lines overlap, and when the ranges cannot be read at all.
     """
-    git = git or (lambda *a: subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
-    out = git('diff', '--name-only', '%s..%s' % (base, upstream))
-    moved = {l.strip() for l in (out.stdout or '').splitlines() if l.strip()}
-    mine = {f for f in (ours or []) if f and f != LEDGER}
-    return bool(moved & mine)
+    return bool(move_overlaps_ours(root, base, upstream, ours, git))
 
 
 def stale_base_sentence(base, upstream, behind):

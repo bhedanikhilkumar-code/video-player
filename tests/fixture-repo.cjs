@@ -38,8 +38,13 @@ function fixtureRepo(options = {}) {
   fs.mkdirSync(dir);
   const git = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8' }).trim();
   const head = execFileSync('git', ['rev-parse', 'origin/main'], { cwd: ROOT, encoding: 'utf8' }).trim();
+  // Round 13055 (w4): ROOT is often a worktree, where .git is a file and .git/objects does not exist - the fixture then built
+  // an alternates line at a directory that is not there, and every guard that used it failed inside a landing. The objects
+  // live in the common dir, which git names itself.
+  const common = execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: ROOT, encoding: 'utf8' }).trim();
+  const objects = path.resolve(ROOT, common, 'objects');
   git('init', '-q', '.');
-  fs.writeFileSync(path.join(dir, '.git', 'objects', 'info', 'alternates'), path.join(ROOT, '.git', 'objects') + '\n');
+  fs.writeFileSync(path.join(dir, '.git', 'objects', 'info', 'alternates'), objects + '\n');
   git('update-ref', 'refs/heads/main', head);
   git('symbolic-ref', 'HEAD', 'refs/heads/main');
   git('reset', '-q', '--hard', 'main');
