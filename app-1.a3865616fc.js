@@ -7759,6 +7759,12 @@ var repl124144 = vpAddedSincePEND(snap415);
   window.__vpPaintPlayBadges12900 = paintPlayBadges12900;
   // Round 7539 fix: the play counter, in one place so a start after the video ended counts and a
   // resume after a pause does not. Returns true when this call counted a play.
+  /* Round 12903 (w11): what a start is, decided here rather than left to the next reader. A load is a start:
+     loadVideo throws the old player away and builds a new one with a fresh src, so loading the same video again is
+     the person starting it again and it counts. A resume inside one player is not: same session, same id, no count.
+     The ended state is not a load either, so it clears the mark itself. Until this round the mark survived a load,
+     so loading A, playing it, loading A again and playing it again left the store at one play while the person had
+     started it twice - this comment said a start counts, and that was the one start it missed. */
   function vpCountPlay7539(id, isPlaying) {
     if (!isPlaying || !id || prefs.privateView) return false;
     if (lastPlayId === id) return false;
@@ -8721,6 +8727,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     introPaint();
     stillHide();
     if (iframe) { iframe.remove(); iframe = null; }
+    lastPlayId = null; // round 12903: a new player is a new start, so the next play counts even for the same video
     iframe = document.createElement("iframe");
     var clip = "";
     if (startSec != null) clip += "&start=" + startSec;
