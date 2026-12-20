@@ -999,7 +999,12 @@ qRun = false; qRender();
     qStartBtn.textContent = T("Start downloads");
   }
   if (qStartBtn) qStartBtn.addEventListener("click", function () { qNext(); });
-  function qRetryRender() { if (!qRetryBtn) return; qRetryBtn.hidden = !Q.some(function (q) { return q.status === "error"; }); qRetryBtn.textContent = T("Retry failed"); qStartRender924(); qClearRender925(); }
+  function qRetryRender() { if (!qRetryBtn) return; var wasHiddenW16 = qRetryBtn.hidden; qRetryBtn.hidden = !Q.some(function (q) { return q.status === "error"; });
+    // Round 13059 (w16): a download that fails makes the Retry failed chip appear in the queue head, and the chip said
+    // nothing - a person who cannot see the list heard the failure and never learned the remedy had arrived. Said
+    // once, when it appears, in the chip own words; nothing when it hides and nothing on the renders between.
+    if (wasHiddenW16 && !qRetryBtn.hidden) qSr(T("Tap Retry failed to try again."));
+    qRetryBtn.textContent = T("Retry failed"); qStartRender924(); qClearRender925(); }
   // Round 925: Clear was the one chip in the queue head that stayed on screen when it had nothing to take.
   // An empty queue offers nothing to clear, and Clear deliberately keeps running rows, so a queue whose only
   // row is running offers nothing either - pressing it there did nothing and said nothing. It follows the same

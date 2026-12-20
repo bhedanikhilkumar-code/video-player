@@ -350,7 +350,7 @@ function sayQueueLine12435(txt) {
     "\u21a9 Back to the page": ["\u21a9 \u092a\u0947\u091c \u092a\u0930 \u0935\u093e\u092a\u0938", "\u21a9 \u0aaa\u0ac7\u0a9c \u0aaa\u0ab0 \u0aaa\u0abe\u0a9b\u0abe"],
     "Landscape player on": ["\u0932\u0948\u0902\u0921\u0938\u094d\u0915\u0947\u092a \u092a\u094d\u0932\u0947\u092f\u0930 \u091a\u093e\u0932\u0942", "\u0ab2\u0ac7\u0aa8\u0acd\u0aa1\u0ab8\u0acd\u0a95\u0ac7\u0aaa \u0aaa\u0acd\u0ab2\u0ac7\u0aaf\u0ab0 \u0a9a\u0abe\u0ab2\u0ac1"],
     "Landscape player off": ["\u0932\u0948\u0902\u0921\u0938\u094d\u0915\u0947\u092a \u092a\u094d\u0932\u0947\u092f\u0930 \u092c\u0902\u0926", "\u0ab2\u0ac7\u0aa8\u0acd\u0aa1\u0ab8\u0acd\u0a95\u0ac7\u0aaa \u0aaa\u0acd\u0ab2\u0ac7\u0aaf\u0ab0 \u0aac\u0a82\u0aa7"],
-    "Retry failed": ["\u092b\u093f\u0930 \u0915\u094b\u0936\u093f\u0936 \u0915\u0930\u0947\u0902", "\u0aab\u0ac7\u0ab0\u0ac0 \u0aaa\u0acd\u0ab0\u0aaf\u0abe\u0ab8 \u0a95\u0ab0\u0acb"],
+    "Retry failed": ["\u092b\u093f\u0930 \u0915\u094b\u0936\u093f\u0936 \u0915\u0930\u0947\u0902", "\u0aab\u0ac7\u0ab0\u0ac0 \u0aaa\u0acd\u0ab0\u0aaf\u0abe\u0ab8 \u0a95\u0ab0\u0acb"], "Tap Retry failed to try again.": ["दोबारा कोशिश करने के लिए फिर कोशिश करें दबाएँ।", "ફરી પ્રયાસ કરવા માટે ફેરી પ્રયાસ કરો દબાવો."],
     // Round 8166 (w2): the download status was two fragment rows glued around a number - a "retrying" piece and
     // a "failed downloads" piece - which read in Hindi as "दोबारा कोशिश: 3 डाउनलोड फिर की जा रहे हैं." with "again"
     // said twice, and doubles "ફેરી" in Gujarati the same way. One row with the number in it now, so each
