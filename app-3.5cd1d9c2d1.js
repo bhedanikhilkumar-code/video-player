@@ -278,6 +278,18 @@
     return typeof t === "number" && isFinite(t) && t > 5 && isFinite(dur) && dur > 0 && t < dur - 10;
   };
   var LK = "vp-lp.v1", PK = "vp-lp-pos.v1", lp = { gain: 100, rate: 1, lshuffle: false, lrepeat: 0, viz: false, night: false, bal: 0, fade: 0, hall: "off", wide: "off", vcut: false, eq: { b: 0, m: 0, t: 0 } };
+  /* Round 13071 (w3-storage): the place store held 30 records and the recent files list holds 40, so ten files that were still on the
+     shelf lost their Continue row without a word. Space was never the reason for 30 - forty places are about three
+     kilobytes of a five megabyte budget - so the limit is the shelf's, and the shelf now writes it once as
+     window.__vpRecentMax12836. This trim takes no number of its own: it reads the shelf's, and if the shelf has not
+     written one it leaves the store alone rather than falling back to a number of its own. */
+  window.__vpTrimPlaces13071 = function (m) {
+    var keep = window.__vpRecentMax12836;
+    if (!(keep > 0)) return m;
+    var keys = Object.keys(m);
+    while (keys.length > keep) delete m[keys.shift()];
+    return m;
+  };
   try { var sv = JSON.parse(localStorage.getItem(LK) || "null"); if (sv) { if (sv.gain >= 100 && sv.gain <= 300) lp.gain = sv.gain; // Round 9210 (w2): this read 0.0625 to 3, and the speed chips run to 4 - so every rate above 3 that a person
   // picked with the 3.1x to 4x buttons was saved and then thrown away on the next load, and the file came back at
   // normal speed. The ceiling is the fastest the row offers now, and tests/round9210 fails when a chip goes past it.
@@ -5496,7 +5508,7 @@
       if (storedAt9384 && storedAt9384 > activityAt9384) return;
       if (window.__vpPosUsable8215(pos8215, saveLen8812)) { delete m[posKey]; m[posKey] = { t: pos8215, a: activityAt9384 || Date.now() }; }
       else if (pos8215 >= saveLen8812 - 10) delete m[posKey];
-      var keys = Object.keys(m); while (keys.length > 30) delete m[keys.shift()];
+      window.__vpTrimPlaces13071(m);
       localStorage.setItem(PK, JSON.stringify(m));
       /* Round 10119: round 8208 taught the Recommended shelf to follow the file history in the same session, by telling it
          when a history row is written. The saved place is a different store, written here by the player, and it told nobody:
