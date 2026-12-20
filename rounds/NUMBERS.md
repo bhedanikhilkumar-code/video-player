@@ -1310,3 +1310,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12895 | w2 | 2026-12-20 | Round 12895: the playback-ended chip says whether the browser will deliver the alert |
 | 12896 | w5 | 2026-12-20 | Round 12896 (w5, vm sandboxes): no guard may call a name its sandbox does not provide |
 | 12897 | w4 | 2026-12-20 | Round 12897 (w4): a phase says what it is about to do before it does it |
+| 12899 | w19 | 2026-12-20 | Round 12899 (w19, pin): 11016 reads that a refused channel restore takes the channel back off the card |

@@ -41,6 +41,13 @@ for (const body of found) {
   assert.ok(/vpChansSave\(\)\s*===\s*false/.test(body), 'the Undo reads what the save said before it calls the channel restored');
   assert.ok(/__vpUndoWriteRefused8851/.test(body), 'and holds the done sentence through the refusal gate');
   assert.ok(/stop at 30/.test(body), 'and still says why when the list is full');
+  // Round 12899 (w19): the three checks above prove the refusal branch exists, reads the save and holds the sentence. None
+  // of them reads whether the channel is taken back off the card, which is the other half of the same promise: drop the
+  // splice out of one copy and that Undo leaves the channel on the card over a store that refused it, while this pin
+  // still passes. round11010 goes red on that mutation for the chip row's copy; nothing here would, and the star's copy
+  // has only round11011.
+  assert.ok(/vpChans\.(splice|pop)\(/.test(body),
+    'a refused restore takes the channel back off the card: ' + body.slice(0, 240));
 }
 
 console.log('PASS both channel Undos read the save and gate the sentence (' + found.length + ' paths)');
