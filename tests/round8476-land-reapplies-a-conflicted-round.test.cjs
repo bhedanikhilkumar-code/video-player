@@ -128,8 +128,13 @@ try {
 } catch (e) {
   noArgs = String(e.stdout || '') + String(e.stderr || '');
 }
-assert.match(noArgs, /--base is required unless --resume names a pull request/,
+// Round 13075 (queue lane): land.py's refusal was rewritten by round 12830 - it now says "--base is required.",
+// names --branch and --from-gate, and explains what --round does exempt. The property this asserts is that a fresh
+// landing without a base is refused and the refusal names the missing flag; pinning the rest of the sentence made the
+// guard read red on a tool that was right. It matches the refusal, not the prose.
+assert.match(noArgs, /--base is required/,
   'a fresh landing still needs its base: ' + noArgs.slice(-300));
+assert.match(noArgs, /--from-gate/, 'and the refusal names where a landing does get its base from: ' + noArgs.slice(-300));
 assert.match(source, /def resume\(pr_number\)/, 'the resume path exists');
 assert.ok(source.indexOf('--resume %s') > 0, 'and the landing prints the command to finish a waiting merge');
 
