@@ -1323,3 +1323,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12908 | w14 | 2026-12-20 | Round 12908: the offline banner leaves as it arrives |
 | 12910 | queue | 2026-12-20 | Round 12910 (queue): the queue list marks the row that plays next |
 | 12911 | w11 | 2026-12-20 | Round 12911 (w11): the moments card's reason counts a link video as a video |
+| 12912 | w13 | 2026-12-20 | Round 12912 (w13): the Hold chip keeps its size |
