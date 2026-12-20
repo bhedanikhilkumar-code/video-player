@@ -1308,3 +1308,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12894 | w8 | 2026-12-20 | Round 12894: a clipped label is a range rect, and a sweep must not count a thing inside itself |
 | 12894 | w8-12894-clip-method | 2026-12-20 | Round 12894: a clipped label is a range rect, and a sweep must not count a thing inside itself |
 | 12895 | w2 | 2026-12-20 | Round 12895: the playback-ended chip says whether the browser will deliver the alert |
+| 12896 | w5 | 2026-12-20 | Round 12896 (w5, vm sandboxes): no guard may call a name its sandbox does not provide |

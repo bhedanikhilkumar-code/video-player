@@ -64,6 +64,10 @@ const ctx = vm.createContext({
   chanCur: () => ({ n: channel, u: '' }),
   MutationObserver: function () { this.observe = () => {}; }
 });
+// Round 12896 (worker 5, vm sandboxes): the lifted source calls storageWarn, and this sandbox never listed it - a name the
+// app defines, missing from a hand-written list, is the shape that made round 11009 red. The stub answers and does
+// nothing, which is what these guards need from it; scripts/vm-context-survey.py is what keeps the list honest.
+Object.assign(ctx, { storageWarn: function () {} });
 vm.runInContext(mergeSrc, ctx);
 assert.equal(typeof ctx.vpMergeSave467, 'function', 'the real merge helper is in the context');
 // Round 12765 (w3-storage): round 11005 moved the kept-row check into a helper that lives outside the slice this test
