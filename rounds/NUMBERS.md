@@ -1407,3 +1407,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12980 | w2 | 2026-12-20 | Round 12980 (guard): the pick panel language check reads any Devanagari as the right word |
 | 12982 | w3-storage | 2026-12-20 | Round 12982 (w3-storage): the lane note records what the destructive controls do, driven |
 | 12983 | w4 | 2026-12-20 | Round 12983 (w4): a dry run says it stopped |
+| 12984 | w8 | 2026-12-20 | Round 12984: a save that cannot work cannot replace the page, on either path |
