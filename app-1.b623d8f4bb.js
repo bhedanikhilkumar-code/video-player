@@ -1607,6 +1607,9 @@ Object.assign(TR_MSG, {
 // a key built at runtime looks exactly like a dead one - so the audit needs to watch T() itself. The flag is off unless
 // a test sets window.__vpTAudit before boot; nothing is recorded, shown or saved when it is absent.
 function T(s) { if (window.__vpTAudit) { try { window.__vpTAudit[s] = (window.__vpTAudit[s] || 0) + 1; } catch (eAudit) {} } var lg = prefs.lang; if (lg !== "hi" && lg !== "gu") return s; var row = (typeof TR_MSG !== "undefined") ? TR_MSG[s] : null; if (!row) return s; if (typeof row === "string") return row; return row[lg === "hi" ? 0 : 1] || s; }
+
+// Round 12961 (w2): the pick counters said one as many. They glued a number to the plural word, so one picked video read "1 चुने" in Hindi - the same lie 12786 fixed for the download sentences, one word over - while the count beside it was right. The count chooses the row now: "1 चुना" at one, the plural above it. The Gujarati word પસંદ is invariant, so its singular row is the same word on purpose; a different one would be wrong.
+function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked"); }
   // Round 9184 (w2): Hindi and Gujarati are written with or without the chandrabindu and the nukta -
   // the same word either way - and every finder in the app compares raw text. The palette and the
   // caption search each folded both sides; the shortcut sheet's finder did not, so one word found
@@ -15587,7 +15590,7 @@ function decorateQueue() {
     qPickBar.hidden = !qPickOn() || !lib.queue.length;
     if (qPickOn()) {
       qPickPrune();
-      qPickCount.textContent = qPicked.length ? qPicked.length + " " + T("picked") : T("Tap videos to pick them.");
+      qPickCount.textContent = qPicked.length ? pickCountN(qPicked.length) : T("Tap videos to pick them.");
     }
     renderQPickTime();
     [["qPickAllBtn", "All"], ["qPickNoneBtn", "None"], ["qPickWatchedBtn", "Pick watched"], ["qPickUnwatchedBtn", "Pick unwatched"], ["qPickInvertBtn", "Invert picks"], ["qPickCopyBtn", "Copy picked"], ["qPickTopBtn", "Move to top"], ["qPickEndBtn", "Move to end"], ["qPickNextBtn", "Play next"], ["qPickLaterBtn", "Watch later"], ["qPickFavBtn", "Favourite picked"], ["qPickPlBtn", "Add picked to playlist"], ["qPickRemoveBtn", "Remove"], ["qPickKeepBtn292", "Keep only picked"], ["qPickDoneBtn", "Done"]].forEach(function (pr) { var b = $(pr[0]); if (b) b.textContent = T(pr[1]); });
@@ -60050,6 +60053,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     "Queue picked": ["चुने हुए कतार में", "પસંદ કરેલા કતારમાં"],
     "Add to playlist": ["प्लेलिस्ट में डालें", "પ્લેલિસ્ટમાં નાખો"],
     "picked": ["चुने", "પસંદ"],
+    "1 picked": ["1 चुना", "1 પસંદ"],
     "Tap favourites to pick them.": ["चुनने के लिए पसंदीदा पर टैप करें.", "પસંદ કરવા મનપસંદ પર ટૅપ કરો."],
     });
   var favPicked328 = [];
@@ -60076,7 +60080,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       bAll.textContent = T("All"); bNone.textContent = T("None"); bQueue.textContent = T("Queue picked");
       bPl.textContent = T("Add to playlist"); bRm.textContent = T("Remove"); bDone.textContent = T("Done");
       bar.hidden = !on328() || !lib.favs.length;
-      if (on328()) { prune328(); count.textContent = favPicked328.length ? favPicked328.length + " " + T("picked") : T("Tap favourites to pick them."); }
+      if (on328()) { prune328(); count.textContent = favPicked328.length ? pickCountN(favPicked328.length) : T("Tap favourites to pick them."); }
     }
     function toggle328(id) {
       var i = favPicked328.indexOf(id);
@@ -60677,7 +60681,7 @@ var addedPEND6 = vpAddedSincePEND(snapQ);
       bAll.textContent = T("All"); bNone.textContent = T("None"); bQueue.textContent = T("Queue picked");
       bPl.textContent = T("Add to playlist"); bArch.textContent = T("Archive picked"); bRm.textContent = T("Remove"); bDone.textContent = T("Done");
       bar.hidden = !on332() || !lib.later.length;
-      if (on332()) { prune332(); count.textContent = laterPicked332.length ? laterPicked332.length + " " + T("picked") : T("Tap videos to pick them."); }
+      if (on332()) { prune332(); count.textContent = laterPicked332.length ? pickCountN(laterPicked332.length) : T("Tap videos to pick them."); }
     }
     function toggle332(id) {
       var i = laterPicked332.indexOf(id);
@@ -60849,7 +60853,7 @@ var addedPEND7 = vpAddedSincePEND(snapQ);
       bAll.textContent = T("All"); bNone.textContent = T("None"); bQueue.textContent = T("Queue picked");
       bPl.textContent = T("Add to playlist"); bRm.textContent = T("Remove"); bDone.textContent = T("Done");
       bar.hidden = !on332() || !lib.hist.length;
-      if (on332()) { prune332(); count.textContent = histPicked332.length ? histPicked332.length + " " + T("picked") : T("Tap videos to pick them."); }
+      if (on332()) { prune332(); count.textContent = histPicked332.length ? pickCountN(histPicked332.length) : T("Tap videos to pick them."); }
     }
     function toggle332(id) {
       var i = histPicked332.indexOf(id);
@@ -60971,7 +60975,7 @@ var addedPEND8 = vpAddedSincePEND(snapQ);
       bAll.textContent = T("All"); bNone.textContent = T("None"); bQueue.textContent = T("Queue picked");
       bPl.textContent = T("Add to playlist"); bRm.textContent = T("Remove"); bDone.textContent = T("Done");
       bar.hidden = !on333();
-      if (on333()) { prune333(); count.textContent = plPicked333.length ? plPicked333.length + " " + T("picked") : T("Open a playlist's Videos box, then tap videos to pick them."); }
+      if (on333()) { prune333(); count.textContent = plPicked333.length ? pickCountN(plPicked333.length) : T("Open a playlist's Videos box, then tap videos to pick them."); }
     }
     function toggle333(pl, id) {
       var i = pickIx333(pl, id);
@@ -61139,7 +61143,7 @@ var addedPEND9 = vpAddedSincePEND(snapQ);
       bAll.textContent = T("All"); bNone.textContent = T("None"); bQueue.textContent = T("Queue picked");
       bPl.textContent = T("Add to playlist"); bRm.textContent = T("Remove"); bDone.textContent = T("Done");
       bar.hidden = !on333() || !contItems333().length;
-      if (on333()) { prune333(); count.textContent = contPicked333.length ? contPicked333.length + " " + T("picked") : T("Tap videos to pick them."); }
+      if (on333()) { prune333(); count.textContent = contPicked333.length ? pickCountN(contPicked333.length) : T("Tap videos to pick them."); }
     }
     function toggle333(id) {
       var i = contPicked333.indexOf(id);
@@ -63835,7 +63839,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       // hides with the empty shelf too; pick mode itself stays remembered, so shelving a new
       // row brings both back.
       bar.hidden = !on392() || !archOpen388 || !archData388.length;
-      if (on392()) { prune392(); count.textContent = archPicked392.length ? archPicked392.length + " " + T("picked") : T("Tap videos to pick them."); }
+      if (on392()) { prune392(); count.textContent = archPicked392.length ? pickCountN(archPicked392.length) : T("Tap videos to pick them."); }
     }
     function toggle392(id) {
       var i = archPicked392.indexOf(id);
