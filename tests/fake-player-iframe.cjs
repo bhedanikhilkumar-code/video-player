@@ -112,6 +112,13 @@ window.addEventListener('message', function (e) {
         reply({ event: 'infoDelivery', info: { currentTime: state.time, duration: state.duration, playerState: state.playerState, muted: state.muted, volume: state.volume } });
       }
     }
+    if (d.func === 'setPlaybackRate') {
+      var rate = Number((d.args || [])[0]);
+      if (isFinite(rate) && rate > 0) {
+        state.rate = rate;
+        reply({ event: 'onPlaybackRateChange', info: rate });
+      }
+    }
     if (d.func === 'playVideo') startTick();
     if (d.func === 'pauseVideo') stopTick();
     if (d.func === 'mute') state.muted = true;
