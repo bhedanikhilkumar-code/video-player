@@ -10463,6 +10463,10 @@ var repl124144 = vpAddedSincePEND(snap415);
     // rides this render, which runs every second while a timer counts and on every
     // set or clear, so it can never linger after the timer ends or is switched off.
     document.documentElement.classList.toggle("vp-sleep-soon", sleepEnd > 0 && left > 0 && left <= 60);
+    // Round 10771 (w12): the pill said the same thing at ten seconds as at fifty-nine - the amber state starts at a
+    // minute and then nothing changes again, so the last ten seconds of a timer a person is relying on looked exactly
+    // like the fifty before them. A class for the last ten seconds; the stylesheet beats a ring on the pill.
+    document.documentElement.classList.toggle("vp-sleep-ten", sleepEnd > 0 && left > 0 && left <= 10);
   }
   var sleepPlayOnly = false, sleepLastTick = 0;
   try { sleepPlayOnly = localStorage.getItem("vp-sleep-playonly.v1") === "1"; } catch (e) {}
@@ -10536,6 +10540,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     // Low-end mode, nothing when the person asked for reduced motion, nothing where there is no vibrate API.
     if (window.__vpBuzz) window.__vpBuzz([26, 90, 26]);
     document.documentElement.classList.remove("vp-sleep-soon");
+    document.documentElement.classList.remove("vp-sleep-ten");
     try { localStorage.removeItem("vp-sleep-end.v1"); } catch(e) {}
     // Round 8809: whether the timer actually stopped something that was playing is a different fact from whether
     // playback is paused now. A file that ended on its own is paused too, and the "Keep watching" chip was offered

@@ -337,3 +337,23 @@ own, not a smaller number.
 
 Open, worth trying as its own round: tabular figures alone on the pill, nothing else. In most fonts a tabular 1 is wider
 than a proportional one, so it may widen the run even at the same size - measure it at 320px before believing it fits.
+
+## The last ten seconds look like the last ten seconds (2026-12-20)
+
+A UI round on the timer's own pill. The pill warms at a minute - amber border, amber dot, a faster dot beat - and then
+says the same thing for the next fifty seconds. Measured with the timer restored at thirty seconds and at six: the pill's
+box 338x66 in both, nothing on it changing as the countdown crossed ten.
+
+After: html carries vp-sleep-ten for the last ten seconds, and the pill beats a ring once a second - opacity 0 at the
+ends of the beat and about 0.92 at the peak, measured on two samples 450ms apart.
+
+The ring is a pseudo-element with a box-shadow, not a ring placed at a negative inset. The first version used
+`inset:-3px` and round 8713 caught it at once: the pill's own content then measured 145 in a 142 box, because a
+positioned element hanging outside the padding box counts as scrollable overflow. A shadow paints outward without
+touching the box, and the pill measures 338x66 in both states.
+
+Calm motion, low-fx and reduced-motion keep the ring still and show it steady at 0.85 instead of beating.
+
+Worth knowing for the next timer that wants attention: the app already has three motion opt-outs (html.low-fx,
+html.calm-motion, prefers-reduced-motion) and every new animation has to respect all three; a new one that does not is a
+guard failure waiting for the person who uses them.
