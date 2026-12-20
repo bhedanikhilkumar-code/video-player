@@ -61865,7 +61865,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     var busy=false,result=null,error="",working="",step=null,repaired=false;
     function paint(){
       sum.textContent=T("Offline app repair");hint.textContent=T("Inspect the app page and every icon. Repair fetches a fresh copy and replaces the page only after all files pass checks. No videos are downloaded; lists, settings and notes stay as they are.");
-      check.textContent=T("Inspect saved app");repair.textContent=T("Repair offline app");check.disabled=repair.disabled=busy;
+      check.textContent=T("Check offline readiness");repair.textContent=T("Repair offline app");check.disabled=repair.disabled=busy;
       files.textContent="";var text="";
       if(result&&Array.isArray(result.files)){
         var n=result.files.filter(function(x){return x.saved;}).length,total=result.files.length;
