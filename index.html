@@ -2541,6 +2541,15 @@ html.mini-on:is(.mini-c-tl,.mini-c-tr) body { padding-bottom: 12px; }
    the video and the title of the thing it was confirming. At a top corner the card is not using the foot of the
    screen, so the note takes it and the bottom-corner placement is untouched. */
 html.mini-on:is(.mini-c-tl,.mini-c-tr) body:has(#playerDock.is-mini) #vpToast { bottom: min(calc(12px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px) + var(--vp-cap-h,0px)), var(--vp-note-room,100dvh)); }
+/* Round 13035 (worker 8): the sleep pill is lifted above the dock by the same bottom sum 13016 took out of the
+   note - max(pill-kb + 8, min(38 + safe + --vp-dock-h, 100dvh - 66)) - and the note that has to clear the pill
+   adds the dock height too. At a top corner the card is overhead and the foot of the screen is free, so both
+   keep landing on the card: measured at 360x640 with a 10 minute timer running and the card dragged to the top
+   left, pill 130..184 inside a card at 8..426 (16423px2 shared) and the note back over the video as well, because
+   the pill-and-note rule outranks 13016 by two ids. Both drop the dock height at a top corner; the note keeps the
+   pill height, since the pill now sits at the foot where the note has to clear it. */
+html.mini-on:is(.mini-c-tl,.mini-c-tr) body:has(#playerDock.is-mini) #sleepPill { bottom: max(calc(var(--vp-pill-kb,0px) + 8px), calc(38px + env(safe-area-inset-bottom,0px))); }
+html.mini-on:is(.mini-c-tl,.mini-c-tr) body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast { bottom: min(calc(44px + env(safe-area-inset-bottom,0px) + var(--vp-pill-h,52px) + var(--vp-kb,0px) + var(--vp-cap-h,0px)), var(--vp-note-room,100dvh)); }
 /* Round 3353: with the mini player docked the page keeps 316px clear at the bottom so the
    end of the page is not behind the dock, but the browser's own scroll-into-view (Tab to a
    control, an anchor jump, focus after a search) still lined a control up with the very
