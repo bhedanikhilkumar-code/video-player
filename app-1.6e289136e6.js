@@ -13313,6 +13313,17 @@ var repl124144 = vpAddedSincePEND(snap415);
   // The video area is the official YouTube player (cross-origin), so gestures live
   // on this pad instead of an overlay that would cover YouTube's own controls.
   (function () {
+    // Round N: the line that says what a gesture did was plain grey text on the page, and when no gesture had been made
+    // yet it was still there as a 21px line of nothing. It is a status pill now, and it is out of the way until it has
+    // something to say - the line keeps its height either way, so nothing moves when it appears.
+    var gmSt = document.createElement("style"); gmSt.id = "r12938-gp-msg";
+    gmSt.textContent = "#gpMsg{display:inline-flex;align-items:center;min-height:21px;padding:0 10px;border-radius:999px;"
+      + "font-variant-numeric:tabular-nums;background:var(--soft);box-shadow:inset 0 0 0 1px var(--hairline);"
+      + "transition:opacity .18s ease,transform .18s ease,background-color .18s ease}"
+      + "#gpMsg:empty{opacity:0;transform:translateY(3px);background:transparent;box-shadow:none}"
+      + "html.calm-motion #gpMsg,html.low-fx #gpMsg{transition:opacity .18s ease}"
+      + "@media (prefers-reduced-motion:reduce){#gpMsg{transition:opacity .18s ease;transform:none}}";
+    document.head.appendChild(gmSt);
     var pad = $("gesturePad"), flash = $("gpFlash"), msg = $("gpMsg");
     if (!pad) return;
     var lastTap = 0, lastSide = "", sx = 0, sy = 0, tracking = false, flashTimer = 0;
