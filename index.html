@@ -2596,6 +2596,39 @@ html.mini-on:is(.mini-c-tl,.mini-c-tr) body:has(#playerDock.is-mini):has(#sleepP
     min-width:0;max-width:100%;flex:1 1 auto;
   }
 }
+/* Round 13089 (worker 8): 13061 and 13064 gave the note and the pill a full-width band at a TOP corner, because that
+   is where the free strip is, and left every other corner on the beside-the-dock formula. At a bottom corner the dock
+   still takes nearly the whole width, so the same sliver is there: measured at 568x320 with the dock dragged to the
+   bottom left and a timer running, the pill was 534..556 x 121..306, 22 wide with a max-width of 4px, its label 46 wide
+   painting out to 572 and both 44px controls out to 589, and it sat behind the dock rather than above it; the note was
+   34 wide x 110 tall at 522..556 x 3..113. With 47/47/21 insets the pill was 22 wide with max-width 0 and the note 34
+   wide. So the width is one formula for whichever corner the dock is in, and the strip is the one the dock is not using:
+   at a top corner the foot, at a bottom corner above the dock. */
+@media (orientation:landscape) and (max-height:520px){
+  html.mini-on:is(.mini-c-tl,.mini-c-tr,.mini-c-bl,.mini-c-br) body:has(#playerDock.is-mini) #vpToast.vp-note-stack{
+    left:calc(12px + env(safe-area-inset-left,0px));
+    right:calc(12px + env(safe-area-inset-right,0px));
+    width:auto;max-width:none;
+    max-height:calc(100dvh - var(--vp-dock-h,194px) - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+    transform:none;
+  }
+  html.mini-on:is(.mini-c-tl,.mini-c-tr,.mini-c-bl,.mini-c-br) body:has(#playerDock.is-mini) #sleepPill{
+    left:calc(12px + env(safe-area-inset-left,0px));
+    right:calc(12px + env(safe-area-inset-right,0px));
+    width:auto;max-width:none;
+    flex-wrap:wrap;overflow:hidden;
+  }
+  /* The dock's own foot edge sits 16px above the bottom edge (measured 110..304 on a 320 tall screen), so the strip
+     above it starts at the dock's height plus that 16 and a 4px gap - 12 put the band 4px inside the dock. */
+  html.mini-on:is(.mini-c-bl,.mini-c-br) body:has(#playerDock.is-mini) #sleepPill,
+  html.mini-on:is(.mini-c-bl,.mini-c-br) body:has(#playerDock.is-mini) #vpToast.vp-note-stack,
+  html.mini-on:is(.mini-c-bl,.mini-c-br) body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast.vp-note-stack{
+    bottom:calc(20px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px) + var(--vp-dock-h,0px));
+  }
+  html.mini-on:is(.mini-c-tl,.mini-c-tr,.mini-c-bl,.mini-c-br) body:has(#playerDock.is-mini) #sleepPillGo{
+    min-width:0;max-width:100%;flex:1 1 auto;
+  }
+}
 /* Round 3353: with the mini player docked the page keeps 316px clear at the bottom so the
    end of the page is not behind the dock, but the browser's own scroll-into-view (Tab to a
    control, an anchor jump, focus after a search) still lined a control up with the very
