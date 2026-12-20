@@ -1453,3 +1453,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13020 | w2 | 2026-12-20 | Round 13020 (w2): the queue's Clear watched names the lock |
 | 13034 | w14 | 2026-12-20 | Round 13034: the claimed version is in the file |
 | 13030 | w4 | 2026-12-20 | Round 13030 (w4): round11608 asks about the main flow, not the whole file |
+| 13038 | w16 | 2026-12-20 | Round 13038 (w16): a control that vanishes under the caret hands it to its row |
