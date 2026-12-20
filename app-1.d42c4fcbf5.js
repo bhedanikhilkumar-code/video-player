@@ -47500,6 +47500,29 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
   function msPaint273() {
     if (!("mediaSession" in navigator) || typeof MediaMetadata !== "function") return;
     try {
+      // Round 12980 (lane 13): a local file names itself on the card: its own file name without the extension as the
+      // title, "Local file" as the artist, and no artwork, because the thumbnail of a video that is not playing is the
+      // same lie in a picture. The branch is on the source fact, not on curId and not on the player being visible - the
+      // app hides the video element for an audio file, which is why a visibility test would never run for a .wav.
+      if (window.__vpSourceLocal12980) {
+        var lv273 = document.getElementById("lpVideo");
+        var lname273 = (lv273 && lv273.dataset && lv273.dataset.fileName276) || "";
+        {
+          var ltitle273 = lname273.replace(/\.[a-z0-9]{1,5}$/i, "") || lname273;
+          var lkey273 = "local|" + lname273;
+          var lnow273 = navigator.mediaSession.metadata;
+          if (!(lkey273 === msLast273 && lnow273 && lnow273.title === ltitle273)) {
+            msLast273 = lkey273;
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: ltitle273,
+              artist: (typeof T === "function" ? T("Local file") : "Local file"),
+              album: "HD Video Player",
+              artwork: []
+            });
+          }
+        }
+        if (lname273) { msActions273(false); return; }
+      }
       if (!curId) { msActions273(false); return; }
       var inf = (typeof infoCache === "object" && infoCache && infoCache[curId]) || {};
       var qi = (qPos >= 0 && qPos < lib.queue.length && lib.queue[qPos] && lib.queue[qPos].id === curId) ? lib.queue[qPos] : null;
@@ -47590,9 +47613,17 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     // the link registered, the same narrowing round 9866 made for the state.
     for (var k in acts) { if (!on && !wasOwn273) continue; try { navigator.mediaSession.setActionHandler(k, on ? acts[k] : null); } catch (e) {} }
   }
-  document.addEventListener("vp-local-playing", function () { msActions273(false); });
+    // Round 12980 (lane 13): "which source is in front" had two answers - curId, which a local file never cleared, and
+  // the file's own blob source. The paint read curId, so a file played under the previous video's card. There is one
+  // fact now, set where the app already announces a source change: a file sets it when it claims the player, a link
+  // clears it before it paints.
+  window.__vpSourceLocal12980 = false;
+  document.addEventListener("vp-local-playing", function () { window.__vpSourceLocal12980 = true; msPaint273(); msActions273(false); });
+  (function () { var lv12980 = document.getElementById("lpVideo"); if (!lv12980) return;
+    ["loadedmetadata", "play", "playing"].forEach(function (ev) { lv12980.addEventListener(ev, function () { if (!(lv12980.currentSrc || lv12980.src)) return; window.__vpSourceLocal12980 = true; msPaint273(); }); }); })();
   window.__vpMsPaint273 = msPaint273;
   document.addEventListener("vp-video-loaded", function () {
+    window.__vpSourceLocal12980 = false;
     msLast273 = "";
     msPaint273();
     setTimeout(msPaint273, 1500);
