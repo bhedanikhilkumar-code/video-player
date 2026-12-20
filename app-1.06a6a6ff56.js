@@ -33187,7 +33187,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     "Mutes the sound and brings it back by itself after the time you pick - handy for a loud ad or intro. Tap the counting chip again to bring the sound back sooner.": ["चुने हुए समय के लिए आवाज़ म्यूट करता है, फिर अपने आप वापस लाता है - तेज़ विज्ञापन या इंट्रो के लिए काम का. गिनती वाली चिप फिर दबाएं तो आवाज़ पहले वापस आ जाती है.", "પસંદ કરેલા સમય માટે અવાજ મ્યૂટ કરે છે, પછી આપોઆપ પાછો લાવે છે - મોટા એડ કે ઇન્ટ્રો માટે ઉપયોગી. ગણતરીવાળી ચિપ ફરી દબાવો તો અવાજ વહેલો પાછો આવે."]
   });
   var mbrSt = document.createElement("style");
-  mbrSt.textContent = ".mbr-chip{padding:5px 11px;font-size:0.8125rem}.mbr-chip.active{outline:2px solid var(--teal);outline-offset:1px;font-weight:400;-webkit-text-stroke:0.6px currentColor}";
+  mbrSt.textContent = ".mbr-chip{padding:5px 11px;font-size:0.8125rem;font-variant-numeric:tabular-nums}.mbr-chip.active{outline:2px solid var(--teal);outline-offset:1px;font-weight:400;-webkit-text-stroke:0.6px currentColor;background-image:linear-gradient(90deg,rgba(58,138,119,.34) var(--mbrFill,100%),rgba(58,138,119,0) var(--mbrFill,100%));transition:background-image .5s linear,outline-color .2s}"
   document.head.appendChild(mbrSt);
   var mbrBox = $("muteBreakChips"), mbrLab = $("muteBreakLab"), mbrHint = $("muteBreakHint");
   var MBR_LENS = [15, 30, 60], mbrBtns = [], mbrEndAt = 0, mbrWeMuted = false, mbrTimer = 0, mbrActiveLen = 0;
@@ -33196,6 +33196,9 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       var n = MBR_LENS[i], on = mbrEndAt > 0 && mbrActiveLen === n;
       b.textContent = on ? T("Sound back in {n}s").replace("{n}", Math.max(0, left)) : T("Mute for {n}s").replace("{n}", n);
       b.classList.toggle("active", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+      // Round N: the counting chip drains while the sound is muted, so how much is left is visible without reading the
+      // number, and it keeps the width it started with so the row stops moving as the seconds shrink.
+      if (on) b.style.setProperty("--mbrFill", Math.max(0, Math.min(100, (left / n) * 100)).toFixed(1) + "%"); else b.style.removeProperty("--mbrFill");
     });
   }
   function mbrRestore(say) {
@@ -33203,6 +33206,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     var was = mbrWeMuted; mbrEndAt = 0; mbrWeMuted = false; mbrActiveLen = 0;
     if (was && muted) { send("unMute"); muted = false; }
     mbrPaint(0);
+    mbrBtns.forEach(function (b) { b.style.minWidth = ""; b.style.removeProperty("--mbrFill"); });
     if (say) toast(T("Sound is back."));
   }
   function mbrTickFn() {
@@ -33216,6 +33220,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     if (mbrEndAt) { mbrRestore(true); return; }
     if (muted) { toast(T("The sound is already muted.")); return; }
     mbrWeMuted = true; mbrActiveLen = n;
+    if (mbrBtns[MBR_LENS.indexOf(n)]) { var mb = mbrBtns[MBR_LENS.indexOf(n)]; mb.style.minWidth = ""; mb.style.minWidth = Math.ceil(mb.getBoundingClientRect().width) + "px"; }
     send("mute"); muted = true;
     mbrEndAt = Date.now() + n * 1000;
     mbrTimer = setInterval(mbrTickFn, 500);
