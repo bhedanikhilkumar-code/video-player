@@ -1443,3 +1443,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13016 | w8 | 2026-12-20 | Round 13016: the snap note clears a card that sits at a top corner |
 | 13029 | w2 | 2026-12-20 | Round 13029 (w2): the queue's Remove duplicates names the pinned copy |
 | 13017 | w13 | 2026-12-20 | Round 13017 (w2): the drop chips name the lock, not an empty list |
+| 13028 | w14 | 2026-12-20 | Round 13028: the row nothing reads |

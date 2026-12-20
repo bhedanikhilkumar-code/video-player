@@ -61888,7 +61888,6 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
 
   Object.assign(TR_MSG, {
     "Repair offline app": ["ऑफ़लाइन ऐप ठीक करें", "ઑફલાઇન ઍપ સુધારો"],
-    "Inspect saved app": ["सेव ऐप जाँचें", "સેવ ઍપ તપાસો"],
     "Inspect the app page and every icon. Repair fetches a fresh copy and replaces the page only after all files pass checks. No videos are downloaded; lists, settings and notes stay as they are.": ["ऐप पेज और हर आइकन जाँचें. सुधार में नई कॉपी आती है और सभी फ़ाइलें सही मिलने पर ही पेज बदलेगा. वीडियो डाउनलोड नहीं होते; लिस्ट, सेटिंग्स और नोट्स नहीं बदलेंगे.", "ઍપ પેજ અને દરેક આઇકન તપાસો. સુધારામાં નવી નકલ આવે છે અને બધી ફાઇલો સાચી હોય પછી જ પેજ બદલાશે. વીડિયો ડાઉનલોડ નથી થતા; યાદીઓ, સેટિંગ્સ અને નોટ્સ બદલાશે નહીં."],
     "Offline app repair": ["ऑफ़लाइन ऐप की मरम्मत", "ઑફલાઇન ઍપની મરામત"],
     "Offline copy ready: {n}/{total} app files saved. YouTube and streaming links need internet; device files and saved offline copies do not.": ["ऑफ़लाइन कॉपी तैयार: {n}/{total} ऐप फ़ाइलें सेव हैं. YouTube और स्ट्रीमिंग लिंक के लिए इंटरनेट चाहिए; डिवाइस फ़ाइलों और सेव ऑफ़लाइन कॉपियों के लिए नहीं.", "ઑફલાઇન નકલ તૈયાર: {n}/{total} ઍપ ફાઇલો સેવ છે. YouTube અને સ્ટ્રીમિંગ લિંક માટે ઇન્ટરનેટ જોઈએ; ડિવાઇસની ફાઇલો અને સાચવેલી ઑફલાઇન નકલો માટે નહીં."],
