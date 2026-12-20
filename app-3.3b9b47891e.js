@@ -1938,7 +1938,31 @@
     if (!posKey) return;
     if (posKey && window.__vpAdoptLegacy7548) { var barePos7548 = (vid.dataset && vid.dataset.fileName276) || ""; if (barePos7548) window.__vpAdoptLegacy7548(PK, posKey, barePos7548); }
     try {
+  /* Round 13047 (w3-storage): a copy, a re-download or a sync gives the same video a new modified time, so the identity misses and the
+     person starts at 0:00 while the shelf still shows where they were and the app's own sentence is "Pick the same file
+     again - it will continue where you stopped". The name and the size are the parts a copy does not change: this finds the
+     most recent place stored under them, the way __vpAdoptLegacy7548 adopts one stored under the bare name. It is a plain
+     function of the store and the key so the rule can be measured on its own, and the resume asks it only when the exact
+     identity has nothing. */
+  window.__vpAdoptSameFile13047 = function (m, posKey) {
+    if (!m || typeof m !== "object" || Array.isArray(m) || !posKey) return null;
+    var parts = String(posKey).split("|");
+    if (parts.length < 3) return null;
+    var head = parts[0] + "|" + parts[1] + "|", bestA = -1, bestT = 0, bestK = null;
+    Object.keys(m).forEach(function (k) {
+      if (k === posKey || k.indexOf(head) !== 0) return;
+      var e = m[k], v = (typeof e === "number") ? e : (e && typeof e === "object" ? e.t : undefined);
+      if (!(v > 0)) return;
+      var a = (e && typeof e === "object" && typeof e.a === "number") ? e.a : 0;
+      if (a > bestA) { bestA = a; bestT = v; bestK = k; }
+    });
+    return bestK ? { key: bestK, t: bestT } : null;
+  };
       var m = JSON.parse(localStorage.getItem(PK) || "{}"), entryE9384 = m[posKey], t = (typeof entryE9384 === "number") ? entryE9384 : (entryE9384 && typeof entryE9384 === "object" ? entryE9384.t : undefined);
+      if (!(t > 0) && window.__vpAdoptSameFile13047) {
+        var adopted13047 = window.__vpAdoptSameFile13047(m, posKey);
+        if (adopted13047) { t = adopted13047.t; entryE9384 = m[adopted13047.key]; }
+      }
       var lenR8812 = (typeof knownLen8812 === "function") ? knownLen8812() : ((isFinite(vid.duration) && vid.duration > 0) ? vid.duration : null);
       // Round 9265: a local file with a place saved jumped there without a word, so a file that opened at
       // 0:42 looked like a file that began at 0:42 - the seek bar was the only clue, and it looks the same
