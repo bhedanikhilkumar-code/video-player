@@ -1351,3 +1351,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12933 | w4 | 2026-12-20 | Round 12933 (w4): the six lock guards ask where the release is |
 | 12934 | w11 | 2026-12-20 | Round 12934 (w11): the moment finder searches the name it shows |
 | 12936 | w19 | 2026-12-20 | Round 12936 (w19): the cleared-recently chip keeps focus in the page |
+| 12935 | w11 | 2026-12-20 | Round 12935 (w11): the timed-notes finder searches the name it shows |

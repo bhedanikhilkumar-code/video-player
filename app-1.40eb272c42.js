@@ -57505,7 +57505,10 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       var allF383 = readAllF383(), hits = 0, total = 0;
       Object.keys(allF383).forEach(function (id) {
         var arr = allF383[id]; if (!Array.isArray(arr)) return;
-        var vt = window.__vpFoldHi(titleFor(id) || "");
+        /* Round 12935 (w11): the twin of round 12934. The row below shows titleFor or "Video <id>", and this line searched
+           the title alone - so typing the name the row itself displayed answered "No timed notes match.". It searches
+           the label it shows now, the one the moments finder (12934) and the global finder already use. */
+        var vt = window.__vpFoldHi(titleFor(id) || (T("Video ") + id));
         arr.forEach(function (n) {
           if (!window.__vpNoteUsable8217(n)) return;
           if (window.__vpFoldHi(n.x).indexOf(fq5612) < 0 && vt.indexOf(fq5612) < 0) return;
