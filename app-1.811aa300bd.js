@@ -48287,6 +48287,14 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     "Choose a video to match subtitles.": ["सबटाइटल मिलाने के लिए वीडियो चुनें.", "સબટાઇટલ મેળવવા વીડિયો પસંદ કરો."],
     "No subtitle batch selected.": ["सबटाइटल बैच नहीं चुना.", "સબટાઇટલ બૅચ પસંદ નથી."],
     "Nothing was added: only SRT/VTT files under 2 MB are used, up to 200 files.": ["कुछ भी नहीं जुड़ा: सिर्फ़ 2 MB से छोटी SRT/VTT फ़ाइलें ली जाती हैं, 200 फ़ाइलों तक.", "કંઈ ઉમેરાયું નથી: ફક્ત 2 MB થી નાની SRT/VTT ફાઇલો લેવાય છે, 200 ફાઇલો સુધી."],
+    '1 file was skipped:':['1 फ़ाइल छोड़ी गई:','1 ફાઇલ છોડી ગઈ:'],
+    '{n} files were skipped:':['{n} फ़ाइलें छोड़ी गईं:','{n} ફાઇલો છોડી ગઈ:'],
+    '1 was not an SRT or VTT file':['1 SRT या VTT फ़ाइल नहीं थी','1 SRT કે VTT ફાઇલ નહોતી'],
+    '{n} were not SRT or VTT files':['{n} SRT या VTT फ़ाइलें नहीं थीं','{n} SRT કે VTT ફાઇલો નહોતી'],
+    '1 was over 2 MB':['1 2 MB से बड़ी थी','1 2 MB થી મોટી હતી'],
+    '{n} were over 2 MB':['{n} 2 MB से बड़ी थीं','{n} 2 MB થી મોટી હતી'],
+    '1 was past the 200-file limit':['1 200 फ़ाइलों की सीमा से आगे थी','1 200 ફાઇલોની મર્યાદાથી આગળ હતી'],
+    '{n} were past the 200-file limit':['{n} 200 फ़ाइलों की सीमा से आगे थीं','{n} 200 ફાઇલોની મર્યાદાથી આગળ હતી'],
     'This card matches local video files. A link has no file name to match.':['यह कार्ड सिर्फ़ लोकल वीडियो फ़ाइलों से मिलाता है. लिंक के पास मिलाने के लिए फ़ाइल नाम नहीं होता.','આ કાર્ડ ફક્ત લોકલ વિડિયો ફાઇલો સાથે મેળ કરે છે. લિંક પાસે મેળ કરવા ફાઇલ નામ હોતું નથી.'],
     "Some files were skipped (SRT/VTT, up to 2 MB each, 200 files maximum).": ["कुछ फ़ाइलें छोड़ी गईं (SRT/VTT, हर फ़ाइल अधिकतम 2 MB, अधिकतम 200 फ़ाइलें).", "કેટલીક ફાઇલો છોડાઈ (SRT/VTT, દરેક વધુમાં વધુ 2 MB, વધુમાં વધુ 200 ફાઇલો)."]
   });
@@ -48297,10 +48305,21 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     anchor.after(box);var files=[],state='',detail='',matches=[],rejected=false;
     function stem(n){return String(n||'').normalize('NFC').toLocaleLowerCase().replace(/\.[^.]+$/,'').trim();}
     function apply(f){var dt=new DataTransfer();dt.items.add(f);input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));state='Matched subtitle';detail=f.name;paint();}
+    // Round 12976 (w11): one sentence, the number and the reasons that applied, in the app's own counted words.
+    var skip276=null;
+    function skipLine276(){
+      var d=skip276||{},parts=[];
+      if(d.type)parts.push(window.__vpCountLine('1 was not an SRT or VTT file','{n} were not SRT or VTT files',d.type,{n:d.type}));
+      if(d.big)parts.push(window.__vpCountLine('1 was over 2 MB','{n} were over 2 MB',d.big,{n:d.big}));
+      if(d.cap)parts.push(window.__vpCountLine('1 was past the 200-file limit','{n} were past the 200-file limit',d.cap,{n:d.cap}));
+      if(!parts.length)return T('Some files were skipped (SRT/VTT, up to 2 MB each, 200 files maximum).');
+      var n=d.type+d.big+d.cap;
+      return window.__vpCountLine('1 file was skipped:','{n} files were skipped:',n,{n:n})+' '+parts.join(', ')+'.';
+    }
     function paint(){box.querySelector('summary').textContent=T('Subtitle folder match');box.querySelectorAll('[data-i]').forEach(function(el){el.textContent=T(el.dataset.i);});$('batchCount276').textContent=files.length?T('Subtitle files in this session')+': '+files.length:T('No subtitle batch selected.');$('batchStatus276').textContent=T(state)+(detail?' '+detail:'');$('batchWarning276').hidden=!rejected;
       // Round 9521 (w2): when every file was skipped the card said "No subtitle batch selected." beside "Some files were
       // skipped", which reads as if they had never chosen anything and as if something had been kept. Nothing had.
-      $('batchWarning276').textContent=T(files.length?'Some files were skipped (SRT/VTT, up to 2 MB each, 200 files maximum).':'Nothing was added: only SRT/VTT files under 2 MB are used, up to 200 files.');$('batchClear276').disabled=!files.length;var row=$('batchMatches276');row.textContent='';matches.forEach(function(f){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=f.name;b.style.cssText='max-width:100%;white-space:normal;overflow-wrap:anywhere';b.addEventListener('click',function(){apply(f);});row.appendChild(b);});}
+      $('batchWarning276').textContent=files.length?skipLine276():T('Nothing was added: only SRT/VTT files under 2 MB are used, up to 200 files.');$('batchClear276').disabled=!files.length;var row=$('batchMatches276');row.textContent='';matches.forEach(function(f){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=f.name;b.style.cssText='max-width:100%;white-space:normal;overflow-wrap:anywhere';b.addEventListener('click',function(){apply(f);});row.appendChild(b);});}
     // Round 12964 (w11): this card matched against the last local file's name whether or not that file was the video in
     // the player. Measured on the base: with film.mp4 open and film.srt picked it read "Matched subtitle film.srt";
     // opening a YouTube link over it left that sentence and its chip standing - a match for a video that was not
@@ -48309,7 +48328,11 @@ var skipLine261=skippedCount263?(skippedCount263===1?T('Skipped 1 subtitle line 
     // window.__vpSourceLocal now, and when a link is the one in front the row says what this card is for.
     function match(){matches=[];detail='';if(!files.length){state='';paint();return;}var name=window.__vpSourceLocal===true?v.dataset.fileName276:'';if(!name){state=window.__vpSourceLocal===false?'This card matches local video files. A link has no file name to match.':'Choose a video to match subtitles.';paint();return;}var key=stem(name),exact=files.filter(function(f){return stem(f.name)===key;});matches=exact.length?exact:files.filter(function(f){return stem(f.name).indexOf(key+'.')===0;});if(exact.length===1){/* Round 12975 (w11): an exact match loads itself, and the language-suffixed files for the same video were left out of the offer entirely - the count said "Subtitle files in this session: 2" while the row offered one, although this card's own hint says language-suffixed versions are offered, not guessed. They are offered beside the one that loaded, so the count and the offer describe the same set. */matches=files.filter(function(f){return f!==exact[0]&&stem(f.name).indexOf(key+'.')===0;});apply(exact[0]);return;}state=matches.length?'Choose a matching subtitle':'No filename match for this video.';paint();}
     $('batchPick276').addEventListener('click',function(){$('batchFiles276').click();});
-    $('batchFiles276').addEventListener('change',function(){var all=Array.from(this.files||[]);files=all.filter(function(f){return /\.(srt|vtt)$/i.test(f.name)&&f.size<=2*1024*1024;}).slice(0,200);rejected=files.length!==all.length;this.value='';match();});
+    // Round 12976 (w11): the warning said "Some files were skipped" and never how many or which rule took them, while the
+    // card had the whole list in hand. Measured on the base: one exact match, one file over 2 MB and one .txt read
+    // "Subtitle files in this session: 1" beside that sentence, so a person could not tell whether one file had been
+    // dropped or three. Each rule is counted here and the warning names the number and the reasons that actually applied.
+    $('batchFiles276').addEventListener('change',function(){var all=Array.from(this.files||[]);var type276=0,big276=0;all.forEach(function(f){if(!/\.(srt|vtt)$/i.test(f.name))type276++;else if(f.size>2*1024*1024)big276++;});files=all.filter(function(f){return /\.(srt|vtt)$/i.test(f.name)&&f.size<=2*1024*1024;}).slice(0,200);skip276={type:type276,big:big276,cap:Math.max(0,all.length-type276-big276-files.length)};rejected=files.length!==all.length;this.value='';match();});
     $('batchClear276').addEventListener('click',function(){files=[];matches=[];state='';detail='';rejected=false;paint();});
     v.addEventListener('loadedmetadata',match);v.addEventListener('emptied',function(){matches=[];state=files.length?'Choose a video to match subtitles.':'';detail='';paint();});
     (window.__relang=window.__relang||[]).push(paint);paint();
