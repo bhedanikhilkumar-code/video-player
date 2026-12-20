@@ -6285,6 +6285,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     }
     ov.querySelector("#tourSkip").textContent = T("Skip");
     ov.querySelector("#tourNext").textContent = i === steps.length - 1 ? T("Got it") : T("Next");
+    // Round 13076 (w16): Next changed the card title and body in place and said nothing - a person who cannot see the
+    // card heard the same button they pressed, never the step it moved to. The swap becomes a polite live region
+    // once the first step is drawn (the dialog own name reads that one), so each later step is said as it arrives.
+    var icW16 = ov.querySelector("#tourIcon"); if (icW16) icW16.setAttribute("aria-hidden", "true");
+    var swW16 = ov.querySelector("#tourSwap");
+    if (swW16 && !swW16.hasAttribute("aria-live")) { swW16.setAttribute("aria-live", "polite"); swW16.setAttribute("aria-atomic", "true"); }
   }
   // Keep Tab inside the dialog while it is open, and put focus back where it was.
   function trapTab(e) {
