@@ -45,6 +45,11 @@ DEFAULT_BROWSER_SAMPLE = int(os.environ.get('VP_BROWSER_SAMPLE', '20'))
 # 0.1 s and reported as slow, which is the sweep lying about the file it is reading.
 GUARD_BUDGET = re.compile(r'^//\s*GUARD-BUDGET:\s*([0-9]+(?:\.[0-9]+)?)\s*s', re.M)
 
+# Round 12893 (w4): a guard that needs the refs to itself declares it, beside its budget.
+GUARD_TREE = re.compile(r'^\s*//\s*GUARD-TREE:\s*(\w+)', re.M)
+# What a guard reaches for when it does not declare: the refs a landing shares with every other landing.
+SHARED_REFS = ('refs/locks/', 'refs/heads/main', 'refs/claims/')
+
 
 def box_state():
     """What else the box was doing when a guard's time was measured.
@@ -314,6 +319,33 @@ def declared_budget(path):
     return float(m.group(1)) if m else DEFAULT_BUDGET
 
 
+
+def tree_needed(path):
+    """'exclusive' when this guard needs the refs to itself, 'shared' when it does not.
+
+    Round 12893 (w4), from the quiet-box sweep at 05:14: twenty of twenty-one reds were guards that could not run in the tree
+    they were pointed at - two moving refs/heads/main, seventeen driving a landing or taking the lock. A guard knows this
+    about itself, so it declares it; the ones that cannot are classified by what they reach for, and the classification
+    improves as guards are touched rather than living only in the runner.
+    """
+    try:
+        with open(path, encoding='utf-8', errors='replace') as fh:
+            head = fh.read(4000)
+    except OSError:
+        return 'shared'
+    m = GUARD_TREE.search(head)
+    if m:
+        return 'exclusive' if m.group(1).strip().lower() == 'exclusive' else 'shared'
+    return 'exclusive' if any(tok in head for tok in SHARED_REFS) else 'shared'
+
+
+def split_by_tree(root, names):
+    """(the guards this sweep can run here, the ones that need the tree to themselves), in the order given."""
+    runnable, exclusive = [], []
+    for name in names:
+        (exclusive if tree_needed(os.path.join(root, 'tests', name)) == 'exclusive' else runnable).append(name)
+    return runnable, exclusive
+
 def guards(root, only=None, limit=None, after=0):
     """Every node guard in the tree, in a stable order, filtered by --only."""
     tdir = os.path.join(root, 'tests')
@@ -481,6 +513,8 @@ def main(argv=None):
                          'heavy, so this is capped)' % MAX_JOBS)
     ap.add_argument('--browser-timeout', type=int, default=120,
                     help='kill a browser guard after this many seconds (default 120)')
+    ap.add_argument('--exclusive-tree', action='store_true',
+                    help='this sweep owns the tree, so run the guards that need the refs to themselves')
     ap.add_argument('--no-browser', action='store_true', help='skip the browser sample entirely')
     ap.add_argument('--json', action='store_true', help='machine-readable result')
     ap.add_argument('--quiet', action='store_true', help='only the summary and the red list')
@@ -532,6 +566,21 @@ def main(argv=None):
     if not names:
         print('sweep: no guard matches %r under %s' % (args.only or 'every guard', args.root))
         return 0
+    # Round 12893 (w4): a guard that needs the refs to itself is named rather than run here. Not skipped quietly and not run
+    # and called red: the sweep says which ones did not run and why, because a green sweep that silently dropped a fifth of
+    # the tree is worse than a red one.
+    names, _exclusive = split_by_tree(args.root, names)
+    if _exclusive:
+        if args.exclusive_tree:
+            print('sweep: --exclusive-tree, so the %d guard(s) that need the refs to themselves run here too' % len(_exclusive))
+            names = names + _exclusive
+        else:
+            print('sweep: %d guard(s) did not run here: they need an exclusive tree, and this one shares refs/locks/claims '
+                  'with the primary clone. --exclusive-tree says this sweep owns the tree.' % len(_exclusive))
+            for _name in _exclusive[:12]:
+                print('sweep:   not run here - %s' % _name)
+            if len(_exclusive) > 12:
+                print('sweep:   and %d more' % (len(_exclusive) - 12))
 
     results = []
     done = 0

@@ -1304,3 +1304,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12891 | w4 | 2026-12-20 | Round 12891 (w4): a red in the sweep carries its reason, or says it had none |
 | 12892 | w5 | 2026-12-20 | Round 12892 (w5, guard): the search-feed guard answers the name lookup its branch now calls |
 | 10769 | w12 | 2026-12-20 | Round 10769 (w12): a snooze that woke while the app was closed says so |
+| 12893 | w4 | 2026-12-20 | Round 12893 (w4): a guard that needs the whole tree says so, and the sweep names it |
