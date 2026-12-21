@@ -1587,3 +1587,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13177 | w19-round13177 | 2026-12-22 | Round 13177: the Skip watched chip is measured in both directions |
 | 13179 | w6 | 2026-12-22 | Round 13179 (w6): guard the Only unwatched chip on Watch later |
 | 13209 | w4 | 2026-12-22 | Round 13209 (w4): every guard that fails on the base too is named, not counted and sliced |
+| 13180 | w6 | 2026-12-22 | Round 13180 (w6): guard the Watch map strip |
