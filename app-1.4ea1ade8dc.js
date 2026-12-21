@@ -3062,7 +3062,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   }
   window.__vpAwayLog = function (k) {
     try {
-      var a = awayRead(); a.push({ k: String(k).slice(0, 12), ts: Date.now() });
+      var a = awayRead(); a.push({ k: String(k).slice(0, 12), ts: Date.now(), h: document.hidden ? 1 : 0 });
       localStorage.setItem(AWAY_KEY, JSON.stringify(a.slice(-AWAY_MAX)));
     } catch (e) {}
   };
@@ -3083,7 +3083,9 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     card.setAttribute("role", "dialog");
     card.setAttribute("aria-labelledby", "vpAwayT");
     card.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:9998;width:min(430px,calc(100vw - 32px));padding:16px 18px;box-sizing:border-box;border:1px solid var(--hairline);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 16px 50px #0005;text-align:left";
-    var h = document.createElement("h3"); h.id = "vpAwayT"; h.textContent = T("While you were away"); h.style.cssText = "margin:0 0 8px;font-size:1rem"; card.appendChild(h);
+    // Round 13106 (w12): the heading claims what the record can prove - away only when every line shown was written with the tab hidden
+    var allHidden = fresh.every(function (x) { return x.h === 1; });
+    var h = document.createElement("h3"); h.id = "vpAwayT"; h.textContent = allHidden ? T("While you were away") : T("The timers did this"); h.style.cssText = "margin:0 0 8px;font-size:1rem"; card.appendChild(h);
     var ul = document.createElement("ul"); ul.id = "vpAwayList"; ul.style.cssText = "margin:0 0 10px;padding-left:18px;font-size:0.9375rem;line-height:1.5";
     fresh.slice().sort(function (a, b) { return a.ts - b.ts; }).forEach(function (x) {
       var li = document.createElement("li"); li.dataset.k = x.k;
@@ -67118,6 +67120,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
   ]
 });
     TR_MSG["Passport caption language"] = ["पासपोर्ट की सबटाइटल भाषा", "પાસપોર્ટની સબટાઇટલ ભાષા"];
+TR_MSG["The timers did this"] = ["टाइमर ने यह किया", "ટાઇમરે આ કર્યું"]
 TR_MSG["The sleep timer ended at {t}; nothing was playing."] = ["स्लीप टाइमर {t} पर खत्म हुआ; कुछ नहीं चल रहा था।", "સ્લીપ ટાઇમર {t} વાગ્યે પૂરો થયો; કંઈ ચાલી રહ્યું નહોતું."]
 TR_MSG["While you were away"] = ["जब आप दूर थे", "જ્યારે તમે દૂર હતા"]
 TR_MSG["The sleep timer paused the video at {t}."] = ["स्लीप टाइमर ने {t} पर वीडियो रोक दिया।", "સ્લીપ ટાઇમરે {t} વાગ્યે વિડિયો થોભાવ્યો."]
