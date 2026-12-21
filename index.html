@@ -4990,7 +4990,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.6fcc8b0501.js"></script>
+<script src="app-1.53c6d2f479.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -6002,7 +6002,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // got - so a person who pressed Reload now while the site was unreachable is told again instead of being left on the
       // old build with nothing said. The record is one shot: it is read once and cleared.
       rb.addEventListener("click", function () {
-        try { sessionStorage.setItem("vp-update-reload.v1", JSON.stringify({ bundle: running12528(), at: Date.now() })); } catch (e) {}
+        try { sessionStorage.setItem("vp-update-reload.v1", JSON.stringify({ scripts: running12528(), at: Date.now() })); } catch (e) {}
         location.reload();
       });
       tEl.appendChild(rb);
@@ -6033,21 +6033,49 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (noteShownAt12528 && Date.now() - noteShownAt12528 < 600000) return;
       tellNewer12528();
     });
-    // Round 12657 (worker 14): the read-back for the press above. Which bundle this page is running is the whole test:
+    // Round 12657 (worker 14): the read-back for the press above. Which build this page is running is the whole test:
     // the same one the record names means the reload did not deliver the new build, so the note and its chip come back.
     // Nothing is fetched here - the reload already happened, and asking an unreachable site again would fail the same way.
-    function running12528() {
-      var el = document.querySelector('script[src*="app-1."]');
-      return el ? (el.getAttribute("src") || "") : "";
+    // Round 13147 (worker 14): "which build is this" is the set of app script names, not one name. A build renames only
+    // the bundles it changed and every bundle is hashed on its own - round 13077 (2ec93023) renamed app-4 and left app-1
+    // byte for byte the same - so one name is a check that cannot see most builds. The set is read from the document and
+    // from the page, and no list of names is written here, so a sixth bundle is covered the day it appears.
+    var APP_SCRIPT13147 = /^\/app-[^\/]+\.js$/;
+    function appScripts13147(text) {
+      var raw = [], m, i;
+      if (text === undefined || text === null) {
+        var els = document.querySelectorAll("script[src]");
+        for (i = 0; i < els.length; i++) raw.push(els[i].getAttribute("src") || "");
+      } else {
+        var re = /<script\b[^>]*\ssrc\s*=\s*["']([^"']+)["']/gi;
+        while ((m = re.exec(String(text)))) raw.push(m[1]);
+      }
+      var names = [];
+      for (i = 0; i < raw.length; i++) {
+        var n = raw[i].trim().replace(/^\.\//, "");
+        if (!n || /^[a-z]+:|^\/\//i.test(n)) continue; // another origin is not part of this page's build
+        if (n.charAt(0) !== "/") n = "/" + n;
+        if (APP_SCRIPT13147.test(n) && names.indexOf(n) < 0) names.push(n);
+      }
+      return names.sort();
     }
+    window.__vpAppScripts13147 = appScripts13147;
+    function running12528() { return appScripts13147(); }
     window.addEventListener("load", function () {
       var raw = null;
       try { raw = sessionStorage.getItem("vp-update-reload.v1"); if (raw) sessionStorage.removeItem("vp-update-reload.v1"); } catch (e) { raw = null; }
       if (!raw) return;
       var rec = null;
       try { rec = JSON.parse(raw); } catch (e) { rec = null; }
-      if (!rec || typeof rec.bundle !== "string" || !rec.bundle) return;
-      if (rec.bundle !== running12528()) return;
+      // Round 13147 (worker 14): a record written by the page from before this round names one bundle; the page after
+      // it names the set. Both are read, so a press made on the old page is still answered honestly once this lands.
+      var was = rec && Array.isArray(rec.scripts) ? rec.scripts : (rec && typeof rec.bundle === "string" && rec.bundle ? [rec.bundle] : null);
+      if (!was || !was.length) return;
+      var now = running12528();
+      var same = rec && Array.isArray(rec.scripts)
+        ? (was.length === now.length && was.every(function (n) { return now.indexOf(n) >= 0; }))
+        : (now.indexOf(rec.bundle) >= 0 || now.indexOf("/" + String(rec.bundle).replace(/^\//, "")) >= 0);
+      if (!same) return;
       setTimeout(function () { tellNewer12528("Could not reach the server."); }, 1200);
     });
     navigator.serviceWorker.addEventListener("controllerchange", function () {
