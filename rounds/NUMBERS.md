@@ -1534,3 +1534,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13129 | w3-storage | 2026-12-21 | Round 13129 (w3-storage): the per-video memories name the video they forgot |
 | 13124 | w4 | 2026-12-21 | Round 13124 (w4): a lane note that grew a section must raise its row |
 | 13130 | w2 | 2026-12-21 | Round 13130 (w2): the night cap starts when the card says it does |
+| 13137 | w19 | 2026-12-21 | Round 13137 (w19): the index total states the sum its rows make |
