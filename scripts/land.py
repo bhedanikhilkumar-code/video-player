@@ -3425,6 +3425,9 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
     if report is not None:
         report['flaky'] = [rel for rel, _ in flaky]
         report['over_budget'] = over
+        # Round 13162 (w4): what this sample actually ran, and on which tree, recorded by the code that ran it.
+        report['sample'] = {'tree': tree_hash(root), 'named': len(candidates), 'ran': sorted(ran),
+                            'drive_ran': [c[1] for c in dchosen], 'left': len(dleft) + len(left)}
     return ran, skipped, failed
 
 
@@ -5860,6 +5863,16 @@ def main():
             print('land: --from-gate - %s came from the report, which is the list the gate approved, not from this '
                   'command line' % ', '.join('--' + k for k in took))
             print('land:   files: %s' % ', '.join(args.files))
+        # Round 13162 (w4), from main: the finish is the call that samples, so no flag skips it. A finish asked to
+        # skip the guards refuses: the gate-only call never ran one, so a split landing that also skipped them here
+        # landed with no guard that names its files ever having run, while the comment said the gate had.
+        # Round 8910's lesson, met again here: root is assigned further down, so this block resolves the tree from
+        # args.repo_dir the way the print blocks above do. The guard caught it because it drives this path.
+        if args.no_guards:
+            stop(4, 'a finish runs the sample on the tree it lands, and --no-guards would land tree %s with no guard '
+                    'that names its files ever having run' % tree_hash(os.path.abspath(args.repo_dir or '.'))[:8],
+                 ['drop --no-guards: the gate-only call does not sample, so this call is the only one that can',
+                  'if the sample is too slow, give this call a bigger VP_CALL_BUDGET rather than skipping it'])
 
     # Round N (worker 4), from main and w12's attempt: the message, title and body files are read at COMMIT time, so a round
     # whose message file was never written passed the gate, ran its own test, took the lock and then died at the commit - all
@@ -6505,6 +6518,21 @@ def main():
         # Round 13097: what the sample ran, and on which tree, so the round-test step below can reuse it instead of paying
         # for the same file twice - and can refuse to reuse it if anything moved in between.
         sample_ran, sample_tree = set(ran), tree_hash(root)
+        # Round 13162 (w4), from main: the call that runs the sample records it. A split landing's report is the file
+        # this finish read, so the record goes back into it and the next reader sees what ran and on which tree.
+        _marker = {'tree': sample_tree, 'named': sample.get('named') or len(sample_ran), 'ran': sorted(sample_ran),
+                   'drive_ran': list(sample.get('drive_ran') or []), 'left': sample.get('left') or 0}
+        if getattr(args, 'from_gate', None):
+            try:
+                with open(args.from_gate, encoding='utf8') as _fh:
+                    _rep = json.load(_fh)
+                _rep['sample'] = _marker
+                with open(args.from_gate, 'w', encoding='utf8') as _fh:
+                    json.dump(_rep, _fh)
+                print('land: the gate report records what this sample ran - %d guard(s) on tree %s'
+                      % (len(_marker['ran']), str(_marker['tree'])[:8]))
+            except Exception as _e:
+                print('land: the report could not be given the sample record (%s)' % _e)
         flaky = sample.get('flaky') or []
         print('land: %d guard(s) name a file this landing touches - %d passed, %d did not run, %d failed%s'
               % (len(ran) + len(skipped) + len(failed), len(ran), len(skipped), len(failed),
