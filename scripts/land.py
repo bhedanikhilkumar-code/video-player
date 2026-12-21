@@ -4174,6 +4174,67 @@ def dropped_paths(files, delete, carried):
     return [p for p in wanted if p not in carried]
 
 
+LANE_NOTES_INDEX = 'docs/lane-notes.md'
+LANE_NOTES_DIR = 'docs/lane-notes'
+
+
+def lane_note_sections(text):
+    """How many `## ` sections a lane note carries - the number its row in the index states."""
+    return len(re.findall(r'^## ', text or '', re.M))
+
+
+def lane_note_row_problems(root, base, files):
+    """The lane notes this landing adds sections to without raising the file's row in the index.
+
+    Round 13124 (w4), from main: a lane appends `## ` sections to its own note and does not raise that file's row, and no
+    landing touches docs/lane-notes.md, so the guard that recounts them (round13063) never runs on the landing that caused the
+    drift. w19 recounted 28 sections across seven files, the recount landed, and within the hour it was five more across three
+    files - caught by whoever ran the guard next, not by the landing that caused it.
+
+    The index states a count per file, so this has a number on both sides: the sections the note carries now, and the number
+    the row states. Returns [(path, sections before, sections now, number the row states or None)].
+    """
+    problems = []
+    try:
+        index_text = open(os.path.join(root, LANE_NOTES_INDEX), encoding='utf-8').read()
+    except OSError:
+        return problems
+    for path in sorted(set(files or [])):
+        if not path.startswith(LANE_NOTES_DIR + '/') or not path.endswith('.md'):
+            continue
+        name = os.path.basename(path)
+        try:
+            now = open(os.path.join(root, path), encoding='utf-8').read()
+        except OSError:
+            continue
+        was = ''
+        if base:
+            out = subprocess.run(['git', 'show', '%s:%s' % (base, path)], cwd=root, capture_output=True, text=True)
+            if out.returncode == 0:
+                was = out.stdout
+        if lane_note_sections(now) <= lane_note_sections(was):
+            continue                      # nothing appended: not this round's business
+        m = re.search(r'^\| \[%s\]\(lane-notes/[^)]+\) \| (\d+) \|' % re.escape(name), index_text, re.M)
+        stated = int(m.group(1)) if m else None
+        if stated == lane_note_sections(now) and LANE_NOTES_INDEX in (files or []):
+            continue
+        problems.append((path, lane_note_sections(was), lane_note_sections(now), stated))
+    return problems
+
+
+def lane_note_row_sentence(problem):
+    """What the lane is told: both numbers, and the line to write."""
+    path, was, now, stated = problem
+    if stated is None:
+        return ('%s now carries %d section(s) and %s has no row for it, so the index does not describe the file this round just '
+                'grew. Add a row to %s with %d in the sections column - the count is the file\'s own "## " headings.'
+                % (path, now, LANE_NOTES_INDEX, LANE_NOTES_INDEX, now))
+    return ('%s now carries %d section(s) and the index says %d, so the round that appended the section did not raise the row. '
+            'Put %d in the row for %s in %s, in this round\'s own commit: the row describes the round being landed, and no landing '
+            'touches the index, so the guard that would catch it never runs on the change that caused the drift.'
+            % (path, now, stated, now, os.path.basename(path), LANE_NOTES_INDEX))
+
+
 def preflight(root, base, patches, touched, markers_path, trust_plan=False, committing=True, deletes=()):
     """Refuse a patch written against a file that has moved, and a tree that lost another lane's work.
 
@@ -4186,6 +4247,11 @@ def preflight(root, base, patches, touched, markers_path, trust_plan=False, comm
     # as well - the gate reads the module whatever this call commits, and the fallback it takes costs the whole wall.
     # Round 13102 (w14): a whole-file declaration whose copy drops a line nothing accounts for is a silent revert of
     # another lane's change. Refused here, before the gate, in both the committing and the --gate-only path.
+    # Round 13124 (w4), from main: a lane note that grew a section without its index row being raised is the drift round13063
+    # catches - but only when something runs it, and no landing touches the index. The row belongs in the commit where the lane
+    # still has the context, so the refusal is here, before the gate, and it names both numbers.
+    for _note in lane_note_row_problems(root, base, touched):
+        stop(2, lane_note_row_sentence(_note) + ' Nothing was committed.')
     _stolen = wholefile_removals_unaccounted(root, base, patches)
     if _stolen:
         stop(4, wholefile_revert_sentence(_stolen[0][0], _stolen[0][1], patches))
