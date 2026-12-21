@@ -611,3 +611,26 @@ which the guard then passed, because the badge never rendered a frame. That is c
 see is not a line taken from someone. A badge that holds the line for even one frame fails, which is the mutation that reddens
 at "the rewind sentence is read".
 
+## The card says what it dropped (2026-12-21)
+
+Round 13128 repairs 13072's card once more, and this time it is what the card leaves out. The store keeps the newest six
+events, so a night with nine writes showed six lines and said nothing about the three it dropped: a person reading "The
+timers did this" with six lines would believe that was the night. The store now counts what it drops, and the card puts one
+line at the top of the list - "3 earlier timer events are not shown." - when the count is above zero. The count is cleared
+when the card renders, so a second open does not repeat it, and a night with six or fewer events says nothing about earlier
+ones because there were none.
+
+What a person saw, before and after: a night with nine sleep-timer writes showed six lines and nothing to say the other
+three existed. Now the card says "Older timer events are not shown: 3." above the six it shows.
+
+One instrument note, because it is the kind of thing that gets trusted to the wrong one: this guard proves the sentence, not
+the translations. T() falls back to English silently, so a missing Hindi or Gujarati row looks from inside the app exactly
+like a translated one. ci-static's row count is what proves those two rows, which is why they went in this round.
+
+One thing for the next lane that renames a bundle: this round deletes the old one, and a patch module that declares the old
+path "absent" is not a deletion - the file stays on main as an orphan and check-bundles fails for every lane. The path travels
+in --files and in --delete, and that is the only thing that removes it. Round 13143's rename learned this the hard way tonight;
+13153 was the consolidation round.
+
+That is the last of this family in the card: it now claims only what it can prove about the heading, the day, the pause and
+the quiet hours, and it names what it cannot show.
