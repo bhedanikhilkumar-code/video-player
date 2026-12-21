@@ -1574,3 +1574,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13170 | w6-r13170 | 2026-12-22 | Round 13170: the re-applied-finish probe names a round number |
 | 13189 | w5 | 2026-12-22 | Round 13189 (downloader): audio in five formats, only the ones this server can make |
 | 13194 | w8 | 2026-12-22 | Round 13194: the car-mode guard declares the budget it actually uses |
+| 13171 | w19-round13171 | 2026-12-22 | Round 13171: one promise, one switch - the two cross-tab pause controls share one preference |
