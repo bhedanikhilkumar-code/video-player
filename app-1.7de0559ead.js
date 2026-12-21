@@ -8243,6 +8243,19 @@ var repl124144 = vpAddedSincePEND(snap415);
   // merges only the videos this tab changed into what is stored (the 60-video cap still applies to the
   // merged result), and a change from another tab is adopted here at once.
   function vmSnap466(o) { var b = {}; Object.keys(o).forEach(function (k) { b[k] = JSON.stringify(o[k]); }); return b; }
+  /* Round 13134 (w3-storage): the complete-forget chip cleared this store's bytes and left the running page remembering - this module's
+     save merges what this tab changed into what is stored, so the delete has to go through it or the next save writes the
+     settings back. Same shape as the speed memory's round 278 hooks. */
+  window.__vpVmemForget13134 = function (id) {
+    if (!Object.prototype.hasOwnProperty.call(vmem, id)) return { had: false, kept: false, val: undefined };
+    var valN = vmem[id];
+    delete vmem[id];
+    return { had: true, kept: vmemSave() === false, val: valN };
+  };
+  window.__vpVmemRestore13134 = function (id, val) {
+    if (val === undefined || val === null) return;
+    vmem[id] = val; vmemSave();
+  };
   var vmBase466 = vmSnap466(vmem);
   var vmemCorruptSaid9404 = false;
   function vmRead466() { try { var m = JSON.parse(localStorage.getItem(VM_KEY) || "null"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
@@ -49278,6 +49291,22 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
   // Checked first: only the single live loop and per-video local practice loops existed.
   (function () {
     var KEY = "vp-abmem.v1";
+    /* Round 13134 (w3-storage): the complete-forget chip cleared this store's bytes and left the running page remembering - this module's
+       own interval re-applies mem[curId] and the next save writes the memory straight back, so the chip's sentence was still
+       false after a reload-free forget. These are the shape round 278 gave the speed memory and 13134 gave the zoom. */
+    window.__vpAbMemForget13134 = function (id) {
+      if (!Object.prototype.hasOwnProperty.call(mem, id)) return { had: false, kept: false, val: undefined };
+      var valN = mem[id];
+      delete mem[id];
+      order = order.filter(function (x) { return x !== id; });
+      var keptN = persist() === false;
+      paint();
+      return { had: true, kept: keptN, val: valN };
+    };
+    window.__vpAbMemRestore13134 = function (id, val) {
+      if (val === undefined || val === null) return;
+      mem[id] = val; touch(id); persist(); paint();
+    };
     /* Round 13129 (w3-storage): the five per-video memories - A/B loop, speed, rotation, picture look and zoom - each trimmed themselves to
        25 videos in their own touch() order and dropped the oldest with no word at all. They are keyed by video id, not by the
        shelf's files, so the shelf's constant does not describe them: how many videos remember a look and how many files the
@@ -49461,6 +49490,22 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
   // Gujarati, listed in the feature finder and the What's new card.
   (function () {
     var KEY = "vp-rotmem.v1";
+    /* Round 13134 (w3-storage): the complete-forget chip cleared this store's bytes and left the running page remembering - this module's
+       own interval re-applies mem[curId] and the next save writes the memory straight back, so the chip's sentence was still
+       false after a reload-free forget. These are the shape round 278 gave the speed memory and 13134 gave the zoom. */
+    window.__vpRotMemForget13134 = function (id) {
+      if (!Object.prototype.hasOwnProperty.call(mem, id)) return { had: false, kept: false, val: undefined };
+      var valN = mem[id];
+      delete mem[id];
+      order = order.filter(function (x) { return x !== id; });
+      var keptN = persist() === false;
+      paint();
+      return { had: true, kept: keptN, val: valN };
+    };
+    window.__vpRotMemRestore13134 = function (id, val) {
+      if (val === undefined || val === null) return;
+      mem[id] = val; touch(id); persist(); paint();
+    };
     var mem = {}, order = [];
     try { var raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") mem = raw; } catch (e) {}
     try { var rawO = JSON.parse(localStorage.getItem(KEY + ".o") || "[]"); if (Array.isArray(rawO)) order = rawO; } catch (e) {}
@@ -49519,6 +49564,22 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
   // local files, translated in Hindi and Gujarati, in the feature finder and What's new.
   (function () {
     var KEY = "vp-picmem.v1";
+    /* Round 13134 (w3-storage): the complete-forget chip cleared this store's bytes and left the running page remembering - this module's
+       own interval re-applies mem[curId] and the next save writes the memory straight back, so the chip's sentence was still
+       false after a reload-free forget. These are the shape round 278 gave the speed memory and 13134 gave the zoom. */
+    window.__vpPicMemForget13134 = function (id) {
+      if (!Object.prototype.hasOwnProperty.call(mem, id)) return { had: false, kept: false, val: undefined };
+      var valN = mem[id];
+      delete mem[id];
+      order = order.filter(function (x) { return x !== id; });
+      var keptN = persist() === false;
+      paint();
+      return { had: true, kept: keptN, val: valN };
+    };
+    window.__vpPicMemRestore13134 = function (id, val) {
+      if (val === undefined || val === null) return;
+      mem[id] = val; touch(id); persist(); paint();
+    };
     var mem = {}, order = [];
     try { var raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") mem = raw; } catch (e) {}
     try { var rawO = JSON.parse(localStorage.getItem(KEY + ".o") || "[]"); if (Array.isArray(rawO)) order = rawO; } catch (e) {}
@@ -50371,7 +50432,9 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
          everything about this video." left both behind and the video came back at its saved speed and zoom. They are forgotten
          through their own modules, so the running page forgets with the store, and the Undo puts them back the same way. */
       var memVid13133 = [];
-      [["__vpZoomMemForget13133", "__vpZoomMemRestore13133"], ["__vpSpeedMemForget278", "__vpSpeedMemRestore278"]].forEach(function (p) {
+      [["__vpZoomMemForget13133", "__vpZoomMemRestore13133"], ["__vpSpeedMemForget278", "__vpSpeedMemRestore278"],
+       ["__vpVmemForget13134", "__vpVmemRestore13134"], ["__vpAbMemForget13134", "__vpAbMemRestore13134"],
+       ["__vpRotMemForget13134", "__vpRotMemRestore13134"], ["__vpPicMemForget13134", "__vpPicMemRestore13134"]].forEach(function (p) {
         var forgetF = window[p[0]];
         if (typeof forgetF !== "function") { okAll8242 = false; return; }
         try {

@@ -1545,3 +1545,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13142 | w16 | 2026-12-21 | Round 13142 (w16): two guards keyed to behaviour, not to text |
 | 13143 | w19 | 2026-12-21 | Round 13143 (w19): the bin row says how long it has left |
 | 13153 | w19 | 2026-12-21 | Round 13153 (w19): the orphan app-1 bundle 13143 left behind is deleted |
+| 13134 | w3-storage | 2026-12-21 | Round 13134 (w3-storage): the complete-forget clears the running page too |
