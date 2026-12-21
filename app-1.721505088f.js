@@ -3403,6 +3403,26 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     histMap11368 = { sig: sig, map: map };
     return map;
   }
+  // Round 13173 (w17): a clamped row is often painted while its panel is closed, and a row with no box cannot be
+  // measured. A ResizeObserver is not the answer: measured on this page, an observer registered on a title span while its
+  // panel was hidden fired 0 times when the panel opened and the span went from 0x0 to 36 px tall. So the check is a
+  // helper that tries at once and then looks again on a short timer until the row has a box - a trigger that provably runs
+  // in this page - and stops as soon as it has, or after a minute. The row is not yet in the document when its builder
+  // reaches this point (the builder appends it a few lines later), so the first attempt cannot ask whether it is connected:
+  // a helper that did stopped itself at registration and never waited at all.
+  function vpFitWhenShown(el, fn) {
+    var timer = null, tries = 0;
+    var stop = function () { if (timer) { clearInterval(timer); timer = null; } };
+    var attempt = function () {
+      if (el.clientHeight <= 0) return false;
+      stop(); fn(); return true;
+    };
+    if (attempt()) return;
+    timer = setInterval(function () {
+      if (!el.isConnected) { stop(); return; }
+      if (attempt() || ++tries > 240) stop();
+    }, 250);
+  }
   function titleFor(id) {
     var cnT480 = customName480(id); if (cnT480) return cnT480;
     var h = findIn(lib.hist, id), f = findIn(lib.favs, id), q = findIn(lib.queue, id), w = findIn(lib.later, id);
@@ -23835,6 +23855,30 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         // numbers. The title clamps on its own now and the numbers sit beside it, always visible.
         var span = document.createElement("span"); span.className = "stats-li-text";
         var tSpan = document.createElement("span"); tSpan.className = "stats-li-title"; tSpan.textContent = v.title;
+        // Round 13173 (w17): the two-line clamp showed only the beginning of a long title, and the beginning is where
+        // two titles agree - the episode number, the date or the part that tells them apart sits at the end. Once the row
+        // has a width, a title that would clamp is split: the first line as it was, then the last stretch of the same name
+        // with a leading ellipsis, trimmed from the left until it fits the line so the end of the name is on screen rather
+        // than clipped by the line's own ellipsis. A short title never splits, so the ordinary row is unchanged. This list
+        // is written while its panel can be closed, so the check runs through vpFitWhenShown, which waits for a box.
+        (function () {
+          var wholeTitle = tSpan.textContent || "";
+          var splitTitle = function () {
+            if (!tSpan.isConnected || tSpan.classList.contains("lib-t-split")) return;
+            if (!wholeTitle || tSpan.clientHeight <= 0 || tSpan.scrollHeight <= tSpan.clientHeight + 1) return;
+            var head = document.createElement("span"); head.className = "lib-t-head"; head.textContent = wholeTitle;
+            var tail = document.createElement("span"); tail.className = "lib-t-tail";
+            tSpan.textContent = "";
+            tSpan.appendChild(head); tSpan.appendChild(tail);
+            tSpan.classList.add("lib-t-split");
+            var n = Math.min(wholeTitle.length, 60), tries = 0;
+            tail.textContent = "\u2026" + wholeTitle.slice(-n);
+            while (n > 4 && tail.scrollWidth > tail.clientWidth + 1 && tries++ < 80) {
+              n -= 1; tail.textContent = "\u2026" + wholeTitle.slice(-n);
+            }
+          };
+          vpFitWhenShown(tSpan, splitTitle);
+        })();
         // Round 3482 fix: a video that was opened but never watched sat in this list as "0 sec" - the
         // wording the rest of the panel dropped in rounds 3445 and 3478. With no time and no plays it
         // says "No watching"; a video with plays but no time shows just its plays, since "No watching"
