@@ -12,6 +12,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const pageSource = require('./page-source.cjs');
 const root = path.resolve(__dirname, '..');
 
 function calls(text, name) {
@@ -46,9 +47,11 @@ function args(s) {
   return parts;
 }
 
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const bundles = [...new Set([...html.matchAll(/app-[0-9]\.[0-9a-f]{10}\.js/g)].map((m) => m[0]))];
-assert.ok(bundles.length >= 4, 'index.html names the bundles: ' + bundles.join(', '));
+// Round 13118: the bundle names come from page-source's own list of the scripts the page loads. A static test that reads
+// index.html directly measures a page with no script in it the moment the extraction lands - round 9351's rule, and the
+// reason this file was its last offender.
+const bundles = pageSource.namedScripts(root).filter((f) => /^app-[0-9]\.[0-9a-f]{10}\.js$/.test(f));
+assert.ok(bundles.length >= 4, 'the page names the bundles: ' + bundles.join(', '));
 
 let helper = 0, sites = 0;
 const offenders = [];
