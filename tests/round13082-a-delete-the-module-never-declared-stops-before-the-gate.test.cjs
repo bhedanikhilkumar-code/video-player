@@ -29,8 +29,8 @@ const msg = path.join(fx.work, 'm.txt');
 const title = path.join(fx.work, 't.txt');
 const body = path.join(fx.work, 'b.txt');
 fs.writeFileSync(body, 'Body.\n');
-fs.writeFileSync(msg, 'Round 13082: a delete the module never declared stops before the gate\n\nBody.\n');
-fs.writeFileSync(title, 'Round 13082: a delete the module never declared stops before the gate\n');
+fs.writeFileSync(msg, 'Round 990001: a delete the module never declared stops before the gate\n\nBody.\n');
+fs.writeFileSync(title, 'Round 990001: a delete the module never declared stops before the gate\n');
 
 // The round's own change: one line appended to a doc, so the landing has something to commit.
 fs.appendFileSync(path.join(fx.dir, CHANGED), '\nround 13082 probe line\n');

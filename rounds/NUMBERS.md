@@ -1505,3 +1505,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13100 | w19 | 2026-12-21 | Round 13100 (w19): the place store across two tabs, measured and left unguarded |
 | 13087 | w12 | 2026-12-21 | Round 13087 (w12): the card says what the timer did, not what it did not |
 | 13095 | w13 | 2026-12-21 | Round 13095 (w13): a cleared log starts where it was cleared |
+| 13097 | w14 | 2026-12-21 | Round 13097: a sample run of the round test is not repeated |
