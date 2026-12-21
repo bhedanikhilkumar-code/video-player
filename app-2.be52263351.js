@@ -70,7 +70,7 @@
       if (!x || typeof x !== "object" || Array.isArray(x)) continue;
       if (typeof x.url !== "string" || !x.url || x.url.length > 2000) continue;
       var t = window.__vpStatedTime(x.t); if (t === null) t = 0;
-      out.push({ url: x.url, title: typeof x.title === "string" ? x.title.slice(0, 200) : "", kind: x.kind === "mp3" ? "mp3" : x.kind === "audio" ? "audio" : "video", t: t });
+      out.push({ url: x.url, title: typeof x.title === "string" ? x.title.slice(0, 200) : "", kind: x.kind === "mp3" ? "mp3" : x.kind === "audio" ? "audio" : x.kind === "muted" ? "muted" : "video", t: t });
     }
     return out;
   };
@@ -467,14 +467,14 @@ function render() {
     if (kind === "mp3") body.quality = mp3Q536;
     if (from !== null) body.from = from; if (to !== null) body.to = to;
     bar.hidden = false; fill.style.width = "3%";
-    setBusy(true, kind === "mp3" ? "Making the MP3..." : kind === "audio" ? "Fetching the audio..." : "Downloading...");
+    setBusy(true, kind === "mp3" ? "Making the MP3..." : kind === "audio" ? "Fetching the audio..." : kind === "muted" ? "Fetching the video without sound..." : "Downloading...");
     // Round 9998 (w2): this path set "Downloading..." and a 3% bar before the start request had been answered, and
     // nothing changed that sentence until the task id came back. Measured with a start request that never answers: at
     // 0 s, 7 s and 63 s the line still read "Downloading...". The lookup path has said what it is doing since its
     // six-second line, and since Round 9707 that line expires; this path now arms the same two lines and clears them at
     // the first real progress report, so the line names a download only once one exists.
     var clearWake = armWakeLine(statusEl);
-    runTask(body, function (p) { clearWake(); fill.style.width = Math.max(5, p) + "%"; statusEl.textContent = (kind === "mp3" ? T("Making the MP3... ") : kind === "audio" ? T("Fetching the audio... ") : T("Downloading... ")) + p + "%"; }, function () { dlWakeMsg(statusEl); })
+    runTask(body, function (p) { clearWake(); fill.style.width = Math.max(5, p) + "%"; statusEl.textContent = (kind === "mp3" ? T("Making the MP3... ") : kind === "audio" ? T("Fetching the audio... ") : kind === "muted" ? T("Fetching the video without sound... ") : T("Downloading... ")) + p + "%"; }, function () { dlWakeMsg(statusEl); })
       .then(function (s) { clearWake();
         fill.style.width = "100%"; setBusy(false, T("Done! Your download will start: ") + (s.name || "file"));
         histAdd({ url: info.url, title: info.title, kind: kind, t: Date.now() });
@@ -715,7 +715,7 @@ function render() {
     Q.forEach(function (it) {
       var li = document.createElement("li"); li.className = "dl-q-item"; li.tabIndex = -1;
       var l = document.createElement("span"); l.className = "l";
-      l.textContent = (it.body.kind === "mp3" ? "MP3 " + (it.body.quality || "192") + "k - " : it.body.kind === "audio" ? T("Audio - ") : T("Video - "));
+      l.textContent = (it.body.kind === "mp3" ? "MP3 " + (it.body.quality || "192") + "k - " : it.body.kind === "audio" ? T("Audio - ") : it.body.kind === "muted" ? T("No sound - ") : T("Video - "));
       var qNm8878 = document.createElement("bdi"); qNm8878.dir = "auto"; qNm8878.textContent = it.title || hostOf(it.body.url); l.appendChild(qNm8878);
       var st = document.createElement("span"); st.className = "st";
       if (it.status === "waiting") st.textContent = T("Waiting");
@@ -1141,6 +1141,11 @@ qRun = false; qRender();
   // with no conversion - much faster and untouched quality. The file keeps its real
   // extension (m4a/webm/opus), which phone players and this app's local player open, and
   // dlPlayBtn can play it back right after it finishes.
+  // Round 13164 (downloader): the shape a person wants for a background loop or a clip they will lay their own sound
+  // over - the same download with no audio track in the file. The server asks for the best video-only stream and strips
+  // the audio where the site has none, so the saved file never carries a track that was not asked for.
+  $("dlMutedBtn").addEventListener("click", function () { download("muted"); });
+  $("dlQMutedBtn").addEventListener("click", function () { qFromInfo("muted"); });
   $("dlAudioBtn536").addEventListener("click", function () { download("audio"); });
   $("dlQAudioBtn536").addEventListener("click", function () { qFromInfo("audio"); });
   vBtn.addEventListener("click", function () { download("video"); });

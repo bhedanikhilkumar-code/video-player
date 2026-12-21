@@ -192,6 +192,12 @@ def do_download(t, p):
         if q not in ("128", "192", "320"): raise Bad("bad_quality", "Invalid MP3 quality.")
         o["format"] = fid or "bestaudio/best"
         pp.append({"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": q})
+    elif kind == "muted":
+        # Round 13164 (downloader): a file with no audio track at all - the shape a person wants for a background loop, a
+        # silent clip, or a video they will lay their own sound over. The best video-only stream where the site offers
+        # one, and where it does not the audio is stripped after the download (below), so the saved file never carries a
+        # track that was not asked for.
+        o["format"] = "bv*/bv*+ba/b"
     elif kind == "audio":
         # Round 536 new 2: original-audio download - keep the site's own best audio track
         # with no re-encode. Far faster than MP3 conversion on the free host (a long mix
@@ -212,6 +218,15 @@ def do_download(t, p):
     files = [f for f in os.listdir(d) if f.startswith("out.")]
     if not files: raise Bad("no_file", "The file could not be created.")
     f = files[0]
+    if kind == "muted":
+        # Round 13164 (downloader): -map 0:v:0 with -an keeps the video stream untouched (copy, no re-encode) and drops
+        # every audio stream, so a site whose only formats carry sound still gives back a silent file.
+        source = os.path.join(d, f)
+        silent = os.path.join(d, "silent." + f.rsplit(".", 1)[-1])
+        subprocess.run(["ffmpeg", "-nostdin", "-y", "-protocol_whitelist", "file,crypto,data", "-i", source,
+                        "-map", "0:v:0", "-c", "copy", "-an", silent],
+                       check=True, timeout=120, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        os.replace(silent, source)
     if start is not None or end is not None:
         source = os.path.join(d, f)
         trimmed = os.path.join(d, "trimmed." + f.rsplit(".", 1)[-1])
@@ -443,7 +458,7 @@ def create():
         if not isinstance(b, dict): raise Bad('bad_body', 'A JSON object is required.')
         typ = b.get("type")
         if typ not in ("info", "download"): raise Bad("bad_type", "type must be info or download.")
-        if b.get('kind', 'video') not in ('video', 'audio', 'mp3'): raise Bad('bad_kind', 'Invalid download kind.')
+        if b.get('kind', 'video') not in ('video', 'audio', 'mp3', 'muted'): raise Bad('bad_kind', 'Invalid download kind.')
         it = b.get('item')
         if it is not None and (isinstance(it, bool) or not isinstance(it, int) or it < 0 or it >= MAX_ITEMS):
             raise Bad('bad_item', 'Invalid item number.')

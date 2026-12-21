@@ -4397,3 +4397,31 @@ Same line count, same title height (59 / 78), same card height (472 / 492). The 
 
 The guard seeds a 108-character title, loads it, and holds both readings at 390 and 320 plus the unchanged parts - line count,
 card height, and a short title still on one line with no overflow.
+
+## Round 13164 (downloader): a video can be taken with no audio track
+
+The downloader could trim, convert to MP3, or hand back the site's own audio track. It could not hand back the video with the
+sound taken out - the shape a person wants for a background loop, a silent clip, or a video they will lay their own sound over.
+
+Server (`server/app.py`): a new kind, `muted`. It asks for the best video-only stream where the site has one
+(`bv*/bv*+ba/b`), and where every format carries sound it strips the audio after the download with
+`-map 0:v:0 -c copy -an` - the video stream is copied, not re-encoded, and the saved file carries no audio track at all.
+
+Panel: `Video, no sound` beside the other download buttons, `+ Queue no sound` in the queue row, a `No sound - ` queue label,
+and `Fetching the video without sound...` while it runs. Both button names and both sentences are in Hindi and Gujarati.
+
+Guards, because the two halves fail differently:
+
+- `muted-download-no-audio_test.py` drives `do_download` with a fake downloader that writes a real file with both streams and
+  reads the result back with ffprobe: video present, audio absent. A second case holds that the ordinary video download still
+  has both, so the fix cannot quiet the normal case to make the new one work.
+- `the-muted-download-has-no-audio.browser.cjs` drives the panel against a stubbed downloader: the button asks for
+  `kind: "muted"` with no format forced, and the queue row reads `No sound - `.
+
+CI discovers every `*_test.py` under tests/ and this round touches `server/**`, so the behavioural proof runs there without a
+workflow change.
+
+**Measured while building it, and worth knowing for the next downloader round:** when the stub answered the file request
+without `Content-Disposition: attachment`, the app's save link navigated the page to the file and the whole panel disappeared -
+the buttons were gone from the DOM, not hidden. That is the stub's fault, not the app's, and the guard now answers the file
+request the way the server does.
