@@ -1581,3 +1581,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13173 | w17 | 2026-12-22 | Round 13173 (w17): two long stats titles that differ at the end no longer look the same |
 | 13207 | w13 | 2026-12-22 | Round 13207 (w13): the display name strips only a known extension |
 | 13175 | w12 | 2026-12-22 | Round 13175 (w12): five labels that never reached Hindi or Gujarati |
+| 13176 | w14 | 2026-12-22 | Round 13176 (w14): Help says which build this device is running |

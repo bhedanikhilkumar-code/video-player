@@ -4726,6 +4726,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <p class="hint" id="simpleModeHint">Shows only the link box, the player with everyday controls, and Help. Your videos, the downloader and other advanced cards are hidden. Nothing is deleted - one tap brings everything back.</p>
         <p class="hint" id="autoPauseHint">Handy when a call or another app pulls you away. Off by default; both are remembered on this device.</p>
         <div class="actions"><button class="chip" id="resetAllBtn" type="button">Reset to default</button> <button class="chip" id="resetLookBtn" type="button">Reset look and feel</button> <button class="chip" id="tourReplayBtn" type="button">Replay welcome tour</button> <button class="chip" id="updateCheckBtn" type="button">Check for updates</button> <span class="hint" id="updateCheckMsg" role="status"></span> <button class="chip" id="offlineCheckBtn" type="button">Check offline readiness</button> <span class="hint" id="offlineCheckMsg" role="status"></span></div>
+        <p class="hint" id="buildLine13176"></p>
       </div>
       <div class="help-card">
         <h3 id="rpH">Report a problem</h3>
@@ -6092,6 +6093,33 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       return names.sort();
     }
     window.__vpAppScripts13147 = appScripts13147;
+    // Round 13176 (worker 14): the app never told a person which build their own device is running, so a note that a
+    // new version was ready left them no way to see what they ended up on. This is one short id they can compare after
+    // an update. It is worked out from the app script set - every bundle, so a sixth one is covered the day it appears -
+    // and it changes when any one of them changes.
+    function buildId13176(names) {
+      var list = names || (window.__vpAppScripts13147 ? window.__vpAppScripts13147() : []);
+      var s = list.join("\n"), h = 0x811c9dc5, i;
+      for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 0x01000193) >>> 0; }
+      return ("0000000" + h.toString(16)).slice(-8);
+    }
+    window.__vpBuildId13176 = buildId13176;
+    function fillBuildLine13176() {
+      var el = document.getElementById("buildLine13176");
+      if (!el) return;
+      var names = window.__vpAppScripts13147 ? window.__vpAppScripts13147() : [];
+      if (!names.length) return;
+      // window.T, read here and not captured above: this block runs while the page is still parsing, and a T0
+      // captured then can be the identity fallback for the life of the page.
+      var Tr = window.T || function (x) { return x; };
+      el.textContent = Tr("Version on this device") + ": " + buildId13176(names);
+    }
+    if (window.vpTrAdd) window.vpTrAdd({ "Version on this device": ["\u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u092a\u0930 \u091a\u0932 \u0930\u0939\u093e \u0938\u0902\u0938\u094d\u0915\u0930\u0923", "\u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8 \u0aaa\u0ab0 \u0a9a\u0abe\u0ab2\u0aa4\u0ac1\u0a82 \u0ab5\u0ab0\u0acd\u0a9c\u0aa8"] });
+    // The language pack arrives after the first paint (applyLang runs again on vp-lang-done441), so the line is written
+    // once now and again when the app has the words for it - the same event the app's own first paint waits on.
+    window.addEventListener("vp-lang-done441", fillBuildLine13176);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fillBuildLine13176);
+    else fillBuildLine13176();
     function running12528() { return appScripts13147(); }
     window.addEventListener("load", function () {
       var raw = null;
