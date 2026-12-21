@@ -1518,3 +1518,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13107 | w8 | 2026-12-21 | Round 13107: the pill stays on screen when the keyboard opens |
 | 13109 | w3-storage | 2026-12-21 | Round 13109 (w3-storage): a forgotten file takes the observed notes and keeps what the person made |
 | 13108 | w13 | 2026-12-21 | Round 13108 (w13): the command log carries a time |
+| 13068 | w4 | 2026-12-21 | Round 13068 (w4): the version the tool claims is in the commit |
