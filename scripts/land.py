@@ -3128,6 +3128,30 @@ def over_budget_blockers(over, files):
     edited = {os.path.normpath(f) for f in (files or [])}
     return [(rel, took) for rel, took in (over or []) if os.path.normpath(rel) in edited]
 
+def mention_bound_sentence(dropped):
+    """The mention guards left out of a sample because the call would not have fitted them, each with its own budget.
+
+    Round 13209 (w4), from main: the mention tier was bounded by a count and not by time, so a round touching index.html
+    named 85 guards at 2640 s of declared budgets and was refused outright - it could not land whatever budget it set,
+    because the only knob shrinks the drivers. What is left out is named here rather than dropped quietly: a sample that
+    does not say what it skipped reads as coverage.
+    """
+    return ('land: %d mention guard(s) left out because the sample would not fit this call: %s'
+            % (len(dropped), ', '.join('%s (%d s)' % (rel, round(cost)) for rel, cost in dropped)))
+
+
+def inherited_sentence(inherited, base):
+    """Every guard that fails on the base too, each named, with the tree that says so.
+
+    Round 13209 (w4), from main: the sentence counted every inherited guard and then printed the first six, so a lane read
+    "7 guard(s) fail on the base too" beside six names and had no way to tell whether the seventh was real. A count and
+    its list disagreeing is the same defect as an index total that does not match its rows, and it is worse here because
+    these are the names a lane would hand to somebody to fix.
+    """
+    return ('land: %d guard(s) fail on the base too (%s) and are not this landing\'s to fix: %s'
+            % (len(inherited), (base or 'no base named')[:8], ', '.join(inherited)))
+
+
 def guards_failing_on_base(root, base, rels, env=None, budget=None, runner=None, wall=None, first=()):
     """The guards in `rels` that fail on the base too, measured in a worktree at that base. None when it cannot be measured.
 
@@ -3347,9 +3371,31 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
             continue
         browser.append((path, rel, src))
     bchosen, bleft = sample_browser(browser, seed=changed_seed(root, files))
+    left_in_call = call_seconds_left()
+    # Round 13209 (w4), from main: the mention tier is bounded by what is left of the call, not by the cap alone. A round
+    # touching index.html or package.json named 85 guards - 37 drivers and 48 mentions - at 2640 s of declared budgets, and
+    # no lane has a call that fits that, whatever budget it sets, because VP_GUARD_SAMPLE shrinks the drivers only. The
+    # drivers keep their bound; the mentions run while their own declared budgets fit the room, and the ones left out are
+    # named with what each would have cost, so the record says what did not run rather than leaving it to be inferred.
+    _spent = 0.0
+    for _path, _rel, _src in dchosen:
+        _spent += guard_budget(_src, budget)
+    _kept, _dropped = [], []
+    for _item in chosen:
+        _cost = guard_budget(_item[2], budget)
+        if _spent + _cost <= left_in_call:
+            _kept.append(_item)
+            _spent += _cost
+        else:
+            _dropped.append((_item[1], _cost))
+    if _dropped:
+        chosen = _kept
+        matched = [c for c in matched if c in chosen]
+        sampled = [c for c in sampled if c in chosen]
+        print(mention_bound_sentence(_dropped))
+        left = [rel for rel, _ in _dropped] + list(left)
     sentence, worst = about_to_run_sentence(dchosen, dleft, chosen, left, budget)
     print(sentence)
-    left_in_call = call_seconds_left()
     if worst > left_in_call:
         stop(4, 'this round\'s own sample does not fit this call: %d guard(s) about to run, up to %d s at the budgets they '
                 'declare, and the call has %d s left once the finish\'s own room is kept'
@@ -6596,12 +6642,11 @@ def main():
             _broke = [g for g in caused if g not in set(_unmeasured or ())]
             if _broke:
                 stop(5, 'guards that pass on the base and fail on this tree, so this landing broke them: %s. Nothing was '
-                        'committed.' % ', '.join(_broke[:4]))
+                        'committed.' % ', '.join(_broke))
             stop(5, 'guards that could not be measured at the base inside their own budget, so this landing cannot say '
-                    'whether it broke them: %s. Nothing was committed.' % ', '.join(_unknown[:4]))
+                    'whether it broke them: %s. Nothing was committed.' % ', '.join(_unknown))
         if inherited:
-            print('land: %d guard(s) fail on the base too (%s) and are not this landing\'s to fix: %s'
-                  % (len(inherited), (args.base or 'no base named')[:8], ', '.join(inherited[:6])))
+            print(inherited_sentence(inherited, args.base))
             print('land: run python3 scripts/sweep-guards.py to see them all, and fix them where they belong')
         for _rel in fixed:
             print('land: %s was red on the base and passes on this tree - this landing repaired it' % _rel)
