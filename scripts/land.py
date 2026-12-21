@@ -2992,11 +2992,22 @@ def sample_guards(candidates, touched=(), limit=None, seed=''):
         return list(candidates), list(candidates), [], []
     matched = [c for c in candidates if any(names_the_file(c[1], t) for t in touched)]
     rest = [c for c in candidates if c not in matched]
-    room = max(0, limit - len(matched))
+    # Round 13158 (w4), from main: a guard whose own name mentions the file is never sampled away, so when more of them
+    # name it than there are slots the rotation was handed nothing at all - 72 of 192 candidates at e1e17719 and 40 of 192
+    # at 51ba7ec4, and both landings ran ZERO guards from the sha1 half while 152 were never looked at. The cap is split
+    # instead: two thirds by name, one third by sha1, and a half that cannot fill its share hands the rest back. Neither
+    # half can be starved to zero by the other, and the total never exceeds the limit. With a single slot there is no
+    # second half to feed, which is the one case the split cannot honour and does not pretend to.
+    name_room = min(len(matched), max(1, (limit * 2 + 2) // 3))
     ordered = sorted(rest, key=lambda c: hashlib.sha1((c[1] + '\0' + seed).encode('utf-8')).hexdigest())
-    sampled = ordered[:room]
-    left = [c[1] for c in ordered[room:]]
-    return matched + sampled, matched, sampled, left
+    rot_room = limit - name_room
+    sampled = ordered[:rot_room]
+    spare = rot_room - len(sampled)
+    if spare > 0:
+        name_room = min(len(matched), name_room + spare)
+    chosen_name = matched[:name_room]
+    left = [c[1] for c in ordered[len(sampled):]] + [c[1] for c in matched[name_room:]]
+    return chosen_name + sampled, chosen_name, sampled, left
 
 
 def reuse_test_from_sample(test, sample_ran, sample_tree, root):
@@ -3320,12 +3331,8 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
     dchosen, dmatched, dsampled, dleft = sample_guards(drives, touched, seed=changed_seed(root, files))
     room = max(0, GUARD_SAMPLE - len(dchosen))
     chosen, matched, sampled, left = sample_guards(mentions, touched, limit=room, seed=changed_seed(root, files))
-    if len(chosen) > room:
-        # a mention whose own name matches the file is never sampled away, so a small room can still be overfilled;
-        # the cap is the bound here, and what it drops is named as left rather than run
-        left = [c[1] for c in chosen[room:]] + list(left)
-        chosen = chosen[:room]
-        matched = [c for c in matched if c in chosen]
+    # Round 13158 (w4): sample_guards bounds both halves itself now, so the overfill trim that used to sit here is gone.
+    # It was the symptom: the name match could overfill the cap and the trim hid it, while the rotation got nothing.
     # Round 13123 (w4): the browser guards name the same files and were never looked at, because the glob was *.test.cjs.
     # A shared fixture they require could break every one of them and the landing would print "0 guard(s) name a file this
     # landing touches" - which three test-only rounds printed correctly tonight, and which a fixture round would print wrongly.
