@@ -50143,6 +50143,41 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         var t1 = document.createElement("span"); t1.textContent = vTitle280 || (T("Video ") + id);
         var meta = document.createElement("span"); meta.className = "cont-meta"; meta.textContent = bits.join(" \u00b7 ");
         box.appendChild(t1); box.appendChild(meta);
+        // Round 13184 (w17): the two-line clamp showed only the beginning of a long title, and the beginning is where
+        // two titles agree - the episode number, the date or the part that tells them apart sits at the end. Once the row
+        // has a width, a title that would clamp is split: the first line as it was, then the last stretch of the same name
+        // with a leading ellipsis, trimmed from the left until it fits the line. The memory line under it is a list of
+        // whole facts joined by " . " and it cut the last letter of the last word ("intro skip" read "intro ski"), so when
+        // it does not fit, whole items go from the end and a trailing ellipsis says the row is showing less than it knows -
+        // a fact is never cut inside a word. This list is painted while the controls panel is closed, so both run through
+        // vpFitWhenShown, which waits for the row to have a box.
+        (function () {
+          var wholeTitle = t1.textContent || "";
+          var splitTitle = function () {
+            if (!t1.isConnected || t1.classList.contains("lib-t-split")) return;
+            if (!wholeTitle || t1.clientHeight <= 0 || t1.scrollHeight <= t1.clientHeight + 1) return;
+            var head = document.createElement("span"); head.className = "lib-t-head"; head.textContent = wholeTitle;
+            var tail = document.createElement("span"); tail.className = "lib-t-tail";
+            t1.textContent = "";
+            t1.appendChild(head); t1.appendChild(tail);
+            t1.classList.add("lib-t-split");
+            var n = Math.min(wholeTitle.length, 60), tries = 0;
+            tail.textContent = "\u2026" + wholeTitle.slice(-n);
+            while (n > 4 && tail.scrollWidth > tail.clientWidth + 1 && tries++ < 80) {
+              n -= 1; tail.textContent = "\u2026" + wholeTitle.slice(-n);
+            }
+          };
+          var fitMeta = function () {
+            if (meta.scrollWidth <= meta.clientWidth + 1) return;
+            var parts = bits.slice();
+            while (parts.length > 1) {
+              parts.pop();
+              meta.textContent = parts.join(" \u00b7 ") + " \u2026";
+              if (meta.scrollWidth <= meta.clientWidth + 1) return;
+            }
+          };
+          vpFitWhenShown(t1, function () { splitTitle(); fitMeta(); });
+        })();
         open.appendChild(img); open.appendChild(box);
         open.addEventListener("click", function () {
           linkInput.value = "https://youtu.be/" + id;
