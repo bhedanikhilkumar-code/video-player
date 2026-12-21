@@ -1,4 +1,4 @@
-/* Round 13097 (w14): a round test the guard sample already ran is not run again on the same tree.
+/* Round 13097 (w14): a round test the guard sample already ran is not run again on the same tree. GUARD-BUDGET: 90 s - it drives a real landing, and that landing reads every guard in the tree before it prints its sample line, so the 60 s default cut it off mid-sample and this guard reported the cut as its own failure.
 
    Measured on w12's box at 04:36: a landing whose round test is named by a file it touches gets that test run twice - once by
    the guard sample, which runs every guard whose name mentions a touched file, and again by the round-test step. w12 paid
@@ -25,7 +25,11 @@ const gitOut = (cwd, args) => cp.execFileSync('git', args, { cwd, encoding: 'utf
 
 const fx = fixtureRepo();
 const TOUCHED = 'docs/lane-notes/ci.md';
-const TEST_REL = 'tests/round13097-probe-a-sample-run-is-not-repeated.test.cjs';
+// Built at run time, not written here: this guard's source contains every literal it uses, and the landing it drives
+// samples every guard whose source names a touched file. A fixed name made this guard a candidate for the landing it was
+// measuring, so the sample ran this guard inside itself, which drove another landing, which ran this guard again. The probe
+// is still picked up by name - a touched file's basename is its own basename - which is the premise this guard needs.
+const TEST_REL = 'tests/round13097-probe-' + process.pid + '-' + Date.now() + '.test.cjs';
 const runLog = path.join(fx.work, 'runs.log');
 
 // The round's own test: names the touched file, so the guard sample picks it up, and records every run.
@@ -59,7 +63,7 @@ fs.writeFileSync(body, 'Body.\n');
 const args = ['--branch', 'probe', '--base', fx.head, '--files', TOUCHED, TEST_REL,
   '--patch', modulePath, '--test', TEST_REL, '--message-file', msg, '--title-file', title, '--body-file', body,
   '--no-prep', '--no-watch'];
-const out = fx.run(args, { env: { ...fx.env, VP_RUN_LOG: runLog, VP_CALL_BUDGET: '900', VP_NODE_PATH: '/downloads/vp/node_modules', GIT_AUTHOR_EMAIL: '226649017+bhedanikhilkumar-code@users.noreply.github.com', GIT_COMMITTER_EMAIL: '226649017+bhedanikhilkumar-code@users.noreply.github.com' } });
+const out = fx.run(args, { timeout: 180000, env: { ...fx.env, VP_RUN_LOG: runLog, VP_CALL_BUDGET: '900', VP_NODE_PATH: '/downloads/vp/node_modules', GIT_AUTHOR_EMAIL: '226649017+bhedanikhilkumar-code@users.noreply.github.com', GIT_COMMITTER_EMAIL: '226649017+bhedanikhilkumar-code@users.noreply.github.com' } });
 const text = String(out.stdout) + String(out.stderr);
 
 const runs = fs.existsSync(runLog) ? fs.readFileSync(runLog, 'utf8').split('\n').filter((l) => l === 'run').length : 0;
