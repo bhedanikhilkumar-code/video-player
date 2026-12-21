@@ -112,6 +112,13 @@ window.addEventListener('message', function (e) {
         reply({ event: 'infoDelivery', info: { currentTime: state.time, duration: state.duration, playerState: state.playerState, muted: state.muted, volume: state.volume } });
       }
     }
+    if (d.func === 'setPlaybackRate') {
+      var rate = Number((d.args || [])[0]);
+      if (isFinite(rate) && rate > 0) {
+        state.rate = rate;
+        reply({ event: 'onPlaybackRateChange', info: rate });
+      }
+    }
     if (d.func === 'playVideo') startTick();
     if (d.func === 'pauseVideo') stopTick();
     if (d.func === 'mute') state.muted = true;
@@ -260,8 +267,12 @@ async function commands(page) {
   const f = playerFrame(page);
   if (!f) return [];
   try {
-    const stored = await f.evaluate(() => localStorage.getItem('__vpFakeCmds'));
-    if (stored) return JSON.parse(stored);
+    const got = await f.evaluate(() => ({ stored: localStorage.getItem('__vpFakeCmds'), since: localStorage.getItem('__vpFakeCmdsSince') }));
+    if (got.stored) {
+      const all = JSON.parse(got.stored);
+      const since = Number(got.since || 0);
+      return since > 0 ? all.filter((c) => !(typeof c.at === 'number') || c.at >= since) : all;
+    }
   } catch (e) {}
   try {
     return await f.evaluate(() => window.__cmds || []);
@@ -283,7 +294,15 @@ async function clear(page) {
   try {
     await f.evaluate(() => {
       window.__cmds = [];
-      try { localStorage.removeItem('__vpFakeCmds'); } catch (e) {}
+      try {
+        localStorage.removeItem('__vpFakeCmds');
+        // Round 13095 (lane 13): removing the mirror was not enough - a command the document being replaced had
+        // already sent can land in the mirror after the removal, so the next run's list still began with a previous
+        // run's command (round9724's "data saver wins" was red for exactly that, and three measurements were needed
+        // to tell it from an app that ignores its own guard). A boundary is a time, not a deletion: everything logged
+        // before this instant belongs to the run that has ended.
+        localStorage.setItem('__vpFakeCmdsSince', String(Date.now()));
+      } catch (e) {}
     });
   } catch (e) {}
 }
