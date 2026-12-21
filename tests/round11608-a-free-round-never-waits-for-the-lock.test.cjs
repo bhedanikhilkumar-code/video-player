@@ -40,11 +40,17 @@ fs.writeFileSync(stub, [
   '',
 ].join('\n'));
 
-const led = fs.readFileSync(path.join(root, 'rounds', 'NUMBERS.md'), 'utf8');
-const nums = (led.match(/^\| (\d+) \|/gm) || []).map(l => parseInt(l.replace(/[^0-9]/g, ''), 10)).filter(n => n < 50000);
-const probeNumber = Math.max.apply(null, nums) + 1;
+/* Round 13152: the probe number was read from this lane's working copy of rounds/NUMBERS.md, while land.py reads the
+   ledger of the tree the probe runs in. On a working copy a few rounds behind, the number picked was one that had
+   already landed - "round 13106 is already recorded in rounds/NUMBERS.md against w12" - and the guard failed on a
+   ledger it was not looking at, not on the behaviour it exists to check. The number is now picked inside the worktree
+   the probe runs in, from that worktree's own ledger, so the two always agree. */
+function probeNumberAt(wt) {
+  const led = fs.readFileSync(path.join(wt, 'rounds', 'NUMBERS.md'), 'utf8');
+  const nums = (led.match(/^\| (\d+) \|/gm) || []).map(l => parseInt(l.replace(/[^0-9]/g, ''), 10)).filter(n => n < 50000);
+  return Math.max.apply(null, nums) + 1;
+}
 const msg = path.join(dir, 'msg.txt');
-fs.writeFileSync(msg, 'Round ' + probeNumber + ' (w4): a probe that stops at the prep\n\nA probe for the guard.\n');
 
 function probe(files, label, stale) {
   const wt = path.join(dir, 'wt-' + label);
@@ -56,6 +62,8 @@ function probe(files, label, stale) {
   fs.copyFileSync(path.join(root, 'scripts', 'land.py'), path.join(wt, 'scripts', 'land.py'));
   fs.mkdirSync(path.join(wt, 'tests'), { recursive: true });
   fs.copyFileSync(__filename, path.join(wt, 'tests', path.basename(__filename)));
+  const probeNumber = probeNumberAt(wt);
+  fs.writeFileSync(msg, 'Round ' + probeNumber + ' (w4): a probe that stops at the prep\n\nA probe for the guard.\n');
   const log = path.join(dir, 'calls-' + label + '.jsonl');
   const run = spawnSync('python3', ['scripts/land.py', '--branch', 'probe-' + label, '--base', base,
     '--lane', 'w4', '--allow-taken-round', '--message-file', msg, '--title-file', msg, '--body-file', msg,
