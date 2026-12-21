@@ -49248,11 +49248,24 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
   // Checked first: only the single live loop and per-video local practice loops existed.
   (function () {
     var KEY = "vp-abmem.v1";
+    /* Round 13129 (w3-storage): the five per-video memories - A/B loop, speed, rotation, picture look and zoom - each trimmed themselves to
+       25 videos in their own touch() order and dropped the oldest with no word at all. They are keyed by video id, not by the
+       shelf's files, so the shelf's constant does not describe them: how many videos remember a look and how many files the
+       shelf lists are different numbers. This is their own constant, written once and read by all five, and the trim returns
+       the ids it dropped so each save can name the video whose memory went. */
+    window.__vpMemVideosMax13129 = 25;
+    window.__vpMemDrop13129 = [];
+    window.__vpTrimMemVideos13129 = function (order, mem) {
+      var keep = window.__vpMemVideosMax13129, dropped = [];
+      if (!(keep > 0)) return dropped;
+      while (order.length > keep) { var id = order.shift(); dropped.push(id); delete mem[id]; }
+      return dropped;
+    };
     var mem = {}, order = [];
     try { var raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") mem = raw; } catch (e) {}
     try { var rawO = JSON.parse(localStorage.getItem(KEY + ".o") || "[]"); if (Array.isArray(rawO)) order = rawO; } catch (e) {}
     function persist() { try { localStorage.setItem(KEY, JSON.stringify(mem)); localStorage.setItem(KEY + ".o", JSON.stringify(order)); return true; } catch (e) { return false; } }
-    function touch(id) { order = order.filter(function (x) { return x !== id; }); order.push(id); while (order.length > 25) { delete mem[order.shift()]; } }
+    function touch(id) { order = order.filter(function (x) { return x !== id; }); order.push(id); window.__vpMemDrop13129 = window.__vpTrimMemVideos13129(order, mem); }
     var host = $("abToggle") && $("abToggle").parentNode; if (!host) return;
     var row = document.createElement("div"); row.className = "row"; row.style.marginTop = "8px";
     var chip = document.createElement("button"); chip.type = "button"; chip.className = "chip"; chip.id = "abMemBtn278"; chip.setAttribute("aria-pressed", "false");
@@ -49270,7 +49283,8 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       if (abA == null || abB == null) { window.toastFail9064(T("Set A and B first to remember them.")); return; }
       mem[curId] = { a: Math.round(abA * 2) / 2, b: Math.round(abB * 2) / 2 }; touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
-      else toast(T("Loop remembered - it comes back when this video loads again."));
+      else if (window.__vpMemDrop13129 && window.__vpMemDrop13129.length) toast(T("This memory holds {n} videos - the memory for {id} was forgotten.").replace("{n}", String(window.__vpMemVideosMax13129)).replace("{id}", window.__vpMemDrop13129[0]));
+            else toast(T("Loop remembered - it comes back when this video loads again."));
       paint();
     });
     var lastId = null, lastA = null, lastB = null, restoredFor = null;
@@ -49314,7 +49328,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     try { var raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") mem = raw; } catch (e) {}
     try { var rawO = JSON.parse(localStorage.getItem(KEY + ".o") || "[]"); if (Array.isArray(rawO)) order = rawO; } catch (e) {}
     function persist() { try { localStorage.setItem(KEY, JSON.stringify(mem)); localStorage.setItem(KEY + ".o", JSON.stringify(order)); return true; } catch (e) { return false; } }
-    function touch(id) { order = order.filter(function (x) { return x !== id; }); order.push(id); while (order.length > 25) { delete mem[order.shift()]; } }
+    function touch(id) { order = order.filter(function (x) { return x !== id; }); order.push(id); window.__vpMemDrop13129 = window.__vpTrimMemVideos13129(order, mem); }
     var host = speedChips && speedChips.parentNode; if (!host) return;
     var row = document.createElement("div"); row.className = "row"; row.style.marginTop = "6px";
     var chip = document.createElement("button"); chip.type = "button"; chip.className = "chip"; chip.id = "speedMemBtn278"; chip.setAttribute("aria-pressed", "false");
@@ -49331,7 +49345,8 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       toast(T("Speed memory removed for this video.")); return; }
       mem[curId] = prefs.speed; touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
-      else toast(T("Speed remembered for this video: ") + prefs.speed + "x");
+      else if (window.__vpMemDrop13129 && window.__vpMemDrop13129.length) toast(T("This memory holds {n} videos - the memory for {id} was forgotten.").replace("{n}", String(window.__vpMemVideosMax13129)).replace("{id}", window.__vpMemDrop13129[0]));
+            else toast(T("Speed remembered for this video: ") + prefs.speed + "x");
       paint();
     });
     var lastId = null, appliedFor = null, lastSet = null;
@@ -49420,7 +49435,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     try { var raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") mem = raw; } catch (e) {}
     try { var rawO = JSON.parse(localStorage.getItem(KEY + ".o") || "[]"); if (Array.isArray(rawO)) order = rawO; } catch (e) {}
     function persist() { try { localStorage.setItem(KEY, JSON.stringify(mem)); localStorage.setItem(KEY + ".o", JSON.stringify(order)); return true; } catch (e) { return false; } }
-    function touch(id) { order = order.filter(function (x) { return x !== id; }); order.push(id); while (order.length > 25) { delete mem[order.shift()]; } }
+    function touch(id) { order = order.filter(function (x) { return x !== id; }); order.push(id); window.__vpMemDrop13129 = window.__vpTrimMemVideos13129(order, mem); }
     var rotRowEl = $("rotRow"); if (!rotRowEl || !rotRowEl.parentNode) return;
     var row = document.createElement("div"); row.className = "row"; row.style.marginTop = "6px";
     var chip = document.createElement("button"); chip.type = "button"; chip.className = "chip"; chip.id = "rotMemBtn279"; chip.setAttribute("aria-pressed", "false");
@@ -49437,7 +49452,8 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       toast(T("Rotation memory removed for this video.")); return; }
       mem[curId] = [0, 90, 180, 270].indexOf(prefs.rot) >= 0 ? prefs.rot : 0; touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
-      else toast(T("Rotation remembered for this video: ") + mem[curId] + "\u00B0");
+      else if (window.__vpMemDrop13129 && window.__vpMemDrop13129.length) toast(T("This memory holds {n} videos - the memory for {id} was forgotten.").replace("{n}", String(window.__vpMemVideosMax13129)).replace("{id}", window.__vpMemDrop13129[0]));
+            else toast(T("Rotation remembered for this video: ") + mem[curId] + "\u00B0");
       paint();
     });
     var lastId = null, appliedFor = null;
@@ -49477,7 +49493,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     try { var raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") mem = raw; } catch (e) {}
     try { var rawO = JSON.parse(localStorage.getItem(KEY + ".o") || "[]"); if (Array.isArray(rawO)) order = rawO; } catch (e) {}
     function persist() { try { localStorage.setItem(KEY, JSON.stringify(mem)); localStorage.setItem(KEY + ".o", JSON.stringify(order)); return true; } catch (e) { return false; } }
-    function touch(id) { order = order.filter(function (x) { return x !== id; }); order.push(id); while (order.length > 25) { delete mem[order.shift()]; } }
+    function touch(id) { order = order.filter(function (x) { return x !== id; }); order.push(id); window.__vpMemDrop13129 = window.__vpTrimMemVideos13129(order, mem); }
     var host = $("picPresets266"); if (!host) return;
     var row = document.createElement("div"); row.className = "row"; row.style.marginTop = "10px";
     var chip = document.createElement("button"); chip.type = "button"; chip.className = "chip"; chip.id = "picMemBtn279"; chip.setAttribute("aria-pressed", "false");
@@ -49494,7 +49510,8 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       toast(T("Picture look memory removed for this video.")); return; }
       mem[curId] = { b: prefs.picBright, c: prefs.picContrast, s: prefs.picSat }; touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
-      else toast(T("Picture look remembered for this video."));
+      else if (window.__vpMemDrop13129 && window.__vpMemDrop13129.length) toast(T("This memory holds {n} videos - the memory for {id} was forgotten.").replace("{n}", String(window.__vpMemVideosMax13129)).replace("{id}", window.__vpMemDrop13129[0]));
+            else toast(T("Picture look remembered for this video."));
       paint();
     });
     var lastId = null, appliedFor = null;
@@ -63629,13 +63646,15 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     "Zoom remembered for this video: ": ["इस वीडियो के लिए ज़ूम याद रखा: ", "આ વીડિયો માટે ઝૂમ યાદ રાખ્યું: "],
     "Remember the zoom per video": ["हर वीडियो का ज़ूम याद रखें", "દરેક વીડિયોનું ઝૂમ યાદ રાખો"]
   });
+  /* Round 13129 (w3-storage): the sentence the five per-video memories say when one of them forgets a video. */
+  TR_MSG["This memory holds {n} videos - the memory for {id} was forgotten."] = ["यह याद {n} वीडियो रखती है - {id} की याद भूल गई.", "આ યાદ {n} વિડિયો રાખે છે - {id} ની યાદ ભૂલી ગઈ."];
   (function () {
     var KEY = "vp-zoommem.v1";
     var mem = {}, order = [];
     try { var raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") mem = raw; } catch (e) {}
     try { var rawO = JSON.parse(localStorage.getItem(KEY + ".o") || "[]"); if (Array.isArray(rawO)) order = rawO; } catch (e) {}
     function persist() { try { localStorage.setItem(KEY, JSON.stringify(mem)); localStorage.setItem(KEY + ".o", JSON.stringify(order)); return true; } catch (e) { return false; } }
-    function touch(id) { order = order.filter(function (x) { return x !== id; }); order.push(id); while (order.length > 25) { delete mem[order.shift()]; } }
+    function touch(id) { order = order.filter(function (x) { return x !== id; }); order.push(id); window.__vpMemDrop13129 = window.__vpTrimMemVideos13129(order, mem); }
     var zoomRow357 = $("zoomRow"); if (!zoomRow357 || !zoomRow357.parentNode) return;
     function zoomNow() { try { var n = parseFloat(localStorage.getItem("vp-zoom.v1")); return (n === 1 || n === 1.15 || n === 1.3) ? n : 1; } catch (e) { return 1; } }
     function zoomChip(z) { var cs = zoomRow357.querySelectorAll(".zoom-chip"); for (var i = 0; i < cs.length; i++) if (parseFloat(cs[i].dataset.z) === z) return cs[i]; return null; }
@@ -63654,7 +63673,8 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       toast(T("Zoom memory removed for this video.")); return; }
       mem[curId] = zoomNow(); touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
-      else toast(T("Zoom remembered for this video: ") + Math.round(mem[curId] * 100) + "%");
+      else if (window.__vpMemDrop13129 && window.__vpMemDrop13129.length) toast(T("This memory holds {n} videos - the memory for {id} was forgotten.").replace("{n}", String(window.__vpMemVideosMax13129)).replace("{id}", window.__vpMemDrop13129[0]));
+            else toast(T("Zoom remembered for this video: ") + Math.round(mem[curId] * 100) + "%");
       paint();
     });
     var lastId = null, appliedFor = null;
