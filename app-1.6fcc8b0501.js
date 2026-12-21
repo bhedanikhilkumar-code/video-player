@@ -3059,13 +3059,16 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   // only trace was a toast at the minute it happened. Each timer writes what it did, with the time it did it, to one small
   // store; the next open shows them on one card and says nothing at all when there is nothing to say. It records only what
   // the app itself did - a night with the app closed writes nothing, so the card cannot claim the timers were watched.
-  var AWAY_KEY = "vp-away.v1", AWAY_SEEN = "vp-away-seen.v1", AWAY_MAX = 6;
+  var AWAY_KEY = "vp-away.v1", AWAY_SEEN = "vp-away-seen.v1", AWAY_DROP = "vp-away-dropped.v1", AWAY_MAX = 6;
   function awayRead() {
     try { var a = JSON.parse(localStorage.getItem(AWAY_KEY) || "[]"); return Array.isArray(a) ? a.filter(function (x) { return x && typeof x.k === "string" && typeof x.ts === "number" && isFinite(x.ts); }).slice(-AWAY_MAX) : []; } catch (e) { return []; }
   }
   window.__vpAwayLog = function (k) {
     try {
-      var a = awayRead(); a.push({ k: String(k).slice(0, 12), ts: Date.now(), h: document.hidden ? 1 : 0 });
+      var a = awayRead();
+      // Round 13128 (w12): the card says what it dropped
+      if (a.length >= AWAY_MAX) { var d0 = Number(localStorage.getItem(AWAY_DROP) || 0) || 0; localStorage.setItem(AWAY_DROP, String(d0 + 1)); }
+      a.push({ k: String(k).slice(0, 12), ts: Date.now(), h: document.hidden ? 1 : 0 });
       localStorage.setItem(AWAY_KEY, JSON.stringify(a.slice(-AWAY_MAX)));
     } catch (e) {}
   };
@@ -3089,6 +3092,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     var fresh = ev.filter(function (x) { return x.ts > seen; });
     if (!fresh.length) return;
     try { localStorage.setItem(AWAY_SEEN, String(Date.now())); } catch (e) {}
+    var dropped = 0; try { dropped = Number(localStorage.getItem(AWAY_DROP) || 0) || 0; localStorage.removeItem(AWAY_DROP); } catch (e) {}
     var card = document.createElement("section"); card.id = "vpAway";
     // A card that appears unbidden has to say it is there and be reachable without hunting: a named dialog, and the one
     // control it carries takes focus when it opens, so a keyboard user lands on it and a screen reader announces the name.
@@ -3111,6 +3115,12 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       ul.appendChild(li);
     });
     if (!ul.children.length) return;
+    if (dropped > 0) {
+      // Round 13128 (w12): the card says what it dropped - the store keeps six, and a card that shows six of nine without saying so reads as the whole night
+      var more = document.createElement("li"); more.id = "vpAwayMore"; more.style.cssText = "list-style:none;margin-left:-18px;opacity:0.8";
+      more.textContent = T("Older timer events are not shown: {n}.").replace("{n}", dropped);
+      ul.insertBefore(more, ul.firstChild);
+    }
     card.appendChild(ul);
     var row = document.createElement("div"); row.className = "row"; row.style.cssText = "justify-content:flex-end";
     var go = document.createElement("button"); go.type = "button"; go.className = "chip"; go.id = "vpAwayGo"; go.textContent = T("Got it");
@@ -67298,6 +67308,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
   ]
 });
     TR_MSG["Passport caption language"] = ["पासपोर्ट की सबटाइटल भाषा", "પાસપોર્ટની સબટાઇટલ ભાષા"];
+TR_MSG["Older timer events are not shown: {n}."] = ["पुरानी टाइमर घटनाएँ नहीं दिखाई गई हैं: {n}।", "જૂની ટાઇમર ઘટનાઓ બતાવેલ નથી: {n}."]
 TR_MSG["The timers did this"] = ["टाइमर ने यह किया", "ટાઇમરે આ કર્યું"]
 TR_MSG["The sleep timer ended at {t}; nothing was playing."] = ["स्लीप टाइमर {t} पर खत्म हुआ; कुछ नहीं चल रहा था।", "સ્લીપ ટાઇમર {t} વાગ્યે પૂરો થયો; કંઈ ચાલી રહ્યું નહોતું."]
 TR_MSG["While you were away"] = ["जब आप दूर थे", "જ્યારે તમે દૂર હતા"]
