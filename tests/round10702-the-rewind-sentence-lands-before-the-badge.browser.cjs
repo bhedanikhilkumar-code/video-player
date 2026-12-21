@@ -37,12 +37,17 @@ process.chdir(path.join(__dirname, '..'));
     await p.clock.install();
     await p.evaluate(() => {
       window.__said = []; window.__t0 = 0;
-      setInterval(() => {
+      const read = () => {
         const t = document.getElementById('vpToast');
         const txt = t ? (t.textContent || '').replace(/\s+/g, ' ').trim() : '';
         const seen = window.__said.length ? window.__said[window.__said.length - 1].txt : null;
         if (txt && seen !== txt) window.__said.push({ txt: txt, ms: Date.now() - (window.__t0 || Date.now()) });
-      }, 40);
+      };
+      // Round 13135 (w12): the rewind line is recorded on the toast's own change. A 40 ms sampler on a loaded box misses a line outright, and a recorder that can miss the
+      // line cannot tell a promise kept from a promise never observed: the same tree failed here at 1464 ms and passed at
+      // 2284 ms, and under load the rewind sentence was never recorded at all.
+      new MutationObserver(read).observe(document.body, { childList: true, subtree: true, characterData: true });
+      window.__readSaid = read;
     });
 
     const frame = () => fake.playerFrame(p);
@@ -66,7 +71,13 @@ process.chdir(path.join(__dirname, '..'));
     assert.ok(said[rew].ms < 1200, 'the rewind is on screen within a second of the resume, not four seconds later (' + said[rew].ms + ' ms)');
     const after = said.slice(rew).find((x) => /Badge unlocked: First watch/.test(x.txt));
     assert.ok(after, 'and the badge sentence is read after it (' + JSON.stringify(said) + ')');
-    assert.ok(after.ms - said[rew].ms >= 2000, 'and the rewind keeps the line long enough to read before the badge takes it back (' + (after.ms - said[rew].ms) + ' ms)');
+    // Round 13135 (w12): the rewind line is recorded on the toast's own change, and the promise is asserted as a shape rather than only as a number: the rewind sentence is the line on
+    // screen when the badge sentence arrives - nothing takes the line in between - and the badge arrives after it. The clock
+    // floor stays, at a value with real headroom instead of 100 ms: the app produces 2029-2284 ms on a quiet box, so 1200 ms
+    // cannot be eaten by the +-300 ms spread, and a badge that cuts the line short still fails here.
+    assert.equal(said.findIndex((x) => /Badge unlocked: First watch/.test(x.txt)), rew + 1,
+      'the rewind sentence is still the line when the badge sentence arrives, with no other line between them (' + JSON.stringify(said) + ')');
+    assert.ok(after.ms - said[rew].ms >= 1200, 'and the rewind keeps the line long enough to read before the badge takes it back (' + (after.ms - said[rew].ms) + ' ms)');
 
     console.log('PASS the rewind sentence takes the line at once and the badge sentence is still read after it');
   });

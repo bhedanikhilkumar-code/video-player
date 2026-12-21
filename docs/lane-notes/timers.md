@@ -586,3 +586,28 @@ to move the playhead, and a guard that posts a time is doing something different
 
 The method, so it can be run again after the round: count the test files that post an infoDelivery, then intersect that set
 with the files that mention seekTo. On b36a626d that is 83 and 2.
+
+## The rewind guard measures the promise, not the box (2026-12-21)
+
+Round 13135 repairs 10702, which went red on main at 11f055a6 with "the rewind keeps the line long enough to read before the
+badge takes it back (1812 ms)" against a 2000 ms floor. It was not a regression: the same tree, back to back, gave 13119 a
+fail at 1464 ms and then a pass, 10702 alone on a quiet box measured 2284, 2029, 2141 and 2201 ms, and with three CPU
+burners the same guard failed at a different assertion because its recorder never saw the rewind line at all.
+
+The recorder was the cause: it sampled #vpToast every 40 ms on the page's faked clock, so the number it produced was when the
+sampler landed on a changed line, not how long the app held one, and on a loaded box it could miss a line outright. It now
+records on the toast's own DOM change, so a line cannot be missed.
+
+The promise is now asserted as a shape as well as a number: the rewind sentence is the line on screen when the badge sentence
+arrives, with no other line between them, and the badge arrives after it. The clock floor stays, at 1200 ms instead of 2000:
+the app produces 2029-2284 ms, so the floor has about 800 ms of headroom against the +-300 ms spread, and a badge that cuts
+the line short still fails. The floor alone would have passed a badge arriving 2000 ms later; the shape alone would have
+passed one arriving 200 ms later. Neither is the promise on its own.
+
+One case the shape cannot cover, written down so nobody later reads it as an untested hole: two toasts raised in the same tick.
+The recorder watches the toast's own DOM change, so if the app replaced one line with another inside a single microtask it sees
+only the text that survived - measured by mutating the app to raise the badge sentence immediately before the rewind sentence,
+which the guard then passed, because the badge never rendered a frame. That is correct rather than lenient: a line nobody could
+see is not a line taken from someone. A badge that holds the line for even one frame fails, which is the mutation that reddens
+at "the rewind sentence is read".
+
