@@ -78330,6 +78330,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
   TR_MSG["(so far)"] = ["(अब तक)", "(અત્યાર સુધી)"];
   TR_MSG["Bookmarks file saved: "] = ["बुकमार्क फ़ाइल सेव हुई: ", "બુકમાર્ક ફાઇલ સાચવાઈ: "];
   TR_MSG["Volume {n}%"] = ["आवाज़ {n}%", "અવાજ {n}%"];
+  TR_MSG["This file's picture can't be played here - its video format is not supported by this browser. The sound still plays."] = ["इस फ़ाइल का चित्र यहाँ नहीं चल सकता - इसका वीडियो फ़ॉर्मैट इस ब्राउज़र में समर्थित नहीं है। आवाज़ अभ ी चलेगी।", "આ ફਾઇલનું ચિત્ર અહીં ચાલી શકતું નથી - તેનું વીડિયો ફોર્મેટ આ બ્રાઉઝરમાં સપોર્ટેડ નથી. અવાજ હજી ચાલશે."];
   Object.assign(TR_MSG, {
     'File integrity': ['फ़ाइल की जांच','ફાઇલની તપાસ'],
     'Calculate a SHA-256 fingerprint of the original device file, then check a trusted expected digest or compare another file without changing playback. Nothing is uploaded or saved.': ['मूल डिवाइस फ़ाइल का SHA-256 फ़िंगरप्रिंट बनाएं, फिर भरोसेमंद अपेक्षित हैश जांचें या दूसरी फ़ाइल से मिलाएं. प्लेबैक नहीं बदलता. कुछ अपलोड या सेव नहीं होता.','મૂળ ડિવાઇસ ફાઇલની SHA-256 છાપ બનાવો, પછી વિશ્વસનીય અપેક્ષિત હૅશ તપાસો અથવા બીજી ફાઇલ સાથે સરખાવો. પ્લેબૅક બદલાતો નથી. કંઈ અપલોડ કે સાચવાતું નથી.'],
