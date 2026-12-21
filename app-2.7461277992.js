@@ -37,6 +37,10 @@
     bad_format: "That format is not available. Pick another one.",
     bad_type: "That request is not supported.",
     bad_quality: "That MP3 quality is not available. Pick 128k, 192k or 320k.",
+    // Round 13189 (downloader): the two answers the server now gives for the audio format, each with a sentence that names
+    // the way out rather than "Something went wrong".
+    bad_codec: "That audio format is not one this app knows. Pick MP3.",
+    codec_unavailable: "The server cannot make that format right now. Pick MP3, or try again later.",
     // Round 11934 (w2): two answers the server really gives had no sentence of their own - a 404 for a task it no
     // longer holds (measured today on the live server) and a body that is not JSON at all.
     // Round 11945 (w2): measured today, the free server answers HTTP 429 with code rate_limited and the message "Please
@@ -82,13 +86,13 @@
   // never appeared on this card and nothing was said - the person saw a download finish and then an empty list.
   // The card's own clear button (8245) already puts the app's storage warning in front of the person when a
   // removal is refused, and the downloader's saveDlUrl already warns on a refused write; the add now does too.
-  function histAdd(it) { var h = histGet().filter(function (x) { return !(x.url === it.url && x.kind === it.kind); }); h.unshift(it); try { localStorage.setItem(HK, JSON.stringify(h.slice(0, 10))); } catch (e) { try { if (typeof window.vpStorageWarn475 === "function") window.vpStorageWarn475(); } catch (eW928) {} } histRender(); }
+  function histAdd(it) { var h = histGet().filter(function (x) { return !(x.url === it.url && x.kind === it.kind && (x.codec || "") === (it.codec || "")); }); h.unshift(it); try { localStorage.setItem(HK, JSON.stringify(h.slice(0, 10))); } catch (e) { try { if (typeof window.vpStorageWarn475 === "function") window.vpStorageWarn475(); } catch (eW928) {} } histRender(); }
   function histRender() {
     var h = histGet(); histWrap.hidden = !h.length; histEl.innerHTML = "";
     h.forEach(function (it) {
       var li = document.createElement("li"), b = document.createElement("button");
       b.className = "chip"; b.type = "button"; b.style.textAlign = "left";
-      b.textContent = (it.kind === "mp3" ? "MP3 - " : it.kind === "audio" ? T("Audio - ") : T("Video - "));
+      b.textContent = (it.kind === "mp3" ? (it.codec && it.codec !== "mp3" ? CODEC_LABEL[it.codec] + " - " : "MP3 - ") : it.kind === "audio" ? T("Audio - ") : T("Video - "));
       var hNm8878 = document.createElement("bdi"); hNm8878.dir = "auto"; hNm8878.textContent = it.title || it.url; b.appendChild(hNm8878); /* Round 8211: the downloader writes a third kind - the "Audio file (no conversion)" button saves kind "audio" - and the queue card already names it. This card called every audio download a video. */
       b.title = it.url; b.addEventListener("click", function () { urlIn.value = it.url; infoBtn.click(); });
       li.appendChild(b); histEl.appendChild(li);
@@ -497,6 +501,9 @@ function subSave11952(url, lang) {
 }
 
 function render() {
+    // Round 13189 (downloader): the formats the server reported travel with this answer, so the row is taught its list here -
+    // both paths that show a card end in render(), and neither of them asks the server for anything of its own.
+    codecLearn(info && info.audio);
     $("dlTitle").textContent = info.title || "Video";
     $("dlSub").textContent = [info.site, dur(info.duration)].filter(Boolean).join(" - ");
     var th = $("dlThumb"); if (info.thumbnail && /^https:/.test(info.thumbnail)) { th.src = info.thumbnail; th.hidden = false; } else th.hidden = true;
@@ -532,26 +539,26 @@ function render() {
     retryFn = function () { download(kind); };
     var opt = fmtSel.options[fmtSel.selectedIndex], body = withItem({ type: "download", url: info.url, kind: kind });
     if (kind === "video" && opt.value !== "best") { body.format = opt.value; if (opt.dataset.mux === "1") body.mux = true; }
-    if (kind === "mp3") body.quality = mp3Q536;
+    if (kind === "mp3") { body.quality = mp3Q536; if (dlCodec !== "mp3") body.codec = dlCodec; }
     if (from !== null) body.from = from; if (to !== null) body.to = to;
     bar.hidden = false; fill.style.width = "3%";
-    setBusy(true, kind === "mp3" ? "Making the MP3..." : kind === "audio" ? "Fetching the audio..." : kind === "muted" ? "Fetching the video without sound..." : "Downloading...");
+    setBusy(true, kind === "mp3" ? (dlCodec === "mp3" ? "Making the MP3..." : T("Making the {f} file...").replace("{f}", CODEC_LABEL[dlCodec])) : kind === "audio" ? "Fetching the audio..." : kind === "muted" ? "Fetching the video without sound..." : "Downloading...");
     // Round 9998 (w2): this path set "Downloading..." and a 3% bar before the start request had been answered, and
     // nothing changed that sentence until the task id came back. Measured with a start request that never answers: at
     // 0 s, 7 s and 63 s the line still read "Downloading...". The lookup path has said what it is doing since its
     // six-second line, and since Round 9707 that line expires; this path now arms the same two lines and clears them at
     // the first real progress report, so the line names a download only once one exists.
     var clearWake = armWakeLine(statusEl);
-    runTask(body, function (p) { clearWake(); fill.style.width = Math.max(5, p) + "%"; statusEl.textContent = (kind === "mp3" ? T("Making the MP3... ") : kind === "audio" ? T("Fetching the audio... ") : kind === "muted" ? T("Fetching the video without sound... ") : T("Downloading... ")) + p + "%"; }, function () { dlWakeMsg(statusEl); })
+    runTask(body, function (p) { clearWake(); fill.style.width = Math.max(5, p) + "%"; statusEl.textContent = (kind === "mp3" ? (dlCodec === "mp3" ? T("Making the MP3... ") : T("Making the {f} file...").replace("{f}", CODEC_LABEL[dlCodec]) + " ") : kind === "audio" ? T("Fetching the audio... ") : kind === "muted" ? T("Fetching the video without sound... ") : T("Downloading... ")) + p + "%"; }, function () { dlWakeMsg(statusEl); })
       .then(function (s) { clearWake();
         fill.style.width = "100%"; setBusy(false, T("Done! Your download will start: ") + (s.name || "file"));
-        histAdd({ url: info.url, title: info.title, kind: kind, t: Date.now() });
+        histAdd({ url: info.url, title: info.title, kind: kind, codec: body.codec || "", t: Date.now() });
         // Round 920: the address carries the task's own id, so a second download of the same request was a
         // different file with no saved place at all - the person started at zero and nothing said why. Each
         // copy keeps its own place under its own address; a fresh copy starts from the last place saved for
         // the same request (source, kind, format, quality, range), so a re-download picks up where the
         // previous copy was left, and two copies on the device do not overwrite each other.
-        var req920 = "dl|" + body.url + "|" + body.kind + "|" + (body.format || "best") + "|" + (body.quality || "") + "|" + (body.from == null ? "" : body.from) + "|" + (body.to == null ? "" : body.to);
+        var req920 = "dl|" + body.url + "|" + body.kind + "|" + (body.format || "best") + "|" + (body.quality || "") + "|" + (body.codec || "") + "|" + (body.from == null ? "" : body.from) + "|" + (body.to == null ? "" : body.to);
         try {
           var addr920 = "dl|" + API + s.file, pm920 = JSON.parse(localStorage.getItem("vp-lp-pos.v1") || "{}");
           var rq920 = JSON.parse(localStorage.getItem("vp-dl-req.v1") || "{}"), prev920 = rq920[req920];
@@ -645,6 +652,54 @@ function render() {
     mp3Q536 = ["128", "192", "320"].indexOf(value) >= 0 ? value : "192";
     mp3QPaint536();
   });
+  // Round 13189 (downloader): the converted-audio download was MP3 and nothing else, though the free server's own ffmpeg can
+  // make m4a, wav, ogg and opus too - the formats a person needs when the audio goes into an editor rather than a phone.
+  // The row is filled from what the server reports in /health, so a format is offered only where this server can really
+  // encode it, and a codec the panel has no name for is left out rather than shown as a bare token. MP3 stays the default
+  // and the fallback, so a device that remembers a format a server no longer has still gets a download.
+  var CODEC_LABEL = { mp3: "MP3", m4a: "M4A", wav: "WAV", ogg: "OGG", opus: "OPUS" };
+  var dlCodec = "mp3";
+  try { var c0 = localStorage.getItem("vp-dl-codec"); if (c0 && CODEC_LABEL[c0]) dlCodec = c0; } catch (e) {}
+  var codecList = ["mp3"];
+  function codecPaint() {
+    var lab = $("dlCodecLab"), hint = $("dlCodecHint"), c = $("dlCodecChips"), row = $("dlCodecRow"); if (!c || !row) return;
+    if (lab) lab.textContent = T("Audio format:");
+    if (hint) hint.textContent = T("MP3 plays everywhere - the other formats are for editing");
+    row.setAttribute("aria-label", T("Audio format"));
+    if (!c.children.length) codecList.forEach(function (k) {
+      var b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.dataset.codec = k;
+      b.addEventListener("click", function () {
+        dlCodec = k; try { localStorage.setItem("vp-dl-codec", k); } catch (e) {}
+        codecPaint(); toast(T("Audio format set to {f}.").replace("{f}", CODEC_LABEL[k]));
+      });
+      c.appendChild(b);
+    });
+    Array.prototype.forEach.call(c.children, function (b) {
+      var k = b.dataset.codec;
+      b.textContent = CODEC_LABEL[k] || k; b.setAttribute("aria-pressed", k === dlCodec ? "true" : "false");
+      b.classList.toggle("active", k === dlCodec); b.setAttribute("aria-label", T("Audio format") + " " + (CODEC_LABEL[k] || k));
+    });
+    row.hidden = codecList.length < 2;
+    if (mBtn) mBtn.textContent = T("Download {f}").replace("{f}", CODEC_LABEL[dlCodec]);
+    var qm = $("dlQMp3Btn"); if (qm) qm.textContent = T("+ Queue {f}").replace("{f}", CODEC_LABEL[dlCodec]);
+    var bulk = $("dlBulkMp3T"); if (bulk) bulk.textContent = T("Queue links as {f} only").replace("{f}", CODEC_LABEL[dlCodec]);
+  }
+  codecPaint();
+  (window.__relang = window.__relang || []).push(codecPaint);
+  // Round 13189 (downloader): the list comes with the formats the panel already asked for, not from a request of its own. A
+  // fetch at load was measured by the gate as a console error on any origin the server's allowlist does not name, and it
+  // bought nothing: the row is only useful once a person has asked for a format.
+  function codecLearn(a) {
+      if (!Array.isArray(a)) return;
+      var known = a.filter(function (k) { return CODEC_LABEL[k]; });
+      if (known.indexOf("mp3") < 0) known.unshift("mp3");
+      if (known.length === codecList.length && known.every(function (k, i) { return k === codecList[i]; })) return;
+      codecList = known;
+      if (codecList.indexOf(dlCodec) < 0) dlCodec = "mp3";
+      var c = $("dlCodecChips"); if (c) c.innerHTML = "";
+      codecPaint();
+  }
+
   // ---- Download queue ----
   var Q = [], qRun = false, qSeq = 0, qPaused11946 = false, qEl = $("dlQ"), qWrap = $("dlQWrap"), batchResults8873 = new Map();
   // Round 12974 (w16): the queue's only live region was the card's batch line, so a person who cannot see the list heard
@@ -783,7 +838,7 @@ function render() {
     Q.forEach(function (it) {
       var li = document.createElement("li"); li.className = "dl-q-item"; li.tabIndex = -1;
       var l = document.createElement("span"); l.className = "l";
-      l.textContent = (it.body.kind === "mp3" ? "MP3 " + (it.body.quality || "192") + "k - " : it.body.kind === "audio" ? T("Audio - ") : it.body.kind === "muted" ? T("No sound - ") : T("Video - "));
+      l.textContent = (it.body.kind === "mp3" ? (it.body.codec && it.body.codec !== "mp3" ? CODEC_LABEL[it.body.codec] + " - " : "MP3 " + (it.body.quality || "192") + "k - ") : it.body.kind === "audio" ? T("Audio - ") : it.body.kind === "muted" ? T("No sound - ") : T("Video - "));
       var qNm8878 = document.createElement("bdi"); qNm8878.dir = "auto"; qNm8878.textContent = it.title || hostOf(it.body.url); l.appendChild(qNm8878);
       var st = document.createElement("span"); st.className = "st";
       if (it.status === "waiting") st.textContent = T("Waiting");
@@ -1172,7 +1227,7 @@ qRun = false; qRender();
     // both got "Paste one or more links first", which tells the second person to do what they already did.
     // The empty box keeps that sentence; text that holds no link is told what a link has to look like.
     if (!ls.length) return showErr(urlIn.value.trim() ? "No links in what you pasted. Each link has to start with https:// - separate several with a space." : "Paste one or more links first (separated by spaces).");
-    ls.forEach(function (u) { if (isYT(u)) { skipped++; return; } var b536 = { type: "download", url: u, kind: kind }; if (kind === "mp3") b536.quality = mp3Q536; if (qAdd(b536, null, true)) added++; });
+    ls.forEach(function (u) { if (isYT(u)) { skipped++; return; } var b536 = { type: "download", url: u, kind: kind }; if (kind === "mp3") { b536.quality = mp3Q536; if (dlCodec !== "mp3") b536.codec = dlCodec; } if (qAdd(b536, null, true)) added++; });
     // Round 9304: the skipped count is the only place a person learns a pasted link was refused, and this sentence
     // went to a line the queue takes in the same tick (9061) whenever anything was added - and was not written at all
     // when the queue was already running. The skip count goes to a toast, which survives both. The line keeps the
@@ -1198,7 +1253,7 @@ qRun = false; qRender();
     if (isNaN(from) || isNaN(to) || (from !== null && to !== null && to <= from)) return showErr(ERR.bad_range);
     var opt = fmtSel.options[fmtSel.selectedIndex], body = withItem({ type: "download", url: info.url, kind: kind });
     if (kind === "video" && opt.value !== "best") { body.format = opt.value; if (opt.dataset.mux === "1") body.mux = true; }
-    if (kind === "mp3") body.quality = mp3Q536;
+    if (kind === "mp3") { body.quality = mp3Q536; if (dlCodec !== "mp3") body.codec = dlCodec; }
     if (from !== null) body.from = from; if (to !== null) body.to = to;
     if (qAdd(body, info.title)) { if (!qRun) statusEl.textContent = T("Added to the queue."); toast(T("Added to the queue.")); }
   }

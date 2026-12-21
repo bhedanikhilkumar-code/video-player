@@ -20378,6 +20378,7 @@ var repl124149 = vpAddedSincePEND(snap415);
   // a new phone silently turned the check back off. It now exports and imports with the
   // other one-word settings, validated to the four values its chips offer.
   VP_RAW_KEYS["vp-dl-mp3q"] = /^(128|192|320)$/;
+  VP_RAW_KEYS["vp-dl-codec"] = /^(mp3|m4a|wav|ogg|opus)$/;
   VP_RAW_KEYS["vp-stillwatch.v1"] = /^(0|2|3|5)$/;
   // Round 238 fix 1: nine small choices kept under their own keys rode no backup - the picture look
   // (vp-look.v1), screen dim, framing grid, zoom, Break reminder, Keep screen awake, Fullscreen
@@ -38298,7 +38299,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
       // Player, picture and sound choices
       "vp-look.v1": "Picture look", "vp-zoom.v1": "Picture zoom", "vp-flip.v1": "Flip picture", "vp-focus.v1": "Focus frame", "vp-fs-rotate.v1": "Rotate in full screen", "vp-grid.v1": "Framing grid", "vp-cvd.v1": "Colour-vision assist", "vp-eqcust.v1": "Custom equaliser", "vp-keymap.v1": "Keyboard map", "vp-queue-modes.v1": "Queue modes", "vp-ctl-use.v1": "Control use counts", "vp-music-mode.v1": "Music mode", "vp-lyrics-ui.v1": "Lyrics panel", "vp-clock-ov.v1": "Clock on video", "vp-stats-ov.v1": "Stats on video", "vp-mini-corner.v1": "Mini player corner", "vp-mini-side.v1": "Mini player side", "vp-mini-size.v1": "Mini player size", "vp-pal-pins.v1": "Pinned actions", "vp-recent-hide.v1": "Recent chips hidden", "vp-sections.v1": "Folded sections", "vp-pausemarks.v1": "Pause at moments", "vp-sublook.v1": "Subtitle look", "vp-autobk.v1": "Automatic backup",
       // Downloader
-      "vp-dl-mp3": "Download as MP3", "vp-dl-mp3q": "MP3 quality", "vp-dl-url": "Last download link",
+      "vp-dl-mp3": "Download as MP3", "vp-dl-mp3q": "MP3 quality", "vp-dl-codec": "Audio format", "vp-dl-url": "Last download link",
       // The playlist watched marks
       "vp-plwat306.v1": "Playlist watched marks", "vp-fadein.v1": "Fade in", "vp-fadeout.v1": "Fade out",
       "vp-lock288.v1": "Screen lock", "vp-plresume.v1": "Playlist resume", "vp-land-auto.v1": "Landing choice",
@@ -71972,6 +71973,20 @@ var repl1241414 = vpAddedSincePEND(snap478);
     "128k smaller file - 320k best sound": ["128k छोटी फ़ाइल - 320k सबसे अच्छी आवाज़", "128k નાની ફાઇલ - 320k શ્રેષ્ઠ અવાજ"],
     "That MP3 quality is not available. Pick 128k, 192k or 320k.": ["वह MP3 क्वालिटी उपलब्ध नहीं. 128k, 192k या 320k चुनें.", "તે MP3 ક્વાલિટી ઉપલબ્ધ નથી. 128k, 192k કે 320k પસંદ કરો."],
     "MP3 quality choice": ["MP3 क्वालिटी चुनाव", "MP3 ક્વાલિટી પસંદગી"]
+  });
+
+  // Round 13189 (downloader): translations for the audio format row and the buttons that name the format.
+  Object.assign(TR_MSG, {
+    "Audio format:": ["ऑडियो फ़ॉर्मैट:", "ઓડિયો ફોર્મેટ:"],
+    "Audio format": ["ऑडियो फ़ॉर्मैट", "ઓડિયો ફોર્મેટ"],
+    "Audio format set to {f}.": ["ऑडियो फ़ॉर्मैट {f} हो गया.", "ઓડિયો ફોર્મેટ {f} થઈ ગયું."],
+    "MP3 plays everywhere - the other formats are for editing": ["MP3 हर जगह चलता है - बाक़ी फ़ॉर्मैट एडिटिंग के लिए हैं", "MP3 દરેક જગ્યાએ ચાલે છે - બાકીના ફોર્મેટ એડિટિંગ માટે છે"],
+    "Download {f}": ["डाउनलोड {f}", "ડાઉનલોડ {f}"],
+    "+ Queue {f}": ["+ कतार में {f}", "+ કતારમાં {f}"],
+    "Queue links as {f} only": ["लिंक सिर्फ़ {f} में कतार में डालें", "લિંક ફક્ત {f} માં કતારમાં મૂકો"],
+    "Making the {f} file...": ["{f} फ़ाइल बन रही है...", "{f} ફાઇલ બની રહી છે..."],
+    "That audio format is not one this app knows. Pick MP3.": ["यह ऑडियो फ़ॉर्मैट इस ऐप को नहीं पता. MP3 चुनें.", "આ ઓડિયો ફોર્મેટ આ ઍપને ખબર નથી. MP3 પસંદ કરો."],
+    "The server cannot make that format right now. Pick MP3, or try again later.": ["सर्वर अभी वह फ़ॉर्मैट नहीं बना सकता. MP3 चुनें, या बाद में कोशिश करें.", "સર્વર અત્યારે તે ફોર્મેટ નથી બનાવી શકતું. MP3 પસંદ કરો, અથવા પછી પ્રયાસ કરો."]
   });
 
   // Round 536 new 2: translations for the downloader's original-audio download.
