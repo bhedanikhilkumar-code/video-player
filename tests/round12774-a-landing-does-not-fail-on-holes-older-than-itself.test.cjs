@@ -45,11 +45,38 @@ assert.deepEqual(r.mixed, ['unnamed:cccc3333'], 'a real hole must still fail, an
 assert.deepEqual(r.empty, [], 'no holes is no failure');
 assert.deepEqual(r.none, [], 'no list is no failure');
 
-// and the caller has to use it: the source that failed the call must go through the function the guard just proved
+// Round 13116 (w4): this pinned `_new = failing_holes(missing_rows)` in the caller. Round 12807 moved that decision into
+// ledger_verdict, which is the caller's single door now and calls failing_holes itself - so the line the guard knew is gone
+// while the property it names is not, and the guard was measuring the shape of a call site rather than the decision. The
+// decision is DRIVEN here through that door, and the source check is only that no inline filter survived anywhere.
+const VERDICT = `
+import importlib.util, json
+spec = importlib.util.spec_from_file_location('land', ${JSON.stringify(LAND)})
+land = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(land)
+print('RESULT ' + json.dumps({
+    'repairs_only': land.ledger_verdict(['repair:unnamed:aaaa1111', 'repair:unnamed:bbbb2222'], '13000'),
+    'with_hole': land.ledger_verdict(['repair:unnamed:aaaa1111', 'unnamed:cccc3333'], '13000'),
+    'empty': land.ledger_verdict([], '13000'),
+}))
+`;
+const verdictLine = spawnSync('python3', ['-c', VERDICT], {
+  cwd: ROOT, encoding: 'utf8', timeout: 60000,
+  env: Object.assign({}, process.env, { PYTHONDONTWRITEBYTECODE: '1' }),
+}).stdout.split('\n').filter((l) => l.startsWith('RESULT ')).pop();
+assert.ok(verdictLine, 'the caller door ran');
+const verdict = JSON.parse(verdictLine.slice('RESULT '.length));
+assert.deepEqual(verdict.repairs_only, [false, false, []],
+  'repairs only is not a failure through the caller door, got ' + JSON.stringify(verdict.repairs_only));
+assert.deepEqual(verdict.with_hole, [true, false, ['unnamed:cccc3333']],
+  'a real hole still fails, and only that one, got ' + JSON.stringify(verdict.with_hole));
+assert.deepEqual(verdict.empty, [false, false, []], 'no holes is no failure through that door');
+
 const src = fs.readFileSync(LAND, 'utf8');
-assert.ok(/_new = failing_holes\(missing_rows\)/.test(src),
-  'the caller must decide through failing_holes, not filter inline');
-assert.ok(/missing_rows = _new\n/.test(src), 'and the filtered list must be what it fails on');
+const filters = (src.match(/startswith\('repair:'\)/g) || []).length;
+assert.equal(filters, 1, 'exactly one place decides what a repair is, and it is the function both doors go through: ' + filters);
+assert.ok(/def ledger_verdict\(missing_rows, number=None\):[\s\S]{0,1200}?rows = failing_holes\(missing_rows\)/.test(src),
+  'the caller door asks failing_holes, it does not filter inline');
 assert.ok(/missing_rows = _new or missing_rows/.test(src) === false,
   'the "or the full list" fallback must be gone: it turns an empty filtered list back into the unfiltered one');
 

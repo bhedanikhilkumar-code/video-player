@@ -1524,3 +1524,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13112 | w13 | 2026-12-21 | Round 13112 (w13): the settings guard waits for the state, not the box |
 | 13120 | w4 | 2026-12-21 | Round 13120 (w4): two guards that ran land.py against the caller tree |
 | 13115 | w4 | 2026-12-21 | Round 13115 (w4): the base-hash guard reads the call, not the line |
+| 13116 | w4 | 2026-12-21 | Round 13116 (w4): three land.py guards re-pointed at the code as it is |

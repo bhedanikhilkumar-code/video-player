@@ -45,7 +45,15 @@ const callSites = (text, re) => [...text.matchAll(re)].map((m) => m.index);
 // The claim is that the release happens at an indented call, not what the call carries; the def is excluded by the
 // leading whitespace and by matching the callee.
 const RELEASE_CALL = /^\s+release_lock\(tok[,)]/gm;
-const ACQUIRE_CALL = /^\s+acquire_lock\(tok, args\.branch\)$/gm;
+// Round 13116 (w4): this pinned the call's whole argument list - `acquire_lock(tok, args.branch)` - and the landing now
+// passes root= and units= to it, so the matcher found no call at all and the order check below read -Infinity. This is the
+// THIRD time this guard has been re-pointed (8546 fixed a definition read as a call, 11148 a release that grew arguments),
+// and it is the same mistake each time: keyed to the shape of a call rather than to the property. The property is an ORDER
+// - the round's test runs on the re-applied tree before the lock is taken for the commit - and the weakest honest way to
+// read it from source is the callee plus its first argument, never the whole list. What would replace it: a landing that
+// reports its phases (land.py already prints 'land: phase <name> at <t>s'), so the guard could read the ORDER out of the
+// stream instead of out of the text.
+const ACQUIRE_CALL = /^\s+acquire_lock\(tok, args\.branch\b/gm;
 const PREP_CALL = /subprocess\.run\(\['sh', '-c', args\.prep\]/g;
 
 // The check, as a function, so it can be shown to refuse as well as accept: a prep that runs while the lock is held is the
@@ -92,7 +100,8 @@ const acquireCalls = callSites(source, ACQUIRE_CALL);
 const prepSites = callSites(source, PREP_CALL);
 const rerunAt = source.indexOf('re-running %d test file(s)');
 assert.ok(rerunAt > prepSites[0], 'the round test runs after a prep');
-assert.ok(Math.max(...acquireCalls.filter((i) => i > rerunAt)) > rerunAt,
+assert.ok(rerunAt > 0, 'the re-applied tree is tested in the source at all - the marker this order check reads: ' + rerunAt);
+assert.ok(Math.max(-1, ...acquireCalls.filter((i) => i > rerunAt)) > rerunAt,
   'and the lock is taken again only after the test has run on the re-applied tree');
 // Round 11148: this pinned the sentence "failed on the re-applied tree", which a later round reworded to "fails". The
 // claim is that a failing test on the re-applied tree STOPS the landing, so the call that stops it is matched now.
@@ -106,7 +115,10 @@ const watchAt = source.indexOf('watch_pages(merge', mergeAt);
 // literal stopped existing and the check read -1. The contract here is an ORDER: a release call between the merge and the
 // watch. Matching the callee rather than its argument list is what keeps that order checkable when the release grows
 // arguments, which is the thing it legitimately did.
-const releaseBeforeWatch = source.lastIndexOf('release_lock(tok', watchAt);
+// Round 13116 (w4): and this matched one spelling of the release. The landing now releases through release_lock_phased on
+// the merge path (12456 moved the release ahead of the claim clearing and the audit), so the literal found only the older
+// plain call and the order read backwards. Both spellings are the release: the callee family is matched, not one name.
+const releaseBeforeWatch = Math.max(-1, ...callSites(source, /^\s+release_lock(?:_phased)?\(tok\b/gm).filter((i) => i < watchAt));
 assert.ok(watchAt > mergeAt && releaseBeforeWatch > mergeAt,
   'the merge releases the lock before the watch');
 assert.match(source, /git revert -m 1/, 'and a red Pages tells the merging lane to revert its own merge');
