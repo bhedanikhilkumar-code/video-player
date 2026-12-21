@@ -1551,3 +1551,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13145 | w8 | 2026-12-21 | Round 13145: the fullscreen sleep chip opens the timer's two actions |
 | 13154 | w17 | 2026-12-21 | Round 13154 (w17): the picker wraps a name the way the card does |
 | 13144 | w19 | 2026-12-21 | Round 13144 (w19): the closed review card picker speaks the page language |
+| 13136 | w4 | 2026-12-21 | Round 13136 (w4): the sample tells what drives a touched file from what only mentions it |

@@ -3224,7 +3224,61 @@ def sample_browser(candidates, seed=''):
     return ordered[:BROWSER_SAMPLE], ordered[BROWSER_SAMPLE:]
 
 
+DRIVE_CALL = re.compile(r'(?:spawn|spawnSync|execFile|execFileSync|execSync|fork|require)\s*\(')
+
+
+def drives_a_touched_file(src, touched, window=400):
+    """Whether this guard RUNS a file this landing touched, rather than only naming it.
+
+    Round 13136 (w4): w12's 13135 repairs tests/round10702, which about 96 guards name and 24 run - two of them boot the app
+    and drive 10702 as children at 37 s and 20 s each. The sample for that shape was over 100 s while land.py's estimate said
+    35 s, and two attempts died at the call ceiling. The candidate test was a plain substring, so a comment that mentions the
+    file counted exactly as much as a spawn that drives it.
+
+    A guard DRIVES a file when the basename appears inside the argument list of a call that runs it. Everything else - a
+    comment, an assertion's message, a variable holding the name - is a MENTION, and mentions are what the cap is for.
+
+    What this cannot see, and it must be said out loud: a guard that builds the path at run time (a variable, an env var, a
+    loop over a directory, a template string assembled from parts) reads as a mention even when it drives the file. A
+    substring test cannot follow a name it never sees. That is why the DRIVES tier is taken first out of the cap rather than
+    left to compete with the mentions for it: the hole is narrowed, not closed.
+    """
+    text = src or ''
+    for m in DRIVE_CALL.finditer(text):
+        if any(name in text[m.start():m.start() + window] for name in touched):
+            return True
+    return False
+
+
+def call_seconds_left(reserve=45.0):
+    """What is left of this call's wall, less the room the finish still needs for the round test, the push and the merge."""
+    return CALL_BUDGET - (time.monotonic() - CALL_STARTED) - reserve
+
+
+def about_to_run_sentence(dchosen, dleft, mchosen, mleft, budget):
+    """What the sample is about to do, printed BEFORE it does it, with the worst case in seconds.
+
+    Round 13136 (w4): estimate_line() is derived from the gate and printed before the sample, so a round whose sample costs
+    100 s was told it needed 35 and two attempts died at the call ceiling. The candidate count is known before anything runs,
+    so the worst case - every guard about to run, at the budget it declares - is known too, and a lane can act on it.
+
+    Round 13136 v2, from main: this line caught its own round. Landing scripts/land.py made 148 of 172 candidates drivers, at
+    5785 s of declared budgets, and the line printed that number and ran anyway - a warning that lets the run continue is the
+    "check that always yields to the queue" shape one more time. It returns the worst case now and the caller refuses on it.
+    """
+    running = list(dchosen) + list(mchosen)
+    worst = 0.0
+    for path, rel, src in running:
+        worst += guard_budget(src, budget)
+    return (('land: about to run %d guard(s) that name a file this landing touches: %d of the %d that drive it, %d of the %d '
+             'that only mention it, %d left to the nightly sweep. At their own declared budgets that is up to %d s, before '
+             'the round test, the push and the merge'
+             % (len(running), len(dchosen), len(dchosen) + len(dleft), len(mchosen), len(mchosen) + len(mleft),
+                len(dleft) + len(mleft), worst)), worst)
+
+
 def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, report=None):
+
     """The node guards that name a file this landing touches, run inside a time budget.
 
     Round 8508. Six of the 36 node guards that name index.html were red on main tonight and nothing ran them: the gate
@@ -3254,7 +3308,21 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
         if not any(name in src for name in touched):
             continue
         candidates.append((path, rel, src))
-    chosen, matched, sampled, left = sample_guards(candidates, touched, seed=changed_seed(root, files))
+    # Round 13136 (w4): a guard that RUNS a touched file is never displaced by one that only mentions it, and neither
+    # tier is unbounded. The drivers take the cap first and the mentions fill what is left of it, so a mention cannot
+    # take a driver's slot and the sample is still bounded by the cap it always was - landing scripts/land.py itself
+    # made 148 of 172 candidates drivers, at 5785 s of declared budgets, which is why the bound is not optional.
+    drives = [c for c in candidates if drives_a_touched_file(c[2], touched)]
+    mentions = [c for c in candidates if not drives_a_touched_file(c[2], touched)]
+    dchosen, dmatched, dsampled, dleft = sample_guards(drives, touched, seed=changed_seed(root, files))
+    room = max(0, GUARD_SAMPLE - len(dchosen))
+    chosen, matched, sampled, left = sample_guards(mentions, touched, limit=room, seed=changed_seed(root, files))
+    if len(chosen) > room:
+        # a mention whose own name matches the file is never sampled away, so a small room can still be overfilled;
+        # the cap is the bound here, and what it drops is named as left rather than run
+        left = [c[1] for c in chosen[room:]] + list(left)
+        chosen = chosen[:room]
+        matched = [c for c in matched if c in chosen]
     # Round 13123 (w4): the browser guards name the same files and were never looked at, because the glob was *.test.cjs.
     # A shared fixture they require could break every one of them and the landing would print "0 guard(s) name a file this
     # landing touches" - which three test-only rounds printed correctly tonight, and which a fixture round would print wrongly.
@@ -3269,12 +3337,23 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
             continue
         browser.append((path, rel, src))
     bchosen, bleft = sample_browser(browser, seed=changed_seed(root, files))
+    sentence, worst = about_to_run_sentence(dchosen, dleft, chosen, left, budget)
+    print(sentence)
+    left_in_call = call_seconds_left()
+    if worst > left_in_call:
+        stop(4, 'this round\'s own sample does not fit this call: %d guard(s) about to run, up to %d s at the budgets they '
+                'declare, and the call has %d s left once the finish\'s own room is kept'
+             % (len(dchosen) + len(chosen), worst, left_in_call),
+             ['the sample is not something a landing can trim quietly: split the round, or land it where the touched file '
+              'is not the tool itself',
+              'a line that prints the number and runs anyway is how a call dies with nothing committed'])
     if report is not None:
-        report.update({'named': len(candidates), 'cap': GUARD_SAMPLE, 'matched': len(matched), 'sampled': len(sampled),
-                       'ran': [c[1] for c in chosen], 'left': len(left),
+        report.update({'named': len(candidates), 'drive': [c[1] for c in drives], 'drive_ran': [c[1] for c in dchosen],
+                       'mentioned': len(mentions), 'cap': GUARD_SAMPLE, 'matched': len(matched), 'sampled': len(sampled),
+                       'ran': [c[1] for c in dchosen + chosen], 'left': len(dleft) + len(left),
                        'browser_named': len(browser), 'browser_cap': BROWSER_SAMPLE,
                        'browser_ran': [c[1] for c in bchosen], 'browser_left': len(bleft)})
-    candidates = chosen + bchosen
+    candidates = dchosen + chosen + bchosen
     if runner is not None:
         flaky = []
         for path, rel, src in candidates:
