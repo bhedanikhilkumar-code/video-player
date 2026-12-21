@@ -3647,6 +3647,32 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
   else if(v&&v.webkitEnterFullscreen&&v.readyState>0){v.webkitEnterFullscreen();}
   else if(v&&v.requestFullscreen){var q=v.requestFullscreen();if(q&&q.catch)q.catch(no);}
   else no();}catch(e){no();}};
+/* Round 13132 (lane 13): the chip and the F key put the app's own surface (#lpFullWrap) in full screen, but the most
+   common gesture - a real double-click on the video - ends with the bare <video> in full screen instead, because the
+   browser's own control handles that double-click and it wins after our handler. Measured on the tip: element "lpVideo",
+   no chips, no pad. This corrects the end state rather than fighting the gesture: when the element that went full screen
+   is not the app's surface, leave it and re-enter on the wrapper. The flag makes it idempotent - a second change event
+   while the correction is in flight does nothing - and a person who leaves full screen themselves clears it, so a
+   deliberate exit is never undone. */
+(function () {
+  var correcting = false;
+  function correct() {
+    var el = document.fullscreenElement;
+    if (!el) { correcting = false; return; }
+    if (el.id === "lpFullWrap") { correcting = false; return; }
+    if (correcting) return;
+    var wrap = document.getElementById("lpFullWrap"), vid = document.getElementById("lpVideo");
+    if (!wrap || !vid || vid.hidden || !wrap.contains(vid)) return;
+    correcting = true;
+    var out = document.exitFullscreen ? document.exitFullscreen() : null;
+    if (!out || !out.then) { correcting = false; return; }
+    out.then(function () {
+      var p = wrap.requestFullscreen ? wrap.requestFullscreen() : null;
+      if (p && p.catch) p.catch(function () { correcting = false; });
+    }).catch(function () { correcting = false; });
+  }
+  document.addEventListener("fullscreenchange", correct);
+})();
 </script>
 <script>
 /* Round 12540 (lane 13): the bar in full screen, by moving it, not by changing what goes full screen. #frameBox and
