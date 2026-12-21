@@ -5,8 +5,8 @@
 // http://localhost - a secure context - registers sw.js the way the app does on https, and then reloads with the
 // network off. The app has to come up from the cache: the boot flag set, the feature links drawn.
 //
-// What this proves: sw.js is a working offline copy (caches vp-shell-v15 and vp-thumbs-v1, takes control, opens the app
-// with no network). What it does not prove: that a real https deployment registers it - that path is the app's own
+// What this proves: sw.js is a working offline copy (caches the shell cache it declares, and vp-thumbs-v1, takes control,
+// opens the app with no network). What it does not prove: that a real https deployment registers it - that path is the app's own
 // gate, and a self-signed certificate cannot be used to check it because Chromium refuses to register a worker from a
 // certificate-error origin.
 const assert = require('node:assert/strict');
@@ -16,6 +16,14 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
+// Round 13159 (worker 14): the shell cache's name belongs to sw.js, not to this guard. The guard pinned "vp-shell-v15" and
+// went red the moment sw.js began declaring v16 - a literal that was always going to move, and a guard that has to be edited
+// on every bump is a guard that is red half the time. It read v15 by name on main tonight, unnoticed. The name is read from
+// sw.js's own `var CACHE` here and used by the assertions below, so the test still proves what it is for: the copy that
+// boots offline is the one the shell declares.
+const swSource = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+const declaredCache = (swSource.match(/var\s+CACHE\s*=\s*"([^"]+)"/) || [])[1];
+assert.ok(declaredCache, 'sw.js must declare its shell cache name in `var CACHE`');
 const types = { '.html': 'text/html', '.js': 'application/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
 (async () => {
@@ -46,7 +54,11 @@ const types = { '.html': 'text/html', '.js': 'application/javascript', '.json': 
     await page.waitForTimeout(2500);
 
     const caches1 = await page.evaluate(() => caches.keys());
-    assert.ok(caches1.includes('vp-shell-v15'), 'the app shell is cached: ' + caches1.join(', '));
+    assert.ok(caches1.includes(declaredCache), 'the app shell is cached under the name sw.js declares (' + declaredCache + '): ' + caches1.join(', '));
+    // And it is the only shell cache on the device, so the copy that opens offline below is the one the shell declares and
+    // not a stale one left by an older worker.
+    const shellCaches = caches1.filter((k) => k.indexOf('vp-shell-') === 0);
+    assert.deepEqual(shellCaches, [declaredCache], 'exactly one shell cache, the declared one: ' + caches1.join(', '));
 
     await page.reload({ waitUntil: 'load', timeout: 30000 });
     await page.waitForTimeout(1200);
