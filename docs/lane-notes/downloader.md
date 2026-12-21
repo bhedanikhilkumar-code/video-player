@@ -31,3 +31,21 @@ API refuses 99, -1, "2", 1.5 and True with `bad_item`.
 The Python tests under `tests/` were only ever discovered by the `security_*` pattern, so a server round could not have a
 guard that CI runs. The step discovers `*_test.py` now; the four security files still match it, and this file runs with
 them.
+
+## Round 13187 (downloader lane): the card lists the items a link holds, and downloads the one picked
+
+Round 13163 made the server answer with every item of a multi-item link and accept an index for the one to download.
+The card still drew the first item's title and formats and nothing else, so a carousel's other clips were unreachable
+from the app: measured with a three-item answer, the box showed "First" and its formats and no control named the other
+two.
+
+The card grows one row, above the format picker: "This link holds {n} items. Pick the one to download." and one chip per
+item, the chosen one pressed. A chip asks the server for that item (the same `info` task with `item`), and the whole list
+comes back with it, so the row stays and the pressed chip moves. The title, duration and formats under it are that item's.
+Every download and queued download now carries `item` when the link holds more than one, so the file that arrives is the
+one on screen rather than the site's first item. A link with one item hides the row exactly as before, and the server's
+`bad_item` refusal has a sentence of its own instead of "Something went wrong."
+
+Red first: the guard drives a three-item answer and fails on the base at "the card says the link holds 3 items" (the
+element does not exist), then picks item 3 and fails at "the download carries the item that is on screen" because the
+body has no item. After the change both hold, and a one-item answer keeps the row hidden.
