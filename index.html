@@ -11676,20 +11676,56 @@ window.__vpRootVarH = window.__vpRootVarH || function (name, val) { var st = doc
     + ".vp-sleepov[hidden]{display:none}"
     + "#playerDock.is-mini .vp-sleepov{display:none}";
   document.head.appendChild(st);
+  var stAct = document.createElement("style");
+  stAct.textContent = ".vp-sleepact{position:absolute;top:46px;right:8px;z-index:7;display:flex;gap:8px}"
+    + ".vp-sleepact[hidden]{display:none}"
+    + ".vp-sleepact-b{min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;background:rgba(20,20,30,.78);color:#fff;border:1px solid rgba(255,255,255,.34);font:inherit;font-size:.8125rem;font-weight:700;cursor:pointer}"
+    + ".vp-sleepact-stop{background:rgba(224,82,82,.85)}"
+    + "#playerDock.is-mini .vp-sleepact{display:none}";
+  document.head.appendChild(stAct);
   var pill = document.createElement("button");
   pill.type = "button"; pill.className = "vp-sleepov"; pill.id = "vpSleepOv"; pill.hidden = true;
   box.appendChild(pill);
+  // Round 13145 (worker 8): in fullscreen the chip is the only face of the timer the browser paints - it is a child of
+  // #frameBox, the fullscreen element - while #sleepPill, which owns "+10 min" and stop, stays on the body and outside
+  // that subtree, so those two actions could not be reached at all: the pill's centre and both of its buttons hit
+  // miniBack and miniClose. The chip's own tap ran a scroll to the Sleep card, and a scroll inside a subtree nobody can
+  // see is nothing the person can see. In fullscreen the tap now opens the two actions under the chip; outside
+  // fullscreen it keeps jumping to the Sleep card. The pair presses the pill's own buttons rather than re-implementing
+  // the timer, so there is one implementation of "+10 min" and one of stop.
+  var act = document.createElement("div");
+  act.id = "vpSleepAct13145"; act.className = "vp-sleepact"; act.hidden = true;
+  var actPlus = document.createElement("button");
+  actPlus.type = "button"; actPlus.id = "vpSleepPlus13145"; actPlus.className = "vp-sleepact-b";
+  var actStop = document.createElement("button");
+  actStop.type = "button"; actStop.id = "vpSleepStop13145"; actStop.className = "vp-sleepact-b vp-sleepact-stop";
+  act.appendChild(actPlus); act.appendChild(actStop);
+  box.appendChild(act);
+  // Round 13145: the pair takes its two labels from the pill's own buttons, which are already translated, so this
+  // round adds no new T() key and no new row in the message tables - the check in tests/round373-trcoverage is why.
+  function syncSleepActLabels() {
+    var p1 = document.getElementById("sleepPillPlus"), p2 = document.getElementById("sleepPillOff");
+    if (p1 && p1.textContent.trim()) actPlus.textContent = p1.textContent.trim();
+    if (p2 && p2.textContent.trim()) actStop.textContent = p2.textContent.trim();
+  }
+  actPlus.addEventListener("click", function () { act.hidden = true; var b = document.getElementById("sleepPillPlus"); if (b) b.click(); });
+  actStop.addEventListener("click", function () { act.hidden = true; var b = document.getElementById("sleepPillOff"); if (b) b.click(); });
   function paint() {
     var txt = (lab.textContent || "").trim();
     var prefix = T("Pauses in ");
     var on = !!(ctl && !ctl.hidden) && !!(ext && !ext.hidden) && txt.indexOf(prefix) === 0;
     pill.hidden = !on;
+    if (pill.hidden) act.hidden = true;
     if (on) {
       pill.textContent = "😴 " + txt.slice(prefix.length);
       pill.setAttribute("aria-label", T("Sleep timer on the video") + ": " + txt);
     }
   }
   pill.addEventListener("click", function () {
+    // In fullscreen the only painted subtree is #frameBox, so the scroll below went nowhere: the tap opens the
+    // two actions instead. Outside fullscreen it keeps the jump to the Sleep card.
+    if (document.fullscreenElement === box) { act.hidden = !act.hidden; if (!act.hidden) syncSleepActLabels(); return; }
+    act.hidden = true;
     var sec = card.closest ? card.closest("section.sec-collapsed") : null;
     if (sec && window.vpExpandSection) window.vpExpandSection(sec.id);
     setTimeout(function () {
