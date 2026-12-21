@@ -557,3 +557,14 @@ both days.
 
 The next candidate in this family, not built and not folded in: the store keeps six events and the card shows those six, so
 a night with nine writes shows six lines and says nothing about the three it dropped.
+
+## The last static test that read the page directly (2026-12-21)
+
+Round 13118 repairs tests/round13105-undo-second-store-goes-through-the-verdict-helper.test.cjs, which read index.html
+directly to find the bundle names - the one thing round 9351 exists to prevent, because a static test that reads the raw
+page measures a page with no script in it the moment the extraction lands, and nothing would say so. It was the last
+offender on main, so 9351 was red: not because 9351 was wrong, but because a file it watches was.
+
+The test now takes the names from page-source's namedScripts(), the list the helper exists to provide, and reads the
+bundles from that. 9351 is untouched; this round's own test runs 9351 unchanged and asserts it passes, which is the proof
+that the offender was the file and not the rule.
