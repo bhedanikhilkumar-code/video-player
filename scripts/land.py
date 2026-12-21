@@ -844,6 +844,9 @@ def claim_number(tok, number, lane, why, quiet=False, race_ok=False):
 VERSION_PREFIX = 'versions/'
 # The desk's version ledger starts here: w10 holds v36.2 by main's word on 2026-12-20, and the next claim takes v36.3.
 VERSION_START = 'v36.3'
+# Round 13068 (w4), from main: the version this round was given, kept where the commit step can see it. It is set by
+# claim_version and read back by version_for_number when the landing is a different process from the --number call.
+_CLAIMED_VERSION = None
 
 
 def version_ref(version):
@@ -902,6 +905,7 @@ def claim_version(tok, root, number, lane, why=''):
     allocated the same way the number is - by creating a ref - and a tag that already exists refuses the claim instead of
     letting a lane cut over a published version.
     """
+    global _CLAIMED_VERSION
     version = next_version(root, tok)
     if version in tags_on_origin(root):
         stop(2, 'version %s already has a tag on origin, so it is published and cannot be cut again. Nothing was claimed; '
@@ -926,6 +930,7 @@ def claim_version(tok, root, number, lane, why=''):
     # spent and unusable. One line, at the moment the lane is given the version, is the whole instruction.
     print("land: put %s in package.json in this round's own commit - the release workflow requires the file and the tag to "
           "match exactly, and a tag cut without the bump is a red workflow and a spent version" % version)
+    _CLAIMED_VERSION = version
     return version
 
 def claim_holder(tok, number):
@@ -1481,8 +1486,111 @@ def record_in_ledger(root, number, lane, title):
     return True
 
 
-def declare_ledger_in_module(module, base, root='.'):
-    """Declare rounds/NUMBERS.md in a patch module, for the row this landing writes after the prep has run.
+def version_in_text(text):
+    """The version a package.json body carries, or None when it carries none."""
+    m = re.search(r'"version"\s*:\s*"([^"]*)"', text or '')
+    return m.group(1) if m else None
+
+
+def version_in_tree(root):
+    """The version package.json carries in this tree, or None when the file is not there."""
+    try:
+        with open(os.path.join(root, 'package.json'), encoding='utf-8') as fh:
+            return version_in_text(fh.read())
+    except OSError:
+        return None
+
+
+def version_at_base(root, base):
+    """The version package.json carried at the base this landing was written against."""
+    if not base:
+        return None
+    out = subprocess.run(['git', 'show', '%s:package.json' % base], cwd=root, capture_output=True, text=True)
+    if out.returncode != 0:
+        return None
+    return version_in_text(out.stdout)
+
+
+def version_for_number(root, number):
+    """The version this round was given, read back from the version claim refs on origin.
+
+    Round 13068 (w4), from main: the version is claimed by the --number call and the landing is a different process, so the
+    claim is read back rather than remembered. Each version ref is a commit whose message names the round it was claimed with
+    ("version v36.9 claimed ... with round 13068 - ..."). A fetch of the version refs is git, not the API: the alternative was
+    one commit read per ref, which is the shape that spent 813 of one landing's 848 API calls.
+    """
+    if _CLAIMED_VERSION:
+        return _CLAIMED_VERSION
+    if not number:
+        return None
+    subprocess.run(['git', 'fetch', '-q', '--no-tags', 'origin',
+                    '+refs/%s*:refs/%s*' % (VERSION_PREFIX, VERSION_PREFIX)], cwd=root, capture_output=True, text=True)
+    out = subprocess.run(['git', 'for-each-ref', '--format=%(refname)%09%(contents:subject)', 'refs/' + VERSION_PREFIX],
+                         cwd=root, capture_output=True, text=True)
+    for line in (out.stdout or '').splitlines():
+        ref, _, subject = line.partition('\t')
+        m = re.search(r'\bwith round (\d+)\b', subject or '')
+        if m and m.group(1) == str(number):
+            return ref.rsplit('/', 1)[-1].strip()
+    return None
+
+
+def put_version_in_tree(root, base):
+    """Put the version this round was given into package.json, after the prep has had its turn.
+
+    Round 13068 (w4), from main: the version is the landing's to write and to declare, the way the ledger row is. 13057
+    claimed v36.8 and committed 36.6.0, because the bump was the lane's to remember and the prep's reset was the landing's to
+    do. Three cases, and the tree decides which one this is:
+
+      - it already carries the claimed version: the round wrote it, so its own bytes are kept;
+      - it carries a version of its own, different from the base's (13065's shape): the round bumped the file deliberately,
+        and the landing leaves it - the version is the landing's to write only when the round did not write one;
+      - it still carries the base's version: the prep (or nobody) left it there, so the landing writes the claimed one.
+    """
+    claimed = _CLAIMED_VERSION
+    if not claimed:
+        return None
+    want = claimed[1:] if claimed.startswith('v') else claimed
+    file_version = want + '.0'
+    have = version_in_tree(root)
+    if have is None:
+        return None
+    if have == file_version or have.startswith(want + '.'):
+        print('land: package.json already carries %s, so the round keeps its own bytes' % have)
+        return None
+    at_base = version_at_base(root, base)
+    if have != at_base:
+        print('land: package.json carries %s, which this round set for itself (the base carries %s), so the landing leaves it - '
+              'the version is the landing\'s to write only when the round did not write one' % (have, at_base))
+        return None
+    ahead = version_key('.'.join(have.split('.')[:2]))
+    ours = version_key(want)
+    if ahead and ours and ahead > ours:
+        print('land: package.json carries %s, which is ahead of the claimed %s, so this landing does not write it backwards - '
+              'a file ahead of its claim is the claim\'s problem, and a downgrade here would publish over a version that may '
+              'already be tagged' % (have, claimed))
+        return None
+    package = os.path.join(root, 'package.json')
+    with open(package, encoding='utf-8') as fh:
+        text = fh.read()
+    new_text, count = re.subn(r'("version"\s*:\s*")[^"]*(")',
+                              lambda m: m.group(1) + file_version + m.group(2), text, count=1)
+    if count != 1:
+        print('land: package.json has no "version" line this landing can write, so the claimed %s is not in the tree - '
+              'report it: the file is not the shape the release workflow reads' % claimed)
+        return None
+    with open(package, 'w', encoding='utf-8') as fh:
+        fh.write(new_text)
+    print('land: put %s into package.json after the prep - the version is the landing\'s to write, not the lane\'s'
+          % file_version)
+    return 'package.json'
+
+
+def declare_in_module(module, relpath, base, root='.'):
+    """Declare one file the landing writes in a patch module, for the bytes it carries after the prep has run.
+
+    Round 13068 (w4): the version the landing writes has the same problem and the same repair, so this takes the path it
+    declares instead of assuming the ledger - one reader for the declaration format, whatever the landing wrote.
 
     Round TBD (w4), from main: the prep resets the tree and replaces the file list, so the row the landing wrote before the
     gate is gone from both - 11301 lost its row and 11310 committed 11301's instead. The row is written again after the
@@ -1494,33 +1602,49 @@ def declare_ledger_in_module(module, base, root='.'):
     if isinstance(module, (list, tuple)):
         declared = False
         for one in module:
-            if declare_ledger_in_module(one, base, root):
+            if declare_in_module(one, relpath, base, root):
                 declared = True
         return declared
     if not module or not os.path.exists(module):
         return False
     with open(module, encoding='utf-8') as fh:
         text = fh.read()
-    if re.search(r'^(?:BASEFILE|WHOLEFILE)_\d+ = "%s ' % re.escape(LEDGER), text, re.M):
+    if re.search(r'^(?:BASEFILE|WHOLEFILE)_\d+ = "%s ' % re.escape(relpath), text, re.M):
         return False
     index = 0
     for m in re.finditer(r'^(?:BASEFILE|WHOLEFILE)_(\d+) =', text, re.M):
         index = max(index, int(m.group(1)) + 1)
-    base_sha = None
+    base_blob = b''
     if base:
-        out = subprocess.run(['git', 'cat-file', 'blob', base + ':' + LEDGER], cwd=root, capture_output=True)
+        out = subprocess.run(['git', 'cat-file', 'blob', base + ':' + relpath], cwd=root, capture_output=True)
         if out.returncode == 0:
-            base_sha = hashlib.sha256(out.stdout).hexdigest()
+            base_blob = out.stdout or b''
+    base_sha = hashlib.sha256(base_blob).hexdigest() if base_blob else None
     try:
-        with open(os.path.join(root, LEDGER), 'rb') as fh:
-            result_sha = hashlib.sha256(fh.read()).hexdigest()
+        with open(os.path.join(root, relpath), 'rb') as fh:
+            result_blob = fh.read()
     except OSError:
         return False
-    lines = ['BASEFILE_%d = "%s %s"' % (index, LEDGER, base_sha or 'absent'),
-             'WHOLEFILE_%d = "%s %s %s"' % (index, LEDGER, base_sha or 'absent', result_sha)]
+    result_sha = hashlib.sha256(result_blob).hexdigest()
+    lines = ['BASEFILE_%d = "%s %s"' % (index, relpath, base_sha or 'absent'),
+             'WHOLEFILE_%d = "%s %s %s"' % (index, relpath, base_sha or 'absent', result_sha)]
+    # Round 13068 (w4): a whole-file declaration is a claim that nobody else changed the file, and the version is a line
+    # this landing changes. The check that refuses an unaccounted removal reads the module's own text, so the lines this
+    # write dropped are carried here the way mkpatch carries REMOVED - under a name of their own, so mkpatch's block and
+    # this one never shadow each other.
+    now = set(result_blob.decode('utf-8', 'replace').splitlines())
+    dropped = [line for line in base_blob.decode('utf-8', 'replace').splitlines()
+               if line and line not in now and line not in text]
     with open(module, 'a', encoding='utf-8') as fh:
         fh.write('\n' + '\n'.join(lines) + '\n')
+        if dropped:
+            fh.write('\nREMOVED_BY_LANDING = r"""\n' + '\n'.join(dropped) + '\n"""\n')
     return True
+
+
+def declare_ledger_in_module(module, base, root='.'):
+    """Declare rounds/NUMBERS.md - the ledger's name for the same declaration, which every landing writes a row into."""
+    return declare_in_module(module, LEDGER, base, root)
 
 
 def ledger_row(root, number):
@@ -3313,8 +3437,11 @@ def commit_refusal_detail(res):
     return json.dumps((res or {}).get('errors'))[:2000]
 
 
-def declares_ledger(module):
-    """Whether a patch module declares rounds/NUMBERS.md, the file every landing writes a row into.
+def declares_in_module(module, relpath=LEDGER):
+    """Whether a patch module declares one file the landing wrote - the ledger, unless a path is named.
+
+    Round 13068 (w4): the version the landing writes needs the same check, so this takes the path. declares_ledger below
+    is the ledger's name for it, so the format still has one reader and every existing caller still reads as it did.
 
     Round 13032 (w2): declare_ledger_in_module appends that declaration after the prep settles the file list. Anything that
     rewrites the module from scratch after that point - a prep rerun, a second mkpatch, a wrapper - silently drops it, and the
@@ -3328,9 +3455,14 @@ def declares_ledger(module):
             # Round 13036 (w2): this pattern was r'^(?:BASEFILE|WHOLEFILE)_\\d+ = "%s ' - a double backslash inside a raw
             # string, so it asked for a literal backslash then "d" and never matched a line mkpatch writes. land.py said
             # "now declares rounds/NUMBERS.md" and then aborted on this check, on every landing path, blocking every lane.
-            if re.search(r'^(?:BASEFILE|WHOLEFILE)_\d+ = "%s ' % re.escape(LEDGER), fh.read(), re.M):
+            if re.search(r'^(?:BASEFILE|WHOLEFILE)_\d+ = "%s ' % re.escape(relpath), fh.read(), re.M):
                 return True
     return False
+
+
+def declares_ledger(module):
+    """Whether a patch module declares rounds/NUMBERS.md, the file every landing writes a row into."""
+    return declares_in_module(module, LEDGER)
 
 
 def tree_hash(root):
@@ -5502,6 +5634,12 @@ def main():
             recorded_numbers.append(_rn)
         print('land: this stack lands %d round(s) and needs a row for each: %s'
               % (len(_row_pairs), ', '.join(str(_n) for _n, _t in _row_pairs)))
+    # Round 13068 (w4), from main: the version this round was given, read once here rather than inside the lock. The claim
+    # is a ref on origin and the landing is a different process from the --number call, so it is read back, not remembered;
+    # version_for_number fetches the version refs (git, not the API), which is why it is not left to the commit step.
+    if _number:
+        globals()['_CLAIMED_VERSION'] = version_for_number(root, _number)
+
     def _keep_ledger_row(files):
         """Put this round's row back after a prep has reset the tree, and make sure the list and the module carry it.
 
@@ -5528,8 +5666,18 @@ def main():
         out = list(files)
         if LEDGER not in out:
             out.append(LEDGER)
+        # Round 13068 (w4), from main: the version this round was given is re-established here - after the prep and after
+        # any re-apply on a moved base, which is the only moment the tree the commit is built from exists. A prep that
+        # resets the tree takes a lane's bump with it, and 13057 landed with v36.8 claimed and 36.6.0 committed. It goes in
+        # before the declarations below, so the module authorises the bytes the tool wrote rather than the lane's.
+        _versioned = put_version_in_tree(root, args.base)
+        if _versioned and _versioned not in out:
+            out.append(_versioned)
         if declare_ledger_in_module(args.patch, args.base, root):
             print('land: %s now declares %s, so the gate can authorise the row' % (args.patch, LEDGER))
+        if _versioned and declare_in_module(args.patch, _versioned, args.base, root):
+            print('land: %s now declares %s, so the gate can authorise the version this landing wrote'
+                  % (args.patch, _versioned))
         # Round 13032 (w2): the declaration above is appended to the module the prep produced, so anything that regenerates
         # that module afterwards drops it and the gate refuses the row as unauthored. Refusing here names the cause instead.
         if args.patch and not declares_ledger(args.patch):
@@ -5537,6 +5685,13 @@ def main():
                     'gated. Something rewrote the module after land.py declared the ledger in it - a prep rerun, a second '
                     'mkpatch, or a wrapper around either. Regenerate the module from the prep that runs inside the lock, and '
                     'let land.py append the declaration; nothing was committed.' % (args.patch, LEDGER))
+        # Round 13068 (w4): the same refusal, for the version - a module regenerated after land.py declared it drops the
+        # declaration, and the gate would then refuse the version as a file no patch authored, which reads like a patch
+        # problem rather than a missing declaration.
+        if _versioned and args.patch and not declares_in_module(args.patch, _versioned):
+            stop(2, 'the patch module %s does not declare %s after the prep ran, so the version this landing wrote could not '
+                    'be gated. Something rewrote the module after land.py declared the version in it - a prep rerun, a second '
+                    'mkpatch, or a wrapper around either. Nothing was committed.' % (args.patch, _versioned))
         return out
 
     if len(args.base) != 40 or any(c not in '0123456789abcdef' for c in args.base.lower()):
