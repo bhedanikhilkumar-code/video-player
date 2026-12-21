@@ -1576,3 +1576,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13194 | w8 | 2026-12-22 | Round 13194: the car-mode guard declares the budget it actually uses |
 | 13200 | w13 | 2026-12-22 | Round 13200 (w13): the album says where in the queue the video sits |
 | 13172 | moments-notes-lyrics | 2026-12-22 | Round 13172 (w9): a landing that aborted before its sample is reported with its abort |
+| 13166 | w15 | 2026-12-21 | Round 13166 (w15): the library cascade restarts without forcing a reflow of the list |
