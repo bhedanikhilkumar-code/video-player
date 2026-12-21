@@ -17,8 +17,12 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '..');
-const base = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
+// Round 13120 (w4): the same repair as 8739's - the run happens in the fixture repo (12818) with the network stubbed, so the
+// ledger row a --check-only run writes lands in the fixture and no call leaves the box.
+const { fixtureRepo } = require('./fixture-repo.cjs');
+const fx = fixtureRepo();
+const ROOT = fx.dir;
+const base = fx.head;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'land8462b-'));
 // a witness that is already on the branch, and a brand-new test that only exists in this worktree
 const WITNESS = 'tests/round8460w4-motion-ring.browser.cjs';
@@ -28,7 +32,7 @@ let failed = 0;
 const check = (name, fn) => { try { fn(); console.log('PASS ' + name); } catch (e) { failed++; console.log('FAIL ' + name + ' :: ' + e.message); } };
 
 const write = (name, text) => { const p = path.join(tmp, name); fs.writeFileSync(p, text); return p; };
-const msg = write('msg.txt', 'round 8462 guard test\n');
+const msg = write('msg.txt', 'Round 8462: an orphaned test is refused\n');
 
 // scripts/land.py is the file the landing touches, so the patch has to declare its real base hash
 const target = 'scripts/land.py';
@@ -44,9 +48,9 @@ const noMarkers = path.join(tmp, 'no-markers.txt');
 function land(files, tests) {
   const args = ['scripts/land.py', '--branch', 'w4/orphan-guard', '--base', base,
     '--message-file', msg, '--title-file', msg, '--body-file', msg, '--files', ...files,
-    '--patch', goodDecl, '--markers', noMarkers, '--check-only'];
+    '--patch', goodDecl, '--markers', noMarkers, '--no-prep', '--check-only'];
   if (tests.length) args.push('--test', ...tests);
-  const r = spawnSync('python3', args, { cwd: ROOT, encoding: 'utf8' });
+  const r = spawnSync('python3', args, { cwd: ROOT, encoding: 'utf8', env: fx.env });
   return { code: r.status, out: (r.stdout || '') + (r.stderr || '') };
 }
 
@@ -84,5 +88,6 @@ check('a new test listed in both places passes the preflight', () => {
   }
 });
 
+fx.cleanup();
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
 console.log('all checks passed');

@@ -17,8 +17,14 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '..');
-const base = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
+// Round 13120 (w4): this guard used to run the real land.py against the live tree. --check-only stops after the claim check,
+// so that tree was the caller's: the run wrote a row into rounds/NUMBERS.md there, and with no token it sat on a live API call
+// for 90 s. It runs in the fixture repo now (12818) - a repository of its own on origin/main, sharing objects, with the network
+// stubbed - so the row it writes is the fixture's and no call leaves the box.
+const { fixtureRepo } = require('./fixture-repo.cjs');
+const fx = fixtureRepo();
+const ROOT = fx.dir;
+const base = fx.head;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'land8739-'));
 
 let failed = 0;
@@ -27,26 +33,37 @@ const check = (name, fn) => { try { fn(); console.log('PASS ' + name); } catch (
 function land(patchPath, markersPath, files) {
   const args = ['scripts/land.py', '--branch', 'w6/land-preflight-test', '--base', base,
     '--message-file', path.join(tmp, 'msg.txt'), '--title-file', path.join(tmp, 'title.txt'),
-    '--body-file', path.join(tmp, 'body.txt'), '--files', ...files, '--patch', patchPath, '--check-only'];
+    '--body-file', path.join(tmp, 'body.txt'), '--files', ...files, '--patch', patchPath, '--no-prep', '--check-only'];
   if (markersPath) args.push('--markers', markersPath);
-  const r = spawnSync('python3', args, { cwd: ROOT, encoding: 'utf8' });
+  const r = spawnSync('python3', args, { cwd: ROOT, encoding: 'utf8', env: fx.env });
   return { code: r.status, out: (r.stdout || '') + (r.stderr || '') };
 }
 
 const write = (name, text) => { const p = path.join(tmp, name); fs.writeFileSync(p, text); return p; };
 
-fs.writeFileSync(path.join(tmp, 'msg.txt'), 'round 8739 preflight test\n');
-fs.writeFileSync(path.join(tmp, 'title.txt'), 'round 8739 preflight test\n');
-fs.writeFileSync(path.join(tmp, 'body.txt'), 'round 8739 preflight test\n');
+fs.writeFileSync(path.join(tmp, 'msg.txt'), 'Round 8739: a preflight probe, not a landing\n');
+fs.writeFileSync(path.join(tmp, 'title.txt'), 'Round 8739: a preflight probe, not a landing\n');
+fs.writeFileSync(path.join(tmp, 'body.txt'), 'Round 8739: a preflight probe, not a landing\n');
 
 // a file the landing touches that already exists in the base, and its real hash
 const target = 'scripts/land.py';
 const realHash = crypto.createHash('sha256')
   .update(spawnSync('git', ['cat-file', 'blob', base + ':' + target], { cwd: ROOT }).stdout).digest('hex');
 
-const noDecl = write('patch-nodecl.py', '# no BASEFILE declaration at all\n');
-const wrongDecl = write('patch-wrong.py', 'BASEFILE_0 = "' + target + ' ' + 'f'.repeat(64) + '"\n');
-const goodDecl = write('patch-good.py', 'BASEFILE_0 = "' + target + ' ' + realHash + '"\n');
+// Round 13120 (w4): an EMPTY module is refused earlier and by a different sentence ("declares no base hash for any file"),
+// so this one declares a file the landing does not touch. That leaves exactly the case this check is about: a module with
+// declarations, none of them for the file the round writes.
+const pkgHash = crypto.createHash('sha256')
+  .update(spawnSync('git', ['cat-file', 'blob', base + ':package.json'], { cwd: ROOT }).stdout).digest('hex');
+// Round 13120 (w4): a numbered landing writes its row into rounds/NUMBERS.md before the preflight, so the ledger is in the
+// file list and its base hash has to be declared too - the gate says so by name. Every module below carries it, which leaves
+// each check measuring the thing it names.
+const ledgerHash = crypto.createHash('sha256')
+  .update(spawnSync('git', ['cat-file', 'blob', base + ':rounds/NUMBERS.md'], { cwd: ROOT }).stdout).digest('hex');
+const LEDGER_DECL = 'BASEFILE_9 = "rounds/NUMBERS.md ' + ledgerHash + '"\n';
+const noDecl = write('patch-nodecl.py', 'BASEFILE_0 = "package.json ' + pkgHash + '"\n' + LEDGER_DECL);
+const wrongDecl = write('patch-wrong.py', 'BASEFILE_0 = "' + target + ' ' + 'f'.repeat(64) + '"\n' + LEDGER_DECL);
+const goodDecl = write('patch-good.py', 'BASEFILE_0 = "' + target + ' ' + realHash + '"\n' + LEDGER_DECL);
 const badMarkers = write('markers-bad.txt', 'app-1.*.js marker-that-only-this-test-invented-8739\n');
 
 check('a patch that does not declare the base hash of a file it touches is refused, and the message names the file and the hash', () => {
@@ -85,6 +102,7 @@ check('the marker list carries one marker for each of the five lanes', () => {
   for (const line of lines) assert.match(line, /^\S+ \S/, 'malformed marker line: ' + line);
 });
 
+fx.cleanup();
 fs.rmSync(tmp, { recursive: true, force: true });
 if (failed) { console.log('round 8739: ' + failed + ' failed'); process.exit(1); }
 console.log('round 8739: PASS');
