@@ -568,3 +568,21 @@ offender on main, so 9351 was red: not because 9351 was wrong, but because a fil
 The test now takes the names from page-source's namedScripts(), the list the helper exists to provide, and reads the
 bundles from that. 9351 is untouched; this round's own test runs 9351 unchanged and asserts it passes, which is the proof
 that the offender was the file and not the rule.
+
+## The playhead is the fake's clock (2026-12-21)
+
+Round 13119 repairs 10700 and 10702, which both set the playhead by writing window.__t inside the fake player's frame. Since
+13074 the fake keeps one clock in state.time and mirrors it into __t on every tick, so the write was overwritten within
+250 ms, the app's curTime stayed near zero, and the app's own gate - curTime > rwPause + 2 - never passed. Neither guard
+could see a rewind, and neither was measuring the rewind rule: the rewind never fired. The fake now has one way to set its
+clock, setTime(page, t), which writes state.time, and both guards use it.
+
+Two counts worth keeping. Exactly two guards wrote the playhead through __t, so this was not a sweep. And on this tip 83
+browser guards post their own infoDelivery carrying currentTime rather than using the fake's clock, of which exactly two
+ever mention a seek target - round12560 (the continue card) and round12729 (the rewind pin) - and both are green. So none of
+the other 81 would change behaviour by moving to setTime: they post a time to put the app in a state for a UI claim, not to
+measure the playhead. That is what stops this round reading as the first of eighty-three: setTime becomes the supported way
+to move the playhead, and a guard that posts a time is doing something different on purpose.
+
+The method, so it can be run again after the round: count the test files that post an infoDelivery, then intersect that set
+with the files that mention seekTo. On b36a626d that is 83 and 2.

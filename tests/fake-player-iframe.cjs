@@ -187,6 +187,9 @@ setTimeout(ready, 50);
 // time, and it can be told to stop ticking and start again, which is what a stall is. Without that, any watch on a stalled
 // player could only be read in the source; with it, one can be driven.
 window.__t = 0;
+// Round 13119: one clock, and one way to set it. A guard that wrote window.__t was overwritten by the tick below
+// within 250 ms, so the app never saw the position the guard thought it had set.
+window.__setTime = function (t) { state.time = t; window.__t = t; };
 window.__stalled = false;
 window.__stall = function () { window.__stalled = true; };
 window.__resume = function () { window.__stalled = false; };
@@ -321,4 +324,11 @@ async function waitForCommand(page, func, timeoutMs = 8000) {
   return null;
 }
 
-module.exports = { HTML, install, commands, log, clear, waitForCommand, playerFrame, time, stall, resume, buffering };
+// Round 13119: the playhead is the fake's own clock, so a guard sets it here rather than writing the mirror.
+async function setTime(page, t) {
+  const f = playerFrame(page);
+  if (!f) throw new Error('fake-player-iframe: no player frame to set the time on - the app has not loaded a link');
+  await f.evaluate((x) => { window.__setTime(x); }, t);
+}
+
+module.exports = { HTML, install, commands, log, clear, waitForCommand, playerFrame, time, setTime, stall, resume, buffering };

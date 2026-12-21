@@ -50,7 +50,7 @@ process.chdir(path.join(__dirname, '..'));
       try { window.parent.postMessage(JSON.stringify({ event: 'onStateChange', info: n }), '*'); } catch (e) {}
     }, info);
 
-    await frame().evaluate(() => { window.__t = 100.75; });
+    await fake.setTime(p, 100.75);
     await p.waitForTimeout(500);
     await state(2);
     await p.clock.runFor(31000);
