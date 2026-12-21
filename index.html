@@ -5947,7 +5947,29 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (info.audio && (vid.currentSrc || vid.getAttribute("src") || "") === src && vid.webkitAudioDecodedByteCount === 0) say5573(SILENT, { codec: info.audio });
     } catch (e) {}
   });
-  vid.addEventListener("emptied", function () { silentFor = ""; });
+  // Round 13227 (w11): the rule above only fires while the file is playing past 3 s, and the app answers a file that
+  // ends with "Finished - press play to watch again." over whatever the status line said - so the sound fact was lost
+  // twice over: a clip shorter than 3 s never had it, and a longer one had it for a moment and then lost it at the end.
+  // Measured on the tip: a 3 s H.264 + AC-3 .mkv plays, decodes 0 audio bytes, and ends saying only "Finished"; a 6 s
+  // file with the same audio says "No sound: this file's audio is AC-3..." while it plays and "Finished" once it ends.
+  // The same test runs when the file ends - it has decoded everything it was going to decode - and a codec already
+  // named for this source is named again rather than looked up twice. info.audio is what keeps a file with no sound
+  // track at all (a silent video) from being accused.
+  var silentCodec = "";
+  vid.addEventListener("ended", async function () {
+    var src = vid.currentSrc || vid.getAttribute("src") || "";
+    if (!src || vid.muted || vid.volume === 0) return;
+    if (typeof vid.webkitAudioDecodedByteCount !== "number" || vid.webkitAudioDecodedByteCount > 0) return;
+    if (silentFor === src && silentCodec) { say5573(SILENT, { codec: silentCodec }); return; }
+    silentFor = src;
+    try {
+      var info = await window.vpSniffMedia(await (await fetch(src)).blob());
+      if (!info.audio || (vid.currentSrc || vid.getAttribute("src") || "") !== src || vid.webkitAudioDecodedByteCount !== 0) return;
+      silentCodec = info.audio;
+      say5573(SILENT, { codec: info.audio });
+    } catch (e) {}
+  });
+  vid.addEventListener("emptied", function () { silentFor = ""; silentCodec = ""; });
   // File info: add the container and codecs, which the panel could not know before.
   var panel = document.getElementById("lpInfo278"), infoBtn = document.getElementById("lpInfoBtn278");
   if (window.vpTrAdd) window.vpTrAdd({ "Format": ["फ़ॉर्मेट", "ફોર્મેટ"] });
