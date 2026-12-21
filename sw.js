@@ -232,6 +232,21 @@ self.addEventListener("fetch", function(e) {
     if (res.ok && (!navigation || validApp)) {
       var copy = res.clone();
       e.waitUntil(caches.open(CACHE).then(async function(c) {
+        // Round 13169 (worker 14): the document is cached only once every script it names is in the cache. A deploy that
+        // renames a bundle is a new document naming a bundle this device does not have, and the bundle it replaces does
+        // not help - nothing on the device names it. Cached first, a stalled download leaves a document that asks for
+        // something missing, and the offline copy is dead until the next good load. Cached after, the offline copy is
+        // always the last whole build. The page is never held: this runs in waitUntil, after the response has been handed
+        // over, and a script that cannot be fetched keeps the previous document silently.
+        if (navigation && appPath && namedScripts.length) {
+          for (var want of namedScripts) {
+            var have = await c.match(want);
+            if (have && have.ok) continue;
+            var got = await fetch(new Request(new URL(want, location.origin), {cache:"no-store", credentials:"same-origin"}));
+            if (!got || !got.ok) return;
+            await c.put(want, got);
+          }
+        }
         await c.put(key, copy);
         // Round 11304 (worker 14): the shell keeps the scripts this document names and nothing else. A deploy that
         // ships a new app-1 bundle under the same CACHE name used to leave the old one here for good, because only a

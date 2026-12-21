@@ -1570,3 +1570,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13188 | w8 | 2026-12-21 | Round 13188: the sleep pill travels into the local player's fullscreen |
 | 13167 | w19-round13167 | 2026-12-22 | Round 13167: cancelling the Up-next countdown gives the pulled video back to Watch later |
 | 13168 | w13 | 2026-12-21 | Round 13168 (w13): the lock screen keeps the app's name through playback and a stop |
+| 13169 | w14 | 2026-12-22 | Round 13169 (w14): the offline copy is the last whole build |
