@@ -47981,7 +47981,10 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
             navigator.mediaSession.metadata = new MediaMetadata({
               title: ltitle273,
               artist: (typeof T === "function" ? T("Local file") : "Local file"),
-              album: "HD Video Player",
+              // Round 13200 (lane 13): this paint is the name of the file, not where the file sits. The player owns
+              // the position and writes it into the album on every sync, so this keeps what the session already says
+              // rather than putting the app's own name back over it.
+              album: (lnow273 && lnow273.album) || "HD Video Player",
               artwork: []
             });
           }
