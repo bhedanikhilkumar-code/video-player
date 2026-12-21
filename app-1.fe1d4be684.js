@@ -26594,6 +26594,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#autoPauseHint", "Handy when a call or another app pulls you away. Off by default; both are remembered on this device.", "जब कॉल या दूसरा ऐप ध्यान खींच ले तो काम आता है. डिफ़ॉल्ट रूप से बंद; दोनों इसी डिवाइस पर याद रहते हैं."],
     ["#warnCloseT312", "Warn before closing while a video plays", "वीडियो चलते समय बंद करने से पहले पूछें"],
     ["#focusLongT312", "Long break every 4 rounds (3x longer)", "हर 4 राउंड के बाद लंबा ब्रेक (3 गुना लंबा)"],
+    // Round __N__ (w12): five labels that index.html wrote in English
+    ["#cleanLinkBtn", "Clean link", "लिंक साफ़ करें"],
+    ["#frameSkelText", "Loading video...", "वीडियो लोड हो रहा है..."],
+    ["#greetH296", "Welcome back", "वापसी पर स्वागत है"],
+    ["#greetResumeBtn296", "▶ Pick up where you left off", "▶ जहाँ छोड़ा था वहाँ से चलाएं"],
+    ["#playerSkipBtn541", "⏭ Play next in queue", "⏭ कतार में अगला चलाएं"],
   ];
   var I18N_PH = [
     ["#scFind", "Find a shortcut", "शॉर्टकट खोजें"],
@@ -27187,7 +27193,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
  ".dl-more summary": "ડાઉનલોડ વિશે",
  ".dl-more p": "સર્વર ફ્રી પ્લાન પર છે, એટલે પહેલી વિનંતી એક મિનિટ લઈ શકે. કેટલીક સાઇટ્સ (જેમ કે Vimeo અને Facebook) ફ્રી સર્વરને રોકે છે. ફક્ત એ જ કન્ટેન્ટ ડાઉનલોડ કરો જેનો અધિકાર તમારી પાસે છે.",
  "#aboutNoteTitle": "જાણવા જેવું",
- "#aboutNoteText": "ક્વાલિટી એક વિનંતી છે - YouTube તમારા નેટવર્ક મુજબ સૌથી નજીકનો વિકલ્પ પસંદ કરે છે. ઓફિશિયલ પ્લેયરમાં વોલ્યુમ 100% સુધી જ જાય છે (YouTubeની મર્યાદા); વધુ વોલ્યુમ જોઈએ તો ફોનનું વોલ્યુમ વધારો. આ એપ પોતાની કોઈ જાહેરાતો, બેનર કે પોપ-અપ બતાવતી નથી. વીડિયોની અંદર YouTube પોતાની જાહેરાતો બતાવી શકે છે; તે YouTubeના કંટ્રોલમાં છે અને અહીંથી બંધ કરી શકાતી નથી."};
+ "#aboutNoteText": "ક્વાલિટી એક વિનંતી છે - YouTube તમારા નેટવર્ક મુજબ સૌથી નજીકનો વિકલ્પ પસંદ કરે છે. ઓફિશિયલ પ્લેયરમાં વોલ્યુમ 100% સુધી જ જાય છે (YouTubeની મર્યાદા); વધુ વોલ્યુમ જોઈએ તો ફોનનું વોલ્યુમ વધારો. આ એપ પોતાની કોઈ જાહેરાતો, બેનર કે પોપ-અપ બતાવતી નથી. વીડિયોની અંદર YouTube પોતાની જાહેરાતો બતાવી શકે છે; તે YouTubeના કંટ્રોલમાં છે અને અહીંથી બંધ કરી શકાતી નથી.",
+    "#cleanLinkBtn": "લિંક સાફ કરો",
+    "#frameSkelText": "વીડિયો લોડ થઈ રહ્યું છે...",
+    "#greetH296": "પાછા આવ્યા",
+    "#greetResumeBtn296": "▶ જ્યાં છોડ્યું હતું ત્યાંથી ચલાવો",
+    "#playerSkipBtn541": "⏭ કતારમાં આગળનું ચલાવો"};
   var I18N_GU_PH = {"#scFind": "શોર્ટકટ શોધો", "#plPasteBox": "દરેક લાઇનમાં એક YouTube લિંક", "#dlTo": "અંત", "#noteFindIn": "દરેક સાચવેલી નોંધમાં શોધો...", "#jumpInput": "1:23 કે 90s", "#libSearch": "તમારા વીડિયો શોધો", "#plName": "પ્લેલિસ્ટનું નામ, જેમ કે Study", "#reportText": "આ ભરવા રિપોર્ટ કૉપી કે ઈમેલથી મોકલો દબાવો, પછી શું થયું તે લખો."};
   var I18N_HTML = [
     ["#sc1", "<b>Space</b> or <b>K</b>: play / pause", "<b>Space</b> या <b>K</b>: चलाएं / रोकें"],
