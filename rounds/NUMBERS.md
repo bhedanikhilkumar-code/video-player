@@ -1556,3 +1556,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13148 | w14 | 2026-12-21 | Round 13148 (w14): the reload read-back is read after it speaks, and in its own words |
 | 13156 | w3-storage | 2026-12-21 | Round 13156 (w3-storage): a restored memory keeps its order and still trims |
 | 13160 | w19 | 2026-12-21 | Round 13160 (w19): the volume slider follows a refused save |
+| 13152 | w6 | 2026-12-21 | Round 13152: the free-round guard picks its number from the tree it probes |
