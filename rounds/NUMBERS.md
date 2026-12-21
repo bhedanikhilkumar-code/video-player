@@ -1542,3 +1542,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13135 | w12 | 2026-12-21 | Round 13135 (w12): the rewind guard measures the promise, not the box |
 | 13146 | w19 | 2026-12-21 | Round 13146 (w19): six text boxes get the focus ring, and 8304 its measured budget |
 | 13133 | w3-storage | 2026-12-21 | Round 13133 (w3-storage): the complete-forget forgets the zoom and the speed |
+| 13142 | w16 | 2026-12-21 | Round 13142 (w16): two guards keyed to behaviour, not to text |

@@ -34,8 +34,13 @@ const FALLBACKS = [
 
 // An element in markup that holds a name and nothing else: the daily pick's title is a video title, so an automatic
 // direction is exactly right for it. Listed rather than matched, because the next such element should be read by a person.
+// Round 13142 (w16): the rule below said "a form field", and the header above says "a name" - so two elements that hold a
+// name outside a form were red for sitting where a name sits. Both are listed here for the reason the list exists, and the
+// check that follows is the one the header actually promises: no translated sentence with a value spliced into it.
 const NAME_ELEMENTS = [
-  ['dpTitle', 'the daily pick title holds a video title and nothing else']
+  ['dpTitle', 'the daily pick title holds a video title and nothing else'],
+  ['lpPickName', 'the file picker status holds the chosen file name, or a count of files, and no name inside a sentence'],
+  ['recoverySource346', 'the recovery card holds the source host or file name, or a sentence with no name in it']
 ];
 
 function markupSites() {
@@ -83,6 +88,37 @@ assert.deepEqual(sentenceLike.map((s) => s.file + ' ' + s.var + ' -> ' + s.text)
   'a dir="auto" element holds a translated sentence rather than a name, so an RTL name inside it would turn the whole ' +
   'sentence around; give the sentence its own direction and keep the name in an isolate, or add the site here with why ' +
   'it is a name');
+
+// Round 13142 (w16): what the header promises, for the elements this guard has just called name holders - that each of them
+// is really filled with a name. A translated sentence joined to a value cannot be told from a sentence joined to a name
+// without reading the value, so the rule is the narrow one the app actually keeps: at least one writer of each listed
+// element must put something other than a bare translated sentence into it.
+function writersFor(id) {
+  const out = [];
+  const esc = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const file of bundles()) {
+    const src = read(file);
+    const vars = [];
+    const bind = new RegExp('([A-Za-z_$][\\w$]*)\\s*=\\s*\\$\\(\\s*[\"\']' + esc + '[\"\']\\s*\\)', 'g');
+    let b;
+    while ((b = bind.exec(src))) vars.push(b[1]);
+    for (const t of vars.concat(['\\$\\(\\s*[\"\']' + esc + '[\"\']\\s*\\)'])) {
+      const w = new RegExp(t + '\\.textContent\\s*=\\s*([^;]{0,400});', 'g');
+      let m;
+      while ((m = w.exec(src))) out.push({ file, expr: m[1].trim() });
+    }
+  }
+  return out;
+}
+const bareSentence = [];
+for (const [id, why] of NAME_ELEMENTS) {
+  const writers = writersFor(id);
+  const named = writers.some((w) => !/^T\(/.test(w.expr));
+  if (!named) bareSentence.push(id + ' (' + why + ') -> ' + JSON.stringify(writers.map((w) => w.expr.slice(0, 80))));
+}
+assert.deepEqual(bareSentence, [],
+  'an element listed here as holding a name is filled by nothing but a bare translated sentence, so the listing is out of ' +
+  'date or the sentence belongs somewhere with its own direction: ' + bareSentence.join(' | '));
 
 const bad = markupSites().filter((s) => !['input', 'textarea', 'select'].includes(s.tag) && !NAME_ELEMENTS.some(([id]) => s.id === id));
 assert.deepEqual(bad.map((s) => s.file + ' <' + s.tag + (s.id ? ' id=' + s.id : '') + ' dir="auto">'), [],
