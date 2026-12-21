@@ -5281,8 +5281,9 @@
   function resetLocalLoop(){clearChLoopNote411();loopA=null;loopB=null;lpLoopCount=0;lpRerun7579=null;if(typeof lpOnceStop7567==="function")lpOnceStop7567();loopText();}
   // Round 7547: the practice loop was forgotten the moment the file closed, so a passage you were
   // drilling had to be found again every time. "Remember this loop" keeps it per file - keyed by the
-  // name, the byte size and the last-modified time like the other per-file memories - up to 25 files,
-  // oldest forgotten, and brings it back when that file opens again.
+  // name, the byte size and the last-modified time like the other per-file memories - up to as many files as the
+  // shelf holds (window.__vpRecentMax12836, round 13103), oldest forgotten and named, and brings it back when that file
+  // opens again.
   var LPLOOP7547 = "vp-lploops.v1";
   function lpLoops7547() { try { var o = JSON.parse(localStorage.getItem(LPLOOP7547) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
   function lpLoopKey7547() { var d = (vid && vid.dataset) || {}; if (!d.fileName276) return ""; return d.fileName276 + "|" + (d.fileSize5575 || "") + "|" + (d.fileModified7544 || ""); }
@@ -5295,12 +5296,30 @@
   };
   // Round 7549: the repeat count belongs to the remembered loop. A passage drilled ten times came back
   // as an endless loop because only A and B were stored, so the row now carries the count as well.
+  /* Round 13103 (w3-storage): vp-lploops.v1 held the practice loops for 25 files - round 7547's comment said so - while the shelf holds
+     40, so a person who drilled passages on thirty files kept the last twenty-five they saved and lost the rest with no word.
+     Twenty-five loop records are a few kilobytes, so the number was never about space; it is the shelf's, read from the
+     constant round 13071 wrote. This trim takes no number of its own and returns the keys it dropped, and the save leaves the
+     dropped file's name where the message can read it. */
+  window.__vpTrimLoops13103 = function (m) {
+    var keep = window.__vpRecentMax12836, dropped = [];
+    if (!(keep > 0)) return dropped;
+    var ks = Object.keys(m);
+    while (ks.length > keep) { var k = ks.shift(); dropped.push(k); delete m[k]; }
+    return dropped;
+  };
+  window.__vpLoopDrop13103 = "";
+  /* The name the message shows is the file the trim actually dropped - the oldest record in the store - taken from the
+     trim's own list rather than re-derived somewhere else. */
+  window.vpLoopDropName13103 = function (dropped) {
+    return (dropped && dropped.length) ? String(dropped[0]).split("|")[0] : "";
+  };
   function lpLoopSave7547(a, b) {
     var k = lpLoopKey7547(); if (!k) return false;
     var o = lpLoops7547();
     delete o[k];
     if (a != null && b != null) o[k] = { a: a, b: b, n: lpLoopLimit, l: lpLadder, c: lpLadderCap, h: lpLadderHold };
-    var ks = Object.keys(o); while (ks.length > 25) delete o[ks.shift()];
+    var dropped13103 = window.__vpTrimLoops13103(o); window.__vpLoopDrop13103 = window.vpLoopDropName13103(dropped13103);
     try { localStorage.setItem(LPLOOP7547, JSON.stringify(o)); return true; } catch (e) { return false; }
   }
   (function () {
@@ -5317,7 +5336,8 @@
         toast(T("Loop memory removed for this video.")); return; }
       if (loopA == null || loopB == null) { window.toastFail9064(T("Set A and B first to remember them.")); return; }
       if (!lpLoopSave7547(loopA, loopB)) { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
-      toast(T("Loop remembered - it comes back when this video loads again.")); paint7547();
+      if (window.__vpLoopDrop13103) toast(T("Practice loops are full at {n} files. The loop saved for \"{f}\" was dropped.").replace("{n}", String(window.__vpRecentMax12836)).replace("{f}", window.__vpLoopDrop13103));
+      else toast(T("Loop remembered - it comes back when this video loads again.")); paint7547();
     });
     (window.__relang = window.__relang || []).push(paint7547); paint7547();
     window.__vpLoopMemPaint7547 = paint7547;

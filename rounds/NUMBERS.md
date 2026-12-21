@@ -1510,3 +1510,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13098 | w16 | 2026-12-21 | Round 13098 (w16): the queue list says what it is |
 | 13102 | w14 | 2026-12-21 | Round 13102: a whole-file copy that drops a line is refused |
 | 13101 | w13 | 2026-12-21 | Round 13101 (w13): the data saver wins over the quality lock on a fresh boot |
+| 13103 | w3-storage | 2026-12-21 | Round 13103 (w3-storage): the loop store keeps as many files as the shelf and names the one it forgets |
