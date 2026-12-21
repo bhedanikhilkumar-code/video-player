@@ -19,18 +19,18 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [w2.md](lane-notes/w2.md) | 198 | The captions, settings, shortcut-help and i18n lane. Everything whose branch names w2. |
 | [w7.md](lane-notes/w7.md) | 1 | The downloader, the download queue and its status line, and which note holds the line. |
 | [round-96xx-97xx.md](lane-notes/round-96xx-97xx.md) | 97 | The same captions lane, from before its branches were named w2/ - cue selects, cloze cards, the caption reader, the sheet. Frozen: append to w2.md. |
-| [w3.md](lane-notes/w3.md) | 411 | The storage lane: saves, the write order, what a refused write frees. |
+| [w3.md](lane-notes/w3.md) | 412 | The storage lane: saves, the write order, what a refused write frees. |
 | [round-94xx-95xx.md](lane-notes/round-94xx-95xx.md) | 7 | Rounds whose branches named no lane: dead keys, formatters, an offer on the wrong surface. Frozen unless a round lands under that branch prefix again. |
 | [history.md](lane-notes/history.md) | 7 | Sections from branches that predate the per-lane naming, and one-rule / clean-sweep notes. Frozen. |
 | [round-90xx-91xx.md](lane-notes/round-90xx-91xx.md) | 182 | The finder lane: the Search-everything box, its filter, sorting, match highlighting and rows. |
 | [w6.md](lane-notes/w6.md) | 43 | One section from the hang lane. |
 | [w8.md](lane-notes/w8.md) | 8 | Fetching main in this box, and measuring a surface after it has stopped moving. |
 | [round-88xx-89xx.md](lane-notes/round-88xx-89xx.md) | 2 | The core playback lane: the controls, seeking, media loading, and the length reader every surface asks. Rounds whose branches named no lane. |
-| [w4.md](lane-notes/w4.md) | 30 | The player's visual design and accessibility: focus, contrast, tap targets, the sweeps that measure them, the widths where a layout stops holding, what a measuring instrument owes the page, and how a count about the suite can be wrong. |
+| [w4.md](lane-notes/w4.md) | 33 | The player's visual design and accessibility: focus, contrast, tap targets, the sweeps that measure them, the widths where a layout stops holding, what a measuring instrument owes the page, and how a count about the suite can be wrong. |
 | [w17.md](lane-notes/w17.md) | 73 | Long strings and mixed direction: a number inside a sentence (the count-of-a-set audit and the Getting started line that ignored its count), the two sites that still shorten a name by UTF-16 units, and the placeholder audit that came back clean. |
 | [playlists.md](lane-notes/playlists.md) | 97 | The playlists card: create, rename, playlist order, row order, the .m3u import, and what a row that is unavailable does. |
 | [w11.md](lane-notes/w11.md) | 129 | The channel chips, the ratings, and the feed stop rule: what the surfaces promise at 390 wide, the round that found the Feed limit describing two of its five feeds, and the traps this lane paid for. |
-| [w13.md](lane-notes/w13.md) | 92 | Full screen, picture-in-picture and the media session: what the OS is handed, what each surface promises, and the file that had no picture to float. |
+| [w13.md](lane-notes/w13.md) | 94 | Full screen, picture-in-picture and the media session: what the OS is handed, what each surface promises, and the file that had no picture to float. |
 | [w14.md](lane-notes/w14.md) | 102 | Offline and update: the service worker, the cache, the update prompt, what a person sees with no network, and the round that found the update check claiming the latest version with the network down. |
 | [w15.md](lane-notes/w15.md) | 76 | Performance and long sessions: big stores, 200+ rows, scroll and render cost, memory over an hour of use, and the clear that a no-op guard turned into nothing. |
 | [w18.md](lane-notes/w18.md) | 30 | Multi-tab and data integrity: two tabs writing the same store, stale state in one tab, the backup round trip, and the storage card that did not follow another tab. |
@@ -39,10 +39,10 @@ got it wrong first, with that round named beside it so the sentence can be check
 
 | [launching.md](lane-notes/launching.md) | 11 | Launching a landing and knowing it finished: the 120-second call cap, `VP_CALL_BUDGET`, the detached process question, and how a lane reads what its landing did. |
 | [stacks.md](lane-notes/stacks.md) | 6 | Stacks: two rounds in one landing - the shapes that landed, and the three gates that stopped the fleet's first lane stack. |
-| [timers.md](lane-notes/timers.md) | 38 | The timers and reminders: the sleep timer, the break reminder, the Take a break chip, the stall watch and the snooze - what each one does when the time it promises arrives. |
+| [timers.md](lane-notes/timers.md) | 41 | The timers and reminders: the sleep timer, the break reminder, the Take a break chip, the stall watch and the snooze - what each one does when the time it promises arrives. |
 | [w16.md](lane-notes/w16.md) | 76 | Screen-reader semantics and live regions: roles, labels, announcements and focus order. |
 | [w21.md](lane-notes/w21.md) | 1 | The landing tool's own rounds: the stack clean-check that refused work no commit can carry. |
-The rows above sum to 1886 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
+The rows above sum to 1895 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
 `awk -F'|' '/^\| \[/{gsub(/ /,"",$3); s+=$3} END {print s}' docs/lane-notes.md`. A row's number is meant to be the
 number of `## ` headings in its file, `grep -c '^## ' docs/lane-notes/<file>`, and a lane that appends a section
 raises its row and this total with it. Whether each row still matches its file is a separate check, and this line

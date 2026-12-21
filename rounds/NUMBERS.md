@@ -1529,3 +1529,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13118 | w12 | 2026-12-21 | Round 13118 (w12): the last static test reads the page through the helper |
 | 13119 | w12 | 2026-12-21 | Round 13119 (w12): the playhead is the fake's clock, not a mirror the fake overwrites |
 | 13121 | w3-storage | 2026-12-21 | Round 13121 (w3-storage): the per-file memories keep as many files as the shelf |
+| 13125 | w19 | 2026-12-21 | Round 13125 (w19): the lane-notes rows count their files again |
