@@ -28,8 +28,15 @@ def api(method, path, body=None, tok=None):
         if not path.rstrip('/').endswith('claims'):
             return []
         out = []
-        for number, message in sorted((STATE.get('claims') or {}).items()):
-            sha = str(number).rjust(40, '9')[-40:]
+        for number, value in sorted((STATE.get('claims') or {}).items()):
+            # Round 13131 (w4): a value may be a bare message, or {'message', 'sha'} so a guard can show a number being
+            # re-claimed at a NEW commit - which is the only way to prove a cache keyed by sha cannot serve a stale holder.
+            if isinstance(value, dict):
+                message = value.get('message') or ''
+                sha = value.get('sha') or str(number).rjust(40, '9')[-40:]
+            else:
+                message = value
+                sha = str(number).rjust(40, '9')[-40:]
             STATE.setdefault('claim_sha', {})[sha] = message
             out.append({'ref': 'refs/claims/' + str(number), 'object': {'sha': sha}})
         return out
