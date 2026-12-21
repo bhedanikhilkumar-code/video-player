@@ -16781,6 +16781,8 @@ function decorateQueue() {
   // row showed no mark and read like a wrong answer. The video that matched is named under the
   // playlist name instead.
   TR_MSG["Channel:"] = ["चैनल:", "ચેનલ:"];
+  /* Round 13103 (w3-storage): the sentence this round adds when the loop store forgets a file, in the three languages the app speaks. */
+  TR_MSG["Practice loops are full at {n} files. The loop saved for \"{f}\" was dropped."] = ["प्रैक्टिस लूप {n} फ़ाइलों तक भर गए हैं। \"{f}\" का सहेजा हुआ लूप हट गया।", "પ્રેક્ટિસ લૂપ {n} ફાઇલો સુધી ભરાઈ ગયા છે. \"{f}\" માટે સાચવેલો લૂપ દૂર થઈ ગયો."];
   /* Round 13090 (w3-storage): the two sentences this round adds to the import result line, in the three languages the app speaks. */
   TR_MSG["Not added because the most-watched lists are full: "] = ["सबसे ज़्यादा देखे गए वीडियो की सूची भरी है, इसलिए नहीं जोड़ा: ", "સૌથી વધુ જોયેલા વીડિયોની યાદી ભરેલી છે, તેથી ઉમેર્યું નથી: "];
   TR_MSG["The most-watched list in this backup could not be read."] = ["इस बैकअप में सबसे ज़्यादा देखे गए वीडियो की सूची पढ़ी नहीं जा सकी।", "આ બેકઅપમાં સૌથી વધુ જોયેલા વીડિયોની યાદી વાંચી શકાઈ નથી."];
