@@ -1579,3 +1579,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13166 | w15 | 2026-12-21 | Round 13166 (w15): the library cascade restarts without forcing a reflow of the list |
 | 13158 | w4 | 2026-12-22 | Round 13158 (w4): the sample reserves a share for the rotation, so neither half starves the other |
 | 13173 | w17 | 2026-12-22 | Round 13173 (w17): two long stats titles that differ at the end no longer look the same |
+| 13207 | w13 | 2026-12-22 | Round 13207 (w13): the display name strips only a known extension |
