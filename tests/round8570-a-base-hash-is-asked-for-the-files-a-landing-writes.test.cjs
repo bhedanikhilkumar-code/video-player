@@ -40,10 +40,24 @@ const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 // keyword that changes nothing about which files the declaration check is asked about. It now reads the gate's own call
 // site - the one that passes committing= - rather than any call site, because a loose match passed a mutated tree in which
 // that call had been handed args.files instead of the landing file list, on the strength of another call site matching.
-const gateCall = src.split('\n').filter((l) => l.includes('preflight(') && !l.includes('def preflight') && l.includes('committing='));
-assert.equal(gateCall.length, 1, 'the gate path makes exactly one preflight call: ' + JSON.stringify(gateCall));
+// Round 13115 (w4): this pinned the call to ONE LINE, and land.py now wraps it - `preflight(...)` on the first line,
+// `committing=...` on the second - so the filter found nothing and the guard went red on a call that had not changed what
+// it does. The call is read as a statement now: from `preflight(` to its matching close paren, whatever the line breaks,
+// because the property is which list the call is handed and not how the call is wrapped.
+const preflightCalls = [];
+for (let at = src.indexOf('preflight('); at >= 0; at = src.indexOf('preflight(', at + 1)) {
+  if (src.slice(Math.max(0, at - 4), at) === 'def ') continue;
+  let depth = 0, i = at + 'preflight'.length;
+  for (; i < src.length; i++) {
+    if (src[i] === '(') depth += 1;
+    else if (src[i] === ')' && --depth === 0) break;
+  }
+  preflightCalls.push(src.slice(at, i + 1).replace(/\s+/g, ' '));
+}
+const gateCall = preflightCalls.filter((c) => c.includes('committing='));
+assert.equal(gateCall.length, 1, 'the gate path makes exactly one preflight call: ' + JSON.stringify(preflightCalls.map((c) => c.slice(0, 70))));
 assert.match(gateCall[0], /landing_files\(args\.files, args\.delete\)/,
-  'the declaration check follows the commit file list: ' + gateCall[0].trim());
+  'the declaration check follows the commit file list: ' + gateCall[0].slice(0, 200));
 assert.match(src, /touched = sorted\(set\(args\.files \+ args\.delete \+ \[c for c in changed/,
   'and the guard sample still follows every file the tree shows as changed');
 
