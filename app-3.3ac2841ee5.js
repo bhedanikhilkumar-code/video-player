@@ -1919,7 +1919,13 @@
           for (var i = 0; i < b.length; i++) s16 += String.fromCharCode(b[i]);
           var isMedia = /^(RIFF|OggS|fLaC|ID3)/.test(s16) || s16.slice(4, 8) === "ftyp" ||
             (b[0] === 0x1A && b[1] === 0x45 && b[2] === 0xDF && b[3] === 0xA3) ||
-            (b[0] === 0xFF && (b[1] & 0xE0) === 0xE0);
+            (b[0] === 0xFF && (b[1] & 0xE0) === 0xE0) ||
+            // Round 13218 (w11): three video containers that were not on this list, so a .wmv, a .flv and a .vob were
+            // told they were "not a video or audio file" - a false sentence that blames the person who chose the file and
+            // hides the one that names the container. ASF/WMV's GUID, FLV's "FLV", MPEG-PS's pack start code.
+            (b[0] === 0x30 && b[1] === 0x26 && b[2] === 0xB2 && b[3] === 0x75) ||
+            (b[0] === 0x46 && b[1] === 0x4C && b[2] === 0x56) ||
+            (b[0] === 0x00 && b[1] === 0x00 && b[2] === 0x01 && b[3] === 0xBA);
           if (isMedia) return;
           // Round 5779: a good file queued behind this one makes "or Next file" real advice, the
           // same correction round 5574 made for the decode failure.

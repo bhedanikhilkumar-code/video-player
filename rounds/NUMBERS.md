@@ -1593,3 +1593,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13192 | downloader | 2026-12-22 | Round 13192 (downloader lane): the free server says which sites it can read |
 | 13178 | w17 | 2026-12-22 | Round 13178 (w17): two long continue titles no longer look the same, and the meta drops the total only when it must |
 | 13183 | w19-round13183 | 2026-12-22 | Round 13183: Remove played takes a finished video out of the queue, and only while the chip is on |
+| 13218 | w11 | 2026-12-22 | Round 13218 (w11): the container nobody named |

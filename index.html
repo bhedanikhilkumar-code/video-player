@@ -5135,7 +5135,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 })();
 </script>
 <script src="app-2.7461277992.js"></script>
-<script src="app-3.a8a0b4e19e.js"></script>
+<script src="app-3.3ac2841ee5.js"></script>
 <script>
 /* Picture-in-Picture for local files, where the browser allows it. The YouTube iframe cannot be
    detached into PiP by another site (browser security), so YouTube videos keep using YouTube's own
@@ -5908,6 +5908,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         out.hevc = has(head, "V_MPEGH/ISO/HEVC");
         out.audio = audioOf(head, true); names(head, true);
       } else if (head.length >= 12 && fourcc(head, 0) === "RIFF" && fourcc(head, 8) === "AVI ") out.kind = "AVI";
+      // Round 13218 (w11): the same three containers, named here so the failure can say which one it is.
+      else if (head.length >= 16 && head[0] === 0x30 && head[1] === 0x26 && head[2] === 0xb2 && head[3] === 0x75) out.kind = "WMV";
+      else if (head.length >= 3 && head[0] === 0x46 && head[1] === 0x4C && head[2] === 0x56) out.kind = "FLV";
+      else if (head.length >= 4 && head[0] === 0 && head[1] === 0 && head[2] === 1 && head[3] === 0xba) out.kind = "MPEG";
     } catch (e) {}
     return out;
   };
@@ -5986,7 +5990,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       var info = await window.vpSniffMedia(blob8608);
       var hevcOk = !!(vid.canPlayType && vid.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"'));
       if (info.hevc && !hevcOk) say5573(HEVC);
-      else if (info.kind === "MKV" || info.kind === "AVI") say5573(KIND, { kind: info.kind });
+      else if (["MKV", "AVI", "WMV", "FLV", "MPEG"].indexOf(info.kind) >= 0) say5573(KIND, { kind: info.kind });
     } catch (e) {}
   });
 })();
