@@ -535,6 +535,95 @@ def claim_api_path(number):
     return '/repos/%s/git/refs/%s%s' % (REPO, CLAIM_PREFIX, number)
 
 
+def claim_cache_file():
+    """Where claim messages are cached: one JSON file per repository, in the git dir, never committed.
+
+    Round 13131 (w4): a landing made 848 GitHub calls and 813 of them were one commit read per claim ref - 86 refs, five
+    claims_now call sites. The ref LIST is what changes; a commit is immutable, so the message a sha names cannot go stale.
+    This caches the immutable half and re-reads the mutable half on every call, which is why a claim created out of band is
+    still seen the next time anybody looks.
+    """
+    explicit = os.environ.get('VP_CLAIM_CACHE')
+    if explicit:
+        return explicit
+    if API_STUB:
+        # Round 13131 (w4): a stubbed API is not GitHub, and its shas are fixtures - the stub derives a claim's sha from its
+        # number, so a guard's claim 10170 and a real claim 10170 can share one. Writing that into the repository's own cache
+        # would let a fixture's message be served to a real landing, so a stubbed run gets a cache of its own, per process.
+        return os.path.join(tempfile.gettempdir(), 'vp-claim-messages-stub-%d.json' % os.getpid())
+    try:
+        out = subprocess.run(['git', 'rev-parse', '--git-common-dir'], capture_output=True, text=True)
+        if out.returncode == 0 and out.stdout.strip():
+            common = out.stdout.strip()
+            if not os.path.isabs(common):
+                common = os.path.abspath(common)
+            return os.path.join(common, 'claim-messages.json')
+    except Exception:
+        pass
+    return os.path.join(os.path.expanduser('~'), '.cache', 'vp-claim-messages.json')
+
+
+def _claim_api_is_real():
+    """Whether the reads behind this call really come from GitHub.
+
+    Round 13131 (w4): round11144 mocks land.api to stage claims, and a mocked API's shas are fixtures - one guard's
+    claim and a real claim can share a sha, so serving a cached message to a mocked call answers the wrong question
+    with the right shape. Nothing a replaced or stubbed api returns is cached, and nothing is served from the cache
+    to it.
+    """
+    if os.environ.get('VP_CLAIM_CACHE'):
+        return True
+    if API_STUB:
+        return False
+    return getattr(api, '__module__', None) == __name__ and getattr(api, '__name__', '') == 'api'
+
+
+_CLAIM_MESSAGES = None
+
+
+def _claim_messages():
+    """{sha: {'message', 'date'}} as this process has it, loaded from the cache file once."""
+    global _CLAIM_MESSAGES
+    if _CLAIM_MESSAGES is not None:
+        return _CLAIM_MESSAGES
+    _CLAIM_MESSAGES = {}
+    try:
+        with open(claim_cache_file(), encoding='utf-8') as fh:
+            loaded = json.load(fh)
+        if isinstance(loaded, dict):
+            _CLAIM_MESSAGES = {k: v for k, v in loaded.items() if isinstance(v, dict) and v.get('message')}
+    except (OSError, ValueError):
+        pass
+    return _CLAIM_MESSAGES
+
+
+def claim_message(sha):
+    """The message a claim commit carries, from the cache when it is there. A sha names one message for ever."""
+    held = _claim_messages().get(sha)
+    if not held:
+        return None
+    return {'message': held.get('message') or '', 'committer': {'date': held.get('date') or ''}}
+
+
+def claim_message_remember(sha, info):
+    """Remember a message that was really read. A read that came back empty is NOT remembered: an unreadable claim is
+    UNKNOWN, and caching that would make its holder look like a lane that named nobody (round 11374)."""
+    message = (info or {}).get('message') or ''
+    if not message:
+        return False
+    _claim_messages()[sha] = {'message': message, 'date': ((info.get('committer') or {}).get('date') or '')}
+    target = claim_cache_file()
+    try:
+        os.makedirs(os.path.dirname(target) or '.', exist_ok=True)
+        tmp = target + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as fh:
+            json.dump(_claim_messages(), fh, sort_keys=True)
+        os.replace(tmp, target)
+    except OSError:
+        pass
+    return True
+
+
 def claims_now(tok):
     """{number: {'sha', 'message', 'date', 'age'}} for every claim ref on the repo.
 
@@ -550,6 +639,8 @@ def claims_now(tok):
         raise
     out = {}
     now = datetime.datetime.now(datetime.timezone.utc)
+    read = 0
+    cached = 0
     for r in refs:
         ref = r.get('ref') or ''
         number = ref.rsplit('/', 1)[-1]
@@ -559,14 +650,23 @@ def claims_now(tok):
         # to come back empty and make the holder look like a lane that named nobody - which refused w14 the two numbers
         # the allocator had just given it. One retry, and a claim that still cannot be read is UNKNOWN rather than
         # somebody else's.
-        info = {}
-        for _attempt in range(2):
-            try:
-                info = api('GET', '/repos/%s/git/commits/%s' % (REPO, r['object']['sha']), tok=tok)
-                if info.get('message'):
-                    break
-            except urllib.error.HTTPError:
-                info = {}
+        # Round 13131 (w4): the commit read is the expensive half of this function - 813 of one landing's 848 calls.
+        # The sha is immutable, so its message is served from the cache when it is there and read once when it is not.
+        info = claim_message(r['object']['sha']) if _claim_api_is_real() else None
+        if info is not None:
+            cached += 1
+        else:
+            read += 1
+            info = {}
+            for _attempt in range(2):
+                try:
+                    info = api('GET', '/repos/%s/git/commits/%s' % (REPO, r['object']['sha']), tok=tok)
+                    if info.get('message'):
+                        break
+                except urllib.error.HTTPError:
+                    info = {}
+            if _claim_api_is_real():
+                claim_message_remember(r['object']['sha'], info)
         date = (info.get('committer') or {}).get('date') or ''
         age = None
         try:
@@ -576,6 +676,9 @@ def claims_now(tok):
             age = None
         out[number] = {'sha': r['object']['sha'], 'message': info.get('message') or '', 'date': date, 'age': age,
                        'unknown': not (info.get('message') or '')}
+    if read or cached:
+        print('land: claim reads - %d claim(s): %d read from GitHub, %d served from the cache in %s'
+              % (len(out), read, cached, claim_cache_file()))
     return out
 
 
