@@ -9139,7 +9139,13 @@ var repl124144 = vpAddedSincePEND(snap415);
   muteBtn.addEventListener("click", function () { send(muted ? "unMute" : "mute"); });
   vol.addEventListener("input", function () {
     var v = Number(vol.value);
-    prefs.volume = v; savePrefs(); paintVolLabel();
+    prefs.volume = v; var okVolRRR = savePrefs();
+    /* Round RRR (w19): a refused prefs write already puts the in-memory volume back to what the store holds and says so
+       in the app's own storage sentence - but the slider kept the level that was refused, so it read 55% beside a label
+       reading 30% and a player at 30, and the number a person sets was not the number the app had. The slider follows the
+       refusal now, the same way every chip does since round 8771: the store's value is the one control that is true. */
+    if (okVolRRR === false) vol.value = prefs.volume;
+    paintVolLabel();
     if (fadeActive) fadeStop(false);
     send("setVolume", [effVol()]);
     if (v > 0 && muted) send("unMute");
@@ -11969,7 +11975,7 @@ var repl124144 = vpAddedSincePEND(snap415);
   }
   function volBy(d) {
     var v = Math.max(0, Math.min(100, prefs.volume + d));
-    prefs.volume = v; savePrefs(); vol.value = v; paintVolLabel();
+    prefs.volume = v; var okVolByRRR = savePrefs(); vol.value = okVolByRRR === false ? prefs.volume : v; paintVolLabel();
     send("setVolume", [effVol()]);
     if (v > 0 && muted) send("unMute");
     pvVolRec();
