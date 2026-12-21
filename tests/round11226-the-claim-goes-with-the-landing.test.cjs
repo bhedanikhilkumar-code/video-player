@@ -46,6 +46,13 @@ def fake_api_factory(delete_code=204, survives=False, holder='w4'):
             if delete_code and delete_code >= 400:
                 raise urllib.error.HTTPError(p, delete_code, 'Unprocessable Entity', {}, io.BytesIO(b''))
             return {}
+        if '/git/refs/' in p:
+            # Round 13117 (w13): clear_own_claim stopped listing every claim and now reads one ref
+            # (GET git/refs/claims/<n>), so a stub that only answered matching-refs let a surviving claim look gone and
+            # the call took the success path. This is the ref the code actually asks for.
+            if survives:
+                return {'ref': 'refs/claims/11226', 'object': {'sha': 'aa11226'}}
+            raise urllib.error.HTTPError(p, 404, 'Not Found', {}, io.BytesIO(b''))
         if '/matching-refs/' in p:
             if survives:
                 return [{'ref': 'refs/claims/11226', 'object': {'sha': 'aa11226'}}]

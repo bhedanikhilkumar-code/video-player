@@ -19,6 +19,10 @@ assert.match(gate, /no "NO - every vp\* name the bundle calls has a definition/,
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vpident-'));
 fs.mkdirSync(path.join(dir, 'scripts'), { recursive: true });
 fs.copyFileSync(path.join(root, 'scripts', 'check-vp-identifiers.cjs'), path.join(dir, 'scripts', 'check-vp-identifiers.cjs'));
+// Round 13117 (w13): the check grew a require of ../tests/page-source.cjs, so a fixture that copies only the check now
+// dies on module resolution before it can answer about anything. The fixture carries what the check reads.
+fs.mkdirSync(path.join(dir, 'tests'), { recursive: true });
+fs.copyFileSync(path.join(root, 'tests', 'page-source.cjs'), path.join(dir, 'tests', 'page-source.cjs'));
 const broken = path.join(dir, 'broken');
 fs.mkdirSync(broken, { recursive: true });
 fs.writeFileSync(path.join(broken, 'index.html'), '<script src="app-1.aaaaaaaaaa.js"></script>\n');
