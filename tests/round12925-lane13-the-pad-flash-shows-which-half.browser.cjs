@@ -33,7 +33,12 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     const pad = document.getElementById('gesturePad'), f = document.getElementById('gpFlash');
     const pr = pad.getBoundingClientRect(), fr = f.getBoundingClientRect();
     const cs = getComputedStyle(f);
+    // Round 13141 (w2): the flash is .gp-flash.left{right:50%}, so its width is half of the box the 50% resolves in -
+    // the pad's own padding box - not half of the pad's rounded border box. Measured here: pad 756, padding box 756,
+    // flash 376; the slice's 372 was a box of a different width on a loaded machine, so the guard compares the same box.
+    const ps = getComputedStyle(pad);
     return { pad: [Math.round(pr.x), Math.round(pr.width)], flash: [Math.round(fr.x), Math.round(fr.width)],
+      box: [pad.clientWidth, parseFloat(ps.borderLeftWidth) || 0],
       cls: f.className, text: f.textContent, opacity: cs.opacity, transform: cs.transform, bg: cs.backgroundImage.slice(0, 40) };
   });
 
@@ -42,14 +47,14 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.match(left.text, /^[-+]\d+s$/, 'premise: the flash says what the double-tap did: ' + left.text);
   assert.ok(parseFloat(left.opacity) > 0.5, 'premise: and it is showing: opacity ' + left.opacity);
   assert.match(left.cls, /left/, 'the flash covers the half that was tapped: ' + left.cls);
-  assert.ok(Math.abs(left.flash[1] - left.pad[1] / 2) <= 2, 'and it is half the pad wide, not the whole pad: flash ' + left.flash[1] + 'px, pad ' + left.pad[1] + 'px');
-  assert.ok(Math.abs(left.flash[0] - left.pad[0]) <= 2, 'on the left: flash starts at ' + left.flash[0] + ', pad at ' + left.pad[0]);
+  assert.ok(Math.abs(left.flash[1] - left.box[0] / 2) <= 2, 'and it is half the pad\'s own box wide (the box the 50% resolves in), not the whole pad: flash ' + left.flash[1] + 'px, half of ' + left.box[0] + 'px');
+  assert.ok(Math.abs(left.flash[0] - (left.pad[0] + left.box[1])) <= 2, 'on the left: flash starts at ' + left.flash[0] + ', the pad box at ' + (left.pad[0] + left.box[1]));
 
   await p.waitForTimeout(600);
   await tap(0.85);
   const right = await read();
   assert.match(right.cls, /right/, 'and a tap on the other side moves the wash there: ' + right.cls);
-  assert.ok(Math.abs(right.flash[0] - (right.pad[0] + right.pad[1] / 2)) <= 2, 'starting at the middle of the pad: flash ' + right.flash[0] + ', middle ' + Math.round(right.pad[0] + right.pad[1] / 2));
+  assert.ok(Math.abs(right.flash[0] - (right.pad[0] + right.box[1] + right.box[0] / 2)) <= 2, 'starting at the middle of the pad\'s own box: flash ' + right.flash[0] + ', middle ' + Math.round(right.pad[0] + right.pad[1] / 2));
   assert.ok(!/left/.test(right.cls), 'and the left class is gone: ' + right.cls);
 
   assert.deepEqual(thrown, [], 'the page threw nothing: ' + thrown.join(' | '));

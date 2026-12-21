@@ -35,9 +35,12 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.notEqual(before.beforeContent, 'none', 'the pad draws its left tap zone: content ' + before.beforeContent);
   assert.notEqual(before.afterContent, 'none', 'and its right tap zone: content ' + before.afterContent);
   assert.ok(/gradient/.test(before.beforeBg), 'the zone is a surface, not an outline: ' + before.beforeBg);
-  const wantW = before.padW * 0.35 - 8;
+  // Round 13141 (w2): this restated a rule from before the pad's panels became halves. The stylesheet draws each zone
+  // as width: calc(50% - 12px) with the panel 8 px in from its edge (app-1, round 12956's #r12956-gp-zones), and the
+  // double-tap boundary the app uses is the pad's own half (app-1:13705). The guard asks the stylesheet's rule, not 35%.
+  const wantW = before.padW * 0.5 - 12;
   const gotW = parseFloat(before.beforeW);
-  assert.ok(Math.abs(gotW - wantW) <= 2, 'and it is the outer third the code uses, not the whole pad: ' + Math.round(gotW) + 'px of ' + before.padW + 'px');
+  assert.ok(Math.abs(gotW - wantW) <= 2, 'and it is the half the stylesheet draws (calc(50% - 12px)), not the whole pad: ' + Math.round(gotW) + 'px of ' + before.padW + 'px');
   assert.equal(before.beforeLeft, '8px', 'sitting just inside the left edge: ' + before.beforeLeft);
   assert.equal(before.afterRight, '8px', 'and the other one inside the right edge: ' + before.afterRight);
   assert.equal(before.halfPos, 'relative', 'the labels sit above the zones: ' + before.halfPos);
