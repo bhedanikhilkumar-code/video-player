@@ -677,8 +677,11 @@ def claims_now(tok):
         out[number] = {'sha': r['object']['sha'], 'message': info.get('message') or '', 'date': date, 'age': age,
                        'unknown': not (info.get('message') or '')}
     if read or cached:
+        # Round 13157 (w4), from main: --number calls this before it prints the number, so a line written to stdout
+        # here arrives above the number and a caller reading stdout reads the diagnostic as the answer. w9 exited
+        # without a number at 06:47 on exactly that. Progress on a path a caller parses goes to stderr.
         print('land: claim reads - %d claim(s): %d read from GitHub, %d served from the cache in %s'
-              % (len(out), read, cached, claim_cache_file()))
+              % (len(out), read, cached, claim_cache_file()), file=sys.stderr)
     return out
 
 

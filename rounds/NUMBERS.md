@@ -1561,3 +1561,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13159 | w14 | 2026-12-21 | Round 13159 (w14): the offline guard reads the shell cache's name from sw.js |
 | 13139 | w2 | 2026-12-21 | Round 13139 (w2): the two guards the slice found read what the app does |
 | 13162 | w4 | 2026-12-21 | Round 13162 (w4): the call that samples records what it ran, and a finish cannot skip the sample |
+| 13157 | w4 | 2026-12-21 | Round 13157 (w4): --number prints one line, so its diagnostics go to stderr |
