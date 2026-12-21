@@ -36164,9 +36164,15 @@ var repl1241412 = vpAddedSincePEND(snap415);
         // the site was already replacing. The document is the thing a build changes: ask the network for it, uncached
         // and outside the worker (index.html is not part of the shell list), and compare the script it names with the
         // script this page is running. No new words: every answer here is a sentence the chip already had.
+        // Round 13147 (worker 14): the set of app script names this page runs, from the one implementation in index.html.
+        function appScripts13147(text) {
+          return typeof window.__vpAppScripts13147 === "function" ? window.__vpAppScripts13147(text) : [];
+        }
         function uNewer11604(fin) {
-          var running = "";
-          try { var el = document.querySelector('script[src*="app-1."]'); running = el ? (el.getAttribute("src") || "") : ""; } catch (e) {}
+          // Round 13147 (worker 14): the build this page runs is the set of app script names, not one name. A build
+          // renames only the bundles it changed - round 13077 (2ec93023) renamed app-4 and left app-1 byte for byte the
+          // same - so comparing app-1 answered "You have the latest version." for a build the site was already serving.
+          var running = appScripts13147();
                   // Round 12842 (worker 14): the twenty-second fallback used to speak for a check whose document fetch was
         // still in flight - it said an update was downloading when none had been found, handed the chip back, so a second
         // press started a second full download, and marked the check settled, so the first answer was thrown away when it
@@ -36176,10 +36182,9 @@ docPending = true;
             return r.ok ? r.text() : "";
           }).then(function (text) {
             docPending = false;
-            var m = /<script\b[^>]*\ssrc\s*=\s*["']([^"']*app-1\.[^"']+\.js)["']/i.exec(text || "");
-            var served = m ? m[1].replace(/^\.\//, "") : "";
-            if (!served) { fin(T("Could not check. Try again.")); return; }
-            if (served.replace(/^\//, "") !== running.replace(/^\//, "")) { fin(T("A new version is ready - reload the page to use it.")); return; }
+            var served = appScripts13147(text || "");
+            if (!served.length) { fin(T("Could not check. Try again.")); return; }
+            if (served.join(" ") !== running.join(" ")) { fin(T("A new version is ready - reload the page to use it.")); return; }
             fin(T("You have the latest version."));
           }, function () { docPending = false; fin(T("Could not check. Try again.")); });
         }
@@ -36208,10 +36213,11 @@ docPending = true;
   (function () {
     if (!("serviceWorker" in navigator) || location.protocol !== "https:") return;
     var FLOOR = 10000, PERIOD = 30 * 60 * 1000, last = 0, told = false, busy = false;
-    function running12528() {
-      var el = document.querySelector('script[src*="app-1."]');
-      return el ? (el.getAttribute("src") || "").replace(/^\//, "") : "";
+    // Round 13147 (worker 14): the set of app script names this page runs, from the one implementation in index.html.
+    function appScripts13147(text) {
+      return typeof window.__vpAppScripts13147 === "function" ? window.__vpAppScripts13147(text) : [];
     }
+    function running12528() { return appScripts13147(); }
     function ask12528() {
       if (told || busy || document.hidden) return;
       if (navigator.onLine === false) return; // nothing was fetched, so nothing is claimed
@@ -36227,9 +36233,8 @@ docPending = true;
       fetch("/index.html?check=" + now, { cache: "no-store", credentials: "same-origin", signal: autoAbort12528.signal }).then(function (r) {
         return r.ok ? r.text() : "";
       }).then(function (text) {
-        var m = /<script\b[^>]*\ssrc\s*=\s*["']([^"']*app-1\.[^"']+\.js)["']/i.exec(text || "");
-        var served = m ? m[1].replace(/^\.\//, "").replace(/^\//, "") : "";
-        if (!served || served === running12528()) return;
+        var served = appScripts13147(text || "");
+        if (!served.length || served.join(" ") === running12528().join(" ")) return;
         told = true;
         if (typeof window.__vpUpdateTell12528 === "function") window.__vpUpdateTell12528();
       }, function () {}).then(function () { clearTimeout(autoTimer12528); busy = false; });
