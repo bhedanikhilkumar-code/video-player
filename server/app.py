@@ -94,6 +94,29 @@ def local_ffmpeg_args():
             for cls in vars(module).values()
             if isinstance(cls, type) and issubclass(cls, module.FFmpegPostProcessor)}
 
+# Round 13189 (downloader): the audio the panel may ask for, and the ffmpeg encoder each one needs. yt-dlp's
+# FFmpegExtractAudio names the codec with its own vocabulary, which is why "ogg" asks for vorbis.
+AUDIO_CODECS = {"mp3": ("libmp3lame", "mp3"), "m4a": ("aac", "m4a"), "wav": ("pcm_s16le", "wav"),
+                "ogg": ("libvorbis", "ogg"), "opus": ("libopus", "opus")}
+_ENCODERS = None
+
+
+def audio_codecs():
+    """The audio formats this server can actually make, read from its own ffmpeg.
+
+    A panel that lists a format the free server cannot encode is worse than one that lists fewer: the person picks it and the
+    download fails at the last step. The answer is measured once per process and reported by /health, and the same table
+    decides whether a request is allowed."""
+    global _ENCODERS
+    if _ENCODERS is None:
+        try:
+            out = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True, timeout=15).stdout
+            _ENCODERS = {line.split()[1] for line in out.splitlines() if len(line.split()) > 1}
+        except Exception:
+            _ENCODERS = set()
+    return [name for name, (enc, _ext) in AUDIO_CODECS.items() if enc in _ENCODERS]
+
+
 def base_opts():
     return {"quiet": True, "no_warnings": True, "noplaylist": True, "socket_timeout": 20,
             "allowed_extractors": ["default", "-generic", "-youtube.*"], "retries": 2,
@@ -150,7 +173,11 @@ def do_info(url, item=None):
     subs = {k: [{"ext": s.get("ext"), "url": s.get("url")} for s in v if s.get("url")] for k, v in (i.get("subtitles") or {}).items()}
     return {"title": i.get("title"), "duration": i.get("duration"), "thumbnail": i.get("thumbnail"),
             "uploader": i.get("uploader"), "site": i.get("extractor_key"), "webpage_url": i.get("webpage_url"),
-            "formats": fmts, "subtitles": subs, "items": items, "item": picked}
+            "formats": fmts, "subtitles": subs, "items": items, "item": picked,
+            # Round 13189 (downloader): the formats this server can make travel with the answer the panel already gets, so the
+            # page never asks the server anything at load - a load-time fetch is a console error wherever the page is served
+            # from an origin the server's allowlist does not name (measured by the gate on a port the allowlist omits).
+            "audio": audio_codecs()}
 
 def sec(x):
     if x in (None, ""): return None
@@ -163,6 +190,12 @@ def do_download(t, p):
     url = p["url"]; kind = p.get("kind", "video")  # video | mp3 | audio
     fid = p.get("format")
     if fid is not None and not re.fullmatch(r"[A-Za-z0-9_\-\.\+]{1,60}", str(fid)): raise Bad("bad_format", "Invalid format.")
+    # Round 13189 (downloader): the codec is checked here, with the other request checks, so a format this server cannot make
+    # is refused before a work directory is created or a byte is downloaded.
+    if p.get("codec") is not None:
+        codec = str(p["codec"])
+        if codec not in AUDIO_CODECS: raise Bad("bad_codec", "Invalid audio format.")
+        if codec not in audio_codecs(): raise Bad("codec_unavailable", "This server cannot make that audio format.")
     start, end = sec(p.get("from")), sec(p.get("to"))
     if start is not None and end is not None and end <= start: raise Bad("bad_range", "'To' must be later than 'From'.")
     d = os.path.join(WORK, t["id"]); os.makedirs(d)
@@ -188,10 +221,14 @@ def do_download(t, p):
     if kind == "mp3":
         # Round 536 new 1: the app can now ask for 128/192/320 kbps; 192 stays the default
         # so older app versions behave exactly as before. Anything else is rejected.
+        # Round 13189 (downloader): the same branch makes the other formats the panel offers - m4a, wav, ogg and opus - so a
+        # person is not limited to MP3 when the server's own ffmpeg can encode better. The codec was checked above.
+        codec = str(p.get("codec") or "mp3")
         q = str(p.get("quality") or "192")
         if q not in ("128", "192", "320"): raise Bad("bad_quality", "Invalid MP3 quality.")
         o["format"] = fid or "bestaudio/best"
-        pp.append({"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": q})
+        pp.append({"key": "FFmpegExtractAudio", "preferredcodec": codec if codec != "ogg" else "vorbis",
+                   "preferredquality": q})
     elif kind == "muted":
         # Round 13164 (downloader): a file with no audio track at all - the shape a person wants for a background loop, a
         # silent clip, or a video they will lay their own sound over. The best video-only stream where the site offers
@@ -449,7 +486,7 @@ def chapters():
 
 
 @app.get("/health")
-def health(): return {"ok": True, "security_revision": "media-guard-2", "yt_dlp": yt_dlp.version.__version__, "ffmpeg": bool(shutil.which("ffmpeg"))}
+def health(): return {"ok": True, "security_revision": "media-guard-2", "yt_dlp": yt_dlp.version.__version__, "ffmpeg": bool(shutil.which("ffmpeg")), "audio": audio_codecs()}
 
 @app.post("/tasks")
 def create():
@@ -464,6 +501,7 @@ def create():
             raise Bad('bad_item', 'Invalid item number.')
         if b.get('format') is not None and not re.fullmatch(r'[A-Za-z0-9_.+\-]{1,60}', str(b['format'])): raise Bad('bad_format', 'Invalid format.')
         if str(b.get('quality') or '192') not in ('128', '192', '320'): raise Bad('bad_quality', 'Invalid MP3 quality.')
+        if b.get('codec') is not None and b['codec'] not in AUDIO_CODECS: raise Bad('bad_codec', 'Invalid audio format.')
         start, end = sec(b.get('from')), sec(b.get('to'))
         if start is not None and end is not None and end <= start: raise Bad('bad_range', 'Invalid time range.')
         b["url"] = check_url(b.get("url"))

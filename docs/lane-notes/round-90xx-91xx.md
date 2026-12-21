@@ -4425,3 +4425,41 @@ workflow change.
 without `Content-Disposition: attachment`, the app's save link navigated the page to the file and the whole panel disappeared -
 the buttons were gone from the DOM, not hidden. That is the stub's fault, not the app's, and the guard now answers the file
 request the way the server does.
+
+## Round 13189 (downloader): the audio can be taken in five formats, and only the ones the server can make
+
+The converted-audio download was MP3 and nothing else. The free server's own ffmpeg can make more than that, so a person who
+needed m4a for a phone, wav for an editor, or ogg/opus for a game had no way to ask.
+
+Server (`server/app.py`): an `AUDIO_CODECS` table maps each offered format to the ffmpeg encoder that makes it, and
+`audio_codecs()` asks this ffmpeg once per process (`ffmpeg -hide_banner -encoders`) which of those it can actually encode.
+`/health` reports the result as `audio`, and the same table decides whether a request is allowed - the codec is checked with
+the other request checks, before a work directory exists, so a format this server cannot make is refused at the door rather
+than offered and then failing at the last step. The converted-audio branch takes the codec, `mp3` stays the default, and
+`ogg` asks yt-dlp for `vorbis`, which is its own name for it.
+
+Panel: an audio format row beside the MP3 quality row, filled from what `/health` reports - so a format is offered only where
+this server can really encode it, and a codec the panel has no name for is left out rather than shown as a bare token. With
+nothing beyond MP3 the row stays hidden. The download and queue buttons name the format (`Download M4A`, `+ Queue M4A`), the
+queue row reads `M4A - `, and the format is part of the re-download key and of the recent-downloads row, so two formats of the
+same link are two downloads rather than one replacing the other. The sentences are in Hindi and Gujarati.
+
+Guards, because the two halves fail differently:
+
+- `audio-formats_test.py` holds that the download asks yt-dlp for the codec that was picked, that a format this server cannot
+  make is refused before anything is downloaded, that an unknown format is refused, and - measured, not assumed - that every
+  format the server offers really encodes here: ffmpeg makes one with the encoder the table names and ffprobe reads it back as
+  itself (mp3, aac, pcm_s16le, vorbis, opus).
+- `the-audio-format-reaches-the-request.browser.cjs` drives the panel against a stubbed server: the chips are exactly what
+  `/health` reported, the picked format reaches the request body on both the single download and the queue row, and a second
+  load reporting `flac` (real on this ffmpeg, not offered) leaves the row hidden with MP3 as the only format.
+
+CI discovers every `*_test.py` under tests/ and this round touches `server/**`, so the behavioural proof runs there without a
+workflow change.
+
+**Two rules the tree enforced while this was built, worth the next lane's time.** A new store needs a home: round 9203 holds
+every localStorage key the code touches to one of two - cleared by Reset to default, or kept with a reason - and the gate
+refused this round until `vp-dl-codec` was in the reset list, riding the backup as a validated one-word value and named in the
+storage list. And the tree has to be at the base the landing was written against before the gate starts, so the prep runs
+first and the gate second; a gate that carries the prep itself refuses with "the tree is at X, not at the base" and costs an
+attempt rather than the landing.
