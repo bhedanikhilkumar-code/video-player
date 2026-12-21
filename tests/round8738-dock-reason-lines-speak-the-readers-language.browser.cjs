@@ -1,3 +1,7 @@
+/* Round 13186 (w3-storage): GUARD-BUDGET: 120 s - measured, not chosen. Run alone on this box (1 CPU, Asia/Kolkata, 2026-12-21) it passed
+   in 36 s, 34 s and 36 s, and 41 s with scripts/ci-static.test.cjs running beside it. It declared no budget before this, so it
+   inherited land.py's 30 s default - below every one of those readings - and a landing that sampled it read a budget failure
+   and excused it by name. A guard that cannot be sampled protects nothing; 120 s is three times the worst reading. */
 // Round 8738: the dock panels' reason lines - the half of the why-line table that never existed.
 //
 // Measured on the built page in Hindi and Gujarati, with the video mounted (?v=) and on a bare load: the disabled-control
