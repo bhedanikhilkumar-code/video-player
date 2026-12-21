@@ -29,11 +29,35 @@ assert.equal(py('land.own_corpse("", "w4-8521-own-corpse")'), false,
 assert.equal(py('land.own_corpse("w4-8521-own-corpse", "")'), false, 'and a landing with no branch claims nothing');
 
 // And the wiring: the reclaim runs before the stale check, so a fresh corpse is taken at once rather than waited out.
+//
+// Round 13142 (w16): this block used to grep acquire_lock for the literal own_corpse(holder, lane), and a later round
+// extracted that call into a helper that acquire_lock calls - the behaviour was untouched and the guard went red on the
+// call's text. It asserts the shape the sentence describes now: acquire_lock calls something with the holder and the lane
+// before it asks how stale the lock is, and what it calls is the function that answers "this is my own dead hold".
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 const acquire = src.slice(src.indexOf('def acquire_lock('), src.indexOf('def release_lock('));
-const reclaimAt = acquire.indexOf('own_corpse(holder, lane)');
 const staleAt = acquire.indexOf('lock_stale(held_at)');
-assert.ok(reclaimAt > 0, 'the lock path asks whether the holder is this lane');
-assert.ok(reclaimAt < staleAt, 'and asks before it waits out the stale window, which is the whole point');
+const calls = [];
+const callRe = /([A-Za-z_]\w*)\(\s*holder\s*,\s*lane\b/g;
+let m;
+while ((m = callRe.exec(acquire))) calls.push({ name: m[1], at: m.index });
+assert.ok(calls.length > 0,
+  'the lock path asks whether the holder is this lane, by a call that takes the holder and the lane: ' + acquire.slice(0, 300));
+const before = calls.filter((c) => staleAt < 0 || c.at < staleAt);
+assert.ok(before.length > 0, 'and it asks before it waits out the stale window, which is the whole point');
+
+const defBody = (name) => {
+  const at = src.indexOf('def ' + name + '(');
+  if (at < 0) return null;
+  const next = src.slice(at + 1).search(/\ndef /);
+  return next < 0 ? src.slice(at) : src.slice(at, at + 1 + next);
+};
+const answering = before.filter((c) => {
+  const body = defBody(c.name);
+  return body && /own_corpse\(\s*holder\s*,\s*lane\s*\)/.test(body) && /LOCK_DEAD_AFTER/.test(body);
+});
+assert.ok(answering.length > 0,
+  'and the call it makes is the one that asks own_corpse and waits for the lock to stop beating: ' +
+  JSON.stringify(before.map((c) => c.name)));
 
 console.log('round8521: a lane reclaims a lock held by its own branch, and nobody else\'s');
