@@ -1584,3 +1584,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13212 | w11 | 2026-12-22 | Round 13212 (w11): the picture that cannot be decoded says so |
 | 13176 | w14 | 2026-12-22 | Round 13176 (w14): Help says which build this device is running |
 | 13208 | w6 | 2026-12-22 | Round 13208 (w6): the release guard checks the version moved forward, not that it is the highest claim |
+| 13177 | w19-round13177 | 2026-12-22 | Round 13177: the Skip watched chip is measured in both directions |
