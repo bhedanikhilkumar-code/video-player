@@ -27529,6 +27529,39 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       var prog = document.createElement("span"); prog.className = "cont-prog";
       var fill = document.createElement("i"); fill.style.width = Math.min(100, Math.round(item.t / item.dur * 100)) + "%";
       prog.appendChild(fill); box.appendChild(span); box.appendChild(meta); box.appendChild(prog);
+      // Round 13178 (w17): the two-line clamp showed only the beginning of a long title, and the beginning is where
+      // two titles agree - the episode number, the date or the part that tells them apart sits at the end. Once the row
+      // has a width, a title that would clamp is split: the first line as it was, then the last stretch of the same name
+      // with a leading ellipsis, trimmed from the left until it fits the line. The meta line under it has its own, smaller
+      // defect: it reads "position / total . time left" and on a long duration it cut its own end ("...1 hr 12 min le").
+      // The total is the least useful of the three facts, so it is dropped only when the line would otherwise cut, and
+      // never inside a number - a cut number can read as a different position. A short title and a meta that fits are
+      // untouched. This shelf is rebuilt from a dozen places, some while it is off screen, so both run through
+      // vpFitWhenShown, which waits for the row to have a box.
+      (function () {
+        var wholeTitle = span.textContent || "";
+        var fullMeta = meta.textContent;
+        var splitTitle = function () {
+          if (!span.isConnected || span.classList.contains("lib-t-split")) return;
+          if (!wholeTitle || span.clientHeight <= 0 || span.scrollHeight <= span.clientHeight + 1) return;
+          var head = document.createElement("span"); head.className = "lib-t-head"; head.textContent = wholeTitle;
+          var tail = document.createElement("span"); tail.className = "lib-t-tail";
+          span.textContent = "";
+          span.appendChild(head); span.appendChild(tail);
+          span.classList.add("lib-t-split");
+          var n = Math.min(wholeTitle.length, 60), tries = 0;
+          tail.textContent = "\u2026" + wholeTitle.slice(-n);
+          while (n > 4 && tail.scrollWidth > tail.clientWidth + 1 && tries++ < 80) {
+            n -= 1; tail.textContent = "\u2026" + wholeTitle.slice(-n);
+          }
+        };
+        var dropTotal = function () {
+          if (meta.scrollWidth <= meta.clientWidth + 1) return;
+          var shorter = fmt(item.t) + " \u00b7 " + fmtWatch(item.dur - item.t) + " " + T("left");
+          if (shorter.length < fullMeta.length) meta.textContent = shorter;
+        };
+        vpFitWhenShown(span, function () { splitTitle(); dropTotal(); });
+      })();
       open.appendChild(img); open.appendChild(box);
       open.addEventListener("click", function () { linkInput.value = "https://youtu.be/" + item.id; var cqi = findIn(lib.queue, item.id); loadVideo(resumeStart(item.t), null, cqi >= 0 ? cqi : undefined, true); });
       var act = document.createElement("button"); act.className = "chip lib-act"; act.type = "button"; act.textContent = T("Remove");
