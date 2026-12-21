@@ -2620,10 +2620,14 @@ html.mini-on:is(.mini-c-tl,.mini-c-tr) body:has(#playerDock.is-mini):has(#sleepP
   }
   /* The dock's own foot edge sits 16px above the bottom edge (measured 110..304 on a 320 tall screen), so the strip
      above it starts at the dock's height plus that 16 and a 4px gap - 12 put the band 4px inside the dock. */
+  /* Round 13107 (worker 8): the keyboard term does not belong in this sum. At a bottom corner the keyboard does not
+     move the dock - measured 110..304 with the keyboard open and closed alike - so adding --vp-kb lifted the band to
+     bottom 374 on a 320 tall screen and put the pill at -108..-54, entirely off the top. The band sits above the dock
+     whether or not a keyboard is up. */
   html.mini-on:is(.mini-c-bl,.mini-c-br) body:has(#playerDock.is-mini) #sleepPill,
   html.mini-on:is(.mini-c-bl,.mini-c-br) body:has(#playerDock.is-mini) #vpToast.vp-note-stack,
   html.mini-on:is(.mini-c-bl,.mini-c-br) body:has(#playerDock.is-mini):has(#sleepPill.show) #vpToast.vp-note-stack{
-    bottom:calc(20px + env(safe-area-inset-bottom,0px) + var(--vp-kb,0px) + var(--vp-dock-h,0px));
+    bottom:calc(20px + env(safe-area-inset-bottom,0px) + var(--vp-dock-h,0px));
   }
   html.mini-on:is(.mini-c-tl,.mini-c-tr,.mini-c-bl,.mini-c-br) body:has(#playerDock.is-mini) #sleepPillGo{
     min-width:0;max-width:100%;flex:1 1 auto;
