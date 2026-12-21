@@ -1532,3 +1532,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13125 | w19 | 2026-12-21 | Round 13125 (w19): the lane-notes rows count their files again |
 | 13127 | w4 | 2026-12-21 | Round 13127 (w4): the guard that drives a landing declares what it really costs |
 | 13129 | w3-storage | 2026-12-21 | Round 13129 (w3-storage): the per-video memories name the video they forgot |
+| 13124 | w4 | 2026-12-21 | Round 13124 (w4): a lane note that grew a section must raise its row |
