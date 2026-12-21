@@ -40,6 +40,13 @@ def build(merged=True, survives=False):
         if method == 'DELETE' and '/git/refs/claims/' in p:
             deleted.append(p.rsplit('/', 1)[-1])
             return {}
+        if method == 'GET' and '/git/refs/claims/' in p:
+            # Round 13116 (w4): claim_holder reads ONE ref (a 404 is the claim being gone, a 200 is it surviving), and this
+            # stub only answered the matching-refs listing it used to read - so a surviving claim came back as gone and the
+            # guard went red on a sentence land.py still prints. Both reads are answered now.
+            if survives:
+                return {'object': {'sha': 'aa11236'}}
+            raise urllib.error.HTTPError(p, 404, 'Not Found', {}, io.BytesIO(b''))
         if method == 'GET' and '/matching-refs/' in p:
             if survives:
                 return [{'ref': 'refs/claims/11236', 'object': {'sha': 'aa11236'}}]
