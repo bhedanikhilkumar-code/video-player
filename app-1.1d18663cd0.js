@@ -50690,6 +50690,38 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     WNEW.unshift(["Forget the playing video", "#forgetVid281"]); WNEW.length = Math.min(10, WNEW.length); wnewRender();
   })();
 
+  /* Round 13190 (w3-storage): the store layer for carrying one video's memory to another device. Two functions, no controls: one reads
+     a video's row out of all six per-video stores, one puts a row back into the store that owns it. Putting it back goes
+     through each module's own restore hook (rounds 278, 13133 and 13134), so the order key that decides eviction travels with
+     the value - a raw localStorage write lands the value and leaves the order behind, which is the defect round 13156 fixed on
+     the backup path. The chips that use these arrive in the round above this one. */
+  (function () {
+    var SIX = ["vp-vmem.v1", "vp-abmem.v1", "vp-rotmem.v1", "vp-picmem.v1", "vp-zoommem.v1", "vp-speedmem.v1"];
+    var RESTORE = {
+      "vp-vmem.v1": "__vpVmemRestore13134", "vp-abmem.v1": "__vpAbMemRestore13134",
+      "vp-rotmem.v1": "__vpRotMemRestore13134", "vp-picmem.v1": "__vpPicMemRestore13134",
+      "vp-zoommem.v1": "__vpZoomMemRestore13133", "vp-speedmem.v1": "__vpSpeedMemRestore278"
+    };
+    function read(k) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return (v && typeof v === "object" && !Array.isArray(v)) ? v : {}; } catch (e) { return {}; } }
+    window.__vpCarryRow13190 = function (id) {
+      if (typeof id !== "string" || !id) return null;
+      var row = { vp: 1, id: id, at: Date.now(), rows: {} };
+      SIX.forEach(function (k) { var m = read(k); if (m && m[id] !== undefined) row.rows[k] = m[id]; });
+      return row;
+    };
+    window.__vpApplyRow13190 = function (row) {
+      if (!row || row.vp !== 1 || typeof row.id !== "string" || !row.id || !row.rows || typeof row.rows !== "object" || Array.isArray(row.rows)) return false;
+      var okAll = true;
+      SIX.forEach(function (k) {
+        if (row.rows[k] === undefined) return;
+        var fn = window[RESTORE[k]];
+        if (typeof fn === "function") { try { fn(row.id, row.rows[k]); } catch (e) { okAll = false; } return; }
+        var m = read(k); m[row.id] = row.rows[k]; try { localStorage.setItem(k, JSON.stringify(m)); } catch (e2) { okAll = false; }
+      });
+      return okAll;
+    };
+  })();
+
   // Round 281 new 4: Split this video into even parts. A three-hour lecture or mix has
   // no chapters unless the creator typed them - the local-file player already splits a
   // recording into even parts ("Auto chapters"), but a YouTube video had to be marked
