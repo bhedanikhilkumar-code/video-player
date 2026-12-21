@@ -70116,7 +70116,33 @@ var repl1241414 = vpAddedSincePEND(snap478);
     // Round 7346: both writes above ran inside empty catches and the row still said "Hidden", so on a
     // full storage the file came back on the next render with nothing said. The row is only reported
     // hidden when the history entry is really gone, and the position copy is named if it stays.
+  /* Round 13109 (w3-storage): the shelf forgetting a file - the 40-file cap dropping the least recently opened, or a person hiding the
+     row - cleaned the saved place and nothing else, so the app's own notes about a file it no longer lists stayed for good:
+     the per-file speed, volume and EQ, the heat map, and the rotation, picture, zoom, speed, per-video and A/B memories.
+     Both paths now clean those, through this one function. What the person made by hand - a practice loop, a chapter list -
+     is left alone on purpose: a cap filling up and a hide are both statements about the shelf's display, not about
+     destroying what someone made, and a hide is reversible in intent. Those two stores are capped by their own numbers, so
+     leaving them is a few kilobytes rather than a leak. */
+  window.__vpForgetObserved13109 = function (name) {
+    if (typeof name !== "string" || !name) return 0;
+    var keys = ["vp-lpspeeds.v1", "vp-lpvols.v1", "vp-lpeqs.v1", "vp-hot288.v1", "vp-vmem.v1", "vp-abmem.v1",
+                "vp-rotmem.v1", "vp-picmem.v1", "vp-zoommem.v1", "vp-speedmem.v1"], gone = 0, i;
+    for (i = 0; i < keys.length; i++) {
+      var m = null;
+      try { m = JSON.parse(localStorage.getItem(keys[i]) || "null"); } catch (e) { m = null; }
+      if (!m || typeof m !== "object" || Array.isArray(m)) continue;
+      var hit = false;
+      Object.keys(m).forEach(function (k) {
+        if (String(k).split("|")[0].replace(/^file:/, "") === name) { delete m[k]; hit = true; gone++; }
+      });
+      if (hit) { try { localStorage.setItem(keys[i], JSON.stringify(m)); } catch (e2) { if (window.vpStorageWarning276) window.vpStorageWarning276(); } }
+    }
+    return gone;
+  };
     function hideRow(name) {
+      /* Round 13109 (w3-storage): hiding a row is a statement about the shelf, so the app's own notes about the file go with it and
+         the loop and the chapters stay. */
+      try { window.__vpForgetObserved13109(name); } catch (eF13109) {}
       var m = readMap(HK); delete m[name];
       try { localStorage.setItem(HK, JSON.stringify(m)); } catch (e) { H("lpRecsMsg505").textContent = T("Could not hide that file: browser storage is full or blocked."); render(); return; }
       var pm = readMap(PK2), changed = false;
@@ -78842,6 +78868,8 @@ var repl1241414 = vpAddedSincePEND(snap478);
            forgotten the file. Same reader as the shelf's hide row: take the prefix off before comparing. */
         Object.keys(pmGone505).forEach(function (k) { var knP505 = String(k).split("|")[0].replace(/^file:/, ""); if (gone505.indexOf(knP505) >= 0) { delete pmGone505[k]; posGone505++; } });
         if (posGone505) { try { localStorage.setItem("vp-lp-pos.v1", JSON.stringify(pmGone505)); } catch (eP505) { if (window.vpStorageWarning276) window.vpStorageWarning276(); } }
+        /* Round 13109 (w3-storage): the same rule when the cap forgets a file, one name at a time. */
+        gone505.forEach(function (nmF13109) { try { window.__vpForgetObserved13109(nmF13109); } catch (eF13109) {} });
       }
       if (ok505 && gone505.length) { try { var msg505 = document.getElementById("lpRecsMsg505"); if (msg505) msg505.textContent = (gone505.length > 1 ? T("Recommended holds 40 files - {name} and {n} more dropped off it.").replace("{name}", gone505[0]).replace("{n}", gone505.length - 1) : T("Recommended holds 40 files - {name} dropped off it.").replace("{name}", gone505[0])); } catch (eM505) {} }
     };
