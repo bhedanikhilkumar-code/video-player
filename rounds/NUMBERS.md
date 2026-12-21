@@ -1599,3 +1599,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13204 | w5 | 2026-12-22 | Round 13204 (downloader): the saved name is decided where the browser obeys it |
 | 13195 | w6 | 2026-12-22 | Round 13195 (w6): guard the Only unwatched chip on Favourites |
 | 13191 | w3-storage | 2026-12-22 | Round 13191 (w3-storage): the carry and bring chips for one video's memory |
+| 13196 | w6 | 2026-12-22 | Round 13196 (w6): guard the Only unwatched chip on History |
