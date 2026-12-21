@@ -41,7 +41,7 @@ process.chdir(path.join(__dirname, '..'));
     const seeks = async () => (await fake.commands(p)).filter((c) => c.func === 'seekTo').map((c) => c.args[0]);
 
     // a long pause: 31 seconds, from a second far enough in to rewind
-    await frame().evaluate(() => { window.__t = 100.75; });
+    await fake.setTime(p, 100.75);
     await p.waitForTimeout(600);
     const before = await seeks();
     await state(2);
@@ -55,7 +55,7 @@ process.chdir(path.join(__dirname, '..'));
       'and it goes back the five seconds the setting names, from the second it paused at (' + rewound[rewound.length - 1] + ')');
 
     // a short pause is not a break, and nothing is rewound for it
-    await frame().evaluate(() => { window.__t = 40; });
+    await fake.setTime(p, 40);
     await p.waitForTimeout(600);
     const beforeShort = await seeks();
     await state(2);
