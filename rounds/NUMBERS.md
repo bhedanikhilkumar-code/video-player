@@ -1520,3 +1520,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13108 | w13 | 2026-12-21 | Round 13108 (w13): the command log carries a time |
 | 13068 | w4 | 2026-12-21 | Round 13068 (w4): the version the tool claims is in the commit |
 | 13110 | w19 | 2026-12-21 | Round 13110 (w19): the lane-notes rows count their files again |
+| 13111 | w12 | 2026-12-21 | Round 13111 (w12): a line from another day keeps its day |
