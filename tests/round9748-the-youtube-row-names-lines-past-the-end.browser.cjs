@@ -24,8 +24,14 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForTimeout(2500);
 
   const frame = fake.playerFrame(p);
+  // Round 13141 (w2): this posted the duration once, and the fake's own tick reported state.duration (60) again, so the app
+  // was told 700 and put back to 60 before the row was read - the guard was measuring its own post, not the app. The fake's
+  // state is what its ticks report, so the two are set together and the row is read off a 700 s video on both.
   const setDuration = async (d) => {
-    await frame.evaluate((dd) => window.parent.postMessage(JSON.stringify({ event: 'infoDelivery', info: { currentTime: 5, duration: dd, playerState: 1 } }), '*'), d);
+    await frame.evaluate((dd) => {
+      window.__fakeState.duration = dd;
+      window.parent.postMessage(JSON.stringify({ event: 'infoDelivery', info: { currentTime: 5, duration: dd, playerState: 1 } }), '*');
+    }, d);
     await p.waitForTimeout(900);
   };
   const loadFile = async (file) => {
