@@ -530,3 +530,16 @@ run three times on 16dc2322 passed at 26.5 s, failed at the last assertion on an
 second video was playing, nothing was playing, and the app's other sentence was true - and failed at the first assertion
 under three CPU burners. The repair was measured the same way: PASS on an idle box in 20.6 s, PASS at 5 runnable in 44 s,
 and red when the app is mutated to say "finished" while the flag says a video is playing.
+
+## The heading claims what the record can prove (2026-12-21)
+
+Round 13106 repairs 13072 again, and it is the heading rather than a line. The card was titled "While you were away", and
+the app cannot know that: it records an event whenever it happens and shows it on the next open, so a person who set the
+sleep timer, watched it fire and reopened the app met a card telling them about a minute they were sitting there watching.
+13072's own guard proved the case - it asserted that title on a page that was visible the whole time.
+
+What the app does know is whether the tab was hidden at the moment of the write, so that is recorded with the event and not
+read at render: the render's visibility says nothing about when the line was written. The heading says "While you were
+away" only when every line the card shows was written hidden; one visible line makes the whole card claim nothing, and it
+reads "The timers did this" with the same lines and the same times. A browser that reports hidden late, or a write that
+lands after a visibility change, is recorded as it reported itself - the heading then claims less, never more.

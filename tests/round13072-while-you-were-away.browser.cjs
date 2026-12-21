@@ -62,7 +62,8 @@ function serve() {
     const one = await open({ away: night });
     const shown = await card(one.page);
     assert.ok(shown, 'the card is there when the night has events');
-    assert.equal(shown.title, 'While you were away', 'and it is titled as the person would say it (' + JSON.stringify(shown.title) + ')');
+    // Round 13106: this page was visible while the timer fired, so the card must not claim anyone was away
+    assert.equal(shown.title, 'The timers did this', 'and it is titled for what the app can prove (' + JSON.stringify(shown.title) + ')');
     assert.equal(shown.items.length, 3, 'with one line per thing the app did (' + JSON.stringify(shown.items) + ')');
     assert.deepEqual(shown.items.map((i) => i.k), ['sleep', 'quiet', 'alarm'], 'in the order they happened (' + JSON.stringify(shown.items.map((i) => i.k)) + ')');
     assert.match(shown.items[0].text, /sleep timer paused the video at /i, 'the first line says what the sleep timer did (' + JSON.stringify(shown.items[0].text) + ')');
