@@ -2766,6 +2766,26 @@ def sample_guards(candidates, touched=(), limit=None, seed=''):
     return matched + sampled, matched, sampled, left
 
 
+def reuse_test_from_sample(test, sample_ran, sample_tree, root):
+    """(reuse, sentence) for a round test the guard sample may already have run.
+
+    Round 13097 (w14), from w12's 04:36: the guard sample runs every guard whose name mentions a touched file, and a round
+    test is a guard. The round-test step then ran the same file again. On w12's box that was about 90 s of sample plus 60-80 s
+    of the same test against a 120 s wall, killed at 110 s with the round's test still running and nothing committed.
+
+    The reuse is only sound on the same bytes, so the tree the sample ran on is compared with the tree being committed here,
+    not assumed equal. A test the sample did not run returns (False, None): there is nothing to say about it.
+    """
+    if not sample_ran or test not in sample_ran:
+        return False, None
+    now = tree_hash(root)
+    if sample_tree and now == sample_tree:
+        return True, ('%s already ran in the guard sample on tree %s, so it is not run again'
+                      % (test, str(sample_tree)[:12]))
+    return False, ('%s ran in the guard sample on tree %s and this tree is %s, so it runs again'
+                   % (test, str(sample_tree)[:12] if sample_tree else 'an unrecorded tree', str(now)[:12]))
+
+
 def sample_sentence(report):
     """What a landing says when it ran a sample of the guards that name a touched file.
 
@@ -5888,11 +5908,15 @@ def main():
     # 1a. The node guards that name a file this landing touches. The gate runs ci-static, not the round tests, so a
     # guard that rots stays green as far as a landing can see - six of them were red on main tonight. Selection by
     # touched file keeps this proportional; a guard over the budget is named rather than skipped in silence.
+    sample_ran, sample_tree = set(), None
     if args.no_guards:
         print(no_guards_sentence())
     else:
         sample = {}
         ran, skipped, failed = guards_naming(root, list(args.files) + list(args.delete), env=env, report=sample)
+        # Round 13097: what the sample ran, and on which tree, so the round-test step below can reuse it instead of paying
+        # for the same file twice - and can refuse to reuse it if anything moved in between.
+        sample_ran, sample_tree = set(ran), tree_hash(root)
         flaky = sample.get('flaky') or []
         print('land: %d guard(s) name a file this landing touches - %d passed, %d did not run, %d failed%s'
               % (len(ran) + len(skipped) + len(failed), len(ran), len(skipped), len(failed),
@@ -5991,6 +6015,14 @@ def main():
     for t in args.test:
         if not os.path.exists(os.path.join(root, t)):
             stop(2, 'the test %r does not exist (nothing was committed)' % t)
+        reuse, why = reuse_test_from_sample(t, sample_ran, sample_tree, root)
+        if why:
+            print('land: ' + why)
+        if reuse:
+            # Round 13097: the sample ran this file on this tree and it passed, which is the same evidence the run below
+            # would produce. The result is carried into the landing's own record so nothing downstream reads it as missing.
+            ran.append(t)
+            continue
         print('land: running ' + t)
         run = subprocess.run(['node', t], cwd=root, capture_output=True, text=True, env=env)
         with open('/tmp/land-test.log', 'w') as fh:
