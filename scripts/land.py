@@ -2837,6 +2837,9 @@ def run_guard(path, root, seconds, env=None):
 # run with the guards off" is the shape that ends with the guards off permanently. A landing now runs a deterministic sample and
 # says what it left; the nightly runs the rest.
 GUARD_SAMPLE = int(os.environ.get('VP_GUARD_SAMPLE', '24'))
+# Round 13123 (w4): how many browser guards a landing runs when a touched file is one they name. The cap is a smoke test,
+# not coverage - the lane that changes a shared fixture runs the full set itself (docs/lane-notes/w4.md).
+BROWSER_SAMPLE = int(os.environ.get('VP_BROWSER_SAMPLE', '3'))
 # Round 11104, from main: a word from the guard-file convention is in EVERY guard's name, so a name match on one
 # of them is not evidence that the guard watches the file - it fills the sample with the whole tree and leaves the
 # sha1 sample empty. 8998 changed a test file whose name carries "round", and every guard in the tree is a round
@@ -2916,8 +2919,26 @@ def sample_sentence(report):
     Round 8556: it prints all of it - how many named the file, how many of those were name-matched, how many came from the hash
     sample, the sample's total, and how many were left to the nightly - because the combination is what tells a lane whether the
     thing that watches this file ran, and a bare total would not.
+
+    Round 13123 (w4): and now the browser half, because a shared fixture can be named by a hundred browser guards the sample
+    never looked at. The clause carries the number left and says what the cap is worth, so a lane cannot read "3 ran" as
+    coverage.
     """
-    if not report or not report.get('named'):
+    if not report:
+        return None
+    said = _node_sample_sentence(report)
+    if report.get('browser_named'):
+        clause = ('%d browser guard(s) name it too: %d ran (%s), %d left - the browser cap is a smoke test, not coverage, so '
+                  'run the set yourself before you land a shared fixture'
+                  % (report['browser_named'], len(report.get('browser_ran') or []),
+                     ', '.join(report.get('browser_ran') or []) or 'none', report.get('browser_left', 0)))
+        said = (said + '. ' + clause) if said else ('land: no node guard names a file this landing touches, but ' + clause)
+    return said
+
+
+def _node_sample_sentence(report):
+    """The node half of the sample sentence, or None when no node guard named a touched file."""
+    if not report.get('named'):
         return None
     named, matched = report['named'], report.get('matched', 0)
     sampled, ran, left = report.get('sampled', 0), len(report.get('ran') or []), report.get('left', 0)
@@ -2933,8 +2954,6 @@ def sample_sentence(report):
             'the file (never sampled away), %d from a sample ordered by the sha1 of each guard\'s path (the same file always '
             'brings the same sample), %d in all, %d left to the nightly sweep'
             % (named, ran, matched, sampled, ran, left))
-
-
 def changed_seed(root, files):
     """A digest of the content this landing changes - the seed the guard sample rotates on (round 11104).
 
@@ -3085,6 +3104,23 @@ def split_guard_failures(failed, base_red, edited=()):
     return caused, inherited, fixed
 
 
+def sample_browser(candidates, seed=''):
+    """The browser guards to run for this landing: a capped, stable sample of the ones that name a touched file.
+
+    Round 13123 (w4): the candidate glob was *.test.cjs, so the 6,137 *.browser.cjs guards could never be sampled at all -
+    114 of them name tests/fake-player-iframe.cjs, and a change to that file would land with an empty sample and only the
+    nightly sweep to catch it. They are candidates now, matched by the same source scan the node guards get.
+
+    The cap is deliberate and it is not coverage: three of 114 is a smoke test that says the landing is not obviously broken,
+    and the lane that changes a shared fixture is the one that runs the full set (docs/lane-notes/w4.md). The order is the
+    sha1 of each path, so the same change brings the same three.
+    """
+    if not candidates:
+        return [], []
+    ordered = sorted(candidates, key=lambda c: hashlib.sha1((seed + ':' + c[1]).encode('utf-8')).hexdigest())
+    return ordered[:BROWSER_SAMPLE], ordered[BROWSER_SAMPLE:]
+
+
 def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, report=None):
     """The node guards that name a file this landing touches, run inside a time budget.
 
@@ -3116,10 +3152,26 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
             continue
         candidates.append((path, rel, src))
     chosen, matched, sampled, left = sample_guards(candidates, touched, seed=changed_seed(root, files))
+    # Round 13123 (w4): the browser guards name the same files and were never looked at, because the glob was *.test.cjs.
+    # A shared fixture they require could break every one of them and the landing would print "0 guard(s) name a file this
+    # landing touches" - which three test-only rounds printed correctly tonight, and which a fixture round would print wrongly.
+    browser = []
+    for path in sorted(glob.glob(os.path.join(root, 'tests', '*.browser.cjs'))):
+        rel = os.path.relpath(path, root)
+        try:
+            src = open(path, encoding='utf-8').read()
+        except OSError:
+            continue
+        if not any(name in src for name in touched):
+            continue
+        browser.append((path, rel, src))
+    bchosen, bleft = sample_browser(browser, seed=changed_seed(root, files))
     if report is not None:
         report.update({'named': len(candidates), 'cap': GUARD_SAMPLE, 'matched': len(matched), 'sampled': len(sampled),
-                       'ran': [c[1] for c in chosen], 'left': len(left)})
-    candidates = chosen
+                       'ran': [c[1] for c in chosen], 'left': len(left),
+                       'browser_named': len(browser), 'browser_cap': BROWSER_SAMPLE,
+                       'browser_ran': [c[1] for c in bchosen], 'browser_left': len(bleft)})
+    candidates = chosen + bchosen
     if runner is not None:
         flaky = []
         for path, rel, src in candidates:
@@ -3153,38 +3205,41 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
     def one(item):
         path, rel, src = item
         code, took = run_guard(path, root, guard_budget(src, budget), env)
-        if code is None:
-            # Round 10809: killed at its own budget is a hole, not a pass. It gets the retry a red gets, alone; if it still
-            # cannot finish, the landing fails as a budget failure instead of recording a skip nobody reads.
-            code2, took2 = run_guard(path, root, guard_budget(src, budget), env)
-            if code2 is None:
-                return 'overbudget', rel, round(took + took2, 1)
-            return 'flaky', rel, round(took + took2, 1)
-        if code != 0:
-            # Round 8961, from main through the 8959 landing: a guard that fails in the parallel run is re-run alone once
-            # before it is called red. 8959 reported tests/round9692 as already red on the base; it passes alone in 3.4 s and
-            # in the sweep at both budgets, so the red was the run - fifty-four guards at six at once on one CPU. Red means
-            # the tree is broken and the next lane should act; a guard that only fails under load is the run, and the two
-            # must not arrive in the same word.
-            code2, took2 = run_guard(path, root, guard_budget(src, budget), env)
-            if code2 == 0:
-                return 'flaky', rel, round(took + took2, 1)
-            return 'failed', rel, round(took + took2, 1)
-        return 'ran', rel, took
+        if code is None or code != 0:
+            # Round 10809 and 8961: a guard killed at its own budget, or red beside five others, gets one retry alone
+            # before it is called a hole or a red. Round 13123 (w4): that retry is NOT run here. "Alone" was never true
+            # while it ran inside this pool - the box is shared, the other guards were still running, and a sampled guard
+            # that spawns a landing of its own left that landing running for minutes beside the retries that were supposed
+            # to be measuring it. The retries are collected here and run after the pool has drained, below.
+            return 'retry', rel, round(took, 1), (path, rel, src)
+        return 'ran', rel, took, None
 
     flaky = []
+    retry = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-        for kind, rel, took in pool.map(one, candidates):
+        for kind, rel, took, item in pool.map(one, candidates):
             if kind == 'skipped':
                 skipped.append((rel, took))
-            elif kind == 'overbudget':
-                failed.append(rel)
-                over.append((rel, took))
+            elif kind == 'retry':
+                retry.append(item)
             elif kind == 'flaky':
                 flaky.append((rel, took))
                 ran.append(rel)
             else:
                 {'ran': ran, 'failed': failed}[kind].append(rel)
+
+    # Round 13123 (w4): now they are alone. Every first attempt has ended, so nothing this sample started is still on the
+    # box while a retry is measured - which is the only way the sentence "even run alone" can be true.
+    for path, rel, src in retry:
+        code, took = run_guard(path, root, guard_budget(src, budget), env)
+        if code is None:
+            failed.append(rel)
+            over.append((rel, round(took, 1)))
+        elif code == 0:
+            flaky.append((rel, round(took, 1)))
+            ran.append(rel)
+        else:
+            failed.append(rel)
     if report is not None:
         report['flaky'] = [rel for rel, _ in flaky]
         report['over_budget'] = over
