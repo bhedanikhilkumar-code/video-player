@@ -4472,6 +4472,67 @@ def lane_note_row_sentence(problem):
             % (path, now, stated, now, os.path.basename(path), LANE_NOTES_INDEX))
 
 
+LANE_NOTE_TOTAL = re.compile(r'The rows above sum to (\d+) sections')
+
+
+def lane_note_row_total(index_text):
+    """The sum of the numbers the index's rows state - the only thing the sentence above them claims."""
+    return sum(int(n) for n in re.findall(r'^\| \[[^\]]+\]\(lane-notes/[^)]+\) \| (\d+) \|', index_text or '', re.M))
+
+
+def settle_lane_note_total(root, files, commit=True):
+    """The index total, computed from the rows in the same commit that moves a row - or a refusal.
+
+    Round 13138 (w4), from main. 13124 taught the landing to refuse a lane note that grew a section without its index row
+    being raised, and the row is now written by the prep that appends the section. The sentence above the rows makes a
+    second claim - the sum of those numbers - and nothing wrote that one: a lane raises its row by one and the index goes on
+    claiming the old total. w19's 13137 corrected the number once. A number corrected by hand is corrected until the next
+    row moves.
+
+    So the sentence is not carried in a prep and not typed by a lane: it is recomputed here, from the rows, in the commit
+    that raises one. Three things can be wrong and two of them refuse: no sentence at all (the index makes no total claim,
+    so there is nothing to keep true), the sentence twice (no one number to move), and a number that disagrees with the rows
+    (moved here, in the text this commit carries). A stack commits from precomputed blobs, so it cannot be moved after the
+    fact and a drift there is refused instead.
+
+    Returns (what the sentence said, what the rows sum to), or None when the index is not this landing's file.
+    """
+    if LANE_NOTES_INDEX not in (files or []):
+        return None
+    path = os.path.join(root, LANE_NOTES_INDEX)
+    try:
+        text = open(path, encoding='utf-8').read()
+    except OSError as e:
+        stop(4, 'the lane-notes index could not be read, so the total this landing moves cannot be stated', [str(e)])
+        return None
+    stated = LANE_NOTE_TOTAL.findall(text)
+    if not stated:
+        stop(4, 'the lane-notes index carries no "The rows above sum to N sections" sentence, so this landing cannot state the '
+                'total its row moves',
+             ['that sentence is the index\'s only claim about the rows as a whole, and the rows are what it is checked against',
+              'put the sentence back above the rows, then land'])
+        return None
+    if len(stated) > 1:
+        stop(4, 'the lane-notes index states its total %d times, so there is no one number this landing can move' % len(stated),
+             ['a second sentence is either a copy or a different claim, and neither is something a landing should guess at',
+              'delete the extra one before landing'])
+        return None
+    was = int(stated[0])
+    total = lane_note_row_total(text)
+    if was == total:
+        print('land: the index total already says %d, the sum of its rows' % total)
+        return (was, total)
+    if not commit:
+        stop(4, 'the lane-notes index total says %d and its rows sum to %d, and a stack commits from precomputed blobs so this '
+                'landing cannot move the sentence' % (was, total),
+             ['write the total in the prep that raises the row, then land the stack'])
+        return (was, total)
+    open(path, 'w', encoding='utf-8').write(LANE_NOTE_TOTAL.sub('The rows above sum to %d sections' % total, text, count=1))
+    print('land: the index total said %d and its rows sum to %d - wrote %d into the sentence, and that is the text this '
+          'commit carries' % (was, total, total))
+    return (was, total)
+
+
 def preflight(root, base, patches, touched, markers_path, trust_plan=False, committing=True, deletes=()):
     """Refuse a patch written against a file that has moved, and a tree that lost another lane's work.
 
@@ -6674,8 +6735,12 @@ def main():
             instead of collapsing into one commit that carries two rounds' files under one message.
             """
             if args.rounds:
+                # check only: a stack commits from blobs, so a drift here is refused rather than moved
+                settle_lane_note_total(root, files, commit=False)
                 return round_steps_from(root, args.rounds, getattr(args, 'round_blobs', None))
             msg = open(args.message_file, encoding='utf8').read().rstrip().split('\n')
+            # Round 13138: the total is settled before a byte is read, so the commit carries the moved number
+            settle_lane_note_total(root, files)
             additions = []
             # Round 8990, from main: a deletion-only round must name the deleted path in --files (the landing path refuses
             # to start without it), and this loop then tried to read the bytes of a file that is gone - FileNotFoundError
