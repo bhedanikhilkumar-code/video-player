@@ -26083,6 +26083,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#dlVideoBtn", "Download video", "वीडियो डाउनलोड"],
     ["#dlMp3Btn", "Download MP3", "MP3 डाउनलोड"],
     ["#dlAudioBtn536", "Audio file (no conversion)", "ऑडियो फ़ाइल (बिना बदली)"],
+    ["#dlMutedBtn", "Video, no sound", "वीडियो, बिना आवाज़"],
+    ["#dlQMutedBtn", "+ Queue no sound", "+ बिना आवाज़ कतार में"],
     ["#resumeGo", "Continue", "जारी रखें"],
     ["#laterNudgeGo", "Play oldest", "सबसे पुराना चलाएं"],
     ["#sleepStart", "Start timer", "टाइमर शुरू"],
@@ -26676,6 +26678,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
  "#dlVideoBtn": "વીડિયો ડાઉનલોડ",
  "#dlMp3Btn": "MP3 ડાઉનલોડ",
  "#dlAudioBtn536": "ઓડિયો ફાઇલ (કન્વર્ઝન વગર)",
+ "#dlMutedBtn": "વીડિયો, અવાજ વગર",
+ "#dlQMutedBtn": "+ અવાજ વગર કતારમાં",
  "#resumeGo": "ચાલુ રાખો",
  "#laterNudgeGo": "સૌથી જૂનું ચલાવો",
  "#sleepStart": "ટાઈમર શરૂ કરો",
@@ -71916,6 +71920,9 @@ var repl1241414 = vpAddedSincePEND(snap478);
     "Fetching the audio...": ["\u0911\u0921\u093f\u092f\u094b \u0932\u093e\u092f\u093e \u091c\u093e \u0930\u0939\u093e \u0939\u0948...", "\u0a93\u0aa1\u0abf\u0aaf\u0acb \u0ab2\u0abe\u0ab5\u0ab5\u0abe\u0aae\u0abe\u0a82 \u0a86\u0ab5\u0ac0 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7..."],
     "Fetching the audio... ": ["\u0911\u0921\u093f\u092f\u094b \u0932\u093e\u092f\u093e \u091c\u093e \u0930\u0939\u093e \u0939\u0948... ", "\u0a93\u0aa1\u0abf\u0aaf\u0acb \u0ab2\u0abe\u0ab5\u0ab5\u0abe\u0aae\u0abe\u0a82 \u0a86\u0ab5\u0ac0 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7... "],
     "Audio - ": ["\u0911\u0921\u093f\u092f\u094b - ", "\u0a93\u0aa1\u0abf\u0aaf\u0acb - "],
+    "No sound - ": ["बिना आवाज़ - ", "અવાજ વગર - "],
+    "Fetching the video without sound...": ["बिना आवाज़ वाला वीडियो लाया जा रहा है...", "અવાજ વગરનો વીડિયો લાવવામાં આવી રહ્યું છે..."],
+    "Fetching the video without sound... ": ["बिना आवाज़ वाला वीडियो लाया जा रहा है... ", "અવાજ વગરનો વીડિયો લાવવામાં આવી રહ્યું છે... "],
     "Original-audio download": ["\u0913\u0930\u093f\u091c\u093f\u0928\u0932-\u0911\u0921\u093f\u092f\u094b \u0921\u093e\u0909\u0928\u0932\u094b\u0921", "\u0a93\u0ab0\u0abf\u0a9c\u0abf\u0aa8\u0ab2-\u0a93\u0aa1\u0abf\u0aaf\u0acb \u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1"]
   });
   (function () {
