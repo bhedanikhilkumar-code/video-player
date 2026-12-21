@@ -41208,7 +41208,28 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function save(){rv=vpMergeSave467(KEY,rv,rvBase472,30);rvBase472=vpSnap467(rv);}
   window.addEventListener("storage",function(e){if(e.key!==KEY&&e.key!==null)return;rv=cleanRv472(vpReadObj467(KEY));rvBase472=vpSnap467(rv);if(card.open)paint();});
   var card=document.createElement('details');card.id='reviewCard';card.className='r239-card';
-  card.innerHTML='<summary></summary><p class="hint r239-desc"></p><div class="row" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0"><select id="rvPick" style="flex:1;min-width:0" aria-label="Pick a video"></select><button type="button" class="chip" id="rvAdd"></button></div><h4 class="rv-h" id="rvDueH"></h4><div id="rvDue"></div><h4 class="rv-h" id="rvNextH"></h4><div id="rvNext"></div><p class="hint" id="rvMsg" role="status"></p>';
+  card.innerHTML='<summary></summary><p class="hint r239-desc"></p><div class="row" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0"><select id="rvPick" style="flex:1;min-width:0" aria-label=""></select><button type="button" class="chip" id="rvAdd"></button></div><h4 class="rv-h" id="rvDueH"></h4><div id="rvDue"></div><h4 class="rv-h" id="rvNextH"></h4><div id="rvNext"></div><p class="hint" id="rvMsg" role="status"></p>';
+  /* Round 13144 (w19): this picker's label was written into the card's markup in English and never read again. The rows
+     for it exist in all three languages - and the select kept announcing "Pick a video" after a switch to Hindi or
+     Gujarati, while every other select on the page re-labelled itself. A translation nothing reads is a missing one, so
+     the label comes from T() here and again on every language switch, and the placeholder option, which the fill builds
+     with T(), is re-read with it when the picker is already full. The video titles beside it stay as they are: they are
+     names, not sentences. */
+  function rvLabel13144() {
+    try {
+      var s = $('rvPick'); if (!s) return;
+      s.setAttribute('aria-label', T('Pick a video'));
+      if (s.options.length) s.options[0].textContent = T('Pick a video');
+    } catch (e13144) {}
+  }
+  rvLabel13144();
+  (window.__relang = window.__relang || []).push(function () {
+    rvLabel13144();
+    try {
+      var t = $('tdPick');
+      if (t) { t.setAttribute('aria-label', T('Pick a video')); if (t.options.length) t.options[0].textContent = T('Pick a video'); }
+    } catch (eTd13144) {}
+  });
   /* Round 10908 (w15): this card is a closed <details> and its picker was filled at load with one option per favourite -
      10,301 options in a 10,000-favourite library, in a select nobody could see. Measured on the page: 21,045 options in
      total across this card and Today's list, 20,602 of the page's 34,583 nodes, and every tap on the page costs time in
