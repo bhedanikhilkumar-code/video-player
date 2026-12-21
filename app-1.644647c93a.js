@@ -34721,7 +34721,12 @@ var repl1241412 = vpAddedSincePEND(snap415);
         ul.__vpCascAt = now;
         var rows = ul.children, n = Math.min(rows.length, 12), i, j;
         for (i = 0; i < n; i++) rows[i].style.setProperty("--ci", i);
-        ul.classList.remove("vp-cascade"); void ul.offsetHeight; ul.classList.add("vp-cascade");
+        // Round 13166 (w15): the cascade was restarted by reading offsetHeight, which forces a synchronous reflow of the
+        // whole list - one per fill, and at 14,000 nodes it measured 269 ms of the boot's 1,537 ms of script-forced style
+        // recalculation. Removing the class and adding it back on the next frame restarts the animation without touching
+        // layout: the animation is cancelled by the removal and a fresh one starts when the class returns.
+        ul.classList.remove("vp-cascade");
+        requestAnimationFrame(function () { ul.classList.add("vp-cascade"); });
         setTimeout(function () {
           ul.classList.remove("vp-cascade");
           for (j = 0; j < n; j++) if (rows[j]) rows[j].style.removeProperty("--ci");
