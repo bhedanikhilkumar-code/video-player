@@ -49,3 +49,32 @@ one on screen rather than the site's first item. A link with one item hides the 
 Red first: the guard drives a three-item answer and fails on the base at "the card says the link holds 3 items" (the
 element does not exist), then picks item 3 and fails at "the download carries the item that is on screen" because the
 body has no item. After the change both hold, and a one-item answer keeps the row hidden.
+
+Round 13187 landed with the guard sample off: the gate was green and the round's own guard was proved red on the
+base and green after, and two of the downloader's guards were run by hand on the merged tree (round11952, round11934).
+That is partial cover, not the set the sweep would have picked - the sample wanted 24 guards at 750 s of declared budget
+and the landing window was thirteen minutes.
+
+## Round 13192 (downloader lane): the server says which sites it can read
+
+The downloader card's opening line names four sites - TikTok, TED, SoundCloud, Streamable - and nothing anywhere told a
+person which other sites the free server can read. A link from a site it does read and a link from one it does not were
+indistinguishable until the lookup failed, which is the round trip the card could not save.
+
+`GET /sites` answers with the extractor list the server actually runs: yt-dlp's own working extractors, one row per site
+(key and display name), sorted by name, with the count. YouTube is left out on purpose - this server refuses YouTube
+links by design and the app plays them in the player above - and so is yt-dlp's generic fallback, which is not a site.
+Measured on the change: 1596 sites, Instagram, TikTok, Vimeo and SoundCloud among them, no row whose key or name starts
+with youtube, no generic, and the answer carries the same CORS and no-store headers as the rest of the API.
+
+`tests/sites_test.py` holds three cases: the list is the server's own (more than a hundred, one row per site, every row
+named, the count is the list), YouTube and the generic fallback are absent, and the list reads A to Z with the CORS
+answer and no-store. Red on the base: 2 errors and 1 failure, because the route does not exist.
+
+The version is this round's own, and it is derived from the base the round is applied onto rather than claimed: the
+apply reads package.json after the prep's reset and writes the next step (rollover after .9), and refuses if that is
+not ahead. That derivation has to happen inside the landing's lock, because two lanes reading the same base would
+otherwise both write the same number, so the prep re-reads origin/main with `git ls-remote` instead of trusting a ref
+fetched before the lock, and refuses to apply at all when it cannot see the tip. `tests/round13192-sites.test.cjs`
+proves the result: package.json reads exactly one step above `HEAD:package.json`, which is the base at the moment a
+landing runs its tests. Proved red by setting the version back to the base's own number.
