@@ -1407,7 +1407,11 @@
       var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
       cv.getContext("2d").drawImage(vid, 0, 0, w, h);
       var url = cv.toDataURL("image/jpeg", 0.7);
-      session.metadata = new MediaMetadata({ title: localIndex >= 0 && localFiles[localIndex] ? localFiles[localIndex].name : "Local media", artist: "HD Video Player", artwork: [{ src: url, sizes: w + "x" + h, type: "image/jpeg" }] });
+      // Round 13168 fix: this capture is here to put a still on the lock screen, not to name the file. The app names a
+      // local file itself - its name without the extension, artist "Local file" - and writing the raw file name here
+      // replaced that name 1.2 s into every playback. Keep what the session already says and replace only the artwork.
+      var prevMd = session.metadata;
+      session.metadata = new MediaMetadata({ title: prevMd && prevMd.title ? prevMd.title : (localIndex >= 0 && localFiles[localIndex] ? localFiles[localIndex].name : "Local media"), artist: prevMd && prevMd.artist ? prevMd.artist : "HD Video Player", album: prevMd && prevMd.album ? prevMd.album : "", artwork: [{ src: url, sizes: w + "x" + h, type: "image/jpeg" }] });
     } catch (e) {}
   }
   function syncLocalTrackActions443() {
