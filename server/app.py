@@ -105,12 +105,39 @@ def classify(f):
     v, a = f.get("vcodec") not in (None, "none"), f.get("acodec") not in (None, "none")
     return "video+audio" if v and a else "video" if v else "audio" if a else "other"
 
-def do_info(url):
+MAX_ITEMS = 20
+
+def item_list(i):
+    """Every item a multi-item link carries, in the order the site lists them.
+
+    A post can hold several videos or pictures - an Instagram carousel, a gallery, a post with more than one clip -
+    and yt-dlp hands those back as a playlist. This server used to answer with the first entry and say nothing about
+    the rest, so the only item anyone could get was the one the site happened to list first."""
+    ents = [e for e in (i.get("entries") or []) if isinstance(e, dict)]
+    out = []
+    for n, e in enumerate(ents[:MAX_ITEMS]):
+        out.append({"index": n, "id": e.get("id") or "", "title": e.get("title") or "",
+                    "duration": e.get("duration"), "thumbnail": e.get("thumbnail")})
+    return out
+
+def pick_item(i, item):
+    """The entry a person picked and its index. Anything unreadable or out of range is the first item."""
+    ents = [e for e in (i.get("entries") or []) if isinstance(e, dict)]
+    if not ents: return None, 0
+    try: n = int(item)
+    except (TypeError, ValueError): n = 0
+    if n < 0 or n >= len(ents): n = 0
+    return ents[n], n
+
+def do_info(url, item=None):
     with SafeYoutubeDL(base_opts()) as y:
         i = y.extract_info(url, download=False)
     if (i.get("extractor_key") or "").lower().startswith("youtube"): raise Bad("youtube_blocked", "YouTube blocked.")
+    items, picked = [], 0
     if i.get("_type") == "playlist" and i.get("entries"):
-        i = next(e for e in i["entries"] if e)
+        items = item_list(i)
+        i, picked = pick_item(i, item)
+        if not i: raise Bad("extract_failed", "That link holds no playable item.")
     if (i.get("duration") or 0) > MAX_SECONDS: raise Bad("too_long", "The video is too long.")
     fmts = []
     for f in i.get("formats") or []:
@@ -123,7 +150,7 @@ def do_info(url):
     subs = {k: [{"ext": s.get("ext"), "url": s.get("url")} for s in v if s.get("url")] for k, v in (i.get("subtitles") or {}).items()}
     return {"title": i.get("title"), "duration": i.get("duration"), "thumbnail": i.get("thumbnail"),
             "uploader": i.get("uploader"), "site": i.get("extractor_key"), "webpage_url": i.get("webpage_url"),
-            "formats": fmts, "subtitles": subs}
+            "formats": fmts, "subtitles": subs, "items": items, "item": picked}
 
 def sec(x):
     if x in (None, ""): return None
@@ -144,6 +171,11 @@ def do_download(t, p):
     o["outtmpl"] = os.path.join(d, "out.%(ext)s")
     o["merge_output_format"] = "mp4"
     o["max_filesize"] = MAX_BYTES
+    # A post with several items downloads the one that was picked, not every item in it: without this the
+    # extractor wrote one file per item and whichever file os.listdir returned first became "the" download.
+    item = p.get("item")
+    if isinstance(item, int) and not isinstance(item, bool) and item >= 0:
+        o["playlist_items"] = str(item + 1)
     deadline = time.monotonic() + 180
     def hook(h):
         if time.monotonic() > deadline or h.get('downloaded_bytes', 0) > MAX_BYTES:
@@ -197,7 +229,7 @@ def do_download(t, p):
 def run(t, fn, p):
     try:
         t["status"] = "running"
-        if t["type"] == "info": t["result"] = do_info(p["url"])
+        if t["type"] == "info": t["result"] = do_info(p["url"], p.get("item"))
         else: do_download(t, p)
         t["progress"] = 100; t["status"] = "done"
     except Bad as e: t["status"], t["error"] = "error", {"code": e.code, "message": e.msg}
@@ -412,6 +444,9 @@ def create():
         typ = b.get("type")
         if typ not in ("info", "download"): raise Bad("bad_type", "type must be info or download.")
         if b.get('kind', 'video') not in ('video', 'audio', 'mp3'): raise Bad('bad_kind', 'Invalid download kind.')
+        it = b.get('item')
+        if it is not None and (isinstance(it, bool) or not isinstance(it, int) or it < 0 or it >= MAX_ITEMS):
+            raise Bad('bad_item', 'Invalid item number.')
         if b.get('format') is not None and not re.fullmatch(r'[A-Za-z0-9_.+\-]{1,60}', str(b['format'])): raise Bad('bad_format', 'Invalid format.')
         if str(b.get('quality') or '192') not in ('128', '192', '320'): raise Bad('bad_quality', 'Invalid MP3 quality.')
         start, end = sec(b.get('from')), sec(b.get('to'))
