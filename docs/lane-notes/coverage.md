@@ -80,3 +80,38 @@ already carries the mark, so the second one is a doubled nukta a reader sees as 
 the nukta) instead. Measured here: the first version of this round's "Clean link" row used the keyboard sequence, passed
 node --check, and was caught by that guard in the landing sample rather than by anyone reading it - which is the guard
 working exactly as intended.
+
+## The chapter example in the paste box (2026-12-21)
+
+The box that takes a pasted chapter list showed its example in English in all three languages: `0:00 Intro` / `1:23 Chorus`
+on a Hindi phone and on a Gujarati one. The box's own `aria-label` had been translated for a long time - its row is in the
+`I18N` table - but the example inside it was in no table at all, so it stayed English wherever the page went.
+
+The app already has the right home for this: `I18N_PH`, the placeholder table, painted on every language pass by
+`pick(row, I18N_GU_PH)` - Hindi from `row[2]`, Gujarati from `I18N_GU_PH[selector]`, English from `row[1]`. One row fixes
+both languages and repaints whenever the language is applied, which is the property the five labels in the section above
+needed and did not have.
+
+The words are the app's own where it has them: `इंट्रो` is what its "Skip intro" row already says, and `ઇન્ટ્રો` likewise;
+`कोरस` / `કોરસ` for chorus is new, and is the ordinary word rather than a coined one. The example keeps its shape - the same
+two timestamps, one chapter per line - and that half is proved, not assumed: the guard pastes the translated example into
+the box on a fake player with a 300-second duration and reads two chapters out of the store at 0 and 83 seconds, so a
+translation that no longer parses would fail rather than pass quietly.
+
+**One trap for the next lane, measured the hard way.** The last row of `I18N_PH` carries no trailing comma. A row appended
+after it without one makes the two a single member access - `["#dlTo", "end", "अंत"]["#markPasteText", ...]` - which is valid
+JavaScript, passes `node --check`, and leaves the table broken: the page throws "Cannot read properties of undefined (reading
+'0')" on load and never boots. The same is true of the other tables written this way (`I18N`, `I18N_ARIA`, `I18N_HTML`).
+Add the comma before you add the row, and boot the page once with the change applied before you trust a green syntax check.
+
+**And the same lesson about the prep itself.** This round's prep names the bundle it replaces from `git ls-tree <base>`,
+never from the tree it is about to change: a prep that reads the tree names the bundle it has just relinked, so its second run
+plans to delete the round's own output - and land.py runs the prep again under its lock. Run a prep three times and read the
+delete line each time.
+
+**And re-running the prep is the point, not a hazard.** land.py re-runs the prep inside its lock, and that is safe - it is
+what lets a round derive its version from the base it actually merged onto rather than the one it rehearsed against. The
+rule is that the prep must be DETERMINISTIC on the base it is given: reset to origin/main, apply the same edits, regenerate
+the patch module, read the version from the base just read. What killed 13175's first finish was not a re-run but a prep
+edited between the gate and the finish, so the second run built a different tree and the hash the gate approved no longer
+matched. Change the prep only before you gate, never between the gate and the finish.

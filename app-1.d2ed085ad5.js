@@ -26609,7 +26609,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#jumpInput", "1:23 or 90s", "1:23 या 90s"],
     ["#noteFindIn", "Search every saved note...", "हर सेव किए नोट में खोजें..."],
     ["#plPasteBox", "One YouTube link per line", "हर लाइन में एक YouTube लिंक"],
-    ["#dlTo", "end", "अंत"]
+    ["#dlTo", "end", "अंत"],
+    ["#markPasteText", "0:00 Intro\n1:23 Chorus", "0:00 इंट्रो\n1:23 कोरस"],  // Round 13193 (w12): the chapter example speaks the page language
   ];
   // Round 206 fix 4: until now only visible text and a few placeholders followed the
   // language switch - every static aria-label stayed English, so a screen reader in
@@ -27199,7 +27200,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "#greetH296": "પાછા આવ્યા",
     "#greetResumeBtn296": "▶ જ્યાં છોડ્યું હતું ત્યાંથી ચલાવો",
     "#playerSkipBtn541": "⏭ કતારમાં આગળનું ચલાવો"};
-  var I18N_GU_PH = {"#scFind": "શોર્ટકટ શોધો", "#plPasteBox": "દરેક લાઇનમાં એક YouTube લિંક", "#dlTo": "અંત", "#noteFindIn": "દરેક સાચવેલી નોંધમાં શોધો...", "#jumpInput": "1:23 કે 90s", "#libSearch": "તમારા વીડિયો શોધો", "#plName": "પ્લેલિસ્ટનું નામ, જેમ કે Study", "#reportText": "આ ભરવા રિપોર્ટ કૉપી કે ઈમેલથી મોકલો દબાવો, પછી શું થયું તે લખો."};
+  var I18N_GU_PH = {"#scFind": "શોર્ટકટ શોધો", "#plPasteBox": "દરેક લાઇનમાં એક YouTube લિંક", "#dlTo": "અંત", "#noteFindIn": "દરેક સાચવેલી નોંધમાં શોધો...", "#jumpInput": "1:23 કે 90s", "#libSearch": "તમારા વીડિયો શોધો", "#plName": "પ્લેલિસ્ટનું નામ, જેમ કે Study", "#reportText": "આ ભરવા રિપોર્ટ કૉપી કે ઈમેલથી મોકલો દબાવો, પછી શું થયું તે લખો.", "#markPasteText": "0:00 ઇન્ટ્રો\n1:23 કોરસ"};
   var I18N_HTML = [
     ["#sc1", "<b>Space</b> or <b>K</b>: play / pause", "<b>Space</b> या <b>K</b>: चलाएं / रोकें"],
     ["#sc2", "<b>Left / Right</b>: back / forward by your seek step (5, 10, 15 or 30 seconds)", "<b>Left / Right</b>: आपके सीक स्टेप से पीछे / आगे (5, 10, 15 या 30 सेकंड)"],
