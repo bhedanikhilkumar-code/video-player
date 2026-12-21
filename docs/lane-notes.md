@@ -16,7 +16,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [library.md](lane-notes/library.md) | 1 | The library and search lane: the automatic backup's three-video gate, what the card's own line promises, and the reminder that still speaks for a device holding only notes. |
 | [w19.md](lane-notes/w19.md) | 49 | Multi-tab and data integrity: what a store the app could not read is kept as and what clearing it costs, the backup that names what it leaves out, the rollbacks that put both stores back, and the traps this lane paid for. |
 | [ci.md](lane-notes/ci.md) | 6 | The Actions queue and its API: why cancel accepts and does nothing, force-cancel, and why a concurrency group keyed on the ref was one group for every run. |
-| [w2.md](lane-notes/w2.md) | 198 | The captions, settings, shortcut-help and i18n lane. Everything whose branch names w2. |
+| [w2.md](lane-notes/w2.md) | 199 | The captions, settings, shortcut-help and i18n lane. Everything whose branch names w2. |
 | [w7.md](lane-notes/w7.md) | 1 | The downloader, the download queue and its status line, and which note holds the line. |
 | [round-96xx-97xx.md](lane-notes/round-96xx-97xx.md) | 97 | The same captions lane, from before its branches were named w2/ - cue selects, cloze cards, the caption reader, the sheet. Frozen: append to w2.md. |
 | [w3.md](lane-notes/w3.md) | 413 | The storage lane: saves, the write order, what a refused write frees. |

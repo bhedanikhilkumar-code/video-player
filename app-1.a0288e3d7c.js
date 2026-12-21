@@ -9197,7 +9197,22 @@ var repl124144 = vpAddedSincePEND(snap415);
     paintVolLabel();
     if (prefs.nightVol > 0) toast(on ? T("Night volume is on - volume capped at {n}% until 7 am.").replace("{n}", prefs.nightVol) : T("Night volume is off - back to your normal volume."));
   }
-  setInterval(nightTick, 30000);
+  // Round 13130 (w2): the cap is a clock boundary, so the app has to look when the boundary arrives, not on the next half-minute
+  // look. Measured on the tip: at 22:00:05 the player had still been asked for the daytime level and the cap only landed at the
+  // next tick, up to thirty seconds of sound at the level the app says it has already capped. This loop waits for the sooner of
+  // 30 s and the next 22:00 or 07:00 boundary, so the cap starts when the card says it does.
+  function nightMsToBoundary13130() {
+    var now = new Date(), next = new Date(now.getTime()), h = now.getHours();
+    if (h < 7) next.setHours(7, 0, 0, 0);
+    else if (h < 22) next.setHours(22, 0, 0, 0);
+    else { next.setDate(next.getDate() + 1); next.setHours(7, 0, 0, 0); }
+    return Math.max(0, next.getTime() - now.getTime());
+  }
+  function nightLoop13130() {
+    nightTick();
+    setTimeout(nightLoop13130, Math.min(30000, nightMsToBoundary13130() + 20));
+  }
+  nightLoop13130();
   var nvChips = $("nightVolChips");
   function renderNightVol() {
     if (!nvChips) return;
