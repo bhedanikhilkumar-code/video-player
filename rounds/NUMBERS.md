@@ -1597,3 +1597,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13190 | w3-storage | 2026-12-22 | Round 13190 (w3-storage): the store layer that carries one video's memory |
 | 13193 | w12 | 2026-12-22 | Round 13193 (w12): the chapter example in the paste box speaks the page's language |
 | 13204 | w5 | 2026-12-22 | Round 13204 (downloader): the saved name is decided where the browser obeys it |
+| 13195 | w6 | 2026-12-22 | Round 13195 (w6): guard the Only unwatched chip on Favourites |
