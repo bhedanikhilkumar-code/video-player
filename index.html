@@ -3715,6 +3715,13 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       if (seek) out.push(seek);
       var rows = [...document.querySelectorAll("#lp .music-controls")].filter(function (r) { return r.getBoundingClientRect().height > 4; });
       if (rows[0]) out.push(rows[0]);
+      // Round 13188 (worker 8): the sleep pill comes too. Measured at 360x640 with a local file playing and a timer
+      // running, in #lpFullWrap fullscreen the pill was 24..336 x 572..626, fullscreenElement.contains(pill) was false
+      // and elementFromPoint at its centre returned lpFullBtn - the timer counted down invisibly and could not be
+      // added to or stopped at all, while #lpSeekWrap and the music row travelled and answered their own centres.
+      // The pill is one pill in one place: it moves in here rather than a second fullscreen-only face being built.
+      var pl = document.getElementById("sleepPill");
+      if (pl) out.push(pl);
       return out;
     }
     return [];
@@ -3742,7 +3749,10 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
     barEls = want;
     want.forEach(function (b) {
       homes.push({ el: b, parent: b.parentNode, next: b.nextSibling });
-      b.classList.add("vp-fs-bar12540");
+      // The pill keeps its own floating shape and must not become a full-width bar, and it must not be hidden by
+      // the local bar's three-second idle fade either - a timer that vanishes when nobody touches the screen is the
+      // same defect this round is fixing.
+      if (b.id !== "sleepPill") b.classList.add("vp-fs-bar12540");
       el.appendChild(b);
     });
     target = el;
@@ -11695,6 +11705,11 @@ window.__vpRootVarH = window.__vpRootVarH || function (name, val) { var st = doc
     + ".vp-sleepact-stop{background:rgba(224,82,82,.85)}"
     + "#playerDock.is-mini .vp-sleepact{display:none}";
   document.head.appendChild(stAct);
+  var stLpFs = document.createElement("style");
+  stLpFs.id = "r13188-lp-fs-pill";
+  stLpFs.textContent = "#lpFullWrap:fullscreen #sleepPill, #lpFullWrap:-webkit-full-screen #sleepPill { bottom: calc(136px + env(safe-area-inset-bottom,0px)); }"
+    + " #lpFullWrap:fullscreen #sleepPill.show, #lpFullWrap:-webkit-full-screen #sleepPill.show { transform: translate(-50%, 0); }";
+  document.head.appendChild(stLpFs);
   var pill = document.createElement("button");
   pill.type = "button"; pill.className = "vp-sleepov"; pill.id = "vpSleepOv"; pill.hidden = true;
   box.appendChild(pill);
