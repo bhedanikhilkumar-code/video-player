@@ -2043,6 +2043,18 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     var now = Date.now(); if (now - storageWarnAt < 60000) return; storageWarnAt = now;
     setTimeout(function () { try { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."), 6000); } catch (e) {} }, 900);
   }
+  /* Round 13105: one place that turns a refused restore into an honest undo. Six undos write a second store - the saved
+     position, or the queue - after the library, and saveLib() sets the shared refusal flag from ITS own result, so a
+     refused second write printed its done sentence ("History restored", "Queue restored") and the refusal sentence
+     underneath it. The verdict is taken where the write happens, named here, and returned: the undo wrapper withholds the
+     done sentence when a callback returns false. Nothing reads a shared flag, so nothing later in the callback can reset
+     the verdict. */
+  function undoVerdict13105(ok) {
+    if (ok !== false) return true;
+    try { if (typeof storageWarn === "function") storageWarn(); } catch (e) {}
+    return false;
+  }
+  window.__vpUndoVerdict13105 = undoVerdict13105;
   /* Round 8772: the refusal sentence was limited to one a minute, so someone whose toggle would never stick was told
      once and then clicked into silence - the second attempt looked like a dead control with nothing said. A pointer
      press clears the limiter, so every attempt the person makes can be answered, while a background save loop still
@@ -3874,7 +3886,9 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       // tab removed in between came back - "History restored" restored more than it removed. Measured: this tab
       // removing one row, another tab removing another, the undo leaving all three. The helper the other row undos
       // use (9912) puts back exactly the row this undo took and keeps everything else.
-      lib.hist = vpRowUndo9912(snapH, "hist", item, function () { return lib.hist; }); saveLib(); renderLib(); if (resGoneH) { try { if (resH != null) localStorage.setItem("vp-resume.v1", resH); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } } }, T("History restored")); } }
+      var ok13105 = true;
+      lib.hist = vpRowUndo9912(snapH, "hist", item, function () { return lib.hist; }); saveLib(); renderLib(); if (resGoneH) { try { if (resH != null) localStorage.setItem("vp-resume.v1", resH); } catch (e) { ok13105 = false; } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }
+      return window.__vpUndoVerdict13105(ok13105); }, T("History restored")); } }
     } }, plRowAction(), queueRowAction(), markUpTo("hist")], "hist");
   }
   /* Round 12471 (w15): the queue painter, lifted out of the library repaint so an action that changes only the queue can
@@ -4592,13 +4606,15 @@ var repl124141 = vpAddedSincePEND(snapA475);
         // cannot see this shape - the count is a placeholder, not a concatenation - so the singular is picked here. The
         // toast stays on the guard's own line, because round 7433's ratchet reads an inline guard there.
         if (okLib7434_7 !== false) toastUndo(T(changed.length === 1 ? "Marked 1 video as watched up to this row" : "Marked {n} videos as watched up to this row").replace("{n}", changed.length) + (resKept473 ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () {
+          var ok13105 = true;
           changed.forEach(function (c) {
             var hi2 = findIn(lib.hist, c.id); if (hi2 < 0) return;
             if (c.was === null) lib.hist.splice(hi2, 1); else { lib.hist[hi2].done = false; lib.hist[hi2].t = c.t; }
           });
           saveLib(); paintAfterMark12481(scope);
-          if (resGone473) { try { if (resH473 != null) localStorage.setItem("vp-resume.v1", resH473); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }
+          if (resGone473) { try { if (resH473 != null) localStorage.setItem("vp-resume.v1", resH473); } catch (e) { ok13105 = false; } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }
           focusRow9009(ul9011, findIn(scope === "later" ? lib.later : lib.hist, item.id));
+          return window.__vpUndoVerdict13105(ok13105);
         }, T("Watch marks undone"));
         focusRow9009(ul9011, idx);
         if (typeof updateWatchedBtn === "function") updateWatchedBtn();
@@ -6421,10 +6437,12 @@ var resKeptNEXT = false; try { localStorage.removeItem("vp-resume.v1"); } catch 
 if (!resKeptNEXT) { try { resKeptNEXT = localStorage.getItem("vp-resume.v1") !== null; } catch (e2) { resKeptNEXT = true; } }
 $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     if (snap.length) if (okLib7433_4 !== false) toastUndo((resKeptNEXT ? T("History cleared, but the Continue card could not be removed and may come back.") : T("History cleared")) + restoreNote9378(drop9378h, snap.length) + (function(){var CLEARED = snap.length - kept7391.length; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (kept7391.length ? " \u00b7 " + kept7391.length + " " + (kept7391.length === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : ""), function () {
+      var ok13105 = true;
       lib.hist = snap; saveLib();
-      try { if (res != null) localStorage.setItem("vp-resume.v1", res); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
+      try { if (res != null) localStorage.setItem("vp-resume.v1", res); } catch (e) { ok13105 = false; }
       renderLib();
       if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); }
+      return window.__vpUndoVerdict13105(ok13105);
     }, T("History restored"));
   });
   Object.assign(TR_MSG, { "Already in the queue - nothing new was added.": ["पहले से कतार में है - कुछ नया नहीं जुड़ा.", "પહેલેથી કતારમાં છે - કંઈ નવું ઉમેરાયું નથી."] });
@@ -6701,6 +6719,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     qAfter = qAfterNew;
     var okLib7435_5 = saveLib(); renderLib();
     if (okLib7435_5 !== false) toastUndo(T("Upcoming queue cleared") + " (" + dropped + ")", function () {
+      var ok13105 = true;
       var back11212 = vpRemovedUndo11210(gone11212, playing11212, 0);
       lib.queue = back11212.list;
       // Round 11212 (worker 19): the rows go back where they held, and the store has to be written in that order rather
@@ -6717,7 +6736,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
           st11212.queue = back11212.list.slice(0, 50);
           localStorage.setItem("vp-library.v1", JSON.stringify(st11212));
         }
-      } catch (eW11212) { try { if (typeof storageWarn === "function") storageWarn(); } catch (e2) {} }
+      } catch (eW11212) { ok13105 = false; }
       if (back11212.pos >= 0) { qPos = back11212.pos; qAfter = -1; }
       else {
         // Round 3267's case: the playing row is not in the queue and qAfter remembers the first upcoming row. The row
@@ -6728,7 +6747,8 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
       }
       libBase7472 = libSnap7472();
       saveLib(); renderLib();
-      if (back11212.refused) { if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true); try { window.toastFail9064(T("The queue is full (50 videos).")); } catch (e11212) {} }
+      if (back11212.refused) { try { window.toastFail9064(T("The queue is full (50 videos).")); } catch (e11212) {} return false; }
+      return window.__vpUndoVerdict13105(ok13105);
     }, T("Queue restored"));
 
   });
@@ -15580,8 +15600,10 @@ function decorateQueue() {
     } catch (e) {}
     var okLib7437_6 = saveLib(); renderLib();
     if (okLib7437_6 !== false) toastUndo(T("Day removed from history.") + (resKeptH ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () {
+      var ok13105 = true;
       lib.hist = snapH; saveLib(); renderLib();
-      if (resGoneH) { try { if (resH != null) localStorage.setItem("vp-resume.v1", resH); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }
+      if (resGoneH) { try { if (resH != null) localStorage.setItem("vp-resume.v1", resH); } catch (e) { ok13105 = false; } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }
+      return window.__vpUndoVerdict13105(ok13105);
     }, T("History restored"));
   }
   // Copy this day (round 218 new 1): the day headings could queue or clear a whole day, but
@@ -42723,10 +42745,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       lib.hist = lib.hist.filter(function (h) { return !(h && typeof h.ts === "number" && h.ts >= start); });
       var okLib7433_5 = saveLib(); renderLib();
       if (okLib7433_5 !== false) toastUndo((gone.length === 1 ? T("1 video removed") : gone.length + " " + T("videos removed")) + (resKeptTODAY ? " \u00b7 " + T("The Continue card could not be removed and may come back.") : ""), function () {
+        var ok13105 = true;
         lib.hist = snap; saveLib();
-        if (resGone) { try { if (res != null) localStorage.setItem("vp-resume.v1", res); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } }
+        if (resGone) { try { if (res != null) localStorage.setItem("vp-resume.v1", res); } catch (e) { ok13105 = false; } }
         renderLib();
         if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); }
+        return window.__vpUndoVerdict13105(ok13105);
       }, T("Today's history restored"));
     });
   })();
@@ -67537,7 +67561,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       linkInput.value = "https://youtu.be/" + r.id;
       var qi = findIn(lib.queue, r.id);
       loadVideo(0, null, qi >= 0 ? qi : undefined, true);
-      toastUndo(T("Playing from the beginning"), function () { var ok13057 = true; try { localStorage.setItem(RK, JSON.stringify(r)); } catch (e2) { ok13057 = false; } if (hiSo456 >= 0) { lib.hist[hiSo456].t = hadSo456; saveLib(); renderLib(); } if (!ok13057) { try { if (typeof storageWarn === "function") storageWarn(); } catch (e) {} return false; } }, T("Position restored"));
+      toastUndo(T("Playing from the beginning"), function () { var ok13105 = true; try { localStorage.setItem(RK, JSON.stringify(r)); } catch (e2) { ok13105 = false; } if (hiSo456 >= 0) { lib.hist[hiSo456].t = hadSo456; saveLib(); renderLib(); } return window.__vpUndoVerdict13105(ok13105); }, T("Position restored"));
     });
     q456.addEventListener("click", function () {
       var r = resumeRec; if (!r || !r.id) return;
