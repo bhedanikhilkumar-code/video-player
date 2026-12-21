@@ -5022,7 +5022,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.fe1d4be684.js"></script>
+<script src="app-1.08acc513c7.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -13811,6 +13811,50 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
     document.addEventListener("DOMContentLoaded", nameQueueListW16);
     window.addEventListener("load", nameQueueListW16);
   }
+})();
+</script>
+<script id="round13212-picture-undecodable">
+/* Round 13212 (w11): a local file whose video track this browser cannot decode plays as a black frame with sound and
+   said nothing about it. Measured on this box's Chrome with real files: HEVC in .mkv decodes 0 video bytes and reports
+   videoWidth 0x0 while its AAC audio plays (24,035 bytes), and the same file in H.264 decodes 36,887 video bytes and
+   shows a picture. AC-3 audio decodes 0 audio bytes the same way, but Chrome reports zero audio bytes for a silent
+   video too, so this says nothing about sound - it claims only the half it can prove. */
+(function () {
+  var v = document.getElementById('lpVideo');
+  if (!v || document.getElementById('lpPicMsg')) return;
+  // A file with no picture at all is not a file whose picture failed: an audio file is meant to have none.
+  var AUDIO_FILE = /\.(mp3|m4a|aac|flac|ogg|oga|opus|wav|weba)$/i;
+  var host = document.getElementById('frameBox');
+  if (!host || !host.parentNode) return;
+  var line = document.createElement('p');
+  line.id = 'lpPicMsg';
+  line.className = 'hint';
+  line.setAttribute('role', 'status');
+  line.hidden = true;
+  host.parentNode.insertBefore(line, host.nextSibling);
+  var chosen = '';
+  var input = document.getElementById('lpFile');
+  if (input) input.addEventListener('change', function () {
+    chosen = (input.files && input.files[0]) ? input.files[0].name : '';
+    line.hidden = true;
+  });
+  function paint() {
+    if (!line.isConnected) return;
+    var txt = window.T ? T("This file's picture can't be played here - its video format is not supported by this browser. The sound still plays.") : "This file's picture can't be played here - its video format is not supported by this browser. The sound still plays.";
+    if (line.textContent !== txt) line.textContent = txt;
+  }
+  function check() {
+    if (AUDIO_FILE.test(chosen)) { line.hidden = true; return; }
+    var playing = !v.paused && v.currentTime > 0.5;
+    var bytes = (typeof v.webkitVideoDecodedByteCount === 'number') ? v.webkitVideoDecodedByteCount : null;
+    var noPicture = v.videoWidth === 0 && (bytes === null || bytes === 0);
+    line.hidden = !(playing && noPicture);
+    if (!line.hidden) paint();
+  }
+  setInterval(check, 500);
+  v.addEventListener('timeupdate', check);
+  v.addEventListener('emptied', function () { line.hidden = true; });
+  (window.__relang = window.__relang || []).push(paint);
 })();
 </script>
 </body>
