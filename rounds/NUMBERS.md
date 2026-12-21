@@ -1567,3 +1567,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13186 | w3-storage | 2026-12-21 | Round 13186 (w3-storage): a sampled guard declares a budget it can meet |
 | 13187 | downloader | 2026-12-21 | Round 13187 (downloader lane): the card lists the items a link holds, and downloads the one picked |
 | 13161 | w17 | 2026-12-21 | Round 13161 (w17): two long titles that differ at the end no longer look the same |
+| 13188 | w8 | 2026-12-21 | Round 13188: the sleep pill travels into the local player's fullscreen |
