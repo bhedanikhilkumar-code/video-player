@@ -50730,6 +50730,81 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     };
   })();
 
+  /* Round 13191 (w3-storage): the two chips over the store layer from the round below this one. "Carry this video's memory" writes a
+     small file for the playing video - its id, its title, when it was taken, and one row per store that has something for it.
+     "Bring a video's memory" reads such a file back and puts every row into the store that owns it through the layer's own
+     restore path, so the order keys travel with the values. The file says what it is, so a JSON that is not a video memory is
+     refused with a sentence rather than half-applied, and a device that refuses part of the write says so instead of claiming
+     the memory came in. */
+  Object.assign(TR_MSG, {
+    "Carry this video's memory": ["इस वीडियो की याद ले जाएं", "આ વીડિયોની યાદ લઈ જાઓ"],
+    "Bring a video's memory": ["वीडियो की याद लाएं", "વીડિયોની યાદ લાવો"],
+    "Load a video first, then carry its memory.": ["पहले वीडियो चलाएं, फिर उसकी याद ले जाएं.", "પહેલા વીડિયો ચલાવો, પછી તેની યાદ લઈ જાઓ."],
+    "This file does not carry a video memory.": ["इस फ़ाइल में किसी वीडियो की याद नहीं है.", "આ ફાઇલમાં કોઈ વીડિયોની યાદ નથી."],
+    "Brought the memory for {name}.": ["{name} की याद ले आए.", "{name} ની યાદ લાવ્યા."],
+    "The memory came in, but this device would not store all of it.": ["याद आ गई, पर यह डिवाइस उसका कुछ हिस्सा नहीं रख सका.", "યાદ આવી ગઈ, પણ આ ડિવાઇસ તેનો કંઈક ભાગ રાખી શક્યું નહીં."]
+  });
+  (function () {
+    function nameFor(id) { try { var t = titleFor(id); if (typeof t === "string" && t.trim()) return t; } catch (e) {} return id; }
+    var carry = null, bring = null, picker = null;
+    function ensure() {
+      if (carry) return;
+      var clearB = $("vmemClear280"); if (!clearB || !clearB.parentNode) return;
+      var row = document.createElement("div"); row.className = "row"; row.id = "carryRow13191"; row.style.marginTop = "6px";
+      carry = document.createElement("button"); carry.type = "button"; carry.className = "chip"; carry.id = "carryVid13191";
+      bring = document.createElement("button"); bring.type = "button"; bring.className = "chip"; bring.id = "bringVid13191";
+      picker = document.createElement("input"); picker.type = "file"; picker.accept = "application/json,.json";
+      picker.id = "bringVidFile13191"; picker.style.display = "none";
+      row.appendChild(carry); row.appendChild(document.createTextNode(" ")); row.appendChild(bring); row.appendChild(picker);
+      clearB.parentNode.appendChild(row);
+      carry.addEventListener("click", onCarry);
+      bring.addEventListener("click", function () { picker.click(); });
+      picker.addEventListener("change", onBring);
+      paint();
+    }
+    function paint() {
+      ensure();
+      if (!carry) return;
+      carry.textContent = "📤 " + T("Carry this video's memory");
+      bring.textContent = "📥 " + T("Bring a video's memory");
+    }
+    function onCarry() {
+      if (!curId) { window.toastFail9064(T("Load a video first, then carry its memory.")); return; }
+      var rowOut = window.__vpCarryRow13190 ? window.__vpCarryRow13190(curId) : null;
+      if (!rowOut) { window.toastFail9064(T("Load a video first, then carry its memory.")); return; }
+      rowOut.title = nameFor(curId);
+      try {
+        var blob = new Blob([JSON.stringify(rowOut, null, 1)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "video-memory-" + String(curId).replace(/[^\w-]/g, "") + ".json";
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 1000);
+      } catch (e) { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); }
+    }
+    function onBring() {
+      var f = picker && picker.files && picker.files[0];
+      if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function () {
+        var data = null;
+        try { data = JSON.parse(String(fr.result || "")); } catch (e) { data = null; }
+        if (!data || data.vp !== 1 || typeof data.id !== "string" || !data.rows || typeof data.rows !== "object" || Array.isArray(data.rows)) {
+          window.toastFail9064(T("This file does not carry a video memory.")); return;
+        }
+        var ok = window.__vpApplyRow13190 ? window.__vpApplyRow13190(data) : false;
+        var nm = (typeof data.title === "string" && data.title.trim()) ? data.title : nameFor(data.id);
+        if (ok) toast(T("Brought the memory for {name}.").replace("{name}", nm));
+        else { window.toastFail9064(T("The memory came in, but this device would not store all of it.")); }
+      };
+      fr.readAsText(f);
+    }
+    (window.__relang = window.__relang || []).push(paint);
+    ensure();
+    WNEW.unshift(["Carry this video's memory", "#carryVid13191"]);
+    WNEW.length = Math.min(10, WNEW.length); wnewRender();
+  })();
+
   // Round 281 new 4: Split this video into even parts. A three-hour lecture or mix has
   // no chapters unless the creator typed them - the local-file player already splits a
   // recording into even parts ("Auto chapters"), but a YouTube video had to be marked
