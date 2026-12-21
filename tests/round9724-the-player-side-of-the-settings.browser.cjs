@@ -27,6 +27,10 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     }, prefsPatch);
     await p.reload();
     await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
+    // Round 13108 (lane 13): commands() answers from a mirror that spans reloads, so each scenario's list began with
+    // every earlier boot's commands. A count cannot be taken before the player exists - there is no frame to read, so
+    // commands() answers [] and the baseline is zero - so the boundary is a time: this boot started now.
+    const since = Date.now();
     await p.evaluate((url) => {
       const i = document.getElementById('linkInput');
       i.value = url;
@@ -34,7 +38,8 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
       document.getElementById('loadBtn').click();
     }, link);
     await p.waitForTimeout(waitMs);
-    return fake.commands(p);
+    const all = await fake.commands(p);
+    return all.filter((c) => !(typeof c.at === 'number') || c.at >= since);
   };
 
   const has = (cmds, func, args) => cmds.some((c) => c.func === func && JSON.stringify(c.args) === JSON.stringify(args));

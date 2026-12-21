@@ -132,7 +132,10 @@ window.addEventListener('message', function (e) {
     // command is mirrored there and a test reads the whole history, not the newest frame's empty list.
     try {
       var all = JSON.parse(localStorage.getItem('__vpFakeCmds') || '[]');
-      all.push(rec);
+      // Round 13108 (lane 13): the mirror carried func and args and no time, so no test could ask what arrived after a
+      // given moment - the boundary clear() records had nothing to compare against, and a per-boot slice had no field to
+      // slice on. The document id is here for the same reason the richer log has one.
+      all.push({ func: rec.func, args: rec.args, at: Date.now(), doc: DOC });
       localStorage.setItem('__vpFakeCmds', JSON.stringify(all));
     } catch (e) {}
     return;

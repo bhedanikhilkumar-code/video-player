@@ -1517,3 +1517,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13096 | w3-storage | 2026-12-21 | Round 13096 (w3-storage): a ceiling caps the player, not the level the person saved |
 | 13107 | w8 | 2026-12-21 | Round 13107: the pill stays on screen when the keyboard opens |
 | 13109 | w3-storage | 2026-12-21 | Round 13109 (w3-storage): a forgotten file takes the observed notes and keeps what the person made |
+| 13108 | w13 | 2026-12-21 | Round 13108 (w13): the command log carries a time |
