@@ -1582,3 +1582,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13207 | w13 | 2026-12-22 | Round 13207 (w13): the display name strips only a known extension |
 | 13175 | w12 | 2026-12-22 | Round 13175 (w12): five labels that never reached Hindi or Gujarati |
 | 13212 | w11 | 2026-12-22 | Round 13212 (w11): the picture that cannot be decoded says so |
+| 13176 | w14 | 2026-12-22 | Round 13176 (w14): Help says which build this device is running |
