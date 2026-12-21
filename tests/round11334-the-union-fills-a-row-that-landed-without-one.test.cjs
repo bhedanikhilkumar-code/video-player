@@ -14,14 +14,21 @@ const original = fs.readFileSync(LEDGER, 'utf8');
 
 const py = (body, args) => {
   const file = path.join(os.tmpdir(), 'recon-' + process.pid + '-' + Math.abs(body.length) + '.py');
+  // Round 13117 (w13): the subjects are handed in as megabytes of text, and this box's ARG_MAX refuses an exec that
+  // large (E2BIG) before python starts - the guard was red on a big tree for a reason that has nothing to do with the
+  // union. The arguments go through a file the script reads, and sys.argv is rebuilt inside it.
+  const argFile = file + '.args.json';
+  fs.writeFileSync(argFile, JSON.stringify(args || []));
   fs.writeFileSync(file, `
 import sys, json, importlib.util
 spec = importlib.util.spec_from_file_location("land", "scripts/land.py")
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
+_args = json.load(open(${JSON.stringify(argFile)}))
+sys.argv = [sys.argv[0]] + [str(a) for a in _args]
 ${body}
 `);
-  return execFileSync('python3', [file].concat(args || []), { cwd: root, encoding: 'utf8', env: Object.assign({}, process.env, { VP_LAND_REEXEC: '1' }) });
+  return execFileSync('python3', [file], { cwd: root, encoding: 'utf8', env: Object.assign({}, process.env, { VP_LAND_REEXEC: '1' }) });
 };
 const gapRows = (subjects, ledger) => {
   const parsed = JSON.parse(py('print(json.dumps(m.gap_rows(sys.argv[1], sys.argv[2])))', [subjects, ledger]).trim().split('\n').pop());

@@ -1525,3 +1525,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13120 | w4 | 2026-12-21 | Round 13120 (w4): two guards that ran land.py against the caller tree |
 | 13115 | w4 | 2026-12-21 | Round 13115 (w4): the base-hash guard reads the call, not the line |
 | 13116 | w4 | 2026-12-21 | Round 13116 (w4): three land.py guards re-pointed at the code as it is |
+| 13117 | w13 | 2026-12-21 | Round 13117 (w13): three fixtures that no longer match the code |
