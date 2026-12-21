@@ -63,12 +63,20 @@ fs.writeFileSync(body, 'Body.\n');
 const args = ['--branch', 'probe', '--base', fx.head, '--files', TOUCHED, TEST_REL,
   '--patch', modulePath, '--test', TEST_REL, '--message-file', msg, '--title-file', title, '--body-file', body,
   '--no-prep', '--no-watch'];
-const out = fx.run(args, { timeout: 180000, env: { ...fx.env, VP_RUN_LOG: runLog, VP_CALL_BUDGET: '900', VP_NODE_PATH: '/downloads/vp/node_modules', GIT_AUTHOR_EMAIL: '226649017+bhedanikhilkumar-code@users.noreply.github.com', GIT_COMMITTER_EMAIL: '226649017+bhedanikhilkumar-code@users.noreply.github.com' } });
+const out = fx.run(args, { timeout: 180000, env: { ...fx.env, VP_RUN_LOG: runLog, VP_CALL_BUDGET: '900', VP_NODE_PATH: process.env.VP_13097_HIDE_PLAYWRIGHT ? path.join(fx.work, 'no-node-modules') : '/downloads/vp/node_modules', GIT_AUTHOR_EMAIL: '226649017+bhedanikhilkumar-code@users.noreply.github.com', GIT_COMMITTER_EMAIL: '226649017+bhedanikhilkumar-code@users.noreply.github.com' } });
 const text = String(out.stdout) + String(out.stderr);
 
 const runs = fs.existsSync(runLog) ? fs.readFileSync(runLog, 'utf8').split('\n').filter((l) => l === 'run').length : 0;
+// Round 13172 (w9): the message used to read "the landing ran its guard sample: <tail>" whatever the landing had done, so a
+// landing that ABORTED before the sample - "playwright is not loadable" on a box without /downloads/vp/node_modules - read as
+// a false accusation about the sample. The landing's own ABORT line is carried now, and a landing that neither sampled nor
+// aborted says so, because that is a different fault and it must not hide behind this one.
+const aborted = (text.match(/^ABORT:.*$/m) || [])[0];
 assert.ok(/guard\(s\) name a file this landing touches/.test(text),
-  'the landing ran its guard sample: ' + text.slice(-1500));
+  'the landing ran its guard sample'
+  + (aborted ? ' - it aborted first: ' + aborted
+             : ' - and it printed no ABORT line either, so the sample was skipped without saying why')
+  + ': ' + text.slice(-1500));
 assert.equal(runs, 1,
   'the round test ran once, not twice: the guard sample ran it and the round-test step reused that result. Runs: ' + runs
   + '\n' + text.slice(-1500));

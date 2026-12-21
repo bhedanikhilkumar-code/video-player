@@ -2358,3 +2358,30 @@ and the seam should say so.
 Queue removal and history-row removal leave every store alone (right). "Forget everything" was the only silent orphan, fixed by 12558. A
 saved lyric timing is never attached to a local file, because curId is null for local files, so the store is never keyed by one. "Find
 dead videos" needs the real internet and cannot be measured in the harness; reported as unmeasurable, no defect claimed.
+
+## Round 13172 - a landing that aborted before its sample is reported with its abort
+
+round13097's guard drives a real landing and then asserts the landing printed its guard-sample line. When the landing cannot get that
+far - on a box with no /downloads/vp/node_modules it stops with "ABORT: playwright is not loadable, so the page-load guard and the
+--test files cannot run" - the guard said "the landing ran its guard sample: <tail>", which reads as a fault in the sample. At 22:22
+this lane read exactly that and spent a pass hunting a sampling bug that did not exist.
+
+The message now carries the landing's own ABORT line when there is one, and says so plainly when there is neither a sample line nor
+an abort, because those are different faults and neither may hide behind the other. A knob, VP_13097_HIDE_PLAYWRIGHT, points the
+inner landing at a directory with no playwright so the abort case can be driven on purpose, and the new guard runs the 13097 guard
+with that knob and asserts the failure names the abort.
+
+What this fixes is diagnosis, not behaviour. The app was never wrong here, nothing in the player changed, and the landing's abort was
+correct and loudly worded; the defect was that the guard spoke over it.
+
+### Environment fact worth recording
+land.py looks for playwright in /downloads/vp/node_modules and in the fixture's node_modules. On a box where the modules live in the
+repo instead, browser guards of this family abort the same way. The fix on such a box is a symlink
+`/downloads/vp/node_modules -> <repo>/node_modules` plus VP_NODE_PATH set for the landing call; the symlink alone is not enough.
+
+### What the guard catches
+
+| mutation | wrong behaviour it produces | caught by |
+| --- | --- | --- |
+| the old message back ("the landing ran its guard sample: <tail>") | a landing's abort read as a fault in the sample | "and it says the landing aborted rather than blaming the sample" |
+| no abort line carried at all | the reader sees a tail and no cause | "the failure carries the landing's own ABORT line" |
