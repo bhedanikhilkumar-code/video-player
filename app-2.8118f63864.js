@@ -541,6 +541,7 @@ function render() {
     if (kind === "video" && opt.value !== "best") { body.format = opt.value; if (opt.dataset.mux === "1") body.mux = true; }
     if (kind === "mp3") { body.quality = mp3Q536; if (dlCodec !== "mp3") body.codec = dlCodec; }
     if (from !== null) body.from = from; if (to !== null) body.to = to;
+    nameWish13204(body);
     bar.hidden = false; fill.style.width = "3%";
     setBusy(true, kind === "mp3" ? (dlCodec === "mp3" ? "Making the MP3..." : T("Making the {f} file...").replace("{f}", CODEC_LABEL[dlCodec])) : kind === "audio" ? "Fetching the audio..." : kind === "muted" ? "Fetching the video without sound..." : "Downloading...");
     // Round 9998 (w2): this path set "Downloading..." and a 3% bar before the start request had been answered, and
@@ -572,7 +573,7 @@ function render() {
           for (var i921 = 0; i921 < keys921.length - 30; i921++) delete rq920[keys921[i921]];
           localStorage.setItem("vp-dl-req.v1", JSON.stringify(rq920));
         } catch (e920) {}
-        lastFile = API + s.file; $("dlPlayBtn").hidden = false; var a = document.createElement("a"); a.href = API + s.file; a.download = s.name || ""; document.body.appendChild(a); a.click(); a.remove();
+        lastFile = API + s.file; $("dlPlayBtn").hidden = false; nameKept13204(s.name); var a = document.createElement("a"); a.href = API + s.file; a.download = s.name || ""; document.body.appendChild(a); a.click(); a.remove();
       }).catch(function (e) { clearWake(); fail(e); });
   }
   // Round 922: a batch that was still waiting comes back once the page's own start-up has run, because the
@@ -700,6 +701,46 @@ function render() {
       codecPaint();
   }
 
+  // Round 13204 (downloader): the name a download is saved under. Every file used to keep whatever name the site gave it, so a
+  // folder of clips from one site sorted by nothing in particular.
+  //
+  // The pattern is NOT applied here, and that is the whole point of this round: the browser obeys the server's
+  // Content-Disposition filename and ignores the anchor's download attribute - measured, an anchor asking for
+  // "Fixture - Fixture clip.m4a" saved "Fixture clip.m4a" - so the page sends the pattern with the request and the server
+  // decides, validates and serves the name. What the page owns is the one thing the server cannot know: the names already
+  // saved on this device, which it sends along so two names that differ only by case cannot both be written.
+  var dlNamePat = "";
+  try { var n0_13204 = localStorage.getItem("vp-dl-name"); if (typeof n0_13204 === "string") dlNamePat = n0_13204.slice(0, 120); } catch (e) {}
+  var dlNames13204 = [];
+  try {
+    var ns0_13204 = JSON.parse(localStorage.getItem("vp-dl-names") || "[]");
+    if (Array.isArray(ns0_13204)) dlNames13204 = ns0_13204.filter(function (x) { return typeof x === "string"; }).slice(0, 60);
+  } catch (e) {}
+  function nameWish13204(body) {
+    var pat = String(dlNamePat || "").trim();
+    if (!pat) return;
+    body.namepattern = pat;
+    if (dlNames13204.length) body.taken = dlNames13204.slice(0, 60);
+  }
+  function nameKept13204(name) {
+    if (!name) return;
+    dlNames13204 = [name].concat(dlNames13204.filter(function (x) { return x.toLowerCase() !== name.toLowerCase(); })).slice(0, 60);
+    try { localStorage.setItem("vp-dl-names", JSON.stringify(dlNames13204)); } catch (e) {}
+  }
+  (function () {
+    var el = $("dlNamePat"), lab = $("dlNameLab"), hint = $("dlNameHint");
+    if (!el) return;
+    var paint = function () {
+      if (lab) lab.textContent = T("Filename pattern");
+      if (hint) hint.textContent = T("Leave it empty to keep the site's own name. {title}, {site} and {date} are filled in.");
+      if (document.activeElement !== el) el.value = dlNamePat;
+      el.setAttribute("aria-label", T("Filename pattern"));
+    };
+    el.addEventListener("input", function () { dlNamePat = el.value.slice(0, 120); try { localStorage.setItem("vp-dl-name", dlNamePat); } catch (e) {} });
+    paint();
+    (window.__relang = window.__relang || []).push(paint);
+    window.addEventListener("storage", function (e) { if (e.key !== "vp-dl-name" && e.key !== null) return; dlNamePat = (e.key === null ? "" : (e.newValue || "")).slice(0, 120); paint(); });
+  })();
   // ---- Download queue ----
   var Q = [], qRun = false, qSeq = 0, qPaused11946 = false, qEl = $("dlQ"), qWrap = $("dlQWrap"), batchResults8873 = new Map();
   // Round 12974 (w16): the queue's only live region was the card's batch line, so a person who cannot see the list heard
@@ -1255,6 +1296,7 @@ qRun = false; qRender();
     if (kind === "video" && opt.value !== "best") { body.format = opt.value; if (opt.dataset.mux === "1") body.mux = true; }
     if (kind === "mp3") { body.quality = mp3Q536; if (dlCodec !== "mp3") body.codec = dlCodec; }
     if (from !== null) body.from = from; if (to !== null) body.to = to;
+    nameWish13204(body);
     if (qAdd(body, info.title)) { if (!qRun) statusEl.textContent = T("Added to the queue."); toast(T("Added to the queue.")); }
   }
   $("dlQVideoBtn").addEventListener("click", function () { qFromInfo("video"); });

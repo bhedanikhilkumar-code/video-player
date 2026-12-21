@@ -56,6 +56,7 @@ const KEPT = new Map([
   ['vp-tags.v1', 'the tags the person wrote'],
   ['vp-vnotes.v1', 'the timestamped notes on videos'],
   ['vp-vphotos.v1', 'the photos attached to videos'],
+  ['vp-dl-names', 'the names already saved, so a new download cannot land on one that differs only by case'],
   ['vp-dl-req.v1', 'which address each download request last wrote to - the server drops those addresses about fifteen minutes after their task, so the map is bookkeeping, not something to keep'],
 ]);
 

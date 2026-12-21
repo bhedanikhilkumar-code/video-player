@@ -296,7 +296,26 @@ def do_download(t, p):
         subprocess.run(cmd, check=True, timeout=120, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         os.replace(trimmed, source)
     title = re.sub(r"[^\w\-. ]+", "", i.get("title") or "video").strip()[:80] or "video"
-    t["file"] = f; t["name"] = f"{title}.{f.rsplit('.',1)[-1]}"
+    t["file"] = f; t["name"] = f"{title}.{f.rsplit('.', 1)[-1]}"
+    # Round 13204 (downloader): the name the file is saved under is decided here, because this is where the header that the
+    # browser actually obeys is made. The pattern is resolved against the real extension of the file this task produced, and a
+    # name that would break the file is refused rather than used: empty, carrying a path separator, or ending in an extension
+    # that is not the file's own. The device sends the names it has already saved, so two names that differ only by case
+    # cannot both be written - on a phone's own filesystem those are one file.
+    want = p.get("namepattern")
+    if isinstance(want, str) and want.strip():
+        ext = "." + f.rsplit(".", 1)[-1]
+        stem = (want.replace("{title}", str(title)).replace("{site}", str(i.get("extractor_key") or ""))
+                .replace("{date}", time.strftime("%Y-%m-%d")))
+        stem = re.sub(r"[\\/:*?\"<>|\x00-\x1f]", " ", stem)
+        stem = re.sub(r"\.[A-Za-z0-9]{1,5}$", "", re.sub(r"\s+", " ", stem).strip(" ."))
+        if stem:
+            taken = p.get("taken") if isinstance(p.get("taken"), list) else []
+            taken = {str(x).lower() for x in taken[:80]}
+            cand, n = stem + ext, 2
+            while cand.lower() in taken:
+                cand = "%s (%d)%s" % (stem, n, ext); n += 1
+            if len(cand) <= 140: t["name"] = cand
 
 def run(t, fn, p):
     try:

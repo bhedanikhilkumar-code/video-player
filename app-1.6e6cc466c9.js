@@ -20399,6 +20399,13 @@ var repl124149 = vpAddedSincePEND(snap415);
   // other one-word settings, validated to the four values its chips offer.
   VP_RAW_KEYS["vp-dl-mp3q"] = /^(128|192|320)$/;
   VP_RAW_KEYS["vp-dl-codec"] = /^(mp3|m4a|wav|ogg|opus)$/;
+
+  // Round 13204 (downloader): the filename pattern is a setting like the format beside it - cleared by Reset to default and
+  // named in the storage list. The names already saved are kept, because they are a record of what was saved, not a choice.
+  Object.assign(TR_MSG, {
+    "Filename pattern": ["फ़ाइल नाम का ढाँचा", "ફાઇલ નામની રચના"],
+    "Leave it empty to keep the site's own name. {title}, {site} and {date} are filled in.": ["खाली छोड़ें तो साइट का अपना नाम रहेगा. {title}, {site} और {date} भर दिए जाते हैं.", "ખાલી છોડો તો સાઇટનું પોતાનું નામ રહેશે. {title}, {site} અને {date} ભરી દેવામાં આવે છે."]
+  });
   VP_RAW_KEYS["vp-stillwatch.v1"] = /^(0|2|3|5)$/;
   // Round 238 fix 1: nine small choices kept under their own keys rode no backup - the picture look
   // (vp-look.v1), screen dim, framing grid, zoom, Break reminder, Keep screen awake, Fullscreen
@@ -38393,7 +38400,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
       // Player, picture and sound choices
       "vp-look.v1": "Picture look", "vp-zoom.v1": "Picture zoom", "vp-flip.v1": "Flip picture", "vp-focus.v1": "Focus frame", "vp-fs-rotate.v1": "Rotate in full screen", "vp-grid.v1": "Framing grid", "vp-cvd.v1": "Colour-vision assist", "vp-eqcust.v1": "Custom equaliser", "vp-keymap.v1": "Keyboard map", "vp-queue-modes.v1": "Queue modes", "vp-ctl-use.v1": "Control use counts", "vp-music-mode.v1": "Music mode", "vp-lyrics-ui.v1": "Lyrics panel", "vp-clock-ov.v1": "Clock on video", "vp-stats-ov.v1": "Stats on video", "vp-mini-corner.v1": "Mini player corner", "vp-mini-side.v1": "Mini player side", "vp-mini-size.v1": "Mini player size", "vp-pal-pins.v1": "Pinned actions", "vp-recent-hide.v1": "Recent chips hidden", "vp-sections.v1": "Folded sections", "vp-pausemarks.v1": "Pause at moments", "vp-sublook.v1": "Subtitle look", "vp-autobk.v1": "Automatic backup",
       // Downloader
-      "vp-dl-mp3": "Download as MP3", "vp-dl-mp3q": "MP3 quality", "vp-dl-codec": "Audio format", "vp-dl-url": "Last download link",
+      "vp-dl-mp3": "Download as MP3", "vp-dl-mp3q": "MP3 quality", "vp-dl-codec": "Audio format", "vp-dl-name": "Filename pattern", "vp-dl-names": "Names already saved", "vp-dl-url": "Last download link",
       // The playlist watched marks
       "vp-plwat306.v1": "Playlist watched marks", "vp-fadein.v1": "Fade in", "vp-fadeout.v1": "Fade out",
       "vp-lock288.v1": "Screen lock", "vp-plresume.v1": "Playlist resume", "vp-land-auto.v1": "Landing choice",
