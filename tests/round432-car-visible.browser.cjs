@@ -1,3 +1,8 @@
+// GUARD-BUDGET: 120 s - measured 43, 41 and 41 s alone on 2026-12-21 (three languages at 390px, the already-docked
+// state, a landscape resize and the close restore). It inherited land.py's 30 s default and overran it inside a
+// landing's sample, which reported a hole instead of a pass: "BUDGET FAILURE tests/round432-car-visible.browser.cjs
+// - it did not finish inside the 30.0 s budget it declares for itself, even run alone". A declaration under the
+// guard's own cost is worse than no declaration, because it reads as covered.
 const languageTap = require('./language-tap.cjs');
 // Run with Playwright and local Chrome: node tests/round419.browser.cjs
 const { chromium } = require('playwright');
