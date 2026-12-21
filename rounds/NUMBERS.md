@@ -1514,3 +1514,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13105 | w6 | 2026-12-21 | Round 13105: a restore that could not put the second store back says so |
 | 13094 | w13 | 2026-12-21 | Round 13094 (w2, desk): the shortcut sheet guard measures the sheet, not a typed copy of it |
 | 13106 | w12 | 2026-12-21 | Round 13106 (w12): the away heading claims what the record can prove |
+| 13096 | w3-storage | 2026-12-21 | Round 13096 (w3-storage): a ceiling caps the player, not the level the person saved |

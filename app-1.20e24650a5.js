@@ -8155,7 +8155,14 @@ var repl124144 = vpAddedSincePEND(snap415);
         var volIn = Math.round(i.volume);
         // While the night cap holds the player low, its echo must not drag the saved daytime volume down with it.
         // A channel volume applied moments ago (vp-chanvol) wins over the player's early echoes, which can still report the old level before the setVolume lands.
-        if (!fadeActive && !(prefs.nightVol > 0 && nightOn() && volIn <= prefs.nightVol && prefs.volume > prefs.nightVol) && !(window.__vpVolAutoT && Date.now() - window.__vpVolAutoT < 8000)) { prefs.volume = volIn; vol.value = volIn; }
+        /* Round 13096 (w3-storage): this guard excluded the night cap's echo and not the volume ceiling's, so with the ceiling at 50 and
+           the slider at 90 the app sent 50, the player reported 50 back, and the saved level became 50 - the slider dropped to
+           the ceiling and the person's choice was gone, with the label left naming no cap at all. The exclusion is stated
+           against the level the app itself is sending (effVol, which applies the night cap and the ceiling in that order)
+           rather than against one cap's number: a report at the level we sent is that cap's echo, whatever produced it, and a
+           list of chip values here would be a claim the code cannot keep. */
+        var sentVol13096 = effVol();
+        if (!fadeActive && !(sentVol13096 < prefs.volume && volIn <= sentVol13096) && !(window.__vpVolAutoT && Date.now() - window.__vpVolAutoT < 8000)) { prefs.volume = volIn; vol.value = volIn; }
         paintVolLabel();
       }
       if (typeof i.muted === "boolean") { muted = i.muted; muteBtn.textContent = muted ? T("🔇 Unmute") : T("🔊 Mute"); if (window.__ccMuteOn) window.__ccMuteOn(muted); if (window.__vpMutePop) window.__vpMutePop(muted); }
