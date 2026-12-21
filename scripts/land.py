@@ -3905,6 +3905,70 @@ def _removal_carried(root, base, path, patch_paths):
     return all(l in have for l in wanted)
 
 
+def wholefile_removals_unaccounted(root, base, patch_paths):
+    """(path, line) pairs a whole-file declaration drops without any patch script carrying them.
+
+    Round 13102 (w14), from w13's reading of mkpatch and the regression on main: mkpatch writes
+    WHOLEFILE_n = "<path> <base sha> <result sha>" with the base hash from the tree and the result hash from whatever file it is
+    handed, so preflight's comparison of the declared base hash against the base is true by construction. Nothing compared the
+    RESULT against the base, and a whole-file replacement carries no context lines - a stale copy and an intended rewrite are
+    the same bytes to it. 13091 carried a copy of tests/fake-player-iframe.cjs taken before 13088 changed that file, landed
+    green, reverted 13088's change and left a red guard on main for the next lane to find.
+
+    A declaration whose result is absent is a deletion and is authorised elsewhere (--delete, with its own pair). A file whose
+    base is absent is new, so nothing is removed. Everything else is compared: a line in the base blob that is not in the tree
+    now and not carried in the module is a line this landing would take out without saying so.
+    """
+    import ast
+    declared = {}
+    for p in patch_paths:
+        try:
+            tree = ast.parse(open(p, encoding='utf-8').read())
+        except Exception:
+            continue
+        for node in tree.body:
+            if not isinstance(node, ast.Assign) or not isinstance(node.value, ast.Constant):
+                continue
+            for target in node.targets:
+                if not isinstance(target, ast.Name) or not target.id.startswith('WHOLEFILE_'):
+                    continue
+                parts = str(node.value.value or '').split()
+                if len(parts) == 3:
+                    declared[parts[0]] = (parts[1], parts[2])
+    have = set()
+    for p in patch_paths:
+        try:
+            have.update(open(p, encoding='utf-8', errors='replace').read().splitlines())
+        except Exception:
+            continue
+    out = []
+    for path, (base_sha, result_sha) in sorted(declared.items()):
+        if base_sha == 'absent' or result_sha == 'absent':
+            continue
+        blob = subprocess.run(['git', 'cat-file', 'blob', '%s:%s' % (base, path)], cwd=root,
+                              capture_output=True).stdout
+        if not blob:
+            continue
+        disk = os.path.join(root, path)
+        if not os.path.exists(disk):
+            continue
+        now = set(open(disk, encoding='utf-8', errors='replace').read().splitlines())
+        for line in blob.decode('utf-8', 'replace').splitlines():
+            if line and line not in now and line not in have:
+                out.append((path, line))
+    return out
+
+
+def wholefile_revert_sentence(path, line, patch_paths):
+    """What a lane is told when its whole-file copy would take out a line nothing accounts for."""
+    return ('the patch module %s declares %s as a whole file, and the copy it carries drops a line no patch script accounts '
+            'for: %r. A whole-file copy is a claim that nobody else changed the file; when that claim is false this landing '
+            'reverts the other lane\'s change and merges green, which is how 13091 took 13088\'s change out of '
+            'tests/fake-player-iframe.cjs. Either carry the removed line in the module (mkpatch writes them into REMOVED when '
+            'it is handed the file), or patch the file\'s lines instead of replacing it. Nothing was committed.'
+            % (', '.join(str(p) for p in patch_paths) or '(no --patch was given)', path, line[:200]))
+
+
 def delete_not_declared_sentence(path, patch_paths, base):
     """What a lane is told when it deletes a file its module never declares.
 
@@ -3988,6 +4052,11 @@ def preflight(root, base, patches, touched, markers_path, trust_plan=False, comm
     """
     # Round 13082 (w14): a path in --delete the module never declared is refused here, before the gate, and for --gate-only
     # as well - the gate reads the module whatever this call commits, and the fallback it takes costs the whole wall.
+    # Round 13102 (w14): a whole-file declaration whose copy drops a line nothing accounts for is a silent revert of
+    # another lane's change. Refused here, before the gate, in both the committing and the --gate-only path.
+    _stolen = wholefile_removals_unaccounted(root, base, patches)
+    if _stolen:
+        stop(4, wholefile_revert_sentence(_stolen[0][0], _stolen[0][1], patches))
     if deletes:
         gone = _wholefile_absent(patches)
         for _p in sorted(set(deletes)):
