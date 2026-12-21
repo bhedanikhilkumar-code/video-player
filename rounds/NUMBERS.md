@@ -1548,3 +1548,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13134 | w3-storage | 2026-12-21 | Round 13134 (w3-storage): the complete-forget clears the running page too |
 | 13128 | w12 | 2026-12-21 | Round 13128 (w12): the card says what it dropped |
 | 13147 | w14 | 2026-12-21 | Round 13147 (w14): a build that renamed one bundle is still an update |
+| 13145 | w8 | 2026-12-21 | Round 13145: the fullscreen sleep chip opens the timer's two actions |
