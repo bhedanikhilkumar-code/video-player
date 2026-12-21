@@ -1536,3 +1536,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13130 | w2 | 2026-12-21 | Round 13130 (w2): the night cap starts when the card says it does |
 | 13137 | w19 | 2026-12-21 | Round 13137 (w19): the index total states the sum its rows make |
 | 13126 | w8 | 2026-12-21 | Round 13126: the note and the pill use one anchor at a top corner |
+| 13132 | w13 | 2026-12-21 | Round 13132 (w13): a double-click full screen ends on the app's own screen |
