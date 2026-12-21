@@ -56140,11 +56140,17 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     "Back to normal: 1x speed, natural pitch, hall off.": ["वापस सामान्य: 1x स्पीड, कुदरती पिच, हॉल बंद.", "ફરી સામાન્ય: 1x સ્પીડ, કુદરતી પિચ, હોલ બંધ."],
     "Queue saved as an .m3u file.": ["कतार .m3u फ़ाइल में सेव हुई.", "કતાર .m3u ફાઇલમાં સેવ થઈ."],
     "Local-file speed memory is full at 30 files - forgot the speed for {name}.": ["लोकल फ़ाइल स्पीड याद 30 फ़ाइलों पर भर गई - {name} की स्पीड भूल गई.", "લોકલ ફાઇલ સ્પીડ યાદ 30 ફાઇલો પર ભર ગઈ - {name} ની સ્પીડ ભૂલી ગઈ."],
+    "Local-file speed memory is full at {cap} files - forgot the speed for {name}.": ["लोकल फ़ाइल स्पीड याद {cap} फ़ाइलों पर भर गई - {name} की स्पीड भूल गई.", "લોકલ ફાઇલ સ્પીડ યાદ {cap} ફાઇલો પર ભર ગઈ - {name} ની સ્પીડ ભૂલી ગઈ."],
     "Local-file speed memory is full at 30 files - forgot the speed for {name} and {n} more.": ["लोकल फ़ाइल स्पीड याद 30 फ़ाइलों पर भर गई - {name} और {n} और की स्पीड भूल गई.", "લોકલ ફાઇલ સ્પીડ યાદ 30 ફાઇલો પર ભર ગઈ - {name} અને બીજી {n} ની સ્પીડ ભૂલી ગઈ."],
+    "Local-file speed memory is full at {cap} files - forgot the speed for {name} and {n} more.": ["लोकल फ़ाइल स्पीड याद {cap} फ़ाइलों पर भर गई - {name} और {n} और की स्पीड भूल गई.", "લોકલ ફાઇલ સ્પીડ યાદ {cap} ફાઇલો પર ભર ગઈ - {name} અને બીજી {n} ની સ્પીડ ભૂલી ગઈ."],
     "Local-file volume memory is full at 30 files - forgot the volume for {name}.": ["लोकल फ़ाइल वॉल्यूम याद 30 फ़ाइलों पर भर गई - {name} का वॉल्यूम भूल गया.", "લોકલ ફાઇલ વોલ્યુમ યાદ 30 ફાઇલો પર ભર ગઈ - {name} નું વોલ્યુમ ભૂલી ગયું."],
+    "Local-file volume memory is full at {cap} files - forgot the volume for {name}.": ["लोकल फ़ाइल वॉल्यूम याद {cap} फ़ाइलों पर भर गई - {name} का वॉल्यूम भूल गया.", "લોકલ ફાઇલ વોલ્યુમ યાદ {cap} ફાઇલો પર ભર ગઈ - {name} નું વોલ્યુમ ભૂલી ગયું."],
     "Local-file volume memory is full at 30 files - forgot the volume for {name} and {n} more.": ["लोकल फ़ाइल वॉल्यूम याद 30 फ़ाइलों पर भर गई - {name} और {n} और का वॉल्यूम भूल गया.", "લોકલ ફાઇલ વોલ્યુમ યાદ 30 ફાઇલો પર ભર ગઈ - {name} અને બીજી {n} નું વોલ્યુમ ભૂલી ગયું."],
+    "Local-file volume memory is full at {cap} files - forgot the volume for {name} and {n} more.": ["लोकल फ़ाइल वॉल्यूम याद {cap} फ़ाइलों पर भर गई - {name} और {n} और का वॉल्यूम भूल गया.", "લોકલ ફાઇલ વોલ્યુમ યાદ {cap} ફાઇલો પર ભર ગઈ - {name} અને બીજી {n} નું વોલ્યુમ ભૂલી ગયું."],
     "Local-file EQ memory is full at 30 files - forgot the EQ for {name}.": ["लोकल फ़ाइल EQ याद 30 फ़ाइलों पर भर गई - {name} का EQ भूल गया.", "લોકલ ફાઇલ EQ યાદ 30 ફાઇલો પર ભર ગઈ - {name} નું EQ ભૂલી ગયું."],
+    "Local-file EQ memory is full at {cap} files - forgot the EQ for {name}.": ["लोकल फ़ाइल EQ याद {cap} फ़ाइलों पर भर गई - {name} का EQ भूल गया.", "લોકલ ફાઇલ EQ યાદ {cap} ફાઇલો પર ભર ગઈ - {name} નું EQ ભૂલી ગયું."],
     "Local-file EQ memory is full at 30 files - forgot the EQ for {name} and {n} more.": ["लोकल फ़ाइल EQ याद 30 फ़ाइलों पर भर गई - {name} और {n} और का EQ भूल गया.", "લોકલ ફાઇલ EQ યાદ 30 ફાઇલો પર ભર ગઈ - {name} અને બીજી {n} નું EQ ભૂલી ગયું."],
+    "Local-file EQ memory is full at {cap} files - forgot the EQ for {name} and {n} more.": ["लोकल फ़ाइल EQ याद {cap} फ़ाइलों पर भर गई - {name} और {n} और का EQ भूल गया.", "લોકલ ફાઇલ EQ યાદ {cap} ફાઇલો પર ભર ગઈ - {name} અને બીજી {n} નું EQ ભૂલી ગયું."],
     "After the timer:": ["टाइमर के बाद:", "ટાઇમર પછી:"],
     "Drift-off sound: {name} for 30 minutes.": ["ड्रिफ़्ट-ऑफ़ साउंड: {name}, 30 मिनट के लिए.", "ડ્રિફ્ટ-ઑફ સાઉન્ડ: {name}, 30 મિનિટ માટે."],
     "When the sleep timer pauses the video, this soft sound plays for 30 minutes to drift off to. The browser must allow sound after your last tap.": ["जब स्लीप टाइमर वीडियो रोकता है, यह हल्की आवाज़ 30 मिनट बजती है ताकि आप सो सकें। आखिरी टैप के बाद ब्राउज़र को आवाज़ की अनुमति चाहिए।", "જ્યારે સ્લીપ ટાઇમર વીડિયો રોકે છે, આ હળવો અવાજ 30 મિનિટ વગડે છે જેથી તમે ઊંઘી શકો. છેલ્લા ટૅપ પછી બ્રાઉઝરને અવાજની પરવાનગી જોઈએ."],
@@ -56156,11 +56162,22 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
   (function () {
     var sp = $("lpSpeeds"), vid = $("lpVideo"); if (!sp || !vid) return;
     var LPS_KEY = "vp-lpspeeds.v1", mem = {};
+  /* Round 13121 (w3-storage): the per-file speed, volume and EQ memories each trimmed themselves to 30 files - the number round 9345 gave
+     them when it made them name the file they forgot - while the shelf holds 40, so setting a value on the thirty-first file
+     dropped the oldest one's memory with a message about a file still on the shelf. Thirty small rows are a few kilobytes, so
+     the number was never about space; it is the shelf's, read from the constant round 13071 wrote. This trim takes no number
+     of its own, returns the keys it dropped, and leaves the store alone if the shelf has not written its cap. */
+  window.__vpTrimMem13121 = function (m) {
+    var keep = window.__vpRecentMax12836, dropped = [];
+    if (!(keep > 0)) return dropped;
+    var ks = Object.keys(m);
+    while (ks.length > keep) { var k = ks.shift(); dropped.push(k); delete m[k]; }
+    return dropped;
+  };
     try { var raw = JSON.parse(localStorage.getItem(LPS_KEY) || "null"); if (raw && typeof raw === "object" && !Array.isArray(raw)) mem = raw; } catch (e) {}
     function memSave() {
       try {
-        var ks = Object.keys(mem), gone9345 = [];
-        while (ks.length > 30) { var k9345 = ks.shift(); gone9345.push(k9345); delete mem[k9345]; }
+        var gone9345 = window.__vpTrimMem13121(mem);
         var ok9345 = vpSafeSet475(LPS_KEY, JSON.stringify(mem));
         if (ok9345 === false) {
           // Round 9345: the memory holds what the store holds. A refused write used to leave this map claiming a
@@ -56176,8 +56193,8 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
           var nm9345 = String(gone9345[0] || "").split("|")[0] || gone9345[0];
           try {
             toast(gone9345.length > 1
-              ? T("Local-file speed memory is full at 30 files - forgot the speed for {name} and {n} more.").replace("{name}", nm9345).replace("{n}", gone9345.length - 1)
-              : T("Local-file speed memory is full at 30 files - forgot the speed for {name}.").replace("{name}", nm9345));
+              ? T("Local-file speed memory is full at {cap} files - forgot the speed for {name} and {n} more.").replace("{cap}", String(window.__vpRecentMax12836)).replace("{name}", nm9345).replace("{n}", gone9345.length - 1)
+              : T("Local-file speed memory is full at {cap} files - forgot the speed for {name}.").replace("{cap}", String(window.__vpRecentMax12836)).replace("{name}", nm9345));
           } catch (eTo9345) {}
         }
         return true;
@@ -56290,8 +56307,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     try { var rawv301 = JSON.parse(localStorage.getItem(LPV_KEY) || "null"); if (rawv301 && typeof rawv301 === "object" && !Array.isArray(rawv301)) vmem301 = rawv301; } catch (e) {}
     function vmemSave301() {
       try {
-        var ks = Object.keys(vmem301), gone9345 = [];
-        while (ks.length > 30) { var k9345 = ks.shift(); gone9345.push(k9345); delete vmem301[k9345]; }
+        var gone9345 = window.__vpTrimMem13121(vmem301);
         var ok9345 = vpSafeSet475(LPV_KEY, JSON.stringify(vmem301));
         if (ok9345 === false) {
           // Round 9345: the memory holds what the store holds. A refused write used to leave this map claiming a
@@ -56307,8 +56323,8 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
           var nm9345 = String(gone9345[0] || "").split("|")[0] || gone9345[0];
           try {
             toast(gone9345.length > 1
-              ? T("Local-file volume memory is full at 30 files - forgot the volume for {name} and {n} more.").replace("{name}", nm9345).replace("{n}", gone9345.length - 1)
-              : T("Local-file volume memory is full at 30 files - forgot the volume for {name}.").replace("{name}", nm9345));
+              ? T("Local-file volume memory is full at {cap} files - forgot the volume for {name} and {n} more.").replace("{cap}", String(window.__vpRecentMax12836)).replace("{name}", nm9345).replace("{n}", gone9345.length - 1)
+              : T("Local-file volume memory is full at {cap} files - forgot the volume for {name}.").replace("{cap}", String(window.__vpRecentMax12836)).replace("{name}", nm9345));
           } catch (eTo9345) {}
         }
         return true;
@@ -56398,8 +56414,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     try { var rawq302 = JSON.parse(localStorage.getItem(LPEQ_KEY) || "null"); if (rawq302 && typeof rawq302 === "object" && !Array.isArray(rawq302)) eqmem302 = rawq302; } catch (e) {}
     function eqmemSave302() {
       try {
-        var ks = Object.keys(eqmem302), gone9345 = [];
-        while (ks.length > 30) { var k9345 = ks.shift(); gone9345.push(k9345); delete eqmem302[k9345]; }
+        var gone9345 = window.__vpTrimMem13121(eqmem302);
         var ok9345 = vpSafeSet475(LPEQ_KEY, JSON.stringify(eqmem302));
         if (ok9345 === false) {
           // Round 9345: the memory holds what the store holds. A refused write used to leave this map claiming a
@@ -56415,8 +56430,8 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
           var nm9345 = String(gone9345[0] || "").split("|")[0] || gone9345[0];
           try {
             toast(gone9345.length > 1
-              ? T("Local-file EQ memory is full at 30 files - forgot the EQ for {name} and {n} more.").replace("{name}", nm9345).replace("{n}", gone9345.length - 1)
-              : T("Local-file EQ memory is full at 30 files - forgot the EQ for {name}.").replace("{name}", nm9345));
+              ? T("Local-file EQ memory is full at {cap} files - forgot the EQ for {name} and {n} more.").replace("{cap}", String(window.__vpRecentMax12836)).replace("{name}", nm9345).replace("{n}", gone9345.length - 1)
+              : T("Local-file EQ memory is full at {cap} files - forgot the EQ for {name}.").replace("{cap}", String(window.__vpRecentMax12836)).replace("{name}", nm9345));
           } catch (eTo9345) {}
         }
         return true;

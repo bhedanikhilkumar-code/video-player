@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 // the per-video store.
 //
 // Both halves are driven through the app's own controls, and the toasts are read from a record rather than raced:
-//   1. the cap, on all three stores - seed 30 files, open a 31st, and each store must name the file it forgot.
+//   1. the cap, on all three stores - seed 40 files, open a 41st, and each store must name the file it forgot.
 //   2. the refused write, on the volume store - a refused save must leave the map holding what the store holds, so
 //      the next open says the stored value instead of the one that was refused. The three writers are the same seven
 //      lines, so one of them carries this half and the header says so rather than implying all three were driven.
@@ -37,28 +37,28 @@ require('./round538-harness.cjs')(async ({ p, c, boot, pref, errors }) => {
     await boot();
   };
 
-  // ---- 1. the cap, all three stores: seed 30, open a 31st, and each must name the file it forgot.
+  // ---- 1. the cap, all three stores: seed 40, open a 41st, and each must name the file it forgot.
   const thirty = [];
-  for (let i = 0; i < 30; i++) thirty.push('seed' + String(i).padStart(2, '0') + '|100|1');
+  for (let i = 0; i < 40; i++) thirty.push('seed' + String(i).padStart(2, '0') + '|100|1');
   await seedCap(thirty);
   await openFile('mem9345-cap.mp4');
 
   await p.evaluate(() => window.__vpMemSpeed299(1.5));
-  try { await said('Local-file speed memory is full at 30 files - forgot the speed for seed00\\.'); }
-  catch (e) { assert.fail('the speed memory must say which file the 30-file cap forgot, but the note said: ' + await toastText()); }
+  try { await said('Local-file speed memory is full at 40 files - forgot the speed for seed00\\.'); }
+  catch (e) { assert.fail('the speed memory must say which file the 40-file cap forgot, but the note said: ' + await toastText()); }
   const spdStore = await store('vp-lpspeeds.v1');
   assert.equal(spdStore['seed00|100|1'], undefined, 'the file the notice named is the one that went');
 
   await setVol(140);
-  try { await said('Local-file volume memory is full at 30 files - forgot the volume for seed00\\.'); }
-  catch (e) { assert.fail('the volume memory must say which file the 30-file cap forgot, but the note said: ' + await toastText()); }
+  try { await said('Local-file volume memory is full at 40 files - forgot the volume for seed00\\.'); }
+  catch (e) { assert.fail('the volume memory must say which file the 40-file cap forgot, but the note said: ' + await toastText()); }
 
   await setEq(4);
-  try { await said('Local-file EQ memory is full at 30 files - forgot the EQ for seed00\\.'); }
-  catch (e) { assert.fail('the EQ memory must say which file the 30-file cap forgot, but the note said: ' + await toastText()); }
+  try { await said('Local-file EQ memory is full at 40 files - forgot the EQ for seed00\\.'); }
+  catch (e) { assert.fail('the EQ memory must say which file the 40-file cap forgot, but the note said: ' + await toastText()); }
   const eqStore = await store('vp-lpeqs.v1');
   assert.equal(eqStore['seed00|100|1'], undefined, 'the file the EQ notice named is the one that went');
-  assert.equal(Object.keys(eqStore).length, 30, 'the cap still holds 30 files after the drop');
+  assert.equal(Object.keys(eqStore).length, 40, 'the cap still holds 40 files after the drop');
 
   // ---- 2. the refused write, volume store: the map holds what the store holds.
   const pr2 = await pref();
