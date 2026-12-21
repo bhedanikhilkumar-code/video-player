@@ -3624,6 +3624,25 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     var rowEq = null;
     if (isCurrent) { rowEq = document.createElement("span"); rowEq.className = "row-eq"; rowEq.setAttribute("aria-hidden", "true"); rowEq.innerHTML = "<i></i><i></i><i></i>"; }
     span.appendChild(document.createTextNode((customName480(item.id) || item.title || (T("Video ") + item.id)) + (item.t >= 5 ? " · " + T("Resume") + " " + fmt(item.t) : "")));
+    // Round 13161 (w17): the two-line clamp showed only the beginning of a long title, and the beginning is where two
+    // titles agree - the episode number, the date or the part that tells them apart sits at the end. Once the row has a
+    // width, a title that would clamp is split: the first line as it was, then the last stretch of the same name with a
+    // leading ellipsis. A short title never splits, so nothing changes for the ordinary row.
+    (function () {
+      var splitTail = function () {
+        if (!span.isConnected || span.classList.contains("lib-t-split")) return;
+        var whole = span.textContent || "";
+        if (!whole || span.scrollHeight <= span.clientHeight + 1) return;
+        var cut = Math.max(24, Math.min(48, Math.floor(whole.length / 3)));
+        var head = document.createElement("span"); head.className = "lib-t-head"; head.textContent = whole;
+        var tail = document.createElement("span"); tail.className = "lib-t-tail"; tail.textContent = "\u2026" + whole.slice(-cut);
+        span.textContent = "";
+        span.appendChild(head); span.appendChild(tail);
+        span.classList.add("lib-t-split");
+      };
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(function () { requestAnimationFrame(splitTail); });
+      else setTimeout(splitTail, 0);
+    })();
     // Round 75: every list row shows how much of the video you have watched, using
     // the saved position from Recently watched, plus the Watched pill on every list.
     /* Round 12554 (w15): every row of every list asked whether it is in Recently watched, and each answer walked the history

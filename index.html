@@ -670,6 +670,12 @@ html.big-tap :is(#sleepPillGo,#sleepPillPlus,#sleepPillOff){min-height:44px;min-
   .lib-open:hover { border-color: var(--teal); }
   .lib-open img { width: 80px; height: 45px; object-fit: cover; border-radius: 8px; background: #141114; flex: none; }
   .lib-open span { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
+  /* Round 13161 (w17): a clamped title showed only its beginning, and the beginning is where two names agree - the
+     episode number, the date, the part that tells them apart lives at the end. A clamped row now shows its first line and
+     then the last stretch of the same name with a leading ellipsis, so two names that differ only at the end no longer
+     render identically. Short names are untouched: the row only splits when the single-line box would clamp. */
+  .lib-open span.lib-t-split { display: block; -webkit-line-clamp: none; }
+  .lib-open span .lib-t-head, .lib-open span .lib-t-tail { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #statsList .lib-open span.stats-li-text { display: flex; flex-direction: column; overflow: visible; -webkit-line-clamp: none; min-width: 0; }
 #statsList .lib-open .stats-li-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #statsList .lib-open .stats-li-nums { white-space: nowrap; color: var(--ink2); }
@@ -4996,7 +5002,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.ece3dc8aea.js"></script>
+<script src="app-1.bf529ec880.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
