@@ -1595,3 +1595,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13183 | w19-round13183 | 2026-12-22 | Round 13183: Remove played takes a finished video out of the queue, and only while the chip is on |
 | 13218 | w11 | 2026-12-22 | Round 13218 (w11): the container nobody named |
 | 13190 | w3-storage | 2026-12-22 | Round 13190 (w3-storage): the store layer that carries one video's memory |
+| 13193 | w12 | 2026-12-22 | Round 13193 (w12): the chapter example in the paste box speaks the page's language |
