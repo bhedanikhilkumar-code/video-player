@@ -4463,3 +4463,50 @@ refused this round until `vp-dl-codec` was in the reset list, riding the backup 
 storage list. And the tree has to be at the base the landing was written against before the gate starts, so the prep runs
 first and the gate second; a gate that carries the prep itself refuses with "the tree is at X, not at the base" and costs an
 attempt rather than the landing.
+
+## Round ' + n + ' (downloader): the name a download is saved under is decided where the browser obeys it
+
+Every download kept whatever name the site gave it, so a folder of clips from one site sorted by nothing in particular. The
+card now takes a filename pattern - `{title}`, `{site}` and `{date}` are filled in - but the round's real finding is where the
+name has to be applied.
+
+**The page cannot rename a download.** Chrome gives the server's `Content-Disposition` filename precedence over the anchor's
+`download` attribute. Measured while building this, against a stub that sends the same header the free server sends:
+
+    download attr "Fixture - Fixture clip.m4a"  ->  saved as "Fixture clip.m4a"
+    download attr ""                            ->  saved as "Fixture clip.m4a"
+
+So every save link this app has drawn - the single download and the queue row's Save - has been suggesting a name the browser
+ignored. Anyone touching those links again should start from that fact rather than from the attribute.
+
+Server (`server/app.py`): the pattern arrives with the request and is resolved where the header is made, against the real
+extension of the file this task produced. A name that would break the file is refused rather than used - empty, carrying a path
+separator, or ending in an extension that is not the file's own - and the file's own name is the floor. The device sends the
+names it has already saved, so a name that differs only by case from one of them gets a number: on a phone's own filesystem
+those are one file.
+
+Panel: a **Filename pattern** field, the pattern saved on the device, sent with both download paths, and the name the server
+served recorded so the next request can carry it. The sentences are in Hindi and Gujarati. `vp-dl-name` is cleared by Reset to
+default; `vp-dl-names` is kept with its reason in round 9203's list, because it is a record of what was saved, not a choice.
+
+**A version can be claimed before main moves past it.** 13189 was handed v38.3 and wrote it into package.json, while another
+round's merge had already carried main to 38.6, so the file walked backwards and a tag cut from main would have been behind.
+land.py's downgrade refusal does not fire when the prep writes the file itself, so the prep checks it: the claim must be ahead
+of the base's version BEFORE the file is written, and the written value must equal the claim after. The order matters - a check
+that refuses after writing leaves the bad number in the tree, which is how 13189 left 38.3.0 behind. 13204 holds v39.8, which
+repairs the file.
+
+Guards, because the two halves fail differently:
+
+- `the-filename-is-decided-where-the-browser-obeys_test.py` drives the download with a fake extractor and holds the server's
+  six cases: the placeholders fill in, `clip.mp4` saves as `clip.m4a` (a typed suffix is a word, not an extension), a pattern
+  that empties out falls back to the file's own name, a path separator never reaches the header, a name differing only by case
+  from one already saved gets a number, and no pattern keeps the file's own name.
+- `the-saved-name-is-the-patterns.browser.cjs` drives the card against a stubbed server and holds the page's half: the pattern
+  goes with the single download and with the queue path, the served name is the one saved, and the name already saved travels
+  with the next request.
+
+**Two rules the tree enforced while this was built, worth the next lane's time.** Round 9203 holds every localStorage key the
+code touches to one of two - cleared by Reset to default, or kept with a reason - so `vp-dl-name` is in the reset list and
+`vp-dl-names` is in the kept list with its reason. And the tree has to be at the base the landing was written against before
+the gate starts, so the prep runs first and the gate second.
