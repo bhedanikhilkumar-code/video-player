@@ -1565,3 +1565,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13163 | downloader | 2026-12-21 | Round 13163 (downloader lane): a post with several items reports every item, and downloads the one picked |
 | 13164 | w5 | 2026-12-21 | Round 13164 (downloader): a video can be taken with no audio track |
 | 13186 | w3-storage | 2026-12-21 | Round 13186 (w3-storage): a sampled guard declares a budget it can meet |
+| 13187 | downloader | 2026-12-21 | Round 13187 (downloader lane): the card lists the items a link holds, and downloads the one picked |

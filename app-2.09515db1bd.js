@@ -30,6 +30,9 @@
     // large (TED with from=10 to=20 came back too_large), so the sentence no longer offers it.
     too_large: "That video is too large for the free server. Try a shorter video.",
     bad_kind: "The server did not understand that download type. Try the video or MP3 button.",
+    // Round 13187 (downloader lane): the server refuses an item index it cannot use, and the card needs a sentence
+    // for it rather than "Something went wrong."
+    bad_item: "That item is not in this link. Look it up again and pick one.",
     no_file: "The file could not be made on the server. Try another format.",
     bad_format: "That format is not available. Pick another one.",
     bad_type: "That request is not supported.",
@@ -130,6 +133,7 @@
         : T(DEF_DL_STATUS);
     }
     if (typeof Q !== "undefined") qRender();
+    itemsPaint();
     histRender();
   };
   (window.__relang = window.__relang || []).push(dlRelang);
@@ -341,6 +345,69 @@
     if (keep) { fmtSel.value = keep; if (fmtSel.selectedIndex < 0) fmtSel.value = "best"; }
   }
   (window.__relang = window.__relang || []).push(fmtBuild10400);
+  // Round 13187 (downloader lane): a link can hold several items - an Instagram carousel, a gallery, a post with more
+  // than one clip - and the server reports them all (round 13163). The card drew only the first item's formats, so the
+  // other items could not be reached from here at all. This row lists them and asks which one to download; a download
+  // then carries that item's index, so the file that arrives is the one that was picked.
+  var itemsBox = null, itemsLead = null, itemsRow = null;
+  function itemsBuild() {
+    // The language pass runs before this block's own `var` line does, so the first call can arrive with itemsBox still
+    // undefined - measured: that built a second row on the page. It adopts the row when one is already there.
+    var had = $("dlItems");
+    if (had) { itemsBox = had; itemsLead = $("dlItemsLead"); itemsRow = $("dlItemsChips"); return; }
+    if (itemsBox) return;
+    itemsBox = document.createElement("div"); itemsBox.id = "dlItems"; itemsBox.className = "dl-items"; itemsBox.hidden = true;
+    itemsLead = document.createElement("p"); itemsLead.className = "hint"; itemsLead.id = "dlItemsLead";
+    itemsRow = document.createElement("div"); itemsRow.className = "row"; itemsRow.id = "dlItemsChips";
+    itemsRow.setAttribute("role", "group"); itemsRow.setAttribute("aria-labelledby", "dlItemsLead");
+    itemsBox.appendChild(itemsLead); itemsBox.appendChild(itemsRow);
+    var lab = $("dlFmtLab");
+    if (lab && lab.parentNode) lab.parentNode.insertBefore(itemsBox, lab); else box.insertBefore(itemsBox, box.firstChild);
+    itemsRow.addEventListener("click", function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest("button[data-item]") : null;
+      if (!b || busy || !info) return;
+      var k = Number(b.getAttribute("data-item"));
+      if (!(k >= 0) || k === info.item) return;
+      pickItem(k);
+    });
+  }
+  function itemsPaint() {
+    itemsBuild();
+    var list = (info && info.items) || [];
+    if (list.length < 2) { itemsBox.hidden = true; itemsRow.innerHTML = ""; return; }
+    itemsBox.hidden = false;
+    itemsLead.textContent = T("This link holds {n} items. Pick the one to download.").replace("{n}", String(list.length));
+    itemsRow.innerHTML = "";
+    list.forEach(function (it, i) {
+      var b = document.createElement("button"); b.type = "button";
+      b.className = "chip" + (i === info.item ? " active" : "");
+      b.setAttribute("data-item", String(i)); b.setAttribute("aria-pressed", String(i === info.item));
+      b.textContent = String(i + 1);
+      var nm = it && typeof it.title === "string" ? it.title : "";
+      if (nm) b.title = nm;
+      b.setAttribute("aria-label", T("Item {n} of {total}").replace("{n}", String(i + 1)).replace("{total}", String(list.length)) + (nm ? ": " + nm : ""));
+      itemsRow.appendChild(b);
+    });
+  }
+  function pickItem(k) {
+    var u = info.url;
+    showErr(""); retryFn = function () { pickItem(k); };
+    setBusy(true, "Looking up formats...");
+    var clearWake = armWakeLine(statusEl);
+    var wake = function () {
+      var cur = urlIn.value.trim(), same = (cur === u || "https://" + cur === u), host = "";
+      if (!same) { try { host = new URL(u).hostname.replace(/^www\./i, ""); } catch (e) { host = ""; } }
+      dlWakeMsg(statusEl, false, host);
+    };
+    runTask({ type: "info", url: u, item: k }, null, wake).then(function (s) {
+      clearWake(); info = s.result; info.url = u; render(); setBusy(false, "Ready. Pick a format and download.");
+    }).catch(function (e) { clearWake(); fail(e); });
+  }
+  // The item travels with the download, so the file is the one on screen: without it the server fetches the first item.
+  function withItem(body) {
+    if (info && info.items && info.items.length > 1 && typeof info.item === "number") body.item = info.item;
+    return body;
+  }
   // Round 11952 (w2): a TED talk's subtitle link is an HLS playlist, not a subtitle file. Measured: the info result carries
 // .../ar.m3u8 served as application/vnd.apple.mpegurl, listing ar.vtt?segment=0&duration=30 and its neighbours, each a
 // WebVTT whose cues start at 00:00 for its own window. The card called that "(vtt)" and opened it in a new tab, so a
@@ -434,6 +501,7 @@ function render() {
     $("dlSub").textContent = [info.site, dur(info.duration)].filter(Boolean).join(" - ");
     var th = $("dlThumb"); if (info.thumbnail && /^https:/.test(info.thumbnail)) { th.src = info.thumbnail; th.hidden = false; } else th.hidden = true;
     fmtBuild10400();
+    itemsPaint();
     var subs = info.subtitles || {}, sh = "";
     Object.keys(subs).forEach(function (lang) {
       var s = subs[lang][0]; if (!s) return;
@@ -462,7 +530,7 @@ function render() {
     var from = parseT($("dlFrom").value), to = parseT($("dlTo").value);
     if (isNaN(from) || isNaN(to) || (from !== null && to !== null && to <= from)) return showErr(ERR.bad_range);
     retryFn = function () { download(kind); };
-    var opt = fmtSel.options[fmtSel.selectedIndex], body = { type: "download", url: info.url, kind: kind };
+    var opt = fmtSel.options[fmtSel.selectedIndex], body = withItem({ type: "download", url: info.url, kind: kind });
     if (kind === "video" && opt.value !== "best") { body.format = opt.value; if (opt.dataset.mux === "1") body.mux = true; }
     if (kind === "mp3") body.quality = mp3Q536;
     if (from !== null) body.from = from; if (to !== null) body.to = to;
@@ -1128,7 +1196,7 @@ qRun = false; qRender();
     if (!info) return; showErr("");
     var from = parseT($("dlFrom").value), to = parseT($("dlTo").value);
     if (isNaN(from) || isNaN(to) || (from !== null && to !== null && to <= from)) return showErr(ERR.bad_range);
-    var opt = fmtSel.options[fmtSel.selectedIndex], body = { type: "download", url: info.url, kind: kind };
+    var opt = fmtSel.options[fmtSel.selectedIndex], body = withItem({ type: "download", url: info.url, kind: kind });
     if (kind === "video" && opt.value !== "best") { body.format = opt.value; if (opt.dataset.mux === "1") body.mux = true; }
     if (kind === "mp3") body.quality = mp3Q536;
     if (from !== null) body.from = from; if (to !== null) body.to = to;
