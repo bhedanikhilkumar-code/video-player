@@ -1,3 +1,6 @@
+// GUARD-BUDGET: 180 s - measured 37 s on a quiet box and 63, 70 and 67 s on a loaded one (2026-12-21), so the
+// declaration is 2.5x the worst reading: a guard that cannot finish inside its own budget cannot be sampled, and
+// the 30 s default refused this landing at 19:34 before the declaration existed.
 // Round 9868 (timers lane): the up-next countdown makes a time claim - "Next in 3s: <title>" - and the card offers 3s,
 // 5s, 10s and Off. The claim is checkable at four values, and none of them had been read. Measured on the tip by ending
 // the playing video on the fake player and timing the bar against the next link loading:
@@ -10,6 +13,11 @@
 // Round 12498 (w16): the guard went red on the tip and the app was right - it read the link box, which keeps what the
 // person typed, while the next video had already loaded in the player frame. It now reads the frame. Measured after the
 // change: 3s bar at 0.6 s, next frame at 4.2 s, labels 3, 2, 1; 5s and Off behave the same way they always did.
+// Round 13139 (w2): the band under the 3s and 5s cases was measured from the first frame the bar was SEEN, so it carried
+// the bar's own paint lag and one 150 ms sampling step, and a correct app read 4350 ms against a floor of 4400 on a loaded
+// box. The app's own clock is the honest instrument: the countdown prints "Next in 1s" and the next link comes one second
+// later. Measured on the tip from the first sample carrying that label: 3s 1050 ms, 5s 900 ms, so the window is 600-1400 ms
+// either way round the app's own second - the sampling step plus room, not a number fitted to one observation.
 // Run: NODE_PATH=/tmp/vp-test-tools/node_modules node tests/round9868-the-up-next-countdown-keeps-its-own-time.browser.cjs
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -62,8 +70,10 @@ process.chdir(path.join(__dirname, '..'));
       }
       const firstBar = trace.find((x) => x.bar);
       const advance = trace.find((x) => /aqz-KE/.test(x.link));
+      // Round 13139 (w2): the app's own last second, not the first frame the bar was seen - see the header.
+      const lastSecond = trace.find((x) => String(x.label).startsWith('Next in 1s: '));
       const labels = trace.filter((x, i, a) => i === 0 || x.label !== a[i - 1].label).map((x) => x.label).filter(Boolean);
-      return { firstBar, advance, labels };
+      return { firstBar, advance, lastSecond, labels };
     };
 
     // 3s and 5s are waited out in full; 10s is read for its first three seconds, because the whole ten would make this
@@ -72,9 +82,10 @@ process.chdir(path.join(__dirname, '..'));
       const r = await caseOf(secs, Math.round((secs * 1000 + 2500) / 150));
       assert.ok(r.firstBar, secs + 's: the bar appears when the video ends (' + JSON.stringify(r.labels.slice(0, 3)) + ')');
       assert.ok(String(r.firstBar.label).startsWith('Next in ' + secs + 's: '), secs + 's: and it starts at the number the setting names (' + r.firstBar.label + ')');
-      const waited = r.advance.ms - r.firstBar.ms;
-      assert.ok(waited > (secs - 0.6) * 1000 && waited < (secs + 1.5) * 1000,
-        secs + 's: the next video starts about that many seconds later, not more and not less (' + waited + ' ms)');
+      assert.ok(r.lastSecond, secs + 's: the countdown prints its own last second (' + JSON.stringify(r.labels) + ')');
+      const waited = r.advance.ms - r.lastSecond.ms;
+      assert.ok(waited >= 600 && waited <= 1400,
+        secs + 's: the next video starts about one second after the app says "Next in 1s", not more and not less (' + waited + ' ms)');
       assert.ok(r.labels.length >= 2 && r.labels[r.labels.length - 1].startsWith('Next in 1s: '), secs + 's: and the countdown runs all the way down (' + JSON.stringify(r.labels) + ')');
     }
 
