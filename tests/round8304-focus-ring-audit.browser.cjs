@@ -1,3 +1,7 @@
+/* Round 13146 (w19): GUARD-BUDGET: 240 s - measured, not chosen. This audit walks every focusable control in the
+   app with every section open, and the 30 s default cut it off mid-audit - which is why a red audit on main read
+   as a budget failure for hours. Timed alone, polled for the guard's own PASS line: one pass takes about 77 s, timed twice on a box under load (cpu pressure some avg10 between 30% and 70%). A full run is two passes - the harness runs the audit at 390 and then again at 320 with a coarse pointer - so the worst full run measured about 154 s, and the 240 above is that reading plus headroom. Round 13127 set round
+   13097's budget the same way. */
 /* Round 8304: an audit of every focusable control in the app, because round 8303 found one that had opted out of
    the focus ring and nobody would have found it by looking where they expected a defect. The subtitle search box
    set outline: none at ID specificity, so the app's 3px :focus-visible ring never reached it: a keyboard user got

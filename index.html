@@ -1956,6 +1956,13 @@ body:has(#playerDock.is-mini) #vpToast.vp-note-stack button{flex:none;min-width:
 #ctl-marks .mark-find{margin-top:10px;}
 #ctl-marks .mark-find summary{cursor:pointer;font-size:0.875rem;font-weight:600;}
 #markFindBox input{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:10px 12px;margin:10px 0 4px;border-radius:14px;border:1px solid var(--hairline,#e6e2e3);background:rgba(255,255,255,.35);color:inherit;outline:none;}
+/* Round 13146 (w19): six text boxes set outline:none at ID specificity, so the app's 3px :focus-visible ring never
+   reached them - a keyboard user tabbed into the notes box, the scratch box, the lyrics box, the marks paste box or
+   either find box with nothing on screen saying where they were, and the box-shadow glow the app draws instead is
+   exactly what high contrast and forced colours drop. Round 8304's audit was red on main for these six for hours and
+   the red read as a budget problem; the ring is here at the same 3px as the rest of the app, on the selectors that
+   were suppressing it, so it survives all four of that audit's passes. */
+#library .pl-paste .note-box:focus-visible,#ctl-notes .note-box:focus-visible,#ctl-marks .note-box:focus-visible,#ctl-lyrics .note-box:focus-visible,#noteFindBox input:focus-visible,#markFindBox input:focus-visible{outline:3px solid var(--teal);outline-offset:2px;}
 #markFindBox input:focus{border-color:var(--teal,#3a8a77);}
 #ctl-notes .note-meta,#ctl-lyrics .note-meta{display:flex;justify-content:space-between;gap:10px;font-size:0.75rem;color:var(--ink2);margin-top:6px;}
 #ctl-marks .marks-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center;}
