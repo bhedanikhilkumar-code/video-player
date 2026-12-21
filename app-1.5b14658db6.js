@@ -29691,8 +29691,45 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   // Up-next countdown: when a queue video ends, a short cancellable countdown plays the next one.
   var upnextTimer = 0, upnextLeft = 0, upnextToken = 0;
   function upnextHide() { var b = $("upnextBar"); if (b) b.hidden = true; var im = $("upnextImg"); if (im) { im.hidden = true; im.removeAttribute("src"); } if (upnextTimer) { clearInterval(upnextTimer); upnextTimer = 0; } }
+  /* Round RRR (w19): the countdown's pull-in used to be final the moment the countdown began - the Watch later branch
+     of qFeedPull splices the row out of its own list and pushes it into the queue before the bar is even drawn, and
+     Cancel only stopped the timer. A cancelled countdown therefore left the video out of Watch later with nothing
+     playing: not lost (the queue still held it) but gone from the list a person put it in. The pull the countdown makes
+     is remembered here and a cancel gives it back through the rollback round 11004 already owns, so the row returns to
+     its own slot at its old index, the queue is what it was before the pull, and the video is never marked watched. */
+  var upnextPullRRR = null;
+  function upnextPullRRRStart() {
+    var beforeQ = lib.queue.map(function (v) { return v.id; });
+    var beforeL = lib.later.slice();
+    if (!qFeedPull()) return false;
+    var added = null;
+    for (var i = 0; i < lib.queue.length; i++) { if (beforeQ.indexOf(lib.queue[i].id) < 0) added = lib.queue[i]; }
+    if (!added) return true;
+    for (var j = 0; j < beforeL.length; j++) {
+      if (beforeL[j] && beforeL[j].id === added.id) { upnextPullRRR = { id: added.id, laterIndex: j, laterRow: beforeL[j] }; break; }
+    }
+    return true;
+  }
+  function upnextPullRRRBack() {
+    var pull = upnextPullRRR; upnextPullRRR = null;
+    if (!pull) return false;
+    feedPullRollback11004(pull.id, pull.laterIndex, pull.laterRow);
+    /* Round RRR (w19): a rollback that repaints the library but never writes it looks correct in the DOM and leaves the
+       store emptied - feedPullRollback11004 exists for a store that already refused the write, where there is nothing to
+       save. Here the store took the pull, so the give-back has to be written too, or a reload brings the emptied Watch
+       later back with the queue row in it. Guard against the store, not the screen: the first run of this round's own
+       guard passed every DOM reading and failed on the store. */
+    if (saveLib() === false) {
+      try { sayQueueLine12435(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); } catch (eRRR) {}
+    }
+    return true;
+  }
   function upnextCancel(silent) {
-    upnextToken++; upnextHide();
+    upnextToken++;
+    /* A cancel the person asked for gives the countdown's pulled video back; the silent cancels (a video starting,
+       a queue row picked) leave the row where the queue has it, as before. */
+    if (!silent) upnextPullRRRBack();
+    upnextHide();
     if (!silent) sayQueueLine12435(T("Auto-next stopped. Tap Next when you're ready."));
   }
   function upnextPeek() {
@@ -29729,7 +29766,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     // Watch later feed (round 160): a failed playNext tries the feed once before giving up.
     var tryNext = function () { if (playNext()) return true; if (qFeedPull()) return playNext(); return false; };
     var peek = upnextPeek();
-    if (peek === -2 && qFeedPull()) peek = upnextPeek();
+    if (peek === -2 && upnextPullRRRStart()) peek = upnextPeek();
     var fin = function () { if (window.__vpQLoop317 && window.__vpQLoop317()) return; sayQueueLine12435(T("Queue finished. Tap a video to play again.")); if (window.__vpPlaybackEnded355) window.__vpPlaybackEnded355("queue"); };
     if (peek === -2) { if (!tryNext()) fin(); return; }
     var bar = $("upnextBar"); if (!bar) { if (!tryNext()) fin(); return; }
@@ -29782,7 +29819,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       if (nowPeek3266 === -2) { clearInterval(upnextTimer); upnextTimer = 0; upnextHide(); upnextBegin(); return; }
       if (nowPeek3266 !== peek) peek = nowPeek3266;
       upnextLeft--;
-      if (upnextLeft <= 0) { upnextHide(); if (!tryNext()) fin(); }
+      if (upnextLeft <= 0) { upnextPullRRR = null; upnextHide(); if (!tryNext()) fin(); }
       else label();
     }, 1000);
   }
