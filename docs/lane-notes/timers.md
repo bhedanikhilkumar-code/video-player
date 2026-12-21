@@ -543,3 +543,17 @@ read at render: the render's visibility says nothing about when the line was wri
 away" only when every line the card shows was written hidden; one visible line makes the whole card claim nothing, and it
 reads "The timers did this" with the same lines and the same times. A browser that reports hidden late, or a write that
 lands after a visibility change, is recorded as it reported itself - the heading then claims less, never more.
+
+## A line from another day keeps its day (2026-12-21)
+
+Round 13111 repairs 13072's card again. Its times carried no date, so on a Monday an event from Saturday and one from an hour
+ago read alike: "The sleep timer paused the video at 8:24 AM." beside "The alarm rang at 7:24 AM." Both read as this
+morning, and the app knew the difference - it wrote the timestamp. A line whose event is not from today now carries the day
+in brackets, "8:24 AM (Sat)", and today's lines are unchanged. The brackets are deliberate, and the weekday comes from toLocaleDateString in the app's own language: a day in brackets
+reads the same in English, Hindi and Gujarati, so the three sentences the card can say need no new translation rows for it.
+"Today" is decided once per card, against the clock the card was rendered with rather than a fresh read per line, so every
+line on one card agrees about what today is - an event at 23:59 shown at 00:01 carries its day rather than sliding out of
+both days.
+
+The next candidate in this family, not built and not folded in: the store keeps six events and the card shows those six, so
+a night with nine writes shows six lines and says nothing about the three it dropped.

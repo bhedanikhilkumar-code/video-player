@@ -3066,10 +3066,19 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       localStorage.setItem(AWAY_KEY, JSON.stringify(a.slice(-AWAY_MAX)));
     } catch (e) {}
   };
-  function awayClock(ts) {
+  function awayClock(ts, now) {
     var d = new Date(ts);
-    try { return d.toLocaleTimeString(document.documentElement.lang === "hi" ? "hi-IN" : document.documentElement.lang === "gu" ? "gu-IN" : undefined, { hour: "numeric", minute: "2-digit" }); }
-    catch (e) { return d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); }
+    if (!now) now = new Date();
+    var loc = document.documentElement.lang === "hi" ? "hi-IN" : document.documentElement.lang === "gu" ? "gu-IN" : undefined;
+    var time;
+    try { time = d.toLocaleTimeString(loc, { hour: "numeric", minute: "2-digit" }); }
+    catch (e) { time = d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); }
+    if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()) return time;
+    // Round 13111 (w12): a line from another day keeps its day - the day goes in brackets, which reads the same in every language the app speaks
+    var day;
+    try { day = d.toLocaleDateString(loc, { weekday: "short" }); }
+    catch (e) { day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()]; }
+    return time + " (" + day + ")";
   }
   function awayCard() {
     var ev = awayRead(); if (!ev.length) return;
@@ -3087,9 +3096,10 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     var allHidden = fresh.every(function (x) { return x.h === 1; });
     var h = document.createElement("h3"); h.id = "vpAwayT"; h.textContent = allHidden ? T("While you were away") : T("The timers did this"); h.style.cssText = "margin:0 0 8px;font-size:1rem"; card.appendChild(h);
     var ul = document.createElement("ul"); ul.id = "vpAwayList"; ul.style.cssText = "margin:0 0 10px;padding-left:18px;font-size:0.9375rem;line-height:1.5";
+    var renderNow = new Date();
     fresh.slice().sort(function (a, b) { return a.ts - b.ts; }).forEach(function (x) {
       var li = document.createElement("li"); li.dataset.k = x.k;
-      var when = awayClock(x.ts);
+      var when = awayClock(x.ts, renderNow);
       if (x.k === "sleep") li.textContent = T("The sleep timer paused the video at {t}.").replace("{t}", when);
       else if (x.k === "sleepidle") li.textContent = T("The sleep timer ended at {t}; nothing was playing.").replace("{t}", when);
       else if (x.k === "alarm") li.textContent = T("The alarm rang at {t}.").replace("{t}", when);
