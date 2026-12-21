@@ -109,14 +109,22 @@ const state = () => {
     await page.waitForTimeout(700);
     await page.click('#vpToast button.vp-offer', { timeout: 8000 });
     await page.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 45000 });
-    await page.waitForTimeout(3000);
+    // Round 13148 (worker 14): the read-back speaks 1.2 s after the page's load event, and the app sets __vpMainOk325
+    // while it parses - before the five bundles have finished, so load is later than this line. Reading the state three
+    // seconds after the marker read it before the note existed; measured, the note was on screen at the assertion while
+    // this check said nothing was there. Wait for the event the read-back is timed from, then for its second.
+    await page.waitForFunction(() => document.readyState === 'complete', null, { timeout: 45000 }).catch(() => {});
+    await page.waitForTimeout(1600);
     const after = await page.evaluate(state).catch(e => ({ error: String(e) }));
     await page.screenshot({ path: '/downloads/reload-note-back.png' });
 
     assert.equal(after.error, undefined, 'the page must come back from the reload: ' + JSON.stringify(after));
     assert.equal(after.running, first.running, 'the reload cannot have delivered the new build with the site down, so this must still be the old bundle: ' + JSON.stringify(after));
     assert.equal(after.note.shown, true, 'the note must be back, because the update the person pressed for did not arrive: ' + JSON.stringify(after));
-    assert.ok(/A new version is ready/.test(after.note.text), 'and it must be the same sentence the note always uses: ' + JSON.stringify(after));
+    // Round 13148 (worker 14): 12812 made the read-back say why the press did not work, so the note that comes back
+    // carries that sentence and not the first raise's. What the guard is about - the note comes back at all, with the
+    // one chip - is unchanged.
+    assert.ok(/Could not reach the server\./.test(after.note.text), 'the note must say why the press did not work, in the read-back\'s own sentence: ' + JSON.stringify(after));
     assert.equal(after.chip, 'Reload now', 'and it must offer the chip again: ' + JSON.stringify(after));
     assert.equal(after.marker, null, 'the record of the press is read once and cleared, so a later reload does not resurrect the note: ' + JSON.stringify(after));
     assert.deepEqual(errors, [], 'the page must run without errors: ' + errors.join(' | '));
