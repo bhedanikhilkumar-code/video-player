@@ -762,6 +762,10 @@ html.big-tap :is(#sleepPillGo,#sleepPillPlus,#sleepPillOff){min-height:44px;min-
   #lpFullWrap:fullscreen .vp-fs-bar12540 > *, #lpFullWrap:-webkit-full-screen .vp-fs-bar12540 > * {
     white-space: nowrap; flex: 0 0 auto; align-self: center;
   }
+  /* Round 13154 (w17): a picked file's name is printed here and, with no spaces to break at, it did not wrap - a
+     244-character Hindi name measured 1331 px wide inside a 268 px row at 320, so the name ran off the screen and the row
+     scrolled sideways to read it. The card already wraps the same name; this line lets the picker do the same. */
+  #lpPickName { overflow-wrap: anywhere; min-width: 0; }
   #lpSpeeds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   /* Mobile polish */
   .site-head { flex-wrap: wrap; }
