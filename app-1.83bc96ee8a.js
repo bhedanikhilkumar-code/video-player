@@ -50351,6 +50351,20 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       /* Round 12558: the four stores above are not the only per-video things a person made. The timed note, the photo note, the
          voice note and the lyric timing keep their own modules, each with a copy in memory that a save merges - so they are
          cleared through their own removal, and a refusal anywhere withholds the "Forgot everything" line. */
+      /* Round 13133 (w3-storage): the list above is four stores, and this chip has now been short of it three times - the zoom memory and the
+         speed chip's store were added to the Remembered videos card (rounds 357 and 278) and never to this one, so "Forgot
+         everything about this video." left both behind and the video came back at its saved speed and zoom. They are forgotten
+         through their own modules, so the running page forgets with the store, and the Undo puts them back the same way. */
+      var memVid13133 = [];
+      [["__vpZoomMemForget13133", "__vpZoomMemRestore13133"], ["__vpSpeedMemForget278", "__vpSpeedMemRestore278"]].forEach(function (p) {
+        var forgetF = window[p[0]];
+        if (typeof forgetF !== "function") { okAll8242 = false; return; }
+        try {
+          var rF = forgetF(id);
+          if (rF && rF.had) memVid13133.push([window[p[1]], id, rF.val]);
+          if (!rF || rF.kept) okAll8242 = false;
+        } catch (eF) { okAll8242 = false; }
+      });
       var undo12582 = [];
       [["__vpTnoteForget", "timed note"], ["__vpVphotoForget", "photo note"], ["__vpVnoteForget", "voice note"], ["__vpLyrSyncForget", "lyric timing"]].forEach(function (p) {
         var fn = window[p[0]];
@@ -50369,6 +50383,8 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       if (okLib7443_10 !== false && okAll8242 !== false) toastUndo(T("Forgot everything about this video."), function () {
         /* Round 12582: the four stores the forget reaches are put back through their own restore, in the same Undo. */
         undo12582.forEach(function (x) { var fn = window[x[0]]; if (typeof fn === "function") { try { fn(x[1], x[2]); } catch (e) {} } });
+        /* Round 13133 (w3-storage): and the two memories this chip forgets through their own modules, in the same Undo. */
+        memVid13133.forEach(function (x) { if (typeof x[0] === "function") { try { x[0](x[1], x[2]); } catch (e) {} } });
         var ok13057 = true;
         STORES.forEach(function (k) { if (!undoStoreWrite12548(k, snap[k])) ok13057 = false; if (!undoStoreWrite12548(k + ".o", snap[k + ".o"])) ok13057 = false; });
         if (snapMarks) marks[id] = snapMarks; marksSave(); renderMarks(); if (window.__vpSeekMarks) window.__vpSeekMarks();
@@ -63670,6 +63686,23 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     try { var rawO = JSON.parse(localStorage.getItem(KEY + ".o") || "[]"); if (Array.isArray(rawO)) order = rawO; } catch (e) {}
     function persist() { try { localStorage.setItem(KEY, JSON.stringify(mem)); localStorage.setItem(KEY + ".o", JSON.stringify(order)); return true; } catch (e) { return false; } }
     function touch(id) { order = order.filter(function (x) { return x !== id; }); order.push(id); window.__vpMemDrop13129 = window.__vpTrimMemVideos13129(order, mem); }
+    /* Round 13133 (w3-storage): the complete-forget chip forgot the four stores it knew and left this one behind, and clearing localStorage
+       alone would leave the running page remembering too - this module's own paint() reads mem. These are the shape the speed
+       memory already uses (round 278), so the chip can forget through the module that owns the memory and an Undo puts it back
+       into the page, not only into the store. */
+    window.__vpZoomMemForget13133 = function (id) {
+      if (!Object.prototype.hasOwnProperty.call(mem, id)) return { had: false, kept: false, val: undefined };
+      var valN = mem[id];
+      delete mem[id];
+      order = order.filter(function (x) { return x !== id; });
+      var keptN = persist() === false;
+      paint();
+      return { had: true, kept: keptN, val: valN };
+    };
+    window.__vpZoomMemRestore13133 = function (id, val) {
+      if (typeof val !== "number") return;
+      mem[id] = val; touch(id); persist(); paint();
+    };
     var zoomRow357 = $("zoomRow"); if (!zoomRow357 || !zoomRow357.parentNode) return;
     function zoomNow() { try { var n = parseFloat(localStorage.getItem("vp-zoom.v1")); return (n === 1 || n === 1.15 || n === 1.3) ? n : 1; } catch (e) { return 1; } }
     function zoomChip(z) { var cs = zoomRow357.querySelectorAll(".zoom-chip"); for (var i = 0; i < cs.length; i++) if (parseFloat(cs[i].dataset.z) === z) return cs[i]; return null; }
