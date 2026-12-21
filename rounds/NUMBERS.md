@@ -1575,3 +1575,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13189 | w5 | 2026-12-22 | Round 13189 (downloader): audio in five formats, only the ones this server can make |
 | 13194 | w8 | 2026-12-22 | Round 13194: the car-mode guard declares the budget it actually uses |
 | 13200 | w13 | 2026-12-22 | Round 13200 (w13): the album says where in the queue the video sits |
+| 13166 | w15 | 2026-12-21 | Round 13166 (w15): the library cascade restarts without forcing a reflow of the list |
