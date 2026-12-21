@@ -48011,6 +48011,15 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     "Now playing on the lock screen": ["लॉक स्क्रीन पर अब चल रहा है", "લૉક સ્ક્રીન પર હવે ચાલે છે"]
   });
   var msLast273 = "";
+  // Round 13207 (lane 13): the display name took off anything that looked like an extension - a dot and one to five
+  // letters or digits - so "my.trip.2024" was shown as "my.trip" and "song.final" as "song". A name was being changed for a
+  // suffix this player cannot open. Only the extensions it does open are taken off now, and every other name is left whole.
+  var vpExt13207 = {mp4:1, m4v:1, mkv:1, webm:1, mov:1, avi:1, wmv:1, flv:1, mpg:1, mpeg:1, mts:1, m2ts:1, ts:1, ogv:1, "3gp":1, "3g2":1, mp3:1, m4a:1, aac:1, wav:1, flac:1, ogg:1, oga:1, opus:1, wma:1, aif:1, aiff:1, m3u8:1};
+  function vpName13207(name) {
+    var s = String(name || "");
+    var m = s.match(/\.([A-Za-z0-9]{1,5})$/);
+    return (m && vpExt13207[m[1].toLowerCase()]) ? s.slice(0, m.index) : s;
+  }
   function msPaint273() {
     if (!("mediaSession" in navigator) || typeof MediaMetadata !== "function") return;
     try {
@@ -48022,7 +48031,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         var lv273 = document.getElementById("lpVideo");
         var lname273 = (lv273 && lv273.dataset && lv273.dataset.fileName276) || "";
         {
-          var ltitle273 = lname273.replace(/\.[a-z0-9]{1,5}$/i, "") || lname273;
+          var ltitle273 = vpName13207(lname273) || lname273;
           var lkey273 = "local|" + lname273;
           var lnow273 = navigator.mediaSession.metadata;
           if (!(lkey273 === msLast273 && lnow273 && lnow273.title === ltitle273)) {
