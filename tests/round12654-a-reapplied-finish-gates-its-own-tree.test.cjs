@@ -63,8 +63,13 @@ git(work, 'push', '-q', 'origin', 'main');
 git(work, 'reset', '-q', '--hard', oldBase);
 git(work, 'fetch', '-q', 'origin');
 
-fs.writeFileSync(msg, 'Round 0: the re-applied finish probe\n');
-fs.writeFileSync(title, 'The re-applied finish probe\n');
+/* Round 13170 (w6): the probe's title carried no round number and its message opened "Round 0:" - one digit - and
+   round 12755 made a landing whose title and message name no round number a refusal before the gate, because such a
+   landing gets no claim check, no row in rounds/NUMBERS.md and nothing for the post-merge audit to find. The number is
+   read by ROUND_IN_SUBJECT, which wants four to six digits, and from the title or the message - so a probe that fixes
+   only one of the two lines still passes and hides the trap. Both lines carry this guard's own round. */
+fs.writeFileSync(msg, 'Round 12654: the re-applied finish probe\n');
+fs.writeFileSync(title, 'Round 12654: the re-applied finish probe\n');
 fs.writeFileSync(body, 'A probe body.\n');
 const reportFor = (base) => fs.writeFileSync(report, JSON.stringify({
   base, tree_hash: 'a'.repeat(40), gate: 'prepush-check: OK from the gate call',
