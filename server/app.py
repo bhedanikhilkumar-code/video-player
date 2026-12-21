@@ -4,6 +4,7 @@ from urllib.parse import urlparse
 from flask import Flask, request, jsonify, send_file, abort, g
 from collections import deque
 import yt_dlp
+from yt_dlp.extractor import gen_extractor_classes
 
 ALLOWED_ORIGINS = {"https://vp-player.pages.dev", "http://localhost:8000", "http://127.0.0.1:8000"}
 YT_HOSTS = ("youtube.com", "youtu.be", "youtube-nocookie.com", "youtubekids.com", "yt.be")
@@ -68,6 +69,25 @@ def pre(p): return ("", 204)
 
 class Bad(Exception):
     def __init__(s, code, msg): s.code, s.msg = code, msg
+
+@app.get("/sites")
+def sites():
+    """Every site this server can read, from the extractor list it actually runs.
+
+    The downloader card names four sites in its opening line and cannot say which others work, so a link from a site
+    the server does read looks exactly like one from a site it does not until the lookup fails. This is that list:
+    yt-dlp's own working extractors, minus YouTube (this server refuses it by design) and the generic fallback, which
+    is not a site."""
+    out, seen = [], set()
+    for ie in gen_extractor_classes():
+        key = ie.ie_key()
+        if not key or key.lower() in seen: continue
+        if key.lower().startswith("youtube") or key.lower() == "generic": continue
+        if getattr(ie, "_WORKING", True) is False: continue
+        seen.add(key.lower())
+        out.append({"key": key, "name": (ie.IE_NAME or key).strip() or key})
+    out.sort(key=lambda x: x["name"].lower())
+    return {"count": len(out), "sites": out}
 
 def is_yt(host):
     host = (host or "").lower().rstrip(".")

@@ -1590,3 +1590,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13180 | w6 | 2026-12-22 | Round 13180 (w6): guard the Watch map strip |
 | 13182 | w19-round13182 | 2026-12-22 | Round 13182: the Skip Shorts chip passes over a Short the app has learned, and only while it is on |
 | 13181 | w6 | 2026-12-22 | Round 13181 (w6): guard the Skip seen chip and its watch-map coupling |
+| 13192 | downloader | 2026-12-22 | Round 13192 (downloader lane): the free server says which sites it can read |
