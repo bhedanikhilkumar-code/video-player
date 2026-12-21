@@ -1600,3 +1600,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13195 | w6 | 2026-12-22 | Round 13195 (w6): guard the Only unwatched chip on Favourites |
 | 13191 | w3-storage | 2026-12-22 | Round 13191 (w3-storage): the carry and bring chips for one video's memory |
 | 13196 | w6 | 2026-12-22 | Round 13196 (w6): guard the Only unwatched chip on History |
+| 13184 | w17 | 2026-12-22 | Round 13184 (w17): two long remembered titles no longer look the same, and a cut memory line says it is short |
