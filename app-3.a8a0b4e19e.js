@@ -1383,6 +1383,15 @@
     try {
       if (!vid.currentSrc && !vid.getAttribute("src")) { session.playbackState = "none"; return; }
       session.playbackState = vid.ended ? "none" : (vid.paused ? "paused" : "playing");
+      // Round 13200 (lane 13): the album field carried the app's own name and nothing else, so a lock screen showing the
+      // second of three files said "HD Video Player". This is the one place that knows the position, so it says it here;
+      // a single file keeps the name it had, because a position in a queue of one is noise.
+      var pos13200 = (localIndex >= 0 && localFiles.length > 1) ? ((localIndex + 1) + " of " + localFiles.length) : "HD Video Player";
+      if (window.MediaMetadata && session.metadata && session.metadata.album !== pos13200) {
+        var pm13200 = session.metadata;
+        session.metadata = new MediaMetadata({ title: pm13200.title, artist: pm13200.artist, album: pos13200, artwork: pm13200.artwork });
+      }
+
     } catch (e) {}
   }
   function updatePosState(force) {
