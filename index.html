@@ -13656,5 +13656,24 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   }
 })();
 </script>
+<script>
+/* Round 13098 (w16): the queue list carried no accessible name, so a reader moving by lists heard "list, 2 items" with
+   nothing saying it was the queue. Named from what it holds - the queue - from the dictionary, and it follows a
+   language change. */
+(function () {
+  function nameQueueListW16() {
+    if (typeof window.T !== "function") return false;
+    var a = document.getElementById("queueList");
+    if (!a) return false;
+    a.setAttribute("aria-label", T("Queue"));
+    return true;
+  }
+  (window.__relang = window.__relang || []).push(nameQueueListW16);
+  if (!nameQueueListW16()) {
+    document.addEventListener("DOMContentLoaded", nameQueueListW16);
+    window.addEventListener("load", nameQueueListW16);
+  }
+})();
+</script>
 </body>
           </html>
