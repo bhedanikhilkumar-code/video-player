@@ -510,3 +510,23 @@ until this landed. The sleep write now sits behind the flag and a timer that sto
 at 3:36 AM; nothing was playing."; the quiet write sits inside the branch that silences. Both sentences are in Hindi and
 Gujarati in the same round, and the guard asserts the sentences a person reads rather than the event keys - including the
 pair, that one ring never reads as both kept silent and rang.
+
+## The sleep sentence follows what was playing (2026-12-21)
+
+Round 13093 repairs 10714's guard, not the app. That guard armed the sleep timer nine seconds out and then waited a fixed
+8 s before reading the sentence, so which sentence it met depended on which side of the gap between two videos the fire
+landed on - the gap where video one has ended and the countdown has not started video two yet. On an idle box it passes
+twice in a row; at 4 runnable on this 1-CPU box it goes red, and the red it produces says the app is wrong about a video
+it was still playing. A guard whose answer changes with the load on the box is not evidence either way.
+
+The repair takes the clock out of the verdict: arm the timer with the whole run in front of it, wait for the second video
+to actually be playing - the frame holds it and the app says it is playing - then make the timer due by shifting the
+clock, which only the timer's own arithmetic reads. The sentence is asserted against what the app was playing at that
+moment, measured by the guard itself, and the order claim 10714 made is kept: the countdown goes first, and the sleep
+timer stops the video the countdown started.
+
+The old guard's verdict moved with the clock rather than with the app, and it did so on an idle box too: the same command
+run three times on 16dc2322 passed at 26.5 s, failed at the last assertion on an idle box - the fire landed before the
+second video was playing, nothing was playing, and the app's other sentence was true - and failed at the first assertion
+under three CPU burners. The repair was measured the same way: PASS on an idle box in 20.6 s, PASS at 5 runnable in 44 s,
+and red when the app is mutated to say "finished" while the flag says a video is playing.
