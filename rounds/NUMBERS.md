@@ -1653,3 +1653,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13248 | w19-round13248 | 2026-12-22 | Round 13248: a refusal that means already in the state I wanted is a success, not a fault |
 | 13253 | w8 | 2026-12-22 | Round 13253: one sentence for the local file panel instead of two |
 | 13256 | w9 | 2026-12-22 | Round 13256 (w9): the Hindi word for chapters is one word, and it is the one YouTube uses |
+| 13251 | w6 | 2026-12-22 | Round 13251 (w6): guard Hide shorts on Favourites and History, each against its own filter |
