@@ -10229,18 +10229,55 @@ html.low-fx :focus-visible { box-shadow: none !important; }
   // Round 13214 (w17): a row can be built before it has a box (this one starts hidden and is shown only when there is
   // history), and a box with no width cannot be measured. So the split tries at once and then looks again on a short timer
   // until the chip has a width, and stops as soon as it has, when the chip is gone, or after a minute.
+  /* Round 13327 (w15): the split found its box by reading clientWidth every 250 ms for up to a minute (240 tries), and a read
+     on a dirty page flushes the style: at 10,000 favourites the boot spent 534 ms in 9 forced flushes inside this function, a
+     quarter of its 2,200 ms of forced layout. A box arriving is a size change, so a ResizeObserver sees it with no read at all
+     and stops when the chip goes away. The cases the poll caught by accident do not change the box, so each gets one explicit
+     re-fit: a language change (the __relang list the rest of this file already uses) and a font that loads after first paint. */
   function fitWhenShown(el, fn) {
-    var timer = null, tries = 0;
-    var stop = function () { if (timer) { clearInterval(timer); timer = null; } };
-    var attempt = function () {
-      if (el.clientWidth <= 0) return false;
-      stop(); fn(); return true;
+    var ro = null, timer = null, armed = false;
+    var stop = function () {
+      if (ro) { try { ro.disconnect(); } catch (e) {} ro = null; }
+      if (timer) { clearInterval(timer); timer = null; }
     };
-    if (attempt()) return;
-    timer = setInterval(function () {
-      if (!el.isConnected) { stop(); return; }
-      if (attempt() || ++tries > 240) stop();
-    }, 250);
+    var run = function (w) {
+      /* a chip is fitted before it is appended, so "not connected yet" is a wait, not a decision: the observer is armed on a
+         detached element and fires when the row is built. A chip that never gets a box is dropped by the cap in watch().
+         The width comes from the observer's own entry when there is one: the whole point is not to read layout to find out
+         whether there is a box, and a read here costs a flush of whatever the boot has left dirty. */
+      if (!el.isConnected) return false;
+      if ((typeof w === "number" ? w : el.clientWidth) <= 0) return false;
+      stop(); fn();
+      /* the re-fit signals are armed only once the chip has been measured, because arming them earlier costs the very read
+         this fix removes: a chip with no box would be read again on fonts.ready to discover it still has no box, and the fit
+         that runs when the box does arrive already measures with whatever font is loaded by then */
+      if (!armed) {
+        armed = true;
+        (window.__relang = window.__relang || []).push(function () { setTimeout(again, 40); });
+        /* a font that is already loaded has nothing to tell this chip: attaching to a resolved fonts.ready fires at once and
+           re-fits a chip that was measured with the right font a moment ago, which is a read and a rewrite per chip for nothing */
+        if (document.fonts && document.fonts.status !== "loaded" && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(function () { again(); });
+      }
+      return true;
+    };
+    var watch = function () {
+      if (ro || timer) return;
+      if (typeof ResizeObserver === "function") {
+        ro = new ResizeObserver(function (entries) {
+          var last = entries && entries.length ? entries[entries.length - 1] : null;
+          run(last && last.contentRect ? last.contentRect.width : undefined);
+        });
+        ro.observe(el);
+        setTimeout(stop, 60000);   // the poll's own minute, so an element that never gets a box does not hold an observer
+        return;
+      }
+      var tries = 0;
+      timer = setInterval(function () {
+        if (!el.isConnected || run() || ++tries > 240) { clearInterval(timer); timer = null; }
+      }, 250);
+    };
+    var again = function () { if (!run()) watch(); };
+    if (!run()) watch();
   }
   function items() {
     try {
@@ -10273,8 +10310,12 @@ html.low-fx :focus-visible { box-shadow: none !important; }
       // start and the end of that name, and a name that fits is untouched.
       (function () {
         fitWhenShown(b, function () {
-          if (!b.isConnected || b.classList.contains("rr-split")) return;
+          if (!b.isConnected) return;
+          /* a re-fit (a language change, or a font that arrived late) measures the whole name again, so the old split is undone
+             first - a fit that bails out on an existing split is a fit that never runs twice */
+          if (b.classList.contains("rr-split")) { b.classList.remove("rr-split"); b.textContent = name; }
           if (b.clientWidth <= 0 || b.scrollWidth <= b.clientWidth + 1) return;
+
           var whole = name;
           var tailLen = Math.min(whole.length, 14);
           var head = document.createElement("span"); head.className = "rr-head"; head.textContent = whole;
