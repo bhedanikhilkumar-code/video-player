@@ -35487,6 +35487,22 @@ var repl1241412 = vpAddedSincePEND(snap415);
       row.textContent = r.c + " \u00b7 " + fmtWatch(Math.floor(r.s)) + " \u00b7 " + shareTxt8501(chCol8501, ri);
       chanList3448.appendChild(row);
     });
+    // Round 13271 (w11): the note under this column says it divides the time on videos whose channel is known, and the
+    // column did not add up to it. The list draws the channels with a minute or more, ten at most, so one channel under a
+    // minute - or one past the tenth - left the rows at 97% under a note that named the whole, and the person reading it
+    // had to guess where the other 3% went. Round 10060 named the count past ten; the time those rows do not hold had no
+    // line at all. It has one now, in the same shape, so the column adds up to the whole the note divides.
+    var chanPrinted8501 = 0, chanListedSecs8501 = 0;
+    all.slice(0, 10).forEach(function (r, ri) { chanPrinted8501 += chCol8501.pct[ri]; chanListedSecs8501 += r.s; });
+    var chanRestSecs8501 = Math.max(0, sum - chanListedSecs8501);
+    if (chanRestSecs8501 > 0) {
+      var restRow8501 = document.createElement("div"); restRow8501.className = "hint"; restRow8501.setAttribute("role", "listitem");
+      // The remainder is the rest of 100 after the rows already printed, never a second apportionment of its own: a
+      // recomputed share can drift a point from the column and then this row and the rows above it disagree on screen.
+      var restPct8501 = Math.max(0, 100 - chanPrinted8501);
+      restRow8501.textContent = T("Other channels") + " \u00b7 " + fmtWatch(Math.floor(chanRestSecs8501)) + " \u00b7 " + (restPct8501 < 1 ? T("<1%") : restPct8501 + "%");
+      chanList3448.appendChild(restRow8501);
+    }
     // Round 10060: the list draws ten names and the shares note says nothing about a cut, so fifteen channels read as the
     // whole story with five of them missing. The cut names itself, in the words the stats list already uses for its top five.
     if (all.length > 10) { var capCh10060 = document.createElement("div"); capCh10060.className = "hint"; capCh10060.textContent = T("Top 10 of {n} channels.").replace("{n}", all.length); chanList3448.appendChild(capCh10060); }
@@ -35498,6 +35514,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
     "Channel breakdown": ["\u091a\u0948\u0928\u0932 \u0915\u0947 \u0939\u093f\u0938\u093e\u092c \u0938\u0947", "\u0a9a\u0ac7\u0aa8\u0ab2 \u0aaa\u0acd\u0ab0\u0aae\u0abe\u0aa3\u0ac7"],
     "Top 10 of {n} channels.": ["{n} में से टॉप 10 चैनल.", "{n} માંથી ટોપ 10 ચેનલ."],
     "Hide channel breakdown": ["\u091a\u0948\u0928\u0932 \u0938\u0942\u091a\u0940 \u091b\u093f\u092a\u093e\u090f\u0902", "\u0a9a\u0ac7\u0aa8\u0ab2 \u0aaf\u0abe\u0aa6\u0ac0 \u0a9b\u0ac1\u0aaa\u0abe\u0ab5\u0acb"],
+    "Other channels": ["अन्य चैनल", "અન્ય ચેનલ"],
     "of time on videos with a known channel": ["\u091c\u093f\u0928 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u093e \u091a\u0948\u0928\u0932 \u092a\u0924\u093e \u0939\u0948 \u0909\u0928\u0915\u0947 \u0938\u092e\u092f \u092e\u0947\u0902 \u0938\u0947", "\u0a9c\u0ac7 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0ac0 \u0a9a\u0ac7\u0aa8\u0ab2 \u0a96\u0aac\u0ab0 \u0a9b\u0ac7 \u0aa4\u0ac7\u0aa8\u0abe \u0ab8\u0aae\u0aaf\u0aae\u0abe\u0a82\u0aa5\u0ac0"]
   });
   window.__vpChanLearn = function (id) { chanMapLearn(id); topChanRender(); };
