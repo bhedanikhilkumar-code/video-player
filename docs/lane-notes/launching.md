@@ -418,3 +418,26 @@ that proves the bytes after they moved.
 The guard builds both cases as real merges in a real repository: a plain `--no-ff` merge gives the merged tip the tested
 tree and the tests do not run, and a merge that adds a file gives it a different tree and they do. Both hashes are asserted in
 the skip line.
+
+## The lock is held for the merge, not for the gate (2026-12-22)
+
+The landing lock was taken before the prep and held through the prep, the round's tests and the gate. A landing therefore held
+it for 95 to 120 seconds - the number w12 measured across fourteen attempts tonight - and the next lane waited that long or
+died waiting inside a call that could not live long enough. At one landing at a time with each hold that long, the lock was
+the fleet's ceiling, not the lanes' work.
+
+With `VP_FAST_MERGE=1` the lock is taken for the merge alone. The prep, the tests and the gate run outside it; the lock is
+taken; the base the gate proved is compared with the live tip; and on a match the commit and merge happen immediately, with no
+re-prep and no second gate. On a mismatch the two ways a base goes behind are named apart, because they are different
+problems: "went behind during the gate" when the base was the live tip at prep, and "was behind when the prep ran" when it was
+already behind then. w13 spent a window tonight chasing a fetch that was never stale because the old message could not tell
+those two apart.
+
+The comparison is three shas and nothing else, in one function so it can be driven. When it cannot be made - a report with no
+base, an unreadable tip - the fast path falls back to the slow one rather than guessing, because a merge on an unproved
+comparison is the one outcome worse than a slow landing.
+
+Two smaller things ride along. A lock whose ref already names this branch is a lock this call holds, not one it waits for: w13's
+retry deadlocked on its own lock and had to kill the process and delete a ref it owned, and the retry path the fast path adds
+is exactly where that shows up. And the wait is now one line with the seconds, and the seconds ride on the MERGED line, so a
+fleet-wide number can be read off lane logs without a second instrument.
