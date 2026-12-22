@@ -373,3 +373,5 @@ The cost, stated so nobody has to infer it: a sampled guard that genuinely hangs
 sample capped at six that is bounded at a few minutes in the worst case, and it is the price of not failing four guards in five.
 
 No version and no tag: this changes a default in the landing tool and adds nothing a person using the app can meet.
+- Round 13382: a 405 on the merge with the pull request reading `clean` is a moved base or a pending check, not a
+  conflict - `--resume <PR>` finished both of this lane's cases (13308, 13381), and the recipe now says so.
