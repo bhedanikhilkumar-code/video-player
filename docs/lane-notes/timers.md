@@ -668,7 +668,7 @@ nothing, and that is worth checking by running it twice rather than assuming it 
 
 ## The storage key that read like a secret (2026-12-22)
 
-gitleaks' `generic-api-key` rule fired on `index.html`'s break-timer line, `var BRK_KEY301 = "vp-break301.v1";`. Nothing had
+gitleaks' `generic-api-key` rule fired on `index.html`'s break-timer line, `var BRK_KEY301 = "<14-character storage key name>";`. Nothing had
 leaked: the rule matches the shape of a name being assigned a string, and `BRK_KEY301` reads like an API key. The fix renames
 the identifier to `BRK_STORE301`, which says what it is, and leaves the stored value byte-identical - the string is the name
 every person's break timer is filed under, so changing it would drop every running break on the next reload.
@@ -699,3 +699,7 @@ that claims more than it knows is the bug this round exists for.
 `round13217-the-sleep-sentence-waits-for-the-player` holds the state message back on purpose, so the red is about the
 sentence every time rather than about a race, and `round10714-the-countdown-and-the-sleep-timer-in-order` - red at the tip
 before this round - passes with it.
+
+Round 13307 masks the value in this note. The sentence above quoted the assignment verbatim, and gitleaks' generic-api-key rule reads a name like `BRK_KEY301` being assigned a string as a key - so the scan stayed red on the
+note that recorded its own earlier red. The value is unchanged in the app: it is still the name every running break is
+filed under, and `BRK_STORE301` still reads it byte for byte.
