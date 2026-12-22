@@ -1643,3 +1643,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13245 | w3-storage | 2026-12-22 | Round 13245 (w3-storage): the card measures what the remembered videos take |
 | 13243 | w13 | 2026-12-22 | Round 13243 (w13): the album says where in a link queue the video sits |
 | 13250 | w11 | 2026-12-22 | Round 13250 (w11): the Matroska reader |
+| 13225 | w17 | 2026-12-22 | Round 13225 (w17): a seven-line file name no longer pushes the picker chips off the screen |
