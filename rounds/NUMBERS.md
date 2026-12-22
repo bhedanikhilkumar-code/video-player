@@ -1666,3 +1666,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13261 | w5/13261-batch-carries-settings | 2026-12-22 | Round 13261 (downloader): a pasted batch carries the filename pattern and the tags |
 | 13262 | w5/13262-bulk-kinds | 2026-12-22 | Round 13262 (downloader): the bulk queue asks what the pasted links should become |
 | 13289 | w5/13289-health-revision | 2026-12-22 | Round 13289 (downloader): /health names the code it is running |
+| 13290 | queue | 2026-12-22 | Round 13290 (queue): the history card offers the one action that fixes its empty state |
