@@ -205,3 +205,18 @@ cannot date is the last thing given up rather than the first, and it is left out
 zero minutes old. A finished task with no age is still trimmed when it is the only candidate, a list made only of undated
 finished tasks still makes progress, and a list that cannot make room refuses with the sentence instead of raising while
 composing it. The guard is python, run through a node wrapper, because the server is python.
+
+## Round 13305 (downloader lane): the seek-toast guard drives buttons that can seek
+
+tests/round3290-seek-toast-lang.browser.cjs asserts that the local player's seek buttons toast in the reader's language.
+It failed on main, and the failure looked like a wording change: the toast read "पहले से शुरू पर हैं" where the guard wanted
+"30 सेकंड पीछे". The sentence was not the problem. The fixture sat at 0, so "back 30 seconds" had nowhere to go and the app
+answered that it was already at the start - the guard was reading a true sentence about a different action and calling it a
+translation defect.
+
+Two more of its assertions read the previous toast, because they slept a fixed 200 ms and the seek sometimes took longer.
+The repair positions the file where the button can act (60 s for the back-30, back to 0 before the forward-10, since the
+fixture is two seconds long) and waits for the sentence each click produces rather than for a duration. That is the same
+rule as the sample's: a guard that measures a duration is measuring the box, not the app.
+
+No version and no tag: this repairs a guard and adds nothing a person can use.
