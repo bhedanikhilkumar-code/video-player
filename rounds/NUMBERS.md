@@ -1622,3 +1622,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13217 | w12 | 2026-12-22 | Round 13217 (w12): the sleep timer says what the player confirmed |
 | 13155 | w4 | 2026-12-22 | Round 13155 (w4): a module that declares a path absent must hand that path to the landing |
 | 13224 | w17 | 2026-12-22 | Round 13224 (w17): the three split lists fit on a frame instead of a starved timer |
+| 13215 | downloader | 2026-12-22 | Round 13215 (downloader lane): the downloader card lists the sites the free server can read, and searches them |

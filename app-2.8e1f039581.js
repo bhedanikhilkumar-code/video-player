@@ -138,6 +138,7 @@
     }
     if (typeof Q !== "undefined") qRender();
     itemsPaint();
+    sitesPaint();
     histRender();
   };
   (window.__relang = window.__relang || []).push(dlRelang);
@@ -411,6 +412,104 @@
   function withItem(body) {
     if (info && info.items && info.items.length > 1 && typeof info.item === "number") body.item = info.item;
     return body;
+  }
+  // Round 13215 (downloader lane): the free server runs about sixteen hundred extractors and answers them at /sites
+  // (round 13192), and the card named four of them in its opening line. So a link from a site it can read and one from a
+  // site it cannot looked identical until the lookup failed. This row is that list, searchable, fetched once and kept for
+  // the page: a person can check a site before pasting, or see why a link failed without a round trip. YouTube is not in
+  // the server's answer on purpose, and the row says where a YouTube link plays instead.
+  var sitesBox = null, sitesSum = null, sitesQ = null, sitesCount = null, sitesList = null, sitesCache = null,
+      sitesLoading = false, sitesFailed = false, sitesWant = false;
+  var SITES_SHOWN13215 = 60;
+  function sitesBuild() {
+    // The same trap as the item row above: the language pass can run before this block's own `var` line does, so the
+    // first call can arrive with sitesBox still undefined. Adopting the element that is already on the page keeps it one.
+    var had = $("dlSites");
+    if (had) {
+      sitesBox = had; sitesSum = $("dlSitesSum"); sitesQ = $("dlSitesQ"); sitesCount = $("dlSitesCount"); sitesList = $("dlSitesList");
+      return;
+    }
+    if (sitesBox) return;
+    sitesBox = document.createElement("details"); sitesBox.id = "dlSites"; sitesBox.className = "dl-more";
+    sitesSum = document.createElement("summary"); sitesSum.id = "dlSitesSum";
+    sitesBox.appendChild(sitesSum);
+    sitesQ = document.createElement("input"); sitesQ.id = "dlSitesQ"; sitesQ.type = "search"; sitesQ.className = "dl-sel";
+    sitesQ.autocomplete = "off"; sitesQ.spellcheck = false; sitesQ.setAttribute("enterkeyhint", "search");
+    sitesBox.appendChild(sitesQ);
+    sitesCount = document.createElement("p"); sitesCount.className = "hint"; sitesCount.id = "dlSitesCount";
+    sitesBox.appendChild(sitesCount);
+    sitesList = document.createElement("div"); sitesList.id = "dlSitesList";
+    sitesBox.appendChild(sitesList);
+    var yt = document.createElement("p"); yt.className = "hint"; yt.id = "dlSitesYt";
+    sitesBox.appendChild(yt);
+    if (errEl && errEl.parentNode) errEl.parentNode.insertBefore(sitesBox, errEl.nextSibling);
+    else box.parentNode.insertBefore(sitesBox, box);
+    sitesQ.addEventListener("input", function () { sitesPaint(); });
+    sitesBox.addEventListener("toggle", function () { if (sitesBox.open) sitesLoad(); });
+    sitesPaint();
+  }
+  // The search is the whole of it: a site matches when what was typed is in its name or in its key, in any case.
+  function sitesMatch13215(list, q) {
+    var t = String(q || "").trim().toLowerCase();
+    if (!t) return list.slice();
+    return list.filter(function (s) {
+      return String(s.name || "").toLowerCase().indexOf(t) >= 0 || String(s.key || "").toLowerCase().indexOf(t) >= 0;
+    });
+  }
+  function sitesLoad() {
+    sitesWant = true;
+    if (sitesCache || sitesLoading) return;
+    sitesLoading = true; sitesFailed = false;
+    if (sitesCount) sitesCount.textContent = T("Loading the list...");
+    api("/sites").then(function (a) {
+      sitesLoading = false;
+      var list = (a && a.sites) || [];
+      sitesCache = { count: (a && typeof a.count === "number" ? a.count : list.length), sites: list };
+      sitesPaint();
+    }).catch(function () {
+      sitesLoading = false; sitesFailed = true; sitesPaint();
+    });
+  }
+  function sitesPaint() {
+    sitesBuild();
+    var q = sitesQ.value || "";
+    var all = sitesCache ? sitesCache.sites : [];
+    var n = sitesCache ? sitesCache.count : 0;
+    sitesSum.textContent = sitesCache
+      ? T("Sites the downloader can read ({n})").replace("{n}", String(n))
+      : T("Sites the downloader can read");
+    sitesQ.placeholder = T("Search a site");
+    sitesQ.setAttribute("aria-label", T("Search a site"));
+    var ytEl = $("dlSitesYt");
+    if (ytEl) ytEl.textContent = T("YouTube is not in this list - YouTube links play in the player above.");
+    if (sitesFailed) {
+      sitesCount.textContent = T("The list could not be loaded. Your link may still work - try it.");
+      sitesList.innerHTML = "";
+      return;
+    }
+    if (!sitesCache) {
+      sitesCount.textContent = sitesLoading ? T("Loading the list...") : T("Open this to see the sites the downloader can read.");
+      sitesList.innerHTML = "";
+      return;
+    }
+    var hits = sitesMatch13215(all, q);
+    if (!q.trim()) sitesCount.textContent = T("{n} sites. Type to narrow the list.").replace("{n}", String(n));
+    else if (!hits.length) sitesCount.textContent = T("No site matches \"{q}\".").replace("{q}", q.trim());
+    else sitesCount.textContent = T("{m} of {n} sites match \"{q}\".").replace("{m}", String(hits.length))
+      .replace("{n}", String(n)).replace("{q}", q.trim());
+    sitesList.innerHTML = "";
+    var shown = hits.slice(0, SITES_SHOWN13215);
+    shown.forEach(function (s) {
+      var row = document.createElement("div"); row.className = "dl-q-item";
+      var l = document.createElement("span"); l.className = "l"; l.textContent = String(s.name || s.key || "");
+      row.appendChild(l);
+      sitesList.appendChild(row);
+    });
+    if (hits.length > shown.length) {
+      var more = document.createElement("p"); more.className = "hint"; more.id = "dlSitesMore";
+      more.textContent = T("Showing the first {m} matches. Type more to narrow the list.").replace("{m}", String(shown.length));
+      sitesList.appendChild(more);
+    }
   }
   // Round 11952 (w2): a TED talk's subtitle link is an HLS playlist, not a subtitle file. Measured: the info result carries
 // .../ar.m3u8 served as application/vnd.apple.mpegurl, listing ar.vtt?segment=0&duration=30 and its neighbours, each a

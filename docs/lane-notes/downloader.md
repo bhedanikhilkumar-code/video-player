@@ -78,3 +78,29 @@ otherwise both write the same number, so the prep re-reads origin/main with `git
 fetched before the lock, and refuses to apply at all when it cannot see the tip. `tests/round13192-sites.test.cjs`
 proves the result: package.json reads exactly one step above `HEAD:package.json`, which is the base at the moment a
 landing runs its tests. Proved red by setting the version back to the base's own number.
+
+## Round 13215 (downloader lane): the card shows the sites the server can read, and searches them
+
+Round 13192 gave the server `GET /sites`: every extractor it actually runs, minus YouTube and minus the generic
+fallback. Nothing on the card used it. The card's opening line names four sites and says nothing about the other
+fifteen hundred and ninety-two, so a link from a site the server reads and one from a site it does not were the same
+until the lookup failed - the round trip this closes.
+
+The card grows one row, under the error line and above the formats box: a `details` whose summary says "Sites the
+downloader can read (1596)", a search box, the count, the matching rows, and the sentence that says YouTube is not in
+the list because YouTube links play in the player above. `/sites` is asked for once, when the row is first opened, and
+the answer is kept for the page: reopening, retyping or changing language re-filters what is already in hand and does
+not ask the server again. The search matches a site's display name or its extractor key, in any case, and the row shows
+the first 60 matches with a line saying so, so a three-letter search does not build sixteen hundred rows.
+
+The count is the server's own number, not the number of rows drawn, and it is what the summary names - a list that
+said "1596" while holding a different number would be the defect this round exists to prevent. A failed fetch says the
+list could not be loaded and that the link may still work, rather than pretending the server has no sites.
+
+Landing trap this round paid for, and it is not about the card: a browser test run inside the landing lock dies with
+MODULE_NOT_FOUND for playwright unless NODE_PATH is set in the environment, because that run happens before land.py
+resolves the path from VP_NODE_PATH. land.py reads the failed test as a conflict with what landed and aborts with "the
+base moved in files this round does not touch and the round re-applied, but <test> failed on the new tree" - a false
+refusal that blames the round. The tell is that the call's log has no "NODE_PATH=" line at all. Set both: VP_NODE_PATH
+for land.py's own checks and NODE_PATH for the test it runs inside the lock. Measured on this round at 06:52, twice
+green in the foreground and dead in the lock until NODE_PATH was set.
