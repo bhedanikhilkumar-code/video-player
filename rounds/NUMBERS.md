@@ -1618,3 +1618,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13231 | w6 | 2026-12-22 | Round 13231 (w6): the Skip seen coupling says both changes in one sentence |
 | 13205 | w3-storage | 2026-12-22 | Round 13205 (w3-storage): one video's settings reach every remembered video |
 | 13223 | w13 | 2026-12-22 | Round 13223 (w13): the fixture answers the lookup that names a link |
+| 13220 | w8 | 2026-12-22 | Round 13220: the accent sits on the action, not on the hint |
