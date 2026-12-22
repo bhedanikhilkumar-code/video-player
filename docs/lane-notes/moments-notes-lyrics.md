@@ -2385,3 +2385,24 @@ repo instead, browser guards of this family abort the same way. The fix on such 
 | --- | --- | --- |
 | the old message back ("the landing ran its guard sample: <tail>") | a landing's abort read as a fault in the sample | "and it says the landing aborted rather than blaming the sample" |
 | no abort line carried at all | the reader sees a tail and no cause | "the failure carries the landing's own ABORT line" |
+
+## Round 13222 (w9): the moments card says what it does in Hindi, not what the English words mean
+
+The card's Hindi rows were translations of English words rather than sentences a Hindi speaker would say. Four of them were
+wrong in the same way, and one was wrong about the action:
+
+| English | it said | it says | why the old one was wrong |
+| --- | --- | --- | --- |
+| Loop to moment | लूप से क्षण | इस पल तक दोहराएं | "से" is from: it read as a loop *from* the moment, the opposite of the chip |
+| Copy as chapters | चैप्टर की तरह कॉपी करें | अध्याय के रूप में कॉपी करें | one card named chapters two ways; the chip beside it already said अध्याय |
+| Save all as text file | सब टेक्स्ट फ़ाइल में सेव करें | सब कुछ टेक्स्ट फ़ाइल में सेव करें | "सब टेक्स्ट" reads as "all text", not "everything, as a text file" |
+| Saved moments | सेव किए पल | सेव किए गए पल | missing गए: "moments that were saved" |
+
+English is unchanged and no behaviour moves - this round is the words. The guard is the sentence a person meets in both
+languages, driven through the card: it asserts each label in English, switches the page to Hindi, asserts each label again, and
+checks that the two chapter controls in one card name chapters with one word. Red on the base by name ("सेव किए पल" against
+"सेव किए गए पल"), green after.
+
+A note on why this is a guard and not a one-off edit: a translation is a promise about what a control does, and the loop chip's
+Hindi promised the opposite. The card is driven at 390 wide and each control is scrolled into view before it is read, because
+a control below the fold takes no click and reads as hidden when it is only off-screen.
