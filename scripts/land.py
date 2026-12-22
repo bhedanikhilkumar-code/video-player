@@ -5126,7 +5126,18 @@ def version_in_commit(tok, sha):
         return None
 
 
-def check_version_free(tok, root):
+def declares_version(files):
+    """Whether this landing writes package.json, which is what publishing a version means.
+
+    Round 13309 (w4): 13291 refused any landing whose tree carried an already-published version, and a round that does not bump
+    carries the base's version - which its own landing published - so every repair was refused forever. Declaring the file is
+    what writing it means: a landing that names package.json in --files is claiming a version and gets the check and the
+    release, and one that does not is carrying the base's version and gets neither.
+    """
+    return 'package.json' in set(files or [])
+
+
+def check_version_free(tok, root, files=()):
     """Round 13291 (w19): the version a landing carries must still be free, checked before anything is pushed.
 
     13248 merged at 12:01 and then aborted with "the tag v46.8 is already on origin, so this merge cannot publish it - a
@@ -5141,6 +5152,10 @@ def check_version_free(tok, root):
 
     Returns the tag the round would publish, and stops with 7 when that tag is already there.
     """
+    if not declares_version(files):
+        print('land: this round declares no version, so it carries the base\'s and publishes nothing - the version check and '
+              'the release are skipped')
+        return None
     path = os.path.join(root, 'package.json')
     try:
         version = (json.load(open(path, encoding='utf8')) or {}).get('version')
@@ -7022,7 +7037,7 @@ def main():
     # Round 13291 (w19): the version this round carries is checked here, with the lock ours and before a byte is
     # committed. 13248 merged at 12:01 and then aborted on "the tag v46.8 is already on origin", so origin/main
     # carried a round the lane could not tell from a lost one. One GET here, and the refusal leaves the tree intact.
-    check_version_free(tok, root)
+    check_version_free(tok, root, args.files)
 
     # Round 8563, from main: the lock is ours, so the base the prep applied to is checked now, before anything is committed.
     # A prep that ran outside the lock can be a whole lock wait and a test run stale by the time it gets here, and a commit
@@ -7504,7 +7519,10 @@ def main():
     print('  PR #%s %s' % (pr['number'], pr['html_url']))
     drop_branch(tok, args.branch, root)
     phase('branch')
-    publish_release(tok, merge['sha'])
+    if declares_version(files):
+        publish_release(tok, merge['sha'])
+    else:
+        print('land: this round declares no version, so nothing is tagged and no release is cut for this merge')
     phase('release')
     require_merged(args)
     print(floor_verdict(_FLOOR_S, gate_seconds, time.time() - _PHASE_T0))
