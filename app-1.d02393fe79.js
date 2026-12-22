@@ -51057,13 +51057,33 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       if (!chip) return;
       chip.textContent = "🎚️ " + T("Apply this video's settings to the shelf");
     }
+    // Round 13265 (w3-storage): the undo below restores only the ids the apply touched, through each module's own restore
+    // hook, and removes the rows the apply added for an id that had nothing there before - through the module's own forget
+    // path where it has one. The whole-store snapshot it replaced wrote back every byte of six stores, so a memory another
+    // video saved while the toast was up was silently discarded. That is the bug this round is for.
+    var RESTORE = {
+      "vp-vmem.v1": "__vpVmemRestore13134", "vp-abmem.v1": "__vpAbMemRestore13134",
+      "vp-rotmem.v1": "__vpRotMemRestore13134", "vp-picmem.v1": "__vpPicMemRestore13134",
+      "vp-zoommem.v1": "__vpZoomMemRestore13133", "vp-speedmem.v1": "__vpSpeedMemRestore278"
+    };
+    function forgetIn(k, id) {
+      var f = (k === "vp-speedmem.v1" && window.__vpSpeedMemForget278) ? window.__vpSpeedMemForget278 : null;
+      if (f) { f(id); return; }
+      var m = readStore(k);
+      if (m[id] !== undefined) { delete m[id]; localStorage.setItem(k, JSON.stringify(m)); }
+      try {
+        var o = JSON.parse(localStorage.getItem(k + ".o") || "[]");
+        if (Array.isArray(o) && o.indexOf(id) >= 0) localStorage.setItem(k + ".o", JSON.stringify(o.filter(function (x) { return x !== id; })));
+      } catch (e) {}
+    }
     function onApply() {
       if (!curId) { window.toastFail9064(T("Play a video first, then apply its settings to the shelf.")); return; }
       var src = window.__vpCarryRow13190 ? window.__vpCarryRow13190(curId) : null;
       if (!src || !src.rows) { window.toastFail9064(T("Play a video first, then apply its settings to the shelf.")); return; }
       var ids = shelfIds().filter(function (id) { return id !== curId; });
       if (!ids.length) { window.toastFail9064(T("Nothing else is remembered yet, so there is nothing to apply to.")); return; }
-      var snap = snapshot();
+      var before = {};
+      ids.forEach(function (id) { before[id] = window.__vpCarryRow13190 ? window.__vpCarryRow13190(id) : null; });
       var okAll = true;
       ids.forEach(function (id) {
         var row = { vp: 1, id: id, at: Date.now(), rows: src.rows };
@@ -51074,8 +51094,17 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
                                   : T("Applied to {n} remembered videos.").replace("{n}", String(ids.length));
       toastUndo(said, function () {
         var okBack = true;
-        Object.keys(snap).forEach(function (k) {
-          try { if (snap[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, snap[k]); } catch (e) { okBack = false; }
+        Object.keys(before).forEach(function (id) {
+          var had = (before[id] && before[id].rows) || {};
+          SIX.forEach(function (k) {
+            if (had[k] !== undefined) {
+              var fn = window[RESTORE[k]];
+              if (typeof fn === "function") { try { fn(id, had[k]); } catch (e) { okBack = false; } }
+              else { try { var m = readStore(k); m[id] = had[k]; localStorage.setItem(k, JSON.stringify(m)); } catch (e2) { okBack = false; } }
+            } else {
+              try { forgetIn(k, id); } catch (e3) { okBack = false; }
+            }
+          });
         });
         if (!okBack) { window.toastFail9064(T("Could not put every video back - browser storage is full or blocked.")); return false; }
       });
