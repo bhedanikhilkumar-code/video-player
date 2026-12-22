@@ -2218,3 +2218,33 @@ document.activeElement at #plName. With one saved playlist the card has a row an
 
 Guard: `tests/round13338-the-playlists-card-offers-the-way-to-name-one.browser.cjs`. Red on the base on "and offers the
 one action that starts it", green with the repair.
+
+## Round 13376 - the playlist cap names what it dropped, on both cuts
+
+Two cuts in this card can drop whole playlists, and only one of them said anything.
+
+Measured on the tip: savePlaylistsInner, when two tabs' saves collide and the merge holds more than 30, names a count -
+"The playlist list keeps 30 at most - 2 playlists were left out of this save." - and the storage listener's own repair
+(round 9318) merges and slices to 30 with no sentence at all. The silent one is worse: it runs when nobody is saving, so a
+playlist can vanish while the person is doing something else.
+
+The change: one helper names the playlists that went, in the shape the per-video memory sentence one card over already
+uses - "{name} and {n} more" - and both cuts call it. The singular row is unchanged, so the sentence a person already
+knows reads the same; the plural row gains a name. The two translation rows follow it, composed from the words already in
+those rows, so nothing new enters hi or gu.
+
+It says it once per distinct loss: the same set of playlists dropped again is the same news and is not repeated, and a
+different set is said, because a loss a person has not been told about is one they cannot act on. The identity is the set
+of names, not the session and not the write.
+
+Reading, before and after: with 31 playlists in the store and one saved from the tab, the toast goes from "2 playlists
+were left out of this save" to "S30 and 1 more were left out of the list"; a StorageEvent that carries 31 while this tab
+holds none goes from saying nothing to "L31 was left out of the list", repeating the same event says nothing a second
+time, and a different set says "M31 and 1 more were left out of the list".
+
+The clause is "of the list", not "of this save", because the repair runs when another tab wrote and the person in front of
+the screen did not save anything. One sentence that is true on both paths, rather than one that asks a person to work out
+what another tab did.
+
+Guard: `tests/round13376-the-playlist-cap-names-what-it-dropped.browser.cjs`. Red on the base on the listener case, which is
+the silent cut, and on the named plural; green with the repair.

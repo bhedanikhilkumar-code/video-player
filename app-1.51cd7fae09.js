@@ -834,9 +834,10 @@ function sayQueueLine12435(txt) {
    "Scratch pad included.": ["स्क्रैच पैड शामिल है.", "સ્ક્રૅચ પૅડ સામેલ છે."],
    "Palette picks": ["पैलेट चुनाव", "પૅલેટ પસંદગી"],
    "Links saved while offline": ["ऑफलाइन सेव हुई लिंकें", "ઓફલાઇન સાચવાયેલી લિંક"],
-   "The playlist list keeps 30 at most - {name} was left out of this save.": ["प्लेलिस्ट सूची में 30 तक ही रह सकती हैं - {name} इस सेव में बाहर रह गई.", "પ્લેલિસ્ટ યાદીમાં 30 સુધી જ રહી શકે - {name} આ સેવમાં બહાર રહી ગઈ."],
-   "The playlist list keeps 30 at most - {n} playlists were left out of this save.": ["प्लेलिस्ट सूची में 30 तक ही रह सकती हैं - {n} प्लेलिस्ट इस सेव में बाहर रह गईं.", "પ્લેલિસ્ટ યાદીમાં 30 સુધી જ રહી શકે - {n} પ્લેલિસ્ટ આ સેવમાં બહાર રહી ગઈ."],
-   "Lyrics": ["बोल", "બોલ"],
+   "The playlist list keeps 30 at most - {name} was left out of the list.": ["प्लेलिस्ट सूची में 30 तक ही रह सकती हैं - {name} सूची में बाहर रह गई.", "પ્લેલિસ્ટ યાદીમાં 30 સુધી જ રહી શકે - {name} યાદીમાં બહાર રહી ગઈ."],
+
+    "The playlist list keeps 30 at most - {name} and {n} more were left out of the list.": ["प्लेलिस्ट सूची में 30 तक ही रह सकती हैं - {name} और {n} और सूची में बाहर रह गईं.", "પ્લેલિસ્ટ યાદીમાં 30 સુધી જ રહી શકે - {name} અને {n} વધુ યાદીમાં બહાર રહી ગઈ."],
+      "Lyrics": ["बोल", "બોલ"],
    "Lyrics on video": ["वीडियो पर बोल", "વિડિઓ પર બોલ"],
    "Auto-scroll": ["ऑटो-स्क्रॉल", "ઓટો-સ્ક્રોલ"],
    "Paste or write the lyrics for this video...": ["इस वीडियो के बोल पेस्ट करें या लिखें...", "આ વીડિયોના બોલ પેસ્ટ કરો કે લખો..."],
@@ -18942,7 +18943,26 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
     });
   }
   plBase7473 = plSnap7473();
-  function savePlaylistsInner() { try {
+    /* Round 13376 (playlists lane): two cuts in this card lose whole playlists and only one of them said anything.
+     savePlaylistsInner named a count - "2 playlists were left out" - and the storage listener's own repair cut to 30 with
+     no sentence at all, which is the worse of the two because it runs when nobody is saving. One helper names the
+     playlists that went, in the shape the per-video memory sentence one card over already uses, and says it once per
+     distinct loss: the same set dropped again is the same news, a different set is news a person can act on. */
+  var plCutSaid13376 = "";
+  function plCutLine13376(cut) {
+    var names = cut.map(function (p) { return String((p && p.name) || ""); });
+    if (cut.length === 1) return T("The playlist list keeps 30 at most - {name} was left out of the list.").replace("{name}", names[0]);
+    return T("The playlist list keeps 30 at most - {name} and {n} more were left out of the list.")
+      .replace("{name}", names[0]).replace("{n}", String(cut.length - 1));
+  }
+  function plSayCut13376(cut) {
+    if (!cut || !cut.length) return;
+    var key = cut.map(function (p) { return String((p && p.name) || ""); }).join("|");
+    if (key === plCutSaid13376) return;
+    plCutSaid13376 = key;
+    try { toast(plCutLine13376(cut)); } catch (e) {}
+  }
+function savePlaylistsInner() { try {
       var raw7473 = localStorage.getItem(PL_KEY), stored7473 = null;
       try { stored7473 = raw7473 ? JSON.parse(raw7473) : null; } catch (eS7473) { stored7473 = null; }
       if (Array.isArray(stored7473) && plBase7473) {
@@ -18952,11 +18972,7 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
         // with nothing said. The cut is named now.
         if (full7473.length > PL_MAX) {
           var cut7644 = full7473.slice(PL_MAX);
-          try {
-            toast(cut7644.length === 1
-              ? T("The playlist list keeps 30 at most - {name} was left out of this save.").replace("{name}", String((cut7644[0] && cut7644[0].name) || ""))
-              : T("The playlist list keeps 30 at most - {n} playlists were left out of this save.").replace("{n}", cut7644.length));
-          } catch (eCut7644) {}
+          plSayCut13376(cut7644);
         }
         var merged7473 = full7473.slice(0, PL_MAX);
         var mergedPlRaw7473 = JSON.stringify(merged7473);
@@ -45490,14 +45506,18 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     }
     try {
       var a = JSON.parse(e.newValue); if (!Array.isArray(a)) return;
-      var next = a.filter(function (p) { return p && typeof p.name === "string" && Array.isArray(p.items); }).slice(0, PL_MAX).map(function (p) {
+      var incoming13376 = a.filter(function (p) { return p && typeof p.name === "string" && Array.isArray(p.items); }).map(function (p) {
         var c = Object.assign({}, p); c.name = p.name.slice(0, 40); c.items = p.items.filter(validItem); return c;
       });
+      plSayCut13376(incoming13376.slice(PL_MAX));
+      var next = incoming13376.slice(0, PL_MAX);
       // Round 7473: merge instead of adopting wholesale, so the loser of a same-instant save keeps its list,
       // then save once when the copies disagree. The merge builds the same total order in both tabs, so after
       // one repair the copies agree and savePlaylists() writes nothing.
       var basePl7473 = plBase7473 || [];
-      var mergedPl7473 = plMerge7473(next, basePl7473, playlists).slice(0, PL_MAX);
+      var fullPl13376 = plMerge7473(next, basePl7473, playlists);
+      plSayCut13376(fullPl13376.slice(PL_MAX));
+      var mergedPl7473 = fullPl13376.slice(0, PL_MAX);
       // Round 9318: the same refill round 9316 fixed on the save path - here it runs when another tab writes, so
       // every playlist object this tab's cards and Undo closures hold went stale mid-session. An Undo pressed after
       // the other tab's save then edited a detached copy and reported success while nothing changed. The objects
