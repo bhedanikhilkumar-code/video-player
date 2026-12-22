@@ -48264,8 +48264,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     // shrinks back so a button cannot linger. Round 9871 keeps its decision: when they are offered they are the page's
     // own two chips, clicked.
     if (lib && lib.queue && lib.queue.length > 1) {
-      acts.previoustrack = function () { var b = document.getElementById("prevQueueBtn"); if (b) b.click(); };
-      acts.nexttrack = function () { var b = document.getElementById("nextBtn"); if (b) b.click(); };
+      acts.previoustrack = function () { var mm = (typeof marks === "object" && marks && curId && Array.isArray(marks[curId])) ? marks[curId] : []; var b = document.getElementById(mm.length ? "markPrevBtn" : "prevQueueBtn"); if (b && !b.disabled) b.click(); };       acts.nexttrack = function () { var mm = (typeof marks === "object" && marks && curId && Array.isArray(marks[curId])) ? marks[curId] : []; var b = document.getElementById(mm.length ? "markNextBtn" : "nextBtn"); if (b && !b.disabled) b.click(); };
     } else {
       try { navigator.mediaSession.setActionHandler("previoustrack", null); navigator.mediaSession.setActionHandler("nexttrack", null); } catch (e) {}
     }
