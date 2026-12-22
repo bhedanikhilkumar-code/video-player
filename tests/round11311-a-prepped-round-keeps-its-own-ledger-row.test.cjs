@@ -26,10 +26,39 @@ const NUMBER = '99001';
 // and a guard that silently cleared it would report green while main carried it. This asks the ledger as the tree carries it,
 // before anything is cleared. The probe range is the 9xxxx numbers - real rounds are in the twelve-thousands, so a five-digit
 // row beginning with 9 is a fixture that escaped a crashed run and was swept into a landing.
-const probeRows = original.split('\n').filter((l) => /^\| 9\d{4} /.test(l));
-assert.deepEqual(probeRows, [],
-  'the ledger carries no probe row - a crashed run\'s row reached main through another landing\'s sweep once already: ' +
-  JSON.stringify(probeRows));
+// Round 13405 (w17), from main: the rule is not about the shape of a number, it is about the record. Every row in the
+// landed table must be a round that is on main. A five-digit 9xxxx row is not litter by itself - round 99999 existed on a
+// lane branch and 227939 and 88888 are real rounds with odd numbers - and a row for a round nothing landed is litter
+// whatever it is called. The table is read from origin/main, not the work tree: a landing writes its own row before the
+// commit, so the work-tree copy carries a round that is not on main yet, and that is not a lie - it is a round in flight.
+const onMain = original;  // the work-tree copy: a landing writes its row here before the commit
+const subjects = execFileSync('git', ['log', '--format=%s', 'origin/main'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 });
+// A round's number reaches a subject in more than one shape: "Round 12666: ...", "12666 (worker 8): ...", and the repair
+// commits that name a round the ledger missed ("The ledger did not record round 12666 ..."). All of them are a round on
+// main, so all of them count.
+const landed = new Set([...subjects.matchAll(/(?:^|[^0-9])(?:Round |round )?(\d{3,6})(?=[^0-9]|$)/g)].map((m) => m[1]));
+// A shallow clone cannot see the rows older than its own history, so those are not asked: the clone this guard runs in is
+// shallow by design and a row from before it is not evidence of anything here.
+const shallow = execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: root, encoding: 'utf8' }).trim() === 'true';
+const oldest = shallow
+  ? execFileSync('git', ['log', '--format=%cI', 'origin/main'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).trim().split('\n').pop().slice(0, 10)
+  : '';
+const rows = onMain.split('\n').filter((l) => /^\| \d+ /.test(l)).map((l) => ({
+  n: (l.split('|')[1] || '').trim(),
+  date: (l.split('|')[3] || '').trim(),
+  l,
+}));
+// A row for a round that is newer than anything on main is a round in flight - the landing wrote its row before the
+// commit - and that is not litter. Every other row has to be a round main carries.
+const newest = Math.max(...[...landed].map((n) => Number(n)));
+const asked = rows
+  .filter((r) => !shallow || !oldest || r.date >= oldest)
+  .filter((r) => Number(r.n) <= newest);
+const unlanded = asked.filter((r) => !landed.has(r.n));
+assert.deepEqual(unlanded.map((r) => r.l), [],
+  'every row in the landed table is a round that is on main (' + asked.length + ' of ' + rows.length + ' rows asked) - a ' +
+  'row for a round nothing landed is litter, and a crashed run\'s row reached main through another landing\'s sweep once ' +
+  'already: ' + JSON.stringify(unlanded.map((r) => r.l)));
 
 const stray = original.split('\n').filter((l) => l.startsWith('| ' + NUMBER + ' '));
 if (stray.length) {

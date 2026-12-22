@@ -28,9 +28,12 @@ const message = path.join(scratch, 'message.txt');
 // would arrive with no claim check, no ledger row and nothing for the post-merge audit to find. The probe is not a
 // landing, so it names a number that is not a round of its own: a placeholder is now a refusal in itself, and the
 // refusal this guard exists for is the manifest one.
-fs.writeFileSync(title, 'Round 99999 (w4): a landing refuses a manifest it does not commit\n');
+// Round 13405 (w17), from main: this probe named round 99999, and a row for 99999 sat on the ledger for it - a fixture
+// number in the record, so the desk had to be taught to disbelieve it. The number only has to parse as a round number for
+// the title check, and this probe never lands: it is a fixture number now, six digits, and it belongs to no ledger row.
+fs.writeFileSync(title, 'Round 990001 (w4): a landing refuses a manifest it does not commit\n');
 fs.writeFileSync(body, 'A probe round, never landed.\n');
-fs.writeFileSync(message, 'Round NUMBER (w4): a landing refuses a manifest it does not commit\n\nA probe round, never landed.\n');
+fs.writeFileSync(message, 'Round 990001 (w4): a landing refuses a manifest it does not commit\n\nA probe round, never landed.\n');
 // Round 12750 (w16): the base this probe declares has to be the tip land.py itself compares against, and the tree it
 // runs on has to be at that tip - the entry refuses a tree that is behind its own base before it ever looks at the
 // manifest, so on a lagging tree this probe measured the wrong refusal every time main moved. It reads origin/main
