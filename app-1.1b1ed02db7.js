@@ -35555,6 +35555,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
     "Tag breakdown": ["\u091f\u0948\u0917 \u0915\u0947 \u0939\u093f\u0938\u093e\u092c \u0938\u0947", "\u0a9f\u0ac7\u0a97 \u0aaa\u0acd\u0ab0\u0aae\u0abe\u0aa3\u0ac7"],
     "Top 10 of {n} tags.": ["{n} में से टॉप 10 टैग.", "{n} માંથી ટોપ 10 ટૅગ."],
     "Hide tag breakdown": ["\u091f\u0948\u0917 \u0938\u0942\u091a\u0940 \u091b\u093f\u092a\u093e\u090f\u0902", "\u0a9f\u0ac7\u0a97 \u0aaf\u0abe\u0aa6\u0ac0 \u0a9b\u0ac1\u0aaa\u0abe\u0ab5\u0acb"],
+    "Other tags": ["अन्य टैग", "અન્ય ટૅગ"],
     "of time on tagged videos. A video with several tags counts in each of them, so these shares can add up to more than 100%.": ["टैग वाले वीडियो के समय में से। कई टैग वाला वीडियो हर टैग में गिना जाता है, इसलिए ये हिस्से 100% से ज़्यादा जुड़ सकते हैं।", "ટૅગ કરેલા વીડિયોના સમયમાંથી. એકથી વધુ ટૅગવાળો વીડિયો દરેકમાં ગણાય છે, તેથી આ ભાગ 100% થી વધુ થઈ શકે છે."]
   });
   function tagRows3451() {
@@ -35578,7 +35579,11 @@ var repl1241412 = vpAddedSincePEND(snap415);
     });
     rows = Object.keys(byTag).map(function (k) { return byTag[k]; }).filter(function (r) { return r.s >= 60; })
       .sort(function (x, y) { return y.s - x.s || (x.name < y.name ? -1 : 1); });
-    return { rows: rows, taggedSecs: taggedSecs };
+    // Round 13285 (w11): the render needs the time on every tag, not only the tags with a minute of it, to say how
+    // much of the note's whole the list does not draw.
+    var allSecs3451 = 0;
+    Object.keys(byTag).forEach(function (k) { allSecs3451 += byTag[k].s; });
+    return { rows: rows, taggedSecs: taggedSecs, allSecs: allSecs3451 };
   }
   function tagBreakdownRender() {
     if (!topChanEl || !topChanEl.parentNode) return;
@@ -35608,6 +35613,23 @@ var repl1241412 = vpAddedSincePEND(snap415);
       row.textContent = r.name + " \u00b7 " + fmtWatch(Math.floor(r.s)) + " \u00b7 " + shareTxt8501(tgCol8501, ri);
       tagList3451.appendChild(row);
     });
+    // Round 13285 (w11): the note under this column names the whole time on tagged videos, and the column did not add
+    // up to it - the list draws the tags with a minute or more, ten at most, so a tag under a minute (or one past the
+    // tenth) left the column short of the whole with nothing to explain the difference. Round 13271 closed the same hole
+    // one card above, in the channel list, with a remainder row; this is the same shape.
+    // The remainder is the rest of the whole's own rounded total after the rows already printed, never a second
+    // apportionment of its own: here the shares can honestly pass 100% because a video with several tags counts in each
+    // of them, so the total it is the rest OF is the apportionment's, not the number 100.
+    var tgPrinted3451 = 0, tgListed3451 = 0;
+    rows.slice(0, 10).forEach(function (r, ri) { tgPrinted3451 += tgCol8501.pct[ri]; tgListed3451 += r.s; });
+    var tgRestSecs3451 = Math.max(0, tr3451.allSecs - tgListed3451);
+    if (tgRestSecs3451 > 0 && taggedSecs > 0) {
+      var tgTotal3451 = Math.round(tr3451.allSecs / taggedSecs * 100);
+      var tgRestPct3451 = Math.max(0, tgTotal3451 - tgPrinted3451);
+      var tgRestRow3451 = document.createElement("div"); tgRestRow3451.className = "hint"; tgRestRow3451.setAttribute("role", "listitem");
+      tgRestRow3451.textContent = T("Other tags") + " \u00b7 " + fmtWatch(Math.floor(tgRestSecs3451)) + " \u00b7 " + (tgRestPct3451 < 1 ? T("<1%") : tgRestPct3451 + "%");
+      tagList3451.appendChild(tgRestRow3451);
+    }
     // Round 10060: same cut, same words - ten tags listed of however many there are, and the shares note did not say so.
     if (rows.length > 10) { var capTg10060 = document.createElement("div"); capTg10060.className = "hint"; capTg10060.textContent = T("Top 10 of {n} tags.").replace("{n}", rows.length); tagList3451.appendChild(capTg10060); }
     var note = document.createElement("div"); note.className = "hint"; note.textContent = T("of time on tagged videos. A video with several tags counts in each of them, so these shares can add up to more than 100%.");

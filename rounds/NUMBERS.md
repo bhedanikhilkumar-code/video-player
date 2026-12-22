@@ -1660,3 +1660,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13239 | w4 | 2026-12-22 | Round 13239 (w4): a declared budget is a measurement |
 | 13255 | downloader | 2026-12-22 | Round 13255 (downloader lane): the eight excused What's-new rows are proved reachable |
 | 13259 | w4 | 2026-12-22 | Round 13259 (w4): the broken-copies guard declares its own budget |
+| 13285 | w11 | 2026-12-22 | Round 13285 (w11): the Matroska reader |
