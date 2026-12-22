@@ -3410,19 +3410,45 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   // in this page - and stops as soon as it has, or after a minute. The row is not yet in the document when its builder
   // reaches this point (the builder appends it a few lines later), so the first attempt cannot ask whether it is connected:
   // a helper that did stopped itself at registration and never waited at all.
-  function vpFitWhenShown(el, fn) {
-    var timer = null, tries = 0;
-    var stop = function () { if (timer) { clearInterval(timer); timer = null; } };
-    var attempt = function () {
-      if (el.clientHeight <= 0) return false;
-      stop(); fn(); return true;
-    };
-    if (attempt()) return;
-    timer = setInterval(function () {
-      if (!el.isConnected) { stop(); return; }
-      if (attempt() || ++tries > 240) stop();
-    }, 250);
+  // Round 13224 (w17): the retry used to be a 250 ms timer, and on this page a 250 ms timer is starved. Measured: an
+  // independent 250 ms tick in the page ran at a median 267 ms but a p90 of 6.5 s and a max of 9.1 s, because the app
+  // blocks the main thread for seconds at a time. So a row that gained its box during a block kept painting its clamped
+  // title until the block ended - 8.7 s and 9.3 s on Continue, 5.4 s on Watch stats, 6.6-7.4 s on Remembered - and a row
+  // whose timer was stopped by a disconnect never split at all. The retry is a frame now, not a timer: one shared pump
+  // runs every pending fit once per frame, and a frame callback runs after the block ends and before that frame is
+  // painted, so the split lands in the first paint the row is in. The pump asks for no frame when nothing is pending, so
+  // it cannot leave a loop running on a page people leave open all day. The 250 ms timer stays as a backstop for a page
+  // that is not painting at all: a hidden tab still splits late rather than never, which is the honest limit of a
+  // frame-based trigger.
+  var vpFitPending = [], vpFitFrame = null, vpFitTimer = null, vpFitFrames = 0, vpFitRequested = 0;
+  function vpFitStopTimer() { if (vpFitTimer) { clearInterval(vpFitTimer); vpFitTimer = null; } }
+  function vpFitRun() {
+    for (var i = vpFitPending.length - 1; i >= 0; i--) {
+      var job = vpFitPending[i];
+      if (!job.el.isConnected) { vpFitPending.splice(i, 1); continue; }
+      if (job.el.clientHeight > 0 && job.fn() !== false) vpFitPending.splice(i, 1);
+    }
   }
+  function vpFitPump() {
+    vpFitFrame = null;
+    vpFitRun();
+    if (!vpFitPending.length) { vpFitStopTimer(); return; }
+    if (vpFitFrames++ > 3600) { vpFitPending.length = 0; vpFitStopTimer(); return; }
+    vpFitRequested += 1;
+    vpFitFrame = requestAnimationFrame(vpFitPump);
+  }
+  function vpFitWhenShown(el, fn) {
+    if (el.clientHeight > 0 && fn() !== false) return;
+    vpFitPending.push({ el: el, fn: fn });
+    if (!vpFitFrame) { vpFitRequested += 1; vpFitFrame = requestAnimationFrame(vpFitPump); }
+    if (!vpFitTimer) vpFitTimer = setInterval(function () { vpFitRun(); if (!vpFitPending.length) vpFitStopTimer(); }, 250);
+  }
+  // The guard's window into the pump: how many fits wait, and how many frames it has asked for. A page with nothing
+  // pending must ask for none.
+  window.__vpFitStats13224 = function () { return { pending: vpFitPending.length, requested: vpFitRequested, running: !!vpFitFrame, timer: !!vpFitTimer }; };
+  // Round 13224 (w17): the family's fit is reachable from another bundle, so a surface outside app-1 uses the same trigger
+  // instead of writing a second one. app-1 is loaded before the other bundles, so it is there by the time they run.
+  window.__vpFitWhenShown13224 = vpFitWhenShown;
   function titleFor(id) {
     var cnT480 = customName480(id); if (cnT480) return cnT480;
     var h = findIn(lib.hist, id), f = findIn(lib.favs, id), q = findIn(lib.queue, id), w = findIn(lib.later, id);
@@ -23900,8 +23926,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         (function () {
           var wholeTitle = tSpan.textContent || "";
           var splitTitle = function () {
-            if (!tSpan.isConnected || tSpan.classList.contains("lib-t-split")) return;
-            if (!wholeTitle || tSpan.clientHeight <= 0 || tSpan.scrollHeight <= tSpan.clientHeight + 1) return;
+            // Round 13224 (w17): the fit runs once per frame until it is done, so it says whether it is done. A row
+            // with no usable box yet is not done; a row whose title already fits is done with nothing to do.
+            if (!tSpan.isConnected || tSpan.classList.contains("lib-t-split")) return true;
+            if (!wholeTitle) return true;
+            if (tSpan.clientWidth <= 0 || tSpan.clientHeight <= 0) return false;
+            if (tSpan.scrollHeight <= tSpan.clientHeight + 1) return true;
             var head = document.createElement("span"); head.className = "lib-t-head"; head.textContent = wholeTitle;
             var tail = document.createElement("span"); tail.className = "lib-t-tail";
             tSpan.textContent = "";
@@ -23912,6 +23942,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
             while (n > 4 && tail.scrollWidth > tail.clientWidth + 1 && tries++ < 80) {
               n -= 1; tail.textContent = "\u2026" + wholeTitle.slice(-n);
             }
+            return true;
           };
           vpFitWhenShown(tSpan, splitTitle);
         })();
@@ -27579,8 +27610,12 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
         var wholeTitle = span.textContent || "";
         var fullMeta = meta.textContent;
         var splitTitle = function () {
-          if (!span.isConnected || span.classList.contains("lib-t-split")) return;
-          if (!wholeTitle || span.clientHeight <= 0 || span.scrollHeight <= span.clientHeight + 1) return;
+          // Round 13224 (w17): the fit runs once per frame until it is done, so it says whether it is done. A row
+          // with no usable box yet is not done; a row whose title already fits is done with nothing to do.
+          if (!span.isConnected || span.classList.contains("lib-t-split")) return true;
+          if (!wholeTitle) return true;
+          if (span.clientWidth <= 0 || span.clientHeight <= 0) return false;
+          if (span.scrollHeight <= span.clientHeight + 1) return true;
           var head = document.createElement("span"); head.className = "lib-t-head"; head.textContent = wholeTitle;
           var tail = document.createElement("span"); tail.className = "lib-t-tail";
           span.textContent = "";
@@ -27591,13 +27626,14 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
           while (n > 4 && tail.scrollWidth > tail.clientWidth + 1 && tries++ < 80) {
             n -= 1; tail.textContent = "\u2026" + wholeTitle.slice(-n);
           }
+          return true;
         };
         var dropTotal = function () {
           if (meta.scrollWidth <= meta.clientWidth + 1) return;
           var shorter = fmt(item.t) + " \u00b7 " + fmtWatch(item.dur - item.t) + " " + T("left");
           if (shorter.length < fullMeta.length) meta.textContent = shorter;
         };
-        vpFitWhenShown(span, function () { splitTitle(); dropTotal(); });
+        vpFitWhenShown(span, function () { var done = splitTitle(); if (done) dropTotal(); return done; });
       })();
       open.appendChild(img); open.appendChild(box);
       open.addEventListener("click", function () { linkInput.value = "https://youtu.be/" + item.id; var cqi = findIn(lib.queue, item.id); loadVideo(resumeStart(item.t), null, cqi >= 0 ? cqi : undefined, true); });
@@ -50186,8 +50222,12 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         (function () {
           var wholeTitle = t1.textContent || "";
           var splitTitle = function () {
-            if (!t1.isConnected || t1.classList.contains("lib-t-split")) return;
-            if (!wholeTitle || t1.clientHeight <= 0 || t1.scrollHeight <= t1.clientHeight + 1) return;
+            // Round 13224 (w17): the fit runs once per frame until it is done, so it says whether it is done. A row
+            // with no usable box yet is not done; a row whose title already fits is done with nothing to do.
+            if (!t1.isConnected || t1.classList.contains("lib-t-split")) return true;
+            if (!wholeTitle) return true;
+            if (t1.clientWidth <= 0 || t1.clientHeight <= 0) return false;
+            if (t1.scrollHeight <= t1.clientHeight + 1) return true;
             var head = document.createElement("span"); head.className = "lib-t-head"; head.textContent = wholeTitle;
             var tail = document.createElement("span"); tail.className = "lib-t-tail";
             t1.textContent = "";
@@ -50198,6 +50238,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
             while (n > 4 && tail.scrollWidth > tail.clientWidth + 1 && tries++ < 80) {
               n -= 1; tail.textContent = "\u2026" + wholeTitle.slice(-n);
             }
+            return true;
           };
           var fitMeta = function () {
             if (meta.scrollWidth <= meta.clientWidth + 1) return;
@@ -50208,7 +50249,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
               if (meta.scrollWidth <= meta.clientWidth + 1) return;
             }
           };
-          vpFitWhenShown(t1, function () { splitTitle(); fitMeta(); });
+          vpFitWhenShown(t1, function () { var done = splitTitle(); if (done) fitMeta(); return done; });
         })();
         open.appendChild(img); open.appendChild(box);
         open.addEventListener("click", function () {
