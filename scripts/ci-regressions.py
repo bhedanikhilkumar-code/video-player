@@ -10,6 +10,35 @@ import subprocess
 import sys
 import time
 
+# Round 13279 (w4), from main: three numbers govern how long a guard may take, and two of them mean different things.
+#   CALL_WALL      land.py's REQUIRED_WALL, 120 s - the wall a LANDING CALL must leave for its finish.
+#   GUARD_BUDGET   land.py's per-guard default, 30 s - what ONE GUARD may take before a landing calls it a BUDGET FAILURE.
+#   SCRIPT_CEILING the 120 s below - the point at which CI kills ONE SCRIPT and records it as timed out. It is a kill
+#                  limit, not a budget: nothing is measured against it, and a script that finishes in 119 s has proved
+#                  nothing about what it costs a landing.
+# They are named here so nobody has to work out which 120 is which, and none of them is changed by this round.
+SCRIPT_CEILING = 120
+
+# Round 13279 (w4), from main: ONE documented way to skip a script that cannot run on a runner, and a skip is never counted
+# as a pass. round12654 reads a vault token that only a lane's box has, so on a runner it died as a red that said nothing
+# about the code. The decision is read out of the script's own source, so this list cannot drift from the scripts it names.
+SKIP_ON_RUNNER = [
+    (re.compile(r'/home/sandbox/\.vault'), 'reads the vault token that only a lane box has'),
+]
+
+
+def skip_reason(path):
+    """Why this script cannot run on a runner, or None when it can."""
+    try:
+        src = path.read_text(errors='replace')
+    except OSError:
+        return None
+    for pattern, reason in SKIP_ON_RUNNER:
+        if pattern.search(src):
+            return reason
+    return None
+
+
 p = argparse.ArgumentParser()
 p.add_argument('kind', choices=['node', 'browser'])
 p.add_argument('--shard', type=int, default=0)
@@ -77,30 +106,49 @@ out.mkdir(parents=True, exist_ok=True)
 results = []
 for file in files:
     print(f'::group::{file}', flush=True)
+    reason = skip_reason(file)
+    if reason:
+        # A skip is a third outcome, not a quiet pass: it carries its reason into the log, the results and the summary, and
+        # it fails nothing.
+        print(f'SKIP {file}: {reason}', flush=True)
+        (out / (file.name + '.log')).write_text(f'SKIP: {reason}\n')
+        results.append({'file': str(file), 'exit_code': None, 'status': 'skip', 'reason': reason, 'seconds': 0})
+        print('::endgroup::', flush=True)
+        continue
     start = time.monotonic()
     try:
         r = subprocess.Popen(['node', str(file)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                              text=True, start_new_session=True)
-        text, _ = r.communicate(timeout=120)
+        text, _ = r.communicate(timeout=SCRIPT_CEILING)
         code = r.returncode
     except subprocess.TimeoutExpired as e:
         # Kill Chrome children too; do not retain processes or ports after a timeout.
         os.killpg(r.pid, signal.SIGKILL)
         text, _ = r.communicate()
-        code, text = 124, 'Test exceeded 120 seconds.\n' + text
+        code, text = 124, f'Test exceeded {SCRIPT_CEILING} seconds.\n' + text
     print(text, flush=True)
     (out / (file.name + '.log')).write_text(text)
-    results.append({'file': str(file), 'exit_code': code, 'seconds': round(time.monotonic() - start, 2)})
+    results.append({'file': str(file), 'exit_code': code, 'status': 'pass' if code == 0 else 'fail',
+                    'seconds': round(time.monotonic() - start, 2)})
     print('::endgroup::', flush=True)
     if code:
         print(f'::error file={file}::Regression failed (exit {code}); see log artifact', flush=True)
 (out / 'results.json').write_text(json.dumps(results, indent=2) + '\n')
-passed = sum(r['exit_code'] == 0 for r in results)
-summary = f'{a.kind} shard {a.shard}: {passed}/{len(results)} scripts passed; {len(results)-passed} failed.\n'
+passed = sum(1 for r in results if r.get('status') == 'pass')
+skipped = [r for r in results if r.get('status') == 'skip']
+failed = len(results) - passed - len(skipped)
+summary = (f'{a.kind} shard {a.shard}: {passed}/{len(results) - len(skipped)} scripts passed; {failed} failed; '
+           f'{len(skipped)} skipped.\n')
 print(summary)
+for r in skipped:
+    print(f'SKIP {r["file"]}: {r.get("reason") or "no reason recorded"}', flush=True)
 if os.environ.get('GITHUB_STEP_SUMMARY'):
     with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
         f.write('## ' + summary + '\n| Script | Result |\n|---|---|\n')
         for r in results:
-            f.write(f"| `{r['file']}` | {'PASS' if not r['exit_code'] else 'FAIL'} |\n")
-sys.exit(0 if passed == len(results) else 1)
+            status = r.get('status') or ('pass' if not r['exit_code'] else 'fail')
+            mark = {'pass': 'PASS', 'fail': 'FAIL', 'skip': 'SKIP'}.get(status, 'FAIL')
+            note = (' - ' + r['reason']) if status == 'skip' and r.get('reason') else ''
+            f.write(f"| `{r['file']}` | {mark}{note} |\n")
+# A skip fails nothing, and it is not a pass either: the count above says how many were skipped and why.
+sys.exit(0 if failed == 0 else 1)
