@@ -818,11 +818,11 @@ function sayQueueLine12435(txt) {
    "Notes restored: ": ["नोट्स वापस आए: ", "નોંધો પાછી આવી: "],
    "Per-file memories restored: ": ["प्रति-वीडियो यादें वापस आईं: ", "પ્રતિ-વિડિયો યાદો પાછી આવી: "],
    "Per-file memories: {n} videos on this device, {m} of them from the backup.": ["प्रति-वीडियो यादें: इस डिवाइस पर {n} वीडियो, इनमें से {m} बैकअप से.", "પ્રતિ-વિડિયો યાદો: આ ડિવાઇસ પર {n} વિડિયો, તેમાંથી {m} બૅકઅપમાંથી."],
-   "Chapters restored: ": ["चैप्टर वापस आए: ", "ચેપ્ટર પાછા આવ્યા: "],
+   "Chapters restored: ": ["अध्याय वापस आए: ", "ચેપ્ટર પાછા આવ્યા: "],
    "Moments: {n} videos on this device, {m} of them from the backup.": ["पल: इस डिवाइस पर {n} वीडियो, इनमें से {m} बैकअप से.", "ક્ષણો: આ ડિવાઇસ પર {n} વિડિયો, તેમાંથી {m} બૅકઅપમાંથી."],
    "Notes: {n} videos on this device, {m} of them from the backup.": ["नोट्स: इस डिवाइस पर {n} वीडियो, इनमें से {m} बैकअप से.", "નોંધો: આ ડિવાઇસ પર {n} વિડિયો, તેમાંથી {m} બૅકઅપમાંથી."],
    "Lyrics: {n} videos on this device, {m} of them from the backup.": ["लिरिक्स: इस डिवाइस पर {n} वीडियो, इनमें से {m} बैकअप से.", "લિરિક્સ: આ ડિવાઇસ પર {n} વિડિયો, તેમાંથી {m} બૅકઅપમાંથી."],
-   "Chapters: {n} files on this device, {m} of them from the backup.": ["चैप्टर: इस डिवाइस पर {n} फ़ाइलें, इनमें से {m} बैकअप से.", "ચેપ્ટર: આ ડિવાઇસ પર {n} ફાઇલો, તેમાંથી {m} બૅકઅપમાંથી."],
+   "Chapters: {n} files on this device, {m} of them from the backup.": ["अध्याय: इस डिवाइस पर {n} फ़ाइलें, इनमें से {m} बैकअप से.", "ચેપ્ટર: આ ડિવાઇસ પર {n} ફાઇલો, તેમાંથી {m} બૅકઅપમાંથી."],
     "History is full at {n} videos - forgot {name}.": ["इतिहास {n} वीडियो पर भर गया - {name} भूल गया.", "ઇતિહાસ {n} વિડિયો પર ભરાઈ ગયો - {name} ભૂલી ગયો."],
    "Per-video memory is full at 60 videos - forgot the settings for {name}.": ["प्रति-वीडियो याद 60 वीडियो पर भर गई - {name} की सेटिंग्स भूल गईं.", "પ્રતિ-વિડિયો યાદ 60 વિડિયો પર ભરાઈ ગઈ - {name} ની સેટિંગ્સ ભૂલાઈ ગઈ."],
    "Per-video memory is full at 60 videos - forgot the settings for {name} and {n} more.": ["प्रति-वीडियो याद 60 वीडियो पर भर गई - {name} और {n} और की सेटिंग्स भूल गईं.", "પ્રતિ-વિડિયો યાદ 60 વિડિયો પર ભરાઈ ગઈ - {name} અને {n} વધુ ની સેટિંગ્સ ભૂલાઈ ગઈ."],
@@ -26658,7 +26658,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#faq10s", "Does the app work offline?", "क्या ऐप ऑफ़लाइन चलता है?"],
     ["#faq10a", "Once the offline app copy is ready, the app can open without internet. Your library stays on this device. Device files and saved offline copies can play offline; YouTube, streaming links and online downloads need internet.", "ऑफ़लाइन ऐप कॉपी तैयार होने पर ऐप बिना इंटरनेट खुल सकता है. लाइब्रेरी इस डिवाइस पर रहती है. डिवाइस फ़ाइलें और सेव ऑफ़लाइन कॉपियाँ ऑफ़लाइन चल सकती हैं; YouTube, स्ट्रीमिंग लिंक और ऑनलाइन डाउनलोड के लिए इंटरनेट चाहिए."],
     ["#faq9s", "What is sent anywhere?", "क्या कहीं कुछ भेजा जाता है?"],
-    ["#faq9a", "Your queue, favourites and settings never leave your device. A link you open goes to YouTube for the video, its title and its picture, and its video ID goes to the free SponsorBlock community database for chapters, and for skipping sponsors if you turn that on, and to the Return YouTube Dislike database if you turn on the like counts. The download server only receives the link you ask it to fetch, and it says it deletes its files after 15 minutes - that is the server's promise, not something this app can check. This app shows no ads of its own and has no trackers.", "आपकी कतार, पसंदीदा और सेटिंग आपके डिवाइस से बाहर नहीं जातीं. आप जो लिंक खोलते हैं वह वीडियो, उसके शीर्षक और उसकी तस्वीर के लिए YouTube को जाता है, और उसकी वीडियो ID चैप्टर के लिए, और स्पॉन्सर स्किप चालू होने पर उसके लिए, मुफ़्त SponsorBlock कम्युनिटी डेटाबेस को जाती है, और लाइक के आंकड़े चालू होने पर Return YouTube Dislike डेटाबेस को जाती है. डाउनलोड सर्वर को सिर्फ़ वही लिंक मिलता है जो आप उससे मंगाते हैं, और वह कहता है कि उसकी फ़ाइलें 15 मिनट बाद मिटा दी जाती हैं - यह सर्वर का वादा है, ऐप इसे जाँच नहीं सकता. इस ऐप में अपने कोई विज्ञापन नहीं हैं और कोई ट्रैकर नहीं है."],
+    ["#faq9a", "Your queue, favourites and settings never leave your device. A link you open goes to YouTube for the video, its title and its picture, and its video ID goes to the free SponsorBlock community database for chapters, and for skipping sponsors if you turn that on, and to the Return YouTube Dislike database if you turn on the like counts. The download server only receives the link you ask it to fetch, and it says it deletes its files after 15 minutes - that is the server's promise, not something this app can check. This app shows no ads of its own and has no trackers.", "आपकी कतार, पसंदीदा और सेटिंग आपके डिवाइस से बाहर नहीं जातीं. आप जो लिंक खोलते हैं वह वीडियो, उसके शीर्षक और उसकी तस्वीर के लिए YouTube को जाता है, और उसकी वीडियो ID अध्याय के लिए, और स्पॉन्सर स्किप चालू होने पर उसके लिए, मुफ़्त SponsorBlock कम्युनिटी डेटाबेस को जाती है, और लाइक के आंकड़े चालू होने पर Return YouTube Dislike डेटाबेस को जाती है. डाउनलोड सर्वर को सिर्फ़ वही लिंक मिलता है जो आप उससे मंगाते हैं, और वह कहता है कि उसकी फ़ाइलें 15 मिनट बाद मिटा दी जाती हैं - यह सर्वर का वादा है, ऐप इसे जाँच नहीं सकता. इस ऐप में अपने कोई विज्ञापन नहीं हैं और कोई ट्रैकर नहीं है."],
 ,
     ["#linkHint", "Any YouTube link works: a video, a Shorts clip, a live stream, or one you copied with Share.", "YouTube का कोई भी लिंक चलता है: वीडियो, Shorts क्लिप, लाइव स्ट्रीम, या शेयर बटन से कॉपी किया हुआ."],
     ["#dlStatus", "YouTube links can't be downloaded - play them in the player above. For other sites (for example TikTok, TED, SoundCloud, Streamable) paste the link here.", "YouTube \u0932\u093f\u0902\u0915 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0928\u0939\u0940\u0902 \u0939\u094b \u0938\u0915\u0924\u0947 - \u0909\u0928\u094d\u0939\u0947\u0902 \u090a\u092a\u0930 \u092a\u094d\u0932\u0947\u092f\u0930 \u092e\u0947\u0902 \u091a\u0932\u093e\u090f\u0902. \u0926\u0942\u0938\u0930\u0940 \u0938\u093e\u0907\u091f\u094b\u0902 (\u091c\u0948\u0938\u0947 TikTok, TED, SoundCloud, Streamable) \u0915\u0947 \u0932\u093f\u090f \u0932\u093f\u0902\u0915 \u092f\u0939\u093e\u0902 \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u0947\u0902."],
@@ -30930,8 +30930,8 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   Object.assign(TR_MSG, {"Copy as chapters": ["अध्याय के रूप में कॉपी करें", "ચેપ્ટર તરીકે કૉપી કરો"]});
   Object.assign(TR_MSG, {"Intro": ["शुरुआत", "શરૂઆત"]});
   Object.assign(TR_MSG, {});
-  Object.assign(TR_MSG, {"Chapters copied - paste them into the video description": ["चैप्टर कॉपी हुए - वीडियो के डिस्क्रिप्शन में पेस्ट करें", "ચેપ્ટર કૉપી થયા - વીડિયોના વર્ણનમાં પેસ્ટ કરો"]});
-  Object.assign(TR_MSG, {"YouTube needs at least 3 chapters.": ["YouTube को कम से कम 3 चैप्टर चाहिए.", "YouTube ને ઓછામાં ઓછા 3 ચેપ્ટર જોઈએ."]});
+  Object.assign(TR_MSG, {"Chapters copied - paste them into the video description": ["अध्याय कॉपी हुए - वीडियो के डिस्क्रिप्शन में पेस्ट करें", "ચેપ્ટર કૉપી થયા - વીડિયોના વર્ણનમાં પેસ્ટ કરો"]});
+  Object.assign(TR_MSG, {"YouTube needs at least 3 chapters.": ["YouTube को कम से कम 3 अध्याय चाहिए.", "YouTube ને ઓછામાં ઓછા 3 ચેપ્ટર જોઈએ."]});
   Object.assign(TR_MSG, {"too close to the one before were left out.": ["पिछले से 10 सेकंड से कम दूरी पर थे, छोड़ दिए.", "પાછલા કરતાં 10 સેકંડથી ઓછા અંતરે હતા, છોડી દીધા."]});
   Object.assign(TR_MSG, {"Private viewing": ["निजी देखना", "ખાનગી જોવું"]});
   Object.assign(TR_MSG, {"Private viewing (do not record what I watch)": ["निजी देखना (मैं जो देखूं उसे रिकॉर्ड न करें)", "ખાનગી જોવું (હું જે જોઉં તે રેકોર્ડ ન કરો)"]});
@@ -38512,7 +38512,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
     "Search history": ["खोज हिस्ट्री", "શોધ હિસ્ટ્રી"],
     "Local file history": ["लोकल फ़ाइल हिस्ट्री", "લોકલ ફાઇલ હિસ્ટ્રી"],
     "Video notes": ["वीडियो नोट्स", "વીડિયો નોટ્સ"],
-    "Chapters": ["चैप्टर", "ચેપ્ટર"],
+    "Chapters": ["अध्याय", "ચેપ્ટર"],
     "Setting profiles": ["सेटिंग प्रोफ़ाइल", "સેટિંગ પ્રોફાઇલ"]
   });
   // Round 237 fix 1: this chip used id "storBtn", but the older storage-meter row (storRow,
@@ -38648,7 +38648,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
     "Screen lock": ["स्क्रीन लॉक", "સ્ક્રીન લોક"],
     "Landing choice": ["शुरुआती स्क्रीन", "શરૂઆતની સ્ક્રીન"],
     "Last backup": ["पिछला बैकअप", "છેલ્લું બૅકઅપ"],
-    "Chapters inside files": ["फ़ाइलों के अंदर के चैप्टर", "ફાઇલોની અંદરના ચેપ્ટર"],
+    "Chapters inside files": ["फ़ाइलों के अंदर के अध्याय", "ફાઇલોની અંદરના ચેપ્ટર"],
     "Goal celebration": ["लक्ष्य का जश्न", "લક્ષ્યની ઉજવણી"],
     "Reminder report": ["रिमाइंडर रिपोर्ट", "રિમાઇન્ડર રિપોર્ટ"],
     "Sleep timer": ["स्लीप टाइमर", "સ્લીપ ટાઇમર"],
@@ -52025,17 +52025,17 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     "This is the last chapter.": ["\u092f\u0939 \u0906\u0916\u093f\u0930\u0940 \u0905\u0927\u094d\u092f\u093e\u092f \u0939\u0948.", "\u0a86 \u0a9b\u0ac7\u0ab2\u0acd\u0ab2\u0acb \u0a9a\u0ac7\u0aaa\u0acd\u0a9f\u0ab0 \u0a9b\u0ac7."],
     "This is the first chapter.": ["\u092f\u0939 \u092a\u0939\u0932\u093e \u0905\u0927\u094d\u092f\u093e\u092f \u0939\u0948\u0964", "\u0a86 \u0aaa\u0ab9\u0ac7\u0ab2\u0acb \u0a9a\u0ac7\u0aaa\u0acd\u0a9f\u0ab0 \u0a9b\u0ac7."],
     "Chapter previous and next": ["\u0905\u0927\u094d\u092f\u093e\u092f \u092a\u0940\u091b\u0947 / \u0906\u0917\u0947", "\u0a9a\u0ac7\u0aaa\u0acd\u0a9f\u0ab0 \u0aaa\u0abe\u0a9b\u0ab3 / \u0a86\u0a97\u0ab3"],
-    "Add chapters from a typed list": ["टाइप की गई सूची से चैप्टर जोड़ें", "ટાઇપ કરેલી યાદીથી ચેપ્ટર ઉમેરો"],
-    "Add as chapters": ["चैप्टर के रूप में जोड़ें", "ચેપ્ટર તરીકે ઉમેરો"],
-    "One per line: time, then a name - for example 1:23 Chorus. They become chapters for this file.": ["एक लाइन में एक: समय, फिर नाम - जैसे 1:23 Chorus. वे इस फ़ाइल के चैप्टर बन जाते हैं.", "એક લાઇનમાં એક: સમય, પછી નામ - જેમ 1:23 Chorus. તે આ ફાઇલના ચેપ્ટર બની જાય છે."],
-    "Choose a local file first, then add chapters.": ["पहले कोई लोकल फ़ाइल चुनें, फिर चैप्टर जोड़ें.", "પહેલા કોઈ લોકલ ફાઇલ પસંદ કરો, પછી ચેપ્ટર ઉમેરો."],
-    " chapter.": [" चैप्टर.", " ચેપ્ટર."],
-    " chapters.": [" चैप्टर.", " ચેપ્ટર."],
-    "skipped: a file keeps up to 20 chapters.": ["छोड़े गए: एक फ़ाइल में अधिकतम 20 चैप्टर रहते हैं.", "છોડ્યા: એક ફાઇલમાં વધુમાં વધુ 20 ચેપ્ટર રહે છે."],
-    "Chapters from a typed list": ["टाइप सूची से चैप्टर", "ટાઇપ યાદીથી ચેપ્ટર"],
-    "Copy chapter list": ["चैप्टर सूची कॉपी करें", "ચેપ્ટર યાદી કૉપી કરો"],
-    "Chapter list copied": ["चैप्टर सूची कॉपी हुई", "ચેપ્ટર યાદી કૉપી થઈ"],
-    "Copy the chapter list": ["चैप्टर सूची कॉपी करें", "ચેપ્ટર યાદી કૉપી કરો"],
+    "Add chapters from a typed list": ["टाइप की गई सूची से अध्याय जोड़ें", "ટાઇપ કરેલી યાદીથી ચેપ્ટર ઉમેરો"],
+    "Add as chapters": ["अध्याय के रूप में जोड़ें", "ચેપ્ટર તરીકે ઉમેરો"],
+    "One per line: time, then a name - for example 1:23 Chorus. They become chapters for this file.": ["एक लाइन में एक: समय, फिर नाम - जैसे 1:23 Chorus. वे इस फ़ाइल के अध्याय बन जाते हैं.", "એક લાઇનમાં એક: સમય, પછી નામ - જેમ 1:23 Chorus. તે આ ફાઇલના ચેપ્ટર બની જાય છે."],
+    "Choose a local file first, then add chapters.": ["पहले कोई लोकल फ़ाइल चुनें, फिर अध्याय जोड़ें.", "પહેલા કોઈ લોકલ ફાઇલ પસંદ કરો, પછી ચેપ્ટર ઉમેરો."],
+    " chapter.": [" अध्याय.", " ચેપ્ટર."],
+    " chapters.": [" अध्याय.", " ચેપ્ટર."],
+    "skipped: a file keeps up to 20 chapters.": ["छोड़े गए: एक फ़ाइल में अधिकतम 20 अध्याय रहते हैं.", "છોડ્યા: એક ફાઇલમાં વધુમાં વધુ 20 ચેપ્ટર રહે છે."],
+    "Chapters from a typed list": ["टाइप सूची से अध्याय", "ટાઇપ યાદીથી ચેપ્ટર"],
+    "Copy chapter list": ["अध्याय सूची कॉपी करें", "ચેપ્ટર યાદી કૉપી કરો"],
+    "Chapter list copied": ["अध्याय सूची कॉपी हुई", "ચેપ્ટર યાદી કૉપી થઈ"],
+    "Copy the chapter list": ["अध्याय सूची कॉपी करें", "ચેપ્ટર યાદી કૉપી કરો"],
     "That file had no YouTube links.": ["उस फ़ाइल में कोई YouTube लिंक नहीं था.", "તે ફાઇલમાં કોઈ YouTube લિંક નહોતી."],
     "A playlist holds up to 50 videos - the other ": ["एक प्लेलिस्ट में 50 वीडियो तक आते हैं - बाकी ", "એક પ્લેલિસ્ટમાં 50 વીડિયો સુધી આવે છે - બાકીના "],
     " were left out.": [" छोड़ दिए गए.", " છોડી દીધા."],
@@ -58249,7 +58249,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     "Import backup": ["बैकअप इम्पोर्ट करें", "બૅકઅપ ઇમ્પોર્ટ કરો"],
     "Keyboard shortcuts": ["कीबोर्ड शॉर्टकट", "કીબોર્ડ શૉર્ટકટ"],
     "Listening help (screen off)": ["सुनने में मदद (स्क्रीन बंद)", "સાંભળવામાં મદદ (સ્ક્રીન બંધ)"],
-    "Local file chapters": ["लोकल फ़ाइल चैप्टर", "લોકલ ફાઇલ ચૅપ્ટર"],
+    "Local file chapters": ["लोकल फ़ाइल अध्याय", "લોકલ ફાઇલ ચૅપ્ટર"],
     "Local file subtitles": ["लोकल फ़ाइल सबटाइटल", "લોકલ ફાઇલ સબટાઇટલ"],
     "Local practice loop": ["लोकल प्रैक्टिस लूप", "લોકલ પ્રૅક્ટિસ લૂપ"],
     "Music mode": ["म्यूज़िक मोड", "મ્યુઝિક મોડ"],
@@ -59433,7 +59433,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     // a YouTube video's community chapters. Hindi and Gujarati text, What's new and
     // feature finder included.
     Object.assign(TR_MSG, {
-      "Community chapter previous and next": ["कम्युनिटी चैप्टर पीछे / आगे", "કમ્યુનિટી ચૅપ્ટર પાછળ / આગળ"],
+      "Community chapter previous and next": ["कम्युनिटी अध्याय पीछे / आगे", "કમ્યુનિટી ચૅપ્ટર પાછળ / આગળ"],
       "The player is not ready yet - try in a moment.": ["प्लेयर अभी तैयार नहीं - थोड़ी देर में कोशिश करें.", "પ્લેયર હજી તૈયાર નથી - થોડી વારમાં પ્રયાસ કરો."]
     });
     var navRow309 = document.createElement("div"); navRow309.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-top:2px";
@@ -63225,7 +63225,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     "Choose a file or open a direct link first.": ["पहले फ़ाइल चुनें या सीधा लिंक खोलें.", "પહેલાં ફાઇલ પસંદ કરો કે સીધી લિંક ખોલો."],
     "sec left": ["सेकंड बचे", "સેકન્ડ બાકી"],
     "Reloading this source...": ["यही स्रोत फिर लोड हो रहा है...", "આ જ સ્રોત ફરી લોડ થાય છે..."],
-    "Chapter loop off.": ["चैप्टर लूप बंद.", "ચેપ્ટર લૂપ બંધ."],
+    "Chapter loop off.": ["अध्याय लूप बंद.", "ચેપ્ટર લૂપ બંધ."],
     "Finished playing this link.": ["यह लिंक चल कर पूरा हुआ.", "આ લિંક ચાલીને પૂરી થઈ."],
     "Playing this link.": ["यह लिंक चल रहा है.", "આ લિંક ચાલી રહી છે."],
     "Source reloaded. Playing this source.": ["स्रोत फिर लोड हुआ. यह अभी चल रहा है.", "સ્રોત ફરી લોડ થયો. તે હમણાં ચાલી રહ્યો છે."],
