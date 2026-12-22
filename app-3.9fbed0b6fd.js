@@ -847,7 +847,7 @@
     lpTotalPaint();
     document.dispatchEvent(new Event("vp-local-queue443"));
     $("lpQueueH").textContent = T("Selected files") + " (" + localFiles.length + ")";
-    $("lpQueueHint").textContent = T("Files stay on this device. Pick files again after a reload.");
+    $("lpQueueHint").textContent = T("Files stay on this device. After a reload, pick again, tap Play and allow access once. Works in Chrome and Edge, not in Safari yet.");
     localFiles.forEach(function(f,i){
       var li=document.createElement("li"), b=document.createElement("button"), number=document.createElement("span"), name=document.createElement("span");
       b.type="button"; b.className="chip"+(i===localIndex?" active":""); b.dataset.fileIndex=i; b.__vpQueueFile445=f;if(f===focusedFile445)restore445=b;
