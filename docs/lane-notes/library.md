@@ -28,3 +28,30 @@ is downloaded. Weakening the reminder to make the schedule's line true would hav
 
 Red first: the guard drives three notes with no lists and reads the download the tip makes ("no file is downloaded by
 itself" is the red), then three moments, then two saved videos and a note, and keeps three saved videos as its control.
+
+## Round 13344 - the favourites card offers the way in
+
+The favourites card answered an empty list with an icon and one sentence - "No favourites yet. Load a video and tap Add to
+favourites." - and nothing to do either half with. Measured on the tip with an empty library: #favList held one
+`<p class="lib-empty">` and no button.
+
+The change is one surface and it uses the mechanism already in the file: fillList draws a `.lib-empty-acts` row when it is
+handed `emptyActions`, and the queue's own empty state has passed it since it was written. The favourites call passes it
+now - the same chip, in the same words ("Paste a link", already translated) and with the same behaviour: it presses the
+paste-link control, scrolls the link box into view and puts the cursor in it. Nothing else on the card moves.
+
+Why it is conditional: the argument is passed only when `lib.favs.length === 0` and `favEmptyMsg5608()` has something to
+say. With a favourite saved there is a row and no empty state; with a filter or a search word hiding every row the
+sentence names the filter or goes quiet, and a new link there would name the wrong fix.
+
+Reading, before and after, on the same empty library: #favList goes from one child (the icon and the sentence) to two (the
+sentence plus a .lib-empty-acts row holding one button reading "Paste a link"), and pressing it leaves
+document.activeElement at #linkInput. With one favourite the card has its row and no action row, and with one favourite and
+a search word that matches nothing there is neither a sentence nor a chip.
+
+Guard: `tests/round13344-the-favourites-card-offers-the-way-in.browser.cjs`. Red on the base on "and offers the way in",
+green with the repair.
+
+Number rule, from tonight: a claimed number is reused when the failed attempt left no trace - nothing committed, no
+branch pushed - and re-claimed only when it left a branch. Round 13338's first attempt died at the wall during its own
+test, left nothing behind, and the retry landed on the same 13338.
