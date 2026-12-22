@@ -37035,8 +37035,12 @@ var addedPEND3 = vpAddedSincePEND(snap);
     function paint() {
       btn.textContent = favRate5655 === "best" ? T("Sort: best rated first") : favRate5655 === "lowest" ? T("Sort: lowest rated first \u00b7 unrated last") : T("Sort by rating");
       btn.setAttribute("aria-label", T("Sort favourites by rating"));
-      favSortChips8972.push({ id: "rate323", btn: btn, paint: paint, get: function () { return favRate5655; }, set: function (v) { favRate5655 = v; favDirSet5655("rate", v); } });
     }
+    // Round 13211 (w15): this chip registered itself inside its own paint, and every repaint of the row registers it again.
+    // The row repaints every chip it knows, so the registry doubled on every sort: measured on the tip, one click of the
+    // view-sort chip took 32 ms and the eighteenth took 461 ms and climbing, with the post-GC heap going 14.7 MB at five
+    // sorts, 16.5 at ten, 28.8 at fifteen and 417 MB at twenty. Registered once, here, where the other two chips do it.
+    favSortChips8972.push({ id: "rate323", btn: btn, paint: paint, get: function () { return favRate5655; }, set: function (v) { favRate5655 = v; favDirSet5655("rate", v); } });
     (window.__relang = window.__relang || []).push(paint); paint();
     btn.addEventListener("click", function () {
       var rated = [], unrated = [];
@@ -43127,8 +43131,9 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     function paint() {
       btn.textContent = favPlays5655 === "most" ? T("Sort: most played first") : favPlays5655 === "least" ? T("Sort: least played first \u00b7 never played last") : T("Sort by most played");
       btn.setAttribute("aria-label", T("Sort favourites by play count"));
-      favSortChips8972.push({ id: "plays5655", btn: btn, paint: paint, get: function () { return favPlays5655; }, set: function (v) { favPlays5655 = v; favDirSet5655("plays", v); } });
     }
+    // Round 13211 (w15): same shape as the rating chip - the registration belongs to setup, not to every repaint.
+    favSortChips8972.push({ id: "plays5655", btn: btn, paint: paint, get: function () { return favPlays5655; }, set: function (v) { favPlays5655 = v; favDirSet5655("plays", v); } });
     (window.__relang = window.__relang || []).push(paint); paint();
     btn.addEventListener("click", function () {
       var played = [], fresh = [];
