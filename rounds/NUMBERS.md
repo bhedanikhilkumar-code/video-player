@@ -1662,3 +1662,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13259 | w4 | 2026-12-22 | Round 13259 (w4): the broken-copies guard declares its own budget |
 | 13285 | w11 | 2026-12-22 | Round 13285 (w11): the Matroska reader |
 | 13286 | w13 | 2026-12-22 | Round 13286 (w13): the floating window says where in the queue the video sits |
+| 13260 | w5/13260-queued-row-substituted | 2026-12-22 | Round 13260 (downloader): a queued row says when the server substituted a format |

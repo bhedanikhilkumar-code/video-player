@@ -1022,6 +1022,14 @@ function render() {
         else if (it.saveState8878 === "checking") st.textContent = T("Checking Save link…");
         else {
           var a = document.createElement("a"); a.href = it.file; a.download = it.name || ""; a.setAttribute("data-qkind", "save"); a.textContent = T("Save");
+          // Round 13260 (downloader): the same sentence the card says, on the row, naming the extension the file actually arrived
+          // as - so a batch that came back in another format is not silently another format.
+          if (it.usedFallback13260) {
+            var fx13260 = ((it.name || "").match(/\.[A-Za-z0-9]{1,5}$/) || [""])[0].replace(".", "").toUpperCase();
+            var fb13260 = document.createElement("span"); fb13260.setAttribute("data-qkind", "fallback");
+            fb13260.textContent = " " + T("That format was not available, so the file came as {f}.").replace("{f}", fx13260 || "another one");
+            st.appendChild(fb13260);
+          }
           // Round 11810 (w2): measured against the live server, /files/ sends no Access-Control-Allow-Origin, so a browser
           // cannot check the file from this page - the check failed every time and the click went nowhere with it.
           // The link is followed now, which is the one thing that works from here, and the check still runs beside it.
@@ -1235,6 +1243,10 @@ function qNext() {
       // the ticks either side of it stay silent.
       if (p >= 100 && !it.saidFin12974) { it.saidFin12974 = 1; qSr(T("Finishing - the server is packing the file.")); } }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }, function () { it.started8878 = Date.now(); it.saveOk8878 = 0; }).then(function (s) {
       clearWakeQ(); it.status = "done"; it.file = API + s.file; it.name = s.name; batchResults8873.set(it.id, "done");
+      // Round 13260 (downloader): the answer says when the file is not the format that was asked for (round 13235). The single
+      // download has said so since; a queued row threw the mark away, and a batch is where a substitution is most likely to
+      // happen. Kept on the row so the render can say it, and so a repaint does not lose it.
+      it.usedFallback13260 = (s.used === "fallback");
       qSrWith(T("Done"), it.name || it.title || hostOf(it.body.url));
       histAdd({ url: it.body.url, title: it.title || hostOf(it.body.url), kind: it.body.kind, t: Date.now() });
       // Round 12984 (worker 8): the same hole as the Save link, on the path almost everyone meets - a queued row
