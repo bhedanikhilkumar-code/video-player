@@ -641,6 +641,7 @@ function render() {
     if (kind === "mp3") { body.quality = mp3Q536; if (dlCodec !== "mp3") body.codec = dlCodec; }
     if (from !== null) body.from = from; if (to !== null) body.to = to;
     nameWish13204(body);
+    if (dlTags13234) body.tags = true;
     bar.hidden = false; fill.style.width = "3%";
     setBusy(true, kind === "mp3" ? (dlCodec === "mp3" ? "Making the MP3..." : T("Making the {f} file...").replace("{f}", CODEC_LABEL[dlCodec])) : kind === "audio" ? "Fetching the audio..." : kind === "muted" ? "Fetching the video without sound..." : "Downloading...");
     // Round 9998 (w2): this path set "Downloading..." and a 3% bar before the start request had been answered, and
@@ -839,6 +840,31 @@ function render() {
     paint();
     (window.__relang = window.__relang || []).push(paint);
     window.addEventListener("storage", function (e) { if (e.key !== "vp-dl-name" && e.key !== null) return; dlNamePat = (e.key === null ? "" : (e.newValue || "")).slice(0, 120); paint(); });
+  })();
+  // Round 13234 (downloader): title and artist tags. A converted download arrived with neither, so a folder of saved audio read
+  // in a player as a list of file names. The flag is kept on this device, sent with both download paths, and the server writes
+  // the tags from the answer it already has. Off by default, so a file is exactly what it was unless a person asks.
+  var dlTags13234 = false;
+  try { dlTags13234 = localStorage.getItem("vp-dl-tags") === "1"; } catch (e) {}
+  (function () {
+    var box = $("dlTagsBox"), lab = $("dlTagsT");
+    if (!box) return;
+    var paint = function () {
+      if (lab) lab.textContent = T("Write title and artist tags");
+      box.setAttribute("aria-label", T("Write title and artist tags"));
+      box.checked = dlTags13234;
+    };
+    box.addEventListener("change", function () {
+      dlTags13234 = !!box.checked;
+      try { localStorage.setItem("vp-dl-tags", dlTags13234 ? "1" : "0"); } catch (e) {}
+    });
+    paint();
+    (window.__relang = window.__relang || []).push(paint);
+    window.addEventListener("storage", function (e) {
+      if (e.key !== "vp-dl-tags" && e.key !== null) return;
+      dlTags13234 = (e.key === null ? false : e.newValue === "1");
+      paint();
+    });
   })();
   // ---- Download queue ----
   var Q = [], qRun = false, qSeq = 0, qPaused11946 = false, qEl = $("dlQ"), qWrap = $("dlQWrap"), batchResults8873 = new Map();
@@ -1396,6 +1422,7 @@ qRun = false; qRender();
     if (kind === "mp3") { body.quality = mp3Q536; if (dlCodec !== "mp3") body.codec = dlCodec; }
     if (from !== null) body.from = from; if (to !== null) body.to = to;
     nameWish13204(body);
+    if (dlTags13234) body.tags = true;
     if (qAdd(body, info.title)) { if (!qRun) statusEl.textContent = T("Added to the queue."); toast(T("Added to the queue.")); }
   }
   $("dlQVideoBtn").addEventListener("click", function () { qFromInfo("video"); });

@@ -4510,3 +4510,22 @@ Guards, because the two halves fail differently:
 code touches to one of two - cleared by Reset to default, or kept with a reason - so `vp-dl-name` is in the reset list and
 `vp-dl-names` is in the kept list with its reason. And the tree has to be at the base the landing was written against before
 the gate starts, so the prep runs first and the gate second.
+
+## Round 13234 (downloader): a download can carry its title and artist
+
+A converted download arrived with no title and no artist, so a folder of saved audio read in a player as a list of file names.
+The tags were in the answer the server already held; nothing asked for them.
+
+Server (`server/app.py`): a `tags` flag on the request. When it is true, yt-dlp's `FFmpegMetadata` step is appended - and the
+order is the feature, not a detail: a postprocessor list is a pipeline, so tags written before `FFmpegExtractAudio` are tags the
+conversion throws away. Appended after it, the tags land in the file that is actually saved. When the flag is absent nothing is
+added, so a file from an older app is byte for byte what it was.
+
+Panel: a **Write title and artist tags** checkbox, off until it is ticked, kept on the device, sent with both download paths.
+The sentence is in Hindi and Gujarati, and `vp-dl-tags` is cleared by Reset to default and validated in the backup, as round 9203
+requires of every store the code touches.
+
+Guards: `tags-are-written-when-asked_test.py` holds the pipeline order, that every unasked shape adds nothing (mp3 without the
+flag, tags:false, audio, video), and that a tagged file really reads back with its title and artist through this box's ffmpeg.
+`the-tags-travel-with-the-download.browser.cjs` holds the page's half: off by default, unticked asks for nothing, ticked asks on
+both paths, unticking stops, and the choice survives a reload.
