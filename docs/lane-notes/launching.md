@@ -515,3 +515,22 @@ tree, which a finish's in-lock prep had just reset, saw no row for 13372, and re
 `git show origin/main:rounds/NUMBERS.md` carries the row. So, beside "a killed call is not evidence that nothing happened": a
 worktree is not evidence of what main says. `git show origin/main:<path>` and `git log origin/main` answer for main; the tree
 answers only for what the last prep left in it.
+
+## A guard that went red for a reason that was not its subject (2026-12-22)
+
+`tests/round11236-a-resumed-landing-clears-its-claim.test.cjs` has been failing on main, and not because a resumed landing
+stopped clearing its claim. It stubs a merged pull request and drives `resume()`; the resumed path now publishes the release
+immediately after the proof line and reads the version from the merge's tree, and the stub's merge sha does not exist, so the
+call stops with `ABORT: the merge abc1234 carries no package.json version` and exit 7 - after the claim is already deleted and
+read back. The harness threw on any non-zero exit, so the guard reported a claim defect that was not there.
+
+The repair is in the guard, not in `land.py`: the harness lets the call stop and records the code, and the assertions keep what
+the guard was written to prove - the claim is deleted on both resume routes, a surviving claim is reported as `FAILED CLEANUP`,
+and the only stop allowed is the version rule, never a cleanup failure. The guard is not vacuous: with the claim clearing
+disabled it goes red (`# pass 0 # fail 1`), and green again when restored.
+
+And the price of a guard round, for whoever lands next: a landing that changes a test needs `--test <path>` on BOTH phases. The
+first finish of 13405 aborted with "this landing changes tests/round13405-... so it needs --test naming the test that proves the
+round" because its land script passed none, and a gate report made without `--test` is refused by the finish ("the gate saw a
+different --test than this call names"). So the round that adds or changes a guard names it in the gate call, and the same name
+has to be on the finish: one line in the script, and a whole re-gate when it is missing.

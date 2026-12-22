@@ -11,6 +11,13 @@ const fs = require('node:fs');
 const os = require('node:os');
 const { execFileSync } = require('node:child_process');
 
+// Round 11236 was written before the tag rule existed, and the resumed path now stops when the merge it is finishing carries
+// no package.json version to release - the stub's merge sha does not exist in the repo, so that read fails and the call stops
+// with exit 7 after the claim is already gone. The harness threw on any non-zero exit, so a guard about claims went red for a
+// reason that has nothing to do with claims. It now lets the call stop, records why, and the assertions below keep the
+// original subject: the claim is cleared, and the only stop allowed is the version rule - never a cleanup failure.
+const allowedStop = (r) => r.code === 0 || /carries no package\.json version/.test(r.said);
+
 const root = path.join(__dirname, '..');
 
 const py = (body) => {
@@ -76,14 +83,22 @@ m.token = lambda: 'tok'
 m.drop_branch = lambda *a, **k: None
 m.watch_pages = lambda *a, **k: None
 buf = io.StringIO()
+code = 0
 with contextlib.redirect_stdout(buf):
-    m.resume(4323)
-print(json.dumps({'deleted': deleted, 'said': buf.getvalue()}))
+    try:
+        m.resume(4323)
+    except SystemExit as e:
+        code = e.code if isinstance(e.code, int) else 1
+print(json.dumps({'deleted': deleted, 'said': buf.getvalue(), 'code': code}))
 `);
 assert.deepEqual(alreadyMerged.deleted, ['11236'],
   'a resumed landing that was already merged clears its claim: ' + JSON.stringify(alreadyMerged));
 assert.match(alreadyMerged.said, /released the claim on 11236/,
   'and says it read the refs back: ' + alreadyMerged.said);
+assert.ok(allowedStop(alreadyMerged),
+  'and if the call stops after that, it stops on the version rule and not on a claim: ' + alreadyMerged.said);
+assert.doesNotMatch(alreadyMerged.said, /FAILED CLEANUP/,
+  'a claim that was deleted is never reported as a failed cleanup: ' + alreadyMerged.said);
 
 const survives = py(STUB + `
 m.api, deleted = build(merged=True, survives=True)
@@ -91,12 +106,18 @@ m.token = lambda: 'tok'
 m.drop_branch = lambda *a, **k: None
 m.watch_pages = lambda *a, **k: None
 buf = io.StringIO()
+code = 0
 with contextlib.redirect_stdout(buf):
-    m.resume(4323)
-print(json.dumps({'deleted': deleted, 'said': buf.getvalue()}))
+    try:
+        m.resume(4323)
+    except SystemExit as e:
+        code = e.code if isinstance(e.code, int) else 1
+print(json.dumps({'deleted': deleted, 'said': buf.getvalue(), 'code': code}))
 `);
 assert.match(survives.said, /FAILED CLEANUP/,
   'a claim that survives a resumed landing is reported as a failed cleanup: ' + survives.said);
+assert.ok(allowedStop(survives),
+  'and that report is printed before the version rule stops the call: ' + survives.said);
 
 const justMerged = py(STUB + `
 m.api, deleted = build(merged=False)
@@ -104,11 +125,17 @@ m.token = lambda: 'tok'
 m.drop_branch = lambda *a, **k: None
 m.watch_pages = lambda *a, **k: None
 buf = io.StringIO()
+code = 0
 with contextlib.redirect_stdout(buf):
-    m.resume(4323)
-print(json.dumps({'deleted': deleted, 'said': buf.getvalue()}))
+    try:
+        m.resume(4323)
+    except SystemExit as e:
+        code = e.code if isinstance(e.code, int) else 1
+print(json.dumps({'deleted': deleted, 'said': buf.getvalue(), 'code': code}))
 `);
 assert.deepEqual(justMerged.deleted, ['11236'],
   'and a resume that does the merge itself clears it too: ' + JSON.stringify(justMerged));
+assert.ok(allowedStop(justMerged),
+  'and the merge route stops on the same version rule, not on a claim: ' + justMerged.said);
 
 console.log('round11236: a resumed landing clears its claim, on both of the routes a resume can take');

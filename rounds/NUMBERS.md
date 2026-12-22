@@ -1799,3 +1799,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13418 | w11 | 2026-12-23 | Round 13418 (w11): the finish rate goes with the stats |
 | 13419 | w13 | 2026-12-23 | Round 13419 (w13): a re-downloaded file is the same file |
 | 13405 | w12 | 2026-12-23 | Round 13405 (w12, tooling): the ledger row is written where the commit is built, and the audit reads main |
+| 13406 | w12 | 2026-12-23 | Round 13406 (w12, tooling): a guard that went red on the tag rule, not on claims |
