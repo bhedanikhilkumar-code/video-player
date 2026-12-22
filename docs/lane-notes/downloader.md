@@ -121,3 +121,20 @@ The class is worth carrying: a guard that dies at its budget is not automaticall
 could it pass at all, and then what does it actually cost. A sample of thirty of the 422 browser guards a landing on
 index.html can reach found four genuinely over 30 s (36, 39, 39 and 55 s) and six that fail inside their budget, of
 which this one was the first.
+
+## Round 13247 (downloader lane): a language switch downloads its pack once, not twice
+
+Round 11323 added a warm to the pack loader: after the pack's script loads, `fetch(src)` so that a worker controlling the
+page saves the pack. It was written for the case where the pack arrived before any worker controlled the page, and in that
+case nothing had saved it. But when a worker already controls the page, the script request goes through the worker's own
+branch, which saves a clone of the response it just served - so the warm asked for the same pack a second time, and that
+request raced the worker's save (a cache miss, because the put had not landed yet).
+
+Measured on main before the change, with the language guard's own origin server logging hits: one switch, one
+`__vpNeedLang` call, and two hits for the same `/lang-hi.<hash>.js`, answered 200 twice - one request typed `script` and
+one typed `fetch`. So the same bytes crossed the network twice on the first switch to a language, which is the worst
+place for it.
+
+The warm now runs only when the page had no controller when the pack arrived, captured before the script element is
+appended. The guard counts each URL rather than the total, because the total was 1 while the duplicate was live: two
+requests with the same URL satisfy "one pack was asked for" and fail "no pack is asked for twice".
