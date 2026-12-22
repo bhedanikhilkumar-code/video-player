@@ -1706,3 +1706,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13299 | downloader | 2026-12-22 | Round 13299 (downloader lane): a cancelled secret scan says it has no verdict, and the tip is scanned every six hours |
 | 13323 | w5/13323-toast-guard-waits | 2026-12-22 | Round 13323 (tooling): the toast guard waits its turn instead of racing the app's own note |
 | 13322 | w6 | 2026-12-22 | Round 13322 (w6): guard snowfall and fireflies, the first two of the unguarded controls |
+| 13321 | w6 | 2026-12-22 | Round 13321 (w6): guard tap ripples and solid cards, and name where the settings live |
