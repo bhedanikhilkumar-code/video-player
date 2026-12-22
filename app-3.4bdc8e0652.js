@@ -89,7 +89,7 @@
       // A YouTube video can be loaded while a local file is still open. The dock belongs to that video then, so
       // the local file stops writing to it - the same `seek.max > 1` test the dock's own time pill uses to know
       // a real video is loaded.
-      var ytBusy = (function () { var s = $("seek"); return !!(s && Number(s.max) > 1); })();
+      var ytBusy = (function () { var s = $("seek"); if (s && Number(s.max) > 1) return true; return !!(document.querySelector("#frameBox iframe")) && window.__vpSourceLocal12980 !== true; })();
       if (!filesLeft || !nm || ytBusy) {
         if (wrote !== null) {
           // The prompt is also written by the i18n pass, so it is read back through the same translator: a
