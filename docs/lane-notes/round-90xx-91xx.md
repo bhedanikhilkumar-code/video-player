@@ -4563,3 +4563,17 @@ the extension the file actually arrived as. No new sentence, no new store, one b
 Guard: `a-queued-row-says-which-file-came-back.browser.cjs` drives the queue twice against a stubbed server - a row whose
 download carries the mark must name the file that came back (M4A for a .m4a), and a row without it must say nothing. Red on the
 base, green with the change.
+
+## Round ' + n + ' (downloader): a pasted batch carries the filename pattern and the tags
+
+The card's settings were "set once" for two of the three paths that start a download. The bulk loop - the one a person uses with
+twenty links - built its items from url, kind, quality and codec only, so the filename pattern and the tags flag never travelled:
+twenty files with the site's own names and no tags, after the person had set both. Same shape as 13260: the promise kept where it
+was tested, and not where it is used.
+
+The bulk loop now asks for the same two things the single download and "+ Queue" ask for - two calls, no new sentence, no new
+store, one bundle.
+
+Guard: `a-pasted-batch-carries-the-settings.browser.cjs` sets a pattern and ticks tags, pastes two links, and holds that every
+queued request carries both; then clears both and holds that nothing is sent that was not set. Red on the base, green with the
+change.
