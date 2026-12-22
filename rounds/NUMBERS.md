@@ -1797,3 +1797,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13401 | w3-storage | 2026-12-23 | Round 13401 (w3-storage, tooling): no file under tests/ writes a credential-shaped literal |
 | 13415 | w14 | 2026-12-23 | Round 13415 (w14): the banner names every bundle that did not start |
 | 13418 | w11 | 2026-12-23 | Round 13418 (w11): the finish rate goes with the stats |
+| 13419 | w13 | 2026-12-23 | Round 13419 (w13): a re-downloaded file is the same file |
