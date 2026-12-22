@@ -365,6 +365,104 @@ def verify_merged_if_tree_changed(root, merge_sha, tested_sha, tests, env):
     return verify_merged(root, merge_sha, tests, env)
 
 
+_SCRATCH = []
+
+
+def scratch_dir(prefix):
+    """A temporary directory a landing can clean up after itself, whatever way the call ends.
+
+    Round 13370 (w19), from main: on 2026-12-22 one lane's landings left twenty scratch trees of about 0.7 GB each in /tmp and
+    the box was at 84% of its cap. A full box fails the next landing with an error that says nothing about the cause, so the
+    cost of one leaked tree is not its own 0.7 GB - it is the landing it kills tomorrow.
+
+    Traps and finally blocks cover an exit; nothing covers a kill. So the directory is registered here and removed on the
+    way out, and the pre-flight sweep below is what deals with the trees a kill leaves behind.
+    """
+    import atexit
+    import shutil
+    import tempfile
+
+    path = tempfile.mkdtemp(prefix=prefix)
+    _SCRATCH.append(path)
+
+    def _clean():
+        while _SCRATCH:
+            gone = _SCRATCH.pop()
+            try:
+                shutil.rmtree(gone, ignore_errors=True)
+            except Exception:
+                pass
+
+    if not getattr(scratch_dir, '_registered', False):
+        atexit.register(_clean)
+        scratch_dir._registered = True
+    return path
+
+
+def clean_scratch():
+    """Remove every scratch directory this process made. Safe to call twice, and safe to call on a path already gone."""
+    import shutil
+
+    while _SCRATCH:
+        gone = _SCRATCH.pop()
+        try:
+            shutil.rmtree(gone, ignore_errors=True)
+        except Exception:
+            pass
+
+
+SCRATCH_PREFIXES = ('land-tooling-', 'land-base-', 'land-merged-')
+SCRATCH_MAX_AGE = 60 * 60
+
+
+def sweep_scratch(directory=None, max_age=SCRATCH_MAX_AGE, now=None):
+    """Remove the landing scratch trees a killed call left behind, and leave the live ones alone.
+
+    Round 13370 (w19), from main: a trap covers an exit and nothing covers a kill, so a killed landing leaves its tree and the
+    next one inherits it. The age is the only signal that is safe to use - a tree younger than the limit may belong to a
+    landing running right now, and removing another lane's tree mid-run breaks its round. So a stale tree goes, a fresh one
+    stays, and the line says which happened so the next reader can see the sweep working.
+    """
+    import os
+    import shutil
+    import tempfile
+    import time
+
+    base = directory or tempfile.gettempdir()
+    stamp = time.time() if now is None else now
+    removed, kept, freed = [], 0, 0
+    try:
+        names = sorted(os.listdir(base))
+    except OSError:
+        return {'removed': [], 'kept': 0, 'freed': 0}
+    for name in names:
+        if not name.startswith(SCRATCH_PREFIXES):
+            continue
+        path = os.path.join(base, name)
+        try:
+            age = stamp - os.path.getmtime(path)
+        except OSError:
+            continue
+        if age < max_age:
+            kept += 1
+            continue
+        size = 0
+        for dirpath, _dirs, files in os.walk(path):
+            for f in files:
+                try:
+                    size += os.path.getsize(os.path.join(dirpath, f))
+                except OSError:
+                    pass
+        shutil.rmtree(path, ignore_errors=True)
+        removed.append(name)
+        freed += size
+    if removed:
+        print('land: swept %d stale landing tree(s) out of %s, %d MB freed - a killed call cannot clean up after itself, '
+              'and a full box fails the next landing for a reason that looks nothing like the cause'
+              % (len(removed), base, int(freed / (1024 * 1024))))
+    return {'removed': removed, 'kept': kept, 'freed': freed}
+
+
 def verify_merged(root, merge_sha, tests, env):
     """Run the round's own tests on the merged tip, so a re-applied landing is not left unverified in the form it landed.
 
@@ -379,7 +477,7 @@ def verify_merged(root, merge_sha, tests, env):
         print('land: the merged tip %s was not re-tested: this round has no node test, and %d browser test(s) need the '
               'browser slot' % (merge_sha[:8], len(browser)))
         return None
-    worktree = tempfile.mkdtemp(prefix='land-merged-')
+    worktree = scratch_dir('land-merged-')
     try:
         have = subprocess.run(['git', '-C', root, 'cat-file', '-e', merge_sha], capture_output=True, text=True)
         cmds = ([] if have.returncode == 0 else [['git', '-C', root, 'fetch', '--quiet', 'origin', merge_sha]]) + \
@@ -3568,7 +3666,7 @@ def guards_failing_on_base(root, base, rels, env=None, budget=None, runner=None,
     # first and a wall that runs out costs the least useful answer last.
     _first = set(first or ())
     rels = sorted(rels, key=lambda r: 0 if r in _first else 1)
-    tmp = tempfile.mkdtemp(prefix='land-base-')
+    tmp = scratch_dir('land-base-')
     added = subprocess.run(['git', 'worktree', 'add', '--detach', tmp, base],
                            cwd=root, capture_output=True, text=True)
     if added.returncode != 0:
@@ -6058,7 +6156,7 @@ def reexec_sandbox(root, theirs):
     # Round 12543 (w15): this sandbox is what makes a land.py edit landable at all - the round that added it (12540) had to
     # be landed with VP_LAND_REEXEC=1, because main did not yet carry the copy. From here on a lane whose land.py differs
     # re-execs into a directory that holds the scripts it execs.
-    tmp_dir = tempfile.mkdtemp(prefix='land-tooling-')
+    tmp_dir = scratch_dir('land-tooling-')
     with open(os.path.join(tmp_dir, 'land.py'), 'w', encoding='utf-8') as fh:
         fh.write(theirs)
     try:
@@ -6953,6 +7051,11 @@ def main():
     ap.add_argument('--from-gate', help='finish a landing whose gate already passed: read the report, recompute the tree '
                                        'hash from this tree, and refuse if it is not the tree the gate saw')
     args = ap.parse_args()
+
+    # Round 13370 (w19): before anything is created, clear what a killed call left behind. The age limit is what keeps this
+    # from removing another lane's live tree - see sweep_scratch for why a kill, not a refusal, is the case that matters.
+    if not (args.count or args.landed or args.number or args.claim or args.break_claim or args.highest):
+        sweep_scratch()
 
     # Round %s (w4), from my own 11:48 sweep: the safe ceiling already existed as highest_round(), and the way to
     # break it was to re-derive it by hand in a shell pipeline. So the function is reachable: --highest prints the
