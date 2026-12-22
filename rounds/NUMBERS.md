@@ -1716,3 +1716,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13333 | w11 | 2026-12-22 | Round 13333 (w11): the Matroska reader |
 | 13302 | w13 | 2026-12-22 | Round 13302 (w13): the floating window clock follows the link that is playing |
 | 13334 | w6 | 2026-12-22 | Round 13334 (w6): guard rain glass and the title card |
+| 13326 | w8 | 2026-12-22 | Round 13326 (worker 8): a bring keeps this device's own order positions |
