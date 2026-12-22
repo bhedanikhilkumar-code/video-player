@@ -11,7 +11,7 @@ async function run({path='/',body='<!doctype html><script src="app-1.deadbeef.js
 (async()=>{
  let r=await run({path:'/README.md',body:'# Read me',mime:'text/markdown'});assert.equal(r.body,'# Read me','non-app navigation still serves requested content');assert.equal(r.saved.length,0,'non-app navigation must not overwrite offline homepage');
  r=await run({body:'<!doctype html><h1>Wi-Fi sign in</h1>'});assert.equal(r.body,'saved app','successful captive-portal HTML must fall back to saved app');assert.equal(r.saved.length,0);
- r=await run({});assert.equal(r.saved.length,1,'valid app still refreshes offline copy');
+ r=await run({});assert.equal(r.saved[0][0],'/','valid app still refreshes offline copy, and the document is the first thing written');assert.equal(r.saved.length,2,'the document and the one record of when it was taken, and nothing else');assert.equal(r.saved[1][0],'/__took13185','the record is written after the document it describes');
  r=await run({status:503});assert.equal(r.body,'saved app');
  r=await run({body:'portal',hit:false});assert.equal(r.body,'portal','without saved copy show actual network answer');
  console.log('PASS round490: non-app navigation, captive portal, valid app, HTTP fallback, no-cache network answer');

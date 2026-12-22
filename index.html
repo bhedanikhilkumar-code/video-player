@@ -4728,6 +4728,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <p class="hint" id="autoPauseHint">Handy when a call or another app pulls you away. Off by default; both are remembered on this device.</p>
         <div class="actions"><button class="chip" id="resetAllBtn" type="button">Reset to default</button> <button class="chip" id="resetLookBtn" type="button">Reset look and feel</button> <button class="chip" id="tourReplayBtn" type="button">Replay welcome tour</button> <button class="chip" id="updateCheckBtn" type="button">Check for updates</button> <span class="hint" id="updateCheckMsg" role="status"></span> <button class="chip" id="offlineCheckBtn" type="button">Check offline readiness</button> <span class="hint" id="offlineCheckMsg" role="status"></span></div>
         <p class="hint" id="buildLine13176"></p>
+        <p class="hint" id="updatedLine13185"></p>
       </div>
       <div class="help-card">
         <h3 id="rpH">Report a problem</h3>
@@ -6145,6 +6146,55 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // The language pack arrives after the first paint (applyLang runs again on vp-lang-done441), so the line is written
     // once now and again when the app has the words for it - the same event the app's own first paint waits on.
     window.addEventListener("vp-lang-done441", fillBuildLine13176);
+    // Round 13185 (worker 14): how old the copy on this device is. The worker owns the cache and hands the time over when
+    // it caches the document; the page keeps it, so the line survives a reload that takes no update, and a device that has
+    // never been told says so rather than showing a zero.
+    var UPDATED_KEY13185 = "vp-updated13185.v1";
+    function updatedText13185(at) {
+      var Tr = window.T || function (x) { return x; };
+      var m = Math.floor((Date.now() - at) / 60000);
+      if (m < 1) return Tr("just now");
+      if (m < 60) return Tr("{n} min ago").replace("{n}", m);
+      if (m < 1440) return Tr("{n} h ago").replace("{n}", Math.floor(m / 60));
+      var d = new Date(at), loc = document.documentElement.lang === "hi" ? "hi-IN" : document.documentElement.lang === "gu" ? "gu-IN" : undefined;
+      return d.toLocaleDateString(loc, { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" });
+    }
+    function fillUpdatedLine13185() {
+      var el = document.getElementById("updatedLine13185");
+      if (!el) return;
+      var Tr = window.T || function (x) { return x; };
+      var at = 0;
+      try { at = Number(localStorage.getItem(UPDATED_KEY13185)) || 0; } catch (e) { at = 0; }
+      if (!at) { el.textContent = Tr("Update time not known yet"); return; }
+      el.textContent = Tr("Offline copy updated {when}").replace("{when}", updatedText13185(at));
+    }
+    if (window.vpTrAdd) window.vpTrAdd({ "Offline copy updated {when}": ["\u0911\u095e\u0932\u093e\u0907\u0928 \u0915\u0949\u092a\u0940 {when} \u0905\u092a\u0921\u0947\u091f \u0939\u0941\u0908", "\u0a91\u0aab\u0ab2\u0abe\u0a87\u0aa8 \u0aa8\u0a95\u0ab2 {when} \u0a85\u0aaa\u0aa1\u0ac7\u0a9f \u0aa5\u0a88"], "Update time not known yet": ["\u0905\u092a\u0921\u0947\u091f \u0915\u093e \u0938\u092e\u092f \u0905\u092d\u0940 \u092a\u0924\u093e \u0928\u0939\u0940\u0902 \u0939\u0948", "\u0a85\u0aaa\u0aa1\u0ac7\u0a9f\u0aa8\u0acb \u0ab8\u0aae\u0aaf \u0ab9\u0a9c\u0ac0 \u0a96\u0aac\u0ab0 \u0aa8\u0aa5\u0ac0"] });
+    // A page loaded before the record existed never hears the broadcast sent during its own navigation, so it asks the
+    // worker for the moment instead - the worker owns the cache, so the answer comes from where the record lives.
+    function askTook13185() {
+      try {
+        var sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+        if (!sw) return;
+        var ch = new MessageChannel();
+        ch.port1.onmessage = function (ev) {
+          var at = ev && ev.data && ev.data.at;
+          if (!(at > 0)) return;
+          try { localStorage.setItem(UPDATED_KEY13185, String(at)); } catch (e) {}
+          fillUpdatedLine13185();
+        };
+        sw.postMessage({ type: "VP_TOOK13185" }, [ch.port2]);
+      } catch (e) {}
+    }
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("controllerchange", askTook13185);
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", function (ev) {
+      var d = ev && ev.data;
+      if (!d || d.type !== "VP_UPDATED13185" || typeof d.at !== "number" || !(d.at > 0)) return;
+      try { localStorage.setItem(UPDATED_KEY13185, String(d.at)); } catch (e) {}
+      fillUpdatedLine13185();
+    });
+    window.addEventListener("vp-lang-done441", fillUpdatedLine13185);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { fillUpdatedLine13185(); askTook13185(); });
+    else { fillUpdatedLine13185(); askTook13185(); }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fillBuildLine13176);
     else fillBuildLine13176();
     function running12528() { return appScripts13147(); }

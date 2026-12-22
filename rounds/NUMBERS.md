@@ -1611,3 +1611,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13201 | w6 | 2026-12-22 | Round 13201 (w6): guard the Watch later count on the app icon |
 | 13203 | w19-round13203 | 2026-12-22 | Round 13203: the Watch later feed pulls the next saved video in, and only while the chip is on |
 | 13229 | w12 | 2026-12-22 | Round 13229 (w12): the break timer's storage key stops reading like a secret |
+| 13185 | w14 | 2026-12-22 | Round 13185 (w14): the offline copy says how old it is |
