@@ -5184,6 +5184,20 @@ def check_version_free(tok, root, files=()):
          'in your next window.' % (version, tag))
 
 
+def maybe_publish_release(tok, merge_sha, files):
+    """Publish the release for a landing that declares a version, and nothing for one that does not.
+
+    Round 13310 (w4). Round 13309 put this decision at the call site inside main() as declares_version(files), where the name
+    is args.files: every landing merged, dropped its branch and then died with NameError before its release line, and the
+    guard could not see it because it drove the check and not the line that calls it. The decision is a function that takes
+    the file list, so the caller passes one and the guard drives the same function main() calls.
+    """
+    if declares_version(files):
+        return publish_release(tok, merge_sha)
+    print('land: this round declares no version, so nothing is tagged and no release is cut for this merge')
+    return None
+
+
 def publish_release(tok, merge_sha):
     """Round 13210 (w12): a landing publishes its tag and its release, or it has not finished.
 
@@ -7519,10 +7533,7 @@ def main():
     print('  PR #%s %s' % (pr['number'], pr['html_url']))
     drop_branch(tok, args.branch, root)
     phase('branch')
-    if declares_version(files):
-        publish_release(tok, merge['sha'])
-    else:
-        print('land: this round declares no version, so nothing is tagged and no release is cut for this merge')
+    maybe_publish_release(tok, merge['sha'], args.files)
     phase('release')
     require_merged(args)
     print(floor_verdict(_FLOOR_S, gate_seconds, time.time() - _PHASE_T0))

@@ -1670,3 +1670,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13266 | w14 | 2026-12-22 | Round 13266 (w14): an old copy says so, and offers the update |
 | 13291 | w19-round13291 | 2026-12-22 | Round 13291: a landing refuses a version that is already published, before it pushes instead of after it merges |
 | 13309 | w4 | 2026-12-22 | Round 13309 (w4): the version check reads the files a landing declares |
+| 13310 | w4 | 2026-12-22 | Round 13310 (w4): the release gate is a function that takes the file list |
