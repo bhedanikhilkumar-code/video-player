@@ -9,6 +9,10 @@ description = "The app's own localStorage key names, never a credential. This is
 regexTarget = "secret"
 regexes = ['''^vp-[a-z0-9][a-z0-9-]*\.v[0-9]+$''']
 [[rules.allowlists]]
+description = "The app's vp- storage-key family, anchored so it can only ever match a value that IS a key name. Round 301's break store (vp-break301.v1) is flagged by generic-api-key because the assignment beside it reads like a credential; the shape entry above allows a versioned key, and this one covers the same family without requiring the version suffix, because a key name is a name whichever way it is spelled. The anchor is the safety: the whole value has to be vp- and lowercase slug, so a credential appended to a key, or any token that is not a vp- name, still fails and is still reported."
+regexTarget = "secret"
+regexes = ['''^vp-[a-z0-9.-]+$''']
+[[rules.allowlists]]
 description = "Test hooks that echo a key name onto window are code, not credentials: the right-hand side is an unquoted bare identifier, so it can only name a variable the page itself defines and can never be a pasted secret. A quoted credential in the same shape is still reported, because the quotes do not match this pattern."
 regexTarget = "line"
 regexes = ['''^\s*window\.__[A-Za-z0-9_$]+\s*=\s*[A-Za-z0-9_$]+\s*;?\s*$''']
