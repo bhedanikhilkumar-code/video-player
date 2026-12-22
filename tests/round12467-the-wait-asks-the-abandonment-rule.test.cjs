@@ -24,7 +24,7 @@ function run(holder, branchPresent, ageSeconds) {
     'deleted = []',
     'import datetime',
     'stamp = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(seconds=' + String(ageSeconds) + ")).strftime('%Y-%m-%dT%H:%M:%SZ')",
-    'def api(method, path, body=None, tok=None):',
+    'def api(method, path, body=None, tok=None, quiet=False):',
     "    if method == 'GET' and '/git/ref/' in path:",
     "        return {'object': {'sha': 'a' * 40}}",
     "    if method == 'GET' and '/commits/' in path:",
@@ -48,8 +48,10 @@ const parsed = JSON.parse(corpse.text.trim().split('\n').pop());
 assert.equal(parsed.free, true, 'a corpse is broken and the wait returns free: ' + corpse.text);
 assert.equal(parsed.deleted.length, 1, 'and it is deleted once: ' + JSON.stringify(parsed.deleted));
 
-// A live holder: the branch is there. The lock is left alone and the wait reports it held.
-const live = run('w9/live-round', true, 600);
+// A live holder: it BEAT five seconds ago. A holder that has not beaten for 600 s is a corpse under LOCK_DEAD_AFTER = 40 s
+// whatever its branch says, so this fixture used to assert "a live holder keeps its lock" against a dead one - the rule was
+// working and the fixture was wrong. The branch stays present as well: the heartbeat is the liveness signal, not the branch.
+const live = run('w9/live-round', true, 5);
 assert.equal(live.status, 0, 'the wait ran: ' + live.text);
 const held = JSON.parse(live.text.trim().split('\n').pop());
 assert.equal(held.free, false, 'a live holder keeps its lock and the wait reports it held: ' + live.text);
