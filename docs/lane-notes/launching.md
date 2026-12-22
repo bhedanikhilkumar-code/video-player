@@ -323,3 +323,29 @@ this was being written - so the sweep reads the list when it runs rather than fr
 that adds a step to the landing cannot run that step on itself: 13210 landed at 07632787 with no tag, and its own version is
 untagged like the ones before it. The next landing after it is the first that tags and releases, and that is also the moment
 the backfill list stops growing - so a backfill read before that landing is out of date by one.
+
+## A tooling round declares no version, and the landing says so (2026-12-22)
+
+Two rounds today cut tags that meant nothing: v49.0 on a note-only round and v49.3 on 13292, both tooling. The rule was
+already the right one - a version is a new function - but it lived in a prep as a habit, and a habit is only as good as the
+prep that remembers it. So it moves into the gate, where every landing passes, and it refuses in two directions by name.
+
+The first refusal: a landing that declares package.json but whose changed set carries no player source is refused before the
+commit. The surface is derived rather than listed, because a list answers the narrower question of what a player change
+usually touches. This Pages project has no build step - no wrangler.toml, no _routes.json, no workflow that says otherwise -
+so it serves the repository root, and everything in that tree is visible unless it is plainly tooling: `scripts/`, `tests/`,
+`docs/`, `rounds/`, `.github/`, and the root files only developers read. That makes `dist/` visible, `_headers` and
+`_redirects` visible, and any directory nobody has seen before visible until someone says otherwise. A wrong "this is
+visible" costs a version; a wrong "this is tooling" is what cut v49.0 and v49.3, so the rule is written to make only the
+first mistake.
+
+The second: a round that declares itself tooling with `--tooling` and carries package.json anyway is refused as a
+contradiction. Both cannot be true, so the refusal says to drop one or the other rather than picking for the lane.
+
+Both refusals name the condition that failed, not only the exit code, and a tooling round that declares nothing prints that it
+is tooling instead of the warning a forgotten version used to get. The control matters as much as the refusals: a round whose
+changed set does carry a player file derives its version exactly as before, and the guard drives that case too, so the rule
+cannot quietly eat a repair that really does touch the player.
+
+The guard is red on the base for the right reason. On the tree before this round, a tooling-shaped change that declares
+package.json returns its version and lands; v49.0 and v49.3 are the two merges that say so.
