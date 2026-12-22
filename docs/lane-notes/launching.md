@@ -489,3 +489,29 @@ This round also fixes the crash the flag found: with `VP_FAST_MERGE=1`, the gate
 early-lock block had built it and died with `UnboundLocalError` before doing anything. The landing that fixes it cannot
 test the flag on itself - a landing re-execs the `land.py` from `origin/main` - so the first fast merge is the round
 after this one.
+
+## The ledger row is written where the commit is built (2026-12-22)
+
+13372 merged at 24fa2755 with no row in `rounds/NUMBERS.md`, and the ledger audit inside that finish reported that every round
+which landed since 2026-12-17 had a row. Both halves are one defect. The row was written where the round number is read, in the
+gate call, and the finish's in-lock prep resets the tree, so the row went with it; and the audit compared the ledger against the
+list the landing itself had just written, which cannot contain the round being landed.
+
+This round does both halves. The row is written (and verified) in `push_and_merge`, after every reset the call has done and
+before the commit is built, so a re-prep cannot take it with the tree, and the ledger file joins the commit's file list. The
+audit now reads the rounds on main - the subjects of `git log origin/main` - and reports any that the ledger does not carry,
+instead of checking its own output.
+
+It also refuses the malformed plan w3 found: a prep that printed `delete -` had that dash read as a path, and GitHub refused the
+commit with "A path was requested for deletion which does not exist". A dash is a placeholder for an empty list; the parser now
+says so and commits nothing.
+
+This round is also the vehicle for the first landing with `VP_FAST_MERGE=1`, so its report carries the flag's verdict, the wall
+time and the lock-wait.
+
+A worktree is not main, and that is the same mistake as reading a killed call as a landing that did not happen - the two have
+opposite signs and one cause: a reading that skips the step of asking main. Tonight this lane read the ledger in the shared
+tree, which a finish's in-lock prep had just reset, saw no row for 13372, and reported a hole that main does not have:
+`git show origin/main:rounds/NUMBERS.md` carries the row. So, beside "a killed call is not evidence that nothing happened": a
+worktree is not evidence of what main says. `git show origin/main:<path>` and `git log origin/main` answer for main; the tree
+answers only for what the last prep left in it.
