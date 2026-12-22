@@ -134,6 +134,15 @@ jobs:
           mkdir /tmp/vp-secret-scan
           git archive HEAD | tar -x -C /tmp/vp-secret-scan
           docker run --rm -v /tmp/vp-secret-scan:/scan:ro ghcr.io/gitleaks/gitleaks:v8.24.3 dir /scan --config /scan/.gitleaks.toml --redact --no-banner --verbose
+      - name: Say that a replaced run has no verdict
+        if: cancelled()
+        run: |
+          echo "::notice title=No verdict::A newer merge replaced this run before the scan finished, so this merge was never scanned. The six-hourly scan of main's tip is the guarantee (.github/workflows/secret-scan.yml)."
+          {
+            echo '### No verdict: a newer merge replaced this run'
+            echo
+            echo 'This merge was never scanned, so this check says nothing about the code. The six-hourly full scan of main'"'"'s tip (.github/workflows/secret-scan.yml) is the guarantee.'
+          } >> "$GITHUB_STEP_SUMMARY"
   summary:
     name: CI result and exact script counts
     if: always()
@@ -189,6 +198,9 @@ jobs:
           # neutral on a push run; anything that ran and failed is still a failure, and a run that was meant to
           # execute every script and did not is still a failure.
           cancelled = {k for k, v in jobs.items() if v['result'] == 'cancelled'}
+          if jobs.get('secrets', {}).get('result') == 'cancelled':
+              text += ('\nThe secret scan has no verdict for this merge: a newer merge replaced this run, so this merge was never scanned. '
+                       'The six-hourly full scan of main\'s tip (.github/workflows/secret-scan.yml) is the guarantee.')
           real_failing = {k: v for k, v in failing.items() if v != 'cancelled'}
           replaced = event == 'push' and bool(cancelled) and not failed and not real_failing
           if real_failing:
