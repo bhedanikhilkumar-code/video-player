@@ -1168,6 +1168,43 @@
   var lpPickBtn = $("lpPickBtn"), lpPickName = $("lpPickName");
   // Round 8602: removing the open file clears the native input; an empty selection returns to the boot prompt.
   // Round 8812: the picker label describes the selection, even when the native input is empty.
+  // Round 13225 (w17): the name under the Choose files chips is capped at two lines with the family's head-and-tail
+  // treatment, because a long name made the card grow without a limit. The whole name stays in the element's text (an
+  // sr-only child) and the painted halves are aria-hidden, so the live region still announces the file's name once and in
+  // full while the eye gets two lines. This section can be closed, so the fit is the family's own trigger, published by
+  // app-1 as window.__vpFitWhenShown13224: a row with no box cannot be measured, and a second trigger would drift from the
+  // one the lists use.
+  function vpPickNameFit13225() {
+    if (!lpPickName) return;
+    // Round 13236 note for the next reader: this function never spells the paint line's assignment. The meta-guard round13142
+    // finds the paint by the first occurrence of that literal and rewrites it to a bare sentence to prove the direction
+    // guard still catches it; a second occurrence here would make it rewrite the wrong statement and the meta-guard would
+    // then pass on a tree where it must fail.
+    var el = lpPickName;
+    var srOld = lpPickName.querySelector(".vp-name-sr");
+    var whole = srOld ? (srOld.textContent || "") : (lpPickName.textContent || "");
+    var done = function () {
+      if (lpPickName.classList.contains("vp-name-split")) return true;
+      if (lpPickName.clientWidth <= 0 || lpPickName.clientHeight <= 0) return false;
+      var lh = parseFloat(window.getComputedStyle(lpPickName).lineHeight) || 21;
+      if (lpPickName.scrollHeight <= lh * 2 + 2) return true;
+      var sr = document.createElement("span"); sr.className = "sr-only vp-name-sr"; sr.textContent = whole;
+      var head = document.createElement("span"); head.className = "vp-name-head"; head.setAttribute("aria-hidden", "true"); head.textContent = whole;
+      var tail = document.createElement("span"); tail.className = "vp-name-tail"; tail.setAttribute("aria-hidden", "true");
+      el.textContent = "";
+      lpPickName.appendChild(sr); lpPickName.appendChild(head); lpPickName.appendChild(tail);
+      lpPickName.classList.add("vp-name-split");
+      var n = Math.min(whole.length, 40), tries = 0;
+      tail.textContent = "\u2026" + whole.slice(-n);
+      while (n > 4 && tail.scrollWidth > tail.clientWidth + 1 && tries++ < 60) { n -= 1; tail.textContent = "\u2026" + whole.slice(-n); }
+      return true;
+    };
+    // A long name can be replaced by a short one: undo the split first, or the second paint measures the two halves
+    // instead of the whole name.
+    if (lpPickName.classList.contains("vp-name-split")) { lpPickName.classList.remove("vp-name-split"); el.textContent = whole; }
+    var fit = window.__vpFitWhenShown13224;
+    if (fit) fit(lpPickName, done); else done();
+  }
   function lpPickPaint() {
     if (!lpPickBtn || !lpPickName) return;
     lpPickBtn.textContent = T("📁 Choose files");
@@ -1178,6 +1215,7 @@
     // with the list. An empty selection still returns to the boot prompt.
     var pickedNow8812 = localFiles.length;
     lpPickName.textContent = !pickedNow8812 ? T("No file chosen") : (pickedNow8812 === 1 && localFiles[0] ? localFiles[0].name : T("{n} files chosen").replace("{n}", pickedNow8812));
+    vpPickNameFit13225();
   }
   if (lpPickBtn) lpPickBtn.addEventListener("click", function () { file.click(); });
 

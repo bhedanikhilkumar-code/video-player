@@ -779,6 +779,14 @@ html.big-tap :is(#sleepPillGo,#sleepPillPlus,#sleepPillOff){min-height:44px;min-
      244-character Hindi name measured 1331 px wide inside a 268 px row at 320, so the name ran off the screen and the row
      scrolled sideways to read it. The card already wraps the same name; this line lets the picker do the same. */
   #lpPickName { overflow-wrap: anywhere; min-width: 0; }
+  /* Round 13225 (w17): a picked file's name is the one line in that row with no limit - a 300-character Hindi name
+     painted seven lines and made the card 276 px tall at 320, which pushes the chips under it off a 640 px screen. It is
+     capped at two lines: the first line as it was, then the last stretch of the same name with a leading ellipsis, the
+     same treatment the lists give a clamped title. The whole name stays in the element's text through an sr-only child and
+     the painted halves are aria-hidden, so a screen reader announces the file's name once and in full. */
+  #lpPickName.vp-name-split { display: block; }
+  #lpPickName.vp-name-split .vp-name-head,
+  #lpPickName.vp-name-split .vp-name-tail { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #lpSpeeds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   /* Mobile polish */
   .site-head { flex-wrap: wrap; }
@@ -5154,7 +5162,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 })();
 </script>
 <script src="app-2.72b114e580.js"></script>
-<script src="app-3.861782e823.js"></script>
+<script src="app-3.a3c8e80826.js"></script>
 <script>
 /* Picture-in-Picture for local files, where the browser allows it. The YouTube iframe cannot be
    detached into PiP by another site (browser security), so YouTube videos keep using YouTube's own
