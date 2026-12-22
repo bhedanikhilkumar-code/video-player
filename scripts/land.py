@@ -304,6 +304,16 @@ def parse_prep_output(text):
                 plan['base'] = parts[1]
         else:
             plan[parts[0]] = parts[1:]
+    # Round 13386 (w11): a prep that prints "delete -" as a placeholder for "nothing" used to be parsed as a request to
+    # delete a path literally named "-", and that request travelled all the way to createCommitOnBranch, which refused it
+    # with "A path was requested for deletion which does not exist as of commit <sha>" - a sentence about the repository
+    # for a mistake in the prep's output. A dash is not a path. Refuse it here, where the plan is read and the mistake is.
+    for key in ('files', 'delete'):
+        for path in plan.get(key) or ():
+            if path.strip() in ('-', '--', ''):
+                raise SystemExit('prep: the "%s" line names "%s", which is a placeholder, not a path. A prep that deletes '
+                                 'nothing prints "delete" with nothing after it, or leaves the line out entirely.'
+                                 % (key, path))
     return plan
 
 
@@ -8503,6 +8513,14 @@ def main():
         print(merge_line(args.base, sha, merge['sha'], pr.get('number'), stack_shas))
         _PHASE['merged'] = True
         _PHASE['last'] = 'merged'
+        # Round 13386 (w11), from main and w10's 13376: the tag is the thing that makes the version real, and it used to be
+        # published after the claim release, the ledger audit and the branch delete - so a call cut at the wall between the
+        # merge and the tag left a landed merge, a version on main that nobody could release, and no line anywhere saying so
+        # (w10 found it by looking for a "published tag" line that was not there). It is published here now, immediately
+        # after the proof line: a cut after this point leaves the version published, and everything still owed - the branch
+        # delete, the claim release, the audit - is recoverable and visible.
+        maybe_publish_release(tok, merge['sha'], args.files)
+        phase('release')
         # Round 11226: the claim this landing took goes with the landing. It is cleared here, before the lock goes back,
         # because a claim that outlives its round is a number no other lane can ever use and nothing later in this call
         # would have noticed.
