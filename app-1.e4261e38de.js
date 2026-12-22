@@ -7729,6 +7729,27 @@ var repl124144 = vpAddedSincePEND(snap415);
     });
     row.appendChild(b); li.appendChild(row); histList.appendChild(li);
   }
+  /* Round 13338 (playlists lane, UI): the playlists card answers "what is here" with an icon and one sentence - "No saved
+     playlists yet. Fill the queue, type a name above and tap Save." - and offers nothing to do. The sentence already names
+     the fix, so the missing part is the step itself: a chip carrying the field's own words, "Playlist name", which scrolls
+     the name box into view and puts the cursor in it. It is drawn only when there is no playlist at all; with a playlist
+     saved the list has rows and no empty state, and with the find box hiding every row the card says so in its own line
+     above the list (round 5635) and the fix there is the box, not a new name. */
+  function upgradePlEmpty13338() {
+    if (!plList || !playlists || playlists.length) return;
+    if (plList.querySelector(".lib-empty-acts")) return;
+    if (!plList.querySelector(".lib-empty")) return;
+    var li = document.createElement("li");
+    var row = document.createElement("div"); row.className = "lib-empty-acts";
+    var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.id = "plEmptyName13338";
+    b.textContent = T("Playlist name");
+    b.addEventListener("click", function () {
+      var inp = $("plName"); if (!inp) return;
+      try { inp.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); } catch (e) {}
+      try { inp.focus(); } catch (e2) {}
+    });
+    row.appendChild(b); li.appendChild(row); plList.appendChild(li);
+  }
   function makeSortBtn(headingId, sort, items, labelKey) {
     var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.id = headingId + "SortBtn";
     b.addEventListener("click", function () { sort.toggle(); renderLib(); });
@@ -19304,7 +19325,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     // repaints here, the funnel every playlist write and the other tab's merge already pass.
     if (window.__vpSessionSheetPaint) window.__vpSessionSheetPaint();
     var lh = $("lhPlaylists"); if (lh) lh.textContent = T("Saved playlists") + (playlists.length ? " (" + playlists.length + ")" : "");
-    if (!playlists.length) { plList.appendChild(emptyLi(T("No saved playlists yet. Fill the queue, type a name above and tap Save."), "playlist")); return; }
+    if (!playlists.length) { plList.appendChild(emptyLi(T("No saved playlists yet. Fill the queue, type a name above and tap Save."), "playlist")); upgradePlEmpty13338(); return; }
     var order = plDisplayOrder();
     order.forEach(function (idx) {
       var pl = playlists[idx];

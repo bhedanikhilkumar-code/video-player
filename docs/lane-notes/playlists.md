@@ -2196,3 +2196,25 @@ The repair is the same one expression in each: `customName480(id) || title || id
 The guard is `tests/round12856-the-announcements-use-the-name-the-app-uses.browser.cjs`. It renames a video that is in the
 queue, presses Shuffle play and the queue's Surprise me, and reads the toast each time. Red on the base on
 "Shuffle play: Old later title", green with the repair.
+
+## Round 13338 - the playlists card offers the way to name one
+
+This card's empty state was one icon and one sentence, and the sentence already names the fix: "No saved playlists yet.
+Fill the queue, type a name above and tap Save." Measured on the tip with an empty library: #plList held exactly that
+`<p class="lib-empty">` and no button, so a person was told three steps and given none of them.
+
+The change is one surface: when there is no playlist at all, the empty state carries one chip, "Playlist name" - the
+name box's own aria-label and the picker's own placeholder, already translated - which scrolls #plName into view and
+puts the cursor in it. Nothing else moves: the sentence stays as it was, the row order, the find box and the "no playlist
+matches this search" line above the list (round 5635) are untouched.
+
+Why it is conditional: with a playlist saved the list has rows and there is no empty state at all; when the find box
+hides every row, the card says which box did it in its own line and the fix there is the box, so a "Playlist name" chip
+would name the wrong step. The chip is drawn only when `playlists.length` is 0.
+
+Reading, before and after, on the same empty library: #plList goes from one child (the .lib-empty icon and sentence) to
+two (.lib-empty plus a .lib-empty-acts row holding one button reading "Playlist name"), and pressing it leaves
+document.activeElement at #plName. With one saved playlist the card has a row and no action row.
+
+Guard: `tests/round13338-the-playlists-card-offers-the-way-to-name-one.browser.cjs`. Red on the base on "and offers the
+one action that starts it", green with the repair.
