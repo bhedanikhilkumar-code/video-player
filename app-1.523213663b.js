@@ -51183,6 +51183,151 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     WNEW.length = Math.min(10, WNEW.length); wnewRender();
   })();
 
+  /* Round 13284 (w3-storage): one file for the whole shelf. Rounds 13190 and 13191 carry ONE video's memory to another device,
+     so forty remembered videos are forty presses and forty files, and a person moving browsers stops halfway. This chip writes
+     every remembered video into one file that says what shape it is (ver 1) and carries each store's order key with the rows,
+     and the chip beside it puts that file back through the same restore hooks the one-video bring uses. A device that will not
+     store some of it names the videos it refused, because those are the ones a person has to carry by hand, and the rows it
+     could store still land. A file written in a shape this app does not know is refused rather than half-read. */
+  Object.assign(TR_MSG, {
+    "Carry the whole shelf": ["पूरी सूची को ले जाएं", "આખી સૂચિ લઈ જાઓ"],
+    "Bring a whole shelf": ["पूरी सूची लाएं", "આખી સૂચિ લાવો"],
+    "Nothing is remembered yet, so there is nothing to carry.": ["अभी कुछ याद नहीं है, इसलिए ले जाने के लिए कुछ नहीं है।", "હજી કંઈ યાદ નથી, તેથી લઈ જવા માટે કંઈ નથી."],
+    "This file does not carry a shelf of video memories.": ["इस फ़ाइल में वीडियो यादों की सूची नहीं है।", "આ ફાઇલમાં વિડિયો યાદોની સૂચિ નથી."],
+    "This file was written by a newer version of the app, so this device cannot read its shelf.": ["यह फ़ाइल ऐप के नए संस्करण ने लिखी है, इसलिए यह डिवाइस इसकी सूची नहीं पढ़ सकता।", "આ ફાઇલ એપના નવા સંસ્કરણે લખી છે, તેથી આ ડિવાઇસ તેની સૂચિ વાંચી શકતું નથી."],
+    "Brought 1 video memory.": ["1 वीडियो की याद ले आए।", "1 વિડિયોની યાદ લાવ્યા."],
+    "Brought {n} video memories.": ["{n} वीडियो की यादें ले आए।", "{n} વિડિયોની યાદો લાવ્યા."],
+    "Brought {n} video memories, but the memory for {name} would not store here - carry that one by hand.": ["{n} वीडियो की यादें ले आए, पर {name} की याद यह डिवाइस नहीं रख सका - उसे हाथ से ले जाएं।", "{n} વિડિયોની યાદો લાવ્યા, પણ {name} ની યાદ આ ડિવાઇસ રાખી શક્યું નહીં - તેને હાથે લઈ જાઓ."],
+    "Brought {n} video memories, but {m} would not store here: {names} - carry those by hand.": ["{n} वीडियो की यादें ले आए, पर {m} यह डिवाइस नहीं रख सका: {names} - उन्हें हाथ से ले जाएं।", "{n} વિડિયોની યાદો લાવ્યા, પણ {m} આ ડિવાઇસ રાખી શક્યું નહીં: {names} - તેમને હાથે લઈ જાઓ."]
+  });
+  (function () {
+    var SIX = ["vp-vmem.v1", "vp-abmem.v1", "vp-rotmem.v1", "vp-picmem.v1", "vp-zoommem.v1", "vp-speedmem.v1"];
+    var VER = 1;
+    var carry = null, bring = null, picker = null;
+    function readStore(k) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return (v && typeof v === "object" && !Array.isArray(v)) ? v : {}; } catch (e) { return {}; } }
+    function nameFor(id) { try { var t = titleFor(id); if (typeof t === "string" && t.trim()) return t; } catch (e) {} return id; }
+    function shelfIds() {
+      var ids = [], seen = {};
+      SIX.forEach(function (k) {
+        var m = readStore(k);
+        Object.keys(m).forEach(function (id) { if (!seen[id] && /^[\w-]{6,20}$/.test(id)) { seen[id] = 1; ids.push(id); } });
+      });
+      return ids;
+    }
+    function ordersOut() {
+      var out = {};
+      SIX.forEach(function (k) {
+        try {
+          var o = JSON.parse(localStorage.getItem(k + ".o") || "[]");
+          if (Array.isArray(o)) out[k] = o.filter(function (x) { return typeof x === "string"; });
+        } catch (e) {}
+      });
+      return out;
+    }
+    function buildFile() {
+      var items = [];
+      shelfIds().forEach(function (id) {
+        var row = window.__vpCarryRow13190 ? window.__vpCarryRow13190(id) : null;
+        if (!row) return;
+        row.title = nameFor(id);
+        items.push(row);
+      });
+      return { vp: 1, kind: "shelf", ver: VER, at: Date.now(), count: items.length, items: items, orders: ordersOut() };
+    }
+    function landed(row, id) {
+      var all = true;
+      SIX.forEach(function (k) {
+        if (row.rows[k] === undefined) return;
+        var m = readStore(k);
+        if (m[id] === undefined || JSON.stringify(m[id]) !== JSON.stringify(row.rows[k])) all = false;
+      });
+      return all;
+    }
+    function ensure() {
+      if (carry) return;
+      var clearB = $("vmemClear280"); if (!clearB || !clearB.parentNode) return;
+      var row = document.createElement("div"); row.className = "row"; row.id = "shelfFileRow13284"; row.style.marginTop = "6px";
+      carry = document.createElement("button"); carry.type = "button"; carry.className = "chip vp-shelf-carry"; carry.id = "carryShelf13284";
+      bring = document.createElement("button"); bring.type = "button"; bring.className = "chip vp-shelf-bring"; bring.id = "bringShelf13284";
+      picker = document.createElement("input"); picker.type = "file"; picker.accept = "application/json,.json";
+      picker.className = "vp-shelf-bring-file"; picker.id = "bringShelfFile13284"; picker.style.display = "none";
+      row.appendChild(carry); row.appendChild(document.createTextNode(" ")); row.appendChild(bring); row.appendChild(picker);
+      clearB.parentNode.appendChild(row);
+      carry.addEventListener("click", onCarry);
+      bring.addEventListener("click", function () { picker.click(); });
+      picker.addEventListener("change", onBring);
+      paint();
+    }
+    function paint() {
+      ensure();
+      if (!carry) return;
+      carry.textContent = "📤 " + T("Carry the whole shelf");
+      bring.textContent = "📥 " + T("Bring a whole shelf");
+    }
+    function onCarry() {
+      var file = buildFile();
+      if (!file.items.length) { window.toastFail9064(T("Nothing is remembered yet, so there is nothing to carry.")); return; }
+      try {
+        var blob = new Blob([JSON.stringify(file, null, 1)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "video-memories-" + String(new Date().toISOString().slice(0, 10)) + ".json";
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 1000);
+      } catch (e) { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); }
+    }
+    function onBring() {
+      var f = picker && picker.files && picker.files[0];
+      if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function () {
+        var data = null;
+        try { data = JSON.parse(String(fr.result || "")); } catch (e) { data = null; }
+        if (!data || data.vp !== 1 || data.kind !== "shelf" || !Array.isArray(data.items)) {
+          window.toastFail9064(T("This file does not carry a shelf of video memories.")); return;
+        }
+        if (data.ver !== VER) {
+          window.toastFail9064(T("This file was written by a newer version of the app, so this device cannot read its shelf.")); return;
+        }
+        var ok = 0, bad = [];
+        data.items.forEach(function (row) {
+          var id = row && row.id;
+          if (typeof id !== "string" || !id) return;
+          var wrote = window.__vpApplyRow13190 ? window.__vpApplyRow13190(row) : false;
+          if (wrote && landed(row, id)) ok++;
+          else bad.push(id);
+        });
+        if (data.orders && typeof data.orders === "object") {
+          SIX.forEach(function (k) {
+            var want = data.orders[k];
+            if (!Array.isArray(want)) return;
+            var m = readStore(k);
+            var next = want.filter(function (id) { return m[id] !== undefined; });
+            try { localStorage.setItem(k + ".o", JSON.stringify(next)); } catch (e) {}
+          });
+        }
+        if (bad.length) {
+          var names = bad.map(nameFor);
+          if (names.length === 1) {
+            window.toastFail9064(T("Brought {n} video memories, but the memory for {name} would not store here - carry that one by hand.")
+              .replace("{n}", String(ok)).replace("{name}", names[0]));
+          } else {
+            var shown = names.slice(0, 3).join(", ") + (names.length > 3 ? " …" : "");
+            window.toastFail9064(T("Brought {n} video memories, but {m} would not store here: {names} - carry those by hand.")
+              .replace("{n}", String(ok)).replace("{m}", String(names.length)).replace("{names}", shown));
+          }
+          return;
+        }
+        toast(ok === 1 ? T("Brought 1 video memory.") : T("Brought {n} video memories.").replace("{n}", String(ok)));
+      };
+      fr.readAsText(f);
+    }
+    (window.__relang = window.__relang || []).push(paint);
+    ensure();
+    WNEW.unshift(["Carry the whole shelf", "#carryShelf13284"]);
+    WNEW.length = Math.min(10, WNEW.length); wnewRender();
+  })();
+
   /* Round 13245 (w3-storage): what the remembered videos actually cost. The card could list them and forget them all, but nothing said
      what any of it takes, so clearing was a blind choice and any size printed would have been a literal nothing measured.
      This measures the six per-video stores themselves - two bytes per UTF-16 code unit, key and value, which is how the
