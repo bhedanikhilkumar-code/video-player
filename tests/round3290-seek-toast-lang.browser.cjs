@@ -35,16 +35,24 @@ const server = http.createServer((q, r) => {
     const toastText = () => page.evaluate(() => (document.getElementById('vpToast') || {}).textContent || '');
     // The button label is already Hindi; the toast must match it.
     assert.match(await page.locator('#lpBack30Btn').textContent(), /सेकंड/);
+    // Round 13305: the fixture used to sit at 0, where "back 30 seconds" is clamped and the app says it is already at the
+    // start instead of confirming the seek - so this guard read that sentence and called it a wording change. It seeks to
+    // 60 first, so the button it is testing does what its name says.
+    await page.evaluate(() => { lpVideo.currentTime = 60; });
+    await page.waitForTimeout(200);
     await page.locator('#lpBack30Btn').click();
-    await page.waitForTimeout(200);
-    assert.match(await toastText(), /^30 सेकंड पीछे/); // FAILS without the fix (raw "Back 30 seconds")
+    // Round 13305: a fixed 200 ms read the previous toast when the seek took longer than the sleep. Wait for the
+    // sentence the click is supposed to produce instead of for a duration.
+    await page.waitForFunction(() => /^30 सेकंड पीछे/.test((document.getElementById('vpToast') || {}).textContent || ''), null, { timeout: 5000 }); // FAILS without the fix (raw "Back 30 seconds")
     await page.locator('#lpFwd5Btn').click();
-    await page.waitForTimeout(200);
-    assert.match(await toastText(), /^5 सेकंड आगे/); // FAILS without the fix (raw "Forward 5 seconds")
+    await page.waitForFunction(() => /^5 सेकंड आगे/.test((document.getElementById('vpToast') || {}).textContent || ''), null, { timeout: 5000 }); // FAILS without the fix (raw "Forward 5 seconds")
     // The 10-second pair already had literal entries - same translated text after the fix.
-    await page.locator('#lpFwd10Btn').click();
+    // Round 13305: the fixture is two seconds long, so the forward-5 lands at the end and the next forward cannot move -
+    // the app then has no seek to confirm. Back to the start first, so each button is tested where it can act.
+    await page.evaluate(() => { lpVideo.currentTime = 0; });
     await page.waitForTimeout(200);
-    assert.match(await toastText(), /^10 सेकंड आगे/);
+    await page.locator('#lpFwd10Btn').click();
+    await page.waitForFunction(() => /^10 सेकंड आगे/.test((document.getElementById('vpToast') || {}).textContent || ''), null, { timeout: 5000 });
     assert.deepEqual(errors, []);
     console.log('PASS local seek-button toasts follow the button language');
   } finally {
