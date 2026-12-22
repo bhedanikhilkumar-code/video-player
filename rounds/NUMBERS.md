@@ -1709,3 +1709,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13321 | w6 | 2026-12-22 | Round 13321 (w6): guard tap ripples and solid cards, and name where the settings live |
 | 13324 | w6 | 2026-12-22 | Round 13324 (w6): the section that holds the settings is named for the settings |
 | 13327 | w15 | 2026-12-22 | Round 13327 (w15): a chip with no box is observed, not polled |
+| 13330 | w9 | 2026-12-22 | Round 13330 (w9): a lane that edits a guard makes the edit in its apply script, not in the worktree |
