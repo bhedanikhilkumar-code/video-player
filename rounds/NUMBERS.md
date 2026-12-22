@@ -1697,3 +1697,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13319 | w6 | 2026-12-22 | Round 13319 (w6): guard pick-many on Recently watched and on a playlist |
 | 13268 | w17 | 2026-12-22 | Round 13268 (w17): a meta-guard that rewrites the wrong line now says so instead of blaming the round |
 | 13298 | w5/13298-failure-kind | 2026-12-22 | Round 13298 (downloader): a failure says which kind it was |
+| 13314 | downloader | 2026-12-22 | Round 13314 (downloader lane): a retained task without a timestamp refuses honestly instead of raising |

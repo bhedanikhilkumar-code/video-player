@@ -188,3 +188,20 @@ action (lpPitchRow 324x48, lpShotCopyBtn 106x48, lpSilBtn 148x48, lpLoudBtn 174x
 92x48, lpChAutoRow278 324x106, lpLoopCountRow278 298x98).
 
 So the eight rows now have both: the exclusion that says why round8753 cannot see them, and a guard that does see them.
+
+## Round 13314 (downloader lane): a retained task without a "created" field refuses honestly instead of raising
+
+`make_room()` trimmed with `key=lambda v: v["created"]`. One retained task dict without that field raised `KeyError` at
+`server/app.py:604`, so a request that should have been refused with round 13272's honest 400 came back 500 - on the path 13272
+had just made honest. w9 met it in CI on a merge whose files do not touch `server/`, which is how a latent shape in the list
+becomes someone else's red.
+
+The same field is read in three places: the trim, `room_sentence()` (composed for the refusal, so it raised while composing the
+sentence that was meant to be the honest answer), and the TTL sweep, which runs in a background thread where an exception stops
+every later sweep. `finished()` read `t["status"]` the same way, and `make_room` asks it of every value in the list.
+
+The repair reads both fields with `.get` and invents nothing. An unknown age sorts after every known one, so a task the app
+cannot date is the last thing given up rather than the first, and it is left out of the wait arithmetic instead of counting as
+zero minutes old. A finished task with no age is still trimmed when it is the only candidate, a list made only of undated
+finished tasks still makes progress, and a list that cannot make room refuses with the sentence instead of raising while
+composing it. The guard is python, run through a node wrapper, because the server is python.
