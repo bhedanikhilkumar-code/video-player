@@ -1862,3 +1862,24 @@ Two things this rule does not excuse. The assembled value must still be the valu
 guard quietly stops testing its own case; and a guard that needs the shape must assert the shape it needs, so the next
 reader can see why the fragments are there. Round 13399 is the first round written under it, and
 `tests/gitleaks-fixtures-are-assembled-at-run-time.test.cjs` is what holds this file to it.
+
+## 70. Two lists, not one: a declaration and a default answer different questions
+
+Round 13381 split the default a guard runs under when it declares nothing: a guard whose own name ends `.browser.cjs` gets
+60 s, everything else keeps 30, `VP_BROWSER_BUDGET` and `VP_NODE_BUDGET` override both, and a declaration in the guard still
+wins over every default. The split exists because the census measured five undeclared browser guards at 28.5, 36.1, 36.6, 36.8
+and 47.0 s, every one of them passing - a 30 s default was failing four guards in five, and each failure aborts a landing that
+sampled the guard.
+
+Before that round the census could keep one list, because "cut at the 30 s default" and "needs a declaration" named the same
+guards. They do not any more, and a single list now answers neither question cleanly:
+
+- **Needs a declaration** is a guard that must declare its own budget because some run will give it less than it needs. Since
+  13381 that is a browser guard over 60 s, or a node guard over 30 s.
+- **Cut at the 30 s default** is a historical statement about what happened before the split. A guard at 43 s is on that list
+  and does not need a line to survive a landing any more; it needs one to survive a nightly that measures it at its own budget.
+
+So write both, and say which question each answers. A guard between 30 and 60 s is the case that makes the difference: fine on
+a landing, still under-declared for the sweep. A guard over 60 s is on both lists and needs its line before anything samples it
+again. The budget writer (`scripts/guard-budget.py`, round 13384) writes the line from a measurement, so the second list is a
+list of work for that tool rather than a list of hand edits.
