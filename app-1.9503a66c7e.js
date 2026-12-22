@@ -52457,7 +52457,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     function paintState() {
       if (!pipWin || !pe) return;
       var p = curPos(), t = p[0], d = p[1], paused = p[2];
-      pe.title.textContent = curTitle();
+      pe.title.textContent = curTitle(); var pipQ = (qPos >= 0 && lib && lib.queue && lib.queue.length > 1 && qPos < lib.queue.length) ? ((qPos + 1) + " of " + lib.queue.length) : ""; if (pe.q) { pe.q.textContent = pipQ; pe.q.hidden = !pipQ; }
       pe.play.textContent = paused ? "\u25b6" : "\u23f8";
       pe.time.textContent = fmt(t) + " / " + fmt(d);
       if (d > 0 && !pe.scrubbing) pe.seek.value = String(Math.min(d, t));
@@ -52483,13 +52483,13 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
           + "button:active{transform:scale(.95)}"
           + ".play{min-width:48px;font-size:1rem}"
           + "input[type=range]{width:100%;accent-color:#3a8a77}"
-          + ".tm{font:0.6875rem system-ui;opacity:.75;text-align:center}"
+          + ".tm{font:0.6875rem system-ui;opacity:.75;text-align:center}" + ".q{font:600 0.6875rem/1.3 system-ui;opacity:.7;text-align:center}"
           + ".vol{max-width:110px}";
         w.document.head.appendChild(st);
         var box = w.document.createElement("div");
-        box.innerHTML = '<div class="t"></div><div class="r"><button type="button" class="prev" aria-label="Previous">\u23ee</button><button type="button" class="back" aria-label="Back 10 seconds">\u221210</button><button type="button" class="play" aria-label="' + T("Play or pause") + '">\u25b6</button><button type="button" class="fwd" aria-label="Forward 10 seconds">+10</button><button type="button" class="next" aria-label="Next">\u23ed</button></div><input type="range" class="seek" min="0" max="1" step="0.5" value="0" aria-label="Seek"><div class="tm">0:00 / 0:00</div><div class="r"><span style="font-size:0.75rem;opacity:.8">\ud83d\udd0a</span><input type="range" class="vol" min="0" max="100" step="1" value="80" aria-label="' + T("Volume") + '"></div>';
+        box.innerHTML = '<div class="t"></div><div class="q" hidden></div><div class="r"><button type="button" class="prev" aria-label="Previous">\u23ee</button><button type="button" class="back" aria-label="Back 10 seconds">\u221210</button><button type="button" class="play" aria-label="' + T("Play or pause") + '">\u25b6</button><button type="button" class="fwd" aria-label="Forward 10 seconds">+10</button><button type="button" class="next" aria-label="Next">\u23ed</button></div><input type="range" class="seek" min="0" max="1" step="0.5" value="0" aria-label="Seek"><div class="tm">0:00 / 0:00</div><div class="r"><span style="font-size:0.75rem;opacity:.8">\ud83d\udd0a</span><input type="range" class="vol" min="0" max="100" step="1" value="80" aria-label="' + T("Volume") + '"></div>';
         w.document.body.appendChild(box);
-        pe = { title: box.querySelector(".t"), play: box.querySelector(".play"), time: box.querySelector(".tm"), seek: box.querySelector(".seek"), vol: box.querySelector(".vol"), scrubbing: false };
+        pe = { title: box.querySelector(".t"), q: box.querySelector(".q"), play: box.querySelector(".play"), time: box.querySelector(".tm"), seek: box.querySelector(".seek"), vol: box.querySelector(".vol"), scrubbing: false };
         pe.play.addEventListener("click", function () {
           if (isLocal()) { var lv = $("lpVideo"); if (lv.paused || lv._vpSoftPaused346) lv.play(); else lv.pause(); }
           else { var pb = $("playBtn"); if (pb) pb.click(); }
