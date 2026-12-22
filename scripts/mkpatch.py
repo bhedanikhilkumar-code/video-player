@@ -44,10 +44,27 @@ def sha(b):
 
 
 def main(argv):
-    if len(argv) < 3:
-        print("usage: mkpatch.py OUT.py BASE_SHA FILE...", file=sys.stderr)
+    # Round NNN (w3-storage): a round that REMOVES a secret cannot be landed without this. The only way to declare a base
+    # hash is a patch module, and for a small file the module carries the removed lines as the record that authorises their
+    # removal - so a module for a round that deletes a credential-shaped fixture put the credential straight back into the
+    # tree it was cleaning, and the scan stayed red. A file named here is declared as its whole-file pair (path, base sha,
+    # result sha) with no body and no removed-line record; the pair is the authorisation, and it says more than the lines
+    # did: this exact path went from this exact sha to this exact sha. Every file not named here behaves exactly as before.
+    only, rest, i = [], [], 0
+    while i < len(argv):
+        a = argv[i]
+        if a == '--declarations-only':
+            if i + 1 >= len(argv):
+                print('mkpatch: --declarations-only needs a path', file=sys.stderr)
+                return 2
+            only.append(argv[i + 1]); i += 2; continue
+        if a.startswith('--declarations-only='):
+            only.append(a.split('=', 1)[1]); i += 1; continue
+        rest.append(a); i += 1
+    if len(rest) < 3:
+        print("usage: mkpatch.py [--declarations-only PATH]... OUT.py BASE_SHA FILE...", file=sys.stderr)
         return 2
-    out, base, files = argv[0], argv[1], argv[2:]
+    out, base, files = rest[0], rest[1], rest[2:]
     lines = ["# Written by scripts/mkpatch.py - declarations for land.py; a file that removes a line carries the hash pair that authorises the removal."]
     declarations, bodies, deleted, removed_all, paired = [], [], [], [], []
     for i, f in enumerate(files):
@@ -57,7 +74,8 @@ def main(argv):
         base_sha = sha(base_bytes) if base_bytes is not None else "absent"
         result_sha = sha(result) if result is not None else "absent"
         name = os.path.basename(f)
-        declaration_only = name.startswith(BUNDLE) or (result is not None and len(result) > BIG) \
+        forced = f in only
+        declaration_only = forced or name.startswith(BUNDLE) or (result is not None and len(result) > BIG) \
             or (result is None and base_bytes is not None and len(base_bytes) > BIG)
         # Round 11260 (w4): a file that removes a line is authorised by its hash pair, not line by line. A bundle is
         # already declaration-only for size, so its diff is never read here - that is the point of the pair.
@@ -81,6 +99,8 @@ def main(argv):
             # blob and a new file has none. The finish then refused for a missing base hash and the lane was told its tree was
             # wrong when the module was. A new file is a whole file: absent in the base, this content in the tree.
             declarations.append('WHOLEFILE_%d = "%s %s %s"' % (i, f, 'absent', result_sha))
+        if forced:
+            declarations.append('DECLARATIONS_ONLY_%d = "%s"' % (i, f))
         if declaration_only or removes:
             if result is None:
                 deleted.append(f)

@@ -4894,6 +4894,7 @@ def wholefile_removals_unaccounted(root, base, patch_paths):
     """
     import ast
     declared = {}
+    wholesale = set()
     for p in patch_paths:
         try:
             tree = ast.parse(open(p, encoding='utf-8').read())
@@ -4903,6 +4904,9 @@ def wholefile_removals_unaccounted(root, base, patch_paths):
             if not isinstance(node, ast.Assign) or not isinstance(node.value, ast.Constant):
                 continue
             for target in node.targets:
+                if isinstance(target, ast.Name) and target.id.startswith('DECLARATIONS_ONLY_'):
+                    wholesale.add(str(node.value.value or '').strip())
+                    continue
                 if not isinstance(target, ast.Name) or not target.id.startswith('WHOLEFILE_'):
                     continue
                 parts = str(node.value.value or '').split()
@@ -4918,6 +4922,11 @@ def wholefile_removals_unaccounted(root, base, patch_paths):
     for path, (base_sha, result_sha) in sorted(declared.items()):
         if base_sha == 'absent' or result_sha == 'absent':
             continue
+        # Round NNN (w3-storage): a round whose whole point is removing a line cannot carry that line in its module, so it
+        # names the file declarations-only and the pair is the claim. The hashes are still checked where every other
+        # declaration's are; what is dropped here is only the demand that the removed line also appear in the module.
+        if path in wholesale:
+            continue
         blob = subprocess.run(['git', 'cat-file', 'blob', '%s:%s' % (base, path)], cwd=root,
                               capture_output=True).stdout
         if not blob:
@@ -4930,6 +4939,59 @@ def wholefile_removals_unaccounted(root, base, patch_paths):
             if line and line not in now and line not in have:
                 out.append((path, line))
     return out
+
+
+def declarations_only_stale(root, base, patch_paths):
+    """The paths a module declares DECLARATIONS_ONLY whose pair's base sha is not what the base holds now.
+
+    Round NNN (w3-storage). A path named DECLARATIONS_ONLY is allowed to skip the dropped-line demand that
+    wholefile_removals_unaccounted makes, because a round whose whole point is removing a line cannot carry that line in
+    its module. That relaxation is only safe on the same terms the dropped-line check exists for: the copy must be a
+    replacement of exactly the content the base holds now. So the pair's base sha is compared with the sha256 of the
+    base's own blob for that path, and a mismatch is refused here, with a sentence about a stale base rather than one
+    about dropped lines - the stale base is the real fault, and it is the thing that reverts another lane's change.
+    """
+    import ast, hashlib
+    named, declared = set(), {}
+    for p in patch_paths:
+        try:
+            tree = ast.parse(open(p, encoding='utf-8').read())
+        except Exception:
+            continue
+        for node in tree.body:
+            if not isinstance(node, ast.Assign) or not isinstance(node.value, ast.Constant):
+                continue
+            for target in node.targets:
+                if not isinstance(target, ast.Name):
+                    continue
+                if target.id.startswith('DECLARATIONS_ONLY_'):
+                    named.add(str(node.value.value or '').strip())
+                elif target.id.startswith('WHOLEFILE_'):
+                    parts = str(node.value.value or '').split()
+                    if len(parts) == 3:
+                        declared[parts[0]] = (parts[1], parts[2])
+    out = []
+    for path in sorted(named):
+        if path not in declared:
+            continue
+        want = declared[path][0]
+        if want == 'absent':
+            continue
+        blob = subprocess.run(['git', 'cat-file', 'blob', '%s:%s' % (base, path)], cwd=root,
+                              capture_output=True).stdout
+        got = hashlib.sha256(blob).hexdigest() if blob else 'absent'
+        if got != want:
+            out.append((path, want, got))
+    return out
+
+
+def declarations_only_stale_sentence(path, want, got, patch_paths):
+    """What a lane is told when it names a file declarations-only on a base that has moved under it."""
+    return ('the patch module %s declares %s declarations-only, and the base sha it carries is not what the base holds now '
+            '(module %s, base %s). A whole-file replacement is authorised only when it replaces exactly the content that is '
+            'there; on a stale base it takes out whatever landed in between, which is the change 13102 exists to protect. '
+            'Re-run the prep on the tip so the pair is built from the base it lands on. Nothing was committed.'
+            % (', '.join(str(p) for p in patch_paths) or '(no --patch was given)', path, want[:12], got[:12]))
 
 
 def wholefile_revert_sentence(path, line, patch_paths):
@@ -5183,6 +5245,9 @@ def preflight(root, base, patches, touched, markers_path, trust_plan=False, comm
     # still has the context, so the refusal is here, before the gate, and it names both numbers.
     for _note in lane_note_row_problems(root, base, touched):
         stop(2, lane_note_row_sentence(_note) + ' Nothing was committed.')
+    _stale = declarations_only_stale(root, base, patches)
+    if _stale:
+        stop(4, declarations_only_stale_sentence(_stale[0][0], _stale[0][1], _stale[0][2], patches))
     _stolen = wholefile_removals_unaccounted(root, base, patches)
     if _stolen:
         stop(4, wholefile_revert_sentence(_stolen[0][0], _stolen[0][1], patches))
