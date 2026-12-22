@@ -28,6 +28,11 @@ const server = http.createServer((q, r) => {
     assert.match(await page.locator('#vpToast').textContent(),/Timer running/);
     await page.locator('#tmGo418').click();assert.match(await page.locator('#vpToast').textContent(),/Timer paused/);
     await page.locator('#tmGo418').click();await page.clock.fastForward(60000);
+    // Round 13306: the completion sentence is painted, but the note region shows one note at a time, each for its own
+    // time (round 9263), so it takes its turn behind the resume note. Measured with the fake clock: at +60.000 s the
+    // element still reads "Timer running" and the completion note lands at +62.250 s. One interval past the deadline is
+    // not enough; advance past the note's turn. Deterministic, not a wait-for-the-sentence loop.
+    await page.clock.runFor(3000);
     assert.match(await page.locator('#vpToast').textContent(),/Time's up/);
     assert.deepEqual(errors,[]);console.log('Countdown: ticking face is quiet; running, pause and completion still use the live status toast.');
   } finally { await browser.close(); server.close(); }

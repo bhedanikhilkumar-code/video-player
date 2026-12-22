@@ -220,3 +220,22 @@ fixture is two seconds long) and waits for the sentence each click produces rath
 rule as the sample's: a guard that measures a duration is measuring the box, not the app.
 
 No version and no tag: this repairs a guard and adds nothing a person can use.
+
+## Round 13306 (downloader lane): the countdown guard reads completion after the note region has had its turn
+
+tests/round419-countdown-a11y.browser.cjs asserts that the countdown card's face is quiet while it ticks and that running,
+pause and completion still reach the live status note. It fails on main at the completion line, and the failure reads like a
+missing "Time's up!". The sentence is not missing and the timer does finish: the note region shows one note at a time, each
+for its own time (round 9263), and the resume note the previous click painted is still holding the region when the guard
+reads it.
+
+Measured, before any change, with the fake clock the guard installs: at +60.000 s the element reads "Timer running" and the
+completion note lands at +62.250 s. Measured on the real clock in the same card, so the app side is not in question: pause,
+resume, then the resume note shows 1.8 s after the tap.
+
+The repair advances the fake clock past the note's turn (runFor 3000 after the fastForward) and then asserts the same
+sentence it always asserted. Deterministic advance, not a loop that waits for the sentence: a guard that waits for the
+sentence it wants can pass on a note that arrived for another reason, and one that gives up at a fixed short wait reports a
+queue order as an app defect. That is what this round found.
+
+No version and no tag: this repairs a guard and adds nothing a person can use.
