@@ -7659,6 +7659,26 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (rated8971) return T("No video here has a star rating yet. Turn the filter off to see the full list.");
     return T("Videos you play will show up here.");
   }
+  /* Round 13290 (queue lane, UI): the shared empty state renders an icon and a sentence, and every list in the app uses it
+     without an action - so a person reading "Videos you play will show up here." is told what is missing and nothing
+     about what to do. fillList already knows how to draw an action row for an empty list (`lib-empty-acts`), and the
+     history call does not pass one. This adds the action to the history card only, in the app's own words, and only
+     when the history is truly empty - with a filter on, the fix is the filter and the sentence already says which. */
+  function upgradeHistEmpty13288() {
+    if (!histList || !lib.hist || lib.hist.length) return;
+    if (histList.querySelector(".lib-empty-acts")) return;
+    if (!histList.querySelector(".lib-empty")) return;
+    var li = document.createElement("li");
+    var row = document.createElement("div"); row.className = "lib-empty-acts";
+    var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.id = "histEmptyGo13288";
+    b.textContent = T("Paste a link");
+    b.addEventListener("click", function () {
+      var inp = $("linkInput"); if (!inp) return;
+      try { inp.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); } catch (e) {}
+      try { inp.focus(); } catch (e2) {}
+    });
+    row.appendChild(b); li.appendChild(row); histList.appendChild(li);
+  }
   function makeSortBtn(headingId, sort, items, labelKey) {
     var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.id = headingId + "SortBtn";
     b.addEventListener("click", function () { sort.toggle(); renderLib(); });
@@ -15520,6 +15540,7 @@ var repl124144 = vpAddedSincePEND(snap415);
   }
 function decorateQueue() {
     paintQueueNextRow();
+    upgradeHistEmpty13288();
     Array.prototype.forEach.call(queueList.children, function (li, idx) {
       if (!li.querySelector || !li.querySelector(".lib-open")) return;
       // Round 12710 (queue lane): the queue-only painter decorates the rows it paints, and the library repaint that

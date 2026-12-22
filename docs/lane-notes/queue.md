@@ -337,3 +337,28 @@ the context first - `p.context().grantPermissions(["notifications"])` - and then
 The shape both closures share, for the next round: a control that asks for something the person cannot give from where
 they are. In one case the app was already honest about it; in the other it had been made honest an hour earlier. Find out
 what the control is waiting for before deciding it is broken.
+
+## Round 13290 - the history card says what is missing and offers the way in
+
+Every list in this app answers "what is here" when it holds nothing, and the history card answered it with one flat
+sentence and no way forward: measured on the tip with an empty library, #histList held one `<p class="hint">` reading
+"Videos you play will show up here.", no button, no frame - while the queue's own empty state already offers two ways in.
+
+The change is one surface: the sentence now sits in a framed empty state (a dashed hairline, the app's teal at 4%, 20px of
+padding, centred) and, when the history is truly empty, carries one chip: "Paste a link", the app's own words and already
+translated, which scrolls the link box into view and puts the cursor in it.
+
+Why the chip is conditional: with a filter on, the history is empty because the filter hides every row, and the fix is the
+filter - the sentence already says which one. Offering "Paste a link" there would name the wrong fix. So the block appears
+whenever the card is empty and the action only when there is no row at all.
+
+Reading, before and after: #histList goes from one child (a bare hint paragraph, no border) to a block with a dashed 1px
+frame and a chip, and pressing the chip leaves document.activeElement at #linkInput. With one row in the history the block
+does not appear at all.
+
+The upgrade runs from decorateQueue, which already runs after every paint - the same hook the queue row mark uses - so
+both history painters (the plain list and the grouped one) end up with the same state without touching fillList, which
+every other list shares.
+
+Guard: `tests/round13290-the-history-card-says-what-is-missing-and-offers-the-way-in.browser.cjs`. Red on the base on "an
+empty history carries a framed state", green with the repair.
