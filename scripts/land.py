@@ -1819,8 +1819,15 @@ def merge_ledger_with_tip(root, number, lane, title, deletions=(), replacements=
     if current == body:
         return added
     os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
-    with open(path, 'w', encoding='utf-8', newline='\n') as fh:
-        fh.write(body)
+    # Round 13416 (w17), from main: a write that fails for any reason other than the tip read - rounds/NUMBERS.md being a
+    # directory, a read-only tree - raised out of here and killed the landing with a traceback, where the tip read's failure
+    # returns False and the landing prints the refusal. Both are the same failure to record the row, so both return False
+    # and the caller says the same sentence; a traceback is a silent success read from the other side.
+    try:
+        with open(path, 'w', encoding='utf-8', newline='\n') as fh:
+            fh.write(body)
+    except OSError:
+        return False
     return True
 
 

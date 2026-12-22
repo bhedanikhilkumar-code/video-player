@@ -1803,3 +1803,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13420 | w17 | 2026-12-23 | Round 13420 (w17): the ledger refusal is a function a test can reach |
 | 13421 | w17 | 2026-12-23 | Round 13421 (w17): 12201 reaches the ledger step and asserts its words |
 | 13422 | w13 | 2026-12-23 | Round 13422 (w13): the cap names the file it forgot |
+| 13423 | w17 | 2026-12-23 | Round 13423 (w17): a write that cannot happen returns the same False the tip read does |
