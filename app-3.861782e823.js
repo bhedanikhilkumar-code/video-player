@@ -1124,6 +1124,9 @@
   }
   function playLocalAt(i, auto) {
     if (i < 0 || i >= localFiles.length) return;
+    // Round 13228 (lane 13): a file becoming current is what a step is. The floating window's re-arm reads this flag so it can
+    // tell a step, where the person still wants the window, from a close, where they do not.
+    pipStep13228 = true;
     saveLocalPositionNow(); localIndex = i; var f = localFiles[i];
     // Round 8640: the "could not be played" line belonged to the file that failed and stayed up while the next
     // file was loading, so a file a person had just picked was announced as damaged before it had a chance to
@@ -1428,6 +1431,19 @@
     mediaAction("previoustrack", localCanStep443(-1) ? function(){localStep(-1);} : null);
     mediaAction("nexttrack", localCanStep443(1) ? function(){localStep(1);} : null);
   }
+  // Round 13228 (lane 13): a person watching a local queue in the floating window pressed Next and the window was gone - the
+  // next file played in the page and nothing brought the window back. The app now remembers that the window was wanted: it is
+  // set when a window opens, cleared when the person closes it, and kept across a step, so the new file goes back into the
+  // window it was asked for. A step taken while nothing was floating opens nothing, and a close is never undone by a step.
+  var pipWanted13228 = false, pipStep13228 = false;
+  vid.addEventListener("enterpictureinpicture", function () { pipWanted13228 = true; });
+  vid.addEventListener("leavepictureinpicture", function () { if (!pipStep13228) pipWanted13228 = false; });
+  vid.addEventListener("playing", function () {
+    if (!pipStep13228) return;
+    pipStep13228 = false;
+    if (!pipWanted13228 || document.pictureInPictureElement || !(vid.videoWidth > 0)) return;
+    try { var pipR13228 = vid.requestPictureInPicture(); if (pipR13228 && pipR13228.catch) pipR13228.catch(function () {}); } catch (e) {}
+  });
   function claimLocalSession() {
     // A queued play event may arrive after Pause or a source switch.
     if (!session || vid.paused || vid.hidden || !vid.getAttribute("src")) return;

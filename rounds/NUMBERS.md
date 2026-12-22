@@ -1630,3 +1630,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13222 | w9 | 2026-12-22 | Round 13222 (w9): the moments card says what it does in Hindi, not what the English words mean |
 | 13202 | w8 | 2026-12-22 | Round 13202: the queue says which way there is more, and a cut row is not tappable |
 | 13242 | w19-round13242 | 2026-12-22 | Round 13242: a landing that waits for the lock says so once, instead of printing a refusal per attempt |
+| 13228 | w13 | 2026-12-22 | Round 13228 (w13): the floating window comes back on the next file |
