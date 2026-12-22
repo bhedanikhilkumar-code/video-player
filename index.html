@@ -10332,6 +10332,7 @@ html.low-fx :focus-visible { box-shadow: none !important; }
   var TR = { "Recent": ["हाल के", "તાજેતરના"], "Play again: ": ["फिर चलाएं: ", "ફરી ચલાવો: "], "Video ": ["वीडियो ", "વીડિયો "], "Undo": ["पहले जैसा करें", "પાછું લાવો"], "Chip hidden": ["चिप छिपाई गई", "ચિપ છુપાવી"], "Hold to hide": ["छिपाने के लिए दबाकर रखें", "છુપાવવા દબાવી રાખો"] };
   function t(s) { var l = document.documentElement.lang, r = TR[s]; return (r && (l === "hi" || l === "gu")) ? r[l === "hi" ? 0 : 1] : s; }
   var row = document.createElement("div"); row.className = "recent-row"; row.id = "recentRow"; row.hidden = true;
+  var pendingFit13407 = [];
   row.setAttribute("role", "group");
   hint.parentNode.insertBefore(row, hint);
   var dl = document.createElement("datalist"); dl.id = "linkSuggest"; document.body.appendChild(dl);
@@ -10344,47 +10345,64 @@ html.low-fx :focus-visible { box-shadow: none !important; }
      quarter of its 2,200 ms of forced layout. A box arriving is a size change, so a ResizeObserver sees it with no read at all
      and stops when the chip goes away. The cases the poll caught by accident do not change the box, so each gets one explicit
      re-fit: a language change (the __relang list the rest of this file already uses) and a font that loads after first paint. */
-  function fitWhenShown(el, fn) {
-    var ro = null, timer = null, armed = false;
-    var stop = function () {
-      if (ro) { try { ro.disconnect(); } catch (e) {} ro = null; }
-      if (timer) { clearInterval(timer); timer = null; }
-    };
-    var run = function (w) {
-      /* a chip is fitted before it is appended, so "not connected yet" is a wait, not a decision: the observer is armed on a
-         detached element and fires when the row is built. A chip that never gets a box is dropped by the cap in watch().
-         The width comes from the observer's own entry when there is one: the whole point is not to read layout to find out
-         whether there is a box, and a read here costs a flush of whatever the boot has left dirty. */
-      if (!el.isConnected) return false;
-      if ((typeof w === "number" ? w : el.clientWidth) <= 0) return false;
-      stop(); fn();
-      /* the re-fit signals are armed only once the chip has been measured, because arming them earlier costs the very read
-         this fix removes: a chip with no box would be read again on fonts.ready to discover it still has no box, and the fit
-         that runs when the box does arrive already measures with whatever font is loaded by then */
-      if (!armed) {
-        armed = true;
-        (window.__relang = window.__relang || []).push(function () { setTimeout(again, 40); });
-        /* a font that is already loaded has nothing to tell this chip: attaching to a resolved fonts.ready fires at once and
-           re-fits a chip that was measured with the right font a moment ago, which is a read and a rewrite per chip for nothing */
-        if (document.fonts && document.fonts.status !== "loaded" && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(function () { again(); });
+  /* Round 13407 (w15): the chips were fitted one at a time, and each fit reads the chip and then writes its split, so every
+     chip's read landed on a page the previous chip's write had just dirtied. Measured at 10,000 favourites: 522 ms over 8
+     forced passes in this function, about 4,000 elements restyled per pass, for five chips. The fit is now one pass for the
+     whole row - write any old split away, read every chip, then write every new split - which is one flush instead of eight.
+     The row is what waits for a box, not each chip: a row with no box costs one read, not one per chip. */
+  function fitRowChips13407() {
+    var list = pendingFit13407.slice();
+    if (!list.length) return;
+    var ro = null, armed = false;
+    var stop = function () { if (ro) { try { ro.disconnect(); } catch (e) {} ro = null; } };
+    var apply = function () {
+      var i, b;
+      /* write first: a chip that already carries a split is measured on its whole name, not on the two spans */
+      for (i = 0; i < list.length; i++) {
+        b = list[i].el;
+        if (b.isConnected && b.classList.contains("rr-split")) { b.classList.remove("rr-split"); b.textContent = list[i].name; }
       }
-      return true;
+      /* then every read, before any write: this is the pass the flush is paid for */
+      var measured = [];
+      for (i = 0; i < list.length; i++) {
+        b = list[i].el;
+        if (!b.isConnected) continue;
+        var w = b.clientWidth;
+        if (w <= 0) continue;
+        measured.push({ el: b, name: list[i].name, w: w, sw: b.scrollWidth });
+      }
+      /* and then every write */
+      for (i = 0; i < measured.length; i++) {
+        var m = measured[i];
+        if (m.sw <= m.w + 1) continue;
+        var tailLen = Math.min(m.name.length, 14);
+        var head = document.createElement("span"); head.className = "rr-head"; head.textContent = m.name;
+        var tail = document.createElement("span"); tail.className = "rr-tail"; tail.textContent = "\u2026" + m.name.slice(-tailLen);
+        m.el.textContent = "";
+        m.el.appendChild(head); m.el.appendChild(tail);
+        m.el.classList.add("rr-split");
+      }
+    };
+    var arm = function () {
+      if (armed) return;
+      armed = true;
+      (window.__relang = window.__relang || []).push(function () { setTimeout(again, 40); });
+      /* a font that is already loaded has nothing to tell these chips */
+      if (document.fonts && document.fonts.status !== "loaded" && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(function () { again(); });
+    };
+    var run = function () {
+      if (!row.isConnected) return false;
+      if (row.clientWidth <= 0) return false;   // one read for the row, not one per chip
+      stop(); apply(); arm(); return true;
     };
     var watch = function () {
-      if (ro || timer) return;
-      if (typeof ResizeObserver === "function") {
-        ro = new ResizeObserver(function (entries) {
-          var last = entries && entries.length ? entries[entries.length - 1] : null;
-          run(last && last.contentRect ? last.contentRect.width : undefined);
-        });
-        ro.observe(el);
-        setTimeout(stop, 60000);   // the poll's own minute, so an element that never gets a box does not hold an observer
-        return;
-      }
-      var tries = 0;
-      timer = setInterval(function () {
-        if (!el.isConnected || run() || ++tries > 240) { clearInterval(timer); timer = null; }
-      }, 250);
+      if (ro || typeof ResizeObserver !== "function") return;
+      ro = new ResizeObserver(function (entries) {
+        var last = entries && entries.length ? entries[entries.length - 1] : null;
+        if (last && last.contentRect && last.contentRect.width > 0) run();
+      });
+      ro.observe(row);
+      setTimeout(stop, 60000);
     };
     var again = function () { if (!run()) watch(); };
     if (!run()) watch();
@@ -10401,7 +10419,7 @@ html.low-fx :focus-visible { box-shadow: none !important; }
   }
   function render() {
     var list = items();
-    row.textContent = ""; dl.textContent = "";
+    row.textContent = ""; dl.textContent = ""; pendingFit13407 = [];
     list.slice(0, 20).forEach(function (x) {
       var o = document.createElement("option"); o.value = "https://youtu.be/" + x.id; o.label = x.title || (t("Video ") + x.id); dl.appendChild(o);
     });
@@ -10418,28 +10436,13 @@ html.low-fx :focus-visible { box-shadow: none !important; }
       // names agree - two videos whose titles matched for 240 characters were one indistinguishable chip. The full name is
       // in a title attribute, which is a hover tooltip and this is a phone. So a chip whose name does not fit shows the
       // start and the end of that name, and a name that fits is untouched.
-      (function () {
-        fitWhenShown(b, function () {
-          if (!b.isConnected) return;
-          /* a re-fit (a language change, or a font that arrived late) measures the whole name again, so the old split is undone
-             first - a fit that bails out on an existing split is a fit that never runs twice */
-          if (b.classList.contains("rr-split")) { b.classList.remove("rr-split"); b.textContent = name; }
-          if (b.clientWidth <= 0 || b.scrollWidth <= b.clientWidth + 1) return;
-
-          var whole = name;
-          var tailLen = Math.min(whole.length, 14);
-          var head = document.createElement("span"); head.className = "rr-head"; head.textContent = whole;
-          var tail = document.createElement("span"); tail.className = "rr-tail"; tail.textContent = "\u2026" + whole.slice(-tailLen);
-          b.textContent = "";
-          b.appendChild(head); b.appendChild(tail);
-          b.classList.add("rr-split");
-        });
-      })();
+      pendingFit13407.push({ el: b, name: name });
       b.setAttribute("aria-label", t("Play again: ") + name);
       b.addEventListener("click", function () { if (suppressClick) { suppressClick = false; return; } input.value = "https://youtu.be/" + x.id; load.click(); });
       addHold(b, x.id);
       row.appendChild(b);
     });
+    fitRowChips13407();
     backfill(shown);
   }
   /* Round 40: manage the row itself - press and hold (or right-click) a chip to hide it.
