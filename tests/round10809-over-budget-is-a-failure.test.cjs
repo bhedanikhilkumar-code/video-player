@@ -9,12 +9,26 @@
 // this guard pins is the other half: when it still cannot finish, it is a BUDGET FAILURE that stops the landing, and the
 // sentence says which guard and what to change.
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 
+// A NARROW fixture tree, because the guard stage refuses before it measures. guards_naming() runs a fit check first: the
+// sample's declared budgets against call_seconds_left(), which is CALL_BUDGET (105 by default) less the 45 s the finish
+// keeps back. Against the whole repository the 24 guards that name index.html declare up to 190 s between them, so this
+// guard aborted with "this round's own sample does not fit this call" and the over-budget path below it never ran - the
+// guard was measuring the fit refusal, not the budget failure it is named for. Two fixture guards declaring 2 s each fit
+// inside the ~58 s the check leaves, so the run reaches the code under test.
 const drive = (runner_body) => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'round10809-'));
+  fs.mkdirSync(path.join(fixture, 'tests'), { recursive: true });
+  for (const name of ['a-one.test.cjs', 'b-two.test.cjs']) {
+    fs.writeFileSync(path.join(fixture, 'tests', name),
+      '// GUARD-BUDGET: 2 s - a fixture, so the sample fits the call\n// it reads index.html\n');
+  }
   const program = [
     'import sys, json',
     'sys.path.insert(0, "scripts")',
@@ -24,11 +38,17 @@ const drive = (runner_body) => {
     'state = {"n": 0}',
     runner_body,
     'rep = {}',
-    'ran, skipped, failed = land.guards_naming(".", ["index.html"], budget=1.0, runner=runner, report=rep)',
+    'ran, skipped, failed = land.guards_naming(sys.argv[1], ["index.html"], budget=1.0, runner=runner, report=rep)',
     'print(json.dumps({"ran": ran, "skipped": skipped, "failed": failed, "over": rep.get("over_budget"),',
     '                  "flaky": rep.get("flaky")}))',
   ].join('\n');
-  return JSON.parse(execFileSync('python3', ['-c', program], { cwd: root, encoding: 'utf8' }));
+  try {
+    // guards_naming prints what it is about to run before it runs it, so the answer is the last line of stdout, not all of it
+    const out = execFileSync('python3', ['-c', program, fixture], { cwd: root, encoding: 'utf8' });
+    return JSON.parse(out.trim().split('\n').pop());
+  } finally {
+    fs.rmSync(fixture, { recursive: true, force: true });
+  }
 };
 
 const always = drive('def runner(path):\n    raise subprocess.TimeoutExpired(cmd="node", timeout=1)');
