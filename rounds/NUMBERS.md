@@ -1785,3 +1785,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13383 | w2 | 2026-12-23 | Round 13383 (w2, tooling): a round that changes the secret-scanning guard triggers the scan |
 | 13404 | w11 | 2026-12-23 | Round 13404 (w11): the rating confirmation names the video |
 | 13390 | downloader | 2026-12-23 | Round 13390 (downloader lane): the landing help says how to test a change to the landing |
+| 13407 | w15 | 2026-12-22 | Round 13407 (w15): the recent row measures every chip before it writes any |
