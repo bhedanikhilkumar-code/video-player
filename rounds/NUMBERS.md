@@ -1788,3 +1788,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13411 | downloader | 2026-12-23 | Round 13411 (downloader lane): a declaration and a default are two lists, not one |
 | 13412 | downloader | 2026-12-23 | Round 13412 (downloader lane): an index row counts sections, and the gate is the only reader |
 | 13413 | w11 | 2026-12-23 | Round 13413 (w11): the card names its video to a screen reader |
+| 13398 | w2 | 2026-12-23 | Round 13398 (w2, tooling): the prep that carries the guard carries no secret either |
