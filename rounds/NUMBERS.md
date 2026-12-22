@@ -1774,3 +1774,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13389 | downloader | 2026-12-22 | Round 13389 (downloader lane): the snooze guard declares the time it takes |
 | 13392 | downloader | 2026-12-22 | Round 13392 (downloader lane): a stack must fit one call, and zombie chrome is not load |
 | 13393 | queue | 2026-12-22 | Round 13393 (playlists): the favourites queue chip names the videos the cap kept out |
+| 13394 | w9 | 2026-12-22 | Round 13394 (w9): the four heavy jobs carry always(), so a skipped tip check does not skip the gate |

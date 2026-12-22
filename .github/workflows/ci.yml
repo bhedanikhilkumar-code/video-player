@@ -92,7 +92,9 @@ jobs:
   node:
     name: Node regressions (${{ matrix.shard }}/4)
     needs: tipcheck
-    if: github.event_name != 'schedule' || needs.tipcheck.outputs.run == 'true'
+    # Round 13394 (w9): always() is load-bearing. tipcheck runs only on the schedule, and GitHub skips a job whose need
+    # was skipped whatever this line says - without always() the whole gate runs nothing on a push or a dispatch.
+    if: always() && (github.event_name != 'schedule' || needs.tipcheck.outputs.run == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -138,7 +140,9 @@ jobs:
   static:
     name: Inline syntax, assets, PWA and package
     needs: tipcheck
-    if: github.event_name != 'schedule' || needs.tipcheck.outputs.run == 'true'
+    # Round 13394 (w9): always() is load-bearing. tipcheck runs only on the schedule, and GitHub skips a job whose need
+    # was skipped whatever this line says - without always() the whole gate runs nothing on a push or a dispatch.
+    if: always() && (github.event_name != 'schedule' || needs.tipcheck.outputs.run == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -158,7 +162,9 @@ jobs:
   python:
     name: Python security, Bandit and dependency audit
     needs: tipcheck
-    if: github.event_name != 'schedule' || needs.tipcheck.outputs.run == 'true'
+    # Round 13394 (w9): always() is load-bearing. tipcheck runs only on the schedule, and GitHub skips a job whose need
+    # was skipped whatever this line says - without always() the whole gate runs nothing on a push or a dispatch.
+    if: always() && (github.event_name != 'schedule' || needs.tipcheck.outputs.run == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -179,7 +185,9 @@ jobs:
   secrets:
     name: Gitleaks tracked-source secret scan
     needs: tipcheck
-    if: github.event_name != 'schedule' || needs.tipcheck.outputs.run == 'true'
+    # Round 13394 (w9): always() is load-bearing. tipcheck runs only on the schedule, and GitHub skips a job whose need
+    # was skipped whatever this line says - without always() the whole gate runs nothing on a push or a dispatch.
+    if: always() && (github.event_name != 'schedule' || needs.tipcheck.outputs.run == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
