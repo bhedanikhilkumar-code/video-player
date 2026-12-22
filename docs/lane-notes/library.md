@@ -55,3 +55,31 @@ green with the repair.
 Number rule, from tonight: a claimed number is reused when the failed attempt left no trace - nothing committed, no
 branch pushed - and re-claimed only when it left a branch. Round 13338's first attempt died at the wall during its own
 test, left nothing behind, and the retry landed on the same 13338.
+
+## Round 13347 - the Watch later card offers the way in
+
+The Watch later card answered an empty list with an icon and one sentence - "Nothing saved for later yet. Load a video and
+tap Watch later." - and nothing to do either half with. Measured on the tip with an empty library: #laterList held one
+`<p class="lib-empty">` and no button.
+
+The change is one surface and it uses the mechanism already in the file: fillList draws a `.lib-empty-acts` row when it is
+handed `emptyActions`, and the queue's own empty state has passed it since it was written. The Watch later call passed
+`undefined` in that position and passes the queue's own chip now - the same words ("Paste a link", already translated) and
+the same behaviour: press the paste-link control, scroll the link box into view, put the cursor in it. showAge, the argument
+after it, is untouched.
+
+Why it is conditional: the argument is passed only when `lib.later.length === 0` and `laterEmptyMsg()` has something to say.
+With a video saved there is a row and no empty state; with a filter or a search word hiding every row the sentence names the
+filter or goes quiet, and a link chip there would name the wrong fix.
+
+The archive list in the same card is not in this round: it is a different list with its own sentence and its own control
+("Nothing archived yet. Tap 📥 on a Watch later row to park a video here."), and it is filled only when a Watch later
+row is archived, so the action that fixes it is the one on a row. It keeps its state unchanged, and the lane note says so.
+
+Reading, before and after, on the same empty library: #laterList goes from one child (the icon and the sentence) to two (the
+sentence plus a .lib-empty-acts row holding one button reading "Paste a link"), and pressing it leaves
+document.activeElement at #linkInput. With one saved video the card has its row and no action row, and with one saved video
+and a search word that matches nothing there is neither a sentence nor a chip.
+
+Guard: `tests/round13347-the-watch-later-card-offers-the-way-in.browser.cjs`. Red on the base on "and offers the way in",
+green with the repair.
