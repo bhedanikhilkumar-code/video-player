@@ -24,7 +24,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [w3.md](lane-notes/w3.md) | 422 | The storage lane: saves, the write order, what a refused write frees. |
 | [round-94xx-95xx.md](lane-notes/round-94xx-95xx.md) | 7 | Rounds whose branches named no lane: dead keys, formatters, an offer on the wrong surface. Frozen unless a round lands under that branch prefix again. |
 | [history.md](lane-notes/history.md) | 7 | Sections from branches that predate the per-lane naming, and one-rule / clean-sweep notes. Frozen. |
-| [round-90xx-91xx.md](lane-notes/round-90xx-91xx.md) | 190 | The finder lane: the Search-everything box, its filter, sorting, match highlighting and rows. |
+| [round-90xx-91xx.md](lane-notes/round-90xx-91xx.md) | 191 | The finder lane: the Search-everything box, its filter, sorting, match highlighting and rows. |
 | [w6.md](lane-notes/w6.md) | 43 | One section from the hang lane. |
 | [w8.md](lane-notes/w8.md) | 8 | Fetching main in this box, and measuring a surface after it has stopped moving. |
 | [round-88xx-89xx.md](lane-notes/round-88xx-89xx.md) | 2 | The core playback lane: the controls, seeking, media loading, and the length reader every surface asks. Rounds whose branches named no lane. |
@@ -44,7 +44,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [timers.md](lane-notes/timers.md) | 46 | The timers and reminders: the sleep timer, the break reminder, the Take a break chip, the stall watch and the snooze - what each one does when the time it promises arrives. |
 | [w16.md](lane-notes/w16.md) | 77 | Screen-reader semantics and live regions: roles, labels, announcements and focus order. |
 | [w21.md](lane-notes/w21.md) | 1 | The landing tool's own rounds: the stack clean-check that refused work no commit can carry. |
-The rows above sum to 2015 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
+The rows above sum to 2016 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
 `awk -F'|' '/^\| \[/{gsub(/ /,"",$3); s+=$3} END {print s}' docs/lane-notes.md`. A row's number is meant to be the
 number of `## ` headings in its file, `grep -c '^## ' docs/lane-notes/<file>`, and a lane that appends a section
 raises its row and this total with it. Whether each row still matches its file is a separate check, and this line

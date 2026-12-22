@@ -4594,3 +4594,20 @@ and queued requests already built keep the kind they were built with, so a paste
 
 Guard: `the-bulk-queue-asks-what-the-links-become.browser.cjs` holds the select, the four kinds reaching the request's kind, all
 three migration cases, and the choice surviving a reload. Red on the base, green with the change.
+
+## Round  (downloader): /health names the code it is running
+
+A merge is not a deploy. This morning the only way to answer "is the deployed backend current" was to run one download per
+function and look at the bytes, because /health named the media-guard revision, the yt-dlp version and the codecs and nothing
+about the commit this process was built from. That answer took ten minutes and a burst of downloads; it should take one request.
+
+The host gives every service the commit it built from and the branch it came from, and /health now reports both, shortened to
+the length people quote a commit at. Where they are not set - a laptop, a test - nothing is reported, so an absent field means
+unknown and never current.
+
+The host exposes no build time. Rather than invent one, /health reports when this process started serving, under a name that says
+so. It is not the build time and it is not labelled as one.
+
+Guard: `health-names-the-code-it-runs_test.py` holds the commit and branch when the host sets them, their absence when it does
+not, the process start being a real recent time and not a build time, and every key /health carried before still there unchanged.
+Red on the base, green with the change.

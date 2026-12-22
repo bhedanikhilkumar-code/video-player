@@ -1665,3 +1665,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13260 | w5/13260-queued-row-substituted | 2026-12-22 | Round 13260 (downloader): a queued row says when the server substituted a format |
 | 13261 | w5/13261-batch-carries-settings | 2026-12-22 | Round 13261 (downloader): a pasted batch carries the filename pattern and the tags |
 | 13262 | w5/13262-bulk-kinds | 2026-12-22 | Round 13262 (downloader): the bulk queue asks what the pasted links should become |
+| 13289 | w5/13289-health-revision | 2026-12-22 | Round 13289 (downloader): /health names the code it is running |
