@@ -16955,6 +16955,48 @@ function decorateQueue() {
     body.textContent = note;
     libHlPaint5558(body, terms);
     line.appendChild(body);
+    // Round 13236 (w17): the line paints the whole note in one line with an ellipsis, so a row that matched on a word near
+    // the end of a long note explained itself with the note's beginning and the word that put it there was off screen. When
+    // the first matched run is not painted, the line now shows a window of the note around it: a little context before the
+    // word, the word, and the rest of the line after it, with a leading ellipsis when the window starts mid-note and the
+    // line's own trailing ellipsis when it ends early. The capacity is measured on the line's own box, not guessed, and
+    // the fit is the family's trigger because this row can be built while the panel is closed.
+    (function () {
+      var lowAll = note.toLowerCase(), first = -1, tlen = 0;
+      terms.forEach(function (t) { var i = lowAll.indexOf(t); if (i >= 0 && (first < 0 || i < first)) { first = i; tlen = t.length; } });
+      if (first < 0) return;
+      var hitPainted = function () {
+        var box = line.getBoundingClientRect();
+        if (box.height <= 0 || box.width <= 0) return false;
+        var tw = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, null), node, idx = 0, seen = false;
+        while ((node = tw.nextNode())) {
+          var s = node.nodeValue || "";
+          for (var i = 0; i < s.length; i++) {
+            if (idx >= first && idx < first + tlen) {
+              var rg = document.createRange(); rg.setStart(node, i); rg.setEnd(node, i + 1);
+              var r = rg.getBoundingClientRect();
+              if (r.height > 0 && r.right <= box.right + 0.5 && r.left >= box.left - 0.5) return true;
+            }
+            idx += 1;
+          }
+        }
+        return seen;
+      };
+      var windowed = function () {
+        if (line.classList.contains("vp-note-window")) return true;
+        if (line.clientWidth <= 0) return false;
+        if (hitPainted()) return true;
+        var start = Math.max(0, first - 12);
+        while (start > 0 && note.charAt(start) !== " ") start -= 1;
+        var cut = note.slice(start);
+        body.textContent = (start > 0 ? "\u2026" : "") + cut;
+        libHlPaint5558(body, terms);
+        line.classList.add("vp-note-window");
+        return true;
+      };
+      var fit = window.__vpFitWhenShown13224;
+      if (fit) fit(line, windowed); else windowed();
+    })();
     li.classList.add("has-notehit5559");
     var open = li.querySelector(".lib-open");
     if (open) open.appendChild(line); else li.appendChild(line);
