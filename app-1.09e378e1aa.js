@@ -4726,6 +4726,88 @@ var repl124141 = vpAddedSincePEND(snapA475);
       } catch (e) {}
     }
   }
+  function markUpToAction473(scope) {
+    return { label: "\u2714\u2912", aria: function () { return T("Mark watched up to here"); }, cls: "pin-chip", fn: function (item) {
+      var arr = scope === "later" ? lib.later : lib.hist;
+      var idx = findIn(arr, item.id); if (idx < 0) return;
+      var changed = [], made = false;
+      for (var i = 0; i <= idx; i++) {
+        var it = arr[i]; if (!it || !it.id) continue;
+        var hi = findIn(lib.hist, it.id);
+        if (hi < 0) {
+          if (scope !== "later") continue;
+          lib.hist.unshift({ id: it.id, title: it.title || titleFor(it.id), ts: Date.now(), t: 0, dur: 0, done: true });
+          changed.push({ id: it.id, was: null }); made = true;
+          continue;
+        }
+        if (!lib.hist[hi].done) { changed.push({ id: it.id, was: false, t: lib.hist[hi].t }); lib.hist[hi].done = true; lib.hist[hi].t = 0; }
+      }
+      if (!changed.length) { toast(T("Everything above is already watched")); return; }
+      if (made) histCapNow();
+      /* Round 12444 (w3): this chip sets a run of rows watched and zeroes their saved seconds, but it left the
+         saved position alone when it pointed at one of them - the note said "Marked 2 videos as watched up to this row"
+         while the Continue card still offered the same video at the second the mark had just zeroed. The record goes
+         with the rows now, the undo puts it back with them, and a refusal is named. */
+      var resH473 = null, resGone473 = false, resKept473 = false;
+      try { resH473 = localStorage.getItem("vp-resume.v1"); } catch (e) {}
+      try {
+        var rk473 = JSON.parse(resH473 || "null");
+        if (rk473 && rk473.id && changed.some(function (c) { return c.id === rk473.id; })) {
+          try { localStorage.removeItem("vp-resume.v1"); } catch (e) { resKept473 = true; }
+          if (!resKept473) { try { resKept473 = localStorage.getItem("vp-resume.v1") !== null; } catch (e2) { resKept473 = true; } }
+          resGone473 = !resKept473;
+          if (resGone473) { var rb473 = $("resumeBox"); if (rb473) rb473.hidden = true; }
+        }
+      } catch (e) {}
+      var okLib7434_7 = saveLib(); paintAfterMark12481(scope);
+      // Round 9011: this chip hides the row it sits on (and the ones above it) when Only unwatched is
+      // on, so the focused button vanished and focus fell to the page body - the next Tab started at the
+      // top of the page. Focus goes to the row that now holds this position, or the last row, or the
+      // list's empty line when the list runs out.
+      var ul9011 = scope === "later" ? laterList : histList;
+      // Round 9800 (w2): marking one row watched said "Marked 1 videos as watched up to this row." The plural sweep
+      // cannot see this shape - the count is a placeholder, not a concatenation - so the singular is picked here. The
+      // toast stays on the guard's own line, because round 7433's ratchet reads an inline guard there.
+      if (okLib7434_7 !== false) toastUndo(T(changed.length === 1 ? "Marked 1 video as watched up to this row" : "Marked {n} videos as watched up to this row").replace("{n}", changed.length) + (resKept473 ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () {
+        var ok13105 = true;
+        changed.forEach(function (c) {
+          var hi2 = findIn(lib.hist, c.id); if (hi2 < 0) return;
+          if (c.was === null) lib.hist.splice(hi2, 1); else { lib.hist[hi2].done = false; lib.hist[hi2].t = c.t; }
+        });
+        saveLib(); paintAfterMark12481(scope);
+        if (resGone473) { try { if (resH473 != null) localStorage.setItem("vp-resume.v1", resH473); } catch (e) { ok13105 = false; } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }
+        focusRow9009(ul9011, findIn(scope === "later" ? lib.later : lib.hist, item.id));
+        return window.__vpUndoVerdict13105(ok13105);
+      }, T("Watch marks undone"));
+      focusRow9009(ul9011, idx);
+      if (typeof updateWatchedBtn === "function") updateWatchedBtn();
+    } };
+  }
+
+  /* Round 13375 (w15): a sort on Watch later repainted all four lists - 31 rows in Favourites, 202 in History, 31 in Watch
+     later and 50 in the queue - the same waste 13336 and 13355 removed from the favourites chips. It could not be fixed the
+     same way because paintLater11358(markUpTo) needs the "Mark watched up to here" builder, which lived inside renderLib; the
+     builder is at module level now, so this helper can paint the one list that changed, with the focus restore a rebuild needs.
+     It deliberately does not run renderLib's body: that body repairs state (snooze wake, search apply, the dirty flag) and its
+     side effects schedule a full repaint 252 ms later, which is what made the renderLib-narrowing attempt fail its guard. */
+  function renderLaterOnly13375() {
+    var keep = null;
+    try {
+      var af = document.activeElement;
+      var kr = af && af.closest ? af.closest(".lib-item") : null;
+      if (kr && kr.getAttribute("data-vid")) keep = { vid: kr.getAttribute("data-vid"), label: String(af.textContent || "").trim() };
+    } catch (e) { keep = null; }
+    paintLater11358(markUpToAction473);
+    markUpLater11359 = markUpToAction473;
+    if (typeof renderCounts === "function") renderCounts();
+    if (keep) {
+      try {
+        var row = document.querySelector('#laterList li.lib-item[data-vid="' + keep.vid + '"]');
+        var want = row ? Array.prototype.filter.call(row.querySelectorAll("button"), function (b) { return String(b.textContent || "").trim() === keep.label; })[0] : null;
+        if (want) want.focus();
+      } catch (e) {}
+    }
+  }
   function renderLib() {
     if (!window.__vpLibBootReady9349) { window.__vpLibBootPending9349 = true; return; }
     // Round 9010: a sort, a filter chip or Mix order rebuilds every list, and the row the person was on was
@@ -4764,63 +4846,6 @@ var repl124141 = vpAddedSincePEND(snapA475);
       "Everything above is already watched": ["ऊपर का सब पहले से देखा हुआ है", "ઉપરનું બધું પહેલેથી જોયેલું છે"],
       "Watch marks undone": ["देखे हुए के निशान वापस", "જોયેલાની નિશાની પાછી"]
     });
-    function markUpToAction473(scope) {
-      return { label: "\u2714\u2912", aria: function () { return T("Mark watched up to here"); }, cls: "pin-chip", fn: function (item) {
-        var arr = scope === "later" ? lib.later : lib.hist;
-        var idx = findIn(arr, item.id); if (idx < 0) return;
-        var changed = [], made = false;
-        for (var i = 0; i <= idx; i++) {
-          var it = arr[i]; if (!it || !it.id) continue;
-          var hi = findIn(lib.hist, it.id);
-          if (hi < 0) {
-            if (scope !== "later") continue;
-            lib.hist.unshift({ id: it.id, title: it.title || titleFor(it.id), ts: Date.now(), t: 0, dur: 0, done: true });
-            changed.push({ id: it.id, was: null }); made = true;
-            continue;
-          }
-          if (!lib.hist[hi].done) { changed.push({ id: it.id, was: false, t: lib.hist[hi].t }); lib.hist[hi].done = true; lib.hist[hi].t = 0; }
-        }
-        if (!changed.length) { toast(T("Everything above is already watched")); return; }
-        if (made) histCapNow();
-        /* Round 12444 (w3): this chip sets a run of rows watched and zeroes their saved seconds, but it left the
-           saved position alone when it pointed at one of them - the note said "Marked 2 videos as watched up to this row"
-           while the Continue card still offered the same video at the second the mark had just zeroed. The record goes
-           with the rows now, the undo puts it back with them, and a refusal is named. */
-        var resH473 = null, resGone473 = false, resKept473 = false;
-        try { resH473 = localStorage.getItem("vp-resume.v1"); } catch (e) {}
-        try {
-          var rk473 = JSON.parse(resH473 || "null");
-          if (rk473 && rk473.id && changed.some(function (c) { return c.id === rk473.id; })) {
-            try { localStorage.removeItem("vp-resume.v1"); } catch (e) { resKept473 = true; }
-            if (!resKept473) { try { resKept473 = localStorage.getItem("vp-resume.v1") !== null; } catch (e2) { resKept473 = true; } }
-            resGone473 = !resKept473;
-            if (resGone473) { var rb473 = $("resumeBox"); if (rb473) rb473.hidden = true; }
-          }
-        } catch (e) {}
-        var okLib7434_7 = saveLib(); paintAfterMark12481(scope);
-        // Round 9011: this chip hides the row it sits on (and the ones above it) when Only unwatched is
-        // on, so the focused button vanished and focus fell to the page body - the next Tab started at the
-        // top of the page. Focus goes to the row that now holds this position, or the last row, or the
-        // list's empty line when the list runs out.
-        var ul9011 = scope === "later" ? laterList : histList;
-        // Round 9800 (w2): marking one row watched said "Marked 1 videos as watched up to this row." The plural sweep
-        // cannot see this shape - the count is a placeholder, not a concatenation - so the singular is picked here. The
-        // toast stays on the guard's own line, because round 7433's ratchet reads an inline guard there.
-        if (okLib7434_7 !== false) toastUndo(T(changed.length === 1 ? "Marked 1 video as watched up to this row" : "Marked {n} videos as watched up to this row").replace("{n}", changed.length) + (resKept473 ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () {
-          var ok13105 = true;
-          changed.forEach(function (c) {
-            var hi2 = findIn(lib.hist, c.id); if (hi2 < 0) return;
-            if (c.was === null) lib.hist.splice(hi2, 1); else { lib.hist[hi2].done = false; lib.hist[hi2].t = c.t; }
-          });
-          saveLib(); paintAfterMark12481(scope);
-          if (resGone473) { try { if (resH473 != null) localStorage.setItem("vp-resume.v1", resH473); } catch (e) { ok13105 = false; } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }
-          focusRow9009(ul9011, findIn(scope === "later" ? lib.later : lib.hist, item.id));
-          return window.__vpUndoVerdict13105(ok13105);
-        }, T("Watch marks undone"));
-        focusRow9009(ul9011, idx);
-        if (typeof updateWatchedBtn === "function") updateWatchedBtn();
-      } };
-    }
     // Round 324 new 3: Watch later fold. Favourites has drawn only its first 30 rows with
     // a Show all row since round 206, but Watch later - capped at 50, and on a parked
     // backlog often exactly that - still rendered every row on each library repaint, the
@@ -5433,8 +5458,8 @@ var repl124141 = vpAddedSincePEND(snapA475);
     // physical one, so the sort the toast announced never showed. Reset the view sort to the
     // manual order first; pinned and snoozed rows still float and sink as the card rules say.
     if (typeof laterSort !== "undefined" && laterSort && laterSort.mode() !== "new") laterSort.set("new");
-    lib.later = named.concat(unnamed); var okLib7435_3 = saveLib(); renderLib();
-    if (okLib7435_3 !== false) toastUndo(dir === 1 ? T("Watch later sorted: A to Z") : T("Watch later sorted: Z to A"), function () { laterRestore11000(snap); renderLib(); laterAzMode5646 = prevAzL5646; if (prevAzL5646) azSort5646.later = prevAzL5646; else delete azSort5646.later; azSortSave5646(); laterSortAzPaint(); }, T("Watch later list restored"));
+    lib.later = named.concat(unnamed); var okLib7435_3 = saveLib(); renderLaterOnly13375();
+    if (okLib7435_3 !== false) toastUndo(dir === 1 ? T("Watch later sorted: A to Z") : T("Watch later sorted: Z to A"), function () { laterRestore11000(snap); renderLaterOnly13375(); laterAzMode5646 = prevAzL5646; if (prevAzL5646) azSort5646.later = prevAzL5646; else delete azSort5646.later; azSortSave5646(); laterSortAzPaint(); }, T("Watch later list restored"));
     laterAzMode5646 = nextAzL5646 ? "az" : "za"; azSort5646.later = laterAzMode5646; azSortSave5646();
     laterSortAzNext = !laterSortAzNext; laterSortAzPaint();
   });
@@ -6054,7 +6079,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
   function laterSortLenPaint() { if (laterSortLenBtn) { laterSortLenBtn.textContent = laterLenMode5645 === "short" ? T("Sort: shortest first") : laterLenMode5645 === "long" ? T("Sort: longest first") : T("Sort by length"); laterSortLenBtn.setAttribute("aria-label", T("Sort Watch later by length")); } }
   if (laterSortLenBtn) laterSortLenBtn.addEventListener("click", function () {
     var nextShortL5645 = laterLenMode5645 !== "short"; var wasShortL585 = laterSortLenShort, prevModeL5645 = laterLenMode5645;
-    var ok = sortLen292Do(lib.later, function (a) { lib.later = a; }, function () { if (typeof laterSort !== "undefined" && laterSort && laterSort.mode() !== "new") laterSort.set("new"); }, nextShortL5645, nextShortL5645 ? "Watch later sorted: shortest first" : "Watch later sorted: longest first", "Watch later list restored", function () { laterSortLenShort = wasShortL585; laterLenMode5645 = prevModeL5645; if (prevModeL5645) lenSort5645.later = prevModeL5645; else delete lenSort5645.later; lenSortSave5645(); laterSortLenPaint(); }, "Need at least 2 videos with known lengths in Watch later to sort.");
+    var ok = sortLen292Do(lib.later, function (a) { lib.later = a; }, function () { if (typeof laterSort !== "undefined" && laterSort && laterSort.mode() !== "new") laterSort.set("new"); }, nextShortL5645, nextShortL5645 ? "Watch later sorted: shortest first" : "Watch later sorted: longest first", "Watch later list restored", function () { laterSortLenShort = wasShortL585; laterLenMode5645 = prevModeL5645; if (prevModeL5645) lenSort5645.later = prevModeL5645; else delete lenSort5645.later; lenSortSave5645(); laterSortLenPaint(); }, "Need at least 2 videos with known lengths in Watch later to sort.", function () { renderLaterOnly13375(); });
     if (!ok) return;
     laterLenMode5645 = nextShortL5645 ? "short" : "long"; lenSort5645.later = laterLenMode5645; lenSortSave5645();
     laterSortLenShort = !laterSortLenShort; laterSortLenPaint();
