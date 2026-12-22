@@ -11,9 +11,11 @@
 // tests/round9351-no-test-reads-index-html-directly.test.cjs as broken by that round. Both exit 1 in a clean worktree at
 // the landing base cb8752a1 with nothing applied, and that round touches neither land.py nor index.html.
 //
-// This drives the real function with a wall of zero, so every guard is unmeasured on the first pass - the state the wall
-// leaves behind when it runs out - against a repository built here: one guard red at the base and at the tip (inherited),
-// one green at the base and red at the tip (a genuine regression).
+// This drives the real function with a small POSITIVE wall that genuinely runs out: the first guard spends it, so the second
+// is left unmeasured on the first pass - the state the wall leaves behind - against a repository built here: one guard red
+// at the base and at the tip (inherited), one green at the base and red at the tip (a genuine regression). A wall of zero
+// used to stand for the same thing, but zero means "no time at all", and a fixture that leans on it stops testing the wall
+// the moment the reader is given a better meaning.
 //
 // It asserts both halves: the inherited red is measured and accepted rather than blamed on the round, and the regression
 // is still refused. A classifier that stops refusing real breakage is worse than the bug it fixes.
@@ -39,14 +41,15 @@ try {
   git('config', 'user.email', 'guard@example.invalid');
   git('config', 'user.name', 'guard');
   fs.mkdirSync(path.join(tmp, 'tests'), { recursive: true });
-  // red at the base and at the tip: an inherited red, the case that refused 12993
-  fs.writeFileSync(path.join(tmp, 'tests', 'red-on-base.cjs'), 'process.exit(1);\n');
+  // red at the base and at the tip: an inherited red, the case that refused 12993. It spends the wall on purpose - the
+  // 400 ms is the cost that leaves the second guard unmeasured - and it sorts first so the order is not luck.
+  fs.writeFileSync(path.join(tmp, 'tests', 'a-red-on-base.cjs'), 'setTimeout(() => process.exit(1), 400);\n');
   // green at the base, red at the tip: a regression this landing would have caused
-  fs.writeFileSync(path.join(tmp, 'tests', 'green-on-base.cjs'), 'process.exit(0);\n');
+  fs.writeFileSync(path.join(tmp, 'tests', 'b-green-on-base.cjs'), 'process.exit(0);\n');
   git('add', '-A');
   git('commit', '-qm', 'base');
   const base = git('rev-parse', 'HEAD').trim();
-  fs.writeFileSync(path.join(tmp, 'tests', 'green-on-base.cjs'), 'process.exit(1);\n');
+  fs.writeFileSync(path.join(tmp, 'tests', 'b-green-on-base.cjs'), 'process.exit(1);\n');
   git('add', '-A');
   git('commit', '-qm', 'tip');
 
@@ -56,8 +59,8 @@ try {
     'spec = importlib.util.spec_from_file_location("land", ' + landPath + ')',
     'm = importlib.util.module_from_spec(spec)',
     'spec.loader.exec_module(m)',
-    'rels = ["tests/red-on-base.cjs", "tests/green-on-base.cjs"]',
-    'red, unmeasured = m.guards_failing_on_base(sys.argv[1], sys.argv[2], rels, env=dict(os.environ), wall=0.0)',
+    'rels = ["tests/a-red-on-base.cjs", "tests/b-green-on-base.cjs"]',
+    'red, unmeasured = m.guards_failing_on_base(sys.argv[1], sys.argv[2], rels, env=dict(os.environ), wall=0.8)',
     'caused, inherited, fixed = m.split_guard_failures(rels, red, ())',
     'print(json.dumps({"red": sorted(red), "unmeasured": unmeasured, "caused": caused, "inherited": inherited}))',
   ].join('\n');
@@ -68,13 +71,13 @@ try {
 
   assert.deepStrictEqual(out.unmeasured, [],
     'a guard the wall did not reach is measured on its own budget rather than left unmeasured');
-  assert.ok(out.red.includes('tests/red-on-base.cjs'),
+  assert.ok(out.red.includes('tests/a-red-on-base.cjs'),
     'the guard that is red at the base is measured red there: ' + JSON.stringify(out));
-  assert.ok(!out.caused.includes('tests/red-on-base.cjs'),
+  assert.ok(!out.caused.includes('tests/a-red-on-base.cjs'),
     'an inherited red is not this landing to fix: ' + JSON.stringify(out.caused));
-  assert.ok(out.inherited.includes('tests/red-on-base.cjs'),
+  assert.ok(out.inherited.includes('tests/a-red-on-base.cjs'),
     'and it is reported as inherited: ' + JSON.stringify(out.inherited));
-  assert.deepStrictEqual(out.caused, ['tests/green-on-base.cjs'],
+  assert.deepStrictEqual(out.caused, ['tests/b-green-on-base.cjs'],
     'a guard green at the base and red on this tree still refuses the landing: ' + JSON.stringify(out));
 
   console.log('PASS an inherited red is measured at the base and a real regression still refuses');
