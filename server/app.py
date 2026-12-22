@@ -268,6 +268,12 @@ def do_download(t, p):
         else: o["format"] = "bv*+ba/b"
     # Trim locally only after the guarded native download, never via a remote
     # ffmpeg URL which would bypass the validated HTTP transport.
+    # Round 13234 (downloader): the tags a person finds in their player. yt-dlp's FFmpegMetadata writes the title and the artist
+    # from the answer it already has, and it has to run AFTER the audio is converted - a postprocessor list is a pipeline, and
+    # tags written before the conversion are tags the conversion throws away. Nothing is added when the request does not ask, so
+    # a file from an older app is byte for byte what it was.
+    if p.get("tags") is True:
+        pp.append({"key": "FFmpegMetadata", "add_metadata": True})
     if pp: o["postprocessors"] = pp
     with SafeYoutubeDL(o) as y:
         i = y.extract_info(url, download=True)
