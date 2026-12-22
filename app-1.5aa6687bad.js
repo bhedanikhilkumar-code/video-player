@@ -80369,6 +80369,13 @@ var repl1241414 = vpAddedSincePEND(snap478);
       }
       return name;
     }
+    /* Round 13422 (lane 13): a row's key is "file:<name>|<size>|<modified>" for a device file and a bare name for a row written
+       before round 13391. Everything that speaks about the file to the person, or to the app's own notes about it, wants the
+       name, so it asks here rather than reading the key. */
+    function histName505(k) {
+      var n = String(k == null ? "" : k).split("|")[0];
+      return n.indexOf("file:") === 0 ? n.slice(5) : n;
+    }
     window.__vpLpHistNote505 = function (name, dur) {
       if (typeof name !== "string" || !name) return;
       // Round 6102 fix (w2): Private viewing says it does not record what you watch, and it skipped
@@ -80422,9 +80429,9 @@ var repl1241414 = vpAddedSincePEND(snap478);
         Object.keys(pmGone505).forEach(function (k) { var knP505 = String(k).split("|")[0].replace(/^file:/, ""); if (gone505.indexOf(knP505) >= 0) { delete pmGone505[k]; posGone505++; } });
         if (posGone505) { try { localStorage.setItem("vp-lp-pos.v1", JSON.stringify(pmGone505)); } catch (eP505) { if (window.vpStorageWarning276) window.vpStorageWarning276(); } }
         /* Round 13109 (w3-storage): the same rule when the cap forgets a file, one name at a time. */
-        gone505.forEach(function (nmF13109) { try { window.__vpForgetObserved13109(nmF13109); } catch (eF13109) {} });
+        gone505.forEach(function (nmF13109) { try { window.__vpForgetObserved13109(histName505(nmF13109)); } catch (eF13109) {} });
       }
-      if (ok505 && gone505.length) { try { var msg505 = document.getElementById("lpRecsMsg505"); if (msg505) msg505.textContent = (gone505.length > 1 ? T("Recommended holds 40 files - {name} and {n} more dropped off it.").replace("{name}", gone505[0]).replace("{n}", gone505.length - 1) : T("Recommended holds 40 files - {name} dropped off it.").replace("{name}", gone505[0])); } catch (eM505) {} }
+      if (ok505 && gone505.length) { try { var msg505 = document.getElementById("lpRecsMsg505"); if (msg505) msg505.textContent = (gone505.length > 1 ? T("Recommended holds 40 files - {name} and {n} more dropped off it.").replace("{name}", histName505(gone505[0])).replace("{n}", gone505.length - 1) : T("Recommended holds 40 files - {name} dropped off it.").replace("{name}", histName505(gone505[0]))); } catch (eM505) {} }
     };
     // Round 8881: the note above runs when the metadata arrives, and on a file whose length only the app knows there is
     // no length yet - its own guard then stores the open with d left at 0, and the Recommended shelf had no length for
