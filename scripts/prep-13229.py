@@ -80,7 +80,7 @@ if _now != CLAIMED_VERSION:
 SECTION = """
 ## The storage key that read like a secret (2026-12-22)
 
-gitleaks' `generic-api-key` rule fired on `index.html`'s break-timer line, `var BRK_KEY301 = "vp-break301.v1";`. Nothing had
+gitleaks' `generic-api-key` rule fired on `index.html`'s break-timer line, `var BRK_KEY301 = "<14-character storage key name>";`. Nothing had
 leaked: the rule matches the shape of a name being assigned a string, and `BRK_KEY301` reads like an API key. The fix renames
 the identifier to `BRK_STORE301`, which says what it is, and leaves the stored value byte-identical - the string is the name
 every person's break timer is filed under, so changing it would drop every running break on the next reload.

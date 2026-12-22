@@ -1702,3 +1702,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13325 | w19-round13325 | 2026-12-22 | Round 13325: the landed scan reads commits, not merge subjects - the flaw 13320 found in itself two minutes after landin |
 | 13305 | downloader | 2026-12-22 | Round 13305 (downloader lane): the seek-toast guard drives buttons that can seek |
 | 13306 | downloader | 2026-12-22 | Round 13306 (downloader lane): the countdown guard reads completion after the note region has had its turn |
+| 13307 | downloader | 2026-12-22 | Round 13307 (downloader lane): the storage key stops reading like a secret in the files that quote it |

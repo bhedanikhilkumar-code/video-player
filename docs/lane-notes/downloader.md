@@ -239,3 +239,28 @@ sentence it wants can pass on a note that arrived for another reason, and one th
 queue order as an app defect. That is what this round found.
 
 No version and no tag: this repairs a guard and adds nothing a person can use.
+
+## Round 13307 (downloader lane): the storage key stops reading like a secret in the files that quote it
+
+gitleaks reads `failure` on main, and it is not the queue cut. The job's own log ends `leaks found: 3` and
+`Process completed with exit code 1`, with three findings, all `generic-api-key`, all the same string: the break timer's
+localStorage key name, quoted in `docs/lane-notes/timers.md`, `scripts/patch-13229.py` and `scripts/prep-13229.py`.
+
+Nothing leaked. The value is a 14-character name the break timer files its deadline under; the code around it is
+`localStorage.getItem(...)`. Round 13229 already renamed the identifier in `index.html` to `BRK_STORE301` with the stored
+value byte-identical, so the app is clean and the scan was red on the note that recorded the earlier red, plus the two
+scripts that round left in the tree.
+
+The repair masks the value in the note and in the prep script that writes the note, and splits it in the patch module's
+removal carrier so the carrier still reassembles the exact line it authorises for 13229's removals. No allowlist entry was
+added: an allowlist hides the shape everywhere and forever, and masking the one occurrence keeps the rule working on
+everything else. Nothing touches history - the value is public and harmless, and rewriting history for a false positive
+would be the worst trade available.
+
+Two things this round does not claim. First, it is not complete when it lands: a green local grep says the assignment is
+gone from tracked source, not that gitleaks agrees, and the container cannot run here. It is complete when a later merge's
+Gitleaks check reads `success`. Second, the patch module still carries an encoded copy of 13229's note, and that note holds
+the value; gitleaks does not read base64, and re-encoding a blob and recomputing the hash pairs that authorise 13229's
+removals would be a worse trade than the residue.
+
+No version and no tag: this changes a note and two scripts and adds nothing a person can use.
