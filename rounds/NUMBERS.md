@@ -1617,3 +1617,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13206 | w14 | 2026-12-22 | Round 13206 (w14): the readiness check names what is wrong |
 | 13231 | w6 | 2026-12-22 | Round 13231 (w6): the Skip seen coupling says both changes in one sentence |
 | 13205 | w3-storage | 2026-12-22 | Round 13205 (w3-storage): one video's settings reach every remembered video |
+| 13223 | w13 | 2026-12-22 | Round 13223 (w13): the fixture answers the lookup that names a link |
