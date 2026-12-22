@@ -4040,13 +4040,13 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       the strength of it - so with the device refusing the removal the row went, the note said "Removed from history.", and
       the Continue card stayed on screen still offering the video the person had just deleted, with nothing saying why. The
       card is hidden only when the record is really gone, and a refusal is named. */
-      try { var rkH = JSON.parse(resH || "null"); if (rkH && rkH.id === item.id) { try { localStorage.removeItem("vp-resume.v1"); } catch (e) { resKeptH = true; } if (!resKeptH) { try { resKeptH = localStorage.getItem("vp-resume.v1") !== null; } catch (e2) { resKeptH = true; } } resGoneH = !resKeptH; if (resGoneH) { var rbH = $("resumeBox"); if (rbH) rbH.hidden = true; } } } catch (e) {} lib.hist.splice(i, 1); var okLib7457 = saveLib(); renderLib(); if (okLib7457 !== false) { if (typeof libSay === "function") libSay(T("Removed from history.")); toastUndo(T("Removed from history.") + (resKeptH ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () {
+      try { var rkH = JSON.parse(resH || "null"); if (rkH && rkH.id === item.id) { try { localStorage.removeItem("vp-resume.v1"); } catch (e) { resKeptH = true; } if (!resKeptH) { try { resKeptH = localStorage.getItem("vp-resume.v1") !== null; } catch (e2) { resKeptH = true; } } resGoneH = !resKeptH; if (resGoneH) { var rbH = $("resumeBox"); if (rbH) rbH.hidden = true; } } } catch (e) {} lib.hist.splice(i, 1); var okLib7457 = saveLib(); renderHistOnly13380(); if (okLib7457 !== false) { if (typeof libSay === "function") libSay(T("Removed from history.")); toastUndo(T("Removed from history.") + (resKeptH ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () {
       // Round 9971 (w18): this undo wrote the whole history back as it was when the row was removed, so a row another
       // tab removed in between came back - "History restored" restored more than it removed. Measured: this tab
       // removing one row, another tab removing another, the undo leaving all three. The helper the other row undos
       // use (9912) puts back exactly the row this undo took and keeps everything else.
       var ok13105 = true;
-      lib.hist = vpRowUndo9912(snapH, "hist", item, function () { return lib.hist; }); saveLib(); renderLib(); if (resGoneH) { try { if (resH != null) localStorage.setItem("vp-resume.v1", resH); } catch (e) { ok13105 = false; } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }
+      lib.hist = vpRowUndo9912(snapH, "hist", item, function () { return lib.hist; }); saveLib(); renderHistOnly13380(); if (resGoneH) { try { if (resH != null) localStorage.setItem("vp-resume.v1", resH); } catch (e) { ok13105 = false; } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }
       return window.__vpUndoVerdict13105(ok13105); }, T("History restored")); } }
     } }, plRowAction(), queueRowAction(), markUpTo("hist")], "hist");
   }
@@ -4803,6 +4803,27 @@ var repl124141 = vpAddedSincePEND(snapA475);
     if (keep) {
       try {
         var row = document.querySelector('#laterList li.lib-item[data-vid="' + keep.vid + '"]');
+        var want = row ? Array.prototype.filter.call(row.querySelectorAll("button"), function (b) { return String(b.textContent || "").trim() === keep.label; })[0] : null;
+        if (want) want.focus();
+      } catch (e) {}
+    }
+  }
+  /* Round 13380 (w15): removing a history row repainted all four lists - measured, 31 rows in Favourites, 201 in History, 31 in
+     Watch later and 50 in the queue - when only History changed. The same helper shape as 13375: paint the one list, keep the
+     focus restore and the finished line, and do not run renderLib's body, whose side effects schedule a deferred full repaint. */
+  function renderHistOnly13380() {
+    var keep = null;
+    try {
+      var af = document.activeElement;
+      var kr = af && af.closest ? af.closest(".lib-item") : null;
+      if (kr && kr.getAttribute("data-vid")) keep = { vid: kr.getAttribute("data-vid"), label: String(af.textContent || "").trim() };
+    } catch (e) { keep = null; }
+    paintHist11358(markUpToAction473);
+    if (typeof histFinRender === "function") histFinRender();
+    if (typeof renderCounts === "function") renderCounts();
+    if (keep) {
+      try {
+        var row = document.querySelector('#histList li.lib-item[data-vid="' + keep.vid + '"]');
         var want = row ? Array.prototype.filter.call(row.querySelectorAll("button"), function (b) { return String(b.textContent || "").trim() === keep.label; })[0] : null;
         if (want) want.focus();
       } catch (e) {}
