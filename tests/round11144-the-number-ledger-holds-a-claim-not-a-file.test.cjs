@@ -46,7 +46,7 @@ def _ago(hours):
     return (_dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(hours=hours)).strftime('%Y-%m-%dT%H:%M:%SZ')
 FRESH = _ago(0.1)
 STALE_AT = _ago(7)
-def fake_api(method, p, body=None, tok=None):
+def fake_api(method, p, body=None, tok=None, quiet=False):  # round 13397 (w17): api() gained quiet= for a deliberate break
     calls.append((method, p))
     if '/matching-refs/' in p:
         return [{'ref': 'refs/claims/10170', 'object': {'sha': 'aa11'}}]
