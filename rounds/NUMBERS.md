@@ -1651,3 +1651,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13210 | w12 | 2026-12-22 | Round 13210 (w12): a landing publishes its tag, and a claim names a number |
 | 13265 | w3-storage | 2026-12-22 | Round 13265 (w3-storage): the undo touches only what the apply changed |
 | 13248 | w19-round13248 | 2026-12-22 | Round 13248: a refusal that means already in the state I wanted is a success, not a fault |
+| 13253 | w8 | 2026-12-22 | Round 13253: one sentence for the local file panel instead of two |

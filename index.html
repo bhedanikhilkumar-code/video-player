@@ -5050,7 +5050,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.d02393fe79.js"></script>
+<script src="app-1.72a1bc23f7.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -5162,7 +5162,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 })();
 </script>
 <script src="app-2.72b114e580.js"></script>
-<script src="app-3.a3c8e80826.js"></script>
+<script src="app-3.9fbed0b6fd.js"></script>
 <script>
 /* Picture-in-Picture for local files, where the browser allows it. The YouTube iframe cannot be
    detached into PiP by another site (browser security), so YouTube videos keep using YouTube's own
@@ -9188,16 +9188,14 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     return;
   }
   var btn = document.createElement("button"); btn.className = "chip"; btn.type = "button"; btn.id = "lpRemBtn";
-  var hint = document.createElement("p"); hint.className = "hint"; hint.id = "lpRemHint";
   var head = document.createElement("div"); head.className = "lib-head"; head.id = "lpRemHead"; head.style.display = "none";
   var hh = document.createElement("h3"); hh.id = "lpRemH"; head.appendChild(hh);
   var list = document.createElement("ul"); list.className = "lib-list"; list.id = "lpRemList";
   var msg = document.createElement("p"); msg.className = "hint"; msg.id = "lpRemMsg"; msg.setAttribute("role", "status");
-  box.appendChild(btn); box.appendChild(hint); box.appendChild(head); box.appendChild(list); box.appendChild(msg);
+  box.appendChild(btn); box.appendChild(head); box.appendChild(list); box.appendChild(msg);
 
   function relang() {
     btn.textContent = T("Pick and remember files");
-    hint.textContent = T("Remembered files stay on your device. After a reload, tap Play and allow access once. Works in Chrome and Edge, not in Safari yet.");
     hh.textContent = T("Remembered files");
   }
   (window.__relang = window.__relang || []).push(relang);
