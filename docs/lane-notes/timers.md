@@ -665,3 +665,17 @@ wrote. This prep looked for its index row with a label left over from the previo
 and appended a duplicate row on every run. Two runs gave two different patch modules and two different index totals, which is
 the one thing the gate's tree hash will not accept. A prep is idempotent when a second run over its own output changes
 nothing, and that is worth checking by running it twice rather than assuming it because the prep reads the file it edits.
+
+## The storage key that read like a secret (2026-12-22)
+
+gitleaks' `generic-api-key` rule fired on `index.html`'s break-timer line, `var BRK_KEY301 = "vp-break301.v1";`. Nothing had
+leaked: the rule matches the shape of a name being assigned a string, and `BRK_KEY301` reads like an API key. The fix renames
+the identifier to `BRK_STORE301`, which says what it is, and leaves the stored value byte-identical - the string is the name
+every person's break timer is filed under, so changing it would drop every running break on the next reload.
+
+The alternative was an allowlist entry for that path, and it was refused: an entry silences the rule there for good, and the
+next real finding on that line with it. A rename costs one commit and keeps the scanner sharp.
+
+Proved by re-running `round10757-the-break-keeps-its-clock-across-a-reload`: green before the rename and green after it, with
+the stored string unchanged, so this is a name and not a migration. Nothing else in the app reads the identifier: it appears
+six times, all in `index.html`, and no app bundle carries it.

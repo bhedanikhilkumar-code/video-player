@@ -12380,7 +12380,8 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   // comes back counting after a reload; this card did not, so a reload or a phone putting the app away cancelled a break
   // that was still running - no card, no video, and no word about the minutes the person was still owed. The end is a
   // time, so it outlives the page it was set in.
-  var BRK_KEY301 = "vp-break301.v1";
+  // Round 13229 (w12): the break timer's storage key is named for what it is
+  var BRK_STORE301 = "vp-break301.v1";
   function paint301() {
     btn301.textContent = "\u2615 " + T("Take a break");
     btn301.setAttribute("aria-label", T("Take a break") + " - " + T("Take a break now - the video pauses and a rest card counts down"));
@@ -12398,7 +12399,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   function closeCard301(resume, auto) {
     var snapshot = pausedMedia301, person = userPlayed301;
     clearCard301(); wasPlaying301 = false; pausedMedia301 = null; userPlayed301 = false;
-    try { localStorage.removeItem(BRK_KEY301); } catch (e) {}
+    try { localStorage.removeItem(BRK_STORE301); } catch (e) {}
     if (resume && !(auto && person) && window.__vpResumePlayback346) window.__vpResumePlayback346(snapshot);
   }
   function openCardAt301(endAbs) {
@@ -12409,7 +12410,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
     // card is showing, and opening a timed break retires a showing reminder first.
     clearCard301();
     end301 = endAbs;
-    try { localStorage.setItem(BRK_KEY301, String(end301)); } catch (e) {}
+    try { localStorage.setItem(BRK_STORE301, String(end301)); } catch (e) {}
     var otherRest301 = document.getElementById("vpBreak"); if (otherRest301) otherRest301.remove();
     card301 = document.createElement("section"); card301.id = "vpBreak"; card301.setAttribute("aria-labelledby", "takeBreakT301");
     card301.innerHTML = '<h3 id="takeBreakT301" role="status"></h3><p></p><div class="row"><button class="chip" type="button" id="takeBreakBack301"></button></div>';
@@ -12437,9 +12438,9 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   // has passed while the page was away is over and stays gone; one that is still running comes back with the minutes that
   // are actually left, holds whatever the app has started playing in the meantime, and says why the card is there.
   function restore301() {
-    var end = 0; try { end = Number(localStorage.getItem(BRK_KEY301)) || 0; } catch (e) { end = 0; }
+    var end = 0; try { end = Number(localStorage.getItem(BRK_STORE301)) || 0; } catch (e) { end = 0; }
     if (!end) return;
-    if (end <= Date.now()) { try { localStorage.removeItem(BRK_KEY301); } catch (e) {} return; }
+    if (end <= Date.now()) { try { localStorage.removeItem(BRK_STORE301); } catch (e) {} return; }
     if (card301) return;
     pausedMedia301 = window.__vpCapturePlayback346 ? window.__vpCapturePlayback346() : null;
     wasPlaying301 = !!(pausedMedia301 && (pausedMedia301.local || pausedMedia301.youtube));
@@ -12454,7 +12455,7 @@ html.low-fx .q-pick-box:hover, html.low-fx .q-pick-box:active, html.calm-motion 
   // never looked. Each tab answers a break once: it pauses what it is playing, says why, and gives it back when the break
   // ends. A person who starts the video again during the break is not fought - the tab has already answered this one.
   var brkSeen301 = 0, brkHeld301 = null;
-  function brkEnd301() { var v = 0; try { v = Number(localStorage.getItem(BRK_KEY301)) || 0; } catch (e) { v = 0; } return v; }
+  function brkEnd301() { var v = 0; try { v = Number(localStorage.getItem(BRK_STORE301)) || 0; } catch (e) { v = 0; } return v; }
   function brkHold301() {
     var snap = window.__vpCapturePlayback346 ? window.__vpCapturePlayback346() : null;
     if (!snap || !(snap.local || snap.youtube || snap.reference)) return;
