@@ -51339,13 +51339,20 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         if (data.ver !== VER) {
           window.toastFail9064(T("This file was written by a newer version of the app, so this device cannot read its shelf.")); return;
         }
+        /* Round 13315 (w8): 13284 promises that a device which will not store part of the shelf names the videos it
+           refused. It named them with nameFor(id), which is titleFor(id) - and titleFor reads THIS device's own
+           lists, so on the device that has just refused a row there is nothing to read and the refusal printed an
+           eleven-character video id at the one moment a person has lost something. The file already carries the
+           title: buildFile writes row.title from the source device, and this reader never looked at it. A refused
+           row now keeps its row, so it is named by the file's title, then by this device's name for the id, then
+           by the id itself. */
         var ok = 0, bad = [];
         data.items.forEach(function (row) {
           var id = row && row.id;
           if (typeof id !== "string" || !id) return;
           var wrote = window.__vpApplyRow13190 ? window.__vpApplyRow13190(row) : false;
           if (wrote && landed(row, id)) ok++;
-          else bad.push(id);
+          else bad.push(row);
         });
         if (data.orders && typeof data.orders === "object") {
           SIX.forEach(function (k) {
@@ -51357,7 +51364,10 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
           });
         }
         if (bad.length) {
-          var names = bad.map(nameFor);
+          var names = bad.map(function (row) {
+            var t = row && typeof row.title === "string" ? row.title.trim() : "";
+            return t || nameFor(row && row.id);
+          });
           if (names.length === 1) {
             window.toastFail9064(T("Brought {n} video memories, but the memory for {name} would not store here - carry that one by hand.")
               .replace("{n}", String(ok)).replace("{name}", names[0]));
