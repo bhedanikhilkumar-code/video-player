@@ -1781,6 +1781,35 @@ def put_version_in_tree(root, base):
 
 _FIX_VERSION = False
 _DECLARES_VERSION = False
+_FILES = []
+_TOOLING = False
+
+# Round 13317 (w12): the served surface, derived by inversion rather than listed. A Pages project with no build step
+# serves the repository root - this repo has no wrangler.toml, no _routes.json and no workflow that says otherwise - so
+# everything in the tree is served except the things that are plainly tooling. A path is tooling when it sits under a
+# tooling directory or is a root file only developers read; anything else, including a path nobody has seen before, counts
+# as visible. A wrong "this is visible" only costs a version, and a wrong "this is tooling" - the kind that cut v49.0 and
+# v49.3 - cannot happen by omission: a new directory is visible until someone says otherwise.
+TOOLING_DIRS = ('scripts/', 'tests/', 'docs/', 'rounds/', '.github/')
+TOOLING_ROOT_FILES = ('package.json', 'package-lock.json', 'README.md', 'CONTRIBUTING.md', 'PACKAGING.md', 'SECURITY.md',
+                      'LICENSE-APACHE', 'LICENSE-MIT', 'report.md', '.gitignore', '.gitleaks.toml')
+
+
+def player_source(files):
+    """The files in a landing's changed set that a person using the player could see a difference from."""
+    out = []
+    for f in (files or []):
+        f = str(f).strip()
+        while f.startswith('./'):
+            f = f[2:]
+        if not f:
+            continue
+        if f in TOOLING_ROOT_FILES:
+            continue
+        if any(f.startswith(d) or f == d.rstrip('/') for d in TOOLING_DIRS):
+            continue
+        out.append(f)
+    return out
 
 
 def check_version_step(root, base, fix=False):
@@ -1807,7 +1836,24 @@ def check_version_step(root, base, fix=False):
         return have
     want = bump_version('v%d.%d' % base_key)
     want_file = (want[1:] if want.startswith('v') else want) + '.0'
+    if _DECLARES_VERSION:
+        if _TOOLING:
+            stop(6, 'this round is declared tooling (--tooling) and it declares package.json anyway, so it would cut a version '
+                    'and a tag for a change nobody can see. The two cannot both be true: drop package.json from the round, or '
+                    'drop --tooling if the round really does change something a person using the player can see. Nothing was '
+                    'committed.')
+        seen = player_source(_FILES)
+        if not seen:
+            stop(6, 'this landing declares package.json, so it would derive a version and cut a tag, but nothing in its changed '
+                    'set is a file a person using the player can see (%s). A tooling change is not a new function: it declares '
+                    'no version, carries its base version and publishes nothing. Nothing was committed - drop package.json from '
+                    'the round, and pass --tooling so the landing says so.'
+                 % (', '.join(sorted(_FILES)[:6]) or 'the changed set is empty'))
     if have == want_file:
+        return have
+    if not _DECLARES_VERSION and _TOOLING:
+        print('land: this round is tooling (--tooling): it declares no package.json, so the merge carries its base version (%s) '
+              'and publishes nothing' % base_v)
         return have
     if not _DECLARES_VERSION:
         # A landing that does not declare package.json is not setting a version - the fixture repositories the landing
@@ -6514,6 +6560,10 @@ def main():
                     help='take the landing lock even though no declared file is contended')
     ap.add_argument('--no-contends', dest='contends', action='store_false',
                     help='run free even though a declared file is contended, for a lane that knows the move cannot collide')
+    ap.add_argument('--tooling', dest='tooling', action='store_true',
+                    help='Round 13317 (w12): this round changes nothing a person using the player can see. It must not '
+                         'declare package.json; the landing refuses the combination, and refuses a version on a changed '
+                         'set with no player source in it either way.')
     ap.add_argument('--fix-version', dest='fix_version', action='store_true',
                     help='Round 13292 (w12): when the tree version is not exactly one step above its base, write the '
                          'version the rule derives instead of refusing. Loud: it prints the from, the to and the fact '
@@ -6608,6 +6658,10 @@ def main():
     _FIX_VERSION = bool(getattr(args, 'fix_version', False))
     global _DECLARES_VERSION
     _DECLARES_VERSION = 'package.json' in (getattr(args, 'files', None) or [])
+    global _FILES
+    _FILES = list(getattr(args, 'files', None) or [])
+    global _TOOLING
+    _TOOLING = bool(getattr(args, 'tooling', False))
     if args.highest:
         print(highest_round(os.path.abspath(args.repo_dir or '.')))
         return 0

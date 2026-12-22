@@ -31,6 +31,9 @@ spec = importlib.util.spec_from_file_location("land", "scripts/land.py")
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 m._DECLARES_VERSION = ${declares === false ? "False" : "True"}
+# Round 13317 (w12): the step rule now applies only to a landing that carries a player file, so a tree declaring a
+# version has to say what it changed. The step is what this guard is about, so the changed set carries index.html.
+m._FILES = ["index.html", "package.json"]
 code, out = 0, None
 try:
     out = m.check_version_step(${JSON.stringify(dir)}, ${JSON.stringify(base)}, fix=${fix ? 'True' : 'False'})
