@@ -1677,6 +1677,19 @@ def declared_row_deletions(patches, root=None):
     return out
 
 
+def ledger_row_refusal(number, wrote):
+    """The sentence a landing prints when its own ledger row could not be written.
+
+    Round 13415 (w17), from main: the refusal lived inside `_keep_ledger_row`, a closure inside main(), so no test could
+    reach it - and a sentence no test can reach is a sentence that drifts. The words are unchanged, character for
+    character: a guard asserts them by calling this with the write result, and the landing prints what it returns.
+    """
+    return ('round %s could not be written into %s, so this landing would merge without its row. The write reads the tip '
+            'copy with git show origin/main:%s, and that read is what failed (merge_ledger_with_tip returned %s). Fetch '
+            'and re-apply, or write the row by hand - but do not land without it: nothing was committed.'
+            % (number, LEDGER, LEDGER, wrote))
+
+
 def merge_ledger_with_tip(root, number, lane, title, deletions=(), replacements=None, write=True):
     """Write the ledger as the tip has it plus this round's row, never the worktree copy as it stands.
 
@@ -7565,10 +7578,7 @@ def main():
         # repaired in 11935. The list carries the ledger only when the row is really in the tree, and a landing that cannot
         # record its row refuses before the commit instead of merging without it.
         if ledger_row_in_text(wrote, str(_number)) is None:
-            stop(6, 'round %s could not be written into %s, so this landing would merge without its row. The write reads the tip '
-                    'copy with git show origin/main:%s, and that read is what failed (merge_ledger_with_tip returned %s). Fetch '
-                    'and re-apply, or write the row by hand - but do not land without it: nothing was committed.'
-                 % (_number, LEDGER, LEDGER, wrote))
+            stop(6, ledger_row_refusal(_number, wrote))
         if wrote:
             print('land: the prep reset the tree, so round %s\'s row in %s is written again before the commit'
                   % (_number, LEDGER))
