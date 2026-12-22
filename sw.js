@@ -343,13 +343,17 @@ self.addEventListener("message", function(e) {
     // ready" for a page that could not start. Measured: with app-1 dropped from the cache the chip said 10/10 ready and the app then
     // failed to boot with the site unreachable. The named script is checked by name here, so a missing one makes the answer
     // incomplete, and its name is not counted a second time by the cache walk below.
-    var namedShellScripts = [];
+    var namedShellScripts = [], namedMissing = [];
     var homeDoc = await cache.match("/");
     if (homeDoc && homeDoc.ok) {
       namedShellScripts = appScriptPaths(await homeDoc.clone().text());
       for (var namedPath of namedShellScripts) {
         var namedCopy = await cache.match(namedPath);
         files.push({path:namedPath, saved:!!(namedCopy && namedCopy.ok)});
+        // Round 13206 (worker 14): the name of the file the saved page asks for and the cache does not hold. A count of
+        // missing files tells a person their copy is broken; the name tells them what broke, and it is the one state this
+        // seam produced for real - a deploy on bad wifi that cached the document before its bundle.
+        if (!(namedCopy && namedCopy.ok)) namedMissing.push(namedPath);
       }
     }
     // Round 9156: the saved app-*.js files are part of the shell, so status counts them; a page
@@ -362,7 +366,7 @@ self.addEventListener("message", function(e) {
       var copy = await cache.match(key);
       files.push({path:name, saved:!!(copy && copy.ok)});
     }
-    return {ok:true, cache:CACHE, files:files};
+    return {ok:true, cache:CACHE, document:!!(homeDoc && homeDoc.ok), named:namedShellScripts, namedMissing:namedMissing, files:files};
   }
   e.waitUntil((async function() {
     if (e.data.type === "VP_OFFLINE_STATUS342") return answer(await status());
