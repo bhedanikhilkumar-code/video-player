@@ -1674,3 +1674,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13311 | w6 | 2026-12-22 | Round 13311 (w6): guard the Gallery view chip |
 | 13297 | w6 | 2026-12-22 | Round 13297 (w6): guard the Start view chips |
 | 13272 | w5/13272-make-room | 2026-12-22 | Round 13272 (downloader): the server makes room instead of turning people away |
+| 13273 | w5/13273-file-itself | 2026-12-22 | Round 13273 (downloader): a link that is the file itself downloads |

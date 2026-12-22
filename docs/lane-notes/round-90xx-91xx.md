@@ -4627,3 +4627,28 @@ minutes, and how long the oldest one still has to go.
 Guard: `the-server-makes-room-and-says-how-long_test.py` holds that a full list drops its oldest finished task and its files, that
 a running task is never the one dropped however old it is, that a list with nothing finished refuses, and that the sentence
 carries the number of files, the minutes they are kept for and the minutes left. Red on the base, green with the change.
+
+## Round  (downloader): a link that is the file itself downloads
+
+The server runs only named extractors: base_opts() switches the generic one off, and that is the one yt-dlp uses for a bare
+file URL. So a pasted .mp4 had no extractor at all and failed with "The media request failed. Try another supported link." -
+the sentence that makes a working link look dead. Proved on this repo's own server code rather than guessed: yt-dlp reports
+"No suitable extractor found for URL <the file>" for the same link it resolves, "direct": true, when the generic extractor is
+allowed. The host was never the problem.
+
+Turning it on widens what this server will fetch, so the price of it is in the guard: a loopback, a private, a link-local and a
+non-http link are still refused, in the same words, and YouTube is still refused. What keeps the server safe is not the
+extractor list - every connection is pinned to validated public addresses, schemes are http/https only, and ffmpeg runs under
+the file,crypto,data whitelist - and none of that moved.
+
+What the server says when it still cannot read a link is the next round's work, on this base, so this round stays one surface:
+what the server will fetch.
+
+One thing this round does not touch, recorded so the next reader knows it: the exclusion list is "-youtube.*", and there is an
+extractor called youtubewebarchive that the pattern does not match, so it is in the list on the base and still is. It cannot be
+reached from a YouTube link - the host check refuses those before any extractor runs - and tightening the pattern would change
+what the server will fetch, which is a change that deserves its own guard rather than riding along in this one.
+
+Guard: `the-file-itself-downloads_test.py` holds that the generic extractor is available, that the loopback/private/link-local
+and non-http refusals keep their exact sentences, that YouTube stays blocked, and that the unreadable-link sentence replaced the
+generic one. Red on the base, green with the change.
