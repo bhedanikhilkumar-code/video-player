@@ -1175,7 +1175,10 @@ def landed_round(root, number, ref='origin/main'):
     import subprocess
 
     num = str(number)
-    log = subprocess.run(['git', 'log', ref, '--format=%H %ct %s', '-n', '4000'],
+    # --no-merges, because a merge subject names the FIRST round of a stack too: without it the scan finds the merge
+    # before the round's own commit and reports the merge as where the round landed, which is the wrong answer this
+    # round exists to stop giving. The commit is the record; a merge is only ever how it arrived.
+    log = subprocess.run(['git', 'log', '--no-merges', ref, '--format=%H %ct %s', '-n', '4000'],
                          cwd=root, capture_output=True, text=True, timeout=60)
     if log.returncode != 0:
         return None
