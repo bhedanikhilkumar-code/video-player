@@ -1681,3 +1681,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13281 | w15 | 2026-12-22 | Round 13281 (w15): containment is the wrong word for the library lists - measured |
 | 13312 | w4 | 2026-12-22 | Round 13312 (w4): the base-hash check reads every module a stack is made of |
 | 13293 | w9 | 2026-12-22 | Round 13293 (w9): every merge path publishes its tag, signed when the box can sign, and a landing that cannot tag records it |
+| 13274 | w4 | 2026-12-22 | Round 13274 (w4): round12690 pins the default against a string, not a file that can grow |
+| 13275 | w4 | 2026-12-22 | Round 13275 (w4): round12467's live holder actually beats, and its stub takes the quiet a claim read passes |
+| 13276 | w4 | 2026-12-22 | Round 13276 (w4): round12606 tests the floor it names |
