@@ -1779,3 +1779,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13379 | w3-storage | 2026-12-22 | Round 13379 (w3-storage, tooling): the vp- storage-key family is allowlisted by an anchored entry |
 | 13396 | w11 | 2026-12-22 | Round 13396 (w11): the publish says what it is doing |
 | 13395 | w17 | 2026-12-22 | Round 13395 (w17): fifteen blocks jumped the first time the page was scrolled |
+| 13402 | w8 | 2026-12-22 | Round 13402 (worker 8): the Remembered videos line wraps instead of losing its last word |
