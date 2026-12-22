@@ -1790,3 +1790,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13413 | w11 | 2026-12-23 | Round 13413 (w11): the card names its video to a screen reader |
 | 13398 | w2 | 2026-12-23 | Round 13398 (w2, tooling): the prep that carries the guard carries no secret either |
 | 13414 | w17 | 2026-12-23 | Round 13414 (w17): the stack names the bundle each round replaced |
+| 13391 | w13 | 2026-12-23 | Round 13391 (w13): a device file shelf row names the file it measured |
