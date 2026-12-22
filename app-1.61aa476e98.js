@@ -6019,7 +6019,13 @@ var repl124143 = vpAddedSincePEND(snapSh412);
   // Round 5585: Undo restored the order but left the button's next-click direction where the
   // sort put it, so after sort, sort, Undo the next tap sorted into the order already on
   // screen - a click whose only visible result was nothing. onUndo puts the direction back.
-  function sortLen292Do(arr, setArr, resetView, dirShort, doneMsg, restored, onUndo, countMsg) {
+  /* Round 13355 (w15): this sort repaints every list, because it ends in renderLib(). Measured on 300 favourites with 200 rows
+     in History, 31 in Watch later and 50 in the queue, one tap on the favourites length chip built 31 rows in Favourites, 202
+     in History, 31 in Watch later and 50 in the queue - the same four-list repaint the A to Z chip had before 13336. The sort
+     is shared by Watch later and Favourites, so the list to repaint is now a parameter and a caller that passes none keeps the
+     old behaviour. */
+  function sortLen292Do(arr, setArr, resetView, dirShort, doneMsg, restored, onUndo, countMsg, repaintOnly) {
+    var repaint292 = (typeof repaintOnly === "function") ? repaintOnly : renderLib;
     var known = [], unknown = [];
     arr.forEach(function (x) { if (queueRowDur(x.id) > 0) known.push(x); else unknown.push(x); });
     // Round 8435: a list holding one video answered this tap with "Lengths are not learned yet -
@@ -6034,8 +6040,8 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     var snap = arr.slice(), dir = dirShort ? 1 : -1;
     known.sort(function (a, b) { return dir * (queueRowDur(a.id) - queueRowDur(b.id)); });
     resetView();
-    setArr(known.concat(unknown)); var okLib7445_4 = saveLib(); renderLib();
-    if (okLib7445_4 !== false) toastUndo(T(doneMsg), function () { setArr(snap); saveLib(); renderLib(); if (typeof onUndo === "function") onUndo(); }, T(restored));
+    setArr(known.concat(unknown)); var okLib7445_4 = saveLib(); repaint292();
+    if (okLib7445_4 !== false) toastUndo(T(doneMsg), function () { setArr(snap); saveLib(); repaint292(); if (typeof onUndo === "function") onUndo(); }, T(restored));
     return true;
   }
   // Round 5645: the length sort remembers the order it applied in its own key, like the other
@@ -6063,7 +6069,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     // list stayed sorted. It names the order it applied, and that order is remembered; Undo puts
     // the chip back with the list.
     var nextShort5645 = favLenMode5645 !== "short"; var wasShort585 = favSortLenShort, prevMode5645 = favLenMode5645;
-    var ok = sortLen292Do(lib.favs, function (a) { lib.favs = a; }, function () { if (typeof favSortMode !== "undefined" && favSortMode !== "new") { favSortMode = "new"; try { vpSafeSet475("vp-favsort.v1", "new"); } catch (e) {} } }, nextShort5645, nextShort5645 ? "Favourites sorted: shortest first" : "Favourites sorted: longest first", "Favourites restored", function () { favSortLenShort = wasShort585; favLenMode5645 = prevMode5645; if (prevMode5645) lenSort5645.fav = prevMode5645; else delete lenSort5645.fav; lenSortSave5645(); favSortRestoreOthers8972(others8972); favSortLenPaint(); favSortRepaint8973(); }, "Need at least 2 favourites with known lengths to sort.");
+    var ok = sortLen292Do(lib.favs, function (a) { lib.favs = a; }, function () { if (typeof favSortMode !== "undefined" && favSortMode !== "new") { favSortMode = "new"; try { vpSafeSet475("vp-favsort.v1", "new"); } catch (e) {} } }, nextShort5645, nextShort5645 ? "Favourites sorted: shortest first" : "Favourites sorted: longest first", "Favourites restored", function () { favSortLenShort = wasShort585; favLenMode5645 = prevMode5645; if (prevMode5645) lenSort5645.fav = prevMode5645; else delete lenSort5645.fav; lenSortSave5645(); favSortRestoreOthers8972(others8972); favSortLenPaint(); favSortRepaint8973(); }, "Need at least 2 favourites with known lengths to sort.", renderFavsOnly13336);
     if (!ok) return;
     var others8972 = favSortClearOthers8972("len");
     favLenMode5645 = nextShort5645 ? "short" : "long"; lenSort5645.fav = favLenMode5645; lenSortSave5645();
