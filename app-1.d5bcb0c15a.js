@@ -3967,7 +3967,9 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       if (v284) lib.favs[fi284].why = v284; else delete lib.favs[fi284].why;
       var okLib7434_6 = saveLib(); renderLib();
       if (okLib7434_6 !== false) toast(v284 ? T("Reason saved on the row.") : T("Reason removed."));
-    } }, plRowAction(), queueRowAction()], "fav");
+    } }, plRowAction(), queueRowAction()], "fav", (lib.favs.length === 0 && !!favEmptyMsg5608()) ? [
+      { label: T("Paste a link"), fn: function () { var lb = $("pasteLinkBtn"); if (lb) lb.click(); var li2 = $("link"); if (li2) li2.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); var inp = $("linkInput"); if (inp) setTimeout(function () { inp.focus(); }, 350); } }
+    ] : undefined);
     if (!window.__vpWnewFavWhy284 && window.__vpWnew283) { window.__vpWnewFavWhy284 = 1; window.__vpWnew283("Reason on a favourite", "#favList"); }
     if (fvAll206.length > 30 && !fvSearchOn219) {
       var foldLi = document.createElement("li"); foldLi.className = "lib-empty fav-fold-row";

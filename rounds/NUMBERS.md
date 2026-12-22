@@ -1724,3 +1724,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13336 | w15 | 2026-12-22 | Round 13336 (w15): a favourites sort rebuilds only the favourites list |
 | 13313 | w13 | 2026-12-22 | Round 13313 (w13): the card names the link that is playing |
 | 13342 | w6 | 2026-12-22 | Round 13342 (w6): a file open arms the ambient effects |
+| 13344 | queue | 2026-12-22 | Round 13344 (playlists): the favourites card offers the way in |
