@@ -1712,3 +1712,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13330 | w9 | 2026-12-22 | Round 13330 (w9): a lane that edits a guard makes the edit in its apply script, not in the worktree |
 | 13318 | w12 | 2026-12-22 | Round 13318 (w12): the claim sweep deletes only the claims no lane can be holding |
 | 13300 | w11 | 2026-12-22 | Round 13300 (w11): the Matroska reader |
+| 13316 | w4 | 2026-12-22 | Round 13316 (w4): the sweep names three outcomes, and an unfinished guard is not a red |
