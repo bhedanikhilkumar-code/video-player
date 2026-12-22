@@ -50843,6 +50843,80 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     WNEW.length = Math.min(10, WNEW.length); wnewRender();
   })();
 
+  /* Round 13205 (w3-storage): one chip that puts the playing video's settings on every video the app already remembers, with one Undo.
+     It reads the playing video's row through the carry layer below (round 13190), writes it to every other remembered id
+     through the same restore hooks, so each store's order key travels with the value, and snapshots the six stores' bytes
+     first - the map and its order key together - so the Undo puts the shelf back exactly. A later change to those stores
+     between the apply and the Undo comes back with them; a per-id undo is the round after this one. */
+  Object.assign(TR_MSG, {
+    "Apply this video's settings to the shelf": ["इस वीडियो की सेटिंग्स पूरी सूची पर लगाएं", "આ વીડિયોની સેટિંગ્સ આખી યાદી પર લગાવો"],
+    "Play a video first, then apply its settings to the shelf.": ["पहले वीडियो चलाएं, फिर उसकी सेटिंग्स पूरी सूची पर लगाएं.", "પહેલા વીડિયો ચલાવો, પછી તેની સેટિંગ્સ આખી યાદી પર લગાવો."],
+    "Nothing else is remembered yet, so there is nothing to apply to.": ["अभी और कुछ याद नहीं है, इसलिए लगाने के लिए कुछ नहीं है.", "હજી બીજું કંઈ યાદ નથી, એટલે લગાવવા માટે કંઈ નથી."],
+    "Applied to 1 remembered video.": ["1 याद किए वीडियो पर लगाया.", "1 યાદ કરેલા વીડિયો પર લગાવ્યું."],
+    "Applied to {n} remembered videos.": ["{n} याद किए वीडियो पर लगाए.", "{n} યાદ કરેલા વીડિયો પર લગાવ્યાં."],
+    "Some of the shelf would not take the settings - this device may be full.": ["सूची के कुछ वीडियो ने सेटिंग्स नहीं लीं - हो सकता है यह डिवाइस भरा हो.", "યાદીના કેટલાક વીડિયોએ સેટિંગ્સ ન લીધી - કદાચ આ ડિવાઇસ ભરેલું છે."],
+    "Could not put every video back - browser storage is full or blocked.": ["हर वीडियो वापस नहीं रखा जा सका - ब्राउज़र स्टोरेज भरी या बंद है.", "દરેક વીડિયો પાછો મૂકી શકાયો નહીં - બ્રાઉઝર સ્ટોરેજ ભરેલી અથવા બંધ છે."]
+  });
+  (function () {
+    var SIX = ["vp-vmem.v1", "vp-abmem.v1", "vp-rotmem.v1", "vp-picmem.v1", "vp-zoommem.v1", "vp-speedmem.v1"];
+    var chip = null;
+    function readStore(k) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return (v && typeof v === "object" && !Array.isArray(v)) ? v : {}; } catch (e) { return {}; } }
+    function shelfIds() {
+      var ids = [], seen = {};
+      SIX.forEach(function (k) {
+        var m = readStore(k);
+        Object.keys(m).forEach(function (id) { if (!seen[id] && /^[\w-]{6,20}$/.test(id)) { seen[id] = 1; ids.push(id); } });
+      });
+      return ids;
+    }
+    function snapshot() {
+      var s = {};
+      SIX.forEach(function (k) { s[k] = localStorage.getItem(k); s[k + ".o"] = localStorage.getItem(k + ".o"); });
+      return s;
+    }
+    function ensure() {
+      if (chip) return;
+      var clearB = $("vmemClear280"); if (!clearB || !clearB.parentNode) return;
+      var row = document.createElement("div"); row.className = "row"; row.id = "applyRow13205"; row.style.marginTop = "6px";
+      chip = document.createElement("button"); chip.type = "button"; chip.className = "chip"; chip.id = "applyShelf13205";
+      row.appendChild(chip); clearB.parentNode.appendChild(row);
+      chip.addEventListener("click", onApply);
+      paint();
+    }
+    function paint() {
+      ensure();
+      if (!chip) return;
+      chip.textContent = "🎚️ " + T("Apply this video's settings to the shelf");
+    }
+    function onApply() {
+      if (!curId) { window.toastFail9064(T("Play a video first, then apply its settings to the shelf.")); return; }
+      var src = window.__vpCarryRow13190 ? window.__vpCarryRow13190(curId) : null;
+      if (!src || !src.rows) { window.toastFail9064(T("Play a video first, then apply its settings to the shelf.")); return; }
+      var ids = shelfIds().filter(function (id) { return id !== curId; });
+      if (!ids.length) { window.toastFail9064(T("Nothing else is remembered yet, so there is nothing to apply to.")); return; }
+      var snap = snapshot();
+      var okAll = true;
+      ids.forEach(function (id) {
+        var row = { vp: 1, id: id, at: Date.now(), rows: src.rows };
+        if (!(window.__vpApplyRow13190 && window.__vpApplyRow13190(row))) okAll = false;
+      });
+      if (!okAll) { window.toastFail9064(T("Some of the shelf would not take the settings - this device may be full.")); return; }
+      var said = ids.length === 1 ? T("Applied to 1 remembered video.")
+                                  : T("Applied to {n} remembered videos.").replace("{n}", String(ids.length));
+      toastUndo(said, function () {
+        var okBack = true;
+        Object.keys(snap).forEach(function (k) {
+          try { if (snap[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, snap[k]); } catch (e) { okBack = false; }
+        });
+        if (!okBack) { window.toastFail9064(T("Could not put every video back - browser storage is full or blocked.")); return false; }
+      });
+    }
+    (window.__relang = window.__relang || []).push(paint);
+    ensure();
+    WNEW.unshift(["Apply this video's settings to the shelf", "#applyShelf13205"]);
+    WNEW.length = Math.min(10, WNEW.length); wnewRender();
+  })();
+
   // Round 281 new 4: Split this video into even parts. A three-hour lecture or mix has
   // no chapters unless the creator typed them - the local-file player already splits a
   // recording into even parts ("Auto chapters"), but a YouTube video had to be marked
