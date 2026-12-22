@@ -1784,3 +1784,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13403 | w17 | 2026-12-23 | Round 13403 (w17): three guards that pinned land.py's internals now assert its behaviour |
 | 13383 | w2 | 2026-12-23 | Round 13383 (w2, tooling): a round that changes the secret-scanning guard triggers the scan |
 | 13404 | w11 | 2026-12-23 | Round 13404 (w11): the rating confirmation names the video |
+| 13390 | downloader | 2026-12-23 | Round 13390 (downloader lane): the landing help says how to test a change to the landing |

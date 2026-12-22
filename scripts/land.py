@@ -7114,11 +7114,16 @@ def main():
                          'merge it and prove the merge. Nothing is committed or pushed in this mode.')
     ap.add_argument('--patch', nargs='*', default=[])
     ap.add_argument('--delete', nargs='*', default=[])
+    # Round 13390: a guard that runs the landing through the CLI runs origin/main's copy, because land.py re-execs into it when
+    # the tree's copy differs. That is invisible until a guard passes against behaviour the tree does not have, so the help
+    # says it where the person writing the guard is already reading.
     ap.add_argument('--test', nargs='+', action='extend', default=[],
                     help="the round's own test(s), run with node before the commit; any failure refuses the landing. "
                          "Required whenever --files names a tests/ path or a boot file. Repeat the flag to name more "
                          "than one: a second --test used to replace the first, so a landing could prove half of what "
-                         "it was asked to prove and still report success.")
+                         "it was asked to prove and still report success. A guard that runs the landing through this CLI "
+                         "runs origin/main's land.py, because the landing re-execs into that copy when the tree's differs - "
+                         "set VP_LAND_REEXEC=1 in the guard to test the copy in the tree.")
     ap.add_argument('--page', action='store_true',
                     help='this round edits index.html beyond its own bundle script line, so it excludes every bundle round')
     ap.add_argument('--dry-run', dest='dry_run', action='store_true',

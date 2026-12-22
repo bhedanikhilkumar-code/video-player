@@ -415,3 +415,17 @@ census stops counting this guard as one that never declared a budget.
 No version and no tag: this declares a guard's time and adds nothing a person using the app can use.
 - Round 13392: a stack must fit one call (about 125 s for a pair that touches land.py against a 105 s budget) and the
   zombie chrome count is not load; both are written into stacks.md and the recipe rather than only here.
+
+## Round 13390 (downloader lane): the landing help says how to test a change to the landing
+
+`scripts/land.py` re-execs into origin/main's copy when the worktree's copy differs from it. That is right - a landing must run the
+landing tool main has - but it means a guard that runs the landing through the CLI exercises main's copy, not the tree's. Round
+13328's guard hit it: its second case passed only once it pinned `VP_LAND_REEXEC=1`, and until it did, it was asserting main's
+behaviour while its own message claimed it asserted the tree's.
+
+The finding lived in one lane note. This round puts it in `--test`'s help, which is where the person writing such a guard is
+already reading: a guard that runs the landing must set `VP_LAND_REEXEC=1` to test the copy in the tree, and the sentence says
+why rather than only what. The guard asserts the sentence is in that help and next to `--test`, not merely somewhere in the
+output.
+
+No version and no tag: this changes a help string and a guard, and adds nothing a person using the app can use.
