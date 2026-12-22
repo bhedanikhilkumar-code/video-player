@@ -1059,6 +1059,10 @@ lane's improvisation:
 
 - Set `VP_GUARD_SAMPLE` to a stated number when the gate would otherwise not fit, and **say the number and the reason in the landing's
   message**. A reduced sample is a measurement with a denominator, not a quiet skip.
+- **0 is not "off": for guards it is the worst case, for browser guards it is none.** Both are caps, so a cap of zero samples
+  nothing - but until round 13373 the node sample read 0 as *almost every guard* (a negative rotation room sliced every
+  candidate but the last), which is the opposite of what anyone typing it means. The sentence to remember is the one above
+  this bullet; the shape that actually fits a 120 s call is `VP_GUARD_SAMPLE=1 VP_BROWSER_SAMPLE=0`.
 - **In the same wake, after the merge, run the full sampled sweep against the merged tip** - `scripts/sweep-guards.py` over the guards that
   name the touched file - and report the numbers.
 - **If anything is red, fix it or revert in that same wake.** A round that lands on a reduced sample and leaves a red guard behind has
