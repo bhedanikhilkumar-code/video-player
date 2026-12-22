@@ -1731,3 +1731,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13346 | w6 | 2026-12-22 | Round 13346 (w6): guard volume waves |
 | 13301 | w13 | 2026-12-22 | Round 13301 (w13): the floating window names the file it floats |
 | 13347 | queue | 2026-12-22 | Round 13347 (playlists): the Watch later card offers the way in |
+| 13349 | w11 | 2026-12-22 | Round 13349 (w11): the evening plan knows the lengths |

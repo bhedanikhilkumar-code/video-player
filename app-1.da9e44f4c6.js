@@ -32621,7 +32621,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       ul.innerHTML = "";
       planState.ids.forEach(function (id, i) {
         var li = document.createElement("li");
-        var d = infoCache[id] && infoCache[id].dur;
+        var d = queueRowDur(id);
         li.textContent = (i + 1) + ". " + (titleFor(id) || (T("Video ") + id)) + (typeof d === "number" && d > 0 ? " · ~" + Math.max(1, Math.round(d / 60)) + " " + T("min") : "");
         ul.appendChild(li);
       });
@@ -32641,21 +32641,26 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       return true;
     });
     if (!pool.length) { planState = null; laterPlanPaint(); msg.textContent = (lib.later.length && lib.later.every(laterSnoozed)) ? T("Everything saved is snoozed right now - wake a video with its snooze chip first.") : T("Nothing saved for later yet. Load a video and tap Watch later."); return; }
-    var known = pool.filter(function (it) { var d = infoCache[it.id] && infoCache[it.id].dur; return typeof d === "number" && d > 0; });
+    // Round 13349 (w11): this plan read the length from infoCache only, which is filled by a play in THIS session - so a
+    // video whose length the app already knows, from its own row or from the history row it was played in, counted as
+    // unknown and the plan refused with "Lengths are not learned yet - play a saved video once". The rest of the app asks
+    // queueRowDur, which reads all three sources; the plan asks it too now, so the sentence can no longer tell a person to
+    // do what they have already done.
+    var known = pool.filter(function (it) { return queueRowDur(it.id) > 0; });
     if (!known.length) { planState = null; laterPlanPaint(); msg.textContent = T("Lengths are not learned yet - play a saved video once, then Line up my evening can fit videos to your time."); return; }
     var queued = {}; lib.queue.forEach(function (q) { if (q && q.id) queued[q.id] = 1; });
     var rem = budget * 60, picks = [], total = 0, taken = {};
     known.forEach(function (it) {
       if (queued[it.id] || taken[it.id]) return;
-      var d = infoCache[it.id].dur;
+      var d = queueRowDur(it.id);
       if (d <= rem) { picks.push(it); taken[it.id] = 1; rem -= d; total += d; }
     });
     if (!picks.length) {
       planState = null; laterPlanPaint();
       var rest = known.filter(function (it) { return !queued[it.id]; });
       if (!rest.length) { msg.textContent = T("Everything with a known length is already in the queue."); return; }
-      rest.sort(function (a, b) { return infoCache[a.id].dur - infoCache[b.id].dur; });
-      msg.textContent = T("Nothing fits in") + " " + budget + " " + T("min") + " - " + T("shortest here is about") + " " + Math.max(1, Math.round(infoCache[rest[0].id].dur / 60)) + " " + T("min") + ".";
+      rest.sort(function (a, b) { return queueRowDur(a.id) - queueRowDur(b.id); });
+      msg.textContent = T("Nothing fits in") + " " + budget + " " + T("min") + " - " + T("shortest here is about") + " " + Math.max(1, Math.round(queueRowDur(rest[0].id) / 60)) + " " + T("min") + ".";
       return;
     }
     planState = { ids: picks.map(function (it) { return it.id; }), total: total, budget: budget };
