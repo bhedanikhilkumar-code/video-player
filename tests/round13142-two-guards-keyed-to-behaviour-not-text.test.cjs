@@ -85,10 +85,23 @@ const bareSentence = copyTree((d) => {
   assert.ok(bundles.length === 1, 'the page names one app-3 bundle: ' + bundles.join(' '));
   const p = path.join(d, bundles[0]);
   const src = fs.readFileSync(p, 'utf8');
-  const at = src.indexOf('lpPickName.textContent =');
-  assert.ok(at > 0, 'the file picker writes its status where this guard expects it');
-  const end = src.indexOf(';', at);
-  fs.writeFileSync(p, src.slice(0, at) + 'lpPickName.textContent = T("No file chosen")' + src.slice(end));
+  // This mutation used to find the paint line by the FIRST occurrence of 'lpPickName.textContent =' and rewrite from
+  // there to the next semicolon. That breaks the day anyone writes the same literal earlier in the bundle: the guard
+  // rewrites the wrong statement, the direction guard then has nothing wrong to catch, and this guard fails with a
+  // message about behaviour in an unrelated round - the worst kind of false red, and exactly what happened to round
+  // 13225 at 08:46. So it anchors on the paint statement itself, which also names pickedNow8812, and when that anchor
+  // is gone it says which of the two things went wrong instead of blaming the round under it.
+  const lines = src.split('\n');
+  const assignments = lines.filter((l) => l.indexOf('lpPickName.textContent =') !== -1);
+  const anchored = lines.findIndex((l) => l.indexOf('lpPickName.textContent =') !== -1 && l.indexOf('pickedNow8812') !== -1);
+  assert.ok(anchored >= 0,
+    'the file picker writes its status in the statement that also names pickedNow8812, and this guard rewrites that ' +
+    'statement: found ' + assignments.length + ' assignment(s) to lpPickName.textContent' +
+    (assignments.length > 1
+      ? ', and none of them is the paint line - the literal alone is no longer a stable anchor, so anchor the paint on something it owns rather than on the first occurrence'
+      : ', and the paint line has stopped naming pickedNow8812 - move this guard\'s anchor with it'));
+  lines[anchored] = lines[anchored].replace(/lpPickName\.textContent = .*;/, 'lpPickName.textContent = T("No file chosen");');
+  fs.writeFileSync(p, lines.join('\n'));
 });
 const r4 = run(bareSentence, G10808);
 assert.notEqual(r4.status, 0, 'the direction guard fails when a listed name holder is filled by a bare sentence: ' + why(r4));
