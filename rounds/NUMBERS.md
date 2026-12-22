@@ -1615,3 +1615,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13171 | w19-round13171 | 2026-12-22 | Round 13171: one promise, one switch - the two cross-tab pause controls share one preference |
 | 13230 | w11 | 2026-12-22 | Round 13230 (w11): the Matroska reader |
 | 13206 | w14 | 2026-12-22 | Round 13206 (w14): the readiness check names what is wrong |
+| 13231 | w6 | 2026-12-22 | Round 13231 (w6): the Skip seen coupling says both changes in one sentence |

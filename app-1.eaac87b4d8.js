@@ -33575,14 +33575,21 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   window.__vpSkipSeenTick = sskipTick;
   if (sskipBtn) sskipBtn.addEventListener("click", function () {
     prefs.skipSeen = !prefs.skipSeen;
+    // Round 13231 (w6): this handler used to raise two toasts in the same tick - one for the watch map it turns on, one for
+    // the chip - so what the person read depended on the toast queue: measured on 2026-12-22, the map sentence on one run
+    // and the chip sentence on the next, and under load the queue summarised them as "N earlier updates skipped". One
+    // sentence now says both, built from the two sentences the app already has, so nothing new needs a Hindi or Gujarati
+    // translation.
+    var turnedMapOn = false;
     if (prefs.skipSeen && prefs.watchMap !== true) {
-      prefs.watchMap = true; savePrefs();
+      prefs.watchMap = true; savePrefs(); turnedMapOn = true;
       if (typeof wmapRender === "function") wmapRender();
       if (typeof wmapPaint === "function") wmapPaint();
-      toast(T("Watch map turns on too - it learns the seen parts."));
     }
     savePrefs(); sskipRender();
-    toast(prefs.skipSeen ? T("Skip seen parts on") : T("Skip seen parts off"));
+    toast(turnedMapOn
+      ? T("Skip seen parts on") + " \u00b7 " + T("Watch map turns on too - it learns the seen parts.")
+      : (prefs.skipSeen ? T("Skip seen parts on") : T("Skip seen parts off")));
   });
   if (wmapStrip && window.MutationObserver) new MutationObserver(sskipRowPaint).observe(wmapStrip, { attributes: true, attributeFilter: ["hidden"] });
   (window.__relang = window.__relang || []).push(sskipRender);
