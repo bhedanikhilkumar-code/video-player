@@ -51337,7 +51337,9 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     "Brought 1 video memory.": ["1 वीडियो की याद ले आए।", "1 વિડિયોની યાદ લાવ્યા."],
     "Brought {n} video memories.": ["{n} वीडियो की यादें ले आए।", "{n} વિડિયોની યાદો લાવ્યા."],
     "Brought {n} video memories, but the memory for {name} would not store here - carry that one by hand.": ["{n} वीडियो की यादें ले आए, पर {name} की याद यह डिवाइस नहीं रख सका - उसे हाथ से ले जाएं।", "{n} વિડિયોની યાદો લાવ્યા, પણ {name} ની યાદ આ ડિવાઇસ રાખી શક્યું નહીં - તેને હાથે લઈ જાઓ."],
-    "Brought {n} video memories, but {m} would not store here: {names} - carry those by hand.": ["{n} वीडियो की यादें ले आए, पर {m} यह डिवाइस नहीं रख सका: {names} - उन्हें हाथ से ले जाएं।", "{n} વિડિયોની યાદો લાવ્યા, પણ {m} આ ડિવાઇસ રાખી શક્યું નહીં: {names} - તેમને હાથે લઈ જાઓ."]
+    "Brought 1 video memory, but the memory for {name} would not store here - carry that one by hand.": ["1 वीडियो की याद ले आए, पर {name} की याद यह डिवाइस नहीं रख सका - उसे हाथ से ले जाएं।", "1 વિડિયોની યાદ લાવ્યા, પણ {name} ની યાદ આ ડિવાઇસ રાખી શક્યું નહીં - તેને હાથે લઈ જાઓ."],
+    "Brought {n} video memories, but {m} would not store here: {names} - carry those by hand.": ["{n} वीडियो की यादें ले आए, पर {m} यह डिवाइस नहीं रख सका: {names} - उन्हें हाथ से ले जाएं।", "{n} વિડિયોની યાદો લાવ્યા, પણ {m} આ ડિવાઇસ રાખી શક્યું નહીં: {names} - તેમને હાથે લઈ જાઓ."],
+    "Brought 1 video memory, but {m} would not store here: {names} - carry those by hand.": ["1 वीडियो की याद ले आए, पर {m} यह डिवाइस नहीं रख सका: {names} - उन्हें हाथ से ले जाएं।", "1 વિડિયોની યાદ લાવ્યા, પણ {m} આ ડિવાઇસ રાખી શક્યું નહીં: {names} - તેમને હાથે લઈ જાઓ."]
   });
   (function () {
     var SIX = ["vp-vmem.v1", "vp-abmem.v1", "vp-rotmem.v1", "vp-picmem.v1", "vp-zoommem.v1", "vp-speedmem.v1"];
@@ -51471,11 +51473,11 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
             return t || nameFor(row && row.id);
           });
           if (names.length === 1) {
-            window.toastFail9064(T("Brought {n} video memories, but the memory for {name} would not store here - carry that one by hand.")
+            window.toastFail9064(T(ok === 1 ? "Brought 1 video memory, but the memory for {name} would not store here - carry that one by hand." : "Brought {n} video memories, but the memory for {name} would not store here - carry that one by hand.")
               .replace("{n}", String(ok)).replace("{name}", names[0]));
           } else {
             var shown = names.slice(0, 3).join(", ") + (names.length > 3 ? " …" : "");
-            window.toastFail9064(T("Brought {n} video memories, but {m} would not store here: {names} - carry those by hand.")
+            window.toastFail9064(T(ok === 1 ? "Brought 1 video memory, but {m} would not store here: {names} - carry those by hand." : "Brought {n} video memories, but {m} would not store here: {names} - carry those by hand.")
               .replace("{n}", String(ok)).replace("{m}", String(names.length)).replace("{names}", shown));
           }
           return;
