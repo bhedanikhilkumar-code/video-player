@@ -4008,7 +4008,9 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       if (v233) lib.later[li233].why = v233; else delete lib.later[li233].why;
       var okLib7434_5 = saveLib(); renderLib();
       if (okLib7434_5 !== false) toast(v233 ? T("Reason saved on the row.") : T("Reason removed."));
-    } }, plRowAction(), favRowAction(), queueRowAction(), archRowAction388(), markUpTo("later")], "later", undefined, true);
+    } }, plRowAction(), favRowAction(), queueRowAction(), archRowAction388(), markUpTo("later")], "later", (lib.later.length === 0 && !!laterEmptyMsg()) ? [
+      { label: T("Paste a link"), fn: function () { var lb = $("pasteLinkBtn"); if (lb) lb.click(); var li2 = $("link"); if (li2) li2.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); var inp = $("linkInput"); if (inp) setTimeout(function () { inp.focus(); }, 350); } }
+    ] : undefined, true);
     if (latAll324.length > 30 && !latSearchOn324) {
       var latFoldLi324 = document.createElement("li"); latFoldLi324.className = "lib-empty fav-fold-row";
       var latFoldBtn324 = document.createElement("button"); latFoldBtn324.className = "chip"; latFoldBtn324.type = "button"; latFoldBtn324.id = "laterFoldBtn324";
