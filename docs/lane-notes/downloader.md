@@ -170,3 +170,21 @@ guard can take.
 That is honest but incomplete, and it is recorded here as such: eight rows now rest on an exclusion. The round that
 follows drives the local player with a fixture file and measures all eight for real, so the exclusion stops being the only
 thing asserting them.
+
+## Round 13255 (downloader lane): the eight excused rows are proved reachable
+
+Round 13258 put eight What's-new targets into round8753's STATE_GATED, each naming the state it waits for, because that
+guard cannot open a local file and the local player's controls have no size until one is. An exclusion that names its
+state is checkable but it is not proof: eight rows then rest on "the guard cannot reach this".
+
+This round reaches it. tests/round13255-the-local-player-rows-are-reachable.browser.cjs opens the local player with the
+repo's own fixture (tests/round9192-dark-frame.mp4, the clip the frame-editor guard already uses), opens the card, and
+measures the eight: #lpPitchRow, #lpShotCopyBtn, #lpSilBtn, #lpLoudBtn, #lpSinkBtn, #lpInfoBtn278, #lpChAutoRow278 and
+#lpLoopCountRow278. It also asserts the first half of the claim - that all eight exist before a file is open and at least
+one has no size until then, which is exactly why the exclusion is right rather than lazy.
+
+Measured at 390 wide, and again by the harness with a coarse pointer: every one of the eight has size after the one
+action (lpPitchRow 324x48, lpShotCopyBtn 106x48, lpSilBtn 148x48, lpLoudBtn 174x48, lpSinkBtn 105x48, lpInfoBtn278
+92x48, lpChAutoRow278 324x106, lpLoopCountRow278 298x98).
+
+So the eight rows now have both: the exclusion that says why round8753 cannot see them, and a guard that does see them.
