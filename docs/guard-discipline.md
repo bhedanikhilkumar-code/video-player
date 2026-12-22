@@ -1898,3 +1898,22 @@ constant, a message or a schema is the shape that bites, because its own test pa
 The gate cannot answer that question for a round, because running every test is what the nightly sweep is for. The lane
 answers it, in the round's own body, with the sentence "these tests read the thing this changes: X, Y" - or with "none do",
 which is worth writing because it is the answer that was wrong here.
+
+## 72. The browser a guard launches is part of what it measures
+
+Round 13416 (w17), from a day lost to it: a guard for the mini player's title never docked the player, and reported "the
+dock never docked" for twenty hours. The page was fine. Round 8746's guard docks the same player on the same tree because it
+launches `/usr/bin/google-chrome`; the guard in question launched Playwright's bundled headless shell, and the shell never
+docks the player. Same steps, same tree, different browser, different page.
+
+So: a guard running under the bundled shell may be measuring a different page than a person gets, and a green under the
+shell is a green about the shell. Launch the real browser - `executablePath: '/usr/bin/google-chrome'`, which the shared
+harnesses already do - or say in the guard's own words that the shell is what it means to measure. The counts at the time
+of writing: 6302 browser guards, 5929 of them through a harness that launches the real browser, 369 launching chromium
+directly, 368 of those naming the real one and one - round 13395's - not.
+
+The same guard carried two more of the same mistake, and they are the rule's second half: it read `is-mini` off the title
+element, which never carries that class (the dock does), and it compared the text span's `scrollWidth` with its own
+`clientWidth` - equal, because the span is not the clipper and the container is. A guard reading a class off the wrong
+element, or a width off a clipper that does not clip, describes itself. The instrument has to name the element the property
+belongs to, and the box that actually cuts.
