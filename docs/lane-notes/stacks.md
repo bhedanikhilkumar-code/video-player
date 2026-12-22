@@ -79,3 +79,19 @@ proved end to end.
 The merge sha and **both** round shas - `git rev-list --count <base>..<second parent>` is 2, and each commit carries
 only its own round's files. Both rows in `rounds/NUMBERS.md`. Never the pull request number as if it were the proof:
 a stack's commits are two, and a report that names one of them has lost the other.
+
+## A stack must fit one call, and there is no split finish
+
+Measured 2026-12-22 by the downloader lane, twice, on a pair of rounds that touched `scripts/land.py`: prep 3 s, gate 7 s, then
+four guards that are never sampled away because they name a touched file (`round11104` the sampler test, `round8738`,
+`round10776`, `round10277`) about 70 s, then the rounds' own tests 36 s, then the push and the merge 8 s - about 125 s of work
+against land.py's 105 s `CALL_BUDGET` and the box's 120 s wall. Both attempts died after the guard sample and before the commit:
+nothing on the remote, and the first attempt left `refs/locks/land` behind for the next caller to read and break.
+
+A stack has no split finish. `--from-gate` rebuilds the rounds but has no per-round bytes, so a stack is one call by
+construction, and a pair that does not fit is two single landings rather than a stack.
+
+So the convention is proven up to the gate and not past it. On both attempts both helper preps applied cumulatively on one base,
+each round kept its own row in `rounds/NUMBERS.md`, and the stacked tree passed the gate - and until a pair actually lands,
+"the stack path works" means exactly that much. The pair to choose is one whose fixed guard set is empty: neither round names
+`scripts/land.py` and neither touches a browser guard, so the sample costs nothing and the whole landing fits one call.

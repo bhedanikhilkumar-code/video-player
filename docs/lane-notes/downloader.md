@@ -413,3 +413,5 @@ waiting stops proving the ring. 45 s is 34 s measured with room for a loaded box
 census stops counting this guard as one that never declared a budget.
 
 No version and no tag: this declares a guard's time and adds nothing a person using the app can use.
+- Round 13392: a stack must fit one call (about 125 s for a pair that touches land.py against a 105 s budget) and the
+  zombie chrome count is not load; both are written into stacks.md and the recipe rather than only here.
