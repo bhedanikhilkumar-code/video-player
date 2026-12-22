@@ -1,5 +1,20 @@
 // Offline app shell is saved during install, before the first lost connection.
 var CACHE = "vp-shell-v16";
+// Round 13185 (worker 14): when this device took the copy it is running. The moment lives in the shell cache itself, beside
+// the copy, so it survives the worker being restarted by the browser; only a NEW build rewrites it, and every navigation
+// hands the current value to the open pages so a page that was loaded before the record existed learns it too.
+var TOOK_PATH = "/__took13185";
+function tookAt13185(cache, set) {
+  var write = set ? cache.put(TOOK_PATH, new Response(String(Date.now()), {headers:{"content-type":"text/plain"}})) : Promise.resolve();
+  return write.then(function() {
+    return cache.match(TOOK_PATH);
+  }).then(function(r) {
+    return r && r.ok ? r.text() : "";
+  }).then(function(t) {
+    var n = Number(t);
+    return isFinite(n) && n > 0 ? n : 0;
+  }).catch(function() { return 0; });
+}
 var SHELL = ["/", "/manifest.webmanifest", "/favicon.svg", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"];
 // Round 9353 moved the app's script out of the page into content-hashed app-*.js files, so the
 // shell is no longer a fixed list: the document names its scripts and the names change with
@@ -92,6 +107,7 @@ async function shellPlan() {
 self.addEventListener("install", function(e) {
   e.waitUntil(shellPlan().then(async function(plan) {
     var cache = await caches.open(CACHE);
+    await tookAt13185(cache, true);
     for (var item of plan.ordered) await cache.put(item.path, item.response);
     return self.skipWaiting();
   }));
@@ -247,7 +263,30 @@ self.addEventListener("fetch", function(e) {
             await c.put(want, got);
           }
         }
+        // The document this device held a moment ago, read inside the same cache handle the write below uses: the set of
+        // scripts it named is what tells a new build from the same one fetched again.
+        var prevScripts13185 = null;
+        if (navigation && appPath && namedScripts.length) {
+          try {
+            var prevDoc13185 = await c.match(key);
+            if (prevDoc13185 && prevDoc13185.ok) prevScripts13185 = appScriptPaths(await prevDoc13185.clone().text()).join(",");
+          } catch (ignore) {}
+        }
         await c.put(key, copy);
+        // Round 13185 (worker 14): the device records when it took the document it now runs, so a person can see how
+        // old the copy on their phone is. The page cannot read this out of the cache by itself - the cache name belongs
+        // to this file - so the time is handed to every open page here, and the page keeps it for the next visit.
+        // Only a NEW build counts as taking an update: every online navigation caches the document it just fetched, so a
+        // reload would otherwise reset the time to "just now" on a device that has not changed for a week.
+        if (navigation && appPath && namedScripts.length) {
+          try {
+            var changedBuild = prevScripts13185 === null || prevScripts13185 !== namedScripts.join(",");
+            var tookAt = await tookAt13185(c, changedBuild);
+            self.clients.matchAll({type:"window"}).then(function (open) {
+              for (var cl of open) { try { cl.postMessage({type:"VP_UPDATED13185", at: tookAt}); } catch (ignore) {} }
+            });
+          } catch (ignore) {}
+        }
         // Round 11304 (worker 14): the shell keeps the scripts this document names and nothing else. A deploy that
         // ships a new app-1 bundle under the same CACHE name used to leave the old one here for good, because only a
         // CACHE bump ever cleared it - so every deploy added its bundle to the device's storage.
@@ -290,7 +329,7 @@ self.addEventListener("fetch", function(e) {
 // live elsewhere and are never read or changed. Install is still the normal route;
 // this explicit repair is for a copy the browser partly evicted or a failed refresh.
 self.addEventListener("message", function(e) {
-  if (!e.data || ["VP_OFFLINE_STATUS342", "VP_OFFLINE_REPAIR342"].indexOf(e.data.type) < 0 || !e.ports || !e.ports[0]) return;
+  if (!e.data || ["VP_OFFLINE_STATUS342", "VP_OFFLINE_REPAIR342", "VP_TOOK13185"].indexOf(e.data.type) < 0 || !e.ports || !e.ports[0]) return;
   var port = e.ports[0];
   function answer(x) { try { port.postMessage(x); } catch(ignore) {} }
   async function status() {
@@ -327,6 +366,9 @@ self.addEventListener("message", function(e) {
   }
   e.waitUntil((async function() {
     if (e.data.type === "VP_OFFLINE_STATUS342") return answer(await status());
+    // Round 13185 (worker 14): the page asks when this device took the copy it is running. A page loaded before the
+    // record existed cannot hear a broadcast that was sent during its own navigation, so it asks instead.
+    if (e.data.type === "VP_TOOK13185") return answer({at: await tookAt13185(await caches.open(CACHE), false)});
     var plan;
     try {
       plan = await shellPlan();
