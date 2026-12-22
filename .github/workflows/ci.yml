@@ -168,13 +168,32 @@ jobs:
           for r in results:
               if r['exit_code']: text += f"\n- FAIL: `{r['file']}`"
           for name in missing: text += f'\n- MISSING: `{name}`'
-          print(text)
-          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f: f.write(text)
           jobs = json.loads(os.environ['JOB_RESULTS'])
           failing = {k: v['result'] for k, v in jobs.items() if v['result'] != 'success'}
-          if failing:
-              text += '\nFailing jobs: ' + json.dumps(failing)
-              print(text)
-          if failed or missing or len(results) != len(expected) or failing:
+          # A push run is replaced by the next merge - this workflow's concurrency group cancels a push run in
+          # progress - so it can be killed with nothing executed. That is not a verdict about the code: counting it
+          # as one put a red X on every merge and made the runs that did fail harder to find. A cancelled job is
+          # neutral on a push run; anything that ran and failed is still a failure, and a run that was meant to
+          # execute every script and did not is still a failure.
+          cancelled = {k for k, v in jobs.items() if v['result'] == 'cancelled'}
+          real_failing = {k: v for k, v in failing.items() if v != 'cancelled'}
+          replaced = event == 'push' and bool(cancelled) and not failed and not real_failing
+          if real_failing:
+              text += '\nFailing jobs: ' + json.dumps(real_failing)
+          if replaced:
+              text += ('\nCancelled by a newer push, no verdict: '
+                       + json.dumps({k: v['result'] for k, v in jobs.items()})
+                       + '. Nothing that ran failed'
+                       + ('; ' + str(len(results)) + ' script(s) had reported when it was replaced' if results else '')
+                       + '.')
+          elif not failed and (missing or len(results) != len(expected)):
+              text += '\nA run that was meant to execute every script did not: ' + str(len(missing)) + ' missing.'
+          print(text)
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f: f.write(text + '\n')
+          if failed or real_failing:
+              raise SystemExit(1)
+          if replaced:
+              raise SystemExit(0)
+          if missing or len(results) != len(expected):
               raise SystemExit(1)
           PY
