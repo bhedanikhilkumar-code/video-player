@@ -2891,6 +2891,12 @@ html.tab-hidden #volHud { transition: none; }
 @keyframes r36marq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 html.low-fx #miniTitle.long #miniTitleTxt, html.tab-hidden #miniTitle.long #miniTitleTxt { animation: none; }
 @media (prefers-reduced-motion: reduce) { #miniTitle.long #miniTitleTxt { animation: none; } }
+/* Round 13416 (w17): the marquee is how a long mini-player title becomes readable - 799 px of text in a 318 px box,
+   scrolling over 14.5 s. When it does not run - reduced motion, low-fx, calm motion, a hidden tab - the title was cut at
+   the fade mask with no ellipsis and no way to reach the rest, so a person who asks their device to reduce motion could
+   never read the name of what is playing. A cut now says it is a cut, in every state where nothing scrolls. */
+html.low-fx #miniTitleTxt, html.tab-hidden #miniTitleTxt, html.calm-motion #miniTitleTxt { display: block; overflow: hidden; text-overflow: ellipsis; }
+@media (prefers-reduced-motion: reduce) { #miniTitleTxt { display: block; overflow: hidden; text-overflow: ellipsis; } }
 </style>
 <style id="r36-ab-band">
 /* A-B repeat: amber band under the seek bar shows the loop range at a glance */
