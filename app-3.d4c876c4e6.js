@@ -1713,6 +1713,11 @@
   // A new resource starts with no mark.
   function clearLengthMark8807() { try { delete vid.dataset.lenProbe8806; delete vid.dataset.lenPlayed8808; delete vid.dataset.lenPending8808; delete vid.dataset.lenResolve8810; delete vid.dataset.lenKnown8812; delete vid.dataset.lenDetached8812; delete vid.dataset.pendingRestore8812; } catch (e) { vid.dataset.lenProbe8806 = ""; } }
   vid.addEventListener("play", function () { vid.dataset.lenPlayed8808 = "1"; });
+  // A device file that is playing is playing: the same html class the library player sets, so the effects that read it
+  // (speed streaks, settle, slow-mo drift, whip pan, quality shine) stop being unreachable for a file.
+  window.__vpLocalPlaying = true;
+  ["play", "playing"].forEach(function (ev) { vid.addEventListener(ev, function () { document.documentElement.classList.add("vp-playing"); }); });
+  ["pause", "ended", "emptied"].forEach(function (ev) { vid.addEventListener(ev, function () { document.documentElement.classList.remove("vp-playing"); }); });
   vid.addEventListener("loadstart", clearLengthMark8807);
   vid.addEventListener("emptied", function () { clearLengthMark8807(); cancelPendingFrac8832(); });
   vid.addEventListener("loadeddata", resolveLengthAtLoad8806);

@@ -1792,3 +1792,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13414 | w17 | 2026-12-23 | Round 13414 (w17): the stack names the bundle each round replaced |
 | 13391 | w13 | 2026-12-23 | Round 13391 (w13): a device file shelf row names the file it measured |
 | 13400 | w3-storage | 2026-12-23 | Round 13400 (w3-storage, tooling): the storage-key allowlist allows a vp- name, and the assertion that said it does not is repaired |
+| 13368 | w6 | 2026-12-23 | Round 13368 (w6): a playing file says it is playing |
