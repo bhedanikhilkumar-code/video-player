@@ -57555,7 +57555,10 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     "Playing from the link. The sound and picture tools work on it like a picked file.": ["लिंक से चल रहा है. साउंड और पिक्चर टूल इस पर भी चुनी फ़ाइल जैसे चलते हैं.", "લિંકથી ચાલે છે. સાઉંડ અને પિક્ચર ટૂલ આ પર પણ પસંદ કરેલી ફાઇલ જેવા ચાલે છે."],
     "This link would not play here - the site may not allow playing on other pages. Try the Downloader below instead.": ["यह लिंक यहां नहीं चली - हो सकता है साइट दूसरे पेज पर चलाने न दे. नीचे डाउनलोडर आज़माएं.", "આ લિંક અહીં ન ચાલી - કદાચ સાઇટ બીજા પેજ પર ચલાવવા ન દેતી હોય. નીચે ડાઉનલોડર અજમાવો."],
     "The link player is not ready yet - pick a file once, then try the link.": ["लिंक प्लेयर अभी तैयार नहीं - एक बार फ़ाइल चुनें, फिर लिंक आज़माएं.", "લિંક પ્લેયર હજી તૈયાર નથી - એક વાર ફાઇલ પસંદ કરો, પછી લિંક અજમાવો."],
-    "That is a YouTube link - it is opening in the main player at the top.": ["यह YouTube लिंक है - ऊपर मुख्य प्लेयर में खुल रही है.", "આ YouTube લિંક છે - ઉપર મુખ્ય પ્લેયરમાં ખુલી રહી છે."]
+    "That is a YouTube link - it is opening in the main player at the top.": ["यह YouTube लिंक है - ऊपर मुख्य प्लेयर में खुल रही है.", "આ YouTube લિંક છે - ઉપર મુખ્ય પ્લેયરમાં ખુલી રહી છે."],
+    // Round 13241 (core): an .m3u8 address is an HLS playlist, not a media file. The row blamed the site for what is a gap
+    // in the browser, so the two answers are its own now.
+    "This browser cannot play .m3u8 (HLS) streams. Safari and iOS can play them; Chrome and Firefox cannot without an HLS engine this app does not include.": ["यह ब्राउज़र .m3u8 (HLS) स्ट्रीम नहीं चला सकता. Safari और iOS चला सकते हैं; Chrome और Firefox बिना HLS इंजन नहीं चला सकते, जो इस ऐप में नहीं है.", "આ બ્રાઉઝર .m3u8 (HLS) સ્ટ્રીમ ચલાવી શકતું નથી. Safari અને iOS ચલાવી શકે છે; Chrome અને Firefox HLS એન્જિન વગર ચલાવી શકતા નથી, જે આ એપમાં નથી."]
   });
   (function () {
     var row = $("lpLinkRow303"), inp = $("lpLinkIn303"), go = $("lpLinkGo303"), msg = $("lpLinkMsg303"), vid = $("lpVideo");
@@ -57602,6 +57605,18 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         message("That is a YouTube page, not a video. Open the video itself and copy its link.");
         return;
       }
+      // Round 13241 (core): an .m3u8 address is an HLS playlist, not a media file. Handed to the element in a browser with no
+      // HLS engine it errors, and the error handler below then blamed the site. Two things change: a browser that says
+      // outright it cannot play the type gets the honest answer before anything is handed over, and an HLS source that
+      // fails to load gets the same answer instead of the site-blaming one. canPlayType is not trusted beyond that -
+      // measured in headless Chrome 159, it answers "maybe" for application/vnd.apple.mpegurl on a browser that cannot
+      // decode HLS at all, so a positive answer is not evidence and only the element itself decides.
+      var hlsLinkN = /\.m3u8(\?|#|$)/i.test(u);
+      if (hlsLinkN) {
+        var hlsAnswerN = "";
+        try { hlsAnswerN = vid.canPlayType("application/vnd.apple.mpegurl") || ""; } catch (eHlsN) { hlsAnswerN = ""; }
+        if (!hlsAnswerN) { message(T("This browser cannot play .m3u8 (HLS) streams. Safari and iOS can play them; Chrome and Firefox cannot without an HLS engine this app does not include.")); return; }
+      }
       if (!window.__lpShowUrl303 || !window.__lpShowUrl303(u)) { message("The link player is not ready yet - pick a file once, then try the link."); return; }
       message("Opening the link…");
       watching = true; expected347 = new URL(u).href;
@@ -57617,7 +57632,11 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     vid.addEventListener("error", function () {
       if (!watching) return; watching = false;
       if ((vid.currentSrc || vid.src) !== expected347) { message(""); return; }
-      message("This link would not play here - the site may not allow playing on other pages. Try the Downloader below instead.");
+      // Round 13241 (core): an .m3u8 source that fails is a missing HLS engine in this browser, not a site refusing cross-site
+      // playback - the row said the wrong reason for the one kind of link it can name exactly.
+      message(/\.m3u8(\?|#|$)/i.test(expected347 || "")
+        ? T("This browser cannot play .m3u8 (HLS) streams. Safari and iOS can play them; Chrome and Firefox cannot without an HLS engine this app does not include.")
+        : "This link would not play here - the site may not allow playing on other pages. Try the Downloader below instead.");
     });
     document.addEventListener("vp-local-closed", function () { watching = false; expected347 = ""; message(""); });
     if (window.__vpWnew283) window.__vpWnew283("Play a direct link", "#lpLinkRow303");
