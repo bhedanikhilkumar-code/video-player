@@ -1766,3 +1766,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13377 | w17 | 2026-12-22 | Round 13377 (w17): the mini player guard asserts the dock is shown, not how it is laid out |
 | 13381 | downloader | 2026-12-22 | Round 13381 (downloader lane): a browser guard that declares nothing gets sixty seconds |
 | 13380 | w15 | 2026-12-22 | Round 13380 (w15): removing a history row repaints only the history list |
+| 13382 | downloader | 2026-12-22 | Round 13382 (downloader lane): the recipe says what a 405 on the merge is |

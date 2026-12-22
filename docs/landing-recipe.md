@@ -79,6 +79,14 @@ a rebuild: check the branch and the round's row in `rounds/NUMBERS.md`, not the 
 released the lock itself and its state tells you nothing. Round 12854 died two lines past a merge that was fine, with only
 the branch deletion left, and `--resume` finished it.
 
+A merge refused while the call is still alive is the same question with a different symptom. Round 13308 and round 13381
+were each refused at the merge with `http 405` and a body saying the base branch was modified, while the pull request's own
+state read `clean`; the first was read as a conflict before anyone tried the resume, and the second was round 13377 landing
+while its gate ran. A 405 there is a base that moved or a check that is still pending, not a conflict and not a reason to
+re-prep: the round is committed, verified and pushed, and `python3 scripts/land.py --resume <PR>` waits out the pending
+check, merges, proves the merge, releases the claim and deletes the branch. Two of this lane's three landings paid that one
+command and nothing else, so try it before reading anything else into the number.
+
 ## 6. The count
 
 Two figures at the same sha, from a bare clone: `git clone --bare --filter=tree:0 --single-branch --branch main`, then
@@ -86,6 +94,14 @@ Two figures at the same sha, from a bare clone: `git clone --bare --filter=tree:
 difference is the closed day. A since-midnight figure that spans the boundary is wrong by the new day's commits: the count
 reported after round 12852 read 404 since 2026-12-19 where 16 of those were today's, so the closed day was 388 rather than
 the 396 that had been quoted from a figure taken at another sha (round 12853).
+
+## 6b. What a sampled guard is allowed to spend
+
+A guard that declares no budget of its own gets 60 s when its own name ends `.browser.cjs` and 30 s otherwise (round 13381),
+because the census measured five undeclared browser guards at 28.5 to 47.0 s, all passing, and a 30 s default failed four
+of them. `VP_BROWSER_BUDGET` and `VP_NODE_BUDGET` override both, and a declaration in the guard still wins over every
+default, so a lane that has measured its guard writes the number down rather than relying on the split. The sample line
+names the guards it ran (round 13308), so the cost of a call can be read off the log instead of guessed at.
 
 ## 7. Two rounds in one landing
 
