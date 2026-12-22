@@ -354,3 +354,22 @@ builds a landing-tooling round meets the same wall and wonders why its round doe
 tool proving the change is the tool main has, which is the same rule that makes VP_LAND_REEXEC=1 necessary in a guard.
 
 No version and no tag: this changes what the tool prints and adds nothing a person using the app can use.
+
+## Round 13381 (downloader lane): a browser guard that declares nothing gets sixty seconds
+
+The census measured five undeclared browser guards at 28.5, 36.1, 36.6, 36.8 and 47.0 s, every one of them passing. Four of the
+five were past the 30 s default and one was past 45, so the default was not conservative for this inventory - it was a default
+that failed four guards in five, and every one of those failures aborts a landing that sampled the guard.
+
+The split is by the guard's own name: `*.browser.cjs` gets 60 s when it declares nothing, everything else keeps 30. Node guards
+keep 30 because that is where the number came from - the sweep's tail there tops out around ten seconds. Both are overridable
+(`VP_BROWSER_BUDGET`, `VP_NODE_BUDGET`) so a lane can measure rather than argue, and a declaration in the guard still wins over
+both.
+
+This is the case the budget writer cannot reach. The writer declares the guards that exist; the default covers the guard nobody
+has written yet, which is the one that would otherwise abort somebody's landing next week for no reason anyone could see.
+
+The cost, stated so nobody has to infer it: a sampled guard that genuinely hangs now costs a landing 60 s instead of 30. With the
+sample capped at six that is bounded at a few minutes in the worst case, and it is the price of not failing four guards in five.
+
+No version and no tag: this changes a default in the landing tool and adds nothing a person using the app can meet.
