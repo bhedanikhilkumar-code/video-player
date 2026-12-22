@@ -14042,6 +14042,10 @@ var repl124144 = vpAddedSincePEND(snap415);
   fsBtn.addEventListener("click", function () {
     var el = frameBox;
     function noFs() { toast(T("Full screen is not available in this browser.")); }
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      try { var ex = document.exitFullscreen ? document.exitFullscreen() : (document.webkitExitFullscreen ? document.webkitExitFullscreen() : null); if (ex && ex.catch) ex.catch(function () {}); } catch (e) {}
+      return;
+    }
     try {
       var p = el.requestFullscreen ? el.requestFullscreen() : (el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null);
       if (p && p.catch) p.catch(noFs);
