@@ -1195,8 +1195,8 @@
       lpPickName.appendChild(sr); lpPickName.appendChild(head); lpPickName.appendChild(tail);
       lpPickName.classList.add("vp-name-split");
       var n = Math.min(whole.length, 40), tries = 0;
-      tail.textContent = "\u2026" + whole.slice(-n);
-      while (n > 4 && tail.scrollWidth > tail.clientWidth + 1 && tries++ < 60) { n -= 1; tail.textContent = "\u2026" + whole.slice(-n); }
+      tail.textContent = "\u2026" + window.__vpTailFrom13270(whole, n);
+      while (n > 4 && tail.scrollWidth > tail.clientWidth + 1 && tries++ < 60) { n -= 1; tail.textContent = "\u2026" + window.__vpTailFrom13270(whole, n); }
       return true;
     };
     // A long name can be replaced by a short one: undo the split first, or the second paint measures the two halves

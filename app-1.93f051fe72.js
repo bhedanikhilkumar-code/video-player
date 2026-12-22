@@ -3490,6 +3490,19 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     vpSplitWait.push({ host: host, span: span, fn: fn });
     if (!vpSplitFrame && typeof requestAnimationFrame === "function") vpSplitFrame = requestAnimationFrame(vpSplitPump);
   }
+  // Round __ROUND__ (w17): the split's tail is a slice of the title taken by UTF-16 units, so a boundary that lands inside
+  // an emoji's surrogate pair leaves half a character on screen and the browser paints its replacement glyph (a black
+  // diamond with a question mark, seen on a title made of film emoji). The slice start moves forward off a low surrogate so
+  // the tail always starts on a whole character; the trim loop counts in units but every slice it takes is aligned the same
+  // way, so the visible tail never begins with half a glyph.
+  function vpTailFrom(who, n) {
+    var start = Math.max(0, who.length - n);
+    while (start < who.length && who.charCodeAt(start) >= 0xDC00 && who.charCodeAt(start) <= 0xDFFF) start += 1;
+    return who.slice(start);
+  }
+  // Published so the picker's bundle can use the same slice instead of a second one: app-1 loads first, so it is there by
+  // the time app-3 runs.
+  window.__vpTailFrom13270 = vpTailFrom;
   function titleFor(id) {
     var cnT480 = customName480(id); if (cnT480) return cnT480;
     var h = findIn(lib.hist, id), f = findIn(lib.favs, id), q = findIn(lib.queue, id), w = findIn(lib.later, id);
@@ -24093,9 +24106,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
             tSpan.appendChild(head); tSpan.appendChild(tail);
             tSpan.classList.add("lib-t-split");
             var n = Math.min(wholeTitle.length, 60), tries = 0;
-            tail.textContent = "\u2026" + wholeTitle.slice(-n);
+            tail.textContent = "\u2026" + vpTailFrom(wholeTitle, n);
             while (n > 4 && tail.scrollWidth > tail.clientWidth + 1 && tries++ < 80) {
-              n -= 1; tail.textContent = "\u2026" + wholeTitle.slice(-n);
+              n -= 1; tail.textContent = "\u2026" + vpTailFrom(wholeTitle, n);
             }
             return true;
           };
@@ -27783,9 +27796,9 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
           span.appendChild(head); span.appendChild(tail);
           span.classList.add("lib-t-split");
           var n = Math.min(wholeTitle.length, 60), tries = 0;
-          tail.textContent = "\u2026" + wholeTitle.slice(-n);
+          tail.textContent = "\u2026" + vpTailFrom(wholeTitle, n);
           while (n > 4 && tail.scrollWidth > tail.clientWidth + 1 && tries++ < 80) {
-            n -= 1; tail.textContent = "\u2026" + wholeTitle.slice(-n);
+            n -= 1; tail.textContent = "\u2026" + vpTailFrom(wholeTitle, n);
           }
           return true;
         };
@@ -50438,9 +50451,9 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
             t1.appendChild(head); t1.appendChild(tail);
             t1.classList.add("lib-t-split");
             var n = Math.min(wholeTitle.length, 60), tries = 0;
-            tail.textContent = "\u2026" + wholeTitle.slice(-n);
+            tail.textContent = "\u2026" + vpTailFrom(wholeTitle, n);
             while (n > 4 && tail.scrollWidth > tail.clientWidth + 1 && tries++ < 80) {
-              n -= 1; tail.textContent = "\u2026" + wholeTitle.slice(-n);
+              n -= 1; tail.textContent = "\u2026" + vpTailFrom(wholeTitle, n);
             }
             return true;
           };
