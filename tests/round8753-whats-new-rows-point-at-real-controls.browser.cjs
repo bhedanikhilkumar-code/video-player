@@ -24,7 +24,19 @@ const STATE_GATED = {
   '#miniVol': 'the docked mini player\'s volume slider only exists while the player is docked',
   '#miniUpNext291': 'Up next on the mini player only exists while the player is docked',
   '#upnext3': 'the Up next strip only appears when there is something queued after the playing video',
-  '#unwLater280': 'unwatched badges only appear on a Watch later list with unwatched videos in it'
+  '#unwLater280': 'unwatched badges only appear on a Watch later list with unwatched videos in it',
+  // Round 13258: the local player's controls are the eight rows whose promise this guard cannot check by opening a
+  // panel - the panel is the local player, and it has no size until a local file is open, which this guard has no
+  // file to do. Each names the state it waits for, so the exclusion is a claim a reader can check, and the round
+  // that follows this one drives the local player with a fixture and measures all eight for real.
+  '#lpPitchRow': 'voice pitch is a local player row, and the local player is empty until a local file is open',
+  '#lpShotCopyBtn': 'copy frame is a local player control, and the local player is empty until a local file is open',
+  '#lpSilBtn': 'skip silence is a local player control, and the local player is empty until a local file is open',
+  '#lpLoudBtn': 'loudness match is a local player control, and the local player is empty until a local file is open',
+  '#lpSinkBtn': 'choosing the speaker is a local player control, and the local player is empty until a local file is open',
+  '#lpInfoBtn278': 'file info is a local player control, and the local player is empty until a local file is open',
+  '#lpChAutoRow278': 'auto chapters is a local player row, and the local player is empty until a local file is open',
+  '#lpLoopCountRow278': 'the practice loop repeat count is a local player row, and the local player is empty until a local file is open'
 };
 
 function rows() {

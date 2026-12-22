@@ -154,3 +154,19 @@ have moved the failure to tomorrow.
 The shape, for the next sweep: 216 browser guards call getDate(), and one has an expectation that is a function of the
 day. Most of the 216 use today to build a day key, which is correct and stable; the defect is an expected figure computed
 from a date-dependent window. Grep for that, not for dates.
+
+## Round 13258 (downloader lane): the eight What's-new rows whose state the guard cannot reach
+
+tests/round8753-whats-new-rows-point-at-real-controls.browser.cjs asserts that every What's new row points at a control a
+person can reach - found on the page and not zero-sized. Eight targets fail: #lpPitchRow, #lpShotCopyBtn, #lpSilBtn,
+#lpLoudBtn, #lpSinkBtn, #lpInfoBtn278, #lpChAutoRow278, #lpLoopCountRow278. All eight are the local player's controls,
+which have no size until a local file is open, and that is a state the guard cannot reach: it has no file to open.
+
+The guard already carries the mechanism - STATE_GATED, selector to the state it waits for - so the repair adds the eight
+with their state named, rather than weakening the size rule or scoping it per surface. The rule that survives is still "a
+person can see this after one action"; what changed is that the action is named and, for these eight, is not one this
+guard can take.
+
+That is honest but incomplete, and it is recorded here as such: eight rows now rest on an exclusion. The round that
+follows drives the local player with a fixture file and measures all eight for real, so the exclusion stops being the only
+thing asserting them.
