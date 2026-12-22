@@ -1703,6 +1703,61 @@ def put_version_in_tree(root, base):
     return 'package.json'
 
 
+_FIX_VERSION = False
+_DECLARES_VERSION = False
+
+
+def check_version_step(root, base, fix=False):
+    """The version a tree carries must be exactly one step above the version its base carries.
+
+    Round 13292 (w12): round 13210 checked the SHAPE of the version and nothing else, so a tree that kept its base's version
+    landed. w19's 13248 merged at 47002390 carrying 46.8.0, the same version as its first parent, and the landing then tried
+    to publish v46.8 - a tag w3's own landing had already cut on c05b424b. A merge whose version equals its base's is a merge
+    that can never be released, so it is refused before the commit instead: the tree, its base and the version the rule says
+    it should carry are all named in the refusal.
+
+    --fix-version writes the right version instead of refusing. It is not the default because a silent write is how 45.8.1
+    reached main, and because a refusal names the round that has to fix its arithmetic. It is loud when it happens: the from,
+    the to and the fact that this landing wrote it.
+    """
+    have = version_in_tree(root)
+    if have is None:
+        return None
+    base_v = version_at_base(root, base)
+    if not base_v:
+        return have
+    base_key = version_key('.'.join(str(base_v).split('.')[:2]))
+    if not base_key:
+        return have
+    want = bump_version('v%d.%d' % base_key)
+    want_file = (want[1:] if want.startswith('v') else want) + '.0'
+    if have == want_file:
+        return have
+    if not _DECLARES_VERSION:
+        # A landing that does not declare package.json is not setting a version - the fixture repositories the landing
+        # guards drive are exactly this case, and refusing them would turn a probe into a red guard. The merge will carry
+        # its base's version and cannot be released, so the line is loud rather than silent.
+        print('land: WARNING this landing does not declare package.json, so the merge carries its base version (%s) and that '
+              'version cannot be released - its tag is already somebody else\'s. Fine for a probe; a real round should write '
+              'the version.' % base_v)
+        return have
+    if fix:
+        package = os.path.join(root, 'package.json')
+        text = open(package, encoding='utf-8').read()
+        new_text, count = re.subn(r'("version"\s*:\s*")[^"]*(")',
+                                  lambda m: m.group(1) + want_file + m.group(2), text, count=1)
+        if count != 1:
+            stop(6, 'package.json has no "version" line this landing can write, so --fix-version could not set %s' % want_file)
+        open(package, 'w', encoding='utf-8').write(new_text)
+        print('land: --fix-version wrote %s into package.json (the tree carried %s, its base %s, so the rule says one step '
+              'above the base)' % (want_file, have, base_v))
+        return want_file
+    stop(6, 'package.json in this tree says %s and its base (%s) carries %s, so the version this landing may publish is %s. '
+            'A merge whose version equals its base\'s can never be released - its tag is already somebody else\'s. Nothing '
+            'was committed: fix the version in the round, or pass --fix-version to have the landing write it.'
+         % (have, base[:8], base_v, want_file))
+
+
 def check_version_shape(root):
     """Refuse a tree whose package.json version is not the tenth-step shape the release rule makes.
 
@@ -5359,9 +5414,23 @@ def publish_release(tok, merge_sha):
         stop(7, 'package.json in the merge says %r, which is not a tenth-step version, so there is no tag to cut for it'
              % version)
     try:
-        api('GET', '/repos/%s/git/ref/tags/%s' % (REPO, tag), tok=tok, quiet=True)
-        stop(7, 'the tag %s is already on origin, so this merge cannot publish it - a published version is never cut twice'
-             % tag)
+        held = api('GET', '/repos/%s/git/ref/tags/%s' % (REPO, tag), tok=tok, quiet=True)
+        # Round 13292 (w12): a taken tag is a caveat on a landing that has already happened, not a failure of it. Once the
+        # merge is on origin the landing is done - w19's 13248 merged at 47002390 and then reported a failure because the
+        # version it carried was its base's, so v46.8 was w3's tag. A lane that reads "aborted" after a good merge re-lands
+        # the round, which is far worse than a merge with an untagged version. The exit stays 0 and the line says what
+        # happened and who holds the tag.
+        who = ((held or {}).get('object') or {}).get('sha')
+        commit = who
+        if who:
+            try:
+                commit = (api('GET', '/repos/%s/git/tags/%s' % (REPO, who), tok=tok, quiet=True) or {}).get('object', {}).get('sha') or who
+            except urllib.error.HTTPError:
+                commit = who
+        print('land: MERGED-NOT-TAGGED - the merge is on origin and %s is not this landing\'s to cut: it already points at %s, '
+              'whose landing published it. The merge stands and this landing has happened; the version stays untagged and the '
+              'backfill owns it.' % (tag, (commit or 'a commit this landing could not read')[:8]))
+        return None
     except urllib.error.HTTPError as e:
         if e.code != 404:
             raise
@@ -5794,6 +5863,9 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
     # and nothing looked at their shape, so a version with no tag shape and no release path was committed and cannot be
     # corrected by tagging it - there is no tag for it.
     check_version_shape(root)
+    # Round 13292 (w12): and the step, against the base this gate was given - the shape check above passes a tree that
+    # kept its base's version, which is how a merge that could never be released got merged.
+    check_version_step(root, base, fix=bool(_FIX_VERSION))
     # Round 12708 (worker 4), from main and w13's count of 66: the box carries orphan chrome processes whose parent is 1, and
     # every lane's timing is read through them. The cleanup runs before the gate, is best-effort, and never fails a landing.
     try:
@@ -6264,6 +6336,10 @@ def main():
                     help='take the landing lock even though no declared file is contended')
     ap.add_argument('--no-contends', dest='contends', action='store_false',
                     help='run free even though a declared file is contended, for a lane that knows the move cannot collide')
+    ap.add_argument('--fix-version', dest='fix_version', action='store_true',
+                    help='Round 13292 (w12): when the tree version is not exactly one step above its base, write the '
+                         'version the rule derives instead of refusing. Loud: it prints the from, the to and the fact '
+                         'that this landing wrote it.')
     ap.add_argument('--no-guards', dest='no_guards', action='store_true',
                     help='do not run the node guards that name a file this landing touches. They cost a few seconds '
                          'each and catch the rot the gate does not: a guard that names a file you changed and no longer '
@@ -6341,6 +6417,10 @@ def main():
     # break it was to re-derive it by hand in a shell pipeline. So the function is reachable: --highest prints the
     # number the allocator would believe and names on stderr every number above that run it refused to believe.
     # It runs before the re-exec and before any token is read, because it is a read of this worktree and nothing else.
+    global _FIX_VERSION
+    _FIX_VERSION = bool(getattr(args, 'fix_version', False))
+    global _DECLARES_VERSION
+    _DECLARES_VERSION = 'package.json' in (getattr(args, 'files', None) or [])
     if args.highest:
         print(highest_round(os.path.abspath(args.repo_dir or '.')))
         return 0

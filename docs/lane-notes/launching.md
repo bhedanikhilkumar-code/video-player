@@ -267,3 +267,37 @@ so a resumed repair round would have called publish_release with the base's vers
 already on origin, so this merge cannot publish it", with the merge already on main. Two changes, each correct alone, wrong
 together. The resume paths now ask the question 13309 asks, from the two commits instead of a file list: a merge that
 carries the version its first parent already had introduces nothing and publishes nothing, and says so in a line.
+
+## The version rule moves into the gate, and a merge that merged is done (2026-12-22)
+
+Round 13210 gave the landing a version-shape check. It checked the shape and nothing else, so a tree that kept its base's
+version passed: w19's 13248 merged at 47002390 carrying 46.8.0, the same version as its first parent, and then tried to
+publish v46.8, which w3's 13265 landing had already cut at c05b424b. The merge was fine. The report said the landing failed,
+and a lane that reads that re-lands a round that is already on main.
+
+Since then w19's 13291 put a version check in front of the push: a landing whose version is already tagged is refused
+while the tree is untouched, which is the right place for that answer, and it is why the caveat below is now the
+fallback for the race between that check and the publish rather than the everyday path. w4's 13310 also moved the
+release gate into maybe_publish_release(tok, merge_sha, files), so a landing that declares no version skips the release
+instead of dying with a NameError after the merge. Neither of those checks the step, which is what this round adds.
+
+Two changes. The gate now checks the step and not only the shape: the tree's version must be exactly one step above the
+base's, rolling to the next major after .9, and a tree with no package.json still passes. A round that keeps its base's
+version, skips a step, or jumps a major is refused before the commit, and the refusal names the tree's version, the base's,
+and the version the rule derives. `--fix-version` writes that version inside the lock instead, and says so loudly: the from,
+the to, and the fact that this landing wrote it. It is not the default because a landing that rewrites a lane's version
+silently hides the mistake that produced it.
+
+The step check applies only to a landing that declares package.json. A landing that does not is not setting a version, and
+the probe rounds the landing guards drive are exactly that case; refusing them would turn a guard red over a file it never
+meant to write. Those landings get a warning that the merge will carry its base's version and that version cannot be
+released, which is the honest thing to say to a real round that forgot to bump.
+
+A tag that is already published is now a caveat on a merge that has happened, not a failure of it. `publish_release` prints
+`MERGED-NOT-TAGGED` with the tag, the commit that holds it and the fact that the backfill owns the version, publishes
+nothing, and the landing finishes as done with exit 0. Exit 7 was the old answer and it was wrong for the same reason: after
+the merge, the landing has happened, so only a caveat can be true. With 13291 in front of the push this is the race
+path, not the common one, and it is exactly the path a lane meets when the older land.py is the one running its own
+landing. The two guards are
+`round13292-the-version-must-be-one-step-above-the-base` and `round13292-a-taken-tag-is-a-caveat-not-a-failure`, and the
+older `round13210-a-landing-publishes-its-tag` now asserts the caveat where it used to assert the refusal.

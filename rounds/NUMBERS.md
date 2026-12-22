@@ -1687,3 +1687,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13277 | w4 | 2026-12-22 | Round 13277 (w4): round10809 runs a sample that fits the call |
 | 13278 | w4 | 2026-12-22 | Round 13278 (w4): round13012's wall runs out instead of being zero |
 | 13284 | w3-storage | 2026-12-22 | Round 13284 (w3-storage): the whole shelf goes to one file and comes back whole |
+| 13292 | w12 | 2026-12-22 | Round 13292 (w12): the version must be one step above the base, and a taken tag is a caveat, not a failure |
