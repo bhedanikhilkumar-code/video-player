@@ -2738,7 +2738,12 @@ def lock_abandoned(age, holder, holder_branch_present, beat=LOCK_BEAT, round_mer
     # argument was accepted and never read, so the case the break-from-the-wait path exists for - a holder that stopped
     # beating and whose branch is gone - waited the whole stale threshold instead of one beat. The name of the holder is
     # not evidence about whether its work is alive, so nothing here reads it.
-    return bool(holder) and (age >= LOCK_DEAD_AFTER or round_merged)
+    # Round 13362 (w12): a merged round whose claim is gone is not proof the holder is dead NOW. A landing releases its
+    # claim right after its merge and then keeps working for up to 150 s - branch delete, pages watch - still holding the
+    # lock, so for that whole window every waiting lane computed merged=True and broke a live holder's lock. w13 held
+    # 21:27:32 to 21:29:28 tonight and w17's merge at 21:29:26 was inside it. The beat decides liveness; a merged round
+    # may shorten the wait to one beat, and not below it, because a beat that has not stopped is a holder that is alive.
+    return bool(holder) and (age >= LOCK_DEAD_AFTER or (round_merged and age >= LOCK_BEAT))
 
 
 def parse_lock_message(message):
@@ -2821,6 +2826,19 @@ def break_if_abandoned(root, tok):
     number = holder_round(holder)
     merged = bool(number) and round_on_main(number, root) and claim_is_gone(number, tok)
     if not lock_abandoned(age, holder, branch_ref_present(root, holder), round_merged=merged):
+        return False
+    # Round 13372 (w12), from main: clearing a dead lock is a compare-and-swap. Two waiters can decide the same holder is dead
+    # at the same moment; without the re-read the second deletes a lock a third lane has just legitimately taken, which is the
+    # unconditional-release bug one layer out and much harder to see. The ref is read again here and cleared only if it still
+    # carries the very commit this decision was made about.
+    try:
+        again = api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok, quiet=True)
+    except urllib.error.HTTPError:
+        return False
+    if ((again or {}).get('object') or {}).get('sha') != (held or {}).get('object', {}).get('sha'):
+        print('land: the landing lock changed while this call was deciding it was dead - it now carries %s and not %s - so it '
+              'is left alone rather than cleared out from under whoever took it'
+              % (str(((again or {}).get('object') or {}).get('sha'))[:8], str((held or {}).get('object', {}).get('sha'))[:8]))
         return False
     if merged:
         print('land: the landing lock names %s, and round %s is already on main with its claim gone, so the lock is dead whatever '
@@ -3227,6 +3245,25 @@ def release_lock(tok, landed=None, lane=None):
     # bodies for one status code, so the code cannot key on the text. What it can do is stop calling it a failure before the
     # read-back has spoken: a delete that answers 422 and leaves no ref behind did what it was asked, and printing "failed"
     # for it teaches every lane to ignore the one line that matters. The error is kept and printed only if the ref survives.
+    # Round 13362 (w12): the release used to delete whatever was at refs/locks/land. If this run's lock had been broken and
+    # another lane had taken it, that lane's lock was deleted on this run's way out and a third lane walked in - the reason the
+    # w13/w17 collision would not have stayed a two-lane problem. The ref is read first and the delete only happens when the
+    # lock names this run. It compares the run id rather than the commit sha, because a live holder re-points the ref at a
+    # fresh commit every beat and the sha therefore changes under its own feet.
+    try:
+        current = api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok, quiet=True)
+        info = api('GET', '/repos/%s/git/commits/%s' % (REPO, current['object']['sha']), tok=tok, quiet=True)
+        message = info.get('message') or ''
+        held_run = message.rsplit(' run ', 1)[-1].strip() if ' run ' in message else ''
+        held_lane = message.split(' by ')[-1].split(' unit ')[0].strip() if ' by ' in message else ''
+        if held_run and held_run != RUN_ID:
+            print('land: the landing lock now names %s (run %s), which is not this run (%s), so this release leaves it alone - '
+                  'deleting it would take a lock another lane is holding' % (held_lane or 'an unnamed lane', held_run, RUN_ID))
+            return False
+    except urllib.error.HTTPError:
+        pass
+    except Exception:
+        pass
     release_error = None
     for attempt in (1, 2):
         try:
