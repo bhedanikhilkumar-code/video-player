@@ -1721,3 +1721,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13304 | w17 | 2026-12-22 | Round 13304 (w17): the queue start clock counts a part-watched row by what is left of it |
 | 13338 | queue | 2026-12-22 | Round 13338 (playlists): the empty playlists card offers the way to name one |
 | 13329 | w12 | 2026-12-22 | Round 13329 (w12): the merged tip is re-tested only when the merge changed the tree |
+| 13336 | w15 | 2026-12-22 | Round 13336 (w15): a favourites sort rebuilds only the favourites list |

@@ -4693,6 +4693,28 @@ var repl124141 = vpAddedSincePEND(snapA475);
   // deleted playlist - left one more window load listener behind, and after the load event has fired none of them
   // can ever run again. It is registered once now, at parse time, which is when it was always meant to happen.
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Mark watched up to here", "#lhHist"); }, 8220); });
+  /* Round 13336 (w15): a sort on Favourites repainted all four lists. Measured on 300 favourites with 200 in History and 50 in
+     the queue, one tap on Sort A to Z built 460 rows - 63 mutation records in Favourites, 403 in History, 62 in Watch later and
+     553 in the queue - to reorder one list of 30. A toggle on the same tree was already right: one list, 47 records, none in the
+     other three. Only the favourites list changes order here, so only it is rebuilt; round 9010's focus restore comes with it,
+     because a rebuild still replaces the row under the person. */
+  function renderFavsOnly13336() {
+    var keep = null;
+    try {
+      var af = document.activeElement;
+      var kr = af && af.closest ? af.closest(".lib-item") : null;
+      if (kr && kr.getAttribute("data-vid")) keep = { vid: kr.getAttribute("data-vid"), label: String(af.textContent || "").trim() };
+    } catch (e) { keep = null; }
+    paintFavs10014();
+    if (typeof renderCounts === "function") renderCounts();
+    if (keep) {
+      try {
+        var row = document.querySelector('#favList li.lib-item[data-vid="' + keep.vid + '"]');
+        var want = row ? Array.prototype.filter.call(row.querySelectorAll("button"), function (b) { return String(b.textContent || "").trim() === keep.label; })[0] : null;
+        if (want) want.focus();
+      } catch (e) {}
+    }
+  }
   function renderLib() {
     if (!window.__vpLibBootReady9349) { window.__vpLibBootPending9349 = true; return; }
     // Round 9010: a sort, a filter chip or Mix order rebuilds every list, and the row the person was on was
@@ -5960,8 +5982,8 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     // a sort you never saw and the manual order silently changed. Drop the view sort back to
     // the manual order first, so the sorted list is the one on screen.
     if (typeof favSortMode !== "undefined" && favSortMode !== "new") { favSortMode = "new"; try { vpSafeSet475("vp-favsort.v1", "new"); } catch (e) {} }
-    lib.favs = named.concat(unnamed); var okLib7435_4 = saveLib(); renderLib();
-    if (okLib7435_4 !== false) toastUndo(dir === 1 ? T("Favourites sorted: A to Z") : T("Favourites sorted: Z to A"), function () { favsRestore11001(snap); renderLib(); favAzMode5646 = prevAz5646; if (prevAz5646) azSort5646.fav = prevAz5646; else delete azSort5646.fav; azSortSave5646(); favSortRestoreOthers8972(others8972); favSortAzPaint(); favSortRepaint8973(); }, T("Favourites restored"));
+    lib.favs = named.concat(unnamed); var okLib7435_4 = saveLib(); renderFavsOnly13336();
+    if (okLib7435_4 !== false) toastUndo(dir === 1 ? T("Favourites sorted: A to Z") : T("Favourites sorted: Z to A"), function () { favsRestore11001(snap); renderFavsOnly13336(); favAzMode5646 = prevAz5646; if (prevAz5646) azSort5646.fav = prevAz5646; else delete azSort5646.fav; azSortSave5646(); favSortRestoreOthers8972(others8972); favSortAzPaint(); favSortRepaint8973(); }, T("Favourites restored"));
     favAzMode5646 = nextAz5646 ? "az" : "za"; azSort5646.fav = favAzMode5646; azSortSave5646();
     favSortAzNext = !favSortAzNext; favSortAzPaint(); favSortRepaint8973();
   });
