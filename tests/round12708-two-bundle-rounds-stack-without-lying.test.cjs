@@ -86,7 +86,11 @@ function scratch({ bundles = ['app-1.aaaaaaaaaa.js'], glob = 'app-1.*.js', name 
     fs.writeFileSync(spec, JSON.stringify({
       message_file: msg, title_file: t, body_file: b,
       files: ['index.html', glob, 'scripts/bundles.manifest', 'tests/round' + n + '.cjs', 'rounds/NUMBERS.md'],
-      prep: 'node scripts/prep' + n + '.cjs', delete: n === 2 ? [glob] : [],
+      // Round 13411 (w17): round 13155's rule refuses a module that declares a path absent unless the path travels in the
+      // commit's --delete, and the bundle each round replaces is only named once its prep has relinked. That is exactly what
+      // the delete glob is for - "the bundles this round's prep replaced" - so the stack resolves it per round instead of
+      // the guard typing the previous round's name.
+      prep: 'node scripts/prep' + n + '.cjs', delete: ['app-1.*.js'],
       patch: ['scripts/patch' + n + '.py'],
       test: ['tests/round' + n + '.cjs'],
     }));
