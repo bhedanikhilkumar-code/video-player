@@ -52678,7 +52678,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     if (!("documentPictureInPicture" in window)) { btn.hidden = true; return; }
     btn.hidden = false;
     var pipWin = null, tick = null, pe = null;
-    function isLocal() { var lv = $("lpVideo"); return !!(lv && !lv.hidden && lv.currentSrc); }
+    function isLocal() { var lv = $("lpVideo"); return !!(lv && !lv.hidden && lv.currentSrc && !(window.__vpIsPlaying && window.__vpIsPlaying())); }
     function curTitle() {
       // Round 318 fix 1: the title lookup pointed at an lpName element that never existed,
       // so a floating local file always showed the generic "Float on top" instead of its
