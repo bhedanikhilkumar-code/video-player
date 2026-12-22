@@ -60241,6 +60241,9 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       btn311.hidden = true;
       try { send("pauseVideo"); } catch (e) {}
       var lpv311 = $("lpVideo"); if (lpv311 && !lpv311.hidden && !lpv311.paused) { try { lpv311.pause(); } catch (e) {} }
+      // Round 13219 (w12): the switch as it was when the snooze was taken, so a switch turned off afterwards can be
+      // told apart from one that was never on. See the check inside the timer below.
+      var snoozeArmed311 = !!(prefs.alarm290 && prefs.alarm290.on);
       if (snzT311) clearTimeout(snzT311);
       snzT311 = setTimeout(function () {
         snzT311 = null;
@@ -60250,7 +60253,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         // Round 10776 (w12): the switch above this row is the strongest thing a person can say about the alarm, and it
         // can be said after a snooze is taken - the queued ring never asked again, so an alarm switched off a minute
         // after being snoozed rang ten minutes later and started playing. The ring asks the switch first now.
-        if (!(prefs.alarm290 && prefs.alarm290.on)) { toast(T("The alarm is off - the snoozed ring did not come.")); return; }
+        if (snoozeArmed311 && !(prefs.alarm290 && prefs.alarm290.on)) { toast(T("The alarm is off - the snoozed ring did not come.")); return; }
         if (window.__vpQuiet293 && window.__vpQuiet293()) { toast(T("Quiet hours are on - the snoozed alarm did not ring.")); return; }
         if (window.__vpAlarmRing295) { try { window.__vpAlarmRing295(); } catch (e) {} }
         var al311 = prefs.alarm290 || {}, alPl311 = null;
