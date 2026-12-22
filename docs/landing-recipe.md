@@ -34,6 +34,11 @@ the lane is holding a prep that names a different one. w19 lost a window to this
   one-word wording fix is the case, a comment in a test file going from "seek bar" to "volume control", one line out and one
   line in, and it is the case most lanes meet first.
 - `rounds/NUMBERS.md` is in every round's file list and takes its own declaration in the module.
+- A row can only leave the ledger by declaration. `merge_ledger_with_tip` writes the ledger as the tip has it plus this
+  round's row, never as the work tree has it - a stale snapshot once deleted 62 landed rows in one commit - so a round that
+  deletes a row and does not name it in `DELETED_ROWS` in its patch module commits the row back. The prep's tree will have
+  the row gone and the gate will pass on that tree, and the merge stat is the tell: `rounds/NUMBERS.md | 1 +` means only
+  the new row went in. Round 13408 removed five rows that way and round 13409 removed them again with the declaration.
 
 ## 3. The words
 
