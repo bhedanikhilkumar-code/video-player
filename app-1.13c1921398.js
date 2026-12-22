@@ -1,3 +1,4 @@
+window.__vpBothEvents=function(fn){document.addEventListener("vp-video-loaded",fn);document.addEventListener("vp-local-video-ready",fn);};
 // Round 12465 (w16): 12454 made every control name the panel it opens. A named control pointing at a panel that carries
 // no name of its own is still half the job - the person is told which thing opened, and the thing arrives anonymous. Each
 // panel named by a control takes a group role named by that control; where the control is a section toggle with no id of
@@ -14693,7 +14694,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (frameBox) frameBox.classList.toggle("curt-closed", prefs.curtains === true && curtClosed);
   }
   window.__vpCurtains = curtSet;
-  document.addEventListener("vp-video-loaded", function () { if (prefs.curtains === true) curtSet(true); });
+  __vpBothEvents(function () { if (prefs.curtains === true) curtSet(true); });
   if (window.MutationObserver) new MutationObserver(function () {
     if (prefs.curtains !== true) return;
     if (document.documentElement.classList.contains("vp-playing")) curtSet(false);
@@ -15159,7 +15160,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     revEl.classList.add("rv-out");
     setTimeout(function () { if (revEl && revEl.classList.contains("rv-out")) { revEl.style.display = "none"; revEl.classList.remove("rv-out"); } }, 650);
   }
-  document.addEventListener("vp-video-loaded", function () { revArmed = true; revShow(); });
+  __vpBothEvents(function () { revArmed = true; revShow(); });
   if (window.MutationObserver) new MutationObserver(function () {
     if (!revArmed) return;
     if (document.documentElement.classList.contains("vp-playing")) { revArmed = false; revHide(); }
@@ -15231,7 +15232,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     finHideT = setTimeout(function () { if (finEl) finEl.style.display = "none"; }, 2500);
   }
   window.__vpFinBurst = finBurst;
-  document.addEventListener("vp-video-loaded", function () { clearTimeout(finHideT); if (finEl) finEl.style.display = "none"; });
+  __vpBothEvents(function () { clearTimeout(finHideT); if (finEl) finEl.style.display = "none"; });
   function finApply() {
     if (finChk) finChk.checked = prefs.fin === true;
     if (prefs.fin !== true && finEl) finEl.style.display = "none";
@@ -32300,7 +32301,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     if (ctlEl) new MutationObserver(function () { settleState(); }).observe(ctlEl, { attributes: true, attributeFilter: ["hidden"] });
   }
   document.addEventListener("fullscreenchange", function () { settleState(); });
-  document.addEventListener("vp-video-loaded", function () { wasSettled = false; settleState(); });
+  __vpBothEvents(function () { wasSettled = false; settleState(); });
   function settleApply() {
     if (settleChk) settleChk.checked = prefs.settle === true;
     settleState();
@@ -32480,7 +32481,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     clearInterval(premTimer); premTimer = setInterval(premTick, 1000);
     toast(T("Premiere set for {t}").replace("{t}", premClockTxt(premAt)));
   });
-  document.addEventListener("vp-video-loaded", function () { premClear(); });
+  __vpBothEvents(function () { premClear(); });
   if (window.MutationObserver) new MutationObserver(function () {
     if (premAt && document.documentElement.classList.contains("vp-playing")) premClear();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
@@ -32517,7 +32518,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       setTimeout(function () { if (tcEl && tcEl.classList.contains("tc-out")) { tcEl.style.display = "none"; tcEl.classList.remove("tc-in"); tcEl.classList.remove("tc-out"); } }, 650);
     }, 2600);
   }
-  document.addEventListener("vp-video-loaded", function () {
+  __vpBothEvents(function () {
     tcArm = true; clearTimeout(tcHideT);
     if (tcEl) { tcEl.style.display = "none"; tcEl.classList.remove("tc-in"); tcEl.classList.remove("tc-out"); }
   });
@@ -32824,7 +32825,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   }
   var rxCtl = $("controls");
   if (window.MutationObserver && rxCtl) new MutationObserver(function () { setTimeout(rxShow, 0); }).observe(rxCtl, { attributes: true, attributeFilter: ["hidden"] });
-  document.addEventListener("vp-video-loaded", function () { setTimeout(function () { rxOpen = false; if (rxBox) rxBox.classList.remove("rx-open"); rxShow(); }, 0); });
+  __vpBothEvents(function () { setTimeout(function () { rxOpen = false; if (rxBox) rxBox.classList.remove("rx-open"); rxShow(); }, 0); });
   function rxApply() {
     if (reactChk) reactChk.checked = prefs.react === true;
     rxShow();
@@ -33191,7 +33192,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       orbHide();
     }
   }
-  document.addEventListener("vp-video-loaded", function () { orbArmed = true; orbHide(); setTimeout(orbEval, 0); });
+  __vpBothEvents(function () { orbArmed = true; orbHide(); setTimeout(orbEval, 0); });
   if (window.MutationObserver) new MutationObserver(function () { orbEval(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   function orbsApply() {
     if (orbsChk) orbsChk.checked = prefs.dreamOrbs === true;
@@ -33458,7 +33459,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     if (best) { mgMark = best; seek.value = best.t; paintTime(best.t); paintSeekFill(); mgPop(best); mgTipShow(best.t, best.name); }
   });
   seek.addEventListener("pointermove", function () { if (mgMark && mgDown && !(window.__vpFineScrubOn && window.__vpFineScrubOn())) mgTipShow(mgMark.t, mgMark.name); });
-  document.addEventListener("vp-video-loaded", function () { mgMark = null; });
+  __vpBothEvents(function () { mgMark = null; });
 })();
 
 (function () {
@@ -33523,7 +33524,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     seek.value = v; paintTime(v); paintSeekFill(); fineTip();
   });
   ["pointerup", "pointercancel", "blur"].forEach(function (ev) { seek.addEventListener(ev, fineOff); });
-  document.addEventListener("vp-video-loaded", fineOff);
+  __vpBothEvents(fineOff);
 })();
 
 (function () {
@@ -33592,7 +33593,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   }, true);
   function scUp() { scDown = false; scPrevX = -999; seek.classList.remove("sc-calm"); }
   ["pointerup", "pointercancel", "blur"].forEach(function (ev) { seek.addEventListener(ev, scUp); });
-  document.addEventListener("vp-video-loaded", scUp);
+  __vpBothEvents(scUp);
   if (scometChk) scometChk.addEventListener("change", function () {
     prefs.seekComet = scometChk.checked; savePrefs();
     if (!prefs.seekComet) seek.classList.remove("sc-calm");
@@ -33647,7 +33648,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     eeT = setTimeout(function () { eeT = 0; seek.classList.remove("edge-l"); seek.classList.remove("edge-r"); }, 550);
   });
   ["pointerup", "pointercancel", "blur", "change"].forEach(function (ev) { seek.addEventListener(ev, function () { eeEdge = 0; }); });
-  document.addEventListener("vp-video-loaded", eeClear);
+  __vpBothEvents(eeClear);
 })();
 
 (function () {
@@ -33700,7 +33701,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     wpSeek(t, origin);
     if (typeof t === "number" && typeof from === "number" && Math.abs(t - from) >= 3) wpWhip(t > from ? 1 : -1);
   };
-  document.addEventListener("vp-video-loaded", wpClear);
+  __vpBothEvents(wpClear);
 })();
 
 (function () {
@@ -33780,7 +33781,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     }
   }
   window.__vpBeaconTick = mbTick;
-  document.addEventListener("vp-video-loaded", function () { mbLast = -1; mbFiredT = -1; });
+  __vpBothEvents(function () { mbLast = -1; mbFiredT = -1; });
 })();
   // Skip seen parts (round 134): when the watch map knows you have already seen a stretch of
   // this video, a small glass Skip chip appears on the frame as playback rolls into that stretch -
@@ -34278,7 +34279,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     }
     mbrPaint(mbrEndAt ? Math.ceil((mbrEndAt - Date.now()) / 1000) : 0);
   }
-  document.addEventListener("vp-video-loaded", function () { if (mbrEndAt) mbrRestore(true); });
+  __vpBothEvents(function () { if (mbrEndAt) mbrRestore(true); });
   (window.__relang = window.__relang || []).push(mbrRender);
   mbrRender();
 
@@ -34326,7 +34327,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     if (!controls || controls.hidden || !curId || !ready) { if (slomoOn) slomoApply(false); return; }
     slomoApply(document.documentElement.classList.contains("vp-playing") && prefs.speed < 0.95, prefs.speed);
   }, 700);
-  document.addEventListener("vp-video-loaded", function () { slomoApply(false); });
+  __vpBothEvents(function () { slomoApply(false); });
 
   // Full screen bloom (round 137): entering full screen blooms a soft white-glass
   // light from the centre of the frame while the picture springs in with an
@@ -34389,7 +34390,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   }
   document.addEventListener("fullscreenchange", fsbChange);
   document.addEventListener("webkitfullscreenchange", fsbChange);
-  document.addEventListener("vp-video-loaded", fsbClear);
+  __vpBothEvents(fsbClear);
 
   // Snooze in Watch later (round 138): every Watch later row gets a snooze chip -
   // one tap parks the video till tomorrow, more taps stretch it to 3 days or a week,
@@ -34725,7 +34726,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     if (left > 0.4 && left <= win) hsgApply(true, 1 - left / win);
     else if (hsgOn) hsgApply(false);
   }, 700);
-  document.addEventListener("vp-video-loaded", function () { hsgApply(false); });
+  __vpBothEvents(function () { hsgApply(false); });
 
   // Quality shine (round 139): tapping a picture-quality chip sweeps a crisp
   // glass sheen across the frame with a quick sharpen pulse, and a small glass
@@ -34790,7 +34791,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     if (!b) return;
     qshFire((b.textContent || "").trim());
   });
-  document.addEventListener("vp-video-loaded", qshClear);
+  __vpBothEvents(qshClear);
 
   // Playlist videos (round 142): every saved playlist grows a Videos chip that opens its
   // item list right in the playlist card - until now a saved playlist showed only its name,
@@ -80325,3 +80326,5 @@ window.__vpBundlesOk9022=window.__vpBundlesOk9022||{};window.__vpBundlesOk9022["
       setTimeout(retry, 0);
     }, true);
   })();
+
+document.addEventListener("vp-local-video-ready", function () { window.__vpSourceLocal12980 = true; });
