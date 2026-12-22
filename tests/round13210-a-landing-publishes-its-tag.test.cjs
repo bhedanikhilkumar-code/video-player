@@ -22,7 +22,7 @@ spec.loader.exec_module(m)
 code = 0
 try:
     tag = m.publish_release("tok", "${MERGE}")
-    out = {"tag": tag}
+    out = {"tag": tag, "exit": 0}
 except SystemExit as e:
     code = e.code
     out = {"exit": e.code}
@@ -58,9 +58,11 @@ assert.deepEqual(dispatch[0].body.inputs, { tag: 'v44.5' }, 'with the tag it jus
 assert.equal(ok.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/git/tags')).length, 1,
   'nothing is published twice');
 
-// 2. a tag that is already on origin stops the landing instead of publishing over it
+// 2. a tag that is already on origin is a caveat on a merge that has already happened, not a failure of it - round 13292
+// changed this on purpose: the merge stands, the landing exits 0, and nothing is published over the tag that holds it
 const taken = drive({ VP_REL_TAG_EXISTS: '1' });
-assert.equal(taken.exit, 7, 'an already published tag refuses with exit 7 (' + JSON.stringify(taken.exit) + ')');
+assert.equal(taken.exit, 0, 'an already published tag ends the landing as done (' + JSON.stringify(taken.exit) + ')');
+assert.equal(taken.tag, null, 'with nothing published (' + JSON.stringify(taken.tag) + ')');
 assert.equal(posts(taken.calls, '/git/tags').length, 0, 'and no tag object is created');
 assert.equal(posts(taken.calls, '/dispatches').length, 0, 'and no release is dispatched');
 
@@ -69,4 +71,4 @@ const odd = drive({ VP_REL_VERSION: '44.5.1' });
 assert.equal(odd.exit, 7, 'a patch-step version refuses with exit 7 (' + JSON.stringify(odd.exit) + ')');
 assert.equal(posts(odd.calls, '/git/tags').length, 0, 'and nothing is published for it');
 
-console.log('PASS the landing publishes an annotated tag on the merge and dispatches the release, and refuses rather than warns');
+console.log('PASS the landing publishes an annotated tag on the merge and dispatches the release, and a taken tag is a caveat on a merge that already happened');
