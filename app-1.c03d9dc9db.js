@@ -4670,9 +4670,14 @@ var repl124141 = vpAddedSincePEND(snapA475);
       return true;
     });
     if (!pool.length) { laterPickState = null; act.hidden = true; msg.textContent = (lib.later.length && lib.later.every(laterSnoozed)) ? T("Everything saved is snoozed right now - wake a video with its snooze chip first.") : T("Nothing saved for later yet. Load a video and tap Watch later."); return; }
-    var known = pool.filter(function (it) { var d = infoCache[it.id] && infoCache[it.id].dur; return typeof d === "number" && d > 0; });
+    // Round 13352 (w11): this picker read the length from infoCache only, which a play in THIS session fills - so a video
+    // whose length the app already knows, from its own row or from the history row it was played in, counted as unknown and
+    // the picker answered "Lengths are not learned yet - play a saved video once". The rest of the app asks queueRowDur,
+    // which reads all three sources; the picker asks it too now, so its sentence can no longer tell a person to do what they
+    // have already done. (Round 13349 closed the same hole in "Line up my evening".)
+    var known = pool.filter(function (it) { return queueRowDur(it.id) > 0; });
     if (!known.length) { laterPickState = null; act.hidden = true; msg.textContent = T("Lengths are not learned yet - play a saved video once, then Pick for me can fit it to your time."); return; }
-    var dur = function (it) { return infoCache[it.id].dur; };
+    var dur = function (it) { return queueRowDur(it.id); };
     var fits = known.filter(function (it) { return dur(it) <= budget * 60 && it.id !== excludeId; });
     if (!fits.length) fits = known.filter(function (it) { return dur(it) <= budget * 60; });
     var pick = null, kind = "fit";
