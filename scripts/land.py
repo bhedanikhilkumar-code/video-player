@@ -5126,6 +5126,49 @@ def version_in_commit(tok, sha):
         return None
 
 
+def check_version_free(tok, root):
+    """Round 13291 (w19): the version a landing carries must still be free, checked before anything is pushed.
+
+    13248 merged at 12:01 and then aborted with "the tag v46.8 is already on origin, so this merge cannot publish it - a
+    published version is never cut twice". The merge was on main and the landing said ABORT, so the lane could not tell a
+    landed round from a lost one, and had to read the tag by hand to find out. The collision is knowable one GET earlier:
+    the version is in the tree this landing is about to commit, and the tag either exists on origin or it does not.
+
+    Three conditions, from main: refuse before the push, so the merge is never on origin while the lane cannot tell
+    landed from lost; leave the tree intact and say to re-derive from the new base, because another lane landing first is
+    normal traffic; and refuse a patch-level version too, since the patch is pinned at 0 and a 45.8.1 can never be
+    tagged at all.
+
+    Returns the tag the round would publish, and stops with 7 when that tag is already there.
+    """
+    path = os.path.join(root, 'package.json')
+    try:
+        version = (json.load(open(path, encoding='utf8')) or {}).get('version')
+    except Exception as e:
+        stop(7, 'package.json could not be read at %s (%s), so this landing cannot say which version it would publish'
+             % (path, e))
+    tag = tag_name_for(version)
+    if not tag:
+        patch_level = re.match(r'^\d+\.\d+\.(\d+)$', str(version or '').strip())
+        if patch_level and patch_level.group(1) != '0':
+            stop(7, 'package.json says %r, and the patch is pinned at 0: a %s version can never be tagged, so this '
+                 'landing would merge a round nobody can release. Set it to x.y.0 one tenth step above the base and land '
+                 'again - the tree is untouched and nothing has been pushed or merged' % (version, version))
+        stop(7, 'package.json says %r, which is not a tenth-step version (x.y.0), so there is no tag this landing could '
+             'publish - the tree is untouched and nothing has been pushed or merged' % version)
+    try:
+        api('GET', '/repos/%s/git/ref/tags/%s' % (REPO, tag), tok=tok, quiet=True)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return tag
+        stop(7, 'the tag %s could not be read (http %s), so this landing cannot tell whether %s is already published - '
+             'the tree is untouched and nothing has been pushed or merged' % (tag, e.code, version))
+    stop(7, 'the version %s this round carries is already published as %s, so merging it would leave a round on main '
+         'that cannot be released. Another lane landing first is normal traffic: the tree is untouched and nothing has '
+         'been pushed or merged, so re-derive from the new base, set package.json one tenth step above it, and land again '
+         'in your next window.' % (version, tag))
+
+
 def publish_release(tok, merge_sha):
     """Round 13210 (w12): a landing publishes its tag and its release, or it has not finished.
 
@@ -6975,6 +7018,11 @@ def main():
     # Round 11608 (w4), from main and w6: a free round announced it was running free and then waited 43 s here.
     if not _held_early and _contends:
         _late = acquire_lock(tok, args.branch, root=root, units=_units)
+
+    # Round 13291 (w19): the version this round carries is checked here, with the lock ours and before a byte is
+    # committed. 13248 merged at 12:01 and then aborted on "the tag v46.8 is already on origin", so origin/main
+    # carried a round the lane could not tell from a lost one. One GET here, and the refusal leaves the tree intact.
+    check_version_free(tok, root)
 
     # Round 8563, from main: the lock is ours, so the base the prep applied to is checked now, before anything is committed.
     # A prep that ran outside the lock can be a whole lock wait and a test run stale by the time it gets here, and a commit
