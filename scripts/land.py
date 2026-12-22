@@ -5203,7 +5203,7 @@ def main_tip(tok):
         return None
 
 
-def reprep_if_base_moved(prep_base, tip, run_prep, adopt_plan, say=print):
+def reprep_if_base_moved(prep_base, tip, run_prep, adopt_plan, say=print, move_tree=None):
     """Re-apply the round inside the lock when the base the prep applied to has moved.
 
     Round 8563, from main. The prep runs before the first attempt and outside the lock (round 8543), so the base it applied
@@ -5214,8 +5214,16 @@ def reprep_if_base_moved(prep_base, tip, run_prep, adopt_plan, say=print):
     otherwise have conflicted - which is not the same thing as running every prep inside the lock.
 
     Returns ('kept', 0.0) when the base held still, ('re-prepped', seconds) when the round was re-applied onto the current
-    tip, or ('unknown', 0.0) when either base is unknown - an unreadable tip is not evidence that the base moved, so
-    nothing is re-applied on a guess.
+    tip, ('behind', seconds) when the prep came back declaring a base that is not the tip, or ('unknown', 0.0) when either
+    base is unknown - an unreadable tip is not evidence that the base moved, so nothing is re-applied on a guess.
+
+    Round 13221 (w4), from 13155's abort and main. This re-ran the prep on the tree as it stood, which is the tree on the
+    base the landing STARTED from: nothing put it on the tip, so the prep declared the old base, land.py adopted that base,
+    and the gate was asked about a tree on the base it had already moved off. The gate then refused for the honest reason
+    that live main is newer - and the sentence blamed the patch module, which was describing its tree correctly. A re-apply
+    that does not move the tree is not a re-apply. `move_tree(tip)` puts the tree on the tip before the prep runs, and the
+    plan is then required to declare that tip, so a prep that could not apply there is reported as itself instead of
+    arriving at the gate as a base-drift refusal.
     """
     if not prep_base or not tip:
         say('land: the base the prep applied to is %s and origin/main %s, so the round is not re-applied inside the lock; '
@@ -5230,9 +5238,13 @@ def reprep_if_base_moved(prep_base, tip, run_prep, adopt_plan, say=print):
     say('land: the base moved while this landing waited (%s -> %s), so the round is re-applied inside the lock'
         % (prep_base[:8], tip[:8]))
     started = time.time()
+    if move_tree:
+        move_tree(tip)
     plan = run_prep()
     elapsed = time.time() - started
     adopt_plan(plan)
+    if move_tree and plan.get('base') != tip:
+        return ('behind', elapsed)
     return ('re-prepped', elapsed)
 
 
@@ -5265,7 +5277,7 @@ def head_short(root):
         return 'not a git tree'
 
 
-def gate_refusal_sentence(where, code, patches=()):
+def gate_refusal_sentence(where, code, patches=(), no_lines=()):
     """What a lane is told when the gate refuses, with the module named when the tree was re-prepped.
 
     Round 8929: a re-prepped tree is gated against the base it was just applied to, so the patch module has to declare the
@@ -5281,6 +5293,17 @@ def gate_refusal_sentence(where, code, patches=()):
     tree gets the same sentence as the re-prepped one, because a re-apply regenerates the module for the same reason.
     """
     mods = ', '.join(patches or ()) or '(no --patch was given)'
+    # Round 13221 (w4), from 13155's abort: the gate's own NO line already said why, and this sentence talked over it. When
+    # the gate refuses because the patch was applied on a base older than origin/main, the module is describing its tree
+    # correctly and the tree is what is behind - telling a lane to regenerate the module sends it to the one file that is
+    # already right, and 13155's abort cost an hour of exactly that. The drift case is therefore named as itself, with both
+    # shas in the gate's line kept in front of it.
+    drift = [l for l in (no_lines or ()) if 'main moved since the patch was applied' in l]
+    if drift:
+        return ('the gate refused %s (exit %d) because the patch was applied on a base older than origin/main: the tree is '
+                'behind the tip, so the bytes the module describes are not the bytes this landing would commit. Nothing was '
+                'committed. Re-run the landing from the current tip - regenerating the module would not help, because the '
+                'module is describing the tree it was handed. Its last lines:' % (where, code))
     line = 'the gate refused %s (exit %d), so nothing was committed.' % (where, code)
     if where in ('the re-prepped tree', 'the re-applied tree'):
         line += (' A %s tree is gated against the base it was just applied to, so the patch module must have been '
@@ -5335,7 +5358,7 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
     seconds = time.time() - started
     if run.returncode != 0:
         tail = (run.stdout + run.stderr).strip().splitlines()[-12:]
-        stop(3, gate_refusal_sentence(where, run.returncode, patches), tail)
+        stop(3, gate_refusal_sentence(where, run.returncode, patches, tail), tail)
     oks = sum(1 for l in run.stdout.splitlines() if l.startswith('prepush-check: OK'))
     phase('gate')
     print('land: gate OK on %s - %d OK lines, no NO line, against %s, in %.1f s' % (where, oks, base[:8], seconds))
@@ -6776,7 +6799,33 @@ def main():
             args.files = _keep_ledger_row(args.files)
             preflight(root, args.base, args.patch, sorted(set(args.files + args.delete)), args.markers, deletes=args.delete)
 
-        outcome, spent = reprep_if_base_moved(args.base, main_tip(tok), _run_prep_locked, _adopt_locked)
+        def _move_locked(moved_to):
+            """Put the tree on the tip the lock holds, so the re-apply is an apply onto that base.
+
+            Round 13221 (w4), from 13155's abort: the re-apply re-ran the prep on the tree as it stood, which is the tree on
+            the base the landing started from, so nothing was re-applied onto the tip at all. The tree that reached the gate
+            was the one prepared before the move, its module declared the old base, and the gate refused for a reason that
+            read like the lane's fault. The local origin/main is pointed at the tip too, because the row restore reads the
+            tip copy with `git show origin/main:` and a stale ref would restore a row from the base being left behind.
+            """
+            subprocess.run(['git', 'fetch', '-q', 'origin', '+refs/heads/*:refs/remotes/origin/*'], cwd=root, check=False,
+                           capture_output=True, text=True)
+            moved = subprocess.run(['git', 'reset', '--hard', '-q', moved_to], cwd=root, capture_output=True, text=True)
+            if moved.returncode != 0:
+                stop(5, 'the base moved and this landing could not put the tree on the new tip (%s), so the round was not '
+                        're-applied onto the base this landing commits on and nothing was committed. Its last lines:'
+                     % moved_to[:8], (moved.stderr or moved.stdout or '').strip().splitlines()[-12:])
+            subprocess.run(['git', 'update-ref', 'refs/remotes/origin/main', moved_to], cwd=root, check=False,
+                           capture_output=True, text=True)
+            print('land: moved the tree to %s, the tip the lock holds, before the re-apply - so the prep applies onto that '
+                  'base and the gate is asked about the tree that will be committed' % moved_to[:8])
+
+        _tip_now = main_tip(tok)
+        outcome, spent = reprep_if_base_moved(args.base, _tip_now, _run_prep_locked, _adopt_locked, move_tree=_move_locked)
+        if outcome == 'behind':
+            stop(5, 'the re-apply left the tree on %s and the tip the lock holds is %s, so the round was not applied onto the '
+                    'base this landing commits on. Nothing was committed - re-run the landing from the tip.'
+                 % (str(args.base)[:8], str(_tip_now)[:8]))
         if outcome == 're-prepped':
             # Round 8566, from main: the tree changed under the change, so the round's own tests run again here, inside the
             # lock, and only on the rounds that re-prepped. The gate is not re-run - it is the expensive part and its checks
