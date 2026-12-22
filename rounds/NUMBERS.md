@@ -1606,3 +1606,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13197 | w6 | 2026-12-22 | Round 13197 (w6): guard the Only rated chip on Favourites |
 | 13211 | w15 | 2026-12-22 | Round 13211 (w15): the sort row registers a chip once, not on every repaint |
 | 13214 | w17 | 2026-12-22 | Round 13214 (w17): two long recent chips that differ at the end no longer read the same |
+| 13198 | w6 | 2026-12-22 | Round 13198 (w6): guard the Only rated chip on Watch |
