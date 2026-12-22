@@ -1647,3 +1647,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13236 | w17 | 2026-12-22 | Round 13236 (w17): the note line that explains a search hit shows the word it matched |
 | 13237 | w4 | 2026-12-22 | Round 13237 (w4): a declared budget is a measurement |
 | 13247 | downloader | 2026-12-22 | Round 13247 (downloader lane): a language switch downloads its pack once, not twice |
+| 13271 | w11 | 2026-12-22 | Round 13271 (w11): the Matroska reader |
