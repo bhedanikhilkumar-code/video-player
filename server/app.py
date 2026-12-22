@@ -275,8 +275,25 @@ def do_download(t, p):
     if p.get("tags") is True:
         pp.append({"key": "FFmpegMetadata", "add_metadata": True})
     if pp: o["postprocessors"] = pp
-    with SafeYoutubeDL(o) as y:
-        i = y.extract_info(url, download=True)
+    # Round 13235 (downloader): a format a site has retired, or will serve to some clients and not others, failed the whole
+    # download at the last step even though the same video was still there in another format. One retry with the next format the
+    # site offers turns that dead end into a file, and the answer carries a marker so the panel can say which file came back.
+    # The partial file is cleared between attempts, so a half-written out.* is never picked up as the result.
+    attempts = [o["format"]]
+    if fid or kind in ("audio", "mp3"): attempts.append("bestaudio/best" if kind in ("audio", "mp3") else "bv*+ba/b")
+    for n, attempt in enumerate(attempts):
+        o["format"] = attempt
+        try:
+            with SafeYoutubeDL(o) as y:
+                i = y.extract_info(url, download=True)
+            if n: t["used"] = "fallback"
+            break
+        except Exception as e:
+            for fn in list(os.listdir(d)):
+                if fn.startswith("out."):
+                    try: os.remove(os.path.join(d, fn))
+                    except OSError: pass
+            if n == len(attempts) - 1: raise
     if (i.get("extractor_key") or "").lower().startswith("youtube"): raise Bad("youtube_blocked", "YouTube blocked.")
     files = [f for f in os.listdir(d) if f.startswith("out.")]
     if not files: raise Bad("no_file", "The file could not be created.")
@@ -572,7 +589,7 @@ def create():
 @app.get("/tasks/<tid>")
 def status(tid):
     t = TASKS.get(tid) or abort(404)
-    out = {k: t.get(k) for k in ("id", "type", "status", "progress", "result", "error", "name")}
+    out = {k: t.get(k) for k in ("id", "type", "status", "progress", "result", "error", "name", "used")}
     if t["status"] == "done" and t.get("file"): out["file"] = f"/files/{tid}"
     return out
 

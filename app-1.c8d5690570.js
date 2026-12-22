@@ -20487,6 +20487,7 @@ var repl124149 = vpAddedSincePEND(snap415);
   // named in the storage list. The names already saved are kept, because they are a record of what was saved, not a choice.
   Object.assign(TR_MSG, {
     "Write title and artist tags": ["टाइटल और कलाकार के टैग लिखें", "ટાઇટલ અને કલાકારના ટૅગ લખો"],
+    "That format was not available, so the file came as {f}.": ["वह फ़ॉर्मैट उपलब्ध नहीं था, इसलिए फ़ाइल {f} में आई.", "તે ફોર્મેટ ઉપલબ્ધ નહોતું, તેથી ફાઇલ {f} માં આવી."],
     "Filename pattern": ["फ़ाइल नाम का ढाँचा", "ફાઇલ નામની રચના"],
     "Leave it empty to keep the site's own name. {title}, {site} and {date} are filled in.": ["खाली छोड़ें तो साइट का अपना नाम रहेगा. {title}, {site} और {date} भर दिए जाते हैं.", "ખાલી છોડો તો સાઇટનું પોતાનું નામ રહેશે. {title}, {site} અને {date} ભરી દેવામાં આવે છે."]
   });

@@ -653,6 +653,13 @@ function render() {
     runTask(body, function (p) { clearWake(); fill.style.width = Math.max(5, p) + "%"; statusEl.textContent = (kind === "mp3" ? (dlCodec === "mp3" ? T("Making the MP3... ") : T("Making the {f} file...").replace("{f}", CODEC_LABEL[dlCodec]) + " ") : kind === "audio" ? T("Fetching the audio... ") : kind === "muted" ? T("Fetching the video without sound... ") : T("Downloading... ")) + p + "%"; }, function () { dlWakeMsg(statusEl); })
       .then(function (s) { clearWake();
         fill.style.width = "100%"; setBusy(false, T("Done! Your download will start: ") + (s.name || "file"));
+        // Round 13235 (downloader): the file that came back is not always the format that was asked for - the server retries
+        // with the next one the site offers rather than failing. Said out loud, with the extension it actually arrived as, so
+        // nobody wonders why an MP3 request saved an m4a.
+        if (s.used === "fallback") {
+          var ext13235 = ((s.name || "").match(/\.[A-Za-z0-9]{1,5}$/) || [""])[0].replace(".", "").toUpperCase();
+          toast(T("That format was not available, so the file came as {f}.").replace("{f}", ext13235 || "another one"));
+        }
         histAdd({ url: info.url, title: info.title, kind: kind, codec: body.codec || "", t: Date.now() });
         // Round 920: the address carries the task's own id, so a second download of the same request was a
         // different file with no saved place at all - the person started at zero and nothing said why. Each

@@ -4529,3 +4529,22 @@ Guards: `tags-are-written-when-asked_test.py` holds the pipeline order, that eve
 flag, tags:false, audio, video), and that a tagged file really reads back with its title and artist through this box's ffmpeg.
 `the-tags-travel-with-the-download.browser.cjs` holds the page's half: off by default, unticked asks for nothing, ticked asks on
 both paths, unticking stops, and the choice survives a reload.
+
+## Round ' + n + ' (downloader): when a format is gone, the next one the site offers is tried
+
+A download asked for the format a person picked. Sites retire formats, serve them to some clients and not others, or refuse the
+one the card listed a minute ago - and the whole download then failed at the last step, even though the same video was still
+there in another format. That is the shape that makes a downloader feel broken: the person did nothing wrong and has nothing to
+show for it.
+
+Server (`server/app.py`): one retry with the next format the site offers - the best audio where an audio file was wanted, the
+best video-and-audio otherwise. The partial `out.*` file is cleared between attempts, so a half-written file is never picked up
+as the result, and when every attempt fails the original error stands rather than a success with no file. When the file that
+comes back is not the one that was asked for, the answer carries `used: "fallback"`.
+
+Panel: the card says so, naming the extension the file actually arrived as, so nobody wonders why an MP3 request saved an m4a.
+The sentence is in Hindi and Gujarati.
+
+Guards: `the-next-format-is-tried_test.py` holds the retry, the marker, the no-retry case and the all-fail case.
+`the-card-says-which-file-came-back.browser.cjs` holds that the sentence appears with the marker (naming M4A for a .m4a) and
+appears nowhere without it.
