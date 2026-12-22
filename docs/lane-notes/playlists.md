@@ -2248,3 +2248,22 @@ what another tab did.
 
 Guard: `tests/round13376-the-playlist-cap-names-what-it-dropped.browser.cjs`. Red on the base on the listener case, which is
 the silent cut, and on the named plural; green with the repair.
+
+## Round 13393 - the favourites queue chip names the videos the cap kept out
+
+One press on the favourites card's "Queue unwatched" chip adds every unwatched favourite to the queue and stops at the
+50-video cap. The videos past the cap were dropped, and the card said only how many - a count tells a person the size of
+the loss and not its shape, so the way to find out which ones did not go in was to scroll the two lists and compare.
+
+The change is one path: the rows the cap keeps out are collected and the sentence names the first one and counts the rest,
+using the app's own title rule (the custom name, then the row's title). One left out keeps the sentence the card already
+had; more than one reads "{name} and {n} more left out - the queue holds 50 videos."
+
+Reading, before and after, on a queue of 49 with three unwatched favourites: one video goes in and the line under the card
+goes from "2 left out - the queue holds 50 videos." to "<the first title> and 1 more left out - the queue holds 50 videos."
+
+The other list-to-list adders still count - the Watch later chips, the playlist adders and the shuffle fills - because each
+carries a different row shape and the title rule has to be applied per path. This one proves the pattern for them.
+
+Guard: `tests/round13393-the-favourites-queue-chip-names-what-it-kept-out.browser.cjs`. Red on the base on the named
+sentence, green with the repair.

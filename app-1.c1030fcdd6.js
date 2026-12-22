@@ -5376,6 +5376,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
     "left out - Watch later is full at 50.": ["छोड़े गए - बाद में देखें 50 पर भर गया है.", "બાકી રહ્યા - પછી જુઓ 50 પર ભરાઈ ગયું છે."],
     "left out - a playlist holds 50 videos.": ["छोड़े गए - एक प्लेलिस्ट में 50 वीडियो ही रहते हैं.", "બાકી રહ્યા - એક પ્લેલિસ્ટમાં 50 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb જ રહે છે."],
     "left out - the queue holds 50 videos.": ["छोड़े गए - कतार में 50 वीडियो ही रहते हैं.", "બાકી રહ્યા - કતારમાં 50 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb જ રહે છે."],
+    "{name} and {n} more left out - the queue holds 50 videos.": ["{name} और {n} और छोड़े गए - कतार में 50 वीडियो ही रहते हैं.", "{name} અને {n} વધુ બાકી રહ્યા - કતારમાં 50 વીડિયો જ રહે છે."],
     "more did not fit - Watch later is full at 50.": ["और नहीं आए - बाद में देखें 50 पर भर गया है.", "વધુ ન ફિટ થયા - પછી જુઓ 50 પર ભરાઈ ગયું છે."],
     "stayed - Watch later is full at 50.": ["रुके रहे - बाद में देखें 50 पर भर गया है.", "રહી ગયા - પછી જુઓ 50 પર ભરાઈ ગયું છે."],
     "pinned video was kept": ["पिन किया वीडियो रखा गया", "પિન કરેલો વિડિયો રાખ્યો"],
@@ -5671,11 +5672,24 @@ var repl124141 = vpAddedSincePEND(snapA475);
     "Add every unwatched favourite to the queue": ["हर अनदेखा पसंदीदा कतार में डालें", "દરેક ન જોયેલું મનપસંદ કતારમાં નાખો"],
     "No unwatched favourites to add to the queue.": ["कतार के लिए कोई अनदेखा पसंदीदा नहीं.", "કતાર માટે ન જોયેલું કોઈ મનપસંદ નથી."]
   });
-  var favQueueUnwBtn = $("favQueueUnwBtn");
+    /* Round 13393 (playlists lane): the favourites card's "Queue unwatched" chip stops at the 50-video queue cap and used to
+     say only how many videos it kept out. A count tells a person the size of the loss and not its shape, so the row that did
+     not go in is named - the app's own title rule first (the custom name, then the row's title) - and the rest are counted. */
+  function queueLeftOutNamed13393(items) {
+    var nameOf = function (it) {
+      var custom = (typeof customName480 === "function" && it && it.id) ? customName480(it.id) : "";
+      return custom || (it && it.title) || (it && it.id) || "";
+    };
+    var first = nameOf(items[0]);
+    var rest = items.length - 1;
+    if (!rest) return first + " " + T("left out - the queue holds 50 videos.");
+    return T("{name} and {n} more left out - the queue holds 50 videos.").replace("{name}", first).replace("{n}", String(rest));
+  }
+var favQueueUnwBtn = $("favQueueUnwBtn");
   if (favQueueUnwBtn) favQueueUnwBtn.addEventListener("click", function () {
     // Round 454 fix: the 50-cap was counted as "nothing to add" - with a full queue these
     // chips claimed no matching videos existed and a partial add dropped the rest silently.
-    var snap = lib.queue.slice(), sp = qPos, add = [], eligible = 0, leftOut = 0;
+    var snap = lib.queue.slice(), sp = qPos, add = [], eligible = 0, leftOut = 0, leftOutItems13393 = [];
     var shown5638 = libSearchShown5638(favList);
     lib.favs.forEach(function (it) {
       if (shown5638 && !shown5638[it.id]) return;
@@ -5683,7 +5697,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
       var watched = it.done === true || (hi >= 0 && lib.hist[hi].done === true);
       if (watched || findIn(lib.queue, it.id) >= 0) return;
       eligible++;
-      if (lib.queue.length + add.length >= 50) { leftOut++; return; }
+      if (lib.queue.length + add.length >= 50) { leftOut++; leftOutItems13393.push(it); return; }
       add.push(qRow7382(it));
     });
     if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at 50 videos.") : T("No unwatched favourites to add to the queue.")); return; }
@@ -5698,7 +5712,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
       lib.queue = lib.queue.filter(function (x) { return added9978.indexOf(x.id) < 0; });
       qPos = sp; saveLib(); renderLib();
     }, T("Queue restored"));
-    if (leftOut) showLibErr(queueLeftOut9414(leftOut));
+    if (leftOut) showLibErr(queueLeftOutNamed13393(leftOutItems13393));
   });
   (window.__relang = window.__relang || []).push(function () { if (favQueueUnwBtn) { favQueueUnwBtn.textContent = T("➕ Queue unwatched"); favQueueUnwBtn.setAttribute("aria-label", T("Add every unwatched favourite to the queue")); } });
   if (favQueueUnwBtn) favQueueUnwBtn.setAttribute("aria-label", T("Add every unwatched favourite to the queue"));
