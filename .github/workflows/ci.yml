@@ -41,6 +41,9 @@ on:
       - 'package-lock.json'
       - 'server/**'
       - 'tests/security_*'
+      # 13383: the secret-scanning guards are a security input too. 13361 changed one and produced no run at
+      # all, because this filter named tests/security_* and nothing under tests/gitleaks-*.
+      - 'tests/gitleaks-*'
 permissions:
   contents: read
 concurrency:
