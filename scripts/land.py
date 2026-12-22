@@ -3602,24 +3602,40 @@ def sample_sentence(report):
     return said
 
 
+def _ran_names(names, cap):
+    """The guards the sample ran, by name. Round 13308: the counts said how many proved a landing and never which, so a lane could
+    not see whether the guard that watches its file was in the set without provoking a failure to find out - and an over-budget
+    guard in the set is exactly the thing a lane wants to know before the finish, not after it aborts.
+    """
+    names = [str(n) for n in (names or [])]
+    if not names:
+        return 'none'
+    if len(names) <= cap:
+        return ', '.join(names)
+    return ', '.join(names[:cap]) + ' and %d more' % (len(names) - cap)
+
 def _node_sample_sentence(report):
     """The node half of the sample sentence, or None when no node guard named a touched file."""
     if not report.get('named'):
         return None
     named, matched = report['named'], report.get('matched', 0)
     sampled, ran, left = report.get('sampled', 0), len(report.get('ran') or []), report.get('left', 0)
+    # Round 13308: the names, not only the count. A lane reads this line to decide whether the guard that watches its
+    # file proved its landing, and until now the line answered with a number.
+    ran_names = list(report.get('ran') or [])
     if not left:
         # Round 11104, from main: the sampler made a decision - run everything, sample nothing - and said nothing, because the
         # line that would have said it was the one printed only when guards were left over. A tool that escalates from 24 guards
         # to the whole tree has taken a decision a person wants to see, and the landing that looked slow was this line's absence.
         return ('land: %d guard(s) name a file this landing touches - ALL of them ran: %d whose own name mentions the file, %d '
                 'from the sha1 sample, so nothing was left to the nightly sweep. If that is more than a few dozen, the name match '
-                'is probably matching a word the guard-file convention puts in every name (round, test, browser, node, the, and)'
-                % (named, matched, sampled))
+                'is probably matching a word the guard-file convention puts in every name (round, test, browser, node, the, and). '
+                'Ran: %s'
+                % (named, matched, sampled, _ran_names(ran_names, 12)))
     return ('land: %d guard(s) name a file this landing touches - too many to run here, so %d ran: %d whose own name mentions '
             'the file (never sampled away), %d from a sample ordered by the sha1 of each guard\'s path (the same file always '
-            'brings the same sample), %d in all, %d left to the nightly sweep'
-            % (named, ran, matched, sampled, ran, left))
+            'brings the same sample), %d in all, %d left to the nightly sweep. Ran: %s'
+            % (named, ran, matched, sampled, ran, left, _ran_names(ran_names, 24)))
 def changed_seed(root, files):
     """A digest of the content this landing changes - the seed the guard sample rotates on (round 11104).
 

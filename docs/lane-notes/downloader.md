@@ -323,3 +323,34 @@ accepting one that does. What it does not prove is a live stacked landing throug
 rounds and the lock - the first real stack will be the proof, and this note says so rather than implying otherwise.
 
 No version and no tag: this changes the landing tool and the note, and adds nothing a person using the app can use.
+
+## Round 13308 (downloader lane): the guard-sample sentence names the guards it picked
+
+The landing prints how many guards named a touched file, how many of those ran because their own name mentions it, how many came
+from the sha1 rotation, and how many were left to the nightly sweep. It never said which. So a lane could not tell from the gate
+whether the guard that watches its file was in the set, and the way to find out was to be told by a failure: round 10776's
+over-budget guard surfaced as a finish that aborted with BUDGET FAILURE, not as a line anyone read beforehand.
+
+Two rules that decide what proves a landing were invisible for the same reason. A guard whose own name mentions the touched file
+is never sampled away, and the rotation is ordered by the sha1 of each guard's path so the same file brings the same sample and
+two landings on the same file prove the same things. Both are good rules. Neither could be checked by the reader of the line
+that applies them.
+
+The sentence now names the guards it ran, keeps every count it printed before, and says how many more there were when the set is
+longer than the list cap. A lane can read the gate and decide whether the guard it cares about is in the set - and whether an
+over-budget guard is in it, which is the difference between a decision and a recovery.
+
+A cost the next person will pay too: this round's guard shells out to land.py twice, and each start pays a re-exec and a
+claim read - about 94 s for the pair on this box. A round whose own test drives land.py therefore needs test time plus the
+sample plus the merge inside one call, which can exceed the call even with the lock free, and the fast path that takes the gate
+out of the lock does not take the round's test out of the finish. The fix is to run the two invocations in parallel rather than
+one after the other - same two real invocations, about half the wall time - and that is a change to this guard worth its own
+round rather than a hand edit inside a landing window.
+
+A bootstrap nobody expects: this round cannot demonstrate its own change on its own landing. land.py re-execs into
+origin/main's copy when the tree's differs, so the landing that carries this round runs main's land.py - the one without the
+change - and prints counts rather than names. The first landing AFTER it is the one whose sentence names its guards. Any lane that
+builds a landing-tooling round meets the same wall and wonders why its round does not show its own effect; the answer is that the
+tool proving the change is the tool main has, which is the same rule that makes VP_LAND_REEXEC=1 necessary in a guard.
+
+No version and no tag: this changes what the tool prints and adds nothing a person using the app can use.
