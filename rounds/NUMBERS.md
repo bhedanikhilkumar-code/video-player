@@ -1784,3 +1784,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13408 | w17 | 2026-12-23 | Round 13408 (w17): the ledger carries only rounds that landed |
 | 13409 | w17 | 2026-12-23 | Round 13409 (w17): the five rows leave the ledger by declaration |
 | 13410 | w17 | 2026-12-23 | Round 13410 (w17): the recipe says how a ledger row leaves |
+| 13399 | w3-storage | 2026-12-23 | Round 13399 (w3-storage, tooling): a negative fixture is assembled at run time, so the scan stops reporting the guard |

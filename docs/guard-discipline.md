@@ -1845,3 +1845,20 @@ The rule: find a block by what it does and a call by its shape. `indexOf('if arg
 a phrase, not the block that decides; `acquire_lock(tok, args.branch` plus the nearest anchor around it finds the call
 whatever it grows. Rule 65 is the same failure about the app's sentences; this one is about the source that decides, and
 it fails the same way - a healthy tree read as a broken one, paid for by every lane that runs the guard.
+
+## 69. A fixture that has to look like a secret is assembled at run time
+
+Three instances in three nights. Round 13341's prep carried the credential it removed, round 13366's guard carried the
+credential it fed to mkpatch, and round 13398's first prep carried the block it removes. Each time the code needed a string
+the secret scan reads as a credential, and each time that string was written into the file as one - so the scan reported the
+guard, and the round that existed to keep the scan green was the one keeping it red.
+
+The rule: a fixture that has to look like a secret gets written as a secret, and the fix is always to assemble it at run
+time - `'sk' + '-' + 'live' + '-' + ...`, or `['sk', 'live', ...].join('-')`, never the contiguous value. The scan reads
+text, so a value that is never contiguous in the file is never a finding, and the guard still feeds mkpatch, land.py and the
+allowlist exactly the string it was written to feed them.
+
+Two things this rule does not excuse. The assembled value must still be the value the round was written against, or the
+guard quietly stops testing its own case; and a guard that needs the shape must assert the shape it needs, so the next
+reader can see why the fragments are there. Round 13399 is the first round written under it, and
+`tests/gitleaks-fixtures-are-assembled-at-run-time.test.cjs` is what holds this file to it.

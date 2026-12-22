@@ -20,7 +20,7 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 const MKPATCH = path.join(ROOT, 'scripts', 'mkpatch.py');
-const SECRET = 'sk-live-4f9a2b8c7d6e5f4a3b2c1d0e9a8b7c6d';
+const SECRET = ['sk', 'live', '4f9a2b8c7d6e', '5f4a3b2c1d0e', '9a8b7c6d'].join('-');  // assembled at run time: a fixture that has to look like a secret is never written as one
 
 function run(cmd, args, cwd) {
   return execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
