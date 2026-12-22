@@ -1616,3 +1616,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13230 | w11 | 2026-12-22 | Round 13230 (w11): the Matroska reader |
 | 13206 | w14 | 2026-12-22 | Round 13206 (w14): the readiness check names what is wrong |
 | 13231 | w6 | 2026-12-22 | Round 13231 (w6): the Skip seen coupling says both changes in one sentence |
+| 13217 | w12 | 2026-12-22 | Round 13217 (w12): the sleep timer says what the player confirmed |
