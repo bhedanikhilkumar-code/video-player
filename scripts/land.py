@@ -945,15 +945,10 @@ def claim_number(tok, number, lane, why, quiet=False, race_ok=False):
     if not quiet:
         print('land: claimed number %s for %s - the ref is %s, and it goes when the round lands'
               % (number, lane, claim_ref(number)))
-        # Round 12919 (w4): the version rides on the same claim. A lane that has a number has the version that number carries,
-        # so it never has to ask which one to cut and cannot cut over one that is already published.
-        try:
-            claim_version(tok, os.getcwd(), number, lane, why)
-        except SystemExit:
-            raise
-        except Exception as e:
-            print('land: the version for number %s was not claimed (%s) - claim it by hand before cutting a release'
-                  % (number, e))
+        # Round 13210 (w12): a claim names a NUMBER and nothing else. Round 12919 gave the claim a version too, and a version
+        # handed out at claim time is wrong the moment another round lands - w9's claim for 13222 promised v41.8 while main
+        # went to 41.9. The version now comes from the base at landing (base plus one step, roll over after .9), so there is
+        # nothing for a claim to promise and nothing to release when it is broken.
 
 
 
@@ -1112,6 +1107,9 @@ def release_claim(tok, number, lane, why):
     print('land: broke the claim on %s held by %s since %s, by %s, because %s'
           % (number, claim_lane(held) or 'a lane that did not name itself', held.get('date') or 'an unknown time',
              lane, why))
+    # Round 13210 (w12): the version refs written under the old rule name this round and die with its claim, so a number
+    # that is handed back does not leave a version looking reserved.
+    release_version_refs(tok, number)
 
 
 def now_ist():
@@ -1701,6 +1699,26 @@ def put_version_in_tree(root, base):
     print('land: put %s into package.json after the prep - the version is the landing\'s to write, not the lane\'s'
           % file_version)
     return 'package.json'
+
+
+def check_version_shape(root):
+    """Refuse a tree whose package.json version is not the tenth-step shape the release rule makes.
+
+    Round 13210 (w12): the rule is major.minor.0 with the minor rolling over after .9, and the release workflow's tag check
+    accepts only v<major>.<minor>, so a patch-step version has no tag shape and no way to be released. 45.8.1 reached main
+    that way - a round wrote its own package.json, the landing kept those bytes because they differed from the base, and no
+    check looked at their shape. A rule that only lives in a lane's prep is a rule the next lane writes around, so the check
+    sits where every gated tree passes.
+    """
+    v = version_in_tree(root)
+    if v is None:
+        return None
+    if not re.match(r'^\d+\.\d+\.0$', str(v).strip()):
+        stop(6, 'package.json in this tree says %r, and this repo numbers major.minor.0 with the minor rolling over after .9. A '
+                'version with a patch step has no tag shape, so it could never be released - and inventing a tag for it would '
+                'break the scheme for every version after it. Nothing was committed: set the version to the tenth-step its base '
+                'derives and gate again.' % v)
+    return v
 
 
 def declare_in_module(module, relpath, base, root='.'):
@@ -5031,6 +5049,124 @@ def drop_branch(tok, branch, root):
               % (branch, (pruned.stderr or '').strip()[:200]))
 
 
+RELEASE_WORKFLOW = 'package-release.yml'
+
+
+def tag_name_for(version):
+    """v<major>.<minor> for a package version like 44.5.0, or None when the version is not the tenth-step shape.
+
+    Round 13210 (w12): the tag is derived from the version the merge carries, never from a claim and never from a guess at
+    which version is next. The minor never passes 9 (the roll-over rule), so the shape is two numbers and the workflow's own
+    tag check can accept every version the rule can produce.
+    """
+    m = re.match(r'^(\d+)\.(\d+)\.0$', str(version or '').strip())
+    return 'v%s.%s' % (m.group(1), m.group(2)) if m else None
+
+
+def version_in_commit(tok, sha):
+    """The version package.json carries in a commit, read from GitHub so a tree that has not fetched the merge still knows."""
+    try:
+        got = api('GET', '/repos/%s/contents/package.json?ref=%s' % (REPO, sha), tok=tok)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
+    raw = (got or {}).get('content') or ''
+    try:
+        return (json.loads(base64.b64decode(raw).decode('utf-8')) or {}).get('version')
+    except Exception:
+        return None
+
+
+def publish_release(tok, merge_sha):
+    """Round 13210 (w12): a landing publishes its tag and its release, or it has not finished.
+
+    The tag is cut on the MERGE commit - the commit main carries - as an annotated tag object through the API, because a lane
+    clone carries no credentials on its remote and a push cannot authenticate. It is unsigned: no lane box has a signing key,
+    and a key made on the spot would still read unverified at GitHub. So release-version.mjs accepts an unsigned tag only when
+    the commit it points at is Verified, which the landing proves before this runs, and refuses one on an unverified commit.
+
+    Then the workflow is dispatched with that tag and both are read back. A merge that cannot tag stops the landing: a version
+    nobody can release is a merge nobody can use, and a warning here would be the same manual step this round exists to end.
+    """
+    version = version_in_commit(tok, merge_sha)
+    if not version:
+        stop(7, 'the merge %s carries no package.json version, so this landing cannot cut the tag its release needs'
+             % merge_sha[:8])
+    tag = tag_name_for(version)
+    if not tag:
+        stop(7, 'package.json in the merge says %r, which is not a tenth-step version, so there is no tag to cut for it'
+             % version)
+    try:
+        api('GET', '/repos/%s/git/ref/tags/%s' % (REPO, tag), tok=tok, quiet=True)
+        stop(7, 'the tag %s is already on origin, so this merge cannot publish it - a published version is never cut twice'
+             % tag)
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+    obj = api('POST', '/repos/%s/git/tags' % REPO,
+              {'tag': tag, 'message': 'Round landing %s publishes %s' % (merge_sha[:8], tag),
+               'object': merge_sha, 'type': 'commit'}, tok=tok)
+    obj_sha = (obj or {}).get('sha')
+    if not obj_sha:
+        stop(7, 'GitHub returned no tag object for %s, so nothing was published' % tag)
+    api('POST', '/repos/%s/git/refs' % REPO, {'ref': 'refs/tags/' + tag, 'sha': obj_sha}, tok=tok)
+    back = api('GET', '/repos/%s/git/ref/tags/%s' % (REPO, tag), tok=tok)
+    if ((back or {}).get('object') or {}).get('sha') != obj_sha:
+        stop(7, 'the tag %s does not read back as the object this landing made, so treat it as unpublished' % tag)
+    print('land: published tag %s on %s, annotated and unsigned (no signing key on a lane box; release-version.mjs takes it '
+          'only because that commit is Verified)' % (tag, merge_sha[:8]))
+    try:
+        api('POST', '/repos/%s/actions/workflows/%s/dispatches' % (REPO, RELEASE_WORKFLOW),
+            {'ref': 'main', 'inputs': {'tag': tag}}, tok=tok)
+    except urllib.error.HTTPError as e:
+        stop(7, 'the tag %s is published but %s could not be dispatched (http %s): %s'
+             % (tag, RELEASE_WORKFLOW, e.code, http_detail(e)))
+    print('land: dispatched %s for %s' % (RELEASE_WORKFLOW, tag))
+    return tag
+
+
+def version_refs_for(tok, number):
+    """Every refs/versions/* whose claim message names this round number, as a list of version names."""
+    try:
+        refs = api('GET', '/repos/%s/git/matching-refs/versions/' % REPO, tok=tok) or []
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return []
+        raise
+    out = []
+    for r in refs:
+        name = (r.get('ref') or '').split('refs/versions/')[-1]
+        sha = (r.get('object') or {}).get('sha')
+        if not name or not sha:
+            continue
+        try:
+            c = api('GET', '/repos/%s/git/commits/%s' % (REPO, sha), tok=tok, quiet=True)
+        except urllib.error.HTTPError:
+            continue
+        if re.search(r'with round %s\b' % re.escape(str(number)), (c or {}).get('message') or ''):
+            out.append(name)
+    return out
+
+
+def release_version_refs(tok, number):
+    """Delete the version refs that named a round whose claim is going away. Returns the names deleted.
+
+    Round 13210 (w12): these refs were the version half of a claim under the old rule. A ref naming a version reads as a
+    reservation to whoever finds it, and five versions were lost to that reading tonight, so the ref leaves with the claim.
+    """
+    gone = []
+    for name in version_refs_for(tok, number):
+        try:
+            api('DELETE', '/repos/%s/git/refs/versions/%s' % (REPO, name), tok=tok)
+            gone.append(name)
+        except urllib.error.HTTPError as e:
+            print('land: the version ref %s naming round %s was NOT deleted (http %s)' % (name, number, e.code))
+    if gone:
+        print('land: deleted the version ref(s) that named round %s: %s' % (number, ', '.join(gone)))
+    return gone
+
+
 def tooling_source(root, ref='origin/main'):
     """scripts/land.py as origin/main has it, or None when it cannot be read.
 
@@ -5349,6 +5485,12 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
     # origin/main, so a tree prepared on a base main has since moved past is reported as removing another lane's files - a
     # removal it never authored. The prepared-tree call names the base that tree was built from; the in-lock calls do not need
     # to, because the tree there was just re-applied onto the base the lock holds.
+    # Round 13210 (w12): the version the tree carries has to be the shape the rule makes, checked here because here is where
+    # every gated tree passes - the prepared one and the one re-applied inside the lock, before either can be committed. The
+    # gap this closes is how 45.8.1 reached main: a round's own package.json bytes were kept when they differed from the base,
+    # and nothing looked at their shape, so a version with no tag shape and no release path was committed and cannot be
+    # corrected by tagging it - there is no tag for it.
+    check_version_shape(root)
     # Round 12708 (worker 4), from main and w13's count of 66: the box carries orphan chrome processes whose parent is 1, and
     # every lane's timing is read through them. The cleanup runs before the gate, is best-effort, and never fails a landing.
     try:
@@ -7269,6 +7411,8 @@ def main():
     print('  PR #%s %s' % (pr['number'], pr['html_url']))
     drop_branch(tok, args.branch, root)
     phase('branch')
+    publish_release(tok, merge['sha'])
+    phase('release')
     require_merged(args)
     print(floor_verdict(_FLOOR_S, gate_seconds, time.time() - _PHASE_T0))
 

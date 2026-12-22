@@ -168,3 +168,59 @@ did not get from a call is a number it invented.
 The merge line is printed the moment the merge returns, and it carries the pull request and the `--resume` command. If
 the log ends after `MERGED` and before `LANDED`, the round landed: prove the ancestry, check the row, delete the branch
 if it is still there, and finish the cleanup with `--resume <pr>`. Do not land it again.
+
+## A landing publishes its tag, and the claim stops promising a version (2026-12-22)
+
+Three things were still manual or wrong in the release rule, and all three were in `scripts/land.py`.
+
+**The tag and the release.** A landing merged and stopped. The tag, the GitHub Release and the npm update happened when
+somebody remembered, and the gap is what the backfill in the next round has to close by hand - 44 versions from v41.3 to
+v45.8 have a merge and no tag, and everything below v41.3 is already tagged. The backfill cuts tags only, signed, on a box
+that holds the key: sixty Releases published within an hour, all dated today, would bury the real ones and read as noise on a
+public repo, so Releases and npm start from the next real version, which is this landing's own. Now a merge publishes: the
+version is read from the merge commit's `package.json` (from GitHub, so a tree that has not fetched still knows), the tag is
+`v<major>.<minor>` derived from it, an annotated tag object is created through the API on the merge commit, its ref is
+created, both are read back, and `package-release.yml` is dispatched with that tag. A merge that cannot tag stops the landing
+with exit 7 - a version nobody can release is a merge nobody can use, and a warning there would be the same manual step this
+round exists to end.
+
+**45.8.1, the version that has no tag and never will.** Main carries 45.8.1 at merge 161ddd31 (round 13240, w14). There is
+no tag shape for it - the workflow accepts `v<major>.<minor>` and nothing else - and inventing one would break the scheme for
+every version after it, so it stays untagged on purpose and the next version is 45.9.0. Nobody should "fix" it by tagging it.
+
+How it got there is the argument for the check this round adds: a round's own `package.json` bytes were kept when they differed
+from the base, and nothing looked at their shape, so a version with no release path was committed and merged. The landing now
+refuses a tree whose version is not `major.minor.0`, at the gate, before the commit, where every tree passes.
+
+**Signing, and why the rule bends.** Tags on this repo were annotated and SSH-signed, and `release-version.mjs` refused
+anything that was not Verified. No lane box carries a signing key - `~/.ssh` is empty, no `gpg.format`, no `user.signingkey`
+- and a key made on the spot would still read unverified at GitHub, so a signed tag is not something the tagger can produce.
+The rule now accepts an annotated tag that is unsigned **only when the commit it points at is Verified**, which the landing
+proves before it cuts anything, and refuses one on an unverified commit. The relaxation exists because the tagger has no key,
+not because the rule was wrong: making every tag signed again means making a key reachable from wherever land.py runs, which
+is a vault decision and not a lane one.
+
+**The claim stops allocating versions.** Round 12919 gave the claim a version as well as a number, and a version handed out
+at claim time is wrong the moment another round lands - w9's claim for 13222 promised v41.8 while main went to 41.9, and five
+versions were lost to that reading. A claim now names a number and nothing else; the version comes from the base at landing
+(base plus one step, roll over after .9), and the version refs that named a round are deleted when its claim is broken, so a
+handed-back number does not leave a version looking reserved. `claim_version()` is left in the file, uncalled, because
+round12919's guard still pins its refusal; retiring it belongs with that guard rather than inside this round.
+
+The refs/versions/* that the old rule left behind are a cleanup rather than a fix: the count went 36, then 41, then 43
+while this round was being written, so three more lanes allocated a version after the sweep was planned. Eighteen of the 43
+name a version that never merged and must not be tagged; all 43 go in the sweep, because a ref naming a version reads as a
+reservation to whoever finds it, and the reason a ref goes is that the claim outlived the landing rather than that the
+version never existed.
+
+Reading the backfill list has its own trap, worth the next person's time: walking the first-parent line newest-first and
+taking the first commit that carries a version gives, for eleven of the 44, the merge AFTER the one that introduced it - the
+version was already there at that merge's own first parent. The introducing merge is the one whose first parent carries a
+different version, and that is the only test that holds for all 44.
+
+Four guards: the tag object, the ref and the dispatch, with the two refusals (`round13210-a-landing-publishes-its-tag`); the
+claim creating no version ref and the version ref dying with it (`round13210-the-claim-names-a-number`); an unsigned tag
+accepted only on a Verified commit and a signed one on its own, driven in a real repository with a stand-in `gh`
+(`round13210-an-unsigned-tag-needs-a-verified-commit`); and the workflow's own tag check accepting every version the roll-over
+rule can make and refusing the rest (`round13210-the-workflow-takes-every-version-the-rule-makes`). The shared landing stub
+answers the tag endpoints too, or every offline landing guard would have gone red for a reason this round did not cause.
