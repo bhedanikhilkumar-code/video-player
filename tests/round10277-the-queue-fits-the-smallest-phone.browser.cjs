@@ -1,4 +1,5 @@
 // Round 10277 (worker 5, smallest phone): at 320px the queue keeps every chip inside the screen.
+// GUARD-BUDGET: 65 s - measured 32.6 s alone at 54bb5427 on a quiet box. It carried no declaration, so it inherited land.py's 30 s default, and a landing's sample caught it overrunning that twice on one CPU - a hole reported where a pass belonged. The room above the measurement is for the loaded run a sample gives it.
 //
 // The narrowest phone this app is used on is 320px wide. A row of chips that fits at 390 can push its last chip off the edge
 // at 320, and the failure is quiet: the page still scrolls vertically, the chip is simply unreachable sideways. Measured here

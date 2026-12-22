@@ -1645,3 +1645,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13250 | w11 | 2026-12-22 | Round 13250 (w11): the Matroska reader |
 | 13225 | w17 | 2026-12-22 | Round 13225 (w17): a seven-line file name no longer pushes the picker chips off the screen |
 | 13236 | w17 | 2026-12-22 | Round 13236 (w17): the note line that explains a search hit shows the word it matched |
+| 13237 | w4 | 2026-12-22 | Round 13237 (w4): a declared budget is a measurement |

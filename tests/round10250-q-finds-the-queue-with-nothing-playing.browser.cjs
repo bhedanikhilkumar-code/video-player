@@ -1,4 +1,5 @@
 // Round 10250 (worker 5): the Q shortcut in the state it is documented for.
+// GUARD-BUDGET: 75 s - measured 40.1 s alone at 54bb5427 on a quiet box against the 30 s default it inherited.
 //
 // The keyboard list says "Q to find it in the queue", and the feature's own comment says an empty queue answers that and
 // a video that is not in the queue answers "Not playing from the queue - here it is." But Q was wired only inside the

@@ -1,4 +1,5 @@
 // Round 8743: a note that is on screen when the language changes keeps the words it was raised with.
+// GUARD-BUDGET: 60 s - measured 30.0 s alone at 54bb5427 on a quiet box, which is the default it inherited to the tenth of a second: any load at all put it over. The declaration is the measurement plus room for the sample.
 //
 // Measured twice, same result: boot in English with a local file playing, wait for the Low-end-mode offer to be on
 // screen in English, switch to Hindi, then sample the note at 500 ms, 1 s, 2 s, 4 s, 7 s and 10 s. It reads English
