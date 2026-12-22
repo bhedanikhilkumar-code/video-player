@@ -55,7 +55,7 @@ const SNAP = (sel) => {
 (async () => {
   const srv = await serve();
   const url = 'http://127.0.0.1:' + srv.address().port + '/index.html';
-  const browser = await chromium.launch({ args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
+  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
   try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
