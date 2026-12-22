@@ -441,3 +441,28 @@ Two smaller things ride along. A lock whose ref already names this branch is a l
 retry deadlocked on its own lock and had to kill the process and delete a ref it owned, and the retry path the fast path adds
 is exactly where that shows up. And the wait is now one line with the seconds, and the seconds ride on the MERGED line, so a
 fleet-wide number can be read off lane logs without a second instrument.
+
+## A live holder is not dead, and a release does not delete somebody else's lock (2026-12-22)
+
+Two landings believed they held the landing lock at the same instant tonight. w13 held it from 21:27:32 to 21:29:28 and w17's
+merge at 21:29:26 happened inside that window. The create is atomic - `POST /git/refs` refuses when the ref exists, and there
+is no force flag on that path - so the collision was not two creates winning.
+
+It was the abandonment rule calling a live holder dead. `lock_abandoned()` fired when the holder's round was on main and its
+claim was gone, "whatever the beat says". A landing releases its claim immediately after its merge and then keeps working for up
+to 150 seconds - branch delete, pages watch - still holding the lock. For that whole window every waiting lane computed
+`round_merged=True`, broke the ref and took it. The rule was written for a zombie from hours ago and cannot tell a zombie from a
+lane doing its post-merge cleanup, because both have their round on main and their claim gone: it answered a question about the
+past when the question is about now.
+
+The beat decides liveness. A merged round may shorten the wait to one beat and no lower, because a beat that has not stopped is
+a holder that is alive.
+
+The second half would not have stayed a two-lane problem. `release_lock()` deleted whatever was at `refs/locks/land` and read the
+ref back only to word a message, so the lane whose lock had been broken deleted the next holder's lock on its way out and a third
+lane walked in. The release now reads the ref first and deletes only when the lock names this run. It compares the run id and not
+the commit sha, because a live holder re-points the ref at a fresh commit every beat and the sha therefore changes under its own
+feet - the run id is the only stable identity in that message.
+
+The guard drives all five shapes of the abandonment rule and both release directions: a merged round with a live beat is not
+dead, one whose beat has stopped is, and a release naming another run deletes nothing while one naming this run deletes once.
