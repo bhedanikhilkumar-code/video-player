@@ -51420,12 +51420,25 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
           if (wrote && landed(row, id)) ok++;
           else bad.push(row);
         });
+        /* Round 13345 (w8): the file's order keys replaced this device's, filtered to the ids the file names, so every
+           video this device already remembered lost its place the moment a shelf arrived. The order IS the eviction
+           order - __vpTrimMemVideos13129 shifts from its front - and an id missing from it is one the cap no longer
+           counts and can never evict. The file's ids now move to the end in the file's own order, which is where the
+           restore hooks' own touch() already put them, and the ids this device already had keep the places they held. */
         if (data.orders && typeof data.orders === "object") {
           SIX.forEach(function (k) {
             var want = data.orders[k];
             if (!Array.isArray(want)) return;
             var m = readStore(k);
-            var next = want.filter(function (id) { return m[id] !== undefined; });
+            var local = [];
+            try { var rawO = JSON.parse(localStorage.getItem(k + ".o") || "[]"); if (Array.isArray(rawO)) local = rawO.filter(function (x) { return typeof x === "string"; }); } catch (e) {}
+            var next = local.filter(function (id) { return m[id] !== undefined; });
+            want.forEach(function (id) {
+              if (m[id] === undefined) return;
+              var at = next.indexOf(id);
+              if (at >= 0) next.splice(at, 1);
+              next.push(id);
+            });
             try { localStorage.setItem(k + ".o", JSON.stringify(next)); } catch (e) {}
           });
         }
