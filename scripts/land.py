@@ -5966,14 +5966,21 @@ def publish_release(tok, merge_sha):
     except urllib.error.HTTPError as e:
         if e.code != 404:
             raise
+    # Round ROUNDNUM (w11), from main: the publish is three network calls - the local signed `git tag -s`, the push of that ref
+    # (or, with no signing key, the API tag object and its ref), then the workflow dispatch - and it said nothing until all
+    # three finished. Two of tonight's landings were cut inside that window (13376 at 21:47, 13393 at 22:45) and their logs read
+    # as a merge with no tag, which is why a lane published the tag again by hand. The line below is printed before the first
+    # call, so a cut inside the publish reads as an unfinished line rather than as a silence.
+    print('land: publishing tag %s on %s - the tag, its ref and the release dispatch are the next calls; a cut from here '
+          'leaves the tag published or half-made, never missing without a trace' % (tag, merge_sha[:8]), flush=True)
     root = os.environ.get('VP_REPO_DIR') or os.getcwd()
     if signed_tag_push(tag, merge_sha, tok, root):
         back = api('GET', '/repos/%s/git/ref/tags/%s' % (REPO, tag), tok=tok)
         if not ((back or {}).get('object') or {}).get('sha'):
             record_needs_tag(tok, version, merge_sha, 'the signed tag %s did not read back' % tag)
-            print('land: the signed tag %s did not read back, so the landing records it and carries on' % tag)
+            print('land: the signed tag %s did not read back, so the landing records it and carries on' % tag, flush=True)
             return None
-        print('land: published tag %s on %s, annotated and SIGNED with this box\'s key' % (tag, merge_sha[:8]))
+        print('land: published tag %s on %s, annotated and SIGNED with this box\'s key' % (tag, merge_sha[:8]), flush=True)
     else:
         try:
             obj = api('POST', '/repos/%s/git/tags' % REPO,
@@ -5982,20 +5989,20 @@ def publish_release(tok, merge_sha):
             obj_sha = (obj or {}).get('sha')
             if not obj_sha:
                 record_needs_tag(tok, version, merge_sha, 'GitHub returned no tag object')
-                print('land: GitHub returned no tag object for %s, so the landing records it and carries on' % tag)
+                print('land: GitHub returned no tag object for %s, so the landing records it and carries on' % tag, flush=True)
                 return None
             api('POST', '/repos/%s/git/refs' % REPO, {'ref': 'refs/tags/' + tag, 'sha': obj_sha}, tok=tok)
             back = api('GET', '/repos/%s/git/ref/tags/%s' % (REPO, tag), tok=tok)
             if ((back or {}).get('object') or {}).get('sha') != obj_sha:
                 record_needs_tag(tok, version, merge_sha, 'the unsigned tag did not read back')
-                print('land: the tag %s does not read back as the object this landing made; recorded and carried on' % tag)
+                print('land: the tag %s does not read back as the object this landing made; recorded and carried on' % tag, flush=True)
                 return None
             print('land: published tag %s on %s, annotated and unsigned (this box has no signing key; release-version.mjs '
-                  'takes it only because that commit is Verified)' % (tag, merge_sha[:8]))
+                  'takes it only because that commit is Verified)' % (tag, merge_sha[:8]), flush=True)
         except urllib.error.HTTPError as e:
             record_needs_tag(tok, version, merge_sha, 'the tag could not be published (http %s)' % e.code)
             print('land: the tag %s could not be published (http %s); the version is recorded in %s and the landing carries '
-                  'on' % (tag, e.code, NEEDS_TAG))
+                  'on' % (tag, e.code, NEEDS_TAG), flush=True)
             return None
     try:
         api('POST', '/repos/%s/actions/workflows/%s/dispatches' % (REPO, RELEASE_WORKFLOW),
