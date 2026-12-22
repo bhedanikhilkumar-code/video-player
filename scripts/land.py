@@ -5589,6 +5589,29 @@ def gate_refusal_sentence(where, code, patches=(), no_lines=()):
     return line + ' Its last lines:'
 
 
+def stack_patches(rounds):
+    """Every patch module the stack's rounds carry, in round order - the list the gate has to read.
+
+    Round 13280 (w4), from main and my own R4 stack. The gate runs once, on the final tree, and each round's module declares
+    the base hash of its own files; so the list that can account for that tree is the union. Handing it the last round's
+    module alone - what 8939 chose, because a module generated against an earlier tree fails preflight "by construction" -
+    asked one module to author every other round's files, and a three-round stack of separate modules was refused in seven
+    seconds with "your worktree has changes this patch did not make". 8939's reasoning holds for a file a LATER round also
+    edits, and a stack like that is refused earlier by the same-file rule unless every round carries its own prep, so every
+    stack that can reach the gate needs the union.
+    """
+    return [p for r in (rounds or []) for p in (r.get('patch') or [])]
+
+
+def gate_patches(args):
+    """The modules the gate reads: a stack's union when it has one, otherwise the round's own list.
+
+    A single-round landing has no gate_patch and gets exactly the list it always had, which is why this returns args.patch
+    unchanged for it.
+    """
+    return list(getattr(args, 'gate_patch', None) or args.patch or [])
+
+
 def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeout=None):
     """Run the pre-push gate on the tree at `root`, against `base`, and say which tree met which base.
 
@@ -5751,10 +5774,12 @@ def load_stack(args):
     args.title_file = rounds[0]['title_file']
     args.body_file = rounds[0]['body_file']
     args.files = [p for r in rounds for p in r['files']]
-    # Round 8939, from main: the gate runs once, on the final tree, so the module it reads is the one generated after the last
-    # prep. A round-one module declares round one's tree and would fail preflight against the final tree by construction; each
-    # round's own module is there for replaying that round alone, and the refusal names whichever module the gate read.
+    # Round 8939, from main: the gate runs once, on the final tree, so the module it reads has to account for that tree.
+    # Round 13280 (w4): 8939 made that the LAST round's module alone, and a stack whose rounds carry separate modules was then
+    # refused by the gate for files the last module never touched. args.patch stays the last round's - it is the module the
+    # ledger's row is declared in - and args.gate_patch is the union, which is what the gate reads.
     args.patch = list(rounds[-1].get('patch') or [])
+    args.gate_patch = stack_patches(rounds)
     args.delete = [p for r in rounds for p in (r.get('delete') or [])]
     args.test = [p for r in rounds for p in (r.get('test') or [])]
     headlines = []
@@ -6852,7 +6877,7 @@ def main():
     if not args.from_gate:
         clear_stray_bundles(root)
     if not args.from_gate or gate_report_void:
-        gate, gate_seconds = gate_tree(root, args.base, flags, args.patch, env, 'the prepared tree', ref=args.base, timeout=share)
+        gate, gate_seconds = gate_tree(root, args.base, flags, gate_patches(args), env, 'the prepared tree', ref=args.base, timeout=share)
     # Round 8584: the gate has just measured itself, so say what the rest of this round needs while there is still time to act on it.
     need = wall_needed(gate_seconds, bool(held))
     print(estimate_line(gate_seconds, need, CALL_BUDGET, bool(held)))
@@ -7123,7 +7148,7 @@ def main():
                      out.strip().splitlines()[-12:])
             # Round 8578: the re-prep produced a tree nobody had gated. It is gated here, before the commit, so the tree the
             # gate saw is the tree that gets committed. This is the lock's longest moment and the note says by how much.
-            gate_tree(root, args.base, flags, args.patch, env, 'the re-prepped tree')
+            gate_tree(root, args.base, flags, gate_patches(args), env, 'the re-prepped tree')
             print('land: re-applied inside the lock in %.1f s onto %s, and the round\'s %d test file(s) passed on that tree '
                   'in %.1f s. The gate ran on that tree too, before the commit.'
                   % (spent, args.base[:8], len(args.test), test_seconds))
@@ -7158,7 +7183,7 @@ def main():
         # Round 8578, from main: this is the hole the hook opened. --reapply rewrites the files that get committed, after the
         # gate has run on the tree that did not have them. So the tree it produced is gated here, inside the lock, before the
         # commit - the lock hold grows by one gate, and a change nobody gated can no longer be committed by accident.
-        gate_tree(root, args.base, flags, args.patch, env, 'the re-applied tree')
+        gate_tree(root, args.base, flags, gate_patches(args), env, 'the re-applied tree')
         print('land: --reapply re-applied the round inside the lock in %.1f s onto %s, and the round\'s %d test file(s) passed '
               'on that tree in %.1f s. The gate ran on that tree too, before the commit.'
               % (spent_rp, args.base[:8], len(args.test), test_seconds_rp))

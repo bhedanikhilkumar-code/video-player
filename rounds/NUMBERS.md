@@ -1676,3 +1676,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13272 | w5/13272-make-room | 2026-12-22 | Round 13272 (downloader): the server makes room instead of turning people away |
 | 13273 | w5/13273-file-itself | 2026-12-22 | Round 13273 (downloader): a link that is the file itself downloads |
 | 13269 | w4 | 2026-12-22 | Round 13269 (w4): the browser sample advances |
+| 13280 | w4 | 2026-12-22 | Round 13280 (w4): a stack gates the union of its modules |
