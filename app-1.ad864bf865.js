@@ -495,10 +495,10 @@ function sayQueueLine12435(txt) {
    "Pick a speed between 0.25 and 2.": ["0.25 से 2 के बीच गति चुनें.", "0.25 અને 2 વચ્ચે ગતિ પસંદ કરો."],
    "⏸ Pause at moments: on": ["⏸ पलों पर रुकें: चालू", "⏸ ક્ષણો પર રોકો: ચાલુ"],
    "⏸ Pause at moments: off": ["⏸ पलों पर रुकें: बंद", "⏸ ક્ષણો પર રોકો: બંદ"],
-   "The video will pause at each saved moment.": ["वीडियो हर सेव किए पल पर अपने-आप रुकेगा.", "વીડિયો દરેક સેવ કરેલા ક્ષણ પર આપોઆપ રોકાશે."],
+   "The video will pause at each saved moment.": ["वीडियो हर सेव किए गए पल पर अपने-आप रुकेगा.", "વીડિયો દરેક સેવ કરેલા ક્ષણ પર આપોઆપ રોકાશે."],
    "Pause at moments off.": ["पलों पर रुकना बंद.", "ક્ષણો પર રોકવું બંદ."],
    "Paused at moment ": ["पल पर रोका गया ", "ક્ષણ પર રોકાયું "],
-   "Pause at each saved moment": ["हर सेव किए पल पर रुकें", "દરેક સેવ કરેલા ક્ષણ પર રોકો"],
+   "Pause at each saved moment": ["हर सेव किए गए पल पर रुकें", "દરેક સેવ કરેલા ક્ષણ પર રોકો"],
    "Pasted link - loading the video": ["लिंक पेस्ट हुआ - वीडियो खुल रहा है", "લિંક પેસ્ટ થઈ - વીડિયો ખુલી રહ્યો છે"],
    "Speed set to": ["गति सेट हुई", "ગતિ સેટ થઈ"],
    "Clear watched": ["देखे हुए हटाएं", "જોયેલા કાઢો"],
@@ -629,7 +629,7 @@ function sayQueueLine12435(txt) {
    "No watch stats yet.": ["अभी देखने के कोई आंकड़े नहीं हैं.", "જોવાના આંકડા હજી નથી."],
    "Cinema mode on - tap the dark area or press T to exit.": ["सिनेमा मोड चालू - बाहर टैप करें या बंद करने के लिए T दबाएं.", "સિનેમા મોડ ચાલુ - બહાર ટેપ કરો અથવા બંધ કરવા T દબાવો."],
    "Speed back to ": ["गति वापस ", "ગતિ પાછળ "],
-   "Saved moments on the seek bar": ["सीक बार पर सेव किए पल", "સીક બાર પર સેવ કરેલી ક્ષણો"],
+   "Saved moments on the seek bar": ["सीक बार पर सेव किए गए पल", "સીક બાર પર સેવ કરેલી ક્ષણો"],
    "Jump to moment": ["पल पर जाएं", "ક્ષણ પર જાઓ"],
    "Theme: ": ["थीम: ", "થીમ: "],
    "Auto": ["ऑटो", "ઓટો"],
@@ -1347,7 +1347,7 @@ function sayQueueLine12435(txt) {
    "Sleep timer countdown on screen": ["स्लीप टाइमर उलटी गिनती स्क्रीन पर", "સ્લીપ ટાઇમર ઊલટી ગણતરી સ્ક્રીન પર"],
    "Gesture pad": ["जेस्चर पैड", "જેસ્ચર પેડ"],
    "Share, QR and save": ["शेयर, QR और सेव", "શેર, QR અને સેવ"],
-   "Saved moments": ["सेव किए पल", "સેવ કરેલી ક્ષણો"],
+   "Saved moments": ["सेव किए गए पल", "સેવ કરેલી ક્ષણો"],
    "Notes for this video": ["इस वीडियो के नोट्स", "આ વીડિયોના નોટ્સ"],
    "Watch time today. Tap to open watch stats.": ["आज का देखने का समय. आंकड़े खोलने के लिए टैप करें.", "આજનો જોવાનો સમય. આંકડા ખોલવા ટેપ કરો."],
    "This week": ["इस हफ़्ते", "આ અઠવાડિયે"],
@@ -26627,7 +26627,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     [".dl-more p", "The server is on a free plan, so the first request can take up to a minute. Some sites (such as Vimeo and Facebook) block free servers. Only download content you have the right to download.", "सर्वर फ्री प्लान पर है, इसलिए पहला रिक्वेस्ट एक मिनट तक ले सकता है. कुछ साइटें (जैसे Vimeo और Facebook) फ्री सर्वर को रोकती हैं. सिर्फ वही कंटेंट डाउनलोड करें जिसका हक आपके पास है."],
     ["#aboutNoteTitle", "Good to know", "जानना ज़रूरी"],
     ["#aboutNoteText", "Quality is a request - YouTube chooses the closest option based on your network. Volume in the official player goes up to 100% (YouTube's limit); raise your phone volume if you need it louder. This app adds no ads, banners, or pop-ups of its own. YouTube may still show its own ads inside videos; those are controlled by YouTube and cannot be turned off here.", "क्वालिटी एक रिक्वेस्ट है - YouTube आपके नेटवर्क के हिसाब से सबसे करीबी विकल्प चुनता है. ऑफिशियल प्लेयर में वॉल्यूम 100% तक ही जाता है (YouTube की सीमा); और तेज़ चाहिए तो फोन का वॉल्यूम बढ़ाएं. यह ऐप अपनी तरफ से कोई विज्ञापन, बैनर या पॉप-अप नहीं दिखाता. वीडियो के अंदर YouTube अपने विज्ञापन दिखा सकता है; वे YouTube के नियंत्रण में हैं और यहां से बंद नहीं हो सकते."],
-    ["#marksH", "Saved moments", "सेव किए पल"],
+    ["#marksH", "Saved moments", "सेव किए गए पल"],
     ["#plPasteBtn", "Paste a list of links", "लिंक की सूची पेस्ट करें"],
     ["#laterTxtBtn", "Save as text file", "टेक्स्ट फ़ाइल में सेव करें"],
     ["#favTxtBtn", "Save as text file", "टेक्स्ट फ़ाइल में सेव करें"],
@@ -26658,7 +26658,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     [".feat-nav a[href=\"#ctl-lyrics\"]", "Lyrics", "बोल"],
     ["#markAddBtn", "🔖 Save this moment", "🔖 यह पल सेव करें"],
     ["#markCopyBtn", "📋 Copy list", "📋 सूची कॉपी करें"],
-    ["#markTxtBtn", "Save all as text file", "सब टेक्स्ट फ़ाइल में सेव करें"],
+    ["#markTxtBtn", "Save all as text file", "सब कुछ टेक्स्ट फ़ाइल में सेव करें"],
     ["#markPrevBtn", "⏮ Previous", "⏮ पिछला"],
     ["#markNextBtn", "Next ⏭", "अगला ⏭"],
     ["#markNoteBtn339", "📝 Moments to note", "📝 मोमेंट्स नोट में"],
@@ -26716,7 +26716,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#focusChips", "Focus length", "फ़ोकस अवधि", "ફોકસ સમય"],
     ["#qrImg", "QR code that opens this video at the current time", "इस वीडियो को मौजूदा समय से खोलने वाला QR कोड", "આ વીડિયોને હાલના સમયથી ખોલતો QR કોડ"],
     ["#markPasteText", "Chapter list", "अध्याय सूची", "ચેપ્ટર યાદી"],
-    ["#markFindIn", "Search every saved moment", "हर सेव किए पल में खोजें", "દરેક સાચવેલી ક્ષણમાં શોધો"],
+    ["#markFindIn", "Search every saved moment", "हर सेव किए गए पल में खोजें", "દરેક સાચવેલી ક્ષણમાં શોધો"],
     ["#noteFindIn", "Search every saved note", "हर सेव किए नोट में खोजें", "દરેક સાચવેલી નોંધમાં શોધો"],
     ["#dlUrl", "Video link from another site", "दूसरी साइट का वीडियो लिंक", "બીજી સાઇટની વીડિયો લિંક"],
     ["#dlFrom", "Trim from", "यहाँ से काटें", "અહીંથી કાપો"],
@@ -28764,7 +28764,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   // Round 9817: the card's heading was the literal "SAVED MOMENT" while the video card next to it drew T("NOW PLAYING"),
   // so in Hindi and Gujarati one card a person shares into someone else's chat was in English and the other was not.
   // The words are the ones this app already uses for a moment ("My saved moments"), without the "my".
-  Object.assign(TR_MSG, { "SAVED MOMENT": ["सेव किए पल", "સાચવેલી ક્ષણો"] });
+  Object.assign(TR_MSG, { "SAVED MOMENT": ["सेव किए गए पल", "સાચવેલી ક્ષણો"] });
   function momentCard(m) {
     if (!curId) return;
     var link = location.origin + location.pathname + "?v=" + curId + "&from=" + m.t;
@@ -29254,7 +29254,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     "Add a note or save a moment for this video first.": ["पहले इस वीडियो के लिए नोट लिखें या पल सेव करें.", "પહેલાં આ વીડિયો માટે નોંધ લખો કે ક્ષણ સાચવો."],
     "Study sheet saved": ["पढ़ाई शीट सेव हुई", "અભ્યાસ શીટ સાચવી"],
     "My notes": ["मेरे नोट्स", "મારી નોંધો"],
-    "My saved moments": ["मेरे सेव किए पल", "મારી સાચવેલી ક્ષણો"],
+    "My saved moments": ["मेरे सेव किए गए पल", "મારી સાચવેલી ક્ષણો"],
     "Could not save the file. Try again.": ["फ़ाइल सेव नहीं हुई. फिर कोशिश करें.", "ફાઇલ સાચવી ન શકાઈ. ફરી પ્રયત્ન કરો."]
   });
   function studyPaint202() { $("studySheetBtn").textContent = T("Save study sheet (.md)"); }
@@ -29737,7 +29737,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     "Showing {n} of {m} videos with a voice note.": ["वॉइस नोट वाले {m} में से {n} वीडियो दिख रहे हैं.", "વૉઇસ નોટ વાળા {m} માંથી {n} વીડિયો દેખાય છે."]
   });
   Object.assign(TR_MSG, {
-    "Saved moments library": ["सेव किए पल लाइब्रेरी", "સાચવેલી ક્ષણો લાઇબ્રેરી"],
+    "Saved moments library": ["सेव किए गए पल लाइब्रेरी", "સાચવેલી ક્ષણો લાઇબ્રેરી"],
     "Every video with saved moments on this device. Tap one to jump to its first moment.": ["इस डिवाइस पर जिन वीडियो में पल सेव हैं. किसी पर टैप करते ही उसके पहले पल पर पहुँचें.", "આ ડિવાઇસ પર જે વીડિયોમાં ક્ષણો સાચવેલી છે. કોઈ પર ટૅપ કરતાં તેની પહેલી ક્ષણ પર જાઓ."],
     "No saved moments yet. Save one while a video plays.": ["अभी कोई पल सेव नहीं. वीडियो चलते समय कोई पल सेव करें.", "હજી કોઈ ક્ષણ સાચવેલી નથી. વીડિયો ચાલે ત્યારે કોઈ ક્ષણ સાચવો."],
     "Jump to the first moment of this video": ["इस वीडियो के पहले पल पर जाएँ", "આ વીડિયોની પહેલી ક્ષણ પર જાઓ"]
@@ -30861,7 +30861,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   Object.assign(TR_MSG, {"skipped: past the end of the video.": ["छोड़े गए: वीडियो के अंत के बाद का समय.", "છોડ્યા: વીડિયોના અંત પછીનો સમય."]});
   Object.assign(TR_MSG, {"skipped: a video keeps up to 30 moments.": ["छोड़े गए: एक वीडियो में 30 पल तक रहते हैं.", "છોડ્યા: એક વીડિયોમાં 30 ક્ષણો સુધી રહે છે."]});
   Object.assign(TR_MSG, {"No new moments were added.": ["कोई नया पल नहीं जोड़ा गया.", "કોઈ નવી ક્ષણ ઉમેરાઈ નથી."]});
-  Object.assign(TR_MSG, {"Copy as chapters": ["चैप्टर की तरह कॉपी करें", "ચેપ્ટર તરીકે કૉપી કરો"]});
+  Object.assign(TR_MSG, {"Copy as chapters": ["अध्याय के रूप में कॉपी करें", "ચેપ્ટર તરીકે કૉપી કરો"]});
   Object.assign(TR_MSG, {"Intro": ["शुरुआत", "શરૂઆત"]});
   Object.assign(TR_MSG, {});
   Object.assign(TR_MSG, {"Chapters copied - paste them into the video description": ["चैप्टर कॉपी हुए - वीडियो के डिस्क्रिप्शन में पेस्ट करें", "ચેપ્ટર કૉપી થયા - વીડિયોના વર્ણનમાં પેસ્ટ કરો"]});
@@ -39114,8 +39114,8 @@ var addedPEND4 = vpAddedSincePEND(snap);
   // chip says honestly when there is no loop set yet. Hindi and Gujarati text, What's new
   // and feature finder included.
   Object.assign(TR_MSG, {
-    "Loop to moment": ["लूप से क्षण", "લૂપથી ક્ષણ"],
-    "🔖 Loop to moment": ["🔖 लूप से क्षण", "🔖 લૂપથી ક્ષણ"],
+    "Loop to moment": ["इस पल तक दोहराएं", "લૂપથી ક્ષણ"],
+    "🔖 Loop to moment": ["🔖 इस पल तक दोहराएं", "🔖 લૂપથી ક્ષણ"],
     "Set A and B first, then save the loop as a moment.": ["पहले A और B सेट करें, फिर लूप को क्षण में सेव करें.", "પહેલા A અને B સેટ કરો, પછી લૂપને ક્ષણમાં સેવ કરો."],
     "Loop saved as a moment:": ["लूप क्षण में सेव हुआ:", "લૂપ ક્ષણમાં સચવાયો:"],
     "A moment at this time already exists.": ["इस समय पर पहले से एक क्षण है.", "આ સમયે પહેલેથી એક ક્ષણ છે."],
@@ -50716,7 +50716,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     "Forget this video completely?": ["यह वीडियो पूरी तरह भुलाएं?", "આ વીડિયો સંપૂર્ણ ભૂલી જાવ?"],
     "Forgot everything about this video.": ["इस वीडियो का सब कुछ भुला दिया.", "આ વીડિયો વિશે બધું ભૂલાઈ ગયું."],
     "Everything restored.": ["सब वापस आ गया.", "બધું પાછું આવ્યું."],
-    "Its saved moments, note, resume position, per-video memories and history rows go. Favourite, Watch later, queue and playlist spots, the star rating and watch stats stay.": ["इसके सेव किए पल, नोट, रिज़्यूम पोज़ीशन, पर-वीडियो मेमोरी और हिस्ट्री रो हटेंगे. पसंदीदा, बाद में देखें, कतार और प्लेलिस्ट स्थान, स्टार रेटिंग और देखने के आंकड़े बने रहेंगे.", "તેની સાચવેલી ક્ષણો, નોંધ, રિઝ્યૂમ પોઝિશન, દર-વીડિયો મેમરી અને હિસ્ટ્રી પંક્તિઓ જશે. મનપસંદ, પછી જુઓ, કતાર અને પ્લેલિસ્ટ સ્થાન, સ્ટાર રેટિંગ અને જોવાના આંકડા રહેશે."]
+    "Its saved moments, note, resume position, per-video memories and history rows go. Favourite, Watch later, queue and playlist spots, the star rating and watch stats stay.": ["इसके सेव किए गए पल, नोट, रिज़्यूम पोज़ीशन, पर-वीडियो मेमोरी और हिस्ट्री रो हटेंगे. पसंदीदा, बाद में देखें, कतार और प्लेलिस्ट स्थान, स्टार रेटिंग और देखने के आंकड़े बने रहेंगे.", "તેની સાચવેલી ક્ષણો, નોંધ, રિઝ્યૂમ પોઝિશન, દર-વીડિયો મેમરી અને હિસ્ટ્રી પંક્તિઓ જશે. મનપસંદ, પછી જુઓ, કતાર અને પ્લેલિસ્ટ સ્થાન, સ્ટાર રેટિંગ અને જોવાના આંકડા રહેશે."]
   });
   (function () {
     var btn = null;
