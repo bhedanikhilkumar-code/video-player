@@ -10066,6 +10066,12 @@ html.low-fx :focus-visible { box-shadow: none !important; }
 .recent-row[hidden]{display:none}
 .recent-row .rr-lab{flex:none;font-size:0.75rem;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
 .recent-row .chip{flex:none;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* Round 13214 (w17): a chip is one line at most 200 px and showed only the start of a name, so two names that agree
+     for 240 characters read as one chip. A chip whose name does not fit now shows the start and the end of the same name:
+     the head is clipped where the space runs out and the tail never shrinks, so the end of the name is always on screen. */
+  .recent-row .chip.rr-split{display:flex;align-items:baseline;gap:0;text-overflow:clip}
+  .recent-row .chip.rr-split .rr-head{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap}
+  .recent-row .chip.rr-split .rr-tail{flex:0 0 auto;white-space:nowrap}
 .recent-row .rr-undo{border-style:dashed;color:var(--ink2)}
 </style>
 <script>
@@ -10082,6 +10088,22 @@ html.low-fx :focus-visible { box-shadow: none !important; }
   hint.parentNode.insertBefore(row, hint);
   var dl = document.createElement("datalist"); dl.id = "linkSuggest"; document.body.appendChild(dl);
   input.setAttribute("list", "linkSuggest");
+  // Round 13214 (w17): a row can be built before it has a box (this one starts hidden and is shown only when there is
+  // history), and a box with no width cannot be measured. So the split tries at once and then looks again on a short timer
+  // until the chip has a width, and stops as soon as it has, when the chip is gone, or after a minute.
+  function fitWhenShown(el, fn) {
+    var timer = null, tries = 0;
+    var stop = function () { if (timer) { clearInterval(timer); timer = null; } };
+    var attempt = function () {
+      if (el.clientWidth <= 0) return false;
+      stop(); fn(); return true;
+    };
+    if (attempt()) return;
+    timer = setInterval(function () {
+      if (!el.isConnected) { stop(); return; }
+      if (attempt() || ++tries > 240) stop();
+    }, 250);
+  }
   function items() {
     try {
       var l = (typeof window.__vpCleanLib10052 === "function") ? window.__vpCleanLib10052(localStorage.getItem("vp-library.v1")) : (JSON.parse(localStorage.getItem("vp-library.v1") || "null") || {});
@@ -10107,6 +10129,23 @@ html.low-fx :focus-visible { box-shadow: none !important; }
     shown.forEach(function (x) {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip";
       var name = (window.customName480 && window.customName480(x.id)) || x.title || (t("Video ") + x.id); b.dir = "auto"; b.textContent = name; b.title = name + " · " + t("Hold to hide");
+      // Round 13214 (w17): the chip cut a long name at 200 px and showed only its start, and the start is where two
+      // names agree - two videos whose titles matched for 240 characters were one indistinguishable chip. The full name is
+      // in a title attribute, which is a hover tooltip and this is a phone. So a chip whose name does not fit shows the
+      // start and the end of that name, and a name that fits is untouched.
+      (function () {
+        fitWhenShown(b, function () {
+          if (!b.isConnected || b.classList.contains("rr-split")) return;
+          if (b.clientWidth <= 0 || b.scrollWidth <= b.clientWidth + 1) return;
+          var whole = name;
+          var tailLen = Math.min(whole.length, 14);
+          var head = document.createElement("span"); head.className = "rr-head"; head.textContent = whole;
+          var tail = document.createElement("span"); tail.className = "rr-tail"; tail.textContent = "\u2026" + whole.slice(-tailLen);
+          b.textContent = "";
+          b.appendChild(head); b.appendChild(tail);
+          b.classList.add("rr-split");
+        });
+      })();
       b.setAttribute("aria-label", t("Play again: ") + name);
       b.addEventListener("click", function () { if (suppressClick) { suppressClick = false; return; } input.value = "https://youtu.be/" + x.id; load.click(); });
       addHold(b, x.id);
