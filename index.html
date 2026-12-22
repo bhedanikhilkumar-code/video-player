@@ -549,7 +549,7 @@ html.big-text .r239-card>summary{font-size:1.1875rem}
    78 px at 390 wide and 66 px from 700 up. Every card that rendered pulled the list up by ~322 px under the
    person's thumb. The placeholder now matches the closed card at each width; a card that is open is remembered
    by `auto` once it has rendered once. */
-details.r239-card{content-visibility:auto;contain-intrinsic-size:auto 78px}
+details.r239-card{content-visibility:visible}
 @media (min-width:700px){details.r239-card{contain-intrinsic-size:auto 66px}}
 /* Round 9651 (w2): the reader is the one place a person reads and searches their own captions, so it is never
    skipped - its text stays findable to the browser's own find-in-page. Every other card holds its cue text in
@@ -987,7 +987,7 @@ body:has(#vpBootWarn325) #lp360{display:none}
      a fixed placeholder cannot be right and skipping the section buys nothing but a jump. So the two that are large
      and variable are not skipped at all, and the small ones declare what they measure. */
   #dl { content-visibility: auto; contain-intrinsic-size: auto 480px; }
-  #help { content-visibility: auto; contain-intrinsic-size: auto 96px; }
+  #help { content-visibility: visible; }
   #about { content-visibility: auto; contain-intrinsic-size: auto 154px; }
   #lp, #library { content-visibility: visible; }
 </style>
