@@ -28,12 +28,10 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 11138 | w4 | 2026-12-17 | a resume finishes a landing that was killed after its merge line |
 | 11144 | w4 | 2026-12-17 | Round 11144 (w4): a round number is claimed with a ref, and the file is only the record |
 | 8994 | lane4/gate-split-probe | 2026-12-17 | The gate split probe |
-| 906 | w4/probe-stack | 2026-12-17 | probe 6 |
 | 11146 | w4 | 2026-12-17 | Round 11146 (w4): the gate records its phases, so a killed call resumes instead of paying again |
 | 11210 | w19 | 2026-12-17 | Round 11210 (w19): the Clear watched undo keeps a row another tab removed |
 | 11214 | w4 | 2026-12-17 | Round 11214 (w4): the allocator claims what it prints, reads the tip, and hands out the next free number |
 | 11215 | w4 | 2026-12-17 | Round 11215 (w4): the ledger row a landing writes is committed with the landing |
-| 8565 | w4/8565-probe-never-lands | 2026-12-17 | A landing killed mid-flight leaves its identifiers |
 | 10908 | w15 | 2026-12-17 | Round 10908 (w15): twenty-one thousand options in two closed cards |
 | 11216 | w4 | 2026-12-17 | Round 11216 (w4): the ledger and the bytecode cache are out of the gated hash |
 | 11205 | w3-storage | 2026-12-17 | Round 11205: the archive store announces itself, so both cards follow it |
@@ -42,7 +40,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 10717 | round10717-the-snoozed-alarm-rings-ten-minutes-later | 2026-12-17 | The snoozed alarm really rings ten minutes later |
 | 11220 | w3-storage | 2026-12-17 | Round 11220: the storage card can show and clear the rows it hides |
 | 11227 | w4 | 2026-12-17 | Round 11227 (w4): a stack can start from a tree whose only change is the ledger line the desk wrote |
-| 903 | w4/probe-stack | 2026-12-17 | probe |
 | 11218 | w4 | 2026-12-17 | Round 11218 (w4): the guard that starts a landing runs it in a copy, so it cannot write into the gated tree |
 | 11235 | w4 | 2026-12-17 | Round 11235 (w4): a claim names the lane that lands, and the landing matches its own claim |
 | 11226 | w4 | 2026-12-17 | Round 11226 (w4): the claim goes with the landing, and the allocator reads the claims on every call |
@@ -1195,7 +1192,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12774 | w4 | 2026-12-19 | Round 12774 (w4): the favourite button says whether it is one, and the ledger filter beside it (two rounds, one commit) |
 | 12781 | w3-storage | 2026-12-19 | Round 12781 (w3-storage): the three moment undos ask the write before they claim a restore |
 | 12795 | w16 | 2026-12-19 | Round 12795 (w16): the manifest probe names a round number |
-| 99999 | w4 | 2026-12-19 | Round 99999 (w4): a landing refuses a manifest it does not commit |
 | 12797 | w13 | 2026-12-19 | Round 12797: the documented keys do what the list says |
 | 10761 | w12 | 2026-12-19 | Round 10761 (w12): "+10 min" gives the sound back |
 | 12798 | playlists | 2026-12-19 | Round 12798 (playlists): the session run sheet keeps the playlist it names |
@@ -1426,7 +1422,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 12986 | w14 | 2026-12-20 | Round 12986: the repair control is where the sentence names it |
 | 13007 | w19 | 2026-12-20 | Round 13007 (w19): walking a queue row to an edge keeps focus on that row |
 | 13001 | w2 | 2026-12-20 | Round 13001 (w2): the thirteen files that still read the page directly |
-| 13011 | w4 | 2026-12-20 | Round 13011 (w4): an inherited red is measured at the base, not assumed green |
 | 13012 | w4 | 2026-12-20 | Round 13012 (w4): an inherited red is measured at the base, not assumed green |
 | 13008 | w8 | 2026-12-20 | Round 13008: a card at a top corner does not pad the foot of the page |
 | 10777 | w12 | 2026-12-20 | Round 10777 (w12): the eye rest's Off takes the rest back |
@@ -1787,3 +1782,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13390 | downloader | 2026-12-23 | Round 13390 (downloader lane): the landing help says how to test a change to the landing |
 | 13407 | w15 | 2026-12-22 | Round 13407 (w15): the recent row measures every chip before it writes any |
 | 13408 | w17 | 2026-12-23 | Round 13408 (w17): the ledger carries only rounds that landed |
+| 13409 | w17 | 2026-12-23 | Round 13409 (w17): the five rows leave the ledger by declaration |
