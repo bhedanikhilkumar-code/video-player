@@ -10281,7 +10281,13 @@ html.low-fx :focus-visible { box-shadow: none !important; }
           // done of 201 read "100%" with a video still unfinished, and 1 done of 300 read "0%"
           // with one finished. It says 100% only when every started video is done, and "<1%"
           // (round 7517) when a finished video rounds to nothing.
-          if (dn > 0) {
+          // Round 13418 (w11): the finish rate read the library's history, which Clear does not touch - so after the card's
+          // own Clear the panel read "Nothing counted yet. Watch a video and your stats appear here." over a finish rate and
+          // a started count: one sentence saying nothing has been counted, and the next one counting. Measured through the
+          // app's own path (a real play writes the stats, Clear empties them, the rate stayed). The rate is a record earned
+          // from the watch data, so it goes with the data it was earned from - the rule round 7640 set for the best streak -
+          // and it comes back with the next play, because the history it describes is still there.
+          if (dn > 0 && s && s.plays > 0) {
             var pct7521 = Math.round(dn / libD.hist.length * 100);
             if (dn < libD.hist.length && pct7521 >= 100) pct7521 = 99;
             // Round 7629 fix: the rate divided by the rows still in the saved history, and that
