@@ -3459,6 +3459,37 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   // Round 13224 (w17): the family's fit is reachable from another bundle, so a surface outside app-1 uses the same trigger
   // instead of writing a second one. app-1 is loaded before the other bundles, so it is there by the time they run.
   window.__vpFitWhenShown13224 = vpFitWhenShown;
+  /* Round 13283 (w17): the split asked every row whether it clamps, and that question is a layout read - a forced
+     style flush on a page whose style is dirty, 361 of the 425 forced recalculations on a 1,000-favourite boot. The
+     answer for a whole list comes from one read of the list's width; a row whose title cannot fill two lines is
+     decided from the text it was built with, and a row that has no box yet is measured when it is shown. */
+  var vpSplitCapList = [], vpSplitWait = [], vpSplitFrame = 0, vpSplitTries = 0;
+  function vpSplitCapFor(host) {
+    for (var i = 0; i < vpSplitCapList.length; i++) if (vpSplitCapList[i][0] === host) return vpSplitCapList[i][1];
+    var w = host && host.clientWidth > 0 ? host.clientWidth : 0;
+    if (!w) return 0;
+    var cap = Math.max(24, Math.floor(w / 10) * 2);
+    vpSplitCapList.push([host, cap]);
+    return cap;
+  }
+  function vpSplitPump() {
+    vpSplitFrame = 0;
+    vpSplitTries += 1;
+    var keep = [];
+    for (var i = 0; i < vpSplitWait.length; i++) {
+      var w = vpSplitWait[i], cap = vpSplitCapFor(w.host);
+      if (cap === 0) { keep.push(w); continue; }
+      if (!w.span.isConnected || w.span.classList.contains("lib-t-split")) continue;
+      if ((w.span.textContent || "").length <= cap) continue;
+      w.fn();
+    }
+    vpSplitWait = vpSplitTries > 240 ? [] : keep;
+    if (vpSplitWait.length && typeof requestAnimationFrame === "function") vpSplitFrame = requestAnimationFrame(vpSplitPump);
+  }
+  function vpSplitDefer(host, span, fn) {
+    vpSplitWait.push({ host: host, span: span, fn: fn });
+    if (!vpSplitFrame && typeof requestAnimationFrame === "function") vpSplitFrame = requestAnimationFrame(vpSplitPump);
+  }
   function titleFor(id) {
     var cnT480 = customName480(id); if (cnT480) return cnT480;
     var h = findIn(lib.hist, id), f = findIn(lib.favs, id), q = findIn(lib.queue, id), w = findIn(lib.later, id);
@@ -3688,7 +3719,13 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       var splitTail = function () {
         if (!span.isConnected || span.classList.contains("lib-t-split")) return;
         var whole = span.textContent || "";
-        if (!whole || span.scrollHeight <= span.clientHeight + 1) return;
+        if (!whole) return;
+        var host = span.parentNode;
+        while (host && host.nodeName !== "UL") host = host.parentNode;
+        var cap = vpSplitCapFor(host);
+        if (cap === 0) { vpSplitDefer(host, span, splitTail); return; }
+        if (whole.length <= cap) return;
+        if (span.scrollHeight <= span.clientHeight + 1) return;
         var cut = Math.max(24, Math.min(48, Math.floor(whole.length / 3)));
         var head = document.createElement("span"); head.className = "lib-t-head"; head.textContent = whole;
         var tail = document.createElement("span"); tail.className = "lib-t-tail"; tail.textContent = "\u2026" + whole.slice(-cut);
