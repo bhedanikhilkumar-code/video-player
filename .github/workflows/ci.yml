@@ -18,6 +18,10 @@ on:
   # assumption that it ran.
   workflow_dispatch:
   schedule:
+    # Round 13362 (w9): the tip-verification cron. It fires every twenty minutes, and the first job compares the tip with
+    # refs/ci-checked/tip: a tip that has already been checked costs nothing, whatever the answer was. A quiet period costs
+    # nothing because the tip has not moved; a busy period costs one run per twenty minutes instead of one per merge.
+    - cron: '*/20 * * * *'
     # 02:00 IST: the daily gate.
     - cron: '30 20 * * *'
     # 14:00 IST: the same gate again, so one dropped fire costs a delay and not a day.
@@ -54,8 +58,41 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.event_name == 'push' && 'merge' || 'gate' }}
   cancel-in-progress: ${{ github.event_name == 'push' }}
 jobs:
+  tipcheck:
+    # Round 13362 (w9): has this tip been checked already? The cron fires every twenty minutes; this job is the only thing
+    # that runs when the answer is yes. refs/ci-checked/tip moves on every run that COMPLETED, whatever its verdict - so a
+    # red tip is checked once, not every twenty minutes until someone fixes it. refs/ci-verified/tip moves only on green,
+    # and the two being different is the standing signal that the tip is red.
+    #
+    # It moves only from a run whose jobs all completed: not cancelled, not neutral. A cancelled run moving ci-checked
+    # would let the cron skip a tip that was never checked, which is the same defect one layer down.
+    name: Is this tip already checked
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.cmp.outputs.run }}
+      tip: ${{ steps.cmp.outputs.tip }}
+    steps:
+      - name: Compare the tip with the last checked sha
+        id: cmp
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip=$(gh api "repos/${{ github.repository }}/git/ref/heads/main" --jq .object.sha)
+          echo "tip=$tip" >> "$GITHUB_OUTPUT"
+          checked=$(gh api "repos/${{ github.repository }}/git/ref/ci-checked/tip" --jq .object.sha 2>/dev/null || true)
+          if [ "$checked" = "$tip" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "The tip $tip has already been checked; this fire spends no shards." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "Checking tip $tip (last checked: ${checked:-never})." >> "$GITHUB_STEP_SUMMARY"
+          fi
   node:
     name: Node regressions (${{ matrix.shard }}/4)
+    needs: tipcheck
+    if: github.event_name != 'schedule' || needs.tipcheck.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -100,6 +137,8 @@ jobs:
           retention-days: 7
   static:
     name: Inline syntax, assets, PWA and package
+    needs: tipcheck
+    if: github.event_name != 'schedule' || needs.tipcheck.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -118,6 +157,8 @@ jobs:
       - run: node --test scripts/ci-static.test.cjs
   python:
     name: Python security, Bandit and dependency audit
+    needs: tipcheck
+    if: github.event_name != 'schedule' || needs.tipcheck.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -137,6 +178,8 @@ jobs:
         run: pip-audit -r server/requirements.txt
   secrets:
     name: Gitleaks tracked-source secret scan
+    needs: tipcheck
+    if: github.event_name != 'schedule' || needs.tipcheck.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -161,6 +204,10 @@ jobs:
     needs: [node, static, python, secrets]
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # Round 13362 (w9): this job writes refs/ci-checked/tip and refs/ci-verified/tip, so it is the only job that needs to
+    # write. Everything else stays read-only.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -168,69 +215,39 @@ jobs:
           pattern: '*-[0-9]*'
           path: collected-results
           merge-multiple: true
-      - name: Report every executed script and enforce complete coverage
+      - name: Read the tip this run is judged against
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip=$(gh api "repos/${{ github.repository }}/git/ref/heads/main" --jq .object.sha)
+          echo "TIP_SHA=$tip" >> "$GITHUB_ENV"
+      - name: Report every executed script and decide the verdict
+        id: verdict
         env:
           JOB_RESULTS: ${{ toJSON(needs) }}
           EVENT_NAME: ${{ github.event_name }}
-          SCHEDULE: ${{ github.event.schedule }}
+          GITHUB_SHA: ${{ github.sha }}
         run: |
-          python3 - <<'PY'
-          import json, os
-          import subprocess
-          import sys
-          from pathlib import Path
-          event = os.environ['EVENT_NAME']
-          node_scripts = sorted(Path('tests').glob('*.test.cjs'))
-          # The browser suite is its own workflow now (.github/workflows/browser-suite.yml), so this
-          # gate expects no browser script at all and its inventory is the node half alone.
-          browser_scripts = []
-          expected = {str(p) for p in node_scripts} | {str(p) for p in browser_scripts}
-          results = [r for p in Path('collected-results').rglob('results.json') for r in json.loads(p.read_text())]
-          actual = {r['file'] for r in results}
-          # Round 13279 (w4): a skipped script is a third outcome. It is not a pass, it is not a failure, and it is not
-          # missing - it ran into a decision and said so, with its reason. Folding it into either count is the dishonesty
-          # this count exists to prevent.
-          status_of = lambda r: r.get('status') or ('pass' if r['exit_code'] == 0 else 'fail')
-          passed = sum(status_of(r) == 'pass' for r in results)
-          skipped = [r for r in results if status_of(r) == 'skip']
-          failed = len(results) - passed - len(skipped)
-          missing = sorted(expected - actual)
-          text = f'## Regression script totals\n\n{len(expected)} expected, {len(results)} executed: **{passed} passed, {failed} failed, {len(skipped)} skipped**, {len(missing)} missing.\n\n'
-          text += 'These are script counts, not assertion counts. Static TAP subtests and Python unittest cases are reported separately in their jobs. Translation coverage and security-header regressions are included in the Node inventory.\n'
-          for r in results:
-              if status_of(r) == 'fail': text += f"\n- FAIL: `{r['file']}`"
-          for r in skipped:
-              text += f"\n- SKIP: `{r['file']}` - {r.get('reason') or 'no reason recorded'}"
-          for name in missing: text += f'\n- MISSING: `{name}`'
-          jobs = json.loads(os.environ['JOB_RESULTS'])
-          failing = {k: v['result'] for k, v in jobs.items() if v['result'] != 'success'}
-          # A push run is replaced by the next merge - this workflow's concurrency group cancels a push run in
-          # progress - so it can be killed with nothing executed. That is not a verdict about the code: counting it
-          # as one put a red X on every merge and made the runs that did fail harder to find. A cancelled job is
-          # neutral on a push run; anything that ran and failed is still a failure, and a run that was meant to
-          # execute every script and did not is still a failure.
-          cancelled = {k for k, v in jobs.items() if v['result'] == 'cancelled'}
-          if jobs.get('secrets', {}).get('result') == 'cancelled':
-              text += ('\nThe secret scan has no verdict for this merge: a newer merge replaced this run, so this merge was never scanned. '
-                       'The six-hourly full scan of main\'s tip (.github/workflows/secret-scan.yml) is the guarantee.')
-          real_failing = {k: v for k, v in failing.items() if v != 'cancelled'}
-          replaced = event == 'push' and bool(cancelled) and not failed and not real_failing
-          if real_failing:
-              text += '\nFailing jobs: ' + json.dumps(real_failing)
-          if replaced:
-              text += ('\nCancelled by a newer push, no verdict: '
-                       + json.dumps({k: v['result'] for k, v in jobs.items()})
-                       + '. Nothing that ran failed'
-                       + ('; ' + str(len(results)) + ' script(s) had reported when it was replaced' if results else '')
-                       + '.')
-          elif not failed and (missing or len(results) != len(expected)):
-              text += '\nA run that was meant to execute every script did not: ' + str(len(missing)) + ' missing.'
-          print(text)
-          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f: f.write(text + '\n')
-          if failed or real_failing:
-              raise SystemExit(1)
-          if replaced:
-              raise SystemExit(0)
-          if missing or len(results) != len(expected):
-              raise SystemExit(1)
-          PY
+          code=0
+          python3 scripts/ci-summary.py || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit $code
+      - name: Write the refs the cron reads
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Round 13362 (w9): only a run whose jobs all completed moves these refs - not cancelled, not neutral.
+          code="${{ steps.verdict.outputs.code }}"
+          if [ "$code" != "0" ] && [ "$code" != "1" ]; then
+            echo "No ref moves: this run did not complete (verdict code ${code:-none})." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          put() {
+            gh api -X PUT "repos/${{ github.repository }}/git/refs" -f ref="$1" -f sha="${{ github.sha }}" >/dev/null 2>&1 \
+              || gh api -X PATCH "repos/${{ github.repository }}/git/refs/${1#refs/}" -f sha="${{ github.sha }}" -f force=true >/dev/null
+          }
+          put refs/ci-checked/tip
+          if [ "$code" = "0" ]; then put refs/ci-verified/tip; fi
+          echo "Moved refs/ci-checked/tip to ${{ github.sha }}${code:+ }$([ "$code" = "0" ] && echo 'and refs/ci-verified/tip')." >> "$GITHUB_STEP_SUMMARY"
