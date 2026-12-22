@@ -36,10 +36,16 @@ function serve() {
 }
 
 const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-const back = (n) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n); return d; };
+// Round 13257: this guard's expectation was a function of today. The app compares the elapsed days of this month
+// against the same days of last month, so with the seed's last-month days at 3, 10 and 17 the expected +168% and
+// the 3-15 range are what it computes only while today is the 15th - the guard was green on the 15th and red from
+// the 16th, and nothing in the app changed. The seed and the page now share one fixed day, noon on the 15th, so the
+// figure and the range are the same every day the guard runs.
+const NOW = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 15, 12, 0, 0); })();
+const back = (n) => { const d = new Date(NOW); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n); return d; };
 const SEED = { total: 96430, plays: 9, videos: { v1: { secs: 3725 }, v2: { secs: 1800 }, v3: { secs: 905 } }, days: {}, hours: {} };
 SEED.days[dk(back(0))] = 3725; SEED.days[dk(back(1))] = 1800; SEED.days[dk(back(2))] = 905;
-const pm = new Date(); pm.setDate(1); pm.setMonth(pm.getMonth() - 1);
+const pm = new Date(NOW.getFullYear(), NOW.getMonth() - 1, 1);
 for (const d of [3, 10, 17]) { const x = new Date(pm.getFullYear(), pm.getMonth(), d); SEED.days[dk(x)] = 1200; }
 for (let h = 0; h < 24; h++) SEED.hours[h] = (h === 9 || h === 20) ? 3600 : 0;
 
@@ -53,6 +59,7 @@ for (let h = 0; h < 24; h++) SEED.hours[h] = (h === 9 || h === 20) ? 3600 : 0;
 
   for (const lang of ['en', 'hi', 'gu']) {
     const ctx = await browser.newContext({ serviceWorkers: 'block' });
+    await ctx.clock.setFixedTime(NOW);   // round NUM: the page and the seed agree on the day
     await ctx.addInitScript(([st, lg]) => {
       try {
         localStorage.setItem('vp-stats.v1', JSON.stringify(st));

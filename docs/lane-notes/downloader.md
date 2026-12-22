@@ -138,3 +138,19 @@ place for it.
 The warm now runs only when the page had no controller when the pack arrived, captured before the script element is
 appended. The guard counts each URL rather than the total, because the total was 1 while the duplicate was live: two
 requests with the same URL satisfy "one pack was asked for" and fail "no pack is asked for twice".
+
+## Round 13257 (downloader lane): a guard whose expectation was a function of today
+
+tests/round8731-two-stats-lines-speak-the-readers-language.browser.cjs seeds last month's days 3, 10 and 17 and expects
+the month-compare line to read +168% over 3-15. The app compares the elapsed days of this month against the same days of
+last month, so that figure is what it computes only while today is the 15th. From the 16th the range grows, the third
+seeded day counts, and the line reads +79%: green on the 15th, red from the 16th, and nothing in the app changed. The
+next person to see it red would otherwise bisect for a merge that does not exist.
+
+The repair is the clock, not the number: the seed is computed from one fixed day (noon on the 15th) and the page's clock
+is fixed to the same day, so the range and the percentage are the same every day the guard runs. Changing 168 to 79 would
+have moved the failure to tomorrow.
+
+The shape, for the next sweep: 216 browser guards call getDate(), and one has an expectation that is a function of the
+day. Most of the 216 use today to build a day key, which is correct and stable; the defect is an expected figure computed
+from a date-dependent window. Grep for that, not for dates.
