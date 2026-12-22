@@ -25,13 +25,22 @@ try:
 except SystemExit as e:
     out["trusted"] = "stopped %s" % e.code
 out["said"] = buf.getvalue()
+# Round 13397 (w17): no module at all now has its own refusal ("no patch module was given to this landing"), which
+# fires before the per-file check - round 12708 added it because a missing module and a stale module looked the same
+# from the file that got named. This case is about the per-file check, so it hands in a module that declares a real
+# base hash for a file the landing does not touch, and index.html is the one left undeclared.
+import hashlib, subprocess, tempfile, os as _os
+blob = subprocess.run(["git", "show", "HEAD:package.json"], capture_output=True, check=True).stdout
+mod = tempfile.mkstemp(suffix=".py")[1]
+open(mod, "w").write(('BASEFILE_0 = "package.json %s"' % hashlib.sha256(blob).hexdigest()) + chr(10))
 buf2 = io.StringIO()
 try:
     with contextlib.redirect_stdout(buf2):
-        land.preflight(".", "HEAD", [], ["index.html"], None)
+        land.preflight(".", "HEAD", [mod], ["index.html"], None)
     out["untrusted"] = "passed"
 except SystemExit as e:
     out["untrusted"] = "stopped %s" % e.code
+_os.unlink(mod)
 out["refusal"] = buf2.getvalue()
 print(json.dumps(out))
 `;

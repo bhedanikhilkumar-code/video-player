@@ -1781,3 +1781,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13395 | w17 | 2026-12-22 | Round 13395 (w17): fifteen blocks jumped the first time the page was scrolled |
 | 13402 | w8 | 2026-12-22 | Round 13402 (worker 8): the Remembered videos line wraps instead of losing its last word |
 | 13385 | w19 | 2026-12-23 | Round 13385: the gate refuses a changed file no patch declares, whether its lines went in or came out |
+| 13403 | w17 | 2026-12-23 | Round 13403 (w17): three guards that pinned land.py's internals now assert its behaviour |

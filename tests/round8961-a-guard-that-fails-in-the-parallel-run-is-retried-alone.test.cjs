@@ -33,7 +33,15 @@ report = {}
 ran, skipped, failed = m.guards_naming('.', ['index.html'], runner=runner, report=report)
 print(json.dumps({'ran': ran, 'failed': failed, 'flaky': report.get('flaky') or [], 'calls': calls}))
 `;
-const out = execFileSync('python3', ['-B', '-c', PY], { cwd: root, encoding: 'utf8' }).trim().split('\n').pop();
+// Round 13397 (w17): guards_naming now refuses a sample whose declared budgets do not fit the call, and this call is
+// synthetic - the runner is fake and no guard runs - so the budget is stated rather than inherited from whatever this
+// box happens to export. The retry rule under test is untouched by it.
+// ...and the sample is stated too: a landing exports VP_GUARD_SAMPLE and VP_BROWSER_SAMPLE, which trim this call to one
+// guard, and a sample of one has no red case to count. The guard reads the retry rule, so it asks for the whole sample.
+const childEnv = { ...process.env, VP_CALL_BUDGET: '4000' };
+delete childEnv.VP_GUARD_SAMPLE;
+delete childEnv.VP_BROWSER_SAMPLE;
+const out = execFileSync('python3', ['-B', '-c', PY], { cwd: root, encoding: 'utf8', env: childEnv }).trim().split('\n').pop();
 const r = JSON.parse(out);
 
 let bad = 0;
