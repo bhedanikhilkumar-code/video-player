@@ -1801,3 +1801,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13405 | w12 | 2026-12-23 | Round 13405 (w12, tooling): the ledger row is written where the commit is built, and the audit reads main |
 | 13406 | w12 | 2026-12-23 | Round 13406 (w12, tooling): a guard that went red on the tag rule, not on claims |
 | 13420 | w17 | 2026-12-23 | Round 13420 (w17): the ledger refusal is a function a test can reach |
+| 13421 | w17 | 2026-12-23 | Round 13421 (w17): 12201 reaches the ledger step and asserts its words |
