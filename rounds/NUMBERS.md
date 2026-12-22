@@ -1726,3 +1726,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13342 | w6 | 2026-12-22 | Round 13342 (w6): a file open arms the ambient effects |
 | 13344 | queue | 2026-12-22 | Round 13344 (playlists): the favourites card offers the way in |
 | 13343 | w6 | 2026-12-22 | Round 13343 (w6): the orbs row, proved for a file open |
+| 13332 | w9 | 2026-12-22 | Round 13332 (w9): a runner says SKIP with a reason, not red for the environment |

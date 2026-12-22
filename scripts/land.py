@@ -92,11 +92,26 @@ API_STUB = os.environ.get('VP_LAND_API_STUB')   # a module path a guard hands in
 
 
 def token():
+    """The GitHub token this call acts with: the environment first, then the file a lane box keeps.
+
+    Round 13332 (w9): a GitHub runner has no vault, so every guard that drives a landing died with a FileNotFoundError that
+    read as a defect in the code under test. The token comes from VP_GITHUB_TOKEN or GITHUB_TOKEN when the environment has
+    one, and when neither is set and the file cannot be read the landing stops with a sentence a runner can recognise as
+    "this cannot run here" rather than a traceback.
+    """
     if API_STUB:
         return 'stub-token'
+    env = (os.environ.get('VP_GITHUB_TOKEN') or os.environ.get('GITHUB_TOKEN') or '').strip()
+    if env:
+        return env
     path = os.environ.get('VP_GH_TOKEN_FILE') or DEFAULT_TOKEN_FILE
-    with open(path) as fh:
-        return fh.read().strip()
+    try:
+        with open(path) as fh:
+            return fh.read().strip()
+    except OSError as e:
+        stop(3, 'no GitHub token: VP_GITHUB_TOKEN and GITHUB_TOKEN are unset and %s could not be read (%s). A lane box keeps '
+             'the token in the vault; a runner has neither, and a guard that needs one cannot run here'
+             % (path, e.strerror or e))
 
 
 _STUB_CACHE = {}
