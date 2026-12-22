@@ -1745,3 +1745,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13339 | w3-storage | 2026-12-22 | Round 13339 (w3-storage): the card counts the remembered videos nothing else holds |
 | 13341 | w2 | 2026-12-22 | Round 13341 (w2, tooling): the Gitleaks allowlist is the storage-key shape, not a list of names |
 | 13348 | w8 | 2026-12-22 | Round 13348 (worker 8): one landed row reads as one |
+| 13363 | w4 | 2026-12-22 | Round 13363 (w4): the transport and the dock keep their text contrast with a source open |
