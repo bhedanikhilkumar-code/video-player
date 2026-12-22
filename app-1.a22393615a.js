@@ -80380,6 +80380,26 @@ var repl1241414 = vpAddedSincePEND(snap478);
       e.p = Math.min(9999, (e.p | 0) + 1); e.t = Math.floor(Date.now() / 1000);
       if (typeof dur === "number" && isFinite(dur) && dur > 0) e.d = Math.round(dur);
       m[kH505] = e;
+      /* Round 13419 (lane 13): a re-download, a copy or a sync gives the same file a new modified time, so it arrived as a new
+         identity and the shelf listed it again from "Opened once" - three opens of one file read as three files, each saying it
+         had been opened once. A row under the same name and size is the same file: that is the rule the saved position already
+         uses (round 13047), and the count and the time come with it. A file of a different size keeps its own row - that is what
+         makes two files under one name two files. */
+      (function () {
+        var parts505 = String(kH505).split("|");
+        if (parts505.length < 3 || String(kH505).indexOf("file:") !== 0) return;
+        var head505 = parts505[0] + "|" + parts505[1] + "|";
+        Object.keys(m).forEach(function (ok505) {
+          if (ok505 === kH505 || ok505.indexOf(head505) !== 0) return;
+          var e2 = m[ok505];
+          if (!e2 || typeof e2 !== "object") { delete m[ok505]; return; }
+          e.p = Math.min(9999, (e.p | 0) + (e2.p | 0));
+          e.t = Math.max(e.t | 0, e2.t | 0);
+          if (!(e.d > 0) && e2.d > 0) e.d = e2.d;
+          m[kH505] = e;
+          delete m[ok505];
+        });
+      })();
       var ks = Object.keys(m).sort(function (a, b) { return (m[a].t || 0) - (m[b].t || 0); });
       /* Round 9442: the 40-file cap dropped the least recently opened file with no word, so a file a person was watching
          vanished from the Recommended shelf as if the app had never known it - the same silence 7643 fixed for per-video
