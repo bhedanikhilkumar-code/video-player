@@ -47,10 +47,11 @@
 #                removed line shorter than 8 characters must appear as a whole line, because a
 #                two-character line matches half the world as a substring. This covers test files as much
 #                as index.html: editing an existing test removes lines, and those need a patch script that
-#                carries them verbatim like any other. A file that removes lines nobody authored, and that no
-#                patch script names, is a different complaint: the worktree holds changes this patch did not
-#                make, which is a stale tree, and the gate says that instead of accusing the patch of a
-#                deletion it never made.
+#                carries them verbatim like any other. A changed file no patch script names is a different
+#                complaint, and it is not about deletions: the worktree holds changes this patch did not
+#                make, which is a stale tree. It is asked of every changed tracked file, so a file that only
+#                GAINS a line is refused too - round NUMBER (w19), from the fake-landing harness, where
+#                README.md with one line added went through this gate untouched.
 #   4. parse     every inline script block in index.html has to parse, checked on the patched working tree.
 #                A dropped brace stops the app's main block, and a browser test then hangs on boot with no
 #                assertion - which reads as a slow box, not as a broken page. A diff cannot show this, so it
@@ -361,6 +362,19 @@ PYH
 fi
 
 : > "$TMPD/foreign.txt"
+# Round NUMBER (w19), from the fake-landing harness: rule 3 only ever asked about the lines a diff REMOVED, so a changed
+# file the patch never mentions passed as long as it only gained lines. The harness proved it - README.md with one line
+# added went through this gate and on to the push - and that is the same stale tree rule 3 is about: the worktree holds a
+# change this patch did not make. The question is the changed set, so it is asked of every changed tracked file, whether
+# its lines went in or came out. A file the patch names, or declares a hash pair for, is authored; nothing else is. An
+# untracked file is left out: a commit is built from the files a round declares, so a stray one cannot reach main.
+names_file() {
+  grep -qF -- "$1" "$TMPD/authored.txt" && return 0
+  case "$1" in
+    ./*) grep -qF -- "${1#./}" "$TMPD/authored.txt" && return 0 ;;
+  esac
+  grep -qF -- "$(basename "$1")" "$TMPD/authored.txt"
+}
 bad=0
 delbad=0
 checked=0
@@ -400,6 +414,11 @@ while IFS= read -r f; do
         continue
       fi
     fi
+  fi
+  if ! names_file "$f"; then
+    # no patch names this file, so no line of it - added or removed - is this landing's to change
+    echo "$f" >> "$TMPD/foreign.txt"
+    continue
   fi
   {
     git diff "$REFSHA" -- "$f"
