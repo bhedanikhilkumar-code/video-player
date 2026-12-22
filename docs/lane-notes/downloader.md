@@ -400,3 +400,16 @@ guard is refused with nothing written, a guard past the cap is refused with noth
 its number untouched.
 
 No version and no tag: this adds a tool and a guard and changes nothing a person using the app can meet.
+
+## Round 13389 (downloader lane): the snooze guard declares the time it takes
+
+`tests/round10776-a-snooze-rings-after-the-alarm-is-off.browser.cjs` carried no `GUARD-BUDGET` line, so it ran on the default
+30 s. It takes 34 s on this box, because the guard waits for a real snooze ring rather than stalling - so a landing that sampled
+it aborted with BUDGET FAILURE before it could finish, which is what w10 met this evening and what every lane behind it would
+have met.
+
+The repair declares the measured time. It does not touch the guard: the wait is the thing being proved, and a guard that stops
+waiting stops proving the ring. 45 s is 34 s measured with room for a loaded box, and the sweep reads the same line, so the
+census stops counting this guard as one that never declared a budget.
+
+No version and no tag: this declares a guard's time and adds nothing a person using the app can use.

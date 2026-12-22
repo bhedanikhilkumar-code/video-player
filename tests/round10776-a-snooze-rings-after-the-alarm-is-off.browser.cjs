@@ -1,4 +1,5 @@
 // Round 10776 (w12, timers lane): a snooze taken on an alarm you then switch off still rings.
+// GUARD-BUDGET: 45 s - measured 34 s alone on this box on 2026-12-22, guard green. The wait is the ring the guard is proving, so the budget follows the guard rather than the other way round.
 //
 // "Snooze 10 min" queues a ring ten minutes out in the tab. The daily alarm's own switch is one tap away in the same row,
 // and its handler says "Daily alarm off." - but the queued ring never asks again, so an alarm switched off a minute after
