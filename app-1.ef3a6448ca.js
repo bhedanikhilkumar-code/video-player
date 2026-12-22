@@ -26311,7 +26311,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#libHeading", "Your videos", "आपके वीडियो"],
     ["#dlHeading", "Downloader (non-YouTube sites)", "डाउनलोडर (YouTube के अलावा)"],
     ["#lpHeading", "Play a file with volume boost", "फ़ाइल चलाएं (वॉल्यूम बूस्ट)"],
-    ["#helpHeading", "Help and FAQ", "मदद और सवाल-जवाब"],
+    ["#helpHeading", "Settings and help", "सेटिंग्स और मदद"],
     ["#listenHeading", "Want to listen with the screen off?", "स्क्रीन बंद करके सुनना है?"],
     ["#ctl-gestures h3", "Gesture pad", "जेस्चर पैड"],
     ["#ctl-sound h3", "Sound", "आवाज़"],
@@ -26924,7 +26924,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
  "#libHeading": "તમારા વીડિયો",
  "#dlHeading": "ડાઉનલોડર (YouTube સિવાય)",
  "#lpHeading": "ફાઇલ ચલાવો (વોલ્યુમ બૂસ્ટ)",
- "#helpHeading": "મદદ અને પ્રશ્નો-જવાબ",
+ "#helpHeading": "સેટિંગ્સ અને મદદ",
  "#listenHeading": "સ્ક્રીન બંધ કરીને સાંભળવું છે?",
  "#ctl-gestures h3": "જેસ્ચર પેડ",
  "#ctl-sound h3": "અવાજ",
@@ -64533,7 +64533,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
   Object.assign(TR_MSG, {
     "Don't show again": ["\u092b\u093f\u0930 \u0928 \u0926\u093f\u0916\u093e\u090f\u0902", "\u0aab\u0ab0\u0ac0 \u0aa8 \u0aac\u0aa4\u0abe\u0ab5\u0acb"],
     "Show tips again": ["\u091f\u093f\u092a\u094d\u0938 \u092b\u093f\u0930 \u0926\u093f\u0916\u093e\u090f\u0902", "\u0a9f\u0abf\u0aaa\u0acd\u0ab8 \u0aab\u0ab0\u0ac0 \u0aac\u0aa4\u0abe\u0ab5\u0acb"],
-    "Tips turned off. You can turn them back on in Help and FAQ.": ["\u091f\u093f\u092a\u094d\u0938 \u092c\u0902\u0926 \u0939\u094b \u0917\u0908\u0902. \u092e\u0926\u0926 \u0914\u0930 \u0938\u0935\u093e\u0932-\u091c\u0935\u093e\u092c \u092e\u0947\u0902 \u0909\u0928\u094d\u0939\u0947\u0902 \u092b\u093f\u0930 \u091a\u093e\u0932\u0942 \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902.", "\u0a9f\u0abf\u0aaa\u0acd\u0ab8 \u0aac\u0a82\u0aa7 \u0aa5\u0a88 \u0a97\u0a88. \u0aae\u0aa6\u0aa6 \u0a85\u0aa8\u0ac7 \u0aaa\u0acd\u0ab0\u0ab6\u0acd\u0aa8\u0acb-\u0a9c\u0ab5\u0abe\u0aac\u0aae\u0abe\u0a82 \u0aa4\u0ac7\u0aae\u0aa8\u0ac7 \u0aab\u0ab0\u0ac0 \u0a9a\u0abe\u0ab2\u0ac1 \u0a95\u0ab0\u0ac0 \u0ab6\u0a95\u0abe\u0aaf."],
+    "Tips turned off. You can turn them back on in Settings and help.": ["\u091f\u093f\u092a\u094d\u0938 \u092c\u0902\u0926 \u0939\u094b \u0917\u0908\u0902. \u0909\u0928\u094d\u0939\u0947\u0902 \u0938\u0947\u091f\u093f\u0902\u0917\u094d\u0938 \u0914\u0930 \u092e\u0926\u0926 \u092e\u0947\u0902 \u092b\u093f\u0930 \u091a\u093e\u0932\u0942 \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902.", "\u0a9f\u0abf\u0aaa\u0acd\u0ab8 \u0aac\u0a82\u0aa7 \u0aa5\u0a88 \u0a97\u0a88. \u0aa4\u0ac7\u0aae\u0aa8\u0ac7 \u0ab8\u0ac7\u0a9f\u0abf\u0a82\u0a97\u0acd\u0ab8 \u0a85\u0aa8\u0ac7 \u0aae\u0aa6\u0aa6\u0aae\u0abe\u0a82 \u0aab\u0ab0\u0ac0 \u0a9a\u0abe\u0ab2\u0ac1 \u0a95\u0ab0\u0ac0 \u0ab6\u0a95\u0acb \u0a9b\u0acb."],
     "Tips are back on.": ["\u091f\u093f\u092a\u094d\u0938 \u092b\u093f\u0930 \u091a\u093e\u0932\u0942 \u0939\u094b \u0917\u0908\u0902.", "\u0a9f\u0abf\u0aaa\u0acd\u0ab8 \u0aab\u0ab0\u0ac0 \u0a9a\u0abe\u0ab2\u0ac1 \u0aa5\u0a88."],
     "Tips: don't show again": ["\u091f\u093f\u092a\u094d\u0938: \u092b\u093f\u0930 \u0928 \u0926\u093f\u0916\u093e\u090f\u0902", "\u0a9f\u0abf\u0aaa\u0acd\u0ab8: \u0aab\u0ab0\u0ac0 \u0aa8 \u0aac\u0aa4\u0abe\u0ab5\u0acb"]
   });
