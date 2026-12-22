@@ -466,3 +466,26 @@ feet - the run id is the only stable identity in that message.
 
 The guard drives all five shapes of the abandonment rule and both release directions: a merged round with a live beat is not
 dead, one whose beat has stopped is, and a release naming another run deletes nothing while one naming this run deletes once.
+
+## A ledger row that never landed, and an audit that could not see it (2026-12-22)
+
+13372 merged at 24fa2755 with no row in `rounds/NUMBERS.md`. 13360's row is there and 13373's is there; 13372's is not, and the
+ledger audit that runs inside a finish reported that every round which landed since 2026-12-17 had a row.
+
+Both halves are one defect. The row is written where the round number is read - in the gate call - and the finish's in-lock
+prep resets the tree, which is why the code writes stack rows only after the rounds have prepared themselves. A single round
+goes through the same reset with no second write. And the audit compares the ledger against the list the landing itself just
+wrote, so it cannot see a row that was never written.
+
+The row for 13372 is recorded here rather than added to the table by hand: a hand-written row is one the audit will never
+check, and a second source of truth for the same fact is what the audit exists to prevent. The next ledger round does both
+halves - write the row where the commit is built, so a re-prep cannot take it with the tree, and compare the ledger against
+the rounds actually on main, because an audit that checks its own output is not an audit.
+
+This round is the vehicle for the first landing with `VP_FAST_MERGE=1`: the lock is taken for the merge alone, and the base the
+gate proved is compared with the live tip before anything is committed.
+
+This round also fixes the crash the flag found: with `VP_FAST_MERGE=1`, the gate-only call read the token before the
+early-lock block had built it and died with `UnboundLocalError` before doing anything. The landing that fixes it cannot
+test the flag on itself - a landing re-execs the `land.py` from `origin/main` - so the first fast merge is the round
+after this one.

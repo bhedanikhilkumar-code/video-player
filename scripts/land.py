@@ -7628,7 +7628,9 @@ def main():
     if not _contends and not args.check_only:
         print('land: this round declares nothing contended, so it runs free of the landing lock and the re-apply '
               'rule is what keeps it honest')
-    _tip_before_prep = main_tip(tok) if FAST_MERGE else None
+    # Round 13374 (w12): this read the token before the early-lock block had built it, so a gate-only call with
+    # VP_FAST_MERGE=1 died with UnboundLocalError before it did anything. token() is a file read; call it here.
+    _tip_before_prep = main_tip(token()) if FAST_MERGE else None
     if args.prep and not args.check_only:
         print('land: running --prep before the first attempt, so the plan and the base it lands on come from one run')
         prep_first = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True,
