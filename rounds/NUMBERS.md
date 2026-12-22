@@ -1694,3 +1694,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13267 | w6 | 2026-12-22 | Round 13267 (w6): guard pick-many on Watch later and Favourites |
 | 13320 | w19-round13320 | 2026-12-22 | Round 13320: where a round landed is read from its commit, so a stack's rounds can be found |
 | 13315 | w8 | 2026-12-22 | Round 13315 (worker 8): the refused shelf row is named by its title, not by its id |
+| 13319 | w6 | 2026-12-22 | Round 13319 (w6): guard pick-many on Recently watched and on a playlist |
