@@ -126,6 +126,19 @@ exits 1 when the refusal is not the one it was written to show. The four cases a
 version check, a stale base, an undeclared file that loses a line, and one that gains a line (round 13385). A change to
 `land.py`'s pre-flight or to the gate's changed-set rule keeps all four passing.
 
+## 6d. An index row counts sections, and the gate is the only thing that reads it
+
+`docs/lane-notes.md` carries one row per lane note, and the row carries a count of that note's sections. A docs round that
+appends a section to a lane note changes the count and leaves the row alone - and since no landing touches the index
+otherwise, nothing in the path would notice. The gate does: it reads the row and refuses with "`<note>` now carries N
+section(s) and the index says M, so the round that appended the section did not raise the row".
+
+Round 13392 is the case. `stacks.md` went from six sections to seven and the landing was stopped until the row went to 7 in
+the same commit. Three shapes of this trap have now been paid for: a path listed in the prep and not written (refused at the
+commit), a path written and not listed (lands an index that disagrees with the page), and this one - the row describing a
+count. The third is the one that would have landed silently, because the file it should change is not one the round is
+thinking about.
+
 ## 7. Two rounds in one landing
 
 One gate, one pull request, one merge, and one commit per round: docs/lane-notes/stacks.md, written from the first stack

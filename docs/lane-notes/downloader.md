@@ -431,3 +431,5 @@ output.
 No version and no tag: this changes a help string and a guard, and adds nothing a person using the app can use.
 - Round 13411: needs-a-declaration and cut-at-30 are two lists since 13381 split the default by the guard's kind; a guard
   between 30 and 60 s is fine on a landing and still under-declared for the sweep.
+- Round 13412: an index row counts sections, so a round that appends a section raises the row in the same commit; the
+  gate is the only reader that catches the drift.
