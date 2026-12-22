@@ -1787,3 +1787,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13399 | w3-storage | 2026-12-23 | Round 13399 (w3-storage, tooling): a negative fixture is assembled at run time, so the scan stops reporting the guard |
 | 13411 | downloader | 2026-12-23 | Round 13411 (downloader lane): a declaration and a default are two lists, not one |
 | 13412 | downloader | 2026-12-23 | Round 13412 (downloader lane): an index row counts sections, and the gate is the only reader |
+| 13413 | w11 | 2026-12-23 | Round 13413 (w11): the card names its video to a screen reader |

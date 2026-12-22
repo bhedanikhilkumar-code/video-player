@@ -51850,7 +51850,12 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     }
     function show(id) {
       hide(); cardId = id;
-      card = document.createElement("div"); card.className = "rate-after281"; card.setAttribute("role", "dialog"); card.setAttribute("aria-label", T("Rate this video"));
+      // Round 13413 (w11): the card names the video it rates on screen (13364), but its accessible name said only "Rate this
+      // video" - so a screen reader heard the same words for whatever was playing, which is exactly the ambiguity the visible
+      // name was added to remove, and since the card can outlive its video that is not a small one. The dialog carries the
+      // video's name now; the stars inherit it from the dialog.
+      var nmRateLabel13413 = (typeof titleFor === "function" && titleFor(id)) || id;
+      card = document.createElement("div"); card.className = "rate-after281"; card.setAttribute("role", "dialog"); card.setAttribute("aria-label", T("Rate this video") + " - " + nmRateLabel13413);
       var t = document.createElement("span"); t.className = "rate-after-t"; t.textContent = T("Enjoyed it? Tap a star");
       card.appendChild(t);
       // Round 13364 (w11): the card can now outlive the video that finished, so it says which video it rates.
