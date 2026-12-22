@@ -3,7 +3,8 @@
 // --resume then merged a pull request that was already merged - or refused - while the branch sat on the remote.
 //
 // Driven against a stand-in API, the way round 8585 drives the release: the pull request comes back already merged, so the
-// resume has to recognise that state and finish the two steps rather than try to merge again.
+// resume has to recognise that state and finish the steps rather than try to merge again. Round 13293 (w9) added the third
+// step - the tag and its release - to this path, so the stand-in answers those endpoints and the guard asserts them too.
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
@@ -16,6 +17,7 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
 calls = []
+tags = []
 def fake_api(method, path, body=None, tok=None, quiet=False):
     calls.append((method, path))
     if path.endswith('/pulls/4242'):
@@ -25,11 +27,29 @@ def fake_api(method, path, body=None, tok=None, quiet=False):
                 'title': 'Round 11111 (w4): a round'}
     if '/check-runs' in path:
         return {'check_runs': [{'name': 'Pages', 'status': 'completed', 'conclusion': 'success'}]}
+    # Round 13293 (w9): a resume owes its tag and its release as well, because 13251 and 13257 merged through this path
+    # with no tag at all. The stand-in answers the endpoints that step asks for, and stands in for the signing key by
+    # saying there is none, so the landing takes the unsigned API path this guard can see.
+    if '/contents/package.json' in path:
+        import base64
+        return {'content': base64.b64encode(json.dumps({'name': 'video-player', 'version': '44.5.0'}).encode()).decode()}
+    if '/git/ref/tags/' in path:
+        name = path.rsplit('/', 1)[-1]
+        if name in tags:
+            return {'ref': 'refs/tags/' + name, 'object': {'sha': 'a' * 40}}
+        import urllib.error
+        raise urllib.error.HTTPError(path, 404, 'Not Found', {}, None)
+    if path.endswith('/git/tags') and method == 'POST':
+        tags.append((body or {}).get('tag'))
+        return {'sha': 'a' * 40}
+    if method == 'POST':
+        return {}
     if method == 'DELETE':
         return {}
     return {}
 m.api = fake_api
 m.token = lambda: 'tok'
+m.signed_tag_push = lambda *a, **k: False
 
 buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
@@ -50,6 +70,12 @@ assert.ok(r.calls.some(([method, p]) => method === 'DELETE' && p.endsWith('/git/
   'and deletes the merged branch: ' + JSON.stringify(r.calls));
 assert.ok(r.calls.some(([, p]) => p.includes('/commits/feedface') && p.includes('check-runs')),
   'and reads the Pages check on the merge: ' + JSON.stringify(r.calls));
+
+// Round 13293 (w9): the third thing a killed call leaves undone, and the one nobody noticed for two landings - the tag.
+assert.ok(r.calls.some(([method, p]) => method === 'POST' && p.endsWith('/git/tags')),
+  'and publishes the tag the merge carries: ' + JSON.stringify(r.calls));
+assert.ok(r.calls.some(([, p]) => p.endsWith('/dispatches')),
+  'and dispatches the release for it: ' + JSON.stringify(r.calls));
 
 // The proof line still names both shas, because that is what a lane reports.
 assert.match(said, /LANDED commit=c0ffee11c0ffee11c0ffee11c0ffee11c0ffee11 merge=feedfacefeedfacefeedfacefeedfacefeedface/,
