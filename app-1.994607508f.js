@@ -15770,13 +15770,25 @@ function decorateQueue() {
       // while Shuffle is on, the way Loop already hides them.
       if (!known || loopForever461 || (queueModes && queueModes.shuffle) || idx <= sPos || idx >= lib.queue.length) return;
       var d = queueRowDur(lib.queue[idx].id);
+      /* Round 13304 (w17): the accumulator below subtracts the playing row's watched time and then added every
+         later row's whole length, so a queued row whose own line says "Resume 1:02:05" was counted as if it
+         would play from the start - the row after it promised 3:22 PM for a start that was really 2:22 PM, and
+         the gap grew with every part-watched row ahead. A queued row is counted the same way the playing row
+         already is: what is left of it, not its full length. */
+      var qRow13304 = lib.queue[idx];
+      var qLeft13304 = function () {
+        if (!qRow13304 || typeof qRow13304.t !== 'number' || qRow13304.t < 5) return d;
+        if (!(d > 0)) return d;
+        return Math.max(0, d - Math.min(Math.floor(qRow13304.t), d));
+      };
       var ts = window.__vpDoneBy(new Date(Date.now() + Math.round(acc / sp) * 1000));
       var tag = document.createElement("span");
       tag.className = "later-age q-start";
       tag.textContent = "~" + ts;
       tag.setAttribute("aria-label", T("Starts around") + " " + ts);
       li.appendChild(tag);
-      if (d > 0) acc += d; else known = false;
+      var dLeft13304 = qLeft13304();
+      if (d > 0) acc += dLeft13304; else known = false;
     });
   }
   var baseRenderLibQS = renderLib;
