@@ -1,5 +1,9 @@
 // Run with: node tests/round9173-the-other-languages-arrive-when-asked.browser.cjs
 //
+// Round 13247: a switch downloads its pack once. The warm round 11323 added after the script loads asked for the
+// same pack a second time whenever a worker already controlled the page - which is the case where the worker has
+// already saved the bytes it served. This guard counts each URL, not the total, so a second fetch for the same
+// pack fails it.//
 // Two of the three languages ship as packs named in the page (scripts/split-languages.mjs, wired into the build). This
 // test drives the four things that make that safe, on the built artifact served the way the deploy serves it:
 //
@@ -93,6 +97,10 @@ const ENGLISH = '📊 Stats';
       await p.waitForFunction(() => document.getElementById('statsBtn').textContent.trim() !== '📊 Stats', null, { timeout: 30000 });
       const hindi = await label(p);
       assert.equal(asked.length, 1, 'one switch asks for exactly one pack (asked: ' + asked.length + ')');
+      // Round 13247: the count above was 1 while the same pack was downloaded twice - one request for the script and
+      // one warm fetch beside it - because both carry the same URL and only the total was asserted. What matters is
+      // that no pack is asked for twice.
+      assert.equal(new Set(asked).size, asked.length, 'no pack is asked for twice for one switch (asked: ' + asked.join(', ') + ')');
       assert.match(hindi, /[\u0900-\u097F]/, 'the label repaints in Devanagari: ' + hindi);
       const saved = await p.evaluate(async () => {
         const found = [];
@@ -107,6 +115,7 @@ const ENGLISH = '📊 Stats';
       await p.waitForFunction(() => /[\u0A80-\u0AFF]/.test(document.getElementById('statsBtn').textContent), null, { timeout: 30000 });
       const gujarati = await label(p);
       assert.equal(asked.length, 2, 'the second language asks for its own pack, once (asked: ' + asked.length + ')');
+      assert.equal(new Set(asked).size, asked.length, 'and neither pack was asked for twice (asked: ' + asked.join(', ') + ')');
       await p.evaluate(() => document.getElementById('langBtn').click());   // gu -> en
       await p.waitForFunction(() => document.getElementById('statsBtn').textContent.trim() === '📊 Stats', null, { timeout: 30000 });
       steps.push('switch to Gujarati: "' + gujarati + '", one more request');

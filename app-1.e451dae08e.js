@@ -27575,6 +27575,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // every source page. The build marks a split page, so a split page that names no pack is still an error and still
     // says so, rather than quietly showing English.
     if (!src) return cb(!document.querySelector('meta[name="vp-lang-split"]'));
+    // Round 13247: whether a worker was already controlling this page when the pack arrived decides whether the
+    // worker saved it - see the warm below.
+    var controlled13247 = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
     var el = document.createElement("script");
     el.src = src; el.async = true;
     el.onload = function () {
@@ -27583,11 +27586,14 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // Round 11323 (worker 14): a pack that arrived before the worker controlled this page was never saved, so a
       // language used on the first visit was the one that stopped working with the network down. Ask for it again
       // through the worker once it controls the page; the worker's own branch saves what it serves.
+      // Round 13247: a pack that arrived through a worker already controlling the page is saved by the worker's
+      // own branch, from the bytes it just served - so asking for it again here downloaded the same pack a second
+      // time, and that second request raced the worker's save. The warm stays for the case it was written for
+      // (round 11323): a page that had no controller when the pack arrived, which is the pack nothing saved.
       (function warm11323() {
-        if (!navigator.serviceWorker) return;
+        if (!navigator.serviceWorker || controlled13247) return;
         function ask11323() { try { fetch(src).catch(function () {}); } catch (e) {} }
-        if (navigator.serviceWorker.controller) ask11323();
-        else navigator.serviceWorker.addEventListener("controllerchange", ask11323, { once: true });
+        navigator.serviceWorker.addEventListener("controllerchange", ask11323, { once: true });
       })();
       cb(true);
     };
