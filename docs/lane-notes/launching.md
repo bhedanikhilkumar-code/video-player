@@ -398,3 +398,23 @@ On tonight's refs, with the floor the desk gave me (13267), that is 65 claims, 5
 12756 12761 12771 12779 12789 12796 12808 12846 12913 12954 12977 12981. The two the derived floor would also have taken,
 13268 and 13270, stay because they are above the floor the caller set. The
 guard plants one claim of each shape, shows the three keepers untouched, then plants a dead one and shows it goes.
+
+## The merged tip is re-tested only when the merge changed the tree (2026-12-22)
+
+w6 landed a round whose guards take 66 seconds each and the finish asked for them three times: on the prepared tree, again on
+the re-applied tree after main moved under the merge, and a third time on the merged tip. That is 198 seconds of tests
+against a landing lock that goes stale in 90, which is not slowness - it is an arithmetic refusal waiting to happen, and it
+cost w6 two calls on one landing.
+
+The third run was nearly pure waste. A merge commit's tree is the tree it merges; only a conflict resolution or an automatic
+edit gives it another one. So when the merge carries the same tree the tests just passed on, the tests are not run again, and
+the line prints both hashes - the merged tip's tree and the tested tree - so a reader sees why it skipped rather than trusting
+it. When the trees differ the tests run, because then the merge really did change what was tested.
+
+The middle run stays. A re-apply changes the base, and round 8566 exists because a test that passed on the old tree is
+evidence about a tree that no longer exists. What this round removes is the run that proves the same bytes twice, not the one
+that proves the bytes after they moved.
+
+The guard builds both cases as real merges in a real repository: a plain `--no-ff` merge gives the merged tip the tested
+tree and the tests do not run, and a merge that adds a file gives it a different tree and they do. Both hashes are asserted in
+the skip line.

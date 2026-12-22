@@ -316,6 +316,40 @@ def merged_tip_tests(tests):
     return node, [t for t in tests if t not in node]
 
 
+def tree_of(root, rev):
+    """The tree object a commit or ref carries, or None when git cannot read it."""
+    if not rev:
+        return None
+    try:
+        out = subprocess.run(['git', '-C', root, 'rev-parse', rev + '^{tree}'], capture_output=True, text=True, timeout=20)
+    except (subprocess.SubprocessError, OSError):
+        return None
+    return out.stdout.strip() if out.returncode == 0 and out.stdout.strip() else None
+
+
+def verify_merged_if_tree_changed(root, merge_sha, tested_sha, tests, env):
+    """Re-test the merged tip only when the merge gave it a different tree from the one the tests passed on.
+
+    Round 13329 (w12), from w6's slow-guard landing. A finish whose merge is refused because main moved re-applies the
+    round, runs the round's tests on the re-applied tree, and then ran them a third time on the merged tip. Those are the
+    same bytes unless the merge itself changed a file: a merge commit's tree is the tree it merges, and only a conflict
+    resolution or an automatic edit gives it another one. Two 66 s guard files therefore cost 198 s of tests against a
+    lock that goes stale in 90 s, which is not slowness, it is an arithmetic refusal waiting to happen.
+
+    So the comparison replaces the run, and both hashes are printed so a reader sees why it skipped rather than trusting
+    it. When the trees differ the tests run, because then the merge really did change what was tested.
+    """
+    merged_tree = tree_of(root, merge_sha)
+    tested_tree = tree_of(root, tested_sha)
+    if merged_tree and tested_tree and merged_tree == tested_tree:
+        print('land: the merged tip %s carries the tree the round\'s tests just passed on (%s = %s), so they were not run '
+              'again on it' % (merge_sha[:8], merged_tree[:12], tested_tree[:12]))
+        return None
+    print('land: the merged tip %s carries %s and the tested tree was %s, so the round\'s tests run again on the merge'
+          % (merge_sha[:8], (merged_tree or 'an unreadable tree')[:12], (tested_tree or 'an unreadable tree')[:12]))
+    return verify_merged(root, merge_sha, tests, env)
+
+
 def verify_merged(root, merge_sha, tests, env):
     """Run the round's own tests on the merged tip, so a re-applied landing is not left unverified in the form it landed.
 
@@ -8146,7 +8180,7 @@ def main():
                     # Round 11608 (w4), from main and w6: only the lane that took the lock gives it back.
                     if _held_early:
                         release_lock_phased(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
-                    verify_merged(root, merge['sha'], args.test, env)
+                    verify_merged_if_tree_changed(root, merge['sha'], sha, args.test, env)
                     if not args.no_watch:
                         watch_pages(merge['sha'], tok)
                     break
