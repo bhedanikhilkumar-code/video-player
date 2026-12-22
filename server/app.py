@@ -572,6 +572,40 @@ def build_info():
 @app.get("/health")
 def health(): return {"ok": True, **build_info(), "security_revision": "media-guard-2", "yt_dlp": yt_dlp.version.__version__, "ffmpeg": bool(shutil.which("ffmpeg")), "audio": audio_codecs()}
 
+def finished(t):
+    return t["status"] not in ("queued", "running")
+
+
+def room_sentence():
+    """How long the person actually has to wait, in the words the person needs.
+
+    Round 13272 (downloader): make room instead of refusing. The old sentence, "Server storage is busy, try again later.", was
+    true and useless: on the free host the wait is up to fifteen minutes, which is long enough that a person concludes the app
+    is broken. This names the number of files kept, the minutes they are kept for, and the wait left for the oldest of them."""
+    now = time.time()
+    left = [max(0.0, TTL - (now - v["created"])) for v in TASKS.values() if finished(v)]
+    mins = max(1, int(math.ceil((min(left) if left else TTL) / 60.0)))
+    return ("The server keeps the last %d downloads for %d minutes; try again in about %d minute%s."
+            % (MAX_RETAINED, TTL // 60, mins, "" if mins == 1 else "s"))
+
+
+def make_room():
+    """Drop the oldest finished task, and the files it was holding, until there is room for one more.
+
+    A finished task's file is kept so the row's "Download again from this row" still works, which is the whole reason the list
+    has a limit at all - so the oldest finished one is the right thing to give up, never a task that is still running. Returns
+    False when every retained task is still queued or running, which is the only case where a person has to wait."""
+    while len(TASKS) >= MAX_RETAINED:
+        old = min((v for v in TASKS.values() if finished(v)), key=lambda v: v["created"], default=None)
+        if old is None:
+            return False
+        TASKS.pop(old["id"], None)
+        d = old.get("dir")
+        if d:
+            shutil.rmtree(d, ignore_errors=True)
+    return True
+
+
 @app.post("/tasks")
 def create():
     b = request.get_json(silent=True) or {}
@@ -590,9 +624,8 @@ def create():
         if start is not None and end is not None and end <= start: raise Bad('bad_range', 'Invalid time range.')
         b["url"] = check_url(b.get("url"))
         with LOCK:
-            if shutil.disk_usage(WORK).free < 512 * 1024 * 1024: raise Bad('busy', 'Server storage is busy, try again later.')
-            if len(TASKS) >= MAX_RETAINED:
-                raise Bad('busy', 'Server storage is busy, try again later.')
+            if shutil.disk_usage(WORK).free < 512 * 1024 * 1024: raise Bad('busy', room_sentence())
+            if len(TASKS) >= MAX_RETAINED and not make_room(): raise Bad('busy', room_sentence())
             if sum(1 for v in TASKS.values() if v["status"] in ("queued", "running")) >= MAX_TASKS:
                 raise Bad("busy", "Server is busy, try again shortly.")
             if not JOBS.acquire(blocking=False): raise Bad('busy', 'Server is busy, try again shortly.')
