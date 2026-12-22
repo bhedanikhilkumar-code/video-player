@@ -356,12 +356,24 @@ def run(t, fn, p):
         m = str(e)
         code = "extract_failed"
         if re.search(r"429|403|sign in|login|blocked|Forbidden|bot", m, re.I): code = "site_blocked"
-        if "Unsupported URL" in m or "allowed" in m: code = "unsupported"
+        if re.search(r"Unsupported URL|No suitable extractor|not a valid URL", m, re.I): code = "unsupported"
+        # Round 13298 (downloader): which failure it was. A page the extractor matched but could not read is not a page with
+        # nothing on it - the video is there and the parse failed, which usually means the site changed. One sentence for both
+        # sends a person looking for a different link when the link is fine.
+        if re.search(r"Unable to extract|No video formats found|Failed to parse|Could not (?:find|extract)", m, re.I): code = "unreadable"
         # Transient network failures (site slow, free host busy) used to surface as the
         # generic extract_failed, which reads like a dead link. Give them their own code
         # so the app can say "try again" instead of "unsupported link".
         if re.search(r"timed out|timeout|Temporary failure|Connection reset|Connection refused|Remote end closed|Name or service|EOF occurred", m, re.I): code = "net_slow"
-        t["status"], t["error"] = "error", {"code": code, "message": "The media request failed. Try another supported link."}
+        # Round 13298 (downloader): which failure it was. "The media request failed. Try another supported link." is the
+        # sentence that made a working link look dead; each failure now names its own cause and what to do about it.
+        msg = "The media request failed. Try another supported link."
+        if code == "unsupported":
+            msg = "That link is a page with no video on it. Open the page it came from and use its download button."
+        elif code == "unreadable":
+            msg = ("The page loaded, but the server could not read the video on it. "
+                   "Try again later, or use the page's own download button.")
+        t["status"], t["error"] = "error", {"code": code, "message": msg}
     finally:
         JOBS.release()
 

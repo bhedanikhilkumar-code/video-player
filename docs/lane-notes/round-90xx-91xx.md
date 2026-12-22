@@ -4652,3 +4652,19 @@ what the server will fetch, which is a change that deserves its own guard rather
 Guard: `the-file-itself-downloads_test.py` holds that the generic extractor is available, that the loopback/private/link-local
 and non-http refusals keep their exact sentences, that YouTube stays blocked, and that the unreadable-link sentence replaced the
 generic one. Red on the base, green with the change.
+
+## Round  (downloader): a failure says which kind it was
+
+Every failure ended in one sentence: "The media request failed. Try another supported link." That is the sentence that made a
+working link look dead this morning, and it was covering two different failures - a link no extractor could read at all, and a
+page an extractor did match but could not parse, where the video is there and the site is what changed. Telling a person there
+is no video on a page that has one sends them hunting for a different link.
+
+Each now names its own cause and what to do about it: a page with no video says so and points at the page's own download button;
+a page whose video could not be read says the page loaded and the server could not read it, and suggests trying again later.
+
+This lands on the base that already downloads a bare file URL, so its guard is red on that base and green on its own tree - the
+correct red for a round that depends on the one before it.
+
+Guard: `a-failure-says-which-kind-it-was_test.py` holds both sentences, holds that the unreadable case never borrows the no-video
+wording, and holds that neither failure still hands a person the generic sentence.
