@@ -139,7 +139,12 @@ def audio_codecs():
 
 def base_opts():
     return {"quiet": True, "no_warnings": True, "noplaylist": True, "socket_timeout": 20,
-            "allowed_extractors": ["default", "-generic", "-youtube.*"], "retries": 2,
+            # Round 13273 (downloader): the file itself. The generic extractor - the one yt-dlp uses for a bare file URL -
+            # was off, so a pasted .mp4 had no extractor at all and failed like a dead link. What keeps this server safe is
+            # not this list: every connection is pinned to validated public addresses in safe_http, schemes are http/https
+            # only, and ffmpeg runs under the file,crypto,data whitelist. Those still refuse a loopback, a private and a
+            # link-local link, and the guard proves it rather than assuming it.
+            "allowed_extractors": ["default", "-youtube.*"], "retries": 2,
             "proxy": "", "hls_prefer_native": True, "external_downloader": "native",
             "external_downloader_args": {"ffmpeg_i": ["-protocol_whitelist", "file,crypto,data"]},
             "postprocessor_args": local_ffmpeg_args()}
