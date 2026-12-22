@@ -1051,12 +1051,35 @@ def versions_claimed(tok):
     return {r['ref'].split('refs/' + VERSION_PREFIX)[-1] for r in refs}
 
 
-def next_version(root, tok):
-    """The next version to hand out: derived from the tags on origin and the version claims, never from package.json."""
-    seen = {v for v in (tags_on_origin(root) | versions_claimed(tok)) if version_key(v)}
+def bump_past(seen):
+    """The next version above every version already seen: tags on origin and version claims alike.
+
+    Round 13341 (lane 13): the desk allocates a version with every number and next_version() already steps past the tags and
+    the claims, but a prep that derives its own bump from package.json never asked, so two lanes derived 50.9.0 from one base
+    and the second was refused at the merge on a published tag. The step is a pure function of what has been seen, so the
+    guard can drive it with a collision built in memory rather than waiting for one on the repository.
+    """
+    seen = {v for v in (seen or ()) if version_key(v)}
     if not seen:
         return VERSION_START
     return bump_version(max(seen, key=version_key))
+
+
+def next_version(root, tok):
+    """The next version to hand out: derived from the tags on origin and the version claims, never from package.json."""
+    return bump_past(tags_on_origin(root) | versions_claimed(tok))
+
+
+def allocated_version(tok, number):
+    """The version the desk allocated with this round number, or None when it allocated none.
+
+    Round 13341 (lane 13): a prep is handed a number and must take the version that came with it. Falling back to a bump of
+    package.json is the bug this replaces - it produces a number that is correct about the base and wrong about the world.
+    """
+    names = version_refs_for(tok, number)
+    if len(names) == 1:
+        return names[0]
+    return None
 
 
 def claim_version(tok, root, number, lane, why=''):
@@ -6782,6 +6805,8 @@ def main():
                     help='print the day\'s commit count at SHA (default origin/main) with its merge count and whether '
                          'this clone is shallow, then exit. Round 11140: the number every landing report quotes was being '
                          'built by hand, and a shallow clone printed a smaller one without saying so.')
+    ap.add_argument('--version-for', metavar='N',
+                    help='print the version the desk allocated with round N, alone on stdout, and exit non-zero when it allocated none: a prep takes this number rather than deriving its own bump from package.json')
     ap.add_argument('--highest', action='store_true',
                     help='print the round number the allocator would believe, alone on stdout, and name on stderr every '
                          'number above that run it refused to believe, then exit. Any lane that needs a ceiling - to '
@@ -6840,6 +6865,18 @@ def main():
     _FILES = list(getattr(args, 'files', None) or [])
     global _TOOLING
     _TOOLING = bool(getattr(args, 'tooling', False))
+    if args.version_for:
+        try:
+            n = int(args.version_for)
+        except ValueError:
+            stop(2, '--version-for takes a round number, and %r is not one' % args.version_for)
+        got = allocated_version(token(), n)
+        if not got:
+            stop(2, 'round %s has no version allocated with it, so this prep has nothing to put in package.json and will '
+                    'not derive its own bump - that is how two lanes came to carry 50.9.0. Claim the number with --number '
+                    'first, and the version comes with it.' % n)
+        print(got)
+        return 0
     if args.highest:
         print(highest_round(os.path.abspath(args.repo_dir or '.')))
         return 0
