@@ -547,8 +547,30 @@ def chapters():
     return data
 
 
+STARTED = time.time()
+
+
+def build_info():
+    """Round 13289 (downloader): which code this server is running.
+
+    A merge is not a deploy, and until now nothing outside the host could tell them apart: /health named the media-guard revision
+    and the yt-dlp version, so the only way to know whether a merge was live was to download something and look at the file. The
+    host gives every service the commit it built from and the branch it came from; report them, shortened to the length people
+    quote them at. Where they are not set - a laptop, a test - say nothing rather than guess, so an absent field means "unknown",
+    never "current"."""
+    out = {}
+    rev = (os.environ.get("RENDER_GIT_COMMIT") or "").strip()
+    branch = (os.environ.get("RENDER_GIT_BRANCH") or "").strip()
+    if rev: out["revision"] = rev[:10]
+    if branch: out["branch"] = branch
+    # The host exposes no build timestamp, so this is the next honest thing: when this process started serving. It is not the
+    # build time and it is not labelled as one.
+    out["started"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(STARTED))
+    return out
+
+
 @app.get("/health")
-def health(): return {"ok": True, "security_revision": "media-guard-2", "yt_dlp": yt_dlp.version.__version__, "ffmpeg": bool(shutil.which("ffmpeg")), "audio": audio_codecs()}
+def health(): return {"ok": True, **build_info(), "security_revision": "media-guard-2", "yt_dlp": yt_dlp.version.__version__, "ffmpeg": bool(shutil.which("ffmpeg")), "audio": audio_codecs()}
 
 @app.post("/tasks")
 def create():
