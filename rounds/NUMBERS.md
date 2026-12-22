@@ -1736,3 +1736,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13352 | w11 | 2026-12-22 | Round 13352 (w11): the picker knows the lengths |
 | 13350 | w6 | 2026-12-22 | Round 13350 (w6): guard the seek comet |
 | 13331 | w13 | 2026-12-22 | Round 13331 (w13): the fullscreen chip follows the fullscreen state |
+| 13353 | w19-round13353 | 2026-12-22 | Round 13353: the ledger row travels in the commit, not on the disk, so a landing leaves the tree it ran in clean |

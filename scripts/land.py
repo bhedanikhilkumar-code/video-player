@@ -1544,7 +1544,7 @@ def declared_row_deletions(patches, root=None):
     return out
 
 
-def merge_ledger_with_tip(root, number, lane, title, deletions=(), replacements=None):
+def merge_ledger_with_tip(root, number, lane, title, deletions=(), replacements=None, write=True):
     """Write the ledger as the tip has it plus this round's row, never the worktree copy as it stands.
 
     Round TBD (w4), from main and w10. A landing committed the ledger snapshot its prep had taken, so it deleted every row
@@ -1659,6 +1659,11 @@ def merge_ledger_with_tip(root, number, lane, title, deletions=(), replacements=
     for _back in sorted((tip_nums - _had) - deletions):
         print('land: the tree had no row for %s and the module does not declare it deleted, so it is restored from the tip'
               % _back)
+    if not write:
+        # Round 13353 (w19), from main: the row belongs in the commit, not on the disk. Writing it into the worktree before
+        # the gate is what makes a landing dirty a tree a guard is trying to drive, so the text is computed here and the
+        # commit carries it as the file's contents; rounds/NUMBERS.md on disk is left exactly as the base has it.
+        return body
     path = os.path.join(root, LEDGER)
     try:
         with open(path, encoding='utf-8') as fh:
@@ -2034,6 +2039,21 @@ def declare_in_module(module, relpath, base, root='.'):
 def declare_ledger_in_module(module, base, root='.'):
     """Declare rounds/NUMBERS.md - the ledger's name for the same declaration, which every landing writes a row into."""
     return declare_in_module(module, LEDGER, base, root)
+
+
+def ledger_row_in_text(text, number):
+    """The fields of the ledger line for this number, read from the text a commit is about to carry.
+
+    Round 13353 (w19): the row travels in the commit's blob rather than in the worktree file, so the check that a landing
+    carries its row has to read the text the commit will have - the file on disk is the base's copy and has no row in it.
+    """
+    for line in (text or '').splitlines():
+        if not line.startswith('|') or line.count('|') < 4:
+            continue
+        cells = [c.strip() for c in line.strip('|').split('|')]
+        if cells and cells[0] == str(number):
+            return tuple(cells)
+    return None
 
 
 def ledger_row(root, number):
@@ -6576,6 +6596,27 @@ def stack_dirt(status_text, root=None, rounds=None):
     return out
 
 
+def commit_additions(root, files, delete, ledger_text=None):
+    """The blobs a commit carries: every named file as the tree has it, except the ledger, which comes from ledger_text.
+
+    Round 13353 (w19), from main: rounds/NUMBERS.md is the one file whose committed contents are not its contents on disk.
+    The row is computed from the tip plus this round, the commit carries that text, and the worktree file stays as the
+    base has it - so a landing no longer leaves a modified ledger behind it, which is what let a guard drive this landing
+    at all. Every other path is read from the tree exactly as before, and a path in the delete list is a deletion, not an
+    addition (round 8990).
+    """
+    additions = []
+    for path in files:
+        if path in (delete or []):
+            continue
+        if path == LEDGER and ledger_text is not None:
+            additions.append({'path': path, 'contents': base64.b64encode(ledger_text.encode('utf-8')).decode()})
+            continue
+        with open(os.path.join(root, path), 'rb') as fh:
+            additions.append({'path': path, 'contents': base64.b64encode(fh.read()).decode()})
+    return additions
+
+
 def carry_ledger_row(root, base, files):
     """Add rounds/NUMBERS.md to the committed list when this tree carries a row the base does not.
 
@@ -7148,13 +7189,15 @@ def main():
         if not _number:
             return files
         wrote = merge_ledger_with_tip(root, _number, _lane, _title,
-                                      _declared_deletions | declared_row_deletions(args.patch, root), replacements=_declared_replacements)
+                                      _declared_deletions | declared_row_deletions(args.patch, root),
+                                      replacements=_declared_replacements, write=False)
+        globals()['_LEDGER_TEXT'] = wrote
         # Round 12201 (w4), from w2's 11934 (merge 01acee8c): the append below used to be unconditional, so a landing whose row
         # was never written still carried the ledger in its file list. Committing a clean file changes nothing, so the merge had
         # no row, the worktree was clean afterwards, and the only trace was the audit's warning AFTER the merge - the hole w2
         # repaired in 11935. The list carries the ledger only when the row is really in the tree, and a landing that cannot
         # record its row refuses before the commit instead of merging without it.
-        if ledger_row(root, str(_number)) is None:
+        if ledger_row_in_text(wrote, str(_number)) is None:
             stop(6, 'round %s could not be written into %s, so this landing would merge without its row. The write reads the tip '
                     'copy with git show origin/main:%s, and that read is what failed (merge_ledger_with_tip returned %s). Fetch '
                     'and re-apply, or write the row by hand - but do not land without it: nothing was committed.'
@@ -7926,11 +7969,7 @@ def main():
             # to start without it), and this loop then tried to read the bytes of a file that is gone - FileNotFoundError
             # at the commit step, after the gate and the round's own test had both passed. A path in the delete list is a
             # deletion, not an addition, so it is skipped here.
-            for path in files:
-                if path in (delete or []):
-                    continue
-                with open(os.path.join(root, path), 'rb') as fh:
-                    additions.append({'path': path, 'contents': base64.b64encode(fh.read()).decode()})
+            additions = commit_additions(root, files, delete, globals().get('_LEDGER_TEXT'))
             return [(msg, additions, delete)]
 
         drop_stale_branch(tok, args.branch)
@@ -8071,8 +8110,12 @@ def main():
     # Round 11215: the row this landing wrote has to travel with the landing, in both paths.
     args.files = carry_ledger_row(root, args.base, args.files)
     for _rn, _rtitle in (_row_pairs or []):
-        if merge_ledger_with_tip(root, _rn, _lane, _rtitle,
-                                 _declared_deletions | declared_row_deletions(args.patch, root), replacements=_declared_replacements) and LEDGER not in args.files:
+        _stack_text = merge_ledger_with_tip(root, _rn, _lane, _rtitle,
+                                            _declared_deletions | declared_row_deletions(args.patch, root),
+                                            replacements=_declared_replacements, write=False)
+        if _stack_text:
+            globals()['_LEDGER_TEXT'] = _stack_text
+        if _stack_text and LEDGER not in args.files:
             args.files = list(args.files) + [LEDGER]
     # Round 11344 (w4), from main and w5: a beat that could not re-point the lock means another lane may break it as
     # stale while this landing runs, so two commits can land where one was meant. That is the one outcome worth losing a
