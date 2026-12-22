@@ -420,7 +420,10 @@ try:
 except Exception:
     pass
 
-LOCK_REF = os.environ.get('VP_LOCK_REF', 'refs/locks/land')            # the name in the POST body
+LOCK_REF = os.environ.get('VP_LOCK_REF', 'refs/locks/land')
+# Round 13360 (w12): the fast path takes the lock for the merge alone, after the gate has already run outside it.
+FAST_MERGE = os.environ.get('VP_FAST_MERGE') == '1'
+_LOCK_WAIT_SECONDS = 0.0            # the name in the POST body
 LOCK_PATH = LOCK_REF[5:] if LOCK_REF.startswith('refs/') else LOCK_REF
 # Round 13025 (w4): the lock names the process that holds it, not only the branch. w16 lost two windows to a lock whose
 # message said which branch held it and nothing about whether that branch's run was still alive, so a killed call and a
@@ -2766,6 +2769,62 @@ def lock_holder_now(tok):
         return 'unknown (%s)' % e
 
 
+def lock_held_by_me(root, lane, tok):
+    """Whether the lock ref already names this branch, which makes it a lock this call holds rather than waits for.
+
+    Round 13360 (w12), from w13's retry on 13357: the process had taken the lock naming its own branch, then waited for
+    the lock it was already holding, and would have blocked the desk for its whole wait window. A lock whose holder is this
+    branch and this run is not a wait, it is a no-op - and the retry path the fast merge adds is exactly where that shows up.
+    """
+    try:
+        out = subprocess.run(['git', 'ls-remote', 'origin', LOCK_REF], cwd=root, capture_output=True, text=True, timeout=20)
+    except (subprocess.SubprocessError, OSError):
+        return False
+    if not (out.stdout or '').strip():
+        return False
+    sha = out.stdout.split()[0]
+    try:
+        info = api('GET', '/repos/%s/git/commits/%s' % (REPO, sha), tok=tok)
+    except Exception:
+        return False
+    message = info.get('message') or ''
+    holder = message.split(' by ')[-1] if ' by ' in message else ''
+    run = message.rsplit(' run ', 1)[-1].strip() if ' run ' in message else ''
+    return holder.split(' unit ')[0].strip() == lane and run == RUN_ID
+
+
+def fast_merge_verdict(report_base, live_tip, tip_before_prep):
+    """What the fast path should do, from three shas and nothing else.
+
+    Round 13360 (w12). 'merge' when the base the gate proved is still the live tip; the two ways it can be behind are
+    different problems and get different answers, which is what w13 needed when it chased a fetch that was never stale:
+    'behind-during-gate' when the base was the tip this call prepped against, 'behind-at-prep' when it was already behind
+    then. 'cannot-compare' when either sha is missing or unreadable - the fast path falls back to the slow one rather than
+    guessing, because a comparison nobody has proved is the one thing worse than a slow landing.
+    """
+    if not report_base or not live_tip:
+        return 'cannot-compare'
+    if report_base == live_tip:
+        return 'merge'
+    if tip_before_prep and report_base == tip_before_prep:
+        return 'behind-during-gate'
+    return 'behind-at-prep'
+
+
+def take_lock(tok, lane, root='.', units=None):
+    """Take the landing lock, or recognise that this call already holds it. Reports the wait in one line."""
+    global _LOCK_WAIT_SECONDS
+    if lock_held_by_me(root, lane, tok):
+        print('land: the lock ref already names %s, which is this call, so it is held rather than waited for' % lane)
+        return 'held by this call'
+    started = time.time()
+    got = acquire_lock(tok, lane, root=root, units=units)
+    _LOCK_WAIT_SECONDS += time.time() - started
+    print('land: took the landing lock after %.1f s of waiting in this call (%s)'
+          % (time.time() - started, lane))
+    return got
+
+
 def acquire_lock(tok, lane, root='.', units=None):
     """Take the landing lock, atomically, on the server. Returns the lock commit sha, or stops.
 
@@ -3132,9 +3191,10 @@ def merge_line(base, sha, merge_sha, pr_number, stack_shas):
     proof = ' && '.join('git cat-file -t %s && git merge-base --is-ancestor %s origin/main' % (s, s)
                         for s in (stack_shas or [sha]))
     phase('merge')
-    return ('land: MERGED PR #%s base=%s commit=%s merge=%s - prove it with: %s; if this call died before the cleanup, '
+    wait = (' lock-wait=%.0fs' % _LOCK_WAIT_SECONDS) if _LOCK_WAIT_SECONDS >= 1 else ''
+    return ('land: MERGED PR #%s base=%s commit=%s merge=%s%s - prove it with: %s; if this call died before the cleanup, '
             'finish it with: python3 scripts/land.py --resume %s'
-            % (pr_number, base, sha, merge_sha, proof, pr_number))
+            % (pr_number, base, sha, merge_sha, wait, proof, pr_number))
 
 
 PAGES_POLL_FIRST = float(os.environ.get('VP_PAGES_POLL_FIRST', '6'))    # the first wait between reads of the Pages check
@@ -7388,28 +7448,34 @@ def main():
     _contends = round_contends(args.files, args.contends)
     _units = round_units(args.files, page=getattr(args, 'page', False))
     if _contends and not args.check_only and not args.gate_only and not args.from_gate:
-        # Round 11507 (w4), from main: 11506 acquired the lock here, above the line that builds the token, and every
-        # lane's landing died with UnboundLocalError before any lock, commit or push. token() is a file read, not a call.
-        tok = token()
-        _wait_from = time.time()
-        _budget = max(0.0, CALL_BUDGET - WAIT_RESERVE)
-        if not wait_for_lock_free(root, _budget, tok=tok):
-            stop(2, 'another lane held the landing lock for the whole %d s this call could give it, so this round did no prep,'
-                    ' committed nothing and pushed nothing. The %d s it kept back is the prep, a %d s round test and the'
-                    ' merge: a lane that waits that long and then preps lands outside its wall. Retry when the lock is free.'
-                    % (int(_budget), WAIT_RESERVE, ROUND_TEST))
-        _early = acquire_lock(tok, args.branch, root=root, units=_units)
-        _held_early = _early is not None
-        # Round 11508 (w4), from my own leaked lock: the atexit that gives the lock back was registered only at the
-        # main-flow acquire below, so a call that stopped between the two - a prep that fails, any refusal in that window
-        # - exited still holding it. One leaked at 04:26:38 and every lane would have waited out the stale threshold.
-        atexit.register(release_lock_phased, tok)
-        install_term_release(tok)
-        print('land: took the landing lock before the prep after %.1f s of waiting, leaving %.0f s for the prep, a %d s'
-              ' round test and the merge' % (time.time() - _wait_from, CALL_BUDGET - (time.time() - _wait_from), ROUND_TEST))
+        if FAST_MERGE:
+            print('land: VP_FAST_MERGE is on, so the lock is NOT taken before the prep: the prep, the tests and the '
+                  'gate run outside it, and it is taken for the merge alone once the base the gate named still matches '
+                  'the live tip')
+        else:
+            # Round 11507 (w4), from main: 11506 acquired the lock here, above the line that builds the token, and every
+            # lane's landing died with UnboundLocalError before any lock, commit or push. token() is a file read, not a call.
+            tok = token()
+            _wait_from = time.time()
+            _budget = max(0.0, CALL_BUDGET - WAIT_RESERVE)
+            if not wait_for_lock_free(root, _budget, tok=tok):
+                stop(2, 'another lane held the landing lock for the whole %d s this call could give it, so this round did no prep,'
+                        ' committed nothing and pushed nothing. The %d s it kept back is the prep, a %d s round test and the'
+                        ' merge: a lane that waits that long and then preps lands outside its wall. Retry when the lock is free.'
+                        % (int(_budget), WAIT_RESERVE, ROUND_TEST))
+            _early = acquire_lock(tok, args.branch, root=root, units=_units)
+            _held_early = _early is not None
+            # Round 11508 (w4), from my own leaked lock: the atexit that gives the lock back was registered only at the
+            # main-flow acquire below, so a call that stopped between the two - a prep that fails, any refusal in that window
+            # - exited still holding it. One leaked at 04:26:38 and every lane would have waited out the stale threshold.
+            atexit.register(release_lock_phased, tok)
+            install_term_release(tok)
+            print('land: took the landing lock before the prep after %.1f s of waiting, leaving %.0f s for the prep, a %d s'
+                  ' round test and the merge' % (time.time() - _wait_from, CALL_BUDGET - (time.time() - _wait_from), ROUND_TEST))
     if not _contends and not args.check_only:
         print('land: this round declares nothing contended, so it runs free of the landing lock and the re-apply '
               'rule is what keeps it honest')
+    _tip_before_prep = main_tip(tok) if FAST_MERGE else None
     if args.prep and not args.check_only:
         print('land: running --prep before the first attempt, so the plan and the base it lands on come from one run')
         prep_first = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True,
@@ -7826,8 +7892,35 @@ def main():
     # merges refused on a round that was already green. The lock is released however this call ends, including on a
     # stop(), and goes stale in ninety seconds if the lane dies mid-landing.
     # Round 11608 (w4), from main and w6: a free round announced it was running free and then waited 43 s here.
+    _fast_ok = False
     if not _held_early and _contends:
-        _late = acquire_lock(tok, args.branch, root=root, units=_units)
+        _fast_base = ((rep or {}).get('base') if args.from_gate else None)
+        _live = main_tip(tok) if FAST_MERGE else None
+        _verdict = fast_merge_verdict(_fast_base, _live, _tip_before_prep) if FAST_MERGE else 'off'
+        if _verdict == 'merge':
+            print('land: fast merge - the gate proved %s and origin/main is still %s, so the lock is taken for the merge '
+                  'alone, with no re-prep and no second gate' % (_fast_base[:8], _live[:8]))
+            _late = take_lock(tok, args.branch, root=root, units=_units)
+            _fast_ok = True
+        elif _verdict in ('behind-during-gate', 'behind-at-prep'):
+            # Round 13360 (w12), from w13 chasing a fetch that was never stale: the two ways a base goes behind are not the
+            # same problem and must not read the same. If the base the gate proved was the live tip when this call prepped,
+            # the move happened during the gate; if it was already behind then, the prep itself was stale and a re-gate
+            # would only do the same thing again.
+            if _verdict == 'behind-during-gate':
+                stop(2, 'the base the gate proved (%s) was the live tip when this call prepped, and origin/main is now %s - '
+                        'so the base went behind DURING THE GATE, not before it. Nothing was committed. Re-gate on %s and land '
+                        'again: with the gate outside the lock that is about half a minute.'
+                     % (_fast_base[:8], _live[:8], _live[:8]))
+            stop(2, 'the base the gate proved (%s) was already behind origin/main (%s) when this call prepped, so the prep '
+                    'itself is stale rather than the gate having gone behind. Nothing was committed. Fetch, re-prep on %s, '
+                    'gate it, and land again.' % (_fast_base[:8], _live[:8], _live[:8]))
+        elif _verdict == 'cannot-compare':
+            print('land: fast merge cannot compare - the gate report names %s and the live tip reads %s - so it falls back to '
+                  'the current path rather than guessing' % ((_fast_base or 'no base')[:8], (_live or 'nothing')[:8]))
+            _late = take_lock(tok, args.branch, root=root, units=_units)
+        else:
+            _late = take_lock(tok, args.branch, root=root, units=_units)
 
     # Round 13291 (w19): the version this round carries is checked here, with the lock ours and before a byte is
     # committed. 13248 merged at 12:01 and then aborted on "the tag v46.8 is already on origin", so origin/main
@@ -7838,7 +7931,10 @@ def main():
     # A prep that ran outside the lock can be a whole lock wait and a test run stale by the time it gets here, and a commit
     # against a moved base conflicts on index.html and the bundle every time. Re-applying here is seconds for a small round
     # and only on the rounds that would otherwise have conflicted.
-    if args.prep and not args.check_only:
+    if args.prep and not args.check_only and _fast_ok:
+        print('land: fast merge - the gate proved this tree against the live tip, so the round is not re-prepped inside the '
+              'lock: the base it was proved on is the base it commits on')
+    if args.prep and not args.check_only and not _fast_ok:
         def _run_prep_locked():
             again = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True,
                                    env=prep_env(_title, _message_text))
