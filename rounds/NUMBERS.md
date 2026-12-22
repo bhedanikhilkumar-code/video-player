@@ -1743,3 +1743,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13340 | w17 | 2026-12-22 | Round 13340 (w17): the two desk guards that pinned land.py text now assert its behaviour |
 | 13356 | w6 | 2026-12-22 | Round 13356 (w6): guard live frame and curtains |
 | 13339 | w3-storage | 2026-12-22 | Round 13339 (w3-storage): the card counts the remembered videos nothing else holds |
+| 13341 | w2 | 2026-12-22 | Round 13341 (w2, tooling): the Gitleaks allowlist is the storage-key shape, not a list of names |

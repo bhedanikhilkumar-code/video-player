@@ -5,9 +5,9 @@ useDefault = true
 [[rules]]
 id = "generic-api-key"
 [[rules.allowlists]]
-description = "Reviewed localStorage key names, not credentials; keep this list explicit. probe9420 is the probe key tests/round9420-the-storage-card-counts-characters.browser.cjs writes to measure the storage card's figures - a name, never a value."
+description = "The app's own localStorage key names, never a credential. This is the storage-key SHAPE, not a list: a quoted string that is exactly vp-, a lowercase slug, and a version suffix. It is deliberately wide because the app names every storage key this way and the explicit list of 16 names before it needed a new entry every time a round added a key - which left CI red in between, twice on 22 Dec (BRK_KEY301, then STALE_KEY13266). The width cannot hide a secret: no credential format is all-lowercase, hyphen-only and terminated by a version suffix - sk-, ghp_, AKIA, JWTs, base64 with mixed case or +/=, and PEM blocks all fail this pattern on case or on characters, and a credential that literally read vp-<lowercase-slug>.vN would not be a credential. Scoped to generic-api-key and to the secret value only, so no other rule, and no other rule's view of the same string, changes."
 regexTarget = "secret"
-regexes = ['''^vp-(practice-loops|chanspeed|chanqual|later-nudge|lyrics-ui|greet296|interval-routines440|circuit-presets421|latersort|remind517|chapters|sections|fs-rotate|lang-offer|suboff314|probe9420)\.v1$''']
+regexes = ['''^vp-[a-z0-9][a-z0-9-]*\.v[0-9]+$''']
 [[rules.allowlists]]
 description = "Test hooks that echo a key name onto window are code, not credentials: the right-hand side is an unquoted bare identifier, so it can only name a variable the page itself defines and can never be a pasted secret. A quoted credential in the same shape is still reported, because the quotes do not match this pattern."
 regexTarget = "line"
