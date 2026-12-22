@@ -1,4 +1,10 @@
-// Run with Playwright and local Chrome: node tests/round419.browser.cjs
+// Run with Playwright and local Chrome: node tests/round421-circuit-end.browser.cjs
+//
+// Round 13246: this guard selected the picker option by the value "0" and could never pass - round 12811 gave
+// every option the value "lp:" + name + NUL + a + NUL + b, so the only empty value on the select is the
+// placeholder, and the 30 s it spent was Playwright retrying a selector the app had stopped using. It selects
+// the one saved loop by position now, which is what it always meant. Measured after the repair: 9.0 s, three
+// runs in a row, against the 30 s default.
 const { chromium } = require('playwright');
 const fs = require('fs'), http = require('http'), assert = require('node:assert/strict'), path = require('path');
 const root = path.resolve(__dirname, '..');
@@ -21,7 +27,7 @@ const server = http.createServer((q, r) => {
     await page.locator('#loadBtn').click(); await page.locator('#controls').waitFor({ state: 'visible' });
     const playerEvent=async(event,info)=>page.evaluate(({event,info})=>window.dispatchEvent(new MessageEvent('message',{source:document.querySelector('#frameBox iframe').contentWindow,origin:'https://www.youtube-nocookie.com',data:{event,info}})),{event,info});
     await playerEvent('onReady');await playerEvent('infoDelivery',{currentTime:0,duration:213});await playerEvent('onStateChange',1);
-    await page.locator('#circuit421').evaluate(e=>e.open=true);await page.locator('#circuitPick421').selectOption('0');await page.locator('#circuitAdd421').click();await page.locator('#circuitGo421').click();
+    await page.locator('#circuit421').evaluate(e=>e.open=true);await page.locator('#circuitPick421').selectOption({ index: 1 });await page.locator('#circuitAdd421').click();await page.locator('#circuitGo421').click();
     await playerEvent('infoDelivery',{currentTime:213,duration:213});
     assert.equal(await page.evaluate(()=>window.__vpCircuitActive421()),true,'A full-end loop must keep ownership until ended arrives');
     await playerEvent('onStateChange',0);assert.equal(await page.evaluate(()=>window.__vpCircuitActive421()),false);assert.match(await page.locator('#circuitStatus421').textContent(),/complete/);

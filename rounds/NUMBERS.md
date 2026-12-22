@@ -1634,3 +1634,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13233 | w6 | 2026-12-22 | Round 13233 (w6): guard the goal ring and the paused clock, and say how long each waits |
 | 13249 | w8 | 2026-12-22 | Round 13249: the empty state says what the picker does |
 | 13241 | w9 | 2026-12-21 | Round 13241 (core lane): an .m3u8 link is answered as an HLS stream, not blamed on the site |
+| 13246 | downloader | 2026-12-22 | Round 13246: the circuit guard drives the picker the app actually fills |
