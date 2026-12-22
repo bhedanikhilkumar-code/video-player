@@ -1831,7 +1831,7 @@ def landing_lane(args, title):
     return getattr(args, 'branch', '') or ''
 
 
-def record_in_ledger(root, number, lane, title):
+def record_in_ledger(root, number, lane, title, write=True):
     """Put this round's line in rounds/NUMBERS.md, before the gate, so the gate sees the file it will commit."""
     path = os.path.join(root, LEDGER)
     line = ledger_line(number, lane, title)
@@ -1854,6 +1854,12 @@ def record_in_ledger(root, number, lane, title):
             return False
     if not body.endswith('\n'):
         body += '\n'
+    if not write:
+        # Round 13378 (w19), from main and my own 13353: this is the FIRST writer - the row goes into the file before the
+        # gate - and converting only the second one left the worktree dirty, so the round that was meant to keep the tree
+        # clean for a driven guard did not. The text comes back here and the commit carries it; the file on disk is left
+        # exactly as the base has it.
+        return body + line + '\n'
     os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
     with open(path, 'w', encoding='utf-8', newline='\n') as fh:
         fh.write(body + line + '\n')
@@ -7444,7 +7450,11 @@ def main():
         _lane = landing_lane(args, _title)
         claim_check(root, token(), _number, _lane)
         recorded_numbers.append(_number)
-        if record_in_ledger(root, _number, _lane, _title):
+        _recorded = record_in_ledger(root, _number, _lane, _title, write=False)
+        if _recorded:
+            # Round 13378 (w19): the text this landing will commit, kept where the commit's blobs read it, so the row lands
+            # in the merge and rounds/NUMBERS.md on disk is never touched by a landing again.
+            globals()['_LEDGER_TEXT'] = _recorded
             if LEDGER not in (args.files or []):
                 args.files = list(args.files or []) + [LEDGER]
             print('land: recorded round %s in %s for %s, and this round commits that line' % (_number, LEDGER, _lane))
