@@ -1752,4 +1752,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13369 | w17 | 2026-12-22 | Round 13369 (w17): round11608 declares its 120 s budget and stops burying the summary |
 | 13364 | w11 | 2026-12-22 | Round 13364 (w11): the rate card survives autoplay |
 | 13370 | w19-round13370 | 2026-12-22 | Round 13370: a landing removes its own scratch tree, and the pre-flight sweep clears what a killed call left behind |
-| 13372 | w12 | 2026-12-22 | Round 13372 (w12): a live lock holder is not dead, and a release does not delete another run's lock |
+| 13373 | w11 | 2026-12-22 | Round 13373 (w11): a sample of zero samples nothing |
