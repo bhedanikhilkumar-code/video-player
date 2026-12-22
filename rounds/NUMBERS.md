@@ -1757,3 +1757,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13372 | w12 | 2026-12-22 | Round 13372 (w12): a live lock holder is not dead, and a release does not delete another run's lock |
 | 13374 | w12 | 2026-12-22 | Round 13374 (w12): the ledger row 13372 never landed, and the audit that could not see it |
 | 13376 | queue | 2026-12-22 | Round 13376 (playlists): the playlist cap names what it dropped, on both cuts |
+| 13375 | w15 | 2026-12-22 | Round 13375 (w15): a Watch later sort repaints only its own list |
