@@ -1760,3 +1760,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13375 | w15 | 2026-12-22 | Round 13375 (w15): a Watch later sort repaints only its own list |
 | 13366 | w3-storage | 2026-12-22 | Round 13366 (w3-storage, tooling): mkpatch can declare a file as only its pair |
 | 13361 | w2 | 2026-12-22 | Round 13361 (w2, tooling): the guard that proves a secret is caught is itself scanned |
+| 13328 | downloader | 2026-12-22 | Round 13328 (downloader lane): fixture |

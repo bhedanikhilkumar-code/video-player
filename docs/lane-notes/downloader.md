@@ -285,3 +285,41 @@ scan says the tip has been scanned. Neither one is a red X on a merge that was r
 was never looked at.
 
 No version and no tag: this changes CI machinery and adds nothing a person can use.
+
+## Round 13328 (downloader lane): a prep can run in a stack without resetting the tree below it
+
+A stack lands two or three rounds as separate commits under one gate, one pull request and one merge, which is the only lever
+that takes rounds out of the landing lock. It was unusable for nearly every lane, because a stack's rounds are cumulative -
+round two's prep applies to the tree round one left - and land.py refuses a round-2 prep that resets the tree. Almost every
+prep in the repo starts with fetch plus `reset --hard`. w9 hit it, w13 hit it on the first constraint it checked, w6 hit it on
+the snapshot rule, and this lane hit it and chose single landings rather than rewrite three preps inside a window.
+
+The convention is `scripts/prep-tree.sh`. A prep sources it, asks it for the base, applies its change, and hands it the module
+and file list:
+
+    . scripts/prep-tree.sh
+    base=$(vp_prep_begin)
+    ...
+    vp_prep_end "$base" /tmp/module-<n>-<slug>.py <files>
+
+`vp_prep_begin` resets to the base when the round is landing alone - fetch, reset, drop any app bundle the base does not carry,
+exactly what preps did before - and above round 1 of a stack it leaves the tree alone and answers with the current HEAD.
+`vp_prep_end` regenerates the module against the tree the round produced and prints the plan land.py reads.
+
+land.py sets `VP_STACK=1` and `VP_STACK_ROUND=<n>` for every prep it runs as part of a stack, and its refusal of a resetting
+prep lifts for a round whose prep names the helper. The declaration is the file's name in the command, which is greppable rather
+than a promise, and a round that names it when the file is missing is refused - that prep would reset the round below it.
+
+One thing a lane writing a guard for this file has to know, found by building this one: land.py re-execs into origin/main's
+copy when the worktree's copy differs from it, so a guard that runs the landing through the CLI exercises main's land.py and not
+the one in the tree. Set VP_LAND_REEXEC=1 in the guard's environment and it runs the tree's copy. Without that pin a lane tests
+main's behaviour and believes it tested its own - which is exactly the shape of the bug this convention exists to prevent, one
+layer up.
+
+What this round proves, and what it does not. The guard runs the helper in stack mode against a scratch repository and shows a
+dirty tree survives and the base is the current HEAD; it builds two commits the way a stack does and shows the lower one still
+stands when the upper one is reverted; and it shows land.py refuses a resetting round-2 prep that does not name the helper while
+accepting one that does. What it does not prove is a live stacked landing through the lock, because that needs two unlanded
+rounds and the lock - the first real stack will be the proof, and this note says so rather than implying otherwise.
+
+No version and no tag: this changes the landing tool and the note, and adds nothing a person using the app can use.
