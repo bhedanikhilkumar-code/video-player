@@ -87,6 +87,14 @@ re-prep: the round is committed, verified and pushed, and `python3 scripts/land.
 check, merges, proves the merge, releases the claim and deletes the branch. Two of this lane's three landings paid that one
 command and nothing else, so try it before reading anything else into the number.
 
+## 5b. The orphan chrome line is not load
+
+`land: orphan chrome: killed N, remaining N` is a bookkeeping count, not a reading of what the box is doing. On
+2026-12-22 the downloader lane found 157 chrome processes behind that line, every one of them a zombie whose parent is
+pid 1: already dead, costing no CPU, and unkillable, so the number stays where it is however often it is killed. When a
+landing feels slow, read the guard times, not this line; the browser guards are 34 to 47 s of real Chrome launch each,
+which is where the seconds actually go.
+
 ## 6. The count
 
 Two figures at the same sha, from a bare clone: `git clone --bare --filter=tree:0 --single-branch --branch main`, then
