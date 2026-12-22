@@ -63,13 +63,17 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   const cleared = await stored();
   assert.notEqual(cleared.watchMap, true, 'premise: the Watch map is off before the coupling is measured');
   assert.equal(await row.isHidden(), true, 'premise: the row is hidden with the Watch map off');
+  // let the toast the map button raised drain first, or the sentence under test is still queued behind it
+  await p.waitForFunction(() => { const t = document.getElementById('vpToast'); return !t || !t.classList.contains('show'); }, null, { timeout: 15000 });
   await p.evaluate(() => { document.getElementById('sskipBtn').click(); });
   await p.waitForTimeout(400);
   const coupled = await stored();
   assert.equal(coupled.skipSeen, true, 'the chip was pressed and Skip seen is not on');
   assert.equal(coupled.watchMap, true, 'turning Skip seen on did not turn the Watch map on, which is the whole promise');
-  // The toast is not asserted: the handler raises two in the same tick - one for the map, one for the chip - and which of
-  // them the person ends up reading is a race (measured both ways tonight: "Watch map on" once, "Skip seen parts on" the
-  // next run). What the promise is about is the flag, and that is what is asserted above.
+  // Round 13231: one sentence now says both. Before that fix this handler raised two toasts in the same tick and the person
+  // read whichever painted last - measured both ways on 2026-12-22 - so this assertion is the reason the fix exists.
+  const said = await p.locator('#vpToast').innerText().catch(() => '');
+  assert.match(said, /Skip seen/i, 'the toast does not confirm the chip: ' + JSON.stringify(said));
+  assert.match(said, /Watch map/i, 'the toast does not tell the person the Watch map turned on too: ' + JSON.stringify(said));
 });
   console.log('Round 13181: Skip seen keeps its row to the watch map, remembers itself, and brings the map on with it');
