@@ -26,6 +26,23 @@ SKIP_ON_RUNNER = [
     (re.compile(r'/home/sandbox/\.vault'), 'reads the vault token that only a lane box has'),
 ]
 
+# Round 13332 (w9): a script that got far enough to ask for something a runner cannot supply is a skip with a reason, not a
+# red. The list above is decided from the script's source before it runs; this one is decided from what it printed, because
+# the token is read by land.py and the playwright check is made at run time - neither is visible in the guard's own text.
+ENVIRONMENT_SKIPS = [
+    (re.compile(r'no GitHub token: VP_GITHUB_TOKEN and GITHUB_TOKEN are unset'),
+     "no GitHub token on a runner, and the vault is a lane box's"),
+    (re.compile(r'playwright is not loadable'), 'playwright is not installed on a runner'),
+]
+
+
+def environment_skip(text):
+    """Why this script stopped for the environment rather than for the code, or None."""
+    for pattern, reason in ENVIRONMENT_SKIPS:
+        if pattern.search(text or ''):
+            return reason
+    return None
+
 
 def skip_reason(path):
     """Why this script cannot run on a runner, or None when it can."""
@@ -128,6 +145,15 @@ for file in files:
         code, text = 124, f'Test exceeded {SCRIPT_CEILING} seconds.\n' + text
     print(text, flush=True)
     (out / (file.name + '.log')).write_text(text)
+    stopped_for = environment_skip(text) if code else None
+    if stopped_for:
+        # Round 13332 (w9): the environment, not the code. It is counted as a skip and printed with the others, so the
+        # summary says how many and why without anyone opening a log.
+        print(f'SKIP {file}: {stopped_for}', flush=True)
+        results.append({'file': str(file), 'exit_code': code, 'status': 'skip', 'reason': stopped_for,
+                        'seconds': round(time.monotonic() - start, 2)})
+        print('::endgroup::', flush=True)
+        continue
     results.append({'file': str(file), 'exit_code': code, 'status': 'pass' if code == 0 else 'fail',
                     'seconds': round(time.monotonic() - start, 2)})
     print('::endgroup::', flush=True)

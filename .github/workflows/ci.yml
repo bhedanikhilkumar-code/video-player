@@ -79,6 +79,18 @@ jobs:
       # (apt update plus the package), so roughly three minutes across the four shards - the next run's timings say exactly.
       - name: Install ffmpeg for the soak-fixture scripts
         run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      # Round 13332 (w9): a runner has no committer, so every guard that drives a landing died on the gate's own refusal -
+      # "this landing would commit as nobody" - which says nothing about the code. The identity is the runner's.
+      - name: Give the runner a committer identity
+        run: |
+          git config --global user.name "CI runner"
+          git config --global user.email "ci-runner@users.noreply.github.com"
+      # Round 13332 (w9): one guard reads origin/main~1, and a shallow checkout does not carry it.
+      - name: Deepen the checkout so origin/main~1 exists
+        run: git fetch --quiet --deepen 2 origin main || true
+      # Round 13332 (w9): round13289's guard imports yt_dlp, a server dependency this job never installed.
+      - name: Install yt-dlp for the server-import guards
+        run: python3 -m pip install --quiet yt-dlp
       - run: python3 scripts/ci-regressions.py node --shard ${{ matrix.shard }} --shards 4
       - uses: actions/upload-artifact@v4
         if: always()
