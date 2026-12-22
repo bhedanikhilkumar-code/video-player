@@ -51,6 +51,16 @@ const root = path.resolve(__dirname, '..');
       return { x: r.left + r.width * 0.2, y: r.top + 40 };
     });
     await p.waitForTimeout(400);
+    // Round 13388 (w17): the "before" measurement was taken while the transport panel was still unrendered - its
+    // cards report a box with an empty innerText, and they settle 34 px smaller each (68 px together) on their own within
+    // about 2.5 s of load, with no message and no tap. Measured: at 2.5 s before the first tap, nextTop is already the
+    // value this guard called "after" (1049), so the move it blamed on the message line was the panel settling. It waits
+    // for the panel it is going to measure, then measures.
+    await p.waitForFunction(() => {
+      const c = document.getElementById('picture266');
+      return !!c && (c.innerText || '').trim().length > 0;
+    }, null, { timeout: 15000 });
+    await p.waitForTimeout(400);
     const geo = () => p.evaluate(() => {
       const card = document.getElementById('ctl-gestures');
       const next = card.nextElementSibling;
