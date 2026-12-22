@@ -370,3 +370,31 @@ before the edit made it green.
 So: an edit to a tracked file that a round does not author from its apply script is an edit the prep will take away. If a
 round must touch a guard, the guard's change goes in the apply script next to the round's own files, and the prep's `files`
 line names it, so the plan and the tree agree.
+
+## A claim goes only when nothing can be holding it (2026-12-22)
+
+The desk skips claimed numbers, so a claim nobody will ever use blocks a number forever. At 17:35 tonight 65 claims were on
+origin and 36 of them had no commit on main and no branch - which looks like 36 dead lanes and is not: a claim is taken
+before a branch is pushed, so the same test that finds dead ones also finds every lane mid-round, including mine.
+
+So the sweep asks three questions instead of one, and deletes a claim only when all three answers say nobody can be holding
+it: the number has no commit on main, no branch on the remote names it, and it sits below the live window floor. Anything
+with a commit stays, because the number is used. Anything with a branch stays, because a lane is working. Anything at or
+above the floor stays, because a lane may be prepping it. Every keeper prints its reason, so the list reads as an argument
+rather than a list of survivors.
+
+The floor comes from the caller, not from main, and that is the part main corrected. A floor derived from main's maximum
+cannot see a lane that has taken a claim and not pushed yet, and that is exactly how w17's 13268 and 13270 looked tonight:
+live rounds, scheduled at 17:40 and 18:05, with a claim and no branch. My first run would have deleted both and freed their
+numbers for another lane to take. So the floor is the lowest number a live lane is still scheduled to use, supplied with
+`--claim-floor`; without one the sweep lists the claims and deletes nothing, and says why.
+
+The run is still not the ledger's maximum: the ledger carries 88888, 99999
+and one real 227939, and taking the maximum would put the floor above every claim in tonight's run and delete a live lane's
+number. The run is the highest number that is not more than a thousand above the number below it, which is the test the
+allocator already uses to ignore those outliers.
+
+On tonight's refs, with the floor the desk gave me (13267), that is 65 claims, 50 kept and 15 deleted: 12741 12742 12743
+12756 12761 12771 12779 12789 12796 12808 12846 12913 12954 12977 12981. The two the derived floor would also have taken,
+13268 and 13270, stay because they are above the floor the caller set. The
+guard plants one claim of each shape, shows the three keepers untouched, then plants a dead one and shows it goes.

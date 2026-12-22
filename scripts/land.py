@@ -5743,6 +5743,126 @@ def sweep_version_refs(tok, root, dry_run=False):
     return {'before': have, 'deleted': gone, 'stuck': stuck, 'after': after, 'kept': kept}
 
 
+def claim_refs(tok):
+    """Every refs/claims/* on origin, as a sorted list of numbers."""
+    try:
+        refs = api('GET', '/repos/%s/git/matching-refs/claims/' % REPO, tok=tok) or []
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return []
+        raise
+    out = []
+    for r in refs:
+        name = (r.get('ref') or '').split('refs/claims/')[-1].strip()
+        if name.isdigit():
+            out.append(name)
+    return sorted(out, key=int)
+
+
+def remote_branch_names(tok):
+    """Every branch name on origin, without its refs/heads/ prefix."""
+    refs = api('GET', '/repos/%s/git/matching-refs/heads/' % REPO, tok=tok) or []
+    return {(r.get('ref') or '').split('refs/heads/')[-1] for r in refs if r.get('ref')}
+
+
+def main_round_numbers(root, ref='origin/main'):
+    """Every round number a commit subject on main names."""
+    out = subprocess.run(['git', 'log', ref, '--format=%s', '-n', '4000'], cwd=root, capture_output=True, text=True).stdout or ''
+    return {m.group(1) for m in re.finditer(r'\bRound\s+(\d{3,6})\b', out)}
+
+
+def live_window_floor(root, span=40, ref='origin/main'):
+    """The lowest round number a lane could still be prepping: the highest round on main, less a span.
+
+    Round 13318 (w12): a claim is taken before a branch is pushed, so "no commit and no branch" cannot tell a dead lane from
+    a live prep - at 17:35 tonight 36 claims had neither, and one of them was a lane mid-round. The floor is the guard
+    against that: anything at or above it stays, because a lane may be prepping it right now.
+    """
+    nums = sorted(int(n) for n in ledger_numbers_at(root, ref) if str(n).isdigit())
+    if not nums:
+        return None
+    # The ledger carries outliers - 88888, 99999 and one 227939 that a lane really did write - and taking the maximum
+    # would put the floor above every claim in the run, which would delete a live lane's number. So the run is the highest
+    # number that is not more than a thousand above the number below it, the same test the allocator uses.
+    top = nums[-1]
+    for n in reversed(nums[:-1]):
+        if top - n > 1000:
+            top = n
+            continue
+        break
+    return top - span
+
+
+def sweep_stale_claims(tok, root, floor=None, dry_run=False):
+    """Delete a claim only when nothing can be holding it.
+
+    Round 13318 (w12): the desk skips claimed numbers, so a claim nobody will ever use blocks a number forever, and
+    seventeen of those is a drift in the allocator nobody notices for a week. A claim is deleted only when all three hold:
+    its number has no commit on main, no round-<n> branch on the remote, and it sits below the live window floor. Anything
+    with a commit stays (the number is used), anything with a branch stays (a lane is working), and anything at or above the
+    floor stays (a lane may be prepping). Every keeper prints the reason it was kept.
+    """
+    have = claim_refs(tok)
+    if not have:
+        print('land: there are no refs/claims/* to sweep')
+        return {'before': [], 'deleted': [], 'kept': []}
+    derived = live_window_floor(root)
+    if floor is None:
+        # Round 13318 (w12), from main: a floor derived from main's maximum cannot see a lane that has taken a claim and not
+        # pushed yet, and that is exactly the shape that would have deleted w17's 13268 and 13270 at 17:40 tonight. So the
+        # floor comes from the caller, who knows which lanes are still scheduled; without one this call lists and deletes
+        # nothing.
+        print('land: no --claim-floor was given, so nothing is deleted. A floor derived from main would be %s, and it '
+              'cannot see a lane that has taken a claim and not pushed a branch yet - that is how a live prep looks exactly '
+              'like a dead one. Pass --claim-floor with the lowest number a live lane is still scheduled to use.'
+              % (derived if derived is not None else 'unavailable'))
+        for n in have:
+            print('land: claim %s - not judged without a floor' % n)
+        return {'before': have, 'deleted': [], 'kept': [], 'needs_floor': True}
+    branches = remote_branch_names(tok)
+    used = main_round_numbers(root)
+    delete, kept = [], []
+    for n in have:
+        if int(n) >= floor:
+            kept.append((n, 'at or above the live window floor %d, so a lane may be prepping it' % floor))
+        elif any(b.endswith('round-%s' % n) or b.endswith('/%s' % n) for b in branches):
+            kept.append((n, 'a branch names it, so a lane is working'))
+        elif n in used:
+            kept.append((n, 'a commit on main names it, so the number is used'))
+        else:
+            delete.append(n)
+    print('land: refs/claims/* before: %d (%s)' % (len(have), ', '.join(have)))
+    print('land: the live window floor is %d (given by the caller) - a claim at or above it stays, because a lane may be '
+          'prepping it. main alone would have said %s.' % (floor, derived if derived is not None else 'nothing'))
+    for n, why in kept:
+        print('land: keeping claim %s - %s' % (n, why))
+    if dry_run:
+        print('land: would delete %d claim(s): %s' % (len(delete), ', '.join(delete) or '(none)'))
+        return {'before': have, 'deleted': [], 'would_delete': delete, 'kept': kept}
+    gone, stuck = [], []
+    for n in delete:
+        try:
+            api('DELETE', '/repos/%s/git/refs/claims/%s' % (REPO, n), tok=tok)
+        except urllib.error.HTTPError as e:
+            print('land: claim %s was NOT deleted (http %s) - it stays until the next sweep' % (n, e.code))
+            stuck.append(n)
+            continue
+        try:
+            api('GET', '/repos/%s/git/ref/claims/%s' % (REPO, n), tok=tok)
+            print('land: claim %s is STILL THERE after the delete call returned - it stays until the next sweep' % n)
+            stuck.append(n)
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                print('land: claim %s could not be confirmed gone (http %s)' % (n, e.code))
+                stuck.append(n)
+            else:
+                gone.append(n)
+    after = claim_refs(tok)
+    print('land: deleted %d claim(s), could not confirm %d: %s' % (len(gone), len(stuck), ', '.join(gone) or '(none)'))
+    print('land: refs/claims/* after: %d (%s)' % (len(after), ', '.join(after) or 'none'))
+    return {'before': have, 'deleted': gone, 'stuck': stuck, 'after': after, 'kept': kept}
+
+
 def tooling_source(root, ref='origin/main'):
     """scripts/land.py as origin/main has it, or None when it cannot be read.
 
@@ -6634,6 +6754,12 @@ def main():
                     help='Round 13295 (w12): delete the refs/versions/* the old claim rule left behind. Keeps a version that '
                          'merged and has no tag yet, because a backfill still has to cut it, and never touches refs/tags/* '
                          'or refs/claims/*. Prints the list and the count before and after.')
+    ap.add_argument('--sweep-claims', action='store_true',
+                    help='Round 13318 (w12): delete the claims no lane can be holding - no commit on main, no branch on '
+                         'the remote, and below the live window floor. Prints the list, the floor and the count before and '
+                         'after. --dry-run lists without deleting.')
+    ap.add_argument('--claim-floor', metavar='N', type=int,
+                    help='the lowest number a lane could be prepping (default: the highest round on main less 40)')
     ap.add_argument('--break-claim', metavar='N', help='break the claim on number N deliberately; needs --why')
     ap.add_argument('--why', help='why a claim is being broken, recorded in the line the break prints')
     ap.add_argument('--lane', help='the lane this call acts for (default: the round title\'s (wN), else the branch)')
@@ -6694,6 +6820,12 @@ def main():
     # deletion across every lane's phantoms.
     if args.sweep_version_refs:
         sweep_version_refs(token(), os.path.abspath(args.repo_dir or '.'), dry_run=bool(args.dry_run))
+        return 0
+    # Round 13318 (w12): the claim sweep is the same kind of question, and it reads the branches and the log as well as the
+    # refs, so it runs before any base is read too.
+    if args.sweep_claims:
+        sweep_stale_claims(token(), os.path.abspath(args.repo_dir or '.'), floor=args.claim_floor,
+                           dry_run=bool(args.dry_run))
         return 0
     # Round 11144: the number ledger. --number reads the live claims and the record; --claim takes one atomically;
     # --break-claim is the deliberate, explained way to free a number a dead lane is holding.
