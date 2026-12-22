@@ -51769,6 +51769,10 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       card = document.createElement("div"); card.className = "rate-after281"; card.setAttribute("role", "dialog"); card.setAttribute("aria-label", T("Rate this video"));
       var t = document.createElement("span"); t.className = "rate-after-t"; t.textContent = T("Enjoyed it? Tap a star");
       card.appendChild(t);
+      // Round 13364 (w11): the card can now outlive the video that finished, so it says which video it rates.
+      var nm = document.createElement("span"); nm.className = "rate-after-v";
+      nm.textContent = (typeof titleFor === "function" && titleFor(id)) || id;
+      card.appendChild(nm);
       var wrap = document.createElement("span"); wrap.className = "rate-after-stars";
       for (var i = 1; i <= 5; i++) (function (n) {
         var b = document.createElement("button"); b.type = "button"; b.className = "rate-star"; b.textContent = "★";
@@ -51796,7 +51800,13 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     var prevFx281 = window.__vpStateFx;
     window.__vpStateFx = function (st) {
       if (prevFx281) prevFx281(st);
-      if (st === 1) { hide(); return; }
+      // Round 13364 (w11): autoplay starts the next video the instant this one ends, and that start removed the card about
+      // 0.4 s after it appeared - measured on the base with autoplay on, which is the default: the card is on screen for
+      // 390 ms and nobody can reach a star. The card keeps its own life now (Not now, or the 20 s timer) when the app
+      // itself moves on, so the promise "a few seconds" holds for the person who left autoplay on. It still goes the
+      // moment the video it is rating starts playing again, and it names that video, so a tap can never be read as a
+      // rating for whatever is playing now.
+      if (st === 1) { if (!cardId || curId === cardId) hide(); return; }
       if (st !== 0) return;
       if (typeof sleepPaused !== "undefined" && sleepPaused) return;
       var id = curId; if (!id) return;
@@ -51813,6 +51823,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       + ".rate-after281 .rate-after-stars{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;max-width:100%;min-width:0}"
       + ".rate-after281 .rate-star{background:none;border:0;padding:2px 3px;font-size:1.5rem;line-height:1;cursor:pointer;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:rgba(128,128,140,.55);-webkit-tap-highlight-color:transparent}"
       + ".rate-after281 .rate-star:active{transform:scale(1.2)}/* Round 9101: the after-finishing rating pill is anchored 76px above the bottom edge and wraps, so on a short viewport (320x160 at 200% zoom) its text, five stars and Not now chip stack taller than the 84px above that anchor and the top of the card goes off the screen. Below 200px of width or height it hangs from the top edge with a ceiling and scrolls inside itself instead. */@media (max-width:200px),(max-height:200px){.rate-after281{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px));max-height:calc(100dvh - 16px);overflow:auto}}"
+      + ".rate-after281 .rate-after-v{font-size:0.75rem;opacity:.75;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
       + "html.high-contrast .rate-after281{background:#000;border-color:#fff}";
     document.head.appendChild(st3);
     WNEW.unshift(["Rate right after finishing", "#rateRow"]); WNEW.length = Math.min(10, WNEW.length); wnewRender();
