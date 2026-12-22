@@ -4412,7 +4412,23 @@ def delete_not_declared_sentence(path, patch_paths, base):
             % (', '.join(str(p) for p in patch_paths) or '(no --patch was given)', path, path, base[:8], path))
 
 
+def absent_declaration_sentence(path, base):
+    """What a lane is told when its module declares a path absent and the commit does not carry the deletion.
+
+    Round 13155 (w4), from main and w19's 13143: an old bundle was declared WHOLEFILE-absent, never named in --files, and
+    left on main as an orphan - the working tree was clean because the prep really had deleted the file, so nothing before
+    the merge could see it. Both ways out are named, because a lane reading this has one of two mistakes in front of it,
+    and so is the trap: --files drops a path that is not on disk, so a deleted file named only there is never carried.
+    """
+    return ('%s is declared absent, but the commit does not carry its deletion (it is in neither --files nor --delete) '
+            'and it exists at %s. A declaration is not a change: either name it in --delete so the deletion travels in this '
+            'commit, or drop the declaration if the base never had it. Note that --files alone will not do it: land.py '
+            'drops a path that is not on disk from the file list, so a deleted file named only there is never carried.'
+            % (path, base[:8]))
+
+
 def _basefile_paths(patch_paths):
+
     """Only the paths a module declares as BASEFILE_n.
 
     A module that renames a bundle must declare the old path as WHOLEFILE_n "<path> <base> absent", and
@@ -4620,6 +4636,17 @@ def preflight(root, base, patches, touched, markers_path, trust_plan=False, comm
             if _removal_carried(root, base, _p, patches):
                 continue  # the gate's other route: every removed line carried in the module
             stop(4, delete_not_declared_sentence(_p, patches, base))
+    # Round 13155 (w4), from main and w19's 13143: a module that declares a path absent is declaring a deletion, and a
+    # declaration is not a change. The prep really deletes the file on disk, so the working tree is clean and every
+    # pre-gate check passes - but a path the landing was never handed keeps its blob in the commit, and main carried an
+    # orphan every gate refused until 13153 deleted it (merge 55903998). The path must travel in this commit, or there
+    # must be nothing at the base to delete.
+    for _p in sorted(_wholefile_absent(patches)):
+        if _p in touched:  # the commit carries it, by --files or by --delete
+            continue
+        if _sha_of_blob(root, base, _p) is None:
+            continue  # the base never had it, so the declaration deletes nothing
+        stop(4, absent_declaration_sentence(_p, base))
     declared = _declared_hashes(patches)
     if committing:
         # Round 11797 (worker 4), from main: scripts/bundles.manifest records the bytes this tree shipped, and a relink rewrites it
