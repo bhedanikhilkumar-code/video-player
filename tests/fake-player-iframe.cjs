@@ -220,11 +220,28 @@ setInterval(function () {
 // puts in an iframe - and falls through for everything else, so a lookup reaches the test's own route or the network.
 // A route that swallows every request on a host is not a fixture, it is a wall with a picture on it.
 const PLAYER_DOCUMENT = /^https?:\/\/www\.youtube(-nocookie)?\.com\/(embed|watch)(\/|\?|$)/;
+// Round 13223 (lane 13): a queued link only becomes a video the app can name once its title arrives, and the app asks for
+// that title with an oEmbed lookup. This fixture answered the player document and let the lookup fall through - to a network
+// the harness blocks - so no link ever had a title, the session was never painted for one, and nothing that hangs off a
+// painted session (the lock screen's controls, a saved moment) could be driven at all. The lookup is answered here, the way
+// the service answers it, so a queued link is a video the app can name.
+const OEMBED = /\/oembed\b/;
+const OEMBED_TITLE = 'Fake player video';
+const OEMBED_AUTHOR = 'Fake channel';
+
 async function install(page) {
-  const answer = (route) =>
-    PLAYER_DOCUMENT.test(route.request().url())
-      ? route.fulfill({ status: 200, contentType: 'text/html', body: HTML })
-      : route.fallback();
+  const answer = (route) => {
+    const url = route.request().url();
+    if (PLAYER_DOCUMENT.test(url)) return route.fulfill({ status: 200, contentType: 'text/html', body: HTML });
+    if (OEMBED.test(url)) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ title: OEMBED_TITLE, author_name: OEMBED_AUTHOR })
+      });
+    }
+    return route.fallback();
+  };
   await page.route('https://www.youtube-nocookie.com/**', answer);
   await page.route('https://www.youtube.com/**', answer);
 }
@@ -331,4 +348,4 @@ async function setTime(page, t) {
   await f.evaluate((x) => { window.__setTime(x); }, t);
 }
 
-module.exports = { HTML, install, commands, log, clear, waitForCommand, playerFrame, time, setTime, stall, resume, buffering };
+module.exports = { HTML, install, commands, log, clear, waitForCommand, playerFrame, time, setTime, stall, resume, buffering, OEMBED_TITLE, OEMBED_AUTHOR };
