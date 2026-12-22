@@ -1729,3 +1729,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13332 | w9 | 2026-12-22 | Round 13332 (w9): a runner says SKIP with a reason, not red for the environment |
 | 13345 | w8 | 2026-12-22 | Round 13345 (worker 8): a bring keeps this device's own order positions |
 | 13346 | w6 | 2026-12-22 | Round 13346 (w6): guard volume waves |
+| 13301 | w13 | 2026-12-22 | Round 13301 (w13): the floating window names the file it floats |

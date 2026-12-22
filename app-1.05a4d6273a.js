@@ -52754,7 +52754,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       // Round 318 fix 1: the title lookup pointed at an lpName element that never existed,
       // so a floating local file always showed the generic "Float on top" instead of its
       // name. The picked-file list holds the real name; use it like the lock-screen title does.
-      if (isLocal()) { var lf = (typeof localFiles !== "undefined" && typeof localIndex !== "undefined" && localIndex >= 0 && localFiles[localIndex]) ? String(localFiles[localIndex].name || "").trim() : ""; return lf || T("Float on top"); }
+      if (isLocal()) { var lf = (typeof localFiles !== "undefined" && typeof localIndex !== "undefined" && localIndex >= 0 && localFiles[localIndex]) ? String(localFiles[localIndex].name || "").trim() : ""; if (!lf) { var it0 = $("infoTitle"); lf = (it0 && it0.textContent.trim()) || ""; } return lf || T("Float on top"); }
       var it = $("infoTitle"); return (it && it.textContent.trim()) || T("No video is playing yet.");
     }
     function curPos() {
