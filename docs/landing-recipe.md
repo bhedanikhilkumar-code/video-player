@@ -14,6 +14,7 @@ What a guard has to prove before it counts is a different page: docs/guard-disci
 Run `python3 scripts/land.py --number --lane w8` at the moment the prep starts, and write the number to a file before any
 other step. A claim is not reservable: if the call that took the number dies before it records it, the number is spent and
 the lane is holding a prep that names a different one. w19 lost a window to this and w8 lost one of its own.
+Two more ways the claim refuses a round that is otherwise ready, both measured on round 13402 on 2026-12-22: a claim ref pushed by hand carries no lane, and the landing stops with "number 13402 is claimed by a lane that did not name itself, so this round is not using it"; the claim has to be written by `--claim 13402 --lane w8`, and `--lane w8` has to be on the landing call too, or claim_check refuses the lane's own claim with "number 13402 is claimed by w8 0 h ago, so this round is not using it".
 
 ## 2. The flags, including the two a landing will never read for you
 
@@ -34,6 +35,8 @@ the lane is holding a prep that names a different one. w19 lost a window to this
   one-word wording fix is the case, a comment in a test file going from "seek bar" to "volume control", one line out and one
   line in, and it is the case most lanes meet first.
 - `rounds/NUMBERS.md` is in every round's file list and takes its own declaration in the module.
+- `--files` is required, and the prep's own `files` line does not satisfy it: round 13402's first call stopped with "`--files` is required. `--branch` and `--base` are named on every landing, and only `--from-gate` reads them from the report; `--round` exempts the message files and the file list, not these".
+- A prep that writes the round's own row in `rounds/NUMBERS.md` makes the landing refuse the number it has just claimed: "round 13402 is already recorded in rounds/NUMBERS.md against w8, so that number is taken". land.py writes that row itself before the commit, so the prep resets the tree and leaves the file alone, while `--files` still names it (round 13402).
 - A row can only leave the ledger by declaration. `merge_ledger_with_tip` writes the ledger as the tip has it plus this
   round's row, never as the work tree has it - a stale snapshot once deleted 62 landed rows in one commit - so a round that
   deletes a row and does not name it in `DELETED_ROWS` in its patch module commits the row back. The prep's tree will have
@@ -140,6 +143,8 @@ count. The third is the one that would have landed silently, because the file it
 thinking about.
 
 ## 7. Two rounds in one landing
+
+A measured sample, for spacing the windows: round 13402's landing sampled 27 guards (26 passed, 1 failed on the base too, 3 passed only when re-run alone) and took 402.1 s against a floor of 151 s for its shape - the gate's 33.8 s in the earlier call plus 368.4 s in the finishing one, over the floor by 251.1 s. The floor's guard allowance is a fixed 30 s, so the other 251 s is the sample, and that is the number to size a window against when the round touches index.html.
 
 One gate, one pull request, one merge, and one commit per round: docs/lane-notes/stacks.md, written from the first stack
 that landed and the three gates that stopped the fleet's first lane stack. This page does not repeat it.
