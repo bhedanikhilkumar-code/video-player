@@ -224,3 +224,46 @@ accepted only on a Verified commit and a signed one on its own, driven in a real
 (`round13210-an-unsigned-tag-needs-a-verified-commit`); and the workflow's own tag check accepting every version the roll-over
 rule can make and refusing the rest (`round13210-the-workflow-takes-every-version-the-rule-makes`). The shared landing stub
 answers the tag endpoints too, or every offline landing guard would have gone red for a reason this round did not cause.
+
+## Round 13293 (w9): every merge path publishes its tag, the tag is signed when this box can sign, and a landing that cannot tag says so in the repo
+
+Two landings merged today with no tag, no dispatch, no error and no skip line: 13251 (47.1.0) and 13257 (47.2.0). Both lanes
+offered a cause and neither was right. w6 thought the tag step lived inside the branch where land.py writes the version, so a
+prep that wrote its own version would skip it. The downloader thought its worktree copy of land.py predated the round. The code
+says neither: the tag code is in the tree at both bases (RELEASE_WORKFLOW appears four times in each), and publish_release() is
+called on exactly one of the **three** merge paths in land.py - the finish path at the end of main().
+
+The other two paths are in resume(): the branch that merges a pull request whose first finish was cut before the merge, and the
+branch that finds the pull request already merged. That is the route a busy or interrupted landing takes, and it is the route
+that had no tag. The resume path even printed what it thought it owed - "the two things it left: delete the branch and read the
+Pages check" - and a tag was not one of them.
+
+| path | where | tagged before this round | tagged now |
+| --- | --- | --- | --- |
+| finish, merge in this call | main(), after the proof | yes | yes |
+| resume, merge now | resume(), after the proof | **no** | yes |
+| resume, already merged | resume(), first branch | **no** | yes |
+
+The signature. The tag was cut through the API as an annotated tag object, unsigned, because a comment in publish_release()
+asserted that no lane box carries a signing key. That premise is false: the lane boxes carry
+/home/sandbox/.ssh/id_ed25519_signing, git is configured to sign with it, and the commits signed there read Verified at
+GitHub. So the tag is signed when the box has a key - `git tag -s` then a push of that one ref with the same token every
+other call uses - and only falls back to the unsigned API tag when it does not. release-version.mjs still accepts the
+unsigned fallback on a Verified commit; that allowance is a fallback now, not the rule, and whether it should go back to
+requiring a signature is a question for the round that can prove every box signs.
+
+The record. A landing that merges and still cannot publish its tag writes the version and the merge into rounds/needs-tag.md,
+as a commit to the repository. The point is not the missing tag but the silence: two landings merged unnamed and the only
+record was a lane remembering. A row there is enumerable from the repo, and it is what the backfill reads.
+
+The guard drives the route that lost the tags: a pull request the stand-in says is already merged, finished with --resume,
+must publish the tag for the version its merge carries and dispatch the release; and with the stand-in refusing the tag, the
+same landing must commit the row to rounds/needs-tag.md. Red on the base with the resume line quoted, green after.
+
+The seam this round had to be rebuilt for. 13309 (w4) landed the same afternoon and gated the finish path's release on
+declares_version(files): a landing that does not bump carries the base's version and gets neither the version check nor the
+release. A resume path has no file list to ask that of, and the first build of this round published unconditionally there -
+so a resumed repair round would have called publish_release with the base's version and stopped on 13291's "the tag is
+already on origin, so this merge cannot publish it", with the merge already on main. Two changes, each correct alone, wrong
+together. The resume paths now ask the question 13309 asks, from the two commits instead of a file list: a merge that
+carries the version its first parent already had introduces nothing and publishes nothing, and says so in a line.

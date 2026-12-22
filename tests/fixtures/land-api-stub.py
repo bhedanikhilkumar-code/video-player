@@ -9,19 +9,48 @@ import os
 
 CALLS = []
 STATE = {'main': os.environ.get('VP_LAND_API_STUB_MAIN') or 'a' * 40, 'commit': 'd' * 40, 'merge': 'c' * 40, 'pr': 1,
-         'claims': json.loads(os.environ.get('VP_LAND_API_STUB_CLAIMS') or '{}')}
+         'claims': json.loads(os.environ.get('VP_LAND_API_STUB_CLAIMS') or '{}'),
+         # Round 13293 (w9): tags already on origin, so a guard can show the landing that would cut a published version
+         # twice - the stop 13291 added, which a resume path must never reach with its merge already on main.
+         'tags': [t for t in (os.environ.get('VP_LAND_API_STUB_TAGS') or '').split(',') if t]}
 
 
 def calls_path():
     return os.environ.get('VP_LAND_API_STUB_LOG') or ''
 
 
+# Round 13293 (w9): the tags this stub has been asked for have to survive land.py's re-exec, or a landing that published
+# its tag reads back as "no such tag" in the second process and the guard measures the stub instead of the landing.
+STATE_PATH_SUFFIX = '.state'
+
+
+def state_path():
+    base = calls_path()
+    return (base + STATE_PATH_SUFFIX) if base else ''
+
+
 def api(method, path, body=None, tok=None):
     CALLS.append({'method': method, 'path': path, 'body': body})
     log = calls_path()
+    sp = state_path()
+    if sp:
+        try:
+            with open(sp, 'w', encoding='utf-8') as fh:
+                json.dump({'tags': STATE.get('tags') or []}, fh)
+        except Exception:
+            pass
     if log:
         with open(log, 'w', encoding='utf-8') as fh:
             json.dump(CALLS, fh)
+    # Round 13293 (w9): EARLY_TAG_READ - a tag ref is read before the generic '/git/ref/' branch, which answers 404 for
+    # every ref that is not a branch head. A landing that published its tag then read it back was told "no such tag" and
+    # recorded a version it had in fact published.
+    if '/git/ref/tags/' in path and method == 'GET':
+        name = path.rsplit('/', 1)[-1]
+        if name in (STATE.get('tags') or []):
+            return {'ref': 'refs/tags/' + name, 'object': {'sha': 'a' * 40}}
+        import urllib.error
+        raise urllib.error.HTTPError(path, 404, 'Not Found', {}, None)
     if '/matching-refs/' in path:
         # Round 12708 (w4): a guard that drives --claim has to see the claims that already exist. The claim refs come from
         # VP_LAND_API_STUB_CLAIMS, {number: message}, so a guard can stage "w4 already holds this number" without a network.
@@ -104,9 +133,16 @@ def api(method, path, body=None, tok=None):
     # those endpoints too. A stub that refused them would have turned every offline landing guard red for a reason the
     # round did not cause - the stub stands in for GitHub, and GitHub now gets asked for a tag.
     if '/contents/package.json' in path:
+        # Round 13293 (w9), on 13309 and 13291 landing together: a resumed landing decides whether it owes a tag by
+        # comparing the version in the merge with the version in its first parent, so the stand-in has to answer per ref.
+        # The merge carries a version the base does not, unless VP_LAND_API_STUB_SAME_VERSION says it carries the base's
+        # own - the repair round that must publish nothing.
         import base64
-        return {'content': base64.b64encode(json.dumps({'name': 'video-player',
-                                                        'version': STATE.get('release_version') or '44.5.0'}).encode()).decode()}
+        ref = path.split('ref=', 1)[1].split('&')[0] if 'ref=' in path else ''
+        released = STATE.get('release_version') or '44.5.0'
+        carried = (STATE.get('base_version') or '44.4.0') if not os.environ.get('VP_LAND_API_STUB_SAME_VERSION') else released
+        version = carried if ref == STATE['main'] else released
+        return {'content': base64.b64encode(json.dumps({'name': 'video-player', 'version': version}).encode()).decode()}
     if '/git/ref/tags/' in path and method == 'GET':
         name = path.rsplit('/', 1)[-1]
         if name in (STATE.get('tags') or []):
@@ -114,14 +150,27 @@ def api(method, path, body=None, tok=None):
         import urllib.error
         raise urllib.error.HTTPError(path, 404, 'Not Found', {}, None)
     if path.endswith('/git/tags') and method == 'POST':
+        if os.environ.get('VP_LAND_API_STUB_FAIL_TAGS'):
+            # Round 13293 (w9): a guard has to be able to show a landing that cannot publish its tag, because that is the
+            # case the needs-tag record exists for.
+            import urllib.error
+            raise urllib.error.HTTPError(path, 403, 'Resource not accessible by integration', {}, None)
         STATE['tags'] = list(STATE.get('tags') or []) + [(body or {}).get('tag')]
         return {'sha': 'a' * 40}
     if '/actions/workflows/' in path and path.endswith('/dispatches'):
         return {}
     if '/pulls/' in path:
+        # Round 13293 (w9): a guard has to be able to drive BOTH resume branches - the pull request already merged, and the
+        # one still open that this call merges. They are two different paths through resume() and only one of them was ever
+        # covered.
+        if os.environ.get('VP_LAND_API_STUB_PR_OPEN'):
+            return {'number': STATE['pr'], 'state': 'open', 'mergeable': True, 'mergeable_state': 'clean',
+                    'merged': False, 'merge_commit_sha': None,
+                    'head': {'sha': STATE['commit'], 'ref': 'probe-branch'}, 'base': {'sha': STATE['main']},
+                    'html_url': 'https://example.invalid/pull/1'}
         return {'number': STATE['pr'], 'state': 'open', 'mergeable': True, 'mergeable_state': 'clean',
                 'merged': True, 'merge_commit_sha': STATE['merge'],
-                'head': {'sha': STATE['commit']}, 'base': {'sha': STATE['main']},
+                'head': {'sha': STATE['commit'], 'ref': 'probe-branch'}, 'base': {'sha': STATE['main']},
                 'html_url': 'https://example.invalid/pull/1'}
     return {}
 
@@ -133,6 +182,13 @@ def _load_prior():
     in a second process. A stub that started empty there answered "this commit carries nothing", and every offline landing
     guard went red for a reason that had nothing to do with the round it was checking.
     """
+    sp = state_path()
+    if sp and os.path.exists(sp):
+        try:
+            with open(sp, encoding='utf-8') as fh:
+                STATE['tags'] = (json.load(fh) or {}).get('tags') or []
+        except Exception:
+            pass
     path = calls_path()
     if not path or not os.path.exists(path):
         return

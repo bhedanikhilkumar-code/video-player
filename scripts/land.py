@@ -4978,6 +4978,12 @@ def resume(pr_number):
         # Round 11236: the claim goes with the round on this path too, not only on the merge path.
         clear_claims_after_resume(tok, title)
         drop_branch(tok, pull['head']['ref'], os.environ.get('VP_REPO_DIR') or os.getcwd())
+        # Round 13293 (w9): a pull request that was already merged is a landing like any other, and it owes its tag. This
+        # branch is the one a killed call leaves behind - the merge happened, the finish did not - so it is exactly where
+        # a version is most likely to be left unnamed.
+        if merge_sha:
+            publish_release_for_resume(tok, merge_sha)
+            phase('release')
         watch_pages(pages_on, tok)
         return
 
@@ -5032,6 +5038,11 @@ def resume(pr_number):
     clear_claims_after_resume(tok, title)
     # resume() has no args: the branch is the pull request's own head, and the tree is the one the caller is in.
     drop_branch(tok, pull['head']['ref'], os.environ.get('VP_REPO_DIR') or os.getcwd())
+    # Round 13293 (w9): a resumed landing owes the same tag and release as any other, and it was the FIRST thing a killed
+    # call left undone - 13251 and 13257 merged here with no tag, no dispatch and no line saying so, because the finish
+    # path's publish_release() was never on this route.
+    publish_release_for_resume(tok, merge['sha'])
+    phase('release')
     # Round 11138: a resumed landing owes the same Pages read as any other, and it was the second thing a killed call
     # left undone.
     watch_pages(merge['sha'], tok)
@@ -5139,6 +5150,44 @@ def version_in_commit(tok, sha):
         return None
 
 
+def merge_introduces_version(tok, merge_sha):
+    """Whether this merge carries a version its first parent did not: the question a resume path can answer.
+
+    Round 13293 (w9), on 13309 and 13291 landing the same afternoon: 13309 gates the finish path's release on
+    declares_version(files), because a landing that does not bump carries the base's version and gets neither the check nor
+    the release. resume() takes no file list, so asking the same question there means reading the two commits - the version
+    in the merge against the version in its first parent. A merge that carries the parent's version introduced nothing, and
+    publishing it would hit 13291's "already published" rule with the merge already on main: a landed round that reads as
+    lost. When the answer cannot be read the tag is still owed, so this answers True.
+    """
+    mine = version_in_commit(tok, merge_sha)
+    try:
+        c = api('GET', '/repos/%s/commits/%s' % (REPO, merge_sha), tok=tok, quiet=True) or {}
+    except Exception:
+        c = {}
+    parents = [p.get('sha') for p in (c.get('parents') or []) if (p or {}).get('sha')]
+    if not mine or not parents:
+        return True
+    return mine != version_in_commit(tok, parents[0])
+
+
+def publish_release_for_resume(tok, merge_sha):
+    """The release a resumed landing owes, decided by the two commits instead of a file list resume() does not have.
+
+    Round 13310 (w4) put the finish path's decision in maybe_publish_release(tok, merge_sha, files), because the call site
+    had the name wrong and every landing died with NameError after its merge. This is the same decision on the two resume
+    paths, where there is no file list to pass: a merge that carries the version its first parent already had introduced
+    nothing, so it declares nothing and publishes nothing, and it says so instead of reaching 13291's published-version stop
+    with its merge already on main. Everything after the decision is w4's function, so a resume gets whatever the finish
+    path gets.
+    """
+    if not merge_introduces_version(tok, merge_sha):
+        print('land: the merge %s carries the version its first parent already had, so it introduces no version and '
+              'publishes none' % merge_sha[:8])
+        return None
+    return maybe_publish_release(tok, merge_sha, ['package.json'])
+
+
 def declares_version(files):
     """Whether this landing writes package.json, which is what publishing a version means.
 
@@ -5211,13 +5260,92 @@ def maybe_publish_release(tok, merge_sha, files):
     return None
 
 
+NEEDS_TAG = 'rounds/needs-tag.md'
+NEEDS_TAG_HEAD = ('# Versions a landing merged without a tag\n\n'
+                  'A row here is a merge whose version nothing named: the landing could not publish its tag. The tag is\n'
+                  'cut later from this file rather than reconstructed from reports.\n\n'
+                  '| tag | version | merge | why | day |\n| --- | --- | --- | --- | --- |\n')
+
+
+def signed_tag_push(tag, merge_sha, tok, root):
+    """Sign the tag in this clone and push the ref, or return False and leave nothing behind.
+
+    Round 13293 (w9): a signed tag is the rule and this box can make one - git is configured with an ssh signing key, and the
+    commits it signs read Verified at GitHub. The API cannot sign, so the signing path is a local `git tag -s` and a push;
+    the token comes from the same file every other call uses. Anything that goes wrong here (no key, no config, a push
+    refused) returns False and the caller falls back to the unsigned API tag, so a box without a key lands exactly as before.
+    """
+    if API_STUB:
+        # A stubbed landing has no network by design: signing pushes a ref, and a guard must never reach GitHub.
+        return False
+    key = subprocess.run(['git', '-C', root, 'config', '--get', 'user.signingkey'],
+                         capture_output=True, text=True).stdout.strip()
+    if not key:
+        return False
+    key_path = key if os.path.isabs(key) else os.path.join(root, key)
+    if not (os.path.exists(key_path) or os.path.exists(os.path.expanduser(key))):
+        return False
+    made = subprocess.run(['git', '-C', root, 'tag', '-s', tag, merge_sha, '-m',
+                           'Round landing %s publishes %s' % (merge_sha[:8], tag)],
+                          capture_output=True, text=True)
+    if made.returncode != 0:
+        print('land: the tag %s could not be signed here (%s), so it is cut unsigned'
+              % (tag, (made.stderr or '').strip().splitlines()[-1][:160] if made.stderr else 'no reason given'))
+        return False
+    url = 'https://x-access-token:%s@github.com/%s.git' % (tok, REPO)
+    pushed = subprocess.run(['git', '-C', root, 'push', url, 'refs/tags/' + tag],
+                            capture_output=True, text=True)
+    if pushed.returncode != 0:
+        subprocess.run(['git', '-C', root, 'tag', '-d', tag], capture_output=True, text=True)
+        print('land: the signed tag %s could not be pushed (%s), so it is cut unsigned'
+              % (tag, (pushed.stderr or '').strip().splitlines()[-1][:160] if pushed.stderr else 'no reason given'))
+        return False
+    return True
+
+
+def record_needs_tag(tok, version, merge_sha, why):
+    """Write the version this landing could not tag into the repository, not into a report.
+
+    Round 13293 (w9): the gap this closes is not the missing tag itself but the silence - two landings merged with no tag and
+    nothing anywhere in the repo said so, so the only record was a lane remembering. A row here is a merge whose version
+    nothing names, and the backfill reads this file instead of walking the first-parent line from memory.
+    """
+    import base64
+    row = '| %s | %s | %s | %s | %s |\n' % (tag_name_for(version) or ('v' + str(version)), version, merge_sha[:8],
+                                             (why or '').strip().replace('|', '/'), time.strftime('%Y-%m-%d', time.gmtime()))
+    path = '/repos/%s/contents/%s' % (REPO, NEEDS_TAG)
+    body = None
+    try:
+        cur = api('GET', path, tok=tok)
+        raw = base64.b64decode((cur or {}).get('content') or '').decode('utf-8')
+        sha = (cur or {}).get('sha')
+        if merge_sha[:8] in raw:
+            print('land: %s is already recorded in %s' % (merge_sha[:8], NEEDS_TAG))
+            return
+        body = {'message': 'Round landing %s records a version it could not tag' % merge_sha[:8],
+                'content': base64.b64encode((raw + row).encode('utf-8')).decode('ascii'), 'branch': 'main', 'sha': sha}
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            print('land: could not read %s (http %s), so the version %s is only said here' % (NEEDS_TAG, e.code, version))
+            return
+        body = {'message': 'Round landing %s records a version it could not tag' % merge_sha[:8],
+                'content': base64.b64encode((NEEDS_TAG_HEAD + row).encode('utf-8')).decode('ascii'), 'branch': 'main'}
+    try:
+        api('PUT', path, body, tok=tok)
+    except urllib.error.HTTPError as e:
+        print('land: could not write %s (http %s), so the version %s is only said here' % (NEEDS_TAG, e.code, version))
+        return
+    print('land: recorded %s (%s) in %s - it merged and nothing names it' % (version, merge_sha[:8], NEEDS_TAG))
+
+
 def publish_release(tok, merge_sha):
     """Round 13210 (w12): a landing publishes its tag and its release, or it has not finished.
 
-    The tag is cut on the MERGE commit - the commit main carries - as an annotated tag object through the API, because a lane
-    clone carries no credentials on its remote and a push cannot authenticate. It is unsigned: no lane box has a signing key,
-    and a key made on the spot would still read unverified at GitHub. So release-version.mjs accepts an unsigned tag only when
-    the commit it points at is Verified, which the landing proves before this runs, and refuses one on an unverified commit.
+    The tag is cut on the MERGE commit - the commit main carries. It is signed when this box has a signing key (round 13293:
+    the lane boxes do, and git is configured to use it), and otherwise cut as an annotated tag object through the API, because
+    a clone with no credentials cannot push a ref. The unsigned fallback is still accepted by release-version.mjs only when the
+    commit it points at is Verified, which the landing proves before this runs; it is a fallback now, not the rule. A landing
+    that cannot tag at all records the version in rounds/needs-tag.md rather than finishing silently.
 
     Then the workflow is dispatched with that tag and both are read back. A merge that cannot tag stops the landing: a version
     nobody can release is a merge nobody can use, and a warning here would be the same manual step this round exists to end.
@@ -5237,18 +5365,37 @@ def publish_release(tok, merge_sha):
     except urllib.error.HTTPError as e:
         if e.code != 404:
             raise
-    obj = api('POST', '/repos/%s/git/tags' % REPO,
-              {'tag': tag, 'message': 'Round landing %s publishes %s' % (merge_sha[:8], tag),
-               'object': merge_sha, 'type': 'commit'}, tok=tok)
-    obj_sha = (obj or {}).get('sha')
-    if not obj_sha:
-        stop(7, 'GitHub returned no tag object for %s, so nothing was published' % tag)
-    api('POST', '/repos/%s/git/refs' % REPO, {'ref': 'refs/tags/' + tag, 'sha': obj_sha}, tok=tok)
-    back = api('GET', '/repos/%s/git/ref/tags/%s' % (REPO, tag), tok=tok)
-    if ((back or {}).get('object') or {}).get('sha') != obj_sha:
-        stop(7, 'the tag %s does not read back as the object this landing made, so treat it as unpublished' % tag)
-    print('land: published tag %s on %s, annotated and unsigned (no signing key on a lane box; release-version.mjs takes it '
-          'only because that commit is Verified)' % (tag, merge_sha[:8]))
+    root = os.environ.get('VP_REPO_DIR') or os.getcwd()
+    if signed_tag_push(tag, merge_sha, tok, root):
+        back = api('GET', '/repos/%s/git/ref/tags/%s' % (REPO, tag), tok=tok)
+        if not ((back or {}).get('object') or {}).get('sha'):
+            record_needs_tag(tok, version, merge_sha, 'the signed tag %s did not read back' % tag)
+            print('land: the signed tag %s did not read back, so the landing records it and carries on' % tag)
+            return None
+        print('land: published tag %s on %s, annotated and SIGNED with this box\'s key' % (tag, merge_sha[:8]))
+    else:
+        try:
+            obj = api('POST', '/repos/%s/git/tags' % REPO,
+                      {'tag': tag, 'message': 'Round landing %s publishes %s' % (merge_sha[:8], tag),
+                       'object': merge_sha, 'type': 'commit'}, tok=tok)
+            obj_sha = (obj or {}).get('sha')
+            if not obj_sha:
+                record_needs_tag(tok, version, merge_sha, 'GitHub returned no tag object')
+                print('land: GitHub returned no tag object for %s, so the landing records it and carries on' % tag)
+                return None
+            api('POST', '/repos/%s/git/refs' % REPO, {'ref': 'refs/tags/' + tag, 'sha': obj_sha}, tok=tok)
+            back = api('GET', '/repos/%s/git/ref/tags/%s' % (REPO, tag), tok=tok)
+            if ((back or {}).get('object') or {}).get('sha') != obj_sha:
+                record_needs_tag(tok, version, merge_sha, 'the unsigned tag did not read back')
+                print('land: the tag %s does not read back as the object this landing made; recorded and carried on' % tag)
+                return None
+            print('land: published tag %s on %s, annotated and unsigned (this box has no signing key; release-version.mjs '
+                  'takes it only because that commit is Verified)' % (tag, merge_sha[:8]))
+        except urllib.error.HTTPError as e:
+            record_needs_tag(tok, version, merge_sha, 'the tag could not be published (http %s)' % e.code)
+            print('land: the tag %s could not be published (http %s); the version is recorded in %s and the landing carries '
+                  'on' % (tag, e.code, NEEDS_TAG))
+            return None
     try:
         api('POST', '/repos/%s/actions/workflows/%s/dispatches' % (REPO, RELEASE_WORKFLOW),
             {'ref': 'main', 'inputs': {'tag': tag}}, tok=tok)

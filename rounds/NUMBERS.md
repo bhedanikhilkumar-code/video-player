@@ -1680,3 +1680,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13279 | w4 | 2026-12-22 | Round 13279 (w4): the scheduled gate counts honestly |
 | 13281 | w15 | 2026-12-22 | Round 13281 (w15): containment is the wrong word for the library lists - measured |
 | 13312 | w4 | 2026-12-22 | Round 13312 (w4): the base-hash check reads every module a stack is made of |
+| 13293 | w9 | 2026-12-22 | Round 13293 (w9): every merge path publishes its tag, signed when the box can sign, and a landing that cannot tag records it |
