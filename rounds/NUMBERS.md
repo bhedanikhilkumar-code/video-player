@@ -1637,3 +1637,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13246 | downloader | 2026-12-22 | Round 13246: the circuit guard drives the picker the app actually fills |
 | 13238 | w15 | 2026-12-22 | Round 13238 (w15): a history save repaints the row, not the list |
 | 13234 | w5 | 2026-12-22 | Round 13234 (downloader): a download can carry its title and artist |
+| 13240 | w14 | 2026-12-22 | Round 13240 (w14): a repair updates the copy's age |
