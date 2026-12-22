@@ -1684,3 +1684,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13274 | w4 | 2026-12-22 | Round 13274 (w4): round12690 pins the default against a string, not a file that can grow |
 | 13275 | w4 | 2026-12-22 | Round 13275 (w4): round12467's live holder actually beats, and its stub takes the quiet a claim read passes |
 | 13276 | w4 | 2026-12-22 | Round 13276 (w4): round12606 tests the floor it names |
+| 13277 | w4 | 2026-12-22 | Round 13277 (w4): round10809 runs a sample that fits the call |
+| 13278 | w4 | 2026-12-22 | Round 13278 (w4): round13012's wall runs out instead of being zero |
