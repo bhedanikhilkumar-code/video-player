@@ -3437,6 +3437,10 @@ def run_guard(path, root, seconds, env=None):
 # and the guard stage could not finish inside a lane's 118 s wall, so round 8552 landed with --no-guards - "cannot finish, so
 # run with the guards off" is the shape that ends with the guards off permanently. A landing now runs a deterministic sample and
 # says what it left; the nightly runs the rest.
+# Round 13373 (w11): 0 is not "off" in the sense of "cheapest" - it is the cap, so 0 means no node guard is sampled,
+# and the same holds for VP_BROWSER_SAMPLE below. The two used to disagree: 0 ran almost every node guard (the rotation room
+# went negative and ordered[:-1] is everything but the last) while 0 browser guards ran none. Someone will type 0 meaning
+# "skip this", so both flags now read 0 the same way and the sentence is here where the flag is read.
 GUARD_SAMPLE = int(os.environ.get('VP_GUARD_SAMPLE', '24'))
 # Round 13123 (w4): how many browser guards a landing runs when a touched file is one they name. The cap is a smoke test,
 # not coverage - the lane that changes a shared fixture runs the full set itself (docs/lane-notes/w4.md).
@@ -3482,7 +3486,12 @@ def sample_guards(candidates, touched=(), limit=None, seed=''):
     stops being true. The seed is the content of the files this landing changes, so the same change still brings the same sample
     (a re-run proves the same thing, a failure is debuggable) and a different change rotates the sample.
     """
-    limit = GUARD_SAMPLE if limit is None else limit
+    # Round 13373 (w11): the cap is a cap, including zero. Before this, limit 0 fell through to the split below, where
+    # name_room floored at 1 and rot_room went to -1 - and ordered[:-1] is every candidate but the last, so asking for no
+    # guards ran nearly all of them (measured: 41 guards, 1310 s of declared budgets, refused at the finish).
+    limit = max(0, GUARD_SAMPLE if limit is None else limit)
+    if limit <= 0:
+        return [], [], [], [c[1] for c in candidates]
     if len(candidates) <= limit:
         return list(candidates), list(candidates), [], []
     matched = [c for c in candidates if any(names_the_file(c[1], t) for t in touched)]
@@ -3493,9 +3502,11 @@ def sample_guards(candidates, touched=(), limit=None, seed=''):
     # instead: two thirds by name, one third by sha1, and a half that cannot fill its share hands the rest back. Neither
     # half can be starved to zero by the other, and the total never exceeds the limit. With a single slot there is no
     # second half to feed, which is the one case the split cannot honour and does not pretend to.
-    name_room = min(len(matched), max(1, (limit * 2 + 2) // 3))
+    # Round 13373 (w11): with one slot and no name match, name_room must be 0 so the rotation gets the slot; with one
+    # slot and a name match the name takes it. Neither room can go below zero, which is what made 0 the worst case.
+    name_room = min(len(matched), max(0, (limit * 2 + 2) // 3))
     ordered = sorted(rest, key=lambda c: hashlib.sha1((c[1] + '\0' + seed).encode('utf-8')).hexdigest())
-    rot_room = limit - name_room
+    rot_room = max(0, limit - name_room)
     sampled = ordered[:rot_room]
     spare = rot_room - len(sampled)
     if spare > 0:
@@ -3754,7 +3765,9 @@ def sample_browser(candidates, seed=''):
     if not candidates:
         return [], []
     ordered = sorted(candidates, key=lambda c: hashlib.sha1((seed + ':' + c[1]).encode('utf-8')).hexdigest())
-    return ordered[:BROWSER_SAMPLE], ordered[BROWSER_SAMPLE:]
+    # Round 13373 (w11): the same reading of 0 as the node sample - a cap of zero runs nothing, never a negative slice.
+    cap = max(0, BROWSER_SAMPLE)
+    return ordered[:cap], ordered[cap:]
 
 
 DRIVE_CALL = re.compile(r'(?:spawn|spawnSync|execFile|execFileSync|execSync|fork|require)\s*\(')
