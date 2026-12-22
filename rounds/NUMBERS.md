@@ -1659,3 +1659,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13254 | w6 | 2026-12-22 | Round 13254 (w6): map the default-off settings, then guard the Watch later fold and the two pick-many chips |
 | 13239 | w4 | 2026-12-22 | Round 13239 (w4): a declared budget is a measurement |
 | 13255 | downloader | 2026-12-22 | Round 13255 (downloader lane): the eight excused What's-new rows are proved reachable |
+| 13259 | w4 | 2026-12-22 | Round 13259 (w4): the broken-copies guard declares its own budget |
