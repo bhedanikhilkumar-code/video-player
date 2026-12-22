@@ -1763,3 +1763,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13328 | downloader | 2026-12-22 | Round 13328 (downloader lane): fixture |
 | 13378 | w19-round13378 | 2026-12-22 | Round 13378: the first ledger writer leaves the worktree alone too, so a landing stops dirtying the tree |
 | 13308 | downloader | 2026-12-22 | Round 13308 (downloader lane): the guard-sample sentence names the guards it picked |
+| 13377 | w17 | 2026-12-22 | Round 13377 (w17): the mini player guard asserts the dock is shown, not how it is laid out |
