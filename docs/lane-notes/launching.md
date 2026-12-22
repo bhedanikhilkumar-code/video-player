@@ -301,3 +301,25 @@ path, not the common one, and it is exactly the path a lane meets when the older
 landing. The two guards are
 `round13292-the-version-must-be-one-step-above-the-base` and `round13292-a-taken-tag-is-a-caveat-not-a-failure`, and the
 older `round13210-a-landing-publishes-its-tag` now asserts the caveat where it used to assert the refusal.
+
+## The version refs go, and the release rule learns to bootstrap itself (2026-12-22)
+
+**The sweep.** `refs/versions/*` was the version half of a claim under the rule round 13210 removed. A ref naming a version
+reads as a reservation to whoever finds it, and five versions were lost to that reading in one night. `land.py` now has
+`--sweep-version-refs`: it lists the refs, classifies each one, deletes the litter through the API, reads every deletion back,
+and prints the list and the count before and after.
+
+Three kinds live in that prefix and only one of them is litter. A version that merged and was tagged is litter - the tag is
+the record. A version that merged and has no tag yet is NOT: its ref is the record a backfill works from, so the sweep keeps
+it and says which merge it came from. A version that never merged is a claim that died, and it goes. `refs/tags/*` and
+`refs/claims/*` are never touched - tags are published history, claims are live - and the guard proves that negative rather
+than promising it: the call log must contain no write at all against either prefix.
+
+At the last count there were 44 refs: 18 naming versions that never merged, 15 naming versions already tagged, and 11 naming
+versions that merged with no tag yet. The count moves while the defect is being cleaned up - it went 36, 41, 43, 44 while
+this was being written - so the sweep reads the list when it runs rather than from a note.
+
+**The rule bootstraps itself only once.** A landing runs the `land.py` it reads from `origin/main` when it starts, so a round
+that adds a step to the landing cannot run that step on itself: 13210 landed at 07632787 with no tag, and its own version is
+untagged like the ones before it. The next landing after it is the first that tags and releases, and that is also the moment
+the backfill list stops growing - so a backfill read before that landing is out of date by one.
