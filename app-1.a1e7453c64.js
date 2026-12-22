@@ -43561,6 +43561,8 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
   // finder included.
   Object.assign(TR_MSG, {
     "Rate backlog": ["बिना रेटिंग वाले वीडियो", "રેટિંગ વગરના વીડિયો"],
+    "1 video has no rating yet": ["1 वीडियो बिना रेटिंग के है", "1 વીડિયો રેટિંગ વગરનો છે"],
+    "{n} videos have no rating yet": ["{n} वीडियो बिना रेटिंग के हैं", "{n} વીડિયો રેટિંગ વગરના છે"],
     "Give stars to videos that have none yet, right here. Ratings power the sort and queue tools.": ["जिन वीडियो पर अभी स्टार नहीं हैं उन्हें यहीं स्टार दें. रेटिंग से सॉर्ट और कतार टूल काम करते हैं.", "જે વીડિયો પર હજુ સ્ટાર નથી તેને અહીં જ સ્ટાર આપો. રેટિંગથી સૉર્ટ અને કતાર ટૂલ કામ કરે છે."],
     "Everything in your favourites and history is rated.": ["आपके पसंदीदा और इतिहास में सब कुछ रेटेड है.", "તમારા પસંદીદા અને ઇતિહાસમાં બધું રેટેડ છે."],
     "Rate {n} stars": ["{n} स्टार दें", "{n} સ્ટાર આપો"],
@@ -43596,7 +43598,13 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       var m = ratings(), seen = {}, todo = [], favN = 0, favR = 0;
       lib.favs.forEach(function (x) { if (!x || !x.id) return; favN++; if (m[x.id] >= 1) favR++; });
       lib.favs.concat(lib.hist).forEach(function (x) { if (!x || !x.id || seen[x.id]) return; seen[x.id] = 1; if (!(m[x.id] >= 1)) todo.push(x); });
-      $("rbCount").textContent = favN ? favR + "/" + favN + " " + T(favN === 1 ? "of your favourite is rated" : "of your favourites are rated") : "";
+      // Round 13333 (w11): this counter counted favourites only, while the list under it draws favourites AND history -
+      // so a card with one rated favourite and three unrated history videos read "1/1 of your favourite is rated" over three
+      // videos asking for stars. That is a sentence saying the backlog is clear, printed above the backlog. It names the pile
+      // the list draws first, and keeps the favourites figure beside it in its own words.
+      var rbBack = todo.length ? (todo.length === 1 ? T("1 video has no rating yet") : T("{n} videos have no rating yet").replace("{n}", todo.length)) : "";
+      var rbFav = favN ? favR + "/" + favN + " " + T(favN === 1 ? "of your favourite is rated" : "of your favourites are rated") : "";
+      $("rbCount").textContent = rbBack ? (rbFav ? rbBack + " \u00b7 " + rbFav : rbBack) : rbFav;
       var ul = $("rbList"); ul.textContent = "";
       if (!todo.length) { var li0 = document.createElement("li"); li0.className = "hint"; li0.textContent = T("Everything in your favourites and history is rated."); ul.appendChild(li0); return; }
       todo.slice(0, 5).forEach(function (x) {
