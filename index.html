@@ -4727,6 +4727,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <p class="hint" id="simpleModeHint">Shows only the link box, the player with everyday controls, and Help. Your videos, the downloader and other advanced cards are hidden. Nothing is deleted - one tap brings everything back.</p>
         <p class="hint" id="autoPauseHint">Handy when a call or another app pulls you away. Off by default; both are remembered on this device.</p>
         <div class="actions"><button class="chip" id="resetAllBtn" type="button">Reset to default</button> <button class="chip" id="resetLookBtn" type="button">Reset look and feel</button> <button class="chip" id="tourReplayBtn" type="button">Replay welcome tour</button> <button class="chip" id="updateCheckBtn" type="button">Check for updates</button> <span class="hint" id="updateCheckMsg" role="status"></span> <button class="chip" id="offlineCheckBtn" type="button">Check offline readiness</button> <span class="hint" id="offlineCheckMsg" role="status"></span></div>
+        <p class="hint" id="offlineWhy13206"></p>
         <p class="hint" id="buildLine13176"></p>
         <p class="hint" id="updatedLine13185"></p>
       </div>
@@ -6121,6 +6122,36 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       return names.sort();
     }
     window.__vpAppScripts13147 = appScripts13147;
+    // Round 13206 (worker 14): the readiness check answers "incomplete, use Repair offline app", which is a dead end - it
+    // does not say what is wrong. This line speaks for the one state the app's own sentence cannot name: the saved page
+    // asking for a file this device does not hold, which is exactly what a deploy on bad wifi produced before round 13169.
+    // Where the app already says the true thing (no worker, nothing saved) this line stays empty rather than repeat it.
+    function offlineWhy13206() {
+      var el = document.getElementById("offlineWhy13206");
+      if (!el) return;
+      el.textContent = "";
+      var sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+      // No worker on the page: nothing has been saved for this page, and the app already has the sentence for it.
+      if (!sw) { el.textContent = (window.T || function (x) { return x; })("Offline saving is not available here (private window or a page that is not secure)."); return; }
+      try {
+        var ch = new MessageChannel();
+        ch.port1.onmessage = function (ev) {
+          var r = ev && ev.data;
+          if (!r || !r.ok) return;
+          var Tr = window.T || function (x) { return x; };
+          // Nothing saved at all: the app's count reads "0 of N saved", which is true and tells nobody what to do. The
+          // app already has the sentence for this state, and it is the useful one.
+          if (!r.document) { el.textContent = Tr("Not saved for offline yet. Open the app once with internet and check again."); return; }
+          var missing = r.namedMissing || [];
+          if (!missing.length) return;
+          el.textContent = Tr("The saved page asks for a file this device does not have: {name}. Use Repair offline app.").replace("{name}", missing[0]);
+        };
+        sw.postMessage({ type: "VP_OFFLINE_STATUS342" }, [ch.port2]);
+      } catch (e) {}
+    }
+    if (window.vpTrAdd) window.vpTrAdd({ "The saved page asks for a file this device does not have: {name}. Use Repair offline app.": ["सेव किया पेज ऐसी फ़ाइल माँग रहा है जो इस डिवाइस पर नहीं है: {name}. ऑफ़लाइन ऐप ठीक करें दबाएं.", "સેવ કરેલું પેજ એવી ફાઇલ માંગે છે જે આ ડિવાઇસ પર નથી: {name}. ઑફલાઇન ઍપ સુધારો દબાવો."] });
+    var offlineBtn13206 = document.getElementById("offlineCheckBtn");
+    if (offlineBtn13206) offlineBtn13206.addEventListener("click", offlineWhy13206);
     // Round 13176 (worker 14): the app never told a person which build their own device is running, so a note that a
     // new version was ready left them no way to see what they ended up on. This is one short id they can compare after
     // an update. It is worked out from the app script set - every bundle, so a sixth one is covered the day it appears -
