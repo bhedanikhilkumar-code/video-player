@@ -1733,3 +1733,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13347 | queue | 2026-12-22 | Round 13347 (playlists): the Watch later card offers the way in |
 | 13349 | w11 | 2026-12-22 | Round 13349 (w11): the evening plan knows the lengths |
 | 13351 | w13 | 2026-12-22 | Round 13351 (w13): the version comes with the number, not from the prep |
+| 13352 | w11 | 2026-12-22 | Round 13352 (w11): the picker knows the lengths |
