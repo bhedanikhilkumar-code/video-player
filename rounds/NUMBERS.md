@@ -1740,3 +1740,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13354 | w6 | 2026-12-22 | Round 13354 (w6): guard play flash and skip ripple |
 | 13303 | w14 | 2026-12-22 | Round 13303 (w14): the banner names the bundle that did not start, and repairs the copy |
 | 13355 | w15 | 2026-12-22 | Round 13355 (w15): a favourites length sort rebuilds only the favourites list |
+| 13340 | w17 | 2026-12-22 | Round 13340 (w17): the two desk guards that pinned land.py text now assert its behaviour |

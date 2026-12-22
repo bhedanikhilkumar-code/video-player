@@ -56,6 +56,13 @@ assert.equal(second.verdict, 'passed', 'the re-applied tree is gated too: ' + JS
 assert.match(second.gate_stdout, new RegExp('saw ' + sha(after)), 'and the gate saw the re-applied bytes, not the ones it saw before: ' + JSON.stringify(second.gate_stdout));
 assert.doesNotMatch(second.gate_stdout, new RegExp('saw ' + sha('<p>the tree before --reapply</p>\n')), 'and not the earlier bytes');
 
+// Round 13340 (w17), from main: a gate proves a TREE, and a report that does not name the base it proved is reusable
+// after main has moved underneath it - which is what cost a window tonight, when a green gate met a base two commits old.
+// Both gate calls must say which tree met which base, so the base travels with the evidence.
+assert.match(second.said, /land: gating the tree at .* \(the re-applied tree\) against b4ba1faa/,
+  'the re-applied gate names the base it proved, so a report built from it cannot be reused against a moved base: '
+  + JSON.stringify(second.said));
+
 // A gate that refuses the re-applied tree stops the landing before the commit.
 fs.writeFileSync(path.join(tmp, 'gate-exit'), '1\n');
 const refused = JSON.parse(execFileSync('python3', ['-c', driver('third')], { cwd: root, encoding: 'utf8' }).trim().split('\n').pop());
@@ -67,11 +74,18 @@ assert.match(refused.said, /the gate refused the re-applied tree \(exit 1\), so 
 // its tree, in both paths. Said plainly here so nobody reads it as more than it is.
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8').split('\n');
 const lineOf = (needle) => src.findIndex((l) => l.includes(needle)) + 1;
-const reapplyCall = lineOf('plan_rp, spent_rp, err_rp = run_reapply(');
-const reapplyGate = lineOf("gate_tree(root, args.base, flags, args.patch, env, 'the re-applied tree')");
-const rePrepGate = lineOf("gate_tree(root, args.base, flags, args.patch, env, 'the re-prepped tree')");
+// Round 13340 (w17): both lookups used to pin the whole call, including its argument names, and went red the moment
+// land.py passed `gate_patches(args)` instead of `args.patch` - the ordering still held, the text it matched did not. The
+// claim is "the re-applied tree is gated after --reapply produced it", so each side is found by the part that says what it
+// is: the call that runs --reapply, and the gate call that names the re-applied tree. A change of argument names cannot
+// move either, and a real reordering still fails here.
+const reapplyCall = lineOf('= run_reapply(');
+const reapplyGate = lineOf("env, 'the re-applied tree')");
+const rePrepGate = lineOf("env, 'the re-prepped tree')");
 assert.ok(reapplyCall > 0 && reapplyGate > reapplyCall, 'the re-applied tree is gated after --reapply produced it');
 assert.ok(rePrepGate > 0, 'and a re-prepped tree is gated before it is committed');
 
 fs.rmSync(tmp, { recursive: true, force: true });
-console.log('round8578: the gate gates the tree that gets committed, on the prepared tree and again inside the lock');
+console.log('round8578: the gate gates the tree that gets committed, on the prepared tree and again inside the lock'
+  + ' (both gates name the base they proved - b4ba1faa here, the stand-in this guard drives them with, so a report'
+  + ' that cannot say which tree it proved is a failure rather than a warning)');

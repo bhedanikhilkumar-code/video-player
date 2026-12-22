@@ -11,10 +11,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const run = (body) => JSON.parse(execFileSync('python3', ['-c',
+// Round 13340 (w17): guards_naming grew a refusal - when the sample a round would run does not fit the call that is
+// left, it says so by name and stops rather than running anyway (round 13012's rule: a line that prints the number and
+// runs anyway is how a call dies with nothing committed). A bare python3 has no call to fit, so this helper now gives it
+// room to answer the question it is asking; the refusal itself gets its own assertion below.
+const run = (body, extraEnv) => JSON.parse(execFileSync('python3', ['-c',
   'import json, sys, subprocess\nsys.path.insert(0, "scripts")\nimport land\n' + body +
   '; print(json.dumps([len(ran), len(skipped), len(failed)]))'],
-  { cwd: root, encoding: 'utf8' }).trim().split('\n').pop());
+  { cwd: root, encoding: 'utf8', env: Object.assign({}, process.env, { VP_CALL_BUDGET: '4000' }, extraEnv || {}) }).trim().split('\n').pop());
 
 // A runner that passes, one that fails, and one that never finishes: the three outcomes the gate has to tell apart.
 const R0 = 'class R: returncode = 0\n';
@@ -36,6 +40,22 @@ assert.equal(slowRun[1], 0, 'a guard killed at its budget is no longer filed as 
 assert.equal(slowRun[2], okRun[0], 'it is a failure the landing reports, so a hole cannot pass as green: ' + JSON.stringify(slowRun));
 assert.equal(slowRun[0], 0, 'with nothing counted as run: ' + JSON.stringify(slowRun));
 const noneRun = run(R0 + callIt('lambda p: R()', ['docs/lane-notes/w4.md']));
+
+// Round 13340 (w17): and the refusal is a real outcome the gate can produce, not an exception nobody expects. With no
+// room in the call, guards_naming names the guards it would have run and stops; a landing that reached this state would
+// rather be told than lose its commit.
+let refusal = '';
+try {
+  execFileSync('python3', ['-c',
+    'import sys\nsys.path.insert(0, "scripts")\nimport land\nland.guards_naming(' + JSON.stringify(root) +
+    ', ["index.html"], budget=5.0, runner=lambda p: None)'],
+    { cwd: root, encoding: 'utf8', env: Object.assign({}, process.env, { VP_CALL_BUDGET: '1' }) });
+} catch (e) {
+  refusal = String(e.stdout || '') + String(e.stderr || '');
+}
+assert.match(refusal, /does not fit this call: \d+ guard\(s\) about to run/,
+  'with no room in the call it names how many guards it would have run and refuses, instead of running anyway: '
+  + JSON.stringify(refusal.slice(0, 300)));
 assert.deepEqual(noneRun, [0, 0, 0], 'a landing that touches no page or script runs no guards: ' + JSON.stringify(noneRun));
 
 const py = (expr) => JSON.parse(execFileSync('python3', ['-c',
