@@ -4673,6 +4673,19 @@ def settle_lane_note_total(root, files, commit=True):
     return (was, total)
 
 
+def patches_for_check(args):
+    """The patch modules the base-hash preflight must read: every round's for a stack, the one module otherwise.
+
+    Round 13312 (w4). The stack path sets args.patch to the last round's module, which is right for the ledger and wrong for the
+    base hashes: a stack of three rounds then looked like a landing of one, and the other two rounds' files were refused as
+    undeclared - the sentence named a file the module beside it declared, as WHOLEFILE_0, with the sha256 it asked for as
+    BASEFILE_0. The gate already reads the union (gate_patches); this is the same union for the check that runs beside it.
+    """
+    rounds = getattr(args, 'rounds', None) or []
+    every = [p for r in rounds for p in (r.get('patch') or [])]
+    return every or list(getattr(args, 'patch', None) or [])
+
+
 def preflight(root, base, patches, touched, markers_path, trust_plan=False, committing=True, deletes=()):
     """Refuse a patch written against a file that has moved, and a tree that lost another lane's work.
 
@@ -6785,7 +6798,7 @@ def main():
     # committed and in --check-only too, because a subject cannot be fixed after the merge.
     check_placeholders_in_words(([r['message_file'] for r in args.rounds] if args.rounds else [args.message_file])
                                 + [args.title_file, args.body_file])
-    preflight(root, args.base, args.patch, landing_files(args.files, args.delete), args.markers,
+    preflight(root, args.base, patches_for_check(args), landing_files(args.files, args.delete), args.markers,
              committing=not args.gate_only, deletes=args.delete)
     if args.check_only:
         print('land: check-only - preflight passed, nothing committed')
@@ -7105,7 +7118,7 @@ def main():
             if plan_again['patch'] is not None:
                 args.patch = plan_again['patch']
             args.files = _keep_ledger_row(args.files)
-            preflight(root, args.base, args.patch, sorted(set(args.files + args.delete)), args.markers, deletes=args.delete)
+            preflight(root, args.base, patches_for_check(args), sorted(set(args.files + args.delete)), args.markers, deletes=args.delete)
 
         def _move_locked(moved_to):
             """Put the tree on the tip the lock holds, so the re-apply is an apply onto that base.
@@ -7169,7 +7182,7 @@ def main():
             args.delete = plan_rp['delete']
         if plan_rp['patch'] is not None:
             args.patch = plan_rp['patch']
-        preflight(root, args.base, args.patch, landing_files(args.files, args.delete), args.markers, trust_plan=True,
+        preflight(root, args.base, patches_for_check(args), landing_files(args.files, args.delete), args.markers, trust_plan=True,
              deletes=args.delete)
 
         def _run_one_rp(test):
