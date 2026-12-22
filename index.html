@@ -6234,12 +6234,27 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           if (!r.document) { el.textContent = Tr("Not saved for offline yet. Open the app once with internet and check again."); return; }
           var missing = r.namedMissing || [];
           if (!missing.length) { staleOffer13266(el, r.tookAt); return; }
-          el.textContent = Tr("The saved page asks for a file this device does not have: {name}. Use Repair offline app.").replace("{name}", missing[0]);
+          // Round 13397 (worker 14): the sentence named the first missing file and the repair behind it restores all of
+          // them, so a device that lost two bundles was told about one. It now names both when there are two, and names the
+          // first and counts the rest when there are more - the shape round 13376 used for the playlist cap - so what the
+          // sentence says and what the button does are the same thing. Every word here is the app's own: the frame is this
+          // sentence's, and "and {n} more" and its Hindi and Gujarati come from the sentences that already carry it.
+          var one = Tr("The saved page asks for a file this device does not have: {name}. Use Repair offline app.");
+          if (missing.length === 1) {
+            el.textContent = one.replace("{name}", missing[0]);
+          } else if (missing.length === 2) {
+            el.textContent = Tr("The saved page asks for a file this device does not have: {a} and {b}. Use Repair offline app.")
+              .replace("{a}", missing[0]).replace("{b}", missing[1]);
+          } else {
+            el.textContent = Tr("The saved page asks for a file this device does not have: {a} and {n} more. Use Repair offline app.")
+              .replace("{a}", missing[0]).replace("{n}", String(missing.length - 1));
+          }
         };
         sw.postMessage({ type: "VP_OFFLINE_STATUS342" }, [ch.port2]);
       } catch (e) {}
     }
     if (window.vpTrAdd) window.vpTrAdd({ "The saved page asks for a file this device does not have: {name}. Use Repair offline app.": ["सेव किया पेज ऐसी फ़ाइल माँग रहा है जो इस डिवाइस पर नहीं है: {name}. ऑफ़लाइन ऐप ठीक करें दबाएं.", "સેવ કરેલું પેજ એવી ફાઇલ માંગે છે જે આ ડિવાઇસ પર નથી: {name}. ઑફલાઇન ઍપ સુધારો દબાવો."] });
+    if (window.vpTrAdd) window.vpTrAdd({ "The saved page asks for a file this device does not have: {a} and {b}. Use Repair offline app.": ["सेव किया पेज ऐसी फ़ाइल माँग रहा है जो इस डिवाइस पर नहीं है: {a} और {b}. ऑफ़लाइन ऐप ठीक करें दबाएं.", "સેવ કરેલું પેજ એવી ફાઇલ માંગે છે જે આ ડિવાઇસ પર નથી: {a} અને {b}. ઑફલાઇન ઍપ સુધારો દબાવો."], "The saved page asks for a file this device does not have: {a} and {n} more. Use Repair offline app.": ["सेव किया पेज ऐसी फ़ाइल माँग रहा है जो इस डिवाइस पर नहीं है: {a} और {n} और. ऑफ़लाइन ऐप ठीक करें दबाएं.", "સેવ કરેલું પેજ એવી ફાઇલ માંગે છે જે આ ડિવાઇસ પર નથી: {a} અને {n} વધુ. ઑફલાઇન ઍપ સુધારો દબાવો."] });
     var offlineBtn13206 = document.getElementById("offlineCheckBtn");
     if (offlineBtn13206) offlineBtn13206.addEventListener("click", offlineWhy13206);
     // Round 13266 (worker 14): a copy can be whole and still old. Round 13185 taught the app to say how old the copy on
