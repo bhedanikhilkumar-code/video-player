@@ -1,3 +1,5 @@
+// GUARD-BUDGET: 65 s - measured 33.8 s alone at 54bb5427 on a quiet box. It declared nothing until round 13239, so it
+// inherited land.py's 30 s default and overran it inside a landing's sample.
 // Round 10263 (worker 5, queue progress component): the count is announced when it changes.
 //
 // The bar's count ("0 / 3") is the bar's own text, and round 10260 made the bar a button whose accessible name carries the
@@ -74,6 +76,16 @@ const QUEUE = [{ id: 'aaaaaaaaaaa', title: 'Zebra' }, { id: 'bbbbbbbbbbb', title
     const two = await sr();
     assert.equal(two.text, '0 / 2', 'the announced count follows the queue: ' + JSON.stringify(two.text));
     assert.equal(two.text, two.shown, 'and still matches the visible count');
+
+    // Round 13239 (w4): the bar refresh rides on the progress component's export (window.__vpQProgTick), and the bare
+    // name updateQProg is the fallback for a tree where that export is missing. A fallback nobody exercises is a line
+    // of code nobody knows works, so this case removes the export first and then removes another row.
+    await p.evaluate(() => { window.__vpQProgTick = undefined; });
+    await p.locator('#queueList button[aria-label="Remove: Zebra"]').click();
+    await p.waitForTimeout(800);
+    const one = await sr();
+    assert.equal(one.text, '0 / 1', 'with the export gone the bar still follows the queue: ' + JSON.stringify(one.text));
+    assert.equal(one.text, one.shown, 'and still matches the visible count');
 
     console.log('ok: region ' + JSON.stringify(three.text) + ' -> ' + JSON.stringify(two.text)
       + ' | role=' + three.role + ' live=' + three.live + ' atomic=' + three.atomic + ' | ' + three.width + 'px wide');
