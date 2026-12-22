@@ -43,16 +43,23 @@ const root = path.resolve(__dirname, '..');
     assert.equal(before.live, 'polite', 'the toast is announced politely: ' + JSON.stringify(before.live));
     assert.equal(before.atomic, 'true', 'the whole sentence is announced, not a changed fragment: ' + JSON.stringify(before.atomic));
 
-    // the app raises notes of its own (the low-end-mode prompt among them), so the sentence is awaited rather than assumed
-    let after = null;
-    for (let i = 0; i < 12; i++) {
-      await p.evaluate(() => { window.toast('Round 10264 sentence, whole.'); });
-      await p.waitForTimeout(300);
+    // the app raises notes of its own (the low-end-mode prompt among them) and the line queues them, so the note is raised
+    // ONCE and awaited on a real budget. Round 13323: this guard raises one note and waits for it, instead of raising twelve
+    // and reading whatever was in the region - twelve raises queued twelve notes behind the app's own, and a run where the
+    // prompt held the line asserted the prompt's words (measured on main: pass, pass, fail).
+    await p.evaluate(() => { window.toast('Round 10264 sentence, whole.'); });
+    let after = await toast();
+    for (let i = 0; i < 100 && !/Round 10264 sentence, whole\./.test(after.text); i++) {
+      await p.waitForTimeout(200);
       after = await toast();
-      if (/Round 10264 sentence, whole\./.test(after.text)) break;
     }
     assert.equal(after.atomic, 'true', 'the attribute survives a real toast, which recreates the element');
-    assert.match(after.text, /Round 10264 sentence, whole\./, 'the whole sentence is in the region: ' + JSON.stringify(after.text));
+    // Round 13323: a red line here must say whose sentence the region was holding, so the next person to see it knows whether
+    // the contract broke or the line was busy with a note the app raised.
+    assert.match(after.text, /Round 10264 sentence, whole\./,
+      'the region never carried this guard\'s note within 20 s; it carried ' + JSON.stringify(after.text)
+      + ' - that is another note the app raised (the low-end-mode prompt is one), so this is the line being busy, not the '
+      + 'whole-sentence contract failing');
 
     console.log('ok: role=' + before.role + ' live=' + before.live + ' atomic=' + before.atomic + ' | ' + JSON.stringify(after.text));
     await ctx.close();
