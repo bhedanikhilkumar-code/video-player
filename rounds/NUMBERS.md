@@ -1635,3 +1635,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13249 | w8 | 2026-12-22 | Round 13249: the empty state says what the picker does |
 | 13241 | w9 | 2026-12-21 | Round 13241 (core lane): an .m3u8 link is answered as an HLS stream, not blamed on the site |
 | 13246 | downloader | 2026-12-22 | Round 13246: the circuit guard drives the picker the app actually fills |
+| 13238 | w15 | 2026-12-22 | Round 13238 (w15): a history save repaints the row, not the list |

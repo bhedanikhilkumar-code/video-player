@@ -3971,7 +3971,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     // and everything after it in that handler (the player, when the press that paints it is a load) never ran. Round 12552:
     // the dead name is deliberately not written here, because a grep for it found this comment and was read as the call
     // coming back.
-    fillList(histList, histView(), histEmptyMsg5607(), function (item) { return favRowById12510()[item.id] ? T("★ Saved") : T("☆ Save"); }, function (item) { if (findIn(lib.favs, item.id) < 0) toggleFav(item.id, paintHistAndFavs11372); }, null, [{ label: function (item) { return item.keep320 === true ? "\u{1F4CC}" : "\u{1F4CD}"; }, aria: function (item) { return item.keep320 === true ? T("Kept in history - tap to stop keeping") : T("Keep this row in history - the tidy-up chips will not remove it"); }, cls: "pin-chip", on: function (item) { return item.keep320 === true; }, fn: function (item) {
+    fillList(histList, histView(), histEmptyMsg5607(), function (item) { return favRowById12510()[item.id] ? T("★ Saved") : T("☆ Save"); }, function (item) { if (findIn(lib.favs, item.id) < 0) toggleFav(item.id, function () { paintFavs10014(); if (!(window.__vpHistRow13238 && window.__vpHistRow13238(item.id))) paintHistAndFavs11372(); }); }, null, [{ label: function (item) { return item.keep320 === true ? "\u{1F4CC}" : "\u{1F4CD}"; }, aria: function (item) { return item.keep320 === true ? T("Kept in history - tap to stop keeping") : T("Keep this row in history - the tidy-up chips will not remove it"); }, cls: "pin-chip", on: function (item) { return item.keep320 === true; }, fn: function (item) {
       var hi320 = findIn(lib.hist, item.id); if (hi320 < 0) return;
       if (lib.hist[hi320].keep320 === true) delete lib.hist[hi320].keep320; else lib.hist[hi320].keep320 = true;
       var okLib7432_9 = saveLib(); renderLib();
@@ -4754,6 +4754,22 @@ var repl124141 = vpAddedSincePEND(snapA475);
        repainted every list - 203 insertions into Recently watched, 32 into Watch later, 51 into the queue, to change two.
        The repaint leaves its mark-up builder here so the action can paint those two lists and nothing else. */
     markUpHist11372 = markUpToAction473;
+    /* Round 13238 (w15): a history row's Save chip changes that row and nothing else, and its handler repainted the whole
+       history list - one tap rebuilt 123 rows at 120 rows of history and 403 at 400, the tap cost 160 ms at 120 and 220 at
+       400, and the repaint replaced the list's day grouping with a flat list (one day header before the tap, none after).
+       The row is found by its own data-vid and its chip repainted in place with the same words the list's actionLabel gives
+       it. On window because the history list is built in an earlier block than this one, and a helper it cannot see is a
+       page error, measured. */
+    window.__vpHistRow13238 = function (id) {
+      var row = histList && histList.querySelector('li[data-vid="' + id + '"]');
+      if (!row) return false;
+      var act = row.querySelector("button.lib-act");
+      if (!act) return false;
+      var lab = favRowById12510()[id] ? T("★ Saved") : T("☆ Save");
+      act.textContent = lab;
+      act.setAttribute("aria-label", lab + ": " + (customName480(id) || titleFor(id) || id));
+      return true;
+    };
     paintHistAndFavs11372 = function () { paintFavs10014(); paintHist11358(markUpHist11372); };
     updateFavBtn(); updateLaterBtn();
     updateQueueTime();
