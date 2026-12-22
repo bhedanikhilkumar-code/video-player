@@ -36,7 +36,7 @@ ${body}
 const STUB = `
 def build(merged=True, survives=False):
     deleted = []
-    def fake_api(method, p, body=None, tok=None):
+    def fake_api(method, p, body=None, tok=None, quiet=False):
         if method == 'DELETE' and '/git/refs/claims/' in p:
             deleted.append(p.rsplit('/', 1)[-1])
             return {}

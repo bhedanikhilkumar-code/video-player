@@ -1077,7 +1077,9 @@ def clear_own_claim(tok, number, lane):
         return True
     number = str(number)
     try:
-        api('DELETE', claim_api_path(number), tok=tok)
+        # Round 13248 (w19): 404 and 422 are the claim already gone, which is the state this delete wants, so the call
+        # is quiet and the code below keeps its line for a refusal that is a real failure.
+        api('DELETE', claim_api_path(number), tok=tok, quiet=True)
     except urllib.error.HTTPError as e:
         if e.code not in (404, 422):
             print('land: the claim on %s could not be deleted (http %s). Delete %s by hand.'
@@ -1101,7 +1103,7 @@ def release_claim(tok, number, lane, why):
     if not held:
         stop(2, 'there is no claim on %s to break' % number)
     try:
-        api('DELETE', claim_api_path(number), tok=tok)
+        api('DELETE', claim_api_path(number), tok=tok, quiet=True)
     except urllib.error.HTTPError as e:
         stop(5, 'the claim on %s could not be broken (http %s). GitHub said: %s' % (number, e.code, http_detail(e)))
     print('land: broke the claim on %s held by %s since %s, by %s, because %s'
@@ -1962,7 +1964,7 @@ def lock_stale(committer_iso, now=None, max_age=LOCK_MAX_AGE):
     return (now - held).total_seconds() > max_age
 
 
-def lock_sentence(holder, age, waited=0, max_age=LOCK_MAX_AGE):
+def lock_sentence(holder, age, waited=0, max_age=LOCK_MAX_AGE, retook=False):
     """What a lane that gave up on the lock is told.
 
     Round 8518: it says how long the wait is, because "wait for it to be released" is useless advice when the holder
@@ -1971,8 +1973,15 @@ def lock_sentence(holder, age, waited=0, max_age=LOCK_MAX_AGE):
     was - the lock outlasted the wait, or the call had no time left to wait with.
     """
     who = holder or 'a lane that did not name itself'
-    if waited:
-        why = ('This call waited %s for it and it is still held. Retry once: a landing holds the lock for about '
+    if retook:
+        # Round 13248 (w19), from main and w4's 09:10 wait: the holder took the lock again while this call waited, so
+        # it is alive and working. That is a different fact from a lock that never moved, and the lane reading it needs
+        # the difference: take the next window, rather than go looking for something that is stuck.
+        why = ('Its holder took the lock again while this call waited, so it is alive and working - take the next '
+               'window rather than retrying at once.')
+    elif waited:
+        why = ('This call waited %s for it and it is still held, and its holder did not take the lock again while this '
+               'call waited - so it may be stuck rather than working. Retry once: a landing holds the lock for about '
                'thirty seconds, so the retry usually finds it free.' % spell_seconds(waited))
     else:
         why = ('This call had no time left in its own budget to wait for it, because the work before the lock spent '
@@ -2116,9 +2125,16 @@ def lock_is_held(tok):
     it its gate for nothing.
     """
     try:
-        held = api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok)
+        # Round 13248 (w19): a 404 here is the answer - nobody holds the lock - and it printed as "GET ... was refused
+        # with http 404", which teaches every reader to skim refusals, which is how the real one gets missed. The probe
+        # is quiet, and a refusal that is not a 404 still gets a line of its own.
+        held = api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok, quiet=True)
     except urllib.error.HTTPError as e:
-        return (False, '') if e.code == 404 else (None, '')
+        if e.code == 404:
+            return (False, '')
+        print('land: the landing lock could not be read (http %s), so this call does not know whether it is held'
+              % e.code)
+        return (None, '')
     except Exception:
         return (None, '')
     try:
@@ -2319,9 +2335,14 @@ def claim_is_gone(number, tok):
     if not number:
         return False
     try:
-        api('GET', '/repos/%s/git/ref/claims/%s' % (REPO, number), tok=tok)
+        # Round 13248 (w19): a 404 here is the answer this function is named for - the claim is gone - and it printed
+        # as "GET ... was refused with http 404" on every landing that had already released its claim.
+        api('GET', '/repos/%s/git/ref/claims/%s' % (REPO, number), tok=tok, quiet=True)
         return False
     except urllib.error.HTTPError as e:
+        if e.code != 404:
+            print('land: the claim on %s could not be read (http %s), so this call does not know whether it is gone'
+                  % (number, e.code))
         return e.code == 404
 
 def lock_abandoned(age, holder, holder_branch_present, beat=LOCK_BEAT, round_merged=False):
@@ -2494,6 +2515,8 @@ def acquire_lock(tok, lane, root='.', units=None):
                        'tree': tree, 'parents': []}, tok=tok)['sha']
     wait_started = None
     wait_deadline = None
+    first_holder_sha = None  # round 13248: the holder's lock commit, as this call first saw it
+    holder_retook = False    # round 13248: the holder took the lock again while this call waited
     reclaimed = False
     abandoned = False
     broke = False
@@ -2528,6 +2551,13 @@ def acquire_lock(tok, lane, root='.', units=None):
                      % (e.code, http_detail(e)))
             try:
                 held = api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok)
+                # Round 13248 (w19): the lock ref's commit is the holder's identity in time. The same sha across
+                # attempts is one holder that has not moved; a new sha is the lock being taken again, which means its
+                # holder is alive and working. The wait that gives up says which of the two it was, once, in its line.
+                if first_holder_sha is None:
+                    first_holder_sha = held['object']['sha']
+                elif held['object']['sha'] != first_holder_sha:
+                    holder_retook = True
             except urllib.error.HTTPError as e2:
                 if e2.code == 404:
                     # The holder released it between our create and our read. Take it and carry on rather than dying.
@@ -2606,7 +2636,8 @@ def acquire_lock(tok, lane, root='.', units=None):
                           'than re-rolling this round'
                           % (LOCK_REF, age, holder or 'a lane that did not name itself', wait_deadline - now))
             if now >= wait_deadline:
-                stop(5, lock_sentence(holder, age, waited=now - wait_started if wait_started is not None else 0))
+                stop(5, lock_sentence(holder, age, waited=now - wait_started if wait_started is not None else 0,
+                                      retook=holder_retook))
             if wait_started is None:
                 wait_started = now
                 # Round 8599: the first sleep after a refusal carries this lane's own offset, so the lanes refused together do not all
@@ -4998,6 +5029,20 @@ def branch_ref_path(branch):
     return '/repos/%s/git/refs/heads/%s' % (REPO, branch)
 
 
+def drop_stale_branch(tok, branch):
+    """Delete a landed branch's head ref before re-creating it, treating "already gone" as the success it is.
+
+    Round 13248 (w19), from my own 13242 landing: the merge deletes the branch, so the next landing's delete of the same
+    name was refused 422 "Reference does not exist" and printed as a fault on a landing that had done everything right.
+    An answer that means "already in the state I wanted" is a success, not a fault: the refusal is quiet, and a create
+    that really cannot happen still speaks at the create below.
+    """
+    try:
+        api('DELETE', branch_ref_path(branch), tok=tok, quiet=True)
+    except urllib.error.HTTPError:
+        pass
+
+
 def trees_equal(base_tree, new_tree):
     """Whether a landing would change nothing.
 
@@ -5025,15 +5070,18 @@ def drop_branch(tok, branch, root):
     if not branch:
         return
     try:
-        api('DELETE', branch_ref_path(branch), tok=tok)
+        # Round 13248 (w19): a 404 or 422 here is the branch already gone - the merge deleted it - which is the state
+        # this function wants. The read-back below is what proves it either way, so neither code is printed as a fault.
+        api('DELETE', branch_ref_path(branch), tok=tok, quiet=True)
     except urllib.error.HTTPError as e:
-        print('land: the merged branch %s was NOT deleted (http %s). GitHub said: %s - delete it by hand or it stays in '
-              'the branch list' % (branch, e.code, http_detail(e)))
-        return
+        if e.code not in (404, 422):
+            print('land: the merged branch %s was NOT deleted (http %s). GitHub said: %s - delete it by hand or it stays '
+                  'in the branch list' % (branch, e.code, http_detail(e)))
+            return
     # The confirmation is the only evidence: a delete call that returned is not a ref that is gone, and a lane today
     # reported seven deletions that had not happened because the call exited 0 through a pipe. Read the ref back.
     try:
-        api('GET', branch_ref_path(branch), tok=tok)
+        api('GET', branch_ref_path(branch), tok=tok, quiet=True)
         print('land: the merged branch %s is STILL THERE after the delete call returned - delete it by hand' % branch)
         return
     except urllib.error.HTTPError as e:
@@ -7070,10 +7118,7 @@ def main():
                     additions.append({'path': path, 'contents': base64.b64encode(fh.read()).decode()})
             return [(msg, additions, delete)]
 
-        try:
-            api('DELETE', '/repos/%s/git/refs/heads/%s' % (REPO, args.branch), tok=tok)
-        except urllib.error.HTTPError:
-            pass
+        drop_stale_branch(tok, args.branch)
         api('POST', '/repos/%s/git/refs' % REPO, {'ref': 'refs/heads/' + args.branch, 'sha': base}, tok=tok)
         shas = []
         for step_no, (smsg, sadditions, sdelete) in enumerate(round_steps(), 1):
