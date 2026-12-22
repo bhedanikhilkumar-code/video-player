@@ -264,3 +264,24 @@ the value; gitleaks does not read base64, and re-encoding a blob and recomputing
 removals would be a worse trade than the residue.
 
 No version and no tag: this changes a note and two scripts and adds nothing a person can use.
+
+## Round 13299 (downloader lane): a cancelled secret scan says it has no verdict, and the tip is scanned every six hours
+
+gitleaks read `failure` on two merges this morning, and behind that reading was a status word doing two jobs. The scan is a
+job inside `ci.yml`, and a push run is cancelled by the next merge that touches the gate's inputs: on `b8a59eef` and
+`e1b6f7f3` the scan reads `cancelled`, which is honest but is not a verdict, and a cancelled scan of a merge means that merge
+was never scanned at all. The run summary already said "no verdict" for a replaced push; it did not name the scan, and the
+job's own page said only "cancelled".
+
+The repair does not turn the cancel off. A full scan is about 4m15s, so a serialised per-merge scan is fine at ten merges an
+hour and unbounded at twenty: 85 minutes of scan per hour, every scan late. So two things instead. A replaced run now says,
+in the job's own summary and as a notice, that this merge was never scanned and that the six-hourly scan of the tip is the
+guarantee. And `.github/workflows/secret-scan.yml` does that scan: the tip of main, every sixth hour at :20, in a literal
+group with `cancel-in-progress: false`, so a newer fire waits instead of replacing it. It needs no secret and no permission
+beyond reading the repository.
+
+The two status words now mean what they say: `cancelled` on a merge says "no verdict, never scanned", and a green scheduled
+scan says the tip has been scanned. Neither one is a red X on a merge that was replaced, and neither one hides a merge that
+was never looked at.
+
+No version and no tag: this changes CI machinery and adds nothing a person can use.
