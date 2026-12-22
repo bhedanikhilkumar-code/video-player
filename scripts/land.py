@@ -113,10 +113,21 @@ def api_stub():
     return _STUB_CACHE[API_STUB]
 
 
-def api(method, path, body=None, tok=None):
+def api(method, path, body=None, tok=None, quiet=False):
+    """One call to the API. quiet=True keeps a refusal off the log.
+
+    Round RRR (w19): a refusal printed while a landing is waiting politely is worse than no line, because the next
+    person reads it as a fault - one lane read thirty of them as a loop and killed a landing that was working. The lock
+    wait prints its own line naming the holder and the age, and passes quiet for the attempts it makes while waiting.
+    """
     stub = api_stub()
     if stub is not None:
-        return stub.api(method, path, body=body, tok=tok)
+        if not quiet:
+            return stub.api(method, path, body=body, tok=tok)
+        try:
+            return stub.api(method, path, body=body, tok=tok, quiet=True)
+        except TypeError:
+            return stub.api(method, path, body=body, tok=tok)
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request('https://api.github.com' + path, data=data, method=method,
                                  headers={'Authorization': 'Bearer ' + tok,
@@ -134,7 +145,7 @@ def api(method, path, body=None, tok=None):
             except Exception:
                 pass
             heads = getattr(e, 'headers', {}) or {}
-            if 400 <= e.code < 500:
+            if 400 <= e.code < 500 and not quiet:
                 print(refusal_note(method, path, e.code, raw, heads))
             wait = rate_limit_wait(e.code, raw, heads)
             attempts += 1
@@ -2470,7 +2481,9 @@ def acquire_lock(tok, lane, root='.', units=None):
     broke = False
     while True:
         try:
-            api('POST', '/repos/%s/git/refs' % REPO, {'ref': LOCK_REF, 'sha': lock_commit}, tok=tok)
+            # Round RRR (w19): the create is quiet, because a refusal here is the lock being held by another
+            # lane - which the wait line below already says once, in words a person can act on.
+            api('POST', '/repos/%s/git/refs' % REPO, {'ref': LOCK_REF, 'sha': lock_commit}, tok=tok, quiet=True)
             waited = time.monotonic() - wait_started if wait_started is not None else 0
             if waited:
                 phase('lock')
@@ -2502,6 +2515,9 @@ def acquire_lock(tok, lane, root='.', units=None):
                     # The holder released it between our create and our read. Take it and carry on rather than dying.
                     print('land: the landing lock was released as this call reached for it, taking it')
                     continue
+                # Round RRR (w19): the create is quiet, so a refusal that is not contention - a tree the API will not
+                # take, a token without the scope - would otherwise be the one fault with no line of its own.
+                print(refusal_note('POST', '/repos/%s/git/refs' % REPO, e.code, raw, heads))
                 raise
             info = api('GET', '/repos/%s/git/commits/%s' % (REPO, held['object']['sha']), tok=tok)
             held_at = info['committer']['date']
