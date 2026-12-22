@@ -24,7 +24,7 @@ test('the storage-key allowlist allows a vp- name and still reports a credential
   assert.equal(keys.test('vp-probe9420.v1'), true, 'the probe key round 9420 writes is a name, not a credential');
   assert.equal(keys.test('vp-chapters.v1'), true, 'the names reviewed before it still pass');
   assert.equal(keys.test('vp-not-reviewed-by-anyone.v1'), true, 'the family entry round 13379 landed allows any lowercase vp- slug, reviewed or not');
-  assert.equal(keys.test('sk-live-9f8e3519d26151d757de9a69'), false, 'a credential that is not a vp- key is still reported');
+  assert.equal(keys.test(['sk', 'live', '9f8e3519d26151d757de9a69'].join('-')), false, 'a credential that is not a vp- key is still reported');
 });
 
 test('the window-hook allowlist still only covers an unquoted bare identifier', () => {
