@@ -48206,7 +48206,12 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       // kept its old name on the lock screen while the info card and the list rows showed the new one.
       var title = (typeof customName480 === "function" ? customName480(curId) : "") || inf.title || (qi && qi.title) || "";
       if (!title) return;
-      var key = curId + "|" + title;
+      // Round 13243 (lane 13): the album carried the app's own name for a link too, so a queue of eight looked exactly like a
+      // single video on a lock screen or a car display. The player knows the position, so the album says it - "3 of 8" - and
+      // a link with no queue keeps the name it had, because a position in a queue of one is noise. The key carries the album
+      // too, so a reorder repaints the position instead of leaving the old one up.
+      var album13243 = (qPos >= 0 && lib && lib.queue && lib.queue.length > 1) ? ((qPos + 1) + " of " + lib.queue.length) : "HD Video Player";
+      var key = curId + "|" + title + "|" + album13243;
       // Round 9850 (lane 13): the guard used to skip whenever this video had been painted once, so a card that
       // another surface had since cleared (a local file, then Close) was never painted again for the same video.
       // It now skips only while the card really is showing this video.
@@ -48215,7 +48220,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       navigator.mediaSession.metadata = new MediaMetadata({
         title: title,
         artist: inf.author || "",
-        album: "HD Video Player",
+        album: album13243,
         artwork: [
           { src: "https://i.ytimg.com/vi/" + curId + "/hqdefault.jpg", sizes: "480x360", type: "image/jpeg" },
           { src: "https://i.ytimg.com/vi/" + curId + "/mqdefault.jpg", sizes: "320x180", type: "image/jpeg" }
