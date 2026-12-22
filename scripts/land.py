@@ -3425,7 +3425,7 @@ def leading_comment(src):
     return chr(10).join(out)
 
 
-def guard_budget(src, default=30.0):
+def guard_budget(src, default=None, rel=''):
     """The budget a guard declares for itself, or the default.
 
     Round 8516, from main: a guard that is slow for a real reason says so in itself rather than in a message nobody
@@ -3438,6 +3438,10 @@ def guard_budget(src, default=30.0):
     ten second range was skipped at the gate and never ran on a landing at all. Thirty seconds never trips that tail, and
     a guard that does exceed thirty is genuinely broken rather than merely slow.
     """
+    # Round 13381: no declaration means the default for this KIND of guard. A browser guard that declares nothing used to
+    # get 30 s like everything else, and the census showed that failing four guards in five.
+    if default is None:
+        default = BROWSER_BUDGET if str(rel).endswith('.browser.cjs') else NODE_BUDGET
     m = GUARD_BUDGET.search(leading_comment(src))
     if not m:
         return default
@@ -3485,6 +3489,12 @@ def run_guard(path, root, seconds, env=None):
 # went negative and ordered[:-1] is everything but the last) while 0 browser guards ran none. Someone will type 0 meaning
 # "skip this", so both flags now read 0 the same way and the sentence is here where the flag is read.
 GUARD_SAMPLE = int(os.environ.get('VP_GUARD_SAMPLE', '24'))
+# Round 13381: two defaults, because a browser guard is not the same shape of work as a node guard. A browser guard launches
+# Chrome and drives the page before it asserts anything: the census measured five undeclared ones at 28.5, 36.1, 36.6, 36.8
+# and 47.0 s, all passing. Node guards keep 30, which is where the old number came from - the sweep's tail there tops out
+# around ten seconds. Both are overridable so a lane can measure rather than argue.
+NODE_BUDGET = float(os.environ.get('VP_NODE_BUDGET', '30'))
+BROWSER_BUDGET = float(os.environ.get('VP_BROWSER_BUDGET', '60'))
 # Round 13123 (w4): how many browser guards a landing runs when a touched file is one they name. The cap is a smoke test,
 # not coverage - the lane that changes a shared fixture runs the full set itself (docs/lane-notes/w4.md).
 BROWSER_SAMPLE = int(os.environ.get('VP_BROWSER_SAMPLE', '3'))
@@ -3874,7 +3884,7 @@ def about_to_run_sentence(dchosen, dleft, mchosen, mleft, budget):
     running = list(dchosen) + list(mchosen)
     worst = 0.0
     for path, rel, src in running:
-        worst += guard_budget(src, budget)
+        worst += guard_budget(src, budget, rel)
     return (('land: about to run %d guard(s) that name a file this landing touches: %d of the %d that drive it, %d of the %d '
              'that only mention it, %d left to the nightly sweep. At their own declared budgets that is up to %d s, before '
              'the round test, the push and the merge'
@@ -3946,10 +3956,10 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
     # named with what each would have cost, so the record says what did not run rather than leaving it to be inferred.
     _spent = 0.0
     for _path, _rel, _src in dchosen:
-        _spent += guard_budget(_src, budget)
+        _spent += guard_budget(_src, budget, _rel)
     _kept, _dropped = [], []
     for _item in chosen:
-        _cost = guard_budget(_item[2], budget)
+        _cost = guard_budget(_item[2], budget, _item[1])
         if _spent + _cost <= left_in_call:
             _kept.append(_item)
             _spent += _cost
@@ -4009,7 +4019,7 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
 
     def one(item):
         path, rel, src = item
-        code, took = run_guard(path, root, guard_budget(src, budget), env)
+        code, took = run_guard(path, root, guard_budget(src, budget, rel), env)
         if code is None or code != 0:
             # Round 10809 and 8961: a guard killed at its own budget, or red beside five others, gets one retry alone
             # before it is called a hole or a red. Round 13123 (w4): that retry is NOT run here. "Alone" was never true
@@ -4036,7 +4046,7 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
     # Round 13123 (w4): now they are alone. Every first attempt has ended, so nothing this sample started is still on the
     # box while a retry is measured - which is the only way the sentence "even run alone" can be true.
     for path, rel, src in retry:
-        code, took = run_guard(path, root, guard_budget(src, budget), env)
+        code, took = run_guard(path, root, guard_budget(src, budget, rel), env)
         if code is None:
             failed.append(rel)
             over.append((rel, round(took, 1)))
