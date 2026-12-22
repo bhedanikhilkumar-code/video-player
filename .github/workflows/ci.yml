@@ -73,6 +73,12 @@ jobs:
       # install as the static job, for the same reason.
       - name: Install the dev dependency the package build strips with
         run: npm ci --ignore-scripts --no-audit --no-fund
+      # Round 13279 (w4), from main: round11274 builds a soak fixture with ffmpeg and round11292 reads it back, so on a
+      # runner without ffmpeg two node scripts failed for a missing binary rather than for the code. The python job has
+      # installed it since it gained a media test; the node job is where the two scripts actually run. About 45 s a shard
+      # (apt update plus the package), so roughly three minutes across the four shards - the next run's timings say exactly.
+      - name: Install ffmpeg for the soak-fixture scripts
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
       - run: python3 scripts/ci-regressions.py node --shard ${{ matrix.shard }} --shards 4
       - uses: actions/upload-artifact@v4
         if: always()
@@ -160,13 +166,20 @@ jobs:
           expected = {str(p) for p in node_scripts} | {str(p) for p in browser_scripts}
           results = [r for p in Path('collected-results').rglob('results.json') for r in json.loads(p.read_text())]
           actual = {r['file'] for r in results}
-          passed = sum(r['exit_code'] == 0 for r in results)
-          failed = len(results) - passed
+          # Round 13279 (w4): a skipped script is a third outcome. It is not a pass, it is not a failure, and it is not
+          # missing - it ran into a decision and said so, with its reason. Folding it into either count is the dishonesty
+          # this count exists to prevent.
+          status_of = lambda r: r.get('status') or ('pass' if r['exit_code'] == 0 else 'fail')
+          passed = sum(status_of(r) == 'pass' for r in results)
+          skipped = [r for r in results if status_of(r) == 'skip']
+          failed = len(results) - passed - len(skipped)
           missing = sorted(expected - actual)
-          text = f'## Regression script totals\n\n{len(expected)} expected, {len(results)} executed: **{passed} passed, {failed} failed**, {len(missing)} missing.\n\n'
+          text = f'## Regression script totals\n\n{len(expected)} expected, {len(results)} executed: **{passed} passed, {failed} failed, {len(skipped)} skipped**, {len(missing)} missing.\n\n'
           text += 'These are script counts, not assertion counts. Static TAP subtests and Python unittest cases are reported separately in their jobs. Translation coverage and security-header regressions are included in the Node inventory.\n'
           for r in results:
-              if r['exit_code']: text += f"\n- FAIL: `{r['file']}`"
+              if status_of(r) == 'fail': text += f"\n- FAIL: `{r['file']}`"
+          for r in skipped:
+              text += f"\n- SKIP: `{r['file']}` - {r.get('reason') or 'no reason recorded'}"
           for name in missing: text += f'\n- MISSING: `{name}`'
           jobs = json.loads(os.environ['JOB_RESULTS'])
           failing = {k: v['result'] for k, v in jobs.items() if v['result'] != 'success'}
