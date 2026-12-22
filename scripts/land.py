@@ -303,6 +303,14 @@ def parse_prep_output(text):
             if len(parts) == 2:
                 plan['base'] = parts[1]
         else:
+            # Round 13405 (w12), from w3: a prep that has no deletions printed the placeholder "delete -", and the parser
+            # read it as a request to delete a path literally named "-", which GitHub refuses at createCommitOnBranch with
+            # "A path was requested for deletion which does not exist". A dash in that list is a malformed plan, so it is
+            # refused here with a sentence that says so rather than carried to the commit.
+            if parts[0] == 'delete' and parts[1:] == ['-']:
+                stop(2, 'the prep printed "delete -": a dash is a placeholder for an empty list, not a path, and committing it '
+                        'would ask GitHub to delete a file literally named "-". Print "delete" with nothing after it when the '
+                        'round deletes nothing. Nothing was committed.')
             plan[parts[0]] = parts[1:]
     # Round 13386 (w11): a prep that prints "delete -" as a placeholder for "nothing" used to be parsed as a request to
     # delete a path literally named "-", and that request travelled all the way to createCommitOnBranch, which refused it
@@ -1437,7 +1445,21 @@ def report_ledger_gaps(root, base=None):
 
     ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
     try:
-        subprocess.run(['git', 'fetch', '-q', 'origin'], cwd=root, capture_output=True, timeout=45)
+        # Round 13405 (w12): the audit compares the ledger against the rounds actually on main, so both sides of it are read
+        # from origin/main - and the ref it reads is refreshed with a forced refspec whose result is checked, because a fetch
+        # that quietly failed leaves an older main under the same name and the audit would then vouch for a tip it never saw.
+        # The sha it read is printed, so a report that says the desk is clean names the tree it means.
+        _f = subprocess.run(['git', 'fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main'],
+                            cwd=root, capture_output=True, timeout=45)
+        if _f.returncode != 0:
+            print('ledger: not checked after the merge (origin/main could not be refreshed: %s)'
+                  % (getattr(_f, 'stderr', '') or '').strip()[-160:])
+            return
+        _tip = subprocess.run(['git', 'rev-parse', 'origin/main'], cwd=root, capture_output=True, text=True, timeout=15)
+        if _tip.returncode != 0 or not _tip.stdout.strip():
+            print('ledger: not checked after the merge (origin/main has no sha)')
+            return
+        print('ledger: reading origin/main at %s' % _tip.stdout.strip()[:8])
         shown = subprocess.run(['git', 'show', 'origin/main:' + LEDGER], cwd=root, capture_output=True, text=True, timeout=30)
         log = subprocess.run(['git', 'log', 'origin/main', '--format=%ct %s', '-n', '600'],
                              cwd=root, capture_output=True, text=True, timeout=30)
@@ -8330,6 +8352,16 @@ def main():
         print('land: --reapply re-applied the round inside the lock in %.1f s onto %s, and the round\'s %d test file(s) passed '
               'on that tree in %.1f s. The gate ran on that tree too, before the commit.'
               % (spent_rp, args.base[:8], len(args.test), test_seconds_rp))
+
+    # Round 13405 (w12): the row is written where the commit is built, not only where the number is read. 13372 landed at
+    # 24fa2755 with no row because the gate call wrote one and the finish's in-lock prep reset the tree; the audit could not
+    # see it because the round being landed is not in the set of rounds already on main. Writing it here, after every reset
+    # this call has done and before the commit, is the last moment the tree the commit is built from can carry it.
+    if _number and not args.check_only:
+        if record_in_ledger(root, _number, landing_lane(args, _title), _title):
+            if LEDGER not in (args.files or []):
+                args.files = list(args.files or []) + [LEDGER]
+            print('land: wrote the row for round %s into %s after the prep, so the commit carries it' % (_number, LEDGER))
 
     # 2. The commit, the PR and the merge, as one step, so a conflicted round can be re-applied and this same step run
     # again inside the same call.
