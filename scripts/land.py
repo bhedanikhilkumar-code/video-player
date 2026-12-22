@@ -1161,6 +1161,82 @@ def ledger_verdict(missing_rows, number=None):
     return (bool(rows), mine, rows)
 
 
+def landed_round(root, number, ref='origin/main'):
+    """Where a round landed: its commit, the merge that carried it, the time, and whether it has a ledger row.
+
+    Round 13320 (w19), from main and w4's 16:50 stack: a stack lands several rounds as several commits under ONE merge, and
+    the merge is titled with the first round's number. So a lane asking "did 13275 land?" by grepping merge subjects finds
+    nothing, concludes the round never landed, and re-lands it - which is exactly what nearly happened at 17:10, with
+    three duplicate commits and three duplicate rows waiting for it. The commits are the record: a stack's rounds each
+    carry their own subject, so the answer is read from commits and the merge is found from the commit.
+
+    Returns a dict, or None when no commit on the ref names that round.
+    """
+    import subprocess
+
+    num = str(number)
+    log = subprocess.run(['git', 'log', ref, '--format=%H %ct %s', '-n', '4000'],
+                         cwd=root, capture_output=True, text=True, timeout=60)
+    if log.returncode != 0:
+        return None
+    found = None
+    for line in (log.stdout or '').splitlines():
+        parts = line.split(' ', 2)
+        if len(parts) < 3:
+            continue
+        sha, stamp, subject = parts
+        if str(round_number_in(subject) or '') == num:
+            found = {'number': num, 'commit': sha, 'stamp': int(stamp), 'subject': subject}
+            break
+    if not found:
+        return None
+    # The merge that CARRIED this commit is the first one on its ancestry path, which is the LAST line rev-list prints
+    # here - a merge nearer the tip also sits on the path, and reporting that one would name another lane's landing.
+    merge = subprocess.run(['git', 'rev-list', '--merges', '--ancestry-path', '%s..%s' % (found['commit'], ref)],
+                           cwd=root, capture_output=True, text=True, timeout=60)
+    lines = [l for l in (merge.stdout or '').splitlines() if l.strip()]
+    if lines:
+        found['merge'] = lines[-1].strip()
+        subject = subprocess.run(['git', 'log', '-1', '--format=%s', found['merge']],
+                                 cwd=root, capture_output=True, text=True, timeout=30)
+        found['merge_subject'] = (subject.stdout or '').strip()
+    else:
+        found['merge'] = ''
+        found['merge_subject'] = ''
+    row = subprocess.run(['git', 'show', '%s:%s' % (ref, LEDGER)], cwd=root, capture_output=True, text=True, timeout=60)
+    # Read the row from the ref's own copy rather than the worktree: the question is what the record on the ref says, and
+    # the worktree may be a branch that is behind it. Parsed here rather than through another round's helper, so this
+    # question does not depend on a change that is not on main yet.
+    found['row'] = False
+    for line in (row.stdout or '').splitlines():
+        if not line.startswith('|') or line.count('|') < 4:
+            continue
+        cells = [c.strip() for c in line.strip('|').split('|')]
+        if cells and cells[0] == num:
+            found['row'] = True
+            break
+    return found
+
+
+def landed_round_sentence(root, number, ref='origin/main'):
+    """What --landed prints: the round, its commit, the merge that carried it, and whether the record has its row."""
+    import datetime
+
+    ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+    got = landed_round(root, number, ref)
+    if not got:
+        return ('land: landed - round %s has NO commit on %s. Either it never landed, or it is older than the %d commits '
+                'this reads; --count gives the day\'s totals if you need a wider view.'
+                % (number, ref, 4000))
+    when = datetime.datetime.fromtimestamp(got['stamp'], ist).strftime('%Y-%m-%d %H:%M IST')
+    if got['merge']:
+        how = 'in merge %s (%s)' % (got['merge'][:8], (got['merge_subject'] or '')[:60])
+    else:
+        how = 'with no merge above it on %s' % ref
+    return ('land: landed - round %s is commit %s, %s, %s; ledger row %s'
+            % (got['number'], got['commit'][:8], when, how, 'present' if got['row'] else 'MISSING'))
+
+
 def report_ledger_gaps(root, base=None):
     """After the merge, say loudly whether every round that landed has a row.
 
@@ -6475,6 +6551,11 @@ def main():
                          '"delete <paths>", plus "patch <paths>" when it regenerated the module. One retry, then it '
                          'stops.')
     ap.add_argument('--repo-dir', default='.')
+    ap.add_argument('--landed', nargs='+', metavar='N',
+                    help='print where each round N landed: its commit, the merge that carried it, the time, and whether '
+                         'the ledger has its row, then exit. Round 13320 (w19): a stack lands several rounds under one merge '
+                         'titled with the first round only, so a lane that asks this by merge subject is told a round never '
+                         'landed when it did.')
     ap.add_argument('--count', nargs='?', const='origin/main', metavar='SHA',
                     help='print the day\'s commit count at SHA (default origin/main) with its merge count and whether '
                          'this clone is shallow, then exit. Round 11140: the number every landing report quotes was being '
@@ -6543,6 +6624,11 @@ def main():
         return
     # Round 11140: the day's count is a question, not a landing - it answers and returns before anything reads a base,
     # takes a lock or looks at a branch. The re-exec above still applies, so the answer comes from the desk on main.
+    # Round 13320 (w19): a question, not a landing - it answers and returns before any token is read, the way --count does.
+    if args.landed:
+        for _n in args.landed:
+            print(landed_round_sentence(os.path.abspath(args.repo_dir or '.'), _n))
+        return
     if args.count:
         print(day_count_sentence(os.path.abspath(args.repo_dir or '.'), args.count))
         return
