@@ -51490,6 +51490,98 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     WNEW.length = Math.min(10, WNEW.length); wnewRender();
   })();
 
+  /* Round 13339 (w3-storage): which remembered videos this device holds nothing else about. The six per-video stores never
+     lose a row when a video leaves every list, so the size card from 13245 counts bytes for videos a person deleted, and
+     nothing said so. This chip counts them and says what they take. It deletes NOTHING: the sentence says what CAN be
+     forgotten, because a chip that says "42 videos can be forgotten" and then does nothing must not read as though it
+     already did it. A remembered video counts only if this device holds NOTHING else about it: every other store is
+     searched for the id, so a note, a star rating, a recycle-bin entry or a saved moment keeps its memory, and a store that
+     will not open stops the whole count rather than letting a video be called forgettable on a guess. */
+  Object.assign(TR_MSG, {
+    "What can be forgotten": ["क्या भुलाया जा सकता है", "શું ભૂલી શકાય છે"],
+    "Nothing can be forgotten - every remembered video is still held somewhere on this device.": ["कुछ भुलाया नहीं जा सकता - हर याद किया वीडियो इस डिवाइस पर कहीं न कहीं रखा है।", "કંઈ ભૂલી શકાતું નથી - દરેક યાદ કરેલો વિડિયો આ ડિવાઇસ પર ક્યાંક રાખ્યો છે."],
+    "1 remembered video can be forgotten - it takes {size}.": ["1 याद किया वीडियो भुलाया जा सकता है - वह {size} लेता है।", "1 યાદ કરેલો વિડિયો ભૂલી શકાય છે - તે {size} લે છે."],
+    "{n} remembered videos can be forgotten - they take {size}.": ["{n} याद किए वीडियो भुलाए जा सकते हैं - वे {size} लेते हैं।", "{n} યાદ કરેલા વિડિયો ભૂલી શકાય છે - તે {size} લે છે."],
+    "Could not check - one of the stores would not open, so nothing is counted.": ["जाँच नहीं हो सकी - एक स्टोर नहीं खुला, इसलिए कुछ भी नहीं गिना गया।", "તપાસ થઈ શકી નહીં - એક સ્ટોર ખૂલ્યું નહીં, તેથી કંઈ ગણાયું નહીં."]
+  });
+  (function () {
+    var SIX = ["vp-vmem.v1", "vp-abmem.v1", "vp-rotmem.v1", "vp-picmem.v1", "vp-zoommem.v1", "vp-speedmem.v1"];
+    var chip = null;
+    function readStore(k) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return (v && typeof v === "object" && !Array.isArray(v)) ? v : {}; } catch (e) { return {}; } }
+    function isSix(k) {
+      if (SIX.indexOf(k) >= 0) return true;
+      return /\.o$/.test(k) && SIX.indexOf(k.slice(0, -2)) >= 0;
+    }
+    function shelfIds() {
+      var ids = [], seen = {};
+      SIX.forEach(function (k) {
+        var m = readStore(k);
+        Object.keys(m).forEach(function (id) { if (!seen[id] && /^[\w-]{6,20}$/.test(id)) { seen[id] = 1; ids.push(id); } });
+      });
+      return ids;
+    }
+    // "held" - another store on this device names the id. "free" - nothing but the six does. "unreadable" - a store would
+    // not open, which is not the same as empty, so the count stops instead of guessing.
+    function elsewhere(id) {
+      var n = 0;
+      try { n = localStorage.length; } catch (e) { return "unreadable"; }
+      for (var i = 0; i < n; i++) {
+        var k = null;
+        try { k = localStorage.key(i); } catch (e) { return "unreadable"; }
+        if (!k || isSix(k)) continue;
+        var v = null;
+        try { v = localStorage.getItem(k); } catch (e) { return "unreadable"; }
+        if (v && v.indexOf(id) >= 0) return "held";
+      }
+      return "free";
+    }
+    function bytesFor(id) {
+      var total = 0;
+      SIX.forEach(function (k) {
+        var m = readStore(k);
+        if (m[id] === undefined) return;
+        var val = JSON.stringify(m[id]);
+        total += (k.length + id.length + (val || "").length) * 2;
+        var o = null;
+        try { o = JSON.parse(localStorage.getItem(k + ".o") || "[]"); } catch (e) { o = null; }
+        if (Array.isArray(o) && o.indexOf(id) >= 0) total += (k.length + 2 + id.length + 4) * 2;
+      });
+      return total;
+    }
+    function fmt(b) {
+      if (b < 1024) return b + " B";
+      if (b < 1024 * 1024) return (b / 1024).toFixed(b < 10240 ? 1 : 0) + " KB";
+      return (b / (1024 * 1024)).toFixed(1) + " MB";
+    }
+    function ensure() {
+      if (chip) return;
+      var clearB = $("vmemClear280"); if (!clearB || !clearB.parentNode) return;
+      var row = document.createElement("div"); row.className = "row"; row.id = "notKeptRow13339"; row.style.marginTop = "6px";
+      chip = document.createElement("button"); chip.type = "button"; chip.className = "chip vp-not-kept"; chip.id = "notKept13339";
+      row.appendChild(chip); clearB.parentNode.appendChild(row);
+      chip.addEventListener("click", onPress);
+      paint();
+    }
+    function paint() { ensure(); if (chip) chip.textContent = "🧾 " + T("What can be forgotten"); }
+    function onPress() {
+      var ids = shelfIds();
+      if (!ids.length) { window.toastFail9064(T("Nothing can be forgotten - every remembered video is still held somewhere on this device.")); return; }
+      var free = [], bytes = 0;
+      for (var i = 0; i < ids.length; i++) {
+        var where = elsewhere(ids[i]);
+        if (where === "unreadable") { window.toastFail9064(T("Could not check - one of the stores would not open, so nothing is counted.")); return; }
+        if (where === "free") { free.push(ids[i]); bytes += bytesFor(ids[i]); }
+      }
+      if (!free.length) { toast(T("Nothing can be forgotten - every remembered video is still held somewhere on this device.")); return; }
+      var size = fmt(bytes);
+      if (free.length === 1) toast(T("1 remembered video can be forgotten - it takes {size}.").replace("{size}", size));
+      else toast(T("{n} remembered videos can be forgotten - they take {size}.").replace("{n}", String(free.length)).replace("{size}", size));
+    }
+    (window.__relang = window.__relang || []).push(paint);
+    ensure();
+  })();
+
+
   /* Round 13245 (w3-storage): what the remembered videos actually cost. The card could list them and forget them all, but nothing said
      what any of it takes, so clearing was a blind choice and any size printed would have been a literal nothing measured.
      This measures the six per-video stores themselves - two bytes per UTF-16 code unit, key and value, which is how the
