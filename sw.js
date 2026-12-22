@@ -385,6 +385,17 @@ self.addEventListener("message", function(e) {
         await cache.put(item.path, item.response);
         answer({progress:++done,total:plan.ordered.length});
       }
+      // Round 13240 (worker 14): a repair replaces the page, so the copy on this device is as new as this moment - and the
+      // age line in Help has to hear it. Round 13185 recorded the moment only on the update path, where the worker caches
+      // the document during a navigation, so a repaired copy kept reporting the age of the copy the repair replaced: the
+      // person who had just fixed the app was told it was three days old, with no sign the answer was stale. Written
+      // before the answer goes back, so a page that reloads on the answer still finds it.
+      var tookAt = await tookAt13185(cache, true);
+      try {
+        self.clients.matchAll({type:"window"}).then(function (open) {
+          for (var cl of open) { try { cl.postMessage({type:"VP_UPDATED13185", at: tookAt}); } catch (ignore) {} }
+        });
+      } catch (ignore) {}
       answer(await status());
     } catch(err) { answer({ok:false,error:"storage"}); }
   })().catch(function() { answer({ok:false,error:"storage"}); }));
