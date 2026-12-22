@@ -4611,3 +4611,19 @@ so. It is not the build time and it is not labelled as one.
 Guard: `health-names-the-code-it-runs_test.py` holds the commit and branch when the host sets them, their absence when it does
 not, the process start being a real recent time and not a build time, and every key /health carried before still there unchanged.
 Red on the base, green with the change.
+
+## Round 13272 (downloader): the server makes room instead of turning people away
+
+The server keeps the last eight downloads so the row's "Download again from this row" still works, and it caps the list because
+the free host is small. When the cap was reached, every new request was refused with "Server storage is busy, try again later."
+That sentence is true and useless: it says nothing about whether the wait is a minute or an hour, and on the free host it is
+fifteen minutes. A person on their fourth download of the morning meets a wall that reads like the app is broken.
+
+The files cannot be deleted as soon as they are served, because the control the row shows is a second click. So the oldest
+finished task gives up its place and its files when the list is full, and only a list with nothing finished - every one of the
+eight still queued or running - refuses. That refusal now carries the real numbers: how many downloads are kept, for how many
+minutes, and how long the oldest one still has to go.
+
+Guard: `the-server-makes-room-and-says-how-long_test.py` holds that a full list drops its oldest finished task and its files, that
+a running task is never the one dropped however old it is, that a list with nothing finished refuses, and that the sentence
+carries the number of files, the minutes they are kept for and the minutes left. Red on the base, green with the change.
