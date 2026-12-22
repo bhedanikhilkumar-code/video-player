@@ -1748,3 +1748,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13363 | w4 | 2026-12-22 | Round 13363 (w4): the transport and the dock keep their text contrast with a source open |
 | 13359 | w6 | 2026-12-22 | Round 13359 (w6): guard curtains |
 | 13360 | w12 | 2026-12-22 | Round 13360 (w12): the lock is held for the merge, not for the gate |
+| 13367 | queue | 2026-12-22 | Round 13367 (playlists): the empty states, audited - and the one control that is missing on purpose |
