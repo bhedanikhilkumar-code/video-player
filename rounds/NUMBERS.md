@@ -1717,3 +1717,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13302 | w13 | 2026-12-22 | Round 13302 (w13): the floating window clock follows the link that is playing |
 | 13334 | w6 | 2026-12-22 | Round 13334 (w6): guard rain glass and the title card |
 | 13335 | w6 | 2026-12-22 | Round 13335 (w6): guard aurora glow |
+| 13337 | w6 | 2026-12-22 | Round 13337 (w6): guard film bars |
