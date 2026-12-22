@@ -1689,3 +1689,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13284 | w3-storage | 2026-12-22 | Round 13284 (w3-storage): the whole shelf goes to one file and comes back whole |
 | 13292 | w12 | 2026-12-22 | Round 13292 (w12): the version must be one step above the base, and a taken tag is a caveat, not a failure |
 | 13295 | w12 | 2026-12-22 | Round 13295 (w12): the version refs go, and the release rule learns to bootstrap itself |
+| 13283 | w17 | 2026-12-22 | Round 13283 (w17): a row that cannot be clamped is not measured, so the boot stops forcing a style flush per row |
