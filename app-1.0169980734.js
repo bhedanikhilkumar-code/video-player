@@ -51016,6 +51016,84 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     WNEW.length = Math.min(10, WNEW.length); wnewRender();
   })();
 
+  /* Round 13245 (w3-storage): what the remembered videos actually cost. The card could list them and forget them all, but nothing said
+     what any of it takes, so clearing was a blind choice and any size printed would have been a literal nothing measured.
+     This measures the six per-video stores themselves - two bytes per UTF-16 code unit, key and value, which is how the
+     browser stores them, not the string length, which reads half - and says what the total is and which store takes the
+     most. A store that cannot be read (private mode, quota, a throw) is said to be unmeasurable for that row and the
+     total is said to be at least what could be read, because a zero that means "I could not look" is false confidence. */
+  Object.assign(TR_MSG, {
+    "Remembered videos take {size} in this browser.": ["याद किए वीडियो इस ब्राउज़र में {size} लेते हैं.", "યાદ કરેલા વીડિયો આ બ્રાઉઝરમાં {size} લે છે."],
+    "Remembered videos take at least {size} - {n} of the stores could not be measured.": ["याद किए वीडियो कम से कम {size} लेते हैं - {n} स्टोर नापे नहीं जा सके.", "યાદ કરેલા વીડિયો ઓછામાં ઓછા {size} લે છે - {n} સ્ટોર માપી શકાયા નહીં."],
+    "The most is {what} ({size}).": ["सबसे ज़्यादा {what} ({size}).", "સૌથી વધુ {what} ({size})."],
+    "Cannot measure what the remembered videos take.": ["यह नहीं नापा जा सका कि याद किए वीडियो कितना लेते हैं.", "યાદ કરેલા વીડિયો કેટલું લે છે તે માપી શકાયું નહીં."],
+    "video settings": ["वीडियो सेटिंग्स", "વીડિયો સેટિંગ્સ"]
+  });
+  (function () {
+    var SIX = ["vp-vmem.v1", "vp-abmem.v1", "vp-rotmem.v1", "vp-picmem.v1", "vp-zoommem.v1", "vp-speedmem.v1"];
+    var NAMES = {
+      "vp-vmem.v1": function () { return T("video settings"); },
+      "vp-abmem.v1": function () { return T("A-B loop"); },
+      "vp-rotmem.v1": function () { return T("rotation"); },
+      "vp-picmem.v1": function () { return T("picture look"); },
+      "vp-zoommem.v1": function () { return T("Zoom memory"); },
+      "vp-speedmem.v1": function () { return T("speed"); }
+    };
+    function bytesOf(k) {
+      var v = localStorage.getItem(k);
+      var o = localStorage.getItem(k + ".o");
+      if (v === null && o === null) return 0;
+      return 2 * (k.length + (v || "").length + (k + ".o").length + (o || "").length);
+    }
+    function kb(b) { return (b / 1024).toFixed(1) + " KB"; }
+    function measure() {
+      var rows = {}, total = 0, bad = 0, biggest = null;
+      SIX.forEach(function (k) {
+        var b;
+        try { b = bytesOf(k); } catch (e) { b = "unreadable"; }
+        rows[k] = b;
+        if (b === "unreadable") { bad += 1; return; }
+        total += b;
+        if (!biggest || b > biggest.bytes) biggest = { key: k, bytes: b };
+      });
+      return { rows: rows, total: bad === SIX.length ? "unreadable" : total, unreadable: bad, largest: biggest };
+    }
+    // The reader repaints as it answers: a caller that measures a store that cannot be read must see the line say so, not
+    // the line from before the block. render() takes the measurement so there is no loop between the two.
+    window.__vpStoreBytes13245 = function () {
+      var m = measure();
+      render(m);
+      return m;
+    };
+    function lineText(m) {
+      if (m.total === "unreadable") return T("Cannot measure what the remembered videos take.");
+      if (m.unreadable > 0) return T("Remembered videos take at least {size} - {n} of the stores could not be measured.")
+        .replace("{size}", kb(m.total)).replace("{n}", String(m.unreadable));
+      var said = T("Remembered videos take {size} in this browser.").replace("{size}", kb(m.total));
+      if (m.largest && m.largest.bytes > 0) {
+        said += " " + T("The most is {what} ({size}).").replace("{what}", NAMES[m.largest.key]()).replace("{size}", kb(m.largest.bytes));
+      }
+      return said;
+    }
+    function render(m) {
+      var host = $("vmemClear280");
+      if (!host || !host.parentNode) return;
+      var el = $("vmemSize13245");
+      if (!el) {
+        el = document.createElement("p");
+        el.id = "vmemSize13245";
+        el.className = "cont-meta";
+        el.style.margin = "6px 0 0";
+        host.parentNode.appendChild(el);
+      }
+      el.textContent = lineText(m);
+    }
+    function paint() { render(measure()); }
+    (window.__relang = window.__relang || []).push(paint);
+    paint();
+    try { window.addEventListener("storage", paint); } catch (e) {}
+  })();
+
   // Round 281 new 4: Split this video into even parts. A three-hour lecture or mix has
   // no chapters unless the creator typed them - the local-file player already splits a
   // recording into even parts ("Auto chapters"), but a YouTube video had to be marked
