@@ -679,3 +679,23 @@ next real finding on that line with it. A rename costs one commit and keeps the 
 Proved by re-running `round10757-the-break-keeps-its-clock-across-a-reload`: green before the rename and green after it, with
 the stored string unchanged, so this is a name and not a migration. Nothing else in the app reads the identifier: it appears
 six times, all in `index.html`, and no app bundle carries it.
+
+## The sentence that named a pause it had not confirmed (2026-12-22)
+
+The sleep timer's line says either "Sleep timer finished - paused. Press Play to continue." or "Sleep timer finished.", and
+the fact behind it was `playing` - written only by the player's `onStateChange`. The up-next countdown can start the next
+video and the timer can fire before that start is reported, so the timer read "nothing was playing" and said the plain
+sentence over a video it had just paused. On a fast box the same flag is already true, which is why the guard that caught
+this read as flaky rather than wrong.
+
+A third flag was refused. Two flags already lag - `playing` and the `vp-playing` class it toggles - and a third would be a
+third guess at the same fact. The app cannot ask the YouTube frame for its state synchronously, so the timer asks by sending
+the pause it sends anyway and reads the answer: the player reports state 2 only if it was playing. The listener is armed
+before the pause goes out, because the answer can beat the sentence.
+
+The fallback is the safe sentence. If no answer arrives in two seconds the line does not claim a pause, because a sentence
+that claims more than it knows is the bug this round exists for.
+
+`round13217-the-sleep-sentence-waits-for-the-player` holds the state message back on purpose, so the red is about the
+sentence every time rather than about a race, and `round10714-the-countdown-and-the-sleep-timer-in-order` - red at the tip
+before this round - passes with it.

@@ -10832,6 +10832,29 @@ var repl124144 = vpAddedSincePEND(snap415);
     // playback is paused now. A file that ended on its own is paused too, and the "Keep watching" chip was offered
     // for it - ten minutes of countdown with nothing to watch. Recorded here, where the timer does the stopping.
     sleepStoppedPlay8477 = !!(playing || (function () { var q = $("lpVideo"); return !!(q && !q.hidden && !q.paused && !q.ended); })());
+    // Round 13217 (w12): whether the pause stopped something playing is the player's fact, not the app's.
+    // `playing` is written only by onStateChange, and the countdown's start can still be in flight when the timer
+    // fires - so the timer asks the player instead: the pause it is about to send is answered with state 2 only if
+    // the player was playing. Armed before the pause goes out, because the answer can beat the sentence below.
+    // No answer in two seconds and the sentence stays the safe one: a sentence that claims more than it knows is
+    // the bug this round is about, so the fallback never says "paused".
+    (function () {
+      if (sleepStoppedPlay8477 || !curId) return;
+      var answered13217 = false;
+      var onAnswer13217 = function (e13217) {
+        if (answered13217 || !iframe || e13217.source !== iframe.contentWindow) return;
+        var d13217; try { d13217 = typeof e13217.data === "string" ? JSON.parse(e13217.data) : e13217.data; } catch (x13217) { return; }
+        if (!d13217 || d13217.event !== "onStateChange" || d13217.info !== 2) return;
+        answered13217 = true;
+        window.removeEventListener("message", onAnswer13217);
+        sleepStoppedPlay8477 = true;
+        sleepSay13217();
+        if (typeof sleepRepeatPaint === "function") sleepRepeatPaint();
+        if (typeof sleepMorePaint === "function") sleepMorePaint();
+      };
+      window.addEventListener("message", onAnswer13217);
+      setTimeout(function () { if (answered13217) return; answered13217 = true; window.removeEventListener("message", onAnswer13217); }, 2000);
+    })();
     // Round 13087 (w12): the timer's line waits for the fact it reports - written after the flag, so an idle timer is not called a pause
     if (window.__vpAwayLog) { try { window.__vpAwayLog(sleepStoppedPlay8477 ? "sleep" : "sleepidle"); } catch (eAw313087) {} }
     // Round 10754 (w12): and the tabs that are not this one, because the video may have moved to one of them.
@@ -10886,13 +10909,19 @@ var repl124144 = vpAddedSincePEND(snap415);
     // a pause that never happened, and Press Play would have replayed a finished video rather than resumed
     // it. Round 8809 already made the chip that carries the recap conditional on the timer having stopped
     // something playing (sleepStoppedPlay8477); the sentence follows the same fact now.
-    sleepLabel.textContent = T(sleepStoppedPlay8477 ? "Sleep timer finished - paused. Press Play to continue." : "Sleep timer finished.") + sessMsg279;
+    // Round 13217 (w12): the sentence is a function now, because the player's answer can arrive after it is
+    // first written - the safe sentence goes up at once and the true one replaces it when the player says it was
+    // playing. Two writes, one sentence: the second only ever adds what the player confirmed.
+    function sleepSay13217() {
+      sleepLabel.textContent = T(sleepStoppedPlay8477 ? "Sleep timer finished - paused. Press Play to continue." : "Sleep timer finished.") + sessMsg279;
     // Round 10773 (w12): the timer's end was said only in this card's own line, and the card is a panel that is closed
     // while a person watches - so the pill vanished and the video paused with nothing on screen saying why. Measured
     // with a video playing: at the fire the pill hides, playback pauses, and the note region stays empty for the whole
     // five seconds after it. The same sentence, with the same condition round 9016 gave it, takes the note line at once
     // (round 9062's rule: a note that answers what the person just set does not queue behind anything).
     try { toast(T(sleepStoppedPlay8477 ? "Sleep timer finished - paused. Press Play to continue." : "Sleep timer finished.") + sessMsg279, 4000, { now: true }); } catch (eNote) {}
+    }
+    sleepSay13217();
     if (typeof sleepRepeatPaint === "function") sleepRepeatPaint();
     if (typeof sleepMorePaint === "function") sleepMorePaint();
   }
