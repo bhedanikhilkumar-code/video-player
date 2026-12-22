@@ -1669,3 +1669,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13290 | queue | 2026-12-22 | Round 13290 (queue): the history card offers the one action that fixes its empty state |
 | 13266 | w14 | 2026-12-22 | Round 13266 (w14): an old copy says so, and offers the update |
 | 13291 | w19-round13291 | 2026-12-22 | Round 13291: a landing refuses a version that is already published, before it pushes instead of after it merges |
+| 13309 | w4 | 2026-12-22 | Round 13309 (w4): the version check reads the files a landing declares |
