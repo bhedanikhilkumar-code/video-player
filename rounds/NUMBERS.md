@@ -1738,3 +1738,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13331 | w13 | 2026-12-22 | Round 13331 (w13): the fullscreen chip follows the fullscreen state |
 | 13353 | w19-round13353 | 2026-12-22 | Round 13353: the ledger row travels in the commit, not on the disk, so a landing leaves the tree it ran in clean |
 | 13354 | w6 | 2026-12-22 | Round 13354 (w6): guard play flash and skip ripple |
+| 13303 | w14 | 2026-12-22 | Round 13303 (w14): the banner names the bundle that did not start, and repairs the copy |
