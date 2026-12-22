@@ -5516,6 +5516,108 @@ def release_version_refs(tok, number):
     return gone
 
 
+def version_refs(tok):
+    """Every refs/versions/* on origin, as a sorted list of version names."""
+    try:
+        refs = api('GET', '/repos/%s/git/matching-refs/versions/' % REPO, tok=tok) or []
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return []
+        raise
+    out = []
+    for r in refs:
+        name = (r.get('ref') or '').split('refs/versions/')[-1].strip()
+        if name:
+            out.append(name)
+    return sorted(out, key=lambda v: (version_key(v) or (0, 0), v))
+
+
+def merged_versions(root, wanted=None):
+    """Every version the first-parent line of main introduced, mapped to the commit that introduced it.
+
+    Round 13295 (w12): the sweep has to tell three kinds of refs/versions/* apart - a version that merged and was tagged (the
+    ref is pure litter), a version that merged and has no tag (the ref is the record w9's backfill works from), and a version
+    that never merged at all (the ref is a phantom of a claim that died). The first-parent line is the only place that
+    answers it: the commit whose own first parent carries a different version is the one that introduced it. Passing
+    `wanted` stops the walk as soon as those versions are all found, because the real repository has a thousand commits.
+    """
+    out = subprocess.run(['git', 'log', '--first-parent', '--format=%H %P', 'origin/main'],
+                         cwd=root, capture_output=True, text=True)
+    if out.returncode != 0:
+        return {}
+    found = {}
+    left = set(wanted or [])
+    for line in (out.stdout or '').splitlines():
+        parts = line.split()
+        if not parts:
+            continue
+        sha, parents = parts[0], parts[1:]
+        v = version_at_base(root, sha)
+        if not v:
+            continue
+        pv = version_at_base(root, parents[0]) if parents else None
+        if v != pv:
+            tag = tag_name_for(v)
+            if tag:
+                found.setdefault(tag, sha)
+                left.discard(tag)
+        if wanted and not left:
+            break
+    return found
+
+
+def sweep_version_refs(tok, root, dry_run=False):
+    """Delete the refs/versions/* the old claim rule left behind, and leave the ones a backfill still needs.
+
+    Round 13295 (w12): a ref naming a version reads as a reservation to whoever finds it, and five versions were lost to that
+    reading tonight. The rule that made them is gone (round 13210), so the refs go - with one exception: a version that
+    merged and has no tag yet is a version w9's backfill still has to cut, and its ref is the record of it, so it stays and
+    the sweep says so. refs/tags/* and refs/claims/* are never touched: tags are published history and claims are live.
+    """
+    have = version_refs(tok)
+    if not have:
+        print('land: there are no refs/versions/* to sweep')
+        return {'before': [], 'deleted': [], 'kept': []}
+    tags = {t for t in tags_on_origin(root) if version_key(t)}
+    merged = merged_versions(root, wanted=set(have))
+    delete, kept = [], []
+    for name in have:
+        if not version_key(name):
+            kept.append((name, 'not a version name this rule ever made'))
+        elif name in merged and name not in tags:
+            kept.append((name, 'merged at %s and not tagged yet - the backfill owns it' % merged[name][:8]))
+        else:
+            delete.append(name)
+    print('land: refs/versions/* before: %d (%s)' % (len(have), ', '.join(have)))
+    for name, why in kept:
+        print('land: keeping %s - %s' % (name, why))
+    if dry_run:
+        print('land: would delete %d ref(s): %s' % (len(delete), ', '.join(delete) or '(none)'))
+        return {'before': have, 'deleted': [], 'would_delete': delete, 'kept': kept}
+    gone, stuck = [], []
+    for name in delete:
+        try:
+            api('DELETE', '/repos/%s/git/refs/versions/%s' % (REPO, name), tok=tok)
+        except urllib.error.HTTPError as e:
+            print('land: %s was NOT deleted (http %s) - it stays until the next sweep' % (name, e.code))
+            stuck.append(name)
+            continue
+        try:
+            api('GET', '/repos/%s/git/ref/versions/%s' % (REPO, name), tok=tok)
+            print('land: %s is STILL THERE after the delete call returned - it stays until the next sweep' % name)
+            stuck.append(name)
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                print('land: %s could not be confirmed gone (http %s)' % (name, e.code))
+                stuck.append(name)
+            else:
+                gone.append(name)
+    after = version_refs(tok)
+    print('land: deleted %d ref(s), could not confirm %d: %s' % (len(gone), len(stuck), ', '.join(gone) or '(none)'))
+    print('land: refs/versions/* after: %d (%s)' % (len(after), ', '.join(after) or 'none'))
+    return {'before': have, 'deleted': gone, 'stuck': stuck, 'after': after, 'kept': kept}
+
+
 def tooling_source(root, ref='origin/main'):
     """scripts/land.py as origin/main has it, or None when it cannot be read.
 
@@ -6394,6 +6496,10 @@ def main():
     ap.add_argument('--claim', metavar='N', help='claim round number N by creating refs/claims/N; the create is the '
                                                 'allocation, so a second lane is told who holds it instead of finding '
                                                 'out at the gate')
+    ap.add_argument('--sweep-version-refs', action='store_true',
+                    help='Round 13295 (w12): delete the refs/versions/* the old claim rule left behind. Keeps a version that '
+                         'merged and has no tag yet, because a backfill still has to cut it, and never touches refs/tags/* '
+                         'or refs/claims/*. Prints the list and the count before and after.')
     ap.add_argument('--break-claim', metavar='N', help='break the claim on number N deliberately; needs --why')
     ap.add_argument('--why', help='why a claim is being broken, recorded in the line the break prints')
     ap.add_argument('--lane', help='the lane this call acts for (default: the round title\'s (wN), else the branch)')
@@ -6440,6 +6546,12 @@ def main():
     if args.count:
         print(day_count_sentence(os.path.abspath(args.repo_dir or '.'), args.count))
         return
+    # Round 13295 (w12): the ref sweep is a question too, not a landing - it reads the refs, says what it will do, and
+    # returns before any base is read. --dry-run lists without deleting, which is what a lane wants before a one-off
+    # deletion across every lane's phantoms.
+    if args.sweep_version_refs:
+        sweep_version_refs(token(), os.path.abspath(args.repo_dir or '.'), dry_run=bool(args.dry_run))
+        return 0
     # Round 11144: the number ledger. --number reads the live claims and the record; --claim takes one atomically;
     # --break-claim is the deliberate, explained way to free a number a dead lane is holding.
     if args.number or args.claim or args.break_claim:
