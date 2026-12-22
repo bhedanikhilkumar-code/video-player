@@ -1718,3 +1718,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13334 | w6 | 2026-12-22 | Round 13334 (w6): guard rain glass and the title card |
 | 13335 | w6 | 2026-12-22 | Round 13335 (w6): guard aurora glow |
 | 13337 | w6 | 2026-12-22 | Round 13337 (w6): guard film bars |
+| 13304 | w17 | 2026-12-22 | Round 13304 (w17): the queue start clock counts a part-watched row by what is left of it |
