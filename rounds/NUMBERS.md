@@ -1795,3 +1795,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13368 | w6 | 2026-12-23 | Round 13368 (w6): a playing file says it is playing |
 | 13397 | w14 | 2026-12-23 | Round 13397 (w14): the readiness line names every missing file |
 | 13401 | w3-storage | 2026-12-23 | Round 13401 (w3-storage, tooling): no file under tests/ writes a credential-shaped literal |
+| 13415 | w14 | 2026-12-23 | Round 13415 (w14): the banner names every bundle that did not start |

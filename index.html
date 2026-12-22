@@ -5125,16 +5125,22 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var TR = {
     en: { msg: "Part of the app did not start. Your lists and settings are safe.",
           missing: "The saved page asks for a file this device does not have: {name}.",
+          missingTwo: "The saved page asks for a file this device does not have: {a} and {b}.",
+          missingMore: "The saved page asks for a file this device does not have: {a} and {n} more.",
           reload: "Reload", again: "Still not starting? Tell us from Help - Report a problem.",
           repair: "Repair offline app", repairing: "Downloading and checking app files...",
           failed: "Could not download a valid app copy. Your previous saved page was kept. Check the connection and try again." },
     hi: { msg: "ऐप का एक हिस्सा शुरू नहीं हो पाया. आपकी लिस्ट और सेटिंग्स सुरक्षित हैं.",
           missing: "सेव किया पेज ऐसी फ़ाइल माँग रहा है जो इस डिवाइस पर नहीं है: {name}.",
+          missingTwo: "सेव किया पेज ऐसी फ़ाइल माँग रहा है जो इस डिवाइस पर नहीं है: {a} और {b}.",
+          missingMore: "सेव किया पेज ऐसी फ़ाइल माँग रहा है जो इस डिवाइस पर नहीं है: {a} और {n} और.",
           reload: "फिर से खोलें", again: "फिर भी शुरू नहीं हुआ? मदद - समस्या की रिपोर्ट करें से बताएं.",
           repair: "ऑफ़लाइन ऐप ठीक करें", repairing: "ऐप फ़ाइलें लाकर जाँच रहे हैं...",
           failed: "ऐप की सही कॉपी नहीं मिली. पुराना सेव पेज रखा है. कनेक्शन जाँचकर फिर कोशिश करें." },
     gu: { msg: "ઍપનો એક ભાગ શરૂ થઈ શક્યો નથી. તમારી યાદીઓ અને સેટિંગ્સ સુરક્ષિત છે.",
           missing: "સેવ કરેલું પેજ એવી ફાઇલ માંગે છે જે આ ડિવાઇસ પર નથી: {name}.",
+          missingTwo: "સેવ કરેલું પેજ એવી ફાઇલ માંગે છે જે આ ડિવાઇસ પર નથી: {a} અને {b}.",
+          missingMore: "સેવ કરેલું પેજ એવી ફાઇલ માંગે છે જે આ ડિવાઇસ પર નથી: {a} અને {n} વધુ.",
           reload: "ફરી ખોલો", again: "છતાં શરૂ ન થાય? મદદ - સમસ્યાની જાણ કરો થી જણાવો.",
           repair: "ઑફલાઇન ઍપ સુધારો", repairing: "ઍપ ફાઇલો લાવીને તપાસીએ છીએ...",
           failed: "ઍપની સાચી નકલ ન મળી. જૂનું સેવ પેજ રાખ્યું છે. કનેક્શન તપાસીને ફરી પ્રયાસ કરો." }
@@ -5176,7 +5182,19 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (missing9022.length) {
         var line = document.createElement("span");
         line.id = "vpBootMissing13303";
-        line.textContent = tr.missing.replace("{name}", missingSrc13303[0] || missing9022[0]);
+        // Round 13415 (worker 14): the banner collected every bundle that did not start and then named only the first,
+        // while the repair chip beside it restores all of them - the same half-truth round 13397 took out of the
+        // readiness line one surface over, on the surface a person sees when the app cannot start at all. One bundle
+        // reads exactly as before; two are both named; three or more name the first and count the remainder.
+        var names13415 = missingSrc13303.length ? missingSrc13303 : missing9022;
+        var said13415 = tr.missing;
+        if (names13415.length === 2) said13415 = tr.missingTwo || tr.missing;
+        else if (names13415.length > 2) said13415 = tr.missingMore || tr.missing;
+        line.textContent = names13415.length === 2
+          ? said13415.replace("{a}", names13415[0]).replace("{b}", names13415[1])
+          : (names13415.length > 2
+            ? said13415.replace("{a}", names13415[0]).replace("{n}", String(names13415.length - 1))
+            : said13415.replace("{name}", names13415[0]));
         line.style.flexBasis = "100%"; line.style.opacity = ".9";
         bar.appendChild(line);
       }
