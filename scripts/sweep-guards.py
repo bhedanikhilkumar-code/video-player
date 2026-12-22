@@ -20,7 +20,8 @@ the same tree brings the same guards every night and two nights are comparable; 
 how the sample was chosen, how many were left and which failed.
 
 usage: python3 scripts/sweep-guards.py [--only SUBSTR] [--budget SECONDS] [--limit N] [--root DIR] [--json] [--quiet]
-exit: 0 every guard that ran passed; 1 one or more are red.
+exit: 0 every guard that ran passed inside its budget; 1 one or more are red; 2 nothing is red but at least one guard did
+not finish in its budget, so the run is an incomplete measurement rather than a green one.
 """
 import argparse
 import concurrent.futures
@@ -731,8 +732,14 @@ def main(argv=None):
         payload['browser'] = [{'guard': r['guard'], 'ok': r['ok'], 'seconds': r['seconds'],
                                'timed_out': bool(r.get('timed_out'))} for r in browser_results]
         payload.update(browser_numbers)
+        # Round 13316 (w4): three outcomes, not two. A run whose guards did not finish measured less than it claims to have
+        # measured, so it cannot exit 0 beside a run where everything passed - and it is not a red either, because no guard
+        # gave a verdict. The payload carries the outcome by name so a caller does not have to infer it from the lists.
+        unfinished = timed_out + b_timeout + killed
+        payload['did_not_finish'] = len(unfinished)
+        payload['outcome'] = 'red' if (red or b_red) else ('did_not_finish' if unfinished else 'passed')
         print(json.dumps(payload, indent=2))
-        return 1 if (red or b_red) else 0
+        return 1 if (red or b_red) else (2 if unfinished else 0)
 
     loads = [r['load'] for r in results if r.get('load') is not None]
     nodes = [r['node_procs'] for r in results if r.get('node_procs') is not None]
@@ -770,7 +777,11 @@ def main(argv=None):
     # Round 11130, from main: the grouping is the part that gets acted on. A red that is named but unowned is the shape
     # that kept five guards red on main for a day, so the block is printed whenever anything is red or unfinished, and
     # the reach line says why a sweep is the only place most of these ever run.
-    for line in owner_lines(args.root, red + timed_out):
+    for line in owner_lines(args.root, red, kind='RED'):
+        print(line)
+    # Round 13316 (w4): a guard that did not finish never gave a verdict. Listing it under "RED ... tell <lane>" is an
+    # instruction to repair a guard nobody measured, and the count line two lines above already says it is not red.
+    for line in owner_lines(args.root, timed_out + killed, kind='DID NOT FINISH'):
         print(line)
     if red or b_red or timed_out or b_timeout:
         print('sweep: reach - %d node guard(s) and %d browser guard(s) exist, and a landing runs only the guards whose own '
@@ -790,7 +801,14 @@ def main(argv=None):
           'the %d browser guards are still to run'
           % (len(results), len(names), args.log or '(none)', covered, max(0, len(names) - covered),
              browser_numbers['browser_left'], len(all_browser)))
-    return 1 if (red or b_red) else 0
+    unfinished = timed_out + b_timeout + killed
+    if red or b_red:
+        return 1
+    if unfinished:
+        print('sweep: OUTCOME - nothing is red, but %d guard(s) did not finish in their budget, so this run is an incomplete '
+              'measurement rather than a green one (exit 2)' % len(unfinished))
+        return 2
+    return 0
 
 
 if __name__ == '__main__':
