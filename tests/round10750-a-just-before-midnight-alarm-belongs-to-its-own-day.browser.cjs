@@ -1,4 +1,5 @@
 // Round 10750 (w12): an alarm just before midnight belongs to the day it was set for.
+// GUARD-BUDGET: 75 s - measured 43.5 s alone at 54bb5427 on a quiet box against the 30 s default it inherited, which it overran by nearly half.
 //
 // Round 10749 let a late alarm ring within ten minutes. The day it rings on is not always the day it was set for: an
 // alarm at 23:59 that rings at 00:03 is checked against the NEW day, so a Friday-only alarm set for 23:59 never rings

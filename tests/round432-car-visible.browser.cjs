@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 120 s - measured 43, 41 and 41 s alone on 2026-12-21 (three languages at 390px, the already-docked
+// GUARD-BUDGET: 65 s - measured 31.0 s alone at 54bb5427 on a quiet box (the 43, 41 and 41 s this carried were taken on 2026-12-21 on a busier box). The 120 s it declared reserved ninety seconds of every landing's sample that nothing ever spent.
 // state, a landscape resize and the close restore). It inherited land.py's 30 s default and overran it inside a
 // landing's sample, which reported a hole instead of a pass: "BUDGET FAILURE tests/round432-car-visible.browser.cjs
 // - it did not finish inside the 30.0 s budget it declares for itself, even run alone". A declaration under the
