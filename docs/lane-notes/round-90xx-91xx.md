@@ -4548,3 +4548,18 @@ The sentence is in Hindi and Gujarati.
 Guards: `the-next-format-is-tried_test.py` holds the retry, the marker, the no-retry case and the all-fail case.
 `the-card-says-which-file-came-back.browser.cjs` holds that the sentence appears with the marker (naming M4A for a .m4a) and
 appears nowhere without it.
+
+## Round 13260 (downloader): a queued row says when the server substituted a format
+
+Round 13235 made the server retry with the next format a site offers and mark the answer, and made the single download say so. The
+queue never read the mark: its success path took `s.file` and `s.name` and nothing else, so a batch - the case a substitution is
+most likely to hit, twenty rows at a time - arrived in formats nobody asked for with nothing said. A fix that covers the
+one-at-a-time path and not the batch path is the shape this seam keeps producing: the promise kept where it was tested and not
+where it is used.
+
+The row keeps the mark (`it.usedFallback13260`) so a repaint does not lose it, and says the same sentence the card says, naming
+the extension the file actually arrived as. No new sentence, no new store, one bundle.
+
+Guard: `a-queued-row-says-which-file-came-back.browser.cjs` drives the queue twice against a stubbed server - a row whose
+download carries the mark must name the file that came back (M4A for a .m4a), and a row without it must say nothing. Red on the
+base, green with the change.
