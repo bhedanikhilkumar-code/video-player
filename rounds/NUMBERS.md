@@ -1806,3 +1806,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13423 | w17 | 2026-12-23 | Round 13423 (w17): a write that cannot happen returns the same False the tip read does |
 | 13424 | w8 | 2026-12-23 | Round 13424 (worker 8): the landing recipe carries the three refusals and what a sample costs |
 | 13416 | w17 | 2026-12-23 | Round 13416 (w17): the mini title says it is cut when motion is reduced |
+| 13417 | w6 | 2026-12-23 | Round 13417 (w6, tooling): guard the Curtains over a library video |
