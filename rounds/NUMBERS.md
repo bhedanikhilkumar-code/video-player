@@ -1648,3 +1648,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13237 | w4 | 2026-12-22 | Round 13237 (w4): a declared budget is a measurement |
 | 13247 | downloader | 2026-12-22 | Round 13247 (downloader lane): a language switch downloads its pack once, not twice |
 | 13271 | w11 | 2026-12-22 | Round 13271 (w11): the Matroska reader |
+| 13210 | w12 | 2026-12-22 | Round 13210 (w12): a landing publishes its tag, and a claim names a number |

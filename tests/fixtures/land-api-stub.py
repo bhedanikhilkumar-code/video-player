@@ -100,6 +100,24 @@ def api(method, path, body=None, tok=None):
         return {'number': STATE['pr'], 'html_url': 'https://example.invalid/pull/1', 'state': 'open'}
     if '/pulls/' in path and '/merge' in path:
         return {'merged': True, 'sha': STATE['merge']}
+    # Round 13210 (w12): a landing publishes its tag and dispatches the release after the merge, so the stand-in answers
+    # those endpoints too. A stub that refused them would have turned every offline landing guard red for a reason the
+    # round did not cause - the stub stands in for GitHub, and GitHub now gets asked for a tag.
+    if '/contents/package.json' in path:
+        import base64
+        return {'content': base64.b64encode(json.dumps({'name': 'video-player',
+                                                        'version': STATE.get('release_version') or '44.5.0'}).encode()).decode()}
+    if '/git/ref/tags/' in path and method == 'GET':
+        name = path.rsplit('/', 1)[-1]
+        if name in (STATE.get('tags') or []):
+            return {'ref': 'refs/tags/' + name, 'object': {'sha': 'a' * 40}}
+        import urllib.error
+        raise urllib.error.HTTPError(path, 404, 'Not Found', {}, None)
+    if path.endswith('/git/tags') and method == 'POST':
+        STATE['tags'] = list(STATE.get('tags') or []) + [(body or {}).get('tag')]
+        return {'sha': 'a' * 40}
+    if '/actions/workflows/' in path and path.endswith('/dispatches'):
+        return {}
     if '/pulls/' in path:
         return {'number': STATE['pr'], 'state': 'open', 'mergeable': True, 'mergeable_state': 'clean',
                 'merged': True, 'merge_commit_sha': STATE['merge'],
