@@ -6256,10 +6256,54 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         return !!b && localStorage.getItem(STALE_KEY13266) === b;
       } catch (e) { return false; }
     }
+    // Round 13358 (worker 14): the readiness check decided "old copy" from age alone - seven days - while the Check for
+    // updates chip one line below asked the real question and knew. A device whose copy was a day old and whose build had
+    // shipped that morning ran the old app with nothing said, for six more days, and the control that would have found out
+    // sat on the same row. The check now asks whether a newer build is deployed before it stays quiet. The answer is
+    // bounded by its own clock, asked once per load, and never holds up the local decision: offline, a timeout, or a
+    // comparison that cannot run leaves the age rule exactly as it was.
+    var NEWER_MS13358 = 8000, newerAnswer13358 = null;
+    function askNewer13358() {
+      if (newerAnswer13358) return newerAnswer13358;
+      newerAnswer13358 = new Promise(function (resolve) {
+        var settled = false, timer = setTimeout(function () { if (!settled) { settled = true; resolve(null); } }, NEWER_MS13358);
+        function finish(v) { if (settled) return; settled = true; clearTimeout(timer); resolve(v); }
+        // Round 13358 (worker 14): the question goes to the worker, not to the network from here. The worker owns the
+        // cache and fetches the deployed document from inside its own message handler, where its own fetch handler cannot
+        // intercept it - a fetch from this page for the document path is treated as shell and cached, which would write a
+        // newer document into the saved copy without its bundle and break the very copy this check reports on.
+        try {
+          var sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+          if (!sw) return finish(null);
+          var ch = new MessageChannel();
+          ch.port1.onmessage = function (ev) {
+            var r = ev && ev.data;
+            finish(r && r.ok && typeof r.newer === "boolean" ? r.newer : null);
+          };
+          sw.postMessage({ type: "VP_NEWER13358" }, [ch.port2]);
+        } catch (e) { finish(null); }
+      });
+      return newerAnswer13358;
+    }
+    function sayNewer13358(el, chip) {
+      askNewer13358().then(function (newer) {
+        if (newer !== true || !el) return;
+        if (staleDismissed13266()) return;
+        if ((el.textContent || "").trim()) return;   // the press found something else to say; that answer stands
+        el.textContent = (window.T || function (x) { return x; })("This copy is old. Check for updates.");
+        if (chip) chip.hidden = false;
+      });
+    }
     function staleOffer13266(el, tookAt) {
       var chip = document.getElementById("offlineStaleDismiss13266");
       var Tr = window.T || function (x) { return x; };
-      if (!(tookAt > 0) || (Date.now() - tookAt) < STALE_MS13266 || staleDismissed13266()) { if (chip) chip.hidden = true; return; }
+      if (!(tookAt > 0) || (Date.now() - tookAt) < STALE_MS13266 || staleDismissed13266()) {
+        if (chip) chip.hidden = true;
+        // Round 13358: young or not yet old enough for the age rule, but the deployed build may already be newer than
+        // the copy this page is running. Asked once per load, answered when it answers, and silent if it cannot answer.
+        if (tookAt > 0) sayNewer13358(el, chip);
+        return;
+      }
       // The card's own line (#updatedLine13185) sits one line below this one and already says how old the copy is, so the
       // offer carries no age of its own: on the page a person reads one age, then the action that age calls for. Two ages
       // a few centimetres apart, the second one followed by an instruction, is the duplicate-sentence problem.

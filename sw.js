@@ -329,7 +329,7 @@ self.addEventListener("fetch", function(e) {
 // live elsewhere and are never read or changed. Install is still the normal route;
 // this explicit repair is for a copy the browser partly evicted or a failed refresh.
 self.addEventListener("message", function(e) {
-  if (!e.data || ["VP_OFFLINE_STATUS342", "VP_OFFLINE_REPAIR342", "VP_TOOK13185"].indexOf(e.data.type) < 0 || !e.ports || !e.ports[0]) return;
+  if (!e.data || ["VP_OFFLINE_STATUS342", "VP_OFFLINE_REPAIR342", "VP_TOOK13185", "VP_NEWER13358"].indexOf(e.data.type) < 0 || !e.ports || !e.ports[0]) return;
   var port = e.ports[0];
   function answer(x) { try { port.postMessage(x); } catch(ignore) {} }
   async function status() {
@@ -376,6 +376,21 @@ self.addEventListener("message", function(e) {
     // Round 13185 (worker 14): the page asks when this device took the copy it is running. A page loaded before the
     // record existed cannot hear a broadcast that was sent during its own navigation, so it asks instead.
     if (e.data.type === "VP_TOOK13185") return answer({at: await tookAt13185(await caches.open(CACHE), false)});
+    // Round 13358 (worker 14): the readiness check asks whether a newer build is deployed, and it asks HERE because the
+    // worker owns the cache. A fetch for the document from inside this handler does not pass through this file's own fetch
+    // handler, so the deployed document is read without being written into the saved copy; a fetch from the page for the
+    // same path is treated as shell and cached, which would put a newer document in the cache without its bundle.
+    if (e.data.type === "VP_NEWER13358") {
+      var newerCache = await caches.open(CACHE);
+      var savedDoc = await newerCache.match("/"), deployedNames = null;
+      try {
+        var live = await fetch("/", { cache: "no-store", credentials: "same-origin" });
+        if (live && live.ok) deployedNames = appScriptPaths(await live.text());
+      } catch (err) { deployedNames = null; }
+      var savedNames = savedDoc && savedDoc.ok ? appScriptPaths(await savedDoc.clone().text()) : [];
+      if (!deployedNames || !deployedNames.length || !savedNames.length) return answer({ok:false});
+      return answer({ok:true, newer: deployedNames.slice().sort().join(",") !== savedNames.slice().sort().join(",")});
+    }
     var plan;
     try {
       plan = await shellPlan();
