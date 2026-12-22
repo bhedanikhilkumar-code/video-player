@@ -41,7 +41,7 @@ ${body}
 // A stand-in API whose claim ref can be deleted, kept, or answered with 422 while the ref is already gone.
 const API = `
 def fake_api_factory(delete_code=204, survives=False, holder='w4'):
-    def fake_api(method, p, body=None, tok=None):
+    def fake_api(method, p, body=None, tok=None, quiet=False):
         if method == 'DELETE':
             if delete_code and delete_code >= 400:
                 raise urllib.error.HTTPError(p, delete_code, 'Unprocessable Entity', {}, io.BytesIO(b''))
@@ -100,7 +100,7 @@ assert.equal(raced.ok, true, 'a 422 whose ref is gone is the delete racing the r
 // skipped by the next one. A cached list would pass a single call and fail here.
 const fresh = py(`
 state = {'claimed': set()}
-def fake_api(method, p, body=None, tok=None):
+def fake_api(method, p, body=None, tok=None, quiet=False):
     if '/matching-refs/' in p:
         return [{'ref': 'refs/claims/%s' % n, 'object': {'sha': 'aa' + n}} for n in sorted(state['claimed'])]
     if '/git/commits/' in p and '/commits/main-sha' not in p:

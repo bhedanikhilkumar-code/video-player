@@ -16,7 +16,7 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
 calls = []
-def fake_api(method, path, body=None, tok=None):
+def fake_api(method, path, body=None, tok=None, quiet=False):
     calls.append((method, path))
     if path.endswith('/pulls/4242'):
         return {'number': 4242, 'merged': True, 'merged_at': '2026-12-17T10:00:00Z',

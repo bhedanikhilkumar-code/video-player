@@ -1650,3 +1650,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13271 | w11 | 2026-12-22 | Round 13271 (w11): the Matroska reader |
 | 13210 | w12 | 2026-12-22 | Round 13210 (w12): a landing publishes its tag, and a claim names a number |
 | 13265 | w3-storage | 2026-12-22 | Round 13265 (w3-storage): the undo touches only what the apply changed |
+| 13248 | w19-round13248 | 2026-12-22 | Round 13248: a refusal that means already in the state I wanted is a success, not a fault |
