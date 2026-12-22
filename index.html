@@ -2292,6 +2292,11 @@ details.faq[open] > p, details.tips[open] > p, details.shortcuts[open] > ul { an
 .lp-filequeue .chip{width:100%;display:flex;align-items:center;gap:10px;text-align:left;min-height:48px}
 .lp-filequeue .file-name{min-width:0;flex:1;overflow-wrap:anywhere;text-align:start}/* Round 9212 (worker 8): a file name comes from the person's disk, so the row takes its text direction from the name. */.lp-filequeue .file-number{font-variant-numeric:tabular-nums;opacity:.7}
 .lp-filequeue .file-fail{margin-left:6px;font-size:0.6875rem;font-weight:700;opacity:.75;white-space:nowrap}
+/* Round 13202 (worker 8): the queue says which way there is more, and a row the box cuts short of a touch target is not tappable while it is cut. */
+.lp-filequeue[data-more-below]{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent)}
+.lp-filequeue[data-more-above]{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 28px);mask-image:linear-gradient(to bottom,transparent,#000 28px)}
+.lp-filequeue[data-more-above][data-more-below]{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+.lp-filequeue [data-lp-cut]{pointer-events:none}
 /* Round 13220 (worker 8): in the local player the accent belongs to the action, not to a hint. The two buttons that
    open a file picker were plain while "Swipe to change file" - a toggle, not an action - wore .chip.active, so the one
    thing styled as primary was the one thing that does nothing. */
@@ -14135,6 +14140,33 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
     }
     return out;
   };
+})();
+</script>
+<script>
+/* Round 13202 (worker 8): the file queue's edges. A row the box cuts to less than a touch target cannot be tapped,
+   and the faded edge says there is more in that direction. Presentation and hit areas only: nothing here changes
+   which file a row opens or what playing it does. */
+(function () {
+  var q = document.getElementById("lpQueue");
+  if (!q) return;
+  function edges() {
+    var box = q.getBoundingClientRect();
+    var above = q.scrollTop > 1;
+    var below = q.scrollTop + q.clientHeight < q.scrollHeight - 1;
+    if (above !== q.hasAttribute("data-more-above")) { if (above) q.setAttribute("data-more-above", ""); else q.removeAttribute("data-more-above"); }
+    if (below !== q.hasAttribute("data-more-below")) { if (below) q.setAttribute("data-more-below", ""); else q.removeAttribute("data-more-below"); }
+    for (var i = 0; i < q.children.length; i++) {
+      var row = q.children[i], b = row.getBoundingClientRect();
+      var seen = Math.min(b.bottom, box.bottom) - Math.max(b.top, box.top);
+      var cut = seen > 0 && seen < Math.min(44, b.height);
+      if (cut !== row.hasAttribute("data-lp-cut")) { if (cut) row.setAttribute("data-lp-cut", ""); else row.removeAttribute("data-lp-cut"); }
+    }
+  }
+  q.addEventListener("scroll", edges, { passive: true });
+  window.addEventListener("resize", edges);
+  document.addEventListener("vp-local-queue443", function () { queueMicrotask(edges); });
+  if (typeof ResizeObserver === "function") { new ResizeObserver(edges).observe(q); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", edges); else edges();
 })();
 </script>
 </body>

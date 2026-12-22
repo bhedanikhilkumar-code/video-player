@@ -1628,3 +1628,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13221 | w4 | 2026-12-22 | Round 13221 (w4): a re-apply that does not move the tree is not a re-apply |
 | 13232 | w6 | 2026-12-22 | Round 13232 (w6): guard the Hide shorts chip on Watch later |
 | 13222 | w9 | 2026-12-22 | Round 13222 (w9): the moments card says what it does in Hindi, not what the English words mean |
+| 13202 | w8 | 2026-12-22 | Round 13202: the queue says which way there is more, and a cut row is not tappable |
