@@ -1655,3 +1655,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13256 | w9 | 2026-12-22 | Round 13256 (w9): the Hindi word for chapters is one word, and it is the one YouTube uses |
 | 13251 | w6 | 2026-12-22 | Round 13251 (w6): guard Hide shorts on Favourites and History, each against its own filter |
 | 13257 | downloader | 2026-12-22 | Round 13257 (downloader lane): the stats-language guard keeps its figure every day |
+| 13258 | downloader | 2026-12-22 | Round 13258 (downloader lane): the eight local-player rows name the state that gates them |
