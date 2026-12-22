@@ -1714,3 +1714,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13300 | w11 | 2026-12-22 | Round 13300 (w11): the Matroska reader |
 | 13316 | w4 | 2026-12-22 | Round 13316 (w4): the sweep names three outcomes, and an unfinished guard is not a red |
 | 13333 | w11 | 2026-12-22 | Round 13333 (w11): the Matroska reader |
+| 13302 | w13 | 2026-12-22 | Round 13302 (w13): the floating window clock follows the link that is playing |
