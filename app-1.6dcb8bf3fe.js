@@ -14028,6 +14028,11 @@ var repl124144 = vpAddedSincePEND(snap415);
   // console error and a tap that looked dead. Now the refusal is caught and said
   // out loud in the page's language. The local-file F key below gets the same care.
   Object.assign(TR_MSG, { "Full screen is not available in this browser.": ["इस ब्राउज़र में फुल स्क्रीन नहीं मिलती.", "આ બ્રાઉઝરમાં ફુલ સ્ક્રીન મળતી નથી."] });
+  function fsOn152() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function paintFsBtn152() { try { fsBtn.textContent = fsOn152() ? "\u26f6 " + T("Exit full screen") : "\u26f6 " + T("Full screen"); } catch (e) {} }
+  document.addEventListener("fullscreenchange", paintFsBtn152);
+  document.addEventListener("webkitfullscreenchange", paintFsBtn152);
+  paintFsBtn152();
   fsBtn.addEventListener("click", function () {
     var el = frameBox;
     function noFs() { toast(T("Full screen is not available in this browser.")); }
