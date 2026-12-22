@@ -382,7 +382,9 @@ def cleanup():
         time.sleep(60)
         now = time.time()
         with LOCK:
-            for k in [k for k, v in TASKS.items() if v['status'] not in ('queued', 'running') and now - v["created"] > TTL]:
+            # Round 13314: the same two reads as make_room. An exception in this thread stops every later sweep, so a task
+            # the app cannot date is skipped rather than raising.
+            for k in [k for k, v in TASKS.items() if finished(v) and created_at(v) is not None and now - created_at(v) > TTL]:
                 d = TASKS.pop(k).get("dir")
                 if d: shutil.rmtree(d, ignore_errors=True)
 threading.Thread(target=cleanup, daemon=True).start()
@@ -590,7 +592,22 @@ def build_info():
 def health(): return {"ok": True, **build_info(), "security_revision": "media-guard-2", "yt_dlp": yt_dlp.version.__version__, "ffmpeg": bool(shutil.which("ffmpeg")), "audio": audio_codecs()}
 
 def finished(t):
-    return t["status"] not in ("queued", "running")
+    # Round 13314: .get, so a retained dict without a "status" cannot raise here - make_room asks this of every value
+    # in the list, and a dict the app did not build is still a dict a request can meet. A missing status reads as
+    # finished: the alternative is a list that can never make room again, and every task the app creates carries one.
+    return t.get("status") not in ("queued", "running")
+
+
+def created_at(t):
+    """When the task was created, as a number, or None when the dict does not say.
+
+    Round 13314: make_room trimmed with key=lambda v: v["created"], so one retained task without that field raised
+    KeyError at line 604 and a request that should have been refused with the honest 400 came back 500. Nothing here
+    invents a timestamp: an unknown age sorts after every known one, so that task is the last thing given up, and it
+    is left out of the wait arithmetic instead of being counted as zero minutes old.
+    """
+    v = t.get("created")
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
 def room_sentence():
@@ -600,7 +617,8 @@ def room_sentence():
     true and useless: on the free host the wait is up to fifteen minutes, which is long enough that a person concludes the app
     is broken. This names the number of files kept, the minutes they are kept for, and the wait left for the oldest of them."""
     now = time.time()
-    left = [max(0.0, TTL - (now - v["created"])) for v in TASKS.values() if finished(v)]
+    # Round 13314: composed for the refusal, so it must not raise while composing it.
+    left = [max(0.0, TTL - (now - c)) for c in (created_at(v) for v in TASKS.values() if finished(v)) if c is not None]
     mins = max(1, int(math.ceil((min(left) if left else TTL) / 60.0)))
     return ("The server keeps the last %d downloads for %d minutes; try again in about %d minute%s."
             % (MAX_RETAINED, TTL // 60, mins, "" if mins == 1 else "s"))
@@ -613,10 +631,16 @@ def make_room():
     has a limit at all - so the oldest finished one is the right thing to give up, never a task that is still running. Returns
     False when every retained task is still queued or running, which is the only case where a person has to wait."""
     while len(TASKS) >= MAX_RETAINED:
-        old = min((v for v in TASKS.values() if finished(v)), key=lambda v: v["created"], default=None)
-        if old is None:
+        # Round 13314: an unknown age sorts last instead of raising, so the oldest dated task is still the one given up
+        # and a task the app cannot date is the last resort rather than a 500. The candidate is chosen as a KEY and a
+        # value and removed by its key: the dict is popped by old["id"] below, and a retained dict without an "id" - the
+        # shape tests/security_api_test.py builds - raised there instead, after the first two reads were made safe.
+        candidates = [(k, v) for k, v in TASKS.items() if finished(v)]
+        if not candidates:
             return False
-        TASKS.pop(old["id"], None)
+        key, old = min(candidates,
+                       key=lambda kv: created_at(kv[1]) if created_at(kv[1]) is not None else float("inf"))
+        TASKS.pop(key, None)
         d = old.get("dir")
         if d:
             shutil.rmtree(d, ignore_errors=True)

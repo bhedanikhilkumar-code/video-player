@@ -57,10 +57,18 @@ class APISecurityTests(unittest.TestCase):
         self.assertEqual(self.client.get('/chapters?id=abcdefghijk').status_code, 429)
 
     def test_retained_task_limit_and_unguessable_capability(self):
+        # Round 13314: a full list of finished tasks is made room in, not refused - round 13272's change, which this
+        # assertion predated. The limit is still enforced, and the id is still unguessable. These dicts carry no
+        # "created" and no "id", which is the shape that raised KeyError inside make_room and turned a 400 into a 500.
         with patch.object(b, 'check_url', return_value='https://unit.invalid'), patch.object(threading.Thread, 'start'):
             for i in range(b.MAX_RETAINED): b.TASKS[str(i)] = {'status': 'done'}
             r = self.client.post('/tasks', json={'type': 'info', 'url': 'https://unit.invalid'})
-            self.assertEqual(r.status_code, 400)
+            self.assertEqual(r.status_code, 200, 'a full list of finished tasks makes room: ' + r.get_data(as_text=True))
+            self.assertEqual(len(b.TASKS), b.MAX_RETAINED, 'and the list never grows past the limit')
+            b.TASKS.clear()
+            for i in range(b.MAX_RETAINED): b.TASKS['run%d' % i] = {'status': 'running'}
+            r = self.client.post('/tasks', json={'type': 'info', 'url': 'https://unit.invalid'})
+            self.assertEqual(r.status_code, 400, 'a list with nothing finished is still refused')
             b.TASKS.clear()
             r = self.client.post('/tasks', json={'type': 'info', 'url': 'https://unit.invalid'})
             self.assertEqual(r.status_code, 200)
