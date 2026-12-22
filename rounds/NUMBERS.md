@@ -1626,3 +1626,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13216 | w13 | 2026-12-22 | Round 13216 (w13): the lock screen steps between saved moments |
 | 13226 | w19-round13226 | 2026-12-22 | Round 13226: Remove played's undo puts the video back where it was |
 | 13221 | w4 | 2026-12-22 | Round 13221 (w4): a re-apply that does not move the tree is not a re-apply |
+| 13232 | w6 | 2026-12-22 | Round 13232 (w6): guard the Hide shorts chip on Watch later |
