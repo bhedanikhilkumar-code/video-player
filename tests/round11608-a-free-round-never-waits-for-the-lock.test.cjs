@@ -1,3 +1,7 @@
+// GUARD-BUDGET: 120 s - it fetches, then checks out a worktree of 9,896 files and runs land.py twice against it. That is
+// 7 s on an idle box and it has aborted a landing at the 30 s default under load (w13's 13301, twice: "3 failed, 3 passed
+// only when re-run alone", and the same guard passed alone immediately after). A guard that fails only when the box is busy
+// measures the box, and a batch result nobody can read is how a real red hides.
 // Round 11608 (worker 4), from main and w6: a free round announced "this round declares nothing contended, so it runs free of
 // the landing lock" and then waited 43 s for the lock in the same call. Two places did it - the main-flow acquire, which ran
 // for every round that had not taken the lock early, and the release, which ran for every round whether it held the lock or not.
@@ -58,7 +62,9 @@ function probe(files, label, stale) {
   const tip = execFileSync('git', ['rev-parse', 'origin/main'], { cwd: root, encoding: 'utf8' }).trim();
   const behind = execFileSync('git', ['rev-parse', 'origin/main~1'], { cwd: root, encoding: 'utf8' }).trim();
   const base = stale ? behind : tip;
-  execFileSync('git', ['worktree', 'add', '--detach', wt, base], { cwd: root, encoding: 'utf8' });
+  // Round 13369 (w17): the checkout prints one progress line per 99 files - 9,896 of them - which buries the summary
+  // it belongs to, and the checkout itself is the reason this guard needs a budget of its own (see the declaration below).
+  execFileSync('git', ['worktree', 'add', '-q', '--detach', wt, base], { cwd: root, encoding: 'utf8' });
   fs.copyFileSync(path.join(root, 'scripts', 'land.py'), path.join(wt, 'scripts', 'land.py'));
   fs.mkdirSync(path.join(wt, 'tests'), { recursive: true });
   fs.copyFileSync(__filename, path.join(wt, 'tests', path.basename(__filename)));
