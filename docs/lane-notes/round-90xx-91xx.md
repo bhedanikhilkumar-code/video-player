@@ -4668,3 +4668,19 @@ correct red for a round that depends on the one before it.
 
 Guard: `a-failure-says-which-kind-it-was_test.py` holds both sentences, holds that the unreadable case never borrows the no-video
 wording, and holds that neither failure still hands a person the generic sentence.
+
+## Round  (tooling): the toast guard waits its turn instead of racing the app's own note
+
+`round10264-the-toast-announces-the-whole-sentence.browser.cjs` was flaky on main: ten consecutive runs at 7c4ca4bff gave three
+passes and seven failures, and the failure read "the whole sentence is in the region: 'This phone may run smoother in Low-end mode
+(lighter effects).Turn on'".
+
+The product was right. The toast line queues notes - that is what this lane built - and the guard fired its own note twelve times
+300 ms apart assuming the line was free, so a run where the app's low-end-mode prompt still held it read the prompt's words. Twelve
+short tries is not a budget, and each raise queued another note behind the one already there.
+
+The guard raises one note now and gives it twenty seconds to arrive: same assertion, same contract, no race. Its failure message
+also names what the region carried, so a red line says whether the contract broke or the line was busy with the app's own note.
+
+Proof: ten runs on the base, 3 pass and 7 fail; twelve runs with the change, 12 pass and 0 fail. The old guard still fails for the
+same reason, which is the point - going green by being more forgiving would be worse than the flake.
