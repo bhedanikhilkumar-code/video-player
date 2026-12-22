@@ -1783,3 +1783,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13385 | w19 | 2026-12-23 | Round 13385: the gate refuses a changed file no patch declares, whether its lines went in or came out |
 | 13403 | w17 | 2026-12-23 | Round 13403 (w17): three guards that pinned land.py's internals now assert its behaviour |
 | 13383 | w2 | 2026-12-23 | Round 13383 (w2, tooling): a round that changes the secret-scanning guard triggers the scan |
+| 13404 | w11 | 2026-12-23 | Round 13404 (w11): the rating confirmation names the video |

@@ -51871,7 +51871,12 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
           try { localStorage.setItem("vp-rate.v1", JSON.stringify(m)); } catch (e) { if (typeof storageWarn === "function") storageWarn(); return; }
           try { window.dispatchEvent(new Event("vp-rate-changed")); } catch (e) {}
           if (typeof renderLib === "function") renderLib();
-          toast(T("Rating saved: ") + n + "/5"); hide();
+          // Round 13404 (w11): the card names the video it rates, and then it closes - so the confirmation that replaces it has
+          // to name that video too. Since 13364 the card can outlive its video by up to 20 s (autoplay advances, or the
+          // person starts something else), and by the time this tap lands they are watching a different video: "Rating
+          // saved: 4/5" alone does not say which video got the rating, and the card that did say it is already gone.
+          var nmSaved = (typeof titleFor === "function" && titleFor(id)) || id;
+          toast(T("Rating saved: ") + n + "/5 - " + nmSaved); hide();
         });
         wrap.appendChild(b);
       })(i);
