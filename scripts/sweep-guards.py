@@ -398,22 +398,65 @@ def added_times(root):
     return seen
 
 
-def sample_browser(root, names, size):
-    """The newest guards first, then the hash rotation for whatever capacity is left.
+# Round 13269 (w4), from main: the newest-first rule filled the whole cap every night, so the rotation never ran and the
+# same three guards came up forever - 6,219 browser guards, 6,216 of them never sampled by any sweep. The slice advances now:
+# a counter in a file, so it survives a restart, and every run prints which slice of how many it took.
+DEFAULT_BROWSER_OFFSET_FILE = (os.environ.get('VP_BROWSER_OFFSET_FILE')
+                               or os.path.join(os.path.expanduser('~'), '.cache', 'vp-browser-sweep-offset.json'))
 
-    Round 8569, from main. The newest guards are the ones attached to code that is still moving, so they run every night; the rest
-    of the capacity goes to the sha1 rotation so an old guard is still looked at eventually, and the same tree always brings the
-    same rotation. Returns (chosen, newest, rotation), and the caller prints the two halves separately.
+
+def browser_order(root, names, times=None):
+    """Every browser guard in one stable order: newest first, then the sha1 of the path.
+
+    This is the order the offset walks, so it has to be the same for the same tree. The add time comes from one git pass; a
+    guard the log does not know falls to the end in sha1 order.
     """
-    if size <= 0 or not names:
-        return ([], [], [])
-    times = added_times(root)
-    known = [n for n in names if ('tests/' + n) in times]
-    newest = sorted(known, key=lambda n: (-times['tests/' + n], n))[:size]
-    rest = [n for n in names if n not in set(newest)]
-    left = max(0, size - len(newest))
-    rotation = sorted(sorted(rest, key=lambda n: hashlib.sha1(n.encode()).hexdigest())[:left])
-    return (sorted(newest + rotation), newest, rotation)
+    times = added_times(root) if times is None else times
+
+    def key(n):
+        t = times.get('tests/' + n)
+        return (0, -t, n) if t else (1, 0, hashlib.sha1(n.encode()).hexdigest())
+
+    return sorted(names, key=key)
+
+
+def read_browser_offset(path):
+    """The slice the last run took, from a file - a shell variable does not survive a restart, and this has to."""
+    try:
+        with open(path, encoding='utf-8') as fh:
+            return max(0, int(json.load(fh).get('offset') or 0))
+    except Exception:
+        return 0
+
+
+def write_browser_offset(path, offset):
+    """Move the counter on. Atomic, so a run killed mid-write leaves the old slice rather than a half number."""
+    try:
+        folder = os.path.dirname(path)
+        if folder:
+            os.makedirs(folder, exist_ok=True)
+        tmp = path + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as fh:
+            json.dump({'offset': int(offset)}, fh)
+        os.replace(tmp, path)
+        return True
+    except Exception:
+        return False
+
+
+def slice_browser(ordered, size, offset):
+    """The next slice of the browser order, wrapping at the end: (chosen, start, next_offset)."""
+    total = len(ordered)
+    if size <= 0 or total == 0:
+        return [], 0, offset
+    start = offset % total
+    chosen = [ordered[(start + i) % total] for i in range(min(size, total))]
+    return chosen, start, (start + len(chosen)) % total
+
+
+# Round 13269: sample_browser() was the newest-first rule this round replaced - it filled the cap with the newest guards and
+# left the rotation nothing to do, which is how 6,216 of 6,219 guards went unsampled. The slice above is the selection now, so
+# the old rule is removed rather than left here for a caller that no longer exists.
 
 
 def run_one(root, name, timeout):
@@ -513,6 +556,11 @@ def main(argv=None):
                          'heavy, so this is capped)' % MAX_JOBS)
     ap.add_argument('--browser-timeout', type=int, default=120,
                     help='kill a browser guard after this many seconds (default 120)')
+    ap.add_argument('--browser-offset-file', default=None,
+                    help='where the browser slice counter lives (default %s, or VP_BROWSER_OFFSET_FILE) - a file, so the '
+                         'slice survives a restart' % DEFAULT_BROWSER_OFFSET_FILE)
+    ap.add_argument('--browser-offset', type=int, default=None,
+                    help='take the slice that starts at this offset instead of the counter, and do not advance it')
     ap.add_argument('--exclusive-tree', action='store_true',
                     help='this sweep owns the tree, so run the guards that need the refs to themselves')
     ap.add_argument('--no-browser', action='store_true', help='skip the browser sample entirely')
@@ -609,13 +657,26 @@ def main(argv=None):
     # Round 8567: the browser sample runs after the node sweep, on its own small pool, because a browser launch is heavy and
     # twenty of them at once would measure the box rather than the guards.
     all_browser = browser_guards(args.root)
-    bsample, bnewest, brotation = ([], [], []) if args.no_browser else sample_browser(args.root, all_browser,
-                                                                                       args.browser_sample)
+    bsample, bnewest, brotation = [], [], []
+    bslice = {'start': 0, 'next': 0, 'total': len(all_browser), 'index': 0, 'of': 0, 'path': ''}
+    if not args.no_browser and args.browser_sample > 0 and all_browser:
+        btimes = added_times(args.root)
+        border = browser_order(args.root, all_browser, times=btimes)
+        bpath = args.browser_offset_file or DEFAULT_BROWSER_OFFSET_FILE
+        bfrom = args.browser_offset if args.browser_offset is not None else read_browser_offset(bpath)
+        bsample, bstart, bnext = slice_browser(border, args.browser_sample, bfrom)
+        bnewest = [n for n in bsample if ('tests/' + n) in btimes]
+        brotation = [n for n in bsample if n not in set(bnewest)]
+        bslice = {'start': bstart, 'next': bnext, 'total': len(border),
+                  'index': (bstart // args.browser_sample) + 1,
+                  'of': (len(border) + args.browser_sample - 1) // args.browser_sample,
+                  'path': bpath}
     browser_results = []
     if bsample:
         if not args.quiet:
-            print('sweep: running %d of %d browser guard(s) - %d newest by the commit that added each one, %d from the '
-                  'sha1 rotation' % (len(bsample), len(all_browser), len(bnewest), len(brotation)),
+            print('sweep: browser slice %d of %d - guards %d..%d of %d, next run starts at offset %d (counter %s)'
+                  % (bslice['index'], bslice['of'], bslice['start'] + 1, bslice['start'] + len(bsample),
+                     bslice['total'], bslice['next'], bslice['path']),
                   file=sys.stderr if args.json else sys.stdout)
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, browser_jobs)) as pool:
             bfutures = [pool.submit(run_one, args.root, name, args.browser_timeout) for name in bsample]
@@ -625,14 +686,20 @@ def main(argv=None):
                 if not args.quiet:
                     print('sweep: browser %s %s %.1fs' % ('ok  ' if r['ok'] else 'RED ', r['guard'], r['seconds']),
                           file=sys.stderr if args.json else sys.stdout)
+    # Round 13269: the counter moves only when the slice actually ran, so a run killed part-way repeats its slice rather
+    # than skipping the guards it never reached.
+    if bsample and args.browser_offset is None:
+        if not write_browser_offset(bslice['path'], bslice['next']):
+            print('sweep: the browser slice counter %s could not be written, so the next run takes this slice again'
+                  % bslice['path'], file=sys.stderr if args.json else sys.stdout)
     b_red = [r for r in browser_results if not r['ok'] and not r.get('timed_out')]
     b_timeout = [r for r in browser_results if r.get('timed_out')]
     browser_numbers = {'browser_exist': len(all_browser), 'browser_ran': len(browser_results),
-                       'browser_newest': bnewest, 'browser_rotation': brotation,
-                       'browser_sample_rule': '%d newest by the commit that added each guard, then the sha1 rotation for the '
-                                              'rest, so the code still in flux is looked at every night and an old guard still '
-                                              'comes round' % len(bnewest),
-                       'browser_left': max(0, len(all_browser) - len(browser_results)),
+                       'browser_newest': bnewest, 'browser_rotation': brotation, 'browser_slice': bslice,
+                       'browser_sample_rule': 'a slice of the stable browser order (newest first, then the sha1 of the path), '
+                                              'advanced by a counter in %s on every run, so N runs cover every guard in N '
+                                              'slices instead of sampling the same few forever' % (bslice['path'] or '(none)'),
+                       'browser_left': max(0, bslice['total'] - (bslice['start'] + len(browser_results))),
                        'browser_red': b_red, 'browser_timed_out': b_timeout}
 
     timed_out = [r for r in results if r.get('timed_out')]
@@ -678,9 +745,9 @@ def main(argv=None):
               'stalled is the machine, not the guard.' % (jobs, min(nodes) if nodes else '?', max(nodes) if nodes else '?'))
         print(pressure_line('sweep: provenance -'))
     # Round 8567: the five numbers main asked for, so a browser guard that rots is visible on a night nobody named it.
-    print('sweep: browser guards - %d exist, %d ran (%d newest by add commit, %d by sha1 rotation), %d left to the next '
-          'sweep, %d RED' % (len(all_browser), len(browser_results), len(bnewest), len(brotation),
-                             browser_numbers['browser_left'], len(b_red)))
+    print('sweep: browser guards - %d exist, %d ran (slice %d of %d, guards %d..%d), %d left in this cycle, %d RED'
+          % (len(all_browser), len(browser_results), bslice['index'], bslice['of'], bslice['start'] + 1,
+             bslice['start'] + len(browser_results), browser_numbers['browser_left'], len(b_red)))
     for r in slow:
         print('sweep: slow  %s %.2fs over a %.1fs budget' % (r['guard'], r['seconds'], r['budget']))
     for r in timed_out:
