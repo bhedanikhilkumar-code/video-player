@@ -1412,7 +1412,11 @@ qRun = false; qRender();
     // both got "Paste one or more links first", which tells the second person to do what they already did.
     // The empty box keeps that sentence; text that holds no link is told what a link has to look like.
     if (!ls.length) return showErr(urlIn.value.trim() ? "No links in what you pasted. Each link has to start with https:// - separate several with a space." : "Paste one or more links first (separated by spaces).");
-    ls.forEach(function (u) { if (isYT(u)) { skipped++; return; } var b536 = { type: "download", url: u, kind: kind }; if (kind === "mp3") { b536.quality = mp3Q536; if (dlCodec !== "mp3") b536.codec = dlCodec; } if (qAdd(b536, null, true)) added++; });
+    ls.forEach(function (u) { if (isYT(u)) { skipped++; return; } var b536 = { type: "download", url: u, kind: kind }; if (kind === "mp3") { b536.quality = mp3Q536; if (dlCodec !== "mp3") b536.codec = dlCodec; }
+      // Round 13261 (downloader): a pasted batch carries what the card carries. The bulk loop is the path a person uses with
+      // twenty links, and it was the one path where the filename pattern and the tags flag did not travel - the settings were
+      // "set once" for two paths out of three.
+      nameWish13204(b536); if (dlTags13234) b536.tags = true; if (qAdd(b536, null, true)) added++; });
     // Round 9304: the skipped count is the only place a person learns a pasted link was refused, and this sentence
     // went to a line the queue takes in the same tick (9061) whenever anything was added - and was not written at all
     // when the queue was already running. The skip count goes to a toast, which survives both. The line keeps the
