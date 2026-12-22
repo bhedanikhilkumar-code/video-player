@@ -714,8 +714,6 @@ function render() {
       el.textContent = T(dlExpired919);
     });
   })();
-  try { $("dlBulkMp3").checked = localStorage.getItem("vp-dl-mp3") === "1"; } catch (e) {}
-  $("dlBulkMp3").addEventListener("change", function () { try { localStorage.setItem("vp-dl-mp3", this.checked ? "1" : "0"); } catch (e) {} });
   // Round 536 new 1: MP3 quality choice. Every MP3 used to come out at a fixed 192 kbps -
   // needlessly big for a speech podcast, not full quality for a song. Three chips
   // (128k / 192k / 320k, 192 keeping the old behaviour) apply to Download MP3, + Queue MP3
@@ -790,7 +788,6 @@ function render() {
     row.hidden = codecList.length < 2;
     if (mBtn) mBtn.textContent = T("Download {f}").replace("{f}", CODEC_LABEL[dlCodec]);
     var qm = $("dlQMp3Btn"); if (qm) qm.textContent = T("+ Queue {f}").replace("{f}", CODEC_LABEL[dlCodec]);
-    var bulk = $("dlBulkMp3T"); if (bulk) bulk.textContent = T("Queue links as {f} only").replace("{f}", CODEC_LABEL[dlCodec]);
   }
   codecPaint();
   (window.__relang = window.__relang || []).push(codecPaint);
@@ -870,6 +867,51 @@ function render() {
     window.addEventListener("storage", function (e) {
       if (e.key !== "vp-dl-tags" && e.key !== null) return;
       dlTags13234 = (e.key === null ? false : e.newValue === "1");
+      paint();
+    });
+  })();
+  // Round 13262 (downloader): what a pasted batch becomes. The bulk path had one checkbox - "Queue links as MP3 only" - which
+  // is one special case of the choice a person with twenty links makes once. It is a select now, offering the four kinds the
+  // card already has, and the checkbox is gone rather than sitting beside a select that says the same thing.
+  var BULK_KINDS13262 = [
+    ["video", "Video"],
+    ["mp3", "MP3"],
+    ["audio", "Audio file (no conversion)"],
+    ["muted", "Video, no sound"]
+  ];
+  var bulkKind13262 = "video";
+  try {
+    var bk13262 = localStorage.getItem("vp-dl-bulkkind");
+    if (bk13262 && BULK_KINDS13262.some(function (p) { return p[0] === bk13262; })) bulkKind13262 = bk13262;
+    else {
+      // the checkbox this replaces kept "1" or "0" under vp-dl-mp3; a device that chose MP3 keeps MP3, one that chose video
+      // keeps video, and a device that never chose anything gets the default.
+      var old13262 = localStorage.getItem("vp-dl-mp3");
+      if (old13262 === "1") bulkKind13262 = "mp3";
+    }
+  } catch (e) {}
+  (function () {
+    var sel = $("dlBulkKind"), lab = $("dlBulkKindLab");
+    if (!sel) return;
+    var paint = function () {
+      if (lab) lab.textContent = T("Queue links as");
+      sel.setAttribute("aria-label", T("Queue links as"));
+      sel.innerHTML = "";
+      BULK_KINDS13262.forEach(function (p) {
+        var o = document.createElement("option"); o.value = p[0]; o.textContent = T(p[1]); if (p[0] === bulkKind13262) o.selected = true;
+        sel.appendChild(o);
+      });
+    };
+    sel.addEventListener("change", function () {
+      bulkKind13262 = sel.value;
+      try { localStorage.setItem("vp-dl-bulkkind", bulkKind13262); } catch (e) {}
+    });
+    paint();
+    (window.__relang = window.__relang || []).push(paint);
+    window.addEventListener("storage", function (e) {
+      if (e.key !== "vp-dl-bulkkind" && e.key !== null) return;
+      var v = e.key === null ? "" : (e.newValue || "");
+      bulkKind13262 = BULK_KINDS13262.some(function (p) { return p[0] === v; }) ? v : "video";
       paint();
     });
   })();
@@ -1407,7 +1449,7 @@ qRun = false; qRender();
     if (snap.length - Q.length > 0) window.vpToastUndo(T("Download queue cleared"), function () { Q = snap; qRender(); }, T("Download queue restored"));
   });
   $("dlQAllBtn").addEventListener("click", function () {
-    showErr(""); var ls = linkCandidates9309(urlIn.value), kind = $("dlBulkMp3").checked ? "mp3" : "video", added = 0, skipped = 0;
+    showErr(""); var ls = linkCandidates9309(urlIn.value), kind = bulkKind13262, added = 0, skipped = 0;
     // Round 9308: one sentence answered two faults. An empty box and a box full of text with no link in it
     // both got "Paste one or more links first", which tells the second person to do what they already did.
     // The empty box keeps that sentence; text that holds no link is told what a link has to look like.

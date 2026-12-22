@@ -4577,3 +4577,20 @@ store, one bundle.
 Guard: `a-pasted-batch-carries-the-settings.browser.cjs` sets a pattern and ticks tags, pastes two links, and holds that every
 queued request carries both; then clears both and holds that nothing is sent that was not set. Red on the base, green with the
 change.
+
+## Round ' + n + ' (downloader): the bulk queue asks what the pasted links should become
+
+The bulk path's only control was a checkbox, "Queue links as MP3 only" - one special case of the choice a person with twenty
+links makes once. Twenty links is the case where a person most wants the settings, and it was the case where the fewest of them
+were available.
+
+It is a "Queue links as" select now, offering the four kinds the card already has - Video, MP3, Audio file (no conversion),
+Video, no sound - and the checkbox is gone rather than sitting beside a select that says the same thing. Two controls for one
+decision is how the card got here.
+
+The migration is the risk, so it is proved rather than assumed: `vp-dl-mp3` "1" comes back as MP3, "0" as Video, and a device
+that never chose gets Video. The new choice lives in `vp-dl-bulkkind`, cleared by Reset to default and validated in the backup,
+and queued requests already built keep the kind they were built with, so a paste in flight is not dropped.
+
+Guard: `the-bulk-queue-asks-what-the-links-become.browser.cjs` holds the select, the four kinds reaching the request's kind, all
+three migration cases, and the choice surviving a reload. Red on the base, green with the change.
