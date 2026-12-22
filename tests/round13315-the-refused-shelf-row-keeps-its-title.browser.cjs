@@ -83,8 +83,8 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
 
   const said = await waitNote(p, 'would not store');
   assert.ok(/would not store/.test(said), 'the note says what did not fit instead of claiming it all came in: ' + JSON.stringify(said));
-  assert.ok(/Brought 1 video memor/.test(said),
-    'and it counts the row that did land, so the guard stands for the import and not only for the sentence: ' + JSON.stringify(said));
+  assert.ok(/Brought 1 video memory, but the memory for Deep Work lecture would not store here/.test(said),
+    'and it counts the row that did land in the singular, so the guard stands for the import and not only for the sentence: ' + JSON.stringify(said));
   assert.ok(said.indexOf(REFUSED_TITLE) >= 0,
     'the refused video is named by the title the file carried, not by its id: ' + JSON.stringify(said));
   assert.equal(said.indexOf(REFUSED), -1,
