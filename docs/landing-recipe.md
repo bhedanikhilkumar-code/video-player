@@ -111,6 +111,16 @@ of them. `VP_BROWSER_BUDGET` and `VP_NODE_BUDGET` override both, and a declarati
 default, so a lane that has measured its guard writes the number down rather than relying on the split. The sample line
 names the guards it ran (round 13308), so the cost of a call can be read off the log instead of guessed at.
 
+## 6c. A fake landing, driven through the chain
+
+`scripts/fake-landing.py` drives a fake landing through `land.py`'s own pre-flight chain with every API read and write
+answered locally: nothing is pushed, nothing merges, and the pull-request call is refused so no case can leave the
+machine. Run it from a checkout that is at `origin/main` - `python3 scripts/fake-landing.py clean|stale|undeclared|added`
+- and each case exits 0 when the chain refuses in the sentence it names, prints SKIP when the tip has moved under it, and
+exits 1 when the refusal is not the one it was written to show. The four cases are a clean round that stops at the
+version check, a stale base, an undeclared file that loses a line, and one that gains a line (round 13385). A change to
+`land.py`'s pre-flight or to the gate's changed-set rule keeps all four passing.
+
 ## 7. Two rounds in one landing
 
 One gate, one pull request, one merge, and one commit per round: docs/lane-notes/stacks.md, written from the first stack
