@@ -375,3 +375,28 @@ sample capped at six that is bounded at a few minutes in the worst case, and it 
 No version and no tag: this changes a default in the landing tool and adds nothing a person using the app can meet.
 - Round 13382: a 405 on the merge with the pull request reading `clean` is a moved base or a pending check, not a
   conflict - `--resume <PR>` finished both of this lane's cases (13308, 13381), and the recipe now says so.
+
+## Round 13384 (downloader lane): a tool measures a guard and writes its budget
+
+18 of the 422 browser guards declare a `GUARD-BUDGET` line and 404 run on land.py's 30 s default. The census measured two guards
+that "timed out" at that default - `round10001` and `round10002` - passing in 36.6 s and 36.8 s once they were given room. So the
+inventory is not a set of broken guards. It is a set of undeclared ones, and 404 hand edits is a week of windows and a week of
+chances to mistype a number.
+
+`scripts/guard-budget.py` measures a guard alone and writes the declaration one step above what it measured:
+
+    scripts/guard-budget.py tests/a.browser.cjs            # measure and print, write nothing
+    scripts/guard-budget.py --write tests/a.browser.cjs    # measure and write the line
+
+Two rules it will not break, both because the alternative is a guard that fails for a reason nobody chose. It never writes a
+declaration below the measurement - a number under the time is a guard that fails on a loaded box, which reads as flakiness and
+gets retried instead of read. And it refuses a guard that failed or that could not finish inside the cap: neither answer is a
+budget question, and writing a declaration over a failure would hide the failure behind a number. The measurement is written into
+the line itself, with the date and the tool's name, so the next reader sees what the number was measured against rather than
+trusting it. A guard that already declares is skipped unless `--rewrite`, so a pass over the inventory cannot churn numbers.
+
+The guard holds all four: a passing guard gets a declaration at or above its measurement with the measurement beside it, a failing
+guard is refused with nothing written, a guard past the cap is refused with nothing written, and a declared guard is skipped with
+its number untouched.
+
+No version and no tag: this adds a tool and a guard and changes nothing a person using the app can meet.
