@@ -104,3 +104,20 @@ base moved in files this round does not touch and the round re-applied, but <tes
 refusal that blames the round. The tell is that the call's log has no "NODE_PATH=" line at all. Set both: VP_NODE_PATH
 for land.py's own checks and NODE_PATH for the test it runs inside the lock. Measured on this round at 06:52, twice
 green in the foreground and dead in the lock until NODE_PATH was set.
+
+## Round 13246 (downloader lane): a guard that could never pass, and the 30 s that hid it
+
+tests/round421-circuit-end.browser.cjs prints a BUDGET FAILURE on other lanes' landings - it declares no budget, so it
+gets the 30 s default, and it does not finish inside it even run alone. The budget was never the problem: the guard
+drove `selectOption('0')` on `#circuitPick421`, and since round 12811 every option carries the value "lp:" + name + NUL
++ a + NUL + b, so the only empty value is the placeholder and '0' matched nothing. Playwright spent the 30 s retrying and
+then threw "did not find some options". It could not have passed at any budget on any base since 12811.
+
+The repair selects the one saved loop by position, with the reason on the line, and the header names its own file
+instead of round419's. Measured after: 9.0 s, three runs in a row, against the 30 s default - so no declaration, because
+a number nobody needs is how the next reader learns to distrust the declarations.
+
+The class is worth carrying: a guard that dies at its budget is not automatically slow. Two questions, in this order -
+could it pass at all, and then what does it actually cost. A sample of thirty of the 422 browser guards a landing on
+index.html can reach found four genuinely over 30 s (36, 39, 39 and 55 s) and six that fail inside their budget, of
+which this one was the first.
