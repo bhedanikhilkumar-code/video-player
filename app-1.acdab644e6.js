@@ -71594,9 +71594,10 @@ var repl1241414 = vpAddedSincePEND(snap478);
         };
       });
     }
-    function playRow(name, btn) {
+    function playRow(key, name, btn) {
       btn.disabled = true;
-      handleFor(name).then(function (h) {
+      /* Round 13391: the row acts on its own key, and falls back to the name for a row written before this round. */
+      ((key && key !== name) ? handleFor(key).then(function (h0) { return h0 || handleFor(name); }) : handleFor(key || name)).then(function (h) {
         if (!h) { btn.disabled = false; fileIn.click(); H("lpRecsMsg505").textContent = T("Pick the same file again - it resumes where you stopped."); return; }
         var step = h.requestPermission ? h.requestPermission({ mode: "read" }) : Promise.resolve("granted");
         Promise.resolve(step).then(function (perm) {
@@ -71638,14 +71639,14 @@ var repl1241414 = vpAddedSincePEND(snap478);
     }
     return gone;
   };
-    function hideRow(name) {
+    function hideRow(key, name) {
       /* Round 13109 (w3-storage): hiding a row is a statement about the shelf, so the app's own notes about the file go with it and
          the loop and the chapters stay. */
       try { window.__vpForgetObserved13109(name); } catch (eF13109) {}
-      var m = readMap(HK); delete m[name];
+      var m = readMap(HK); delete m[key || name];
       try { localStorage.setItem(HK, JSON.stringify(m)); } catch (e) { H("lpRecsMsg505").textContent = T("Could not hide that file: browser storage is full or blocked."); render(); return; }
       var pm = readMap(PK2), changed = false;
-      Object.keys(pm).forEach(function (k) { if (recName505(k) === name) { delete pm[k]; changed = true; } });
+      Object.keys(pm).forEach(function (k) { if (k === (key || name) || ((String(key || "").indexOf("file:") !== 0) && recName505(k) === name)) { delete pm[k]; changed = true; } });
       var posOk = true;
       if (changed) { try { localStorage.setItem(PK2, JSON.stringify(pm)); } catch (e) { posOk = false; } }
       H("lpRecsMsg505").textContent = posOk ? T("Hidden. It returns if you play it again.") : T("Hidden, but its saved position could not be removed: browser storage is full or blocked.");
@@ -71680,17 +71681,20 @@ var repl1241414 = vpAddedSincePEND(snap478);
         // number out of either shape - a bare number is what every device held before this round. Without this the
         // shelf silently lost every Continue row, because Number({t:35,a:...}) is NaN.
         var entry9384 = pos[k], name = recName505(k), secs = (typeof entry9384 === "number") ? entry9384 : ((entry9384 && typeof entry9384 === "object" && typeof entry9384.t === "number") ? entry9384.t : NaN);
-        if (!name || seen[name] || !(secs > 0)) return;
-        var d = hist[name] && hist[name].d, sub = T("Continue from ") + fmt(secs);
+        if (!name || seen[k] || !(secs > 0)) return;
+        var d = hist[k] && hist[k].d, sub = T("Continue from ") + fmt(secs);
         if (d > 0) sub += " · " + Math.min(99, Math.round(secs * 100 / d)) + "%";
-        items.push({ name: name, sub: sub, pct: d > 0 ? Math.min(99, Math.round(secs * 100 / d)) : 0 });
-        seen[name] = 1;
+        items.push({ key: k, name: name, sub: sub, pct: d > 0 ? Math.min(99, Math.round(secs * 100 / d)) : 0 });
+        seen[k] = 1;
       });
-      Object.keys(hist).sort(function (a, b) { return (hist[b].p - hist[a].p) || (hist[b].t - hist[a].t); }).forEach(function (name) {
-        if (items.length >= 8 || seen[name]) return;
-        var e = hist[name], sub = e.p > 1 ? T("Played {n} times").replace("{n}", e.p) : T("Opened once");
-        items.push({ name: name, sub: sub, pct: 0 });
-        seen[name] = 1;
+      Object.keys(hist).sort(function (a, b) { return (hist[b].p - hist[a].p) || (hist[b].t - hist[a].t); }).forEach(function (hk505) {
+        var nm505 = (hist[hk505] && hist[hk505].n) || recName505(hk505);
+        if (items.length >= 8 || seen[hk505]) return;
+        /* Round 13391: two files under one name are two rows, so the row carries the length it measured - that is the only thing
+           on the shelf that tells them apart, and the length is what this round is about. */
+        var e = hist[hk505], sub = (e.p > 1 ? T("Played {n} times").replace("{n}", e.p) : T("Opened once")) + (e.d > 0 ? " · " + fmt(e.d) : "");
+        items.push({ key: hk505, name: nm505, sub: sub, pct: 0 });
+        seen[hk505] = 1;
       });
       var list = H("lpRecsList505"); list.textContent = "";
       H("lpRecsEmpty505").hidden = items.length > 0;
@@ -71708,10 +71712,10 @@ var repl1241414 = vpAddedSincePEND(snap478);
            and the words follow the language the shelf is in. */
         var play = document.createElement("button"); play.type = "button"; play.className = "chip"; play.textContent = T("Play");
         play.setAttribute("aria-label", T("Play") + " - " + it.name);
-        play.addEventListener("click", function () { playRow(it.name, play); });
+        play.addEventListener("click", function () { playRow(it.key || it.name, it.name, play); });
         var hide = document.createElement("button"); hide.type = "button"; hide.className = "chip pl-del"; hide.textContent = T("Hide");
         hide.setAttribute("aria-label", T("Hide") + " - " + it.name);
-        hide.addEventListener("click", function () { hideRow(it.name); });
+        hide.addEventListener("click", function () { hideRow(it.key || it.name, it.name); });
         acts.appendChild(play); acts.appendChild(hide);
         li.appendChild(top); li.appendChild(acts); list.appendChild(li);
       });
@@ -80353,6 +80357,18 @@ var repl1241414 = vpAddedSincePEND(snap478);
   (function () {
     var HK = "vp-lphist.v1";
     function readHist() { try { var m = JSON.parse(localStorage.getItem(HK) || "{}"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
+    /* Round 13391 (lane 13): the shelf's row for a device file was keyed by the file's name alone, so two different files that
+       share a name shared one row - opening a 1 s clip called clip.mp4 rewrote the length a 30 s clip called clip.mp4 had
+       measured, and the shelf then told the person their 30 s clip was short and that they had opened it twice. The row is keyed
+       by the identity the saved position already uses. A row written before this round keeps its bare name and is never rewritten
+       by an identity row: a name cannot be attributed to a file, and a migration would do this bug once at boot. */
+    function histKey505(name) {
+      var v = document.getElementById("lpVideo"), d = (v && v.dataset) || {};
+      if (d.fileName276 && d.fileName276 === name) {
+        return "file:" + name + "|" + String(d.fileSize5575 || "") + "|" + String(d.fileModified7544 || "");
+      }
+      return name;
+    }
     window.__vpLpHistNote505 = function (name, dur) {
       if (typeof name !== "string" || !name) return;
       // Round 6102 fix (w2): Private viewing says it does not record what you watch, and it skipped
@@ -80360,10 +80376,10 @@ var repl1241414 = vpAddedSincePEND(snap478);
       // history. A private session leaves no row there now, the same way it leaves none in Recently
       // watched. The saved position is a separate store and is left alone here.
       if (document.documentElement.classList.contains("vp-private")) return;
-      var m = readHist(), e = m[name] || { p: 0, t: 0, d: 0 };
+      var m = readHist(), kH505 = histKey505(name), e = m[kH505] || { p: 0, t: 0, d: 0 }; e.n = name;
       e.p = Math.min(9999, (e.p | 0) + 1); e.t = Math.floor(Date.now() / 1000);
       if (typeof dur === "number" && isFinite(dur) && dur > 0) e.d = Math.round(dur);
-      m[name] = e;
+      m[kH505] = e;
       var ks = Object.keys(m).sort(function (a, b) { return (m[a].t || 0) - (m[b].t || 0); });
       /* Round 9442: the 40-file cap dropped the least recently opened file with no word, so a file a person was watching
          vanished from the Recommended shelf as if the app had never known it - the same silence 7643 fixed for per-video
@@ -80398,7 +80414,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
       if (typeof name !== "string" || !name) return;
       if (typeof dur !== "number" || !isFinite(dur) || dur <= 0) return;
       if (document.documentElement.classList.contains("vp-private")) return;
-      var m = readHist(), e = m[name];
+      var m = readHist(), e = m[histKey505(name)];
       if (!e || typeof e !== "object") return;
       var d = Math.round(dur);
       if (e.d === d) return;
