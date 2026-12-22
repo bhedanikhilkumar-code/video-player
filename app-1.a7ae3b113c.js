@@ -55084,6 +55084,9 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
   // Hindi and Gujarati text, What's new and feature finder included.
   Object.assign(TR_MSG, {
     "Sort by channel": ["चैनल से क्रम", "ચેનલથી ક્રમ"],
+    "Sort: channels A to Z": ["क्रम: चैनल A से Z", "ક્રમ: ચેનલ A થી Z"],
+    "1 video with no channel stayed at the end": ["1 बिना चैनल वाला वीडियो अंत में रहा", "1 ચેનલ વગરનો વીડિયો અંતે રહ્યો"],
+    "videos with no channel stayed at the end": ["बिना चैनल वाले वीडियो अंत में रहे", "ચેનલ વગરના વીડિયો અંતે રહ્યા"],
     "Sort queue by channel": ["कतार को चैनल से क्रमित करें", "કતારને ચેનલથી ગોઠવો"],
     "Sort queue by channel, A to Z": ["कतार को चैनल से क्रमित करें, A से Z", "કતારને ચેનલથી ગોઠવો, A થી Z"],
     "Sort: channels Z to A": ["क्रम: चैनल Z से A", "ક્રમ: ચેનલ Z થી A"],
@@ -55095,9 +55098,15 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     var ref294 = $("sortRateQueueBtn") || $("sortLenQueueBtn"); if (!ref294 || !ref294.parentNode) return;
     var btn = document.createElement("button"); btn.type = "button"; btn.className = "chip"; btn.id = "sortChanQueueBtn294";
     ref294.parentNode.insertBefore(btn, ref294.nextSibling);
-    var nextAz = true;
+    // Round 13250 (w11): the direction was a closure variable, so the queue stayed sorted Z to A across a reload while
+    // the chip read "Sort by channel" - it could not say what order the person was looking at. It is stored now, in a key
+    // of its own: the rating chip's vp-qdir5655.v1 is not this chip's to write.
+    var CHANDIR_KEY = "vp-qchan5655.v1", chanDir = "";
+    try { var cd = localStorage.getItem(CHANDIR_KEY); chanDir = (cd === "az" || cd === "za") ? cd : ""; } catch (e) { chanDir = ""; }
+    function chanDirSet(v) { chanDir = v; try { if (v) localStorage.setItem(CHANDIR_KEY, v); else localStorage.removeItem(CHANDIR_KEY); } catch (e) {} }
+    var nextAz = chanDir !== "az";
     function chanOf(x) { try { chanMapLearn(x.id); } catch (e) {} var m = chanMap && chanMap[x.id]; if (m) return String(m); var c = infoCache && infoCache[x.id]; return (c && c.author) ? String(c.author) : ""; }
-    function paint294() { btn.textContent = nextAz ? T("Sort by channel") : T("Sort: channels Z to A"); btn.setAttribute("aria-label", T("Sort queue by channel, A to Z")); }
+    function paint294() { btn.textContent = chanDir === "az" ? T("Sort: channels A to Z") : chanDir === "za" ? T("Sort: channels Z to A") : T("Sort by channel"); btn.setAttribute("aria-label", T("Sort queue by channel, A to Z")); }
     btn.addEventListener("click", function () {
       // Round 411 fix 1: adopt the playing row first, or qPos = -1 (video loaded from
       // the link box, a share link or the Continue banner while its row sits in the
@@ -55124,12 +55133,16 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       stable.sort(function (a, b) { var ca = chanOf(a.x).toLocaleLowerCase(), cb = chanOf(b.x).toLocaleLowerCase(); return dir * (ca < cb ? -1 : ca > cb ? 1 : (a.i - b.i)); });
       lib.queue = lib.queue.slice(0, start).concat(stable.map(function (s) { return s.x; }), unknown);
       if (afterRow277) { var ix277 = lib.queue.indexOf(afterRow277); if (ix277 >= 0) qAfter = ix277; }
-      resetShuffle(); var okLib7443_13 = saveLib(); renderLib(); showLibErr("");
+      resetShuffle(); var okLib7443_13 = saveLib(); renderLib();
+      // Round 13250 (w11): the rows with no channel are moved to the end and nothing said so, where the rating sort
+      // beside it names how many it left behind. The account is the point: a row that moved without a reason is a row the
+      // person cannot find.
+      showLibErr(unknown.length ? (unknown.length === 1 ? T("1 video with no channel stayed at the end") : unknown.length + " " + T("videos with no channel stayed at the end")) : "");
       if (okLib7443_13 !== false) toastUndo(nextAz ? T("Queue sorted by channel, A to Z") : T("Queue sorted by channel, Z to A"), function () {
       // Round 12302 (worker 19), the reorder family: the Undo wrote the queue snapshot back, so a row another tab
       // queued between the action and the undo was dropped. A reorder - no row leaves - so round 11228's helper.
       vpOrderedUndoQueue11228(snap, sp, sa277); saveLib(); renderLib(); }, T("Queue restored"));
-      nextAz = !nextAz; paint294();
+      chanDirSet(nextAz ? "az" : "za"); nextAz = !nextAz; paint294();
     });
     (window.__relang = window.__relang || []).push(paint294); paint294();
   })();
