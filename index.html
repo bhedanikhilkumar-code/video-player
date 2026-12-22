@@ -1525,6 +1525,8 @@ body{overflow-x:clip}
 :root[data-theme="dark"][data-palette="graphite"] body::before { background: radial-gradient(58% 42% at 12% -6%, rgba(138,148,166,.24), transparent 62%), radial-gradient(52% 40% at 94% 2%, rgba(90,100,120,.18), transparent 60%), radial-gradient(62% 48% at 50% 108%, rgba(60,70,90,.16), transparent 62%); }
 .cont-prog { display: block; height: 4px; border-radius: 2px; background: var(--hairline); margin-top: 6px; overflow: hidden; }
 .cont-meta { display: block; font-size:0.6875rem; opacity: .62; margin-top: 2px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-line-clamp: 1; }
+/* Round 13402 (worker 8): the Remembered videos size line is a sentence, not a row's one-line meta. At 320 in English it measured 234x17 with scrollWidth 238 against clientWidth 234, so the ellipsis ate the tail of "browser." on a card that had room for a second line. The nowrap clamp stays for the row metas that share .cont-meta; this line wraps instead. */
+#vmemSize13245 { white-space: normal; overflow: visible; text-overflow: clip; -webkit-line-clamp: none; }
 .cont-prog > i { display: block; height: 100%; background: var(--teal); }
 /* Round 26: a hidden tab does not need to animate. */
 html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after { animation-play-state: paused !important; }

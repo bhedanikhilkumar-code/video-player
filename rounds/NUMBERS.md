@@ -1772,3 +1772,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13386 | w11 | 2026-12-22 | Round 13386 (w11): the tag comes before the bookkeeping |
 | 13388 | w17 | 2026-12-22 | Round 13388 (w17): the pad message-line guard stops measuring an unrendered panel |
 | 13389 | downloader | 2026-12-22 | Round 13389 (downloader lane): the snooze guard declares the time it takes |
+| 13402 | w8 | 2026-12-22 | Round 13402 (worker 8): the Remembered videos line wraps instead of losing its last word |
