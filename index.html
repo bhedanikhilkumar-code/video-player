@@ -4750,7 +4750,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <label class="dl-chk"><input type="checkbox" id="simpleModeChk"> <span id="simpleModeChkT">Simple mode (hide advanced cards)</span></label>
         <p class="hint" id="simpleModeHint">Shows only the link box, the player with everyday controls, and Help. Your videos, the downloader and other advanced cards are hidden. Nothing is deleted - one tap brings everything back.</p>
         <p class="hint" id="autoPauseHint">Handy when a call or another app pulls you away. Off by default; both are remembered on this device.</p>
-        <div class="actions"><button class="chip" id="resetAllBtn" type="button">Reset to default</button> <button class="chip" id="resetLookBtn" type="button">Reset look and feel</button> <button class="chip" id="tourReplayBtn" type="button">Replay welcome tour</button> <button class="chip" id="updateCheckBtn" type="button">Check for updates</button> <span class="hint" id="updateCheckMsg" role="status"></span> <button class="chip" id="offlineCheckBtn" type="button">Check offline readiness</button> <span class="hint" id="offlineCheckMsg" role="status"></span></div>
+        <div class="actions"><button class="chip" id="resetAllBtn" type="button">Reset to default</button> <button class="chip" id="resetLookBtn" type="button">Reset look and feel</button> <button class="chip" id="tourReplayBtn" type="button">Replay welcome tour</button> <button class="chip" id="updateCheckBtn" type="button">Check for updates</button> <span class="hint" id="updateCheckMsg" role="status"></span> <button class="chip" id="offlineCheckBtn" type="button">Check offline readiness</button> <span class="hint" id="offlineCheckMsg" role="status"></span> <button class="chip" id="offlineStaleDismiss13266" type="button" hidden>Dismiss</button></div>
         <p class="hint" id="offlineWhy13206"></p>
         <p class="hint" id="buildLine13176"></p>
         <p class="hint" id="updatedLine13185"></p>
@@ -6167,7 +6167,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           // app already has the sentence for this state, and it is the useful one.
           if (!r.document) { el.textContent = Tr("Not saved for offline yet. Open the app once with internet and check again."); return; }
           var missing = r.namedMissing || [];
-          if (!missing.length) return;
+          if (!missing.length) { staleOffer13266(el, r.tookAt); return; }
           el.textContent = Tr("The saved page asks for a file this device does not have: {name}. Use Repair offline app.").replace("{name}", missing[0]);
         };
         sw.postMessage({ type: "VP_OFFLINE_STATUS342" }, [ch.port2]);
@@ -6176,6 +6176,41 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (window.vpTrAdd) window.vpTrAdd({ "The saved page asks for a file this device does not have: {name}. Use Repair offline app.": ["सेव किया पेज ऐसी फ़ाइल माँग रहा है जो इस डिवाइस पर नहीं है: {name}. ऑफ़लाइन ऐप ठीक करें दबाएं.", "સેવ કરેલું પેજ એવી ફાઇલ માંગે છે જે આ ડિવાઇસ પર નથી: {name}. ઑફલાઇન ઍપ સુધારો દબાવો."] });
     var offlineBtn13206 = document.getElementById("offlineCheckBtn");
     if (offlineBtn13206) offlineBtn13206.addEventListener("click", offlineWhy13206);
+    // Round 13266 (worker 14): a copy can be whole and still old. Round 13185 taught the app to say how old the copy on
+    // this device is and nothing acted on it: a device with a week-old copy opened the old app and said nothing, and the
+    // only thing that noticed a newer build was the worker happening to see a new document. The readiness check already
+    // knows the age, so the sentence belongs here, in the place that already speaks about the copy, and it offers the
+    // app's own "Check for updates" control rather than a second one beside it. A person who does not want to hear it can
+    // dismiss it, and the dismissal is remembered against THIS build - not forever - so a genuinely newer build says so
+    // again, which is the only reason to remember it against a build at all.
+    var STALE_MS13266 = 7 * 24 * 3600 * 1000;
+    var STALE_KEY13266 = "vp-stale-dismissed13266.v1";
+    function staleBuild13266() { return window.__vpBuildId13176 ? window.__vpBuildId13176() : ""; }
+    function staleDismissed13266() {
+      try {
+        var b = staleBuild13266();
+        return !!b && localStorage.getItem(STALE_KEY13266) === b;
+      } catch (e) { return false; }
+    }
+    function staleOffer13266(el, tookAt) {
+      var chip = document.getElementById("offlineStaleDismiss13266");
+      var Tr = window.T || function (x) { return x; };
+      if (!(tookAt > 0) || (Date.now() - tookAt) < STALE_MS13266 || staleDismissed13266()) { if (chip) chip.hidden = true; return; }
+      // The card's own line (#updatedLine13185) sits one line below this one and already says how old the copy is, so the
+      // offer carries no age of its own: on the page a person reads one age, then the action that age calls for. Two ages
+      // a few centimetres apart, the second one followed by an instruction, is the duplicate-sentence problem.
+      el.textContent = Tr("This copy is old. Check for updates.");
+      if (chip) chip.hidden = false;
+    }
+    window.__vpStaleOffer13266 = staleOffer13266;
+    if (window.vpTrAdd) window.vpTrAdd({ "This copy is old. Check for updates.": ["\u092f\u0939 \u0915\u0949\u092a\u0940 \u092a\u0941\u0930\u093e\u0928\u0940 \u0939\u0948. \u0905\u092a\u0921\u0947\u091f \u0926\u0947\u0916\u0947\u0902", "\u0a86 \u0aa8\u0a95\u0ab2 \u0a9c\u0ac2\u0aa8\u0ac0 \u0a9b\u0ac7. \u0a85\u0aaa\u0aa1\u0ac7\u0a9f \u0a9c\u0ac1\u0a93"] });
+    var staleChip13266 = document.getElementById("offlineStaleDismiss13266");
+    if (staleChip13266) staleChip13266.addEventListener("click", function () {
+      try { var b = staleBuild13266(); if (b) localStorage.setItem(STALE_KEY13266, b); } catch (e) {}
+      staleChip13266.hidden = true;
+      var el = document.getElementById("offlineWhy13206");
+      if (el) el.textContent = "";
+    });
     // Round 13176 (worker 14): the app never told a person which build their own device is running, so a note that a
     // new version was ready left them no way to see what they ended up on. This is one short id they can compare after
     // an update. It is worked out from the app script set - every bundle, so a sixth one is covered the day it appears -

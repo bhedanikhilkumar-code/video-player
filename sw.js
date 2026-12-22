@@ -366,7 +366,10 @@ self.addEventListener("message", function(e) {
       var copy = await cache.match(key);
       files.push({path:name, saved:!!(copy && copy.ok)});
     }
-    return {ok:true, cache:CACHE, document:!!(homeDoc && homeDoc.ok), named:namedShellScripts, namedMissing:namedMissing, files:files};
+    // Round 13266 (worker 14): the same answer carries when this device took the copy it is running, so the readiness
+    // check can tell an old copy from a current one without a second round trip to the worker.
+    var tookAt = await tookAt13185(cache, false);
+    return {ok:true, cache:CACHE, document:!!(homeDoc && homeDoc.ok), named:namedShellScripts, namedMissing:namedMissing, files:files, tookAt:tookAt};
   }
   e.waitUntil((async function() {
     if (e.data.type === "VP_OFFLINE_STATUS342") return answer(await status());
