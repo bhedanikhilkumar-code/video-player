@@ -731,7 +731,7 @@
     delete vid.dataset.fileName276; delete vid.dataset.fileModified7544;
     if (curUrl && curUrl.indexOf("blob:") === 0) URL.revokeObjectURL(curUrl);
     var startRate9714 = (typeof window.__vpStoredSpeed9714 === "function") ? window.__vpStoredSpeed9714() : (lp.rate > 0 ? lp.rate : 1);
-    $("lpClose").disabled=false; curUrl = url; vid.src = url; vid.hidden = false; ctl.hidden = false; vid.playbackRate = startRate9714; lp.rate = startRate9714;
+     $("lpClose").disabled=false; curUrl = url; vid.src = url; vid.hidden = false; ctl.hidden = false; if (local) { var _vpLocalOnce = function () { vid.removeEventListener("loadedmetadata", _vpLocalOnce); document.dispatchEvent(new Event("vp-local-video-ready")); }; vid.addEventListener("loadedmetadata", _vpLocalOnce); } vid.playbackRate = startRate9714; lp.rate = startRate9714;
     if (typeof LP_DEF === "string" && sessionMsg) sessionMsg.textContent = T(LP_DEF); // round 303 fix 4: clear any earlier "could not be played" line now that a new file is loading
     if (window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(startRate9714);
   }
