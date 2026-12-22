@@ -1,3 +1,9 @@
+// GUARD-BUDGET: 100 s - measured 38 s alone on an idle box at 8e1ecc50, twice, exit 0 both times, against the 30 s default it
+// inherited by declaring nothing. A landing's sample killed it at that default every time a round touched index.html or
+// package.json, which is most rounds, and the 30 s was never this guard's number - it is land.py's guard_budget default for a
+// guard that declares none. One hundred is the alone time with the margin the sample's contention has cost other guards
+// (round 8501 went 16.5 s alone to 60 s declared, round 11221 32.5 s to 65 s), not a guess at what the assertions cost: the
+// work is two page boots and a 12 s toast wait, and the boots are what grow when six guards share one CPU.
 // Round 13067 (w12, timers lane): an alarm that quiet hours silenced leaves no record anyone can find.
 //
 // Round 10745 gave the quiet-hours alarm a sentence - "Quiet hours are on - the 6:30 AM alarm did not ring." - but it is a
