@@ -1883,3 +1883,18 @@ So write both, and say which question each answers. A guard between 30 and 60 s 
 a landing, still under-declared for the sweep. A guard over 60 s is on both lists and needs its line before anything samples it
 again. The budget writer (`scripts/guard-budget.py`, round 13384) writes the line from a measurement, so the second list is a
 list of work for that tool rather than a list of hand edits.
+
+## 71. A green gate proves the test the round named, and nothing else
+
+Round 13379 widened the storage-key allowlist and left main red. The gate was green when it landed, and it was not lying:
+the round named one test, the gate ran that test, and the test passed. What the gate never asked was whether anything else
+in the tree asserted the behaviour that changed - and `tests/round11951-...:26` did, in the opposite direction, so a full
+run was red from the moment of the merge.
+
+The rule: a green gate is evidence for the file the round named and for nothing beyond it. A round that changes a value
+somebody else reads owes one more question before it lands - who else asserts this? A round that changes an allowlist, a
+constant, a message or a schema is the shape that bites, because its own test passes by construction.
+
+The gate cannot answer that question for a round, because running every test is what the nightly sweep is for. The lane
+answers it, in the round's own body, with the sentence "these tests read the thing this changes: X, Y" - or with "none do",
+which is worth writing because it is the answer that was wrong here.

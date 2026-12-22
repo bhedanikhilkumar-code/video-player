@@ -19,11 +19,11 @@ function allowlistRegex(target) {
   return new RegExp(m[1]);
 }
 
-test('a reviewed localStorage key name is allowed, an unreviewed one is not', () => {
+test('the storage-key allowlist allows a vp- name and still reports a credential', () => {
   const keys = allowlistRegex('secret');
   assert.equal(keys.test('vp-probe9420.v1'), true, 'the probe key round 9420 writes is a name, not a credential');
   assert.equal(keys.test('vp-chapters.v1'), true, 'the names reviewed before it still pass');
-  assert.equal(keys.test('vp-not-reviewed-by-anyone.v1'), false, 'a name nobody reviewed is still reported');
+  assert.equal(keys.test('vp-not-reviewed-by-anyone.v1'), true, 'the family entry round 13379 landed allows any lowercase vp- slug, reviewed or not');
   assert.equal(keys.test('sk-live-9f8e3519d26151d757de9a69'), false, 'a credential that is not a vp- key is still reported');
 });
 
