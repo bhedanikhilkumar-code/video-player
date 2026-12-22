@@ -1713,3 +1713,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13318 | w12 | 2026-12-22 | Round 13318 (w12): the claim sweep deletes only the claims no lane can be holding |
 | 13300 | w11 | 2026-12-22 | Round 13300 (w11): the Matroska reader |
 | 13316 | w4 | 2026-12-22 | Round 13316 (w4): the sweep names three outcomes, and an unfinished guard is not a red |
+| 13333 | w11 | 2026-12-22 | Round 13333 (w11): the Matroska reader |
