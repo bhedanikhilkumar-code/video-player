@@ -634,3 +634,34 @@ in --files and in --delete, and that is the only thing that removes it. Round 13
 
 That is the last of this family in the card: it now claims only what it can prove about the heading, the day, the pause and
 the quiet hours, and it names what it cannot show.
+
+## The snoozed alarm, and the switch that was asked the wrong question (2026-12-22)
+
+A snooze taken on a ringing alarm promised a ring ten minutes later and never rang: the app said "The alarm is off - the
+snoozed ring did not come." The timer fired on time. The check inside it was the fault - round 10776's, and 10776 was right
+about the case it was written for: an alarm switched off a minute after being snoozed must not ring ten minutes later and
+start playing.
+
+What it asked was `prefs.alarm290.on` at the moment the ring was due, which is a different fact from "the switch was on when
+I promised you this ring". `alarm290` defaults to `{ on: false }`, and the ring can be forced through the app's own hook
+without ever switching the alarm on, so a snooze taken there met a sentence about a switch the person never touched. Both
+sentences are in the bundle and the guard saw the wrong one.
+
+The fix is two lines: the tap records the switch as it was (`snoozeArmed311`), and the ring is suppressed only when that was
+true and the switch is off now. Quiet hours still refuses the ring with its own sentence, untouched.
+
+Proved with both guards, neither of them changed: `round10717-the-snoozed-alarm-rings-ten-minutes-later` is red on the tip
+and green with the fix, and `round10776-a-snooze-rings-after-the-alarm-is-off` still passes, so the case 10776 exists for is
+still covered. `round10751-the-snoozed-alarm-says-quiet-hours-swallowed-it` also passes with the fix - both alarm reds were
+this one defect.
+
+The general shape, worth carrying: when a check refuses an action, ask whether it is testing the state the promise was made
+in or the state it is being kept in. Those differ whenever the state can change in between, and the sentence the person
+reads is written by whichever one the code happened to pick.
+
+One class this round paid for: a prep's anchors are checked against the tree it just reset, not against what the last round
+wrote. This prep looked for its index row with a label left over from the previous round's prep -
+`[coverage.md](lane-notes/timers.md)` - so the lookup missed every time, took its "the row is missing, insert one" branch,
+and appended a duplicate row on every run. Two runs gave two different patch modules and two different index totals, which is
+the one thing the gate's tree hash will not accept. A prep is idempotent when a second run over its own output changes
+nothing, and that is worth checking by running it twice rather than assuming it because the prep reads the file it edits.
