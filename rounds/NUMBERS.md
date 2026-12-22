@@ -1657,3 +1657,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13257 | downloader | 2026-12-22 | Round 13257 (downloader lane): the stats-language guard keeps its figure every day |
 | 13258 | downloader | 2026-12-22 | Round 13258 (downloader lane): the eight local-player rows name the state that gates them |
 | 13254 | w6 | 2026-12-22 | Round 13254 (w6): map the default-off settings, then guard the Watch later fold and the two pick-many chips |
+| 13239 | w4 | 2026-12-22 | Round 13239 (w4): a declared budget is a measurement |

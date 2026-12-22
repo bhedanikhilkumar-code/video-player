@@ -4012,6 +4012,15 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
          Recently watched, 32 into Watch later and 32 into the favourites list, to take a row out of a 50-row queue. The queue
          is the list that changed, so it is the list painted, on the removal and on the undo. */
       var okLib7435_1 = saveLib(); paintQueue12471();
+      /* Round 13239 (w4): a queue edit repaints the queue and nothing else since 12471, and the bar's count, its
+         aria-label and the sr-only region 10263 added were written only from the renderLib wrapper - so the removal
+         left them showing the count from before the edit. The refresh goes here, where the queue changes, and not in
+         the painter: a render path writes the bar itself, and a second write at rest flips the region 11201 keeps
+         polite to "off". Only when the bar is stale, so a removal that changes nothing visible writes nothing. */
+      if (typeof window.__vpQProgStale === "function" ? window.__vpQProgStale() : true) {
+        if (typeof window.__vpQProgTick === "function") window.__vpQProgTick();
+        else if (typeof updateQProg === "function") updateQProg();
+      }
       if (okLib7435_1 !== false) toastUndo(T("Removed from queue"), function () { // Round 9913 (w18): the queue undo put the row back whatever the queue held, and saveLib's cut to 50 then dropped
       // the newest row - measured: a full queue, this tab removing one, another tab adding one, and the undo left the
       // restored row in and the other tab's row out while "Queue restored" was on screen. The undo declines when
@@ -4022,7 +4031,13 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
         if (typeof window.toastFail9064 === "function") window.toastFail9064(T("The queue is full (50 videos)."));
         return;
       }
-      lib.queue = vpRowUndo9912(snapQ, "queue", item, function () { return lib.queue; }); qPos = snapP; qAfter = snapA; saveLib(); paintQueue12471(); focusRow9009(queueList, findIn(lib.queue, item.id)); }, T("Queue restored"));
+      lib.queue = vpRowUndo9912(snapQ, "queue", item, function () { return lib.queue; }); qPos = snapP; qAfter = snapA; saveLib(); paintQueue12471();
+        /* Round 13239 (w4): the undo puts a row back, which changes the count the same way the removal did. */
+        if (typeof window.__vpQProgStale === "function" ? window.__vpQProgStale() : true) {
+          if (typeof window.__vpQProgTick === "function") window.__vpQProgTick();
+          else if (typeof updateQProg === "function") updateQProg();
+        }
+        focusRow9009(queueList, findIn(lib.queue, item.id)); }, T("Queue restored"));
     }, function (item, idx) { playQueueAt(idx); }, [{ label: "\uD83D\uDD12", aria: function (item) { return item.pin ? T("Locked - clean-up chips keep it") : T("Lock in the queue"); }, cls: "pin-chip", on: function (item) { return !!item.pin; }, fn: function (item) { togglePinQueue297(item.id); } }, { label: T("Play next"), fn: function (item) { queuePlayNext(item); } }, favRowAction()], "queue", [
       { label: T("Paste a link"), fn: function () { var lb = $("pasteLinkBtn"); if (lb) lb.click(); var li2 = $("link"); if (li2) li2.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); var inp = $("linkInput"); if (inp) setTimeout(function () { inp.focus(); }, 350); } },
       { label: T("Import playlist"), fn: function () { var pb = $("plImportBtn"); if (pb) pb.click(); } }
@@ -16332,6 +16347,15 @@ function decorateQueue() {
   (window.__relang = window.__relang || []).push(renderQPick, updateQProg);
   window.__vpQPickState = function () { return { on: qPickOn(), picked: qPicked.length }; };
   window.__vpQProgTick = updateQProg;
+  /* Round 13239 (w4): a queue repaint has to keep the bar honest, but only when the bar is actually behind -
+     a second write at rest would flip the region 11201 keeps polite to "off". This answers that question with
+     the same cur/n expression updateQProg uses, so the two cannot drift. */
+  window.__vpQProgStale = function () {
+    var n = lib.queue.length; if (!n) return false;
+    var pPos = qPos; if (pPos < 0 && curId) { var ix = findIn(lib.queue, curId); if (ix >= 0) pPos = ix; }
+    var cur = (pPos >= 0 && pPos < n) ? pPos + 1 : 0;
+    return (qProgTxt ? qProgTxt.textContent : "") !== (cur + " / " + n);
+  };
   renderQPick(); updateQProg();
 
   // ---- Library search: filters queue, playlists, favourites and recently watched as you type ----
