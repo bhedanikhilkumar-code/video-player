@@ -54,7 +54,7 @@ def run(version, code):
     got = None
     with contextlib.redirect_stdout(buf):
         try:
-            got = m.check_version_free('t', tree_with(version))
+            got = m.check_version_free('t', tree_with(version), ['package.json'])
         except RuntimeError:
             pass
     return {'stopped': stopped, 'tag': got, 'calls': calls,
@@ -110,12 +110,32 @@ assert.match(unreadable.stopped.why || '', /403/, 'naming the code: ' + JSON.str
 // the lock, after the lock is taken and before the push, which is the condition main asked for.
 const source = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 const atLock = source.indexOf("_late = acquire_lock(");
-const atCheck = source.lastIndexOf("check_version_free(tok, root)");
+const atCheck = source.lastIndexOf("check_version_free(tok, root, args.files)");
 const atPush = source.indexOf("api('POST', '/repos/%s/git/refs' % REPO, {'ref': 'refs/heads/' + args.branch");
 assert.ok(atLock > 0 && atCheck > 0 && atPush > 0,
   'the landing takes the lock, checks the version and pushes the branch, in that order in the file: ' + JSON.stringify([atLock, atCheck, atPush]));
 assert.ok(atLock < atCheck, 'the version is checked with the lock ours: ' + JSON.stringify([atLock, atCheck]));
 assert.ok(atCheck < atPush, 'and before the push, so the merge is never on origin while the lane cannot tell landed from lost: ' + JSON.stringify([atCheck, atPush]));
 assert.equal(source.split('check_version_free(').length - 1, 2, 'one definition and one call site, not a second path that skips it');
+
+// A round that declares no version is not refused at all - the accepting half 13310 made true, and the half this guard
+// asserted the opposite of while the check was unconditional.
+const none = execFileSync('python3', ['-c', [
+  'import sys, json, tempfile, os',
+  'sys.path.insert(0, ' + JSON.stringify(path.join(root, 'scripts')) + ')',
+  'import land',
+  'calls = []',
+  'def api(method, path, body=None, tok=None, quiet=False):',
+  '    calls.append(path)',
+  '    return {}',
+  'land.api = api',
+  'd = tempfile.mkdtemp()',
+  "open(os.path.join(d, 'package.json'), 'w').write(json.dumps({'version': '46.8.0'}))",
+  "got = land.check_version_free('t', d, [])",
+  "print(json.dumps({'tag': got, 'calls': calls}))",
+].join('\n')], { encoding: 'utf8' });
+const noneOut = JSON.parse(none.trim().split('\n').pop());
+assert.equal(noneOut.tag, null, 'a round that declares no version publishes no tag: ' + none);
+assert.deepEqual(noneOut.calls, [], 'and the check does not read the tag at all: ' + none);
 
 console.log('PASS a landing refuses a version that is already published before it pushes, and says to re-derive from the new base');
