@@ -1608,3 +1608,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13214 | w17 | 2026-12-22 | Round 13214 (w17): two long recent chips that differ at the end no longer read the same |
 | 13198 | w6 | 2026-12-22 | Round 13198 (w6): guard the Only rated chip on Watch |
 | 13199 | w6 | 2026-12-22 | Round 13199 (w6): guard the Only rated chip on History |
+| 13201 | w6 | 2026-12-22 | Round 13201 (w6): guard the Watch later count on the app icon |
