@@ -6693,7 +6693,16 @@ def load_stack(args):
     # lane discover it as a fix that vanished: the string is checked, not the tree, because the tree is what the prep is for.
     for n, rnd in enumerate(rounds, 1):
         cmd = (rnd.get('prep') or '')
-        if n > 1 and ('reset --hard' in cmd or 'reset -q --hard' in cmd or 'checkout -- .' in cmd):
+        # Round 13328: the refusal lifts for a prep that names scripts/prep-tree.sh, because that prep reads the mode this
+        # landing sets for it (VP_STACK, VP_STACK_ROUND) and leaves the tree alone above round 1. The declaration is the
+        # helper's name in the command, so it is greppable rather than a promise - and a round that names it without the
+        # file in the tree is refused, because that prep would reset the round below it.
+        helper = 'prep-tree.sh' in cmd
+        if helper and not os.path.exists(os.path.join(args.repo_dir or '.', 'scripts', 'prep-tree.sh')):
+            stop(2, 'round %d of this stack names scripts/prep-tree.sh, and that file is not in this tree, so nothing '
+                    'was committed. A prep declares stack support by sourcing that helper; naming it without it is a prep '
+                    'that resets the tree below it.' % n)
+        if n > 1 and not helper and ('reset --hard' in cmd or 'reset -q --hard' in cmd or 'checkout -- .' in cmd):
             stop(2, 'round %d of this stack has a prep that resets the tree (%s). Nothing was committed. A stack\'s rounds are '
                     'cumulative: round %d\'s prep applies to the tree round %d left, so a prep that resets to main wipes the '
                     'round before it and the stack lands one round and loses the other. Write the prep to apply its own change onto '
@@ -7755,7 +7764,11 @@ def main():
             _del_before = {p: sorted(glob.glob(os.path.join(root, p))) for p in (rnd.get('delete') or []) if '*' in p}
             if cmd:
                 print('land: round %d of %d - running its prep, then reading the bytes it produced' % (n, len(args.rounds)))
-                run = subprocess.run(['sh', '-c', cmd], cwd=root, capture_output=True, text=True, env=dict(os.environ))
+                # Round 13328: the mode a prep needs to know whether it is round 1 of a stack or round 2+. scripts/prep-tree.sh
+                # reads these two and leaves the tree alone above round 1, so a lane's prep stops having to choose between
+                # resetting for itself and wiping the round below it.
+                run = subprocess.run(['sh', '-c', cmd], cwd=root, capture_output=True, text=True,
+                                     env=dict(os.environ, VP_STACK='1', VP_STACK_ROUND=str(n)))
                 if run.returncode != 0:
                     stop(5, 'round %d of the stack: its prep failed (exit %d), so nothing was committed. Its last lines:'
                          % (n, run.returncode), (run.stdout + run.stderr).strip().splitlines()[-12:])
