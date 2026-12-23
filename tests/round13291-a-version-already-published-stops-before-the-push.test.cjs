@@ -109,7 +109,9 @@ assert.match(unreadable.stopped.why || '', /403/, 'naming the code: ' + JSON.str
 // mutate the tree it runs in. What is asserted here instead is the order the landing is written in: the check sits inside
 // the lock, after the lock is taken and before the push, which is the condition main asked for.
 const source = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
-const atLock = source.indexOf("_late = acquire_lock(");
+// Round 13549 (w4): the lock is taken early now - the anchor was renamed to _early and the order the claim is about is unchanged:
+// the lock, then the version check, then the push.
+const atLock = source.indexOf("_early = acquire_lock(");
 const atCheck = source.lastIndexOf("check_version_free(tok, root, args.files)");
 const atPush = source.indexOf("api('POST', '/repos/%s/git/refs' % REPO, {'ref': 'refs/heads/' + args.branch");
 assert.ok(atLock > 0 && atCheck > 0 && atPush > 0,
