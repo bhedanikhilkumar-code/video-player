@@ -1977,3 +1977,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13625 | w13 | 2026-12-23 | Round 13625 (w13): the countdown a screen reader hears names the video that will play |
 | 13628 | w6 | 2026-12-23 | Round 13628 (w6, tooling): the loop guard finds the toast Undo by its chip, not its old label |
 | 13624 | w9-notes | 2026-12-23 | Round 13624 (w9-notes): round8577 reads the sweep three outcomes and the box line as they are |
+| 13629 | w4 | 2026-12-23 | Round 13629 (w4): a stack pairs each round with its own module |

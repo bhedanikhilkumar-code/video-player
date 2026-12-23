@@ -64,8 +64,8 @@ function scratch({ bundles = ['app-1.aaaaaaaaaa.js'], glob = 'app-1.*.js', name 
       "execFileSync('node', ['scripts/vp-relink.cjs', named], { cwd: root, stdio: 'inherit' });",
       "const now = (fs.readFileSync(path.join(root, 'index.html'), 'utf8').match(/app-\\d+\\.[0-9a-f]{10}\\.js/g) || [])[0];",
       "const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();",
-      "execFileSync('python3', ['scripts/mkpatch.py', 'scripts/patch" + n + ".py', head, 'index.html', named, now, 'scripts/bundles.manifest', 'tests/round1.cjs', 'tests/round2.cjs', 'rounds/NUMBERS.md'], { cwd: root, stdio: 'inherit' });",
-      "console.log('patch scripts/patch" + n + ".py');",
+      "execFileSync('python3', ['scripts/mkpatch.py', 'scripts/patch-" + ("1266" + (n - 1)) + ".py', head, 'index.html', named, now, 'scripts/bundles.manifest', 'tests/round1.cjs', 'tests/round2.cjs', 'rounds/NUMBERS.md'], { cwd: root, stdio: 'inherit' });",
+      "console.log('patch scripts/patch-" + ("1266" + (n - 1)) + ".py');",
       "console.log('base ' + head);",
       "console.log('files index.html " + glob + " scripts/bundles.manifest tests/round" + n + ".cjs rounds/NUMBERS.md');",
     ].join('\n'));
@@ -91,7 +91,10 @@ function scratch({ bundles = ['app-1.aaaaaaaaaa.js'], glob = 'app-1.*.js', name 
       // the delete glob is for - "the bundles this round's prep replaced" - so the stack resolves it per round instead of
       // the guard typing the previous round's name.
       prep: 'node scripts/prep' + n + '.cjs', delete: ['app-1.*.js'],
-      patch: ['scripts/patch' + n + '.py'],
+      // From main: the modules are named for their rounds, the way every lane names them. As
+      // patch1.py and patch2.py, round_number_of found no number and the subject/module pairing check was skipped - which is
+      // why a stack of convention-named modules refused on its first attempt all evening and this guard never noticed.
+      patch: ['scripts/patch-' + ('1266' + (n - 1)) + '.py'],
       test: ['tests/round' + n + '.cjs'],
     }));
     roundFiles.push(spec);
