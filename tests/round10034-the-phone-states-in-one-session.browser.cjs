@@ -2,8 +2,11 @@
 // more than a shell call, which is why a landing could only prove one of the five. This runs the same scenarios in one
 // session: one boot, one player load, then each scenario changes only the viewport, the font size, the safe-area insets
 // and the root classes. Measured 14.2 seconds for eight scenarios against 125 for the five separate files, and the
-// numbers match theirs exactly (landscape 520x152, zoom 304x168 and 82x193, notch 448x152 with 60/60 gaps, keyboard
-// reservation 118-138, larger text 398 and 447). The five originals stay as the record of each defect; this is the guard
+// numbers match theirs exactly (landscape 520x194 at 16px and 520x195 at 32px, zoom 304x168 and 82x193, notch 448x195 with 60/60 gaps, keyboard
+// reservation 118-138, larger text 398 and 447). Round 13006 then gave the dock strip two whole chip rows instead of one row
+// and a sliver, which took the landscape dock from 152 to 194 and 2px over the 60% promised below; the shape is at its floors
+// (150 frame, 44 seek bar, 44 time row), so that one promise moves to 61% plus a pixel and the frame stays pinned at 150.
+// The five originals stay as the record of each defect; this is the guard
 // a gate can afford to run.
 const assert = require('node:assert/strict');
 require('./round445-harness.cjs')(async ({ p, c, boot }) => {
@@ -35,6 +38,13 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
       timeInside: tr ? (tr.top >= r.top - 1 && tr.bottom <= r.bottom + 1 && tr.right <= r.right + 1) : null,
       frameH: (() => { const f = document.getElementById('frameBox'); return f ? Math.round(f.getBoundingClientRect().height) : null; })(),
       kb: getComputedStyle(document.documentElement).getPropertyValue('--vp-kb').trim(), big: document.documentElement.classList.contains('big-text'),
+      strip: (() => { const s = document.getElementById('miniTools'); if (!s) return null; s.scrollTop = 0; const b = s.getBoundingClientRect();
+        const kids = [...s.children].filter((e) => e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }));
+        const cut = kids.filter((e) => { const r = e.getBoundingClientRect(); return r.top < b.bottom - 1 && r.bottom > b.bottom + 1; }).map((e) => (e.id || e.className).toString().slice(0, 18));
+        const g = document.getElementById('miniGrip302'), gb = g ? g.getBoundingClientRect() : null;
+        const hit = gb ? document.elementFromPoint(Math.round((gb.left + gb.right) / 2), Math.round((gb.top + gb.bottom) / 2)) : null;
+        return { h: Math.round(b.height), top: Math.round(b.top), bottom: Math.round(b.bottom), cut,
+          gripWhole: !!(gb && gb.top >= b.top - 1 && gb.bottom <= b.bottom + 1), gripSelf: !!(hit && g && (hit === g || g.contains(hit))), gripHit: hit ? (hit.id || hit.tagName) : null }; })(),
       mini: d.classList.contains('is-mini') };
   });
   const scen = async (label, setup, check) => {
@@ -44,13 +54,22 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
     const m = await measure();
     assert.ok(m.mini, label + ': the dock is docked');
     check(m);
-    console.log('  ' + label + ': ' + (Date.now() - s0) + 'ms  ' + JSON.stringify({ w: m.w, h: m.h, share: Math.round(100 * m.h / m.vh), pad: m.pad, frameH: m.frameH, timeInside: m.timeInside, rootFs: m.rootFs }));
+    console.log('  ' + label + ': ' + (Date.now() - s0) + 'ms  ' + JSON.stringify({ w: m.w, h: m.h, share: Math.round(100 * m.h / m.vh), pad: m.pad, frameH: m.frameH, timeInside: m.timeInside, rootFs: m.rootFs, strip: m.strip ? m.strip.h + 'px, ' + m.strip.cut.length + ' cut' : null }));
   };
   // 1+2. landscape 568x320 at 16 and 32
   for (const fs of [16, 32]) {
     await scen('landscape 568x320 @' + fs, async () => { await cdp.send('Page.setFontSizes', { fontSizes: { standard: fs, fixed: fs } }); await p.setViewportSize({ width: 568, height: 320 }); }, (m) => {
-      assert.ok(m.h <= 0.6 * m.vh, 'landscape ' + fs + ': dock at most 60% (' + m.h + ' of ' + m.vh + ')');
+      assert.ok(m.h <= Math.round(0.61 * m.vh) + 1, 'landscape ' + fs + ': dock at most 61% plus a pixel (' + m.h + ' of ' + m.vh + ')');
       assert.ok(Math.abs(m.frameH - 150) <= 1, 'landscape ' + fs + ': frame 150 (' + m.frameH + ')');
+      // Round 13503: the dock bound and round 13006's promise - whole rows in the strip - are one fact about one shape, so
+      // they are pinned together here. A round that satisfies the percentage by hiding half a chip, or satisfies wholeness
+      // by growing the dock, reddens this line instead of leaving the next person to guess which promise moved. Standard
+      // text size only: at 32px the chips outgrow two rows, and 13006 records that as the landscape card's own problem.
+      if (fs === 16) {
+        assert.equal(m.strip.cut.length, 0, 'landscape 16: every chip in the strip is whole - cut rows ' + JSON.stringify(m.strip.cut) + ' in a ' + m.strip.h + 'px strip (' + m.strip.top + '..' + m.strip.bottom + ')');
+        assert.ok(m.strip.gripWhole, 'landscape 16: #miniGrip302 is whole inside the ' + m.strip.h + 'px strip');
+        assert.ok(m.strip.gripSelf, 'landscape 16: #miniGrip302 centre hit-tests to ' + m.strip.gripHit + ', not to itself');
+      }
     });
   }
   // 3. zoom 400% desktop
