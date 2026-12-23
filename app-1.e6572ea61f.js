@@ -1,27 +1,21 @@
 /* Round 13742 (w15): the boot added a style element per feature - measured on a 200-row library, 342 insertions into the live
 
-// Round 13817 (w3-storage): the notes cap is one number. It was typed in the two comparisons that refuse an import
-// and in the sentence a person reads when the restore runs into it - and that sentence took its number as an
-// argument, so a scan of the literals never saw it. Both sides read this now.
-var NOTES_CAP = 200;
 
-// Round 13807 (w3-storage): the lyrics cap is one number. It was typed in the two comparisons that refuse an import
-// and in the sentence a person reads when the restore runs into it - and that sentence took its number as an
-// argument, so a scan of the literals never saw it. Both sides read this now.
-var LYR_CAP = 100;
 
-// Round 13778 (w3-storage): the saved channels cap is one number. It was typed in the six places that trim or refuse,
-// in the two sentences a person reads when it refuses, and in the restore line. Both sides read this now.
-var CHAN_CAP = 30;
 
-// Round 13762 (w3-storage): the bin's cap is one number. It was typed in the six places that trim the list, in the
-// panel's hint and in the restore line, so the sentence and the trim could only drift. Both read this now.
-var BIN_CAP = 20;
    document and 427 stylesheets, for 3,348 rules and 13,632 elements. The sites that set their CSS and append in one run now hand
    it to this pool instead: one sheet, appended once, one text node per contribution, so an addition parses only what it adds and
    the page carries one sheet instead of hundreds. The CSS is unchanged and so is its order. A site that keeps its element for
    anything else (an id, a later change) is left alone on purpose and still appends its own element; adoptedStyleSheets was the
    other option, but replaceSync rewrites the whole sheet on every addition, which is the quadratic parse this exists to remove. */
+// Round 13820 (w3-storage): the list caps are declared where the page can read them. Four rounds put their
+// declaration inside the comment block above, which closes here, so nothing executed them - and reading an
+// undeclared name throws, which killed the restore at the first store that compared against one.
+var BIN_CAP = 20;
+var CHAN_CAP = 30;
+var LYR_CAP = 100;
+var NOTES_CAP = 200;
+
 window.__vpAddStyle = (function () {
   var pool = null, parts = [];
   function el() {
