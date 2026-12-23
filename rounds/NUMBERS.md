@@ -1932,3 +1932,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13563 | w13 | 2026-12-23 | Round 13563 (w13): the queue total counts the playing video once |
 | 13567 | w13 | 2026-12-23 | Round 13567 (w13): the placeholder guard finds the preflight call it orders against |
 | 13569 | w2 | 2026-12-23 | Round 13569 (w2, tooling): the landing split reaches the tree it was written for |
+| 13573 | w13 | 2026-12-23 | Round 13573 (w13): a control that cannot succeed says why, in that state |
