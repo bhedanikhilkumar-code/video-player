@@ -6793,10 +6793,11 @@ var repl124143 = vpAddedSincePEND(snapSh412);
       // Round 12919 (w19): the chip says how long ago the clear happened, and it said one as many - a clear 61
       // minutes old read "1 hours ago", one 45 seconds old read "1 minutes ago", both on screen the moment a person
       // clears a list and looks at the row offering it back. Two rows the app did not have, beside the plural ones.
-      var when = mins < 1 ? T("just now") : (mins < 60 ? (mins === 1 ? T("1 minute ago") : T("{n} minutes ago").replace("{n}", mins)) : (hours9378 === 1 ? T("1 hour ago") : T("{n} hours ago").replace("{n}", hours9378)));
+      var when = restoreWhen13740(e.at);
       var b = document.createElement("button");
       b.type = "button"; b.className = "chip"; b.dataset.restore9378 = k;
-      b.textContent = T("Restore") + " " + T(RESTORE_LISTS9378[k]) + " (" + (e.rows.length === 1 ? T("1 video") : T("{n} videos").replace("{n}", e.rows.length)) + (e.total > e.rows.length ? " " + T("of {n}").replace("{n}", e.total) : "") + " · " + when + ")";
+      b.dataset.at13740 = String(e.at); b.dataset.rows13740 = String(e.rows.length); b.dataset.total13740 = String(e.total);
+      b.textContent = restoreChipText13740(k, e.rows.length, e.total, e.at);
       b.addEventListener("click", function () { restoreApply9378(k); });
       parts.push(b);
     });
@@ -6808,6 +6809,35 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     parts.forEach(function (b) { row.appendChild(b); });
   }
   paintRestore9378();
+
+  // Round 13740 (w9-notes): the chip says how long ago the clear happened, and it was painted once and never again.
+  // Measured with the device clock moved while the page stayed open: "just now" still read "just now" at +20 minutes,
+  // at +3h20m, and after ten minutes with the tab hidden and back. The age is read from the stored time now, on a
+  // minute tick and whenever the tab becomes visible again, and only the text is rewritten so a chip being tapped
+  // keeps its place.
+  function restoreWhen13740(at) {
+    var mins13740 = Math.max(0, Math.round((Date.now() - at) / 60000));
+    var hours13740 = Math.round(mins13740 / 60);
+    return mins13740 < 1 ? T("just now") : (mins13740 < 60 ? (mins13740 === 1 ? T("1 minute ago") : T("{n} minutes ago").replace("{n}", mins13740)) : (hours13740 === 1 ? T("1 hour ago") : T("{n} hours ago").replace("{n}", hours13740)));
+  }
+  function restoreChipText13740(k, rowsN, total, at) {
+    return T("Restore") + " " + T(RESTORE_LISTS9378[k]) + " (" + (rowsN === 1 ? T("1 video") : T("{n} videos").replace("{n}", rowsN)) + (total > rowsN ? " " + T("of {n}").replace("{n}", total) : "") + " \u00b7 " + restoreWhen13740(at) + ")";
+  }
+  function restoreAgeTick13740() {
+    var row = $("clearRestore9378");
+    if (!row || row.hidden) return;
+    var chips = row.querySelectorAll("[data-restore9378]");
+    for (var ci = 0; ci < chips.length; ci++) {
+      var cb = chips[ci], at = Number(cb.dataset.at13740);
+      if (!isFinite(at)) continue;
+      var next = restoreChipText13740(cb.dataset.restore9378, Number(cb.dataset.rows13740), Number(cb.dataset.total13740), at);
+      if (cb.textContent !== next) cb.textContent = next;
+    }
+  }
+  if (!window.__vpRestoreTick13740) {
+    window.__vpRestoreTick13740 = setInterval(restoreAgeTick13740, 60000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) restoreAgeTick13740(); });
+  }
   window.__vpRestorePaint9378 = paintRestore9378;
   clearHistBtn.addEventListener("click", function () {
     var snap = lib.hist.slice(), res = null;
