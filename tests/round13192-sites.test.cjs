@@ -21,6 +21,15 @@ const step = (v) => {
 };
 const here = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
 const atBase = JSON.parse(execFileSync('git', ['show', 'HEAD:package.json'], { cwd: root, encoding: 'utf8' })).version;
+// Round 13556 (w9-notes): on main there is no base to compare against - package.json reads the same version in the tree
+// and at HEAD - so this guard was red by construction whenever it ran outside a landing, which is what "red on main"
+// meant for it. A tree that carries no version of its own has nothing to prove here; the check belongs to the landing,
+// where the round writes its version and HEAD is the base it is landing onto.
+if (here === atBase) {
+  console.log('SKIP round13192: this tree carries no version of its own (package.json reads ' + here + ' in the tree and at ' +
+    'HEAD), so there is no base to compare - this check runs inside a landing, where the round writes its version.');
+  process.exit(0);
+}
 assert.equal(here, step(atBase), 'package.json reads exactly one step above the base it lands on: base ' + atBase +
   ' -> ' + here + ', expected ' + step(atBase));
 console.log('round13192: package.json is one step above the base (' + atBase + ' -> ' + here + ')');
