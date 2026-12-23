@@ -1,4 +1,4 @@
-// Run with: node tests/round9207-a-bundle-goes-into-the-patch-as-a-declaration.test.cjs
+// Run with: node tests/mkpatch-a-bundle-goes-into-the-patch-as-a-declaration.test.cjs
 //
 // A lane that edits one line of an app-*.js used to inline the whole bundle into its patch module as base64 - an 11 MB
 // file became a 16 MB module - and the gate's line audit then read that inline copy of a file it had already been told
@@ -40,7 +40,12 @@ const baseHash = require('node:crypto').createHash('sha256')
 assert.ok(new RegExp('WHOLEFILE_0 = "' + bundle.replace('.', '\\.') + ' ' + baseHash + ' [0-9a-f]{64}"').test(text),
   'and its base hash is declared, checked against the base file\'s own bytes (' + baseHash.slice(0, 8) + ')');
   assert.ok(!/base64\.b64decode\(r'''[A-Za-z0-9+\/=]{40,}/.test(text), 'the bundle body is not inlined');
-  assert.ok(/base64\.b64decode/.test(text), 'the small file still carries its body, where the line audit runs');
+  // Round 13521 (w20): the small file used to carry its whole content as a base64 body. Nothing reads a body - land.py
+  // builds the commit from the worktree and the gate reads the declarations - so what it carries now is its change, the
+  // diff, which is what a reviewer opens the module for and what costs kilobytes instead of the size of the file.
+  assert.ok(!/base64\.b64decode/.test(text), 'no body is inlined, for the bundle or for the small file');
+  assert.ok(/# diff for small\.txt: \+1 -1 lines/.test(text), 'the small file carries its change, counted in its own header');
+  assert.ok(/^# -two$/m.test(text) && /^# \+three$/m.test(text), 'which shows the line it took out and the line it put in');
   assert.ok(/REMOVED = /.test(text), 'and a removed-line record is written');
   assert.ok(/^two$/m.test(text), 'which carries the small file\'s removed line');
   assert.ok(!/var a = 1;/.test(text), 'and nothing from the bundle, whose change is covered by its hashes');
@@ -48,7 +53,7 @@ assert.ok(new RegExp('WHOLEFILE_0 = "' + bundle.replace('.', '\\.') + ' ' + base
   execFileSync('python3', ['-c', 'import ast,sys;ast.parse(open(sys.argv[1]).read())', out], { cwd: dir });
 
   console.log('PASS a bundle goes into the patch as a declaration: ' + text.split('\n').length + ' lines for a bundle plus a small file, ' +
-    'no inlined bundle body, the small file still carrying its body and its removed line.');
+    'no inlined bundle body, the small file carrying its change and its removed line.');
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
 }
