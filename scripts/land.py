@@ -3070,6 +3070,28 @@ def http_detail(err):
     return detail[:300]
 
 
+def lane_tokens(name):
+    """A lane name as its parts: 'w14/round-13734', 'w14-round-13734' and 'w14' all start with ['w14']."""
+    return [t for t in re.split(r'[^A-Za-z0-9]+', (name or '').strip().lower()) if t]
+
+
+def same_lane_name(holder, lane):
+    """Whether a lock's holder names this lane, under any of the shapes the desk writes it in.
+
+    Round 13739 (w4), from main and w14's ten lost minutes: the test was `holder.strip() == lane.strip()`, so a lock a
+    lane took under its own round's name - "w14-round-13734" - was another lane's as soon as the same lane passed --lane w14,
+    and it waited the full 600 s for itself. A name is the same name when its parts are: w14 is a prefix of w14-round-13734,
+    and w1 is not a prefix of w14, because the parts are compared and not the characters.
+    """
+    held, mine = lane_tokens(holder), lane_tokens(lane)
+    if not held or not mine:
+        return False
+    if held == mine:
+        return True
+    short, long_ = (mine, held) if len(mine) <= len(held) else (held, mine)
+    return long_[:len(short)] == short
+
+
 def own_corpse(holder, lane):
     """Whether a held lock is this lane's own dead hold rather than another lane working.
 
@@ -3078,7 +3100,7 @@ def own_corpse(holder, lane):
     wait but does not say the corpse is its own. A lane knows its own branch, so a lock under that name can only be its
     own killed caller: reclaim it at once instead of waiting for it to go stale.
     """
-    return bool(holder) and bool(lane) and holder.strip() == lane.strip()
+    return bool(holder) and bool(lane) and same_lane_name(holder, lane)
 
 
 def corpse_reclaimable(holder, lane, age):
@@ -3402,10 +3424,14 @@ def lock_holder_state(message, lane):
     pid answers it; the run id says which run it was when a person reads the message.
     """
     info = parse_lock_message(message)
-    if not info['lane'] or info['lane'] != lane:
+    if not info['lane'] or not same_lane_name(info['lane'], lane):
         return 'other', info
     if info['pid'] is None:
         return 'mine-unknown', info
+    # Round 13739 (w4), from main: a lock this very process is holding is not a lock to wait for. The pid answers it the
+    # same way it answers alive-or-dead, and the case is worth its own name because carrying on is the only correct answer.
+    if info['pid'] == os.getpid():
+        return 'mine-self', info
     return ('mine-alive' if lock_pid_alive(info['pid']) else 'mine-dead'), info
 
 
@@ -3655,6 +3681,13 @@ def acquire_lock(tok, lane, root='.', units=None):
                 except urllib.error.HTTPError:
                     pass
                 continue
+            if _state == 'mine-self':
+                # Round 13739 (w4), from main: this call is waiting for a lock it is holding. Carry on with it - the
+                # release is already registered by the take that made it, so returning here leaves the lock in the hands it
+                # was already in.
+                print('land: the landing lock is held by this call itself (pid %d, run %s) - carrying on with it rather '
+                      'than waiting for myself' % (os.getpid(), RUN_ID))
+                return held['object']['sha']
             if _state == 'mine-alive':
                 print('land: the landing lock names this round\'s own branch (%s) and the process that took it (pid %s) is '
                       'still running, so this is a live run of the same branch rather than a corpse - waiting for it'
