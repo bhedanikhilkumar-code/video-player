@@ -5269,7 +5269,12 @@ def about_to_run_sentence(dchosen, dleft, mchosen, mleft, budget):
                 len(dleft) + len(mleft), worst)), worst)
 
 
-def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, report=None):
+# Round 13789 (w4), from main: the sample has to be per round, not per landing. Tonight a land.py round named 297 guards and
+# ran 24; at two rounds that is 12 each, at ten it is 2.4, and a stack cannot be widened while that is what its rounds get.
+GUARDS_PER_ROUND = int(os.environ.get('VP_GUARDS_PER_ROUND', '8'))
+
+
+def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, report=None, rounds=None):
 
     """The node guards that name a file this landing touches, run inside a time budget.
 
@@ -5288,6 +5293,9 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, repor
     Returns (ran, skipped, failed).
     """
     touched = {os.path.basename(f) for f in files if f.endswith(GUARDED_EXTENSIONS)}
+    # Round 13789 (w4): the rounds this landing carries, so the budget can scale with them and each one can be counted.
+    _per_round = [list(r.get('files') or []) + list(r.get('delete') or []) for r in (rounds or [])] or [list(files)]
+    _cap = max(GUARD_SAMPLE, GUARDS_PER_ROUND * len(_per_round))
     ran, skipped, failed = [], [], []
     over = []                                   # round 10809: guards that could not finish inside their own budget
     candidates = []
@@ -5306,8 +5314,8 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, repor
     # made 148 of 172 candidates drivers, at 5785 s of declared budgets, which is why the bound is not optional.
     drives = [c for c in candidates if drives_a_touched_file(c[2], touched)]
     mentions = [c for c in candidates if not drives_a_touched_file(c[2], touched)]
-    dchosen, dmatched, dsampled, dleft = sample_guards(drives, touched, seed=changed_seed(root, files))
-    room = max(0, GUARD_SAMPLE - len(dchosen))
+    dchosen, dmatched, dsampled, dleft = sample_guards(drives, touched, limit=_cap, seed=changed_seed(root, files))
+    room = max(0, _cap - len(dchosen))
     chosen, matched, sampled, left = sample_guards(mentions, touched, limit=room, seed=changed_seed(root, files))
     # Round 13158 (w4): sample_guards bounds both halves itself now, so the overfill trim that used to sit here is gone.
     # It was the symptom: the name match could overfill the cap and the trim hid it, while the rotation got nothing.
@@ -5367,6 +5375,34 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, repor
                        'browser_named': len(browser), 'browser_cap': BROWSER_SAMPLE,
                        'browser_ran': [c[1] for c in bchosen], 'browser_left': len(bleft)})
     candidates = dchosen + chosen + bchosen
+
+    def _per_round_check():
+        """Round 13789 (w4), from main: a stack is only as honest as the sample each of its rounds gets.
+
+        Counted from `ran` on purpose - a guard that could not run (the box, a module that is not installed) is not evidence about
+        the tree, so it does not count toward the eight any more than it counts as a pass.
+        """
+        if len(_per_round) <= 1:
+            return
+        source = {rel: text for _p, rel, text in candidates}
+        short = []
+        for i, rf in enumerate(_per_round):
+            names = {os.path.basename(f) for f in rf if f.endswith(GUARDED_EXTENSIONS)}
+            got = [rel for rel in ran if rel in source and any(n in source[rel] for n in names)]
+            print('land: round %d of this stack ran %d guard(s) of its own (%d needed)'
+                  % (i + 1, len(got), GUARDS_PER_ROUND))
+            if len(got) < GUARDS_PER_ROUND:
+                short.append((i + 1, len(got)))
+        if report is not None:
+            report['per_round'] = {'need': GUARDS_PER_ROUND, 'rounds': len(_per_round),
+                                   'short': [{'round': i, 'ran': n} for i, n in short]}
+        if short:
+            stop(4, 'this stack cannot be sampled honestly: %s. Every round in a stack needs at least %d executed guards of '
+                    'its own, and a guard that could not run does not count toward them. Nothing was committed.'
+                 % (', '.join('round %d ran %d' % (i, n) for i, n in short), GUARDS_PER_ROUND),
+                 ['the budget scales with the rounds, so this is the touched-file set rather than the cap: split the stack, or '
+                  'land the rounds one at a time'])
+
     if runner is not None:
         flaky = []
         for path, rel, src in candidates:
@@ -5399,6 +5435,7 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, repor
         if report is not None:
             report['flaky'] = [rel for rel, _ in flaky]
             report['over_budget'] = over
+        _per_round_check()
         return ran, skipped, failed
 
     def one(item):
@@ -5469,6 +5506,7 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, repor
         report['sample'] = {'tree': tree_hash(root), 'named': len(candidates), 'ran': sorted(ran),
                             'drive_ran': [c[1] for c in dchosen], 'left': len(dleft) + len(left),
                             'tree_obj': sample_tree_id(root)}
+    _per_round_check()
     return ran, skipped, failed
 
 
