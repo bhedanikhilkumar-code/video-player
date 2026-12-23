@@ -1972,3 +1972,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13597 | w19 | 2026-12-23 | Round 13597: two bin rows with the same title get Restore names that name their list |
 | 13620 | w17 | 2026-12-23 | Round 13620 (w17): a caption-built clip keeps the caption it was made from |
 | 13621 | w9-notes | 2026-12-23 | Round 13621 (w9-notes): the lock window is forty seconds and both guards follow the window |
+| 13623 | w17 | 2026-12-23 | Round 13623 (w17, tooling): the lane note names the fixture route that opens a video-dependent panel |
