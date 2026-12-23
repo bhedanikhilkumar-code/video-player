@@ -576,3 +576,24 @@ label promises, in the state its label names:
 
 tabTime is not in that list only because it was never in question: it works while a video plays (the title reads
 `▶ 0:54 left - <title>`), and a report that it does nothing is a report about the idle state.
+
+## A prep does not write the version, and it does not write the ledger row (2026-12-23)
+
+Two things a landing owns and a prep must leave alone, and both fail the same way - the prep's value becomes a choice the
+landing cannot take back.
+
+**The version.** `put_version_in_tree` decides the version at commit time, from the tree it is about to commit. A prep that
+derives and writes its own looks, to the landing, like a deliberate bump that must not be overridden, so the landing carries
+it - and if another lane published that number first, the finish refuses with "the version X this round carries is already
+published as vX", which reads like a race and is not one. 13722 lost a finish to exactly that at 22:07: its prep derived
+61.1.0 from the base it saw, and v61.1 was already out. Thirteen of the fifty preps in `scripts/` still write a version;
+none of w12's do after 13746.
+
+**The ledger row.** A row written at commit time changes the tree after the gate has hashed it, and the finish refuses with
+"the tree changed since the gate passed: the gate saw X and this tree is Y". 13722 lost two finishes to that before the row
+moved into the prep - and then the prep's row was the wrong answer for the same reason it was the right one: the row is the
+landing's, and the landing writes it before the commit. A prep that wants the row in its plan lists `rounds/NUMBERS.md` only
+if the landing has already written it.
+
+What a prep should do instead: print `base`, `files`, `delete` and `patch`, and let the landing put the version in the tree
+and the row in the ledger. A prep run on a clean tree should leave `git status` showing neither file touched.

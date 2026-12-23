@@ -66,49 +66,10 @@ for path, b64 in sorted(NEW_FILES.items()):
 TOOLING = True
 
 
-def _derive_version():
-    _base_pj = sh('git', 'show', '%s:package.json' % base).stdout
-    try:
-        base_version = json.loads(_base_pj).get('version')
-    except ValueError:
-        base_version = None
-    if not base_version:
-        raise SystemExit('prep: the base carries no package.json version to derive from')
-
-
-    def _parts(v):
-        m = re.match(r'^(\d+)\.(\d+)\.(\d+)$', (v or '').strip())
-        if not m:
-            raise SystemExit('prep: the base version %r is not major.minor.patch, so the next one cannot be derived' % v)
-        return tuple(int(x) for x in m.groups())
-
-
-    _major, _minor, _patch = _parts(base_version)
-    if _patch != 0:
-        print('prep: the base carries %s, a patch step the rule does not make; this landing reads it as %d.%d.0'
-              % (base_version, _major, _minor))
-    if _minor == 9:
-        CLAIMED_VERSION = '%d.0.0' % (_major + 1)
-    else:
-        CLAIMED_VERSION = '%d.%d.0' % (_major, _minor + 1)
-    print('prep: the base carries %s, so this landing derives %s' % (base_version, CLAIMED_VERSION))
-    pj = os.path.join(root, 'package.json')
-    if os.path.exists(pj):
-        d = json.load(io.open(pj, encoding='utf-8'))
-        if d.get('version') != CLAIMED_VERSION:
-            d['version'] = CLAIMED_VERSION
-            io.open(pj, 'w', encoding='utf-8', newline='\n').write(json.dumps(d, indent=2, ensure_ascii=False) + '\n')
-            print('prep: package.json version set to %s' % CLAIMED_VERSION)
-    _now = json.load(io.open(pj, encoding='utf-8')).get('version') if os.path.exists(pj) else None
-    if _now != CLAIMED_VERSION:
-        raise SystemExit('prep: package.json says %s and this landing derived %s, so the commit and the tag would disagree'
-                         % (_now, CLAIMED_VERSION))
-
-
 if TOOLING:
     print('prep: this round is tooling (land.py and its guards), so it declares no version and cuts no tag')
 else:
-    _derive_version()
+    raise SystemExit('prep: this round is not tooling and has no version of its own - the landing puts the version in the tree')
 
 SECTION = """
 ## The ledger row is written where the commit is built (2026-12-22)

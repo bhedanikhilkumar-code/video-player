@@ -54,53 +54,10 @@ else:
                          'this needs a re-apply by hand rather than a force: %s' % (base[:8], (r.stdout + r.stderr).strip()[-500:]))
     print('the dream orbs label says the lights come after the video has been paused for a while, in all three columns')
 
-# The ledger row is part of this round's commit, so it is written here rather than at commit time: a row written after the
-# gate has hashed the tree makes the finish refuse with "the tree changed since the gate passed", which is exactly what
-# happened to this round twice at 21:34 and 22:06.
-_row = '| 13722 | w12 | 2026-12-23 | Round 13722 (w12): the dream orbs label says when the lights come, in all three columns |'
-_led = os.path.join(root, 'rounds/NUMBERS.md')
-_have = io.open(_led, encoding='utf-8').read()
-if '| 13722 |' not in _have:
-    io.open(_led, 'w', encoding='utf-8', newline='\n').write(_have.rstrip('\n') + '\n' + _row + '\n')
-    print('prep: wrote the row for round 13722 into rounds/NUMBERS.md, so the gate and the commit carry the same tree')
-
-_pj = sh('git', 'show', '%s:package.json' % base).stdout
-try:
-    base_version = json.loads(_pj).get('version')
-except ValueError:
-    base_version = None
-if not base_version:
-    raise SystemExit('prep: the base carries no package.json version to derive from')
-
-
-def _parts(v):
-    m = re.match(r'^(\d+)\.(\d+)\.(\d+)$', (v or '').strip())
-    if not m:
-        raise SystemExit('prep: the base version %r is not major.minor.patch, so the next one cannot be derived' % v)
-    return tuple(int(x) for x in m.groups())
-
-
-_major, _minor, _patch = _parts(base_version)
-if _patch != 0:
-    print('prep: the base carries %s, a patch step the rule does not make; this landing reads it as %d.%d.0' % (base_version, _major, _minor))
-if _minor == 9:
-    CLAIMED_VERSION = '%d.0.0' % (_major + 1)
-else:
-    CLAIMED_VERSION = '%d.%d.0' % (_major, _minor + 1)
-print('prep: the base carries %s, so this landing derives %s' % (base_version, CLAIMED_VERSION))
-pj = os.path.join(root, 'package.json')
-d = json.load(io.open(pj, encoding='utf-8'))
-if d.get('version') != CLAIMED_VERSION:
-    d['version'] = CLAIMED_VERSION
-    io.open(pj, 'w', encoding='utf-8', newline='\n').write(json.dumps(d, indent=2, ensure_ascii=False) + '\n')
-    print('prep: package.json version set to %s' % CLAIMED_VERSION)
-if json.load(io.open(pj, encoding='utf-8')).get('version') != CLAIMED_VERSION:
-    raise SystemExit('prep: package.json does not say %s, so the commit and the tag would disagree' % CLAIMED_VERSION)
-
 _bundles = [x for x in sh('git', 'status', '--porcelain').stdout.splitlines() if re.search(r'app-\d+\.[0-9a-f]{10}\.js$', x)]
 files = ['index.html']
 files += [l[3:].strip() for l in _bundles if l.startswith('??')]
-files += ['scripts/bundles.manifest', 'package.json', 'rounds/NUMBERS.md',
+files += ['scripts/bundles.manifest',
           'tests/round13722-the-orbs-label-says-when-they-come.test.cjs',
           'scripts/prep-13722.py', 'scripts/land-13722.sh', 'scripts/patch-13722.py']
 delete = [l[3:].strip() for l in _bundles if l.startswith(' D')]
