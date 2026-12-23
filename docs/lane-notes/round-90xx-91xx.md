@@ -4716,3 +4716,17 @@ The row's visible text is unchanged by the mark.
 Recorded so the next highlighting question starts from `lshl5558` and these four cases rather than from a `<mark>` that is not
 there. A second highlight added under a different element name would double-mark every title and teach the next reader that both
 are load-bearing.
+
+## Round  (worker 5): what the toast line does with a note it drops, and how to read an empty probe
+
+Six notes fired at once, with the line watched for thirty seconds: it showed "note A", then "note D - 2 earlier updates skipped",
+then "note E", then "note F". B and C never appeared at all - they are dropped from the queue, not skipped on the display - and the
+next note that does show carries the count of what was dropped. The cap is three, the oldest mechanical confirmation goes first,
+and a note that names a consequence is never the one dropped. Nothing vanishes silently: the person is told a count on the next
+sentence they read.
+
+The second fact is about the instruments. Twice tonight a probe reported nothing where something was, and both times the app was
+right: the search's match highlighting is `span.lshl5558` and not a `<mark>`, and the finder's pinned group heading is translated,
+so a walk that matches the heading by the English word "Pinned" reports an empty list in Hindi. When a probe reports nothing where
+something should be, read the store and the raw list before believing it - `vp-pal-pins.v1` still held both pins while that walk
+returned nothing.

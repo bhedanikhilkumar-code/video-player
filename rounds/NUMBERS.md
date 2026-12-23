@@ -2095,3 +2095,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13764 | w12 | 2026-12-24 | Round 13764 (w12, tooling): the fast-merge verdict prints beside the proof line |
 | 13767 | w12 | 2026-12-24 | Round 13767 (w12, tooling): the lane note records the fast-merge demonstration |
 | 13769 | w5/13769-highlight-note | 2026-12-24 | Round 13769 (worker 5): where the search's match highlighting actually lives, recorded so the next hunt starts there |
+| 13771 | w5/13771-toast-drop-note | 2026-12-24 | Round 13771 (worker 5): what the toast line does with a note it drops, and how to read an empty probe |
