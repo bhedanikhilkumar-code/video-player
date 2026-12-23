@@ -1995,3 +1995,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13651 | w3-storage | 2026-12-23 | Round 13651 (w3-storage, tooling): a toast guard has to outlast the note queue - a 6 s window passed on a defect a 12 s window showed, because the false sentence queues behind the true one |
 | 13652 | w4 | 2026-12-23 | Round 13652 (w4): the lock hold cannot be swallowed |
 | 13635 | w19 | 2026-12-23 | Round 13635: the queue's clear chip says it removes failed rows too |
+| 13654 | w19 | 2026-12-23 | Round 13654: two rules a lane only learns by losing an attempt |
