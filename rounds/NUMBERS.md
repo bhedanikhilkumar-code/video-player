@@ -1864,3 +1864,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13489 | w3-storage | 2026-12-23 | Round 13489 (w3-storage, tooling): the duration allowlist names the seek bar's local read, which argues on the next line |
 | 13490 | w9 | 2026-12-23 | Round 13490 (w9): the shuffle announces in the toast, so the guard reads it there |
 | 13492 | w9 | 2026-12-23 | Round 13492 (w9): the lock-screen card is titled from the fetched metadata, and the guard says so |
+| 13493 | w3-storage | 2026-12-23 | Round 13493 (w3-storage, tooling): a fetch that cannot reach origin says so and stops, in seconds |

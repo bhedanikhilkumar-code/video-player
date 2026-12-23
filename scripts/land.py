@@ -137,6 +137,26 @@ def api_stub():
 API_TIMEOUT = int(os.environ.get('VP_API_TIMEOUT', '20'))
 
 
+def git_fetch(root, *args, **kw):
+    """One git fetch with a clock on it, so an unreachable origin is a sentence rather than a wall.
+
+    Round 13493 (w3-storage): round13476 put a clock on the API call and left git alone. The allocator fetches before it
+    prints anything, so on a box that cannot reach origin the fetch sat there with no timeout, the child printed nothing,
+    and the harness killed it at its wall - the same signature the API fix removed, from the other door. A fetch that
+    cannot answer in API_TIMEOUT seconds says so in the same sentence the runner's ENVIRONMENT_SKIPS list already
+    recognises, and stops.
+    """
+    timeout = kw.pop('timeout', API_TIMEOUT)
+    try:
+        return subprocess.run(['git', 'fetch', '-q'] + list(args), cwd=root, capture_output=True, text=True,
+                              timeout=timeout, **kw)
+    except subprocess.TimeoutExpired:
+        print('land: the GitHub API could not be reached from this box (git fetch %s did not answer in %d s). Not '
+              'waiting on it: retry once, then report the lock state rather than sitting.'
+              % (' '.join(args) or 'origin', timeout))
+        raise
+
+
 def api(method, path, body=None, tok=None, quiet=False):
     """One call to the API. quiet=True keeps a refusal off the log.
 
@@ -680,7 +700,8 @@ def day_count(root, sha=None, since=None, git=None):
     returns the number together with the two facts that make it mean something: the resolved commit it was counted at, and
     whether the clone can even see the whole day.
     """
-    git = git or (lambda *a: subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
+    git = git or (lambda *a: git_fetch(root, *a[1:]) if a and a[0] == 'fetch'
+                  else subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
     sha = sha or 'origin/main'
     # Round TBD (w4): read again here rather than at import, so a process that is alive at midnight counts the new day.
     since = since or os.environ.get('VP_DAY_START') or day_start()
@@ -1055,7 +1076,7 @@ def number_sentence(root, tok, lane='an unnamed lane'):
     that cannot be made stops the call instead of printing a number somebody else may take. The first line is the number
     alone so a lane can pipe it; the explanation follows it rather than sharing the line.
     """
-    subprocess.run(['git', 'fetch', '-q', 'origin'], cwd=root, capture_output=True, text=True)
+    git_fetch(root, 'origin')
     top = highest_round(root)
     if not top:
         stop(2, 'no round number could be read from origin/main, so there is no next number to give. Fetch first.')
@@ -1971,8 +1992,7 @@ def version_for_number(root, number):
         return _CLAIMED_VERSION
     if not number:
         return None
-    subprocess.run(['git', 'fetch', '-q', '--no-tags', 'origin',
-                    '+refs/%s*:refs/%s*' % (VERSION_PREFIX, VERSION_PREFIX)], cwd=root, capture_output=True, text=True)
+    git_fetch(root, '--no-tags', 'origin', '+refs/%s*:refs/%s*' % (VERSION_PREFIX, VERSION_PREFIX))
     out = subprocess.run(['git', 'for-each-ref', '--format=%(refname)%09%(contents:subject)', 'refs/' + VERSION_PREFIX],
                          cwd=root, capture_output=True, text=True)
     for line in (out.stdout or '').splitlines():
@@ -8387,8 +8407,7 @@ def main():
             read like the lane's fault. The local origin/main is pointed at the tip too, because the row restore reads the
             tip copy with `git show origin/main:` and a stale ref would restore a row from the base being left behind.
             """
-            subprocess.run(['git', 'fetch', '-q', 'origin', '+refs/heads/*:refs/remotes/origin/*'], cwd=root, check=False,
-                           capture_output=True, text=True)
+            git_fetch(root, 'origin', '+refs/heads/*:refs/remotes/origin/*', check=False)
             moved = subprocess.run(['git', 'reset', '--hard', '-q', moved_to], cwd=root, capture_output=True, text=True)
             if moved.returncode != 0:
                 stop(5, 'the base moved and this landing could not put the tree on the new tip (%s), so the round was not '
