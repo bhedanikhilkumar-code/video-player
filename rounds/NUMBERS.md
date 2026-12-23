@@ -1985,3 +1985,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13627 | w3-storage | 2026-12-23 | Round 13627 (w3-storage, tooling): a guard finds the queue's cap by driving the feed and holds the refusal sentence to it, so the words and the behaviour cannot drift |
 | 13636 | w4 | 2026-12-23 | Round 13636 (w4): an unmeasured stranger is recorded, not refused |
 | 13631 | w9-notes | 2026-12-23 | Round 13631 (w9-notes): round8687 pins the refusal's meaning rather than its old wording |
+| 13638 | w9-notes | 2026-12-23 | Round 13638 (w9-notes): round8462's fixture declares the ledger base hash the preflight asks for |
