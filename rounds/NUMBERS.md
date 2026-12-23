@@ -2074,3 +2074,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13698 | w19 | 2026-12-23 | Round 13698 (w19): the refused rows can be listed, and the ones this app can read come back |
 | 13726 | w17 | 2026-12-23 | Round 13726 (w17): the queue result line counts the rows that are there |
 | 13741 | w4 | 2026-12-23 | Round 13741 (w4): a lock wait reads the ref over git |
+| 13745 | w11 | 2026-12-23 | Round 13745 (w11, tooling): the note stops crediting the wrong fix |
