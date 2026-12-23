@@ -4819,6 +4819,9 @@ var repl124141 = vpAddedSincePEND(snapA475);
       if (kr && kr.getAttribute("data-vid")) keep = { vid: kr.getAttribute("data-vid"), label: String(af.textContent || "").trim() };
     } catch (e) { keep = null; }
     paintHist11358(markUpToAction473);
+    /* Round 13447 (w15): the day headers are painted by a later wrapper around renderLib, so a repaint that does not run that
+       wrapper loses them - the history list came back as one flat run of rows after a removal, which is what a person sees. */
+    if (typeof paintHistDays === "function") paintHistDays();
     if (typeof histFinRender === "function") histFinRender();
     if (typeof renderCounts === "function") renderCounts();
     if (keep) {
@@ -5006,6 +5009,10 @@ var repl124141 = vpAddedSincePEND(snapA475);
   function paintAfterMark12481(scope) {
     if (scope === "later" && typeof paintLater11358 === "function") paintLater11358(markUpLater11359);
     if (typeof paintHistAndFavs11372 === "function") paintHistAndFavs11372(); else renderLib();
+    /* Round 13447 (w15): this repaint does not run the wrapper that draws the day headers either, so marking a run watched
+       flattened the history list the same way a removal did. */
+    if (typeof paintHistDays === "function") paintHistDays();
+
   }
   function favRowAction() {
     /* Round 12466 (w15): the three chips on every row each asked whether the video is a favourite, and each answer was a

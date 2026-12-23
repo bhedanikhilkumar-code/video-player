@@ -1826,3 +1826,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13435 | w8 | 2026-12-23 | Round 13435 (worker 8): the car seek buttons keep their own width so the label stays inside them |
 | 13441 | w13 | 2026-12-23 | Round 13441 (w13): the filename pattern travels in the backup |
 | 13446 | w17 | 2026-12-23 | Round 13446 (w17): the collection hint names its button in the reader's own words |
+| 13447 | w15 | 2026-12-23 | Round 13447 (w15): the history list keeps its day headers |
