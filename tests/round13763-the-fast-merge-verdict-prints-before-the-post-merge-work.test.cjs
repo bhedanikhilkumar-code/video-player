@@ -33,8 +33,22 @@ assert.equal(probe.status, 0, 'the landed land.py loads: ' + (probe.stderr || ''
 const out = JSON.parse(probe.stdout.trim().split('\n').pop());
 assert.match(out.merge, /^land: fast merge verdict=merge gate-base=abcdef12 live=abcdef12 lock-wait=3s wall=51s$/, 'the match line names all five facts: ' + out.merge);
 assert.match(out.cannot, /verdict=cannot-compare gate-base=abcdef12 live=none lock-wait=n\/a wall=12s/, 'a fallback reads as itself, with no lock wait: ' + out.cannot);
-assert.equal(out.default.verdict, 'off', 'the record starts at off, so a landing without the flag never claims a verdict');
+assert.equal(out.default.verdict, 'off', 'without the flag the record starts at off, so a landing never claims a verdict');
 assert.equal(out.flag, false, 'and the flag is off unless the environment says otherwise');
+
+// 1b. the same file with the flag set: the record starts at not-contended, which is a different fact from off (round 13771)
+const withFlag = spawnSync('python3', ['-c', `
+import importlib.util, json
+spec = importlib.util.spec_from_file_location("land", ${JSON.stringify(LAND)})
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+print(json.dumps({"record": m._FAST, "flag": m.FAST_MERGE}))
+`], { encoding: 'utf8', env: Object.assign({}, process.env, { VP_FAST_MERGE: '1', VP_LAND_REEXEC: '1' }) });
+assert.equal(withFlag.status, 0, 'the landed land.py loads with the flag set: ' + (withFlag.stderr || '').slice(0, 300));
+const flagged = JSON.parse(withFlag.stdout.trim().split('\n').pop());
+assert.equal(flagged.flag, true, 'the flag is read from the environment');
+assert.equal(flagged.record.verdict, 'not-contended', 'a flag-on landing that never enters the fast path says not-contended, not off');
+assert.match(out.merge, /verdict=merge/, 'and the two real outcomes are unchanged');
 
 // 2. the line is printed when the merge returns, not at the end: the print sits after the proof line and before the release
 const proofAt = src.indexOf('print(merge_line(');

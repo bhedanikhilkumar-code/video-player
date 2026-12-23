@@ -702,7 +702,10 @@ FAST_MERGE = os.environ.get('VP_FAST_MERGE') == '1'
 # Every landing that used the flag tonight was cut at the shell wall after the merge, so the line that says whether the base
 # the gate proved was still the live tip was the one line nobody ever saw - 13405's verdict had to be reconstructed from the
 # lock's commit time and the merge's first parent. This is the record the proof line reads.
-_FAST = {'verdict': 'off', 'gate_base': '', 'live': '', 'lock_wait': None}
+# Round 13771 (w12), from main: two different facts printed the same word. A landing without the flag and a landing with it that
+# never entered the fast path because the round does not contend both printed verdict=off, so 13767 read as "the fast path did not
+# run" when the truth was "it was not offered". The record starts at the fact, not at the configuration.
+_FAST = {'verdict': 'not-contended' if FAST_MERGE else 'off', 'gate_base': '', 'live': '', 'lock_wait': None}
 _RUN_T0 = time.time()
 
 

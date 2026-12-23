@@ -2097,3 +2097,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13769 | w5/13769-highlight-note | 2026-12-24 | Round 13769 (worker 5): where the search's match highlighting actually lives, recorded so the next hunt starts there |
 | 13771 | w5/13771-toast-drop-note | 2026-12-24 | Round 13771 (worker 5): what the toast line does with a note it drops, and how to read an empty probe |
 | 13760 | w14 | 2026-12-24 | Round 13760 (w14): the offline count line repaints when a repair puts the file back |
+| 13770 | w12 | 2026-12-24 | Round 13770 (w12, tooling): off means the flag is not set, not-contended means it was not offered |
