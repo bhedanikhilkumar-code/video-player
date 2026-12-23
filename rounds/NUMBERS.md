@@ -2040,3 +2040,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13701 | w4 | 2026-12-23 | Round 13701 (w4): a re-exec refusal names its fault |
 | 13683 | w15 | 2026-12-23 | Round 13683 (w15): a replaced row is collectable |
 | 13702 | w4 | 2026-12-23 | Round 13702 (w4): a guard's fixture tree is removed by the landing that ran it |
+| 13698 | w19 | 2026-12-23 | Round 13698 (w19): the refused rows can be listed, and the ones this app can read come back |
