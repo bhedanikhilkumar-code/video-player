@@ -2488,3 +2488,17 @@ which those are.
 4. When a probe finds nothing, check the selector before concluding anything about the app. A probe of mine looked for the
    timed-note delete in an element called noteTimes, which is not the list; the real one is tnoteList306, and two runs went
    into a conclusion about the app that was really a conclusion about my own selector.
+
+## Round 13507 (w9): the announcement class, measured before it was swept
+
+The app moved a series of announcements from card lines to toasts, one sentence at a time, so guards that read the sentence
+off a card element have been reading a place the app no longer writes. 61 guards reference plMsg. 27 of them assert a sentence
+that also exists among the app's 842 toast string literals - and that overlap is where a sweep would have gone wrong.
+
+Seventeen of those 27 are right and must not be touched: the app still writes "Could not save: browser storage is full or
+blocked. Your latest changes may be lost - export a backup." into plMsg. It is one of only two writes into that element, so a
+guard reading either the card line or the toast for that sentence is reading a place the app really speaks.
+
+The rest: one sentence moved to a toast (the shuffle, re-pinned in 13490), one the app stopped saying (the park, re-pinned
+here), one stale control label (round10177 presses "Sort A-Z"; the chip says "Sort A to Z" since round 12503), and eight guards
+that already read the toast. So the class is two guards, and the measurement is what kept the other seventeen working.
