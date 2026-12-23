@@ -267,3 +267,18 @@ round that names 106 guards costs what a scripts/land.py round costs, because bo
 round samples about 24 guards and costs roughly four minutes end to end, while a round whose sample runs whole landings
 in-process can cost ten minutes before it even reaches the queue. So do not split tooling work into several small rounds -
 each one pays the sample again. Batch it into one, and keep the app rounds coming.
+
+### A declaration is for the worst box, and the wall must be named
+
+Two rules from 2026-12-23, the same lesson as the loop status and the starved box: the number you measure under ideal
+conditions is not the number the tool holds you to.
+
+- A guard's declared budget is a budget for the worst box, not the best one. Measure it with one other browser guard
+  running, because a landing's sample kills at the declaration. w6 measured all 294 guards: the only two close to their
+  declarations, 8476 at 85 per cent and 13343 at 83, were fine alone and became 118 and 85 per cent the moment one
+  concurrent guard shared the one-core box. 13343 now declares 150 against 68.4 s alone and 96.9 s under load.
+- A sweep whose wall is shorter than a guard's declaration turns a legitimate guard into a TIME reading. w6 measured
+  round13358 at 111 s against its 180 s declaration, and the sweep's 100 s wall made it look killed - and the overrun rule
+  cannot catch it, because the kill happens inside the declaration. So the wall has to sit above the largest declaration,
+  or a wall-kill has to be reported as unmeasured with that reason rather than as a result. Either way the number a lane
+  reads depends on the wall, so the wall must be named in the output.

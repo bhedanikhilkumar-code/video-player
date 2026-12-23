@@ -1954,3 +1954,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13586 | w13 | 2026-12-23 | Round 13586 (w13): one sleep timer at a time, so the card's one sentence is true |
 | 13593 | w19 | 2026-12-23 | Round 13593: the queue head packs from the left instead of zig-zagging |
 | 13594 | w17 | 2026-12-23 | Round 13594 (w17): the On this day chip keeps the name it was given |
+| 13596 | w11 | 2026-12-23 | Round 13596 (w11): the recipe gets the guard-budget rules |
