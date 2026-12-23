@@ -63716,7 +63716,20 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       savePrefs(); paint338();
       toast(prefs.autoFav338 === 0 ? T("Auto-favourite: off") : T("Auto-favourite after {n} plays").replace("{n}", prefs.autoFav338));
     });
-    window.__vpAutoFav338 = function (id) {
+    /* Round 13744 (w19): the refused panel could only put a row back by writing the store and reopening the app, which
+     costs a person whatever they had open - measured: a local file playing is gone and its position with it. This is the
+     one call that puts a repaired row into the list it came from and repaints, from inside the closure that owns the
+     library, so the panel does not have to reload anything. */
+  window.__vpRefusedRestore9418 = function (list, row) {
+    try {
+      var key = (list === "favs" || list === "later" || list === "queue") ? list : "hist";
+      if (!Array.isArray(lib[key])) lib[key] = [];
+      lib[key].unshift(row);
+      saveLib(); renderLib();
+      return true;
+    } catch (e) { return false; }
+  };
+  window.__vpAutoFav338 = function (id) {
       try {
         var n = prefs.autoFav338 || 0; if (!n || !id) return;
         var v = (typeof stats === "object" && stats && stats.videos) ? stats.videos[id] : null;
@@ -81140,23 +81153,34 @@ var repl1241414 = vpAddedSincePEND(snap478);
             var r = recs.rows[idx];
             var fixed = repaired(r && r.row);
             if (!fixed) { say(T("This row still cannot be shown.")); return; }
-            // the row goes into the list it came from, in the store the app reads at boot, and the app is reopened so the
-            // list it shows is the list it now holds
-            var ls = {};
-            try { ls = JSON.parse(localStorage.getItem("vp-library.v1") || "{}") || {}; } catch (e) { ls = {}; }
-            var key = listOf(r.list);
-            if (!Array.isArray(ls[key])) ls[key] = [];
+            // the row goes into the list it came from through the app's own writer, so the list on screen is the list it now
+            // holds and nothing the person had open is thrown away. The store copy is written beside it, because the loader
+            // refuses the same row on every open until a save rewrites the list.
+            var put = false;
+            try { put = window.__vpRefusedRestore9418 ? window.__vpRefusedRestore9418(r.list, fixed) : false; } catch (e) { put = false; }
+            if (!put) {
+              var ls = {};
+              try { ls = JSON.parse(localStorage.getItem("vp-library.v1") || "{}") || {}; } catch (e) { ls = {}; }
+              var key = listOf(r.list);
+              if (!Array.isArray(ls[key])) ls[key] = [];
+              ls[key].unshift(fixed);
+              try { localStorage.setItem("vp-library.v1", JSON.stringify(ls)); } catch (e) {}
+            }
             // the row that was refused is still in the store - the loader refuses it on every open until a save rewrites the
             // list - so the repair takes it out as it puts the fixed copy in, or the next open refuses it again and the
             // person restores the same row twice
-            var same = null; try { same = JSON.stringify(r.row); } catch (e) { same = null; }
-            if (same) ls[key] = ls[key].filter(function (x) { try { return JSON.stringify(x) !== same; } catch (e) { return true; } });
-            ls[key].unshift(fixed);
-            try { localStorage.setItem("vp-library.v1", JSON.stringify(ls)); } catch (e) {}
+            var ls2 = {};
+            try { ls2 = JSON.parse(localStorage.getItem("vp-library.v1") || "{}") || {}; } catch (e) { ls2 = {}; }
+            var key2 = listOf(r.list);
+            if (Array.isArray(ls2[key2])) {
+              var same = null; try { same = JSON.stringify(r.row); } catch (e) { same = null; }
+              if (same) ls2[key2] = ls2[key2].filter(function (x) { try { return JSON.stringify(x) !== same; } catch (e) { return true; } });
+              try { localStorage.setItem("vp-library.v1", JSON.stringify(ls2)); } catch (e) {}
+            }
             recs.rows.splice(idx, 1);
             writeStore(recs);
+            render();
             say(T("Restored") + " " + (fixed.title || fixed.id));
-            try { location.reload(); } catch (e) { render(); }
           });
           line.appendChild(document.createTextNode(' ')); line.appendChild(b);
         } else {
