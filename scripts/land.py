@@ -7650,6 +7650,54 @@ def gate_patches(args):
     return list(getattr(args, 'gate_patch', None) or args.patch or [])
 
 
+def box_state_line():
+    """What the box was doing: load, memory, disk and processes, in one line a log can be read against later.
+
+    Round 13685 (w4), from main: four guards were reported failing alone inside landings tonight and all four passed by hand
+    minutes later, and no landing log carried a single machine fact that could tell a red from a stall. This is that fact, taken
+    where the failures happened - at the gate and at the guard run - so the next one can be classified from the record.
+    """
+    parts = []
+    try:
+        with open('/proc/loadavg') as fh:
+            load = fh.read().split()
+        cpus = os.cpu_count() or 1
+        parts.append('load %s / %s / %s on %d cpu(s)' % (load[0], load[1], load[2], cpus))
+        procs = load[3].split('/')[1] if len(load) > 3 and '/' in load[3] else '?'
+        parts.append('%s process(es)' % procs)
+    except (OSError, IndexError, ValueError):
+        parts.append('load unreadable')
+    try:
+        mem = {}
+        with open('/proc/meminfo') as fh:
+            for line in fh:
+                key, _, rest = line.partition(':')
+                mem[key] = int(rest.split()[0])
+        parts.append('%d MB free of %d MB' % (mem.get('MemAvailable', 0) // 1024, mem.get('MemTotal', 0) // 1024))
+    except (OSError, IndexError, ValueError):
+        parts.append('memory unreadable')
+    try:
+        st = os.statvfs('.')
+        parts.append('%d GB free of %d GB' % (st.f_bavail * st.f_frsize // 2**30, (st.f_blocks * st.f_frsize) // 2**30))
+    except OSError:
+        parts.append('disk unreadable')
+    try:
+        zombies = 0
+        for name in os.listdir('/proc'):
+            if not name.isdigit():
+                continue
+            try:
+                with open('/proc/%s/stat' % name) as fh:
+                    if fh.read().rsplit(')', 1)[1].split()[0] == 'Z':
+                        zombies += 1
+            except (OSError, IndexError):
+                continue
+        parts.append('%d zombie(s)' % zombies)
+    except OSError:
+        parts.append('zombies unreadable')
+    return 'land: the box: ' + ', '.join(parts)
+
+
 def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeout=None):
     """Run the pre-push gate on the tree at `root`, against `base`, and say which tree met which base.
 
