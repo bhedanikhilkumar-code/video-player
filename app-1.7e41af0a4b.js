@@ -4252,18 +4252,27 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   // header belongs to one day and the cap belongs to the whole list, and repeating it per day would say the same thing
   // five times. It is drawn inside fillList so every repaint, from any wrapper, carries it.
   Object.assign(TR_MSG, {
-    "History holds the last {n} videos - older ones are dropped.": ["इतिहास में आखिरी {n} वीडियो ही रहते हैं - उससे पुराने हट जाते हैं.", "ઇતિહાસમાં છેલ્લા {n} વિડિયો જ રહે છે - તેનાથી જૂના નીકળી જાય છે."]
+    "History holds the last {n} videos - older ones are dropped.": ["इतिहास में आखिरी {n} वीडियो ही रहते हैं - उससे पुराने हट जाते हैं.", "ઇતિહાસમાં છેલ્લા {n} વિડિયો જ રહે છે - તેનાથી જૂના નીકળી જાય છે."],
+   "History holds the last {n} videos - older ones are dropped, except the {k} you kept.": ["इतिहास में आखिरी {n} वीडियो ही रहते हैं - उससे पुराने हट जाते हैं, सिवाय उन {k} के जिन्हें आपने रखा.", "ઇતિહાસમાં છેલ્લા {n} વીડિયો જ રહે છે - તેનાથી જૂના નીકળી જાય છે, સિવાય કે તમે રાખેલા {k}."]
   });
   function histCapNote10059() {
     if (!histList) return;
     var old10059 = histList.querySelector(".hist-cap-note"); if (old10059) old10059.remove();
     var cap10059 = typeof histCapMax395 === "function" ? histCapMax395() : HIST_MAX;
     if (!(lib.hist.length >= cap10059)) return;
+    // Round 13743 (w17): kept rows survive the cap (Round 320), so a list over the cap is a list nothing is going to be
+    // dropped from - and the note went on saying "older ones are dropped" over it. Measured with 22 rows all marked Keep and
+    // the cap at 20: 22 rows painted, the heading's count said "(22)", and the sentence promised a drop that cannot happen.
+    var kept10059 = lib.hist.filter(function (x) { return x && x.keep320 === true; }).length;
     // Not .lib-empty: the empty-line refresh at round 8436 picks the first .lib-empty child without a button and
     // rewrites its words, which turned this note back into the list's empty line. Its own class keeps it out of that pass.
     var li10059 = document.createElement("li"); li10059.className = "hist-cap-note"; li10059.style.cssText = "list-style:none;margin:8px 2px 2px";
     var p10059 = document.createElement("p"); p10059.className = "hint";
-    p10059.textContent = T("History holds the last {n} videos - older ones are dropped.").replace("{n}", cap10059);
+    // The ordinary sentence stays exactly as it was for a list the cap is holding at its number; the over-cap state names
+    // the rows it is keeping instead of promising to drop them.
+    p10059.textContent = lib.hist.length > cap10059
+      ? T("History holds the last {n} videos - older ones are dropped, except the {k} you kept.").replace("{n}", cap10059).replace("{k}", kept10059)
+      : T("History holds the last {n} videos - older ones are dropped.").replace("{n}", cap10059);
     li10059.appendChild(p10059); histList.appendChild(li10059);
   }
   window.__vpHistCapNote10059 = histCapNote10059;
