@@ -36,6 +36,18 @@ import sys
 import time
 
 DEFAULT_BUDGET = 5.0
+
+
+def default_budget(path):
+    """The default for this KIND of guard, which is the rule a landing already uses.
+
+    Round 13459 (w9), from w6's census: 6205 of the 6318 browser guards declare no GUARD-BUDGET, and a single browser guard
+    costs 25 s to 69 s on this box - the number is in the comment below this constant. Five seconds therefore killed nearly
+    every browser guard a sweep touched rather than measuring it, and a killed guard records as nothing, which reads as
+    unmeasured rather than red. land.py has defaulted by kind since 13381 (60 s for a .browser.cjs, 30 s otherwise); a sweep
+    that measures the same guard with a twelfth of the time is measuring a different thing.
+    """
+    return 60.0 if str(path).endswith('.browser.cjs') else 30.0
 # Round 8569: the sample is the newest guards first, so the size is a count of the code still in flux rather than a share of
 # 5,284 files. Measured on this box (2026-12-17): a single browser guard costs 25 s to 69 s, and four of the newest at four at a
 # time did not finish inside 110 s - so forty newest would be ten minutes or more, and twenty is the size that fits a nightly.
@@ -317,7 +329,7 @@ def declared_budget(path):
     except OSError:
         return DEFAULT_BUDGET
     m = GUARD_BUDGET.search(head)
-    return float(m.group(1)) if m else DEFAULT_BUDGET
+    return float(m.group(1)) if m else default_budget(path)
 
 
 

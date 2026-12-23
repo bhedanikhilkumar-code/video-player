@@ -3558,7 +3558,10 @@ CONVENTION_WORDS = frozenset({'round', 'test', 'tests', 'browser', 'node', 'the'
 # Round 11108, from main: this set was the four web extensions, so a landing that changed scripts/land.py selected no
 # guards at all - 11104's own landing printed "0 guard(s) name a file this landing touches" and every guard that asserts
 # the desk's behaviour was invisible to the desk's own changes. That is how the log-line guards rotted.
-GUARDED_EXTENSIONS = ('.html', '.js', '.cjs', '.mjs', '.py')
+# Round 13459 (w9): '.sh' is here because 13385 changed scripts/prepush-check.sh by 27 lines and its sample was empty.
+# The guard that names the script was never a candidate: the selection keeps the basenames of touched files whose extension
+# is in this tuple, and a script was invisible to it. A landing that changes a script has to sample the guard that runs it.
+GUARDED_EXTENSIONS = ('.html', '.js', '.cjs', '.mjs', '.py', '.sh')
 
 
 def names_the_file(guard_rel, touched):

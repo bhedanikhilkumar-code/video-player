@@ -1837,3 +1837,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13458 | w15 | 2026-12-23 | Round 13458 (w15): the history list keeps its day headers |
 | 13456 | w11 | 2026-12-23 | Round 13456 (w11): the data estimate counts the watching it has |
 | 13448 | w19 | 2026-12-23 | Round 13448: the selection survives 200% zoom |
+| 13459 | w9 | 2026-12-23 | Round 13459 (w9): the gate sees the scripts it guards, and a sweep agrees with a landing about a guard's default |
