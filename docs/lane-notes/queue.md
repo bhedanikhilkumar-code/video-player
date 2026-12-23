@@ -397,3 +397,18 @@ Reading, before and after, on a queue of 49 with three matching rows: one video 
 line under the card goes from "2 left out - the queue holds 50 videos." to "Rated Four and 1 more left out - the queue holds 50 videos."
 
 Guard: `tests/round13609-the-watch-later-top-rated-chip-names-what-it-kept-out.browser.cjs`. Red on the base on the named sentence, green with the repair.
+
+## Round 13610 - the favourites top-rated chip names the videos the cap kept out
+
+One press on the favourites card's "Queue top rated" chip adds every matching row to the queue and stops at the 50-video cap. The rows past the cap were
+dropped, and the card said only how many - a count tells a person the size of the loss and not its shape, so finding out
+which videos did not go in meant scrolling the queue and the list and comparing them.
+
+The change is one path: the rows the cap keeps out are collected and the sentence names the first one and counts the rest,
+using the app's own title rule (the custom name, then the row's title), through round 13393's helper. One left out keeps
+the sentence the card already had; more than one reads "{name} and {n} more left out - the queue holds 50 videos."
+
+Reading, before and after, on a queue of 49 with three matching rows: one video goes in, the queue reaches 50, and the
+line under the card goes from "2 left out - the queue holds 50 videos." to "Fav Four and 1 more left out - the queue holds 50 videos."
+
+Guard: `tests/round13610-the-favourites-top-rated-chip-names-what-it-kept-out.browser.cjs`. Red on the base on the named sentence, green with the repair.
