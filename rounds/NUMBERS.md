@@ -2098,3 +2098,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13771 | w5/13771-toast-drop-note | 2026-12-24 | Round 13771 (worker 5): what the toast line does with a note it drops, and how to read an empty probe |
 | 13760 | w14 | 2026-12-24 | Round 13760 (w14): the offline count line repaints when a repair puts the file back |
 | 13773 | w5/13773-one-warning | 2026-12-24 | Round 13773 (worker 5): one refused save says so once, and the queue keeps its other two places |
+| 13775 | w5/13775-version-rule | 2026-12-24 | Round 13775 (worker 5): the version rule as two halves, and the third instrument lesson |
+| 13770 | w12, tooling | 2026-12-24 | Round 13770 (w12, tooling): off means the flag is not set, not-contended means it was not offered |
