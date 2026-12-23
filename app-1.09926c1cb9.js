@@ -72290,7 +72290,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
       sel.value = '1'; $('pcValueWrap509').hidden = a === 'pause'; sel.hidden = a === 'seek'; seekInp.hidden = a !== 'seek';
     }
     function status() {
-      var statusText509 = T(armed ? 'Cues armed. Changes apply only while this video plays.' : state || (cues.length ? 'Cues are disarmed.' : 'No cues yet. Add a time and an action.')) + (lastCue ? ' ' + T('Cue applied') + ': ' + label(lastCue.cue, lastCue.index) + ' · ' + action(lastCue.cue) : '');
+      var statusText509 = T(armed ? 'Cues armed. Changes apply only while this video plays.' : state || (cues.length ? 'Cues are disarmed.' : (ready() ? 'No cues yet. Add a time and an action.' : 'Load one of your own video or audio files first - this one works on device files.'))) + (lastCue ? ' ' + T('Cue applied') + ': ' + label(lastCue.cue, lastCue.index) + ' · ' + action(lastCue.cue) : '');
       if(armed && state)statusText509+=' '+T(state);
       if ($('pcStatus509').textContent !== statusText509) $('pcStatus509').textContent = statusText509;
       var next = armed ? cues.find(function (c, i) { return !fired.has(i) && c.time >= v.currentTime - .05; }) : null;
