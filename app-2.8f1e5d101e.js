@@ -1011,7 +1011,7 @@ function render() {
       // cleared nothing and the row went on saying the link may have expired over a Save that had just worked.
       var from = it.saveOk8878 || it.started8878;
       var left = from + saveTTL8878 - now;
-      it._saveAge8878.textContent = left <= 0 && !it.saveState8878 ? " " + T("Save link may have expired. Open it to see.") : "";
+      it._saveAge8878.textContent = left <= 0 && !it.saveState8878 ? " " + T("Save link may have expired. Open it to see.") : " " + T("The server keeps each file for 15 minutes, so save it before then.");
       if (left > 0) next = Math.min(next, left);
     });
     if (isFinite(next)) saveAgeTimer8878 = setTimeout(saveAgePaint8878, next);
@@ -1135,7 +1135,7 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
           // already leaving. The check and the hidden iframe below are the whole save; the default action is the hole
           // the iframe exists to close.
           a.addEventListener("click", function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); saveQueued8878(it); }); st.appendChild(a);
-          var age = document.createElement("span"); it._saveAge8878 = age; st.appendChild(age);
+          var age = document.createElement("span"); it._saveAge8878 = age; age.textContent = " " + T("The server keeps each file for 15 minutes, so save it before then."); st.appendChild(age);
           if (it.saveState8878 === "retry") st.appendChild(document.createTextNode(" " + T("This app cannot look at the file on the server from here. Open the link to see whether it is still there.")));
         }
       }
