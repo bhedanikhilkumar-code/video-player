@@ -85,7 +85,10 @@ try {
   // 1. A test-only round whose patch authors the line it removes. Run from the work tree with no --repo,
   //    because that is how a lane runs it.
   fs.writeFileSync(A, '// a test, revised\nconst a = 1;\nassert.equal(a, 1);\n');
-  const p1 = patchFile('patch1.py', 'old="// a test"\n');
+  // Round 13457 (worker 4): 13385 made "every changed tracked file is named by a patch" the rule, so a patch that only
+  // carried the removed line no longer names the file it patches, and the gate refuses the worktree as changes it did
+  // not make. The case's meaning is unchanged - an authored removal passes - so the patch names its file as well.
+  const p1 = patchFile('patch1.py', 'p = "tests/a.test.cjs"\nold="// a test"\n');
   let r = gate([p1], work);
   assert.equal(r.status, 0, 'a test-only round with an authored removal passes: ' + r.stdout + r.stderr);
   assert.match(r.stdout, /removed lines checked: 1/, 'it checked the one removed line');
@@ -103,6 +106,19 @@ try {
   assert.match(r.stderr, /tests\/b\.test\.cjs/, 'and the file');
   assert.doesNotMatch(r.stderr, /unauthored removal/, 'without accusing the patch of a deletion it did not make');
   rows.push('a second file the patch never names: exit 1, called a change the patch did not make');
+  reset();
+
+  // 2c. Round 13457 (worker 4): the hole 13385 closed, and the case this guard could not see. A tracked file that only
+  //     GAINS a line has no removal to author, so before 13385 it passed the gate untouched - a round could change a
+  //     file no patch declares as long as it only added to it. It is the same complaint, asked of every changed tracked
+  //     file whether its lines went in or came out.
+  fs.appendFileSync(B, '// a line this patch never carries\n');
+  r = gate(['--repo', work, p1], root);
+  assert.equal(r.status, 1, 'a tracked file that only gained a line, unnamed by the patch, fails: ' + r.stdout + r.stderr);
+  assert.match(r.stderr, /your worktree has changes this patch did not make/, 'it is the changed-set complaint, not a deletion one');
+  assert.match(r.stderr, /tests\/b\.test\.cjs/, 'and it names the file that only gained');
+  assert.doesNotMatch(r.stderr, /unauthored removal/, 'nothing was removed, so nothing may be accused of it');
+  rows.push('a tracked file that only gained a line, unnamed: exit 1, the changed-set complaint');
   reset();
 
   // 2b. A file the patch does name, whose removed line the patch does not carry, is the removals complaint -
@@ -124,7 +140,7 @@ try {
 
   // 4. The index.html road still works - the change the old gate was written for.
   fs.writeFileSync(HTML, '<title>HD Video Player</title><!-- a comment -->\n<p>a line of app</p>\n');
-  const p4 = patchFile('patch4.py', 'old="<title>HD Video Player</title>"\n');
+  const p4 = patchFile('patch4.py', 'p = "index.html"\nold="<title>HD Video Player</title>"\n');
   const BG4 = path.join(work, 'tests', 'round8513-inline-scripts-parse.browser.cjs');
   fs.writeFileSync(BG4, 'console.log("PASS all 97 inline script blocks in index.html parse");\n');
   r = gate(['--repo', work, '--with-load', p4], root);
@@ -184,8 +200,12 @@ try {
   fs.writeFileSync(A, '// a test, revised\nconst a = 1;\nassert.equal(a, 1);\n');
   r = gate(['--repo', work], root);
   assert.equal(r.status, 1, 'a removal with no patch script fails: ' + r.stdout);
-  assert.match(r.stderr, /1 removed line\(s\) to author and no patch script given/, 'and says what is missing');
-  rows.push('a removal and no patch script: exit 1, names the missing patch script');
+  // Round 13457 (worker 4): 13385 asks the changed-set question before the removals one, so with no patch at all
+  // nothing names the file and that is the complaint it makes. The case still holds - a removal with no patch
+  // script is refused - and the gate now names the state instead of counting a line it has no author for.
+  assert.match(r.stderr, /your worktree has changes this patch did not make/, 'and says the change has no author');
+  assert.match(r.stderr, /tests\/a\.test\.cjs/, 'naming the file it refuses');
+  rows.push('a removal and no patch script: exit 1, the changed-set complaint names the file');
   reset();
 
   // 10. The parse check refuses the push and its block-and-line message is shown.
@@ -283,7 +303,7 @@ try {
   git(['commit', '-q', '-m', 'a very long line'], work);
   git(['push', '-q', 'origin', 'main'], work);
   fs.writeFileSync(C, 'const c = 3;\n');
-  const pLong = patchFile('patchLong.py', LONG + '\n');
+  const pLong = patchFile('patchLong.py', 'p = "tests/c.test.cjs"\n' + LONG + '\n');
   r = gate(['--repo', work, pLong], root);
   assert.equal(r.status, 0, 'a 4000-character removed line that a patch carries passes: ' + r.stdout + r.stderr);
   assert.match(r.stdout, /removed lines checked: 1/, 'it checked the one removed line');
@@ -314,7 +334,11 @@ try {
   fs.appendFileSync(C, '// and one more line\n');
   git(['add', 'tests/c.test.cjs'], work);
   git(['commit', '-q', '-m', 'a committed new test'], work);
-  r = gate(['--repo', work, '--commit', 'HEAD'], root);
+  // Round 13457 (worker 4): the committed change to tests/c.test.cjs is a changed tracked file, and since 13385 the gate
+  // wants a patch to name it. A patch that names it and removes nothing is all this case needs; the node_modules
+  // question it asks is untouched.
+  const p18 = patchFile('patch18.py', 'p = "tests/c.test.cjs"\n');
+  r = gate(['--repo', work, '--commit', 'HEAD', p18], root);
   assert.equal(r.status, 0, 'an untracked node_modules is not a change the commit lacks: ' + r.stdout + r.stderr);
   assert.match(r.stdout, /ok commit: every changed file is in HEAD/, 'it approves the commit');
   assert.doesNotMatch(r.stdout + r.stderr, /node_modules\/left-pad/, 'and never names the module file');
@@ -337,7 +361,7 @@ try {
   fs.appendFileSync(C, '// and one more line\n');
   git(['add', 'tests/c.test.cjs'], work);
   git(['commit', '-q', '-m', 'a committed new test'], work);
-  r = gate(['--repo', work, '--commit', 'HEAD'], root);
+  r = gate(['--repo', work, '--commit', 'HEAD', p18], root);
   assert.equal(r.status, 0, 'an untracked node_modules is not a change the commit lacks: ' + r.stdout + r.stderr);
   assert.match(r.stdout, /ok commit: every changed file is in HEAD/, 'it approves the commit');
   assert.doesNotMatch(r.stdout + r.stderr, /node_modules\/left-pad/, 'and never names the module file');
@@ -360,12 +384,12 @@ try {
   const BGUARD = path.join(work, 'tests', 'round8513-inline-scripts-parse.browser.cjs');
   const MARK2 = path.join(root, 'guard2-ran.txt');
   fs.writeFileSync(BGUARD, 'require("node:fs").writeFileSync(' + JSON.stringify(MARK2) + ', "ran");\nconsole.log("PASS all 97 inline script blocks in index.html parse");\n');
-  r = gate(['--repo', work, '--with-load'], root);
+  r = gate(['--repo', work, '--with-load', p18], root);
   assert.equal(r.status, 0, '--with-load runs a guard named .browser.cjs: ' + r.stdout + r.stderr);
   assert.equal(fs.existsSync(MARK2), true, 'and the browser-named guard actually ran');
   rows.push('--with-load finds the guard under its .browser.cjs name and runs it');
   fs.unlinkSync(BGUARD);
-  r = gate(['--repo', work, '--with-load'], root);
+  r = gate(['--repo', work, '--with-load', p18], root);
   assert.equal(r.status, 1, '--with-load with no guard fails instead of skipping: ' + r.stdout + r.stderr);
   assert.match(r.stderr, /--with-load was asked for/, 'and says the page load was asked for and could not run');
   rows.push('--with-load with no guard in the repository: exit 1, not a silent skip');
@@ -376,15 +400,15 @@ try {
   // 20. A change to the boot path requires the page load, and the gate refuses without it. The flag used to be
   //     something a lane had to remember; this keys the requirement to what changed, so it cannot be forgotten.
   fs.writeFileSync(HTML, '<title>HD Video Player</title><!-- a boot-path edit -->\n<p>a line of app</p>\n');
-  const p20 = patchFile('patch20.py', 'old="<title>HD Video Player</title>"\n');
-  r = gate(['--repo', work, p20], root);
+  const p20 = patchFile('patch20.py', 'p = "index.html"\nold="<title>HD Video Player</title>"\n');
+  r = gate(['--repo', work, p20, p18], root);
   assert.equal(r.status, 1, 'an index.html change without --with-load is refused: ' + r.stdout + r.stderr);
   assert.match(r.stderr, /index\.html is on the boot path/, 'and says why');
   assert.match(r.stderr, /--with-load/, 'and names the flag that satisfies it');
   rows.push('index.html changed, no --with-load: exit 1, says it is the boot path');
   const BG2 = path.join(work, 'tests', 'round8513-inline-scripts-parse.browser.cjs');
   fs.writeFileSync(BG2, 'console.log("PASS all 97 inline script blocks in index.html parse");\n');
-  r = gate(['--repo', work, '--with-load', p20], root);
+  r = gate(['--repo', work, '--with-load', p20, p18], root);
   assert.equal(r.status, 0, 'the same change with --with-load passes: ' + r.stdout + r.stderr);
   rows.push('index.html changed with --with-load: exit 0');
   fs.unlinkSync(BG2);
@@ -395,10 +419,10 @@ try {
   //     as a fixture that returns what the code looks for, one level up: the gate trusted an exit status instead of
   //     the step's own words. Both --with-load steps now have to print their proof, in their own direction.
   fs.writeFileSync(SHELL, '');
-  const p21 = patchFile('patch21.py', "old = 'console.log(\"PASS the offline shell boots the app with the network down\");'\n");
+  const p21 = patchFile('patch21.py', "p = 'tests/round9156-the-offline-shell-carries-the-app-script.browser.cjs'\nold = 'console.log(\"PASS the offline shell boots the app with the network down\");'\n");
   const BG21 = path.join(work, 'tests', 'round8513-inline-scripts-parse.browser.cjs');
   fs.writeFileSync(BG21, 'console.log("PASS all 97 inline script blocks in index.html parse");\n');
-  r = gate(['--repo', work, '--with-load', p21], root);
+  r = gate(['--repo', work, '--with-load', p21, p18], root);
   assert.equal(r.status, 1, 'a guard that prints no PASS line fails the gate: ' + r.stdout + r.stderr);
   assert.match(r.stderr, /the offline shell guard printed no proven line/, 'and the gate says the guard proved nothing');
   assert.match(r.stderr, /exited 0 but printed no PASS line/, 'in words that name what it saw');
@@ -406,7 +430,7 @@ try {
   rows.push('a guard that exits 0 and prints no PASS line: exit 1, "printed no proven line"');
   fs.writeFileSync(SHELL, 'console.log("PASS the offline shell boots the app with the network down");\n');
   fs.writeFileSync(BG21, '// says nothing at all\n');
-  r = gate(['--repo', work, '--with-load'], root);
+  r = gate(['--repo', work, '--with-load', p18], root);
   assert.equal(r.status, 1, 'the page-load guard is held to the same rule: ' + r.stdout + r.stderr);
   assert.match(r.stderr, /the page-load guard printed no proven line/, 'and is named the same way');
   rows.push('the page-load guard held to the same rule: exit 1, "printed no proven line"');
@@ -421,13 +445,13 @@ try {
   fs.copyFileSync(path.join(REAL, 'scripts', 'check-test-syntax.cjs'), path.join(work, 'scripts', 'check-test-syntax.cjs'));
   const BROKEN = path.join(work, 'tests', 'zz-broken.test.cjs');
   fs.writeFileSync(BROKEN, 'const a = ;\n');
-  r = gate(['--repo', work], root);
+  r = gate(['--repo', work, p18], root);
   assert.equal(r.status, 1, 'a test file that does not parse fails the gate: ' + r.stdout + r.stderr);
   assert.match(r.stderr, /zz-broken\.test\.cjs/, 'and the gate names the file');
   assert.match(r.stderr, /Unexpected token/, 'and quotes the parse error it hit');
   rows.push('a test file that does not parse: exit 1, the file named with its parse error');
   fs.writeFileSync(BROKEN, 'assert.ok(true);\n');
-  r = gate(['--repo', work], root);
+  r = gate(['--repo', work, p18], root);
   assert.equal(r.status, 0, 'and once it parses the gate is green again: ' + r.stdout + r.stderr);
   assert.match(r.stdout, /OK - all \d+ test files parse/, 'reporting the count it parsed');
   rows.push('the same file once it parses: exit 0, "all N test files parse"');
@@ -446,12 +470,12 @@ try {
   //      verified deletion fell through to the line check and was refused as an unauthored removal - that is the
   //      false positive this case exists for, and it is why the lookup normalises the path now.
   const p22d = patchFile('patch22d.py', 'WHOLEFILE_0 = "./tests/b.test.cjs ' + blobHash('tests/b.test.cjs') + ' absent"\n');
-  r = gate(['--repo', work, p22d], root);
+  r = gate(['--repo', work, p22d, p18], root);
   assert.equal(r.status, 0, 'a deletion declared with a leading ./ still authorises the removal: ' + r.stdout + r.stderr);
   assert.match(r.stdout, /tests\/b\.test\.cjs is authorised by hash for its removal/, 'the lookup normalises the path');
   rows.push('a deletion declared as ./tests/b.test.cjs: exit 0, the pair still authorises it');
   const p22 = patchFile('patch22.py', 'WHOLEFILE_0 = "tests/b.test.cjs ' + blobHash('tests/b.test.cjs') + ' absent"\n');
-  r = gate(['--repo', work, p22], root);
+  r = gate(['--repo', work, p22, p18], root);
   assert.equal(r.status, 0, 'a deletion authorised by its hash pair passes: ' + r.stdout + r.stderr);
   assert.match(r.stdout, /tests\/b\.test\.cjs is authorised by hash for its removal: wholesale, not line by line/,
     'and the gate says the removal was authorised wholesale, not line by line');
@@ -462,7 +486,7 @@ try {
   // 22b. The pair is a claim about one specific file, so a base hash that is not origin/main's refuses the deletion by
   //      name instead of walking 400,000 removed lines looking for an author for each one.
   const p22b = patchFile('patch22b.py', 'WHOLEFILE_0 = "tests/b.test.cjs ' + '0'.repeat(64) + ' absent"\n');
-  r = gate(['--repo', work, p22b], root);
+  r = gate(['--repo', work, p22b, p18], root);
   assert.equal(r.status, 1, 'a deletion with the wrong base hash fails: ' + r.stdout + r.stderr);
   assert.match(r.stderr, /the deletion of tests\/b\.test\.cjs is not authorised/, 'and the gate names the deletion, not a line');
   assert.match(r.stderr, /declare WHOLEFILE_/, 'and says how to author it');
@@ -474,7 +498,7 @@ try {
   fs.writeFileSync(CSS, '.card {\n  color: red;\n');
   const aHash = blobHash('tests/a.test.cjs');
   const p22c = patchFile('patch22c.py', 'WHOLEFILE_0 = "tests/a.test.cjs ' + aHash + ' ' + aHash + '"\np = "styles.css"\nold = ".card {"\n');
-  r = gate(['--repo', work, p22c], root);
+  r = gate(['--repo', work, p22c, p18], root);
   assert.equal(r.status, 1, 'a kept file with an unauthored removal still fails: ' + r.stdout + r.stderr);
   assert.match(r.stderr, /unauthored removal in styles\.css/, 'and the gate still names the line');
   rows.push('a kept file with an unauthored removal beside a verified pair: exit 1, the line is still named');
