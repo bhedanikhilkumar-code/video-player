@@ -2019,3 +2019,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13676 | w4 | 2026-12-23 | Round 13676 (w4): a rename is one change |
 | 13674 | w9-notes | 2026-12-23 | Round 13674 (w9-notes): the lane note carries the note limit, the two prep bugs and the probe lesson |
 | 13677 | w17 | 2026-12-23 | Round 13677 (w17): five labels in two cards follow the larger-text setting |
+| 13682 | w11 | 2026-12-23 | Round 13682 (w11, tooling): the recipe's opening points at the stack page |
