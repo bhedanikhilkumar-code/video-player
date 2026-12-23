@@ -2088,3 +2088,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13756 | w13 | 2026-12-23 | Round 13756 (w13): a paused queue does not promise a finish time |
 | 13758 | w3-storage | 2026-12-23 | Round 13758 (w3-storage): the restore summary reads the queue's cap and Watch later's cap instead of typing them |
 | 13757 | w4 | 2026-12-23 | Round 13757 (w4): an app round allocates its own version |
+| 13759 | w3-storage | 2026-12-23 | Round 13759 (w3-storage): the recent files restore line names the cap the list enforces, not 40 |
+| 13751 | w14 | 2026-12-24 | Round 13751 (w14): the row guard can catch its own mutants, so the suppression and the re-ask are proved |

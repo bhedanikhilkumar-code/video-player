@@ -22177,7 +22177,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         /* Round 12836 (w3-storage): every other capped list the import trims says so in the same line; the recent files list was
            the one that did not, because it had no cleaner on the way in. */
         var histDrop505 = 0; try { histDrop505 = window.__vpHistDrop505 || 0; } catch (eHist505) {}
-        if (histDrop505) add7650(T("Not added because the recent files list is full at {n}: ").replace("{n}", 40) + histDrop505 + ".", true);
+        if (histDrop505) add7650(T("Not added because the recent files list is full at {n}: ").replace("{n}", histCapMax395()) + histDrop505 + ".", true);
         // Round 8223: rows no reader could ever show were dropped in silence. Named in the same line as what
         // came back, and kept in the ledger the storage card shows, so the count survives the message.
         if (badRows8223) add7650(T("Left out saved rows it could not read: ") + badRows8223 + ".", true);
