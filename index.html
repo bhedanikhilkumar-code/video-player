@@ -1224,6 +1224,11 @@ h3#smSavedT262 { font-size:0.9375rem; margin:1.33em 0; }
 .chip { font-size:0.875rem; }
 .note { line-height:1.7; }
 .lib-head { margin-top:24px; }
+/* Round 13593 (w19): the queue head is a space-between flex row, so as its chips wrapped they alternated left and right -
+   five lines, "Retry failed" alone on the right, "Clear finished" alone on the left, and 200 px of controls before the first
+   download. The heading takes its own line and the chips pack from the left, in the order they are read. */
+#dlQWrap .lib-head { justify-content: flex-start; }
+#dlQWrap .lib-head h3 { flex: 1 1 100%; }
 .lib-empty { padding:12px; border:1px dashed var(--hairline); border-radius:12px; font-size:0.8125rem; line-height:1.65; }
 .frame { border-radius:16px; }
 .resume { flex-wrap:wrap; }
