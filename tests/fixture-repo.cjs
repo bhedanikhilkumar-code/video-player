@@ -45,6 +45,14 @@ function fixtureRepo(options = {}) {
   const objects = path.resolve(ROOT, common, 'objects');
   git('init', '-q', '.');
   fs.writeFileSync(path.join(dir, '.git', 'objects', 'info', 'alternates'), objects + '\n');
+  // Round 13452: the fixture commits as the owner, because a landing driven here is a landing, and the gate reads the address
+  // a commit would record before it commits. Without this the fixture inherits whatever global identity the box has - Instinct
+  // Agent on the desk, "CI runner" on a runner - and the gate refuses it, correctly, for a reason that has nothing to do with
+  // the guard. Read from the repository's own last commit, so the fixture lands as the repo does.
+  const ownerName = execFileSync('git', ['log', '-1', '--format=%an', head], { cwd: ROOT, encoding: 'utf8' }).trim();
+  const ownerEmail = execFileSync('git', ['log', '-1', '--format=%ae', head], { cwd: ROOT, encoding: 'utf8' }).trim();
+  git('config', 'user.name', ownerName);
+  git('config', 'user.email', ownerEmail);
   git('update-ref', 'refs/heads/main', head);
   git('symbolic-ref', 'HEAD', 'refs/heads/main');
   git('reset', '-q', '--hard', 'main');
@@ -59,6 +67,11 @@ function fixtureRepo(options = {}) {
     VP_LAND_API_STUB: STUB,
     VP_LAND_API_STUB_LOG: callsPath,
     VP_LAND_API_STUB_MAIN: head,
+    // the identity the gate reads, so a landing here commits as the owner on any box
+    GIT_AUTHOR_NAME: ownerName,
+    GIT_AUTHOR_EMAIL: ownerEmail,
+    GIT_COMMITTER_NAME: ownerName,
+    GIT_COMMITTER_EMAIL: ownerEmail,
     ...(options.env || {}),
   };
   const calls = () => (fs.existsSync(callsPath) ? JSON.parse(fs.readFileSync(callsPath, 'utf8')) : []);
