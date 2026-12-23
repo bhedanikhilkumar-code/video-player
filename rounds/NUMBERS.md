@@ -2057,3 +2057,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13719 | w4 | 2026-12-23 | Round 13719 (w4): an old claim is named for what it is |
 | 13709 | w5/13709-broken-filter-word | 2026-12-23 | Round 13709 (worker 5): a filter word with nothing after the colon says so, before the list is blamed |
 | 13722 | w12 | 2026-12-23 | Round 13722 (w12): the dream orbs label says when the lights come, in all three columns |
+| 13725 | w4 | 2026-12-23 | Round 13725 (w4): git has its own clock and its own sentence |
