@@ -1,3 +1,4 @@
+// GUARD-NEEDS-LANDING: it counts the day at a commit, and a shallow clone cannot see the whole day
 // Round 11140 (worker 4, from main). The day's commit count is the one figure quoted in every landing report, and it was
 // built by hand each time - a git log piped into wc -l, against whatever sha the caller named, in whatever clone they had.
 // w13's clone is shallow, so the same command printed a smaller number there and nothing in the output said why.

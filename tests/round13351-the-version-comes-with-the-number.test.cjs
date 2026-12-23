@@ -1,3 +1,4 @@
+// GUARD-NEEDS-LANDING: it reads the vault token that only a lane box has
 // Round 13351 (lane 13): the desk allocates a version with every number, and the prep derived its own bump from
 // package.json instead - so two lanes derived 50.9.0 from one base and the second was refused at the merge on a tag that
 // was already published. This proves the two halves that make the collision impossible and the one that makes a silent

@@ -1,3 +1,4 @@
+// GUARD-NEEDS-LANDING: it needs a gate run's own report, which only a landing writes
 // Round 13162 (w4), from main: the finish is the call that samples, and no flag may skip it.
 //
 // The split shape lanes were told to use is: a gate-only call, then a finish from its report. The gate-only call does not

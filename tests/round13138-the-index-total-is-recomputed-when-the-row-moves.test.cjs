@@ -1,3 +1,4 @@
+// GUARD-NEEDS-LANDING: it runs a whole landing against the stub and needs it to reach its finish line
 // Round 13138 (w4), from main: the sentence above the index rows is computed from those rows in the commit that moves a
 // row, and a landing refuses when the sentence is absent or stated twice.
 //

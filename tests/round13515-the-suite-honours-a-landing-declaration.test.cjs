@@ -80,8 +80,11 @@ assert.ok(!r.text.includes(PLAIN), 'the landing job does not carry a guard that 
 // evidence that the markers work.
 const tests = fs.readdirSync(path.join(root, 'tests')).filter((n) => n.endsWith('.test.cjs'));
 const declared = tests.filter((n) => /^\/\/ GUARD-NEEDS-LANDING: \S/.test(fs.readFileSync(path.join(root, 'tests', n), 'utf8')));
-assert.ok(declared.length >= 10,
-  'at least ten guards declare the landing context they need, and one removed is one fewer: ' + declared.length);
+// Round 13569: nine, not ten. round11315 was in 13515's plan and should not have been - it fails on a missing
+// devDependency in its own fixture, which a landing job would not supply either - so it is out of the set, and the
+// markers 13515 meant to write are written here.
+assert.ok(declared.length >= 9,
+  'at least nine guards declare the landing context they need, and one removed is one fewer: ' + declared.length);
 
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('ok: the suite honours a landing declaration');
