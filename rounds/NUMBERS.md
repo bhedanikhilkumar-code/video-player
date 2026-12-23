@@ -1945,3 +1945,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13585 | w2 | 2026-12-23 | Round 13585 (w2, tooling): the gate stops cancelling a run in flight |
 | 13580 | w4 | 2026-12-23 | Round 13580 (w4): a landing commits what its module declares, or it is not a landing |
 | 13488 | w11 | 2026-12-23 | Round 13488 (w11): the daily goal counts the watching it has |
+| 13588 | w8 | 2026-12-23 | Round 13588 (worker 8): the pad's double-tap guard asserts the taps it delivered, not the ones it asked for |
