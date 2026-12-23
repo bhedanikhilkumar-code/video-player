@@ -631,17 +631,25 @@ def main(argv=None):
     # and called red: the sweep says which ones did not run and why, because a green sweep that silently dropped a fifth of
     # the tree is worse than a red one.
     names, _exclusive = split_by_tree(args.root, names)
+    # Round 13463 (w4): the note about the guards this sweep cannot run goes to stderr under --json, because the JSON branch
+    # prints the document to stdout and a note in front of it makes the document unparseable - a clean run then reads as
+    # "unreadable", which is the instrument reporting less than it measured. The names also travel in the payload now: a
+    # document that does not say which guards it did not run says nothing about the 2 of 45 it never measured.
+    _note = sys.stderr if args.json else sys.stdout
+    not_run = []
     if _exclusive:
         if args.exclusive_tree:
-            print('sweep: --exclusive-tree, so the %d guard(s) that need the refs to themselves run here too' % len(_exclusive))
+            print('sweep: --exclusive-tree, so the %d guard(s) that need the refs to themselves run here too' % len(_exclusive),
+                  file=_note)
             names = names + _exclusive
         else:
+            not_run = _exclusive
             print('sweep: %d guard(s) did not run here: they need an exclusive tree, and this one shares refs/locks/claims '
-                  'with the primary clone. --exclusive-tree says this sweep owns the tree.' % len(_exclusive))
+                  'with the primary clone. --exclusive-tree says this sweep owns the tree.' % len(_exclusive), file=_note)
             for _name in _exclusive[:12]:
-                print('sweep:   not run here - %s' % _name)
+                print('sweep:   not run here - %s' % _name, file=_note)
             if len(_exclusive) > 12:
-                print('sweep:   and %d more' % (len(_exclusive) - 12))
+                print('sweep:   and %d more' % (len(_exclusive) - 12), file=_note)
 
     results = []
     done = 0
@@ -727,6 +735,7 @@ def main(argv=None):
 
     if args.json:
         payload = {'ran': len(results), 'ok': len(ok), 'red': red, 'slow': slow, 'timed_out': timed_out,
+                   'not_run_here': not_run, 'not_run_here_count': len(not_run),
                    'box': {'cpus': os.cpu_count() or 1, 'jobs': jobs, 'browser_jobs': browser_jobs},
                    'browser_guards_not_run': browser}
         # Round 8686, from main: the JSON carried the names of the reds, the slow and the timed-out, and no times at all - so a lane
