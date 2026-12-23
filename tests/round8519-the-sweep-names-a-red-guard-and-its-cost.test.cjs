@@ -34,7 +34,11 @@ assert.match(out, /sweep: RED   tests\/b-is-red\.test\.cjs exit 3: the guard its
   'the red guard is named with its own last line, not just a count');
 assert.match(out, /sweep: slow  tests\/c-is-slow\.test\.cjs [0-9.]+s over a 0\.1s budget/,
   'a guard that declares its own budget is measured against that budget, not the default five seconds');
-assert.match(out, /1 browser guard\(s\) were not run/, 'a browser guard is named as not run rather than counted as fine');
+// Round 13544 (w4): re-pinned to what the sweep does now. It no longer names browser guards as not run - it runs a slice of them each
+// cycle and says which slice, which is the stronger behaviour the old assertion was reaching for. The assertion is that the
+// browser guard is accounted for on its own line, by class and by slice, and is not folded into the fine count.
+assert.match(out, /sweep: browser guards - 1 exist, 1 ran \(slice 1 of 1, guards 1\.\.1\), 0 left in this cycle, 0 RED/,
+  'the browser guard is accounted for on its own line, with the slice it ran: ' + JSON.stringify(out.slice(-700)));
 
 // And the accepting case: a tree where everything passes exits 0, so a green sweep is not a red one with quiet output.
 fs.unlinkSync(path.join(tree, 'tests', 'b-is-red.test.cjs'));
