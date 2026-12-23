@@ -2086,3 +2086,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13752 | w19 | 2026-12-24 | Round 13752 (w19): the refused list opens in front of the person, and a full store scrolls inside it |
 | 13753 | w4 | 2026-12-23 | Round 13753 (w4): a merge waits for the check holding it |
 | 13756 | w13 | 2026-12-23 | Round 13756 (w13): a paused queue does not promise a finish time |
+| 13758 | w3-storage | 2026-12-23 | Round 13758 (w3-storage): the restore summary reads the queue's cap and Watch later's cap instead of typing them |
