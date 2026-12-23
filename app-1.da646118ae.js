@@ -1,5 +1,9 @@
 /* Round 13742 (w15): the boot added a style element per feature - measured on a 200-row library, 342 insertions into the live
 
+// Round 13778 (w3-storage): the saved channels cap is one number. It was typed in the six places that trim or refuse,
+// in the two sentences a person reads when it refuses, and in the restore line. Both sides read this now.
+var CHAN_CAP = 30;
+
 // Round 13762 (w3-storage): the bin's cap is one number. It was typed in the six places that trim the list, in the
 // panel's hint and in the restore line, so the sentence and the trim could only drift. Both read this now.
 var BIN_CAP = 20;
@@ -21590,7 +21594,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         if (Array.isArray(d.channels) && typeof vpChans !== "undefined") {
           d.channels.forEach(function (c) {
             if (!c || typeof c.n !== "string" || !c.n.trim() || typeof c.u !== "string") return;
-            if (vpChans.length >= 30) { ccapN3324++; return; }
+            if (vpChans.length >= CHAN_CAP) { ccapN3324++; return; }
             if (chanFind(c.n.trim().slice(0, 60)) >= 0) return;
             vpChans.push({ n: c.n.trim().slice(0, 60), u: /^https:\/\/(www\.)?youtube\.com\//.test(c.u) ? c.u : "" }); cn++;
           });
@@ -22056,7 +22060,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         // silence - the count existed (binDrop7332) but was only ever printed on the "nothing new to import"
         // path, so a backup with 25 removed items landed 20 and said nothing about the 5 that did not fit.
         if (binDrop7332) libBackupMsg.textContent += " " + T("Not added because the recently removed list is full at {n}: ").replace("{n}", BIN_CAP) + binDrop7332 + ".";
-        if (ccapN3324) libBackupMsg.textContent += " " + T("Not added because the channel list is full at {n}: ").replace("{n}", 30) + ccapN3324 + ".";
+        if (ccapN3324) libBackupMsg.textContent += " " + T("Not added because the channel list is full at {n}: ").replace("{n}", CHAN_CAP) + ccapN3324 + ".";
         if (lcapN3325) libBackupMsg.textContent += " " + T("Not added because the lyrics list is full at {n}: ").replace("{n}", 100) + lcapN3325 + ".";
         if (mcapN3325) libBackupMsg.textContent += " " + T("Not added because the moment lists are full: ") + mcapN3325 + ".";
         if (pnLoopsDrop3327) libBackupMsg.textContent += " " + T("Not added because the practice loop lists are full: ") + pnLoopsDrop3327 + ".";
@@ -25507,7 +25511,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   function vpChansValid407(c) { return c && typeof c.n === "string" && c.n.trim() && typeof c.u === "string"; }
   try {
     var _vc = JSON.parse(localStorage.getItem(CHANS_KEY) || "[]");
-    if (Array.isArray(_vc)) vpChans = _vc.filter(vpChansValid407).slice(0, 30);
+    if (Array.isArray(_vc)) vpChans = _vc.filter(vpChansValid407).slice(0, CHAN_CAP);
   } catch (e) {}
   // Round 407 fix 2: saved channels changed in another tab never reached this one. The
   // Saved channels row and the info-card star read vp-chans.v1 once at load, so a channel
@@ -25530,7 +25534,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var freshRaw9405 = localStorage.getItem(CHANS_KEY);
       var fresh407 = JSON.parse(freshRaw9405 || "[]");
       if (!Array.isArray(fresh407)) chansDamaged9405 = true;
-      if (!chansDamaged9405) vpChans = fresh407.filter(vpChansValid407).slice(0, 30);
+      if (!chansDamaged9405) vpChans = fresh407.filter(vpChansValid407).slice(0, CHAN_CAP);
     } catch (e2) { chansDamaged9405 = true; }
     if (chansDamaged9405) {
       var chansRaw9405 = null;
@@ -25610,7 +25614,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           // Round 11010 (worker 11): this branch ignored what the save returned, so a device that refused the write put the
           // channel back on the card and let "Channel restored" be said over a store that does not hold it - round 10090
           // only ever asked the question about the list being full, and 11008 asked it of the import on the same store.
-          if (chanFind(gone.n) < 0 && vpChans.length < 30) {
+          if (chanFind(gone.n) < 0 && vpChans.length < CHAN_CAP) {
             vpChans.push(gone);
             if (vpChansSave() === false) {
               vpChans.splice(Math.max(0, vpChans.length - 1), 1); chanRowRender(); chanStarRender();
@@ -25621,7 +25625,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           }
           if (chanFind(gone.n) >= 0) return; // it is already back, so the done message is true
           if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true);
-          try { window.toastFail9064(T("Some did not fit - saved channels stop at 30.")); } catch (e) {}
+          try { window.toastFail9064(T("Some did not fit - saved channels stop at " + CHAN_CAP + ".")); } catch (e) {}
         }, T("Channel restored"));
       });
       chanChips.appendChild(b); chanChips.appendChild(x);
@@ -25658,7 +25662,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         // Round 11011 (worker 11): this branch ignored what the save returned, so a device that refused the write put the
         // channel back on the card and let "Channel restored" be said over a store that does not hold it - 11010's fix on the
         // chip row, one surface over: the star removes the same channel and offers the same Undo.
-        if (chanFind(goneC.n) < 0 && vpChans.length < 30) {
+        if (chanFind(goneC.n) < 0 && vpChans.length < CHAN_CAP) {
           vpChans.splice(Math.min(i, vpChans.length), 0, goneC);
           if (vpChansSave() === false) {
             var back11011 = chanFind(goneC.n); if (back11011 >= 0) vpChans.splice(back11011, 1);
@@ -25670,11 +25674,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         }
         if (chanFind(goneC.n) >= 0) return; // it is already back, so the done message is true
         if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true);
-        try { window.toastFail9064(T("Some did not fit - saved channels stop at 30.")); } catch (e) {}
+        try { window.toastFail9064(T("Some did not fit - saved channels stop at " + CHAN_CAP + ".")); } catch (e) {}
       }, T("Channel restored"));
     }
     else {
-      if (vpChans.length >= 30) { window.toastFail9064(T("You can keep up to 30 channels. Remove one first.")); return; }
+      if (vpChans.length >= CHAN_CAP) { window.toastFail9064(T("You can keep up to " + CHAN_CAP + " channels. Remove one first.")); return; }
       vpChans.push(c);
       /* Round 8724: a refused write is not a saved channel. The star stays empty and the storage line speaks; the
          success toast only comes with a write that landed. */
@@ -26018,7 +26022,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       else chNotKept11005();
       var dropped9839 = before9839.filter(function (k) { return k !== n && !chSpeedFind(k); });
       dropped9839.forEach(function (k) { toast(T("Channel speed forgotten for {c}.").replace("{c}", k)); });
-      if (dropped9839.length) toast(T("Some did not fit - saved channels stop at 30."));
+      if (dropped9839.length) toast(T("Some did not fit - saved channels stop at " + CHAN_CAP + "."));
     }
   });
   // Forget every channel speed (round 225): channel speeds pile up quietly - each is set
@@ -26212,7 +26216,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       else chNotKept11005();
       var dropped9839 = before9839.filter(function (k) { return k !== n && !chQualFind(k); });
       dropped9839.forEach(function (k) { toast(T("Channel quality forgotten for {c}.").replace("{c}", k)); });
-      if (dropped9839.length) toast(T("Some did not fit - saved channels stop at 30."));
+      if (dropped9839.length) toast(T("Some did not fit - saved channels stop at " + CHAN_CAP + "."));
     }
   });
   if (chQualClearBtn) chQualClearBtn.addEventListener("click", function () {
@@ -34390,7 +34394,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       else chNotKept11005();
       var dropped9839 = before9839.filter(function (k) { return k !== n && !chVolFind(k); });
       dropped9839.forEach(function (k) { toast(T("Channel volume forgotten for {c}.").replace("{c}", k)); });
-      if (dropped9839.length) toast(T("Some did not fit - saved channels stop at 30."));
+      if (dropped9839.length) toast(T("Some did not fit - saved channels stop at " + CHAN_CAP + "."));
     }
   });
   // Round 9837 (worker 11): the same shape round 9836 fixed for speed. chVolApply applies a channel's remembered
@@ -41919,7 +41923,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           url = /^https?:\/\/(www\.)?youtube\.com\//i.test(url) ? url.replace(/^http:/i, "https:") : "";
           if (chanFind(name) >= 0) return;
           if (url && vpChans.some(function (c) { return c.u === url; })) return;
-          if (vpChans.length >= 30) { skipped++; return; }
+          if (vpChans.length >= CHAN_CAP) { skipped++; return; }
           vpChans.push({ n: name, u: url }); added++;
         });
         if (!rows) { toast(T("That file was read but has no channels in it - pick subscriptions.csv from a Google Takeout export.")); return; }
@@ -41927,7 +41931,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         // this said "No new channels in that file." - false, the file held new channels and they did not fit. The
         // sentence for the cap already existed but was only appended to the success note, so the path that needs it
         // most never said it.
-        if (!added) { window.toastFail9064(skipped ? T("Some did not fit - saved channels stop at 30.") : T("No new channels in that file.")); return; }
+        if (!added) { window.toastFail9064(skipped ? T("Some did not fit - saved channels stop at " + CHAN_CAP + ".") : T("No new channels in that file.")); return; }
         /* Round 10008: this import pushed its rows, called vpChansSave() and never read the answer, then announced
            "Channels imported: N". With the device store full the write is refused, nothing is kept, and the person read
            a count of channels they did not have. The add and remove paths beside it already read the verdict and put
@@ -41940,7 +41944,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           return;
         }
         chanRowRender(); chanStarRender();
-        toastUndo(T("Channels imported: {n}").replace("{n}", added) + (skipped ? " " + T("Some did not fit - saved channels stop at 30.") : ""),
+        toastUndo(T("Channels imported: {n}").replace("{n}", added) + (skipped ? " " + T("Some did not fit - saved channels stop at " + CHAN_CAP + ".") : ""),
           // Round 11014 (worker 11): this Undo put the whole previous list back and ignored what the save returned, so a
           // refused write left the card showing the old list over a store that kept the imported one, and "Channel import
           // undone." was said over both. Round 10008 read the answer on the import itself; this is its own Undo, the last
@@ -43368,7 +43372,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       else chNotKept11005();
       var dropped9839 = before9839.filter(function (k) { return k !== n && !chCcFind(k); });
       dropped9839.forEach(function (k) { toast(T("Channel captions forgotten for {c}.").replace("{c}", k)); });
-      if (dropped9839.length) toast(T("Some did not fit - saved channels stop at 30."));
+      if (dropped9839.length) toast(T("Some did not fit - saved channels stop at " + CHAN_CAP + "."));
     }
   });
   function chCcApply(id) {
