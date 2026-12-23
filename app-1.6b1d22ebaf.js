@@ -14805,9 +14805,9 @@ var repl124144 = vpAddedSincePEND(snap415);
   // plays faster than normal speed - the faster the playback, the quicker the sweep, so a
   // quickened video looks quick at a glance. A Speed streaks chip in the transport row,
   // off by default, remembered on this device in prefs and riding the backup, works on
-  // YouTube videos on the main player, a plain overlay on the frame (the video itself is
+  // linked and device videos, a plain overlay on the active frame (the video itself is
   // untouched and every control stays tappable), a still faint sheen under Calm/reduced
-  // motion and Low-end mode, hidden in the mini player and Simple mode, translated in
+  // motion and Low-end mode, hidden in the link mini player and Simple mode, translated in
   // Hindi and Gujarati, listed in the feature finder and the What's new card.
   Object.assign(TR_MSG, {
     "💨 Speed streaks": ["💨 गति स्ट्रीक्स", "💨 ગતિ સ્ટ્રીક્સ"],
@@ -14824,7 +14824,8 @@ var repl124144 = vpAddedSincePEND(snap415);
     + "html.calm-motion .vp-streaks,html.low-fx .vp-streaks{animation:none;opacity:0}"
     + "html.calm-motion .vp-streaks.strk-on,html.low-fx .vp-streaks.strk-on{opacity:.35}"
     + "@media (prefers-reduced-motion:reduce){.vp-streaks{animation:none;opacity:0}.vp-streaks.strk-on{opacity:.35}}"
-    + "#playerDock.is-mini .vp-streaks,html.simple-mode .vp-streaks{display:none}";
+    + "#playerDock.is-mini .vp-streaks,html.simple-mode .vp-streaks{display:none}"
+    + "#lpViewWrap > .vp-streaks{bottom:var(--strTransport,0px)}";
   document.head.appendChild(strkSt);
   var strkBtn = $("streaksBtn"), strkEl = document.createElement("div"), strkOn = false, strkRate = 1;
   strkEl.className = "vp-streaks"; strkEl.setAttribute("aria-hidden", "true");
@@ -14836,10 +14837,32 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (strkOn && rate !== strkRate) { strkRate = rate; strkEl.style.setProperty("--strDur", (2.4 / Math.min(Math.max(rate, 1), 3)).toFixed(2) + "s"); }
   }
   window.__vpSpeedStreaks = strkApply;
-  setInterval(function () {
-    if (prefs.speedStreaks !== true || !controls || controls.hidden) { if (strkOn) strkApply(false); return; }
-    strkApply(document.documentElement.classList.contains("vp-playing") && prefs.speed > 1.05, prefs.speed);
-  }, 700);
+  function strkSource() {
+    var v = $("lpVideo"), view = $("lpViewWrap");
+    var local = !!(v && view && !v.hidden && v.videoWidth);
+    var localPlaying = local && !v.paused && !v.ended;
+    var linkPlaying = !!(playing && controls && !controls.hidden);
+    // Keep the overlay on the device frame as it fades on pause, unless the link is playing instead.
+    if (localPlaying || (local && !linkPlaying)) return { host: view, active: localPlaying, rate: v.playbackRate };
+    return { host: frameBox, active: linkPlaying, rate: prefs.speed };
+  }
+  function strkMount(host) {
+    if (!host) return;
+    if (strkEl.parentNode !== host) host.appendChild(strkEl);
+    // The device mini player adds a real transport row below the picture; do not sweep across its buttons.
+    if (host !== frameBox) {
+      var bar = host.querySelector(".lpMiniBar447");
+      var bottom = (bar ? Math.max(0, host.clientHeight - bar.offsetTop) : 0) + "px";
+      if (strkEl.style.getPropertyValue("--strTransport") !== bottom) strkEl.style.setProperty("--strTransport", bottom);
+    }
+  }
+  function strkSync() {
+    if (prefs.speedStreaks !== true) { if (strkOn) strkApply(false); return; }
+    var src = strkSource();
+    strkMount(src.host);
+    strkApply(src.active && src.rate > 1.05, src.rate);
+  }
+  setInterval(strkSync, 700);
   function strkRender() {
     if (!strkBtn) return;
     strkBtn.textContent = T("💨 Speed streaks");
@@ -14851,10 +14874,12 @@ var repl124144 = vpAddedSincePEND(snap415);
     prefs.speedStreaks = !prefs.speedStreaks; savePrefs(); strkRender();
     toast(prefs.speedStreaks ? T("Speed streaks on") : T("Speed streaks off"));
     if (!prefs.speedStreaks) { strkApply(false); return; }
-    if (controls && !controls.hidden) {
+    var src = strkSource();
+    if (src.host === frameBox && controls && !controls.hidden) {
+      strkMount(src.host);
       strkApply(true, 2);
-      setTimeout(function () { strkApply(document.documentElement.classList.contains("vp-playing") && prefs.speed > 1.05, prefs.speed); }, 1600);
-    }
+      setTimeout(strkSync, 1600);
+    } else strkSync();
   });
   (window.__relang = window.__relang || []).push(strkRender);
   strkRender();
