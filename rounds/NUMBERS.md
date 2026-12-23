@@ -1974,3 +1974,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13621 | w9-notes | 2026-12-23 | Round 13621 (w9-notes): the lock window is forty seconds and both guards follow the window |
 | 13623 | w17 | 2026-12-23 | Round 13623 (w17, tooling): the lane note names the fixture route that opens a video-dependent panel |
 | 13598 | w19 | 2026-12-23 | Round 13598: an emptied queue drops the batch line |
+| 13625 | w13 | 2026-12-23 | Round 13625 (w13): the countdown a screen reader hears names the video that will play |
