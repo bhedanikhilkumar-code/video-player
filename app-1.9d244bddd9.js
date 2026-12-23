@@ -27165,7 +27165,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // repaint, before the dynamic labels repaint (those already translate and win).
   var I18N_ARIA = [
     ["#installBtn", "Install app", "ऐप इंस्टॉल करें", "એપ ઇન્સ્ટોલ કરો"],
-    ["#vpToastClose", "Dismiss", "हटाएं", "દૂર કરો"],
+    /* Round 13633 (lane 13): this row hardcoded its own Hindi and Gujarati while the button is built with T("Dismiss"), so a screen
+       reader heard one name on load and a different one after any language repaint - round439 found it as a startup label that did
+       not match its own repaint. The row now carries the same translations T("Dismiss") returns. */
+    ["#vpToastClose", "Dismiss", "बंद करें", "બંધ કરો"],
     ["#scFind", "Find a shortcut", "शॉर्टकट खोजें", "શોર્ટકટ શોધો"],
     ["#linkInput", "YouTube link", "यूट्यूब लिंक", "યુટ્યુબ લિંક"],
     ["#seek", "Seek through the video", "वीडियो में आगे-पीछे जाएं", "વીડિયોમાં આગળ-પાછળ જાઓ"],
