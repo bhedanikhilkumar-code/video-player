@@ -2292,3 +2292,24 @@ compare against it, still carry the literal.
 Guard: `tests/round13784-a-playlists-video-cap-is-one-number-and-every-sentence-reads-it.test.cjs` and the updated
 `tests/pin-every-playlist-add-path-honours-the-fifty-cap.test.cjs`. Red on the base (no declaration, fourteen literals),
 green with the repair.
+
+## Round 13799 - the playlist cuts read the playlist cap, and the queue's cuts stay the queue's
+
+13784 made a playlist's video cap one number for the comparisons and the sentences. The other half of the same defect was
+the paths that cut a list DOWN to the cap: twelve of them still typed 50, in the save-as-playlist chips, the import, the
+merge, the shuffle, the dedupe check and the load. A cap moved in the comparisons and left in the cuts would refuse at the
+new number and then store the old one.
+
+The change is those twelve cuts reading `PL_VID_CAP`. They were sorted before any was converted, because the 26 `slice(0,
+50)` sites in the bundle are not one defect: nine cut the QUEUE (the load, the merge, the shuffle, the restore points) and
+one cuts Watch later, and converting those with the playlist constant would change a queue cut silently. Those are named in
+the guard as still reading 50, so a constant put on the wrong list fails on the list it was put on, and they are left for a
+round that takes the queue's number.
+
+Three sites could not be named from the code around them and are untouched, listed here rather than guessed: the share-link
+payload cap (`items.slice(0, 50)` in `linkOf`), the calendar export's `p.list.slice(0, 50)`, and the cue rows
+(`}).slice(0, 50)` before the name is trimmed to 80). Each is a cap, none is visibly a playlist's, and a wrong constant
+here would lose a person's rows in an export nobody reads until they need it.
+
+Guard: `tests/round13799-the-playlist-cuts-read-the-playlist-cap.test.cjs` - it names all twelve converted cuts, four queue
+cuts that must still read 50, and the three unclassified ones that must not move.

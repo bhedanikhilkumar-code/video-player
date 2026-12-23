@@ -5348,7 +5348,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
     var item = plPopItem; if (!item) { plPopClose(); return; }
     name = (name || "").trim().slice(0, 40); if (!name) return;
     if (item.multi) {
-      var made = item.multi.slice(0, 50).map(function (m) { return { id: m.id, title: m.title || titleFor(m.id) || "" }; });
+      var made = item.multi.slice(0, PL_VID_CAP).map(function (m) { return { id: m.id, title: m.title || titleFor(m.id) || "" }; });
       playlists.push({ name: name, items: made });
       var plOk7430c = savePlaylists(); renderPlaylists();
       /* Round 10078: a refused write left the new playlist on the card until the next reload, with no word. It is
@@ -18640,7 +18640,7 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
     if (!nm) return;
     if (plFind(nm) >= 0) { toastFail9064(T("A playlist with that name already exists.")); return; }
     if (playlists.length >= PL_MAX) { toastFail9064(T("You can keep up to ") + PL_MAX + T(" playlists. Delete one first.")); return; }
-    var items233 = pool.slice(0, 50).map(function (x) { return { id: x.id, title: x.title || titleFor(x.id) || "" }; });
+    var items233 = pool.slice(0, PL_VID_CAP).map(function (x) { return { id: x.id, title: x.title || titleFor(x.id) || "" }; });
     // Round 7394 fix: a search that matched more than 50 videos made a 50-video playlist and said nothing about the
     // rest, while the .m3u and JSON playlist imports next door have always named their cap drops.
     var over233 = pool.length - items233.length;
@@ -19155,7 +19155,7 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
       // without a word, so a playlist the person made simply was not there. It is a saved row the app could not read,
       // which is what the load line already counts, so it goes into the same count and is named in the same words.
       if (!(p && typeof p.name === "string" && Array.isArray(p.items))) { badPl9419++; return; }
-      if (p && typeof p.name === "string" && Array.isArray(p.items)) playlists.push({ name: p.name, pinned: p.pinned === true ? true : undefined, lock: p.lock === true ? true : undefined, vol: typeof p.vol === "number" && [25, 50, 75, 100].indexOf(p.vol) >= 0 ? p.vol : undefined, note: typeof p.note === "string" ? p.note.slice(0, 80) : undefined, group: typeof p.group === "string" && p.group ? p.group.slice(0, 30) : undefined, lastPlay: typeof p.lastPlay === "number" && p.lastPlay > 0 ? p.lastPlay : undefined, speed: typeof p.speed === "number" && p.speed >= 0.25 && p.speed <= 3 ? p.speed : undefined, items: p.items.filter(function (x) { if (validItem(x)) return true; badPl9419++; return false; }).slice(0, 50).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; }) });
+      if (p && typeof p.name === "string" && Array.isArray(p.items)) playlists.push({ name: p.name, pinned: p.pinned === true ? true : undefined, lock: p.lock === true ? true : undefined, vol: typeof p.vol === "number" && [25, 50, 75, 100].indexOf(p.vol) >= 0 ? p.vol : undefined, note: typeof p.note === "string" ? p.note.slice(0, 80) : undefined, group: typeof p.group === "string" && p.group ? p.group.slice(0, 30) : undefined, lastPlay: typeof p.lastPlay === "number" && p.lastPlay > 0 ? p.lastPlay : undefined, speed: typeof p.speed === "number" && p.speed >= 0.25 && p.speed <= 3 ? p.speed : undefined, items: p.items.filter(function (x) { if (validItem(x)) return true; badPl9419++; return false; }).slice(0, PL_VID_CAP).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; }) });
     });
   } catch (e) {}
   try { if (badPl9419) window.__vpBadRowsLoad9418 = (window.__vpBadRowsLoad9418 || 0) + badPl9419; } catch (eBadPl9419) {}
@@ -20748,7 +20748,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
           var seen489 = {}, uniq489 = [], skip489 = 0;
           d.items.forEach(function (x) { if (!validItem(x)) { skip489++; return; } if (seen489[x.id]) { skip489++; return; } seen489[x.id] = 1; uniq489.push(x); });
           var over489 = Math.max(0, uniq489.length - 50);
-          var items = uniq489.slice(0, 50).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; });
+          var items = uniq489.slice(0, PL_VID_CAP).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; });
           /* Round 11341 (playlists lane): a backup with a name and rows that were all unusable answered "That file did
              not have a playlist." - the file did have one, it had no rows this app can use, and the .m3u half of the
              same chip already names that reason. Two reasons, two of the app's own sentences: the shape is still the
@@ -20929,7 +20929,7 @@ var repl124149 = vpAddedSincePEND(snap415);
     if (!list || !list.length) { window.toastFail9064(T("Nothing to save yet.")); return; }
     if (playlists.length >= PL_MAX) { window.toastFail9064(T("Your saved playlists are full. Delete one first.")); return; }
     var nm = cleanName(base), root = nm, k = 2; while (plFind(nm) >= 0) { nm = root.slice(0, 34) + " (" + k + ")"; k++; }
-    var items = list.slice(0, 50).map(function (x) { return { id: x.id, title: x.title || "" }; });
+    var items = list.slice(0, PL_VID_CAP).map(function (x) { return { id: x.id, title: x.title || "" }; });
     var pl = { name: nm, items: items };
     // Round 10069: a refused write returned here with the new playlist still in memory and already painted, so the card
     // listed a playlist the device does not hold beside the ones it does, and said nothing. The card takes it back and
@@ -21589,7 +21589,7 @@ var repl124149 = vpAddedSincePEND(snap415);
           // (queue, favourites, Watch later, history) already skips a video it has. Repeats go now.
           var seenPl7340 = {}, uniqPl7340 = [];
           p.items.forEach(function (x) { if (!validItem(x) || seenPl7340[x.id]) return; seenPl7340[x.id] = 1; uniqPl7340.push(x); });
-          var items = uniqPl7340.slice(0, 50).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; });
+          var items = uniqPl7340.slice(0, PL_VID_CAP).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; });
           // Round 207 fix: importing the same backup twice used to add every playlist again as "Name (2)", "Name (3)".
           // A playlist with the same name and the same videos in the same order is already here - skip it.
           if (plAlreadyHere8235(nm, items.map(function (it) { return it.id; }), playlists)) return;
@@ -40510,7 +40510,7 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
         if (!p || typeof p.name !== 'string' || !Array.isArray(p.items)) return;
         var seen8230 = {}, ids8230 = [];
         p.items.forEach(function (x) { if (!validItem(x) || seen8230[x.id]) return; seen8230[x.id] = 1; ids8230.push(x.id); });
-        var kept8230 = ids8230.slice(0, 50);
+        var kept8230 = ids8230.slice(0, PL_VID_CAP);
         if (plAlreadyHere8235(cleanName(p.name), kept8230, playlists)) return;
         if (ids8230.length > 50) plDrop8230 += ids8230.length - 50;
       });
@@ -44167,7 +44167,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       pool.sort(function (a, b) { return b.r - a.r; });
       var base = T("Top rated"), nm = base, n = 2;
       while (plFind(nm) >= 0) nm = base + " (" + (n++) + ")";
-      var items = pool.slice(0, 50).map(function (x) { return { id: x.id, title: x.title }; });
+      var items = pool.slice(0, PL_VID_CAP).map(function (x) { return { id: x.id, title: x.title }; });
       // Round 7395 fix: the best 50 rated videos went in and the rest were dropped without a word, while every other
       // 50-cap path in the app names its left-out count.
       var over255 = pool.length - items.length;
@@ -44812,7 +44812,7 @@ var addedPEND5 = vpAddedSincePEND(snap);
         fl.forEach(function (fo) {
           if (playlists.length >= PL_MAX) { skipped++; return; }
           var nm = fo.name, k = 2; while (plFind(nm) >= 0) { nm = cleanName(fo.name.slice(0, 34) + " (" + k + ")"); k++; }
-          playlists.push({ name: nm, items: fo.items.slice(0, 50) }); made++;
+          playlists.push({ name: nm, items: fo.items.slice(0, PL_VID_CAP) }); made++;
         });
         if (!made) { msg.textContent = skipped ? (skipped === 1 ? T("1 folder did not fit - you can keep 30 playlists.") : T("{n} folders did not fit - you can keep 30 playlists.").replace("{n}", skipped)) : T("No bookmarks folder with new YouTube videos in that file."); return; }
         savePlaylists(); renderPlaylists();
@@ -55207,7 +55207,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
           for (var pi = 0; pi < playlists.length; pi++) { if (playlists[pi].name === al.src) { alPl = playlists[pi]; break; } }
         }
         if (alPl && alPl.items && alPl.items.length) {
-          var alItems = alPl.items.slice(0, 50).map(function (x) { return { id: x.id, title: x.title }; });
+          var alItems = alPl.items.slice(0, PL_VID_CAP).map(function (x) { return { id: x.id, title: x.title }; });
           var alAt = (qPos >= 0 && qPos < lib.queue.length) ? qPos + 1 : 0;
           for (var ai = 0; ai < alItems.length; ai++) lib.queue.splice(alAt + ai, 0, alItems[ai]);
           qAfter = -1; saveLib(); renderLib(); playQueueAt(alAt);
@@ -61555,7 +61555,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
           for (var pi = 0; pi < playlists.length; pi++) { if (playlists[pi].name === al311.src) { alPl311 = playlists[pi]; break; } }
         }
         if (alPl311 && alPl311.items && alPl311.items.length) {
-          var items311 = alPl311.items.slice(0, 50).map(function (x) { return { id: x.id, title: x.title }; });
+          var items311 = alPl311.items.slice(0, PL_VID_CAP).map(function (x) { return { id: x.id, title: x.title }; });
           var at311 = (qPos >= 0 && qPos < lib.queue.length) ? qPos + 1 : 0;
           for (var ai = 0; ai < items311.length; ai++) lib.queue.splice(at311 + ai, 0, items311[ai]);
           qAfter = -1; saveLib(); renderLib(); playQueueAt(at311);
@@ -70132,7 +70132,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
       });
       shuf.addEventListener("click", function () {
         var pool = pool478(); if (!pool.length) { window.toastFail9064(T("Nothing matches these rules yet.")); return; }
-        var items = plShuffled(pool).slice(0, 50);
+        var items = plShuffled(pool).slice(0, PL_VID_CAP);
         var snap478 = lib.queue.slice(), sp478 = qPos, sa478 = qAfter;
         lib.queue = items; qPos = -1; resetShuffle(); var okLib7443_19 = saveLib(); renderLib(); showLibErr("");
 var repl1241414 = vpAddedSincePEND(snap478);
