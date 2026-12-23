@@ -4625,7 +4625,14 @@ var repl124141 = vpAddedSincePEND(snapA475);
       // finishes - the video's own Loop chip or an A-B repeat stalls the first video
       // forever, and Loop queue (round 317) restarts a finished queue, so no finish
       // time exists in any of them. The count and total stay; only the clock goes.
-      else if (!(window.__vpLoopingForever461 && window.__vpLoopingForever461()) && !prefs.qLoop317) { var qEnd = new Date(Date.now() + Math.round(secs / sp) * 1000); txt += " · " + T("ends ~") + window.__vpDoneBy(qEnd); }
+      /* Round 13756 (lane 13): round 461 took this clock away when a loop meant the queue never finishes, and a paused queue is the
+         same case one step earlier - the finish time is "now plus the time left", so it only exists while that time is being spent.
+         Measured on the tip at 00:32 with nothing playing: "ends ~12:52 AM", and a minute later "ends ~12:53 AM", a finish time
+         that slides forward and never arrives. The local file player and the reference player are the other two things that spend
+         it, and neither is the YouTube playing flag. The count and the length stay; only the clock goes. */
+      else if (!(window.__vpLoopingForever461 && window.__vpLoopingForever461()) && !prefs.qLoop317
+        && (playing || (function () { var l = document.getElementById("lpVideo"), r = document.getElementById("lcVideo445");
+             return !!(l && !l.hidden && !l.paused && !l.ended) || !!(r && !r.hidden && !r.paused && !r.ended); })())) { var qEnd = new Date(Date.now() + Math.round(secs / sp) * 1000); txt += " · " + T("ends ~") + window.__vpDoneBy(qEnd); }
     }
     el.textContent = txt;
     if (typeof paintQueueStarts === "function") paintQueueStarts();
