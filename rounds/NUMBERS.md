@@ -1951,3 +1951,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13587 | w3-storage | 2026-12-23 | Round 13587 (w3-storage, tooling): round440 declares the 120 s it measures and gives its restore-reload wait its own timeout, so the sample stops killing it and refusing the landing |
 | 13592 | w4 | 2026-12-23 | Round 13592 (w4): a killed guard takes everything it started with it |
 | 13590 | w6, tooling | 2026-12-23 | Round 13590 (w6, tooling): the orbs guard declares the 97 s it costs under one other guard |
+| 13591 | w9-notes | 2026-12-23 | Round 13591 (w9-notes): the sweep says when its wall, not the guard, decided the result |
