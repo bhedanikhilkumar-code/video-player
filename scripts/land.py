@@ -229,6 +229,36 @@ def kill_fetch_helpers(root, args):
                 pass
 
 
+# Round 13658 (w4), from main: the count of API calls this landing makes, by endpoint. Off unless VP_API_LOG names a file,
+# so an ordinary landing is unchanged and a measurement costs nothing but a file.
+_API_LOG = os.environ.get('VP_API_LOG') or None
+_API_LOG_COUNTS = {}
+_API_LOG_SAID = False
+
+
+def _api_log_call(method, path):
+    key = method + ' ' + re.sub(r'[0-9a-f]{7,40}|[0-9]+', '*', path.split('?')[0])
+    _API_LOG_COUNTS[key] = _API_LOG_COUNTS.get(key, 0) + 1
+    try:
+        with open(_API_LOG, 'a', encoding='utf-8') as f:
+            f.write('%s %s\n' % (method, path))
+    except OSError:
+        pass
+
+
+def _api_log_say():
+    global _API_LOG_SAID
+    if _API_LOG is None or _API_LOG_SAID or not _API_LOG_COUNTS:
+        return
+    _API_LOG_SAID = True
+    total = sum(_API_LOG_COUNTS.values())
+    print('land: this landing made %d API call(s) across %d endpoint(s):' % (total, len(_API_LOG_COUNTS)), flush=True)
+    for key, n in sorted(_API_LOG_COUNTS.items(), key=lambda kv: (-kv[1], kv[0])):
+        print('land:   %5d  %s' % (n, key), flush=True)
+
+
+atexit.register(_api_log_say)
+
 def api(method, path, body=None, tok=None, quiet=False):
     """One call to the API. quiet=True keeps a refusal off the log.
 
@@ -236,6 +266,8 @@ def api(method, path, body=None, tok=None, quiet=False):
     person reads it as a fault - one lane read thirty of them as a loop and killed a landing that was working. The lock
     wait prints its own line naming the holder and the age, and passes quiet for the attempts it makes while waiting.
     """
+    if _API_LOG is not None:
+        _api_log_call(method, path)
     stub = api_stub()
     if stub is not None:
         if not quiet:
