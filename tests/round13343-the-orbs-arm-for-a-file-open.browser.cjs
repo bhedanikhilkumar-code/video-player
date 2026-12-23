@@ -1,5 +1,8 @@
-// GUARD-BUDGET: 82 s - measured 82 s alone on 2026-12-22, and 45 s of it is the promise itself: the app shows the orbs only
-// after the video has been paused that long with the controls up. The rest is the fixture, the presses and one reload.
+// GUARD-BUDGET: 150 s - measured 68.4 s alone on a quiet box and 96.9 s with one other browser guard running on
+// the same one-core box, both green, at 5dbb456a on 2026-12-23. It declared 82 s, and under that one concurrent
+// guard it ran to 118 per cent of its declaration while still passing, which a landing's sample kills. The 45 s of
+// the original measurement is still the promise itself: the app shows the orbs only after the video has been paused
+// that long with the controls up.
 // Round 13343 (w6): the Dream orbs row, measured against a file opened from the device.
 //
 // The row promises "soft lights drift over a paused video". The layer is a div with the class .vpOrbs and no id, and it is
