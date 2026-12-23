@@ -1,3 +1,4 @@
+// GUARD-NEEDS-LANDING: it asks the ledger about a merge, and that check needs origin/main through the API
 // GUARD-BUDGET: 60 s - this guard builds a fixture repository, drives land.py's refusal and the post-merge audit, and
 // finishes in about 3 s on the patched tree; on the base the refusal case is killed at its 20 s timeout, which is the red.
 //

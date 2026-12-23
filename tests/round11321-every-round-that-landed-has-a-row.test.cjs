@@ -1,3 +1,4 @@
+// GUARD-NEEDS-LANDING: it reads the rounds' subjects from history, which a runner does not carry
 // Round 11321 (worker 4), from main and w13. A round commit whose ledger copy lacks rows another lane had already added
 // shows +0/-0 against its own parent, and the rows disappear in the merge - so a snapshot cannot prove the ledger complete.
 // The merge subjects on main are the record of what landed; this asserts every round they name has a row.

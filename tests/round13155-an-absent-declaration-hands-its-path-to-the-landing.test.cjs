@@ -1,3 +1,4 @@
+// GUARD-NEEDS-LANDING: it runs three whole landings and needs them to complete
 // Round 13155 (w4), from main: a module that declares a path absent must hand that path to the landing.
 //
 // w19's 13143 declared an old bundle WHOLEFILE-absent and never named it in --files. The prep really deleted the file on disk,

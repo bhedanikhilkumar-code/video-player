@@ -1,3 +1,4 @@
+// GUARD-NEEDS-LANDING: it drives scripts/prepush-check.sh against a landing's own tree
 // GUARD-BUDGET: 120 s - this guard runs the real gate three times (once to prove the phases, once to take them from the
 // log, once to prove a changed tree cannot take them), and the gate is 24 to 29 s a run on this box.
 // Round 11146 (worker 4, from main). w15 lost six attempts and w19 two to a gate that costs about 34 s idle and four to
