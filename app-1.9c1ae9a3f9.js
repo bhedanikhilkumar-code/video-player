@@ -785,6 +785,7 @@ function sayQueueLine12435(txt) {
    " playlists. Delete one first.": [" प्लेलिस्ट रख सकते हैं. पहले एक मिटाएं.", " પ્લેલિસ્ટ રાખી શકો. પહેલા એક ડિલીટ કરો."],
    " with ": [" जिसमें ", " જેમાં "],
    "Backup saved": ["बैकअप सेव हुआ", "બેકઅપ સેવ થયું"],
+    "Could not save a backup: this browser would not start the download. Nothing was saved - use the copy button instead.": ["बैकअप सेव नहीं हो सका: यह ब्राउज़र डाउनलोड शुरू नहीं करने दिया. कुछ भी सेव नहीं हुआ - इसके बजाय कॉपी बटन इस्तेमाल करें.", "બેકઅપ સેવ થઈ શક્યું નહીં: આ બ્રાઉઝરે ડાઉનલોડ શરૂ થવા દીધું નહીં. કંઈ પણ સેવ થયું નથી - તેના બદલે કોપી બટન વાપરો."],
     "1 saved store could not be read and is not in this file.": ["1 \u0938\u0947\u0935 \u0915\u093f\u092f\u093e \u0917\u092f\u093e \u0938\u094d\u091f\u094b\u0930 \u092a\u0922\u093c\u093e \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u093e \u0914\u0930 \u0907\u0938 \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0928\u0939\u0940\u0902 \u0939\u0948.", "1 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0ac1\u0a82 \u0ab8\u0acd\u0a9f\u0acb\u0ab0 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 \u0a85\u0aa8\u0ac7 \u0aa4\u0ac7 \u0a86 \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0aa8\u0aa5\u0ac0."],
     "{n} saved stores could not be read and are not in this file.": ["{n} \u0938\u0947\u0935 \u0915\u093f\u090f \u0917\u090f \u0938\u094d\u091f\u094b\u0930 \u092a\u0922\u093c\u0947 \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u0947 \u0914\u0930 \u0907\u0938 \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0928\u0939\u0940\u0902 \u0939\u0948\u0902.", "{n} \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0abe\u0a82 \u0ab8\u0acd\u0a9f\u0acb\u0ab0 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0abe\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 \u0a85\u0aa8\u0ac7 \u0aa4\u0ac7 \u0a86 \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0aa8\u0aa5\u0ac0."],
    " queued, ": [" कतार में, ", " કતારમાં, "],
@@ -21160,11 +21161,27 @@ var repl124149 = vpAddedSincePEND(snap415);
     var data = vpBuildBackup282();
     var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
+    // Round 13616 (w11): this function set "Backup saved" whether or not the download started. URL.createObjectURL can
+    // throw (a browser that blocks blob downloads, a locked-down profile), and the throw escaped the click listener, so
+    // the card kept whatever it said last - after an earlier backup, a confident "Backup saved (0 queued, ...)" for a file
+    // that never left. Measured on the base: a healthy backup then a blocked one, the card reads the identical sentence.
+    // The favourite path in this same app refuses honestly ("Could not save: browser storage is full or blocked...");
+    // this path now refuses too, and the success line is only written once the download has been started.
+    var bkStarted = false;
+    try {
+      a.href = URL.createObjectURL(blob);
+      bkStarted = true;
+    } catch (eStart) { bkStarted = false; }
     // Round 245 fix 3: the file name used the UTC date, so a backup saved after midnight (before 5:30 am in India) was named with yesterday's date.
     var bkNow = new Date(), bkDay = bkNow.getFullYear() + "-" + String(bkNow.getMonth() + 1).padStart(2, "0") + "-" + String(bkNow.getDate()).padStart(2, "0");
     a.download = "video-player-backup-" + bkDay + ".json";
-    document.body.appendChild(a); a.click(); a.remove();
+    try {
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (eClick) { bkStarted = false; try { a.remove(); } catch (eRemove) {} }
+    if (!bkStarted) {
+      libBackupMsg.textContent = T("Could not save a backup: this browser would not start the download. Nothing was saved - use the copy button instead.");
+      return false;
+    }
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
     libBackupMsg.textContent = T("Backup saved") + " (" + data.queue.length + T(" queued, ") + data.favourites.length + " " + (data.favourites.length === 1 ? T("favourite") : T("favourites")) + ", " + data.playlists.length + " " + (data.playlists.length === 1 ? T("playlist") : T("playlists")) + ").";
     if (data.unreadable) libBackupMsg.textContent += " " + (data.unreadable === 1
