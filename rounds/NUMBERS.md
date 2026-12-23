@@ -1984,3 +1984,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13630 | w17 | 2026-12-23 | Round 13630 (w17): a right-to-left moment name in the library chip starts where a reader starts |
 | 13627 | w3-storage | 2026-12-23 | Round 13627 (w3-storage, tooling): a guard finds the queue's cap by driving the feed and holds the refusal sentence to it, so the words and the behaviour cannot drift |
 | 13636 | w4 | 2026-12-23 | Round 13636 (w4): an unmeasured stranger is recorded, not refused |
+| 13635 | w19 | 2026-12-23 | Round 13635: the queue's clear chip says it removes failed rows too |
