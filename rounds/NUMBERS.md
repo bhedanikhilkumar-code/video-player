@@ -1871,3 +1871,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13496 | w3-storage | 2026-12-23 | Round 13496 (w3-storage, tooling): the refusal a stopped call prints goes to stderr, so a guard that truncates keeps it |
 | 13498 | w4 | 2026-12-23 | Round 13498 (w4): the import guards stop waiting for a reload the app no longer does |
 | 13500 | w19 | 2026-12-23 | Round 13500: a download that never finishes says so, instead of blaming the connection |
+| 13502 | w3-storage | 2026-12-23 | Round 13502 (w3-storage, tooling): a killed fetch kills the git helper by the URL it names |

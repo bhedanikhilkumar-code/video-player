@@ -76,6 +76,7 @@ import fnmatch
 import os
 import re
 import subprocess
+import signal
 import shlex
 import sys
 import threading
@@ -151,6 +152,12 @@ def git_fetch(root, *args, **kw):
         return subprocess.run(['git', 'fetch', '-q'] + list(args), cwd=root, capture_output=True, text=True,
                               timeout=timeout, **kw)
     except subprocess.TimeoutExpired:
+        # Round 13502 (w3-storage), from main: subprocess.run(timeout=) kills the pid it started, and `git fetch` is not
+        # one process - it forks git-remote-https for the transfer, and that helper outlives its parent: three survived
+        # three timed-out fetches on a lane box, each holding a connection, and a SIGKILL to the fetch's own process
+        # group did not reach them because git reparents them to init. Killing by what the process IS does reach them:
+        # the remote's URL is read from config (no network) and every pid whose command line carries it is killed.
+        kill_fetch_helpers(root, args)
         # Round 13496 (w3-storage): stderr, because a guard that stops on this keeps the first 400 characters of what the
         # child said, and a traceback in stdout's place pushed the sentence out of the message the runner reads. The
         # runner merges the two streams, so the skip still matches; this only decides which half a truncation keeps.
@@ -158,6 +165,47 @@ def git_fetch(root, *args, **kw):
               'waiting on it: retry once, then report the lock state rather than sitting.'
               % (' '.join(args) or 'origin', timeout), file=sys.stderr)
         raise
+
+
+def kill_fetch_helpers(root, args):
+    """Kill the git helper a timed-out fetch left behind, by the URL it names rather than by its group.
+
+    Round 13502 (w3-storage), from main: a fetch that times out leaves `git remote-https` and `git-remote-https` behind,
+    reparented to init and out of reach of a killpg on the fetch's own group. The URL is resolved from the remote name
+    (a config read, no network) and every process whose command line carries it is killed. The argument list may name a
+    URL directly, in which case that is what is matched.
+    """
+    target = ''
+    for a in args:
+        if '://' in a:
+            target = a
+            break
+    if not target:
+        for a in args:
+            if a.startswith('-'):
+                continue
+            try:
+                r = subprocess.run(['git', 'remote', 'get-url', a], cwd=root, capture_output=True, text=True, timeout=5)
+            except Exception:
+                continue
+            target = (r.stdout or '').strip()
+            if target:
+                break
+    if not target:
+        return
+    for pid in os.listdir('/proc'):
+        if not pid.isdigit():
+            continue
+        try:
+            with open('/proc/%s/cmdline' % pid, 'rb') as fh:
+                cmd = fh.read().decode('utf8', 'replace').replace('\x00', ' ')
+        except OSError:
+            continue
+        if target in cmd:
+            try:
+                os.kill(int(pid), signal.SIGKILL)
+            except OSError:
+                pass
 
 
 def api(method, path, body=None, tok=None, quiet=False):
