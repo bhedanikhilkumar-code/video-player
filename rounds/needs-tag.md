@@ -6,3 +6,4 @@ cut later from this file rather than reconstructed from reports.
 | tag | version | merge | why | day |
 | --- | --- | --- | --- | --- |
 | v55.7 | 55.7.0 | 804837c0 | the tag could not be published (http 404) | 2026-12-23 |
+| v58.8 | 58.8.0 | bc3b165e | the tag could not be published (http 404) | 2026-12-23 |
