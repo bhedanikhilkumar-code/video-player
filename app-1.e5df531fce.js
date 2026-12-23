@@ -13708,6 +13708,11 @@ var repl124144 = vpAddedSincePEND(snap415);
   function qFeedPull() {
     var fi = qFeedPeek();
     if (fi < 0) return false;
+    // Round 13565 (w3-storage): the queue says it holds fifty, and every manual add refuses at fifty - but the feed did
+    // not ask. With fifty queued and no repeat, playing to the end pulled a fifty-first from Watch later and took the row
+    // out of that list with it, so the queue grew past its own sentence and the list it fed from shrank. A full queue
+    // refuses the pull in the words the manual add uses, before anything is taken from the list it feeds from.
+    if (lib.queue.length >= 50) { window.toastFail9064(T("The queue is full (50 videos).")); return false; }
     if (fi >= 300000) {
       var cf320 = qChanFeedCand320(); if (!cf320) return false;
       lib.queue.push({ id: cf320.id, title: cf320.title || "" });
