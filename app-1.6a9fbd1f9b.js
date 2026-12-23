@@ -20800,6 +20800,10 @@ var repl124149 = vpAddedSincePEND(snap415);
   VP_RAW_KEYS["vp-dl-codec"] = /^(mp3|m4a|wav|ogg|opus)$/;
   VP_RAW_KEYS["vp-dl-tags"] = /^[01]$/;
   VP_RAW_KEYS["vp-dl-bulkkind"] = /^(video|mp3|audio|muted)$/;
+  /* Round 8130 fix (w13): the filename pattern is a one-line string kept raw, so it needs a validator of its own - written
+     through the JSON path it would come back with its own quotes around it and the next download would be named with them.
+     The names already saved do not travel, because they are a record of what this device saved, not a setting. */
+  VP_RAW_KEYS["vp-dl-name"] = /^[\s\S]{0,120}$/;
 
   // Round 13204 (downloader): the filename pattern is a setting like the format beside it - cleared by Reset to default and
   // named in the storage list. The names already saved are kept, because they are a record of what was saved, not a choice.

@@ -46,6 +46,9 @@ const NOT_CARRIED = {
   'vp-backup-last.v1': 'when this device last made a backup',
   'vp-lastrestore.v1': 'when this device last restored one',
   'vp-dl-url': 'the last download link and when it was used',
+  // Round 8130 fix (w13): the names already saved are a record of what this device downloaded, not a choice the person made -
+  // round 13204 kept them out of Reset for the same reason. The filename pattern beside them is a setting and travels now.
+  'vp-dl-names': 'the names already saved on this device - a record of what was downloaded here, not a setting to restore',
   'vp-goal-cheer.v1': 'which daily goal was already cheered today',
   'vp-sleep-clock.v1': 'the sleep timer end time, absolute',
   'vp-sleep-end.v1': 'the sleep timer end time, absolute',
