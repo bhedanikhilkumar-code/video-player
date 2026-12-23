@@ -1661,6 +1661,48 @@ def allocated_version(tok, number):
     return None
 
 
+APP_CODE_FILES = ('index.html', 'scripts/bundles.manifest')
+
+
+def carries_app_code(files):
+    """Whether a round touches the app itself: the page, a bundle, the manifest, or the package the release ships.
+
+    Round 13757 (w4), from main: the release trail is a version tag, a GitHub Release and a package update per round that
+    changes app code, and the tool has to know which rounds those are without asking a lane. The list is the one the gate already
+    treats as app code, plus package.json - the file the version is written into.
+    """
+    for f in files or ():
+        rel = str(f)
+        base = os.path.basename(rel)
+        if rel in APP_CODE_FILES or base == 'package.json':
+            return True
+        if base.startswith('app-') and base.endswith('.js'):
+            return True
+    return False
+
+
+def allocate_version_if_needed(tok, root, number, lane, files, claimed):
+    """(version, how) for this round: the one a ref names, one the landing allocates, or none at all.
+
+    Round 13757 (w4), from main, from the refs: tags ran v45.8 to v62.1 while refs/versions stopped at v45.7 on Dec 22 - the
+    tag trail was being carried by the prep's own write of package.json's version, which is the write that loses the version race
+    and had to go. With it gone, nothing bumped the version, put_version_in_tree wrote only what a ref names, and 13737 and 13752
+    landed carrying their base's version with no tag, no release and no package update.
+
+    'named' is the case every round had before that; 'allocated' is the path that replaces the prep's write; 'none' is a round
+    that carries no app code, which publishes nothing and is the only round that legitimately has no version.
+    """
+    if claimed:
+        return claimed, 'named'
+    if not number or not carries_app_code(files):
+        return None, 'none'
+    version = claim_version(tok, root, number, lane,
+                            'allocated by the landing, because the round carries app code and no version ref named it')
+    print('land: this round carries app code and no version ref named it, so the landing allocated %s itself - its tag, its '
+          'release and its package update all follow from %s' % (version, version_ref(version)))
+    return version, 'allocated'
+
+
 def claim_version(tok, root, number, lane, why=''):
     """Take the version that rides with this round number, and refuse if its tag already exists.
 
@@ -9219,6 +9261,14 @@ def main():
     # version_for_number fetches the version refs (git, not the API), which is why it is not left to the commit step.
     if _number:
         globals()['_CLAIMED_VERSION'] = version_for_number(root, _number)
+        # Round 13757 (w4), from main: a round that carries app code and has no version ref allocates one here, inside the
+        # lock, and the release path that already exists cuts the tag from that ref. Until this, the tag trail was carried by the
+        # prep's own write of package.json's version - the write that loses the version race - and when that write was removed,
+        # 13737 and 13752 landed carrying their base's version with no tag and no release.
+        _allocated, _how = allocate_version_if_needed(token(), root, _number, _lane, args.files,
+                                                      globals().get('_CLAIMED_VERSION'))
+        if _how != 'named':
+            globals()['_CLAIMED_VERSION'] = _allocated
 
     def _keep_ledger_row(files):
         """Put this round's row back after a prep has reset the tree, and make sure the list and the module carry it.
