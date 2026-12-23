@@ -3814,6 +3814,14 @@ BROWSER_BUDGET = float(os.environ.get('VP_BROWSER_BUDGET', '60'))
 # Round 13123 (w4): how many browser guards a landing runs when a touched file is one they name. The cap is a smoke test,
 # not coverage - the lane that changes a shared fixture runs the full set itself (docs/lane-notes/w4.md).
 BROWSER_SAMPLE = int(os.environ.get('VP_BROWSER_SAMPLE', '3'))
+
+# Round 13601 (w4), from main and w6's curve: a browser guard launches Chrome and drives a page, and three at once on
+# one core take 82.2 s where one takes 11.4 s - 7.2x, superlinear, and identical in separate worktrees, so the contention
+# is the guard's own and not the shared clone's. The sample used to run every guard in one pool of six, which killed
+# honest browser guards at their declarations for time the pool had spent, so browser guards take a slot of their own and
+# node guards keep the pool. 1 is the measured-safe number on this box; 2 is the most a lane should ever set.
+BROWSER_JOBS = int(os.environ.get('VP_BROWSER_JOBS', '1'))
+_BROWSER_SLOT = threading.Semaphore(max(1, BROWSER_JOBS))
 # Round 11104, from main: a word from the guard-file convention is in EVERY guard's name, so a name match on one
 # of them is not evidence that the guard watches the file - it fills the sample with the whole tree and leaves the
 # sha1 sample empty. 8998 changed a test file whose name carries "round", and every guard in the tree is a round
@@ -4531,7 +4539,17 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, repor
 
     def one(item):
         path, rel, src = item
-        code, took = run_guard(path, root, guard_budget(src, budget, rel), env)
+        # Round 13601 (w4): a browser guard holds the browser slot for as long as it runs, so two of them are never
+        # driving a page at once; everything else about the pool is unchanged. The slot is released in a finally because a
+        # guard killed at its budget returns normally from run_guard and a slot nobody gives back would deadlock the sample.
+        browser = str(rel).endswith('.browser.cjs')
+        if browser:
+            _BROWSER_SLOT.acquire()
+        try:
+            code, took = run_guard(path, root, guard_budget(src, budget, rel), env)
+        finally:
+            if browser:
+                _BROWSER_SLOT.release()
         if code is None or code != 0:
             # Round 10809 and 8961: a guard killed at its own budget, or red beside five others, gets one retry alone
             # before it is called a hole or a red. Round 13123 (w4): that retry is NOT run here. "Alone" was never true
