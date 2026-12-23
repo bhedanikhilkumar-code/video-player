@@ -34,7 +34,9 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
 
   for (const site of [
     { label: 'Reverse order', names: /reversed/i },
-    { label: 'Sort A-Z', names: /sorted A to Z/i },
+    // Round 13509 (w9): the chip has said "Sort A to Z" since round 12503 - the app's own comment records the rename - so the
+    // guard presses the label the page carries rather than the one it used to carry. The answer it asserts is unchanged.
+    { label: 'Sort A to Z', names: /sorted A to Z/i },
     { label: 'To Watch later', names: /Parked in Watch later/i },
     { label: 'Play', names: /Playing/i }
   ]) {
