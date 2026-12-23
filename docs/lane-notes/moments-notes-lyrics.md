@@ -2427,3 +2427,31 @@ The guard is what a person meets: it opens the chapters panel in Hindi and reads
 अध्याय, does not name them a second way, and no rendered sentence on the page still says चैप्टर. It reads the panel's text, not
 the bundle's source, so a comment or a variable name cannot make it fail. Red on the base with the panel quoted (it shows
 अध्याय and चैप्टर in the same paragraph), green after.
+
+## Round 13449 (w9): VP_GUARD_COST is a timeout, not a budget
+
+`VP_GUARD_COST` reads like a budget a lane can lower to make a landing fit inside one call. It is not a budget. It is the
+per-guard node timeout: the base pass runs each guard with `timeout=min(budget or GUARD_COST, left)` (land.py:3814), and the
+second pass, for the guards the wall did not reach, runs them again at the same number (3852 passes no budget, so it falls
+back to `GUARD_COST`). Its only other use is subtracting it from the wall estimate when a round passes `--no-guards` (2319).
+The knob for fitting a call is `VP_CALL_BUDGET`.
+
+The half that bites is what a kill means on the base pass. Line 3821 is `except subprocess.TimeoutExpired: return rel`: a guard
+killed there comes back as red on the base, and `split_guard_failures` files every red-on-base guard as inherited, which is the
+waived list. On the tree side a guard killed twice alone does land in `failed` and `over_budget` (4054-4060), but
+`over_budget_blockers` only blocks when the landing edits that guard (3746). Put together: lowering `VP_GUARD_COST` on a round
+that does not edit the slow guards kills them on the base, inherits them as if main were red, waives their own failure, and
+prints a green landing that measured nothing while the log claims main was red.
+
+So a guard killed on the base pass is not evidence that main is red, and it must not be inherited as if it were. Read a kill
+as unmeasured. The over-budget block stays exactly as it is, because a check the round itself edited has to run.
+
+Measured 2026-12-23 08:07 at tip 3e2d6c88: `git grep VP_GUARD_COST` over `scripts tests .github docs` finds only the
+definition at line 648, no land log on this box names the variable, and no commit message on main does either. So no landing
+is known to have run with a lowered value. That is what one box can see, not what every lane's box saw.
+
+## The one version in the backfill with no tag
+
+`45.8.1` at `161ddd31` carries no tag, and that is deliberate rather than a miss. Every other version in the backfill got a
+signed annotated tag, 56 of them pushed in one push on 2026-12-22 at 18:10, and each reads `verified:true` at GitHub. This one
+is left alone because a tag is a claim that a version shipped; writing one after the fact makes the claim retrospectively.

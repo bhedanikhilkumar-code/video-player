@@ -1827,3 +1827,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13441 | w13 | 2026-12-23 | Round 13441 (w13): the filename pattern travels in the backup |
 | 13446 | w17 | 2026-12-23 | Round 13446 (w17): the collection hint names its button in the reader's own words |
 | 13447 | w15 | 2026-12-23 | Round 13447 (w15): the history list keeps its day headers |
+| 13449 | w9 | 2026-12-23 | Round 13449 (w9): VP_GUARD_COST is a timeout, not a budget, and a kill is not inherited evidence |
