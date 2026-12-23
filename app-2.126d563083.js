@@ -18,6 +18,9 @@
     // connection problem - the person is told the download did not finish, which is true whatever the cause was.
     // One string, read by fail() for a single download and by the queue's catch for a row.
     stalled: "This download did not finish. Tap Retry, or try again in a minute.",
+    // Round 13505 (w19): what a person did when the lookup ran out of polls was paste a link and ask what is in it.
+    // Nothing was downloading, so nothing is called a download.
+    stalled_info: "The link could not be read. Try again in a minute.",
     site_blocked: "This site blocked the free server (common with Vimeo and Facebook). Try another site.",
     unsupported: "This site or link is not supported.",
     too_long: "The video is too long.",
@@ -292,9 +295,12 @@
       : T("Still waking the free server - trying again automatically...");
     if (isText) el.textContent = m; else el.innerHTML = '<span class="dl-spin"></span>' + m;
   }
-  function fail(e) {
+  function fail(e, kind) {
     var code = e && e.code;
-    showErr(ERR[code] || (code === "net" || (e && e.name === "AbortError") || e instanceof TypeError
+    // Round 13505 (w19): the poll budget can run out on a lookup as well as on a download, and a person who asked what is
+    // in a link was told a download did not finish - true of nothing they did. The sentence follows the work.
+    var said = (code === "stalled" && kind === "info") ? ERR.stalled_info : ERR[code];
+    showErr(said || (code === "net" || (e && e.name === "AbortError") || e instanceof TypeError
       ? "Could not reach the server. Check your connection or try again in a minute (the free server may be asleep)." : "Something went wrong. Please try again."));
     setBusy(false, "");
     // Round 204 fix: a failed lookup or download left the status line spinning "Waking up
@@ -333,7 +339,7 @@
     };
     runTask({ type: "info", url: u }, null, wake7623).then(function (s) {
       clearWake(); info = s.result; info.url = u; render(); setBusy(false, "Ready. Pick a format and download.");
-    }).catch(function (e) { clearWake(); fail(e); });
+    }).catch(function (e) { clearWake(); fail(e, "info"); });
   });
 
   // Round 10400 (w2): the format dropdown was built inside render() with a raw-English first option and the words
@@ -412,7 +418,7 @@
     };
     runTask({ type: "info", url: u, item: k }, null, wake).then(function (s) {
       clearWake(); info = s.result; info.url = u; render(); setBusy(false, "Ready. Pick a format and download.");
-    }).catch(function (e) { clearWake(); fail(e); });
+    }).catch(function (e) { clearWake(); fail(e, "info"); });
   }
   // The item travels with the download, so the file is the one on screen: without it the server fetches the first item.
   function withItem(body) {
