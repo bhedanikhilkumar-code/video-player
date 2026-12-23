@@ -6404,6 +6404,19 @@ var repl124143 = vpAddedSincePEND(snapSh412);
   var baseRenderLibLO = renderLib;
   renderLib = function () { baseRenderLibLO(); laterOldRender(); };
   (window.__relang = window.__relang || []).push(laterOldRender);
+  // Round 13763 (w9-notes): the age sentences - "played today", "Last backup: 2 days ago.", "Oldest parked ... today" -
+  // read the clock when they were painted and never again, so a tab left open overnight kept yesterday's answer. One
+  // registry now repaints them: a minute tick for a tab that stays open, and a repaint whenever the tab comes back.
+  window.__vpAgePaint13763 = window.__vpAgePaint13763 || [];
+  function vpAgeTick13763() {
+    var list = window.__vpAgePaint13763 || [];
+    for (var i = 0; i < list.length; i++) { try { list[i](); } catch (e) {} }
+  }
+  if (!window.__vpAgeTick13763On) {
+    window.__vpAgeTick13763On = setInterval(vpAgeTick13763, 60000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) vpAgeTick13763(); });
+  }
+  window.__vpAgePaint13763.push(function () { laterOldRender(); });
   laterOldRender();
 
   // Average rating in Favourites (round 230 new 3): stars can be sorted by rating, but
@@ -19673,6 +19686,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       top.appendChild(nm); top.appendChild(ct);
       if (typeof pl.lastPlay === "number" && pl.lastPlay > 0) {
         var lp246 = document.createElement("span"); lp246.className = "pl-count";
+        lp246.dataset.plat13763 = String(pl.lastPlay);
         lp246.textContent = "\u25B6 " + plAgo246(pl.lastPlay);
         lp246.title = T("Last played:") + " " + new Date(pl.lastPlay).toLocaleString(prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US");
         top.appendChild(lp246);
@@ -22268,6 +22282,7 @@ var repl124149 = vpAddedSincePEND(snap415);
     bkCard.hidden = !show;
     if (show) bkTx.textContent = T("Your lists live only in this browser. Export a backup so a cleanup never wipes them.") + " " + bkAgeText(last);
   }
+  if (window.__vpAgePaint13763) window.__vpAgePaint13763.push(function () { bkRender(); });
   // App data size (round 229 new 7): everything the app remembers lives in this
   // browser's storage, and until now there was no way to see how much that actually is.
   // A line under the backup row adds up every vp-* entry (lists, history, notes, settings)
@@ -41820,6 +41835,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "played {n} days ago": ["{n} दिन पहले चली", "{n} દિવસ પહેલા ચાલી"],
     "Sort: Recent": ["सॉर्ट: रीसेंट", "સૉર્ટ: રીસન્ટ"]
   });
+  function plAges13763() {
+    var els = document.querySelectorAll("[data-plat13763]");
+    for (var i = 0; i < els.length; i++) {
+      var at = Number(els[i].dataset.plat13763);
+      if (!isFinite(at)) continue;
+      var t = "\u25B6 " + plAgo246(at);
+      if (els[i].textContent !== t) els[i].textContent = t;
+    }
+  }
+  if (window.__vpAgePaint13763) window.__vpAgePaint13763.push(plAges13763);
   function plAgo246(ts) {
     var days = vpDayDiff8777(ts);
     if (days < 0) return vpDayDate8777(ts);
