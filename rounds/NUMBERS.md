@@ -2031,3 +2031,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13686 | w3-storage | 2026-12-23 | Round 13686 (w3-storage, tooling): round13678's header says four handlers and the measurement instead of the two it carried when it was written, and names the drop path as uncovered |
 | 13690 | w19 | 2026-12-23 | Round 13690 (w19): a finished download row says when its Save link dies, before it dies |
 | 13691 | w4 | 2026-12-23 | Round 13691 (w4): the box record is printed |
+| 13692 | w9-notes | 2026-12-23 | Round 13692 (w9-notes): a device file's clock, scrubber and note stamp follow the element |

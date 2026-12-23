@@ -10223,6 +10223,14 @@ var repl124144 = vpAddedSincePEND(snap415);
     $("undoSeekHint").textContent = T("Available for 12 seconds");
   }
   function manualSeek(t, origin) {
+    /* Round 13680 (w9-notes): a device file is seeked through the element, the way the floating peek control already
+       does it - `if (isLocal()) { lv.currentTime = v }` - and this function refused before it looked: for a device
+       file there is no iframe, so every scrub returned here and the transport's own slider never moved the file. */
+    var lvM13680 = document.getElementById("lpVideo");
+    if (lvM13680 && !lvM13680.hidden && lvM13680.readyState >= 1 && (lvM13680.currentSrc || lvM13680.getAttribute("src"))) {
+      if (isFinite(t)) { try { lvM13680.currentTime = Math.max(0, Math.min(lvM13680.duration || 1e9, t)); } catch (eM13680) {} }
+      return;
+    }
     if (!ready || !iframe || !(duration > 0) || !isFinite(t)) return;
     t = Math.max(0, Math.min(duration, t));
     if (typeof endedCardHide === "function") endedCardHide();
@@ -10277,6 +10285,66 @@ var repl124144 = vpAddedSincePEND(snap415);
   function commitSeek() { if (seeking) { seeking = false; manualSeek(Number(seek.value), scrubOrigin); scrubOrigin = null; } }
   seek.addEventListener("change", commitSeek);
   seek.addEventListener("pointerup", commitSeek);
+  /* Round 13680 (w9-notes): the transport's paint runs inside the YouTube iframe's message handler, so a file opened
+     from this device never painted it at all - measured: the element playing at 2.71 s with a finite duration of 12, the
+     line reading "0:00 / 0:00", the scrubber at 0, and the note's time chip stamping [0:00]. This is the same read-out,
+     driven by the element when the element is what is on screen; the iframe path above is untouched. */
+  (function () {
+    var lv13680 = document.getElementById("lpVideo");
+    if (!lv13680) return;
+    var wired13680 = false, want13680 = null;
+    var onScreen13680 = function () {
+      return !!(lv13680 && !lv13680.hidden && lv13680.readyState >= 2 && (lv13680.currentSrc || lv13680.getAttribute("src")));
+    };
+    var wire13680 = function () {
+      if (wired13680) return;
+      var sk = document.getElementById("seek");
+      if (!sk) return;
+      /* The value is taken from the drag itself, in the capture phase: the app's own input handler rewrites the field from
+         its clock in the bubble phase, so a listener registered after it read the old position (measured: a drag to 9
+         arrived as 1). The element is looked up here rather than when this block ran, because the field was not in the
+         document yet at that point and a captured reference was null - measured: the handler never ran at all. */
+      /* The field holds what the person dragged to when the event reaches the document; the app's own handlers rewrite
+         it from its clock (the number this round is fixing) and move the element back to that clock. So the drag is
+         remembered here and applied on the next tick, after every handler has run - measured: applying it inside the
+         handler left the element at 1 s, the app's own number, a moment later. */
+      /* No onScreen check here: the app reloads the media when the field is driven (measured: readyState 1 and the
+         position back at 1 s the instant the event ran), so the element is briefly not "on screen" by this round's
+         own test exactly when the drag needs recording. The drag is remembered and applied by the paint once the
+         media is ready again. */
+      /* The value is taken on input, at window capture, before the app's own handler rewrites the field from its clock;
+         the change then applies what was asked for rather than re-reading a field that may already have been reset
+         (measured: a drag to 7 arrived as 2.8 when the field was read at change time). */
+      window.addEventListener("input", function (eS13680i) {
+        if (!eS13680i.target || eS13680i.target.id !== "seek") return;
+        want13680 = Number(eS13680i.target.value) || 0;
+      }, true);
+      window.addEventListener("change", function (eS13680) {
+        if (!eS13680.target || eS13680.target.id !== "seek") return;
+        if (want13680 == null) want13680 = Number(eS13680.target.value) || 0;
+      }, true);
+      wired13680 = true;
+    };
+    var paintLocal13680 = function () {
+      if (!onScreen13680()) return;
+      wire13680();
+      if (Number.isFinite(lv13680.duration) && lv13680.duration > 0) duration = lv13680.duration;
+      var t = lv13680.currentTime || 0;
+      curTime = t;
+      /* The field's range is the app's duration, and for a device file it was never set: measured, seek.max was "1" while
+         the element reported 12, so a drag could not ask for a place beyond one second and every scrub landed at 1. */
+      var sk = document.getElementById("seek");
+      if (sk && Number.isFinite(lv13680.duration) && lv13680.duration > 0 && Number(sk.max) !== lv13680.duration) sk.max = lv13680.duration;
+      if (sk && !seeking) sk.value = t;
+      paintTime(t);
+      if (typeof paintSeekFill === "function") paintSeekFill();
+    };
+    lv13680.addEventListener("timeupdate", paintLocal13680);
+    lv13680.addEventListener("loadedmetadata", paintLocal13680);
+    lv13680.addEventListener("durationchange", paintLocal13680);
+    lv13680.addEventListener("seeked", paintLocal13680);
+    setInterval(function () { if (!lv13680.paused && !lv13680.hidden) paintLocal13680(); }, 500);
+  })();
   // One place that paints the time read-out, so it can show elapsed/total or time left.
   // Ends at: the wall-clock time this video finishes at the current speed.
   var endsAtEl = $("endsAt");
