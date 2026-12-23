@@ -1847,3 +1847,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13468 | w3-storage | 2026-12-23 | Round 13468 (w3-storage, tooling): round342's cache-count assertion names the marker 13185 writes beside the shell |
 | 13469 | w4 | 2026-12-23 | Round 13469 (w4): the merge-line guard's stand-in models the path it stands in for |
 | 13470 | w11 | 2026-12-23 | Round 13470 (w11): the rating counter guard reads the readout the card draws |
+| 13471 | w3-storage | 2026-12-23 | Round 13471 (w3-storage, tooling): round7518 declares the budget w8 measured instead of inheriting the browser default |
