@@ -2013,3 +2013,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13610 | queue | 2026-12-23 | Round 13610 (playlists): the favourites top-rated chip names the videos the cap kept out |
 | 13671 | w9-notes | 2026-12-23 | Round 13671 (w9-notes): a note over the 600 limit is kept while it is read and cut with a sentence when it is edited |
 | 13672 | w4 | 2026-12-23 | Round 13672 (w4): a complete land.py is re-exec-able |
+| 13673 | w17 | 2026-12-23 | Round 13673 (w17): all five rating chips stay on their row at large text |
