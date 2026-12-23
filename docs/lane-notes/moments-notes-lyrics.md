@@ -2617,3 +2617,48 @@ parked · today", library "Added today", the round-12916 deadline row, "Next rev
 What this round could not drive, said rather than implied: the playlist rows need a playlist played through, the
 review/deadline rows need spaced-repetition state the harness cannot build, and the hidden-tab case is a proxy - the
 visibility flag and the event are fired by the test, not by a real backgrounded browser.
+## Round 13763 (w9): the age sentences read the clock again when the tab comes back
+
+The day-granularity sentences read the clock once, when they were painted. Measured with the device clock moved while the
+page stayed open: "Last backup: today." still read today after twenty-six hours, and so did "Oldest parked ... today" and
+a playlist row's "played today". The case that meets this is ordinary - the app left open overnight, or a tab hidden
+across midnight and brought back.
+
+One registry now repaints them: a minute tick for a tab that stays open, and a repaint on `visibilitychange` when the tab
+comes back. The three sentences that were cheap to repaint in place are registered - the parked line, the backup line, and
+the playlist rows' "played ..." (the row's stamp is kept on the element so the label can be rebuilt without touching the
+list). The guard is `round13763-the-age-sentences-read-the-clock-again.browser.cjs`: it seeds a backup, a playlist and two
+parked videos from earlier today, hides the tab, moves the clock twenty-six hours, shows it, and asserts all three now say
+yesterday; it also reads the sleep countdown twice two seconds apart, so the live per-second sentences are shown to stay
+live. Red-first: with the tick and the visibility repaint removed the guard failed at "today" where yesterday was due.
+
+Two instrument notes from this round, both paid for here:
+
+- **A `Date.now` shim is not a clock.** `vpDayDiff8777` and the sentences built on it go through `new Date()`, so a guard
+  that only overrides `Date.now` measures the real day boundary and passes or fails by the hour it runs. The guard replaces
+  the Date constructor, keeping parse, UTC and the prototype.
+- **A repaint pushed from another scope fails silently.** The backup repaint was registered lazily with
+  `typeof bkRender === "function"` from a block in a different bundle section, where that name is not in scope; the entry
+  ran, threw nothing, and did nothing. It is registered beside `bkRender` itself now. A guard that reads the sentence is
+  what caught it - the entry's own try/catch never would.
+
+What this round could not drive, said rather than implied: the library rows' "Added ..." age is left out on purpose
+(rebuilding a list on a tick would move rows under a person's finger), the round-12916 deadline row and "Next review in
+{n} days" need spaced-repetition state this harness cannot build, and the hidden-tab case is a proxy - the test fires the
+visibility flag and the event itself.
+
+Parked, not landed: no app round goes to main untagged while the version path is being closed, so this round waits for
+that fix and then lands in this lane's slot.
+
+One more lesson, paid for at 01:33 on this round's second attempt: a landing that dies leaves its allocated version in the
+tree, and the next attempt then aborts with "package.json in this tree says 62.8.0 and its base carries 62.3.0 ... a merge
+whose version equals its base's can never be released". The fix is one line in the prep - `git checkout -- package.json`
+after the reset - and the prep now prints the tree's version and HEAD's side by side before it applies, so the mismatch is
+visible in the log instead of arriving as an abort. It is the same shape as the bundle snapshot from the other side: a
+prep must start from its base's file every time.
+
+Landing recipe that got furthest while the lock was contended, worth keeping until the tooling catches up: a round whose
+prep script is untracked cannot be re-applied by land.py in a fresh tree (it exits 127 - the file is not there yet). The
+workaround is an absolute copy outside the repo: copy the apply and prep scripts to /tmp, point the prep's python call at
+the /tmp apply, pin its `cd` to the repo, and pass `--prep /tmp/prep13763.sh`. That prep gated green twice on two trees
+before the lock re-point failures ended the attempts, which were tool failures rather than this round's.
