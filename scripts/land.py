@@ -4008,6 +4008,33 @@ def guard_verdict(rel, code, took, budget, output=''):
     return 'failed', '%s failed (%.1f s, exit %d)' % (rel, took, code)
 
 
+def sweep_guard_fixtures(pid):
+    """Remove the fixture trees the guard with this pid left behind, and only that guard's.
+
+    Round 13702 (w4), from main: tests/fixture-repo.cjs builds a tree under /tmp named vp-fixture-*, and a guard that is
+    killed at its budget - or killed as part of its group - leaves it there. Twenty of those, at about 0.7 GB each, put the box
+    at 84% of its cap on 2026-12-22, and a full box fails the next landing with an error that says nothing about the cause.
+
+    The tree now carries the pid of the guard that made it, so this can remove exactly one guard's leftovers and leave every
+    other lane's alone. A sweep that matches the whole prefix instead would delete a tree a landing in another lane is standing
+    in, which is the fault the manual cleanup of this box already had once tonight.
+
+    Returns the paths it removed. Prints only when it removed something.
+    """
+    import glob
+    import shutil
+    import tempfile
+
+    pattern = os.path.join(tempfile.gettempdir(), 'vp-fixture-%d-*' % pid)
+    gone = []
+    for path in glob.glob(pattern):
+        shutil.rmtree(path, ignore_errors=True)
+        gone.append(path)
+    if gone:
+        print('land: removed %d fixture tree(s) the guard left behind (%s)' % (len(gone), pattern))
+    return gone
+
+
 def run_guard(path, root, seconds, env=None):
     """Run one guard in its own process group, and kill the whole group if it runs over.
 
@@ -4027,6 +4054,7 @@ def run_guard(path, root, seconds, env=None):
         out, err = proc.communicate(timeout=seconds)
         # Round 13694 (w4): kept for the verdict, not for the caller - run_guard's return shape is unchanged on purpose.
         _LAST_GUARD_OUT = (out or '') + (err or '')
+        sweep_guard_fixtures(proc.pid)
         return proc.returncode, round(time.time() - started, 1)
     except subprocess.TimeoutExpired:
         # Round 13592 (w4), from main: the tree is read before the group is killed, because the parent links that make a
@@ -4039,6 +4067,7 @@ def run_guard(path, root, seconds, env=None):
             proc.communicate(timeout=5)
         except subprocess.TimeoutExpired:
             pass
+        sweep_guard_fixtures(proc.pid)
         return None, round(time.time() - started, 1)
 
 
