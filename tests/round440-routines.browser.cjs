@@ -1,3 +1,7 @@
+// GUARD-BUDGET: 120 s - measured at 76 s alone on a quiet box on 2026-12-23. It declared nothing before this, so the
+// harness gave it the 60 s browser default, killed it at its own budget on every landing that sampled it, and the
+// landing then refused with "sampled a hole" rather than inherit a waiver (round 13587, w3-storage). The number here is the
+// measurement plus the headroom this lane uses elsewhere, not a guess.
 // Full interval-routine workflow, independent from saved video-loop circuits.
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),key='vp-interval-routines440.v1';
@@ -19,7 +23,10 @@ await p.locator('#ivRoutineList440 button').last().click();assert.equal((await r
 // Real second tab delivers storage events without clobbering a running trainer.
 const other=await ctx.newPage();await other.goto('http://localhost:8440');await other.waitForFunction(()=>window.__vpMainOk325);await other.evaluate(key=>{const a=JSON.parse(localStorage.getItem(key));a.push({...a[0],key:'other',name:'Morning warmup'});localStorage.setItem(key,JSON.stringify(a));},key);await p.waitForFunction(()=>document.querySelectorAll('#ivRoutineList440 article').length===2);await other.close();
 // Settings-only backup restores through the actual import path; bad rows are dropped.
-const imported=p.waitForEvent('load');await p.locator('#libImportFile').setInputFiles({name:'routines.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({app:'hd-video-player',version:2,settings:{[key]:saved.settings[key].concat([{...saved.settings[key][0],key:'bad',work:-1}])}}))});await p.waitForFunction(()=>document.querySelectorAll('#ivRoutineList440 article').length===1);assert.equal((await rows()).length,1);await imported;await p.waitForFunction(()=>window.__vpMainOk325);await p.locator('#linkInput').fill('https://youtube.com/watch?v=dQw4w9WgXcQ');await p.locator('#loadBtn').click();await open();
+/* Round 13587: the restore reloads the page to apply the settings it brought back, and that reload carries the whole
+app bundle - the 5 s default set for locator actions killed this wait while the reload was still booting, and the
+guard went red on a reload that was coming. */
+const imported=p.waitForEvent('load',{timeout:30000});await p.locator('#libImportFile').setInputFiles({name:'routines.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({app:'hd-video-player',version:2,settings:{[key]:saved.settings[key].concat([{...saved.settings[key][0],key:'bad',work:-1}])}}))});await p.waitForFunction(()=>document.querySelectorAll('#ivRoutineList440 article').length===1);assert.equal((await rows()).length,1);await imported;await p.waitForFunction(()=>window.__vpMainOk325);await p.locator('#linkInput').fill('https://youtube.com/watch?v=dQw4w9WgXcQ');await p.locator('#loadBtn').click();await open();
 // Mobile + three languages, dark and accessibility modes while the video dock is mini.
 await p.locator('#frameBox iframe').waitFor({state:'attached'});await p.evaluate(()=>{const f=document.querySelector('#frameBox iframe');for(const [event,info] of [['onReady',null],['infoDelivery',{currentTime:0,duration:213}],['onStateChange',1]])window.dispatchEvent(new MessageEvent('message',{source:f.contentWindow,origin:'https://www.youtube-nocookie.com',data:{event,info}}));});await open();
 await p.setViewportSize({width:390,height:844});
