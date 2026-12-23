@@ -58,13 +58,21 @@ assert.ok(reserve < callBudget, 'and the reserve leaves room to wait at all insi
 assert.ok(out.stale < 45, 'the stale threshold fits inside the 45 s a call can wait, so an abandoned lock is breakable: ' + out.stale + ' s');
 
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
-const early = src.indexOf('if not wait_for_lock_free(root, _budget, tok=tok):');
-const prep = src.indexOf("print('land: running --prep before the first attempt");
-const gate = src.indexOf("gate_tree(root, args.base, flags, args.patch, env, 'the prepared tree'");
-const commit = src.indexOf('sha, pr, title, stack_shas = push_and_merge(');
+// Round 13472 (w4), from the nightly's fifth chunk: this went red at 0.3 s because the gate call grew arguments -
+// gate_patches(args), ref= and timeout= - and the anchor spelled the whole argument list out. The order is the subject;
+// the arguments are not. Each anchor is now the call's SHAPE, up to the point where the arguments start, so a call that
+// gains or loses an argument still has to keep its place in the sequence.
+const early = src.indexOf('if not wait_for_lock_free(root, _budget');
+const prep = src.indexOf("print('land: running --prep");
+const gate = src.indexOf('gate_tree(root, args.base,');
+const commit = src.indexOf('push_and_merge(args.base,');
 assert.ok(early > 0, 'the early wait is there');
+assert.ok(prep > 0, 'the prep is run from the landing path: ' + prep);
+assert.ok(gate > 0, 'the gate is run on the prepared tree: ' + gate);
+assert.ok(commit > 0, 'and the commit is made after it: ' + commit);
 assert.ok(early < prep, 'the lock is waited for and taken before the prep: ' + early + ' < ' + prep);
-assert.ok(prep < gate && gate < commit, 'and the prep, gate and commit keep their order');
+assert.ok(prep < gate && gate < commit, 'and the prep, gate and commit keep their order: '
+  + [early, prep, gate, commit].join(' < '));
 const held = src.indexOf('_held_early = _early is not None');
 assert.ok(held > early && held < prep && /acquire_lock\(tok, args\.branch, root=root, units=_units\)/.test(src.slice(early, held)),
   'the acquire itself is inside the early block, between the wait and the flag - a lane that waits and then does not take the lock would release one it never held: ' + early + ' < ' + held);
