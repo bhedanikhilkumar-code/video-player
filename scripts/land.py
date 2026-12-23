@@ -698,6 +698,24 @@ except Exception:
 LOCK_REF = os.environ.get('VP_LOCK_REF', 'refs/locks/land')
 # Round 13360 (w12): the fast path takes the lock for the merge alone, after the gate has already run outside it.
 FAST_MERGE = os.environ.get('VP_FAST_MERGE') == '1'
+# Round 13763 (w12), from main: the fast path's verdict is printed as soon as the merge returns, not at the end of the call.
+# Every landing that used the flag tonight was cut at the shell wall after the merge, so the line that says whether the base
+# the gate proved was still the live tip was the one line nobody ever saw - 13405's verdict had to be reconstructed from the
+# lock's commit time and the merge's first parent. This is the record the proof line reads.
+_FAST = {'verdict': 'off', 'gate_base': '', 'live': '', 'lock_wait': None}
+_RUN_T0 = time.time()
+
+
+def fast_merge_line(verdict, gate_base, live, lock_wait, wall):
+    """The one line that says what the fast path decided, printed beside the proof line.
+
+    It is a function so a guard can drive it against the landed copy of this file without a landing, and so the wording lives
+    in one place: verdict, the base the gate proved, the tip it was compared with, the wait for the lock and the wall time.
+    """
+    return ('land: fast merge verdict=%s gate-base=%s live=%s lock-wait=%s wall=%ss'
+            % (verdict, (gate_base or 'none')[:8], (live or 'none')[:8],
+               'n/a' if lock_wait is None else '%ds' % int(lock_wait), int(wall)))
+
 _LOCK_WAIT_SECONDS = 0.0            # the name in the POST body
 LOCK_PATH = LOCK_REF[5:] if LOCK_REF.startswith('refs/') else LOCK_REF
 # Round 13025 (w4): the lock names the process that holds it, not only the branch. w16 lost two windows to a lock whose
@@ -10022,10 +10040,15 @@ def main():
         _fast_base = ((rep or {}).get('base') if args.from_gate else None)
         _live = main_tip(tok) if FAST_MERGE else None
         _verdict = fast_merge_verdict(_fast_base, _live, _tip_before_prep) if FAST_MERGE else 'off'
+        _FAST['verdict'] = _verdict
+        _FAST['gate_base'] = _fast_base or ''
+        _FAST['live'] = _live or ''
         if _verdict == 'merge':
             print('land: fast merge - the gate proved %s and origin/main is still %s, so the lock is taken for the merge '
                   'alone, with no re-prep and no second gate' % (_fast_base[:8], _live[:8]))
+            _t_wait = time.time()
             _late = take_lock(tok, args.branch, root=root, units=_units)
+            _FAST['lock_wait'] = time.time() - _t_wait
             _fast_ok = True
         elif _verdict in ('behind-during-gate', 'behind-at-prep'):
             # Round 13360 (w12), from w13 chasing a fetch that was never stale: the two ways a base goes behind are not the
@@ -10434,6 +10457,10 @@ def main():
         # before the watch, and before any verification that needs the network. The base is named with it, because a commit on its
         # own does not say what it was built on, and the command beside it is the proof a lane can run when this line is all it has.
         print(merge_line(args.base, sha, merge['sha'], pr.get('number'), stack_shas))
+        if FAST_MERGE:
+            # Round 13763 (w12): the verdict, beside the proof, because everything after this point is what a cut call loses.
+            print(fast_merge_line(_FAST['verdict'], _FAST['gate_base'], _FAST['live'], _FAST['lock_wait'],
+                                  time.time() - _RUN_T0))
         _PHASE['merged'] = True
         _PHASE['last'] = 'merged'
         # Round 13386 (w11), from main and w10's 13376: the tag is the thing that makes the version real, and it used to be
