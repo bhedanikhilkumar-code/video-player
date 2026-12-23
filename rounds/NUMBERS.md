@@ -1981,3 +1981,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13632 | w6 | 2026-12-23 | Round 13632 (w6, tooling): the last Undo-by-name guard finds the chip by its class |
 | 13634 | w4 | 2026-12-23 | Round 13634 (w4): a rate limit is named, not a crash |
 | 13618 | w3-storage | 2026-12-23 | Round 13618 (w3-storage, tooling): stacks.md carries the three rules it was missing - the prep-tree.sh exemption and that naming it without the file is a refusal, each round's module built against the HEAD its prep is handed, and the gate reading the union of modules |
+| 13608 | queue | 2026-12-23 | Round 13608 (playlists): the Watch later queue chip names the videos the cap kept out |
+| 13609 | queue | 2026-12-23 | Round 13609 (playlists): the Watch later top-rated chip names the videos the cap kept out |
+| 13610 | queue | 2026-12-23 | Round 13610 (playlists): the favourites top-rated chip names the videos the cap kept out |
