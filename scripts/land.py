@@ -3215,6 +3215,7 @@ def take_lock(tok, lane, root='.', units=None):
     return got
 
 
+_HOLD_SAID = False      # round 13652 (w4): the hold line is printed once, wherever the release happens
 _LOCK_TAKEN_AT = None   # round 13649 (w4): wall-clock when this run's lock ref was created, for the hold line
 
 
@@ -3271,6 +3272,10 @@ def acquire_lock(tok, lane, root='.', units=None):
             # Round 13649 (w4): the hold is measured from here, where it actually starts. The phase lines print at exit
             # and carry one elapsed value for every phase, so they cannot answer "how long did this landing hold the lock".
             globals()['_LOCK_TAKEN_AT'] = time.time()
+            # Round 13652 (w4), from main: a killed landing is the one whose hold matters most and the one whose release
+            # never runs, so the take is printed where it happens - a start time the next take can be subtracted from.
+            print('land: took the landing lock at %s' % time.strftime('%H:%M:%S', time.localtime(_LOCK_TAKEN_AT)),
+                  flush=True)
             return lock_commit
         except urllib.error.HTTPError as e:
             if e.code not in (422, 409):
@@ -3508,7 +3513,15 @@ def install_term_release(tok):
 
 
 def release_lock(tok, landed=None, lane=None):
-    global _RELEASED
+    global _RELEASED, _HOLD_SAID
+    # Round 13652 (w4): the hold is said here, above the early return, because that return is what swallowed the number in
+    # 13649's own landing - a bookkeeping release earlier in the process made this one return before the print. Its own flag
+    # keeps it to one line.
+    if _LOCK_TAKEN_AT and not _HOLD_SAID:
+        _HOLD_SAID = True
+        print('land: held the landing lock for %.1f s (taken %s, given back %s)'
+              % (time.time() - _LOCK_TAKEN_AT, time.strftime('%H:%M:%S', time.localtime(_LOCK_TAKEN_AT)),
+                 time.strftime('%H:%M:%S', time.localtime())), flush=True)
     if _RELEASED:
         return True   # round 11941 (w2): the explicit release marks itself done, so the atexit one skips
     _RELEASED = True
@@ -3517,13 +3530,6 @@ def release_lock(tok, landed=None, lane=None):
     held. A held lock is not a neutral failure - every other lane's next landing waits on it - so this is fixed in the
     round that found it rather than queued."""
     stop_heartbeat()
-    # Round 13649 (w4): say how long the lock was held, when it was held, and in wall-clock times a lane can line up
-    # against its own log. Printed here rather than at exit so a killed call still leaves the number behind.
-    if _LOCK_TAKEN_AT:
-        _held = time.time() - _LOCK_TAKEN_AT
-        print('land: held the landing lock for %.1f s (taken %s, given back %s)'
-              % (_held, time.strftime('%H:%M:%S', time.localtime(_LOCK_TAKEN_AT)),
-                 time.strftime('%H:%M:%S', time.localtime())), flush=True)
     # Round 8590, from w2: two lanes reported a release that failed and left the lock held until it went stale. A failed release
     # costs every lane a wait, so it is retried once immediately - most of these are a transient or a race with another lane
     # reading the ref - and only then does the read-back below decide whether the lock is really still there.
