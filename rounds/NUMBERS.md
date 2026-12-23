@@ -1965,3 +1965,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13611 | w8 | 2026-12-23 | Round 13611 (worker 8): the pad's two pinned guards say what they proved instead of passing silently |
 | 13603 | w13 | 2026-12-23 | Round 13603 (w13): stop at end of video is the timer its sentence names |
 | 13612 | w17 | 2026-12-23 | Round 13612 (w17): the Video to tag select shortens a name to what it shows |
+| 13577 | w9-notes | 2026-12-23 | Round 13577 (w9-notes): round9195 finds the names map by what it names, not by its first entry |
