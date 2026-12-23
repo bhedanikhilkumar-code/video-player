@@ -1052,6 +1052,43 @@ def claim_message_remember(sha, info):
     return True
 
 
+# Round 13704 (w4), from main: the 11:48 sweep deleted every claim ref with no ledger row, and a lane whose claim
+# vanished simply re-claims - so the sweep could take a number a landing was still using. A leak is REPORTED now, and the lane
+# that knows the claim is its own is the one that breaks it. Two hours is the bound: a landing that waits for the lock has
+# waited 630 s at the worst, and a claim older than that is not a landing that is still running.
+CLAIM_LEAK_SECONDS = 7200
+_CLAIM_LEAK_SAID = False
+
+
+def claim_leaks(claims, now=None):
+    """[{number, age, lane}] for the claims that look leaked: held longer than CLAIM_LEAK_SECONDS and never landed.
+
+    A claim whose age could not be read is not reported - an unreadable claim is unknown, not old - because the sentence it
+    would produce would send a lane after a claim nobody has evidence about.
+
+    This function never deletes anything and never calls the API: it reads the dict claims_now() already built.
+    """
+    leaks = []
+    for number in sorted((claims or {}), key=lambda n: (len(str(n)), str(n))):
+        held = (claims or {}).get(number) or {}
+        age = held.get('age')
+        if age is None or age < CLAIM_LEAK_SECONDS:
+            continue
+        leaks.append({'number': number, 'age': age, 'lane': claim_lane(held) or 'no lane named'})
+    return leaks
+
+
+def claim_leak_sentence(leaks):
+    """What a lane is told about leaked claims, or None when there are none. It says what to do and who does it."""
+    if not leaks:
+        return None
+    named = ', '.join('%s (%s, held %.1f h)' % (l['number'], l['lane'], l['age'] / 3600.0) for l in leaks[:6])
+    more = '' if len(leaks) <= 6 else ', and %d more' % (len(leaks) - 6)
+    return ('land: %d claim(s) look leaked - held longer than %.1f h and never landed: %s%s. Nothing is deleted here: '
+            'a claim is broken by the lane that knows it is its own, with --break-claim N --lane <lane> --why "..."'
+            % (len(leaks), CLAIM_LEAK_SECONDS / 3600.0, named, more))
+
+
 def claims_now(tok):
     """{number: {'sha', 'message', 'date', 'age'}} for every claim ref on the repo.
 
@@ -1110,6 +1147,14 @@ def claims_now(tok):
         # without a number at 06:47 on exactly that. Progress on a path a caller parses goes to stderr.
         print('land: claim reads - %d claim(s): %d read from GitHub, %d served from the cache in %s'
               % (len(out), read, cached, claim_cache_file()), file=sys.stderr)
+    global _CLAIM_LEAK_SAID
+    if not _CLAIM_LEAK_SAID:
+        said = claim_leak_sentence(claim_leaks(out))
+        if said:
+            # Round 13704 (w4), from main: a claim held for hours with no landing behind it is a number every lane is
+            # refused and nobody owns. Said once per process, on stderr, because --number parses stdout.
+            print(said, file=sys.stderr)
+            _CLAIM_LEAK_SAID = True
     return out
 
 
