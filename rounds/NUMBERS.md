@@ -2083,3 +2083,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13740 | w9-notes | 2026-12-23 | Round 13740 (w9): the cleared-recently chip reads its age from the clock |
 | 13738 | w13 | 2026-12-23 | Round 13738 (w13): resuming playback stops the drift-off sound |
 | 13737 | w3-storage | 2026-12-23 | Round 13737 (w3-storage): Watch later's cap is one number, and every sentence that refuses at it reads it |
+| 13752 | w19 | 2026-12-24 | Round 13752 (w19): the refused list opens in front of the person, and a full store scrolls inside it |

@@ -81155,7 +81155,10 @@ var repl1241414 = vpAddedSincePEND(snap478);
       var host = document.getElementById("binPanel");
       var card = host ? host.parentNode : document.getElementById("libCard") || document.body;
       p = document.createElement("div"); p.id = "refusedPanel9418"; p.className = "pl-paste"; p.hidden = true;
-      var list = document.createElement("div"); list.id = "refusedList9418"; p.appendChild(list);
+      var list = document.createElement("div"); list.id = "refusedList9418";
+      // Round 13752 (w19): a full store is twenty rows, and twenty rows of 132 px poured into the library card pushed the
+      // page two and a half screens down. The list scrolls inside itself instead, at most most of the screen tall.
+      list.style.maxHeight = "55vh"; list.style.overflowY = "auto"; p.appendChild(list);
       var rowEl = document.createElement("div"); rowEl.className = "row";
       var close = document.createElement("button"); close.type = "button"; close.className = "chip"; close.id = "refusedClose9418";
       close.textContent = T("Close"); rowEl.appendChild(close);
@@ -81243,7 +81246,12 @@ var repl1241414 = vpAddedSincePEND(snap478);
         var p = panel();
         p.hidden = !p.hidden;
         show.setAttribute("aria-expanded", p.hidden ? "false" : "true");
-        if (!p.hidden) render();
+        if (!p.hidden) {
+          render();
+          // the panel is appended to the library card, which sits far below the line the chip lives in - measured at 16,876 px
+          // below it at 320 wide, so opening it without this changed nothing the person could see
+          try { p.scrollIntoView({ block: "center" }); } catch (e) {}
+        }
       });
     }
   })();
