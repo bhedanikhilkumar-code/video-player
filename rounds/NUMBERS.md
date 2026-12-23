@@ -2016,3 +2016,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13673 | w17 | 2026-12-23 | Round 13673 (w17): all five rating chips stay on their row at large text |
 | 13660 | w19 | 2026-12-23 | Round 13660 (w19): the Save link on a finished download row is a real target, and its name says what it saves |
 | 13675 | w4 | 2026-12-23 | Round 13675 (w4): the recipe names the tool-red rule |
+| 13676 | w4 | 2026-12-23 | Round 13676 (w4): a rename is one change |
