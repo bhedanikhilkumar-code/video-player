@@ -1168,7 +1168,7 @@ function sayQueueLine12435(txt) {
     "Choose files first, then copy the list.": ["पहले फ़ाइलें चुनें, फिर लिस्ट कॉपी करें.", "પહેલા ફાઇલો પસંદ કરો, પછી યાદી કૉપી કરો."],
     "File list copied": ["फ़ाइल लिस्ट कॉपी हुई", "ફાઇલ યાદી કૉપી થઈ"],
     "Selected files": ["चुनी गई फ़ाइलें", "પસંદ કરેલી ફાઇલો"],
-   "Files stay on this device. After a reload, pick again, tap Play and allow access once. Works in Chrome and Edge, not in Safari yet.": ["फ़ाइलें इसी डिवाइस पर रहती हैं. रीलोड के बाद फिर चुनें, Play दबाएँ और एक बार ऐक्सेस दें. Chrome और Edge में चलता है, Safari में अभी नहीं.", "ફાઇલો આ ઉપકરણ પર જ રહે છે. રીલોડ પછી ફરી પસંદ કરો, Play દબાવો અને એક વાર ઍક્સેસ આપો. Chrome અને Edge માં ચાલે છે, Safari માં હજી નહીં."],
+   "Files stay on this device. After a reload, pick again, tap Play and allow access once. Works in Chrome and Edge, not in Safari yet.": ["फ़ाइलें इसी डिवाइस पर रहती हैं. रीलोड के बाद फिर चुनें, चलाएं दबाएँ और एक बार ऐक्सेस दें. Chrome और Edge में चलता है, Safari में अभी नहीं.", "ફાઇલો આ ઉપકરણ પર જ રહે છે. રીલોડ પછી ફરી પસંદ કરો, ચલાવો દબાવો અને એક વાર ઍક્સેસ આપો. Chrome અને Edge માં ચાલે છે, Safari માં હજી નહીં."],
     "Remove {name} from the selection": ["{name} को चयन से हटाएँ", "{name} ને પસંદગીમાંથી દૂર કરો"],
     "Removed {name} from the selection while it was open. Playback stopped.": ["{name} खुली रहते चयन से हट गई. प्लेबैक रुक गया.", "{name} ખુલ્લી હતી ત્યારે પસંદગીમાંથી દૂર થઈ. પ્લેબેક થંભી ગયું."],
    "Set A": ["A तय करें", "A નક્કી કરો"],
