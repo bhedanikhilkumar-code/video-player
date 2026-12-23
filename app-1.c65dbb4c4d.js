@@ -79978,6 +79978,13 @@ var repl1241414 = vpAddedSincePEND(snap478);
   TR_MSG["Volume {n}%"] = ["आवाज़ {n}%", "અવાજ {n}%"];
   TR_MSG["This file's picture can't be played here - its video format is not supported by this browser. The sound still plays."] = ["इस फ़ाइल का चित्र यहाँ नहीं चल सकता - इसका वीडियो फ़ॉर्मैट इस ब्राउज़र में समर्थित नहीं है। आवाज़ अभ ी चलेगी।", "આ ફਾઇલનું ચિત્ર અહીં ચાલી શકતું નથી - તેનું વીડિયો ફોર્મેટ આ બ્રાઉઝરમાં સપોર્ટેડ નથી. અવાજ હજી ચાલશે."];
   Object.assign(TR_MSG, {
+    "Show the rows it left out": ["\u091b\u094b\u0921\u093c\u0940 \u0917\u0908 \u092a\u0902\u0915\u094d\u0924\u093f\u092f\u093e\u0901 \u0926\u093f\u0916\u093e\u090f\u0902", "\u0a9b\u0acb\u0aa1\u0ac0 \u0aa8\u0abe\u0a96\u0ac7\u0ab2\u0ac0 \u0aaa\u0a82\u0a95\u0acd\u0aa4\u0abf\u0a93 \u0aac\u0aa4\u0abe\u0ab5\u0acb"],
+    "left out of": ["\u0938\u0947 \u091b\u094b\u0921\u093c\u0940 \u0917\u0908", "\u0aae\u0abe\u0a82\u0aa5\u0ac0 \u0a9b\u0acb\u0aa1\u0ac0"],
+    "reason:": ["\u0915\u093e\u0930\u0923:", "\u0a95\u0abe\u0ab0\u0aa3:"],
+    "This row still cannot be shown.": ["\u092f\u0939 \u092a\u0902\u0915\u094d\u0924\u093f \u0905\u092d\u0940 \u092d\u0940 \u0928\u0939\u0940\u0902 \u0926\u093f\u0916 \u0938\u0915\u0924\u0940.", "\u0a86 \u0aaa\u0a82\u0a95\u0acd\u0aa4\u0abf \u0ab9\u0a9c\u0ac0 \u0aaa\u0aa3 \u0aac\u0aa4\u0abe\u0ab5\u0ac0 \u0ab6\u0a95\u0abe\u0aa4\u0ac0 \u0aa8\u0aa5\u0ac0."],
+    "This one cannot be brought back - the link in it has no video this app can show.": ["\u092f\u0939 \u0935\u093e\u092a\u0938 \u0928\u0939\u0940\u0902 \u0932\u093e\u092f\u093e \u091c\u093e \u0938\u0915\u0924\u093e - \u0907\u0938\u0915\u0947 \u0932\u093f\u0902\u0915 \u092e\u0947\u0902 \u0910\u0938\u093e \u0935\u0940\u0921\u093f\u092f\u094b \u0928\u0939\u0940\u0902 \u0939\u0948 \u091c\u094b \u092f\u0939 \u0910\u092a \u0926\u093f\u0916\u093e \u0938\u0915\u0947.", "\u0a86 \u0aaa\u0abe\u0a9b\u0ac1\u0a82 \u0ab2\u0abe\u0ab5\u0ac0 \u0ab6\u0a95\u0abe\u0aa4\u0ac0 \u0aa8\u0aa5\u0ac0 - \u0a85\u0aa8\u0ac7 \u0ab2\u0abf\u0a82\u0a95\u0aae\u0abe\u0a82 \u0a8f\u0ab5\u0acb \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0aa8\u0aa5\u0ac0 \u0a9c\u0ac7 \u0a86 \u0a8f\u0aaa \u0aac\u0aa4\u0abe\u0ab5\u0ac0 \u0ab6\u0a95\u0ac7."],
+    "Nothing is waiting here now.": ["\u0905\u092d\u0940 \u092f\u0939\u093e\u0902 \u0915\u0941\u091b \u0928\u0939\u0940\u0902 \u0939\u0948.", "\u0a85\u0ab9\u0ac0\u0a82 \u0a95\u0a82\u0a88 \u0aa8\u0aa5\u0ac0."],
+
     'File integrity': ['फ़ाइल की जांच','ફાઇલની તપાસ'],
     'Calculate a SHA-256 fingerprint of the original device file, then check a trusted expected digest or compare another file without changing playback. Nothing is uploaded or saved.': ['मूल डिवाइस फ़ाइल का SHA-256 फ़िंगरप्रिंट बनाएं, फिर भरोसेमंद अपेक्षित हैश जांचें या दूसरी फ़ाइल से मिलाएं. प्लेबैक नहीं बदलता. कुछ अपलोड या सेव नहीं होता.','મૂળ ડિવાઇસ ફાઇલની SHA-256 છાપ બનાવો, પછી વિશ્વસનીય અપેક્ષિત હૅશ તપાસો અથવા બીજી ફાઇલ સાથે સરખાવો. પ્લેબૅક બદલાતો નથી. કંઈ અપલોડ કે સાચવાતું નથી.'],
     'Up to 64 MiB per file. Reads the whole file into memory, one at a time. A matching hash checks content, not who made the file, whether it is safe, or whether it will play. Metadata or encoding changes produce a different hash even if the media looks the same.': ['हर फ़ाइल 64 MiB तक. एक समय में पूरी एक फ़ाइल मेमोरी में पढ़ी जाती है. समान हैश सामग्री की जांच है, निर्माता, सुरक्षा या चलने की गारंटी नहीं. मेटाडेटा या एन्कोडिंग बदलने से हैश बदलता है, भले मीडिया एक जैसा दिखे.','દરેક ફાઇલ 64 MiB સુધી. એક સમયે એક આખી ફાઇલ મેમરીમાં વાંચવામાં આવે છે. સમાન હૅશ સામગ્રીની તપાસ છે, બનાવનાર, સલામતી કે ચાલવાની ખાતરી નહીં. મેટાડેટા કે એન્કોડિંગ બદલવાથી હૅશ બદલાય છે, ભલે મીડિયા એકસરખું દેખાય.'],
@@ -81051,8 +81058,129 @@ var repl1241414 = vpAddedSincePEND(snap478);
     var unread9439 = Number(window.__vpBinUnread9439 || 0);
     if (unread9439 > 0) said9429 += (said9429 ? " " : "") + (unread9439 === 1 ? T("1 entry in the recently removed list could not be read and was dropped.") : T("{n} entries in the recently removed list could not be read and were dropped.").replace("{n}", unread9439));
     if (expired9431 > 0) said9429 += (said9429 ? " " : "") + (expired9431 === 1 ? T("The recently removed list keeps 30 days - the oldest item was dropped.") : T("The recently removed list keeps 30 days - {n} older items were dropped.").replace("{n}", expired9431));
-    if (said9429) { var le9418 = document.getElementById("libError"); if (le9418) { le9418.textContent = said9429; le9418.hidden = false; } }
+    if (said9429) { var le9418 = document.getElementById("libError"); if (le9418) { le9418.textContent = said9429; le9418.hidden = false; if (bad9418 > 0 && !document.getElementById("refusedShow9418")) { var rsh9418 = document.createElement("button"); rsh9418.type = "button"; rsh9418.className = "chip"; rsh9418.id = "refusedShow9418"; rsh9418.setAttribute("aria-expanded", "false"); rsh9418.textContent = T("Show the rows it left out"); le9418.appendChild(rsh9418); } } }
   } catch (e9418) {}
+/* Round 13698 (w19): the rows the load refused were kept in vp-library.refused.v1 and the library line could only say
+   they existed. Nothing listed them and nothing could bring one back, so a row refused for an id this app could read from
+   the link the row already carries was as lost as a row that was never a row. This is the place: a list built from the
+   store as it stands, with the reason the load recorded for each row (not a reason invented here), and Restore that repairs
+   only what it can and says what it cannot. A repaired row goes into the live library and leaves the refused list. */
+  (function () {
+    var KEY = "vp-library.refused.v1";
+    function readStore() {
+      try {
+        var d = JSON.parse(localStorage.getItem(KEY) || "null");
+        if (d && Array.isArray(d.rows)) return d;
+      } catch (e) {}
+      return { v: 1, rows: [], dropped: 0 };
+    }
+    function writeStore(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+    // the eleven-character id this app can show, read out of the link the row already carries
+    function idFromUrl(u) {
+      if (typeof u !== "string") return "";
+      var m = /(?:[?&]v=|\/shorts\/|youtu\.be\/|\/embed\/|\/v\/)([A-Za-z0-9_-]{11})(?:[^A-Za-z0-9_-]|$)/.exec(u);
+      return m ? m[1] : "";
+    }
+    function repaired(r) {
+      if (!r || typeof r !== "object" || Array.isArray(r)) return null;
+      var id = idFromUrl(r.url);
+      if (!id) return null;
+      var out = {}, k;
+      for (k in r) if (Object.prototype.hasOwnProperty.call(r, k)) out[k] = r[k];
+      out.id = id;
+      if (typeof out.title !== "string") out.title = "";
+      // the rule this app's lists apply, written here rather than borrowed: an eleven-character id, and a title that is
+      // text (a row whose title is not text shows as untitled, which is what the loader does)
+      return (typeof out.id === "string" && /^[a-zA-Z0-9_-]{11}$/.test(out.id)) ? out : null;
+    }
+    function listOf(name) { return (name === "favs" || name === "later" || name === "queue" || name === "hist") ? name : "hist"; }
+    function panel() {
+      var p = document.getElementById("refusedPanel9418");
+      if (p) return p;
+      var host = document.getElementById("binPanel");
+      var card = host ? host.parentNode : document.getElementById("libCard") || document.body;
+      p = document.createElement("div"); p.id = "refusedPanel9418"; p.className = "pl-paste"; p.hidden = true;
+      var list = document.createElement("div"); list.id = "refusedList9418"; p.appendChild(list);
+      var rowEl = document.createElement("div"); rowEl.className = "row";
+      var close = document.createElement("button"); close.type = "button"; close.className = "chip"; close.id = "refusedClose9418";
+      close.textContent = T("Close"); rowEl.appendChild(close);
+      p.appendChild(rowEl);
+      card.appendChild(p);
+      close.addEventListener("click", function () { p.hidden = true; });
+      return p;
+    }
+    function say(msg) {
+      var el = document.getElementById("refusedSay9418");
+      if (el) el.textContent = msg || "";
+    }
+    function render() {
+      var listEl = document.getElementById("refusedList9418");
+      if (!listEl) return;
+      var d = readStore();
+      listEl.textContent = "";
+      var note = document.createElement("p"); note.className = "hint"; note.id = "refusedSay9418";
+      note.setAttribute("role", "status");
+      if (!d.rows.length) {
+        note.textContent = T("Nothing is waiting here now.");
+        listEl.appendChild(note);
+        return;
+      }
+      d.rows.forEach(function (rec, idx) {
+        var line = document.createElement("div"); line.className = "row"; line.setAttribute("data-refused9418", String(idx));
+        var what = document.createElement("span"); what.className = "hint";
+        var title = (rec && rec.row && typeof rec.row.title === "string" && rec.row.title) ? rec.row.title : "";
+        // the reason is the one the load recorded, word for word
+        what.textContent = (title ? title + " - " : "") + T("left out of") + " " + T(listLabel(rec.list)) + " - " + T("reason:") + " " + String(rec.why || "");
+        line.appendChild(what);
+        if (repaired(rec && rec.row)) {
+          var b = document.createElement("button"); b.type = "button"; b.className = "chip";
+          b.setAttribute("data-restore9418", String(idx)); b.textContent = T("Restore");
+          b.addEventListener("click", function () {
+            var recs = readStore();
+            var r = recs.rows[idx];
+            var fixed = repaired(r && r.row);
+            if (!fixed) { say(T("This row still cannot be shown.")); return; }
+            // the row goes into the list it came from, in the store the app reads at boot, and the app is reopened so the
+            // list it shows is the list it now holds
+            var ls = {};
+            try { ls = JSON.parse(localStorage.getItem("vp-library.v1") || "{}") || {}; } catch (e) { ls = {}; }
+            var key = listOf(r.list);
+            if (!Array.isArray(ls[key])) ls[key] = [];
+            // the row that was refused is still in the store - the loader refuses it on every open until a save rewrites the
+            // list - so the repair takes it out as it puts the fixed copy in, or the next open refuses it again and the
+            // person restores the same row twice
+            var same = null; try { same = JSON.stringify(r.row); } catch (e) { same = null; }
+            if (same) ls[key] = ls[key].filter(function (x) { try { return JSON.stringify(x) !== same; } catch (e) { return true; } });
+            ls[key].unshift(fixed);
+            try { localStorage.setItem("vp-library.v1", JSON.stringify(ls)); } catch (e) {}
+            recs.rows.splice(idx, 1);
+            writeStore(recs);
+            say(T("Restored") + " " + (fixed.title || fixed.id));
+            try { location.reload(); } catch (e) { render(); }
+          });
+          line.appendChild(document.createTextNode(' ')); line.appendChild(b);
+        } else {
+          var no = document.createElement("span"); no.className = "hint";
+          no.textContent = " " + T("This one cannot be brought back - the link in it has no video this app can show.");
+          line.appendChild(document.createTextNode(' ')); line.appendChild(no);
+        }
+        listEl.appendChild(line);
+      });
+      listEl.appendChild(note);
+    }
+    function listLabel(name) {
+      return name === "favs" ? "Favourites" : name === "later" ? "Watch later" : name === "queue" ? "Queue" : "History";
+    }
+    var show = document.getElementById("refusedShow9418");
+    if (show) {
+      show.addEventListener("click", function () {
+        var p = panel();
+        p.hidden = !p.hidden;
+        show.setAttribute("aria-expanded", p.hidden ? "false" : "true");
+        if (!p.hidden) render();
+      });
+    }
+  })();
   // Round 9888: fifteen analysis cards announce their per-video reset - "Cues are disarmed.", "Region frame cleared.",
   // "Pixel probe cleared." and their neighbours - into cards a person has not opened. A polite live region is announced
   // on every text change, so loading a video said fifteen sentences about cards nobody was looking at. Those sentences
