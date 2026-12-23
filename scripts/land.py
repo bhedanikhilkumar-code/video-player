@@ -2638,7 +2638,12 @@ def put_version_in_tree(root, base):
         print('land: package.json already carries %s, so the round keeps its own bytes' % have)
         return None
     at_base = version_at_base(root, base)
-    if have != at_base:
+    # Round 13782 (w4), from main and w13's 13772: a tree version equal to the version THIS landing allocated is the landing's
+    # own write from the plan phase, not the round's. Without this the plan's number sticks: the tree looks like a round that set
+    # its own version, the write declines to touch it, and the landing dies at the check on a tag another lane published while it
+    # waited - gate green, nothing committed. The landing's own number is the landing's to move.
+    _mine = bool(_ALLOCATED_VERSION) and '.'.join(str(have).split('.')[:2]) == str(_ALLOCATED_VERSION).lstrip('v')
+    if have != at_base and not _mine:
         print('land: package.json carries %s, which this round set for itself (the base carries %s), so the landing leaves it - '
               'the version is the landing\'s to write only when the round did not write one' % (have, at_base))
         return None
@@ -7404,7 +7409,7 @@ def declares_version(files):
     return 'package.json' in set(files or [])
 
 
-def check_version_free(tok, root, files=()):
+def check_version_free(tok, root, files=(), base=None):
     """Round 13291 (w19): the version a landing carries must still be free, checked before anything is pushed.
 
     13248 merged at 12:01 and then aborted with "the tag v46.8 is already on origin, so this merge cannot publish it - a
@@ -7423,6 +7428,13 @@ def check_version_free(tok, root, files=()):
         print('land: this round declares no version, so it carries the base\'s and publishes nothing - the version check and '
               'the release are skipped')
         return None
+    # Round 13782 (w4), from main and w13's 13772: the version a landing ALLOCATED is not the plan's to fix - put_version_in_tree
+    # bumps past the tags at the moment of the write, inside the lock. This check runs before that write, so reading the tree here
+    # would refuse a number the write is about to move past, which is what cost w13 a gate-green round after five minutes in the
+    # lock wait. The write happens first, and the check asks about the version that will be committed. A round a version ref NAMED
+    # is untouched: that number is the lane's own claim, and moving it silently would spend what the lane asked for.
+    if _ALLOCATED_VERSION and _ALLOCATED_VERSION == _CLAIMED_VERSION:
+        put_version_in_tree(root, base)
     path = os.path.join(root, 'package.json')
     try:
         version = (json.load(open(path, encoding='utf8')) or {}).get('version')
@@ -10151,7 +10163,7 @@ def main():
     # Round 13291 (w19): the version this round carries is checked here, with the lock ours and before a byte is
     # committed. 13248 merged at 12:01 and then aborted on "the tag v46.8 is already on origin", so origin/main
     # carried a round the lane could not tell from a lost one. One GET here, and the refusal leaves the tree intact.
-    check_version_free(tok, root, args.files)
+    check_version_free(tok, root, args.files, base=args.base)
 
     # Round 8563, from main: the lock is ours, so the base the prep applied to is checked now, before anything is committed.
     # A prep that ran outside the lock can be a whole lock wait and a test run stale by the time it gets here, and a commit

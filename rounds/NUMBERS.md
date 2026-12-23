@@ -2107,3 +2107,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13777 | w4 | 2026-12-23 | Round 13777 (w4): the module path is known before the landing declares into it |
 | 13781 | w4 | 2026-12-23 | Round 13781 (w4): a version is a fact about the merge, not about the plan |
 | 13776 | w12 | 2026-12-24 | Round 13776 (w12, tooling): a retried landing prints its verdict, records its merge and carries its row |
+| 13782 | w4 | 2026-12-23 | Round 13782 (w4): the version check asks about the version the write will commit |
