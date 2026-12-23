@@ -60,6 +60,57 @@ def skip_reason(path):
     return None
 
 
+# Round 13515 (w2), from main: a guard that needs a landing context says so in itself, and the suite honours the
+# declaration. The rule is the one land.py already uses for GUARD-BUDGET (round 13465): the declaration lives in the
+# guard's leading comment block, and a marker inside a string literal is not a declaration - otherwise a guard that
+# writes ABOUT this marker would declare itself, which is how a guard comes to be skipped by quoting the thing that
+# skips it.
+LANDING_MARKER = re.compile(r'GUARD-NEEDS-LANDING:\s*(\S.*?)\s*$')
+
+
+def unquoted(line):
+    """The line with every quoted span removed, so a declaration a guard only writes ABOUT is not read as its own."""
+    out, quote = [], None
+    for ch in line:
+        if quote:
+            if ch == quote:
+                quote = None
+            continue
+        if ch in ('"', "'", '`'):
+            quote = ch
+            continue
+        out.append(ch)
+    return ''.join(out)
+
+
+def leading_comment(src):
+    """The comment block at the top of a guard, and nothing after the first line of code."""
+    out = []
+    for line in (src or '').splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if (stripped.startswith('#!') or stripped.startswith('//') or stripped.startswith('/*')
+                or stripped.startswith('*') or stripped.endswith('*/')):
+            out.append(line)
+            continue
+        break
+    return '\n'.join(out)
+
+
+def landing_declaration(path):
+    """The reason this guard needs a landing context, or None when it does not declare one."""
+    try:
+        src = path.read_text(errors='replace')
+    except OSError:
+        return None
+    for line in leading_comment(src).splitlines():
+        m = LANDING_MARKER.search(unquoted(line))
+        if m:
+            return m.group(1)
+    return None
+
+
 p = argparse.ArgumentParser()
 p.add_argument('kind', choices=['node', 'browser'])
 p.add_argument('--shard', type=int, default=0)
@@ -68,6 +119,8 @@ p.add_argument('--stride', type=int, default=1, help='run every Nth script of th
 p.add_argument('--cover-families', action='store_true',
                help='with --stride, add one script per topic family the sample misses, the lowest round in it')
 p.add_argument('--list', action='store_true', help='print the scripts this shard would run and exit')
+p.add_argument('--landing', action='store_true',
+               help='run only the guards that declare they need a landing context')
 a = p.parse_args()
 if not 0 <= a.shard < a.shards:
     p.error('shard must be between zero and shards - 1')
@@ -115,7 +168,12 @@ if a.stride > 1:
     inventory = inventory[::a.stride]
     if a.cover_families:
         inventory = cover_families(inventory, sorted(Path('tests').glob('*.test.cjs' if a.kind == 'node' else '*.browser.cjs')))
-files = inventory[a.shard::a.shards]
+# Round 13515 (w2): the landing job asks for the declared guards and nothing else; the main suite keeps them in its
+# inventory and reports them as skips with their reasons, so the count says how many left and why.
+if a.landing:
+    files = [f for f in inventory if landing_declaration(f)]
+else:
+    files = inventory[a.shard::a.shards]
 if a.list:
     for f in files:
         print(f)
@@ -128,6 +186,12 @@ results = []
 for file in files:
     print(f'::group::{file}', flush=True)
     reason = skip_reason(file)
+    if not reason:
+        # Round 13515 (w2): a guard that declares it needs a landing context is a skip with its own reason in the main
+        # suite, never a pass and never a red - and the landing job runs it with VP_LANDING_CONTEXT set.
+        needs = landing_declaration(file)
+        if needs and not os.environ.get('VP_LANDING_CONTEXT'):
+            reason = 'needs a landing context: ' + needs
     if reason:
         # A skip is a third outcome, not a quiet pass: it carries its reason into the log, the results and the summary, and
         # it fails nothing.

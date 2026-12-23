@@ -150,6 +150,43 @@ jobs:
           name: node-${{ matrix.shard }}
           path: test-results/
           retention-days: 7
+  landing:
+    name: Landing guards (need a landing context)
+    needs: tipcheck
+    if: always() && (github.event_name != 'schedule' || needs.tipcheck.outputs.run == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # Round 13515 (w2), from main: a guard that drives the landing needs a tree a landing could run against - history
+    # back past origin/main~1, a committer, the server's imports - and it must not be the main suite's red. Read-only on
+    # purpose: a runner may read the ledger, never hold a lane's lock. A guard that still fails here has not been fixed
+    # by moving it, and this job is where that shows.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the dev dependency the package build strips with
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Give the runner a committer identity
+        run: |
+          git config --global user.name "CI runner"
+          git config --global user.email "ci-runner@users.noreply.github.com"
+      - name: Install the server's requirements for the server-import guards
+        run: python3 -m pip install --quiet -r server/requirements.txt
+      - name: Run only the guards that declare they need a landing
+        env:
+          VP_LANDING_CONTEXT: '1'
+          VP_GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci-regressions.py node --landing
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          # No trailing digit: the summary collects *-[0-9]* and this must not be counted twice.
+          name: landing-context
+          path: test-results/
+
   static:
     name: Inline syntax, assets, PWA and package
     needs: tipcheck
@@ -222,7 +259,7 @@ jobs:
   summary:
     name: CI result and exact script counts
     if: always()
-    needs: [node, static, python, secrets]
+    needs: [node, static, python, secrets, landing]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # Round 13362 (w9): this job writes refs/ci-checked/tip and refs/ci-verified/tip, so it is the only job that needs to
