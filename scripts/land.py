@@ -75,7 +75,9 @@ import json
 import fnmatch
 import os
 import re
+import shutil
 import subprocess
+import tempfile
 import signal
 import shlex
 import sys
@@ -4164,6 +4166,134 @@ def drives_a_touched_file(src, touched, window=400):
     return False
 
 
+STARVE_TREES_MB = float(os.environ.get('VP_STARVE_TREES_MB', '4096'))
+STARVE_DISK_PCT = float(os.environ.get('VP_STARVE_DISK_PCT', '90'))
+STARVE_PREFIXES = ('vp-fixture-', 'vp-', 'land-tooling-', 'mkpatch-', 'heldearly-', 'freewait-', 'vp-readers-',
+                   'vp-classify-', 'vp-gatetail-', 'vp-filecheck-', 'vp-8545-', 'vp-gn-')
+
+
+def other_landings(proc='/proc', own=None):
+    """The other land.py processes running on this box: (pid, branch) for each.
+
+    Round 13578 (w4), from main and w20's five-at-once measurement: a nested landing a guard started and never reaped keeps
+    running after the guard is killed, and the next round's guards are then starved by a process nobody owns. Read from /proc
+    rather than ps, so it does not depend on a tool being installed.
+    """
+    own = own if own is not None else os.getpid()
+    found = []
+    try:
+        pids = [p for p in os.listdir(proc) if p.isdigit()]
+    except OSError:
+        return found
+    # Round 13578 (w4), from the landing that broke round12602: a nested landing is a CHILD of the guard that started it,
+    # and that guard is a child of this landing - so counting it as "another landing on the box" refuses the landing's own work.
+    # Our own tree is this process and its ancestors, read from /proc/<pid>/stat; a candidate in that tree is our own work.
+    def _ppid(pid):
+        try:
+            with open(os.path.join(proc, str(pid), 'stat'), 'rb') as fh:
+                return int(fh.read().rsplit(b')', 1)[-1].split()[1])
+        except (OSError, IndexError, ValueError):
+            return 0
+
+    own_tree, cur, seen = set(), own, 0
+    while cur and cur not in own_tree and seen < 64:
+        own_tree.add(cur)
+        cur = _ppid(cur)
+        seen += 1
+    for pid in pids:
+        if int(pid) in own_tree or int(pid) == os.getppid():
+            continue
+        chain, cur, seen = set(), int(pid), 0
+        while cur and cur not in chain and seen < 64:
+            chain.add(cur)
+            cur = _ppid(cur)
+            seen += 1
+        if chain & own_tree:
+            continue
+        try:
+            with open(os.path.join(proc, pid, 'cmdline'), 'rb') as fh:
+                argv = fh.read().split(b'\0')
+        except OSError:
+            continue
+        parts = [a.decode('utf-8', 'replace') for a in argv if a]
+        if not any(a.endswith('scripts/land.py') for a in parts) or 'python' not in ' '.join(parts[:1]):
+            continue
+        branch = ''
+        for i, a in enumerate(parts):
+            if a == '--branch' and i + 1 < len(parts):
+                branch = parts[i + 1]
+        found.append((pid, branch))
+    return found
+
+
+def leaked_trees(tmp=None, prefixes=STARVE_PREFIXES, budget_mb=STARVE_TREES_MB, cap=4000):
+    """(count, megabytes, names) for the fixture trees left under tmp by guards that were killed.
+
+    Round 13578 (w4), from main and w20's count: 25.9 GB of them against a 1 GB budget, several from guards killed an hour
+    before. A guard's copiedTree cleans up in a finally, and a kill never reaches a finally, so the leak is structural - this
+    measures it instead of trusting the cleanups.
+    """
+    tmp = tmp or tempfile.gettempdir()
+    count, total, names, seen = 0, 0, [], 0
+    try:
+        entries = list(os.scandir(tmp))
+    except OSError:
+        return 0, 0.0, []
+    for entry in entries:
+        try:
+            if not entry.is_dir(follow_symlinks=False) or not entry.name.startswith(prefixes):
+                continue
+        except OSError:
+            continue
+        count += 1
+        names.append(entry.name)
+        for base, _dirs, files in os.walk(entry.path):
+            for name in files:
+                seen += 1
+                if seen > cap:
+                    break
+                try:
+                    total += os.lstat(os.path.join(base, name)).st_size
+                except OSError:
+                    continue
+            if seen > cap:
+                break
+    return count, round(total / (1024.0 * 1024.0), 1), names
+
+
+def starvation_findings(root, tmp=None):
+    """The reasons this landing should not start, each with the number that makes it a reason.
+
+    Round 13578 (w4), from main: a verdict produced on a starved box is about the box. Each finding is a sentence a lane can
+    act on, and an empty list means the box is quiet enough to measure on.
+    """
+    findings = []
+    others = other_landings()
+    if others:
+        findings.append('%d other landing(s) running on this box: %s' % (
+            len(others), ', '.join('%s%s' % (pid, (' on ' + branch) if branch else '') for pid, branch in others)))
+    count, mb, names = leaked_trees(tmp)
+    if count and mb > STARVE_TREES_MB:
+        findings.append('%d leaked fixture tree(s) under %s totalling %.1f MB, over the %.0f MB budget: %s'
+                        % (count, tmp or tempfile.gettempdir(), mb, STARVE_TREES_MB, ', '.join(sorted(names)[:8])))
+    try:
+        usage = shutil.disk_usage(tmp or tempfile.gettempdir())
+        pct = 100.0 * usage.used / usage.total if usage.total else 0.0
+    except OSError:
+        pct = 0.0
+    if pct >= STARVE_DISK_PCT:
+        findings.append('%s is %.0f%% full, over the %.0f%% threshold' % (tmp or tempfile.gettempdir(), pct, STARVE_DISK_PCT))
+    return findings
+
+
+def starvation_sentence(findings):
+    """What a landing says when it refuses to start on a starved box."""
+    return ('this landing did not start: the box is not in a state where a guard verdict would mean anything. %s. Nothing was '
+            'committed and the lock was not taken. Clear what is named above - kill the stray landing, delete the leaked trees '
+            '- and land again; VP_STARVE_TREES_MB and VP_STARVE_DISK_PCT move the budgets on a bigger box.'
+            % '; '.join(findings))
+
+
 def call_seconds_left(reserve=45.0):
     """What is left of this call's wall, less the room the finish still needs for the round test, the push and the merge."""
     return CALL_BUDGET - (time.monotonic() - CALL_STARTED) - reserve
@@ -7515,6 +7645,10 @@ def main():
     # Round 13390: a guard that runs the landing through the CLI runs origin/main's copy, because land.py re-execs into it when
     # the tree's copy differs. That is invisible until a guard passes against behaviour the tree does not have, so the help
     # says it where the person writing the guard is already reading.
+    ap.add_argument('--allow-starved-box', action='store_true',
+                    help='land even when another landing is running, the temp directory is full of leaked fixture trees, or the '
+                         'disk is nearly full. Round 13578 (w4): the default refuses, because a verdict from a starved box '
+                         'is about the box; this flag is for a lane that has read the refusal and knows why it is there.')
     ap.add_argument('--test', nargs='+', action='extend', default=[],
                     help="the round's own test(s), run with node before the commit; any failure refuses the landing. "
                          "Required whenever --files names a tests/ path or a boot file. Repeat the flag to name more "
@@ -8916,6 +9050,12 @@ def main():
         check_round_number(root, open(_msg_file, encoding='utf8').read(), allow=args.allow_taken_round,
                            title_text=open(_title_file, encoding='utf8').read())
     # Round 11215: the row this landing wrote has to travel with the landing, in both paths.
+    # Round 13578 (w4), from main and w20's five-at-once measurement: a landing that starts on a starved box produces a
+    # verdict nobody can trust, and today it produced several - guards killed at the budgets they declare, on a box where four
+    # orphaned nested landings and 25.9 GB of leaked trees had taken the core. Refuse here, before the lock, and name what.
+    _starved = starvation_findings(root)
+    if _starved and not getattr(args, 'allow_starved_box', False):
+        stop(4, starvation_sentence(_starved), _starved)
     args.files = carry_ledger_row(root, args.base, args.files)
     for _rn, _rtitle in (_row_pairs or []):
         _stack_text = merge_ledger_with_tip(root, _rn, _lane, _rtitle,
