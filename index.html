@@ -799,6 +799,12 @@ html.big-tap :is(#sleepPillGo,#sleepPillPlus,#sleepPillOff){min-height:44px;min-
   .dl-chk { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size:0.8125rem; color: var(--ink2); min-height: 32px; }
   .dl-chk input { width: 18px; height: 18px; }
   .dl-q-item { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--hairline); font-size:0.875rem; }
+/* Round 13574 (w19): a failed row's sentence took the width and left the title a 71 px column at 390 and 58 px at 320, so
+   an ordinary title broke into a ladder of one or two words a line. A row that says it failed puts the title on its own
+   line, full width, with the sentence and the chips below it; every other row is laid out as it was. */
+.dl-q-item.is-err { flex-wrap: wrap; }
+.dl-q-item.is-err .l { flex: 1 1 100%; }
+.dl-q-item.is-err .row { flex: 1 1 100%; }
   .dl-q-item .l { min-width: 0; overflow-wrap: anywhere; }
   .dl-q-item .st { color: var(--ink2); font-size:0.8125rem; }
   .dl-q-item .st.err { color: var(--red); }
@@ -5251,7 +5257,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   });
 })();
 </script>
-<script src="app-2.73387abe1a.js"></script>
+<script src="app-2.c97f0a0391.js"></script>
 <script src="app-3.f4d76179c4.js"></script>
 <script>
 /* Picture-in-Picture for local files, where the browser allows it. The YouTube iframe cannot be

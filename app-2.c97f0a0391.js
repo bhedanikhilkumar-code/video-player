@@ -1068,7 +1068,9 @@ function render() {
     };
     qWrap.hidden = !Q.length;
     Q.forEach(function (it) {
-      var li = document.createElement("li"); li.className = "dl-q-item"; li.tabIndex = -1;
+      var li = document.createElement("li");
+      // Round 13574 (w19): a failed row says so, and the stylesheet lays that row out with its title on a line of its own.
+      li.className = it.status === "error" ? "dl-q-item is-err" : "dl-q-item"; li.tabIndex = -1;
       var l = document.createElement("span"); l.className = "l";
       l.textContent = (it.body.kind === "mp3" ? (it.body.codec && it.body.codec !== "mp3" ? CODEC_LABEL[it.body.codec] + " - " : "MP3 " + (it.body.quality || "192") + "k - ") : it.body.kind === "audio" ? T("Audio - ") : it.body.kind === "muted" ? T("No sound - ") : T("Video - "));
       var qNm8878 = document.createElement("bdi"); qNm8878.dir = "auto"; qNm8878.textContent = it.title || hostOf(it.body.url); l.appendChild(qNm8878);
