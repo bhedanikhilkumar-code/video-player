@@ -1,25 +1,33 @@
 // Round 10093 (worker 11): the rating counter with one favourite speaks of one.
 //
-// The Rate backlog card's counter reads "3/5 of your favourites are rated". With a single favourite it reads "1/1 of your
+// The Rate backlog card's counter read "3/5 of your favourites are rated". With a single favourite it read "1/1 of your
 // favourites are rated" - the plural row driven with one item, the same break rounds 9830 and 10026 fixed for the star
 // buttons in the same card. The singular row is the app's own words in the other two languages already; English is the one
 // that needs the second form.
 //
-// Mutation check: drop the singular pick and the first assertion goes red while the second stays green.
+// Round 13470 (w11): this guard sliced the single assignment line and asserted the words "of your favourites are rated" in
+// it. Round 13333 put the backlog sentence in front of the favourites figure on that same line, so the words moved into the
+// two sentences above it and the guard went red on a page that still does everything it was written to protect. It reads the
+// counter where the card builds it now - the backlog sentence, the favourites sentence and the assignment that joins them -
+// and asserts each case the card actually draws: one favourite, five, none, a backlog beside the figure, and a backlog alone.
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const html = require('./page-source.cjs')();
 
 const mark = '$("rbCount").textContent';
-const at = html.indexOf(mark);
-assert.ok(at > 0, 'the rating counter is where this test expects it');
-const line = html.slice(at, html.indexOf(';', at) + 1);
-assert.ok(/of your favourites are rated/.test(line), 'the slice is the rating counter');
+const atMark = html.indexOf(mark);
+assert.ok(atMark > 0, 'the rating counter is where this test expects it');
+const atBack = html.lastIndexOf('var rbBack', atMark);
+assert.ok(atBack > 0 && atMark - atBack < 2000, 'the counter is built by the two sentences above it');
+const line = html.slice(atBack, html.indexOf(';', atMark) + 1);
+assert.ok(/of your favourite is rated/.test(line) && /of your favourites are rated/.test(line),
+  'the slice is the rating counter: ' + line.slice(0, 140));
 
-function run(favN, favR) {
+function run(todoN, favN, favR) {
   const el = { textContent: null };
   const ctx = vm.createContext({
     $: (id) => (id === 'rbCount' ? el : null),
+    todo: new Array(todoN).fill({ id: 'x' }),
     favN: favN, favR: favR,
     T: (x) => x
   });
@@ -27,16 +35,24 @@ function run(favN, favR) {
   return el.textContent;
 }
 
-// 1. One favourite: the counter speaks of one, not of favourites.
-const one = run(1, 1);
+// 1. One favourite, nothing waiting: the counter speaks of one, not of favourites.
+const one = run(0, 1, 1);
 assert.ok(!/favourites/.test(one), 'one favourite is not "favourites": ' + JSON.stringify(one));
-assert.ok(/favourite\b/.test(one) && /1\/1/.test(one), 'and it still carries the count: ' + JSON.stringify(one));
+assert.equal(one, '1/1 of your favourite is rated', 'and it still carries the count: ' + JSON.stringify(one));
 
 // 2. More than one: the plural row is untouched.
-const many = run(5, 3);
-assert.equal(many, '3/5 of your favourites are rated', 'five favourites keep the plural row');
+assert.equal(run(0, 5, 3), '3/5 of your favourites are rated', 'five favourites keep the plural row');
 
-// 3. No favourites: the counter stays empty, as it always did.
-assert.equal(run(0, 0), '', 'no favourites says nothing');
+// 3. No favourites and nothing waiting: the counter stays empty, as it always did.
+assert.equal(run(0, 0, 0), '', 'no favourites says nothing');
 
-console.log('PASS the rating counter with one favourite speaks of one');
+// 4. The case round 13333 added: a backlog drawn beside the favourites figure, joined by the app's separator.
+assert.equal(run(2, 5, 3), '2 videos have no rating yet \u00b7 3/5 of your favourites are rated',
+  'a backlog and a figure are one sentence: ' + JSON.stringify(run(2, 5, 3)));
+
+// 5. A backlog alone names its own pile, in the singular when it is one.
+assert.equal(run(1, 0, 0), '1 video has no rating yet', 'one waiting video is not "videos"');
+assert.equal(run(3, 0, 0), '3 videos have no rating yet', 'three waiting videos keep the plural');
+assert.ok(!/\u00b7/.test(run(3, 0, 0)), 'and no separator is left dangling without a favourites figure');
+
+console.log('PASS the rating counter speaks of one favourite, and of the backlog beside it');

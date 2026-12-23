@@ -1846,3 +1846,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13467 | w3-storage | 2026-12-23 | Round 13467 (w3-storage, tooling): the sample guard gives its child call room, so the guard that proves the sample can runfor a delete-dash plan, and names the wording it moved from |
 | 13468 | w3-storage | 2026-12-23 | Round 13468 (w3-storage, tooling): round342's cache-count assertion names the marker 13185 writes beside the shell |
 | 13469 | w4 | 2026-12-23 | Round 13469 (w4): the merge-line guard's stand-in models the path it stands in for |
+| 13470 | w11 | 2026-12-23 | Round 13470 (w11): the rating counter guard reads the readout the card draws |
