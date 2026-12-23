@@ -33,7 +33,9 @@ assert.match(wall.out, /0 RED, 1 did not finish in 1s/, 'the count line separate
 assert.match(wall.out, /TIMEOUT tests\/sleepy\.test\.cjs was still running at \d+s against the 1s wall, with \d+ job\(s\) on \d+ CPU\(s\)/,
   'the timeout line names the wall and the box: ' + JSON.stringify(wall.out));
 assert.match(wall.out, /it did not finish, so it is not red and it is not passing/, 'and says what it is not: ' + JSON.stringify(wall.out));
-assert.equal(wall.code, 0, 'a run whose only casualty was the wall does not fail');
+// Round 13624 (w9-notes): round 13316 gave the sweep three outcomes, so a run whose only casualty was the wall exits 2 -
+// did-not-finish - rather than 0. The guard's own point is unchanged: the wall is not a failure of the run, and a red is.
+assert.equal(wall.code, 2, 'a run whose only casualty was the wall is did-not-finish (2), not a failure (1) and not a pass (0)');
 
 // The other direction, so this is not a guard that would pass if every red were relabelled a timeout.
 const broken = sweep('--only', 'broken', '--timeout', '30');
@@ -60,8 +62,13 @@ const boxline = path.join(tmp, 'boxline.cjs');
 fs.writeFileSync(boxline, "require(" + JSON.stringify(path.join(root, 'tests', 'round538-harness.cjs')) + ")(async function(){ return; });\n");
 const r = spawnSync('node', [boxline], { cwd: root, encoding: 'utf8', env: Object.assign({}, process.env, { VP_TEST_ROOT: root }) });
 const said = (r.stdout || '') + (r.stderr || '');
-assert.match(said, /round538-harness: box - \d+ CPU\(s\), load \d+\.\d\d, \d+ live and \d+ zombie chrome process\(es\)/,
+// Round 13624 (w9-notes): the harness's box line grew the pressure readings (cpu pressure, memory pressure) and now reads
+// "box - N CPU(s), cpu pressure ..., ..." rather than "load N.NN, N live and N zombie chrome process(es)". The guard's
+// point is that the harness names the box before it measures anything, so it asks for the parts that carry that meaning
+// and not for the whole sentence.
+assert.match(said, /round538-harness: box - \d+ CPU\(s\)/,
   'the harness names the box on every run: ' + JSON.stringify(said.slice(0, 400)));
+assert.match(said, /pressure/, 'and says what the box was doing: ' + JSON.stringify(said.slice(0, 400)));
 assert.match(said, /A time from this run is the box, not the guard/, 'and says what a time from it means: ' + JSON.stringify(said.slice(0, 400)));
 
 fs.rmSync(tmp, { recursive: true, force: true });
