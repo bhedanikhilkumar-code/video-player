@@ -5800,7 +5800,7 @@ var favQueueUnwBtn = $("favQueueUnwBtn");
   if (favQueueTopBtn) favQueueTopBtn.addEventListener("click", function () {
     // Round 454 fix: the 50-cap was counted as "nothing to add" - with a full queue these
     // chips claimed no matching videos existed and a partial add dropped the rest silently.
-    var snap = lib.queue.slice(), sp = qPos, add = [], eligible = 0, leftOut = 0;
+    var snap = lib.queue.slice(), sp = qPos, add = [], eligible = 0, leftOut = 0, leftOutItems = [];
     var shown5638 = libSearchShown5638(favList);
     lib.favs.filter(function (it) { return !shown5638 || shown5638[it.id]; })
       .map(function (it, i) { return { it: it, r: vpRateOf(it.id), i: i }; })
@@ -5809,7 +5809,7 @@ var favQueueUnwBtn = $("favQueueUnwBtn");
       .forEach(function (x) {
         if (findIn(lib.queue, x.it.id) >= 0) return;
         eligible++;
-        if (lib.queue.length + add.length >= 50) { leftOut++; return; }
+        if (lib.queue.length + add.length >= 50) { leftOut++; leftOutItems.push(x.it); return; }
         add.push(qRow7382(x.it));
       });
     if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at 50 videos.") : T("No favourites rated 4 or 5 stars to add.")); return; }
@@ -5824,7 +5824,7 @@ var favQueueUnwBtn = $("favQueueUnwBtn");
       lib.queue = lib.queue.filter(function (x) { return added9978.indexOf(x.id) < 0; });
       qPos = sp; saveLib(); renderLib();
     }, T("Queue restored"));
-    if (leftOut) showLibErr(queueLeftOut9414(leftOut));
+    if (leftOut) showLibErr(queueLeftOutNamed13393(leftOutItems));
   });
   function favQueueTopPaint() { if (favQueueTopBtn) { favQueueTopBtn.textContent = T("⭐ Queue top rated"); favQueueTopBtn.setAttribute("aria-label", T("Add favourites rated 4 or 5 stars to the queue, best first")); } }
   (window.__relang = window.__relang || []).push(favQueueTopPaint);
