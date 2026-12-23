@@ -1858,3 +1858,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13480 | w9 | 2026-12-23 | Round 13480 (w9): the download panel's refusal lands in a status line, so a screen reader hears it |
 | 13482 | w17 | 2026-12-23 | Round 13482 (w17): the finished-link sentence names the Next button in Hindi too |
 | 13485 | w13 | 2026-12-23 | Round 13485 (w13): the shelf says opened, because that is what it counted |
+| 13483 | w3-storage | 2026-12-23 | Round 13483 (w3-storage, tooling): the toast ratchet reads a refusal block that grew between the save and the claim |

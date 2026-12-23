@@ -109,7 +109,11 @@ lines.forEach(function (line, i) {
      there, and the ratchet counted neither. Measured: 157 guarded against a floor of 167 after a day of rounds that all
      used that shape. When the window holds an early return and no toast, the walk continues to the first toast in the
      same statement, up to twelve real lines, and stops at a line that closes the enclosing block. */
-  if (!found && /=== false\)/.test(win.join('\n')) && /return;/.test(win.join('\n'))) {
+  // Round 13483 (w3-storage): the trigger was the refusal test AND a `return;` inside the two-line window. Round 12949
+  // put a focus-restore block inside that refusal - five lines before the toastFail and its return - so the window held
+  // the test and not the return, and a guarded site stopped being counted at all. The test is the trigger: a save whose
+  // verdict is compared with false is guarded, and the return is checked where the toast is found, below.
+  if (!found && /=== false\)/.test(win.join('\n'))) {
     let real2 = 0;
     for (let j = i + win.length; j < lines.length && real2 < 12; j++) {
       const text = lines[j];
@@ -117,13 +121,20 @@ lines.forEach(function (line, i) {
       real2++;
       const m2 = text.search(TOK);
       if (m2 >= 0) {
+        // Round 13483: what makes the toast guarded is the refusal above it, so the whole span from the save to the toast has
+        // to carry a return. Without this the longer walk would count a toast that merely follows a save it never checked.
+        const span = lines.slice(i, j + 1).join('\n');
+        if (!/return/.test(span)) break;
         const near2 = text.slice(m2, m2 + 200);
         if (guardAt(lines, j, m2, text)) guarded++;
         else if (REASONS.some(function (r) { return near2.indexOf(r) >= 0; })) reasons.push((i + 1) + ': ' + text.slice(m2, m2 + 60));
         else unguarded.push((j + 1) + ': ' + text.slice(m2, m2 + 60));
         break;
       }
-      if (/^\s*\}\)?;?\s*$/.test(text)) break;
+      // Round 13483: the walk stopped at the first closing brace, which is the refusal block's own - the guard sits
+      // above the claim, so stopping there threw away the toast it was walking towards. It stops at the close of the
+      // enclosing callback instead.
+      if (/^\s*\}\);?\s*$/.test(text)) break;
     }
   }
 });
