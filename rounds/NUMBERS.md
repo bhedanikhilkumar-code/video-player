@@ -2068,3 +2068,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13735 | w13 | 2026-12-23 | Round 13735 (w13): the app player starts the drift-off sound the card promises |
 | 13732 | w11 | 2026-12-23 | Round 13732 (w11): the shelf names the limit it refused for |
 | 13736 | w4 | 2026-12-23 | Round 13736 (w4): the claim reads go over git, and REST is the fallback |
+| 13730 | w9-notes | 2026-12-23 | Round 13730 (w9): a half-finished sync says what it dropped |

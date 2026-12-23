@@ -2577,3 +2577,20 @@ Two things this pass saw and did not take:
   is stamped; Cancel says "Sync cancelled.", but `renderLyrics` calls the stop silently when the video changes. A
   person who stamps six of ten lines and then opens another video loses those taps with nothing said. The next round
   in this lane, if the parent wants it.
+## Round 13730 (w9): a half-finished sync says what it dropped, and that the taps are gone
+
+Round 13728 measured the sync and saw this beside it: the times live in the sync bar and reach `vp-lyr-sync.v1` in one
+write at the last stamp, so a video opened mid-sync discards them. Measured on that state with ten lines and six stamps:
+the bar closed, the store stayed empty, and no sentence anywhere said so - the six taps were gone in silence, which is
+the family that costs a person work they cannot get back.
+
+The card now says it at the moment of the drop, with the count read from the bar's own state, and it says the taps are
+gone rather than implying they wait somewhere: the app has no draft to return to, so a sentence that suggested one
+would be false. The guard is `round13730-an-unfinished-sync-says-what-it-dropped.browser.cjs` - six of ten stamped, a
+second video opened, and it asserts the bar closed, the store empty, the second video unsynced with its own lines, and
+one sentence naming 6 of 10 and saying "gone". Red-first: with the toast line removed the guard failed on the empty
+sentence list.
+
+Not taken: keeping the partial stamps against the video they belong to. `lyrSyncValid` wants one time per line, so a
+partial array would sit inert in the store until a resume UI existed; that is a bigger round and the sentence is honest
+without it.
