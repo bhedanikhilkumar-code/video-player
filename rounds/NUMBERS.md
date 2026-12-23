@@ -1881,3 +1881,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13510 | w3-storage | 2026-12-23 | Round 13510 (w3-storage, tooling): round11607 gives its fetch a clock too, and skips with the reason |
 | 13508 | w4 | 2026-12-23 | Round 13508 (w4): the harness reaps its own browser, and a timing from a zombie box is void |
 | 13511 | w13 | 2026-12-23 | Round 13511 (w13): one file is one row on the Recommended shelf |
+| 13513 | w4 | 2026-12-23 | Round 13513 (w4): every harness run goes through a subreaper, so a clean run stops leaking zombies |
