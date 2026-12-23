@@ -53353,7 +53353,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       + ".upnext3 .uq3-item:hover{transform:translateY(-1px);border-color:var(--teal)}"
       + ".upnext3 .uq3-item:active{transform:scale(.97)}"
       + ".upnext3 .uq3-item img{flex:none;width:52px;height:30px;object-fit:cover;border-radius:8px}"
-      + ".upnext3 .uq3-t{font-size:0.75rem;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}"
+      + ".upnext3 .uq3-t{font-size:0.75rem;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}html.big-text .upnext3 .uq3-lab{font-size:0.8125rem}html.big-text .upnext3 .uq3-t{font-size:0.875rem}"
       + ".upnext3 .uq3-d{font-size:0.625rem;opacity:.65}"
       + "html.calm-motion .upnext3 .uq3-item,html.low-fx .upnext3 .uq3-item{transition:none}"
       + ":root.high-contrast .upnext3 .uq3-item{background:#000;border-color:#fff;color:#fff}:root.high-contrast[data-theme=\"light\"] .upnext3 .uq3-item{background:#fff;color:#000;border-color:#000}"
