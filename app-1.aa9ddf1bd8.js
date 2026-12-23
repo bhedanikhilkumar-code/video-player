@@ -30478,7 +30478,19 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       if (nowPeek3266 !== peek) peek = nowPeek3266;
       upnextLeft--;
       if (upnextLeft <= 0) { upnextPullRRR = null; upnextHide(); if (!tryNext()) fin(); }
-      else label();
+      else {
+        label();
+        /* Round 13625 (lane 13): round 12513 made this countdown say one sentence instead of ten, and round 3266 made the
+           visible bar re-peek every second so a queue edit during the countdown cannot leave it naming a row that will not
+           play. The spoken line was written once, so the same edit left it naming the wrong video to the one audience that
+           cannot see the bar correct itself. It is said again only when the NAME it reads changes, not on every second and not on an
+           index change alone - removing the peeked row leaves the index pointing at the row that moved into its place. */
+        var nowName3266 = peek >= 0 && lib.queue[peek] ? (lib.queue[peek].title || (T("Video ") + lib.queue[peek].id)) : T("a shuffled pick");
+        if (srUp513) {
+          if (srUp513.__vpSrName3266 === undefined) srUp513.__vpSrName3266 = nowName3266;
+          else if (srUp513.__vpSrName3266 !== nowName3266) { srUp513.__vpSrName3266 = nowName3266; srUp513.textContent = $("upnextT").textContent; }
+        }
+      }
     }, 1000);
   }
   (function () {
