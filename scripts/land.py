@@ -151,9 +151,12 @@ def git_fetch(root, *args, **kw):
         return subprocess.run(['git', 'fetch', '-q'] + list(args), cwd=root, capture_output=True, text=True,
                               timeout=timeout, **kw)
     except subprocess.TimeoutExpired:
+        # Round 13496 (w3-storage): stderr, because a guard that stops on this keeps the first 400 characters of what the
+        # child said, and a traceback in stdout's place pushed the sentence out of the message the runner reads. The
+        # runner merges the two streams, so the skip still matches; this only decides which half a truncation keeps.
         print('land: the GitHub API could not be reached from this box (git fetch %s did not answer in %d s). Not '
               'waiting on it: retry once, then report the lock state rather than sitting.'
-              % (' '.join(args) or 'origin', timeout))
+              % (' '.join(args) or 'origin', timeout), file=sys.stderr)
         raise
 
 
@@ -211,9 +214,11 @@ def api(method, path, body=None, tok=None, quiet=False):
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             # Round 13476: an unreachable API is not a slow API. Say so once, in a sentence a runner can recognise, and
             # stop: retrying here is what put a test against the harness wall with nothing in its log.
+            # Round 13496 (w3-storage): stderr for the same reason as the fetch below - a guard that truncates what the
+            # child said must keep the sentence rather than the traceback.
             print('land: the GitHub API could not be reached from this box (%s). Not waiting on it: retry once, then'
                   ' report the lock state rather than sitting - a lane told the API is unreachable can act, a lane that'
-                  ' sits for two minutes cannot.' % (e,))
+                  ' sits for two minutes cannot.' % (e,), file=sys.stderr)
             raise
 
 
