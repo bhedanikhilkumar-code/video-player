@@ -8263,6 +8263,61 @@ def stack_dirt(status_text, root=None, rounds=None):
     return out
 
 
+def _differing_files(root, a, b):
+    """The files that differ between two trees, or None when git cannot say here.
+
+    Round 13733 (w4), from main: the refusal names which files moved, and the allowed path names them too, so the log
+    carries what the lane asserted over instead of only the verdict.
+    """
+    try:
+        p = subprocess.run(['git', 'diff', '--name-only', str(a), str(b)], cwd=root,
+                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=30)
+    except Exception:
+        return None
+    if p.returncode != 0:
+        return None
+    return [l for l in p.stdout.decode('utf-8', 'replace').splitlines() if l.strip()]
+
+
+def sample_tree_refusal(root, sample_tree, now_tree, ran, allowed=False):
+    """Why a sample's verdicts cannot be trusted for the tree being committed, or None when they can.
+
+    Round 13733 (w4), from main: the sample runs on the tree the prep produced, and a base that moves afterwards makes the
+    landing re-apply the round and re-gate - the gate, not the guards. So the commit can carry a tree no guard in the sample ever
+    ran against, and nothing said so. The verdicts are recorded with the tree they ran on (13097, 13162); this is the check that
+    reads that record against the tree about to be committed.
+
+    --allow-stale-sample is for the re-apply that touched no file the sample ran against, which the lane can see and the tool
+    cannot: it names the files that differ between the two trees and says, in the log, that none of them being in the sample's
+    file set is the lane's assertion and not this tool's.
+    """
+    if not sample_tree or not now_tree or sample_tree == now_tree:
+        return None
+    count = len(ran or ())
+    files = _differing_files(root, sample_tree, now_tree)
+    if allowed:
+        if files:
+            named = ', '.join(files[:8]) + (', and %d more' % (len(files) - 8) if len(files) > 8 else '')
+            detail = ('files differing between them: %s - none of them in the sample\'s file set is the lane\'s assertion, '
+                      'not this tool\'s' % named)
+        elif files == []:
+            detail = 'the two trees name no differing file, so nothing the sample ran against moved'
+        else:
+            detail = ('the files differing between them could not be computed here, so the lane\'s assertion that none of '
+                      'them is in the sample\'s file set is unchecked')
+        print('land: the sample ran on %s and this tree is %s, so its %d verdict(s) are about another tree - '
+              '--allow-stale-sample says that is acceptable here, and the gate has passed on this one; %s'
+              % (str(sample_tree)[:12], str(now_tree)[:12], count, detail))
+        return None
+    moved = ''
+    if files:
+        moved = ' Files that differ between them: %s.' % ', '.join(files[:8])
+    return ('the guard sample ran on %s and this tree is %s, so its %d verdict(s) are evidence about a tree that is not the one '
+            'being committed - the gate re-passed on this tree, and the gate does not run the guards. Nothing was committed.%s '
+            'Re-run the sample on this tree, or pass --allow-stale-sample when the re-apply touched no file the sample ran '
+            'against.' % (str(sample_tree)[:12], str(now_tree)[:12], count, moved))
+
+
 def commit_additions(root, files, delete, ledger_text=None):
     """The blobs a commit carries: every named file as the tree has it, except the ledger, which comes from ledger_text.
 
@@ -8441,6 +8496,10 @@ def main():
                          "the line the merge carries. A one-paragraph file makes its own prose the subject, so a mention of an "
                          "earlier round inside that paragraph reads as the round being taken: put 'Round N: ...' on line 1 and "
                          "mention earlier rounds in the body.")
+    ap.add_argument('--allow-stale-sample', action='store_true',
+                    help='commit a tree the guard sample did not run on - only when the re-apply touched no file the '
+                         'sample ran against. Round 13733 (w4): the sample records the tree it ran on, and a tree '
+                         'that moved under it is named and refused rather than committed quietly.')
     ap.add_argument('--allow-taken-round', action='store_true', help='land a round whose number is already on origin/main (a genuine re-land)')
     ap.add_argument('--title-file')
     ap.add_argument('--body-file')
@@ -9740,6 +9799,14 @@ def main():
             additions = commit_additions(root, files, delete, globals().get('_LEDGER_TEXT'))
             return [(msg, additions, delete)]
 
+        # Round 13733 (w4), from main: the sample's verdicts were earned on the tree that existed when it ran. If the base
+        # moved and the round was re-applied, the tree being committed is not that tree, and the gate re-passing on it does not
+        # re-run a single guard - so the landing would commit a tree whose guards nobody ran. The verdicts are named as stale
+        # and the landing stops, unless the lane says the re-apply touched nothing the sample ran against.
+        _sample_said = sample_tree_refusal(root, sample_tree, tree_hash(root), sample_ran,
+                                           getattr(args, 'allow_stale_sample', False))
+        if _sample_said:
+            stop(2, _sample_said)
         drop_stale_branch(tok, args.branch)
         api('POST', '/repos/%s/git/refs' % REPO, {'ref': 'refs/heads/' + args.branch, 'sha': base}, tok=tok)
         shas = []
