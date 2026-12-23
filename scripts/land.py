@@ -3740,6 +3740,31 @@ def kill_tree(pid, kids):
             continue
 
 
+def guard_env(env=None):
+    """The environment a guard runs in: the caller's, with git's automatic garbage collection turned off.
+
+    Round 13595 (w4), measured: one guard alone takes 26.0 s and uses 2.7 s of CPU - it is waiting, not
+    computing. Six of them at once on one core take 40.1 s with git's defaults and 31.5 s with gc.auto=0, so
+    about a fifth of a busy landing's wall clock was git packing a loose-object pile inside a guard's own timed
+    window. A guard that shells out to git does not need auto-gc; a landing that kills a guard for running over
+    its declaration does need to know that the time was not the guard's.
+
+    The setting travels in the environment (GIT_CONFIG_COUNT and its numbered key/value pairs) rather than in
+    the repository's config, because the harness owns the guards it starts and not every lane's clone. Entries
+    the caller already set are kept and this one is appended, so a caller that configures git itself is not
+    silently overridden.
+    """
+    out = dict(env or os.environ.copy())
+    try:
+        count = int(out.get('GIT_CONFIG_COUNT') or 0)
+    except (TypeError, ValueError):
+        count = 0
+    out['GIT_CONFIG_KEY_%d' % count] = 'gc.auto'
+    out['GIT_CONFIG_VALUE_%d' % count] = '0'
+    out['GIT_CONFIG_COUNT'] = str(count + 1)
+    return out
+
+
 def run_guard(path, root, seconds, env=None):
     """Run one guard in its own process group, and kill the whole group if it runs over.
 
@@ -3753,7 +3778,7 @@ def run_guard(path, root, seconds, env=None):
     import signal
     started = time.time()
     proc = subprocess.Popen(['node', path], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                            env=env or os.environ.copy(), start_new_session=True)
+                            env=guard_env(env), start_new_session=True)
     try:
         proc.communicate(timeout=seconds)
         return proc.returncode, round(time.time() - started, 1)
