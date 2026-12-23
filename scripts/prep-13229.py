@@ -66,16 +66,11 @@ else:
     CLAIMED_VERSION = '%d.%d.0' % (_major, _minor + 1)
 print('prep: the base carries %s, so this landing derives %s' % (base_version, CLAIMED_VERSION))
 pj = os.path.join(root, 'package.json')
-if os.path.exists(pj):
-    d = json.load(io.open(pj, encoding='utf-8'))
-    if d.get('version') != CLAIMED_VERSION:
-        d['version'] = CLAIMED_VERSION
-        io.open(pj, 'w', encoding='utf-8', newline='\n').write(json.dumps(d, indent=2, ensure_ascii=False) + '\n')
-        print('prep: package.json version set to %s' % CLAIMED_VERSION)
-_now = json.load(io.open(pj, encoding='utf-8')).get('version') if os.path.exists(pj) else None
-if _now != CLAIMED_VERSION:
-    raise SystemExit('prep: package.json says %s and this landing derived %s, so the commit and the tag would disagree'
-                     % (_now, CLAIMED_VERSION))
+# Round 13748 (w12), from main: the version is the landing's to write, not the prep's. A prep that writes it
+# looks, to the landing, like a deliberate bump it must not override - and if another lane published that
+# number first the finish refuses with "the version X this round carries is already published as vX", which
+# reads like a race and is not one. The number derived above is printed for the record only.
+print('prep: this landing derives %s, and the landing itself puts it in the tree' % CLAIMED_VERSION)
 
 SECTION = """
 ## The storage key that read like a secret (2026-12-22)
@@ -123,7 +118,7 @@ if int(tot.group(1)) != sum(rows):
     print('prep: the index total now says %d, the sum of the rows (was %s)' % (sum(rows), tot.group(1)))
 io.open(index, 'w', encoding='utf-8', newline='\n').write(body)
 
-files = ['package.json', 'index.html', 'scripts/patch-13229.py',
+files = ['index.html', 'scripts/patch-13229.py',
          'docs/lane-notes/timers.md', 'docs/lane-notes.md',
          'scripts/prep-13229.py', 'scripts/land-13229.sh']
 mk = sh('python3', 'scripts/mkpatch.py', 'scripts/patch-13229.py', base,

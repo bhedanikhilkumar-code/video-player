@@ -10,10 +10,10 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '..');
 const dir = path.join(root, 'scripts');
-// this lane's own preps: the bug is in other lanes' preps too, and fixing those is not this round's to do - what this round
-// can promise is that the ones w12 wrote, and the next lane will copy, are clean
-const preps = ['prep-13405.py', 'prep-13406.py', 'prep-13721.py', 'prep-13722.py'].filter((f) => fs.existsSync(path.join(dir, f)));
-assert.equal(preps.length, 4, 'all four of this lane\'s preps are in the tree: ' + preps.join(','));
+// Round 13748 (w12), from main: every prep in the repo, not only this lane's. Thirteen of them wrote a version when this guard
+// was written, across several lanes, and a rule that only holds in one lane is a rule the next lane writes around.
+const preps = fs.readdirSync(dir).filter((f) => /^prep-.*\.py$/.test(f));
+assert.ok(preps.length >= 50, 'every prep in scripts/ is checked, not a sample: ' + preps.length);
 
 const offenders = [];
 for (const f of preps) {
@@ -27,7 +27,7 @@ for (const f of preps) {
 assert.deepEqual(offenders, [], 'no prep writes the version or the row - the landing does both: ' + offenders.join('; '));
 
 // and the three that carried the bug are the reason this guard exists, so they are named rather than left to the scan
-for (const f of ['prep-13722.py', 'prep-13405.py', 'prep-13406.py']) {
+for (const f of ['prep-13722.py', 'prep-13405.py', 'prep-13406.py', 'prep-13292.py', 'prep-13374.py']) {
   const src = fs.readFileSync(path.join(dir, f), 'utf8');
   assert.ok(!/package\.json version set/.test(src), f + ' no longer announces a version it set');
 }
