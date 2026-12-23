@@ -5386,6 +5386,53 @@ def close_pull(pr_number, reason, tok=None):
     return True
 
 
+MERGE_CHECK_WAIT = int(os.environ.get('VP_MERGE_CHECK_WAIT', '90'))
+MERGE_CHECK_POLL = float(os.environ.get('VP_MERGE_CHECK_POLL', '10'))
+
+
+def settle_checks_before_merge(sha, tok, wait=None, poll=None):
+    """Wait, bounded, for a check still running on the commit about to be merged. Returns the seconds waited.
+
+    Round 13753 (w4), from main and three landings tonight: a Cloudflare Pages preview starts on every push, so a merge within
+    a minute of pushing is refused once with mergeable_state 'unstable'. The landing used to hand the round back at that point,
+    which costs a resume at best and a re-apply - and a stale sample, and a conflict - at worst. Waiting here is what stops that
+    chain at its head.
+
+    Never raises: a check-runs read that fails is a reason to merge as before, not to stop a verified round. The wait is capped by
+    the call's own budget, so it cannot eat the merge it is waiting for.
+    """
+    wait = MERGE_CHECK_WAIT if wait is None else wait
+    poll = MERGE_CHECK_POLL if poll is None else poll
+    started = time.monotonic()
+    try:
+        runs = api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, sha), tok=tok).get('check_runs', [])
+    except Exception:
+        return 0.0
+    first = holding_check(runs)
+    if not first:
+        return 0.0
+    left = CALL_BUDGET - (time.monotonic() - CALL_STARTED) - 20
+    deadline = started + max(0.0, min(float(wait), left))
+    print('land: the merge is waiting on the "%s" check, so this landing waits for it rather than handing the round back - up '
+          'to %d s' % (first, int(deadline - started)), flush=True)
+    settled = False
+    while time.monotonic() < deadline:
+        time.sleep(max(0.0, min(poll, deadline - time.monotonic())))
+        try:
+            runs = api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, sha), tok=tok).get('check_runs', [])
+        except Exception:
+            break
+        if not holding_check(runs):
+            settled = True
+            print('land: the "%s" check settled after %d s, so the merge goes ahead'
+                  % (first, int(time.monotonic() - started)), flush=True)
+            break
+    if not settled:
+        print('land: the "%s" check is still running after %d s; the merge is attempted anyway and, if it is still refused, '
+              'the resume line says how to finish it' % (first, int(time.monotonic() - started)), flush=True)
+    return time.monotonic() - started
+
+
 def merge_conflict_retry(pr_state, has_prep):
     """Decide what to do when the merge call was refused, from the pull request's own mergeable state.
 
@@ -10271,6 +10318,10 @@ def main():
         stop(2, 'this landing lost the landing lock before the commit: a beat found the lock ref gone, so ''another lane may be landing the same base at the same time. Nothing was committed and nothing was pushed.'
                 ' The ref %s now says: %s.' % (LOCK_REF, lock_holder_now(tok)))
     sha, pr, title, stack_shas = push_and_merge(args.base, args.files, args.delete, args.patch)
+    # Round 13753 (w4), from main and three landings tonight: wait for a check that is still running on this commit before
+    # asking for the merge. Handing the round back here costs a resume at best, and a re-apply - a stale sample, a conflict, a
+    # second gate - at worst. The wait is bounded by the call's own budget, and a refused merge still ends in the resume line.
+    settle_checks_before_merge(sha, tok)
     try:
         merge = merge_once(pr, title)
         # Round 8579, from main: two rounds in a row were killed at the sandbox wall after the merge, and the part that got cut was
