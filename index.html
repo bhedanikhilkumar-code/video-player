@@ -6315,6 +6315,39 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // does not say what is wrong. This line speaks for the one state the app's own sentence cannot name: the saved page
     // asking for a file this device does not hold, which is exactly what a deploy on bad wifi produced before round 13169.
     // Where the app already says the true thing (no worker, nothing saved) this line stays empty rather than repeat it.
+    // Round 13714 (worker 14): this row said "use Repair offline app" twice for the same missing file - once in the app's
+    // own count line and once in this one, with the repair chip between them. The instruction belongs where the control
+    // is. The chip the app shows beside its count line is the control that instruction names, so while that chip is on
+    // screen this line says only what is missing; when it is not there - a check that could not run, or a host page
+    // without the app's sentence - this line keeps the instruction, so the row never names a control it does not offer.
+    // The sentences without the instruction are the ones the banner already carries, in all three languages.
+    var missing13397 = null;
+    function repairChipShown13397() {
+      var chip = document.getElementById("offlineFixNow342");
+      return !!(chip && !chip.hidden && chip.offsetParent !== null);
+    }
+    function sayMissing13397(el, list) {
+      missing13397 = list || missing13397 || [];
+      var names = missing13397, tail = repairChipShown13397() ? "" : " Use Repair offline app.";
+      var Tr = window.T || function (x) { return x; };
+      if (names.length === 1) {
+        el.textContent = Tr("The saved page asks for a file this device does not have: {name}.").replace("{name}", names[0]) + Tr(tail);
+      } else if (names.length === 2) {
+        el.textContent = Tr("The saved page asks for a file this device does not have: {a} and {b}.").replace("{a}", names[0]).replace("{b}", names[1]) + Tr(tail);
+      } else if (names.length > 2) {
+        el.textContent = Tr("The saved page asks for a file this device does not have: {a} and {n} more.").replace("{a}", names[0]).replace("{n}", String(names.length - 1)) + Tr(tail);
+      }
+    }
+    // The app paints its own count line from its own answer, which can land after this one: watch the chip so the
+    // instruction appears or goes as the control does, rather than depending on which answer arrived first.
+    (function watchChip13397() {
+      var chip = document.getElementById("offlineFixNow342");
+      if (!chip || !window.MutationObserver) return;
+      new MutationObserver(function () {
+        var el = document.getElementById("offlineWhy13206");
+        if (el && missing13397 && missing13397.length) sayMissing13397(el, missing13397);
+      }).observe(chip, { attributes: true, attributeFilter: ["hidden", "style", "class"] });
+    })();
     function offlineWhy13206() {
       var el = document.getElementById("offlineWhy13206");
       if (!el) return;
@@ -6338,16 +6371,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           // first and counts the rest when there are more - the shape round 13376 used for the playlist cap - so what the
           // sentence says and what the button does are the same thing. Every word here is the app's own: the frame is this
           // sentence's, and "and {n} more" and its Hindi and Gujarati come from the sentences that already carry it.
-          var one = Tr("The saved page asks for a file this device does not have: {name}. Use Repair offline app.");
-          if (missing.length === 1) {
-            el.textContent = one.replace("{name}", missing[0]);
-          } else if (missing.length === 2) {
-            el.textContent = Tr("The saved page asks for a file this device does not have: {a} and {b}. Use Repair offline app.")
-              .replace("{a}", missing[0]).replace("{b}", missing[1]);
-          } else {
-            el.textContent = Tr("The saved page asks for a file this device does not have: {a} and {n} more. Use Repair offline app.")
-              .replace("{a}", missing[0]).replace("{n}", String(missing.length - 1));
-          }
+          sayMissing13397(el, missing);
         };
         sw.postMessage({ type: "VP_OFFLINE_STATUS342" }, [ch.port2]);
       } catch (e) {}
