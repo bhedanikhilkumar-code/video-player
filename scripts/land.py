@@ -1090,7 +1090,9 @@ def highest_round(root, git=None, ledger=None):
     out = git('log', 'origin/main', '--format=%s', '-n', '4000').stdout or ''
     numbers = set()
     for _line in out.splitlines():
-        _n = round_number_in(_line)
+        # Round 13526 (w3): a log line can carry the commit's stamp before its subject (the shape a caller's fake git
+        # returns), and the number is the subject's first word rather than anything the line mentions.
+        _n = round_number_in(re.sub(r'^\d{9,} ', '', _line))
         if _n:
             numbers.add(int(_n))
     if ledger is None:
@@ -1570,7 +1572,7 @@ def report_ledger_gaps(root, base=None):
             return
         print('ledger: reading origin/main at %s' % _tip.stdout.strip()[:8])
         shown = subprocess.run(['git', 'show', 'origin/main:' + LEDGER], cwd=root, capture_output=True, text=True, timeout=30)
-        log = subprocess.run(['git', 'log', 'origin/main', '--format=%ct %s', '-n', '600'],
+        log = subprocess.run(['git', 'log', 'origin/main', '--format=%ct %H %s', '-n', '600'],
                              cwd=root, capture_output=True, text=True, timeout=30)
     except Exception as exc:                                    # a check that cannot run says so, and says nothing else
         print('ledger: not checked after the merge (%s)' % exc.__class__.__name__)
@@ -1588,10 +1590,10 @@ def report_ledger_gaps(root, base=None):
     started = days[0]
     landed = []
     for line in log.stdout.splitlines():
-        parts = line.split(' ', 1)
-        if len(parts) < 2:
+        parts = line.split(' ', 2)
+        if len(parts) < 3:
             continue
-        _num = round_number_in(parts[1])
+        _num = landing_number(root, parts[1], parts[2])
         if not _num or _num in landed:
             continue
         if datetime.datetime.fromtimestamp(int(parts[0]), ist).strftime('%Y-%m-%d') >= started:
@@ -1661,7 +1663,7 @@ def report_ledger_gaps(root, base=None):
     return missing
 
 
-ROUND_IN_SUBJECT = re.compile(r'(?:\bRound\s+)?(\d{4,6})(?:\s*\(([^)]*)\))?:\s*(.*)$')
+ROUND_IN_SUBJECT = re.compile(r'^(?:Merge pull request:\s*)?(?:Round\s+)?(\d{4,6})(?:\s*\(([^)]*)\))?:\s*(.*)$')
 
 
 def round_parts(subject):
@@ -1682,6 +1684,30 @@ def round_number_in(subject):
     """The round number a subject names, however it writes it."""
     parts = round_parts(subject)
     return parts[0] if parts else None
+
+
+def landing_number(root, sha, subject):
+    """The round a landing names: its own subject, or the round commit it merged.
+
+    Round 13526 (w3), from main: the number used to be matched anywhere in a subject, so a commit that talks ABOUT a round
+    was read as that round landing. A sweep commit on main whose subject quotes a guard's own message ("9017: 1 toast(s)
+    not guarded") reads as round 9017 landing, and "round9692:" with no space reads as 9692 - neither has a row, so a
+    widened read of the ledger prints them as holes that are not holes. A landing's own number is the first thing its
+    subject says, or the round commit it merged; anything else is prose.
+    """
+    n = round_number_in(subject)
+    if n:
+        return n
+    try:
+        parents = subprocess.run(['git', 'rev-list', '--parents', '-n', '1', sha],
+                                  cwd=root, capture_output=True, text=True, timeout=15).stdout.split()
+        if len(parents) > 2:
+            return round_number_in(subprocess.run(['git', 'log', '-1', '--format=%s', parents[2]],
+                                                  cwd=root, capture_output=True, text=True,
+                                                  timeout=15).stdout or '')
+    except Exception:
+        return None
+    return None
 
 
 def gap_rows(subjects, ledger):
