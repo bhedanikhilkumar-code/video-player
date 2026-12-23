@@ -9,6 +9,14 @@
 //
 // Both halves are driven, not read: merge_line() is called and its text is inspected, and resume() runs against a
 // stand-in API with drop_branch and watch_pages captured, so what is asserted is what the tool does.
+//
+// Round 13469 (w4), from the nightly's fourth chunk: this guard went red at 0.2 s on every run, because its stand-in
+// modelled the api() the resume path called when the guard was written and the path has grown twice since - clear_own_claim
+// passes quiet= (13248), and resume reads package.json in the merge to decide whether it introduces a version. The stand-in
+// threw TypeError on the first, so the merge line it exists to protect was not being measured at all; with the signature
+// fixed it got further and aborted on a version it could not read. A stand-in has to model what the path asks for, or the
+// guard tests the stand-in. It takes **kw, answers the version read, records the calls it is given, and the guard asserts the
+// DELETE the resume makes on the round's claim - by what it did, not by the arguments it passed.
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -19,7 +27,7 @@ const root = path.join(__dirname, '..');
 
 const py = (body) => {
   const script = `
-import sys, json, io, contextlib, importlib.util, urllib.error
+import sys, json, io, base64, contextlib, importlib.util, urllib.error
 spec = importlib.util.spec_from_file_location("land", "scripts/land.py")
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
@@ -59,7 +67,10 @@ assert.match(stack.line, /git cat-file -t aaaa1111 && git merge-base --is-ancest
 const STUB = `
 def build(merge_sha):
     calls = []
-    def fake_api(method, p, body=None, tok=None):
+    def fake_api(method, p, body=None, tok=None, **kw):
+        calls.append((method, p))
+        if method == 'GET' and 'contents/package.json' in p:
+            return {'content': base64.b64encode(json.dumps({'version': '54.0.0'}).encode()).decode()}
         if method == 'GET' and '/pulls/' in p:
             return {'number': 4380, 'title': 'Round 11277 (w4): the merge line names the pull request',
                     'merged': True, 'merged_at': '2026-12-17T17:09:45Z', 'merge_commit_sha': merge_sha,
@@ -71,7 +82,7 @@ def build(merge_sha):
 `;
 
 const withMerge = py(STUB + `
-m.api, _ = build('abc1234')
+m.api, calls = build('abc1234')
 m.token = lambda: 'tok'
 m.drop_branch = lambda tok, branch, root: dropped.append(branch)
 m.watch_pages = lambda sha, tok, limit=150: watched.append(sha)
@@ -79,10 +90,13 @@ dropped, watched = [], []
 buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
     m.resume(4380)
-print(json.dumps({'dropped': dropped, 'watched': watched}))
+print(json.dumps({'dropped': dropped, 'watched': watched, 'calls': calls}))
 `);
 assert.deepEqual(withMerge.dropped, ['w4/round-4380'], 'the merged branch is deleted: ' + JSON.stringify(withMerge));
 assert.deepEqual(withMerge.watched, ['abc1234'], 'and the Pages check is read on the merge: ' + JSON.stringify(withMerge));
+// The number the resume clears is the one in the pull request's title, not the pull request's own id: 11277 here.
+const deletedClaim = (withMerge.calls || []).some((c) => c[0] === 'DELETE' && /\/git\/refs\/claims\/11277$/.test(c[1]));
+assert.ok(deletedClaim, 'and it deletes the claim on the round it resumed: ' + JSON.stringify(withMerge.calls));
 
 const noMergeSha = py(STUB + `
 m.api, _ = build(None)
