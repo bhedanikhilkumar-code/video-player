@@ -2,7 +2,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm');
 const html = require('./page-source.cjs')();
-const start = html.indexOf('  function qNext() {');
+// Round 13551 (w9-notes): the function moved into the bundle and lost its two-space indent, so this slice found
+// nothing and the guard failed on its own scaffolding (start >= 0 && end > start && init) rather than on the queue.
+const start = html.indexOf('function qNext() {');
 const end = html.indexOf('  // Round 204 new: one chip retries', start);
 const init = html.split('\n').find(l => l.startsWith('  var Q = [], qRun = false, qSeq = 0,'));
 assert.ok(start >= 0 && end > start && init);
@@ -22,7 +24,14 @@ const env = { $(){}, window:{__vpDlQDrained355(done, failed){alerts.push([done, 
       return function(){throw new Error('the fake DOM in this test has no document.'+String(k)+'(); add it to the stub in round8873 before the slice uses it');};}}),
   // Round 9061 gave qNext a line-of-text helper for the alert it raises; the slice does not carry it, and
   // the assertions here are about which batch the alert counts, not about its wording.
-  queueLine9061(){}, queueResult9061(){} };
+  queueLine9061(){}, queueResult9061(){},
+  // Round 13551 (w9-notes): the queue gained a per-row line (round 12974), a paused flag (11946), a per-batch result
+  // map, qSrWith and the app's T()/hostOf() helpers since this guard was written, and the success path appends a
+  // hidden frame with setTimeout - without a timer in the sandbox that handler threw, the row landed in the error path
+  // instead, and the drain never saw a finished row. None of these is what this guard asserts about.
+  qSr(){}, qSrWith(){}, T(s){return s;}, hostOf(u){return String(u);}, qCameBack922:0, qPaused11946:false,
+  batchResults8873:new Map(), qSeq:0, qWrap:null, dlQ:null, statusEl:{textContent:''},
+  setTimeout(){return 0;}, clearTimeout(){}, setInterval(){return 0;}, clearInterval(){} };
 vm.runInNewContext(init+'\n'+html.slice(start,end),env);
 const row = id => ({id, title:String(id), body:{url:String(id)}, status:'waiting'});
 const finish = async ok => {
