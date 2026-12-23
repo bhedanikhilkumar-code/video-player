@@ -3997,7 +3997,7 @@ def about_to_run_sentence(dchosen, dleft, mchosen, mleft, budget):
                 len(dleft) + len(mleft), worst)), worst)
 
 
-def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, report=None):
+def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, report=None):
 
     """The node guards that name a file this landing touches, run inside a time budget.
 
@@ -4076,7 +4076,7 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
         sampled = [c for c in sampled if c in chosen]
         print(mention_bound_sentence(_dropped))
         left = [rel for rel, _ in _dropped] + list(left)
-    sentence, worst = about_to_run_sentence(dchosen, dleft, chosen, left, budget)
+    sentence, worst = about_to_run_sentence(dchosen, dleft, chosen, left, room)
     print(sentence)
     if worst > left_in_call:
         stop(4, 'this round\'s own sample does not fit this call: %d guard(s) about to run, up to %d s at the budgets they '
@@ -4101,7 +4101,7 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
                     # the same retry as the parallel path, so a test's fake runner and a real run classify alike
                     run = runner(path)
                     if run.returncode == 0:
-                        flaky.append((rel, round(budget, 1)))
+                        flaky.append((rel, round(room, 1)))
                         ran.append(rel)
                         continue
             except subprocess.TimeoutExpired:
@@ -4111,9 +4111,9 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
                     runner(path)
                 except subprocess.TimeoutExpired:
                     failed.append(rel)
-                    over.append((rel, round(budget, 1)))
+                    over.append((rel, round(room, 1)))
                     continue
-                flaky.append((rel, round(budget, 1)))
+                flaky.append((rel, round(room, 1)))
                 ran.append(rel)
                 continue
             (ran if run.returncode == 0 else failed).append(rel)
@@ -4171,6 +4171,9 @@ def guards_naming(root, files, budget=30.0, runner=None, env=None, jobs=6, repor
 
 def closed_sentence(pr_number, pr_state):
     """What a lane is told about a pull request this landing closed.
+    # Round 13466: the arithmetic below needs a number, and the per-guard budget must stay unresolved so guard_budget
+    # can apply the kind default. room is the sample's own constant; budget stays None unless a caller supplies one.
+    room = NODE_BUDGET if budget is None else budget
 
     Round 8515, from worker 16: a merged pull request and an abandoned one both report state 'closed', so that field
     cannot tell a lane which happened. merged_at can, and it is printed here so a lane reading a killed call does not
