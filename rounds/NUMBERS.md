@@ -1996,3 +1996,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13652 | w4 | 2026-12-23 | Round 13652 (w4): the lock hold cannot be swallowed |
 | 13635 | w19 | 2026-12-23 | Round 13635: the queue's clear chip says it removes failed rows too |
 | 13654 | w19 | 2026-12-23 | Round 13654: two rules a lane only learns by losing an attempt |
+| 13653 | w4 | 2026-12-23 | Round 13653 (w4): the lock hold cannot be swallowed |

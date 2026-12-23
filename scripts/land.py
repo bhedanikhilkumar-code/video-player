@@ -740,6 +740,58 @@ def budget_clock(reset_epoch, now=None):
     return '%s, %d minutes from now' % (when, int(round(wait / 60.0)))
 
 
+def repo_slug(root='.'):
+    """owner/name for the repository this landing is in, or None when the remote does not say."""
+    try:
+        out = subprocess.run(['git', 'remote', 'get-url', 'origin'], cwd=root, capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    url = (out.stdout or '').strip()
+    if not url:
+        return None
+    tail = url.split('github.com')[-1].lstrip(':/') if 'github.com' in url else url
+    tail = tail[:-4] if tail.endswith('.git') else tail
+    parts = [p for p in tail.split('/') if p]
+    if len(parts) < 2:
+        return None
+    return parts[-2] + '/' + parts[-1]
+
+
+def budget_probe(tok, fetch=None, root='.'):
+    """One real call whose response headers are the enforced budget: (remaining, reset, limit) or None.
+
+    Round 13653 (w4), from main: /rate_limit is free and answers from a different window than the one that refuses the
+    calls, so it cannot be the number a pre-check refuses on. A single GET on the repository costs one call of five thousand
+    and its headers are the ones the next call will be judged by. Nothing here retries: the question is what the budget is,
+    and a second call to ask it again spends another one.
+    """
+    slug = repo_slug(root)
+    if not slug:
+        return None
+    url = 'https://api.github.com/repos/' + slug
+    headers = {'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json'}
+    if fetch is None:
+        def fetch(u, h, timeout):
+            req = urllib.request.Request(u, headers=h, method='GET')
+            try:
+                with urllib.request.urlopen(req, timeout=timeout) as r:
+                    return r.status, r.headers
+            except urllib.error.HTTPError as e:
+                return e.code, getattr(e, 'headers', {}) or {}
+    try:
+        status, heads = fetch(url, headers, API_TIMEOUT)
+    except Exception:
+        return None
+    remaining = heads.get('x-ratelimit-remaining')
+    reset = heads.get('x-ratelimit-reset')
+    if remaining is None or reset is None:
+        return None
+    try:
+        return int(remaining), int(reset), heads.get('x-ratelimit-limit')
+    except (TypeError, ValueError):
+        return None
+
+
 def budget_check(tok):
     """Refuse to start a landing the hourly allowance cannot carry, before the number is claimed and before the lock.
 
@@ -749,20 +801,17 @@ def budget_check(tok):
     """
     if BUDGET_RESERVE <= 0:
         return None
-    try:
-        core = (api('GET', '/rate_limit', tok=tok, quiet=True) or {}).get('resources', {}).get('core', {})
-    except Exception:
+    probe = budget_probe(tok)
+    if probe is None:
         return None                       # an unreadable budget is not evidence that the budget is spent
-    remaining, reset = core.get('remaining'), core.get('reset')
-    if remaining is None or reset is None:
-        return None
+    remaining, reset, limit = probe
     wait = max(0, int(reset - time.time()))
     if remaining > BUDGET_RESERVE or wait <= RATE_LIMIT_MAX_WAIT:
         return None
     stop(3, 'the GitHub API budget is spent: %d request(s) left of %s and the limit resets at %s. Nothing was claimed, '
             'nothing was committed and no lock was taken, so this round is untouched - land it after the reset, or with '
             'another lane\'s slot. The read is free, so this check costs the allowance nothing.'
-         % (remaining, core.get('limit', 'an unstated limit'), budget_clock(reset)))
+         % (remaining, limit or 'an unstated limit', budget_clock(reset)))
 CALL_BUDGET = int(os.environ.get('VP_CALL_BUDGET', '105'))   # the wall a lane's shell allows, less a small margin
 # Round 8602, from main's arithmetic through w2's four-attempt landing: a bundle round of the shape this repo produces needs about
 # 120 s of wall and a lane's shell allows 105, so the round is killed after the merge and the branch and cleanup are what get dropped.
