@@ -261,6 +261,19 @@ def api(method, path, body=None, tok=None, quiet=False):
             except Exception:
                 pass
             heads = getattr(e, 'headers', {}) or {}
+            # Round 13634 (w4), from main: one place for the fact, because per-branch handling is how a rate-limited
+            # lock read died on a NameError in the handler that was meant to explain it. The headers decide, not the status:
+            # a 403 with no allowance left is the budget, a 403 without those headers is an authorization refusal, and they
+            # need different actions - one waits, the other asks for a token.
+            if e.code == 403 and str(heads.get('x-ratelimit-remaining')) == '0' and heads.get('x-ratelimit-reset'):
+                try:
+                    _when = time.strftime('%H:%M', time.localtime(int(heads.get('x-ratelimit-reset'))))
+                except (TypeError, ValueError):
+                    _when = 'an unstated time'
+                print('land: the GitHub API budget is spent (0 of %s left) - this is the rate limit, and it resets at %s, '
+                      '%d minutes from now. Nothing was committed by this call; land again after the reset.'
+                      % (heads.get('x-ratelimit-limit') or 'an unstated limit', _when,
+                         max(0, int((int(heads.get('x-ratelimit-reset')) - time.time()) / 60))))
             if 400 <= e.code < 500 and not quiet:
                 print(refusal_note(method, path, e.code, raw, heads))
             wait = rate_limit_wait(e.code, raw, heads)
