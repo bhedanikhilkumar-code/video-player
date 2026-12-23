@@ -1403,7 +1403,7 @@ qRun = false; qRender();
     // Round 9307: the note was assembled as a translated fragment plus a number, so Hindi and Gujarati got English
     // word order with the count glued on the end. It is one whole-sentence row with the number as a placeholder now,
     // the way the queue's own added-count row reads (worker 2's round 9604).
-    if (n) window.vpToastUndo(T("Cleared {n} finished downloads.").replace("{n}", n), function () { Q = snap; qRender(); }, T("Finished downloads restored"));
+    if (n) window.vpToastUndo(T("Cleared {n} finished and failed downloads.").replace("{n}", n), function () { Q = snap; qRender(); }, T("Finished downloads restored"));
   });
   (window.__relang = window.__relang || []).push(qClearFinRender);
 
