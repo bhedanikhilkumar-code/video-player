@@ -46,7 +46,7 @@ function boxState(){
 }
 module.exports=async function(test){
  const root=harnessRoot();
- console.log(boxState());let origin=process.env.VP_TEST_ORIGIN||'http://localhost:8538';let s,b;
+ console.log(boxState());zombiesAtStart=zombieCount();let origin=process.env.VP_TEST_ORIGIN||'http://localhost:8538';let s,b;
  if(!process.env.VP_TEST_ORIGIN){s=http.createServer((q,r)=>{try{const f=path.join(root,new URL(q.url,'http://local').pathname.replace(/^\//,'')||'index.html');r.setHeader('Content-Type',f.endsWith('.html')?'text/html':f.endsWith('.js')?'application/javascript':'application/octet-stream');r.end(fs.readFileSync(f.endsWith('/index.html') && process.env.VP_TEST_HTML ? process.env.VP_TEST_HTML : f));}catch{r.writeHead(404);r.end();}});await new Promise(function(res,rej){function bad(e){if(e&&e.code==='EADDRINUSE'){s.removeListener('error',bad);s.listen(0,res);}else{rej(e);}}s.once('error',bad);s.listen(8538,function(){s.removeListener('error',bad);res();});});origin='http://localhost:'+s.address().port;}
  // Round 9423: a run that cannot boot and a run that fails an assertion printed the same thing to a person reading the
  // log - often nothing at all, because a killed or timed-out process writes no last line. The phase is named now, and a
@@ -138,6 +138,52 @@ if(e&&/intercepts pointer events|not stable/.test(String(e.message))){try{const 
  const vwFine=await runPass('fine');
  if(vwFine<=600&&process.env.VP_TEST_POINTER!=='fine'){console.log('harness: measured at '+vwFine+' wide, so the round runs again with a coarse pointer (hover:none, pointer:coarse)');await runPass('coarse');}
  else if(process.env.VP_TEST_POINTER==='both'){await runPass('coarse');}
- }catch(e){try{console.error('HARNESS-FAIL '+path.basename(process.argv[1]||'?')+' phase='+phase+' :: '+String((e&&e.message)||e).split('\n')[0]);}catch(_){}throw e;}finally{if(b)await b.close();if(s)await new Promise(r=>s.close(r));}
+ }catch(e){try{console.error('HARNESS-FAIL '+path.basename(process.argv[1]||'?')+' phase='+phase+' :: '+String((e&&e.message)||e).split('\n')[0]);}catch(_){}throw e;}finally{if(b)await b.close();if(s)await new Promise(r=>s.close(r));const reaped=reapOwnChildren();console.log('round538-harness: after the run - '+zombieCount()+' zombie process(es) on the box, '+zombiesAdded()+' added by this run, '+liveChromeCount()+' live chrome, '+reaped+' child(ren) reaped here');}
 };
+// Round 13508 (w4): a guard that dies without closing its browser leaves a chrome behind, and on this box nothing
+// collects it - measured at 476 zombies, every one reparented to PID 1, which does not reap them. The pile only grows, and a
+// box that fills its PID table stops every lane at once. This kills this process's OWN children, the only scope a guard may
+// kill: its own subtree, never another lane's browser. The finally that already closes the browser calls it, so it catches
+// the case where that close hung or the process was cut short.
+function reapOwnChildren(){
+  let killed=0;
+  try{
+    const out=require('node:child_process').execSync('ps -eo pid=,ppid=',{encoding:'utf8'});
+    for(const line of out.split('\n')){
+      const parts=line.trim().split(/\s+/);
+      if(parts.length<2)continue;
+      if(Number(parts[1])!==process.pid)continue;
+      try{process.kill(Number(parts[0]),'SIGKILL');killed+=1;}catch(e){}
+    }
+  }catch(e){}
+  return killed;
+}
+function zombieCount(){let z=0;try{for(const n of fs.readdirSync('/proc')){if(!/^[0-9]+$/.test(n))continue;try{const st=fs.readFileSync('/proc/'+n+'/stat','utf8');if(st.slice(st.lastIndexOf(')')+2)[0]==='Z')z++;}catch(e){}}}catch(e){}return z;}
+function liveChromeCount(){let l=0;try{for(const n of fs.readdirSync('/proc')){if(!/^[0-9]+$/.test(n))continue;try{if(!fs.readFileSync('/proc/'+n+'/comm','utf8').includes('chrome'))continue;const st=fs.readFileSync('/proc/'+n+'/stat','utf8');if(st.slice(st.lastIndexOf(')')+2)[0]!=='Z')l++;}catch(e){}}}catch(e){}return l;}
+// Round 13508 (w4), from main: a time measured on a box holding a pile of un-reaped zombies is the box, not the guard,
+// so a round that wants a browser timing reports it through one gate that refuses above a small limit instead of printing a
+// number nobody can read. Measured on this box before the limit was chosen: a clean browser boot-and-close adds 6 to 8
+// zombies, and a browser left running adds its whole tree, 11. A run that takes two passes (fine and coarse pointer) boots
+// twice, so 24 is above the churn a clean run makes and below the level at which the box, not the guard, produced the time.
+// The count is what THIS run added, not what the box already carried: this box arrived with 476 zombies whose parent is
+// PID 1, and an absolute threshold would void every timing on it forever while saying nothing about the run being measured.
+let zombiesAtStart=null;
+const ZOMBIE_LIMIT=24;
+function zombiesAdded(){return zombieCount()-(zombiesAtStart===null?zombieCount():zombiesAtStart);}
+function reportTiming(name,ms,zombies){
+  const z=Number.isFinite(zombies)?zombies:zombiesAdded();
+  if(z>ZOMBIE_LIMIT){
+    console.log('TIMING-VOID '+name+' '+ms+'ms: this run added '+z+' zombie process(es), above the limit of '+ZOMBIE_LIMIT+' - the time is the box, not the guard, so it is not reported');
+    const e=new Error('round538-harness: refused to report the '+name+' timing: this run added '+z+' zombie process(es), above the limit of '+ZOMBIE_LIMIT);
+    e.code='VP_TIMING_VOID';
+    throw e;
+  }
+  console.log('TIMING '+name+' '+ms+'ms (this run added '+z+' zombie process(es), limit '+ZOMBIE_LIMIT+')');
+  return ms;
+}
+module.exports.reapOwnChildren=reapOwnChildren;
+module.exports.reportTiming=reportTiming;
+module.exports.zombieCount=zombieCount;
+module.exports.liveChromeCount=liveChromeCount;
+module.exports.ZOMBIE_LIMIT=ZOMBIE_LIMIT;
 module.exports.harnessRoot=harnessRoot;
