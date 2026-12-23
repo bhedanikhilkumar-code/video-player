@@ -2112,7 +2112,8 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   function vpCutGraphemes9814(text, n) { return vpGraphemes9814(text).slice(0, n).join(""); }
   function vpDropGraphemes9814(text, n) { var g = vpGraphemes9814(text); return g.slice(0, Math.max(0, g.length - n)).join(""); }
   function storageWarn() {
-    var now = Date.now(); if (now - storageWarnAt < 60000) return; storageWarnAt = now;
+    // Round 13773 (worker 5): one refused save says so once. This window was sixty seconds, which swallowed a real second failure rather than a repeat of the first: three refusals a second and a half apart warned twice. A repeat of the same failure arrives in the same breath, so the window that collapses it is a second, not a minute - a person's second failure is told, and a double call for one failure is still one note.
+    var now = Date.now(); if (now - storageWarnAt < 1000) return; storageWarnAt = now;
     setTimeout(function () { try { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."), 6000); } catch (e) {} }, 900);
   }
   /* Round 13105: one place that turns a refused restore into an honest undo. Six undos write a second store - the saved
@@ -3451,7 +3452,10 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     /* Round 9445: this said a shorter sentence than storageWarn, so the same failure read two ways depending on which store
        refused - prefs said the long one, the library the short one. One sentence everywhere now, the one that names the
        consequence and the remedy. */
-    try { if (typeof window.toastFail9064 === "function") window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); } catch (eT8773) {}
+    // Round 13773 (worker 5): one refused save says so once. saveLibInner's catch already calls storageWarn, which says this same
+    // sentence, so this call made one failure two notes in a queue that holds three - measured, six warnings for three
+    // refusals, and two slots of the three gone on one failure. The second call carried nothing the first did not, so it is
+    // deleted rather than throttled: the sentence is said once, from the write that refused.
     return ok;
   }
   // Round 9305: the downloader's recent list lives outside this closure, writes its own store, and then offers Undo.
