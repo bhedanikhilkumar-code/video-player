@@ -71785,17 +71785,39 @@ var repl1241414 = vpAddedSincePEND(snap478);
     }
     return gone;
   };
+    /* Round NUM (lane 13): a hidden row has to stay hidden. The shelf hides a row by deleting it from the history store, but the
+       player writes the place back whenever the page unloads, so a file that was still loaded came back on the next load without
+       anyone playing it - while the toast said "It returns if you play it again". A hidden file's identity is kept here, at most
+       forty, and the player asks this before it saves a place. Opening the file again clears its marker, which is the promise the
+       toast makes. Device only, and it does not ride the backup: a shelf is this device's own list. */
+    var HIDE505 = "vp-lp-hidden.v1";
+    function bareHide505(k) { var s = String(k == null ? "" : k); return s.indexOf("file:") === 0 ? s.slice(5) : s; }
+    function readHide505() { try { var m = JSON.parse(localStorage.getItem(HIDE505) || "{}"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
+    function writeHide505(m) { try { localStorage.setItem(HIDE505, JSON.stringify(m)); } catch (e) { if (window.vpStorageWarning276) window.vpStorageWarning276(); } }
+    window.__vpHide505 = function (k) {
+      var m = readHide505(), b = bareHide505(k); if (!b) return;
+      delete m[b]; m[b] = Math.floor(Date.now() / 1000);
+      var ks = Object.keys(m); while (ks.length > 40) delete m[ks.shift()];
+      writeHide505(m);
+    };
+    window.__vpHidden505 = function (k) { var b = bareHide505(k); return !!b && Object.prototype.hasOwnProperty.call(readHide505(), b); };
+    window.__vpUnhide505 = function (k) { var m = readHide505(), b = bareHide505(k); if (b && Object.prototype.hasOwnProperty.call(m, b)) { delete m[b]; writeHide505(m); } };
     function hideRow(key, name) {
       /* Round 13109 (w3-storage): hiding a row is a statement about the shelf, so the app's own notes about the file go with it and
          the loop and the chapters stay. */
       try { window.__vpForgetObserved13109(name); } catch (eF13109) {}
-      var m = readMap(HK); delete m[key || name];
+      /* Round NUM (lane 13): a Continue row is drawn from the place store, whose key is "<name>|<size>|<modified>", while the same
+         file's history row is under "file:<name>|<size>|<modified>" - so hiding a Continue row removed the place and left the history
+         row standing. Both shapes go now, in both stores, and the file is marked hidden so the player stops writing its place back. */
+      var kH505 = key || name, kB505 = bareHide505(kH505);
+      var m = readMap(HK); delete m[kH505]; delete m[kB505]; delete m["file:" + kB505];
+      try { window.__vpHide505(kB505); } catch (eH505) {}
       try { localStorage.setItem(HK, JSON.stringify(m)); } catch (e) { H("lpRecsMsg505").textContent = T("Could not hide that file: browser storage is full or blocked."); render(); return; }
       var pm = readMap(PK2), changed = false;
       /* Round 13426 (lane 13): a row takes exactly the place it is keyed by. A row written before round 13391 is keyed by the
            bare name and its own place is stored under that same bare name, so hiding it removes that one - not every place
            under the name, which since 13391 belongs to other files that merely share it. */
-      Object.keys(pm).forEach(function (k) { if (k === (key || name)) { delete pm[k]; changed = true; } });
+      Object.keys(pm).forEach(function (k) { if (k === kH505 || k === kB505 || k === ("file:" + kB505) || k === name) { delete pm[k]; changed = true; } });
       var posOk = true;
       if (changed) { try { localStorage.setItem(PK2, JSON.stringify(pm)); } catch (e) { posOk = false; } }
       H("lpRecsMsg505").textContent = posOk ? T("Hidden. It returns if you play it again.") : T("Hidden, but its saved position could not be removed: browser storage is full or blocked.");
@@ -80542,6 +80564,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
       // watched. The saved position is a separate store and is left alone here.
       if (document.documentElement.classList.contains("vp-private")) return;
       var m = readHist(), kH505 = histKey505(name), e = m[kH505] || { p: 0, t: 0, d: 0 }; e.n = name;
+      try { if (window.__vpUnhide505) window.__vpUnhide505(kH505); } catch (eU505) {}
       e.p = Math.min(9999, (e.p | 0) + 1); e.t = Math.floor(Date.now() / 1000);
       if (typeof dur === "number" && isFinite(dur) && dur > 0) e.d = Math.round(dur);
       m[kH505] = e;

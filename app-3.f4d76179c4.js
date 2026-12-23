@@ -5616,6 +5616,11 @@
         if (window.__vpCorruptNotice9389) window.__vpCorruptNotice9389(PK, copied9389);
       }
       if (!m || typeof m !== "object" || Array.isArray(m)) return;
+      /* Round NUM (lane 13): a row hidden on the Recommended shelf came back on the next load, because the place was written again
+         here when the page unloaded - the file was still loaded, so the player had a position to save. A hidden file's place is not
+         written: the shelf marks it and this asks the marker before it saves. Opening the file again clears the marker, so a file
+         that is played again comes back with its place, which is what the shelf's sentence promises. */
+      if (posKey && window.__vpHidden505 && window.__vpHidden505(posKey)) return;
       var pos8215 = Math.floor(vid.currentTime);
       // Round 9267: the entry was deleted first and only put back when the position was worth keeping, so a
       // save that fired before the file had played erased the place the person had left. Picking another file
