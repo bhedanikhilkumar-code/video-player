@@ -16612,7 +16612,12 @@ function decorateQueue() {
      a second write at rest would flip the region 11201 keeps polite to "off". This answers that question with
      the same cur/n expression updateQProg uses, so the two cannot drift. */
   window.__vpQProgStale = function () {
-    var n = lib.queue.length; if (!n) return false;
+    var n = lib.queue.length;
+    /* Round 13484 (w15): an emptied queue was never refreshed. 12471 made a queue row removal paint only the queue, and the
+       refresh here declines when the queue is empty, so removing the last row left the bar on screen reading "0 / 1" - the
+       state round 10005's guard names. Empty is stale exactly when the bar is still showing; when it is already hidden,
+       nothing is written, which is what keeps the sr region 11201 keeps polite from flipping to "off" at rest. */
+    if (!n) return !!(qProg && !qProg.hidden);
     var pPos = qPos; if (pPos < 0 && curId) { var ix = findIn(lib.queue, curId); if (ix >= 0) pPos = ix; }
     var cur = (pPos >= 0 && pPos < n) ? pPos + 1 : 0;
     return (qProgTxt ? qProgTxt.textContent : "") !== (cur + " / " + n);

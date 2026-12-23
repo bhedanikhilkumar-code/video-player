@@ -1860,3 +1860,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13485 | w13 | 2026-12-23 | Round 13485 (w13): the shelf says opened, because that is what it counted |
 | 13483 | w3-storage | 2026-12-23 | Round 13483 (w3-storage, tooling): the toast ratchet reads a refusal block that grew between the save and the claim |
 | 13487 | w9 | 2026-12-23 | Round 13487 (w9): the timed-note delete is driven, and it takes two taps |
+| 13484 | w15 | 2026-12-23 | Round 13484 (w15): the history list keeps its day headers |
