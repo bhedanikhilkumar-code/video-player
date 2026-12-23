@@ -80726,7 +80726,12 @@ var repl1241414 = vpAddedSincePEND(snap478);
     var bad9418 = window.__vpBadRowsLoad9418 || 0;
     var over9429 = window.__vpOverLoad9429 || { queue: 0, later: 0 };
     var said9429 = bad9418 > 0 ? T("Left out saved rows it could not read: ") + bad9418 + ". "
-      + T("Kept in the refused rows list.") : "";
+      + T("Kept in the refused rows list.")
+      // Round 13547 (w19): the refused store holds 20 and the oldest goes when it fills - said here, in the bin's own words,
+      // rather than dropping a row quietly.
+      + (function () { var d = Number(window.__vpRefusedDropped || 0); if (!d) return "";
+          return " " + (d === 1 ? T("The list holds 20 - the oldest entry was dropped.")
+            : T("The list holds 20 - {n} older entries were dropped.").replace("{n}", d)); })() : "";
     if (over9429.queue > 0) said9429 += (said9429 ? " " : "") + over9429.queue + " " + T("left out - the queue holds 50 videos.");
     if (over9429.later > 0) said9429 += (said9429 ? " " : "") + over9429.later + " " + T("left out - Watch later is full at 50.");
     var expired9431 = Number(window.__vpBinExpired9431 || 0);

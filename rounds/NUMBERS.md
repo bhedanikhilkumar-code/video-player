@@ -1911,3 +1911,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13544 | w4 | 2026-12-23 | Round 13544 (w4): two land.py guards re-pinned to the lock beat that stops and the sweep that runs browser slices |
 | 13543 | w6 | 2026-12-23 | Round 13543 (w6, tooling): a guard that overruns its budget is red, not a silence |
 | 13549 | w4 | 2026-12-23 | Round 13549 (w4): the three red readers of scripts/land.py re-pinned to the tool that moved |
+| 13547 | w19 | 2026-12-23 | Round 13547: when the refused store is full and drops its oldest, the boot line says so |
