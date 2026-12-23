@@ -924,7 +924,10 @@ GUARD_COST = int(os.environ.get('VP_GUARD_COST', '30'))  # the sampled guard pas
 # same work around. Round 8951 raised the cap from two to three after the two-round case was proved under real contention, with
 # the shared-file blob read back for each commit. The cap is the blast radius: one red guard refuses every round in the stack,
 # where a single landing loses one.
-STACK_MAX = int(os.environ.get('VP_STACK_MAX', '3'))          # Round 8583: what the wait keeps when someone else holds the lock
+# Round 13794 (w4), from main: four, not two and not ten. At twelve landings an hour and four rounds each the day clears
+# two thousand commits, and four is where the sample can still carry a round honestly - eight executed guards each is
+# thirty-two, which the box runs inside a landing's budget. Ten would need eighty and would undo the per-round rule.
+STACK_MAX = int(os.environ.get('VP_STACK_MAX', '4'))          # Round 8583: what the wait keeps when someone else holds the lock
 CALL_STARTED = time.monotonic()                              # when this landing began, for the wait's own budget
 
 
@@ -8585,7 +8588,7 @@ def load_stack(args):
 
     - It is opt-in behind --stack, so a fault here cannot reach a single-round landing, which is every lane's invocation
       today. A lane that hits a fault in the stack path lands its rounds one at a time instead.
-    - It is capped at two while the blast radius is being proved. One red guard refuses every round in the stack, where a
+    - It is capped at four. One red guard refuses every round in the stack, where a
       single landing loses one round.
     - The union of the rounds' files and modules goes into args.files and args.patch, because the gate reads whole-file
       hashes against the final tree: every round's module has to be regenerated against the tree that gets committed, not
@@ -8600,8 +8603,9 @@ def load_stack(args):
                 'two commits on one branch with one gate and one merge; a single round keeps the flags it has always had.')
     if len(args.round) > STACK_MAX:
         stop(2, 'a stack is capped at %d rounds and this one names %d (%s). Nothing was committed. The cap is the blast radius: '
-                'one red guard refuses every round in the stack, so %d is what has been proved - land %d single rounds instead, '
-                'or raise the cap in a round that measures the wider case.'
+                'one red guard refuses every round in the stack, and %d rounds is what the sample can carry honestly at eight '
+                'executed guards a round - land %d single rounds instead, or raise the cap in a round that measures the wider '
+                'case first.'
                 % (STACK_MAX, len(args.round), ', '.join(args.round), STACK_MAX, len(args.round)))
     rounds = []
     for path in args.round:
