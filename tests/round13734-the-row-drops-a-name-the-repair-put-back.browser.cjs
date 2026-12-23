@@ -79,6 +79,18 @@ const inCache = (page, p) => page.evaluate(async (t) => {
   for (const k of keys) { if (k.indexOf('vp-shell-') === 0) { const c = await caches.open(k); if (await c.match(t)) have++; } }
   return have > 0;
 }, p);
+const putBackBytes = (page, p, b64) => page.evaluate(async (arg) => {
+  const keys = await caches.keys(); let put = 0;
+  const bytes = Uint8Array.from(atob(arg.data), (c) => c.charCodeAt(0));
+  for (const k of keys) { if (k.indexOf('vp-shell-') === 0) { const c = await caches.open(k); await c.put(arg.t, new Response(bytes, { headers: { 'Content-Type': 'text/javascript' } })); put++; } }
+  return put;
+}, { t: p, data: b64 });
+const broadcast = (page, repairRunning) => page.evaluate((running) => {
+  const msg = document.getElementById('offlineRepairMsg342');
+  const T = window.T || function (x) { return x; };
+  if (msg) msg.textContent = running ? T('Downloading and checking app files...') : '';
+  navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { type: 'VP_UPDATED13185', at: Date.now() } }));
+}, repairRunning);
 const naming = async (page) => ((await page.textContent('#offlineWhy13206')) || '').trim();
 const check = async (page) => { await page.evaluate(() => { const b = document.getElementById('offlineCheckBtn'); if (b) b.click(); }); await page.waitForTimeout(5000); };
 const repair = async (page) => {
@@ -117,7 +129,15 @@ const repair = async (page) => {
     await repair(page);
     assert.equal(await inCache(page, victim), false, 'case 2: the failed repair did not put the file back');
     assert.ok((await naming(page)).indexOf(victim) >= 0, 'case 2: and the row still names it, got ' + JSON.stringify(await naming(page)));
-    seen.push('2 a repair that fails keeps the name on the row');
+    // Round 13751 (worker 14): the failed repair delivers no VP_UPDATED of its own, so the repaint never ran in this case
+    // and a repaint that cleared the row without asking the worker survived it. The broadcast is delivered here, after the
+    // repair has finished failing, and the row must still name the file because the worker still cannot find it.
+    await broadcast(page, false);
+    await page.waitForTimeout(1500);
+    assert.equal(await inCache(page, victim), false, 'case 2: the broadcast did not put the file back');
+    assert.ok((await naming(page)).indexOf(victim) >= 0,
+      'case 2: and the row still names it after a broadcast, got ' + JSON.stringify(await naming(page)));
+    seen.push('2 a repair that fails keeps the name on the row, through a broadcast');
   });
   // 3. The broadcast arriving while a repair is still walking the shell does not clear the line early.
   await withOrigin(async ({ open, state }) => {
@@ -128,16 +148,21 @@ const repair = async (page) => {
     await check(page);
     const before = await naming(page);
     assert.ok(before.indexOf(victim) >= 0, 'case 3: the row names the file first');
+    // Round 13751 (worker 14): this case used to leave the file refused, so a re-ask found it missing and the row kept
+    // naming it whether or not the repaint was suppressed - a repaint with no suppression at all survived it. The file is
+    // put back first, so the only thing that can keep the name on the row is the suppression itself.
+    const b64 = fs.readFileSync(path.join(root, victim), 'base64');
+    assert.ok(await putBackBytes(page, victim, b64) >= 1, 'case 3: the file is back in the saved copy');
+    assert.equal(await inCache(page, victim), true, 'case 3: the bundle really is back');
     // The app's own card says it is working; a broadcast from another tab's repair arrives now.
-    await page.evaluate(() => {
-      const msg = document.getElementById('offlineRepairMsg342');
-      const T = window.T || function (x) { return x; };
-      if (msg) msg.textContent = T('Downloading and checking app files...');
-      navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { type: 'VP_UPDATED13185', at: Date.now() } }));
-    });
+    await broadcast(page, true);
     await page.waitForTimeout(1500);
-    assert.equal(await naming(page), before, 'case 3: the line is not cleared while the repair is still running');
-    seen.push('3 a broadcast during a repair does not clear the line early');
+    assert.equal(await naming(page), before, 'case 3: the line is not cleared while the repair is still running, got ' + JSON.stringify(await naming(page)));
+    // And the same broadcast once the repair is not running clears it, so the case is not passing because nothing works.
+    await broadcast(page, false);
+    await page.waitForTimeout(1500);
+    assert.equal(await naming(page), '', 'case 3: and once the repair is done the same broadcast clears it, got ' + JSON.stringify(await naming(page)));
+    seen.push('3 a broadcast during a repair does not clear the line early, and the same broadcast after it does');
   });
   // 4. Nothing missing: the row says nothing, and a broadcast does not make it say anything.
   await withOrigin(async ({ open }) => {
