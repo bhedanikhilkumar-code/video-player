@@ -61201,7 +61201,10 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     clr.addEventListener("click", function () {
       if (!Array.isArray(prefs.never316) || !prefs.never316.length) return;
       function doClear() { prefs.never316 = []; savePrefs(); neverPaint316(); toast(T("Never-suggest list cleared.")); }
-      if (window.vpConfirm) window.vpConfirm(T("Clear the never-suggest list") + "?", doClear); else doClear();
+      /* Round 13708 (w11): this passed the callback where vpConfirm's OK label goes, so the dialog printed the whole function
+           body as a button - "function doClear() { prefs.never316 = []; ... }" - and never called it: the list could not be
+           cleared from the UI at all, and the dialog still said it would. The label is a label now and the clear runs on a yes. */
+        if (window.vpConfirm) window.vpConfirm(T("Clear the never-suggest list") + "?", T("Clear")).then(function (ok) { if (ok) doClear(); }); else doClear();
     });
     row.appendChild(lab); row.appendChild(clr); card.appendChild(row);
     (window.__relang = window.__relang || []).push(function () { clr.textContent = T("Clear the never-suggest list"); clr.setAttribute("aria-label", T("Clear the never-suggest list")); lab.title = T("Videos on it are skipped by every Surprise chip and feed. Allow one back by loading it and tapping the chip again."); neverPaint316(); });
