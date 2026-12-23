@@ -7411,23 +7411,41 @@ _PHASE = {'last': 'start', 'merged': False}
 REEXEC_TAIL_MAX = 200
 
 
-def reexec_target_ok(text):
-    """Whether a land.py is worth exec'ing into: its main() has to run to the end of the file.
+def reexec_target_reason(text):
+    """Why a land.py on main is not a target, or None when it is.
 
-    Round 12838 (w4), from my own 12829 at 21:26: a module-level def written at column 0 inside main() ends main() there,
-    so everything after it - push_and_merge, merge_once, the merge and the audit - becomes a nested function nobody calls,
-    and a landing takes its lock, runs its tests and exits 0 having committed nothing. The re-exec compares bytes and knows
-    nothing about shape, so it happily exec'd into a file like that. Three silent finishes came out of it. A target whose
-    main() stops more than forty lines before the end of the file is not a land.py to run.
+    Round 13701 (w4), from main: this answered a bool, and the refusal printed one sentence for all three of its refusals -
+    "does not run to the end of its own file". A file that does not parse and a file with no main() at column 0 are neither of
+    those, so a lane reading that line went looking for a truncated body that was not there. The three want three different
+    actions: a parse error is a bad commit on main, no main() at column 0 is the wrong file, and a swallowed body is 12838's bug.
+
+    Round 12838 (w4), from my own 12829 at 21:26: a module-level def written at column 0 inside main() ends main() there, so
+    everything after it - push_and_merge, merge_once, the merge and the audit - becomes a nested function nobody calls, and a
+    landing takes its lock, runs its tests and exits 0 having committed nothing. The re-exec compares bytes and knows nothing
+    about shape, so it happily exec'd into a file like that. Three silent finishes came out of it.
     """
     try:
         tree = ast.parse(text)
-    except SyntaxError:
-        return False
+    except SyntaxError as exc:
+        return ('it does not parse (%s at line %s), so what arrived on main is not a land.py to run'
+                % (exc.msg, exc.lineno))
     main = next((n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'main'), None)
     if main is None:
-        return False
-    return len(text.split('\n')) - main.end_lineno <= REEXEC_TAIL_MAX
+        return 'it has no main() at column 0, so the file that arrived on main is not a land.py'
+    tail = len(text.split('\n')) - main.end_lineno
+    if tail <= REEXEC_TAIL_MAX:
+        return None
+    return ('its main() ends %d lines before the end of the file, over the %d-line tail a real land.py keeps'
+            % (tail, REEXEC_TAIL_MAX))
+
+
+def reexec_target_ok(text):
+    """Whether a land.py is worth exec'ing into: a bool, because that is what a caller tests.
+
+    Kept a predicate on purpose: two live guards assert it is True or False, and a caller that tested a reason-bearing object
+    for truth would accept the target it had just refused. reexec_target_reason() carries the sentence.
+    """
+    return reexec_target_reason(text) is None
 
 
 def require_merged(args):
@@ -7461,10 +7479,10 @@ def reexec_from_main(root, argv):
     theirs = tooling_source(root)
     if not needs_reexec(mine, theirs):
         return
-    if not reexec_target_ok(theirs):
-        print('land: origin/main\'s land.py does not run to the end of its own file, so this copy is not '
-              're-exec\'d into it - a target like that takes its lock and exits without committing. '
-              'Running this copy instead.')
+    refusal = reexec_target_reason(theirs)
+    if refusal:
+        print('land: origin/main\'s land.py is not a target this copy re-execs into: %s. Running this copy instead.'
+              % refusal)
         return
     tmp = os.path.join(reexec_sandbox(root, theirs), 'land.py')
     print("land: this copy of land.py is older than origin/main's, so the landing re-execs into that one "
