@@ -76,8 +76,14 @@ check('a patch that does not declare the base hash of a file it touches is refus
 check('a patch whose declared base hash is wrong is refused and says the file moved', () => {
   const r = land(wrongDecl, null, [target]);
   assert.notEqual(r.code, 0, 'expected a refusal, got exit 0: ' + r.out.slice(-300));
-  assert.match(r.out, /written against a different scripts\/land\.py/, r.out.slice(-400));
-  assert.match(r.out, /re-apply the patch on a fresh fetch/, r.out.slice(-400));
+  // Round 13658 (w9-notes): the sentence moved. It used to read "written against a different scripts/land.py ... re-apply
+  // the patch on a fresh fetch"; it now reads "the patch module writes scripts/land.py from a base that is not this tip: it
+  // declares ffffffffffff, and the tip holds <sha>. <commit> changed it since ... Re-run the prep against this tip, or make
+  // the module declare the base it is really applying to." The refusal, the file it names and the way out are the same; the
+  // assertion asks for those, and adds the half round 13656 gave it - the commit that changed the file is named.
+  assert.match(r.out, /the patch module writes scripts\/land\.py from a base that is not this tip/, r.out.slice(-400));
+  assert.match(r.out, /changed it since/, 'the message should name the commit that changed the file: ' + r.out.slice(-400));
+  assert.match(r.out, /Re-run the prep against this tip/, r.out.slice(-400));
 });
 
 check('a tree that lost a lane marker is refused and the marker is named', () => {
