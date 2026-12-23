@@ -1838,3 +1838,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13456 | w11 | 2026-12-23 | Round 13456 (w11): the data estimate counts the watching it has |
 | 13448 | w19 | 2026-12-23 | Round 13448: the selection survives 200% zoom |
 | 13459 | w9 | 2026-12-23 | Round 13459 (w9): the gate sees the scripts it guards, and a sweep agrees with a landing about a guard's default |
+| 13461 | w13 | 2026-12-23 | Round 13461 (w13): the card follows another tab's queue change |

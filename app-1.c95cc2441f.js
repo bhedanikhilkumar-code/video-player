@@ -48745,6 +48745,14 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
      the new one. The library announces every change, so the card listens to that and not to a timer: one paint per change, and
      none while a device file owns the card. */
   document.addEventListener("vp-lib-change", function () { if (window.__vpSourceLocal12980 !== true) msPaint273(); });
+  /* Round 13446 (lane 13): a queue changed in ANOTHER tab never dispatches the library's own event here - it arrives as a storage
+     event - so the card kept the position of a queue this tab no longer held. The tab re-reads the queue the other tab wrote and
+     the card follows it; one paint per storage event, and none while a device file owns the card. */
+  window.addEventListener("storage", function (e) {
+    if (!e || e.key !== "vp-library.v1") return;
+    try { if (typeof loadLib === "function") loadLib(); } catch (eL) {}
+    if (window.__vpSourceLocal12980 !== true) msPaint273();
+  });
   WNEW.unshift(["Now playing on the lock screen","#player"]);WNEW.length=Math.min(10,WNEW.length);wnewRender();
   // Auto quality on slow networks (round 273 new 3): Quality lock keeps every
   // video at your chosen level and Data saver forces 480p, but neither watches
