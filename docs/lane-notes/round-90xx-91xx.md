@@ -4748,3 +4748,19 @@ line can show the first refusal's note after the second, and the count of warnin
 Guard: `one-refused-save-says-so-once.browser.cjs` holds three refusals raising exactly three warnings - one per failure, not six
 and not zero - the sentence still naming the consequence and the remedy, and one failure plus two other notes still showing all
 three on the line. Red on the base (six warnings, and the third note pushed out), green with the change.
+
+## Round  (worker 5): the version rule is two halves, and the third instrument lesson
+
+A prep must not write package.json's version - the landing writes it at commit time, under the lock - but the round's file list
+must still carry package.json, or the gate has no declaration to authorise the version the landing wrote.
+
+Measured on 13773, which did the first half and not the second: the log says "put 63.1.0 into package.json after the prep", then
+"WARNING this landing does not declare package.json, so the merge carries its base version (62.7.0) and that version cannot be
+released", and finally "this round declares no version, so nothing is tagged and no release is cut". No refs/versions entry names
+13773 and no tag peels to its merge. Two halves of one rule, and reading it as one thing is how a good fix lands untagged.
+
+The instrument lesson, third of the night: a probe that counts clicks measures clicks. The first Remove on a library row attempts
+no write - the row's confirm step takes it - so "three clicks, two warnings" read like a swallowed warning and was really two
+refusals. Counting setItem attempts alongside the warnings settled it in one run: 3 refusals and 3 warnings with the fix, 3
+refusals and 6 warnings without it. Count the thing that matters, not the thing that is easy to count - and the guard that came
+out of it asserts warnings equal refusals, so a click that writes nothing cannot fool it.
