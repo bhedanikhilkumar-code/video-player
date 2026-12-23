@@ -41,25 +41,37 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 });
   await p.waitForTimeout(600);
   await p.evaluate(() => { window.vpConfirm = async () => true; });   // the import asks before it merges
-  const nav = p.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 25000 }).catch(() => null);
   await p.locator('#libImportFile').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(text, 'utf8') });
-  await nav;
+    // Round __ROUND__ (w4): the import applies in place - the app does not reload - so the 25 s navigation wait was
+    // waiting for an event that never comes, and its timeout was swallowed. This waits for the message the
+    // guard actually reads, with the same cap the navigation had.
+    // Round 13524 (w4): the race this guard lost once, named. A backup carries settings, and the app reloads 1.2 s after it
+  // restores them - so a fixed 1.8 s sleep here read the sentence off a DIFFERENT document than the one it drove, and passed
+  // only because the app repaints the last restore on boot. When that repaint was late the read was an empty string and the
+  // guard went red for a reason that had nothing to do with the import. It now takes the sentence from the wait itself, on the
+  // document it drove, and says whether that document survived so the next reader knows which of the two it measured.
+  await p.evaluate(() => { window.__vpSameDoc10006 = 'yes'; });
+  const sentence = await p.waitForFunction(() => {
+      const el = document.getElementById('libBackupMsg');
+      return !!el && /Imported/.test(el.textContent || '') ? el.textContent : false;
+    }, null, { timeout: 25000 });
+  const msg = await sentence.jsonValue();
+  const sameDoc = await p.evaluate(() => window.__vpSameDoc10006 === 'yes').catch(() => false);
   await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 }).catch(() => null);
-  await p.waitForTimeout(1800);
 
   const after = await p.evaluate(() => ({
-    msg: (document.getElementById('libBackupMsg') || {}).textContent || '',
     queue: (JSON.parse(localStorage.getItem('vp-library.v1') || '{}').queue || []).length,
     favs: (JSON.parse(localStorage.getItem('vp-library.v1') || '{}').favs || []).length,
     later: (JSON.parse(localStorage.getItem('vp-library.v1') || '{}').later || []).length,
     playlists: (JSON.parse(localStorage.getItem('vp-playlists.v1') || '[]') || []).length
   }));
-  assert.match(after.msg, /Imported 2 queued, 1 favourite and 1 playlist\./,
-    'the import names what it took: ' + JSON.stringify(after.msg));
-  assert.match(after.msg, /Watch later restored: 1\./, 'including Watch later: ' + JSON.stringify(after.msg));
-  assert.match(after.msg, /History restored: 1\./, 'and the history: ' + JSON.stringify(after.msg));
+  assert.match(msg, /Imported 2 queued, 1 favourite and 1 playlist\./,
+    'the import names what it took: ' + JSON.stringify(msg));
+  assert.match(msg, /Watch later restored: 1\./, 'including Watch later: ' + JSON.stringify(msg));
+  assert.match(msg, /History restored: 1\./, 'and the history: ' + JSON.stringify(msg));
   assert.deepEqual({ queue: after.queue, favs: after.favs, later: after.later, playlists: after.playlists },
     { queue: 2, favs: 1, later: 1, playlists: 1 },
     'and the stores hold exactly what both sentences said: ' + JSON.stringify(after));
-  console.log('PASS the backup says what it saved and what it took');
+  console.log('PASS the backup says what it saved and what it took'
+    + (sameDoc ? ' (read on the document it drove)' : ' (the app reloaded to apply settings, so the sentence was taken as it was written)'));
 }).catch((e) => { console.error(e); process.exitCode = 1; });
