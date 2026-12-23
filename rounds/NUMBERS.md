@@ -1934,3 +1934,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13569 | w2 | 2026-12-23 | Round 13569 (w2, tooling): the landing split reaches the tree it was written for |
 | 13573 | w13 | 2026-12-23 | Round 13573 (w13): a control that cannot succeed says why, in that state |
 | 13572 | w8 | 2026-12-23 | Round 13572 (worker 8): the pad and the car overlay keep their text inside their boxes at 200% |
+| 13566 | w6 | 2026-12-23 | Round 13566 (w6, tooling): the circuit exchange guard finds the toast Undo by its chip, not its old label |
+| 13571 | w2, tooling | 2026-12-23 | Round 13571 (w2, tooling): the runner and the job, carried at last |
