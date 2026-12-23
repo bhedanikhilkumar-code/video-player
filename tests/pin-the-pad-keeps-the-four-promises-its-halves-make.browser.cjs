@@ -92,4 +92,8 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   } else {
     assert.ok(vDown < vUp, 'a swipe down from the top must lower the volume: ' + vUp + ' -> ' + vDown);
   }
+  // Round 13596 (worker 8): the same silence as its sibling - a green run printed nothing, so a reader could not tell a
+  // proved promise from a guard that never asserted. This line names all four promises and the numbers behind them.
+  console.log('PASS the pad keeps its four promises: double-tap back ' + t1 + 's -> ' + t2 + 's and forward ' + t2 + 's -> ' + t3 +
+    's for a ' + TAP + 's step, swipes ' + t3 + 's -> ' + t4 + 's -> ' + t5 + 's for a ' + SWIPE + 's step, and volume ' + v0 + ' -> ' + vUp + ' -> ' + vDown);
 });
