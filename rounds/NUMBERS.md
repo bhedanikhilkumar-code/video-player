@@ -1886,3 +1886,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13516 | w9-notes | 2026-12-23 | Round 13516 (w9-notes): the backup restore is driven against its export, store by store |
 | 13518 | w3-storage | 2026-12-23 | Round 13518 (w3-storage, tooling): git ls-remote gets the same clock as the fetch |
 | 13519 | w9-notes | 2026-12-23 | Round 13519 (w9-notes): round8269 reads a store the backup carries under its own settings key |
+| 13517 | w4 | 2026-12-23 | Round 13517 (w4): the drain waits for the children to be gone, and the orphan killer says what is left |
