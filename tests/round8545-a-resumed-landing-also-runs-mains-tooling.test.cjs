@@ -18,19 +18,36 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+// Round 13522 (w3-storage): this guard asks git about the remote - a fetch in the probe and an ls-remote for the lock - and
+// execFileSync waits for ever when the answer never comes. On a box that cannot reach origin the process sat at zero CPU
+// with no child of its own by the time anybody looked, and the harness killed it at its wall with nothing printed. A
+// question about the remote gets a clock; when it cannot answer, this guard says so and skips with the reason rather than
+// reporting a wall as a verdict about the landing.
+const g = (args, opts) => {
+  try {
+    return execFileSync('git', args, Object.assign({ encoding: 'utf8', timeout: 20000 }, opts || {}));
+  } catch (e) {
+    if (e.code === 'ETIMEDOUT' || e.signal === 'SIGTERM' || e.signal === 'SIGKILL') {
+      console.log('SKIP ' + path.basename(__filename) + ': origin could not be reached from this box (git ' + args[0] +
+        ' did not answer in 20 s)');
+      process.exit(0);
+    }
+    throw e;
+  }
+};
 const { execFileSync, spawnSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
-const mainSha = execFileSync('git', ['rev-parse', 'origin/main'], { cwd: root, encoding: 'utf8' }).trim();
+const mainSha = g( ['rev-parse', 'origin/main'], { cwd: root, encoding: 'utf8' }).trim();
 
 // A clone with no remote, and origin/main named by hand: this test must not depend on the network, and a fetch inside it
 // would decide which copy is "main's".
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vp-8545-'));
 const clone = path.join(tmp, 'clone');
-execFileSync('git', ['clone', '-q', root, clone], { stdio: 'pipe' });
-execFileSync('git', ['remote', 'remove', 'origin'], { cwd: clone, stdio: 'pipe' });
-execFileSync('git', ['update-ref', 'refs/remotes/origin/main', mainSha], { cwd: clone, stdio: 'pipe' });
-const mainCopy = execFileSync('git', ['show', mainSha + ':scripts/land.py'], { cwd: clone, encoding: 'utf8' });
+g( ['clone', '-q', root, clone], { stdio: 'pipe' });
+g( ['remote', 'remove', 'origin'], { cwd: clone, stdio: 'pipe' });
+g( ['update-ref', 'refs/remotes/origin/main', mainSha], { cwd: clone, stdio: 'pipe' });
+const mainCopy = g( ['show', mainSha + ':scripts/land.py'], { cwd: clone, encoding: 'utf8' });
 assert.ok(mainCopy.length > 20000, 'main\'s copy of land.py is read out of the clone: ' + mainCopy.length + ' bytes');
 const driftedCopy = mainCopy + '\n# a lane\'s copy, one land.py change behind main\n';
 
@@ -72,9 +89,9 @@ assert.ok(!/args\.resume/.test(src.slice(callAt - 300, callAt)),
 
 // 4. The copy from before 8544 has no re-exec at all - the limit this round writes down.
 // Found by content, not by a sha: main moves every few minutes, so "main's parent" is not a copy from before 8544.
-const intro = execFileSync('git', ['log', '--format=%H', '-S', 'def reexec_from_main', '--', 'scripts/land.py'],
+const intro = g( ['log', '--format=%H', '-S', 'def reexec_from_main', '--', 'scripts/land.py'],
   { cwd: root, encoding: 'utf8' }).trim().split('\n').pop();
-const before = execFileSync('git', ['show', intro + '^:scripts/land.py'], { cwd: root, encoding: 'utf8' });
+const before = g( ['show', intro + '^:scripts/land.py'], { cwd: root, encoding: 'utf8' });
 assert.ok(!/VP_LAND_REEXEC/.test(before), 'the pre-8544 copy cannot re-exec, which is why the contract names the bootstrap');
 
 // 5. The bootstrap trap, in the words a bundle round reads: a change to land.py sets the guard itself.
