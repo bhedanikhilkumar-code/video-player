@@ -2439,6 +2439,17 @@ def put_version_in_tree(root, base):
     claimed = _CLAIMED_VERSION
     if not claimed:
         return None
+    # Round 13729 (w4), from main and w19's six lost attempts: the version was decided at --number, twelve to eighteen
+    # minutes before this write, and a bundle lane that published inside that window took it - 60.4, 60.6, 60.8, 61.2, each one
+    # step above the tags at prep time and published before the merge. The tags are read again here, inside the lock, at the
+    # moment the tree is written: a version is not a plan, it is what the tags leave free when the commit is built. The claim on
+    # the old version stays where it is - a claim is a record of what was asked for, not a reservation on what is published.
+    _fresh = bump_past(tags_on_origin(root))
+    if _fresh and version_key(_fresh) > version_key(claimed):
+        print('land: the version claimed at --number was %s, and the tags on origin have moved past it since - %s is the next '
+              'one that is not published, so this landing writes that' % (claimed, _fresh))
+        globals()['_CLAIMED_VERSION'] = _fresh
+        claimed = _fresh
     want = claimed[1:] if claimed.startswith('v') else claimed
     file_version = want + '.0'
     have = version_in_tree(root)
