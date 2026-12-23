@@ -66,7 +66,10 @@ concurrency:
   # commit. #2487 and the 12-14 change keyed the group on the commit, which left every merge in
   # the queue.
   group: ci-${{ github.workflow }}-${{ github.event_name == 'push' && 'merge' || 'gate' }}
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  # Round 13581 (w2), from main: a run that cancels its own shards can never answer the count. Node 3/4 was cancelled
+  # by the next run entering the group, and two such runs made 50 failures look like 30 - the 23 that "went away"
+  # were guards that never ran. A newer run now waits in the queue instead of ending the one in flight.
+  cancel-in-progress: false
 jobs:
   tipcheck:
     # Round 13362 (w9): has this tip been checked already? The cron fires every twenty minutes; this job is the only thing
