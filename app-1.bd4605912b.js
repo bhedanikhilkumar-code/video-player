@@ -55570,10 +55570,10 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       var loc = loc294(), days = [];
       for (var off = 29; off >= 0; off--) {
         var dt = dayAgo(off);
-        days.push({ secs: Math.floor(stats.days[dayKey(dt)] || 0), date: dt });
+        days.push({ secs: Math.floor(stats.days[dayKey(dt)] || 0), raw: stats.days[dayKey(dt)] || 0, date: dt });
       }
-      var total = 0, best = days[0];
-      days.forEach(function (d) { total += d.secs; if (d.secs > best.secs) best = d; });
+      var total = 0, rawTotal = 0, best = days[0];
+      days.forEach(function (d) { total += d.secs; rawTotal += d.raw; if (d.secs > best.secs) best = d; });
       // Round 8536: the card named one day as the best while another held the same figure, and a share
       // card carries that claim to someone who cannot check it.
       var bestTie8536 = window.__vpTieTop8536(days, function (d) { return d.secs; });
@@ -55611,7 +55611,20 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       var d0 = days[0].date.toLocaleDateString(loc, { day: "numeric", month: "short" });
       var d1 = days[29].date.toLocaleDateString(loc, { day: "numeric", month: "short" });
       c.fillStyle = "rgba(255,255,255,.75)"; c.font = "500 36px " + FF; c.fillText(d0 + " - " + d1, 130, 382);
-      c.fillStyle = "#fff"; c.font = "800 120px " + FF; c.fillText(fmtWatch(total), 130, 520);
+      // Round 13427 (w11): the big number was the sum of the thirty days after each was floored to whole seconds, so a
+      // month whose watching was under a second drew "0 sec" over the words "watched in the last 30 days" - while the panel
+      // the picture is made from calls that same watching "under a minute" (round 9606: "No watching" about a day holding
+      // 0.4 s was false). The week card was the same line and round 13425 gave it this rule; this is the other surface.
+      // Measured through the app's own path: one play and 0.4 s of watching, the panel reads "Today: under a minute" and the
+      // card drew "0 sec". The card follows the panel's rule now, on the window's own raw sum: whole seconds when it has
+      // them, "under a minute" when it has watching that floors to none, and "0 sec" only for a window that really holds
+      // nothing. The phrase is longer than a number, so the figure shrinks to fit the card's inner width.
+      var totalW13427 = total > 0 ? total : Math.floor(rawTotal);
+      var big13427 = totalW13427 > 0 ? fmtWatch(totalW13427) : (rawTotal > 0 ? T("under a minute") : fmtWatch(0));
+      var bigPx13427 = 120;
+      c.fillStyle = "#fff"; c.font = "800 " + bigPx13427 + "px " + FF;
+      while (bigPx13427 > 48 && c.measureText(big13427).width > W - 260) { bigPx13427 -= 4; c.font = "800 " + bigPx13427 + "px " + FF; }
+      c.fillText(big13427, 130, 520);
       c.fillStyle = "rgba(255,255,255,.8)"; c.font = "500 40px " + FF; c.fillText(T("watched in the last 30 days"), 130, 580);
       var maxS = Math.max.apply(null, days.map(function (d) { return d.secs; }).concat([1]));
       // Round 3401 fix: the grid was a fixed 128px cell in six columns from y=660, so five rows
