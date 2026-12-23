@@ -24,11 +24,16 @@ function resetList() {
 }
 
 function named() {
-  const at = src.indexOf('var NAMES = { "vp-library.v1"');
-  assert.ok(at > 0, 'the names map was found');
-  const end = src.indexOf('};', at);
-  const block = src.slice(at, end);
-  return new Set([...block.matchAll(/"(vp-[A-Za-z0-9._-]+)"\s*:/g)].map((m) => m[1]));
+  // Round 13577 (w9-notes): the anchor used to be the map's first entry, `var NAMES = { "vp-library.v1"`, and round 13529
+  // put "vp-library.refused.v1" in front of it, so the guard failed on its own anchor while every store still had its
+  // name. The page has three NAMES maps (two are noise and colour names); this takes the one that names the stores.
+  let found = null;
+  for (const m of src.matchAll(/var NAMES = \{/g)) {
+    const block = src.slice(m.index, src.indexOf('};', m.index));
+    if (block.indexOf('"vp-library.v1"') >= 0 && block.indexOf('"vp-prefs.v1"') >= 0) { found = block; break; }
+  }
+  assert.ok(found, 'the names map was found');
+  return new Set([...found.matchAll(/"(vp-[A-Za-z0-9._-]+)"\s*:/g)].map((m) => m[1]));
 }
 
 const reset = resetList();

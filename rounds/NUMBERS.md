@@ -1937,3 +1937,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13566 | w6 | 2026-12-23 | Round 13566 (w6, tooling): the circuit exchange guard finds the toast Undo by its chip, not its old label |
 | 13571 | w2, tooling | 2026-12-23 | Round 13571 (w2, tooling): the runner and the job, carried at last |
 | 13576 | w6 | 2026-12-23 | Round 13576 (w6, tooling): the reapply guard declares the 25.5 s it costs |
+| 13577 | w9-notes | 2026-12-23 | Round 13577 (w9-notes): round9195 finds the names map by what it names, not by its first entry |
