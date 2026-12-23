@@ -41163,8 +41163,26 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function counts(){var c={};Object.keys(tags).forEach(function(id){tags[id].forEach(function(t){c[t]=(c[t]||0)+1;});});return c;}
   function idsOf(t){return Object.keys(tags).filter(function(id){return tags[id].indexOf(t)>=0;});}
   function say(m){$('tgMsg').textContent=m;}
+  // Round __ROUND__ (w17): the closed select shows about 28 characters of a name at 390 px and 26 at 320, so a name is
+  // shortened to the characters that actually fit, keeping its beginning and its end, and the whole name goes on the
+  // option and on the select as a title.
+  function fitTagName(text, sel) {
+    text = String(text || "");
+    if (!text) return "";
+    var cs = window.getComputedStyle(sel);
+    var probe = fitTagName.c || (fitTagName.c = document.createElement("canvas"));
+    var cx = probe.getContext && probe.getContext("2d");
+    if (!cx) return text;
+    cx.font = (cs.fontStyle || "normal") + " " + (cs.fontWeight || "400") + " " + (cs.fontSize || "16px") + " " + (cs.fontFamily || "sans-serif");
+    var room = Math.max(60, sel.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 24);
+    if (cx.measureText(text).width <= room) return text;
+    function cut(n) { var head = Math.max(1, Math.ceil(n * 0.62)), tail = n - head; return text.slice(0, head) + "\u2026" + (tail > 0 ? text.slice(text.length - tail) : ""); }
+    var lo = 2, hi = text.length - 1, best = 2;
+    while (lo <= hi) { var mid = (lo + hi) >> 1; if (cx.measureText(cut(mid)).width <= room) { best = mid; lo = mid + 1; } else hi = mid - 1; }
+    return cut(best);
+  }
   function paint(){card.querySelector('summary').textContent=T('Video tags');card.querySelector('.r239-desc').textContent=T('Tag videos with your own words, then play or queue everything with a tag.');
-    var v=$('tgVid'),prev=v.value,cs=candidates();v.textContent='';v.setAttribute('aria-label',T('Video to tag'));cs.forEach(function(c){var o=document.createElement('option');o.value=c.id;o.textContent=(customName480(c.id)||c.title).slice(0,60);v.appendChild(o);});if(prev&&cs.some(function(c){return c.id===prev;}))v.value=prev;
+    var v=$('tgVid'),prev=v.value,cs=candidates();v.textContent='';v.setAttribute('aria-label',T('Video to tag'));cs.forEach(function(c){var o=document.createElement('option');o.value=c.id;var nmTG=customName480(c.id)||c.title||c.id;o.textContent=fitTagName(nmTG,v);o.title=nmTG;v.appendChild(o);});if(prev&&cs.some(function(c){return c.id===prev;}))v.value=prev;if(!v.__vpTitleHooked){v.__vpTitleHooked=1;v.addEventListener('change',function(){v.title=(v.options[v.selectedIndex]||{}).title||'';});}v.title=(v.options[v.selectedIndex]||{}).title||'';
     $('tgIn').placeholder=T('Tag (e.g. workout)');$('tgIn').setAttribute('aria-label',T('Tag (e.g. workout)'));$('tgAdd').textContent=T('Add tag');
     var c=counts(),names=Object.keys(c).sort(function(a,b){return c[b]-c[a]||(a<b?-1:1);}),box=$('tgChips');box.textContent='';
     if(sel&&!c[sel])sel=null;

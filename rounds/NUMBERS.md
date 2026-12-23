@@ -1964,3 +1964,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13601 | w4 | 2026-12-23 | Round 13601 (w4): a browser guard has its own slot in the sample |
 | 13611 | w8 | 2026-12-23 | Round 13611 (worker 8): the pad's two pinned guards say what they proved instead of passing silently |
 | 13603 | w13 | 2026-12-23 | Round 13603 (w13): stop at end of video is the timer its sentence names |
+| 13612 | w17 | 2026-12-23 | Round 13612 (w17): the Video to tag select shortens a name to what it shows |
