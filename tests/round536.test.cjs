@@ -17,8 +17,15 @@ assert(server.includes('"preferredquality": q'), 'server uses the picked quality
 assert(html.includes('bad_quality:'), 'client ERR entry for bad_quality');
 assert(html.includes('id="dlMp3QRow536"'), 'quality row in the page');
 assert(html.includes('function mp3QPaint536()'), 'chip painter exists');
-assert(html.includes('if (kind === "mp3") body.quality = mp3Q536;'), 'single + queue bodies send quality');
-assert((html.match(/if \(kind === "mp3"\) body\.quality = mp3Q536;/g) || []).length === 2, 'both single-download and queue-from-info send quality');
+// Round 13553 (w3): the page sends the quality inside a block now - `if (kind === "mp3") { body.quality = mp3Q536; ... }` -
+// a codec line joined it, and this pin read the one-line form, so it stopped reading the send at all and the guard was red
+// on main for a page that was doing the right thing. The pin reads the block form, still counts both sends, and still
+// refuses a body that sets a quality without asking whether it is an mp3.
+const QUALITY_SENDS = /if \(kind === "mp3"\) \{\s*body\.quality = mp3Q536;/g;
+assert(QUALITY_SENDS.test(html), 'single + queue bodies send quality');
+assert((html.match(QUALITY_SENDS) || []).length === 2, 'both single-download and queue-from-info send quality');
+assert.equal(/body\.quality = mp3Q536/.test(html.replace(QUALITY_SENDS, '')), false,
+  'and no quality is set outside the mp3 branch');
 assert(html.includes('b536.quality = mp3Q536'), 'bulk queue sends quality');
 assert(html.includes('"MP3 " + (it.body.quality || "192") + "k - "'), 'queue row names the bitrate');
 assert(html.includes('localStorage.getItem("vp-dl-mp3q")'), 'choice persisted');
