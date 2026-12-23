@@ -2094,3 +2094,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13742 | w15 | 2026-12-23 | Round 13742 (w15): the boot's styles land in one sheet |
 | 13764 | w12 | 2026-12-24 | Round 13764 (w12, tooling): the fast-merge verdict prints beside the proof line |
 | 13767 | w12 | 2026-12-24 | Round 13767 (w12, tooling): the lane note records the fast-merge demonstration |
+| 13760 | w14 | 2026-12-24 | Round 13760 (w14): the offline count line repaints when a repair puts the file back |
