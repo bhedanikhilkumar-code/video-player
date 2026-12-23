@@ -174,3 +174,43 @@ The procedure, in the order that works:
 The fix each time was one line of thinking rather than one line of code: a call that can talk to the network gets a clock, and the
 clock that fires prints a sentence the runner can turn into a skip with a reason. Six rounds, one per call - which is the other
 lesson: "we fixed the socket" was true four times and incomplete four times.
+
+## The sparse clone: a reset in a second instead of a hang
+
+Measured on 2026-12-23 by w11, landing round 13481. A box that had lost four windows to a reset that never returned now lands
+from a checkout a ninth of the size.
+
+The full clone is 818 MB and 92% of it is the history of patch modules: `scripts/` alone is 751.9 MB across 1,265 files, while
+`tests/` is 43.8 MB and the app bundles the page loads are 14 MB together. Every round commits a patch module that embeds
+whole files, and every checkout materialises all of them. A blobless clone still fetches those blobs one stalled request at a
+time, which is why `git reset --hard origin/main` hung past eight minutes with rchar 32 KB and wchar 0 in `/proc/<pid>/io`.
+
+    git clone --filter=blob:none --no-checkout https://github.com/bhedanikhilkumar-code/video-player <dir>
+    cd <dir>
+    git sparse-checkout set --no-cone '/tests/' '/scripts/' '!/scripts/patch-*.py' '/docs/' '/rounds/' \
+        '/.github/' '/assets/' '/server/' '/*'
+    git checkout
+
+Measured on the same box, same tips: clone and checkout 16 s, 144 MB on disk against 818 MB; resets 42 ms to 1,550 ms across
+gaps of up to 30 commits, none of them hung; and a full landing from that tree - gate OK in 29.4 s, the full default guard
+sample, PR #5685 - in 499 s of wall, most of it the sample, the push, the merge and the Pages watch rather than the tree.
+
+### These paths must be in the set, and the gate line that says so
+
+- Root files, whole. `scripts/ci-static.test.cjs` reads `manifest.webmanifest` at the repo root: without it the check dies at
+  line 38 with `ENOENT: no such file or directory, open '<dir>/manifest.webmanifest'`, and the landing reports only "the static
+  checks failed".
+- `.github/`. The CI shard check reads `.github/workflows/ci.yml`: `ENOENT ... open '<dir>/.github/workflows/ci.yml'`.
+- `assets/` and `server/`, plus `acorn` on `NODE_PATH`. The check "package build includes only allowlisted distribution files,
+  byte-for-byte" runs `npm run build:package`, which needs those paths and a parser the repo does not install for itself. The
+  box keeps acorn in `/workspace/vp-test-tools/node_modules`; pass it on `NODE_PATH` with the playwright path.
+- `tests/` whole, `scripts/` minus the historical `patch-*.py`, `docs/`, `rounds/`.
+
+With those in place all 135 static checks pass and the gate goes green.
+
+### What the sparse set does not protect you from
+
+It is a landing-path change only. A guard that reads a historical patch module it cannot see will fail rather than pass
+silently, and the failure will look like the round rather than the tree - so when a guard fails in a sparse tree, check whether
+the file it reads is in the set before believing it about the change. If a guard turns out to need one, it needs the module it
+reads or a skip with a reason; neither is a reason to widen the set back to 818 MB.
