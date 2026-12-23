@@ -8453,6 +8453,21 @@ var repl124144 = vpAddedSincePEND(snap415);
         // is closed while a person watches - measured, the video reaches its end, the card says "Stopped at the end of
         // the video (sleep timer)." and the note region stays empty. The same sentence goes to the note line.
         try { toast(T("Stopped at the end of the video (sleep timer)."), 4000, { now: true }); } catch (eNote300a) {}
+        /* Round 13664 (lane 13): the sleep card says the drift-off sound plays "when the sleep timer pauses the video", and this
+           is the sleep timer pausing the video - the stop-after-N count and the stop-at-end chip both come through here - yet it
+           paused in silence, because only the clock timer started the sound. The same start, with the same 30 minutes and the
+           same note, so the card's promise holds whichever timer ended. */
+        try {
+          var driftN = (typeof prefs === "object" && prefs && prefs.sleepAfter300) ? prefs.sleepAfter300 : "";
+          if (driftN && window.__vpAmb270 && window.__vpAmb270.startAs) {
+            if (window.__vpAmb270.playing()) window.__vpAmb270.stop(false);
+            if (window.__vpAmb270.startAs(driftN, 30)) {
+              window.__vpDriftTimer9018 = Date.now();
+              var dNameN = driftN === "rain" ? T("Rain") : driftN === "ocean" ? T("Ocean") : T("White noise");
+              toast(T("Drift-off sound: {name} for 30 minutes.").replace("{name}", dNameN));
+            }
+          }
+        } catch (eDriftN) {}
         return;
       }
       if (data.info === 0 && window.__vpDrillEnded421 && window.__vpDrillEnded421()) return;
