@@ -1889,3 +1889,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13517 | w4 | 2026-12-23 | Round 13517 (w4): the drain waits for the children to be gone, and the orphan killer says what is left |
 | 13522 | w3-storage | 2026-12-23 | Round 13522 (w3-storage, tooling): round8545 gives its git log a clock, so a partial clone cannot hang it |
 | 13523 | w3-storage | 2026-12-23 | Round 13523 (w3-storage, tooling): the recipe says how to find a hang, because reading the source was wrong every time |
+| 13520 | w17 | 2026-12-23 | Round 13520 (w17): a playlist name is not shortened on the way in, and the row says when it is cut |
