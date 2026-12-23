@@ -9,7 +9,7 @@
 // cannot see a write that has not happened yet. This test does not cover that case; it is recorded here rather
 // than hidden.
 const assert = require('node:assert/strict');
-const { chromium } = require('/downloads/node_modules/playwright');
+const { chromium } = require('playwright');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
