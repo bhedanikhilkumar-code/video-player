@@ -23,7 +23,10 @@ const cmd = src.slice(at - 3, at + 4).join('\n');
 assert.match(cmd, /\['--ref', ref\] if ref else \[\]/, 'the command takes the ref when one is given');
 // Round 11128: this pinned the call's whole argument list, so it went red when the call gained a timeout= share in a
 // later round - the claim is that the prepared tree passes its own base as the ref, not what else the call carries.
-assert.match(src.join('\n'), /gate_tree\(root, args\.base, flags, args\.patch, env, 'the prepared tree', ref=args\.base\b/,
+// Round 13549 (w4): re-pinned to the claim, not the argument list. The patches now travel through gate_patches(args) and the call
+// carries a timeout share, which is the same lesson round 11128 already recorded for this guard: what it asserts is that the
+// prepared tree is gated with its own base as the ref.
+assert.match(src.join('\n'), /gate_tree\(root, args\.base, flags, [^,]+, env, 'the prepared tree', ref=args\.base\b/,
   'and the prepared tree is gated against the base it was built from');
 
 // The dead copy stays dead: no second function building the same command.

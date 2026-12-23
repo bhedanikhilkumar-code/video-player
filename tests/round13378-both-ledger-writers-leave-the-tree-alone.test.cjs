@@ -127,7 +127,14 @@ assert.equal(writes.second, true, 'and so does the second: ' + JSON.stringify(wr
 const source = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 const call = source.indexOf('record_in_ledger(root, _number, _lane, _title, write=False)');
 assert.ok(call > 0, 'the landing asks the first writer for the text rather than a write: ' + call);
-assert.equal(source.split('record_in_ledger(root, _number').length - 1, 1,
-  'and there is exactly one call site in the landing, so no second path writes the row behind this one');
+// Round 13549 (w4): a second call site was added deliberately - it writes the row after every reset this call has done and before the
+// commit, which is the last moment the tree the commit is built from can carry it. The claim the guard was making is kept: exactly
+// one site WRITES (the other asks for the text with write=False), and it writes before the commit step.
+const writers = [...source.matchAll(/record_in_ledger\(root, _number[^)]*\)/g)].filter((m) => !/write=False/.test(m[0]));
+assert.equal(writers.length, 1, 'and exactly one call site writes the row: ' + JSON.stringify(writers.map((m) => m[0])));
+const atWrite = writers[0].index;
+const atCommitStep = source.indexOf('# 2. The commit, the PR and the merge');
+assert.ok(atCommitStep > 0 && atWrite > 0 && atWrite < atCommitStep,
+  'and it writes before the commit step, so the row is in the tree the commit is built from: ' + JSON.stringify([atWrite, atCommitStep]));
 
 console.log('PASS both ledger writers leave the worktree alone, the commit carries the row, and the landing asks for the text');
