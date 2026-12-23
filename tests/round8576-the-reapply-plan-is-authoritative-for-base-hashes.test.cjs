@@ -17,6 +17,7 @@ import sys, json, io, contextlib, os
 sys.path.insert(0, "scripts")
 import land
 FILES = json.loads(os.environ["R8576_FILES"])
+UNDECLARED = ["index.html"] + (["scripts/bundles.manifest"] if "scripts/bundles.manifest" in FILES else [])
 out = {}
 buf = io.StringIO()
 try:
@@ -37,7 +38,12 @@ open(mod, "w").write(('BASEFILE_0 = "package.json %s"' % hashlib.sha256(blob).he
 buf2 = io.StringIO()
 try:
     with contextlib.redirect_stdout(buf2):
-        land.preflight(".", "HEAD", [mod], FILES, None)
+        # Round 13451 (w15): the undeclared files are fixed, not the tree's list. Preflight demands a declaration for
+        # every file a landing names, so with the tree's list a tree whose only change is package.json - which this
+        # module does declare - was accepted and this half went red, which is how it failed in a sweep on a dirty worktree.
+        # The list is fixed at index.html plus the manifest when the tree has one changed, so this call reaches the
+        # declaration check in every tree state instead of being stopped by the manifest check on a relinking tree.
+        land.preflight(".", "HEAD", [mod], UNDECLARED, None)
     out["untrusted"] = "passed"
 except SystemExit as e:
     out["untrusted"] = "stopped %s" % e.code
