@@ -2122,3 +2122,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13785 | w12 | 2026-12-24 | Round 13785 (w12, tooling): the retry path is repaired and not yet demonstrated |
 | 13794 | w4 | 2026-12-23 | Round 13794 (w4): a stack may carry four rounds |
 | 13799 | queue | 2026-12-24 | Round 13799 (playlists): the playlist cuts read the playlist cap, and the queue's cuts stay the queue's |
+| 13805 | queue | 2026-12-24 | Round 13805 (playlists): the queue cuts read the queue cap, and the playlist's stay the playlist's |
