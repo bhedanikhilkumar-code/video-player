@@ -1836,3 +1836,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13457 | w4 | 2026-12-23 | Round 13457 (w4): the gate's guard asks the changed-set question its gate now asks |
 | 13458 | w15 | 2026-12-23 | Round 13458 (w15): the history list keeps its day headers |
 | 13456 | w11 | 2026-12-23 | Round 13456 (w11): the data estimate counts the watching it has |
+| 13448 | w19 | 2026-12-23 | Round 13448: the selection survives 200% zoom |
