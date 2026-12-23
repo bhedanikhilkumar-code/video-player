@@ -1906,3 +1906,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13541 | w19 | 2026-12-23 | Round 13541: the downloader guard reads the page through the shared helper |
 | 13540 | w4 | 2026-12-23 | Round 13540 (w4): the RETRIED line comes back, applied to the tip this time |
 | 13539 | w3-storage | 2026-12-23 | Round 13539 (w3-storage): the bin write-back guard reads the keep window the page names, and still catches a flipped one |
+| 13534 | w13 | 2026-12-23 | Round 13534 (w13): a hidden row stays hidden until the file is played again |

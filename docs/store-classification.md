@@ -65,6 +65,7 @@ hand-written, and each one carries the round that decided it.
 | `vp-library.refused.v1` | device only | the rows the library's own validator refused, kept so the next save cannot delete them; a backup means the lists the app can read, so these stay on this device - round 13530 |
 | `vp-lp-pos.v1` | the backup's settings list | the list the export and the restore share |
 | `vp-lp.v1` | the backup's settings list | the list the export and the restore share |
+| `vp-lp-hidden.v1` | device only | the files whose row was hidden on the Recommended shelf, at most forty: a shelf is this device's own list, so it must not travel to another device that has its own - round 13534 |
 | `vp-lphist.v1` | the backup's settings list | the list the export and the restore share |
 | `vp-lploops.v1` | settings["vp-lploops.v1"] | written and read back by that one line |
 | `vp-lpview.v1` | the backup's settings list | the list the export and the restore share |
