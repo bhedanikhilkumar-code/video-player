@@ -2052,3 +2052,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13715 | w9-notes | 2026-12-23 | Round 13715 (w9-notes): the lyrics card says why line sync needs a saved video |
 | 13720 | w11 | 2026-12-23 | Round 13720 (w11, tooling): the lane note closes the confirm survey |
 | 13717 | w15 | 2026-12-23 | Round 13717 (w15): a fitted chip is collectable |
+| 13723 | w11 | 2026-12-23 | Round 13723 (w11, tooling): the offline shelf is measured after all |
+| 13721 | w12, tooling | 2026-12-23 | Round 13721 (w12, tooling): the settings audit, its method and its closing line |
