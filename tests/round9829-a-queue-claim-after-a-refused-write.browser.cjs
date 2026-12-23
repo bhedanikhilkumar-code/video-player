@@ -43,16 +43,31 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     };
   });
 
+  // Round 13507 (w9): the park answers on the toast channel, so the sentences are read there. The recorder keeps the last
+  // distinct sentence the toast carried, the same shape the refusal guards use.
+  await p.evaluate(() => {
+    window.__t9829 = [];
+    setInterval(() => {
+      const el = document.getElementById('vpToast');
+      const t = el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+      if (t && window.__t9829[window.__t9829.length - 1] !== t) window.__t9829.push(t);
+    }, 80);
+  });
+  const toastText = () => p.evaluate(() => (window.__t9829 || []).join(' | '));
+  const clearToasts = () => p.evaluate(() => { window.__t9829 = []; });
+
   const add = await press('Add to queue');
   assert.equal(add.found, true, 'the Add to queue chip is on the card: ' + JSON.stringify(add.chips));
   assert.ok(!/Added \d+ videos? to the queue/.test(await msg()),
     'a refused add is not announced: ' + JSON.stringify(await msg()));
   assert.deepEqual((await lib()).queue, [], 'and the store still holds an empty queue');
 
+  await clearToasts();
   const later = await press('To Watch later');
   assert.equal(later.found, true, 'the To Watch later chip is on the card: ' + JSON.stringify(later.chips));
-  assert.ok(!/Parked in Watch later/.test(await msg()),
-    'a refused park is not announced: ' + JSON.stringify(await msg()));
+  const refusedPark = await toastText();
+  assert.ok(!/Parked in Watch later/.test(refusedPark),
+    'a refused park is not announced: ' + JSON.stringify(refusedPark));
   assert.deepEqual((await lib()).later, [], 'and the store still holds an empty Watch later');
 
   // with the store working the same chips speak, and the rows really land
@@ -60,8 +75,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await press('Add to queue');
   assert.match(await msg(), /Added 2 videos to the queue\./, 'with the store working the add is announced: ' + JSON.stringify(await msg()));
   assert.equal((await lib()).queue.length, 2, 'and the queue really holds both videos');
+  await clearToasts();
   await press('To Watch later');
-  assert.match(await msg(), /Parked in Watch later: 2/, 'and the park is announced: ' + JSON.stringify(await msg()));
+  const saidPark = await toastText();
+  assert.match(saidPark, /Parked in Watch later: 2/, 'and the park is announced on the toast: ' + JSON.stringify(saidPark));
   assert.equal((await lib()).later.length, 2, 'and Watch later really holds both videos');
   console.log('PASS a queue claim after a refused write');
 }).catch((e) => { console.error(e); process.exitCode = 1; });
