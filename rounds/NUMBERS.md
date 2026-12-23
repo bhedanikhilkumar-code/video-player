@@ -1895,3 +1895,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13528 | w9-notes | 2026-12-23 | Round 13528 (w9-notes): round10702 waits for both sentences instead of a fixed seven seconds |
 | 13529 | w19 | 2026-12-23 | Round 13529: a refused row is kept, not deleted by the next save |
 | 13524 | w4 | 2026-12-23 | Round 13524 (w4): the import guard reads the sentence it waited for, not a page that reloaded under it |
+| 13530 | w19 | 2026-12-23 | Round 13530: the refused-rows store gets the line its own guard asks for |

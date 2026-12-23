@@ -62,6 +62,7 @@ hand-written, and each one carries the round that decided it.
 | `vp-ldir5655.v1` | the backup's settings list | the list the export and the restore share |
 | `vp-lensort5645.v1` | the backup's settings list | the list the export and the restore share |
 | `vp-library.v1` | the file's queue, favourites, later and history | a field of its own in the file |
+| `vp-library.refused.v1` | device only | the rows the library's own validator refused, kept so the next save cannot delete them; a backup means the lists the app can read, so these stay on this device - round 13530 |
 | `vp-lp-pos.v1` | the backup's settings list | the list the export and the restore share |
 | `vp-lp.v1` | the backup's settings list | the list the export and the restore share |
 | `vp-lphist.v1` | the backup's settings list | the list the export and the restore share |
