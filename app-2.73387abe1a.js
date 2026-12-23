@@ -933,7 +933,7 @@ function render() {
     });
   })();
   // ---- Download queue ----
-  var Q = [], qRun = false, qSeq = 0, qPaused11946 = false, qEl = $("dlQ"), qWrap = $("dlQWrap"), batchResults8873 = new Map();
+  var Q = [], qRun = false, qSeq = 0, qPaused11946 = false, qEl = $("dlQ"), qWrap = $("dlQWrap"), batchResults8873 = new Map(), qFailedLastBatch8873 = [];
   // Round 12974 (w16): the queue's only live region was the card's batch line, so a person who cannot see the list heard
   // "Downloading 1 / 3" and then nothing until "1 finished, 1 failed." - four row state changes in between, and a removal
   // that said only that a denominator had changed. This region speaks the states a person can act on - a row starting,
@@ -1340,6 +1340,10 @@ qRun = false; qRender();
         // A retry in the same run supersedes that row's earlier result rather than counting twice.
         var done = 0, failed = 0;
         batchResults8873.forEach(function (result) { if (result === "done") done++; else failed++; });
+        // Round 13557 (w19): the chip that retries failures keeps the ids of this run's failures, so it can retry those and
+        // not a row that failed in an earlier run. batchResults8873 is cleared below, because the sentence describes one run.
+        qFailedLastBatch8873 = [];
+        batchResults8873.forEach(function (result, id) { if (result === "error") qFailedLastBatch8873.push(id); });
         batchResults8873.clear();
         // Round 9145: the result sentence lives inside the downloader card, so a person who shut the card while a
         // batch ran was told nothing when it finished - the line was written off screen and out of the accessibility
@@ -1452,7 +1456,16 @@ qRun = false; qRender();
   qTxtRender();
   if (qRetryBtn) qRetryBtn.addEventListener("click", function () {
     var n = 0;
-    Q.forEach(function (q) { if (q.status === "error") { q.status = "waiting"; q.err = ""; q.progress = 0; n++; } });
+    // Round 13557 (w19): this chip said "Retry failed" and retried every row that had ever failed, so a row from an earlier
+    // run came back with a batch it was not part of. It retries the rows the last batch failed; when that set is empty - a
+    // restored queue, or a failure that arrived outside a batch - it falls back to the error rows, which is what it did.
+    var batchOnly8873 = qFailedLastBatch8873.slice();
+    Q.forEach(function (q) {
+      if (q.status !== "error") return;
+      if (batchOnly8873.length && batchOnly8873.indexOf(q.id) < 0) return;
+      q.status = "waiting"; q.err = ""; q.progress = 0; n++;
+    });
+    if (n) qFailedLastBatch8873 = [];
     qRender();
     // Round 9302: this sentence was written to the status line and replaced in the same tick, because qNext hands
     // the line to the queue at once (9061) - so "Retrying 5 failed downloads." was never on screen. The count is what
