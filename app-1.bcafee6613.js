@@ -53319,7 +53319,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     var host = $("upnext3");
     if (!host || typeof queueList === "undefined" || !queueList) return;
     var st = document.createElement("style");
-    st.textContent = ".upnext3[hidden]{display:none}.upnext3{display:flex;gap:8px;align-items:stretch;overflow-x:auto;padding:2px;margin:10px 0 2px;scrollbar-width:none}"
+    st.textContent = ".upnext3[hidden]{display:none}.upnext3{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;overflow-x:visible;padding:2px;margin:10px 0 2px}"
       + ".upnext3::-webkit-scrollbar{display:none}"
       + ".upnext3 .uq3-lab{flex:none;align-self:center;font-size:0.6875rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.65;padding:0 2px}"
       + ".upnext3 .uq3-item{flex:none;display:flex;align-items:center;gap:8px;max-width:230px;min-height:48px;padding:5px 10px 5px 5px;border-radius:14px;border:1px solid var(--hairline);background:var(--soft);color:var(--ink);font:inherit;text-align:left;cursor:pointer;backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4);transition:transform .18s cubic-bezier(.2,.9,.3,1.2),border-color .18s ease}"
