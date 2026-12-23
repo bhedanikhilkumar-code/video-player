@@ -30,7 +30,12 @@ assert.equal(JSON.parse(forced.stdout).ran, 2, 'and both guards ran');
 
 const normal = spawnSync('python3', [sweep, '--root', tree, '--jobs', '2'], { encoding: 'utf8' });
 assert.equal(normal.status, 0, 'two at once is fine');
-assert.match(normal.stdout, /provenance - jobs 2, load average [\d.]+ to [\d.]+/, 'the summary carries the provenance: ' + normal.stdout);
+// Round 13639 (w9-notes): the provenance line moved from the load average to the process count. It now reads
+// "provenance - jobs 2, 2 to 3 node processes alive. A time measured while this container is stalled is the machine,
+// not the guard." - the same promise (say what else was running) measured the way the sweep now measures it, because a
+// load average counts processes that hold no CPU. The assertion asks for the job count and the process range, which is
+// the sentence's meaning rather than its old wording.
+assert.match(normal.stdout, /provenance - jobs 2, \d+ to \d+ node processes alive/, 'the summary carries the provenance: ' + normal.stdout);
 const json = JSON.parse(spawnSync('python3', [sweep, '--root', tree, '--jobs', '1', '--json'], { encoding: 'utf8' }).stdout);
 assert.equal(json.ran, 2, 'both guards are in the result');
 
