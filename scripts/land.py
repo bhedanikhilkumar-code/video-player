@@ -1703,6 +1703,28 @@ def next_version(root, tok):
     return bump_past(tags_on_origin(root) | versions_claimed(tok))
 
 
+def version_is_taken(root, tok, version):
+    """Whether this version is already published or allocated to any round - the question the allocator asks.
+
+    Round 13793 (w4), from w13's 13772: --fix-version derived its number from the base alone, so it could derive a number the
+    allocator had already given to another round. Both paths ask this one question now, of the same two sources the allocator
+    bumps past: the tags on origin and the version claims.
+    """
+    name = str(version or '').strip().lstrip('v')
+    if not name:
+        return False
+    seen = set()
+    try:
+        seen |= {str(v).lstrip('v') for v in tags_on_origin(root)}
+    except Exception:
+        pass
+    try:
+        seen |= {str(v).lstrip('v') for v in versions_claimed(tok)}
+    except Exception:
+        pass
+    return name in seen
+
+
 def allocated_version(tok, number):
     """The version the desk allocated with this round number, or None when it allocated none.
 
@@ -1725,14 +1747,23 @@ def carries_app_code(files):
     changes app code, and the tool has to know which rounds those are without asking a lane. The list is the one the gate already
     treats as app code, plus package.json - the file the version is written into.
     """
+    # Round 13793 (w4), from w19's docs round: package.json is where a version is WRITTEN, not evidence that there is something
+    # to release. A round whose only app-ish file is package.json took a number it then could not publish (63.4, already published
+    # by another lane). It counts only alongside a file a person using the player can see.
+    saw_package = False
     for f in files or ():
         rel = str(f)
         base = os.path.basename(rel)
-        if rel in APP_CODE_FILES or base == 'package.json':
+        if rel in APP_CODE_FILES:
             return True
+        if base == 'package.json':
+            saw_package = True
+            continue
         if base.startswith('app-') and base.endswith('.js'):
             return True
-    return False
+    return saw_package and any(
+        os.path.basename(str(f)) in ('index.html', 'sw.js') or os.path.basename(str(f)).startswith('app-')
+        for f in (files or ()))
 
 
 def allocate_version_if_needed(tok, root, number, lane, files, claimed):
@@ -2755,6 +2786,15 @@ def check_version_step(root, base, fix=False):
               'the version.' % base_v)
         return have
     if fix:
+        # Round 13793 (w4), from w13's 13772: one step above the base is right about the base and wrong about the world. If the
+        # number this rule derived is already published or allocated to another round, take the next free one from the tags and
+        # the claims - the number the allocator would have given - rather than handing the round a number it cannot publish.
+        if version_is_taken(root, token(), want):
+            fresh = next_version(root, token())
+            print('land: the version this rule derived from the base (%s) is already published or allocated to another round, so '
+                  'this landing takes %s instead - the next one the tags and the claims leave free' % (want, fresh))
+            want = fresh
+            want_file = (want[1:] if want.startswith('v') else want) + '.0'
         package = os.path.join(root, 'package.json')
         text = open(package, encoding='utf-8').read()
         new_text, count = re.subn(r'("version"\s*:\s*")[^"]*(")',
