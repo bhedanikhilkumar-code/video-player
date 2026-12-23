@@ -19,8 +19,14 @@ assert.match(src, /new MutationObserver\(read\)\.observe\(document\.body/, '1070
 assert.match(src, /characterData: true/, 'and it watches the text change, not only the element swap');
 
 // 2) the promise is the shape: the rewind line is the line when the badge arrives, with nothing in between
-assert.match(src, /said\.findIndex\(\(x\) => \/Badge unlocked: First watch\/\.test\(x\.txt\)\), rew \+ 1/,
-  '10702 asserts the badge sentence is the next line after the rewind sentence');
+// Round 13561 (w3): w9's 13528 replaced that one-line adjacency with a two-branch shape, and wrote the reason into 10702
+// itself - the badge is raised a tick before the rewind in the same resume, so on a slower machine it is drawn for an
+// instant first. What must not happen is the badge TAKING the line. The pin reads the shape 10702 has now: the badge is
+// read after the rewind with nothing between and a 1200 ms hold, or it was drawn first and held the line for 250 ms at most.
+assert.match(src, /const after = said\.slice\(rew \+ 1\)\.find\(/, '10702 looks for the badge after the rewind');
+assert.match(src, /said\.slice\(rew \+ 1, said\.indexOf\(after\)\)/, '10702 refuses another line between the rewind and the badge');
+assert.match(src, /after\.ms - said\[rew\]\.ms >= 1200/, '10702 keeps the rewind on the line long enough to read');
+assert.match(src, /held <= 250/, 'and 10702 refuses a badge that was drawn first and held the line');
 assert.match(src, /the rewind sentence is read/, '10702 still fails when the rewind sentence is never seen');
 
 // 3) the clock floor is still there, with headroom rather than 100 ms
