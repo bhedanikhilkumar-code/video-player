@@ -9748,5 +9748,50 @@ def main():
     print(floor_verdict(_FLOOR_S, gate_seconds, time.time() - _PHASE_T0))
 
 
+def top_level_refusal(e):
+    """Round 13656 (w4), from main: the one place a refusal no branch handled becomes a sentence.
+
+    A 403 escaped four times in four different places, the last of them on the number claim, and each time what a lane saw was a
+    urllib traceback. Finding them one at a time is how the fifth stays hidden, so the entry point catches HTTPError and prints
+    what the response actually said. The headers decide which sentence, exactly as api() already does - remaining 0 is the
+    budget, and anything else is an authorization refusal, which needs a different action and must not be reported as a wait.
+    """
+    heads = getattr(e, 'headers', {}) or {}
+    where = getattr(e, 'url', '') or ''
+    if where.startswith('https://api.github.com'):
+        where = where[len('https://api.github.com'):]
+    remaining = heads.get('x-ratelimit-remaining')
+    limit = heads.get('x-ratelimit-limit') or 'an unstated limit'
+    reset = heads.get('x-ratelimit-reset')
+    retry = heads.get('retry-after')
+    when = None
+    try:
+        if reset:
+            when = budget_clock(int(reset))
+    except (TypeError, ValueError):
+        when = None
+    if str(remaining) == '0' and reset:
+        print('land: the API refused this landing with HTTP %s on %s, and the headers say the budget is spent: %s request(s) '
+              'left of %s, resetting at %s. This refusal reached the top of the landing with no branch to explain it, so '
+              'nothing after it was attempted - land again after the reset.'
+              % (getattr(e, 'code', '?'), where or 'an unstated endpoint', remaining, limit, when or 'an unstated time'),
+              file=sys.stderr, flush=True)
+    else:
+        print('land: the API refused this landing with HTTP %s on %s, and this is not the budget: the response carries %s '
+              'request(s) left of %s%s. This refusal reached the top of the landing with no branch to explain it, so nothing '
+              'after it was attempted - a refusal that is not the budget is about the token or the request, and the same call '
+              'will refuse again until one of them changes.'
+              % (getattr(e, 'code', '?'), where or 'an unstated endpoint',
+                 remaining if remaining is not None else 'no stated', limit,
+                 ', retry-after %s s' % retry if retry else ''), file=sys.stderr, flush=True)
+    print('land: nothing was claimed, committed or merged by the call that was refused; the log above says what the landing was '
+          'doing when this appeared.', file=sys.stderr, flush=True)
+
+
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except urllib.error.HTTPError as e:
+        # Round 13656 (w4), from main: the class, closed at the top rather than one call site at a time.
+        top_level_refusal(e)
+        sys.exit(3)
