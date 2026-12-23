@@ -6897,7 +6897,42 @@ def head_short(root):
         return 'not a git tree'
 
 
-def gate_refusal_sentence(where, code, patches=(), no_lines=()):
+GATE_LOG = '/tmp/land-gate.log'
+# Round 13564 (w4), from main: an unreadable tree prints EIO and a lane reads it as a failing check. These are the markers a
+# filesystem error leaves; anything else is the gate's own verdict, and the two must not arrive in the same sentence.
+IO_ERROR_MARKERS = ('EIO', 'Input/output error', 'I/O error')
+
+
+def gate_io_error(output):
+    """Whether the gate's output names a filesystem I/O error rather than a check that failed.
+
+    Round 13564 (w4), from main: a lane spent four attempts on a refusal that read "the static checks failed" when 4,627
+    files in its tree were unreadable with EIO. Regenerating the patch module cannot fix a disk, so the refusal has to say
+    which of the two happened.
+    """
+    text = output or ''
+    return any(marker in text for marker in IO_ERROR_MARKERS)
+
+
+def gate_tail(run, path=GATE_LOG, lines=12):
+    """The last lines of the gate's output: from the run, or from the log it already wrote when the run says nothing.
+
+    Round 13564 (w4), from main: a refusal printed "Its last lines:" and then nothing, because the gate died before
+    printing anything - an unreadable tree. The log is written before the refusal is built, so an empty tail is read from
+    there, and when that is empty too the refusal says so and names the file instead of heading an empty list.
+    """
+    tail = [l for l in (run.stdout + run.stderr).strip().splitlines() if l.strip()][-lines:]
+    if tail:
+        return tail
+    try:
+        with open(path, encoding='utf-8', errors='replace') as fh:
+            logged = [l for l in fh.read().splitlines() if l.strip()]
+    except OSError:
+        return ['(the gate printed nothing, and %s could not be read)' % path]
+    return logged[-lines:] or ['(the gate printed nothing, and %s is empty)' % path]
+
+
+def gate_refusal_sentence(where, code, patches=(), no_lines=(), output=''):
     """What a lane is told when the gate refuses, with the module named when the tree was re-prepped.
 
     Round 8929: a re-prepped tree is gated against the base it was just applied to, so the patch module has to declare the
@@ -6918,6 +6953,11 @@ def gate_refusal_sentence(where, code, patches=(), no_lines=()):
     # correctly and the tree is what is behind - telling a lane to regenerate the module sends it to the one file that is
     # already right, and 13155's abort cost an hour of exactly that. The drift case is therefore named as itself, with both
     # shas in the gate's line kept in front of it.
+    if gate_io_error(output or '\n'.join(no_lines or ())):
+        return ('the gate could not read %s (exit %d): its output names a filesystem I/O error, so this is the box and not the '
+                'change. Nothing was committed, and regenerating the patch module would not help, because the module is not '
+                'what could not be read. Read the tree from a clean clone before landing again. Its last lines:'
+                % (where, code))
     drift = [l for l in (no_lines or ()) if 'main moved since the patch was applied' in l]
     if drift:
         return ('the gate refused %s (exit %d) because the patch was applied on a base older than origin/main: the tree is '
@@ -7009,8 +7049,8 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
         fh.write(run.stdout + run.stderr)
     seconds = time.time() - started
     if run.returncode != 0:
-        tail = (run.stdout + run.stderr).strip().splitlines()[-12:]
-        stop(3, gate_refusal_sentence(where, run.returncode, patches, tail), tail)
+        tail = gate_tail(run)
+        stop(3, gate_refusal_sentence(where, run.returncode, patches, tail, output=run.stdout + run.stderr), tail)
     oks = sum(1 for l in run.stdout.splitlines() if l.startswith('prepush-check: OK'))
     phase('gate')
     print('land: gate OK on %s - %d OK lines, no NO line, against %s, in %.1f s' % (where, oks, base[:8], seconds))
