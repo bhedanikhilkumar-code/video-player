@@ -8507,6 +8507,11 @@ var repl124144 = vpAddedSincePEND(snap415);
       // Round 9865 (lane 13): the same state the chip shows is the state the card is told.
       if (typeof window.__vpMsState273 === "function") window.__vpMsState273(playing);
       if (data.info === 1 && typeof endedCardHide === "function") endedCardHide();
+      /* Round 13738 (lane 13): the card's "Keep watching" chip stops the drift-off sound when it resumes playback - "the chip that
+         resumes playback stops it, the same way the timer stops it when it ends" - but the player's own Play button and the
+         site's play state did not, so rain kept falling over a video the person had gone back to watching. Same stop, same
+         window, whichever control resumed it. */
+      if (data.info === 1) { if (window.__vpDriftTimer9018 && Date.now() - window.__vpDriftTimer9018 < 31 * 60000 && window.__vpAmb270 && window.__vpAmb270.playing()) { window.__vpAmb270.stop(false); window.__vpDriftTimer9018 = 0; } }
       if (data.info === 0 && sleepPaused) return;
       if (data.info === 0 && sleepVids > 0) { sleepVids -= 1; if (sleepVids === 0) sleepAtEnd = true; sleepVidsRender(); }
       if (data.info === 0 && sleepAtEnd) {
@@ -28632,6 +28637,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   if (lpSleepEnd300) lpSleepEnd300.addEventListener("play", function () {
     if (!sleepPaused && !window.__vpSleepStopped300) return;
     sleepPaused = false; window.__vpSleepStopped300 = false;
+    if (window.__vpDriftTimer9018 && Date.now() - window.__vpDriftTimer9018 < 31 * 60000 && window.__vpAmb270 && window.__vpAmb270.playing()) { window.__vpAmb270.stop(false); window.__vpDriftTimer9018 = 0; }
     if (typeof sleepRender === "function") sleepRender();
   });
 
