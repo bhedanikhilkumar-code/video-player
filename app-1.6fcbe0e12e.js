@@ -21398,7 +21398,7 @@ var repl124149 = vpAddedSincePEND(snap415);
     return o;
   }
   Object.assign(TR_MSG, {
-    "Kept in the refused rows list.": ["अस्वीकार की गई पंक्तियों की सूची में रखा गया।", "નકારેલી પંક્તિઓની યાદીમાં રાખવામાં આવી."],
+    "They are still on this device, not in the lists.": ["वे अभी भी इस डिवाइस पर हैं, सूचियों में नहीं।", "તે હજી પણ આ ડિવાઇસ પર છે, યાદીઓમાં નહીં."],
     "Left out saved rows it could not read: ": ["\u091c\u093f\u0928 \u0938\u0947\u0935 \u092a\u0902\u0915\u094d\u0924\u093f\u092f\u094b\u0902 \u0915\u094b \u092a\u0922\u093c\u093e \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u093e, \u091b\u094b\u0921\u093c\u0940 \u0917\u0908\u0902: ", "\u0a9c\u0ac7 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0ac0 \u0aaa\u0a82\u0a95\u0acd\u0aa4\u0abf\u0a93 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0aa8 \u0ab6\u0a95\u0abe\u0a88, \u0aa4\u0ac7 \u0a9b\u0acb\u0aa1\u0ac0 \u0aa6\u0ac0\u0aa7\u0ac0: "]
   });
   $("libImport").addEventListener("click", function () { $("libImportFile").click(); });
@@ -80878,7 +80878,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
     var bad9418 = window.__vpBadRowsLoad9418 || 0;
     var over9429 = window.__vpOverLoad9429 || { queue: 0, later: 0 };
     var said9429 = bad9418 > 0 ? T("Left out saved rows it could not read: ") + bad9418 + ". "
-      + T("Kept in the refused rows list.")
+      + T("They are still on this device, not in the lists.")
       // Round 13547 (w19): the refused store holds 20 and the oldest goes when it fills - said here, in the bin's own words,
       // rather than dropping a row quietly.
       + (function () { var d = Number(window.__vpRefusedDropped || 0); if (!d) return "";
