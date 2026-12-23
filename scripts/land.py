@@ -3903,8 +3903,14 @@ def descendants(pid, proc='/proc', cap=4000):
     for entry in entries:
         try:
             with open(os.path.join(proc, entry, 'stat'), 'rb') as fh:
-                ppid = int(fh.read().rsplit(b')', 1)[-1].split()[1])
+                fields = fh.read().rsplit(b')', 1)[-1].split()
+            state, ppid = fields[0], int(fields[1])
         except (OSError, IndexError, ValueError):
+            continue
+        # Round 13689 (w4), from main: a zombie is not a running process. Every zombie on this box is reparented to PID 1 and
+        # reaped in bursts, so the count climbs and falls; counting Z as live made a child that had already exited look like a
+        # process to walk and to kill, and 1,507 "live chromes" that were all Z once sent a diagnosis the wrong way.
+        if state == b'Z':
             continue
         children.setdefault(ppid, []).append(int(entry))
     found, stack, seen = [], [pid], 0

@@ -266,6 +266,10 @@ they are one mistake: an instrument that reports a single number for many things
 
 ### Three more things the sparse set needs, and one number to read first
 
+- A patch must not change a function's return shape. Round 13683's box-record patch prefixed a string to what
+  about_to_run_sentence() returns, which is a tuple - the landing died with "can only concatenate str (not tuple) to str" at
+  the point where it was about to run guards, while the round's own guard passed, because the guard drives box_state_line and
+  the landing drives the wiring. A guard proves the function it drives; only the landing proves the wiring.
 - `npm ci --ignore-scripts` in the clone. The static check runs `npm run build:package`, which needs the devDependency acorn;
   without it the check dies with "the stripper needs the acorn parser, and this worktree does not have it installed". Three
   seconds, three packages - cheap enough that nobody should decide otherwise.
