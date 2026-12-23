@@ -5669,6 +5669,55 @@ def declared_missing_sentence(missing, patches, where):
             % (where, len(missing), ', '.join(patches or ()) or '(no --patch was given)', ', '.join(missing)))
 
 
+def tree_changes(root, base=None):
+    """The paths this worktree has changed, added or deleted against HEAD, as git reports them.
+
+    Round 13589 (w4), from main and the dotfile drop: the manifest a landing commits is the list it was handed, and a prep
+    that prints a short list commits a short round. This reads the tree instead - `git status --porcelain` is the record of
+    what the prep actually did, and it cannot be short.
+    """
+    try:
+        out = subprocess.run(['git', 'status', '--porcelain', '-z'], cwd=root, capture_output=True, text=True)
+    except OSError:
+        return []
+    changed = []
+    for entry in (out.stdout or '').split('\0'):
+        if len(entry) < 4:
+            continue
+        status, rel = entry[:2], entry[3:]
+        # Round 13589 (w4), from the landing that broke round12602: only a TRACKED change is evidence about the manifest.
+        # An untracked path is what a fixture writes beside its work, and a check that counted those refused every landing whose
+        # guard left a probe file in the tree.
+        if status.strip() == '??':
+            continue
+        # a bytecode cache is not a change this landing can carry
+        # git reports an untracked directory with a trailing slash; a directory is not a path a landing commits
+        if not rel or rel.endswith('/') or rel in changed or '__pycache__' in rel or rel.endswith('.pyc'):
+            continue
+        changed.append(rel)
+    return changed
+
+
+def changed_but_not_carried(changed, files, delete=()):
+    """The paths the tree has changed that the manifest does not carry.
+
+    Round 13589 (w4): the manifest is what the commit is built from, so a path the prep changed and the manifest does not
+    carry is a file that was written and will not land. Ledger rows and the patch module are the two that a landing may name
+    without the tree showing them; everything else has to be carried.
+    """
+    have = set(files or ()) | set(delete or ())
+    return [p for p in (changed or []) if p not in have]
+
+
+def tree_missing_sentence(missing, patches):
+    """What a landing says when the prep changed files its manifest does not carry."""
+    return ('the prepared tree has %d changed path(s) this landing does not carry: %s. Nothing was committed. The commit is '
+            'built from the manifest, so a file the prep wrote and the manifest omits is a file that lands as a change nobody '
+            'made - which is how .github/workflows/ci.yml was named in four landings today and carried by none of them. Print '
+            'every path the round writes, or add it to --files.'
+            % (len(missing), ', '.join(missing)))
+
+
 def dropped_paths(files, delete, carried):
     """Paths this landing was given that its commit does not carry. Round 12538 (w15).
 
@@ -9133,6 +9182,12 @@ def main():
     _starved = starvation_findings(root)
     if _starved and not getattr(args, 'allow_starved_box', False):
         stop(4, starvation_sentence(_starved), _starved)
+    # Round 13589 (w4): and the manifest must carry every path the tree changed, read after the ledger row is folded into
+    # the manifest so the row this landing writes for itself is not called missing.
+    _changed = tree_changes(root)
+    _missing_from_tree = changed_but_not_carried(_changed, args.files, getattr(args, 'delete', None))
+    if _missing_from_tree:
+        stop(2, tree_missing_sentence(_missing_from_tree, args.patch))
     args.files = carry_ledger_row(root, args.base, args.files)
     # Round 13580 (w4), from main: the module is the record of the round's definition, and a prep that prints its own files
     # line replaces the manifest. Two landings merged without their runner patch and their ci.yml job because the manifest was
