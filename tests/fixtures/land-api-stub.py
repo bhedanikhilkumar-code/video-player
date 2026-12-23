@@ -15,6 +15,21 @@ STATE = {'main': os.environ.get('VP_LAND_API_STUB_MAIN') or 'a' * 40, 'commit': 
          'tags': [t for t in (os.environ.get('VP_LAND_API_STUB_TAGS') or '').split(',') if t]}
 
 
+def rate_limit_answer():
+    """The /rate_limit body, from VP_LAND_STUB_RATE - round 13637 (w4).
+
+    A guard stages a spent budget with VP_LAND_STUB_RATE='{"remaining":0,"reset":<epoch>}'. Absent, the answer is a healthy
+    allowance, so a landing driven by an existing guard behaves exactly as it did before this endpoint existed.
+    """
+    try:
+        staged = json.loads(os.environ.get('VP_LAND_STUB_RATE') or '{}')
+    except ValueError:
+        staged = {}
+    return {'resources': {'core': {'limit': 5000,
+                                   'remaining': staged.get('remaining', 5000),
+                                   'reset': staged.get('reset', 0)}}}
+
+
 def calls_path():
     return os.environ.get('VP_LAND_API_STUB_LOG') or ''
 
@@ -172,6 +187,8 @@ def api(method, path, body=None, tok=None):
                 'merged': True, 'merge_commit_sha': STATE['merge'],
                 'head': {'sha': STATE['commit'], 'ref': 'probe-branch'}, 'base': {'sha': STATE['main']},
                 'html_url': 'https://example.invalid/pull/1'}
+    if '/rate_limit' in path and method == 'GET':
+        return rate_limit_answer()
     return {}
 
 
