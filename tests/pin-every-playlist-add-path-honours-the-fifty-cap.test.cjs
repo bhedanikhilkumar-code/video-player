@@ -7,13 +7,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const src = require('./page-source.cjs')();
 const guards = [
-  ['add many from the library', 'if (findIn(pl.items, m.id) >= 0 || pl.items.length >= 50) { skN++; return; }'],
-  ['add one, and say the list is full', 'if (pl.items.length >= 50) { toast("\\"" + pl.name + "\\" " + T("is full (50 videos)."));'],
-  ['add the whole queue', 'if (pl.items.length >= 50) { full7352++; return; }'],
-  ['move items between playlists', 'if (tgt.items.length >= 50) { fullM7410++; return; }'],
-  ['add from the playlist card, and say it', 'if (pl.items.length >= 50) { plSay("\\"" + pl.name + "\\" " + T("is full (50 videos).")); return; }']
+  ['add many from the library', 'if (findIn(pl.items, m.id) >= 0 || pl.items.length >= PL_VID_CAP) { skN++; return; }'],
+  ['add one, and say the list is full', 'if (pl.items.length >= PL_VID_CAP) { toast("\\"" + pl.name + "\\" " + T("is full (" + PL_VID_CAP + " videos)."));'],
+  ['add the whole queue', 'if (pl.items.length >= PL_VID_CAP) { full7352++; return; }'],
+  ['move items between playlists', 'if (tgt.items.length >= PL_VID_CAP) { fullM7410++; return; }'],
+  ['add from the playlist card, and say it', 'if (pl.items.length >= PL_VID_CAP) { plSay("\\"" + pl.name + "\\" " + T("is full (" + PL_VID_CAP + " videos).")); return; }']
 ];
 guards.forEach(function (g) {
   assert.ok(src.indexOf(g[1]) >= 0, 'guard missing: ' + g[0] + ' - expected to find ' + JSON.stringify(g[1]));
 });
-console.log('PASS all ' + guards.length + ' playlist add paths still honour the 50-item cap');
+assert.equal((src.match(/var PL_VID_CAP = \d+;/g) || []).length, 1, 'the cap the five paths compare against is declared once');
+console.log('PASS all ' + guards.length + ' playlist add paths still honour the cap, and read the one number that sets it');

@@ -2267,3 +2267,28 @@ carries a different row shape and the title rule has to be applied per path. Thi
 
 Guard: `tests/round13393-the-favourites-queue-chip-names-what-it-kept-out.browser.cjs`. Red on the base on the named
 sentence, green with the repair.
+
+## Round 13784 - a playlist's video cap is one number, and every sentence reads it
+
+A playlist holds 50 videos, and the number was typed by hand in six comparisons and in eight sentences: two "is full (50
+videos).", four "A playlist holds up to 50 videos - the other", and two "/50" readouts on the card and in the popup. Moving
+the cap meant finding all fourteen, and a sentence left behind would tell a person the wrong number while the code refused at
+the right one - the same defect w3 found in the queue and Watch later caps, in the list that had not been converted.
+
+The change is one declaration, `var PL_VID_CAP = 50;` beside the queue and Watch later caps, and every comparison and every
+sentence reading it. The sentences are composed as the queue's already are - `T("is full (" + PL_VID_CAP + " videos).")` -
+so the Hindi and Gujarati rows that carry 50 stay exactly as they are, and a moved cap falls back to English with the new
+number rather than claiming the old one in three languages.
+
+Reading, before and after: a playlist at the cap refuses with the same sentence, but the number in it now comes from the
+declaration. Change `PL_VID_CAP` to 60 and the refusals, the readouts and the "holds up to" line all say 60 with no other
+edit; leave a sentence on 50 and `tests/round13784-a-playlists-video-cap-is-one-number-and-every-sentence-reads-it.test.cjs`
+goes red on it by name.
+
+The pin that lists the five add paths moves with them and now also asserts the cap is declared once. Not converted, and
+named here so the next round can take it: the truncating `.slice(0, 50)` paths, which cut a list to the cap rather than
+compare against it, still carry the literal.
+
+Guard: `tests/round13784-a-playlists-video-cap-is-one-number-and-every-sentence-reads-it.test.cjs` and the updated
+`tests/pin-every-playlist-add-path-honours-the-fifty-cap.test.cjs`. Red on the base (no declaration, fourteen literals),
+green with the repair.
