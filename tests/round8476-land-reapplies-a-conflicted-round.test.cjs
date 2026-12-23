@@ -1,5 +1,5 @@
-// GUARD-BUDGET: 45 s - measured 26.1 s and 26.6 s alone at f44aad7d on 2026-12-23, green, against the 30 s it
-// declared. It drives a real landing through a conflicted re-apply, so the room above the measurement is for the
+// GUARD-BUDGET: 45 s - measured 25.32, 25.26 and 25.87 s alone on a quiet box at f44aad7d and the tip after it on
+// 2026-12-23, green, against the 30 s it declared. It drives a real landing through a conflicted re-apply, so the room above the measurement is for the
 // loaded run a landing's sample gives it.
 // Round 8476 (worker 4), tooling: land.py re-applies a conflicted round once instead of retrying the same merge.
 //
