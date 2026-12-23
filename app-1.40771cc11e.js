@@ -24449,7 +24449,15 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       c.textContent = c.dataset.v === "0" ? T("Off") : c.dataset.v + " " + T("min");
     });
     if (!g) { status.textContent = T("Goal off. Pick 15, 30 or 60 minutes to start a daily goal."); return; }
-    var today = Math.floor(stats.days[dayKey(new Date())] || 0), need = g * 60;
+    // Round 13488 (w11): this line floored today's seconds before it asked whether the day held anything, so a day holding
+    // 0.4 s of watching read "Today's goal: No watching / 15 min (0%)" while the Today line right above it read "Today: under
+    // a minute" about the same watching. Round 9606's rule reached the panel, its chart, the calendar and the saved files, and
+    // rounds 13425, 13427, 13434, 13456 and 13481 gave it to the week card, the month card, the Month report, the Data
+    // estimate and the weekly goal line; this is the daily goal line, the last surface of the pair. The day is read in raw
+    // seconds and floored once for the figure, so a part-second day says "under a minute" and a day of whole seconds still
+    // prints its time. The percentage and the reached test keep using the floored figure, the same rule rounds 7518 and 8528
+    // set on this line.
+    var todayRaw = stats.days[dayKey(new Date())] || 0, today = Math.floor(todayRaw), need = g * 60;
     // Round 7518 fix: 890 s against a 15 min goal printed "15 min / 15 min (99%)" - the two figures
     // on the line were equal and the percentage denied it - and 899.6 s printed "(100%)" with no
     // "Goal reached!". The percentage and the reached test use the same whole seconds the figures
@@ -24467,7 +24475,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // Round 3478 fix: with nothing watched today the goal line read "Today: 0 sec / 15 min (0%)" while
     // the Today line right above it says "No watching" - the same "0 sec" round 3445 removed from the
     // week line. An empty day says "No watching" here too.
-    status.textContent = T("Today's goal") + ": " + (today > 0 ? fmtWatchFloor8528(today) : T("No watching")) + " / " + fmtWatch(need) + " (" + pct + "%)" + (today >= need ? " \u00b7 " + T("Goal reached!") : "") + (st2 > 0 ? " \u00b7 \ud83d\udd25 " + (st2i8552.capped ? T("at least") + " " : "") + st2 + " " + T("day goal streak") : "") /* Round 3429: one streak, so "26 day streak" */ + (best > 0 ? " \u00b7 \ud83c\udfc6 " + T("Best") + ": " + best + " " + T(best === 1 ? "day" : "days") : "");
+    status.textContent = T("Today's goal") + ": " + (today > 0 ? fmtWatchFloor8528(today) : (todayRaw > 0 ? T("under a minute") : T("No watching"))) + " / " + fmtWatch(need) + " (" + pct + "%)" + (today >= need ? " \u00b7 " + T("Goal reached!") : "") + (st2 > 0 ? " \u00b7 \ud83d\udd25 " + (st2i8552.capped ? T("at least") + " " : "") + st2 + " " + T("day goal streak") : "") /* Round 3429: one streak, so "26 day streak" */ + (best > 0 ? " \u00b7 \ud83c\udfc6 " + T("Best") + ": " + best + " " + T(best === 1 ? "day" : "days") : "");
   }
   (function () {
     var chips = $("goalChips"); if (!chips) return;
