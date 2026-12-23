@@ -80550,6 +80550,45 @@ var repl1241414 = vpAddedSincePEND(snap478);
     if (vid505) vid505.addEventListener("loadedmetadata", function () {
       var n = vid505.dataset && vid505.dataset.fileName276;
       if (n) window.__vpLpHistNote505(n, vid505.duration);
+      /* Round NUM (lane 13): a device file's row is keyed by its name, size and modified time, so renaming a file made it a new
+         file on the Recommended shelf - it read "Opened once" while the row that knew it had been watched kept a name the person
+         no longer had, and the saved place went with it. The row now carries a fingerprint of the file's own first 64 KB, and a
+         row under another name with the same size and the same fingerprint is this file: its count, its time, its length and its
+         saved place move to the name the file has now, and the old row is deleted rather than left beside it, so the shelf's
+         40-file cap still counts one file once. A row written before this round carries no fingerprint and is never moved by this
+         path - it keeps reading the old key, and 13419's name-and-size rule still finds it. Cost: one read of 64 KB per open,
+         taken from the blob the player is already holding; a file whose first 64 KB changes is treated as a different file, which
+         is the trade this makes. The key shape is unchanged, so the eight readers of it stay correct. */
+      if (n && window.fetch && /^blob:/i.test(vid505.currentSrc || "")) (function () {
+        var src = vid505.currentSrc, name = n, size = String((vid505.dataset || {}).fileSize5575 || "");
+        fetch(src).then(function (r) { return r.blob(); }).then(function (b) {
+          return b.slice(0, 65536).arrayBuffer();
+        }).then(function (buf) {
+          var a = new Uint8Array(buf), h = 0x811c9dc5;
+          for (var i = 0; i < a.length; i++) { h ^= a[i]; h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0; }
+          var fp = ("0000000" + h.toString(16)).slice(-8);
+          var m = readHist(), kNow = histKey505(name), now = m[kNow];
+          if (!now || typeof now !== "object") return;
+          Object.keys(m).forEach(function (k) {
+            if (k === kNow || String(k).indexOf("file:") !== 0) return;
+            var parts = String(k).split("|");
+            if (parts.length < 3 || parts[1] !== size) return;
+            var e2 = m[k];
+            if (!e2 || typeof e2 !== "object" || e2.pf !== fp) return;
+            now.p = Math.min(9999, (now.p | 0) + (e2.p | 0));
+            now.t = Math.max(now.t | 0, e2.t | 0);
+            if (!(now.d > 0) && e2.d > 0) now.d = e2.d;
+            delete m[k];
+            try {
+              var pm = JSON.parse(localStorage.getItem("vp-lp-pos.v1") || "{}") || {};
+              if (pm && typeof pm === "object" && !Array.isArray(pm) && pm[k] && !pm[kNow]) { pm[kNow] = pm[k]; delete pm[k]; localStorage.setItem("vp-lp-pos.v1", JSON.stringify(pm)); }
+            } catch (eP) {}
+          });
+          now.pf = fp;
+          m[kNow] = now;
+          try { localStorage.setItem(HK, JSON.stringify(m)); document.dispatchEvent(new Event("vp-lphist505-change")); } catch (eW) { if (window.vpStorageWarning276) window.vpStorageWarning276(); }
+        }).catch(function () {});
+      })();
     });
 })();
 
