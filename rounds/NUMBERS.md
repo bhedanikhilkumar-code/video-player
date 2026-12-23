@@ -1924,3 +1924,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13558 | w9-notes | 2026-12-23 | Round 13558 (w9-notes): the lane note carries the sandbox-timer lesson and two rules that cost windows today |
 | 13560 | w4 | 2026-12-23 | Round 13560 (w4): a call is classified by its own arguments, and an undeclared guard is priced at 30 s |
 | 13557 | w19 | 2026-12-23 | Round 13557: the Retry failed chip retries this run, not every row that ever failed |
+| 13562 | w6 | 2026-12-23 | Round 13562 (w6, tooling): the circuit library guard clicks the Undo chip, not the toast |
