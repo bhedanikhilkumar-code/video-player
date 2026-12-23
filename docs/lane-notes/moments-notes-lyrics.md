@@ -2502,3 +2502,22 @@ guard reading either the card line or the toast for that sentence is reading a p
 The rest: one sentence moved to a toast (the shuffle, re-pinned in 13490), one the app stopped saying (the park, re-pinned
 here), one stale control label (round10177 presses "Sort A-Z"; the chip says "Sort A to Z" since round 12503), and eight guards
 that already read the toast. So the class is two guards, and the measurement is what kept the other seventeen working.
+
+## Round 13551 (w9): a sandbox without a timer turns a success into an error and a guard into a false accusation
+
+round8873's static half slices `qNext` out of the page and drives it in a `vm` sandbox. It had been measuring nothing for
+three reasons, and the third is the one worth carrying: the queue's success path appends a hidden frame with `setTimeout`,
+and a `vm` context has no timer, so that handler threw, the row took the error path instead of the done path, and the drain
+never saw a finished row. The guard read `alerts: []` and blamed the batch policy for its own sandbox.
+
+Any source-shape guard that evaluates a slice with a `setTimeout`, `setInterval`, `queueMicrotask` or `requestAnimationFrame`
+in it will hit this: the failure looks like the behaviour under test, not like a missing global. Stub the timers, then read
+the assertion.
+
+Two other rules from the same afternoon, both paid for twice:
+
+- The run list is a lead, the tip's file is the truth. Two reds I started on were already green by the time I opened them
+  (round536, round524-bin-writeback), because another lane had landed the fix minutes earlier. Run the guard on the fetched
+  tip before taking a red off any list.
+- A round that commits `rounds/NUMBERS.md` conflicts about every forty seconds while the fleet is landing. Fetch immediately
+  before the launch and pass `--contends`; with that, a landing took one attempt instead of five.
