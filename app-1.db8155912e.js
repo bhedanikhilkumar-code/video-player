@@ -24508,14 +24508,21 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     // Round 3433 fix: the weekly goal counted a rolling seven days under a "This week" label, so
     // it carried last week's tail into this week's goal. It counts the calendar week, Monday up to
     // today, the same span the This week line shows.
-    var wDow = (new Date().getDay() + 6) % 7, tw = 0;
-    for (var wi = 0; wi <= wDow; wi++) tw += Math.floor(stats.days[dayKey(dayAgo(wi))] || 0);
+    // Round 13481 (w11): this line floored each day of the week before adding the days up, so a week holding 0.4 s of
+    // watching summed to nothing and the goal line said "No watching" while the panel above it said "This week: under a
+    // minute" about the same watching. Round 9606's rule reached the panel, its chart, the calendar and the saved files, and
+    // rounds 13425, 13427, 13434 and 13456 gave it to the week card, the month card, the Month report and the Data estimate;
+    // this is the last line that prints a week's watching. The week is summed in raw seconds now and floored once for the
+    // figure, so a part-second week says "under a minute" and a week of whole seconds still prints its time.
+    var wDow = (new Date().getDay() + 6) % 7, twRaw = 0;
+    for (var wi = 0; wi <= wDow; wi++) twRaw += stats.days[dayKey(dayAgo(wi))] || 0;
+    var tw = Math.floor(twRaw);
     // Round 7518 fix: the weekly line compared raw seconds with a goal printed in rounded hours, so
     // it could show the same two figures at 99%. It uses the printed whole seconds too.
     var need = g * 60, pct = goalPct8528(tw, need);
     // Round 3420 fix: same capped figure on the weekly line; it shows the week actually watched.
     // Round 3478 fix: the same "0 sec" on the weekly line, for a week with nothing watched yet.
-    status.textContent = T("This week") + ": " + (tw > 0 ? fmtWatchFloor8528(tw) : T("No watching")) + " / " + fmtWatch(need) + " (" + pct + "%)" + (tw >= need ? " · " + T("Goal reached!") : "");
+    status.textContent = T("This week") + ": " + (tw > 0 ? fmtWatchFloor8528(tw) : (twRaw > 0 ? T("under a minute") : T("No watching"))) + " / " + fmtWatch(need) + " (" + pct + "%)" + (tw >= need ? " · " + T("Goal reached!") : "");
   }
   (function () {
     var chips = $("wgoalChips"); if (!chips) return;

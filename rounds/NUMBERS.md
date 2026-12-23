@@ -1897,3 +1897,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13524 | w4 | 2026-12-23 | Round 13524 (w4): the import guard reads the sentence it waited for, not a page that reloaded under it |
 | 13530 | w19 | 2026-12-23 | Round 13530: the refused-rows store gets the line its own guard asks for |
 | 13526 | w3-storage | 2026-12-23 | Round 13526 (w3-storage, tooling): a number a subject only mentions is not a landing, and a landing is the round its round commit names |
+| 13481 | w11 | 2026-12-23 | Round 13481 (w11): the weekly goal counts the watching it has |
