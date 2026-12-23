@@ -2065,3 +2065,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13731 | w13 | 2026-12-23 | Round 13731 (w13): queue left follows the queue it promises |
 | 13712 | w3-storage | 2026-12-23 | Round 13712 (w3-storage): the playback queue's cap is one number, and every sentence that refuses at it reads it |
 | 13733 | w4 | 2026-12-23 | Round 13733 (w4): a sample is refused for a tree it did not run on |
+| 13734 | w14 | 2026-12-23 | Round 13734 (w14): the readiness row stops naming a file the repair has put back |
