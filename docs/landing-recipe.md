@@ -36,6 +36,10 @@ Two more ways the claim refuses a round that is otherwise ready, both measured o
   one-word wording fix is the case, a comment in a test file going from "seek bar" to "volume control", one line out and one
   line in, and it is the case most lanes meet first.
 - `rounds/NUMBERS.md` is in every round's file list and takes its own declaration in the module.
+- A prep removes only its own module, or resets hard afterwards - never a glob over `scripts/patch-*.py`. The repo tracks its
+  old patch modules, so a tidy-up glob over that directory deletes tracked files that no round declared, and the commit carries
+  a large deletion nobody authored (round 13797, from w3: a prep that tidied the patch directory would have landed as an
+  unauthored deletion of every module in it).
 - `--files` is required, and the prep's own `files` line does not satisfy it: round 13402's first call stopped with "`--files` is required. `--branch` and `--base` are named on every landing, and only `--from-gate` reads them from the report; `--round` exempts the message files and the file list, not these".
 - A prep that writes the round's own row in `rounds/NUMBERS.md` makes the landing refuse the number it has just claimed: "round 13402 is already recorded in rounds/NUMBERS.md against w8, so that number is taken". land.py writes that row itself before the commit, so the prep resets the tree and leaves the file alone, while `--files` still names it (round 13402).
 - A row can only leave the ledger by declaration. `merge_ledger_with_tip` writes the ledger as the tip has it plus this
