@@ -1,5 +1,10 @@
 /* Round 13742 (w15): the boot added a style element per feature - measured on a 200-row library, 342 insertions into the live
 
+// Round 13817 (w3-storage): the notes cap is one number. It was typed in the two comparisons that refuse an import
+// and in the sentence a person reads when the restore runs into it - and that sentence took its number as an
+// argument, so a scan of the literals never saw it. Both sides read this now.
+var NOTES_CAP = 200;
+
 // Round 13807 (w3-storage): the lyrics cap is one number. It was typed in the two comparisons that refuse an import
 // and in the sentence a person reads when the restore runs into it - and that sentence took its number as an
 // argument, so a scan of the literals never saw it. Both sides read this now.
@@ -21748,7 +21753,7 @@ var repl124149 = vpAddedSincePEND(snap415);
             if (!/^[a-zA-Z0-9_-]{11}$/.test(id) || typeof d.notes[id] !== "string") return;
             var v = d.notes[id].slice(0, 600); if (!v.trim()) return;
             if (typeof notes[id] === "string" && notes[id].trim()) return;
-            if (Object.keys(notes).length >= 200) { ncapN3323++; return; }
+            if (Object.keys(notes).length >= NOTES_CAP) { ncapN3323++; return; }
             notes[id] = v; nn++;
           });
           if (nn) { if (notesSave() === false) { notes = nnSnap10013; nn = 0; } renderNotes(); }
@@ -22075,7 +22080,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         var capAll8228 = capN + plItemDrop8228;
         if (hcapN3319) libBackupMsg.textContent += " " + T("Not added because history is full at {n}: ").replace("{n}", histCapMax395()) + hcapN3319 + ".";
         if (pcapN3320) libBackupMsg.textContent += " " + T("Not added because the playlist list is full at {n}: ").replace("{n}", PL_MAX) + pcapN3320 + ".";
-        if (ncapN3323) libBackupMsg.textContent += " " + T("Not added because the notes list is full at {n}: ").replace("{n}", 200) + ncapN3323 + ".";
+        if (ncapN3323) libBackupMsg.textContent += " " + T("Not added because the notes list is full at {n}: ").replace("{n}", NOTES_CAP) + ncapN3323 + ".";
         // Round 7661: the recently removed list holds 20, and an import that overflowed it dropped the rest in
         // silence - the count existed (binDrop7332) but was only ever printed on the "nothing new to import"
         // path, so a backup with 25 removed items landed 20 and said nothing about the 5 that did not fit.
@@ -30032,7 +30037,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
           if (typeof notes[it.id] === "string" && notes[it.id].trim()) { skipped++; return; }
           // Round 3330 fix 1: this path had no cap, so a file pushed the notes list past the 200
           // the backup import and the rest of the app enforce, without saying a word about it.
-          if (Object.keys(notes).length >= 200) { fullN3330++; return; }
+          if (Object.keys(notes).length >= NOTES_CAP) { fullN3330++; return; }
           notes[it.id] = it.note; added.push(it.id);
         });
         // Round 9317: importing a file whose notes are all already here (or when the notes list is full) printed
