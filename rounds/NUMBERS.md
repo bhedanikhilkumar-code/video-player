@@ -1899,3 +1899,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13526 | w3-storage | 2026-12-23 | Round 13526 (w3-storage, tooling): a number a subject only mentions is not a landing, and a landing is the round its round commit names |
 | 13481 | w11 | 2026-12-23 | Round 13481 (w11): the weekly goal counts the watching it has |
 | 13532 | w4 | 2026-12-23 | Round 13532 (w4): a retried guard is named, with both times and what the first attempt was up against |
+| 13531 | w6 | 2026-12-23 | Round 13531 (w6, tooling): the car-seek guard declares the 57.4 s it costs |

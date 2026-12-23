@@ -1,3 +1,5 @@
+// GUARD-BUDGET: 90 s - measured 57.4 s alone at e822db633 on 2026-12-23, green, against the 60 s default a
+// browser guard inherits. The room above the measurement is for the loaded run a landing's sample gives it.
 // Round 13435 (worker 8): in car mode at 200% browser text the "0" of "−10" and "+10" painted 20.7 px outside its own
 // button and 12.6 px inside the neighbouring one - a person aiming at play could hit back-10. The button was squeezed to
 // 60.9 px by the flex row while its label was 44 px of rem text, so the label outgrew the box and the box had no floor
