@@ -4730,3 +4730,21 @@ right: the search's match highlighting is `span.lshl5558` and not a `<mark>`, an
 so a walk that matches the heading by the English word "Pinned" reports an empty list in Hindi. When a probe reports nothing where
 something should be, read the store and the raw list before believing it - `vp-pal-pins.v1` still held both pins while that walk
 returned nothing.
+
+## Round  (worker 5): one refused save says so once, and the queue keeps its other two places
+
+A refused library write raised the same sentence twice: saveLibInner's catch calls storageWarn, and saveLib said the same sentence
+again on its own path. One failure put two identical notes into a queue that holds three, so a note somebody else needed was
+dropped.
+
+Measured with every write refused and window.toastFail9064 wrapped: two warnings per failure, six for three failures. The stacks
+named both callers, and the throttle that exists to keep the warning to once a minute did not hold - a pointer-down resets it, and
+the person's own tap is the pointer.
+
+The second call carried nothing the first did not, so it is deleted rather than throttled. The sentence is said once, from the
+write that refused. The instrument lesson is in the round body too: a six-second toast outlives the next failure, so reading the
+line can show the first refusal's note after the second, and the count of warnings raised is the only honest reading.
+
+Guard: `one-refused-save-says-so-once.browser.cjs` holds three refusals raising exactly three warnings - one per failure, not six
+and not zero - the sentence still naming the consequence and the remedy, and one failure plus two other notes still showing all
+three on the line. Red on the base (six warnings, and the third note pushed out), green with the change.
