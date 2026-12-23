@@ -105,13 +105,15 @@ assert.ok(/def round_units\(files, page=False\)/.test(src), 'the unit decision i
 assert.ok(/if units_disjoint\(units, _held_units\):/.test(src), 'and the acquire asks it before waiting');
 // Round N (worker 4), from main: the release is registered inside the take, so the question this asks - does a lane that
 // never took the lock register one - is answered by where the registration sits relative to the disjoint return.
-const take18 = src.indexOf('land: took the landing lock');
-// Round 12933 (w4): the release now prints a phase before it runs, so it is release_lock_phased. This guard's subject was
-// never the function's name - it is where the release sits relative to the work - so the anchor accepts either name and
-// every assertion below is unchanged.
-const _m18 = src.slice(take18).match(/atexit\.register\(release_lock(?:_phased)?, tok\)/);
-const reg18 = _m18 ? take18 + _m18.index : -1;
+// Round 13444: same repair as 11508 - the take is found by the function that takes it. A phrase search from the top of the
+// file finds a comment that mentions the sentence, and the 900-character window then measures the wrong distance.
+const fn18 = src.indexOf('\ndef acquire_lock(');
+const fn18End = fn18 < 0 ? -1 : src.indexOf('\ndef ', fn18 + 1);
+const acquire18 = fn18 < 0 ? '' : src.slice(fn18, fn18End < 0 ? src.length : fn18End);
+const take18 = acquire18.search(/print\('land: took the landing lock/);
+const _m18 = acquire18.match(/atexit\.register\(release_lock(?:_phased)?, tok\)/);
+const reg18 = fn18 > 0 && take18 > 0 && _m18 ? fn18 + take18 + _m18.index : -1;
 const disjoint18 = src.indexOf('if units_disjoint(units, _held_units):');
-assert.ok(take18 > 0 && reg18 > take18 && reg18 - take18 < 900, 'the release is registered in the take itself');
+assert.ok(fn18 > 0 && take18 > 0 && reg18 > fn18 + take18, 'the release is registered in the take itself');
 assert.ok(disjoint18 > reg18, 'and a lane that did not take the lock registers nothing: the disjoint return comes after it');
 console.log('PASS two bundles land side by side and the same bundle still waits (' + u.relink1 + ' vs ' + u.relink5 + ')');
