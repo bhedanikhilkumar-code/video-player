@@ -4541,11 +4541,17 @@ var repl124141 = vpAddedSincePEND(snapA475);
     // same non-moving way __vpQNextStart292 does.
     var qTPos = qPos;
     if (qTPos < 0 && curId) { var qTIx = findIn(lib.queue, curId); if (qTIx >= 0) qTPos = qTIx; }
-    if (qTPos >= 0 && qTPos < lib.queue.length && curId && lib.queue[qTPos] && lib.queue[qTPos].id === curId && curTime > 0) {
+    /* Round NUM (lane 13): this branch asked whether the playing video is the queue row it is on AND whether it has played any
+       time yet. A video loaded from the link box and not yet started has curTime 0, so the first branch was skipped and the
+       else-branch below - written for a video that is not in the queue at all - added its whole length a second time, on top of
+       the pass above that already counted its row. Measured: a four-row queue of 10, 5, 5 minutes and one unknown length, the
+       first row loaded and never started, read "about 30 min · 3/4 lengths known" for twenty minutes of video. Whether the
+       playing video is that row is the question here; how much of it is left is the subtraction inside. */
+    if (qTPos >= 0 && qTPos < lib.queue.length && curId && lib.queue[qTPos] && lib.queue[qTPos].id === curId) {
       var dCur = infoCache[curId] && infoCache[curId].dur;
       if (!(typeof dCur === "number" && dCur > 0)) { var hiC = findIn(lib.hist, curId); if (hiC >= 0 && typeof lib.hist[hiC].dur === "number" && lib.hist[hiC].dur > 0) dCur = lib.hist[hiC].dur; }
       if (typeof dCur === "number" && dCur > 0) {
-        secs = Math.max(0, secs - Math.min(Math.floor(curTime), dCur));
+        if (curTime > 0) secs = Math.max(0, secs - Math.min(Math.floor(curTime), dCur));
         // Round 461 fix: a "play N times" countdown on the playing video adds whole
         // passes the queue total never counted, so its "ends ~" clock landed early.
         if (typeof vidRepN === "number" && vidRepN > 1) secs += (vidRepN - 1) * dCur;

@@ -1929,3 +1929,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13564 | w4 | 2026-12-23 | Round 13564 (w4): a gate refusal shows its tail, and an unreadable tree is not a failing check |
 | 13546 | w17 | 2026-12-23 | Round 13546 (w17): a moment is not shortened on the way in, and both chips that show it say when it is cut |
 | 13515 | w2 | 2026-12-23 | Round 13515 (w2, tooling): a guard that needs a landing declares it, and the suite stops carrying it as red |
+| 13563 | w13 | 2026-12-23 | Round 13563 (w13): the queue total counts the playing video once |
