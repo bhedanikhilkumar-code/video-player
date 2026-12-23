@@ -39,6 +39,8 @@ window.__fakeAt = function (t) {
 // One delivery is not enough to pin the app's clock: between deliveries it moves its own time forward, and a seek
 // measured a moment later carries that drift instead of the time the test set. This keeps reporting the same time
 // until the test lets go, so a gesture's arithmetic can be measured against a number that held still.
+// Hold suppresses both advancing tick loops without pausing. Seek commands still move the shared state;
+// the held deliveries then report the seek target, and release lets the existing tick continue from it.
 window.__fakeHold = function (t) {
   window.__fakeRelease();
   state.time = t;
@@ -146,7 +148,7 @@ function startTick() {
   if (tick) return;
   state.playerState = 1;
   tick = setInterval(function () {
-    if (window.__stalled) return;
+    if (window.__stalled || window.__fakeHoldTimer) return;
     state.time += 0.25;
     reply({ event: 'infoDelivery', info: { currentTime: state.time, duration: state.duration, playerState: 1, muted: state.muted, volume: state.volume } });
   }, 250);
@@ -160,6 +162,7 @@ window.__fakeFast = function (on) {
   if (!on) { startTick(); return; }
   state.playerState = 1;
   tick = setInterval(function () {
+    if (window.__fakeHoldTimer) return;
     state.time += 0.25;
     reply({ event: 'infoDelivery', info: { currentTime: state.time, duration: state.duration, playerState: 1, muted: state.muted, volume: state.volume } });
   }, 25);
