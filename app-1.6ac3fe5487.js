@@ -28579,7 +28579,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       input[id].forEach(function (m) {
         var mt = m ? window.__vpStatedTime(m.t) : null;
         if (mt === null || mt < 0 || seen[Math.floor(mt)] || a.length >= 30) return;
-        var t = Math.floor(mt); seen[t] = true; a.push({t:t, name:typeof m.name === "string" ? m.name.slice(0,40) : ""});
+        var t = Math.floor(mt); seen[t] = true; a.push({t:t, name:typeof m.name === "string" ? m.name : ""});
       });
       if (a.length) out[id] = a.sort(function(a,b){return a.t-b.t;});
     });
@@ -28711,7 +28711,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     }
     items.forEach(function (m, mi) {
       var go = document.createElement("button"); go.type = "button"; go.className = "chip";
-      go.textContent = "\u25b6 " + fmt(m.t) + (m.name ? " \u00b7 " + m.name : "");
+      go.textContent = "\u25b6 " + fmt(m.t) + (m.name ? " \u00b7 " + m.name : ""); go.title = m.name || ""; go.setAttribute("dir", "auto"); go.style.whiteSpace = "nowrap"; go.style.overflow = "hidden"; go.style.textOverflow = "ellipsis"; go.style.maxWidth = "100%";
       go.addEventListener("click", function () { manualSeek(m.t); send("playVideo"); });
       var lpB = momentLoopB(m, mi + 1 < items.length ? items[mi + 1].t : null);
       var lp = document.createElement("button"); lp.type = "button"; lp.className = "chip mark-x"; lp.textContent = "🔁";
@@ -30198,7 +30198,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
         var name378 = typeof first378.name === "string" && first378.name && first378.name !== f378 ? " " + first378.name : "";
         var r378 = document.createElement("div"); r378.className = "row"; r378.style.marginTop = "8px";
         var b378 = document.createElement("button"); b378.type = "button"; b378.className = "chip"; b378.style.textAlign = "left";
-        b378.textContent = "\uD83D\uDD16 " + (titleFor(id) || id) + " - " + f378 + name378 + " (" + arr378.length + ")";
+        b378.textContent = "\uD83D\uDD16 " + (titleFor(id) || id) + " - " + f378 + name378 + " (" + arr378.length + ")"; b378.title = (titleFor(id) || id) + " - " + f378 + name378; b378.style.whiteSpace = "nowrap"; b378.style.overflow = "hidden"; b378.style.textOverflow = "ellipsis"; b378.style.maxWidth = "100%";
         b378.setAttribute("aria-label", T("Jump to the first moment of this video") + ": " + (titleFor(id) || id));
         b378.addEventListener("click", function () {
           if (id === curId) { manualSeek(first378.t); send("playVideo"); }
