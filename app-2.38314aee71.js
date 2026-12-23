@@ -14,6 +14,10 @@
     // the second person to enter a full https link they had already entered.
     bad_url: "That link cannot be used. Enter a full https:// link to a public video page.",
     busy: "The server is busy. Try again in a moment.",
+    // Round 13500 (w19): a task that answered "running" for twenty-two minutes and then ran out of polls is not a
+    // connection problem - the person is told the download did not finish, which is true whatever the cause was.
+    // One string, read by fail() for a single download and by the queue's catch for a row.
+    stalled: "This download did not finish. Tap Retry, or try again in a minute.",
     site_blocked: "This site blocked the free server (common with Vimeo and Facebook). Try another site.",
     unsupported: "This site or link is not supported.",
     too_long: "The video is too long.",
@@ -234,7 +238,9 @@
       return new Promise(function (res, rej) {
         var misses = 0, polls = 0;
         (function poll() {
-          if (++polls > 900) return rej({ code: "net" });
+          // Round 13500 (w19): the poll budget running out is not the connection failing. The server answered every one of the
+        // 900 polls and said "running"; what stopped was the file. It gets its own code so the row can say that.
+        if (++polls > 900) return rej({ code: "stalled" });
           api("/tasks/" + r.id).then(function (s) {
             misses = 0;
             if (s.status === "done") return res(s);
