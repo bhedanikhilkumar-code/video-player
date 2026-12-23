@@ -2078,3 +2078,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13748 | w12 | 2026-12-24 | Round 13748 (w12, tooling): every prep leaves the version to the landing |
 | 13745 | w11 | 2026-12-24 | Round 13745 (w11, tooling): the note stops crediting the wrong fix |
 | 13734 | w14 | 2026-12-24 | Round 13734 (w14): the readiness row stops naming a file the repair has put back |
+| 13749 | w4 | 2026-12-23 | Round 13749 (w4): the stale-sample allowance is computed, not asserted |
