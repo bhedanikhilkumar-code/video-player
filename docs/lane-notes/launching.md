@@ -618,3 +618,23 @@ naming as such rather than letting a green guard stand in for it.
 
 What the line buys, measured: 13764's own finish was cut at the wall with the branch pushed and no merge, and `--resume` finished it
 in 20 s. With the flag on, that same cut leaves the verdict on screen instead of a lane reconstructing it from timestamps afterwards.
+
+## A prep runs twice, so what it writes is a function of the tree (2026-12-24)
+
+Round 13795, from four refused landings in one night. Every one of them had the same root: a prep runs twice - once when the
+lane runs it, and again inside the landing lock, where land.py re-applies it before the first attempt - so anything the prep
+increments, or derives from how many times it has run, is wrong on the second run. What a prep writes has to be a function
+of the tree it is given, never of how many times it has run.
+
+The four symptoms, each measured on rounds 13784 and its singles, are worth keeping beside the rule because each one reads
+as its own unrelated fault until the rule names them together:
+
+- the lane-note row and the index total, incremented on each run: "carries 101 section(s) and the index says 102".
+- the version bump, applied on each run: the tree reached 63.4.0 over a base of 63.2.0.
+- the version stepped past published tags, rather than one step above the base: the same two-step refusal from the other end.
+- the bundle a round replaces, read from the tree instead of HEAD: on the second run the module stopped declaring the base
+  bundle's removal, and the gate audited 80,000 removed lines one grep at a time.
+
+The repair is one shape in all four: recompute the row and the total from the files, skip the bump when the tree is already
+one step above its base, take the base's bundle from `git show HEAD:index.html`, and never step past a tag - a published
+version is the landing's refusal and the retry's job on a newer base.
