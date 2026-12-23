@@ -48103,7 +48103,9 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       s.forEach(function (sn, i) {
         var r = document.createElement("div"); r.className = "row"; r.style.cssText = "margin-top:6px;align-items:center;gap:6px";
         var d = new Date(sn.t), lab = document.createElement("span"); lab.className = "label"; lab.style.flex = "1 1 160px";
-        lab.textContent = d.toLocaleString(prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " \u00b7 " + window.__vpCountLine("1 video", "{n} videos", sn.q.length, { n: sn.q.length }) + " \u00b7 " + (customName480(sn.q[0].id) || sn.q[0].title || sn.q[0].id).slice(0, 40);
+        var nmSN = customName480(sn.q[0].id) || sn.q[0].title || sn.q[0].id;
+        lab.textContent = d.toLocaleString(prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " \u00b7 " + window.__vpCountLine("1 video", "{n} videos", sn.q.length, { n: sn.q.length }) + " \u00b7 " + nmSN;
+        lab.title = nmSN;
         var rb = document.createElement("button"); rb.type = "button"; rb.className = "chip"; rb.textContent = T("Restore"); rb.dataset.i = String(i);
         rb.addEventListener("click", function () { restore(i); });
         var db = document.createElement("button"); db.type = "button"; db.className = "chip"; db.textContent = T("Delete");
