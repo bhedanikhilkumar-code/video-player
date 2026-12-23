@@ -28,8 +28,11 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const bundleName = (html.match(/app-2\.[0-9a-f]+\.js/) || [])[0];
+// Round 9351/13118 (w19): the page is read through the shared helper, not by hand - a test that reads index.html directly
+// measures a page with no script in it once the app's script lives in its own file. namedScripts is the helper's own way
+// of asking which files the page loads, which is all this guard needs from it.
+const pageSource = require('./page-source.cjs');
+const bundleName = pageSource.namedScripts(root).filter((f) => /^app-2\.[0-9a-f]+\.js$/.test(f))[0];
 assert.ok(bundleName, 'index.html names no app-2 bundle');
 const src = fs.readFileSync(path.join(root, bundleName), 'utf8');
 
