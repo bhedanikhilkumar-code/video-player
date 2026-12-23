@@ -3982,6 +3982,14 @@ def inherited_sentence(inherited, base):
             % (len(inherited), (base or 'no base named')[:8], ', '.join(inherited)))
 
 
+class BaseTreeUnavailable(Exception):
+    """The base worktree could not be made, so nothing about the base was measured.
+
+    Round 13550 (w4), from main: a landing that cannot check the base must say so and stop, not report every failure as
+    inherited. The two are different claims and only one of them is true.
+    """
+
+
 def guards_failing_on_base(root, base, rels, env=None, budget=None, runner=None, wall=None, first=()):
     """The guards in `rels` that fail on the base too, measured in a worktree at that base. None when it cannot be measured.
 
@@ -4006,7 +4014,10 @@ def guards_failing_on_base(root, base, rels, env=None, budget=None, runner=None,
                            cwd=root, capture_output=True, text=True)
     if added.returncode != 0:
         subprocess.run(['rm', '-rf', tmp], capture_output=True, text=True)
-        return None, [], set()
+        # Round 13550 (w4), from main: this used to return "no measurement", and the caller turned that into "every failure
+        # is inherited" - a waiver resting on a check that never ran. The base tree is a precondition of the whole stage, so it
+        # is its own refusal with its own reason rather than a guard-by-guard story.
+        raise BaseTreeUnavailable((added.stderr or added.stdout or 'git worktree add failed').strip().splitlines()[-1][:300])
     def _one(rel, left=None):
         if not os.path.exists(os.path.join(tmp, rel)):
             return None
@@ -8412,8 +8423,13 @@ def main():
         _edited_guards = [os.path.relpath(f, root) for f in args.files if str(f).endswith('.test.cjs')]
         _changed = set(os.path.basename(f) for f in list(args.files or []))
         _first = [g for g in list(failed or []) if any(n in _changed for n in [os.path.basename(g)])]
-        _base_red, _unmeasured, _killed = guards_failing_on_base(
-            root, args.base, sorted(set(list(failed or []) + _edited_guards)), env=env, first=_first)
+        try:
+            _base_red, _unmeasured, _killed = guards_failing_on_base(
+                root, args.base, sorted(set(list(failed or []) + _edited_guards)), env=env, first=_first)
+        except BaseTreeUnavailable as _why:
+            stop(5, 'the base tree could not be made (%s), so this landing could not check whether the guards that failed here '
+                    'are red on main too: %s. That is a check that did not run, not a waiver, and nothing was committed.'
+                    % (_why, ', '.join(sorted(set(list(failed or []) + _edited_guards))[:6])))
         # Round 13453 (w9): a kill is not a red. The guards killed at the base come out of both sides of the split - not
         # caused, because a kill measured nothing, and not inherited, because a kill is not evidence about main - and the
         # landing names them below as the hole it sampled.
@@ -8443,7 +8459,10 @@ def main():
                   % (len(_unmeasured), ', '.join(_unmeasured[:6])))
         _holes = [g for g in (failed or []) if g in _killed]
         if _holes:
-            print(killed_sentence(_holes, args.base))
+            # Round 13550 (w4), from main: a kill at the base measured nothing about the base, so it cannot be a waiver
+            # either. The landing says it could not check and stops, rather than naming a hole and carrying on.
+            stop(5, killed_sentence(_holes, args.base) + ' Nothing was committed: a guard this landing could not measure on '
+                    'the base is not evidence that main is red.')
         if _base_red is None and failed:
             print('land: the base tree could not be measured, so every failure above is reported as inherited rather '
                   'than caused - that is the weaker claim, and it is named rather than assumed')
