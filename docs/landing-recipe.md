@@ -219,3 +219,51 @@ It is a landing-path change only. A guard that reads a historical patch module i
 silently, and the failure will look like the round rather than the tree - so when a guard fails in a sparse tree, check whether
 the file it reads is in the set before believing it about the change. If a guard turns out to need one, it needs the module it
 reads or a skip with a reason; neither is a reason to widen the set back to 818 MB.
+
+## The instruments: what a green gate does not tell you
+
+Three rules from 2026-12-23, each paid for by a round that reported success it did not have. They are one paragraph because
+they are one mistake: an instrument that reports a single number for many things cannot say what happened.
+
+- A gate OK is a statement about the prepared tree, never about the commit. After a merge, run `git show --name-only` on the
+  landed commit and check the file list against what the round intended - every file present, nothing missing. Round 13515
+  landed with two files where its patch module declared thirteen bodies: the guard went to main without the runner patch, the
+  ci.yml job or its markers, and main carried a red guard while the gate had said OK.
+- A loop over guards must not report one status for all of them. `for f in $(ls tests/*.cjs); do node "$f"; done` returns the
+  status of the last command, so a guard can fail and the lane still sees exit 0 - which is what happened to round 13293: it
+  printed its assertion, failed, and the lane reported PASS. Collect every failure, exit non-zero, name each one.
+- A guard must not assert an exact sentence. Round 8739 is red on main with four of its five cases passing, because the one
+  failing case asserts the refusal says "the file moved" while the message now names the hash the tree holds and quotes the
+  commit it came from - which is better. Assert the behaviour and the facts that must appear (a wrong declared hash is
+  refused, the file is named, the hash the tree holds appears), never the phrasing. A guard keyed to wording goes red every
+  time somebody improves the wording, and a red that means "this got better" costs a window and teaches a lane to distrust
+  its own guard.
+
+### Three more things the sparse set needs, and one number to read first
+
+- `npm ci --ignore-scripts` in the clone. The static check runs `npm run build:package`, which needs the devDependency acorn;
+  without it the check dies with "the stripper needs the acorn parser, and this worktree does not have it installed". Three
+  seconds, three packages - cheap enough that nobody should decide otherwise.
+- `mkpatch --declarations-only rounds/NUMBERS.md`, so the module declares the ledger row instead of writing the file back,
+  and the module declares that file's base hash. A module that writes rounds/NUMBERS.md whole trips the base-content check
+  whenever a merge lands in between, so the round needs a quiet tip to land at all.
+- The version is computed under the lock, not before it. A prep that computes the version, then queues eight minutes for
+  `refs/locks/land`, is computing against a tip that has moved: the round gets refused once per version somebody else
+  published while it waited. Keep the older rule - take the version from the tip at prep - with its caveat: it only holds
+  when the prep and the lock are the same moment. Make the prep fast (apply, relink, bump the version, append the note,
+  write the patch module, about a second and a half, no guard runs) and pass it to the landing, so the version is derived
+  from the tip land.py is holding the lock on. The red and green runs are recorded once in the prep's full form, and the
+  landing still runs the round's own guard on the tree it commits.
+- Before a landing, read 64 bytes of every `tests/*.cjs` in the tree and count the failures. Six seconds on a good volume;
+  on a bad one it never finishes, and either result tells you which volume you are on before you spend a window. Measured on
+  this box: /tmp (dev/root) 8,715 files, 0 unreadable, 6.1 s; /workspace (the s3 agent volume) did not finish the same walk
+  in 120 s. Never keep a landing tree on /workspace - it is also the tree that hung eight minutes in `git reset` and threw
+  the EIO inside scripts/ci-static.test.cjs.
+
+### The cost follows the guards, not the directory
+
+What a landing costs is set by the number of guards that name the files it touches, not by where those files live. A docs
+round that names 106 guards costs what a scripts/land.py round costs, because both put the heavy tier in the sample: an app
+round samples about 24 guards and costs roughly four minutes end to end, while a round whose sample runs whole landings
+in-process can cost ten minutes before it even reaches the queue. So do not split tooling work into several small rounds -
+each one pays the sample again. Batch it into one, and keep the app rounds coming.

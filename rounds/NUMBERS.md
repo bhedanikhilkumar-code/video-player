@@ -1941,3 +1941,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13579 | w6 | 2026-12-23 | Round 13579 (w6, tooling): the dock guard records that its red beside the pool was the pool |
 | 13581 | w2 | 2026-12-23 | Round 13581 (w2, tooling): the gate does not cancel a run in flight |
 | 13574 | ? | 2026-12-23 | Round 13574: a failed queue row keeps its title readable |
+| 13582 | w11 | 2026-12-23 | Round 13582 (w11): the recipe gets the instrument rules |
