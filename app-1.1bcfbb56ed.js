@@ -39930,7 +39930,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
         toast(T("Playing the dropped link"));
       } else {
         var firstNew = lib.queue.length, n = queueAdd(ids.map(function (id) { return "https://youtu.be/" + id; }).join(" "));
-        toast((n === 1 ? T("1 video added to queue") : n + " " + T("videos added to queue")) + (queueAddLastSkipped ? " - " + (queueAddLastSkipped === 1 ? T("1 was already in the queue, skipped") : queueAddLastSkipped + " " + T("were already in the queue, skipped")) : "") + (queueAddLastFull ? " - " + T("The queue is full at 50 videos.") : ""));
+        var lineDrop7455 = queueAddedLine7455(n, (n === 1 ? T("1 video added to queue") : n + " " + T("videos added to queue")) + (queueAddLastSkipped ? " - " + (queueAddLastSkipped === 1 ? T("1 was already in the queue, skipped") : queueAddLastSkipped + " " + T("were already in the queue, skipped")) : "") + (queueAddLastFull ? " - " + T("The queue is full at 50 videos.") : "")); if (lineDrop7455) toast(lineDrop7455);
         if (!iframe && n) playQueueAt(firstNew);
       }
     });
