@@ -4250,7 +4250,11 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, repor
                     if run.returncode == 0:
                         flaky.append((rel, round(room, 1)))
                         ran.append(rel)
+                        print('land: RETRIED %s - red alone in the pool (no time: a fake runner), then passed alone '
+                              '(no time: a fake runner), 1 retry' % rel)
                         continue
+                    print('land: RETRIED %s - red alone in the pool (no time: a fake runner), then FAILED alone too '
+                          '(no time: a fake runner), 1 retry' % rel)
             except subprocess.TimeoutExpired:
                 # Round 10809: the same one-alone retry a red gets. A guard killed beside five others may be the machine;
                 # a guard killed alone cannot fit the budget it declares, and that is a hole the landing has been sampling.
@@ -4278,7 +4282,7 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, repor
             # while it ran inside this pool - the box is shared, the other guards were still running, and a sampled guard
             # that spawns a landing of its own left that landing running for minutes beside the retries that were supposed
             # to be measuring it. The retries are collected here and run after the pool has drained, below.
-            return 'retry', rel, round(took, 1), (path, rel, src)
+            return 'retry', rel, round(took, 1), (path, rel, src, code)
         return 'ran', rel, took, None
 
     flaky = []
@@ -4288,7 +4292,7 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, repor
             if kind == 'skipped':
                 skipped.append((rel, took))
             elif kind == 'retry':
-                retry.append(item)
+                retry.append((item, took))
             elif kind == 'flaky':
                 flaky.append((rel, took))
                 ran.append(rel)
@@ -4297,16 +4301,27 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, repor
 
     # Round 13123 (w4): now they are alone. Every first attempt has ended, so nothing this sample started is still on the
     # box while a retry is measured - which is the only way the sentence "even run alone" can be true.
-    for path, rel, src in retry:
+    # Round 13540 (w4), from main: a retry that nobody names is a flake count nobody has. One line per retried guard,
+    # the same shape whether the retry passed or failed, carrying both times and what the first attempt was up against: a
+    # guard that fails at 58 s of a 60 s budget and passes at 12 s alone is a different animal from one that fails at 2 s,
+    # and one that failed beside five others is a different animal from one that failed on its own in the pool.
+    beside = ('beside %d other guard(s), %d at a time' % (len(candidates) - 1, max(1, jobs))
+              if len(candidates) > 1 and max(1, jobs) > 1 else 'alone in the pool')
+    for (path, rel, src, first_code), first_took in retry:
         code, took = run_guard(path, root, guard_budget(src, budget, rel), env)
         if code is None:
             failed.append(rel)
             over.append((rel, round(took, 1)))
+            verdict = 'then killed at its %.1f s budget alone too (%.1f s)' % (guard_budget(src, budget, rel), took)
         elif code == 0:
             flaky.append((rel, round(took, 1)))
             ran.append(rel)
+            verdict = 'then passed alone (%.1f s)' % took
         else:
             failed.append(rel)
+            verdict = 'then FAILED alone too (%.1f s)' % took
+        first = ('killed at its %.1f s budget' % first_took) if first_code is None else 'red'
+        print('land: RETRIED %s - %s %s (%.1f s), %s, 1 retry' % (rel, first, beside, first_took, verdict))
     if report is not None:
         report['flaky'] = [rel for rel, _ in flaky]
         report['over_budget'] = over
