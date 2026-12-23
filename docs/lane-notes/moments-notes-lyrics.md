@@ -2549,3 +2549,31 @@ a Gujarati row. Two sentences cost one full gate cycle tonight; write the rows w
 Still open on this seam: the export/import round trip at exactly 600 needs its own guard file. A second seeded note in the
 same tab is not reliable - the textarea is handed back the previous case's text across a reload and across a new URL, with
 sessionStorage cleared, so an assertion built that way reads the wrong note. One case per file, fresh context.
+
+## Round 13728 (w9): the lyric line that lights up, measured at last
+
+Round 13715 recorded the gap in its own header: line sync is keyed on a saved video by design, and the harness had the
+timeline without the id (a file from the device) and the id without a timeline (the embed fixture, whose clock never
+moved). The gap closes by building the state a person has rather than by writing into the app: a fixture on the embed
+route that reports a duration and a clock the test moves, through the same postMessage path the real player uses, so
+the app's own handler is what moves `curTime`; the saved video id comes from the link box; the words sit in the store.
+
+Measured with the fixture's clock set before each tap. Four taps at 2, 12.4, 25.6 and 33 stored exactly
+`[2, 12.4, 25.6, 33]` - the stamp is `Math.round(curTime * 10) / 10` of where the video was, so a tap lands on the tenth
+of a second it happened. The overlay took its synced dress, each line carried its own `data-t`, and the lit line was
+line one at 3s and 12s, line two at 13s, line three at 26s and line four at 40s. After a page reload with the video
+opened again from the store, the same times were there and the same lines lit at 13s and 26s. The sync is right, on the
+line and after a reload; the guard is `round13728-a-saved-lyric-line-lands-on-its-moment.browser.cjs`.
+
+Red-first, named mutation: with the tick's comparison moved from `curTime >= syncA[si] - 0.15` to `+ 12`, the guard
+failed at 13s ("line one" lit where line two was due), so the guard measures the tick and not its own scaffolding.
+
+Two things this pass saw and did not take:
+
+- **Before the first line's moment, the first line is lit.** At 1s, with line one stamped at 2, the overlay shows line
+  one in the current-line dress. `idx` starts at 0, so this lasts until the first stamp, and there is nothing earlier
+  to show - recorded as it stands, not claimed as wrong.
+- **An unfinished sync is dropped with no word when the video changes.** The times are written only when the last line
+  is stamped; Cancel says "Sync cancelled.", but `renderLyrics` calls the stop silently when the video changes. A
+  person who stamps six of ten lines and then opens another video loses those taps with nothing said. The next round
+  in this lane, if the parent wants it.
