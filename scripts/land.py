@@ -9596,9 +9596,14 @@ def main():
         args.files = plan_first['files']
         if plan_first['delete'] is not None:
             args.delete = plan_first['delete']
-        args.files = _keep_ledger_row(args.files)
+        # Round 13777 (w4), from main and w3's fourth attempt: the declaration below is made into args.patch, so the module
+        # path has to be known first. It used to be set after this call, and a prep that prints its own "patch ..." line - which
+        # is every prep that does not rely on a --patch flag - got a version written and a declaration attempted against None.
+        # Nothing regenerated the module; the declaration was never asked for a module, and preflight then refused for a base
+        # hash that nothing had had the chance to write.
         if plan_first['patch'] is not None:
             args.patch = plan_first['patch']
+        args.files = _keep_ledger_row(args.files)
         print('land: prep applied the round onto %s with %d file(s) and %d deletion(s)'
               % (args.base[:8], len(args.files), len(args.delete)))
 
