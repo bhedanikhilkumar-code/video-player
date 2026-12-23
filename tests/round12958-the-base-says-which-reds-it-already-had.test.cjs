@@ -78,8 +78,11 @@ c2, i2, f2 = land.split_guard_failures(failed, None, ['tests/guard-c.test.cjs'])
 out['unmeasured_caused'] = c2
 out['unmeasured_inherited'] = i2
 # and a base that does not exist as a worktree at all
-_b_red, _b_un, _b_killed = land.guards_failing_on_base(work, 'deadbeefdeadbeefdeadbeefdeadbeefdeadbeef', rels)
-out['bad_base'] = _b_red is None
+try:
+    _b_red, _b_un, _b_killed = land.guards_failing_on_base(work, 'deadbeefdeadbeefdeadbeefdeadbeefdeadbeef', rels)
+    out['bad_base'] = _b_red is None
+except land.BaseTreeUnavailable:
+    out['bad_base'] = True
 out['worktrees_left'] = [l for l in git('worktree', 'list', '--porcelain').splitlines() if l.startswith('worktree ')]
 print(json.dumps(out))
 `;

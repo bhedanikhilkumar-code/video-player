@@ -60,7 +60,7 @@ try {
     'm = importlib.util.module_from_spec(spec)',
     'spec.loader.exec_module(m)',
     'rels = ["tests/a-red-on-base.cjs", "tests/b-green-on-base.cjs"]',
-    'red, unmeasured = m.guards_failing_on_base(sys.argv[1], sys.argv[2], rels, env=dict(os.environ), wall=0.8)',
+    'red, unmeasured, _killed = m.guards_failing_on_base(sys.argv[1], sys.argv[2], rels, env=dict(os.environ), wall=0.8)',
     'caused, inherited, fixed = m.split_guard_failures(rels, red, ())',
     'print(json.dumps({"red": sorted(red), "unmeasured": unmeasured, "caused": caused, "inherited": inherited}))',
   ].join('\n');
