@@ -138,6 +138,25 @@ def api_stub():
 API_TIMEOUT = int(os.environ.get('VP_API_TIMEOUT', '20'))
 
 
+def git_timed(root, args, timeout=None, **kw):
+    """One git command that may talk to origin, with a clock on it.
+
+    Round 13518 (w3-storage): round13493 gave the fetch a clock and left the other questions to origin without one. A guard that
+    asks `git ls-remote` for a branch on a box that cannot reach origin waits for ever, and the harness wall is the only thing
+    that ends it - measured on round11613, whose child chain ends in exactly that call. The clock and the sentence are the same
+    ones the fetch uses, so the runner's ENVIRONMENT_SKIPS list already recognises them.
+    """
+    timeout = API_TIMEOUT if timeout is None else timeout
+    try:
+        return subprocess.run(['git'] + list(args), cwd=root, capture_output=True, text=True, timeout=timeout, **kw)
+    except subprocess.TimeoutExpired:
+        kill_fetch_helpers(root, args)
+        print('land: the GitHub API could not be reached from this box (git %s did not answer in %d s). Not waiting on it: '
+              'retry once, then report the lock state rather than sitting.' % (args[0] if args else 'git', timeout),
+              file=sys.stderr)
+        raise
+
+
 def git_fetch(root, *args, **kw):
     """One git fetch with a clock on it, so an unreachable origin is a sentence rather than a wall.
 
@@ -1243,7 +1262,7 @@ def tags_on_origin(root):
     That agreement is the coincidence worth writing down: it is the case where a derivation that trusted the file would have
     looked correct, and the case after a lane bumps the file without cutting a tag is where it would not.
     """
-    out = subprocess.run(['git', 'ls-remote', '--tags', 'origin'], cwd=root, capture_output=True, text=True).stdout
+    out = git_timed(root, ['ls-remote', '--tags', 'origin']).stdout
     return {line.split('refs/tags/')[-1].replace('^{}', '').strip() for line in out.splitlines() if 'refs/tags/' in line}
 
 
@@ -2809,7 +2828,7 @@ def lock_ref_present(root):
     Waiting for a held lock over the REST API costs a call every few seconds per waiting lane, which is what emptied the
     hour; waiting over git costs nothing.
     """
-    out = subprocess.run(['git', 'ls-remote', 'origin', LOCK_REF], cwd=root, capture_output=True, text=True)
+    out = git_timed(root, ['ls-remote', 'origin', LOCK_REF])
     return bool((out.stdout or '').strip())
 
 
@@ -2822,7 +2841,7 @@ def branch_ref_present(root, branch):
     """
     if not branch:
         return True  # a lock that names nobody is not evidence of abandonment by itself
-    out = subprocess.run(['git', 'ls-remote', 'origin', 'refs/heads/' + branch], cwd=root, capture_output=True, text=True)
+    out = git_timed(root, ['ls-remote', 'origin', 'refs/heads/' + branch])
     return bool((out.stdout or '').strip())
 
 

@@ -1884,3 +1884,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13513 | w4 | 2026-12-23 | Round 13513 (w4): every harness run goes through a subreaper, so a clean run stops leaking zombies |
 | 13512 | w3-storage | 2026-12-23 | Round 13512 (w3-storage, tooling): the last two guards that ask git about the remote get the same clock |
 | 13516 | w9-notes | 2026-12-23 | Round 13516 (w9-notes): the backup restore is driven against its export, store by store |
+| 13518 | w3-storage | 2026-12-23 | Round 13518 (w3-storage, tooling): git ls-remote gets the same clock as the fetch |
