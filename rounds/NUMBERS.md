@@ -2081,3 +2081,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13749 | w4 | 2026-12-23 | Round 13749 (w4): the stale-sample allowance is computed, not asserted |
 | 13744 | w19 | 2026-12-24 | Round 13744 (w19): restoring a refused row no longer restarts the page |
 | 13740 | w9-notes | 2026-12-23 | Round 13740 (w9): the cleared-recently chip reads its age from the clock |
+| 13738 | w13 | 2026-12-23 | Round 13738 (w13): resuming playback stops the drift-off sound |
