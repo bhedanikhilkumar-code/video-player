@@ -47,6 +47,7 @@ var LATER_CAP = 50;
 // onto their own text rather than through a placeholder, because at the shipped cap the string handed to T() is byte
 // for byte the key the Hindi and Gujarati rows carry.
 var QUEUE_CAP = 50;
+var PL_VID_CAP = 50;   // one number for a playlist's videos: six comparisons and eight sentences read it (round 13784)
 // Round 12465 (w16): 12454 made every control name the panel it opens. A named control pointing at a panel that carries
 // no name of its own is still half the job - the person is told which thing opened, and the thing arrives anonymous. Each
 // panel named by a control takes a group role named by that control; where the control is a section toggle with no id of
@@ -5217,7 +5218,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
       var has = item.multi ? item.multi.every(function (m) { return findIn(p.items, m.id) >= 0; }) : findIn(p.items, item.id) >= 0;
       if (has) row.classList.add("on");
       var nm = document.createElement("span"); nm.textContent = (has ? "\u2713 " : "") + p.name;
-      var nn = document.createElement("span"); nn.className = "pl-pop-n"; nn.textContent = p.items.length + "/50";
+      var nn = document.createElement("span"); nn.className = "pl-pop-n"; nn.textContent = p.items.length + "/" + PL_VID_CAP;
       row.appendChild(nm); row.appendChild(nn);
       row.addEventListener("click", function () { plRowAddTo(i, plPopEl && plPopEl.__keepMany333 === true); });
       list.appendChild(row);
@@ -5295,7 +5296,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
     var nm = row.firstChild;
     if (nm && nm.textContent.indexOf("\u2713 ") !== 0) nm.textContent = "\u2713 " + nm.textContent;
     var nn = row.querySelector(".pl-pop-n");
-    if (nn) nn.textContent = pl.items.length + "/50";
+    if (nn) nn.textContent = pl.items.length + "/" + PL_VID_CAP;
   }
   function plRowAddTo(i, keepOpen333) {
     var item = plPopItem; if (!item) { plPopClose(); return; }
@@ -5307,7 +5308,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
          back to the copy taken before the first push, and the refusal is named. */
       var plSnapM10157 = pl.items.slice();
       item.multi.forEach(function (m) {
-        if (findIn(pl.items, m.id) >= 0 || pl.items.length >= 50) { skN++; return; }
+        if (findIn(pl.items, m.id) >= 0 || pl.items.length >= PL_VID_CAP) { skN++; return; }
         pl.items.push({ id: m.id, title: m.title || titleFor(m.id) || "" }); okN++;
       });
       if (okN) { var plOk7430a = savePlaylists(); renderPlaylists(); }
@@ -5322,7 +5323,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
       plPopClose(); return;
     }
     if (findIn(pl.items, item.id) >= 0) { toast("\"" + pl.name + "\" " + T("already has this video.")); if (keepOpen333) { plRowTick333(i, pl); return; } plPopClose(); return; }
-    if (pl.items.length >= 50) { toast("\"" + pl.name + "\" " + T("is full (50 videos).")); if (keepOpen333) return; plPopClose(); return; }
+    if (pl.items.length >= PL_VID_CAP) { toast("\"" + pl.name + "\" " + T("is full (" + PL_VID_CAP + " videos).")); if (keepOpen333) return; plPopClose(); return; }
     /* Round 10156: a refused write only skipped the toast, so the popover's row put the video into the playlist the card
        draws while the store kept it out - and the row's own count went up by one over a store that did not move. The item
        comes back out and the refusal is named, the same repair the row's own remove got in round 10002. */
@@ -18632,7 +18633,7 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
     var over233 = pool.length - items233.length;
     // Round 9786 (w2): the clause next to it already branches for video/videos, and this one did not - a search that
     // matched 51 videos read "the other 1 were left out." It branches the same way its neighbour does.
-    var overMsg233 = over233 ? " " + T("A playlist holds up to 50 videos - the other ") + over233 + " " + T(over233 === 1 ? "was left out." : "were left out.") : "";
+    var overMsg233 = over233 ? " " + T("A playlist holds up to " + PL_VID_CAP + " videos - the other ") + over233 + " " + T(over233 === 1 ? "was left out." : "were left out.") : "";
     playlists.push({ name: nm, items: items233 });
     var plOk7430e = savePlaylists();
     // Round 9092: a refused write must not leave a playlist row or block a retry.
@@ -19237,7 +19238,7 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
         b7473.items.forEach(function (x) { if (x && x.id && !have7473[x.id]) dropped7473[x.id] = 1; });
       }
       (Array.isArray(s.items) ? s.items : []).forEach(function (x) {
-        if (validItem(x) && !have7473[x.id] && !dropped7473[x.id] && pick.items.length < 50) { pick.items.push(JSON.parse(JSON.stringify(x))); have7473[x.id] = 1; }
+        if (validItem(x) && !have7473[x.id] && !dropped7473[x.id] && pick.items.length < PL_VID_CAP) { pick.items.push(JSON.parse(JSON.stringify(x))); have7473[x.id] = 1; }
       });
       return pick;
     });
@@ -20072,7 +20073,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         /* Round 10092: this one never kept what the playlist held before it pushed the queue's rows in, so a refused
            write left them on the card. The rows are only appended, so the list as it was is the exact restore. */
         var snap10092 = pl.items.slice();
-        var n = 0, full7352 = 0; lib.queue.forEach(function (x) { if (findIn(pl.items, x.id) >= 0) return; if (pl.items.length >= 50) { full7352++; return; } pl.items.push({ id: x.id, title: x.title || "" }); n++; });
+        var n = 0, full7352 = 0; lib.queue.forEach(function (x) { if (findIn(pl.items, x.id) >= 0) return; if (pl.items.length >= PL_VID_CAP) { full7352++; return; } pl.items.push({ id: x.id, title: x.title || "" }); n++; });
         if (!n) { plSay(T("Nothing new to add. The queue is empty, or those videos are already in this playlist, or it is full at 50.")); return; }
         var okPl9825b = savePlaylists(); renderPlaylists();
         if (okPl9825b === false) { pl.items = snap10092; renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
@@ -20139,7 +20140,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         // Round 7410: a merge into a nearly full playlist stopped at the 50-video cap and still said
         // "Videos merged: 5" - the rest of the source list never landed and nothing said so. The rows
         // the cap kept out are counted and named now.
-        pl.items.forEach(function (x) { if (findIn(tgt.items, x.id) >= 0) return; if (tgt.items.length >= 50) { fullM7410++; return; } tgt.items.push({ id: x.id, title: x.title || "" }); n++; });
+        pl.items.forEach(function (x) { if (findIn(tgt.items, x.id) >= 0) return; if (tgt.items.length >= PL_VID_CAP) { fullM7410++; return; } tgt.items.push({ id: x.id, title: x.title || "" }); n++; });
         if (!n) { plSay(T("Nothing new to merge. Those videos are already there, or the playlist is full at 50.")); return; }
         var okQ27469 = savePlaylists(); renderPlaylists();
         /* Round 10095: a refused write only returned, so the target playlist kept the merged rows on the card while the
@@ -20720,7 +20721,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
                stayed on the card until the next reload and then was gone, with no word either way. A refused write takes
                the playlist back out and is named, in the words the app already uses for it. */
             if (mSaveOk7425 === false) { playlists.pop(); renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
-            plSay(T("Imported playlist") + " \"" + mName + "\"" + T(" with ") + mItems.length + " " + (mItems.length === 1 ? T("video") : T("videos")) + "." + (mOver489 ? " " + T("A playlist holds up to 50 videos - the other ") + mOver489 + T(" were left out.") : "") + (mSkip + mDup9821 ? " " + plSkipped9821(mSkip + mDup9821) : ""));
+            plSay(T("Imported playlist") + " \"" + mName + "\"" + T(" with ") + mItems.length + " " + (mItems.length === 1 ? T("video") : T("videos")) + "." + (mOver489 ? " " + T("A playlist holds up to " + PL_VID_CAP + " videos - the other ") + mOver489 + T(" were left out.") : "") + (mSkip + mDup9821 ? " " + plSkipped9821(mSkip + mDup9821) : ""));
                     return;
           }
           var d = JSON.parse(rd.result);
@@ -20763,7 +20764,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
           ["note", "group", "speed", "vol", "pinned", "lock"].forEach(function (k) { if (back12549[k] !== undefined) used12564++; });
           playlists.push(back12549); var jSaveOk7425 = savePlaylists(); renderPlaylists();
           if (jSaveOk7425 === false) { playlists.pop(); renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
-          plSay(T("Imported playlist") + " \"" + nm + "\"" + T(" with ") + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + "." + (over489 ? " " + T("A playlist holds up to 50 videos - the other ") + over489 + T(" were left out.") : "") + (skip489 ? " " + plSkipped9821(skip489) : "") + (st12549 && !used12564 ? " " + T("Your settings could not be read from that file.") : ""));
+          plSay(T("Imported playlist") + " \"" + nm + "\"" + T(" with ") + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + "." + (over489 ? " " + T("A playlist holds up to " + PL_VID_CAP + " videos - the other ") + over489 + T(" were left out.") : "") + (skip489 ? " " + plSkipped9821(skip489) : "") + (st12549 && !used12564 ? " " + T("Your settings could not be read from that file.") : ""));
               } catch (e) { plSay(T("That file could not be read. Use an .m3u playlist or a playlist file made by this app.")); }
       };
       rd.readAsText(f);
@@ -22597,7 +22598,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     if (!curId) { plSay(T("Load a video first, then add it to a playlist.")); return; }
     var pl = playlists[Number(plPick.value)];
     if (!pl) { plSay(T("Save a playlist first - type a name above and tap Save.")); return; }
-    if (pl.items.length >= 50) { plSay("\"" + pl.name + "\" " + T("is full (50 videos).")); return; }
+    if (pl.items.length >= PL_VID_CAP) { plSay("\"" + pl.name + "\" " + T("is full (" + PL_VID_CAP + " videos).")); return; }
     if (findIn(pl.items, curId) >= 0) { plSay("\"" + pl.name + "\" " + T("already has this video.")); return; }
     /* Round 10117: a refused write only skipped the two sentences, so the video stayed in the playlist the card drew -
        one more video than the store held, gone at the next open. The list goes back to what it was before the push and the
@@ -44150,7 +44151,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
          the device store full the card showed "Top rated", the store held nothing, and a reload lost it. Same repair as
          round 10075: put the row back, repaint, name the refusal in the app's existing words. */
       if (plOk7430h === false) { playlists.pop(); renderPlaylists(); window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
-      toast(T("Saved the playlist") + ": " + nm + (over255 ? " \u00b7 " + T("A playlist holds up to 50 videos - the other ") + over255 + " " + T(over255 === 1 ? "was left out." : "were left out.") : ""));
+      toast(T("Saved the playlist") + ": " + nm + (over255 ? " \u00b7 " + T("A playlist holds up to " + PL_VID_CAP + " videos - the other ") + over255 + " " + T(over255 === 1 ? "was left out." : "were left out.") : ""));
     });
   })();
 

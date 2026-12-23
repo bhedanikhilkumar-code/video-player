@@ -2116,3 +2116,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13789 | w4 | 2026-12-23 | Round 13789 (w4): every round in a stack gets its own sample |
 | 13792 | w11 | 2026-12-24 | Round 13792 (w11, tooling): pick the control by its id, never by its label |
 | 13793 | w4 | 2026-12-23 | Round 13793 (w4): the two version paths ask one question, and package.json alone is not app code |
+| 13784 | queue | 2026-12-24 | Round 13784 (playlists): a playlist's video cap is one number, and every sentence reads it |
