@@ -1151,7 +1151,7 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
         // Round 12974 (w16): taking a row out of a running batch changed only the denominator in the batch line, so a
         // person who cannot see the list heard a number change and could not tell a row that finished from one that
         // failed from one that was taken away. Said plainly, in the app's words.
-        if (wasRun12974) qSrWith(qSrRemoved(), it.title || hostOf(it.body.url)); /* Round 10190 (w2): the count grew with the list and never shrank - a waiting row removed while the queue ran left */ /* the card saying "Downloading 1 / 3" over two rows. Measured after the join fix of Round 10180. */ if (qRun) queueLine9061(); }); right.appendChild(xb); }
+        if (wasRun12974) qSrWith(qSrRemoved(), it.title || hostOf(it.body.url)); /* Round 10190 (w2): the count grew with the list and never shrank - a waiting row removed while the queue ran left */ /* the card saying "Downloading 1 / 3" over two rows. Measured after the join fix of Round 10180. */ if (qRun) queueLine9061(); else queueResult9061(); }); right.appendChild(xb); }
       li.appendChild(l); li.appendChild(right);
       qPlaceN(it, li, [it.body.kind, it.title || "", it.status, it.status === "running" ? Math.min(99, Math.floor(it.progress || 0)) : "", it.err || "", it.saveState8878 || ""].join("|"));
     });
@@ -1276,7 +1276,12 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
   function queueResult9061() {
     var done = 0, failed = 0;
     for (var i = 0; i < Q.length; i++) { if (Q[i].status === "done") done++; else if (Q[i].status === "error") failed++; }
-    if (!done && !failed) return;
+    // Round 13726 (w17): the result line counts the rows in the queue, and it was written once when the batch ended.
+    // Removing a row afterwards left the sentence naming a row that was no longer there - measured with two downloads, one
+    // finished and one refused: the failed row's own Remove chip took the row away, the Retry chip went with it, and the
+    // line still read "1 finished, 1 failed." The remove handler recomputes the line now, and when nothing is left to
+    // count the card goes back to its own empty sentence rather than keeping a total about rows that are gone.
+    if (!done && !failed) { statusEl.textContent = T(DEF_DL_STATUS); return; }
     // Round 9312a: a batch where every row failed printed "0 finished, 2 failed" - a zero where a result belongs,
     // and a count that drags the wrong plural along in Hindi and Gujarati. Nothing finished is a state, so it is
     // named as one, with a singular sentence of its own because "All 1 downloads failed" is not English. The failed

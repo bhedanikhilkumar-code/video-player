@@ -2072,3 +2072,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13693 | round13693-car-strip-one-row | 2026-12-23 | Round 13693 (worker 8): the car strip keeps one row at 320 and its labels still grow |
 | 13739 | w4 | 2026-12-23 | Round 13739 (w4): a landing does not wait for its own lock |
 | 13698 | w19 | 2026-12-23 | Round 13698 (w19): the refused rows can be listed, and the ones this app can read come back |
+| 13726 | w17 | 2026-12-23 | Round 13726 (w17): the queue result line counts the rows that are there |
