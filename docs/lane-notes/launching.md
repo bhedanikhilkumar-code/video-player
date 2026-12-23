@@ -534,3 +534,45 @@ first finish of 13405 aborted with "this landing changes tests/round13405-... so
 round" because its land script passed none, and a gate report made without `--test` is refused by the finish ("the gate saw a
 different --test than this call names"). So the round that adds or changes a guard names it in the gate call, and the same name
 has to be on the finish: one line in the script, and a whole re-gate when it is missing.
+## The settings audit: how to measure a control, and two things that cost three passes (2026-12-23)
+
+Every control in the settings card was turned on from the app's own booted page and measured, rather than read. The method
+that worked, and the two traps that wasted passes, are worth more than the list.
+
+**What counts as a measurement.** Boot the tree the app is, drive the control the way a person drives it, and compare the
+page before and after on the things a person can see: which elements exist, what classes they carry, `html`/`body` class,
+`document.title`, and the visible text length. Take a baseline pair first with nothing toggled - the playing page updates
+`#seek` every frame and animates its own cards, and a diff that counts that noise as an effect is how a probe reports a change
+that the control did not make. Where the app names its own layer (`.vpFin`, `.vpOrbs`, `html.settle-paused`, `.vpVwaves`),
+assert on that layer: a screenshot at the right instant is a worse witness than the node itself.
+
+**Two elements to measure, not the ones their names suggest.**
+- The frame is `#frameBox`. `#player` on this page is an 836 x 21146 scroll container whose box starts at `y = -10138`, so any
+  geometry taken from it - a centre, a corner, a point for `elementFromPoint` - is off-screen and answers null. Three passes
+  went into that: a cursor probe reported "nothing under the pointer" and a settle probe reported "no layer" for the same
+  reason.
+- A pause is `#playBtn` (aria-label "Pause"). Space takes the app out of `vp-playing` but sets only `settle-pop`; the paused
+  class `settle-paused` arrives on `#playBtn` alone. A probe that pressed Space concluded the cinema-settle layer was unwired
+  when it was the keyboard shortcut that does not produce the state.
+
+**The audit's closing line.** All twelve controls that were in question were measured, and every one of them does what its
+label promises, in the state its label names:
+
+- autoPause: a pause command on tab hide, none with it off.
+- autoResume: a play on return, only with it on, after an auto-pause.
+- hideCur: `cursor:none` on the frame's 100 nodes, none with it off.
+- warnClose: the page's beforeunload is prevented only with it on.
+- backNav: Back returns to the previous video instead of leaving the page.
+- vwave: `DIV.vpVwaves` and its ripples on a volume change.
+- wave: `theme-xfade` and `.fx-ripple` on the theme press.
+- finChk: `.vpFin` with 14 sparks and the ribbon, absent with it off.
+- settle: `html.settle-paused` on the app's own pause.
+- tapRip: a `span.vpTapRip` from a document pointerdown, none with it off.
+- scomet: `div.vpSeekComet` with its dust while the pointer is down on `#seek`, no box with it off.
+- orbs: `.vpOrbs.ob-show` with seven orbs - but only after the video has been paused for 45 seconds, which is the app's own
+  timer, not a defect in the layer. A person who turns it on, pauses, and looks will see nothing and conclude it is broken.
+  The label says "soft lights drift over a paused video" and nothing about a minute of stillness, so the label is what needs
+  changing, not the layer.
+
+tabTime is not in that list only because it was never in question: it works while a video plays (the title reads
+`▶ 0:54 left - <title>`), and a report that it does nothing is a report about the idle state.
