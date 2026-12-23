@@ -1963,3 +1963,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13607 | w3-storage | 2026-12-23 | Round 13607 (w3-storage, tooling): the lock-staleness pin measures two missed beats against the call budget instead of a guessed hold length, so a live holder is never broken under itself |
 | 13601 | w4 | 2026-12-23 | Round 13601 (w4): a browser guard has its own slot in the sample |
 | 13611 | w8 | 2026-12-23 | Round 13611 (worker 8): the pad's two pinned guards say what they proved instead of passing silently |
+| 13603 | w13 | 2026-12-23 | Round 13603 (w13): stop at end of video is the timer its sentence names |

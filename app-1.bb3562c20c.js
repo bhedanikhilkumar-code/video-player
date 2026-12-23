@@ -11270,7 +11270,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     try { if (sleepEnd) localStorage.setItem("vp-sleep-end.v1", String(sleepEnd)); else localStorage.removeItem("vp-sleep-end.v1"); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
     /* Round 13586 (lane 13): the same rule from the other side - a clock timer set while a stop-after-N count
        runs drops the count, so the chip that is lit is the only timer the label is describing. */
-    if (sleepVids || sleepAtEnd) { sleepVids = 0; sleepAtEnd = false; if (typeof sleepVidsRender === "function") sleepVidsRender(); }
+    if (sleepVids || sleepAtEnd) { sleepVids = 0; sleepAtEnd = false; if (typeof sleepVidsRender === "function") sleepVidsRender(); if (typeof sleepEndRender === "function") sleepEndRender(); }
     markActive(sleepChips, String(mins)); sleepRender();
     toast(endMs ? T("Sleep timer: until ") + sleepClockTxt : mins ? T("Sleep timer: ") + mins + " " + T("min") : T("Sleep timer off"), 0, { kind: "sleep" });
     if (sleepEnd) { try { window.__vpSleepSess279 = { at: Date.now(), plays: (typeof stats === "object" && stats && typeof stats.plays === "number") ? stats.plays : 0, local: (window.__vpLocalPlays8801 || 0), cur: (playing && curId) ? curId : "", localCur: sleepLocalPlaying445() ? 1 : 0, vids: (function () { var m = {}; if (typeof stats === "object" && stats && stats.videos) Object.keys(stats.videos).forEach(function (id) { m[id] = (stats.videos[id] && stats.videos[id].plays) || 0; }); return m; })() }; } catch (e) {} } else window.__vpSleepSess279 = null;
@@ -28408,6 +28408,11 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     var lpLoad300 = $("lpVideo");
     var needVideo = sleepAtEnd && !curId && !(lpLoad300 && !lpLoad300.hidden);
     if (needVideo) sleepAtEnd = false;
+    /* Round 13603 (lane 13): one sleep timer at a time, the same rule round 13586 gave the stop-after-videos chips. A clock
+       timer running under this chip lit the chip, left the label on the countdown, and then paused playback at the end of
+       the video - a lit control that is not the timer the sentence named. sleepSet(0) clears the clock and its tick;
+       sleepAtEnd is put back because sleepSet drops it with the count. */
+    if (sleepAtEnd && sleepEnd) { sleepSet(0); sleepAtEnd = true; }
     sleepEndRender();
     // Round 9918: this refusal is an answer - the person tapped a chip and the app said no - and 9887 marked the whole
     // sleep line aria-live="off" because it ticks. The tick is a state and stays silent; the refusal is spoken once, and
