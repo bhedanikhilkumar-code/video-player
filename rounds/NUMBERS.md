@@ -2050,3 +2050,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13718 | w4 | 2026-12-23 | Round 13718 (w4): rows 13704 and 13706 name their rounds |
 | 13713 | w13 | 2026-12-23 | Round 13713 (w13): a hidden overlap chip carries no zero-count action |
 | 13715 | w9-notes | 2026-12-23 | Round 13715 (w9-notes): the lyrics card says why line sync needs a saved video |
+| 13720 | w11 | 2026-12-23 | Round 13720 (w11, tooling): the lane note closes the confirm survey |
