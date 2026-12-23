@@ -2004,3 +2004,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13657 | w9-notes | 2026-12-23 | Round 13657 (w9-notes): round8567 names the sample rule the sweep prints and the counter that moves the slice |
 | 13658 | w4 | 2026-12-23 | Round 13658 (w4): a landing can say what its API calls cost |
 | 13659 | w9-notes | 2026-12-23 | Round 13659 (w9-notes): round8739 reads the stale-base refusal the landing now prints |
+| 13661 | w4 | 2026-12-23 | Round 13661 (w4): the ledger row for 13653 names its own round |
