@@ -2011,3 +2011,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13665 | w17 | 2026-12-23 | Round 13665 (w17): the queue head wraps instead of hiding queued videos behind a sideways drag |
 | 13664 | w13 | 2026-12-23 | Round 13664 (w13): the drift-off sound starts whichever way the sleep timer pauses the video |
 | 13610 | queue | 2026-12-23 | Round 13610 (playlists): the favourites top-rated chip names the videos the cap kept out |
+| 13671 | w9-notes | 2026-12-23 | Round 13671 (w9-notes): a note over the 600 limit is kept while it is read and cut with a sentence when it is edited |

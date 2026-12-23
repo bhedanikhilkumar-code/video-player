@@ -29658,6 +29658,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
        leave it, the note is dropped, and the card claims a save. It picks the sentence from what the write did, using the word
        the Clear note chip already says. */
     if (st) st.textContent = T(stored ? (v.trim() ? "Note saved" : (hadNote ? "Note cleared" : "Note saved")) : "Not saved - export a backup before closing.");
+    if (window.__vpNoteCut13671) { if (st) st.textContent = T("Note cut to 600 characters - it was longer than the limit."); window.__vpNoteCut13671 = 0; }
     return stored; // Round 9813: a caller that claims something about this write can read what the store answered.
   }
   function renderNotes() {
@@ -29678,6 +29679,12 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     if ($("noteCopyBtn")) $("noteCopyBtn").disabled = !has;
     if ($("noteClearBtn")) $("noteClearBtn").disabled = !has;
     if ($("noteStatus")) $("noteStatus").textContent = "";
+    /* Round 13671 (w9-notes): a note written before the 600 limit is longer than the box and the store kept it, so
+       opening it showed 4,000 characters under "4000 / 600" with an empty status line, typing did nothing at all
+       (the browser refuses an insertion into a box already over maxlength), and the first Backspace saved 3,999
+       characters under "Note saved" - a store holding more than every later path (the notes import, a restored
+       backup) will keep. Nothing is cut while the note is only being read; the line says what an edit will do. */
+    if (b.value.length > 600 && $("noteStatus")) $("noteStatus").textContent = T("This note is longer than the 600-character limit. It stays as it is until you change it, and is cut to 600 when you do.");
     if ($("noteTimeBtn")) $("noteTimeBtn").disabled = !key;
     noteCounter(); renderNoteTimes();
   }
@@ -29693,6 +29700,9 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       b.dispatchEvent(new Event("input"));
     });
     b.addEventListener("input", function () {
+      /* Round 13671 (w9-notes): the first edit of a note longer than the limit is where it is cut - with a sentence
+         naming the cut, instead of a save line over a store that lost characters the person never chose to lose. */
+      if (b.value.length > 600) { var cutN13671 = b.value.length; b.value = b.value.slice(0, 600); try { b.setSelectionRange(600, 600); } catch (xCut13671) {} window.__vpNoteCut13671 = cutN13671; }
       noteCounter(); renderNoteTimes();
       var has = !!b.value.trim();
       $("noteCopyBtn").disabled = !has; $("noteClearBtn").disabled = !has;
@@ -29831,6 +29841,8 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   // videos that have none, never overwrites a note you already wrote, cuts each to 600 characters
   // and offers one Undo.
   Object.assign(TR_MSG, {
+    "This note is longer than the 600-character limit. It stays as it is until you change it, and is cut to 600 when you do.": ["यह नोट 600 अक्षर की सीमा से बड़ा है। जब तक आप इसे बदलते नहीं, यह जैसा है वैसा रहता है, और बदलते ही 600 पर काट दिया जाता है।", "આ નોંધ 600 અક્ષરની મર્યાદા કરતાં મોટી છે. જ્યાં સુધી તમે તેને બદલતા નથી ત્યાં સુધી એ જેમ છે તેમ રહે છે, અને બદલતાં જ 600 પર કાપવામાં આવે છે."],
+    "Note cut to 600 characters - it was longer than the limit.": ["नोट 600 अक्षरों पर काट दिया गया - यह सीमा से बड़ा था।", "નોંધ 600 અક્ષરો પર કાપવામાં આવી - તે મર્યાદા કરતાં મોટી હતી."],
     "📂 Import notes from file": ["📂 फ़ाइल से नोट्स लाएं", "📂 ફાઇલમાંથી નોંધો લાવો"],
     // Round 11269: both text imports named the cap and stopped - no next step, and nothing about whether the import
     // had happened. The chapters file has a smaller-file answer; the notes file cannot be made smaller by the app, so
