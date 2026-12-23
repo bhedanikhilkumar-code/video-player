@@ -778,6 +778,12 @@
   // and updates on every pick, sort, shuffle or clear. Hindi and Gujarati text, What's
   // new and feature finder; the translation strings live in the main closure like the
   // other local-player strings.
+  // Round 13440 (w19): the page has one way to say a size (window.__vpSize9485, with fmt8127's fallback). This panel
+  // uses that, so a file reads the same size here as it does anywhere else on the page.
+  function size13440(n) {
+    if (typeof window.__vpSize9485 === "function") return window.__vpSize9485(n);
+    return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB";
+  }
   function lpTotalPaint() {
     var line = $("lpTotalLine"); if (!line) return;
     if (!localFiles.length) { line.hidden = true; line.textContent = ""; return; }
@@ -849,11 +855,15 @@
     $("lpQueueH").textContent = T("Selected files") + " (" + localFiles.length + ")";
     $("lpQueueHint").textContent = T("Files stay on this device. After a reload, pick again, tap Play and allow access once. Works in Chrome and Edge, not in Safari yet.");
     localFiles.forEach(function(f,i){
-      var li=document.createElement("li"), b=document.createElement("button"), number=document.createElement("span"), name=document.createElement("span");
+      var li=document.createElement("li"), b=document.createElement("button"), number=document.createElement("span"), name=document.createElement("span"), size=document.createElement("span");
       b.type="button"; b.className="chip"+(i===localIndex?" active":""); b.dataset.fileIndex=i; b.__vpQueueFile445=f;if(f===focusedFile445)restore445=b;
       if(i===localIndex) b.setAttribute("aria-current","true");
       number.className="file-number";number.textContent=String(i+1).padStart(2,"0");name.className="file-name";name.dir="auto";name.textContent=f.name;
+      // Round 13440 (w19): a row that names a file should say how big it is, in the units the rest of the page
+      // uses - the selection is what a person is about to load.
+      size.className="file-size";size.textContent=size13440(f.size);
       b.appendChild(number);b.appendChild(name);
+      b.appendChild(size);
       if (failedFiles8627.has(f)) { var bad7617 = document.createElement("span"); bad7617.className = "file-fail"; bad7617.textContent = "⚠ " + T("Could not play"); b.appendChild(bad7617); b.setAttribute("aria-label", T("{name} could not be played").replace("{name}", f.name)); }
       b.addEventListener("click",function(){playLocalAt(i,true);});
       // Round 9369: the row is a file button followed by its own Remove button, so Tab from a file landed on the

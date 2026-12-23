@@ -1818,3 +1818,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13434 | w11 | 2026-12-23 | Round 13434 (w11): the month report counts the watching it has |
 | 13437 | w17 | 2026-12-23 | Round 13437 (w17): the pad's double tap is measured from both sides |
 | 13439 | w13 | 2026-12-23 | Round 13439 (w13): the hint names the Play button the page shows |
+| 13440 | w19 | 2026-12-23 | Round 13440: each selected file says how big it is |
