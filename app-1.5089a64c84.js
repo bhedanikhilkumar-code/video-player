@@ -38440,7 +38440,11 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
         // Round 11799 (w16): two rows in the bin gave two chips both called "Restore", so a screen reader announced the
         // same name twice with nothing to tell the rows apart - the title sits beside the chip, and an accessible name
         // comes from the control. It names the video the way "Remove: <title>" and "Pin: <title>" already do.
-        var labelR12944 = T("Restore") + ": " + (customName480(b.item.id) || b.item.title || b.item.id);
+        var labelR12944 = T("Restore") + ": " + (customName480(b.item.id) || b.item.title || b.item.id)
+          // Round 13597 (w19): two rows in the bin can carry the same title - one taken out of Favourites and one out of
+          // Watch later - and both Restore chips were named the same, so a screen reader read one name twice and the
+          // list was the only thing that told them apart. Round 11799 did this for the queue rows and not for the bin.
+          + " (" + T(b.list === "favs" ? "Favourites" : "Watch later") + ")";
         r.setAttribute("aria-label", labelR12944);
         r.addEventListener("click", function () {
           var list = b.list === "favs" ? lib.favs : lib.later;
