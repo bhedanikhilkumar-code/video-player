@@ -2076,3 +2076,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13741 | w4 | 2026-12-23 | Round 13741 (w4): a lock wait reads the ref over git |
 | 13746 | w12 | 2026-12-23 | Round 13746 (w12, tooling): a prep writes neither the version nor the ledger row |
 | 13748 | w12 | 2026-12-24 | Round 13748 (w12, tooling): every prep leaves the version to the landing |
+| 13745 | w11 | 2026-12-24 | Round 13745 (w11, tooling): the note stops crediting the wrong fix |
