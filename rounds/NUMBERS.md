@@ -1989,3 +1989,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13637 | w4 | 2026-12-23 | Round 13637 (w4): the API budget is read before the number and the lock |
 | 13614 | w15 | 2026-12-23 | Round 13614 (w15): every destination in the band is one tap away |
 | 13608 | queue | 2026-12-23 | Round 13608 (playlists): the Watch later queue chip names the videos the cap kept out |
+| 13649 | w4 | 2026-12-23 | Round 13649 (w4): a landing says how long it held the lock |

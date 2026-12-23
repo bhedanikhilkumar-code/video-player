@@ -3215,6 +3215,9 @@ def take_lock(tok, lane, root='.', units=None):
     return got
 
 
+_LOCK_TAKEN_AT = None   # round 13649 (w4): wall-clock when this run's lock ref was created, for the hold line
+
+
 def acquire_lock(tok, lane, root='.', units=None):
     """Take the landing lock, atomically, on the server. Returns the lock commit sha, or stops.
 
@@ -3265,6 +3268,9 @@ def acquire_lock(tok, lane, root='.', units=None):
                 _RELEASE_REGISTERED = True
             # Round 8590: from here the ref carries a heartbeat, so another lane can tell a working holder from a dead one.
             start_heartbeat(tok, lane, tree)
+            # Round 13649 (w4): the hold is measured from here, where it actually starts. The phase lines print at exit
+            # and carry one elapsed value for every phase, so they cannot answer "how long did this landing hold the lock".
+            globals()['_LOCK_TAKEN_AT'] = time.time()
             return lock_commit
         except urllib.error.HTTPError as e:
             if e.code not in (422, 409):
@@ -3511,6 +3517,13 @@ def release_lock(tok, landed=None, lane=None):
     held. A held lock is not a neutral failure - every other lane's next landing waits on it - so this is fixed in the
     round that found it rather than queued."""
     stop_heartbeat()
+    # Round 13649 (w4): say how long the lock was held, when it was held, and in wall-clock times a lane can line up
+    # against its own log. Printed here rather than at exit so a killed call still leaves the number behind.
+    if _LOCK_TAKEN_AT:
+        _held = time.time() - _LOCK_TAKEN_AT
+        print('land: held the landing lock for %.1f s (taken %s, given back %s)'
+              % (_held, time.strftime('%H:%M:%S', time.localtime(_LOCK_TAKEN_AT)),
+                 time.strftime('%H:%M:%S', time.localtime())), flush=True)
     # Round 8590, from w2: two lanes reported a release that failed and left the lock held until it went stale. A failed release
     # costs every lane a wait, so it is retried once immediately - most of these are a transient or a race with another lane
     # reading the ref - and only then does the read-back below decide whether the lock is really still there.
