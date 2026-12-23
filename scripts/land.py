@@ -3578,6 +3578,53 @@ _HOLD_SAID = False      # round 13652 (w4): the hold line is printed once, where
 _LOCK_TAKEN_AT = None   # round 13649 (w4): wall-clock when this run's lock ref was created, for the hold line
 
 
+_LOCK_INFO = {}
+
+
+def lock_commit_info(sha, tok):
+    """A lock commit's message, read once per sha: a commit is immutable, so a long wait re-reads nothing."""
+    if sha in _LOCK_INFO:
+        return _LOCK_INFO[sha]
+    info = api('GET', '/repos/%s/git/commits/%s' % (REPO, sha), tok=tok)
+    _LOCK_INFO[sha] = info
+    return info
+
+
+def lock_ref_via_git(root='.'):
+    """('held', sha), ('gone', None) or ('unknown', None) - the lock ref, read over the git protocol.
+
+    Round 13741 (w4), from main and w2's measurement: waiting for the lock is where a queue turns into budget. w2's 170 s
+    wait cost 1,186 of 5,000 requests, and this lane's own 224 s wait cost 139, because every poll created the ref, read it
+    back and read the holder's commit. The ref is the same ref `git ls-remote` lists for nothing, so "is it the same holder
+    still" costs nothing, and only a change is worth a request.
+    """
+    if not _claim_api_is_real():
+        return 'unknown', None
+    try:
+        out = subprocess.run(['git', 'ls-remote', 'origin', LOCK_REF], cwd=root,
+                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=GIT_TIMEOUT)
+    except (subprocess.SubprocessError, OSError):
+        return 'unknown', None
+    if out.returncode != 0:
+        return 'unknown', None
+    text = (out.stdout or b'').decode('utf-8', 'replace').strip()
+    if not text:
+        return 'gone', None
+    return 'held', text.split()[0]
+
+
+def _lock_age(stamp):
+    """How many seconds ago a lock commit's stamp was, or 0 when it cannot be read."""
+    if not stamp:
+        return 0
+    try:
+        return int((datetime.datetime.now(datetime.timezone.utc)
+                    - datetime.datetime.strptime(stamp, '%Y-%m-%dT%H:%M:%SZ')
+                    .replace(tzinfo=datetime.timezone.utc)).total_seconds())
+    except ValueError:
+        return 0
+
+
 def acquire_lock(tok, lane, root='.', units=None):
     """Take the landing lock, atomically, on the server. Returns the lock commit sha, or stops.
 
@@ -3604,7 +3651,36 @@ def acquire_lock(tok, lane, root='.', units=None):
     reclaimed = False
     abandoned = False
     broke = False
+    git_polled = [None]     # the sha git last said is on the lock ref, so a repeat poll needs no request
+    stamp = [None]          # the holder's stamp, so the fast path can age it without reading the commit again
     while True:
+        # Round 13741 (w4), from main and w2's measurement: while the same holder stays on the ref, the wait asks git and
+        # nothing else. REST is asked when the answer changes - a new holder, or the ref gone - because that is the moment the
+        # answer matters. The deadline, the lane offset and the refusal are the ones the REST path uses, so the two agree.
+        if git_polled[0]:
+            state, seen = lock_ref_via_git(root)
+            if state == 'held' and seen == git_polled[0]:
+                now = time.monotonic()
+                if wait_deadline is None:
+                    wait_deadline = now + lock_wait_budget(now - CALL_STARTED)
+                    if wait_deadline > now:
+                        print('land: the landing lock is held (%s, held %s ago by %s); waiting up to %d s for it rather than '
+                              're-rolling this round'
+                              % (LOCK_REF, spell_seconds(_lock_age(stamp[0])), holder or 'a lane that did not name itself',
+                                 wait_deadline - now))
+                if now >= wait_deadline:
+                    stop(5, lock_sentence(holder, _lock_age(stamp[0]),
+                                          waited=now - wait_started if wait_started is not None else 0,
+                                          retook=holder_retook))
+                if wait_started is None:
+                    wait_started = now
+                    offset = lane_offset(lane)
+                    if offset:
+                        time.sleep(min(offset, max(0.0, wait_deadline - now)))
+                time.sleep(max(0.5, min(LOCK_POLL, wait_deadline - time.monotonic())))
+                continue
+            if state == 'gone':
+                git_polled[0] = None
         try:
             # Round RRR (w19): the create is quiet, because a refusal here is the lock being held by another
             # lane - which the wait line below already says once, in words a person can act on.
@@ -3658,8 +3734,10 @@ def acquire_lock(tok, lane, root='.', units=None):
                 # take, a token without the scope - would otherwise be the one fault with no line of its own.
                 print(refusal_note('POST', '/repos/%s/git/refs' % REPO, e.code, raw, heads))
                 raise
-            info = api('GET', '/repos/%s/git/commits/%s' % (REPO, held['object']['sha']), tok=tok)
+            info = lock_commit_info(held['object']['sha'], tok)
             held_at = info['committer']['date']
+            stamp[0] = held_at
+            git_polled[0] = held['object']['sha']
             try:
                 age = int((datetime.datetime.now(datetime.timezone.utc)
                            - datetime.datetime.strptime(held_at, '%Y-%m-%dT%H:%M:%SZ')
