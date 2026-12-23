@@ -1943,3 +1943,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13574 | ? | 2026-12-23 | Round 13574: a failed queue row keeps its title readable |
 | 13582 | w11 | 2026-12-23 | Round 13582 (w11): the recipe gets the instrument rules |
 | 13585 | w2 | 2026-12-23 | Round 13585 (w2, tooling): the gate stops cancelling a run in flight |
+| 13580 | w4 | 2026-12-23 | Round 13580 (w4): a landing commits what its module declares, or it is not a landing |

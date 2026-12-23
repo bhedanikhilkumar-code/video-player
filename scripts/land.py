@@ -5598,6 +5598,77 @@ def landing_files(files, delete):
     return sorted(set(files + delete))
 
 
+DECLARED_PATH = re.compile(r'^(?:WHOLEFILE|BASEFILE)_\d+\s*=\s*"([^" ]+) ')
+
+
+def module_declared_paths(patches, root):
+    """Every path the round's patch modules declare, in declaration order.
+
+    Round 13580 (w4), from main: the module is written before the manifest can replace it, so it is the record of the
+    round's definition that a short prep files line cannot shorten. WHOLEFILE_n carries a path, a base hash and a result hash;
+    BASEFILE_n carries a path and a base hash.
+    """
+    paths = []
+    for rel in (patches or ()):
+        try:
+            with open(os.path.join(root, rel), encoding='utf-8', errors='replace') as fh:
+                text = fh.read()
+        except OSError:
+            continue
+        for line in text.splitlines():
+            m = DECLARED_PATH.match(line.strip())
+            if m and m.group(1) not in paths:
+                paths.append(m.group(1))
+    return paths
+
+
+def declared_but_not_carried(declared, carried, delete=()):
+    """The paths a module declares that a manifest (or a commit) does not carry.
+
+    Round 13580 (w4), from main: this is the comparison that would have caught 13515 and 13569. It is deliberately not
+    derived from the manifest, because the manifest is the thing that was short in both cases.
+    """
+    have = set(carried or ())
+    gone = set(delete or ())
+    return [p for p in (declared or ()) if p not in have and p not in gone]
+
+
+def round_number_of(patches):
+    """The round number a landing's patch module names, or None.
+
+    Round 13580 (w4), from main and my own 13578: a landing's manifest says what will be committed and its message says what
+    it is, and today they disagreed - the commit carried the starve preflight and its subject named the readers round - and both
+    went to main. The module is named for the round, so the number is in its file name.
+    """
+    for rel in (patches or ()):
+        m = re.search(r'patch-(\d+)\.py$', str(rel))
+        if m:
+            return m.group(1)
+    return None
+
+
+def subject_names_round(headline, number):
+    """Whether a commit's subject names the round the patch module says it is."""
+    if not number:
+        return True
+    return ('Round %s' % number) in (headline or '')
+
+
+def subject_mismatch_sentence(headline, number, patches):
+    """What a landing says when its message names a different round from its module."""
+    return ('the commit subject %r does not name round %s, which is the round the patch module %s belongs to. Nothing was '
+            'committed: the message and the manifest have to agree, or main gets a commit that describes work it does not '
+            'carry.' % ((headline or '')[:120], number, ', '.join(patches or ())))
+
+
+def declared_missing_sentence(missing, patches, where):
+    """What a landing says when its module declares more than it carries."""
+    return ('%s does not carry %d file(s) the patch module %s declares: %s. Nothing was committed, because a landing that '
+            'commits less than the module declares is a failed landing and not a merge - the gate proves the prepared tree, '
+            'and the commit is what main gets.'
+            % (where, len(missing), ', '.join(patches or ()) or '(no --patch was given)', ', '.join(missing)))
+
+
 def dropped_paths(files, delete, carried):
     """Paths this landing was given that its commit does not carry. Round 12538 (w15).
 
@@ -8970,6 +9041,12 @@ def main():
                 stop(2, 'the commit %s does not carry %d path(s) this landing was given: %s. Nothing was merged. A prep that '
                         'prints its own files line replaces --files, so the prep has to print every path the round writes.'
                      % (new_sha, len(dropped), ', '.join(dropped)))
+            # Round 13580 (w4), from main: and the module's own declarations, which the manifest cannot shorten. The commit's
+            # file list is the authority for what main gets; this is the check that makes "a merge that is missing a file"
+            # impossible to report as a landing.
+            _declared_missing = declared_but_not_carried(module_declared_paths(args.patch, root), carried, delete or [])
+            if _declared_missing:
+                stop(2, declared_missing_sentence(_declared_missing, args.patch, 'the commit %s' % new_sha))
         ver = commit_info['commit']['verification']
         base_tree = api('GET', '/repos/%s/commits/%s' % (REPO, args.base), tok=tok)['commit']['tree']['sha']
         if trees_equal(base_tree, commit_info['commit']['tree']['sha']):
@@ -9057,6 +9134,24 @@ def main():
     if _starved and not getattr(args, 'allow_starved_box', False):
         stop(4, starvation_sentence(_starved), _starved)
     args.files = carry_ledger_row(root, args.base, args.files)
+    # Round 13580 (w4), from main: the module is the record of the round's definition, and a prep that prints its own files
+    # line replaces the manifest. Two landings merged without their runner patch and their ci.yml job because the manifest was
+    # short and nothing compared it to the module. This refuses before anything is committed.
+    # Round 13580 (w4): and the message has to name the round the module belongs to, because a landing that carries one
+    # round and describes another is the same defect as a short manifest, one layer up.
+    _round_no = round_number_of(args.patch)
+    _headline = ''
+    try:
+        with open(args.message_file, encoding='utf-8') as _fh:
+            _headline = _fh.readline().strip()
+    except (OSError, TypeError):
+        _headline = ''
+    if not subject_names_round(_headline, _round_no):
+        stop(2, subject_mismatch_sentence(_headline, _round_no, args.patch))
+    _declared = module_declared_paths(args.patch, root)
+    _missing_from_manifest = declared_but_not_carried(_declared, args.files, getattr(args, 'delete', None))
+    if _missing_from_manifest:
+        stop(2, declared_missing_sentence(_missing_from_manifest, args.patch, 'the manifest this landing would commit'))
     for _rn, _rtitle in (_row_pairs or []):
         _stack_text = merge_ledger_with_tip(root, _rn, _lane, _rtitle,
                                             _declared_deletions | declared_row_deletions(args.patch, root),
