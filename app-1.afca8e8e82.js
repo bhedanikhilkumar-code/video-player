@@ -33555,7 +33555,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   // hidden in High contrast, the mini player and Simple mode, translated in
   // Hindi and Gujarati, listed in the feature finder and the What's new card.
   Object.assign(TR_MSG, {
-    "Dream orbs (soft lights drift over a paused video)": ["ड्रीम ऑर्ब्स (रुके वीडियो पर नरम रोशनियाँ तैरती हैं)", "ડ્રીમ ઓર્બ્સ (થોભેલા વીડિયો પર નરમ રોશનીઓ તરે છે)"],
+    "Dream orbs (soft lights drift over a video paused for a while)": ["ड्रीम ऑर्ब्स (कुछ देर से रुके वीडियो पर नरम रोशनियाँ तैरती हैं)", "ડ્રીમ ઑર્બ્સ (થોડી વારથી થોભેલા વીડિયો પર નરમ રોશનીઓ તરે છે)"],
     "Dream orbs on": ["ड्रीम ऑर्ब्स चालू", "ડ્રીમ ઓર્બ્સ ચાલુ"],
     "Dream orbs off": ["ड्रीम ऑर्ब्स बंद", "ડ્રીમ ઓર્બ્સ બંધ"],
     "Dream orbs": ["ड्रीम ऑर्ब्स", "ડ્રીમ ઓર્બ્સ"]
@@ -33634,7 +33634,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     prefs.dreamOrbs = orbsChk.checked; savePrefs(); orbsApply();
     toast(prefs.dreamOrbs ? T("Dream orbs on") : T("Dream orbs off"));
   });
-  function orbsRender() { var st = $("orbsT"); if (st) st.textContent = T("Dream orbs (soft lights drift over a paused video)"); }
+  function orbsRender() { var st = $("orbsT"); if (st) st.textContent = T("Dream orbs (soft lights drift over a video paused for a while)"); }
   (window.__relang = window.__relang || []).push(orbsRender);
   orbsRender(); orbsApply();
 })();
