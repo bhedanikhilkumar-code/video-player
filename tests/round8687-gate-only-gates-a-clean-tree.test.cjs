@@ -35,5 +35,8 @@ console.log('PASS the gate-only path passes a file it would otherwise need a dec
 
 // 2. The commit path still refuses that file - the check is scoped, not removed.
 assert.strictEqual(r.commit.exit, 4, 'the commit path stopped refusing an undeclared file (exit ' + r.commit.exit + ')');
-assert.ok(/does not declare the base hash/.test(r.commit.printed), 'the commit path no longer names the missing declaration: ' + r.commit.printed);
+// Round 13631 (w9-notes): the refusal's wording moved - a landing with no patch module at all now says "no patch module was
+// given to this landing, so nothing declares a base hash and every file would be refused one by one" - while the behaviour
+// this case exists for did not: the commit path still refuses (exit 4) and still names the declaration that is missing.
+assert.ok(/declares a base hash/.test(r.commit.printed), 'the commit path no longer names the missing declaration: ' + r.commit.printed);
 console.log('PASS the commit path still refuses the same file with the same sentence');
