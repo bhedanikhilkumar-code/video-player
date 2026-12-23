@@ -45,3 +45,9 @@ for (const r of rows) {
 const assert = require('assert');
 assert.deepStrictEqual(hits, [], 'translated sentences naming a translated control in English');
 console.log('Round 8196: ' + rows.length + ' rows read; no Hindi or Gujarati sentence names a translated control in English');
+
+// Round 13446 (w17), from the control-label sweep: this guard was RED on main at aabd247d on one row - the hint that
+// sends a reader to the collection editor named that button as "Edit collection" in Hindi and in Gujarati while the
+// button shows "संग्रह बदलें" / "સંગ્રહ બદલો". Round 13446 fixed the row and it is green here. The sweep also found
+// five rows this guard cannot see, because a translated synonym is not a Latin key: प्ले for चलाएं, अगला for आगे,
+// पिछला for पीछे. Those are the class guard's own round, not this one.

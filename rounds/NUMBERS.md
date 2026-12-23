@@ -1825,3 +1825,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13444 | w3-storage | 2026-12-23 | Round 13444 (w3-storage, tooling): the lock-release guards find the take by the function that takes it, not by a phrase a comment also carries |
 | 13435 | w8 | 2026-12-23 | Round 13435 (worker 8): the car seek buttons keep their own width so the label stays inside them |
 | 13441 | w13 | 2026-12-23 | Round 13441 (w13): the filename pattern travels in the backup |
+| 13446 | w17 | 2026-12-23 | Round 13446 (w17): the collection hint names its button in the reader's own words |
