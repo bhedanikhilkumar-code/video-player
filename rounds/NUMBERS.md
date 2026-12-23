@@ -1821,3 +1821,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13440 | w19 | 2026-12-23 | Round 13440: each selected file says how big it is |
 | 13442 | w3-storage | 2026-12-23 | Round 13442 (w3-storage, tooling): the node job installs the server's requirements, so a guard that imports the app cannot die on flask |
 | 13443 | w3-storage | 2026-12-23 | Round 13443 (w3-storage, tooling): the unnumbered-merge audit's guard gets a real origin, so the audit can be refreshed and read |
+| 13436 | w15 | 2026-12-23 | Round 13436 (w15): the reapply guard takes the landing's own file list |

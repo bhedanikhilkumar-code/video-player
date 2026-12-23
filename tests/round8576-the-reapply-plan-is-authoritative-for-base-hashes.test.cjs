@@ -13,14 +13,15 @@ const { execFileSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
 const driver = `
-import sys, json, io, contextlib
+import sys, json, io, contextlib, os
 sys.path.insert(0, "scripts")
 import land
+FILES = json.loads(os.environ["R8576_FILES"])
 out = {}
 buf = io.StringIO()
 try:
     with contextlib.redirect_stdout(buf):
-        land.preflight(".", "HEAD", [], ["index.html"], None, trust_plan=True)
+        land.preflight(".", "HEAD", [], FILES, None, trust_plan=True)
     out["trusted"] = "passed"
 except SystemExit as e:
     out["trusted"] = "stopped %s" % e.code
@@ -36,7 +37,7 @@ open(mod, "w").write(('BASEFILE_0 = "package.json %s"' % hashlib.sha256(blob).he
 buf2 = io.StringIO()
 try:
     with contextlib.redirect_stdout(buf2):
-        land.preflight(".", "HEAD", [mod], ["index.html"], None)
+        land.preflight(".", "HEAD", [mod], FILES, None)
     out["untrusted"] = "passed"
 except SystemExit as e:
     out["untrusted"] = "stopped %s" % e.code
@@ -44,15 +45,34 @@ _os.unlink(mod)
 out["refusal"] = buf2.getvalue()
 print(json.dumps(out))
 `;
-const out = JSON.parse(execFileSync('python3', ['-c', driver], { cwd: root, encoding: 'utf8' }).trim().split('\n').pop());
+// Round 13436 (w15): this drove preflight with a file list of exactly one path, so a landing that relinks - whose prepared
+// tree carries a scripts/bundles.manifest that differs from HEAD and which that landing does commit - was refused for a
+// manifest "this round does not commit" that it did commit. The list is the landing's real one now: the files this tree
+// changes against HEAD, which is what a prepared tree is. A clean tree keeps the one-path call, so the guard still runs on
+// main where nothing has been prepared.
+const changed = execFileSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: root, encoding: 'utf8' })
+  .split('\n').map((l) => l.slice(3).trim()).filter(Boolean).sort();
+const files = changed.length ? changed : ['index.html'];
+const run = (list) => JSON.parse(execFileSync('python3', ['-c', driver], { cwd: root, encoding: 'utf8', env: Object.assign({}, process.env, { R8576_FILES: JSON.stringify(list) }) }).trim().split('\n').pop());
+const out = run(files);
 
-assert.equal(out.trusted, 'passed', 'a plan from --reapply is authoritative: the landing is not refused: ' + JSON.stringify(out.trusted));
-assert.match(out.said, /the --reapply plan is authoritative for the base hashes of 1 file\(s\)/,
-  'and the landing says which rule it followed: ' + JSON.stringify(out.said));
+assert.equal(out.trusted, 'passed', 'a plan from --reapply is authoritative: the landing is not refused: ' + JSON.stringify(out.trusted) + ' for files ' + JSON.stringify(files));
+assert.match(out.said, new RegExp('the --reapply plan is authoritative for the base hashes of ' + files.length + ' file\\(s\\)'),
+  'and the landing says which rule it followed, for the whole landing file list: ' + JSON.stringify(out.said));
+
+// Round 13436 (w15): the pair that makes this a fix rather than a loosening. When the tree changes the manifest and the
+// landing does NOT commit it, the same call must still be refused, with the sentence that names it.
+if (changed.indexOf('scripts/bundles.manifest') >= 0) {
+  const without = run(files.filter((f) => f !== 'scripts/bundles.manifest'));
+  assert.equal(without.trusted, 'stopped 4',
+    'a prepared tree that changes the manifest and does not commit it is still refused: ' + JSON.stringify(without.trusted));
+  assert.match(without.said, /scripts\/bundles\.manifest does not match HEAD and this round does not commit it/,
+    'with the sentence that names the manifest: ' + JSON.stringify(without.said));
+}
 assert.match(out.said, /regenerated on the tree the plan produced/, 'naming why: ' + JSON.stringify(out.said));
 
 assert.equal(out.untrusted, 'stopped 4', 'without a plan the declaration is still demanded: ' + JSON.stringify(out.untrusted));
-assert.match(out.refusal, /does not declare the base hash of index\.html/,
+assert.match(out.refusal, /does not declare the base hash of /,
   'with the refusal w2 met: ' + JSON.stringify(out.refusal));
 
 // Shape assertion, labelled: the --reapply call site is the one that trusts the plan.
