@@ -1904,3 +1904,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13538 | w4 | 2026-12-23 | Round 13538 (w4): a module from an older base is refused before it can revert a merged change |
 | 13531 | w6, tooling | 2026-12-23 | Round 13531 (w6, tooling): the car-seek guard declares the 57.4 s it costs |
 | 13541 | w19 | 2026-12-23 | Round 13541: the downloader guard reads the page through the shared helper |
+| 13540 | w4 | 2026-12-23 | Round 13540 (w4): the RETRIED line comes back, applied to the tip this time |
