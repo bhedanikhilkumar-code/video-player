@@ -1,3 +1,8 @@
+// GUARD-BUDGET: 100 s - w8 measured this guard at about 85 s standalone at fc4ac531, twice, exit 0 (2026-12-23);
+// this box cannot budget a browser guard of its own, so 85 s is w8's number and 100 s is a margin over the slowest
+// measured run. The guard was never wrong and never slow: it inherited a number that was not its own, and the sample
+// killed it at 30 s because of it. Round 13471 gives it the number it measured. A future red on it is a truthful red, not
+// a reason to raise the number again.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
