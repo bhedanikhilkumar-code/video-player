@@ -1,5 +1,10 @@
 /* Round 13742 (w15): the boot added a style element per feature - measured on a 200-row library, 342 insertions into the live
 
+// Round 13807 (w3-storage): the lyrics cap is one number. It was typed in the two comparisons that refuse an import
+// and in the sentence a person reads when the restore runs into it - and that sentence took its number as an
+// argument, so a scan of the literals never saw it. Both sides read this now.
+var LYR_CAP = 100;
+
 // Round 13778 (w3-storage): the saved channels cap is one number. It was typed in the six places that trim or refuse,
 // in the two sentences a person reads when it refuses, and in the restore line. Both sides read this now.
 var CHAN_CAP = 30;
@@ -21757,7 +21762,7 @@ var repl124149 = vpAddedSincePEND(snap415);
             if (!/^[a-zA-Z0-9_-]{11}$/.test(id) || typeof d.lyrics[id] !== "string") return;
             var v = d.lyrics[id].slice(0, 4000); if (!v.trim()) return;
             if (typeof lyrics[id] === "string" && lyrics[id].trim()) return;
-            if (Object.keys(lyrics).length >= 100) { lcapN3325++; return; }
+            if (Object.keys(lyrics).length >= LYR_CAP) { lcapN3325++; return; }
             lyrics[id] = v; nl++;
           });
           if (nl) { if (lyricsSave() === false) { lyrics = nlSnap10013; nl = 0; } renderLyrics(); }
@@ -21770,7 +21775,7 @@ var repl124149 = vpAddedSincePEND(snap415);
             var a = d.lyricSync[id].filter(function (x) { return typeof x === "number" && isFinite(x) && x >= 0; }).slice(0, 300);
             if (!a.length) return;
             if (Array.isArray(lyrSync[id]) && lyrSync[id].length) return;
-            if (Object.keys(lyrSync).length >= 100) return;
+            if (Object.keys(lyrSync).length >= LYR_CAP) return;
             lyrSync[id] = a; nSyn++;
           });
           if (nSyn) { if (lyrSyncSave() === false) { lyrSync = nSynSnap10013; nSyn = 0; } renderLyrics(); }
@@ -22076,7 +22081,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         // path, so a backup with 25 removed items landed 20 and said nothing about the 5 that did not fit.
         if (binDrop7332) libBackupMsg.textContent += " " + T("Not added because the recently removed list is full at {n}: ").replace("{n}", BIN_CAP) + binDrop7332 + ".";
         if (ccapN3324) libBackupMsg.textContent += " " + T("Not added because the channel list is full at {n}: ").replace("{n}", CHAN_CAP) + ccapN3324 + ".";
-        if (lcapN3325) libBackupMsg.textContent += " " + T("Not added because the lyrics list is full at {n}: ").replace("{n}", 100) + lcapN3325 + ".";
+        if (lcapN3325) libBackupMsg.textContent += " " + T("Not added because the lyrics list is full at {n}: ").replace("{n}", LYR_CAP) + lcapN3325 + ".";
         if (mcapN3325) libBackupMsg.textContent += " " + T("Not added because the moment lists are full: ") + mcapN3325 + ".";
         if (pnLoopsDrop3327) libBackupMsg.textContent += " " + T("Not added because the practice loop lists are full: ") + pnLoopsDrop3327 + ".";
         if (hotDrop13090) libBackupMsg.textContent += " " + T("Not added because the most-watched lists are full: ") + hotDrop13090 + ".";
