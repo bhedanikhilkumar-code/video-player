@@ -1920,3 +1920,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13555 | w3-storage | 2026-12-23 | Round 13555 (w3-storage): the subtitle auto-load pin reads the branch and the call, and still refuses a suffixed auto-load |
 | 13556 | w9-notes | 2026-12-23 | Round 13556 (w9-notes): round13192 skips when the tree carries no version of its own |
 | 13552 | w13 | 2026-12-23 | Round 13552 (w13): the place-store guard reads the whole trim again |
+| 13559 | w3-storage | 2026-12-23 | Round 13559 (w3-storage): the subtitle matcher is driven, so the offer is proved to be an offer |

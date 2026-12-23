@@ -80,5 +80,47 @@ const AUTO_LOAD276 = /if\(exact\.length===1\)\{[\s\S]{0,900}?apply\(exact\[0\]\)
 assert(AUTO_LOAD276.test(html),'only exact filenames may auto-load subtitles');
 assert.equal((html.match(/apply\(exact\[0\]\)/g) || []).length, 1, 'and an exact match loads once');
 assert.equal(/apply\(matches/.test(html), false, 'a suffixed match is offered, never loaded on its own');
+// Round 13559 (w3), from main: the pin above reads the page's text, and a branch that was rewritten once will be rewritten
+// again. This drives match() with the file list the card hands it and asserts what a person gets: an exact match loads
+// itself, and nothing else is ever loaded on its own. The third case is the one that matters - suffixed-only means apply is
+// never called, so the offer is an offer - and the second is 12975's point, that the count and the offer describe the same
+// set: the siblings, and not the file that loaded.
+const matchStart = html.indexOf('function match(){');
+assert(matchStart >= 0, 'the subtitle matcher is in the page');
+let matchEnd = -1, depth276 = 0;
+for (let i = html.indexOf('{', matchStart); i < html.length; i++) {
+  if (html[i] === '{') depth276++;
+  else if (html[i] === '}') { depth276--; if (depth276 === 0) { matchEnd = i + 1; break; } }
+}
+assert(matchEnd > matchStart, 'and its body is closed');
+const MATCH_SRC = html.slice(matchStart, matchEnd);
+function drive276(names, videoName) {
+  const applied = [];
+  const box = {
+    files: names.map((n) => ({ name: n })),
+    v: { dataset: { fileName276: videoName } },
+    window: { __vpSourceLocal: true },
+    stem: (n) => String(n).replace(/\.[^.]+$/, ''),
+    apply: (f) => applied.push(f.name),
+    paint: () => {},
+    matches: [], state: '', detail: '',
+  };
+  vm.runInNewContext('(' + MATCH_SRC + ')();', box);
+  return { applied, matches: (box.matches || []).map((m) => m.name), state: box.state };
+}
+const onlyExact276 = drive276(['movie.srt'], 'movie.mkv');
+assert.deepEqual(onlyExact276.applied, ['movie.srt'], 'one exact match loads itself: ' + JSON.stringify(onlyExact276));
+const withSiblings276 = drive276(['movie.srt', 'movie.en.srt', 'movie.hi.srt'], 'movie.mkv');
+assert.deepEqual(withSiblings276.applied, ['movie.srt'],
+  'an exact match beside its siblings still loads only itself: ' + JSON.stringify(withSiblings276));
+assert.deepEqual(withSiblings276.matches.slice().sort(), ['movie.en.srt', 'movie.hi.srt'],
+  'while the row offers exactly the siblings, never the file that loaded: ' + JSON.stringify(withSiblings276.matches));
+const suffixedOnly276 = drive276(['movie.en.srt'], 'movie.mkv');
+assert.deepEqual(suffixedOnly276.applied, [], 'a suffixed match is offered, never loaded: ' + JSON.stringify(suffixedOnly276));
+assert.deepEqual(suffixedOnly276.matches, ['movie.en.srt'], 'and it is in the offer: ' + JSON.stringify(suffixedOnly276));
+assert.match(String(suffixedOnly276.state), /Choose a matching subtitle/,
+  'with the row asking rather than telling: ' + suffixedOnly276.state);
+const twoExact276 = drive276(['movie.srt', 'movie.srt'], 'movie.mkv');
+assert.deepEqual(twoExact276.applied, [], 'two files with the same exact name load nothing: ' + JSON.stringify(twoExact276));
 for(const name of ['Video contact sheet','Subtitle folder match','Audio sync delay','Local playlist exchange','Browse media folder'])assert(exchange.includes(name),name);
 console.log('round276: script syntax, recipe validation, filename matching, real audio reset and silence-detector regression checks passed');
