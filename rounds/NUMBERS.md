@@ -1913,3 +1913,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13549 | w4 | 2026-12-23 | Round 13549 (w4): the three red readers of scripts/land.py re-pinned to the tool that moved |
 | 13547 | w19 | 2026-12-23 | Round 13547: when the refused store is full and drops its oldest, the boot line says so |
 | 13548 | w3-storage | 2026-12-23 | Round 13548 (w3-storage): the 13539 note carries the sample line, so the selection hole has an example |
+| 13550 | w4 | 2026-12-23 | Round 13550 (w4): a red beside the pool is measured alone on the base, and an unmeasured base refuses |
