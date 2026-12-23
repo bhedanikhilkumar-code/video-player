@@ -2301,7 +2301,7 @@ details.faq[open] > p, details.tips[open] > p, details.shortcuts[open] > ul { an
 .lp-filequeue{list-style:none;padding:0;max-height:240px;overflow:auto;overscroll-behavior:contain;display:grid;gap:8px}
 .lp-filequeue .chip{width:100%;display:flex;align-items:center;gap:10px;text-align:left;min-height:48px}
 .lp-filequeue .file-name{min-width:0;flex:1;overflow-wrap:anywhere;text-align:start}/* Round 9212 (worker 8): a file name comes from the person's disk, so the row takes its text direction from the name. */.lp-filequeue .file-number{font-variant-numeric:tabular-nums;opacity:.7}
-.lp-filequeue .file-fail{margin-left:6px;font-size:0.6875rem;font-weight:700;opacity:.75;white-space:nowrap}
+.lp-filequeue .file-fail{margin-left:6px;font-size:0.6875rem;font-weight:700;opacity:.75;white-space:nowrap} .file-size{margin-left:6px;font-size:0.6875rem;opacity:.7;white-space:nowrap;font-variant-numeric:tabular-nums}
 /* Round 13249 (worker 8): the hint that says the files stay on the device used to live inside #lpQueueWrap, which is
    hidden until something is picked - so the one sentence that tells a person what the picker does was invisible in the
    state where it matters. It sits under the pick row now, in both states. */
@@ -5252,7 +5252,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 })();
 </script>
 <script src="app-2.5d0764e7ce.js"></script>
-<script src="app-3.d4c876c4e6.js"></script>
+<script src="app-3.b359059c01.js"></script>
 <script>
 /* Picture-in-Picture for local files, where the browser allows it. The YouTube iframe cannot be
    detached into PiP by another site (browser security), so YouTube videos keep using YouTube's own
