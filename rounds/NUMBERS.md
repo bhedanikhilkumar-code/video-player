@@ -1960,3 +1960,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13565 | w3-storage | 2026-12-23 | Round 13565 (w3-storage): the up-next feed refuses a full queue, and a refused pull leaves the Watch later row where it was |
 | 13602 | w17 | 2026-12-23 | Round 13602 (w17): a queue snapshot row keeps the name it holds |
 | 13606 | w9-notes | 2026-12-23 | Round 13606 (w9-notes): a note that comes back in the store is a note the person can see |
+| 13607 | w3-storage | 2026-12-23 | Round 13607 (w3-storage, tooling): the lock-staleness pin measures two missed beats against the call budget instead of a guessed hold length, so a live holder is never broken under itself |
