@@ -13,7 +13,8 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   const refused = { id: 'bad', url: 'https://vimeo.com/222222222', title: 'A row this build cannot read' };
   const seed = { favs: [valid, refused], later: [], queue: [], hist: [], plats: [], seen: {} };
 
-  await p.addInitScript(([k, s]) => { try { localStorage.setItem(k, JSON.stringify(s)); } catch (e) {} }, [KEY, seed]);
+  // seed once: a reload must keep whatever the test wrote, not put the fixture back
+  await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch (e) {} }, [KEY, seed]);
   await boot();
   await p.waitForTimeout(1500);
 
@@ -57,6 +58,23 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   assert1(!afterReload.refused.rows.some(r => r && r.row && r.row.id === 'AAAAAAAAAAA'),
     'a row this build can read is never quarantined: ' + JSON.stringify(afterReload.refused.rows.map(r => r && r.row && r.row.id)));
   console.log('PASS the refused row survives a reload, and a readable row is never quarantined');
+
+  // 4. the cap: past 20 records the oldest goes, and the boot line says so rather than dropping it quietly
+  await p.evaluate(() => localStorage.removeItem('vp-library.refused.v1'));
+  const many = [];
+  for (let i = 0; i < 25; i++) many.push({ id: 'bad' + i, url: 'https://vimeo.com/' + i, title: 'Refused row ' + i });
+  await p.evaluate(([k, rows]) => {
+    localStorage.setItem(k, JSON.stringify({ favs: rows, later: [], queue: [], hist: [], plats: [], seen: {} }));
+    localStorage.removeItem('vp-library.refused.v1');
+  }, [KEY, many]);
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForTimeout(1500);
+  const capped = await read();
+  assert1(capped.refused && capped.refused.rows.length === 20,
+    'the refused store keeps 20 records and no more: ' + JSON.stringify(capped.refused && capped.refused.rows.length));
+  assert1(/holds 20/.test(capped.said),
+    'and the boot line says the store was full rather than dropping the oldest quietly: ' + JSON.stringify(capped.said));
+  console.log('PASS the refused store is capped at 20, and the boot line says when the oldest was dropped');
 
   console.log('the refused rows are kept in their own key, and a save no longer deletes them');
 });
