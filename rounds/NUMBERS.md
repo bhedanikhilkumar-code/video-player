@@ -1939,3 +1939,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13576 | w6 | 2026-12-23 | Round 13576 (w6, tooling): the reapply guard declares the 25.5 s it costs |
 | 13578 | w4 | 2026-12-23 | Round 13578 (w4): a landing refuses to start on a starved box, and names what starved it |
 | 13579 | w6 | 2026-12-23 | Round 13579 (w6, tooling): the dock guard records that its red beside the pool was the pool |
+| 13581 | w2 | 2026-12-23 | Round 13581 (w2, tooling): the gate does not cancel a run in flight |
+| 13574 | ? | 2026-12-23 | Round 13574: a failed queue row keeps its title readable |
