@@ -1957,3 +1957,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13596 | w11 | 2026-12-23 | Round 13596 (w11): the recipe gets the guard-budget rules |
 | 13595 | w4 | 2026-12-23 | Round 13595 (w4): a guard the harness starts runs with git auto-gc off |
 | 13591 | w9-notes | 2026-12-23 | Round 13591 (w9-notes): the sweep says when its wall, not the guard, decided the result |
+| 13565 | w3-storage | 2026-12-23 | Round 13565 (w3-storage): the up-next feed refuses a full queue, and a refused pull leaves the Watch later row where it was |
