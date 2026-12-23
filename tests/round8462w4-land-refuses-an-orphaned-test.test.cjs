@@ -42,7 +42,13 @@ const realHash = crypto.createHash('sha256')
 const SELF = 'tests/round8462w4-land-refuses-an-orphaned-test.test.cjs';
 const selfHash = crypto.createHash('sha256')
   .update(spawnSync('git', ['cat-file', 'blob', base + ':' + SELF], { cwd: ROOT }).stdout).digest('hex');
-const goodDecl = write('patch-good.py', 'BASEFILE_0 = "' + target + ' ' + realHash + '"\nBASEFILE_1 = "' + SELF + ' ' + selfHash + '"\n');
+// Round 13635 (w9-notes): the ledger file moved into the declaration too. A landing records its row in
+// rounds/NUMBERS.md and commits that line, so the preflight now asks the module for the ledger's base hash as well;
+// this fixture's module declared only the two files it was testing and was refused before either case could run.
+const LEDGER = 'rounds/NUMBERS.md';
+const ledgerHash = crypto.createHash('sha256')
+  .update(spawnSync('git', ['cat-file', 'blob', base + ':' + LEDGER], { cwd: ROOT }).stdout).digest('hex');
+const goodDecl = write('patch-good.py', 'BASEFILE_0 = "' + target + ' ' + realHash + '"\nBASEFILE_1 = "' + SELF + ' ' + selfHash + '"\nBASEFILE_2 = "' + LEDGER + ' ' + ledgerHash + '"\n');
 const noMarkers = path.join(tmp, 'no-markers.txt');
 
 function land(files, tests) {
