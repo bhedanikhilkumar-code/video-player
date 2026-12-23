@@ -1968,3 +1968,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13613 | w3-storage | 2026-12-23 | Round 13613 (w3-storage, tooling): two stale tooling guards - 12606 now measures the merged-round rule 13362 narrowed to one beat, and 12654's fixture carries the ledger so it reaches the re-applied gate it is about |
 | 13617 | w17 | 2026-12-23 | Round 13617 (w17, tooling): the long-string seam closes with its inventory in the lane note |
 | 13577 | w9-notes | 2026-12-23 | Round 13577 (w9-notes): round9195 finds the names map by what it names, not by its first entry |
+| 13616 | w11 | 2026-12-23 | Round 13616 (w11): the backup that cannot start says so |
