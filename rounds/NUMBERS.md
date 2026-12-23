@@ -2063,3 +2063,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13714 | w14 | 2026-12-23 | Round 13714 (w14): the readiness row says "use Repair offline app" once, where the control is |
 | 13729 | w4 | 2026-12-23 | Round 13729 (w4): the version is decided under the lock |
 | 13731 | w13 | 2026-12-23 | Round 13731 (w13): queue left follows the queue it promises |
+| 13712 | w3-storage | 2026-12-23 | Round 13712 (w3-storage): the playback queue's cap is one number, and every sentence that refuses at it reads it |

@@ -1,4 +1,11 @@
 window.__vpBothEvents=function(fn){document.addEventListener("vp-video-loaded",fn);document.addEventListener("vp-local-video-ready",fn);};
+
+// Round 13712 (w3-storage): the playback queue's cap is one number. It was typed in sixty-odd comparisons and again
+// in every sentence that refuses at it, so the two could only drift: a cap that moved would have left the page saying
+// fifty while it refused at something else. Both sides read this now. The sentences stay built by joining this number
+// onto their own text rather than through a placeholder, because at the shipped cap the string handed to T() is byte
+// for byte the key the Hindi and Gujarati rows carry.
+var QUEUE_CAP = 50;
 // Round 12465 (w16): 12454 made every control name the panel it opens. A named control pointing at a panel that carries
 // no name of its own is still half the job - the person is told which thing opened, and the thing arrives anonymous. Each
 // panel named by a control takes a group role named by that control; where the control is a section toggle with no id of
@@ -4142,7 +4149,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       var cur9913 = vpLibList9912("queue") || lib.queue;
       if (findIn(cur9913, item.id) < 0 && cur9913.length >= 50) {
         libWriteRefused8851 = true;
-        if (typeof window.toastFail9064 === "function") window.toastFail9064(T("The queue is full (50 videos)."));
+        if (typeof window.toastFail9064 === "function") window.toastFail9064(T("The queue is full (" + QUEUE_CAP + " videos)."));
         return;
       }
       lib.queue = vpRowUndo9912(snapQ, "queue", item, function () { return lib.queue; }); qPos = snapP; qAfter = snapA; saveLib(); paintQueue12471();
@@ -4243,7 +4250,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   // Round 9414: seven paths hit the 50-row queue cap with the number of links they left out already in hand, and said
   // only "Extra links were skipped". The count is named now, in the words the queue's own toasts already use, so a
   // person who pasted sixty links learns how many are still waiting in the box rather than that some were.
-  function queueLeftOut9414(n) { return n + " " + T("left out - the queue holds 50 videos."); }
+  function queueLeftOut9414(n) { return n + " " + T("left out - the queue holds " + QUEUE_CAP + " videos."); }
   var queueAddLastOk7455 = true;
   var queueAddLeftText = [];
   function queueAdd(text) {
@@ -4253,7 +4260,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       var id = parseVideoId(t);
       if (!id) return;
       if (seen[id] || findIn(lib.queue, id) >= 0) { queueAddLastSkipped++; return; }
-      if (lib.queue.length >= 50) { queueAddLastFull++; queueAddLeftText.push(t); return; }
+      if (lib.queue.length >= QUEUE_CAP) { queueAddLastFull++; queueAddLeftText.push(t); return; }
       seen[id] = 1; lib.queue.push({ id: id, title: titleFor(id) }); added++; fetchTitle(id);
     });
     queueAddLastOk7455 = saveLib(); renderQueueOnly13458();
@@ -5119,7 +5126,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
   function queueRowAction() {
     return { label: "\u2795", aria: function () { return T("Add to queue"); }, cls: "q-add-chip", fn: function (item) {
       if (findIn(lib.queue, item.id) >= 0) { toast(T("Already in the queue")); return; }
-      if (lib.queue.length >= 50) { window.toastFail9064(T("The queue is full (50 videos).")); return; }
+      if (lib.queue.length >= QUEUE_CAP) { window.toastFail9064(T("The queue is full (" + QUEUE_CAP + " videos).")); return; }
       // Round 7379 fix: the row was rebuilt as {id, title}, so a pinned favourite or Watch later video arrived in the
       // queue unpinned and the queue's own clean-up chips (Drop 30+ min, Dedupe, Keep next 10) could remove it. The
       // pin and note travel with the row now.
@@ -5699,7 +5706,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
       if (lib.queue.length + add.length >= 50) { leftOut++; leftOutItems.push(it); return; }
       add.push(qRow7382(it));
     });
-    if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at 50 videos.") : T("No unwatched videos to add to the queue.")); return; }
+    if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("No unwatched videos to add to the queue.")); return; }
     showLibErr("");
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7436_1 = saveLib(); renderLib();
@@ -5742,7 +5749,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
         if (lib.queue.length + add.length >= 50) { leftOut++; leftOutItems.push(x.it); return; }
         add.push(qRow7382(x.it));
       });
-    if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at 50 videos.") : T("No Watch later videos rated 4 or 5 stars to add.")); return; }
+    if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("No Watch later videos rated 4 or 5 stars to add.")); return; }
     showLibErr("");
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7436_2 = saveLib(); renderLib();
@@ -5778,8 +5785,8 @@ var repl124141 = vpAddedSincePEND(snapA475);
     };
     var first = nameOf(items[0]);
     var rest = items.length - 1;
-    if (!rest) return first + " " + T("left out - the queue holds 50 videos.");
-    return T("{name} and {n} more left out - the queue holds 50 videos.").replace("{name}", first).replace("{n}", String(rest));
+    if (!rest) return first + " " + T("left out - the queue holds " + QUEUE_CAP + " videos.");
+    return T("{name} and {n} more left out - the queue holds " + QUEUE_CAP + " videos.").replace("{name}", first).replace("{n}", String(rest));
   }
 var favQueueUnwBtn = $("favQueueUnwBtn");
   if (favQueueUnwBtn) favQueueUnwBtn.addEventListener("click", function () {
@@ -5796,7 +5803,7 @@ var favQueueUnwBtn = $("favQueueUnwBtn");
       if (lib.queue.length + add.length >= 50) { leftOut++; leftOutItems13393.push(it); return; }
       add.push(qRow7382(it));
     });
-    if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at 50 videos.") : T("No unwatched favourites to add to the queue.")); return; }
+    if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("No unwatched favourites to add to the queue.")); return; }
     showLibErr("");
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7436_3 = saveLib(); renderLib();
@@ -5838,7 +5845,7 @@ var favQueueUnwBtn = $("favQueueUnwBtn");
         if (lib.queue.length + add.length >= 50) { leftOut++; leftOutItems.push(x.it); return; }
         add.push(qRow7382(x.it));
       });
-    if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at 50 videos.") : T("No favourites rated 4 or 5 stars to add.")); return; }
+    if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("No favourites rated 4 or 5 stars to add.")); return; }
     showLibErr("");
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7436_4 = saveLib(); renderLib();
@@ -6657,7 +6664,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
       if (lib.queue.length + add.length >= 50) { leftOut++; return; }
       add.push({ id: h.id, title: h.title || "" });
     });
-    if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at 50 videos.") : T("No unfinished videos to add to the queue.")); return; }
+    if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("No unfinished videos to add to the queue.")); return; }
     showLibErr("");
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7436_5 = saveLib(); renderLib();
@@ -7126,7 +7133,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
       }
       libBase7472 = libSnap7472();
       saveLib(); renderLib();
-      if (back11212.refused) { try { window.toastFail9064(T("The queue is full (50 videos).")); } catch (e11212) {} return false; }
+      if (back11212.refused) { try { window.toastFail9064(T("The queue is full (" + QUEUE_CAP + " videos).")); } catch (e11212) {} return false; }
       return window.__vpUndoVerdict13105(ok13105);
     }, T("Queue restored"));
 
@@ -7153,7 +7160,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     libBase7472 = libSnap7472();
     saveLib(); renderLib();
     // Round 9913's rule at this site: an undo with no room says so with the queue's own cap row and withholds the note.
-    if (back11245.refused) { if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true); try { window.toastFail9064(T("The queue is full (50 videos).")); } catch (e11245) {} }
+    if (back11245.refused) { if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true); try { window.toastFail9064(T("The queue is full (" + QUEUE_CAP + " videos).")); } catch (e11245) {} }
   }, T("Queue restored")); });
   // Round 13029 (w2): the sentence this round adds, with its rows, next to the chip that says it.
   Object.assign(TR_MSG, {
@@ -7221,7 +7228,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
       saveLib(); renderLib();
       // Round 9913's rule at this site: an undo that could not put every row back says so with the queue's own cap row,
       // and round 8851's gate is told not to print "Queue restored" over it.
-      if (back11210.refused) { if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true); try { window.toastFail9064(T("The queue is full (50 videos).")); } catch (e11210) {} }
+      if (back11210.refused) { if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true); try { window.toastFail9064(T("The queue is full (" + QUEUE_CAP + " videos).")); } catch (e11210) {} }
     }, T("Queue restored"));
   });
   (window.__relang = window.__relang || []).push(function () { if (clearPlayedBtn) clearPlayedBtn.textContent = T("Clear watched"); });
@@ -7493,9 +7500,9 @@ var repl124144 = vpAddedSincePEND(snap415);
   }
   function listAdd(items) {
     var n = 0;
-    items.filter(validItem).forEach(function (x) { if (findIn(lib.queue, x.id) < 0 && lib.queue.length < 50) { lib.queue.push(qRow7382(x)); n++; } });
+    items.filter(validItem).forEach(function (x) { if (findIn(lib.queue, x.id) < 0 && lib.queue.length < QUEUE_CAP) { lib.queue.push(qRow7382(x)); n++; } });
     saveLib(); renderLib();
-    libSay(n ? T("Added to the queue:") + " " + n : T("Already in the queue, or the queue is full at 50."));
+    libSay(n ? T("Added to the queue:") + " " + n : T("Already in the queue, or the queue is full at " + QUEUE_CAP + "."));
   }
   var listTools = [["lhFavs", function () { return favView(); }], ["lhLater", function () { return laterView(); }], ["lhHist", function () { return histView(); }]];
   listTools.forEach(function (x) {
@@ -13076,7 +13083,7 @@ var repl124144 = vpAddedSincePEND(snap415);
   function eQueueThis() {
     if (!curId) { toast(T("Play a video first, then add it to the queue.")); return; }
     if (findIn(lib.queue, curId) >= 0) { toast(T("Already in the queue")); return; }
-    if (lib.queue.length >= 50) { window.toastFail9064(T("The queue is full (50 videos).")); return; }
+    if (lib.queue.length >= QUEUE_CAP) { window.toastFail9064(T("The queue is full (" + QUEUE_CAP + " videos).")); return; }
     var id = curId;
     lib.queue.push({ id: id, title: titleFor(id) });
     var okLib7433_2 = saveLib(); renderLib();
@@ -13665,11 +13672,11 @@ var repl124144 = vpAddedSincePEND(snap415);
     delete feedIds272[curId];
   });
   function qFeedPeek() {
-    if (lib.queue.length >= 50) {
+    if (lib.queue.length >= QUEUE_CAP) {
       // Round 10092 (worker 11): the feed stopped when the queue filled and said nothing, while every other add path in the
       // app names the full queue. It says it once per stop, the way the limit does, and is re-armed as soon as the queue has
       // room again. No new strings - this is the row the library add paths already use for the same 50.
-      if (!feedStoppedQ10092) { feedStoppedQ10092 = true; setTimeout(function () { toast(T("The queue is full (50 videos).")); }, 300); }
+      if (!feedStoppedQ10092) { feedStoppedQ10092 = true; setTimeout(function () { toast(T("The queue is full (" + QUEUE_CAP + " videos).")); }, 300); }
       return -1;
     }
     feedStoppedQ10092 = false;
@@ -13721,7 +13728,7 @@ var repl124144 = vpAddedSincePEND(snap415);
   }
   function qPlFeedPeek311() {
     var pl = plFeedPl311();
-    if (!pl || !Array.isArray(pl.items) || lib.queue.length >= 50) return -1;
+    if (!pl || !Array.isArray(pl.items) || lib.queue.length >= QUEUE_CAP) return -1;
     for (var i = 0; i < pl.items.length; i++) {
       var it = pl.items[i];
       if (!it || it.id === curId) continue;
@@ -13786,7 +13793,7 @@ var repl124144 = vpAddedSincePEND(snap415);
   }
   function qChanFeedCand320() {
     if (prefs.chanFeed320 !== true) return null;
-    if (lib.queue.length >= 50) return null;
+    if (lib.queue.length >= QUEUE_CAP) return null;
     if (typeof chanMap !== "object" || !chanMap || !curId) return null;
     try { if (typeof chanMapLearn === "function") chanMapLearn(curId); } catch (e) {}
     var ch = chanMap[curId] || "";
@@ -13835,7 +13842,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     // not ask. With fifty queued and no repeat, playing to the end pulled a fifty-first from Watch later and took the row
     // out of that list with it, so the queue grew past its own sentence and the list it fed from shrank. A full queue
     // refuses the pull in the words the manual add uses, before anything is taken from the list it feeds from.
-    if (lib.queue.length >= 50) { window.toastFail9064(T("The queue is full (50 videos).")); return false; }
+    if (lib.queue.length >= QUEUE_CAP) { window.toastFail9064(T("The queue is full (" + QUEUE_CAP + " videos).")); return false; }
     if (fi >= 300000) {
       var cf320 = qChanFeedCand320(); if (!cf320) return false;
       lib.queue.push({ id: cf320.id, title: cf320.title || "" });
@@ -13918,7 +13925,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     // already queued. Same walk order as the channel feed.
     function qSearchFeedCand471() {
       if (prefs.searchFeed471 !== true) return null;
-      if (lib.queue.length >= 50) return null;
+      if (lib.queue.length >= QUEUE_CAP) return null;
       var term = (libSearch && libSearch.value || "").trim(); if (!term) return null;
       var seen = {}, lists = [lib.favs, lib.later, lib.hist];
       if (typeof playlists !== "undefined" && Array.isArray(playlists)) playlists.forEach(function (pl) { if (pl && Array.isArray(pl.items)) lists.push(pl.items); });
@@ -15869,7 +15876,7 @@ var repl124144 = vpAddedSincePEND(snap415);
                   : T("Added {n} videos to the queue.").replace("{n}", String(added))))
             + (d.partial ? T(" YouTube's free listing shows only the 15 newest.") : "")
             + (vids.length > added && room - added <= 0 ? T(" The queue is now full (50).") : "")
-          : room <= 0 ? T("The queue is full (50 videos).") : dup ? T("Those videos are already in the queue.") : T("No videos found in that playlist.");
+          : room <= 0 ? T("The queue is full (" + QUEUE_CAP + " videos).") : dup ? T("Those videos are already in the queue.") : T("No videos found in that playlist.");
         if (added && !iframe) playQueueAt(firstNew);
       })
       .catch(function () {
@@ -16201,12 +16208,12 @@ function decorateQueue() {
     // duplicates, so a full queue read as "already queued". The two are counted apart and the cap is named now.
     ids.forEach(function (id) {
       if (findIn(lib.queue, id) >= 0) { skipped++; return; }
-      if (lib.queue.length >= 50) { full7414++; return; }
+      if (lib.queue.length >= QUEUE_CAP) { full7414++; return; }
       var hi = findIn(lib.hist, id);
       lib.queue.push({ id: id, title: (hi >= 0 && lib.hist[hi].title) || titleFor(id) }); added++;
     });
     if (added) { resetShuffle(); var okDay7454 = saveLib(); renderLib(); if (okDay7454 === false) return; }
-    toast(added ? (added === 1 ? T("1 video added to queue") : added + " " + T("videos added to queue")) + (full7414 ? " - " + full7414 + " " + T("left out - the queue holds 50 videos.") : "") + (skipped ? " - " + skipped + " " + T("skipped") : "") : (full7414 ? T("The queue is full at 50 videos.") : T("Already in the queue, or the queue is full at 50.")));
+    toast(added ? (added === 1 ? T("1 video added to queue") : added + " " + T("videos added to queue")) + (full7414 ? " - " + full7414 + " " + T("left out - the queue holds " + QUEUE_CAP + " videos.") : "") + (skipped ? " - " + skipped + " " + T("skipped") : "") : (full7414 ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("Already in the queue, or the queue is full at " + QUEUE_CAP + ".")));
   }
   // Clear this day (round 211 new 5): a binge day or a borrowed-phone day can leave a whole
   // date in history that the viewer wants gone, and removing its videos one by one is slow.
@@ -19539,7 +19546,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     var shuffled10144 = plShuffled(pool);
     var dropped10144 = Math.max(0, shuffled10144.length - 50);
     lib.queue = shuffled10144.slice(0, 50);
-    if (dropped10144) { try { toastFail9064(T("{n} not added: the queue is full at 50 videos.").replace("{n}", dropped10144)); } catch (e10144) {} }
+    if (dropped10144) { try { toastFail9064(T("{n} not added: the queue is full at " + QUEUE_CAP + " videos.").replace("{n}", dropped10144)); } catch (e10144) {} }
     return dropped10144;
   }
   function plShuffled(items) {
@@ -19920,15 +19927,15 @@ var repl124148 = vpAddedSincePEND(snap415);
         var n = 0, full7401 = 0;
         pl.items.forEach(function (x) {
           if (findIn(lib.queue, x.id) >= 0) return;
-          if (lib.queue.length >= 50) { full7401++; return; }
+          if (lib.queue.length >= QUEUE_CAP) { full7401++; return; }
           lib.queue.push({ id: x.id, title: x.title }); n++;
         });
         // Round 9829 (playlists lane): saveLib() puts every list back to what the store holds when it refuses the write
         // (round 8773) and says one sentence for it, so this chip was claiming videos in a queue the device had refused
         // and the app had already emptied again. It reads the save now, like the chips that write the playlist store.
         var okQ9829 = saveLib(); renderLib();
-        if (okQ9829 !== false) plSay((n ? T("Added ") + n + " " + (n === 1 ? T("video") : T("videos")) + T(" to the queue.") : T("Those videos are already in the queue (or the queue is full at 50)."))
-          + (full7401 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7401) : ""));
+        if (okQ9829 !== false) plSay((n ? T("Added ") + n + " " + (n === 1 ? T("video") : T("videos")) + T(" to the queue.") : T("Those videos are already in the queue (or the queue is full at " + QUEUE_CAP + ")."))
+          + (full7401 ? " " + T("{n} not added: the queue is full at " + QUEUE_CAP + " videos.").replace("{n}", full7401) : ""));
       });
       // Queue a playlist's unwatched (round 326 new 1): Play unwatched starts the list over
       // the queue, and Add to queue appends everything, watched included - but the common
@@ -19947,11 +19954,11 @@ var repl124148 = vpAddedSincePEND(snap415);
         // Round 7354: the queue cap cut this add short with no word, and a full queue was reported as
         // "Everything in this playlist is watched or already queued." Both are counted and named now.
         var snapQ326 = lib.queue.slice(), spQ326 = qPos, nQ326 = 0, fullQ326 = 0;
-        un.forEach(function (x) { if (findIn(lib.queue, x.id) >= 0) return; if (lib.queue.length >= 50) { fullQ326++; return; } lib.queue.push({ id: x.id, title: x.title }); nQ326++; });
-        if (!nQ326) { plSay(fullQ326 ? T("The queue is full at 50 videos.") : T("Everything in this playlist is watched or already queued.")); return; }
+        un.forEach(function (x) { if (findIn(lib.queue, x.id) >= 0) return; if (lib.queue.length >= QUEUE_CAP) { fullQ326++; return; } lib.queue.push({ id: x.id, title: x.title }); nQ326++; });
+        if (!nQ326) { plSay(fullQ326 ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("Everything in this playlist is watched or already queued.")); return; }
         var okLib7442_8 = saveLib(); renderLib();
 var addedPEND1 = vpAddedSincePEND(snapQ326);
-                if (okLib7442_8 !== false) toastUndo(T("Added ") + nQ326 + " " + (nQ326 === 1 ? T("video") : T("videos")) + T(" to the queue.") + (fullQ326 ? " " + fullQ326 + " " + T("left out - the queue holds 50 videos.") : ""), function () { vpUndoAddPEND(addedPEND1); qPos = spQ326; saveLib(); renderLib(); }, T("Queue restored"));
+                if (okLib7442_8 !== false) toastUndo(T("Added ") + nQ326 + " " + (nQ326 === 1 ? T("video") : T("videos")) + T(" to the queue.") + (fullQ326 ? " " + fullQ326 + " " + T("left out - the queue holds " + QUEUE_CAP + " videos.") : ""), function () { vpUndoAddPEND(addedPEND1); qPos = spQ326; saveLib(); renderLib(); }, T("Queue restored"));
       });
       qUnwBtn326.setAttribute("aria-label", T("Queue the unwatched videos of this playlist after the playing queue") + ": " + pl.name);
       // Queue a playlist's top rated (round 326 new 5): favourites and Watch later can
@@ -19981,11 +19988,11 @@ var addedPEND1 = vpAddedSincePEND(snapQ326);
             if (lib.queue.length + addQT.length >= 50) { fullQT7413++; return; }
             addQT.push({ id: x.it.id, title: x.it.title || "" });
           });
-        if (!addQT.length) { plSay(fullQT7413 ? T("The queue is full at 50 videos.") : T("No videos in this playlist rated 4 or 5 stars to add.")); return; }
+        if (!addQT.length) { plSay(fullQT7413 ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("No videos in this playlist rated 4 or 5 stars to add.")); return; }
         addQT.forEach(function (x) { lib.queue.push(x); });
         var okLib7442_9 = saveLib(); renderLib();
 var addedPEND2 = vpAddedSincePEND(snapQT);
-                if (okLib7442_9 !== false) toastUndo((addQT.length === 1 ? T("1 video added to the queue") : addQT.length + " " + T("videos added to the queue")) + (fullQT7413 ? " " + fullQT7413 + " " + T("left out - the queue holds 50 videos.") : ""), function () { vpUndoAddPEND(addedPEND2); qPos = spQT; saveLib(); renderLib(); }, T("Queue restored"));
+                if (okLib7442_9 !== false) toastUndo((addQT.length === 1 ? T("1 video added to the queue") : addQT.length + " " + T("videos added to the queue")) + (fullQT7413 ? " " + fullQT7413 + " " + T("left out - the queue holds " + QUEUE_CAP + " videos.") : ""), function () { vpUndoAddPEND(addedPEND2); qPos = spQT; saveLib(); renderLib(); }, T("Queue restored"));
       });
       qTopBtn326.setAttribute("aria-label", T("Queue this playlist's videos rated 4 or 5 stars, best first") + ": " + pl.name);
       // Round 233 new 2: Save a playlist to Watch later - the queue could be parked whole
@@ -21549,7 +21556,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         // Round 3319 fix 1: a backup history rows beyond this device cap were dropped in
         // silence (the queue and Watch later have reported their 50-cap drops for years).
         var hcapN3319 = 0;
-        q.forEach(function (x) { if (validItem(x) && findIn(lib.queue, x.id) < 0 && lib.queue.length >= 50) capN++; if (validItem(x) && findIn(lib.queue, x.id) < 0 && lib.queue.length < 50) { var qi297 = { id: x.id, title: typeof x.title === "string" ? x.title : "" }; if (x.pin === true) qi297.pin = true; if (typeof x.why === "string" && x.why.trim()) qi297.why = x.why.slice(0, 200); lib.queue.push(qi297); qn++; } });
+        q.forEach(function (x) { if (validItem(x) && findIn(lib.queue, x.id) < 0 && lib.queue.length >= QUEUE_CAP) capN++; if (validItem(x) && findIn(lib.queue, x.id) < 0 && lib.queue.length < QUEUE_CAP) { var qi297 = { id: x.id, title: typeof x.title === "string" ? x.title : "" }; if (x.pin === true) qi297.pin = true; if (typeof x.why === "string" && x.why.trim()) qi297.why = x.why.slice(0, 200); lib.queue.push(qi297); qn++; } });
         if (typeof d.queuePos === "string") { var iqPos = findIn(lib.queue, d.queuePos); if (iqPos >= 0) qPos = iqPos; }
         fv.forEach(function (x) { if (validItem(x) && findIn(lib.favs, x.id) < 0) { var fo284 = { id: x.id, title: typeof x.title === "string" ? x.title : "", pin: x.pin === true }; if (typeof x.why === "string" && x.why.trim()) fo284.why = x.why.slice(0, 200); lib.favs.push(fo284); fn++; } });
         var pn = 0;
@@ -28293,7 +28300,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
       q452.setAttribute("aria-label", T("Queue") + ": " + (customName480(item.id) || item.title || item.id));
       q452.addEventListener("click", function () {
         if (findIn(lib.queue, item.id) >= 0) { toast(T("Already in the queue")); return; }
-        if (lib.queue.length >= 50) { window.toastFail9064(T("The queue is full at 50 videos.")); return; }
+        if (lib.queue.length >= QUEUE_CAP) { window.toastFail9064(T("The queue is full at " + QUEUE_CAP + " videos.")); return; }
         lib.queue.push({ id: item.id, title: item.title || titleFor(item.id) });
         var okLib7442_11 = saveLib(); renderLib();
         if (okLib7442_11 !== false) toastUndo(T("Added to queue"), function () { var qiU = findIn(lib.queue, item.id); if (qiU >= 0) { lib.queue.splice(qiU, 1); saveLib(); renderLib(); } }, T("Removed from queue"));
@@ -28396,7 +28403,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     }
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7442_2 = saveLib(); renderLib();
-    if (okLib7442_2 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full7404 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7404) : ""), function () {
+    if (okLib7442_2 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full7404 ? " " + T("{n} not added: the queue is full at " + QUEUE_CAP + " videos.").replace("{n}", full7404) : ""), function () {
       // Round 9976 (w18): this undo wrote the queue back as it was before the add, so a row another tab removed in
       // between came back - "Queue restored" restored a queue that was never the person's. Measured: two half-watched
       // rows queued here, one row removed in the other tab, the undo leaving all three. It takes out the rows this add
@@ -29552,8 +29559,8 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       cands.forEach(function (c) {
         var id = parseVideoId(c);
         // Round 236 fix 5: links that only missed because the queue was full used to be wiped with the box.
-        if (id && !seen[id] && lib.queue.length >= 50) { seen[id] = 1; left.push(c); skipped++; return; }
-        if (!id || seen[id] || lib.queue.length >= 50) {
+        if (id && !seen[id] && lib.queue.length >= QUEUE_CAP) { seen[id] = 1; left.push(c); skipped++; return; }
+        if (!id || seen[id] || lib.queue.length >= QUEUE_CAP) {
           skipped++;
           // Round 9481: the file import writes its own line and needs the rows that were not links or were already
           // queued, counted apart from the rows that simply did not fit - the ones it keeps in the box.
@@ -33033,13 +33040,13 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     $("laterPlanQueueBtn").addEventListener("click", function () {
       if (!planState || !planState.ids.length) return;
       var room = 50 - lib.queue.length, added = 0;
-      if (room <= 0) { window.toastFail9064(T("The queue is full (50 videos).")); return; }
+      if (room <= 0) { window.toastFail9064(T("The queue is full (" + QUEUE_CAP + " videos).")); return; }
       planState.ids.forEach(function (id) {
         if (added >= room) return;
         if (findIn(lib.queue, id) >= 0) return;
         lib.queue.push({ id: id, title: titleFor(id) || "" }); added++;
       });
-      if (!added) { window.toastFail9064(T("Those videos are already in the queue (or the queue is full at 50).")); return; }
+      if (!added) { window.toastFail9064(T("Those videos are already in the queue (or the queue is full at " + QUEUE_CAP + ").")); return; }
       var mins = Math.max(1, Math.round(planState.total / 60));
       var okLib7442_12 = saveLib(); renderLib();
       if (okLib7442_12 !== false) toast(T("Added ") + added + " " + (added === 1 ? T("video") : T("videos")) + T(" to the queue.") + " ~" + mins + " " + T("min"));
@@ -38032,7 +38039,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
         libBase7472 = libSnap7472();
         saveLib(); renderLib();
         // Round 9913's rule at this site: an undo with no room says so with the queue's own cap row and withholds the note.
-        if (back11240.refused) { if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true); try { window.toastFail9064(T("The queue is full (50 videos).")); } catch (e11240) {} }
+        if (back11240.refused) { if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true); try { window.toastFail9064(T("The queue is full (" + QUEUE_CAP + " videos).")); } catch (e11240) {} }
       }, T("Queue restored"));
     });
   })();
@@ -38064,10 +38071,10 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
         if (typeof x.why === "string" && x.why.trim()) itO7384.why = x.why;
         add.push(itO7384);
       });
-      if (!add.length) { toast(fullO7418 ? T("The queue is full at 50 videos.") : T("Nothing old to queue: every Watch later video is snoozed, watched or already queued.")); return; }
+      if (!add.length) { toast(fullO7418 ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("Nothing old to queue: every Watch later video is snoozed, watched or already queued.")); return; }
       add.forEach(function (x) { lib.queue.push(x); });
       var okLib7442_4 = saveLib(); renderLib();
-      if (okLib7442_4 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (fullO7418 ? " " + fullO7418 + " " + T("left out - the queue holds 50 videos.") : ""), function () {
+      if (okLib7442_4 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (fullO7418 ? " " + fullO7418 + " " + T("left out - the queue holds " + QUEUE_CAP + " videos.") : ""), function () {
       // Round 9979 (w18): this undo wrote the queue back as it was before the add, so a row another tab removed in
       // between came back - "Queue restored" restored a queue that was never the person's. It takes out the rows this
       // add put in and leaves everything else where it is. The same repair, for the same reason, as 9975-9978.
@@ -38089,7 +38096,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
     function paint() { btn.textContent = T("\uD83C\uDFB0 Random 5"); btn.setAttribute("aria-label", T("Random 5 favourites to the queue")); }
     (window.__relang = window.__relang || []).push(paint); paint();
     btn.addEventListener("click", function () {
-      if (lib.queue.length >= 50) { window.toastFail9064(T("The queue is full (50 videos).")); return; }
+      if (lib.queue.length >= QUEUE_CAP) { window.toastFail9064(T("The queue is full (" + QUEUE_CAP + " videos).")); return; }
       var pool = lib.favs.filter(function (x) { return x && x.id && x.id !== curId && findIn(lib.queue, x.id) < 0; });
       if (!pool.length) { toast(T("Every favourite is already queued or playing.")); return; }
       for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
@@ -38105,7 +38112,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
         lib.queue.push(r);
       });
       var okLib7442_5 = saveLib(); renderLib();
-      if (okLib7442_5 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (left7402 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", left7402) : ""), function () {
+      if (okLib7442_5 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (left7402 ? " " + T("{n} not added: the queue is full at " + QUEUE_CAP + " videos.").replace("{n}", left7402) : ""), function () {
       // Round 11105 (w18): this undo wrote the queue back as it was before the add, so a row another tab removed in
       // between came back - "Queue restored" restored a queue that was never the person's. It takes out the rows this
       // add put in and leaves everything else where it is. The same repair as 9975-9980.
@@ -38139,7 +38146,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       if (!add.length) { window.toastFail9064(T("Nothing in history was last watched yesterday (or it is all queued already).")); return; }
       add.forEach(function (x) { lib.queue.push(x); });
       var okLib7442_6 = saveLib(); renderLib();
-      if (okLib7442_6 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full7403 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7403) : ""), function () {
+      if (okLib7442_6 !== false) toastUndo((add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue")) + (full7403 ? " " + T("{n} not added: the queue is full at " + QUEUE_CAP + " videos.").replace("{n}", full7403) : ""), function () {
       // Round 9979 (w18): this undo wrote the queue back as it was before the add, so a row another tab removed in
       // between came back - "Queue restored" restored a queue that was never the person's. It takes out the rows this
       // add put in and leaves everything else where it is. The same repair, for the same reason, as 9975-9978.
@@ -38785,14 +38792,14 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       // and without its note, and the queue's clean-up chips could then drop it. The row's own fields travel with it now.
       pickRows().forEach(function (x) {
         if (findIn(lib.queue, x.id) >= 0) return;
-        if (lib.queue.length >= 50) { fullQ7353++; return; }
+        if (lib.queue.length >= QUEUE_CAP) { fullQ7353++; return; }
         var q = { id: x.id, title: x.title };
         if (x.pin === true) q.pin = true;
         if (typeof x.why === "string" && x.why.trim()) q.why = x.why;
         lib.queue.push(q); n++;
       });
 var addedPEND4 = vpAddedSincePEND(snap);
-              if (n) { var okLib7442_14 = saveLib(); renderLib(); if (okLib7442_14 !== false) toastUndo(T("Added to the queue") + " " + n + (fullQ7353 ? " " + fullQ7353 + " " + T("left out - the queue holds 50 videos.") : ""), function () { vpUndoAddPEND(addedPEND4); qPos = sp; saveLib(); renderLib(); }, T("Queue restored")); } else toast(fullQ7353 ? T("The queue is full at 50 videos.") : T("Already in that list."));
+              if (n) { var okLib7442_14 = saveLib(); renderLib(); if (okLib7442_14 !== false) toastUndo(T("Added to the queue") + " " + n + (fullQ7353 ? " " + fullQ7353 + " " + T("left out - the queue holds " + QUEUE_CAP + " videos.") : ""), function () { vpUndoAddPEND(addedPEND4); qPos = sp; saveLib(); renderLib(); }, T("Queue restored")); } else toast(fullQ7353 ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("Already in that list."));
       chosen = {}; decorate(); count();
     });
     function snapLists() { return JSON.stringify({ f: lib.favs, l: lib.later }); }
@@ -39969,7 +39976,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
         toast(T("Playing the dropped link"));
       } else {
         var firstNew = lib.queue.length, n = queueAdd(ids.map(function (id) { return "https://youtu.be/" + id; }).join(" "));
-        var lineDrop7455 = queueAddedLine7455(n, (n === 1 ? T("1 video added to queue") : n + " " + T("videos added to queue")) + (queueAddLastSkipped ? " - " + (queueAddLastSkipped === 1 ? T("1 was already in the queue, skipped") : queueAddLastSkipped + " " + T("were already in the queue, skipped")) : "") + (queueAddLastFull ? " - " + T("The queue is full at 50 videos.") : "")); if (lineDrop7455) toast(lineDrop7455);
+        var lineDrop7455 = queueAddedLine7455(n, (n === 1 ? T("1 video added to queue") : n + " " + T("videos added to queue")) + (queueAddLastSkipped ? " - " + (queueAddLastSkipped === 1 ? T("1 was already in the queue, skipped") : queueAddLastSkipped + " " + T("were already in the queue, skipped")) : "") + (queueAddLastFull ? " - " + T("The queue is full at " + QUEUE_CAP + " videos.") : "")); if (lineDrop7455) toast(lineDrop7455);
         if (!iframe && n) playQueueAt(firstNew);
       }
     });
@@ -41039,7 +41046,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var act=$('mxAct');act.textContent='';
     function ab(t,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(t);b.addEventListener('click',fn);act.appendChild(b);}
     ab('Play this mix',function(){var r=last;if(!r.items.length)return;var snap=lib.queue.slice(),sp=qPos,sa=qAfter;lib.queue=r.items.map(function(c){return {id:c.id,title:c.title};});qPos=-1;qAfter=-1;var okLib7444_1 = saveLib();renderLib();var replX1 = vpAddedSincePEND(snap); if (okLib7444_1 !== false) toastUndo(T('Mix replaced the queue:')+' '+r.items.length,function(){vpReplaceUndo12414(snap, sp, sa, replX1);saveLib();renderLib();},T('Queue restored'));playQueueAt(0);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
-    ab('Add to queue',function(){var n=0;last.items.forEach(function(c){if(findIn(lib.queue,c.id)<0&&lib.queue.length<50){lib.queue.push({id:c.id,title:c.title});n++;}});var okMixQ11612 = saveLib();renderLib();if (okMixQ11612 === false) { $('mxMsg').textContent = T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.'); return; } $('mxMsg').textContent=T('Mix added to the queue:')+' '+n;});
+    ab('Add to queue',function(){var n=0;last.items.forEach(function(c){if(findIn(lib.queue,c.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:c.id,title:c.title});n++;}});var okMixQ11612 = saveLib();renderLib();if (okMixQ11612 === false) { $('mxMsg').textContent = T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.'); return; } $('mxMsg').textContent=T('Mix added to the queue:')+' '+n;});
     ab('Save as playlist',function(){if(!last.items.length)return;if(playlists.length>=PL_MAX){$('mxMsg').textContent=T('Playlist list is full (30). Delete one first.');return;}
     // Round 246 fix 4: two mixes saved on the same day both got "Mix builder 13 Nov" - two
     // playlists with one name, and features that find a playlist by name (Weekly plan) then
@@ -41406,7 +41413,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function ab(t,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(t);b.addEventListener('click',fn);A.appendChild(b);}
     function items(){return idsOf(sel).map(function(id){return {id:id,title:titleOf(id)===id?'':titleOf(id)};});}
     ab('Play tag',function(){var it=items().slice(0,50);if(!it.length)return;var snap=lib.queue.slice(),sp=qPos,sa=qAfter;lib.queue=it;qPos=-1;qAfter=-1;var okLib7444_2 = saveLib();renderLib();var replX2 = vpAddedSincePEND(snap); if (okLib7444_2 !== false) toastUndo(T('Tag replaced the queue:')+' '+it.length,function(){vpReplaceUndo12414(snap, sp, sa, replX2);saveLib();renderLib();},T('Queue restored'));playQueueAt(0);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
-    ab('Add to queue',function(){var n=0;items().forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<50){lib.queue.push(x);n++;}});var okTagQ11612 = saveLib();renderLib();if (okTagQ11612 === false) { say(T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.')); return; } say(T('Tag added to the queue:')+' '+n);});
+    ab('Add to queue',function(){var n=0;items().forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push(x);n++;}});var okTagQ11612 = saveLib();renderLib();if (okTagQ11612 === false) { say(T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.')); return; } say(T('Tag added to the queue:')+' '+n);});
     ab('Rename tag',function(){var oldName=sel;if(!oldName||typeof window.vpAsk!=='function')return;
       window.vpAsk(T('New name for the tag')+' "'+oldName+'":',oldName,{okLabel:T('Rename tag')}).then(function(v){
         var nn=norm(v);if(!nn||nn===oldName)return;
@@ -41496,8 +41503,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     else{var tot=0,unk=0,its=pl.items||[];its.forEach(function(x){var d=plItemDuration(x);if(d)tot+=d;else unk++;});
       t.textContent=T('Today')+': '+'\u2068'+pl.name+'\u2069'+' - '+its.length+' '+T(its.length===1?'video':'videos')+(tot?' · ~'+Math.max(1,Math.round(tot/60))+' '+T('min'):'')+(unk?' · '+unk+' '+T('lengths not known yet'):'');
       function ab(tx,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(tx);A.appendChild(b);b.addEventListener('click',fn);}
-      ab('Play today',function(){if(!its.length){$('wpMsg').textContent=T('That playlist is empty.');return;}var snap=lib.queue.slice(),sp=qPos,sa=qAfter;lib.queue=its.slice(0,50).map(function(x){return {id:x.id,title:x.title||''};});qPos=-1;qAfter=-1;var okLib7444_3 = saveLib();renderLib();if(typeof plHookPlay246==='function')plHookPlay246(pl);var replX3 = vpAddedSincePEND(snap); if (okLib7444_3 !== false) toastUndo(T("Today's plan replaced the queue:")+' '+lib.queue.length,function(){vpReplaceUndo12414(snap, sp, sa, replX3);saveLib();renderLib();},T('Queue restored'));playQueueAt(0);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
-      ab('Add to queue',function(){var n=0;its.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<50){lib.queue.push({id:x.id,title:x.title||''});n++;}});saveLib();renderLib();$('wpMsg').textContent=T("Today's plan added to the queue:")+' '+n;});}}
+      ab('Play today',function(){if(!its.length){$('wpMsg').textContent=T('That playlist is empty.');return;}var snap=lib.queue.slice(),sp=qPos,sa=qAfter;lib.queue=its.slice(0,QUEUE_CAP).map(function(x){return {id:x.id,title:x.title||''};});qPos=-1;qAfter=-1;var okLib7444_3 = saveLib();renderLib();if(typeof plHookPlay246==='function')plHookPlay246(pl);var replX3 = vpAddedSincePEND(snap); if (okLib7444_3 !== false) toastUndo(T("Today's plan replaced the queue:")+' '+lib.queue.length,function(){vpReplaceUndo12414(snap, sp, sa, replX3);saveLib();renderLib();},T('Queue restored'));playQueueAt(0);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
+      ab('Add to queue',function(){var n=0;its.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:x.id,title:x.title||''});n++;}});saveLib();renderLib();$('wpMsg').textContent=T("Today's plan added to the queue:")+' '+n;});}}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   var oldRP2=renderPlaylists;renderPlaylists=function(){oldRP2.apply(this,arguments);if(card.open&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#weekPlanCard')))paint();};
   (window.__relang=window.__relang||[]).push(paint);paint();
@@ -41547,11 +41554,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var pb=document.createElement('button');pb.type='button';pb.className='chip';pb.textContent=T('Play');pb.setAttribute('aria-label',T('Play')+': '+(customName480(c.id)||c.title||c.id));pb.addEventListener('click',function(){
         // Round 246 fix 2: on a full queue (50) the video was not added, findIn returned -1 and
         // playQueueAt(-1) returned without a word - a tap on Play that looked dead. Say why instead.
-        if(findIn(lib.queue,c.id)<0){if(lib.queue.length>=50){$('rdMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:c.id,title:c.title});}
+        if(findIn(lib.queue,c.id)<0){if(lib.queue.length>=QUEUE_CAP){$('rdMsg').textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.unshift({id:c.id,title:c.title});}
         var i=findIn(lib.queue,c.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
-      var qb=document.createElement('button');qb.type='button';qb.className='chip';qb.textContent=T('Queue');qb.setAttribute('aria-label',T('Queue')+': '+(customName480(c.id)||c.title||c.id));qb.addEventListener('click',function(){if(findIn(lib.queue,c.id)<0&&lib.queue.length<50){lib.queue.push({id:c.id,title:c.title});saveLib();renderLib();}$('rdMsg').textContent=T('Added to the queue:')+' 1';});
+      var qb=document.createElement('button');qb.type='button';qb.className='chip';qb.textContent=T('Queue');qb.setAttribute('aria-label',T('Queue')+': '+(customName480(c.id)||c.title||c.id));qb.addEventListener('click',function(){if(findIn(lib.queue,c.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:c.id,title:c.title});saveLib();renderLib();}$('rdMsg').textContent=T('Added to the queue:')+' 1';});
       d.appendChild(sp);d.appendChild(pb);d.appendChild(qb);box.appendChild(d);});
-    var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Queue them all')+' ('+Math.min(20,all.length)+')';b.addEventListener('click',function(){var n=0;all.slice(0,20).forEach(function(c){if(findIn(lib.queue,c.id)<0&&lib.queue.length<50){lib.queue.push({id:c.id,title:c.title});n++;}});saveLib();renderLib();$('rdMsg').textContent=T('Added to the queue:')+' '+n;});act.appendChild(b);}
+    var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Queue them all')+' ('+Math.min(20,all.length)+')';b.addEventListener('click',function(){var n=0;all.slice(0,20).forEach(function(c){if(findIn(lib.queue,c.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:c.id,title:c.title});n++;}});saveLib();renderLib();$('rdMsg').textContent=T('Added to the queue:')+' '+n;});act.appendChild(b);}
   $('rdAge').addEventListener('change',function(){days=parseInt($('rdAge').value,10)||30;paint();});
   card.addEventListener('toggle',function(){if(card.open)paint();});
   var oldRL5=renderLib;renderLib=function(){oldRL5();if(card.open&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#rediscoverCard')))paint();};
@@ -41592,7 +41599,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var m=vs.filter(function(v){return words(v.title).indexOf(sel)>=0;});
     m.slice(0,30).forEach(function(v){var p=document.createElement('p');p.className='hint';p.style.margin='3px 0';p.textContent=v.title;L.appendChild(p);});
     function ab(t,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(t);b.addEventListener('click',fn);A.appendChild(b);}
-    ab('Queue these',function(){var n=0;m.forEach(function(v){if(findIn(lib.queue,v.id)<0&&lib.queue.length<50){lib.queue.push({id:v.id,title:v.title});n++;}});saveLib();renderLib();$('lwMsg').textContent=T('Added to the queue:')+' '+n;});
+    ab('Queue these',function(){var n=0;m.forEach(function(v){if(findIn(lib.queue,v.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:v.id,title:v.title});n++;}});saveLib();renderLib();$('lwMsg').textContent=T('Added to the queue:')+' '+n;});
     ab('Save as playlist',function(){if(playlists.length>=PL_MAX){$('lwMsg').textContent=T('Playlist list is full (30). Delete one first.');return;}var nm=sel,k=2;while(playlists.some(function(p){return p.name.toLowerCase()===nm.toLowerCase();}))nm=sel+' '+(k++);playlists.push({name:nm,items:m.slice(0,50).map(function(v){return {id:v.id,title:v.title};})});savePlaylists();renderPlaylists();$('lwMsg').textContent=T('Words playlist saved:')+' '+nm;});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   var oldRL6=renderLib;renderLib=function(){oldRL6();if(card.open&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#wordsCard')))paint();};
@@ -42068,7 +42075,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     w.list.slice(0,6).forEach(function(x){var li=document.createElement('li');li.textContent=x.title||x.id;P.appendChild(li);});
     function ab(tx,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(tx);A.appendChild(b);b.addEventListener('click',fn);}
     ab('Replace queue',function(){var cur=weave();if(!cur||!cur.list.length)return;var snap=lib.queue.slice(),sp=qPos,sa=qAfter,n=Math.min(50,cur.list.length);lib.queue=cur.list.slice(0,50);qPos=-1;qAfter=-1;var okLib7444_4 = saveLib();renderLib();$('wvMsg').textContent=T('Woven playlists replaced the queue:')+' '+n;var replX4 = vpAddedSincePEND(snap); if (okLib7444_4 !== false) toastUndo(T('Woven playlists replaced the queue:')+' '+n,function(){vpReplaceUndo12414(snap, sp, sa, replX4);saveLib();renderLib();},T('Queue restored'));});
-    ab('Add to queue',function(){var cur=weave();if(!cur)return;var snapA=lib.queue.slice(),n=0;cur.list.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<50){lib.queue.push(x);n++;}});if(!n){$('wvMsg').textContent=T('Already in the queue, or the queue is full at 50.');return;}var okLib7444_5 = saveLib();renderLib();$('wvMsg').textContent = okLib7444_5 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Woven playlists added to the queue:')+' '+n;var replA3 = vpAddedSincePEND(snapA); if (okLib7444_5 !== false) toastUndo(T('Woven playlists added to the queue:')+' '+n,function(){vpUndoAddPEND(replA3);saveLib();renderLib();},T('Queue restored'));});}
+    ab('Add to queue',function(){var cur=weave();if(!cur)return;var snapA=lib.queue.slice(),n=0;cur.list.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push(x);n++;}});if(!n){$('wvMsg').textContent=T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');return;}var okLib7444_5 = saveLib();renderLib();$('wvMsg').textContent = okLib7444_5 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Woven playlists added to the queue:')+' '+n;var replA3 = vpAddedSincePEND(snapA); if (okLib7444_5 !== false) toastUndo(T('Woven playlists added to the queue:')+' '+n,function(){vpUndoAddPEND(replA3);saveLib();renderLib();},T('Queue restored'));});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   var oldRP3=renderPlaylists;renderPlaylists=function(){oldRP3.apply(this,arguments);if(card.open&&!(document.activeElement&&document.activeElement.closest('#weaveCard')))paint();};
   (window.__relang=window.__relang||[]).push(paint);paint();
@@ -42232,7 +42239,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function row(id,due){var e=rv[id],r=document.createElement('div');r.className='rv-row';var t=document.createElement('div');t.className='rv-t';t.textContent=e.t||id;r.appendChild(t);
     var m=document.createElement('span');m.className='rv-m';m.textContent=T('Review {n} of 5').replace('{n}',e.s+1)+(due?'':' · '+(daysTo(e.d)===1?T('in 1 day'):T('in {n} days').replace('{n}',daysTo(e.d))));r.appendChild(m);
     function ab(tx,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(tx);b.setAttribute('aria-label',T(tx)+': '+(e.t||id));r.appendChild(b);b.addEventListener('click',fn);}
-    if(due){ab('Play',function(){if(findIn(lib.queue,id)<0){if(lib.queue.length>=50){say(T('The queue is full at 50 videos. Remove some first.'));return;}lib.queue.unshift({id:id,title:e.t||''});}var i=findIn(lib.queue,id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
+    if(due){ab('Play',function(){if(findIn(lib.queue,id)<0){if(lib.queue.length>=QUEUE_CAP){say(T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.'));return;}lib.queue.unshift({id:id,title:e.t||''});}var i=findIn(lib.queue,id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
       ab('Reviewed',function(){
         // Round 9330: both sentences ask the store. A refused write puts the row back as it was, so a finished series
         // is still in review and a stepped row still holds its old step - neither sentence may say otherwise.
@@ -42287,8 +42294,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var pool=c.slice(0,c.length-unP9879);if(!pool.length)pool=c;
     var k=(dayNum()+off)%pool.length,p=pool[k];/* Round 10046 (w16): the card printed and announced p.title, the name the video arrived with, while every other row names it customName480(id) || title || id. The name is computed once here and both the line and its labels use it. */var nm10046=customName480(p.id)||p.title||p.id;t.textContent=nm10046;I.textContent=window.__vpCountLine('One of {t} candidates','{n} of {t} candidates',k+1,{n:k+1,t:pool.length});
     function ab(tx,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(tx);b.setAttribute('aria-label',T(tx)+': '+nm10046);A.appendChild(b);b.addEventListener('click',fn);}
-    ab('Play',function(){if(findIn(lib.queue,p.id)<0){if(lib.queue.length>=50){I.textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:p.id,title:p.title});}var i=findIn(lib.queue,p.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
-    ab('Queue',function(){var add=findIn(lib.queue,p.id)<0&&lib.queue.length<50;if(add){lib.queue.push({id:p.id,title:p.title});saveLib();renderLib();}I.textContent=add?T('Added to the queue:')+' 1':T('Already in the queue, or the queue is full at 50.');});
+    ab('Play',function(){if(findIn(lib.queue,p.id)<0){if(lib.queue.length>=QUEUE_CAP){I.textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.unshift({id:p.id,title:p.title});}var i=findIn(lib.queue,p.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
+    ab('Queue',function(){var add=findIn(lib.queue,p.id)<0&&lib.queue.length<QUEUE_CAP;if(add){lib.queue.push({id:p.id,title:p.title});saveLib();renderLib();}I.textContent=add?T('Added to the queue:')+' 1':T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');});
     if(pool.length>1)ab('Another',function(){off+=1;paint();});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   var oldRL7=renderLib;renderLib=function(){oldRL7();if(card.open&&!(document.activeElement&&document.activeElement.closest('#dailyPickCard')))paint();};
@@ -42336,8 +42343,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     ab(st&&st.champ?'Play again':'Start duel',start);
     if(!st)return;
     if(st.champ){var rk=ranking(),names=['Champion','Runner-up','Semi-finalist','Semi-finalist'];var ol=document.createElement('ol');ol.className='du-rank';rk.forEach(function(x,i){var li=document.createElement('li');var b=document.createElement('strong');b.textContent=T(names[i])+': ';li.appendChild(b);li.appendChild(document.createTextNode(x.title));ol.appendChild(li);});R.appendChild(ol);
-      ab('Play champion',function(){var c=rk[0];if(findIn(lib.queue,c.id)<0){if(lib.queue.length>=50){$('duMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:c.id,title:c.title});}var i=findIn(lib.queue,c.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
-      ab('Queue top four',function(){var n=0;rk.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<50){lib.queue.push({id:x.id,title:x.title});n++;}});saveLib();renderLib();$('duMsg').textContent=T('Top four queued:')+' '+n;});return;}
+      ab('Play champion',function(){var c=rk[0];if(findIn(lib.queue,c.id)<0){if(lib.queue.length>=QUEUE_CAP){$('duMsg').textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.unshift({id:c.id,title:c.title});}var i=findIn(lib.queue,c.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
+      ab('Queue top four',function(){var n=0;rk.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:x.id,title:x.title});n++;}});saveLib();renderLib();$('duMsg').textContent=T('Top four queued:')+' '+n;});return;}
     var p=document.createElement('p');p.className='hint';p.textContent=T('Round {r} of {t} - match {m} of {n}').replace('{r}',st.round).replace('{t}',st.total).replace('{m}',st.i/2+1).replace('{n}',st.cur.length/2);R.appendChild(p);
     [0,1].forEach(function(w){var x=st.cur[st.i+w],b=document.createElement('button');b.type='button';b.className='chip du-opt';b.textContent=x.title;b.setAttribute('aria-label',T('Pick')+': '+(customName480(x.id)||x.title||x.id));b.addEventListener('click',function(){pick(w);});R.appendChild(b);if(!w){var v=document.createElement('p');v.className='du-vs';v.textContent='vs';v.setAttribute('aria-hidden','true');R.appendChild(v);}});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
@@ -42389,7 +42396,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var h=document.createElement('p');h.className='hint';h.textContent=T('Video {n} of {t}').replace('{n}',pos+1).replace('{t}',ids.length)+(d>0?' · '+(d===1?T('Saved 1 day ago'):T('Saved {n} days ago').replace('{n}',d)):d===0?' · '+T('Saved today'):'');B.appendChild(h);
     var p=document.createElement('p');p.style.cssText='font-weight:650;margin:6px 0;overflow-wrap:anywhere';p.textContent=t;B.appendChild(p);
     var id=it.id;
-    ab('Play now',function(){if(findIn(lib.queue,id)<0){if(lib.queue.length>=50){trSay443('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:id,title:t});}var i=findIn(lib.queue,id);saveLib();renderLib();playQueueAt(i);cnt.k++;if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});next();},t);
+    ab('Play now',function(){if(findIn(lib.queue,id)<0){if(lib.queue.length>=QUEUE_CAP){trSay443('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:id,title:t});}var i=findIn(lib.queue,id);saveLib();renderLib();playQueueAt(i);cnt.k++;if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});next();},t);
     ab('Keep',function(){cnt.k++;next();},t);
     ab('To Favourites',function(){if(findIn(lib.favs,id)<0)lib.favs.unshift({id:id,title:t});var snap=lib.later.slice();lib.later=lib.later.filter(function(x){return x.id!==id;});saveLib();renderLib();cnt.f++;next();},t);
     ab('Remove',function(){var snap=lib.later.slice();lib.later=lib.later.filter(function(x){return x.id!==id;});var okLib7444_6 = saveLib();renderLib();cnt.r++;if (okLib7444_6 !== false) toastUndo(T('Removed from Watch later'),function(){lib.later=snap;saveLib();renderLib();cnt.r--;paint();},T('Watch later list restored'));next();},t);
@@ -42435,9 +42442,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     $('arNow').textContent=T('Now: {b}').replace('{b}',T(NAMES[nb]))+(cnt[nb]>0?' · '+T('{n} in history').replace('{n}',cnt[nb]):'');
     var list=byB[nb].sort(function(a,b){return b.ts-a.ts;}).slice(0,5);
     if(!list.length){var p=document.createElement('p');p.className='hint';p.textContent=T('Nothing in your history from this time of day yet.');L.appendChild(p);return;}
-    function play(x){var t=customName480(x.id)||x.title||titleFor(x.id)||x.id;if(findIn(lib.queue,x.id)<0){if(lib.queue.length>=50){$('arMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:x.id,title:t});}var i=findIn(lib.queue,x.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});}
+    function play(x){var t=customName480(x.id)||x.title||titleFor(x.id)||x.id;if(findIn(lib.queue,x.id)<0){if(lib.queue.length>=QUEUE_CAP){$('arMsg').textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.unshift({id:x.id,title:t});}var i=findIn(lib.queue,x.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});}
     list.forEach(function(x){var t=customName480(x.id)||x.title||titleFor(x.id)||x.id,r=document.createElement('div');r.className='ar-r';var n=document.createElement('div');n.className='ar-n';n.textContent=t;r.appendChild(n);var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+t);b.addEventListener('click',function(){play(x);});r.appendChild(b);L.appendChild(r);});
-    var q=document.createElement('button');q.type='button';q.className='chip';q.textContent=T('Queue all');A.appendChild(q);q.addEventListener('click',function(){var n=0;list.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<50){lib.queue.push({id:x.id,title:x.title||titleFor(x.id)||x.id});n++;}});saveLib();renderLib();$('arMsg').textContent=n?T('Added to the queue:')+' '+n:T('Already in the queue, or the queue is full at 50.');});}
+    var q=document.createElement('button');q.type='button';q.className='chip';q.textContent=T('Queue all');A.appendChild(q);q.addEventListener('click',function(){var n=0;list.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:x.id,title:x.title||titleFor(x.id)||x.id});n++;}});saveLib();renderLib();$('arMsg').textContent=n?T('Added to the queue:')+' '+n:T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   (window.__relang=window.__relang||[]).push(paint);paint();
   })();
@@ -42474,7 +42481,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     try{var rv=JSON.parse(localStorage.getItem('vp-review.v1')||'{}');if(rv&&rv[id])w.push(T('In review reminders'));}catch(e){}return w;}
   function show(list,ex){var O=$('whOut');O.textContent='';var M=$('whMsg');M.textContent='';if(!list.length){M.textContent=T('No saved video matches.');return;}
     list.slice(0,5).forEach(function(v){var r=document.createElement('div');r.className='wh-r';var t=document.createElement('div');t.className='wh-t';t.dir='auto';t.textContent=v.title;r.appendChild(t);var g=document.createElement('div');g.className='wh-tags';(where(v.id)).forEach(function(x){var s=document.createElement('span');s.className='wh-tag';s.textContent=x;g.appendChild(s);});r.appendChild(g);
-      var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+(customName480(v.id)||v.title||v.id));b.addEventListener('click',function(){if(findIn(lib.queue,v.id)<0){if(lib.queue.length>=50){M.textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:v.id,title:v.title});}var i=findIn(lib.queue,v.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});r.appendChild(b);O.appendChild(r);});
+      var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+(customName480(v.id)||v.title||v.id));b.addEventListener('click',function(){if(findIn(lib.queue,v.id)<0){if(lib.queue.length>=QUEUE_CAP){M.textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.unshift({id:v.id,title:v.title});}var i=findIn(lib.queue,v.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});r.appendChild(b);O.appendChild(r);});
     if(list.length>5)M.textContent=T('Showing the first 5 matches.');}
   function go(){var q=$('whIn').value.trim();if(!q){$('whMsg').textContent=T('Type something first.');return;}var id=idOf(q),a=all(),lq=q.toLowerCase();var res=a.filter(function(v){return id?v.id===id:String(v.title).toLowerCase().indexOf(lq)>=0;});show(res);}
   function paint(){card.querySelector('summary').textContent=T('Where is this video?');card.querySelector('.r239-desc').textContent=T('Type part of a title or paste a link to see every place it is saved: queue, lists, history, playlists and reviews.');$('whIn').setAttribute('aria-label',T('Title or link'));$('whIn').placeholder=T('Title or link');$('whGo').textContent=T('Find');$('whCur').textContent=T('Use loaded video');}
@@ -42550,7 +42557,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if(card.open||document.activeElement===$('tdPick'))fillTdPick10008();
     $('tdAdd').textContent=T('Add to today');var L=$('tdList');L.textContent='';var nd=0;
     td.v.forEach(function(x){var d=isDone(x.id);if(d)nd++;var r=document.createElement('div');r.className='td-r';var t=document.createElement('div');t.className='td-t';t.textContent=x.t||titleFor(x.id)||x.id;r.appendChild(t);
-      if(d){var k=document.createElement('span');k.className='td-ok';k.textContent='✓ '+T('Done');r.appendChild(k);}else{var p=document.createElement('button');p.type='button';p.className='chip';p.textContent=T('Play');p.setAttribute('aria-label',T('Play')+': '+(x.t||x.id));p.addEventListener('click',function(){if(findIn(lib.queue,x.id)<0){if(lib.queue.length>=50){$('tdMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:x.id,title:x.t||titleFor(x.id)||''});}var i=findIn(lib.queue,x.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});r.appendChild(p);}
+      if(d){var k=document.createElement('span');k.className='td-ok';k.textContent='✓ '+T('Done');r.appendChild(k);}else{var p=document.createElement('button');p.type='button';p.className='chip';p.textContent=T('Play');p.setAttribute('aria-label',T('Play')+': '+(x.t||x.id));p.addEventListener('click',function(){if(findIn(lib.queue,x.id)<0){if(lib.queue.length>=QUEUE_CAP){$('tdMsg').textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.unshift({id:x.id,title:x.t||titleFor(x.id)||''});}var i=findIn(lib.queue,x.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});r.appendChild(p);}
       var rm=document.createElement('button');rm.type='button';rm.className='chip';rm.textContent=T('Remove');rm.setAttribute('aria-label',T('Remove')+': '+(x.t||x.id));rm.addEventListener('click',function(){td.v=td.v.filter(function(y){return y.id!==x.id;});save();paint();});r.appendChild(rm);L.appendChild(r);});
     $('tdProg').textContent=td.v.length?(nd===td.v.length?T('All done for today.'):window.__vpCountLine('One of {t} done','{n} of {t} done',nd,{n:nd,t:td.v.length})):T("Nothing on today's list yet.");}
   $('tdAdd').addEventListener('click',function(){fresh();var s=$('tdPick');if(!s.value){$('tdMsg').textContent=T('Pick a video first.');return;}if(td.v.some(function(x){return x.id===s.value;})){$('tdMsg').textContent=T("Already on today's list.");return;}if(td.v.length>=5){$('tdMsg').textContent=T("Today's list is full at 5.");return;}td.v.push({id:s.value,t:(s.selectedOptions[0]&&s.selectedOptions[0].dataset.t||'').slice(0,120)});save();s.value='';paint();$('tdMsg').textContent=T("Added to today's list.");});
@@ -42584,7 +42591,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function sessions(){var h=(lib.hist||[]).filter(function(x){return x&&validItem(x)&&typeof x.ts==='number';}).slice().sort(function(a,b){return a.ts-b.ts;});
     var out=[],cur=null;h.forEach(function(x){if(!cur||x.ts-cur.end>GAP){cur={start:x.ts,end:x.ts,items:[]};out.push(cur);}cur.items.push(x);if(x.ts>cur.end)cur.end=x.ts;});
     return out.reverse();}
-  function playId(id,t){if(findIn(lib.queue,id)<0){if(lib.queue.length>=50){$('ssMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:id,title:t||titleFor(id)||''});}var i=findIn(lib.queue,id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});}
+  function playId(id,t){if(findIn(lib.queue,id)<0){if(lib.queue.length>=QUEUE_CAP){$('ssMsg').textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.unshift({id:id,title:t||titleFor(id)||''});}var i=findIn(lib.queue,id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});}
   function paint(){card.querySelector('summary').textContent=T('Watch sessions');card.querySelector('.r239-desc').textContent=T('Your watching grouped into sittings (a 3-hour gap starts a new one), with Queue to run one again.');
     var L=$('ssList');L.textContent='';$('ssMsg').textContent='';
     var ss=sessions().slice(0,5);
@@ -42600,7 +42607,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+t);b.addEventListener('click',function(){playId(x.id,t);});r.appendChild(b);box.appendChild(r);});
       if(sn.items.length>4){var m=document.createElement('p');m.className='hint';m.style.margin='4px 0';m.textContent=T('and {n} more').replace('{n}',sn.items.length-4);box.appendChild(m);}
       var q=document.createElement('button');q.type='button';q.className='chip';q.textContent=T('Queue this session');q.setAttribute('aria-label',T('Queue this session')+': '+h.textContent);
-      q.addEventListener('click',function(){var n=0;sn.items.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<50){lib.queue.push({id:x.id,title:x.title||titleFor(x.id)||''});n++;}});saveLib();renderLib();$('ssMsg').textContent=n?T('Session queued:')+' '+n:T('Already in the queue, or the queue is full at 50.');});box.appendChild(q);
+      q.addEventListener('click',function(){var n=0;sn.items.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:x.id,title:x.title||titleFor(x.id)||''});n++;}});saveLib();renderLib();$('ssMsg').textContent=n?T('Session queued:')+' '+n:T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');});box.appendChild(q);
       L.appendChild(box);});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   var oldRL9=renderLib;renderLib=function(){oldRL9();if(card.open&&!(document.activeElement&&document.activeElement.closest('#sessCard')))paint();};
@@ -42625,7 +42632,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   host.parentNode.insertBefore(card,host);
   var stM=document.createElement('style');stM.textContent='#momFindCard .mf-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}#momFindCard .mf-t{flex:1 1 100%;font-size:0.875rem;overflow-wrap:anywhere}#momFindCard .mf-w{font-size:0.75rem;opacity:.75;flex:1 1 100%}';document.head.appendChild(stM);
   function allMoments(){var o=[];if(typeof marks!=='object'||!marks)return o;Object.keys(marks).forEach(function(id){if(!/^[\w-]{11}$/.test(id)||!Array.isArray(marks[id]))return;marks[id].forEach(function(m){if(m&&typeof m.t==='number')o.push({id:id,t:m.t,name:String(m.name||''),title:titleFor(id)||id});});});return o;}
-  function playAt(id,t){if(findIn(lib.queue,id)<0){if(lib.queue.length>=50){$('mfMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:id,title:titleFor(id)||''});}var i=findIn(lib.queue,id);saveLib();renderLib();playQueueAt(i);
+  function playAt(id,t){if(findIn(lib.queue,id)<0){if(lib.queue.length>=QUEUE_CAP){$('mfMsg').textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.unshift({id:id,title:titleFor(id)||''});}var i=findIn(lib.queue,id);saveLib();renderLib();playQueueAt(i);
     var tries=0,tm=setInterval(function(){if(ready&&duration>0&&typeof curTime==='number'){send('seekTo',[t,true]);send('playVideo');clearInterval(tm);}else if(++tries>80)clearInterval(tm);},250);
     if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});}
   function go(){var q=$('mfIn').value.trim();var M=$('mfMsg'),O=$('mfOut');O.textContent='';
@@ -42729,9 +42736,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       // every other surface, where a video or a day with nothing watched says "No watching".
       var mpSecs7632 = Math.floor(x.secs || 0) > 0 ? fmtWatch(x.secs) : T('No watching');
       sEl.textContent=(x.plays>1?T('{n} plays · {m}'):T('1 play · {m}')).replace('{n}',x.plays).replace('{m}',mpSecs7632);r.appendChild(sEl);
-      var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+(customName480(x.id)||x.title||x.id));b.addEventListener('click',function(){if(findIn(lib.queue,x.id)<0){if(lib.queue.length>=50){$('mpMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:x.id,title:x.title});}var qi=findIn(lib.queue,x.id);saveLib();renderLib();playQueueAt(qi);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});r.appendChild(b);L.appendChild(r);});
+      var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+(customName480(x.id)||x.title||x.id));b.addEventListener('click',function(){if(findIn(lib.queue,x.id)<0){if(lib.queue.length>=QUEUE_CAP){$('mpMsg').textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.unshift({id:x.id,title:x.title});}var qi=findIn(lib.queue,x.id);saveLib();renderLib();playQueueAt(qi);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});r.appendChild(b);L.appendChild(r);});
     var q=document.createElement('button');q.type='button';q.className='chip';q.textContent=T('Queue top five');A.appendChild(q);
-    q.addEventListener('click',function(){var n=0;t.slice(0,5).forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<50){lib.queue.push({id:x.id,title:x.title});n++;}});saveLib();renderLib();$('mpMsg').textContent=n?T('Top five queued:')+' '+n:T('Already in the queue, or the queue is full at 50.');});}
+    q.addEventListener('click',function(){var n=0;t.slice(0,5).forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:x.id,title:x.title});n++;}});saveLib();renderLib();$('mpMsg').textContent=n?T('Top five queued:')+' '+n:T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   (window.__relang=window.__relang||[]).push(paint);paint();
   })();
@@ -42758,7 +42765,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function locD(){var l=document.documentElement.lang;return l==='hi'?'hi-IN':l==='gu'?'gu-IN':undefined;}
   function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
   function prettyD(s){var p=s.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]);return d.toLocaleDateString(locD(),{weekday:'short',day:'numeric',month:'short'});}
-  function playD(id,t){if(findIn(lib.queue,id)<0){if(lib.queue.length>=50){$('dueMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:id,title:t||titleFor(id)||''});}var i=findIn(lib.queue,id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});}
+  function playD(id,t){if(findIn(lib.queue,id)<0){if(lib.queue.length>=QUEUE_CAP){$('dueMsg').textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.unshift({id:id,title:t||titleFor(id)||''});}var i=findIn(lib.queue,id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});}
   function paint(){card.querySelector('summary').textContent=T('Watch by dates');card.querySelector('.r239-desc').textContent=T('Give a parked video a day to watch it by. Overdue ones float to the top so the plan does not rot.');
     var L=$('dueList');L.textContent='';$('dueMsg').textContent='';
     var items=(lib.later||[]).filter(validItem);
@@ -42816,9 +42823,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var n=document.createElement('div');n.className='pk-t';n.dir='auto';n.textContent=x.title;r.appendChild(n);
       var w=document.createElement('div');w.className='pk-w';w.textContent=x.reason;r.appendChild(w);
       var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+(customName480(x.id)||x.title||x.id));
-      b.addEventListener('click',function(){if(findIn(lib.queue,x.id)<0){if(lib.queue.length>=50){$('pkMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:x.id,title:x.title});}var qi=findIn(lib.queue,x.id);saveLib();renderLib();playQueueAt(qi);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});r.appendChild(b);
+      b.addEventListener('click',function(){if(findIn(lib.queue,x.id)<0){if(lib.queue.length>=QUEUE_CAP){$('pkMsg').textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.unshift({id:x.id,title:x.title});}var qi=findIn(lib.queue,x.id);saveLib();renderLib();playQueueAt(qi);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});r.appendChild(b);
       var q=document.createElement('button');q.type='button';q.className='chip';q.textContent=T('Queue');q.setAttribute('aria-label',T('Queue')+': '+(customName480(x.id)||x.title||x.id));
-      q.addEventListener('click',function(){if(findIn(lib.queue,x.id)>=0){$('pkMsg').textContent=T('Already in the queue, or the queue is full at 50.');return;}if(lib.queue.length>=50){$('pkMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.push({id:x.id,title:x.title});saveLib();renderLib();$('pkMsg').textContent=T('Queued:')+' '+x.title;});r.appendChild(q);
+      q.addEventListener('click',function(){if(findIn(lib.queue,x.id)>=0){$('pkMsg').textContent=T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');return;}if(lib.queue.length>=QUEUE_CAP){$('pkMsg').textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.push({id:x.id,title:x.title});saveLib();renderLib();$('pkMsg').textContent=T('Queued:')+' '+x.title;});r.appendChild(q);
       L.appendChild(r);});
     var rf=document.createElement('button');rf.type='button';rf.className='chip';rf.textContent=T('Refresh picks');rf.addEventListener('click',paint);A.appendChild(rf);}
   card.addEventListener('toggle',function(){if(card.open)paint();});
@@ -42905,7 +42912,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function locH(){var l=document.documentElement.lang;return l==='hi'?'hi-IN':l==='gu'?'gu-IN':undefined;}
   function dayList(){var v=$('hdIn').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return null;
     return (lib.hist||[]).filter(function(x){if(!validItem(x)||typeof x.ts!=='number')return false;var d=new Date(x.ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')===v;});}
-  function playH(id,t){if(findIn(lib.queue,id)<0){if(lib.queue.length>=50){$('hdMsg').textContent=T('The queue is full at 50 videos. Remove some first.');return;}lib.queue.unshift({id:id,title:t||titleFor(id)||''});}var i=findIn(lib.queue,id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});}
+  function playH(id,t){if(findIn(lib.queue,id)<0){if(lib.queue.length>=QUEUE_CAP){$('hdMsg').textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.unshift({id:id,title:t||titleFor(id)||''});}var i=findIn(lib.queue,id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});}
   function go(){var O=$('hdOut'),A=$('hdAct'),M=$('hdMsg');O.textContent='';A.textContent='';M.textContent='';
     var v=$('hdIn').value;if(!v){M.textContent=T('Pick a date first.');return;}
     var items=dayList();
@@ -42920,7 +42927,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       O.appendChild(r);});
     if(items.length>15){var m=document.createElement('p');m.className='hint';m.textContent=T('and {n} more').replace('{n}',items.length-15);O.appendChild(m);}
     var q=document.createElement('button');q.type='button';q.className='chip';q.textContent=T('Queue this day');
-    q.addEventListener('click',function(){var n=0;items.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<50){lib.queue.push({id:x.id,title:x.title||titleFor(x.id)||''});n++;}});saveLib();renderLib();M.textContent=n?T('Day queued:')+' '+n:T('Already in the queue, or the queue is full at 50.');});A.appendChild(q);}
+    q.addEventListener('click',function(){var n=0;items.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:x.id,title:x.title||titleFor(x.id)||''});n++;}});saveLib();renderLib();M.textContent=n?T('Day queued:')+' '+n:T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');});A.appendChild(q);}
   function paint(){card.querySelector('summary').textContent=T('History by date');card.querySelector('.r239-desc').textContent=T('Pick a day to see everything you watched on it, with Play and a queue-the-day chip.');$('hdIn').setAttribute('aria-label',T('Pick a date first.'));$('hdGo').textContent=T('Show');}
   $('hdGo').addEventListener('click',go);$('hdIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go();}});
   card.addEventListener('toggle',function(){if(card.open)paint();});
@@ -44522,7 +44529,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       dustMsg = null; var snap = lib.queue.slice(), sp = qPos, n = 0, full7400 = 0;
       items.forEach(function (x) {
         if (findIn(lib.queue, x.id) >= 0) return;
-        if (lib.queue.length >= 50) { full7400++; return; }
+        if (lib.queue.length >= QUEUE_CAP) { full7400++; return; }
         var r = { id: x.id, title: x.title || titleFor(x.id) || "" };
         if (x.pin === true) r.pin = true;
         if (typeof x.why === "string" && x.why.trim()) r.why = x.why;
@@ -44531,7 +44538,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       if (!n) { dustMsg = "The queue is full at 50 videos. Remove some first."; paint(); return; }
       var okLib7442_15 = saveLib(); renderLib(); paint();
 var addedPEND5 = vpAddedSincePEND(snap);
-              if (okLib7442_15 !== false) toastUndo((n === 1 ? T("1 video added to the queue") : T("{n} favourites added to the queue").replace("{n}", n)) + (full7400 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7400) : ""), function () { vpUndoAddPEND(addedPEND5); qPos = sp; saveLib(); renderLib(); paint(); }, T("Queue restored"));
+              if (okLib7442_15 !== false) toastUndo((n === 1 ? T("1 video added to the queue") : T("{n} favourites added to the queue").replace("{n}", n)) + (full7400 ? " " + T("{n} not added: the queue is full at " + QUEUE_CAP + " videos.").replace("{n}", full7400) : ""), function () { vpUndoAddPEND(addedPEND5); qPos = sp; saveLib(); renderLib(); paint(); }, T("Queue restored"));
     }
     $("dustAll").addEventListener("click", function () { add(pick()); });
     (window.__libPaint = window.__libPaint || []).push(function () { if (card.open) paint(); });
@@ -46050,7 +46057,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         $("cbPlay259").addEventListener("click", function () { hide(); linkInput.value = "https://youtu.be/" + bar.vid; loadBtn.click(); });
         $("cbQ259").addEventListener("click", function () {
           hide(); if (findIn(lib.queue, bar.vid) >= 0) { toast(T("Already in the queue")); return; }
-          if (lib.queue.length >= 50) { window.toastFail9064(T("The queue is full at 50 videos.")); return; }
+          if (lib.queue.length >= QUEUE_CAP) { window.toastFail9064(T("The queue is full at " + QUEUE_CAP + " videos.")); return; }
           lib.queue.push({ id: bar.vid, title: "" }); var okLib7432_5 = saveLib(); renderLib(); if (okLib7432_5 !== false) toast(T("Added to the queue"));
         });
         $("cbL259").addEventListener("click", function () {
@@ -46321,7 +46328,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
   // written and painted over in one tick; and the branch with no Undo chip to offer said nothing in the card at all.
   // Measured with an instrumented run: okLib=false, then preview() from this same handler. The repaint comes first now
   // and every branch that cannot offer an Undo writes its sentence into the card's own line.
-  $('smQueue262').onclick=function(){var a=matches(),n=0,full=0,ids=Object.create(null);a.forEach(function(x){if(findIn(lib.queue,x.id)>=0)return;if(lib.queue.length>=50){full++;return;}lib.queue.push({id:x.id,title:x.title||titleFor(x.id)||''});ids[x.id]=true;n++;});if(n){var okLib7444_7 = saveLib();renderLib();preview();if (okLib7444_7 !== false) toastUndo(T('{n} appended. {m} did not fit.').replace('{n}',n).replace('{m}',full),function(){lib.queue=lib.queue.filter(function(x){return !ids[x.id];});saveLib();renderLib();},T('Queue restored'));else say262(T('{n} appended. {m} did not fit.').replace('{n}',n).replace('{m}',full));}else{preview();if(full){say262(full + " " + T("left out - the queue holds 50 videos."));}else{say262(T("Nothing matches these rules."));}}};
+  $('smQueue262').onclick=function(){var a=matches(),n=0,full=0,ids=Object.create(null);a.forEach(function(x){if(findIn(lib.queue,x.id)>=0)return;if(lib.queue.length>=QUEUE_CAP){full++;return;}lib.queue.push({id:x.id,title:x.title||titleFor(x.id)||''});ids[x.id]=true;n++;});if(n){var okLib7444_7 = saveLib();renderLib();preview();if (okLib7444_7 !== false) toastUndo(T('{n} appended. {m} did not fit.').replace('{n}',n).replace('{m}',full),function(){lib.queue=lib.queue.filter(function(x){return !ids[x.id];});saveLib();renderLib();},T('Queue restored'));else say262(T('{n} appended. {m} did not fit.').replace('{n}',n).replace('{m}',full));}else{preview();if(full){say262(full + " " + T("left out - the queue holds " + QUEUE_CAP + " videos."));}else{say262(T("Nothing matches these rules."));}}};
     window.addEventListener('storage',function(e){if(e.key===KEY)paint();});card.addEventListener('toggle',function(){if(card.open)paint();});(window.__relang=window.__relang||[]).push(paint);paint();
   })();
 
@@ -50339,8 +50346,8 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       });
       if(!pool.length){msg.textContent=T('No unwatched videos with a known length - play a saved video once so the app learns its length.');return;}
       var budget=mins*60,total=0,ids=[];
-      for(var i=0;i<pool.length;i++){var d=dOf(pool[i],findIn(lib.hist,pool[i].id));if(total+d<=budget&&(lib.queue.length+ids.length)<50){ids.push(pool[i].id);total+=d;}}
-      if(!ids.length&&lib.queue.length>=50){msg.textContent=T("The queue is full at 50 videos.");return;}
+      for(var i=0;i<pool.length;i++){var d=dOf(pool[i],findIn(lib.hist,pool[i].id));if(total+d<=budget&&(lib.queue.length+ids.length)<QUEUE_CAP){ids.push(pool[i].id);total+=d;}}
+      if(!ids.length&&lib.queue.length>=QUEUE_CAP){msg.textContent=T("The queue is full at " + QUEUE_CAP + " videos.");return;}
       if(!ids.length){var minD=Math.min.apply(null,pool.map(function(it){return dOf(it,findIn(lib.hist,it.id));}));msg.textContent=T('Nothing fits in that time - the shortest unwatched video is about {m} min.').replace('{m}',Math.max(1,Math.round(minD/60)));return;}
       var nFill7455 = queueAdd(ids.join(' '));
       msg.textContent=(ids.length===1?T('Queued {n} video ({m} min)'):T('Queued {n} videos ({m} min)')).replace('{n}',ids.length).replace('{m}',Math.max(1,Math.round(total/60)));
@@ -52714,7 +52721,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         // already-played row. Follow the pointer down, insert at the qAfter spot and
         // aim the pointer at the picked row.
         if (ix >= 0) { lib.queue.splice(ix, 1); if (ix < qPos) qPos--; if (qPos < 0 && qAfter >= 0 && ix < qAfter) qAfter--; }
-        else if (lib.queue.length >= 50) { showLibErr(T("The queue holds up to 50 videos. Extra links were skipped.")); return; }
+        else if (lib.queue.length >= QUEUE_CAP) { showLibErr(T("The queue holds up to " + QUEUE_CAP + " videos. Extra links were skipped.")); return; }
         var at = (qPos >= 0 && qPos < lib.queue.length) ? qPos + 1 : (qPos < 0 && qAfter >= 0) ? Math.min(qAfter, lib.queue.length) : 0;
         lib.queue = lib.queue.slice(0, at).concat([{ id: id, title: titleFor(id) }], lib.queue.slice(at));
         if (qPos < 0 && qAfter >= 0) qAfter = at;
@@ -52726,7 +52733,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       if (a === "queue") {
         closeSheet();
         if (findIn(lib.queue, id) >= 0) { toast(T("That video is already in the queue.")); return; }
-        if (lib.queue.length >= 50) { showLibErr(T("The queue holds up to 50 videos. Extra links were skipped.")); return; }
+        if (lib.queue.length >= QUEUE_CAP) { showLibErr(T("The queue holds up to " + QUEUE_CAP + " videos. Extra links were skipped.")); return; }
         lib.queue.push({ id: id, title: titleFor(id) }); fetchTitle(id); var okLib7432_3 = saveLib(); renderLib();
         if (okLib7432_3 !== false) toast(T("Added to queue"));
         return;
@@ -61161,7 +61168,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       // closure - the chip threw ReferenceError on every tap and never played anything.
       // Do the same steps with this closure's own queue functions instead.
       if (findIn(lib.queue, pick310.id) < 0) {
-        if (lib.queue.length >= 50) { window.toastFail9064(T("The queue is full at 50 videos. Remove some first.")); return; }
+        if (lib.queue.length >= QUEUE_CAP) { window.toastFail9064(T("The queue is full at " + QUEUE_CAP + " videos. Remove some first.")); return; }
         lib.queue.unshift({ id: pick310.id, title: pick310.title || "" });
       }
       var qi310 = findIn(lib.queue, pick310.id);
@@ -62142,7 +62149,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       var t = lastT, id = lastId; lastId = null; btn.hidden = true;
       toast(T("Back to the last video from {t}.").replace("{t}", fmt(t)));
       if (findIn(lib.queue, id) < 0) {
-        if (lib.queue.length >= 50) { window.toastFail9064(T("The queue is full at 50 videos. Remove some first.")); return; }
+        if (lib.queue.length >= QUEUE_CAP) { window.toastFail9064(T("The queue is full at " + QUEUE_CAP + " videos. Remove some first.")); return; }
         lib.queue.unshift({ id: id, title: titleFor(id) || "" });
       }
       saveLib(); renderLib(); playQueueAt(findIn(lib.queue, id));
@@ -62466,14 +62473,14 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       // queue (2)". The rows the cap kept out are counted and named now, apart from the ones already queued.
       favPicked328.forEach(function (id) {
         if (findIn(lib.queue, id) >= 0) { skipped++; return; }
-        if (lib.queue.length >= 50) { fullQ7412++; return; }
+        if (lib.queue.length >= QUEUE_CAP) { fullQ7412++; return; }
         lib.queue.push({ id: id, title: titleFor(id) }); added++;
       });
       var okPick7453_1 = saveLib(); renderLib();
-      var outQ7412 = fullQ7412 ? " " + fullQ7412 + " " + T("left out - the queue holds 50 videos.") : "";
+      var outQ7412 = fullQ7412 ? " " + fullQ7412 + " " + T("left out - the queue holds " + QUEUE_CAP + " videos.") : "";
 var addedPEND6 = vpAddedSincePEND(snapQ);
               if (added) { if (okPick7453_1 !== false) toastUndo(T("Added to the queue") + " (" + added + ")" + outQ7412, function () { vpUndoAddPEND(addedPEND6); saveLib(); renderLib(); }, T("Queue restored")); }
-      else toast(fullQ7412 ? T("The queue is full at 50 videos.") : T("Already in the queue, or the queue is full at 50."));
+      else toast(fullQ7412 ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("Already in the queue, or the queue is full at " + QUEUE_CAP + "."));
     });
     bPl.addEventListener("click", function () {
       if (!favPicked328.length) { toast(T("Tap favourites to pick them.")); return; }
@@ -63067,14 +63074,14 @@ var addedPEND6 = vpAddedSincePEND(snapQ);
       // queue (2)". The rows the cap kept out are counted and named now, apart from the ones already queued.
       laterPicked332.forEach(function (id) {
         if (findIn(lib.queue, id) >= 0) { skipped++; return; }
-        if (lib.queue.length >= 50) { fullQ7412++; return; }
+        if (lib.queue.length >= QUEUE_CAP) { fullQ7412++; return; }
         lib.queue.push({ id: id, title: titleFor(id) }); added++;
       });
       var okPick7453_2 = saveLib(); renderLib();
-      var outQ7412 = fullQ7412 ? " " + fullQ7412 + " " + T("left out - the queue holds 50 videos.") : "";
+      var outQ7412 = fullQ7412 ? " " + fullQ7412 + " " + T("left out - the queue holds " + QUEUE_CAP + " videos.") : "";
 var addedPEND7 = vpAddedSincePEND(snapQ);
               if (added) { if (okPick7453_2 !== false) toastUndo(T("Added to the queue") + " (" + added + ")" + outQ7412, function () { vpUndoAddPEND(addedPEND7); saveLib(); renderLib(); }, T("Queue restored")); }
-      else toast(fullQ7412 ? T("The queue is full at 50 videos.") : T("Already in the queue, or the queue is full at 50."));
+      else toast(fullQ7412 ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("Already in the queue, or the queue is full at " + QUEUE_CAP + "."));
     });
     bPl.addEventListener("click", function () {
       if (!laterPicked332.length) { toast(T("Tap videos to pick them.")); return; }
@@ -63239,14 +63246,14 @@ var addedPEND7 = vpAddedSincePEND(snapQ);
       // queue (2)". The rows the cap kept out are counted and named now, apart from the ones already queued.
       histPicked332.forEach(function (id) {
         if (findIn(lib.queue, id) >= 0) { skipped++; return; }
-        if (lib.queue.length >= 50) { fullQ7412++; return; }
+        if (lib.queue.length >= QUEUE_CAP) { fullQ7412++; return; }
         lib.queue.push({ id: id, title: titleFor(id) }); added++;
       });
       var okPick7453_3 = saveLib(); renderLib();
-      var outQ7412 = fullQ7412 ? " " + fullQ7412 + " " + T("left out - the queue holds 50 videos.") : "";
+      var outQ7412 = fullQ7412 ? " " + fullQ7412 + " " + T("left out - the queue holds " + QUEUE_CAP + " videos.") : "";
 var addedPEND8 = vpAddedSincePEND(snapQ);
               if (added) { if (okPick7453_3 !== false) toastUndo(T("Added to the queue") + " (" + added + ")" + outQ7412, function () { vpUndoAddPEND(addedPEND8); saveLib(); renderLib(); }, T("Queue restored")); }
-      else toast(fullQ7412 ? T("The queue is full at 50 videos.") : T("Already in the queue, or the queue is full at 50."));
+      else toast(fullQ7412 ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("Already in the queue, or the queue is full at " + QUEUE_CAP + "."));
     });
     bPl.addEventListener("click", function () {
       if (!histPicked332.length) { toast(T("Tap videos to pick them.")); return; }
@@ -63375,14 +63382,14 @@ var addedPEND8 = vpAddedSincePEND(snapQ);
       // room for two said only "Added to the queue (2)". The rows the cap kept out are counted and named.
       plPicked333.forEach(function (p) {
         if (findIn(lib.queue, p.id) >= 0) return;
-        if (lib.queue.length >= 50) { fullQ7411++; return; }
+        if (lib.queue.length >= QUEUE_CAP) { fullQ7411++; return; }
         lib.queue.push({ id: p.id, title: titleFor(p.id) }); added++;
       });
       var okPick7453_4 = saveLib(); renderLib();
-      var outQ7411 = fullQ7411 ? " " + fullQ7411 + " " + T("left out - the queue holds 50 videos.") : "";
+      var outQ7411 = fullQ7411 ? " " + fullQ7411 + " " + T("left out - the queue holds " + QUEUE_CAP + " videos.") : "";
 var addedPEND9 = vpAddedSincePEND(snapQ);
               if (added) { if (okPick7453_4 !== false) toastUndo(T("Added to the queue") + " (" + added + ")" + outQ7411, function () { vpUndoAddPEND(addedPEND9); saveLib(); renderLib(); }, T("Queue restored")); }
-      else window.toastFail9064(T("Already in the queue, or the queue is full at 50."));
+      else window.toastFail9064(T("Already in the queue, or the queue is full at " + QUEUE_CAP + "."));
     });
     bPl.addEventListener("click", function () {
       if (!plPicked333.length) { window.toastFail9064(T("Open a playlist's Videos box, then tap videos to pick them.")); return; }
@@ -63530,13 +63537,13 @@ var addedPEND9 = vpAddedSincePEND(snapQ);
       if (!contPicked333.length) { toast(T("Tap videos to pick them.")); return; }
       var snapQ = lib.queue.slice(), added = 0;
       contPicked333.forEach(function (id) {
-        if (findIn(lib.queue, id) >= 0 || lib.queue.length >= 50) return;
+        if (findIn(lib.queue, id) >= 0 || lib.queue.length >= QUEUE_CAP) return;
         lib.queue.push({ id: id, title: titleFor(id) }); added++;
       });
       var okPick7453_5 = saveLib(); renderLib();
 var addedPEND10 = vpAddedSincePEND(snapQ);
               if (added) { if (okPick7453_5 !== false) toastUndo(T("Added to the queue") + " (" + added + ")", function () { vpUndoAddPEND(addedPEND10); saveLib(); renderLib(); }, T("Queue restored")); }
-      else window.toastFail9064(T("Already in the queue, or the queue is full at 50."));
+      else window.toastFail9064(T("Already in the queue, or the queue is full at " + QUEUE_CAP + "."));
     });
     bPl.addEventListener("click", function () {
       if (!contPicked333.length) { toast(T("Tap videos to pick them.")); return; }
@@ -64906,7 +64913,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     (function(){var rt=$("recoveryRetry346"),cx=$("recoveryCancel346");if(rt)rt.addEventListener("click",function(){detour5817=(skipItem&&skipDue)?{due:skipDue,item:skipItem,src:skipSource}:null;});if(cx)cx.addEventListener("click",function(){var d=detour5817;if(!d)return;if(!auto||!skipFailed||document.hidden||playbackCovered345()||prefs.privateView||window.__vpSleepStopped300)return;if(active!==d.item||src()!==d.src||ix()<0||ix()>=queue.length-1)return;skipItem=d.item;skipSource=d.src;clearInterval(skipTimer);armSkip5817(d.due);recoveryPaint349();recoveryTick349();});})();
     v.addEventListener("error",recoverError349);v.addEventListener("loadstart",function(){cancelRecovery349();});v.addEventListener("play",function(){detour5817=null;cancelRecovery349();});document.addEventListener("visibilitychange",function(){if(document.hidden&&skipItem){detour5817=null;cancelRecovery349(recoveryStopReason8614());}});
     (window.__relang=window.__relang||[]).push(recoveryPaint349);recoveryPaint349();window.addEventListener("load",function(){setTimeout(function(){window.__vpWnew283("Media queue recovery","#mediaQueueRecovery349");},1310);});
-    function statusText(){return counts?T("Queue additions")+": "+counts.added+" · "+T("Skipped duplicates or full queue")+": "+counts.skipped+(counts.full?" · "+counts.full+" "+T("left out - the queue holds 50 videos."):""):T(status||(queue.length?"This queue holds up to 50 links.":"No media links queued in this tab."));}
+    function statusText(){return counts?T("Queue additions")+": "+counts.added+" · "+T("Skipped duplicates or full queue")+": "+counts.skipped+(counts.full?" · "+counts.full+" "+T("left out - the queue holds " + QUEUE_CAP + " videos."):""):T(status||(queue.length?"This queue holds up to 50 links.":"No media links queued in this tab."));}
     function button(label,fn){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=T(label);b.onclick=fn;return b;}
     function open(item){
       cancelRecovery349();
@@ -65131,7 +65138,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     function counts9438(){try{var a=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(a))return {unreadable:0,over:0};var kept=cleanMediaCollections349(a).length,readable=cleanMediaCollections349(a,1e9).length;return {unreadable:Math.max(0,a.length-readable),over:Math.max(0,readable-kept)};}catch(e){return {unreadable:0,over:0};}}
     function write(items){try{localStorage.setItem(key,JSON.stringify(cleanMediaCollections349(items)));return true;}catch(e){state="Could not save collections. Free some browser storage and try again.";paint();return false;}}
     function button(label,item,fn){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=T(label);b.setAttribute("aria-label",T(label)+": "+item.name);b.onclick=fn;return b;}
-    function paint(){var items=read();box.querySelector("summary").textContent=T("Media link collections")+" ("+items.length+"/8)";$("mediaCollectionsHint349").textContent=T("Save up to 8 named playlists of 50 direct media links, separately from your YouTube playlists. Save the current media queue or your saved links. Nothing is fetched or played when you save or load a collection. Loading replaces the queue, stops queue playback and keeps your Automatic next setting. Collections stay on this device and in backups. Links can expire; avoid saving private access links on shared devices.");box.querySelector('label[for="mediaCollectionName349"]').textContent=T("Collection name");box.querySelector('label[for="mediaCollectionSource349"]').textContent=T("Media playlist source");var options=$("mediaCollectionSource349").options;options[0].textContent=T("Media link queue");options[1].textContent=T("Saved media links");$("mediaCollectionSave349").textContent=T("Save as a new collection");/* Round 8426: at 8 collections this button was disabled, so the submit guard that says "8 collections are saved. Remove one before saving another." could never run - a person who typed a ninth name met a dead button and the card still reading "Collection saved." from the last save. The button stays live and the guard answers, which is the sentence the app already wrote for this. */var c9438=counts9438(),said9438=[];if(c9438.unreadable>0)said9438.push(T(c9438.unreadable===1?"1 saved collection on this device cannot be read - the next save drops it.":"{n} saved collections on this device cannot be read - the next save drops them.").replace("{n}",c9438.unreadable));if(c9438.over>0)said9438.push(T(c9438.over===1?"The list holds 8 - 1 saved collection beyond that is not shown, and the next save drops it.":"The list holds 8 - {n} saved collections beyond that are not shown, and the next save drops them.").replace("{n}",c9438.over));try{$("mediaCollectionsUnread349").textContent=said9438.join(" ");}catch(eU9432){}$("mediaCollectionMsg349").textContent=T(state||(items.length||c9438.unreadable||c9438.over?"":"No media link collections yet."));var ul=$("mediaCollectionRows349");ul.textContent="";items.forEach(function(item){var li=document.createElement("li"),title=document.createElement("strong"),info=document.createElement("p"),preview=document.createElement("details"),summary=document.createElement("summary"),list=document.createElement("ol"),row=document.createElement("div");title.textContent=item.name;info.className="hint";info.textContent=T("Links in collection: {n}").replace("{n}",item.items.length);summary.textContent=T("Preview collection links");item.items.forEach(function(x){var line=document.createElement("li");line.textContent=x.name+" · "+new URL(x.url).host;list.append(line);});preview.append(summary,list);row.className="row";row.append(button("Edit collection",item,function(){document.dispatchEvent(new CustomEvent("vp-media-edit349",{detail:item.id}));}),button("Load collection into media queue",item,async function(){if(!window.__vpMediaQueue349)return;if(window.__vpMediaQueue349.read().length&&!await vpConfirm(T("Replace this tab's media queue? Queue playback stops; the collection does not start on its own."),T("Replace")))return;var stopped7676=window.__vpMediaQueue349.replace(item.items);state=stopped7676?"Collection loaded. Queue playback stopped. Pick a queued link to play.":"Collection loaded. Pick a queued link to play.";paint();}),button("Append collection to media queue",item,function(){if(!window.__vpMediaQueue349)return;/* Round 7679: this said "Collection added to the media queue." even when every link was already queued and nothing was added. *//* Round 8424: with the queue at 50 and every link of the collection already in it, this said "The queue is full at 50 links. Clear it before appending." Following that advice loses fifty queued links and re-adds a subset of them - the person ends with less than they had. The duplicate check wins now whenever every link is already queued, and capacity is only named when there is something to add and no room for it. */var queued8424=window.__vpMediaQueue349.read(),allThere8424=item.items.length>0&&item.items.every(function(x8424){return queued8424.some(function(y8424){return y8424.url===x8424.url;});}),r7679=window.__vpMediaQueue349.append(item.items);state=r7679.added?"Collection added to the media queue. Duplicates and links beyond 50 are skipped.":allThere8424||queued8424.length<50?"Nothing added - every link in this collection is already in the queue.":"The queue is full at 50 links. Clear it before appending.";paint();}),button("Rename",item,async function(){var name=await vpAsk(T("Rename collection"),item.name,{okLabel:T("Save")});if(name===null)return;name=String(name).trim().replace(/[\u0000-\u001f\u007f]/g," ").slice(0,60);var a=read();if(!name||a.some(function(x){return x.id!==item.id&&x.name.toLowerCase()===name.toLowerCase();})){state="Use a different collection name.";paint();return;}a.forEach(function(x){if(x.id===item.id)x.name=name;});if(write(a)){state="Collection renamed.";paint();}}),button("Remove",item,function(){if(write(read().filter(function(x){return x.id!==item.id;}))){state="Collection removed.";paint();$("mediaCollectionName349").focus();toastUndo(T(state),function(){var a=read();if(a.length<8&&!a.some(function(x){return x.id===item.id||x.name.toLowerCase()===item.name.toLowerCase();})){a.push(item);if(write(a)){state="";paint();}}else{/* Round 7684: the sibling of round 7683 - this undo promised the collection back and then did nothing when the eight slots had filled up again. */state=a.some(function(x){return x.name.toLowerCase()===item.name.toLowerCase();})?"Use a different collection name.":"Could not undo: 8 collections are saved. Remove one first.";paint();}});}}));li.append(title,info,preview,row);ul.append(li);});}
+    function paint(){var items=read();box.querySelector("summary").textContent=T("Media link collections")+" ("+items.length+"/8)";$("mediaCollectionsHint349").textContent=T("Save up to 8 named playlists of 50 direct media links, separately from your YouTube playlists. Save the current media queue or your saved links. Nothing is fetched or played when you save or load a collection. Loading replaces the queue, stops queue playback and keeps your Automatic next setting. Collections stay on this device and in backups. Links can expire; avoid saving private access links on shared devices.");box.querySelector('label[for="mediaCollectionName349"]').textContent=T("Collection name");box.querySelector('label[for="mediaCollectionSource349"]').textContent=T("Media playlist source");var options=$("mediaCollectionSource349").options;options[0].textContent=T("Media link queue");options[1].textContent=T("Saved media links");$("mediaCollectionSave349").textContent=T("Save as a new collection");/* Round 8426: at 8 collections this button was disabled, so the submit guard that says "8 collections are saved. Remove one before saving another." could never run - a person who typed a ninth name met a dead button and the card still reading "Collection saved." from the last save. The button stays live and the guard answers, which is the sentence the app already wrote for this. */var c9438=counts9438(),said9438=[];if(c9438.unreadable>0)said9438.push(T(c9438.unreadable===1?"1 saved collection on this device cannot be read - the next save drops it.":"{n} saved collections on this device cannot be read - the next save drops them.").replace("{n}",c9438.unreadable));if(c9438.over>0)said9438.push(T(c9438.over===1?"The list holds 8 - 1 saved collection beyond that is not shown, and the next save drops it.":"The list holds 8 - {n} saved collections beyond that are not shown, and the next save drops them.").replace("{n}",c9438.over));try{$("mediaCollectionsUnread349").textContent=said9438.join(" ");}catch(eU9432){}$("mediaCollectionMsg349").textContent=T(state||(items.length||c9438.unreadable||c9438.over?"":"No media link collections yet."));var ul=$("mediaCollectionRows349");ul.textContent="";items.forEach(function(item){var li=document.createElement("li"),title=document.createElement("strong"),info=document.createElement("p"),preview=document.createElement("details"),summary=document.createElement("summary"),list=document.createElement("ol"),row=document.createElement("div");title.textContent=item.name;info.className="hint";info.textContent=T("Links in collection: {n}").replace("{n}",item.items.length);summary.textContent=T("Preview collection links");item.items.forEach(function(x){var line=document.createElement("li");line.textContent=x.name+" · "+new URL(x.url).host;list.append(line);});preview.append(summary,list);row.className="row";row.append(button("Edit collection",item,function(){document.dispatchEvent(new CustomEvent("vp-media-edit349",{detail:item.id}));}),button("Load collection into media queue",item,async function(){if(!window.__vpMediaQueue349)return;if(window.__vpMediaQueue349.read().length&&!await vpConfirm(T("Replace this tab's media queue? Queue playback stops; the collection does not start on its own."),T("Replace")))return;var stopped7676=window.__vpMediaQueue349.replace(item.items);state=stopped7676?"Collection loaded. Queue playback stopped. Pick a queued link to play.":"Collection loaded. Pick a queued link to play.";paint();}),button("Append collection to media queue",item,function(){if(!window.__vpMediaQueue349)return;/* Round 7679: this said "Collection added to the media queue." even when every link was already queued and nothing was added. *//* Round 8424: with the queue at 50 and every link of the collection already in it, this said "The queue is full at 50 links. Clear it before appending." Following that advice loses fifty queued links and re-adds a subset of them - the person ends with less than they had. The duplicate check wins now whenever every link is already queued, and capacity is only named when there is something to add and no room for it. */var queued8424=window.__vpMediaQueue349.read(),allThere8424=item.items.length>0&&item.items.every(function(x8424){return queued8424.some(function(y8424){return y8424.url===x8424.url;});}),r7679=window.__vpMediaQueue349.append(item.items);state=r7679.added?"Collection added to the media queue. Duplicates and links beyond 50 are skipped.":allThere8424||queued8424.length<QUEUE_CAP?"Nothing added - every link in this collection is already in the queue.":"The queue is full at " + QUEUE_CAP + " links. Clear it before appending.";paint();}),button("Rename",item,async function(){var name=await vpAsk(T("Rename collection"),item.name,{okLabel:T("Save")});if(name===null)return;name=String(name).trim().replace(/[\u0000-\u001f\u007f]/g," ").slice(0,60);var a=read();if(!name||a.some(function(x){return x.id!==item.id&&x.name.toLowerCase()===name.toLowerCase();})){state="Use a different collection name.";paint();return;}a.forEach(function(x){if(x.id===item.id)x.name=name;});if(write(a)){state="Collection renamed.";paint();}}),button("Remove",item,function(){if(write(read().filter(function(x){return x.id!==item.id;}))){state="Collection removed.";paint();$("mediaCollectionName349").focus();toastUndo(T(state),function(){var a=read();if(a.length<8&&!a.some(function(x){return x.id===item.id||x.name.toLowerCase()===item.name.toLowerCase();})){a.push(item);if(write(a)){state="";paint();}}else{/* Round 7684: the sibling of round 7683 - this undo promised the collection back and then did nothing when the eight slots had filled up again. */state=a.some(function(x){return x.name.toLowerCase()===item.name.toLowerCase();})?"Use a different collection name.":"Could not undo: 8 collections are saved. Remove one first.";paint();}});}}));li.append(title,info,preview,row);ul.append(li);});}
     $("mediaCollectionForm349").onsubmit=function(e){e.preventDefault();var name=$("mediaCollectionName349").value.trim().replace(/[\u0000-\u001f\u007f]/g," ").slice(0,60),a=read(),items=[];if($("mediaCollectionSource349").value==="queue"){if(window.__vpMediaQueue349)items=window.__vpMediaQueue349.read();}else{try{items=cleanMediaShelf346(JSON.parse(localStorage.getItem("vp-media-shelf346.v1")||"[]"));}catch(e){}}items=cleanMediaQueue349(items);state=!name||a.some(function(x){return x.name.toLowerCase()===name.toLowerCase();})?"Use a different collection name.":a.length>=8?"8 collections are saved. Remove one before saving another.":!items.length?"Add some media links before saving a collection.":"";if(state){paint();return;}a.push({id:"media-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10),name:name,items:items});if(write(a)){$("mediaCollectionName349").value="";state="Collection saved.";paint();}};
     window.addEventListener("storage",function(e){if(e.key===key||e.key===null)paint();});document.addEventListener("vp-media-collections349-change",paint);(window.__relang=window.__relang||[]).push(paint);paint();window.addEventListener("load",function(){setTimeout(function(){window.__vpWnew283("Media link collections","#mediaCollections349");},1280);});
   })();
@@ -69487,7 +69494,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     q456.addEventListener("click", function () {
       var r = resumeRec; if (!r || !r.id) return;
       if (findIn(lib.queue, r.id) >= 0) { toast(T("Already in the queue")); return; }
-      if (lib.queue.length >= 50) { window.toastFail9064(T("The queue is full at 50 videos.")); return; }
+      if (lib.queue.length >= QUEUE_CAP) { window.toastFail9064(T("The queue is full at " + QUEUE_CAP + " videos.")); return; }
       lib.queue.push({ id: r.id, title: r.title || titleFor(r.id) });
       var okLib7443_18 = saveLib(); renderLib();
       if (okLib7443_18 !== false) toastUndo(T("Added to queue"), function () { var qi2 = findIn(lib.queue, r.id); if (qi2 >= 0) { lib.queue.splice(qi2, 1); saveLib(); renderLib(); } }, T("Removed from queue"));
@@ -70149,7 +70156,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
         // same actions queue rows have.
         ul.appendChild(buildItem(item, T("\u2606 Save"), function () { if (findIn(lib.favs, item.id) < 0) toggleFav(item.id); }, null, false, [
           { label: T("Play next"), fn: function (it) { queuePlayNext(it); } },
-          { label: "+ " + T("Queue"), aria: T("Add to queue"), fn: function (it) { var n = queueAdd(it.id); var linerowchip7455 = queueAddedLine7455(n, n > 0 ? T("Added to queue") : (queueAddLastFull ? T("The queue is full at 50 videos.") : T("Nothing new to add: those videos are already in your queue."))); if (linerowchip7455) toast(linerowchip7455); } }
+          { label: "+ " + T("Queue"), aria: T("Add to queue"), fn: function (it) { var n = queueAdd(it.id); var linerowchip7455 = queueAddedLine7455(n, n > 0 ? T("Added to queue") : (queueAddLastFull ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("Nothing new to add: those videos are already in your queue."))); if (linerowchip7455) toast(linerowchip7455); } }
         ]));
       });
       list478.appendChild(ul);
@@ -70188,8 +70195,8 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
         var n = queueAdd(pool.map(function (x) { return x.id; }).join(" "));
         // Round 7419: the queue cap cut this add short with no word, and a full queue was reported as
         // "already in your queue". queueAdd counts both; the rows the cap kept out are named now.
-        var outQ7419 = queueAddLastFull ? " " + queueAddLastFull + " " + T("left out - the queue holds 50 videos.") : "";
-        var lineQueueAll7455 = queueAddedLine7455(n, n > 0 ? T("Queued the smart list.") + outQ7419 : (queueAddLastFull ? T("The queue is full at 50 videos.") : T("Nothing new to add: those videos are already in your queue."))); if (lineQueueAll7455) toast(lineQueueAll7455);
+        var outQ7419 = queueAddLastFull ? " " + queueAddLastFull + " " + T("left out - the queue holds " + QUEUE_CAP + " videos.") : "";
+        var lineQueueAll7455 = queueAddedLine7455(n, n > 0 ? T("Queued the smart list.") + outQ7419 : (queueAddLastFull ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("Nothing new to add: those videos are already in your queue."))); if (lineQueueAll7455) toast(lineQueueAll7455);
       });
       pl479.addEventListener("click", function () {
         var pool = pool478();
@@ -73529,7 +73536,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
           // functions, the way round 311 fix 2 repaired the Surprise-me chip. The queue
           // capacity check runs before the reminder is removed, so a full queue leaves
           // the card and the reminder in place instead of losing both.
-          if (findIn(lib.queue, r0.id) < 0 && lib.queue.length >= 50) { msg517.textContent = T("The queue is full at 50 videos. Remove some first."); return; }
+          if (findIn(lib.queue, r0.id) < 0 && lib.queue.length >= QUEUE_CAP) { msg517.textContent = T("The queue is full at " + QUEUE_CAP + " videos. Remove some first."); return; }
           if (!write517(read517().filter(function (q) { return !(q.id === r0.id && q.at === r0.at); }))) return;
           hideDue517();
           if (findIn(lib.queue, r0.id) < 0) lib.queue.unshift({ id: r0.id, title: r0.title || titleFor(r0.id) || "" });
@@ -80999,7 +81006,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
       + (function () { var d = Number(window.__vpRefusedDropped || 0); if (!d) return "";
           return " " + (d === 1 ? T("The list holds 20 - the oldest entry was dropped.")
             : T("The list holds 20 - {n} older entries were dropped.").replace("{n}", d)); })() : "";
-    if (over9429.queue > 0) said9429 += (said9429 ? " " : "") + over9429.queue + " " + T("left out - the queue holds 50 videos.");
+    if (over9429.queue > 0) said9429 += (said9429 ? " " : "") + over9429.queue + " " + T("left out - the queue holds " + QUEUE_CAP + " videos.");
     if (over9429.later > 0) said9429 += (said9429 ? " " : "") + over9429.later + " " + T("left out - Watch later is full at 50.");
     var expired9431 = Number(window.__vpBinExpired9431 || 0);
     var unread9439 = Number(window.__vpBinUnread9439 || 0);
