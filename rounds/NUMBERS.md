@@ -2134,3 +2134,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13817 | w3-storage | 2026-12-24 | Round 13817 (w3-storage): the notes cap is one number |
 | 13816 | w17 | 2026-12-24 | Round 13816 (w17): the section picker paints its own background so its label is readable in dark theme |
 | 13818 | w5 | 2026-12-24 | Round 13818 (worker 5): the stack guard's titles name their round, so the stack reaches the resolution it is about |
+| 13819 | w5 | 2026-12-24 | Round 13819 (worker 5): the page-reader guard's rule restated - a prep module is not a test that measures the page |
