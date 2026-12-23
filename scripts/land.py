@@ -5423,13 +5423,40 @@ def fit_pr_title(text, limit=PR_TITLE_LIMIT):
     return cut.rstrip(' -/') + '...'
 
 
+def merge_title_refusal(title, rounds=None):
+    """What a landing says when the merge it is about to make would name no round.
+
+    Round 13679 (w4), from main and d6ad34b9: a merge subject with no round number in it makes the round unauditable - there is
+    nothing to compare a ledger row against - and the tool builds that title itself, so this refusal is only ever reached by a title
+    file that lost its number.
+    """
+    if round_number(title):
+        return None
+    if rounds:
+        return ('this stack would merge with the title %r, which names no round, so the merge would be unauditable: there would '
+                'be no number to compare a ledger row against. Each round\'s title file has to open on "Round <number>:", and the '
+                'merge names the last of them. Nothing was committed and no pull request was opened.' % (title or '')[:120])
+    return ('this landing would merge with the title %r, which names no round, so the merge would be unauditable: there would be '
+            'no number to compare a ledger row against. The title file has to open on "Round <number>:", and the merge takes its '
+            'subject from it. Nothing was committed and no pull request was opened.' % (title or '')[:120])
+
+
 def pr_title_for(title_text, rounds=None):
     """The title of a landing's pull request: every round's subject for a stack, one subject otherwise, built to fit."""
     if rounds:
         joined = ' / '.join(s for s in (fit_pr_title(open(r['title_file'], encoding='utf8').read()) for r in rounds) if s)
         if joined:
-            return fit_pr_title(joined)
-    return fit_pr_title(title_text)
+            title = fit_pr_title(joined)
+            refused = merge_title_refusal(title, rounds)
+            if refused:
+                stop(2, refused)
+            return title
+    title = fit_pr_title(title_text)
+    # Round 13679 (w4), from main: the merge names the round it merges, or it does not merge.
+    refused = merge_title_refusal(title, rounds)
+    if refused:
+        stop(2, refused)
+    return title
 
 
 def round_number(text):
