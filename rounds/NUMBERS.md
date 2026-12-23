@@ -1909,3 +1909,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13534 | w13 | 2026-12-23 | Round 13534 (w13): a hidden row stays hidden until the file is played again |
 | 13536 | w3-storage | 2026-12-23 | Round 13536 (w3-storage, tooling): the ledger audit reads the ref it has instead of checking nothing |
 | 13544 | w4 | 2026-12-23 | Round 13544 (w4): two land.py guards re-pinned to the lock beat that stops and the sweep that runs browser slices |
+| 13543 | w6 | 2026-12-23 | Round 13543 (w6, tooling): a guard that overruns its budget is red, not a silence |
