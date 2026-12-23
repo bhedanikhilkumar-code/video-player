@@ -3987,14 +3987,19 @@ def guard_verdict(rel, code, took, budget, output=''):
         return 'could-not-run', ('%s could not run: it was killed at its own %.1f s budget after %.1f s, so it never finished and '
                                  'nothing it would have checked was checked' % (rel, budget, took))
     low = (output or '').lower()
-    for marker, what in (('failed to launch the browser', 'the browser would not start'),
-                         ('error while loading shared libraries', 'a shared library was missing'),
-                         ('cannot find module', 'a module was not installed'),
-                         ('command not found', 'a command was missing from the box'),
-                         ('enotfound', 'the network was not reachable'),
-                         ('econnrefused', 'the network was not reachable'),
-                         ('eaddrinuse', 'a port it needs was taken by something else')):
-        if marker in low:
+    # Round 13699 (w4): markers are matched as whole tokens, and a module comes before a network word. The bare substring
+    # 'enotfound' is inside 'ModuleNotFoundError', which named 13332's missing yt-dlp a network outage - the same fault this
+    # function exists to catch, inside the function. A guard that quotes a failure in its own fixture is named for what it
+    # printed, so the table is ordered: the most specific evidence first.
+    for pattern, what in ((r'modulenotfounderror|no module named', 'a module was not installed'),
+                          (r'\bfailed to launch the browser\b', 'the browser would not start'),
+                          (r'error while loading shared libraries', 'a shared library was missing'),
+                          (r'cannot find module', 'a module was not installed'),
+                          (r'\bcommand not found\b', 'a command was missing from the box'),
+                          (r'\b(?:enotfound|eai_again|econnreset|etimedout)\b', 'the network was not reachable'),
+                          (r'\beconnrefused\b', 'the network was not reachable'),
+                          (r'\beaddrinuse\b', 'a port it needs was taken by something else')):
+        if re.search(pattern, low):
             return 'could-not-run', ('%s could not run: %s, so its exit %d says nothing about the tree. This is the box, not the '
                                      'round.' % (rel, what, code))
     if budget and took >= 0.9 * budget:
