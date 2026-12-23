@@ -3971,7 +3971,17 @@ def acquire_lock(tok, lane, root='.', units=None):
                     continue
                 # Round RRR (w19): the create is quiet, so a refusal that is not contention - a tree the API will not
                 # take, a token without the scope - would otherwise be the one fault with no line of its own.
-                print(refusal_note('POST', '/repos/%s/git/refs' % REPO, e.code, raw, heads))
+                # Round 13797 (w4), from main and w9's 23:53 crash: `raw` and `heads` are names api() binds inside its own
+                # except block, and nothing binds them here - so a refused lock read died with a NameError in the handler that
+                # exists to explain it, which is the one refusal a lane is most likely to meet. The note is built from the
+                # exception in hand.
+                _raw = ''
+                try:
+                    _raw = e2.read().decode('utf8', 'replace')
+                except Exception:
+                    pass
+                _heads = getattr(e2, 'headers', {}) or {}
+                print(refusal_note('POST', '/repos/%s/git/refs' % REPO, e2.code, _raw, _heads))
                 raise
             info = lock_commit_info(held['object']['sha'], tok)
             held_at = info['committer']['date']

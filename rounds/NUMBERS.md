@@ -2125,3 +2125,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13805 | queue | 2026-12-24 | Round 13805 (playlists): the queue cuts read the queue cap, and the playlist's stay the playlist's |
 | 13806 | queue | 2026-12-24 | Round 13806 (playlists): a prep derived from another round's prep carries its predecessor's paths |
 | 13790 | w17 | 2026-12-24 | Round 13790 (w17): a storage row stacks at a narrow width so its name and its note are both readable |
+| 13797 | w4 | 2026-12-23 | Round 13797 (w4): a refused lock read says why |
