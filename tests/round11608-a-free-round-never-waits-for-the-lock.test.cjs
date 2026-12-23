@@ -16,6 +16,22 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+// Round 13512 (w3-storage): this guard asks git about the remote - a fetch before it builds its worktree - and execFileSync
+// waits for ever when the answer never comes. On a box that cannot reach origin the process sat at zero CPU with a git child
+// and nothing printed, and the harness killed it at its wall. A question about the remote gets a clock; when it cannot
+// answer, the guard says so and skips with the reason rather than reporting a wall as a verdict about the landing.
+const g = (args, opts) => {
+  try {
+    return execFileSync('git', args, Object.assign({ encoding: 'utf8', timeout: 20000 }, opts || {}));
+  } catch (e) {
+    if (e.code === 'ETIMEDOUT' || e.signal === 'SIGTERM' || e.signal === 'SIGKILL') {
+      console.log('SKIP ' + path.basename(__filename) + ': origin could not be reached from this box (git ' + args[0] +
+        ' did not answer in 20 s)');
+      process.exit(0);
+    }
+    throw e;
+  }
+};
 
 const root = path.resolve(__dirname, '..');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'freewait-'));
@@ -58,13 +74,13 @@ const msg = path.join(dir, 'msg.txt');
 
 function probe(files, label, stale) {
   const wt = path.join(dir, 'wt-' + label);
-  execFileSync('git', ['fetch', '-q', 'origin'], { cwd: root, encoding: 'utf8' });
-  const tip = execFileSync('git', ['rev-parse', 'origin/main'], { cwd: root, encoding: 'utf8' }).trim();
-  const behind = execFileSync('git', ['rev-parse', 'origin/main~1'], { cwd: root, encoding: 'utf8' }).trim();
+  g( ['fetch', '-q', 'origin'], { cwd: root, encoding: 'utf8' });
+  const tip = g( ['rev-parse', 'origin/main'], { cwd: root, encoding: 'utf8' }).trim();
+  const behind = g( ['rev-parse', 'origin/main~1'], { cwd: root, encoding: 'utf8' }).trim();
   const base = stale ? behind : tip;
   // Round 13369 (w17): the checkout prints one progress line per 99 files - 9,896 of them - which buries the summary
   // it belongs to, and the checkout itself is the reason this guard needs a budget of its own (see the declaration below).
-  execFileSync('git', ['worktree', 'add', '-q', '--detach', wt, base], { cwd: root, encoding: 'utf8' });
+  g( ['worktree', 'add', '-q', '--detach', wt, base], { cwd: root, encoding: 'utf8' });
   fs.copyFileSync(path.join(root, 'scripts', 'land.py'), path.join(wt, 'scripts', 'land.py'));
   fs.mkdirSync(path.join(wt, 'tests'), { recursive: true });
   fs.copyFileSync(__filename, path.join(wt, 'tests', path.basename(__filename)));
@@ -78,7 +94,7 @@ function probe(files, label, stale) {
     cwd: wt, encoding: 'utf8',
     env: Object.assign({}, process.env, { VP_LAND_API_STUB: stub, VP_STUB_LOG: log, VP_STUB_NUMBER: String(probeNumber), VP_GH_TOKEN_FILE: tokfile, VP_LAND_REEXEC: '1', VP_CALL_BUDGET: '105' }),
   });
-  try { execFileSync('git', ['worktree', 'remove', '--force', wt], { cwd: root, encoding: 'utf8' }); } catch (e) {}
+  try { g( ['worktree', 'remove', '--force', wt], { cwd: root, encoding: 'utf8' }); } catch (e) {}
   const calls = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse) : [];
   return {
     text: (run.stdout || '') + (run.stderr || ''),
