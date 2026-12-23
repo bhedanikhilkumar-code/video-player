@@ -1,4 +1,8 @@
 /* Round 13742 (w15): the boot added a style element per feature - measured on a 200-row library, 342 insertions into the live
+
+// Round 13762 (w3-storage): the bin's cap is one number. It was typed in the six places that trim the list, in the
+// panel's hint and in the restore line, so the sentence and the trim could only drift. Both read this now.
+var BIN_CAP = 20;
    document and 427 stylesheets, for 3,348 rules and 13,632 elements. The sites that set their CSS and append in one run now hand
    it to this pool instead: one sheet, appended once, one text node per contribution, so an addition parses only what it adds and
    the page carries one sheet instead of hundreds. The CSS is unchanged and so is its order. A site that keeps its element for
@@ -22040,7 +22044,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         // Round 7661: the recently removed list holds 20, and an import that overflowed it dropped the rest in
         // silence - the count existed (binDrop7332) but was only ever printed on the "nothing new to import"
         // path, so a backup with 25 removed items landed 20 and said nothing about the 5 that did not fit.
-        if (binDrop7332) libBackupMsg.textContent += " " + T("Not added because the recently removed list is full at {n}: ").replace("{n}", 20) + binDrop7332 + ".";
+        if (binDrop7332) libBackupMsg.textContent += " " + T("Not added because the recently removed list is full at {n}: ").replace("{n}", BIN_CAP) + binDrop7332 + ".";
         if (ccapN3324) libBackupMsg.textContent += " " + T("Not added because the channel list is full at {n}: ").replace("{n}", 30) + ccapN3324 + ".";
         if (lcapN3325) libBackupMsg.textContent += " " + T("Not added because the lyrics list is full at {n}: ").replace("{n}", 100) + lcapN3325 + ".";
         if (mcapN3325) libBackupMsg.textContent += " " + T("Not added because the moment lists are full: ") + mcapN3325 + ".";
@@ -38386,7 +38390,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       if (Date.now() - bE9431.at >= BIN_KEEP_DAYS * 86400000) binExpired9431++;
     });
     try { window.__vpBinExpired9431 = binExpired9431; window.__vpBinUnread9439 = binUnread9439; } catch (eB9431) {}
-    binItems = bin0.filter(function (b) { return b && validItem(b.item) && (b.list === "favs" || b.list === "later") && typeof b.at === "number" && Date.now() - b.at < BIN_KEEP_DAYS * 86400000; }).slice(0, 20); if (binItems.length !== bin0.length) { try { localStorage.setItem(BIN_KEY, JSON.stringify(binItems)); } catch (e1) {} } } } catch (e) {}
+    binItems = bin0.filter(function (b) { return b && validItem(b.item) && (b.list === "favs" || b.list === "later") && typeof b.at === "number" && Date.now() - b.at < BIN_KEEP_DAYS * 86400000; }).slice(0, BIN_CAP); if (binItems.length !== bin0.length) { try { localStorage.setItem(BIN_KEY, JSON.stringify(binItems)); } catch (e1) {} } } } catch (e) {}
   // Round 407 fix 3: bin changes in another tab never reached this one. The Recently
   // removed bin read vp-bin.v1 once at load, so a video restored or the bin emptied in a
   // second tab left this tab's count and rows stale until a reload - the same cross-tab
@@ -38401,7 +38405,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
     if (JSON.stringify(binItems) !== binBaseline407) return;
     try {
       var freshB407 = JSON.parse(localStorage.getItem(BIN_KEY) || "null");
-      binItems = Array.isArray(freshB407) ? freshB407.filter(function (b) { return b && validItem(b.item) && (b.list === "favs" || b.list === "later") && typeof b.at === "number" && Date.now() - b.at < BIN_KEEP_DAYS * 86400000; }).slice(0, 20) : [];
+      binItems = Array.isArray(freshB407) ? freshB407.filter(function (b) { return b && validItem(b.item) && (b.list === "favs" || b.list === "later") && typeof b.at === "number" && Date.now() - b.at < BIN_KEEP_DAYS * 86400000; }).slice(0, BIN_CAP) : [];
       if (Array.isArray(freshB407) && binItems.length !== freshB407.length) { try { localStorage.setItem(BIN_KEY, JSON.stringify(binItems)); } catch (e3) {} }
     } catch (e2) {
       // Round 12531 (worker 19): the store another tab left unreadable is kept before this tab's empty list can replace
@@ -38460,8 +38464,8 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
         // Round 8240: the cap pushes the oldest entry out, and nothing said so. It is counted here and said in the
         // bin panel rather than as a toast, because a toast would replace the Undo note for the removal just made.
         var beforeCap8240 = binItems.length;
-        binItems = binItems.slice(0, 20); binSave();
-        if (beforeCap8240 > 20) binDropped8240 += beforeCap8240 - 20;
+        binItems = binItems.slice(0, BIN_CAP); binSave();
+        if (beforeCap8240 > BIN_CAP) binDropped8240 += beforeCap8240 - 20;
       }
     }
     // Round 236 fix 2: a video put back by Undo (or added again by hand) stayed in the bin, so the count was
@@ -38593,7 +38597,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       // Round 7363 fix: the bin keeps only the 20 newest removals, and one action can remove more than
       // that at once (Tidy's Remove on a big group, Select videos), so the oldest of that batch were
       // dropped without a word - the toast only said how many were removed. At the cap the panel says so.
-      if (binItems.length >= 20) { var pc7363 = document.createElement("p"); pc7363.className = "hint"; pc7363.id = "binCap7363"; pc7363.textContent = T("The bin keeps the last 20 removals - anything older cannot be brought back."); listEl.appendChild(pc7363); }
+      if (binItems.length >= BIN_CAP) { var pc7363 = document.createElement("p"); pc7363.className = "hint"; pc7363.id = "binCap7363"; pc7363.textContent = T("The bin keeps the last " + BIN_CAP + " removals - anything older cannot be brought back."); listEl.appendChild(pc7363); }
     }
     // Round 236 fix 1: backup export / import hooks for the bin (validated, newest first, max 20, an entry already in the bin or its list wins).
     // Round 3315 fix 1: the bin rode the backup as id and title only, so a video restored from
@@ -38624,7 +38628,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       window.__vpBinMerge.lastDropped = 0;
       if (n) {
         binItems.sort(function (x, y) { return y.at - x.at; });
-        var kept = binItems.slice(0, 20), keptN = 0;
+        var kept = binItems.slice(0, BIN_CAP), keptN = 0;
         kept.forEach(function (x) { if (!had[x.list + ":" + x.item.id]) keptN++; });
         window.__vpBinMerge.lastDropped = n - keptN;
         binItems = kept; binSave(); paint(); n = keptN;
