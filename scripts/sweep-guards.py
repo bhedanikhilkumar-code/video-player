@@ -472,8 +472,13 @@ def slice_browser(ordered, size, offset):
 # the old rule is removed rather than left here for a caller that no longer exists.
 
 
-def run_one(root, name, timeout):
-    """Run one guard and report what it cost and whether it passed."""
+def run_one(root, name, timeout, wall=None):
+    """Run one guard and report what it cost and whether it passed.
+
+    Round 13591 (w9-notes): `timeout` is how long this guard may run; `wall` is the sweep's own wall, which may be longer
+    (a guard that declares more than the wall gets its declaration). When the kill happened at a wall shorter than the
+    guard's own declaration, the wall decided the result and the record says so - see wall_bound below.
+    """
     path = os.path.join(root, 'tests', name)
     env = dict(os.environ)
     if SWEEP_NODE_PATH:
@@ -508,7 +513,7 @@ def run_one(root, name, timeout):
     cause = cause_of(code, out)
     record = {'guard': 'tests/' + name, 'ok': code == 0, 'code': code, 'seconds': round(seconds, 2),
               'timed_out': code == 124, 'killed': code is not None and code < 0, 'budget': declared_budget(path), 'last_line': tail[0][:200],
-              'cause': cause}
+              'cause': cause, 'wall': timeout if wall is None else wall}
     record.update(before)
     # Round 13551 (w6): a guard killed after its own declared budget has OVERRUN that budget. Until now a kill was never a
     # verdict, so a guard that declares 90 s and needs 150 was reported as "did not finish" - which the ratchet that reads
@@ -517,6 +522,15 @@ def run_one(root, name, timeout):
     if record['timed_out'] and timeout > record['budget']:
         record['over_budget'] = True
         record['overran'] = {'declared': record['budget'], 'reached': record['seconds']}
+    # Round 13591 (w9-notes): the same hole one layer down, and the one round 13543 could not see. round13358 declares
+    # 180 s and legitimately takes 111 s; a sweep whose wall is 100 s kills it at 100 s - inside its own declaration, so
+    # over_budget is false, and it is reported as a timeout, which reads as the guard being slow or broken. The wall
+    # decided that result, not the guard, and the record says which wall and what the guard asked for.
+    if record['timed_out'] and not record.get('over_budget') and record['budget'] > record['wall']:
+        record['wall_bound'] = True
+        record['unmeasured'] = ('the %g s wall killed it at %.0f s while it declares %g s - the wall decided this, not the '
+                                'guard, so it says nothing about whether the guard passes'
+                                % (record['wall'], record['seconds'], record['budget']))
     return record
 
 
@@ -662,7 +676,7 @@ def main(argv=None):
     done = 0
     log = open(args.log, 'a', encoding='utf8') if args.log else None
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-        futures = [pool.submit(run_one, args.root, name, args.timeout) for name in names]
+        futures = [pool.submit(run_one, args.root, name, args.timeout, args.timeout) for name in names]
         for name, fut in zip(names, futures):
             r = fut.result()
             done += 1
@@ -707,7 +721,7 @@ def main(argv=None):
                      bslice['total'], bslice['next'], bslice['path']),
                   file=sys.stderr if args.json else sys.stdout)
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, browser_jobs)) as pool:
-            bfutures = [pool.submit(run_one, args.root, name, args.browser_timeout) for name in bsample]
+            bfutures = [pool.submit(run_one, args.root, name, args.browser_timeout, args.browser_timeout) for name in bsample]
             for name, fut in zip(bsample, bfutures):
                 r = fut.result()
                 browser_results.append(r)
@@ -753,7 +767,14 @@ def main(argv=None):
         # wall. A slow guard is exactly what makes a gate too big, and the sweep is the only place that sees every guard, so every
         # guard's seconds travel with its name now. The red/slow/timed-out lists stay as they were for anything already reading them.
         payload['guards'] = [{'guard': r['guard'], 'ok': r['ok'], 'seconds': r['seconds'], 'budget': r['budget'],
-                              'timed_out': bool(r.get('timed_out'))} for r in results]
+                              'timed_out': bool(r.get('timed_out')), 'wall': r.get('wall'),
+                              'wall_bound': bool(r.get('wall_bound'))} for r in results]
+        # Round 13591 (w9-notes): the JSON is what a lane reads, so the wall-bound list travels in it too - a guard the
+        # wall killed inside its own declaration is unmeasured, and a caller that only reads the payload must be able to
+        # see that rather than inferring a verdict from a bare timed_out.
+        payload['unmeasured_by_wall'] = [{'guard': r['guard'], 'declared': r['budget'], 'wall': r['wall'],
+                                          'seconds': r['seconds'], 'why': r.get('unmeasured')}
+                                         for r in results if r.get('wall_bound')]
         # Round 11130, from main: a red is nobody's until it is somebody's, so every red and every guard that did not
         # finish carries the lane its own header names, and the grouped form travels with it - the lane running the
         # sweep reports this to main, who hands each red to its owner.
@@ -776,8 +797,12 @@ def main(argv=None):
     nodes = [r['node_procs'] for r in results if r.get('node_procs') is not None]
     # Round 8577, from main: the count line has to separate a guard that failed from one that never finished, because a
     # lane that reads "already-red" for something that never ran will route around a guard that may be fine.
+    wall_bound = [r for r in timed_out if r.get('wall_bound')]
     print('sweep: %d guard(s) ran - %d fine, %d over budget, %d RED, %d did not finish in %ds, %d killed by a signal'
           % (len(results), len(ok), len(slow), len(red), len(timed_out), args.timeout, len(killed)))
+    if wall_bound:
+        print('sweep: %d of the %d that did not finish were unmeasured by the wall - the wall was shorter than the guard\'s '
+              'own declaration, so it decided the result' % (len(wall_bound), len(timed_out)))
     if loads:
         print('sweep: provenance - jobs %d, %s to %s node processes alive. A time measured while this container is '
               'stalled is the machine, not the guard.' % (jobs, min(nodes) if nodes else '?', max(nodes) if nodes else '?'))
@@ -792,6 +817,8 @@ def main(argv=None):
         print('sweep: TIMEOUT %s was still running at %.0fs against the %ds wall, with %d job(s) on %d CPU(s) - it did not '
               'finish, so it is not red and it is not passing. Re-run it alone before believing anything about it.'
               % (r['guard'], r['seconds'], args.timeout, jobs, os.cpu_count() or 1))
+    for r in [r for r in timed_out if r.get('wall_bound')]:
+        print('sweep: UNMEASURED %s - %s' % (r['guard'], r['unmeasured']))
     for r in over_budget:
         print('sweep: RED   %s overran the %g s it declares and was killed at %.0fs - a declaration a guard can exceed '
               'without a verdict is a declaration that means nothing, so this is a red and not a timeout'
