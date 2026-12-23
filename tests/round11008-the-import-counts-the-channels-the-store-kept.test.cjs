@@ -41,6 +41,7 @@ function runImport(saveOk) {
     vpChans: [],
     cn: 0,
     ccapN3324: 0,
+    CHAN_CAP: 30,
     d: { channels: [
       { n: 'Lofi Girl', u: 'https://www.youtube.com/@lofigirl' },
       { n: 'Jazz Cafe', u: '' },
@@ -67,7 +68,7 @@ assert.equal(refused.vpChans.length, 0, 'and the imported rows come back off the
 
 // A file that carries nothing new counts nothing either way.
 const none = vm.createContext({
-  vpChans: [{ n: 'Lofi Girl', u: '' }], cn: 0, ccapN3324: 0,
+  vpChans: [{ n: 'Lofi Girl', u: '' }], cn: 0, ccapN3324: 0, CHAN_CAP: 30,
   d: { channels: [{ n: 'Lofi Girl', u: '' }] },
   chanFind: function (n) { n = String(n).toLowerCase(); for (let i = 0; i < none.vpChans.length; i++) if (none.vpChans[i].n.toLowerCase() === n) return i; return -1; },
   vpChansSave: function () { return true; },
