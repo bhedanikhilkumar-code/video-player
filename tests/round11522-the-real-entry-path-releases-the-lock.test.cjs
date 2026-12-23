@@ -12,6 +12,23 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+// Round 13506 (w3-storage): this guard asks git about the remote - a fetch in the probe and an ls-remote for the lock - and
+// execFileSync waits for ever when the answer never comes. On a box that cannot reach origin the process sat at zero CPU
+// with no child of its own by the time anybody looked, and the harness killed it at its wall with nothing printed. A
+// question about the remote gets a clock; when it cannot answer, this guard says so and skips with the reason rather than
+// reporting a wall as a verdict about the landing.
+const g = (args, opts) => {
+  try {
+    return execFileSync('git', args, Object.assign({ encoding: 'utf8', timeout: 20000 }, opts || {}));
+  } catch (e) {
+    if (e.code === 'ETIMEDOUT' || e.signal === 'SIGTERM' || e.signal === 'SIGKILL') {
+      console.log('SKIP ' + path.basename(__filename) + ': origin could not be reached from this box (git ' + args[0] +
+        ' did not answer in 20 s)');
+      process.exit(0);
+    }
+    throw e;
+  }
+};
 
 const root = path.resolve(__dirname, '..');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lockrel-'));
@@ -56,9 +73,9 @@ fs.writeFileSync(msg, 'Round ' + probeNumber + ' (w4): a probe that stops at the
 
 function probe(attempt) {
   const wt = path.join(dir, 'wt' + attempt);
-  execFileSync('git', ['fetch', '-q', 'origin'], { cwd: root, encoding: 'utf8' });
-  const originMain = execFileSync('git', ['rev-parse', 'origin/main'], { cwd: root, encoding: 'utf8' }).trim();
-  execFileSync('git', ['worktree', 'add', '--detach', wt, originMain], { cwd: root, encoding: 'utf8' });
+  g( ['fetch', '-q', 'origin'], { cwd: root, encoding: 'utf8' });
+  const originMain = g( ['rev-parse', 'origin/main'], { cwd: root, encoding: 'utf8' }).trim();
+  g( ['worktree', 'add', '--detach', wt, originMain], { cwd: root, encoding: 'utf8' });
   fs.copyFileSync(path.join(root, 'scripts', 'land.py'), path.join(wt, 'scripts', 'land.py'));
   // The wait reads the lock ref over ls-remote on `origin`, and this probe always runs while a landing holds the lock - the
   // landing whose guards are running. A scratch bare repo as origin makes the wait find no lock, which is the state the probe
@@ -77,7 +94,7 @@ function probe(attempt) {
     cwd: wt, encoding: 'utf8',
     env: Object.assign({}, process.env, { VP_LAND_API_STUB: stub, VP_STUB_LOG: log, VP_STUB_NUMBER: String(probeNumber), VP_GH_TOKEN_FILE: tokfile, VP_LAND_REEXEC: '1', VP_CALL_BUDGET: '105' }),
   });
-  try { execFileSync('git', ['worktree', 'remove', '--force', wt], { cwd: root, encoding: 'utf8' }); } catch (e) {}
+  try { g( ['worktree', 'remove', '--force', wt], { cwd: root, encoding: 'utf8' }); } catch (e) {}
   const out = (run.stdout || '') + (run.stderr || '');
   const calls = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse) : [];
   return { out, calls, status: run.status };
@@ -85,7 +102,7 @@ function probe(attempt) {
 
 // A landing's guards run while that landing holds the lock, and this probe needs the lock free to reach the acquire. A held
 // lock is the machine, not a verdict, so it skips with a line rather than failing the landing it belongs to.
-const held = execFileSync('git', ['ls-remote', 'origin', 'refs/locks/land'], { cwd: root, encoding: 'utf8' }).trim();
+const held = g( ['ls-remote', 'origin', 'refs/locks/land'], { cwd: root, encoding: 'utf8' }).trim();
 if (held) {
   console.log('SKIP the landing lock is held, so the real entry path cannot be exercised right now');
   process.exit(0);
