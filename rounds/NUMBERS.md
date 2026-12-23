@@ -2054,3 +2054,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13717 | w15 | 2026-12-23 | Round 13717 (w15): a fitted chip is collectable |
 | 13723 | w11 | 2026-12-23 | Round 13723 (w11, tooling): the offline shelf is measured after all |
 | 13721 | w12, tooling | 2026-12-23 | Round 13721 (w12, tooling): the settings audit, its method and its closing line |
+| 13719 | w4 | 2026-12-23 | Round 13719 (w4): an old claim is named for what it is |

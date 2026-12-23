@@ -1060,33 +1060,110 @@ CLAIM_LEAK_SECONDS = 7200
 _CLAIM_LEAK_SAID = False
 
 
-def claim_leaks(claims, now=None):
-    """[{number, age, lane}] for the claims that look leaked: held longer than CLAIM_LEAK_SECONDS and never landed.
+_CLAIM_CONTEXT = {}
 
-    A claim whose age could not be read is not reported - an unreadable claim is unknown, not old - because the sentence it
-    would produce would send a lane after a claim nobody has evidence about.
 
-    This function never deletes anything and never calls the API: it reads the dict claims_now() already built.
+def claim_context(root=None, use_cache=True):
+    """(ledger numbers, branch round numbers) - what tells a landed claim from an abandoned one.
+
+    Round 13719 (w4), from 13719's own guard failing in its landing: the first version read the round branch names from
+    refs/remotes/origin, and a landing's prep fetches main only, so inside the tree the line actually prints in there were no
+    branch refs at all and every abandoned claim read "never staged". A classification that silently degrades to its narrowest
+    answer is worse than no classification.
+
+    So the branches are read from origin itself with ls-remote (git protocol, no REST, one call, cached per process), and the
+    ledger from origin/main's rounds/NUMBERS.md. Both are read with git; a read that fails returns what it has, and the caller
+    is told nothing it was not shown.
     """
+    import subprocess
+
+    root = root or os.environ.get('VP_REPO_DIR') or '.'
+    key = (os.path.abspath(root),)
+    if use_cache and key in _CLAIM_CONTEXT:
+        return _CLAIM_CONTEXT[key]
+    ledger, branches = set(), set()
+    try:
+        text = subprocess.run(['git', '-C', root, 'show', 'origin/main:rounds/NUMBERS.md'],
+                              capture_output=True, text=True, timeout=20).stdout
+        for line in text.split('\n'):
+            if line.startswith('| '):
+                head = line.split('|')[1].strip()
+                if head.isdigit():
+                    ledger.add(head)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        refs = subprocess.run(['git', '-C', root, 'ls-remote', '--heads', 'origin', 'refs/heads/*/round-*'],
+                              capture_output=True, text=True, timeout=20).stdout
+        for line in refs.split('\n'):
+            if 'refs/heads/' not in line:
+                continue
+            name = line.split('refs/heads/', 1)[-1].strip().rsplit('/', 1)[-1]
+            if name.startswith('round-') and name[len('round-'):].isdigit():
+                branches.add(name[len('round-'):])
+    except (OSError, subprocess.SubprocessError):
+        pass
+    if use_cache:
+        _CLAIM_CONTEXT[key] = (ledger, branches)
+    return ledger, branches
+
+
+def claim_leaks(claims, now=None, ledger=None, branches=None):
+    """[{number, age, lane, kind}] for the claims held longer than CLAIM_LEAK_SECONDS, each named for what it is.
+
+    Round 13719 (w4), from main and w11, w14, w20: 13704's first version called every old claim "never landed", and that was
+    false for 37 of the 60 that existed at 20:59 - they had landed and their ref was never dropped, which is the landing's release
+    bug and not a lane forgetting. w20 added the case that looks most like a dead lane and is not: a conflicted merge leaves the
+    branch and the claim behind with no row, so the work is committed and a fresh createCommitOnBranch is blocked twice over.
+
+    So each claim is one of three: 'landed' (the ledger has the number), 'abandoned' (a branch for it exists on origin and the
+    ledger does not), or 'never-staged' (neither). A claim whose age could not be read is not reported at all.
+
+    This function never deletes anything and never calls the API: it reads the dict claims_now() built and the two sets git gave.
+    """
+    ledger = ledger if ledger is not None else set()
+    branches = branches if branches is not None else set()
     leaks = []
     for number in sorted((claims or {}), key=lambda n: (len(str(n)), str(n))):
         held = (claims or {}).get(number) or {}
         age = held.get('age')
         if age is None or age < CLAIM_LEAK_SECONDS:
             continue
-        leaks.append({'number': number, 'age': age, 'lane': claim_lane(held) or 'no lane named'})
+        if number in ledger:
+            kind = 'landed'
+        elif number in branches:
+            kind = 'abandoned'
+        else:
+            kind = 'never-staged'
+        leaks.append({'number': number, 'age': age, 'lane': claim_lane(held) or 'no lane named', 'kind': kind})
     return leaks
 
 
-def claim_leak_sentence(leaks):
-    """What a lane is told about leaked claims, or None when there are none. It says what to do and who does it."""
+def claim_leak_sentence(leaks, branches_known=True):
+    """What a lane is told about old claims, by kind, with the action each one needs. None when there are none.
+
+    The three kinds need three different hands: a landed claim's ref is the landing's to drop, an abandoned one has a pull request
+    to finish or close before the branch can go, and only the third is a lane's to break. One sentence for all three sent fourteen
+    lanes after refs that were not theirs.
+    """
     if not leaks:
         return None
-    named = ', '.join('%s (%s, held %.1f h)' % (l['number'], l['lane'], l['age'] / 3600.0) for l in leaks[:6])
-    more = '' if len(leaks) <= 6 else ', and %d more' % (len(leaks) - 6)
-    return ('land: %d claim(s) look leaked - held longer than %.1f h and never landed: %s%s. Nothing is deleted here: '
-            'a claim is broken by the lane that knows it is its own, with --break-claim N --lane <lane> --why "..."'
-            % (len(leaks), CLAIM_LEAK_SECONDS / 3600.0, named, more))
+    parts = []
+    for kind, how in (('landed', 'landed and the ref was never dropped - the landing drops these, no lane needs to act'),
+                      ('abandoned', 'have a branch on origin and no ledger row - finish or close the pull request first'),
+                      ('never-staged', 'were never staged - the lane that named itself breaks these')):
+        group = [l for l in leaks if l['kind'] == kind]
+        if not group:
+            continue
+        named = ', '.join('%s (%s, %.1f h)' % (l['number'], l['lane'], l['age'] / 3600.0) for l in group[:6])
+        more = '' if len(group) <= 6 else ', and %d more' % (len(group) - 6)
+        parts.append('%d %s: %s%s' % (len(group), how, named, more))
+    caveat = ('' if branches_known else
+              ' (the branch set could not be read from origin in this call, so an abandoned round may be listed as '
+              'never staged - check for a branch before breaking one)')
+    return ('land: %d claim(s) held longer than %.1f h - ' % (len(leaks), CLAIM_LEAK_SECONDS / 3600.0)
+            + '; '.join(parts) + caveat
+            + '. Nothing is deleted here: a claim is broken by whoever owns it, with --break-claim N --lane <lane> --why "..."')
 
 
 def claims_now(tok):
@@ -1149,7 +1226,9 @@ def claims_now(tok):
               % (len(out), read, cached, claim_cache_file()), file=sys.stderr)
     global _CLAIM_LEAK_SAID
     if not _CLAIM_LEAK_SAID:
-        said = claim_leak_sentence(claim_leaks(out))
+        _ledger, _branches = claim_context()
+        said = claim_leak_sentence(claim_leaks(out, ledger=_ledger, branches=_branches),
+                                   branches_known=bool(_branches))
         if said:
             # Round 13704 (w4), from main: a claim held for hours with no landing behind it is a number every lane is
             # refused and nobody owns. Said once per process, on stderr, because --number parses stdout.
