@@ -5133,7 +5133,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.77923c7b86.js"></script>
+<script src="app-1.a51aa20720.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -9105,7 +9105,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         localStorage.setItem(LIB_KEY, JSON.stringify(l));
         // Round 7398: the videos past the 50-video cap vanished from a shared queue link while the note said
         // "Added N videos" as if every one had landed. The ones that did not fit are named now.
-        sessionStorage.setItem("vp-qshare-added", (n === 0 ? T("Nothing new to add: those videos are already in your queue.") : T("Added") + " " + n + " " + (n === 1 ? T("video") : T("videos")) + " " + T("from the shared link.")) + (full7398 ? " " + T("{n} not added: the queue is full at 50 videos.").replace("{n}", full7398) : ""));
+        sessionStorage.setItem("vp-qshare-added", (n === 0 ? T("Nothing new to add: those videos are already in your queue.") : T("Added") + " " + n + " " + (n === 1 ? T("video") : T("videos")) + " " + T("from the shared link.")) + (full7398 ? " " + T("{n} not added: the queue is full at " + QUEUE_CAP + " videos.").replace("{n}", full7398) : ""));
         location.replace(location.pathname);
       } catch (e) { p.textContent = T("Could not save: browser storage is full or blocked."); }
     }

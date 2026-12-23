@@ -62,8 +62,8 @@ function claimAt(line, claim) {
   return other ? line.indexOf(other) : -1;
 }
 const REASONS = [
-  'T("The queue is full at 50 videos.")',                    // a limit, shown when nothing was added
-  'T("Already in the queue, or the queue is full at 50.")',   // a refusal, shown when nothing was added
+  'T("The queue is full at " + QUEUE_CAP + " videos.")',                    // a limit, shown when nothing was added
+  'T("Already in the queue, or the queue is full at " + QUEUE_CAP + ".")',   // a refusal, shown when nothing was added
   'T("Already in Watch later.")',                            // a refusal, the else branch of "Saved to Watch later."
   'T("Watch later is full (50 videos). Remove one first.")',  // a limit, with the step that fixes it
   'T("Queue loop: starting again from the first video.")',   // a state change: the loop restarted, nothing was saved
