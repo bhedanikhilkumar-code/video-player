@@ -74,7 +74,11 @@ check('a body carrying ROUNDNUM is refused', () => {
 check('the refusal runs before the preflight, so a placeholder cannot reach a commit through a later path', () => {
   const src = fs.readFileSync(LAND, 'utf8');
   const call = src.indexOf('check_placeholders_in_words(([r[');
-  const pre = src.indexOf('    preflight(root, args.base, args.patch,');
+  /* Round 13567 (lane 13): the pin was the literal "    preflight(root, args.base, args.patch," - and the third argument is
+     patches_for_check(args) now that a landing can carry a stack of rounds, so the call moved out from under the pin and this
+     assertion reported "the preflight call was not found" rather than a wrong order. What the check is about is the order of
+     two things, not the shape of one call, so it finds the first preflight call the landing makes whatever it passes. */
+  const pre = src.search(/\n    preflight\(root, args\.base,/);
   assert.ok(call > 0, 'the guard is not called from the landing at all');
   assert.ok(pre > 0, 'the preflight call was not found, so this ordering proves nothing');
   assert.ok(call < pre, 'the guard is called after the preflight, so a placeholder could pass a check-only run');
