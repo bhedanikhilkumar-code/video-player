@@ -23,7 +23,9 @@ const read = (env) => execFileSync('python3', ['-c',
 const prod = JSON.parse(read({}));
 assert.equal(prod[0], 'refs/locks/land', 'the production lock is the real ref: ' + prod[0]);
 assert.equal(prod[1], 'locks/land', 'and its URL form drops the refs/ prefix: ' + prod[1]);
-assert.equal(prod[2], 90, 'with a ninety-second stale window: ' + prod[2]);
+// Round 13621: the heartbeat brought the window from ninety seconds to forty (round 8590); the exercise below is what this
+// guard is for and it still runs against its own window through VP_LOCK_MAX_AGE.
+assert.equal(prod[2], 40, 'with a forty-second stale window: ' + prod[2]);
 assert.match(prod[3], /refs\/locks\/land/, 'and the waiting sentence names that ref: ' + prod[3]);
 
 // The overrides, which are what make the recovery exercisable without blocking the real lock.
