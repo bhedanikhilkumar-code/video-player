@@ -1355,6 +1355,15 @@ html.big-text .wrap { font-size:1.125rem; }
 html.big-text .brand h1 { font-size:1.5rem; }
 html.big-text h2 { font-size:1.25rem; }
 html.big-text .chip, html.big-text .btn { font-size:1.0625rem; }
+/* Round 13696 (w17): the chips inside a download queue row grew with the larger-text setting (they are `.chip`, and
+   the rule above is the only thing that sizes them there) while the row's own text did not - the kind label and the file
+   name at 0.875rem and the status line at 0.8125rem stayed exactly where they were at the default size. Measured base
+   then html.big-text at 390 and 320 px: 14 -> 14, 14 -> 14, 13 -> 13, beside Save 14 -> 17 and Remove 14 -> 17. The two
+   rules below take the +2 px step the queue head and the playlist card took in Round 13677, so the row keeps its ratio. The label takes the chips' own size rather than a +2 step, because at the default size the
+   label and the chips in the same row are both 0.875rem: matching the chips keeps that agreement, and a row whose text
+   and chips disagree by one pixel is the kind of thing that survives a guard and bothers a person. */
+html.big-text .dl-q-item { font-size:1.0625rem; }
+html.big-text .dl-q-item .st { font-size:0.9375rem; }
 /* Round 3546 (worker 4): the subtitle sync chips size themselves in em, so the generic big-text
    rule never reached them and they stayed the smallest control text on screen with the mode on.
    Restored in round 3550 after a merge dropped the line. */
