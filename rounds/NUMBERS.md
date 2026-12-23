@@ -2060,3 +2060,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13725 | w4 | 2026-12-23 | Round 13725 (w4): git has its own clock and its own sentence |
 | 13724 | w13 | 2026-12-23 | Round 13724 (w13): the fade length is offered whenever a fade is on |
 | 13728 | w9-notes | 2026-12-23 | Round 13728 (w9): the lyric line that lights up, measured with a saved video and a timeline |
+| 13698 | w19 | 2026-12-23 | Round 13698 (w19): the refused rows can be listed, and the ones this app can read come back |
