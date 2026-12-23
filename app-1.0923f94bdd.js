@@ -67759,7 +67759,14 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       "Offline files: {n} · {size} of 250 MB": ["ऑफ़लाइन फ़ाइलें: {n} · 250 MB में से {size}", "ઑફલાઇન ફાઇલો: {n} · 250 MB માંથી {size}"],
       "Open offline copy": ["ऑफ़लाइन कॉपी खोलें", "ઑફલાઇન નકલ ખોલો"],
       "Remove offline copy": ["ऑफ़लाइन कॉपी हटाएँ", "ઑફલાઇન નકલ દૂર કરો"],
-      "Remove this offline copy? The original file stays on your device.": ["यह ऑफ़लाइन कॉपी हटाएँ? मूल फ़ाइल आपके डिवाइस पर रहती है.", "આ ઑફલાઇન નકલ દૂર કરવી છે? મૂળ ફાઇલ તમારા ડિવાઇસ પર રહે છે."],
+      "That file is empty, so there is nothing to copy.": ["\u092f\u0939 \u095e\u093e\u0907\u0932 \u0916\u093e\u0932\u0940 \u0939\u0948, \u0915\u0949\u092a\u0940 \u0915\u0930\u0928\u0947 \u0915\u094b \u0915\u0941\u091b \u0928\u0939\u0940\u0902.", "\u0a86 \u0aab\u0abe\u0a87\u0ab2 \u0a96\u0abe\u0ab2\u0ac0 \u0a9b\u0ac7, \u0a95\u0ac9\u0aaa\u0ac0 \u0a95\u0ab0\u0ab5\u0abe \u0a95\u0a82\u0a88 \u0aa8\u0aa5\u0ac0."],
+    "Only audio and video files can be copied to the shelf.": ["\u0938\u093f\u0930\u094d\u095e\u0932 \u0911\u0921\u093f\u092f\u094b \u0914\u0930 \u0935\u0940\u0921\u093f\u092f\u094b \u095e\u093e\u0907\u0932\u0947\u0902 \u0939\u0940 \u0936\u0947\u0932\u094d\u095e \u092e\u0947\u0902 \u0915\u0949\u092a\u0940 \u0939\u094b \u0938\u0915\u0924\u0940 \u0939\u0948\u0902.", "\u0aab\u0a95\u0acd\u0aa4 \u0a91\u0aa1\u0abf\u0aaf\u0acb \u0a85\u0aa8\u0ac7 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0aab\u0abe\u0a87\u0ab2\u0acd\u0ab8 \u0a9c \u0ab6\u0ac7\u0ab2\u0acd\u0aab\u0aae\u0abe\u0a82 \u0a95\u0ac9\u0aaa\u0ac0 \u0a95\u0ab0\u0ac0 \u0ab6\u0a95\u0abe\u0aaf \u0a9b\u0ac7."],
+    "That file is {size} and one file can be at most 100 MB.": ["\u092f\u0939 \u095e\u093e\u0907\u0932 {size} \u0939\u0948 \u0914\u0930 \u090f\u0915 \u095e\u093e\u0907\u0932 \u0905\u0927\u093f\u0915\u0924\u092e 100 MB \u0939\u094b \u0938\u0915\u0924\u0940 \u0939\u0948.", "\u0a86 \u0aab\u0abe\u0a87\u0ab2 {size} \u0a9b\u0ac7 \u0a85\u0aa8\u0ac7 \u0a8f\u0a95 \u0aab\u0abe\u0a87\u0ab2 \u0ab5\u0aa7\u0ac1\u0aae\u0abe\u0a82 100 MB \u0ab9\u0acb\u0a88 \u0ab6\u0a95\u0ac7."],
+    "The shelf holds {n} files at most and it already holds {have}.": ["\u0936\u0947\u0932\u094d\u095e \u092e\u0947\u0902 \u0905\u0927\u093f\u0915\u0924\u092e {n} \u095e\u093e\u0907\u0932\u0947\u0902 \u0930\u0939 \u0938\u0915\u0924\u0940 \u0939\u0948\u0902 \u0914\u0930 \u0907\u0938\u092e\u0947\u0902 \u092a\u0939\u0932\u0947 \u0938\u0947 {have} \u0939\u0948\u0902.", "\u0ab6\u0ac7\u0ab2\u0acd\u0aab\u0aae\u0abe\u0a82 \u0ab5\u0aa7\u0ac1\u0aae\u0abe\u0a82 {n} \u0aab\u0abe\u0a87\u0ab2\u0acd\u0ab8 \u0ab0\u0ab9\u0ac0 \u0ab6\u0a95\u0ac7 \u0a85\u0aa8\u0ac7 \u0aa4\u0ac7\u0aae\u0abe\u0a82 \u0aaa\u0ab9\u0ac7\u0ab2\u0abe\u0a82\u0aa5\u0ac0 {have} \u0a9b\u0ac7."],
+    "That file is {need} and the shelf has {free} free of its 250 MB.": ["\u092f\u0939 \u095e\u093e\u0907\u0932 {need} \u0939\u0948 \u0914\u0930 \u0936\u0947\u0932\u094d\u095e \u0915\u0947 250 MB \u092e\u0947\u0902 \u0938\u0947 {free} \u0916\u093e\u0932\u0940 \u0939\u0948.", "\u0a86 \u0aab\u0abe\u0a87\u0ab2 {need} \u0a9b\u0ac7 \u0a85\u0aa8\u0ac7 \u0ab6\u0ac7\u0ab2\u0acd\u0aab\u0aa8\u0abe 250 MB \u0aae\u0abe\u0a82\u0aa5\u0ac0 {free} \u0a96\u0abe\u0ab2\u0ac0 \u0a9b\u0ac7."],
+    "Choose audio or video files within the shelf limits.": ["शेल्फ़ की सीमा के भीतर ऑडियो या वीडियो फ़ाइलें चुनें.", "શેલ્ફની મર્યાદામાં રહેતી ઓડિયો કે વિડિયો ફાઇલો પસંદ કરો."],
+    "Remove a copy and try again. Originals are unchanged.": ["\u090f\u0915 \u0915\u0949\u092a\u0940 \u0939\u091f\u093e\u0915\u0930 \u092b\u093f\u0930 \u0915\u094b\u0936\u093f\u0936 \u0915\u0930\u0947\u0902. \u092e\u0942\u0932 \u095e\u093e\u0907\u0932\u0947\u0902 \u0928\u0939\u0940\u0902 \u092c\u0926\u0932\u0940\u0902.", "\u0a8f\u0a95 \u0a95\u0ac9\u0aaa\u0ac0 \u0aa6\u0ac2\u0ab0 \u0a95\u0ab0\u0ac0\u0aa8\u0ac7 \u0aab\u0ab0\u0ac0 \u0aaa\u0acd\u0ab0\u0aaf\u0aa4\u0acd\u0aa8 \u0a95\u0ab0\u0acb. \u0aae\u0ac2\u0ab3 \u0aab\u0abe\u0a87\u0ab2\u0acd\u0ab8 \u0aac\u0aa6\u0ab2\u0ac0 \u0aa8\u0aa5\u0ac0."],
+    "Remove this offline copy? The original file stays on your device.": ["यह ऑफ़लाइन कॉपी हटाएँ? मूल फ़ाइल आपके डिवाइस पर रहती है.", "આ ઑફલાઇન નકલ દૂર કરવી છે? મૂળ ફાઇલ તમારા ડિવાઇસ પર રહે છે."],
       "Offline copy removed.": ["ऑफ़लाइन कॉपी हटा दी.", "ઑફલાઇન નકલ દૂર કરી."],
       "Saving offline copies...": ["ऑफ़लाइन कॉपियाँ सेव हो रही हैं...", "ઑફલાઇન નકલો સાચવાઈ રહી છે..."],
       "Saved: {saved}. Already saved: {same}. Not saved: {failed}.": ["सेव हुईं: {saved}. पहले से सेव: {same}. सेव नहीं हुईं: {failed}.", "સાચવી: {saved}. પહેલેથી સાચવેલી: {same}. સાચવી નહીં: {failed}."],
@@ -68038,13 +68045,21 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       var tx=d.transaction(['meta','files'],'readonly'),r=tx.objectStore('meta').getAll(),keys=tx.objectStore('files').getAllKeys(),files=tx.objectStore('files').getAll();
       tx.oncomplete=function(){var stored=new Map();(keys.result||[]).forEach(function(key,i){stored.set(key,files.result[i]);});resolve((r.result||[]).map(function(meta){var blob=stored.get(meta.id);return Object.assign({},meta,{usable437:validBundleMeta437(meta)&&blob instanceof Blob&&blob.size===meta.size});}));};tx.onerror=tx.onabort=function(){reject(tx.error||Error('read'));};
     });}
+    /* Round 13732 (w11): a file the shelf would not take was answered with "Choose audio or video files within the shelf
+       limits" - true, and no help at all to someone at 180 MB adding a 90 MB file, who has to work out which of three limits
+       they hit. save() now says which one stopped it and the arithmetic behind it, and the status line prints that instead. */
+    var why437 = "";
+    function shelfSize437(b){ return (typeof window.__vpSize9485 === "function") ? window.__vpSize9485(b) : ((b / 1048576).toFixed(1) + " MB"); }
     async function save(f){
-      if(!f||!f.size||f.size>100*1048576||!(/^(audio|video)\//.test(f.type)||/\.(mp4|webm|mkv|mov|m4v|mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i.test(f.name)))return 'failed';
+      if(!f||!f.size){ why437 = T("That file is empty, so there is nothing to copy."); return 'failed'; }
+      if(!(/^(audio|video)\//.test(f.type)||/\.(mp4|webm|mkv|mov|m4v|mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i.test(f.name))){ why437 = T("Only audio and video files can be copied to the shelf."); return 'failed'; }
+      if(f.size>100*1048576){ why437 = T("That file is {size} and one file can be at most 100 MB.").replace("{size}", shelfSize437(f.size)); return 'failed'; }
       // Round 11243: the cap counts usable copies. An entry whose bytes the browser cleaned up is a row with a health
       // line, not a copy, so it neither fills the shelf nor claims room in it.
       var ok10510=[];try{ok10510=(await all()).filter(function(x){return x.usable437;});}catch(e10510){ok10510=[];}
       var by10510=ok10510.reduce(function(n,x){return n+x.size;},0);
-      if(ok10510.length>=20||by10510+f.size>250*1048576)return 'failed';
+      if(ok10510.length>=20){ why437 = T("The shelf holds {n} files at most and it already holds {have}.").replace("{n}", 20).replace("{have}", ok10510.length); return 'failed'; }
+      if(by10510+f.size>250*1048576){ why437 = T("That file is {need} and the shelf has {free} free of its 250 MB.").replace("{need}", shelfSize437(f.size)).replace("{free}", shelfSize437(Math.max(0, 250*1048576 - by10510))); return 'failed'; }
       var d=await db();return new Promise(function(resolve,reject){
         var tx=d.transaction(['meta','files'],'readwrite'),m=tx.objectStore('meta'),r=m.getAll(),result='failed',id=JSON.stringify([f.name,f.size,f.lastModified]);
         r.onsuccess=function(){try{var old=r.result||[],existing=old.find(function(x){return x.id===id;});if(existing){
@@ -68127,7 +68142,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     // size and the per-file cap, so the picker now walks every chosen file and lets it answer.
     input.addEventListener('change',async function(){if(busy)return;var chosen=Array.from(input.files||[]);input.value='';if(!chosen.length)return;busy=true;status("Saving offline copies...");paint();var counts={saved:0,same:0,failed:0};
       for(var i=0;i<chosen.length;i++){try{counts[await save(chosen[i])]++;}catch(e){counts.failed++;}}
-      busy=false;status("Saved: {saved}. Already saved: {same}. Not saved: {failed}.",counts);await refresh();if(counts.failed){statusExtra="Choose audio or video files within the shelf limits. If storage is full or unavailable, remove a copy and try again. Originals are unchanged.";paintStatus();}
+      busy=false;status("Saved: {saved}. Already saved: {same}. Not saved: {failed}.",counts);await refresh();if(counts.failed){statusExtra=(why437||T("Choose audio or video files within the shelf limits."))+" "+T("Remove a copy and try again. Originals are unchanged.");paintStatus();}
     });
     var clearAllBtn8129=$("offlineClearAll8129");
     if(clearAllBtn8129)clearAllBtn8129.addEventListener('click',async function(){
