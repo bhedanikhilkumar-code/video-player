@@ -1866,3 +1866,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13492 | w9 | 2026-12-23 | Round 13492 (w9): the lock-screen card is titled from the fetched metadata, and the guard says so |
 | 13493 | w3-storage | 2026-12-23 | Round 13493 (w3-storage, tooling): a fetch that cannot reach origin says so and stops, in seconds |
 | 13491 | w17 | 2026-12-23 | Round 13491 (w17): the offline-session sentence names its step buttons in the reader's own words |
+| 13495 | w17 | 2026-12-23 | Round 13495 (w17): a guard for sentences that name a control with a word the button does not show |
