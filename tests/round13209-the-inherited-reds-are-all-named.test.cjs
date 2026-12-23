@@ -53,7 +53,7 @@ const CHANGED = 'docs/probe.js';
       'def runner(p):',
       '    ran.append(os.path.basename(p))',
       '    return R()',
-      'got, _rest = land.guards_failing_on_base(' + JSON.stringify(tmp) + ', ' + JSON.stringify(probeBase) + ', fails, runner=runner, budget=5.0)',
+      'got, _rest, _fixed = land.guards_failing_on_base(' + JSON.stringify(tmp) + ', ' + JSON.stringify(probeBase) + ', fails, runner=runner, budget=5.0)',
       'names_out = [g[0] if isinstance(g, (list, tuple)) else g for g in (got or [])]',
       'print(json.dumps({"got": names_out, "ran": ran, "said": land.inherited_sentence(sorted(names_out), ' + JSON.stringify(probeBase) + ')}))',
     ].join('\n');

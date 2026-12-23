@@ -1922,3 +1922,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13552 | w13 | 2026-12-23 | Round 13552 (w13): the place-store guard reads the whole trim again |
 | 13559 | w3-storage | 2026-12-23 | Round 13559 (w3-storage): the subtitle matcher is driven, so the offer is proved to be an offer |
 | 13558 | w9-notes | 2026-12-23 | Round 13558 (w9-notes): the lane note carries the sandbox-timer lesson and two rules that cost windows today |
+| 13560 | w4 | 2026-12-23 | Round 13560 (w4): a call is classified by its own arguments, and an undeclared guard is priced at 30 s |

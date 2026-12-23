@@ -4112,7 +4112,33 @@ def sample_browser(candidates, seed=''):
     return ordered[:cap], ordered[cap:]
 
 
-DRIVE_CALL = re.compile(r'(?:spawn|spawnSync|execFile|execFileSync|execSync|fork|require)\s*\(')
+# Round 13560 (w4), from main: require() is gone from this list. Requiring a module is not spawning a process, and every
+# node guard starts with requires - keeping it here meant the window below classified a reader as a spawner whenever it named
+# the file within 400 characters of its own header.
+DRIVE_CALL = re.compile(r'(?:spawn|spawnSync|execFile|execFileSync|execSync|fork)\s*\(')
+
+
+def call_arguments(text, match, cap=4000):
+    """The text between the parentheses a call's match opens, up to the one that closes them.
+
+    Round 13560 (w4), from main: the driving test matched a touched name anywhere within 400 characters of a call, which is
+    a window rather than an argument list. A call is classified by its own arguments now, so a spawn of one file does not make
+    a guard that mentions another a driver of it, and a guard that reads a file is not a spawner because it requires fs.
+    """
+    start = text.find('(', match.start())
+    if start < 0:
+        return ''
+    depth = 0
+    end = min(len(text), start + cap)
+    for i in range(start, end):
+        ch = text[i]
+        if ch == '(':
+            depth += 1
+        elif ch == ')':
+            depth -= 1
+            if depth == 0:
+                return text[start + 1:i]
+    return text[start + 1:end]
 
 
 def drives_a_touched_file(src, touched, window=400):
@@ -4133,7 +4159,7 @@ def drives_a_touched_file(src, touched, window=400):
     """
     text = src or ''
     for m in DRIVE_CALL.finditer(text):
-        if any(name in text[m.start():m.start() + window] for name in touched):
+        if any(name in call_arguments(text, m) for name in touched):
             return True
     return False
 
@@ -4244,7 +4270,10 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, repor
         sampled = [c for c in sampled if c in chosen]
         print(mention_bound_sentence(_dropped))
         left = [rel for rel, _ in _dropped] + list(left)
-    sentence, worst = about_to_run_sentence(dchosen, dleft, chosen, left, room)
+    # Round 13560 (w4), from main: this passed `room` as the default budget, so a guard with no GUARD-BUDGET line was
+    # priced at zero - 186 of the 249 guards that name land.py. The default a guard is actually run with is the one the
+    # sentence has to price it at.
+    sentence, worst = about_to_run_sentence(dchosen, dleft, chosen, left, budget)
     print(sentence)
     if worst > left_in_call:
         stop(4, 'this round\'s own sample does not fit this call: %d guard(s) about to run, up to %d s at the budgets they '
