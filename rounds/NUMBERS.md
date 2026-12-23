@@ -2021,3 +2021,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13677 | w17 | 2026-12-23 | Round 13677 (w17): five labels in two cards follow the larger-text setting |
 | 13682 | w11 | 2026-12-23 | Round 13682 (w11, tooling): the recipe's opening points at the stack page |
 | 13679 | w4 | 2026-12-23 | Round 13679 (w4): a merge names its round |
+| 13678 | w3-storage | 2026-12-23 | Round 13678 (w3-storage): a refused library write is no longer followed by a success sentence from the queue's add paths - one chooser, four paths, and the note that reads last is the true one |

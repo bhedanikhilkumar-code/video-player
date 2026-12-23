@@ -4241,6 +4241,14 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     queueAddLastOk7455 = saveLib(); renderQueueOnly13458();
     return added;
   }
+  /* Round 13678 (w3-storage): a refused library write is reported by saveLib and the lists are rolled back, and
+     then the path that added the row said it had added it - the last sentence a person reads is the false one, seconds
+     after the true one, because the note queue holds it. One decision, shared by every add path; each path keeps its
+     own words. */
+  function queueAddedLine7455(n, okText) {
+    return (n && queueAddLastOk7455 === false) ? null : okText;
+  }
+
   var queueModes = { shuffle: false, repeat: false, auto: true }, shuffleBag = [], queueSignature = "", shuffleFinished = false, failedQueueCount = 0;
   try { var qm = JSON.parse(localStorage.getItem("vp-queue-modes.v1") || "null"); if (qm) ["shuffle","repeat","auto"].forEach(function(k) { if (typeof qm[k] === "boolean") queueModes[k] = qm[k]; }); } catch(e) {}
   var qHistory = [];
@@ -6819,7 +6827,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
        count of what did not fit went to showLibErr, a line this path never makes visible. Measured: 55 links into an
        empty queue left 50 rows and a toast reading "50 videos added to queue", with no line anywhere naming the 5.
        The toast now carries the same words the rest of the queue uses for the cap. */
-      toast((n === 1 ? T("Added to queue") : n + " " + T("videos added to queue")) + (queueAddLastSkipped ? " - " + (queueAddLastSkipped === 1 ? T("1 was already in the queue, skipped") : queueAddLastSkipped + " " + T("were already in the queue, skipped")) : "") + (queueAddLastFull ? " - " + queueLeftOut9414(queueAddLastFull) : ""));
+      var lineaddbutton7455 = queueAddedLine7455(n, (n === 1 ? T("Added to queue") : n + " " + T("videos added to queue")) + (queueAddLastSkipped ? " - " + (queueAddLastSkipped === 1 ? T("1 was already in the queue, skipped") : queueAddLastSkipped + " " + T("were already in the queue, skipped")) : "") + (queueAddLastFull ? " - " + queueLeftOut9414(queueAddLastFull) : "")); if (lineaddbutton7455) toast(lineaddbutton7455);
       if (!iframe) playQueueAt(firstNew);
       // Round 454 fix: the cap note fired on any add that merely LEFT the queue at 50, even when
       // nothing was dropped; it now fires only when links were actually skipped at the cap.
@@ -50222,9 +50230,9 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       for(var i=0;i<pool.length;i++){var d=dOf(pool[i],findIn(lib.hist,pool[i].id));if(total+d<=budget&&(lib.queue.length+ids.length)<50){ids.push(pool[i].id);total+=d;}}
       if(!ids.length&&lib.queue.length>=50){msg.textContent=T("The queue is full at 50 videos.");return;}
       if(!ids.length){var minD=Math.min.apply(null,pool.map(function(it){return dOf(it,findIn(lib.hist,it.id));}));msg.textContent=T('Nothing fits in that time - the shortest unwatched video is about {m} min.').replace('{m}',Math.max(1,Math.round(minD/60)));return;}
-      queueAdd(ids.join(' '));
+      var nFill7455 = queueAdd(ids.join(' '));
       msg.textContent=(ids.length===1?T('Queued {n} video ({m} min)'):T('Queued {n} videos ({m} min)')).replace('{n}',ids.length).replace('{m}',Math.max(1,Math.round(total/60)));
-      toast(msg.textContent);
+      var lineFill7455 = queueAddedLine7455(nFill7455, msg.textContent); if (lineFill7455) toast(lineFill7455);
     });
     (window.__relang=window.__relang||[]).push(paint);paint();
   })();
@@ -70026,7 +70034,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
         // same actions queue rows have.
         ul.appendChild(buildItem(item, T("\u2606 Save"), function () { if (findIn(lib.favs, item.id) < 0) toggleFav(item.id); }, null, false, [
           { label: T("Play next"), fn: function (it) { queuePlayNext(it); } },
-          { label: "+ " + T("Queue"), aria: T("Add to queue"), fn: function (it) { var n = queueAdd(it.id); toast(n > 0 ? T("Added to queue") : (queueAddLastFull ? T("The queue is full at 50 videos.") : T("Nothing new to add: those videos are already in your queue."))); } }
+          { label: "+ " + T("Queue"), aria: T("Add to queue"), fn: function (it) { var n = queueAdd(it.id); var linerowchip7455 = queueAddedLine7455(n, n > 0 ? T("Added to queue") : (queueAddLastFull ? T("The queue is full at 50 videos.") : T("Nothing new to add: those videos are already in your queue."))); if (linerowchip7455) toast(linerowchip7455); } }
         ]));
       });
       list478.appendChild(ul);
@@ -70066,7 +70074,7 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
         // Round 7419: the queue cap cut this add short with no word, and a full queue was reported as
         // "already in your queue". queueAdd counts both; the rows the cap kept out are named now.
         var outQ7419 = queueAddLastFull ? " " + queueAddLastFull + " " + T("left out - the queue holds 50 videos.") : "";
-        toast(n > 0 ? T("Queued the smart list.") + outQ7419 : (queueAddLastFull ? T("The queue is full at 50 videos.") : T("Nothing new to add: those videos are already in your queue.")));
+        var lineQueueAll7455 = queueAddedLine7455(n, n > 0 ? T("Queued the smart list.") + outQ7419 : (queueAddLastFull ? T("The queue is full at 50 videos.") : T("Nothing new to add: those videos are already in your queue."))); if (lineQueueAll7455) toast(lineQueueAll7455);
       });
       pl479.addEventListener("click", function () {
         var pool = pool478();
