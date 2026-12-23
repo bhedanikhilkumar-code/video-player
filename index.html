@@ -2301,7 +2301,7 @@ details.faq[open] > p, details.tips[open] > p, details.shortcuts[open] > ul { an
 .lp-filequeue{list-style:none;padding:0;max-height:240px;overflow:auto;overscroll-behavior:contain;display:grid;gap:8px}
 .lp-filequeue .chip{width:100%;display:flex;align-items:center;gap:10px;text-align:left;min-height:48px}
 .lp-filequeue .file-name{min-width:0;flex:1;overflow-wrap:anywhere;text-align:start}/* Round 9212 (worker 8): a file name comes from the person's disk, so the row takes its text direction from the name. */.lp-filequeue .file-number{font-variant-numeric:tabular-nums;opacity:.7}
-.lp-filequeue .file-fail{margin-left:6px;font-size:0.6875rem;font-weight:700;opacity:.75;white-space:nowrap} .file-size{margin-left:6px;font-size:0.6875rem;opacity:.7;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lp-filequeue .file-fail{margin-left:6px;font-size:0.6875rem;font-weight:700;opacity:.75;white-space:nowrap} .file-size{margin-left:6px;font-size:0.6875rem;opacity:.7;white-space:nowrap;font-variant-numeric:tabular-nums} /* Round 13448 (w19): at 200% zoom the size has nowhere to sit but the name's own width, and the name was left with one character per line. The row wraps instead, so the size goes under the name when there is no room for both. */ .lp-filequeue li .row{flex-wrap:wrap} .lp-filequeue .file-name{min-width:8ch} .lp-filequeue .file-size{flex:0 0 auto}
 /* Round 13249 (worker 8): the hint that says the files stay on the device used to live inside #lpQueueWrap, which is
    hidden until something is picked - so the one sentence that tells a person what the picker does was invisible in the
    state where it matters. It sits under the pick row now, in both states. */

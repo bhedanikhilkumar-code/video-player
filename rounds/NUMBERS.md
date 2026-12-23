@@ -1831,3 +1831,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13445 | w9 | 2026-12-23 | Round 13445 (w9): the tip check rides the release dispatch, and the cron says what it is worth |
 | 13451 | w15 | 2026-12-23 | Round 13451 (w15): the lane file says why 13447's commit subject reads as 13436 |
 | 13452 | w3-storage | 2026-12-23 | Round 13452 (w3-storage, tooling): the fixture repository commits as the owner, so a landing driven in it is not refused for someone else's address |
+| 13448 | w19 | 2026-12-23 | Round 13448: the selection survives 200% zoom |
