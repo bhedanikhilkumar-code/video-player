@@ -28579,6 +28579,20 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     // Round 10774 (w12): same sentence, same reason as the frame's path above - the card is closed while watching, so
     // the stop the person just saw had nothing on screen explaining it.
     try { toast(T("Stopped at the end of the video (sleep timer)."), 4000, { now: true }); } catch (eNote300b) {}
+    /* Round 13735 (lane 13): round 13664 gave the frame's stop path the drift-off sound the sleep card promises. The app's own
+       player stops through here instead, so a downloaded file the timer stopped still ended in silence while the card said the
+       sound plays whenever the timer pauses the video. Same start, same 30 minutes, same note. */
+    try {
+      var driftL = (typeof prefs === "object" && prefs && prefs.sleepAfter300) ? prefs.sleepAfter300 : "";
+      if (driftL && window.__vpAmb270 && window.__vpAmb270.startAs) {
+        if (window.__vpAmb270.playing()) window.__vpAmb270.stop(false);
+        if (window.__vpAmb270.startAs(driftL, 30)) {
+          window.__vpDriftTimer9018 = Date.now();
+          var dNameL = driftL === "rain" ? T("Rain") : driftL === "ocean" ? T("Ocean") : T("White noise");
+          toast(T("Drift-off sound: {name} for 30 minutes.").replace("{name}", dNameL));
+        }
+      }
+    } catch (eDriftL) {}
   });
   // Round 8630: that line describes the stop that just happened, but it stayed up after the person started
   // another source - the recovery card said "This source stopped partway" while the sleep line still claimed the
