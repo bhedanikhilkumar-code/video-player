@@ -4018,9 +4018,14 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
     // The list is built from the band itself, so a destination that is added to one is in the other - there is no second copy
     // of the labels to drift.
     var dests = function () { return Array.prototype.slice.call(document.querySelectorAll('#featNav a.feat[href^="#"]')); };
+    // Round 13716 (w17): every chip in this band is translated and this picker was not - measured in Hindi and Gujarati,
+    // the opener said "All 21", the dialog's head said "21 sections" and its Close chip said "Close", beside a band reading
+    // लिंक / પ્લેયર. The three labels go through the app's own T() now, and the picker is in the language pass, so a switch
+    // while it is open repaints it like everything else.
+    var vpT = function (s) { try { return (window.T && window.T(s)) || s; } catch (e) { return s; } };
     function build() {
       var d = dests();
-      open.textContent = 'All ' + d.length;
+      open.textContent = vpT('All {n}').replace('{n}', d.length);
       list.textContent = '';
       d.forEach(function (a) {
         var li = document.createElement('li');
@@ -4037,11 +4042,13 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         li.appendChild(b);
         list.appendChild(li);
       });
-      cnt.textContent = d.length + ' sections';
+      cnt.textContent = vpT('{n} sections').replace('{n}', d.length);
+      if (close) close.textContent = vpT('Close');
     }
     open.addEventListener('click', function () { build(); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
     if (close) close.addEventListener('click', function () { dlg.close(); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    (window.__relang = window.__relang || []).push(function () { build(); });
   })();
   </script>
 
@@ -5126,7 +5133,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.3a42be2320.js"></script>
+<script src="app-1.287cef049a.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a

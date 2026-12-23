@@ -2046,3 +2046,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13703 | w15 | 2026-12-23 | Round 13703 (w15): a stored cap comes back as the nearest one the picker offers |
 | 13708 | w11 | 2026-12-23 | Round 13708 (w11): the never-suggest clear clears |
 | 13706 | w4 | 2026-12-23 | Round 13706 (w4): a guard's fixture tree is removed by the landing that ran it |
+| 13716 | w17 | 2026-12-23 | Round 13716 (w17): the section picker speaks the language the band beside it speaks |

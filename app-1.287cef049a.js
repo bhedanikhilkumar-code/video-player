@@ -1227,6 +1227,8 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Collapse": ["समेटें", "સમેટો"],
    "Expand": ["फैलाएं", "ફેલાવો"],
    "Collapse all": ["सब समेटें", "બધું સમેટો"],
+   "All {n}": ["सभी {n}", "બધા {n}"],
+   "{n} sections": ["{n} सेक्शन", "{n} વિભાગો"],
    "Expand all": ["सब फैलाएं", "બધું ફેલાવો"],
    "All sections folded": ["सभी सेक्शन समेटे गए", "બધા સેક્શન સમેટાયા"],
    "All sections open": ["सभी सेक्शन खुले", "બધા સેક્શન ખુલ્યા"],
