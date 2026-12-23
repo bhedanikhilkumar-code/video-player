@@ -11572,7 +11572,10 @@ var repl124144 = vpAddedSincePEND(snap415);
   var fadeLenRow507 = $("sleepFadeLenRow507"), fadeLenChips507 = $("sleepFadeLenChips507"), fadeLenLab507 = $("sleepFadeLenLab507");
   function fadeLenPaint507() {
     if (!fadeLenRow507 || !fadeLenChips507) return;
-    fadeLenRow507.hidden = !fadeOn;
+    /* Round 13724 (lane 13): the "Fade over" row is the only place the length can be chosen, and it sets BOTH checkboxes in this
+       card - the sound and the picture. It was shown only while the sound fade was on, so a person who wanted just the picture to
+       dim at 2 minutes had a checkbox saying "in the last 1 min" and no way to change it. Either fade brings the row. */
+    fadeLenRow507.hidden = !fadeOn && !prefs.sleepPicFade;
     fadeLenLab507.textContent = T("Fade over:");
     var names507 = { 30: "30 sec", 60: "1 min", 120: "2 min" };
     // Round 507 polish: the two fade checkboxes said "in the last minute" even when the
@@ -11696,6 +11699,7 @@ var repl124144 = vpAddedSincePEND(snap415);
   if (sleepPicFadeBox) { sleepPicFadeBox.checked = prefs.sleepPicFade === true; sleepPicFadeBox.addEventListener("change", function () {
     prefs.sleepPicFade = sleepPicFadeBox.checked; savePrefs();
     if (!prefs.sleepPicFade) sleepPicRestore();
+    if (typeof fadeLenPaint507 === "function") fadeLenPaint507();
   }); }
   // Shorter timer (round 226 new 1): +10 min could only lengthen the timer, so after a first
   // choice of 60 minutes that turned out too long the only way down was Off and a new timer.
