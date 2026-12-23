@@ -5706,14 +5706,14 @@ var repl124141 = vpAddedSincePEND(snapA475);
   if (laterQueueTopBtn) laterQueueTopBtn.addEventListener("click", function () {
     // Round 454 fix: the 50-cap was counted as "nothing to add" - with a full queue these
     // chips claimed no matching videos existed and a partial add dropped the rest silently.
-    var snap = lib.queue.slice(), sp = qPos, add = [], eligible = 0, leftOut = 0;
+    var snap = lib.queue.slice(), sp = qPos, add = [], eligible = 0, leftOut = 0, leftOutItems = [];
     lib.later.map(function (it, i) { return { it: it, r: vpRateOf(it.id), i: i }; })
       .filter(function (x) { return x.r >= 4; })
       .sort(function (a, b) { return (b.r - a.r) || (a.i - b.i); })
       .forEach(function (x) {
         if (findIn(lib.queue, x.it.id) >= 0) return;
         eligible++;
-        if (lib.queue.length + add.length >= 50) { leftOut++; return; }
+        if (lib.queue.length + add.length >= 50) { leftOut++; leftOutItems.push(x.it); return; }
         add.push(qRow7382(x.it));
       });
     if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at 50 videos.") : T("No Watch later videos rated 4 or 5 stars to add.")); return; }
@@ -5728,7 +5728,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
       lib.queue = lib.queue.filter(function (x) { return added9978.indexOf(x.id) < 0; });
       qPos = sp; saveLib(); renderLib();
     }, T("Queue restored"));
-    if (leftOut) showLibErr(queueLeftOut9414(leftOut));
+    if (leftOut) showLibErr(queueLeftOutNamed13393(leftOutItems));
   });
   (window.__relang = window.__relang || []).push(function () { if (laterQueueTopBtn) { laterQueueTopBtn.textContent = T("\u2b50 Queue top rated"); laterQueueTopBtn.setAttribute("aria-label", T("Add Watch later videos rated 4 or 5 stars to the queue, best first")); } });
   if (laterQueueTopBtn) { laterQueueTopBtn.textContent = T("\u2b50 Queue top rated"); laterQueueTopBtn.setAttribute("aria-label", T("Add Watch later videos rated 4 or 5 stars to the queue, best first")); }
