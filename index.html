@@ -11321,15 +11321,15 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     var days = [];
     for (var off = 6; off >= 0; off--) {
       var dt = (window.__vpDayAgo7622 || function (n) { var d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - n); return d; })(off);
-      days.push({ secs: Math.floor(st.days[dayKey(dt)] || 0),
+      days.push({ secs: Math.floor(st.days[dayKey(dt)] || 0), raw: st.days[dayKey(dt)] || 0,
         // Round 3416 fix: the seven day letters under the bars were one-letter names, so the
         // card showed "F S S M T W T" - two S and two T - on the picture that gets shared.
         // English uses the three-letter name; Hindi and Gujarati keep their distinct short names.
         letter: dt.toLocaleDateString(loc, { weekday: loc === "en-US" ? "short" : "narrow" }),
         date: dt, today: off === 0 });
     }
-    var total = 0, best = days[0];
-    days.forEach(function (d) { total += d.secs; if (d.secs > best.secs) best = d; });
+    var total = 0, rawTotal = 0, best = days[0];
+    days.forEach(function (d) { total += d.secs; rawTotal += d.raw; if (d.secs > best.secs) best = d; });
     // Round 8536: same tie as the month card.
     var bestTie8536b = window.__vpTieTop8536(days, function (d) { return d.secs; });
     // Round 3487 fix: same as the month card - the week card counted a day as a streak day from a
@@ -11385,7 +11385,20 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     var d0 = days[0].date.toLocaleDateString(loc, { day: "numeric", month: "short" });
     var d1 = days[6].date.toLocaleDateString(loc, { day: "numeric", month: "short" });
     c.fillStyle = "rgba(255,255,255,.75)"; c.font = "500 36px " + FF; c.fillText(d0 + " - " + d1, 130, 382);
-    c.fillStyle = "#fff"; c.font = "800 120px " + FF; c.fillText(fmtW(total), 130, 520);
+    // Round 13425 (w11): the big number was the sum of the seven days after each was floored to whole seconds, so a week
+    // whose watching was under a second drew "0 sec" over the words "watched in the last 7 days" - while the panel the
+    // picture is made from calls that same watching "under a minute" (round 9606: "No watching" about a day holding 0.4 s
+    // was false). Measured through the app's own path: one play and 0.4 s of watching, the panel reads "Today: under a
+    // minute" and its chart "Wednesday, Dec 23 under a minute", and the shared card read "0 sec". The card follows the
+    // panel's rule now, on the window's own raw sum: whole seconds when it has them, "under a minute" when it has watching
+    // that floors to none, and "0 sec" only for a window that really holds nothing. The phrase is longer than a number, so
+    // the figure shrinks to fit the card's inner width instead of running off it.
+    var totalW13425 = total > 0 ? total : Math.floor(rawTotal);
+    var big13425 = totalW13425 > 0 ? fmtW(totalW13425) : (rawTotal > 0 ? T("under a minute") : fmtW(0));
+    var bigPx13425 = 120;
+    c.fillStyle = "#fff"; c.font = "800 " + bigPx13425 + "px " + FF;
+    while (bigPx13425 > 48 && c.measureText(big13425).width > W - 260) { bigPx13425 -= 4; c.font = "800 " + bigPx13425 + "px " + FF; }
+    c.fillText(big13425, 130, 520);
     // Round 7531 fix: the line under the big number said "watched this week" over a rolling seven
     // days, while the app's own "This week" line, the weekly goal and the week comparison all count
     // the calendar week from Monday - on a Friday the picture could add last weekend and read higher
