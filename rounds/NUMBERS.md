@@ -1998,3 +1998,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13654 | w19 | 2026-12-23 | Round 13654: two rules a lane only learns by losing an attempt |
 | 13653 | w4 | 2026-12-23 | Round 13653 (w4): the lock hold cannot be swallowed |
 | 13640 | w17 | 2026-12-23 | Round 13640 (w17): a right-to-left video title in the moments library chip starts where a reader starts |
+| 13644 | w9-notes | 2026-12-23 | Round 13644 (w9-notes): round8538 reads the provenance the sweep now prints |
