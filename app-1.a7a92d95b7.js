@@ -48671,6 +48671,11 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     setTimeout(msPaint273, 1500);
     setTimeout(msPaint273, 5000);
   });
+  /* Round 13430 (lane 13): the card says where a link sits in its queue, and nothing painted it when the queue changed - a row
+     removed from the queue left the old position on the lock screen until the next video loaded, while the app's own queue knew
+     the new one. The library announces every change, so the card listens to that and not to a timer: one paint per change, and
+     none while a device file owns the card. */
+  document.addEventListener("vp-lib-change", function () { if (window.__vpSourceLocal12980 !== true) msPaint273(); });
   WNEW.unshift(["Now playing on the lock screen","#player"]);WNEW.length=Math.min(10,WNEW.length);wnewRender();
   // Auto quality on slow networks (round 273 new 3): Quality lock keeps every
   // video at your chosen level and Data saver forces 480p, but neither watches
