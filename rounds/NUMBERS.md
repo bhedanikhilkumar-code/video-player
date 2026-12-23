@@ -1917,3 +1917,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13551 | w9-notes | 2026-12-23 | Round 13551 (w9-notes): round8873 static evaluates the queue again, and says why it stopped |
 | 13553 | w3-storage | 2026-12-23 | Round 13553 (w3-storage): the mp3 quality pin reads the block the page sends it in, and still counts both sends |
 | 13554 | w9-notes | 2026-12-23 | Round 13554 (w9-notes): round536 matches the MP3 quality line as it is written now |
+| 13555 | w3-storage | 2026-12-23 | Round 13555 (w3-storage): the subtitle auto-load pin reads the branch and the call, and still refuses a suffixed auto-load |
