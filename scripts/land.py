@@ -9288,15 +9288,31 @@ def main():
     # short and nothing compared it to the module. This refuses before anything is committed.
     # Round 13580 (w4): and the message has to name the round the module belongs to, because a landing that carries one
     # round and describes another is the same defect as a short manifest, one layer up.
-    _round_no = round_number_of(args.patch)
-    _headline = ''
-    try:
-        with open(args.message_file, encoding='utf-8') as _fh:
-            _headline = _fh.readline().strip()
-    except (OSError, TypeError):
+    # Round 13629 (w4), from main and w10's held three-round stack: a stack carries one subject per round and one module
+    # per round, and this compared the FIRST round's subject with the LAST round's module - so every stack whose modules are
+    # named for their rounds refused, always, on its first attempt. Each round is paired with its own module here; a single
+    # round keeps the comparison it has always had.
+    _stack_rounds = list(getattr(args, 'rounds', None) or [])
+    if _stack_rounds:
+        for _sr in _stack_rounds:
+            _sr_no = round_number_of(_sr.get('patch'))
+            try:
+                with open(_sr['message_file'], encoding='utf-8') as _sfh:
+                    _sr_head = _sfh.readline().strip()
+            except (OSError, TypeError, KeyError):
+                _sr_head = ''
+            if not subject_names_round(_sr_head, _sr_no):
+                stop(2, subject_mismatch_sentence(_sr_head, _sr_no, _sr.get('patch')))
+    else:
+        _round_no = round_number_of(args.patch)
         _headline = ''
-    if not subject_names_round(_headline, _round_no):
-        stop(2, subject_mismatch_sentence(_headline, _round_no, args.patch))
+        try:
+            with open(args.message_file, encoding='utf-8') as _fh:
+                _headline = _fh.readline().strip()
+        except (OSError, TypeError):
+            _headline = ''
+        if not subject_names_round(_headline, _round_no):
+            stop(2, subject_mismatch_sentence(_headline, _round_no, args.patch))
     _declared = module_declared_paths(args.patch, root)
     _missing_from_manifest = declared_but_not_carried(_declared, args.files, getattr(args, 'delete', None))
     if _missing_from_manifest:
