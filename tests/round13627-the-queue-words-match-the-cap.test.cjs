@@ -64,4 +64,13 @@ assert.match(refusal, /queue is full/i, 'and says the queue is full: ' + refusal
 const uses = html.split(refusal).length - 1;
 assert.ok(uses >= 2, 'the queue-full sentence is written once and reused by every path that refuses at the cap, found ' + uses + ': ' + refusal);
 
+// Every sentence that tells a person the playback queue is full has to name the cap the code enforces, not a number typed
+// once. This is the sweep the single-sentence check above cannot do: the manual add, a row's + Queue chip, the drop path and
+// the left-out note each carry their own words, and each carries its own copy of the number. The download card's own
+// "queue is full (20 items)" is a different queue and is deliberately not in this sweep.
+const everyNumber = [...html.matchAll(/queue is full \((?:at )?(\d+) videos?\)/gi)].map((m) => Number(m[1]))
+  .concat([...html.matchAll(/queue holds (\d+) videos/gi)].map((m) => Number(m[1])));
+assert.ok(everyNumber.length >= 5, 'the queue-full sentences are in the page: ' + everyNumber.length);
+everyNumber.forEach((n) => assert.equal(n, cap, 'a queue-full sentence says ' + n + ' while the code refuses at ' + cap));
+
 console.log('PASS the queue-full sentence names the cap the feed enforces (' + cap + '), and every path that refuses uses it');
