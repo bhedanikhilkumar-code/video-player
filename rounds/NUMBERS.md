@@ -1844,3 +1844,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13466 | w3-storage | 2026-12-23 | Round 13466 (w3-storage, tooling): the sample leaves the per-guard budget to guard_budget, so a browser guard gets the kind default it earns |
 | 13463 | w4 | 2026-12-23 | Round 13463 (w4): the sweep document is JSON, and it names the guards it did not run |
 | 13467 | w3-storage | 2026-12-23 | Round 13467 (w3-storage, tooling): the sample guard gives its child call room, so the guard that proves the sample can runfor a delete-dash plan, and names the wording it moved from |
+| 13468 | w3-storage | 2026-12-23 | Round 13468 (w3-storage, tooling): round342's cache-count assertion names the marker 13185 writes beside the shell |
