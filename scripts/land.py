@@ -1907,6 +1907,38 @@ def gap_rows(subjects, ledger):
     return out
 
 
+def verify_committed_ledger(root, sha, patches):
+    """Round 13663 (w4), from main: the ledger the commit carries holds every row the round declared it corrected.
+
+    The commit's own file list is already checked against --files and against the module's declarations, and those checks cannot
+    see this case: rounds/NUMBERS.md IS in the commit, the round's own row IS in it, and the row the round corrected is the one
+    merge_ledger_with_tip replaced with the tip's copy. 13661 landed like that - its guard asserted the row on disk, the commit
+    carried another version of it, and the round was reported as done.
+
+    Read from the commit, not the worktree: the worktree is what the guard already reads, and reading it again would prove the
+    same thing twice. git, not the API, because the commit may be fetched for free and this check runs on every landing.
+    """
+    wanted = declared_row_replacements(patches, root)
+    if not wanted:
+        return
+    try:
+        subprocess.run(['git', 'fetch', '--quiet', 'origin', sha], cwd=root, capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    got = subprocess.run(['git', 'show', '%s:%s' % (sha, LEDGER)], cwd=root, capture_output=True, text=True, timeout=120)
+    if got.returncode != 0:
+        stop(2, 'the commit %s does not carry %s, so the row(s) this round declares it corrected (%s) cannot be in it. Nothing '
+                'was merged and no pull request exists.' % (sha[:8], LEDGER, ', '.join(sorted(wanted))))
+    text = got.stdout
+    lost = [n for n in sorted(wanted) if wanted[n].strip() not in text]
+    if lost:
+        stop(2, 'the commit %s carries %s without the row(s) this round declared it corrected: %s. merge_ledger_with_tip writes '
+                'the ledger as the tip has it plus this round\'s row, so an edit to an existing row is dropped unless the module '
+                'declares REPLACED_ROWS - and a declared replacement that does not reach the commit is the same defect as a row '
+                'that names the wrong round. The commit is on its branch as %s; the pull request was not opened.'
+             % (sha[:8], LEDGER, ', '.join(lost), sha[:8]))
+
+
 def declared_row_replacements(patches, root=None):
     """The ledger rows a round declares it is CORRECTING: REPLACED_ROWS = {"12774": "| 12774 | w4 | ... |"}.
 
@@ -9460,6 +9492,8 @@ def main():
                     'landed and no pull request was opened: %s. The commit is on branch %s as %s; a note or a test that '
                     'says it landed while it did not is the failure this check exists for.'
                     % (len(missing), len(args.files), ', '.join(missing), args.branch, new_sha[:8]))
+        # Round 13663 (w4), from main: and the rows the round declares it corrected must be in the commit it made.
+        verify_committed_ledger(root, new_sha, args.patch)
         pr_title = pr_title_for(open(args.title_file, encoding='utf8').read(), args.rounds)
         pr_body = open(args.body_file, encoding='utf8').read()
         pull = None
