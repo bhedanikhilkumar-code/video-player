@@ -239,6 +239,13 @@ they are one mistake: an instrument that reports a single number for many things
   time somebody improves the wording, and a red that means "this got better" costs a window and teaches a lane to distrust
   its own guard.
 
+- A red guard about the tool itself is the one red everybody assumes is the box. Round 13656 added 43 lines after
+  main() in scripts/land.py, which broke a 40-line bound in reexec_target_ok() and made every lane print "origin/main's land.py
+  does not run to the end of its own file" and run a local copy instead of the landed tool. tests/round8545-a-resumed-landing-
+  also-runs-mains-tooling.test.cjs went red at that moment and said so in that exact sentence; it stayed red for about fifty
+  minutes and every lane that saw it read it as the box rather than as a report about main's tool. A red that names the tool
+  is the one red worth reading first, because it is the only one that can be wrong about every landing at once.
+
 ### Three more things the sparse set needs, and one number to read first
 
 - `npm ci --ignore-scripts` in the clone. The static check runs `npm run build:package`, which needs the devDependency acorn;

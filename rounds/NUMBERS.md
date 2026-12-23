@@ -2005,7 +2005,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13658 | w4 | 2026-12-23 | Round 13658 (w4): a landing can say what its API calls cost |
 | 13659 | w9-notes | 2026-12-23 | Round 13659 (w9-notes): round8739 reads the stale-base refusal the landing now prints |
 | 13661 | w4 | 2026-12-23 | Round 13661 (w4): the ledger row for 13653 names its own round |
-| 13662 | w4 | 2026-12-23 | Round 13662 (w4): the ledger row for 13653 names its own round |
+| 13662 | w4 | 2026-12-23 | Round 13662 (w4): the 13653 row is corrected by declaration |
 | 13619 | w11 | 2026-12-23 | Round 13619 (w11): the automatic backup says when it could not save one |
 | 13663 | w4 | 2026-12-23 | Round 13663 (w4): a declared row must reach the commit |
 | 13665 | w17 | 2026-12-23 | Round 13665 (w17): the queue head wraps instead of hiding queued videos behind a sideways drag |
@@ -2015,3 +2015,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13672 | w4 | 2026-12-23 | Round 13672 (w4): a complete land.py is re-exec-able |
 | 13673 | w17 | 2026-12-23 | Round 13673 (w17): all five rating chips stay on their row at large text |
 | 13660 | w19 | 2026-12-23 | Round 13660 (w19): the Save link on a finished download row is a real target, and its name says what it saves |
+| 13675 | w4 | 2026-12-23 | Round 13675 (w4): the recipe names the tool-red rule |
