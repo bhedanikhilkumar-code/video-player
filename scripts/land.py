@@ -719,6 +719,50 @@ LOCK_STAGGER = float(os.environ.get('VP_LOCK_STAGGER', '6'))  # the spread of th
 # Round 12887 (w4): a rate limit that resets later than this is reported, not slept through - two in-place
 # waits of 60 s are what 74 seconds of silence looked like in a finish that died at the wall.
 RATE_LIMIT_MAX_WAIT = int(os.environ.get('VP_RATE_LIMIT_MAX_WAIT', '20'))
+
+# Round 13637 (w4): how much of the hourly allowance a landing insists on before it starts. A landing needs a claim, a
+# pull request, a merge, a branch delete and a handful of reads; below this it cannot finish, so starting is a slot spent to
+# learn a number. VP_BUDGET_RESERVE=0 turns the pre-check off for a lane that wants the old behaviour.
+BUDGET_RESERVE = int(os.environ.get('VP_BUDGET_RESERVE', '20'))
+
+
+def budget_clock(reset_epoch, now=None):
+    """When the allowance comes back, as a clock time and a distance - "15:53, 20 minutes from now".
+
+    Round 13637 (w4), from main: a lane schedules against a clock, not against 1282. The epoch is what the header
+    carries and the countdown is what a person reads, so both are printed and neither is left to arithmetic.
+    """
+    now = time.time() if now is None else now
+    wait = max(0, int(reset_epoch - now))
+    when = time.strftime('%H:%M', time.localtime(reset_epoch)) if reset_epoch else 'an unstated time'
+    if wait < 90:
+        return '%s, %d seconds from now' % (when, wait)
+    return '%s, %d minutes from now' % (when, int(round(wait / 60.0)))
+
+
+def budget_check(tok):
+    """Refuse to start a landing the hourly allowance cannot carry, before the number is claimed and before the lock.
+
+    Round 13637 (w4): returns None when the budget is fine, when it is unknown, or when the reset is close enough that
+    api() would wait it out - the three cases where the landing should simply run. A spent budget with a far reset is the
+    one case it refuses, because no landing call can wait 21 minutes and the lane can act on the clock time.
+    """
+    if BUDGET_RESERVE <= 0:
+        return None
+    try:
+        core = (api('GET', '/rate_limit', tok=tok, quiet=True) or {}).get('resources', {}).get('core', {})
+    except Exception:
+        return None                       # an unreadable budget is not evidence that the budget is spent
+    remaining, reset = core.get('remaining'), core.get('reset')
+    if remaining is None or reset is None:
+        return None
+    wait = max(0, int(reset - time.time()))
+    if remaining > BUDGET_RESERVE or wait <= RATE_LIMIT_MAX_WAIT:
+        return None
+    stop(3, 'the GitHub API budget is spent: %d request(s) left of %s and the limit resets at %s. Nothing was claimed, '
+            'nothing was committed and no lock was taken, so this round is untouched - land it after the reset, or with '
+            'another lane\'s slot. The read is free, so this check costs the allowance nothing.'
+         % (remaining, core.get('limit', 'an unstated limit'), budget_clock(reset)))
 CALL_BUDGET = int(os.environ.get('VP_CALL_BUDGET', '105'))   # the wall a lane's shell allows, less a small margin
 # Round 8602, from main's arithmetic through w2's four-attempt landing: a bundle round of the shape this repo produces needs about
 # 120 s of wall and a lane's shell allows 105, so the round is killed after the merge and the branch and cleanup are what get dropped.
@@ -3594,6 +3638,13 @@ def watch_pages(merge_sha, tok, limit=150):
     """
     # Round 11343 (w4): one REST call per wait, and the waits grow, so watching costs about six calls instead of
     # twenty-five. The verdict is the same, and the lane still owns a red Pages the moment it is known.
+    # Round 13637 (w4), from main: the Pages check has never once been anything but green on this repository, and the
+    # watch costs about six calls per landing out of an allowance every lane is short of. It is off unless a lane asks for
+    # it, and the lane that merged still owns a red Pages - the watch was never what made it notice.
+    if not os.environ.get('VP_WATCH_PAGES'):
+        print('land: the Pages check on %s is not watched (it costs ~6 API calls a landing and has never been red). '
+              'VP_WATCH_PAGES=1 reads it.' % merge_sha[:8])
+        return None
     t0 = time.time()
     delays = pages_poll_delays(limit)
     # Round 12923 (w4), from three logs with the same shape: every phase done inside 32 s and then 86 s of silence until the
@@ -8120,6 +8171,7 @@ def main():
     # --break-claim is the deliberate, explained way to free a number a dead lane is holding.
     if args.number or args.claim or args.break_claim:
         tok = token()
+        budget_check(tok)                 # Round 13637 (w4): a number claimed from an empty allowance is a number lost
         lane = landing_lane(args, '')
         # Round 11219, from w10 and w16: --number used to claim under whatever it could find - the placeholder "an unnamed
         # lane", or, once the reason text was read as the holder, the literal name "--number" - and the landing that
@@ -8787,6 +8839,9 @@ def main():
     # which tree, because a tree produced later inside the lock has to be gated again before it is committed.
     # Round 8583: one budget, two claimants, and the split decided by whether anyone holds the lock.
     tok = token()
+    # Round 13637 (w4): the budget is read HERE, before the first lock read, because lock_is_held() is itself a call on
+    # the allowance and a landing that learns it is spent from that call has already spent one.
+    budget_check(tok)
     held, holder = lock_is_held(tok)
     share = gate_share(held)
     if held:
@@ -9023,6 +9078,9 @@ def main():
                     'asked to prove' % (len(ran), len(args.test)))
 
     tok = token()
+    # Round 13637 (w4): the allowance is read before the lock, not after it. 13601 held the lock for 236.8 s and then
+    # died on a 403 with the budget at zero and a 21-minute reset - a slot spent to learn a number the free read gives away.
+    budget_check(tok)
 
     # Round 8499: bundle landings are serialized on the server, not by a file. Sixteen lanes rewriting index.html
     # cannot all win that race, and tonight it cost worker 3 two rounds that applied cleanly and worker 11 two
