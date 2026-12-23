@@ -7311,6 +7311,12 @@ def needs_reexec(mine, theirs):
 _PHASE = {'last': 'start', 'merged': False}
 
 
+# Round 13672 (w4), from main: 40 was ten times too tight - 13656's own entry block is 50 lines, so every lane was
+# told main's tool was truncated and ran a local copy instead. A legitimate tail can reach 200; a swallowed body
+# of hundreds of lines still cannot.
+REEXEC_TAIL_MAX = 200
+
+
 def reexec_target_ok(text):
     """Whether a land.py is worth exec'ing into: its main() has to run to the end of the file.
 
@@ -7327,7 +7333,7 @@ def reexec_target_ok(text):
     main = next((n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'main'), None)
     if main is None:
         return False
-    return len(text.split('\n')) - main.end_lineno <= 40
+    return len(text.split('\n')) - main.end_lineno <= REEXEC_TAIL_MAX
 
 
 def require_merged(args):
