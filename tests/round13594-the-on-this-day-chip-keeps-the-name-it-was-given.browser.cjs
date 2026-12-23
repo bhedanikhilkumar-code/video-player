@@ -1,8 +1,8 @@
 // Hunt: every element whose own text is wider than the box that clips it, with the cut made invisible
 // (overflow hidden, text-overflow clip, no animation, no scroll). Same family as the mini title.
-const {chromium}=require('/tmp/vp/node_modules/playwright');
+const {chromium}=require('playwright');
 const fs=require('fs'),http=require('http'),path=require('path');
-const ROOT='/tmp/vp';
+const ROOT=path.resolve(__dirname,'..');
 function serve(){return new Promise((res,rej)=>{const s=http.createServer((q,r)=>{try{const rel=new URL(q.url,'http://l').pathname.replace(/^\//,'')||'index.html';const f=path.join(ROOT,rel);if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.statusCode=404;r.end('nope');return;}const ext=path.extname(f);r.setHeader('content-type',ext==='.html'?'text/html; charset=utf-8':ext==='.js'?'text/javascript':'application/octet-stream');r.end(fs.readFileSync(f));}catch(e){r.statusCode=500;r.end('e');}});s.on('error',rej);s.listen(0,'127.0.0.1',()=>res(s));});}
 
 
