@@ -43254,7 +43254,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       });
       if (!(secs > 0)) { main.textContent = T("No watching this month yet."); sub.textContent = ""; return; }
       var hours = secs / 3600, gb = hours * (prefs.dataSaver === true ? 0.26 : 0.7);
-      main.textContent = T("This month: about") + " " + fmtData(gb) + " (" + fmtWatch(secs) + " " + T("watched") + ")";
+      // Round 13456 (w11): this card summed the month's raw seconds and then printed the time with the app's floor, so a month
+      // holding 0.4 s read "This month: about 1 MB (0 sec watched)" - the "0 sec" round 9606 called false, beside a panel that
+      // says "Today: under a minute". Rounds 13425, 13427 and 13434 gave the rule to the week card, the month card and the
+      // Month report; this is the card that names the month's watching and was left behind. The estimate itself keeps its own
+      // 1 MB floor - that is a data guess, not a time - and only the time follows the rule.
+      main.textContent = T("This month: about") + " " + fmtData(gb) + " (" + (secs >= 1 ? fmtWatch(secs) : T("under a minute")) + " " + T("watched") + ")";
       sub.textContent = prefs.dataSaver === true ? T("Guessed at Data-saver 480p rates; the real number depends on the quality each video picks.") : T("Guessed at mixed-quality rates; turn Data saver on to use less.");
     }
     card.addEventListener("toggle", function () { if (card.open) paint(); });

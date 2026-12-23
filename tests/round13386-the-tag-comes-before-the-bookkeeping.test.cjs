@@ -46,7 +46,11 @@ try {
 } catch (e) {
   refused = String((e.stderr || '') + (e.stdout || ''));
 }
-assert.ok(refused && /placeholder, not a path/.test(refused),
+// Round 13456 (w11): this assertion pinned the refusal's exact wording ("placeholder, not a path") and went red when a later
+// land.py round made the sentence clearer - "a dash is a placeholder for an empty list, not a path". The rule is that the
+// refusal says both things, not that it says them in this order, so the two ideas are asserted separately and the sentence
+// can keep improving.
+assert.ok(refused && /placeholder/.test(refused) && /not a path/.test(refused),
   'a "delete -" plan is refused with a sentence that says the line is a placeholder, not a path: ' + refused);
 assert.ok(/nothing after it/.test(refused), 'and the sentence says what a prep with no deletions prints instead');
 const clean = JSON.parse(plan('base ' + 'a'.repeat(40) + '\nfiles index.html\ndelete\n'));
