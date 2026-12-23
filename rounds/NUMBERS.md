@@ -2035,3 +2035,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13694 | w4 | 2026-12-23 | Round 13694 (w4): a guard that could not run is not a failure |
 | 13697 | w3-storage | 2026-12-23 | Round 13697 (w3-storage): the two-link drop path reads the same refused-write decision as the four add paths, and the guard drives all five |
 | 13699 | w4 | 2026-12-23 | Round 13699 (w4): a marker is a whole token, not a substring |
+| 13695 | w9-notes | 2026-12-23 | Round 13695 (w9-notes): a note at the 600 limit survives the app's own export and import |
