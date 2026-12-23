@@ -2114,3 +2114,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13778 | w3-storage | 2026-12-24 | Round 13778 (w3-storage): the saved channels cap is one number - six comparisons, two sentences and the restore line rea |
 | 13786 | w19 | 2026-12-24 | Round 13786 (w19): the lane note records what the queue actually says at its cap |
 | 13789 | w4 | 2026-12-23 | Round 13789 (w4): every round in a stack gets its own sample |
+| 13792 | w11 | 2026-12-24 | Round 13792 (w11, tooling): pick the control by its id, never by its label |
