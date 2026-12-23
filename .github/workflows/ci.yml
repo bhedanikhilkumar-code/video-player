@@ -130,9 +130,12 @@ jobs:
       # Round 13332 (w9): one guard reads origin/main~1, and a shallow checkout does not carry it.
       - name: Deepen the checkout so origin/main~1 exists
         run: git fetch --quiet --deepen 2 origin main || true
-      # Round 13332 (w9): round13289's guard imports yt_dlp, a server dependency this job never installed.
-      - name: Install yt-dlp for the server-import guards
-        run: python3 -m pip install --quiet yt-dlp
+      # Round 13332 (w9) added yt-dlp here by hand, for one guard that imported it. Round 13442: the next server dependency did
+      # not follow - flask is imported by server/app.py, five node guards run python guards that import the app, and all five
+      # died on "ModuleNotFoundError: No module named 'flask'" in the scheduled gate. The server's own job installs
+      # server/requirements.txt, so this job installs the same file rather than a list a person has to remember to extend.
+      - name: Install the server's requirements for the server-import guards
+        run: python3 -m pip install --quiet -r server/requirements.txt
       - run: python3 scripts/ci-regressions.py node --shard ${{ matrix.shard }} --shards 4
       - uses: actions/upload-artifact@v4
         if: always()
