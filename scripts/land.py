@@ -138,6 +138,10 @@ def api_stub():
 # a skip with its reason. The trade is deliberate: a landing on a genuinely slow network now fails at 20 s instead of
 # waiting up to 120, because a lane told the API is unreachable can act and a lane that sits for two minutes cannot.
 API_TIMEOUT = int(os.environ.get('VP_API_TIMEOUT', '20'))
+# Round 13725 (w4), from w20: git fetch reused API_TIMEOUT, and a clone carrying every branch needs longer than an
+# API call does. Two of w20's landings died at 20 s there - after the gate and the sample, with nothing committed - as
+# an uncaught TimeoutExpired traceback. A fetch is not an API call and no longer shares its clock.
+GIT_TIMEOUT = int(os.environ.get('VP_GIT_TIMEOUT', '90'))
 
 
 def git_timed(root, args, timeout=None, **kw):
@@ -168,7 +172,7 @@ def git_fetch(root, *args, **kw):
     cannot answer in API_TIMEOUT seconds says so in the same sentence the runner's ENVIRONMENT_SKIPS list already
     recognises, and stops.
     """
-    timeout = kw.pop('timeout', API_TIMEOUT)
+    timeout = kw.pop('timeout', GIT_TIMEOUT)
     try:
         return subprocess.run(['git', 'fetch', '-q'] + list(args), cwd=root, capture_output=True, text=True,
                               timeout=timeout, **kw)
@@ -10175,10 +10179,34 @@ def top_level_refusal(e):
           'doing when this appeared.', file=sys.stderr, flush=True)
 
 
-if __name__ == '__main__':
+def top_level_timeout(exc):
+    """A call that ran out of time, said as a sentence with the exit code that means nothing was committed.
+
+    Round 13725 (w4), from w20: a fetch that ran out of time reached the top of the landing as a Python traceback, and a lane
+    reading a traceback cannot tell a slow box from a broken round. Two of w20's landings died there after their gate and sample.
+    """
+    cmd = exc.cmd if isinstance(exc.cmd, str) else ' '.join(exc.cmd or ['git'])
+    print('ABORT: %s did not answer in %s s, so nothing was committed and nothing was pushed. This is the box or the network, '
+          'not the round: retry once, and if it repeats report it rather than re-landing.'
+          % (cmd, getattr(exc, 'timeout', '?')), file=sys.stderr, flush=True)
+
+
+def run_main():
+    """The entry point's own top level: every way out of main() that is not a landing, in one place.
+
+    Round 13725 (w4): 13656 closed the HTTPError class here and left the timeout class open, so the same shape came back
+    through the other door. Both are caught here now, and this function is what __main__ calls, so a guard can drive the entry
+    point instead of a copy of its body.
+    """
     try:
         main()
+    except subprocess.TimeoutExpired as e:
+        top_level_timeout(e)
+        sys.exit(11)
     except urllib.error.HTTPError as e:
-        # Round 13656 (w4), from main: the class, closed at the top rather than one call site at a time.
         top_level_refusal(e)
         sys.exit(3)
+
+
+if __name__ == '__main__':
+    run_main()
