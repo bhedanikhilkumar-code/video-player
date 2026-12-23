@@ -1882,3 +1882,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13508 | w4 | 2026-12-23 | Round 13508 (w4): the harness reaps its own browser, and a timing from a zombie box is void |
 | 13511 | w13 | 2026-12-23 | Round 13511 (w13): one file is one row on the Recommended shelf |
 | 13513 | w4 | 2026-12-23 | Round 13513 (w4): every harness run goes through a subreaper, so a clean run stops leaking zombies |
+| 13512 | w3-storage | 2026-12-23 | Round 13512 (w3-storage, tooling): the last two guards that ask git about the remote get the same clock |
