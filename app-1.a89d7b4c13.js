@@ -5659,7 +5659,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
     // Round 454 fix: with the queue at the 50-cap this claimed "No unwatched videos" even
     // when unwatched videos existed, and a partial add silently dropped the rest. Cap drops
     // are counted now and both messages say the queue is full.
-    var snap = lib.queue.slice(), sp = qPos, add = [], eligible = 0, leftOut = 0;
+    var snap = lib.queue.slice(), sp = qPos, add = [], eligible = 0, leftOut = 0, leftOutItems = [];
     var shown5638 = libSearchShown5638(laterList);
     lib.later.forEach(function (it) {
       if (shown5638 && !shown5638[it.id]) return;
@@ -5668,7 +5668,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
       var watched = it.done === true || (hi >= 0 && lib.hist[hi].done === true);
       if (watched || findIn(lib.queue, it.id) >= 0) return;
       eligible++;
-      if (lib.queue.length + add.length >= 50) { leftOut++; return; }
+      if (lib.queue.length + add.length >= 50) { leftOut++; leftOutItems.push(it); return; }
       add.push(qRow7382(it));
     });
     if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at 50 videos.") : T("No unwatched videos to add to the queue.")); return; }
@@ -5684,7 +5684,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
       lib.queue = lib.queue.filter(function (x) { return added9975.indexOf(x.id) < 0; });
       qPos = sp; saveLib(); renderLib();
     }, T("Queue restored"));
-    if (leftOut) showLibErr(queueLeftOut9414(leftOut));
+    if (leftOut) showLibErr(queueLeftOutNamed13393(leftOutItems));
   });
   (window.__relang = window.__relang || []).push(function () { if (laterQueueBtn) { laterQueueBtn.textContent = T("➕ Queue unwatched"); laterQueueBtn.setAttribute("aria-label", T("Add every unwatched Watch-later video to the queue")); } });
   if (laterQueueBtn) laterQueueBtn.setAttribute("aria-label", T("Add every unwatched Watch-later video to the queue"));

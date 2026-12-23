@@ -362,3 +362,23 @@ every other list shares.
 
 Guard: `tests/round13290-the-history-card-says-what-is-missing-and-offers-the-way-in.browser.cjs`. Red on the base on "an
 empty history carries a framed state", green with the repair.
+
+## Round 13608 - the Watch later queue chip names the videos the cap kept out
+
+One press on the Watch later card's "Queue unwatched" chip adds every matching row to the queue and stops at the 50-video cap. The rows past the cap were
+dropped, and the card said only how many - a count tells a person the size of the loss and not its shape, so finding out
+which videos did not go in meant scrolling the queue and the list and comparing them.
+
+The change is one path: the rows the cap keeps out are collected and the sentence names the first one and counts the rest,
+using the app's own title rule (the custom name, then the row's title), through round 13393's helper. One left out keeps
+the sentence the card already had; more than one reads "{name} and {n} more left out - the queue holds 50 videos."
+
+Reading, before and after, on a queue of 49 with three matching rows: one video goes in, the queue reaches 50, and the
+line under the card goes from "2 left out - the queue holds 50 videos." to "Late Two and 1 more left out - the queue holds 50 videos."
+
+A stack condition this round paid for: a round whose commit removes a file present at the base must name that file in its
+own patch module. Without it the gate refuses with "a removed line is not authored by any patch script" and lists every removed
+line, which reads as the stack being unauthorisable. Rounds after it need not, because the bundles they replace exist in neither
+the base nor the final tree.
+
+Guard: `tests/round13608-the-watch-later-queue-chip-names-what-it-kept-out.browser.cjs`. Red on the base on the named sentence, green with the repair.
