@@ -3506,13 +3506,21 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
      style flush on a page whose style is dirty, 361 of the 425 forced recalculations on a 1,000-favourite boot. The
      answer for a whole list comes from one read of the list's width; a row whose title cannot fill two lines is
      decided from the text it was built with, and a row that has no box yet is measured when it is shown. */
-  var vpSplitCapList = [], vpSplitWait = [], vpSplitFrame = 0, vpSplitTries = 0;
+  /* Round 13683 (w15): the cap cache held the list element itself - an array of [host, cap] pairs that was never pruned, so
+     every list element ever measured stayed alive with all its rows and their buttons. Measured on a 200-row history list
+     with a heap snapshot (a snapshot collects first, so its counts are live): after 3 repaints 477 row buttons were alive
+     for 200 rows in the document, after 12 repaints 837, and the retainer path of a detached row was
+     button <- li.lib-item <- ul.lib-list <- Array <- closure scope vpSplitCapList <- window. A WeakMap answers the same
+     question and keeps nothing: the host is the key, so a list that leaves the page takes its cap with it. */
+  var vpSplitCap = typeof WeakMap === "function" ? new WeakMap() : null;
+  var vpSplitWait = [], vpSplitFrame = 0, vpSplitTries = 0;
   function vpSplitCapFor(host) {
-    for (var i = 0; i < vpSplitCapList.length; i++) if (vpSplitCapList[i][0] === host) return vpSplitCapList[i][1];
+    if (!host) return 0;
+    if (vpSplitCap) { var had = vpSplitCap.get(host); if (had) return had; }
     var w = host && host.clientWidth > 0 ? host.clientWidth : 0;
     if (!w) return 0;
     var cap = Math.max(24, Math.floor(w / 10) * 2);
-    vpSplitCapList.push([host, cap]);
+    if (vpSplitCap) vpSplitCap.set(host, cap);
     return cap;
   }
   function vpSplitPump() {
