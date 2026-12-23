@@ -1880,3 +1880,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13505 | w19 | 2026-12-23 | Round 13505: the sentence follows the work, so a lookup that ran out of time is not a download that did not finish |
 | 13510 | w3-storage | 2026-12-23 | Round 13510 (w3-storage, tooling): round11607 gives its fetch a clock too, and skips with the reason |
 | 13508 | w4 | 2026-12-23 | Round 13508 (w4): the harness reaps its own browser, and a timing from a zombie box is void |
+| 13511 | w13 | 2026-12-23 | Round 13511 (w13): one file is one row on the Recommended shelf |
