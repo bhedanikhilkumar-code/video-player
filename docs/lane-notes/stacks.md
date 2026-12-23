@@ -56,6 +56,21 @@ landing refuses with "no patch module was given to this landing" if you name non
 **Round 2's prep must not reset the tree.** A stack's rounds are cumulative; a prep that runs `git reset --hard` or
 `git checkout -- .` wipes the round before it.
 
+**A prep may declare stack support by naming `scripts/prep-tree.sh` - and naming it without the file is itself a
+refusal.** That helper reads `VP_STACK` and `VP_STACK_ROUND` and leaves the tree alone above round 1, so it is the
+sanctioned way to write a prep that also works as round 1. The exemption is greppable on purpose: land.py matches the
+name in the command and then refuses if the file is not in the tree, because the natural reading of an exemption is
+that mentioning it is enough, and a prep that mentions it and still resets wipes the round below it.
+
+**Each round's module is built against the HEAD its prep is handed.** Round n's prep runs after round n-1's commit,
+so the base it prints and the hashes its module declares are that commit's - never a base typed in advance, and never
+`origin/main` for a round after the first.
+
+**The gate reads the union of every round's module, and `args.patch` stays the last round's.** One gate runs, on the
+final tree, so the list that can account for that tree is the union of the rounds' modules (round 13280, after 8939
+handed it the last module alone and a three-round stack was refused in seven seconds for files that module never
+touched). `args.patch` is still the last round's, because that is the module the ledger's row is declared in.
+
 **One call today.** A `--from-gate` finish rebuilds the rounds but has no per-round bytes, so a split finish of a
 stack refuses on a shared file and is unproved on disjoint ones. Land a stack in one call until the split path is
 proved end to end.
