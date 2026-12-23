@@ -37347,6 +37347,33 @@ docPending = true;
     });
     function oPaint() { oBtn.textContent = T("Check offline readiness"); if (last) last(); }
     (window.__relang = window.__relang || []).push(oPaint); oPaint();
+    // Round 13760 (worker 14): the row kept the count it was last given. A repair puts the file back and the card says
+    // so, but this sentence still read "10 of 11" - it repainted only on its own check or a language change, so the
+    // event that fixed the copy was not the event that repainted the line. The page already hears the worker say the
+    // copy was updated (that is how the age line has refreshed since 13240), so the row asks again when it hears that.
+    // A repair still walking the shell is left alone: the broadcast can arrive from another tab's repair while this one
+    // is half done, and a count that clears early would be the same lie in the other direction.
+    function repairWalking342() {
+      var m = $("offlineRepairMsg342");
+      if (!m) return false;
+      return (m.textContent || "").trim() === T("Downloading and checking app files...");
+    }
+    function reaskCount342() {
+      if (repairWalking342()) return;
+      if (!window.caches || !caches.keys) return;
+      offlineRequest342("VP_OFFLINE_STATUS342").then(function (r) {
+        if (!r || !r.ok || !Array.isArray(r.files)) return;
+        var total = r.files.length, n = r.files.filter(function (f) { return f.saved; }).length;
+        last = function () { oMsg.textContent = T(n === total ? "Offline copy ready: {n}/{total} app files saved. YouTube and streaming links need internet; device files and saved offline copies do not." : "Offline copy incomplete: {n} of {total} app files saved - use Repair offline app.").replace("{n}", n).replace("{total}", total); fixChip.textContent = T("Repair offline app"); fixChip.hidden = n === total; };
+        last();
+      }).catch(function () {});
+    }
+    window.__vpCountReask342 = reaskCount342;
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", function (ev) {
+      var d = ev && ev.data;
+      if (!d || d.type !== "VP_UPDATED13185" || typeof d.at !== "number" || !(d.at > 0)) return;
+      reaskCount342();
+    });
     oBtn.addEventListener("click", function () {
       if (!window.caches || !caches.keys) { last = function () { oMsg.textContent = T("Offline saving is not available here (private window or a page that is not secure)."); fixChip.hidden = true; }; last(); return; }
       oMsg.textContent = T("Checking...");
