@@ -32,8 +32,26 @@ const ROOT = path.resolve(__dirname, '..');
 const LAND = process.env.VP_LAND_PY || path.join(ROOT, 'scripts', 'land.py');
 const STUB = path.join(ROOT, 'tests', 'fixtures', 'land-api-stub.py');
 
+// Round 13702 (w4), from main: the tree carries the pid of the guard that made it, so land.py can remove exactly one
+// guard's leftovers after it is killed, and remove itself on the way out. The name is the only change to the fixture; what the
+// fixture builds and what it hands back are untouched.
+const FIXTURE_PREFIX = 'vp-fixture-' + process.pid + '-';
+const _FIXTURE_DIRS = [];
+function _cleanFixtures() {
+  while (_FIXTURE_DIRS.length) {
+    const dir = _FIXTURE_DIRS.pop();
+    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* a tree already gone is the point */ }
+  }
+}
+if (!process.__vpFixtureCleanup) {
+  process.__vpFixtureCleanup = true;
+  process.on('exit', _cleanFixtures);
+  for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(sig, () => { _cleanFixtures(); process.exit(1); });
+}
+
 function fixtureRepo(options = {}) {
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'vp-fixture-'));
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), FIXTURE_PREFIX));
+  _FIXTURE_DIRS.push(work);
   const dir = path.join(work, 'repo');
   fs.mkdirSync(dir);
   const git = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8' }).trim();
@@ -96,4 +114,4 @@ function fixtureRepo(options = {}) {
   return fx;
 }
 
-module.exports = { fixtureRepo, ROOT, LAND, STUB };
+module.exports = { fixtureRepo, FIXTURE_PREFIX, ROOT, LAND, STUB };
