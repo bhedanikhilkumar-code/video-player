@@ -16,6 +16,8 @@
 //      wording-only check misses
 //   3. the restored-queue sentence names the count, in the plural form the module uses
 //   4. a task that answers "running" for ever is given up on after the module's own poll budget, and the loop stops asking
+//   6. a lookup that runs out of polls says the link could not be read, and a download says the download did not
+//      finish - the sentence follows the work
 //   5. a stalled download says the stalled sentence - one string, in the single download and in the queue row - and does
 //      not blame the connection for a server that answered every poll
 //   5. a stalled download says the stalled sentence - one string, in the single download and in the queue row - and does
@@ -246,7 +248,7 @@ const env = {
     'the give-up has its own sentence, and it does not blame the connection: ' + JSON.stringify(env.__ERR.stalled));
 
   // the single download: fail() is what the download buttons call, and it shows ERR[code].
-  const failSrc = slice('  function fail(e) {', '\n\n  infoBtn.addEventListener("click"');
+  const failSrc = slice('  function fail(e', '\n\n  infoBtn.addEventListener("click"');
   let shown = null;
   Object.assign(env, { ERR: env.__ERR, showErr: (m) => { shown = m; }, setBusy: () => {}, retryFn: null,
     statusEl: getEl('dlStatus'), bar: el('div'), copyBtn: el('button'), retryBtn: el('button'), lastRaw: '' });
@@ -274,6 +276,29 @@ const env = {
   const retry = findAll(failed, (n) => n.getAttribute && n.getAttribute('data-qkind') === 'retry');
   assert.equal(retry.length, 1, 'a stalled row still offers Retry');
   console.log('PASS a stalled download says the stalled sentence, the same string in the single download and in the queue row');
+}
+
+// ---- 6. the sentence follows the work: a lookup that ran out of time did not have a download to finish.
+{
+  const errSrc = sliceBlock('  var ERR = {');
+  vm.runInNewContext(errSrc + '\nthis.__ERR6 = ERR;', env);
+  const lookup = 'The link could not be read. Try again in a minute.';
+  const download = 'This download did not finish. Tap Retry, or try again in a minute.';
+  assert.equal(env.__ERR6.stalled_info, lookup,
+    'the lookup has its own sentence: ' + JSON.stringify(env.__ERR6.stalled_info));
+  assert.notEqual(env.__ERR6.stalled_info, env.__ERR6.stalled, 'the lookup and the download do not share one sentence');
+
+  const failSrc = slice('  function fail(e', '\n\n  infoBtn.addEventListener("click"');
+  let shown = null;
+  Object.assign(env, { ERR: env.__ERR6, showErr: (m) => { shown = m; }, setBusy: () => {}, retryFn: null,
+    statusEl: getEl('dlStatus'), bar: el('div'), copyBtn: el('button'), retryBtn: el('button'), lastRaw: '' });
+  vm.runInNewContext(failSrc + '\nthis.__fail6 = fail;', env);
+  env.__fail6({ code: 'stalled' }, 'info');
+  assert.equal(shown, lookup,
+    'a lookup that runs out of polls says the link could not be read, not that a download did not finish: ' + JSON.stringify(shown));
+  env.__fail6({ code: 'stalled' });
+  assert.equal(shown, download, 'a download that runs out of polls still says the download did not finish: ' + JSON.stringify(shown));
+  console.log('PASS a lookup that runs out of polls says the link could not be read, and a download still says the download did not finish');
 }
 
 console.log('the downloader guard models the service from the module\'s own call sites, with no browser and no network');
