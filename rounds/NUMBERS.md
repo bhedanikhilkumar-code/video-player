@@ -2112,3 +2112,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13772 | w13 | 2026-12-23 | Round 13772 (w13): a row whose Save link is gone stops promising the 15 minutes |
 | 13787 | w4 | 2026-12-23 | Round 13787 (w4): a failed lock re-point reads who holds it, and only gives up on another lane |
 | 13778 | w3-storage | 2026-12-24 | Round 13778 (w3-storage): the saved channels cap is one number - six comparisons, two sentences and the restore line rea |
+| 13786 | w19 | 2026-12-24 | Round 13786 (w19): the lane note records what the queue actually says at its cap |
