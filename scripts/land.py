@@ -3691,6 +3691,55 @@ def guard_budget(src, default=None, rel=''):
         return default
 
 
+def descendants(pid, proc='/proc', cap=4000):
+    """Every live process under pid, read from /proc before their parent is killed.
+
+    Round 13592 (w4), from main and today's live-chrome count: a child that calls setsid leaves the process group the guard
+    was started in, so killpg does not reach it - Chrome does exactly that, and so does a nested landing started with setsid.
+    The parent links in /proc are the only record that it was ever ours, and they stop pointing at the guard the moment it dies,
+    so this is read BEFORE the kill.
+    """
+    children = {}
+    try:
+        entries = [p for p in os.listdir(proc) if p.isdigit()]
+    except OSError:
+        return []
+    for entry in entries:
+        try:
+            with open(os.path.join(proc, entry, 'stat'), 'rb') as fh:
+                ppid = int(fh.read().rsplit(b')', 1)[-1].split()[1])
+        except (OSError, IndexError, ValueError):
+            continue
+        children.setdefault(ppid, []).append(int(entry))
+    found, stack, seen = [], [pid], 0
+    while stack and seen < cap:
+        cur = stack.pop()
+        for child in children.get(cur, ()):
+            seen += 1
+            found.append(child)
+            stack.append(child)
+    return found
+
+
+def kill_tree(pid, kids):
+    """Kill the group a guard was started in, and every descendant the group could not reach.
+
+    Round 13592 (w4): the group first, then the escapes - a child that setsid'd is in its own group, and killing it by pid is
+    the only way to reach it. A process already gone is not an error; a process still there afterwards is named by the caller's
+    next reading rather than assumed dead.
+    """
+    import signal
+    try:
+        os.killpg(os.getpgid(pid), signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+    for kid in kids:
+        try:
+            os.kill(kid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            continue
+
+
 def run_guard(path, root, seconds, env=None):
     """Run one guard in its own process group, and kill the whole group if it runs over.
 
@@ -3709,10 +3758,12 @@ def run_guard(path, root, seconds, env=None):
         proc.communicate(timeout=seconds)
         return proc.returncode, round(time.time() - started, 1)
     except subprocess.TimeoutExpired:
-        try:
-            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
-        except (ProcessLookupError, PermissionError):
-            proc.kill()
+        # Round 13592 (w4), from main: the tree is read before the group is killed, because the parent links that make a
+        # setsid'd grandchild ours stop pointing at the guard the moment it dies. Read again after the kill, because a process
+        # being killed can still fork.
+        kids = descendants(proc.pid)
+        kill_tree(proc.pid, kids)
+        kill_tree(proc.pid, descendants(proc.pid))
         try:
             proc.communicate(timeout=5)
         except subprocess.TimeoutExpired:
