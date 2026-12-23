@@ -44029,11 +44029,11 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         // The name is computed once here and both use it.
         var nm10099 = customName480(x.id) || x.title || x.id;
         var t = document.createElement("span"); t.dir = "auto"; t.textContent = nm10099; t.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
-        var row = document.createElement("span"); row.style.cssText = "display:flex;gap:6px";
+        var row = document.createElement("span"); row.style.cssText = "display:flex;gap:2px;flex-wrap:nowrap";
         for (var n = 1; n <= 5; n++) (function (n) {
           var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = "★".repeat(1) + n;
           b.setAttribute("aria-label", (n === 1 ? T("Rate 1 star") : T("Rate {n} stars").replace("{n}", n)) + ": " + nm10099);
-          b.addEventListener("click", function () { rate(x.id, n); }); row.appendChild(b);
+          b.style.cssText = "flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px;justify-content:center"; b.addEventListener("click", function () { rate(x.id, n); }); row.appendChild(b);
         })(n);
         li.appendChild(t); li.appendChild(row); ul.appendChild(li);
       });
