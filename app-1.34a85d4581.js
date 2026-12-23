@@ -3187,29 +3187,66 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
      ten-character ids came back as an empty history. The import has counted these rows since round 8223; the load
      path counts them now, and the boot path says so once in the library's own line, in the same words. */
   var badLoad9418 = 0, overQ9429 = 0, overL9429 = 0;
-  function keepRows9418(a) {
+  /* Round 13529 (w19): a refused row used to be deleted by the next save - the load kept only what validItem accepts, and the
+     first save of any kind wrote that filtered copy back over the store. Measured: a store with one readable favourite and
+     one refused row came back as one row after clearing the download history. The refused rows now go to their own key, one
+     small record each (the list, the reason, the row as it arrived), capped, oldest dropped first. Nothing merges them and
+     nothing renders them, so the live lists stay exactly what the validator accepts. */
+  var LIB_REFUSED_KEY = "vp-library.refused.v1", LIB_REFUSED_MAX = 20;
+  var refused9418 = [];
+  function refusedWhy(x) {
+    if (!x || typeof x !== "object" || Array.isArray(x)) return "not a row";
+    if (typeof x.id !== "string") return "no id";
+    return "id";
+  }
+  function keepRefused9418(x, list) {
+    refused9418.push({ list: list, why: refusedWhy(x), row: x, t: Date.now() });
+  }
+  function saveRefused9418() {
+    try {
+      var prev = null;
+      try { prev = JSON.parse(localStorage.getItem(LIB_REFUSED_KEY) || "null"); } catch (ePrev) { prev = null; }
+      var rows = (prev && Array.isArray(prev.rows)) ? prev.rows.slice() : [];
+      // a refused row stays in the store until a save rewrites it, so the next load meets it again: one record per row,
+      // not one per load.
+      var seen = {};
+      rows.forEach(function (r) { try { seen[r.list + " " + JSON.stringify(r.row)] = 1; } catch (e) {} });
+      refused9418.forEach(function (r) {
+        var k = null; try { k = r.list + " " + JSON.stringify(r.row); } catch (e) {}
+        if (k && seen[k]) return;
+        if (k) seen[k] = 1;
+        rows.push(r);
+      });
+      var dropped = Math.max(0, rows.length - LIB_REFUSED_MAX);
+      if (dropped) rows = rows.slice(dropped);
+      localStorage.setItem(LIB_REFUSED_KEY, JSON.stringify({ v: 1, rows: rows, dropped: dropped }));
+      window.__vpRefusedDropped = dropped;
+    } catch (e) {}
+  }
+  function keepRows9418(a, list) {
     var out = [];
-    if (Array.isArray(a)) a.forEach(function (x) { if (validItem(x)) out.push(x); else badLoad9418++; });
+    if (Array.isArray(a)) a.forEach(function (x) { if (validItem(x)) out.push(x); else { badLoad9418++; keepRefused9418(x, list); } });
     return out;
   }
   try {
     var savedLib = (typeof window.__vpCleanLib10052 === "function") ? window.__vpCleanLib10052(localStorage.getItem(LIB_KEY)) : JSON.parse(localStorage.getItem(LIB_KEY) || "null");
     if (savedLib) {
-      if (Array.isArray(savedLib.hist)) { lib.hist = keepRows9418(savedLib.hist); histCapNow(); }
-      if (Array.isArray(savedLib.favs)) lib.favs = keepRows9418(savedLib.favs);
+      if (Array.isArray(savedLib.hist)) { lib.hist = keepRows9418(savedLib.hist, "hist"); histCapNow(); }
+      if (Array.isArray(savedLib.favs)) lib.favs = keepRows9418(savedLib.favs, "favs");
       /* Round 9429: a store holding more rows than the list holds was cut at load with nothing said - 60 queued rows
          came back as 50, the other ten stayed in the store until the next save deleted them, and no surface named them.
          History is different: its size is a setting, so rows over it are hidden, not lost, and come back when the
          setting is raised (measured: 30 stored at a cap of 20 shows 20, and 30 again at a cap of 200). The queue and
          Watch later have no such setting, so the cut is named, in the words their own add paths use. */
-      if (Array.isArray(savedLib.queue)) { var qKept9429 = keepRows9418(savedLib.queue); overQ9429 = Math.max(0, qKept9429.length - 50); lib.queue = qKept9429.slice(0, 50); }
-      if (Array.isArray(savedLib.later)) { var lKept9429 = keepRows9418(savedLib.later); overL9429 = Math.max(0, lKept9429.length - 50); lib.later = lKept9429.slice(0, 50); }
+      if (Array.isArray(savedLib.queue)) { var qKept9429 = keepRows9418(savedLib.queue, "queue"); overQ9429 = Math.max(0, qKept9429.length - 50); lib.queue = qKept9429.slice(0, 50); }
+      if (Array.isArray(savedLib.later)) { var lKept9429 = keepRows9418(savedLib.later, "later"); overL9429 = Math.max(0, lKept9429.length - 50); lib.later = lKept9429.slice(0, 50); }
       // Round 150: restore the queue's place - qcur holds the video id of the row that
       // was current when the app was last open, so the ▶ marker, Next, Previous and
       // auto-next continue from there instead of jumping back to the first video.
       if (typeof savedLib.qcur === "string") { var rq = findIn(lib.queue, savedLib.qcur); if (rq >= 0) { qPos = rq; qPlaceRestored = true; } }
     }
   } catch (e) {}
+  if (refused9418.length) saveRefused9418();
   try { window.__vpBadRowsLoad9418 = badLoad9418; window.__vpOverLoad9429 = { queue: overQ9429, later: overL9429 }; } catch (eBad9418) {}
   // Round 7472: two tabs each write the whole library object, and the storage listener further down used to
   // adopt the other tab's lists wholesale once its event arrived - two saves in the same instant still
@@ -21298,6 +21335,7 @@ var repl124149 = vpAddedSincePEND(snap415);
     return o;
   }
   Object.assign(TR_MSG, {
+    "Kept in the refused rows list.": ["अस्वीकार की गई पंक्तियों की सूची में रखा गया।", "નકારેલી પંક્તિઓની યાદીમાં રાખવામાં આવી."],
     "Left out saved rows it could not read: ": ["\u091c\u093f\u0928 \u0938\u0947\u0935 \u092a\u0902\u0915\u094d\u0924\u093f\u092f\u094b\u0902 \u0915\u094b \u092a\u0922\u093c\u093e \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u093e, \u091b\u094b\u0921\u093c\u0940 \u0917\u0908\u0902: ", "\u0a9c\u0ac7 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0ac0 \u0aaa\u0a82\u0a95\u0acd\u0aa4\u0abf\u0a93 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0aa8 \u0ab6\u0a95\u0abe\u0a88, \u0aa4\u0ac7 \u0a9b\u0acb\u0aa1\u0ac0 \u0aa6\u0ac0\u0aa7\u0ac0: "]
   });
   $("libImport").addEventListener("click", function () { $("libImportFile").click(); });
@@ -38876,7 +38914,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
     host.parentNode.insertBefore(btn, host);
     var panel = document.createElement("div"); panel.className = "pl-paste"; panel.id = "storChkPanel"; panel.hidden = true;
     host.parentNode.parentNode.insertBefore(panel, host.parentNode.nextSibling);
-    var NAMES = { "vp-library.v1": "Library (lists and history)", "vp-hot288.v1": "Most-watched moments", "vp-pics-prepared.v1": "Prepared pictures", "vp-notes.v1": "Notes", "vp-lyrics.v1": "Lyrics", "vp-stats.v1": "Watch stats", "vp-dl-hist": "Downloads", "vp-prefs.v1": "Settings", "vp-suboff.v1": "Subtitle timing", "vp-suboff314.v1": "Subtitle timing", "vp-srtwritten.v1": "Saved subtitle files", "vp-tour.v1": "First-run tour", "vp-tips.v1": "Tip of the day", "vp-tips-hide.v1": "Tips hidden", "vp-tips-off.v1": "Tips turned off", "vp-lpspeeds.v1": "Speed per file", "vp-lpvols.v1": "Volume per file", "vp-lpeqs.v1": "Equalizer per file", "vp-lploops.v1": "Practice loops per file", "vp-lpview.v1": "Player view", "vp-lp.v1": "Player controls", "vp-lp-pos.v1": "Playback positions", "vp-playback-cues.v1": "Saved cue sheets", "vp-today.v1": "Today's goal", "vp-scratch.v1": "Scratch pad",
+    var NAMES = { "vp-library.refused.v1": "Refused rows", "vp-library.v1": "Library (lists and history)", "vp-hot288.v1": "Most-watched moments", "vp-pics-prepared.v1": "Prepared pictures", "vp-notes.v1": "Notes", "vp-lyrics.v1": "Lyrics", "vp-stats.v1": "Watch stats", "vp-dl-hist": "Downloads", "vp-prefs.v1": "Settings", "vp-suboff.v1": "Subtitle timing", "vp-suboff314.v1": "Subtitle timing", "vp-srtwritten.v1": "Saved subtitle files", "vp-tour.v1": "First-run tour", "vp-tips.v1": "Tip of the day", "vp-tips-hide.v1": "Tips hidden", "vp-tips-off.v1": "Tips turned off", "vp-lpspeeds.v1": "Speed per file", "vp-lpvols.v1": "Volume per file", "vp-lpeqs.v1": "Equalizer per file", "vp-lploops.v1": "Practice loops per file", "vp-lpview.v1": "Player view", "vp-lp.v1": "Player controls", "vp-lp-pos.v1": "Playback positions", "vp-playback-cues.v1": "Saved cue sheets", "vp-today.v1": "Today's goal", "vp-scratch.v1": "Scratch pad",
       // Round 247 fix 5: playlists (often the biggest item), video tags, the weekly plan and review reminders showed as "Other data (vp-...)".
       "vp-playlists.v1": "Playlists", "vp-tags.v1": "Video tags", "vp-plan.v1": "Weekly plan", "vp-review.v1": "Review reminders", "vp-restorepoints.v1": "Restore points",
       // Round 7654: the restore ledger kept on the device (round 7650) had no name here, so the storage card
@@ -80657,7 +80695,8 @@ var repl1241414 = vpAddedSincePEND(snap478);
   try {
     var bad9418 = window.__vpBadRowsLoad9418 || 0;
     var over9429 = window.__vpOverLoad9429 || { queue: 0, later: 0 };
-    var said9429 = bad9418 > 0 ? T("Left out saved rows it could not read: ") + bad9418 + "." : "";
+    var said9429 = bad9418 > 0 ? T("Left out saved rows it could not read: ") + bad9418 + ". "
+      + T("Kept in the refused rows list.") : "";
     if (over9429.queue > 0) said9429 += (said9429 ? " " : "") + over9429.queue + " " + T("left out - the queue holds 50 videos.");
     if (over9429.later > 0) said9429 += (said9429 ? " " : "") + over9429.later + " " + T("left out - Watch later is full at 50.");
     var expired9431 = Number(window.__vpBinExpired9431 || 0);

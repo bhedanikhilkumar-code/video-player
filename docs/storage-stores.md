@@ -75,3 +75,15 @@ improvement, and treating the count as a defect list is the mistake this file ex
 Add it to the reset list if it is a setting, to `NAMES` if it can grow, and to the backup if it is
 something a person would miss on a new phone. Then run the two exact columns again, and prove the
 backup half with a real export rather than by reading the array.
+
+## vp-library.refused.v1 (round 13529)
+
+Rows the library's validator refused, kept instead of deleted by the next save. One record per row: the list it came from,
+why it was refused, and the row as it arrived. Capped at 20, oldest dropped first, one record per row rather than one per
+load.
+
+- Backup: **not carried**, deliberately. A backup means the lists the app can read, and a refused row exported and
+  re-imported would be quarantined again by the same validator. If a later build can read those rows, that is the round to
+  decide it, and this line is the place to change.
+- Storage panel: named "Refused rows", because it can grow and a raw key is what a person reads otherwise.
+- Reset: **not kept**. A reset is the one place a person asks to start clean, and refused rows are what clean means.

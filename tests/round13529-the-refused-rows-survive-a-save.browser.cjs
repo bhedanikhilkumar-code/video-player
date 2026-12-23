@@ -1,0 +1,64 @@
+// Round 13529 (w19), from main: a row this build cannot read used to be deleted by the next save. The load filters each
+// list through validItem and keeps only what it accepts; the refused rows stayed in the store until any save overwrote it
+// with the filtered copy, so a person whose store held one row this build could not parse lost it the next time they
+// touched anything. Measured before the fix: a store with one readable favourite and one refused row came back as one row
+// after clearing the download history, and the only notice was "Left out saved rows it could not read: 1." at boot.
+//
+// The refused rows now live in their own key, one small record each, capped, and nothing merges or renders them.
+const R = __dirname + '/';
+require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
+  const KEY = 'vp-library.v1';
+  const REFUSED = 'vp-library.refused.v1';
+  const valid = { id: 'AAAAAAAAAAA', url: 'https://vimeo.com/111111111', title: 'A readable favourite' };
+  const refused = { id: 'bad', url: 'https://vimeo.com/222222222', title: 'A row this build cannot read' };
+  const seed = { favs: [valid, refused], later: [], queue: [], hist: [], plats: [], seen: {} };
+
+  await p.addInitScript(([k, s]) => { try { localStorage.setItem(k, JSON.stringify(s)); } catch (e) {} }, [KEY, seed]);
+  await boot();
+  await p.waitForTimeout(1500);
+
+  const read = () => p.evaluate(([k, rk]) => {
+    let lib = null, refusedRows = null;
+    try { lib = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
+    try { refusedRows = JSON.parse(localStorage.getItem(rk) || 'null'); } catch (e) {}
+    return { favIds: lib && lib.favs ? lib.favs.map(x => x.id) : null, refused: refusedRows,
+      said: (document.getElementById('libError') || {}).textContent || '' };
+  }, [KEY, REFUSED]);
+
+  // 1. the refused row is recorded, with the list it came from and the row as it arrived
+  const before = await read();
+  assert1(before.refused && Array.isArray(before.refused.rows) && before.refused.rows.length === 1,
+    'a refused row is kept in its own key: ' + JSON.stringify(before.refused));
+  const rec = before.refused.rows[0];
+  assert1(rec && rec.list === 'favs', 'the record says which list the row came from: ' + JSON.stringify(rec && rec.list));
+  assert1(rec && rec.row && rec.row.id === 'bad', 'the record keeps the row as it arrived: ' + JSON.stringify(rec && rec.row));
+  assert1(rec && typeof rec.why === 'string' && rec.why.length, 'the record says why it was refused: ' + JSON.stringify(rec && rec.why));
+  assert1(/Kept in the refused rows list/.test(before.said),
+    'the boot line says where the refused rows went: ' + JSON.stringify(before.said));
+  console.log('PASS a row this build cannot read is kept, with its list and the reason it was refused, and the boot line says where');
+
+  // 2. an ordinary save leaves it alone, and leaves the readable row alone too
+  await p.evaluate(() => { const h = document.getElementById('dlHistClear'); if (h) h.click();
+    const c = document.getElementById('clearHistBtn'); if (c) c.click(); });
+  await p.waitForTimeout(800);
+  const afterSave = await read();
+  assert1(afterSave.refused && afterSave.refused.rows.length === 1,
+    'the refused row survives an ordinary save: ' + JSON.stringify(afterSave.refused));
+  assert1(afterSave.favIds && afterSave.favIds.length === 1 && afterSave.favIds[0] === 'AAAAAAAAAAA',
+    'and the live list still holds exactly the rows the validator accepts: ' + JSON.stringify(afterSave.favIds));
+  console.log('PASS an ordinary save leaves the refused row in its own key and the live list untouched');
+
+  // 3. it is still there after a reload, and a readable row was never quarantined
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForTimeout(1500);
+  const afterReload = await read();
+  assert1(afterReload.refused && afterReload.refused.rows.length === 1,
+    'the refused row is still there after a reload: ' + JSON.stringify(afterReload.refused));
+  assert1(!afterReload.refused.rows.some(r => r && r.row && r.row.id === 'AAAAAAAAAAA'),
+    'a row this build can read is never quarantined: ' + JSON.stringify(afterReload.refused.rows.map(r => r && r.row && r.row.id)));
+  console.log('PASS the refused row survives a reload, and a readable row is never quarantined');
+
+  console.log('the refused rows are kept in their own key, and a save no longer deletes them');
+});
+
+function assert1(cond, msg) { if (!cond) { const e = new Error(msg); e.name = 'AssertionError'; throw e; } }
