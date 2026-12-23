@@ -436,7 +436,12 @@
     sitesQ = document.createElement("input"); sitesQ.id = "dlSitesQ"; sitesQ.type = "search"; sitesQ.className = "dl-sel";
     sitesQ.autocomplete = "off"; sitesQ.spellcheck = false; sitesQ.setAttribute("enterkeyhint", "search");
     sitesBox.appendChild(sitesQ);
+    // Round 13480 (w9): this paragraph carries the refusal as well as the count ("The list could not be loaded. Your link
+    // may still work - try it."), and round10012 found it silent: a plain hint paragraph is not a live region, so a
+    // screen reader never said it. role="status" is the app's own word for a line that speaks - index.html carries 77
+    // of them - and a polite status is right for a count as well as for a refusal.
     sitesCount = document.createElement("p"); sitesCount.className = "hint"; sitesCount.id = "dlSitesCount";
+    sitesCount.setAttribute("role", "status");
     sitesBox.appendChild(sitesCount);
     sitesList = document.createElement("div"); sitesList.id = "dlSitesList";
     sitesBox.appendChild(sitesList);

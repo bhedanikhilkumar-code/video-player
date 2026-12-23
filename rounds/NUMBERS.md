@@ -1855,3 +1855,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13476 | w3-storage | 2026-12-23 | Round 13476 (w3-storage, tooling): an unreachable API stops in seconds and is a skip with a reason, not a two-minute wall |
 | 13478 | w3-storage | 2026-12-23 | Round 13478 (w3-storage, tooling): a resume reads the holder of every number it names, so it cannot clear another lane's claim |
 | 13479 | w17 | 2026-12-23 | Round 13479 (w17): three sentences name the Play button in the reader's own words |
+| 13480 | w9 | 2026-12-23 | Round 13480 (w9): the download panel's refusal lands in a status line, so a screen reader hears it |
