@@ -1808,3 +1808,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13416 | w17 | 2026-12-23 | Round 13416 (w17): the mini title says it is cut when motion is reduced |
 | 13417 | w6 | 2026-12-23 | Round 13417 (w6, tooling): guard the Curtains over a library video |
 | 13425 | w11 | 2026-12-23 | Round 13425 (w11): the week card counts the watching it has |
+| 13426 | w13 | 2026-12-23 | Round 13426 (w13): hiding an old row keeps the other file's place |

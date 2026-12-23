@@ -71646,7 +71646,10 @@ var repl1241414 = vpAddedSincePEND(snap478);
       var m = readMap(HK); delete m[key || name];
       try { localStorage.setItem(HK, JSON.stringify(m)); } catch (e) { H("lpRecsMsg505").textContent = T("Could not hide that file: browser storage is full or blocked."); render(); return; }
       var pm = readMap(PK2), changed = false;
-      Object.keys(pm).forEach(function (k) { if (k === (key || name) || ((String(key || "").indexOf("file:") !== 0) && recName505(k) === name)) { delete pm[k]; changed = true; } });
+      /* Round 13426 (lane 13): a row takes exactly the place it is keyed by. A row written before round 13391 is keyed by the
+           bare name and its own place is stored under that same bare name, so hiding it removes that one - not every place
+           under the name, which since 13391 belongs to other files that merely share it. */
+      Object.keys(pm).forEach(function (k) { if (k === (key || name)) { delete pm[k]; changed = true; } });
       var posOk = true;
       if (changed) { try { localStorage.setItem(PK2, JSON.stringify(pm)); } catch (e) { posOk = false; } }
       H("lpRecsMsg505").textContent = posOk ? T("Hidden. It returns if you play it again.") : T("Hidden, but its saved position could not be removed: browser storage is full or blocked.");
