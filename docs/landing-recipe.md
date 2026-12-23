@@ -7,7 +7,8 @@ because a script changed, not because a lane outgrew it.
 Whoever lands a change to scripts/land.py updates this page in the same round. In one night land.py changed shape
 five times, and a page that says when it was true without saying who keeps it true is honest rather than durable.
 
-What a guard has to prove before it counts is a different page: docs/guard-discipline.md. This one is only the landing.
+What a guard has to prove before it counts is a different page: docs/guard-discipline.md, and how two rounds ride in one
+landing is a third: docs/lane-notes/stacks.md. This one is only the landing.
 
 ## 1. Claim the number, then write it down
 
