@@ -1170,6 +1170,87 @@ def claim_leak_sentence(leaks, branches_known=True):
             + '. Nothing is deleted here: a claim is broken by whoever owns it, with --break-claim N --lane <lane> --why "..."')
 
 
+def claim_refs_from_git(root='.'):
+    """Every claim ref, from `git ls-remote`, or None when git cannot answer here.
+
+    Round 13736 (w4), from main: one landing made ten matching-refs calls and every one of them asked for the same
+    refs, which git will list for nothing. The shapes match what the REST call returned - a list of {'ref', 'object':
+    {'sha'}} - so the caller cannot tell which read served it.
+    """
+    if not _claim_api_is_real():
+        return None
+    try:
+        p = subprocess.run(['git', 'ls-remote', 'origin', 'refs/' + CLAIM_PREFIX + '*'], cwd=root,
+                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=GIT_TIMEOUT)
+    except Exception:
+        return None
+    if p.returncode != 0:
+        return None
+    out = []
+    for line in p.stdout.decode('utf-8', 'replace').splitlines():
+        sha, _, ref = line.partition('\t')
+        if sha and ref.startswith('refs/' + CLAIM_PREFIX):
+            out.append({'ref': ref, 'object': {'sha': sha}})
+    return out
+
+
+def claim_refs_via_git(tok):
+    """The claim refs, over the git protocol when it can be, and over REST when it cannot."""
+    got = claim_refs_from_git()
+    if got is not None:
+        return got
+    try:
+        return api('GET', '/repos/%s/git/matching-refs/%s' % (REPO, CLAIM_PREFIX), tok=tok) or []
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return []
+        raise
+
+
+def claim_git_fill(shas):
+    """Fill the claim-message cache for these shas over git: one fetch of the claim refs, no REST.
+
+    Round 13736 (w4), from main: a claim's message is the expensive half of claims_now - 78 of a landing's 156 calls
+    when the cache is cold - and every one of those messages is in a commit the claim ref already points at. A cold
+    cache is what a fresh lane and every fixture has, so this is the case that matters, not the warm one. The refs are
+    fetched into a namespace of their own and deleted again, so the tree keeps nothing.
+    """
+    if not _claim_api_is_real():
+        return 0
+    missing = [s for s in (shas or []) if s and claim_message(s) is None]
+    if not missing:
+        return 0
+    ns = 'refs/vp/claims'
+    filled = 0
+    try:
+        p = subprocess.run(['git', 'fetch', '-q', '--no-tags', 'origin',
+                            '+refs/' + CLAIM_PREFIX + '*:' + ns + '/*'],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=GIT_TIMEOUT)
+        if p.returncode != 0:
+            return 0
+        for sha in missing:
+            q = subprocess.run(['git', 'log', '-1', '--format=%cI%x00%B', sha], stdout=subprocess.PIPE,
+                               stderr=subprocess.DEVNULL, timeout=GIT_TIMEOUT)
+            if q.returncode != 0:
+                continue
+            date, _, message = q.stdout.decode('utf-8', 'replace').partition('\x00')
+            if message.strip():
+                claim_message_remember(sha, {'message': message.rstrip('\n'), 'committer': {'date': date.strip()}})
+                filled += 1
+        return filled
+    except Exception:
+        return 0
+    finally:
+        try:
+            q = subprocess.run(['git', 'for-each-ref', '--format=%(refname)', ns + '/'], stdout=subprocess.PIPE,
+                               stderr=subprocess.DEVNULL, timeout=GIT_TIMEOUT)
+            for name in q.stdout.decode('utf-8', 'replace').split():
+                subprocess.run(['git', 'update-ref', '-d', name], stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL, timeout=GIT_TIMEOUT)
+        except Exception:
+            pass
+
+
 def claims_now(tok):
     """{number: {'sha', 'message', 'date', 'age'}} for every claim ref on the repo.
 
@@ -1177,12 +1258,12 @@ def claims_now(tok):
     "next free on main" cannot see a number that has been claimed but not landed. A file on main has the same blindness, so
     the claim is a ref - creating one is atomic and the second lane is told who holds it - and this is the read side of it.
     """
-    try:
-        refs = api('GET', '/repos/%s/git/matching-refs/%s' % (REPO, CLAIM_PREFIX), tok=tok) or []
-    except urllib.error.HTTPError as e:
-        if e.code == 404:
-            return {}
-        raise
+    # Round 13736 (w4), from main: the refs are the same refs git will list for nothing, and the messages are in the
+    # commits those refs already point at. Both reads go over git when git can answer, and fall back to REST when it cannot
+    # - a stubbed or mocked api keeps the REST path, because a fixture's claims are staged rather than on a remote.
+    refs = claim_refs_via_git(tok)
+    if _claim_api_is_real():
+        claim_git_fill([(r.get('object') or {}).get('sha') for r in refs])
     out = {}
     now = datetime.datetime.now(datetime.timezone.utc)
     read = 0
