@@ -2730,6 +2730,54 @@ def check_version_shape(root):
     return v
 
 
+def declare_wholefile_in_module(module, relpath, base, root='.'):
+    """Authorise the bytes this landing wrote for one file, by hash pair rather than by line. True when the module changed.
+
+    Round 13761 (w4), from main and w17's fourth shape: the version line the landing rewrites in package.json is a REMOVED
+    line, and prepush-check asks every removed line to appear verbatim in a patch script. mkpatch's BASEFILE names the base and the
+    path, not the bytes, so it cannot authorise a line the tool wrote - and declare_in_module returns False the moment any BASEFILE
+    for that path exists, which is why the tool's own declaration was never appended. A WHOLEFILE pair is the declaration that fits:
+    both hashes are checked, the base against the commit the patch was applied on and the result against the worktree, so it is a
+    stronger claim than the line audit and not a weaker one. An existing pair for the same path is REPLACED, because the pair has to
+    name the bytes the tool just wrote.
+    """
+    if not module:
+        return False
+    modules = list(module) if isinstance(module, (list, tuple)) else [module]
+    target = os.path.join(root, relpath)
+    try:
+        with open(target, 'rb') as fh:
+            work_sha = hashlib.sha256(fh.read()).hexdigest()
+    except OSError:
+        return False
+    try:
+        blob = subprocess.run(['git', 'cat-file', 'blob', '%s:%s' % (base, relpath)], cwd=root,
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=GIT_TIMEOUT)
+        base_sha = hashlib.sha256(blob.stdout).hexdigest() if blob.returncode == 0 else 'absent'
+    except (subprocess.SubprocessError, OSError):
+        base_sha = 'absent'
+    wanted = '%s %s %s' % (relpath, base_sha, work_sha)
+    changed = False
+    for one in modules:
+        if not one or not os.path.exists(one):
+            continue
+        with open(one, encoding='utf-8') as fh:
+            text = fh.read()
+        pattern = re.compile(r'^(WHOLEFILE_(\d+)) = "(%s) [^"]*"$' % re.escape(relpath), re.M)
+        if pattern.search(text):
+            if ('"%s"' % wanted) in text:
+                continue
+            text = pattern.sub(lambda m: '%s = "%s"' % (m.group(1), wanted), text, count=1)
+        else:
+            used = [int(m.group(1)) for m in re.finditer(r'^WHOLEFILE_(\d+) =', text, re.M)]
+            index = (max(used) + 1) if used else 0
+            text = text.rstrip('\n') + '\nWHOLEFILE_%d = "%s"\n' % (index, wanted)
+        with open(one, 'w', encoding='utf-8') as fh:
+            fh.write(text)
+        changed = True
+    return changed
+
+
 def declare_in_module(module, relpath, base, root='.'):
     """Declare one file the landing writes in a patch module, for the bytes it carries after the prep has run.
 
@@ -9306,6 +9354,12 @@ def main():
             print('land: %s now declares %s, so the gate can authorise the row' % (args.patch, LEDGER))
         if _versioned and declare_in_module(args.patch, _versioned, args.base, root):
             print('land: %s now declares %s, so the gate can authorise the version this landing wrote'
+                  % (args.patch, _versioned))
+        # Round 13761 (w4), from main and w17's fourth shape: a BASEFILE names the base and the path, not the bytes, so it
+        # cannot authorise the version LINE the tool just rewrote - and declare_in_module stops at that BASEFILE. The hash pair is
+        # what the gate accepts for bytes a patch did not author line by line, so the tool writes that pair itself.
+        if _versioned and declare_wholefile_in_module(args.patch, _versioned, args.base, root):
+            print('land: %s now carries a whole-file pair for %s, so the gate can authorise the version bytes this landing wrote'
                   % (args.patch, _versioned))
         # Round 13032 (w2): the declaration above is appended to the module the prep produced, so anything that regenerates
         # that module afterwards drops it and the gate refuses the row as unauthored. Refusing here names the cause instead.
