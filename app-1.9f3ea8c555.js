@@ -71623,6 +71623,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
     "No suggestions yet. Play a few device files and this shelf will suggest what to watch next.": ["अभी कोई सुझाव नहीं. कुछ डिवाइस फ़ाइलें चलाएं, फिर यह शेल्फ बताएगी कि आगे क्या देखें.", "હજી કોઈ સૂચનો નથી. થોડી ડિવાઇસ ફાઇલો ચલાવો, પછી આ શેલ્ફ આગળ શું જોવું તે બતાવશે."],
     "Continue from ": ["यहाँ से जारी: ", "અહીંથી ચાલુ: "],
     "Opened once": ["एक बार खुली", "એક વાર ખુલ્લી"],
+    "Opened {n} times": ["{n} बार खोली", "{n} વાર ખોલી"],
     "Pick to play": ["चुनकर चलाएं", "પસંદ કરી ચલાવો"],
     "Hide": ["छिपाएं", "છુપાવો"],
     "Hidden. It returns if you play it again.": ["छिपा दिया. फिर चलाने पर यह वापस आ जाएगा.", "છુપાવ્યું. ફરી ચલાવશો તો પાછું આવશે."],
@@ -71790,7 +71791,10 @@ var repl1241414 = vpAddedSincePEND(snap478);
         if (items.length >= 8 || seen[hk505]) return;
         /* Round 13391: two files under one name are two rows, so the row carries the length it measured - that is the only thing
            on the shelf that tells them apart, and the length is what this round is about. */
-        var e = hist[hk505], sub = (e.p > 1 ? T("Played {n} times").replace("{n}", e.p) : T("Opened once")) + (e.d > 0 ? " · " + fmt(e.d) : "");
+/* Round NUM (lane 13): the shelf's number is a count of opens - the row is written when a file's metadata arrives, before
+           anyone presses play - but from two up it read "Played {n} times", so a file opened twice and never played claimed to have
+           been played twice. The row says what it counted. The play badges elsewhere keep "Played {n} times": those count plays. */
+        var e = hist[hk505], sub = (e.p > 1 ? T("Opened {n} times").replace("{n}", e.p) : T("Opened once")) + (e.d > 0 ? " · " + fmt(e.d) : "");
         items.push({ key: hk505, name: nm505, sub: sub, pct: 0 });
         seen[hk505] = 1;
       });
