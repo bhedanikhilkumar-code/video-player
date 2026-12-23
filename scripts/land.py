@@ -3304,6 +3304,27 @@ _RELEASED = False             # round 11941: one landing gives the lock back onc
 _LOCK_LOST = False  # set when a beat finds the lock ref gone: the landing stops before the commit
 
 
+def lock_names_lane(tok, lane):
+    """Whether the landing lock's commit names this lane: True, False, or None when the lock could not be read.
+
+    Round 13787 (w4), from main and the fleet's lost landings: identity is the name on the commit the lock points at, not the
+    success of the call that tried to move it. A ref can be deleted and re-created under a landing, and a 422 whose body says
+    nothing says nothing about who holds it. None is a third answer on purpose: "I could not tell" is not "it is somebody else's",
+    and a landing that treats it as a loss gives up a lock it still holds.
+    """
+    if not lane:
+        return False
+    try:
+        ref = api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok)
+        sha = (ref.get('object') or {}).get('sha') or ref.get('sha')
+        if not sha:
+            return False
+        commit = api('GET', '/repos/%s/git/commits/%s' % (REPO, sha), tok=tok)
+    except Exception:
+        return None
+    return (' by %s' % lane) in ((commit or {}).get('message') or '')
+
+
 def heartbeat_once(tok, lane, tree, previous=None):
     """Re-point the lock ref at a fresh commit, so the stamp on it is now. Returns the new sha, 'gone', or None.
 
@@ -3363,6 +3384,18 @@ def heartbeat_once(tok, lane, tree, previous=None):
                       'beat goes on' % (raw.strip()[:120] or 'no body', LOCK_REF))
                 return fresh
             except urllib.error.HTTPError as again:
+                # Round 13787 (w4): the re-take is the call that fails, and this landing used to give up a lock it still held.
+                # The ref is not the identity - the name on the commit it points at is - so before giving up, read it.
+                held_by = lock_names_lane(tok, lane)
+                if held_by is None:
+                    print('land: the lock ref could not be taken again (http %s) and could not be read back either, so this '
+                          'landing cannot say the lock is lost - it keeps beating rather than giving up a lock it may still hold'
+                          % again.code)
+                    return fresh
+                if held_by:
+                    print('land: the lock ref could not be taken again (http %s), but the lock names this lane (%s), so it is '
+                          'still held here and the beat goes on' % (again.code, lane))
+                    return fresh
                 print('land: the lock ref is gone (http 422 Reference does not exist) and could not be taken again (http %s), so '
                       'this landing no longer holds it - someone released or broke it while a beat was in flight, and another lane '
                       'took it in the same instant. Round 11601 (w4), from main and w9: this landing stops before the commit rather '
@@ -3370,6 +3403,18 @@ def heartbeat_once(tok, lane, tree, previous=None):
                 global _LOCK_LOST
                 _LOCK_LOST = True
                 return 'gone'
+        # Round 13787 (w4), from main and w9's two lost landings: a failed re-point is not evidence that the lock is somebody
+        # else's. The holder is, so read it. A 422 whose body says nothing is exactly the case that has no evidence in the call.
+        if step == 're-pointing the lock ref' and fresh:
+            held_by = lock_names_lane(tok, lane)
+            if held_by is None:
+                print('land: the lock ref could not be re-pointed (http %s) and could not be read back either, so this landing '
+                      'cannot say the lock is lost - it keeps beating rather than giving up a lock it may still hold' % e.code)
+                return fresh
+            if held_by:
+                print('land: the lock ref could not be re-pointed (http %s: %s), but the lock names this lane (%s), so it is '
+                      'still held here and the beat goes on' % (e.code, (raw.strip() or 'no body')[:80], lane))
+                return fresh
         print('land: LOCK NOT BEATING - %s failed (http %s: %s). Other lanes will read this lock as stale within %d s and may break '
               'it, so this landing no longer has exclusivity. It stops before the commit; nothing is pushed.'
               % (step, e.code, (raw.strip() or 'no body')[:200], LOCK_MAX_AGE))
