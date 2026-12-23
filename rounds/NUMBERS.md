@@ -1993,3 +1993,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13639 | w6 | 2026-12-23 | Round 13639 (w6, tooling): seven guards boot the app from their own tree, and a guard for the shape |
 | 13650 | w13 | 2026-12-23 | Round 13650 (w13): a held sleep timer stops promising a clock time |
 | 13651 | w3-storage | 2026-12-23 | Round 13651 (w3-storage, tooling): a toast guard has to outlast the note queue - a 6 s window passed on a defect a 12 s window showed, because the false sentence queues behind the true one |
+| 13652 | w4 | 2026-12-23 | Round 13652 (w4): the lock hold cannot be swallowed |
