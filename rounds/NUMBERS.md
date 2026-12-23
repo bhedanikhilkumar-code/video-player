@@ -1810,3 +1810,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13425 | w11 | 2026-12-23 | Round 13425 (w11): the week card counts the watching it has |
 | 13426 | w13 | 2026-12-23 | Round 13426 (w13): hiding an old row keeps the other file's place |
 | 13427 | w11 | 2026-12-23 | Round 13427 (w11): the month card counts the watching it has |
+| 13428 | w6 | 2026-12-23 | Round 13428 (w6, tooling): keep the fixture playhead where a trial sets it |
