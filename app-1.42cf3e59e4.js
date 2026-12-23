@@ -44549,8 +44549,12 @@ var addedPEND5 = vpAddedSincePEND(snap);
       card.querySelector(".r239-desc").textContent = T("Videos that sit in Watch later while already queued or already a favourite - remove them from Watch later in one tap.");
       var q = lib.later.filter(inQ).length, f = lib.later.filter(inF).length;
       $("loQ").hidden = !q; $("loF").hidden = !f;
-      $("loQ").textContent = q === 1 ? T("Remove 1 queued video from Watch later") : T("Remove {n} queued videos from Watch later").replace("{n}", q);
-      $("loF").textContent = f === 1 ? T("Remove 1 favourite from Watch later") : T("Remove {n} favourites from Watch later").replace("{n}", f);
+      /* Round 13713 (lane 13): the label was written before the hidden flag was read, so a card with nothing overlapping stored
+         "Remove 0 queued videos from Watch later" in a control that is not on screen - an action with a count of zero sitting in
+         the paint, which anything reading the card's controls (or a later change that shows the chip) would take as real. The
+         label is only written when the chip is shown. */
+      $("loQ").textContent = !q ? "" : (q === 1 ? T("Remove 1 queued video from Watch later") : T("Remove {n} queued videos from Watch later").replace("{n}", q));
+      $("loF").textContent = !f ? "" : (f === 1 ? T("Remove 1 favourite from Watch later") : T("Remove {n} favourites from Watch later").replace("{n}", f));
       $("loMsg").textContent = (q || f) ? "" : T("No video in Watch later is also queued or a favourite.");
     }
     function drop(test) {

@@ -2048,3 +2048,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13706 | w4 | 2026-12-23 | Round 13706 (w4): row 13704 names its round |
 | 13716 | w17 | 2026-12-23 | Round 13716 (w17): the section picker speaks the language the band beside it speaks |
 | 13718 | w4 | 2026-12-23 | Round 13718 (w4): rows 13704 and 13706 name their rounds |
+| 13713 | w13 | 2026-12-23 | Round 13713 (w13): a hidden overlap chip carries no zero-count action |
