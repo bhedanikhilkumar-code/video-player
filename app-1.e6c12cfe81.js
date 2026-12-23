@@ -71785,11 +71785,17 @@ var repl1241414 = vpAddedSincePEND(snap478);
         // number out of either shape - a bare number is what every device held before this round. Without this the
         // shelf silently lost every Continue row, because Number({t:35,a:...}) is NaN.
         var entry9384 = pos[k], name = recName505(k), secs = (typeof entry9384 === "number") ? entry9384 : ((entry9384 && typeof entry9384 === "object" && typeof entry9384.t === "number") ? entry9384.t : NaN);
-        if (!name || seen[k] || !(secs > 0)) return;
-        var d = hist[k] && hist[k].d, sub = T("Continue from ") + fmt(secs);
+        /* Round NUM (lane 13): the place and the history name the same file differently - the place under "<name>|<size>|<modified>"
+           and the history under "file:<name>|<size>|<modified>" - so the Continue row and the history row never saw each other. One
+           file with a saved place was listed twice, once as Continue and once as Opened, and the Continue row never showed the
+           percentage because it looked the length up under a key the history does not use. Both passes now mark and read the same
+           file under both shapes, so one file is one row. */
+        var hk505c = String(k).indexOf("file:") === 0 ? String(k) : ("file:" + String(k));
+        if (!name || seen[k] || seen[hk505c] || !(secs > 0)) return;
+        var d = (hist[hk505c] && hist[hk505c].d) || (hist[k] && hist[k].d), sub = T("Continue from ") + fmt(secs);
         if (d > 0) sub += " · " + Math.min(99, Math.round(secs * 100 / d)) + "%";
         items.push({ key: k, name: name, sub: sub, pct: d > 0 ? Math.min(99, Math.round(secs * 100 / d)) : 0 });
-        seen[k] = 1;
+        seen[k] = 1; seen[hk505c] = 1;
       });
       Object.keys(hist).sort(function (a, b) { return (hist[b].p - hist[a].p) || (hist[b].t - hist[a].t); }).forEach(function (hk505) {
         var nm505 = (hist[hk505] && hist[hk505].n) || recName505(hk505);
