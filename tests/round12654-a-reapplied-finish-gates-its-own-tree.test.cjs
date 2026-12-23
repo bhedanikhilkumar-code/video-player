@@ -36,6 +36,12 @@ const report = path.join(tmp, 'report.json');
 
 fs.mkdirSync(path.join(work, 'docs'), { recursive: true });
 fs.mkdirSync(path.join(work, 'scripts'), { recursive: true });
+/* Round 13613 (w3-storage, from main): the landing now writes the round's row into rounds/NUMBERS.md from the tip copy
+   (git show origin/main:rounds/NUMBERS.md), and a fixture without that file made merge_ledger_with_tip return False -
+   so the probe aborted at the ledger and never reached the re-applied gate it is about. The ledger is here so the read
+   succeeds; every assertion below is unchanged. */
+fs.mkdirSync(path.join(work, 'rounds'), { recursive: true });
+fs.writeFileSync(path.join(work, 'rounds', 'NUMBERS.md'), '| round | lane | date | what changed |\n|---|---|---|---|\n');
 git(work, 'init', '-q', '-b', 'main');
 git(work, 'config', 'user.email', 'guard@example.invalid');
 git(work, 'config', 'user.name', 'guard');
