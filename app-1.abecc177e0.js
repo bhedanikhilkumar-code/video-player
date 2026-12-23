@@ -4218,7 +4218,8 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       }
       return;
     }
-    items.forEach(function (item, idx) { ul.appendChild(buildItem(item, actionLabel, function () {
+    var vpRowFrag13774 = document.createDocumentFragment();
+    items.forEach(function (item, idx) { vpRowFrag13774.appendChild(buildItem(item, actionLabel, function () {
       // Round 9008: removing a row threw focus to the top of the page, so a person working down a list
       // with the keyboard lost their place and had to tab back in from the start. When the button that
       // was pressed had focus, focus goes to the row that took its place - the last row if the one
@@ -4238,6 +4239,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       var act9008 = target9008.querySelector(".lib-act") || target9008.querySelector("button");
       if (act9008) { try { act9008.focus(); } catch (e) {} }
     }, onOpen ? function () { onOpen(item, idx); } : null, ul === queueList && idx === qPos, extraAction, showAge)); });
+    ul.appendChild(vpRowFrag13774);
     if (ul === histList) histCapNote10059();
     /* Round 10910 (w15): the search's own cap note, hooked the way history's cap note is - in the list, where a person
        who has scrolled past the summary still reads it. */
