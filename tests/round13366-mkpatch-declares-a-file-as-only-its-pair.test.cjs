@@ -1,4 +1,6 @@
 // mkpatch --declarations-only: a round that REMOVES a secret can be landed, and its module carries no secret.
+// GUARD-BUDGET: 150 s - its third test copies the working tree (fs.cpSync of scripts/, which is 751 MB of patch
+// modules on the tree round 13521 changes) and that copy took it past the 30 s default on 2026-12-23; a lane box runs it in seconds.
 //
 // The only way to declare a base hash is a patch module, and for a small file mkpatch writes the removed lines into the
 // module as the record that authorises their removal. A round whose whole point is deleting a credential-shaped fixture
@@ -70,7 +72,9 @@ test('a file that is not named is written exactly as it was before the flag exis
   const plain = mkpatch(dir, 'plain-mod.py', ['plain.txt']);
   const withFlag = mkpatch(dir, 'plain-mod-flag.py', ['plain.txt'], ['fixture.txt']);
   assert.equal(withFlag, plain, "naming another file leaves this one's module byte for byte the same");
-  assert.match(plain, /F0 = base64/, 'and it still carries its body, which is what an ordinary small file gets');
+  // Round 13521 (w20): an ordinary small file carries its change now, not a base64 copy of itself; the byte-for-byte
+  // comparison above is what holds that naming another file leaves this one's module untouched.
+  assert.match(plain, /^# diff for plain\.txt: \+1 -0 lines/m, 'and it carries its change, which is what an ordinary small file gets');
 });
 
 function copiedTree() {

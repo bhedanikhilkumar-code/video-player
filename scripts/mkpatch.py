@@ -18,9 +18,14 @@ whose patch removes a line gets the pair as well, whatever its size: without it 
 refuses with "a removed line is not authored by any patch script", which is what w10 and w12 each lost a round to while
 doing everything else right. A file that only gains lines needs no pair, because there is nothing for the gate to authorise.
 
-Small files keep the inline body as well as the pair, and the removed-line record, so the module still shows what it took
-out. The pair is only worth writing on the base the gate reads: land.py refuses a module whose declared base hash is not the
-base it was given, and the gate falls back to the line check when the base hash is stale.
+A small file keeps the pair and the removed-line record, and carries its change instead of a copy of itself: the unified
+diff of BASE_SHA..worktree, one comment line per diff line. Round 13521: nothing ever read a body - land.py builds the
+commit from the worktree and the gate reads the declarations - so the body was weight the repository carried, the size of
+every file a round touched. Measured 2026-12-23 on this tree: 1.35 MB at the median module since 2026-12-01, 748.7 MB of
+patch modules in 23 days, and 1.16 MB of a single module for index.html on any round that relinks. The change is what a
+reviewer needs and what the round is. The pair is only worth writing on the base the gate reads: land.py refuses a module
+whose declared base hash is not the base it was given, and the gate falls back to the line check when the base hash is
+stale.
 
 The module never writes a file itself: land.py applies it to the worktree, which already carries the change.
 """
@@ -41,6 +46,34 @@ def git_blob(base, path):
 
 def sha(b):
     return hashlib.sha256(b).hexdigest()
+
+
+def change_lines(base, path, exists):
+    """One file's change in this round, as comment lines, and the number of diff lines they carry.
+
+    Round 13521: this replaces the base64 body. A body was the whole file, so a round paid 1.16 MB for touching
+    index.html, 200 KB for appending to a lane note, and 1.35 MB at the median - and nothing reads it: land.py builds
+    the commit from the worktree and the gate reads the declarations. The diff says what the round did, which is what a
+    reviewer opens the module for, and it costs the size of the change.
+    """
+    if not exists:
+        return ['# %s is deleted by this round; its removed lines are in REMOVED below' % path], 0
+    if git_blob(base, path) is None:
+        # a file the round adds: git diff has nothing to compare, and --no-index still writes the new-file diff
+        r = subprocess.run(['git', 'diff', '--no-index', '--', os.devnull, path], capture_output=True, text=True)
+    else:
+        r = subprocess.run(['git', 'diff', base, '--', path], capture_output=True, text=True)
+    text = r.stdout or ''
+    lines = text.split('\n')
+    if lines and lines[-1] == '':
+        lines.pop()
+    added = sum(1 for l in lines if l.startswith('+') and not l.startswith('+++'))
+    dropped = sum(1 for l in lines if l.startswith('-') and not l.startswith('---'))
+    if not lines:
+        return ['# %s is unchanged against %s' % (path, base[:8])], 0
+    out = ['# diff for %s: +%d -%d lines, %d bytes' % (path, added, dropped, len(text))]
+    out.extend(('# ' + l).rstrip() for l in lines)
+    return out, len(lines)
 
 
 def main(argv):
@@ -65,8 +98,8 @@ def main(argv):
         print("usage: mkpatch.py [--declarations-only PATH]... OUT.py BASE_SHA FILE...", file=sys.stderr)
         return 2
     out, base, files = rest[0], rest[1], rest[2:]
-    lines = ["# Written by scripts/mkpatch.py - declarations for land.py; a file that removes a line carries the hash pair that authorises the removal."]
-    declarations, bodies, deleted, removed_all, paired = [], [], [], [], []
+    lines = ["# Written by scripts/mkpatch.py - declarations for land.py; a file that removes a line carries the hash pair that\n# authorises the removal, and a small file carries its diff (a comment per diff line), never a copy of itself."]
+    declarations, bodies, deleted, removed_all, paired, changed_files = [], [], [], [], [], []
     for i, f in enumerate(files):
         base_bytes = git_blob(base, f)
         exists = os.path.exists(f)
@@ -107,13 +140,9 @@ def main(argv):
             if removes and not declaration_only:
                 paired.append(f)
         if not declaration_only:
-            if result is not None:
-                import base64
-                bodies.append("F%d = base64.b64decode(r'''%s''').decode('utf-8')" % (i, base64.b64encode(result).decode("ascii")))
-                bodies.append("os.makedirs(os.path.dirname(%r) or '.', exist_ok=True)" % f)
-                bodies.append("io.open(%r, 'w', encoding='utf-8', newline='\\n').write(F%d)" % (f, i))
-            else:
-                bodies.append("if os.path.exists(%r): os.remove(%r)" % (f, f))
+            block, touched = change_lines(base, f, result is not None)
+            bodies.extend(block)
+            changed_files.append((f, touched))
             removed_all.extend(removed_here)
     removed = sorted({l for l in removed_all if l})
     lines += ["import base64, io, os"] + declarations + bodies
@@ -128,10 +157,11 @@ def main(argv):
     text = "\n".join(lines) + "\n"
     ast.parse(text)
     open(out, "w", encoding="utf-8").write(text)
-    print("mkpatch: %d file(s), %d declaration-only, %d paired because it removes a line (%s), %d with a body, "
-          "%d removed line(s), %d bytes"
+    print("mkpatch: %d file(s), %d declaration-only, %d paired because it removes a line (%s), %d with the change inline "
+          "(%s diff line(s)), %d removed line(s), %d bytes"
           % (len(files), len([d for d in declarations if d.startswith("WHOLEFILE_")]), len(paired),
-             ", ".join(paired) or "none", len([b for b in bodies if b.startswith("F")]), len(removed), len(text)))
+             ", ".join(paired) or "none", len(changed_files),
+             sum(n for _, n in changed_files), len(removed), len(text)))
     return 0
 
 
