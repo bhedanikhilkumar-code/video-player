@@ -2418,14 +2418,27 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
           var cut8725 = "";
           for (var ci8725 = 0; ci8725 < held9062.length; ci8725++) cut8725 += (held9062[ci8725].textContent || "");
           cut8725 = cut8725.replace(/\s+/g, " ").trim();
-          if (cut8725) {
+          /* Round 13768 (w11): the failing path's own line and the app-wide storage warning 900 ms behind it are the
+             same sentence, and this put the line it displaced back on the queue - so one refused action said the
+             identical warning three times: the line's own, the warning, and the requeued copy six seconds after that.
+             Measured on the base with every write refused, one press of "+ Add to queue": paints at 4.3 s, 5.2 s and
+             11.3 s, one distinct sentence. A displaced note that says something else still comes back, which is what
+             round 8725 asked for; a note that says the same words says nothing a person has not just read. The words
+             are compared with the invisible character round 11202 appends to a repeated sentence ignored, because the
+             copy taken off the line carries it. Skipping the queue push alone was not enough: with nothing queued the
+             same block then handed the displaced words back onto the line when the warning's six seconds ran out, so
+             the identical sentence still came round a third time at 11.6 s. A line that said the same words as the
+             warning has nothing to hand back. */
+          var same13768 = String(cut8725).replace(/[\u200b-\u200f\u2060\ufeff]/g, "").replace(/\s+/g, " ").trim()
+            === String(msg).replace(/[\u200b-\u200f\u2060\ufeff]/g, "").replace(/\s+/g, " ").trim();
+          if (cut8725 && !same13768) {
             toastQueue9263.push({ msg: cut8725, ms: 2600, keep: false, kind: "" });
             while (toastQueue9263.length > TOAST_CAP9263) toastDropOldest9263();
             requeue8725 = true;
           }
         }
         toastPaint9263(msg, ms, keep, kind);
-        if (!requeue8725) setTimeout(function () { toastRestore9062(held9062); }, heldMs9062);
+        if (!requeue8725 && !same13768) setTimeout(function () { toastRestore9062(held9062); }, heldMs9062);
         return;
       }
       if (kind && kind === toastKind9263) { toastPaint9263(msg, ms, keep, kind); return; }
