@@ -11268,6 +11268,9 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (!endMs && mins > 0) { try { localStorage.setItem("vp-sleep-last.v1", String(mins)); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } }
     if (endMs) { mins = 1; sleepClockTxt = sleepStopClock(endMs); }
     try { if (sleepEnd) localStorage.setItem("vp-sleep-end.v1", String(sleepEnd)); else localStorage.removeItem("vp-sleep-end.v1"); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
+    /* Round 13586 (lane 13): the same rule from the other side - a clock timer set while a stop-after-N count
+       runs drops the count, so the chip that is lit is the only timer the label is describing. */
+    if (sleepVids || sleepAtEnd) { sleepVids = 0; sleepAtEnd = false; if (typeof sleepVidsRender === "function") sleepVidsRender(); }
     markActive(sleepChips, String(mins)); sleepRender();
     toast(endMs ? T("Sleep timer: until ") + sleepClockTxt : mins ? T("Sleep timer: ") + mins + " " + T("min") : T("Sleep timer off"), 0, { kind: "sleep" });
     if (sleepEnd) { try { window.__vpSleepSess279 = { at: Date.now(), plays: (typeof stats === "object" && stats && typeof stats.plays === "number") ? stats.plays : 0, local: (window.__vpLocalPlays8801 || 0), cur: (playing && curId) ? curId : "", localCur: sleepLocalPlaying445() ? 1 : 0, vids: (function () { var m = {}; if (typeof stats === "object" && stats && stats.videos) Object.keys(stats.videos).forEach(function (id) { m[id] = (stats.videos[id] && stats.videos[id].plays) || 0; }); return m; })() }; } catch (e) {} } else window.__vpSleepSess279 = null;
@@ -28448,7 +28451,13 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.v = n; b.textContent = String(n); b.setAttribute("aria-pressed", "false");
       b.addEventListener("click", function () {
         if (!curId) { sleepLabel.setAttribute("aria-live", "polite"); sleepLabel.textContent = T("Load a video first, then set this."); return; }
-        sleepVids = sleepVids === n ? 0 : n; sleepVidsRender();
+        /* Round 13586 (lane 13): the card carries ONE sleep timer and ONE sentence about it, so arming a
+           stop-after-N count on top of a running clock timer replaced the sentence with the clock time and
+           then stopped playback at the count - a promise about a future moment that the app broke earlier
+           than it said. The count replaces the clock timer instead, and the Off toast says so. */
+        if (sleepVids === n) { sleepVids = 0; sleepVidsRender(); return; }
+        if (sleepEnd) sleepSet(0);
+        sleepVids = n; sleepVidsRender();
       });
       sleepVidsChips.appendChild(b);
     });
@@ -28468,7 +28477,9 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       var left = (typeof lib === "object" && lib && Array.isArray(lib.queue)) ? lib.queue.length - (qPos >= 0 ? qPos : 0) : 0;
       if (left < 1) { sleepLabel.setAttribute("aria-live", "polite"); sleepLabel.textContent = T("The queue is empty."); return; }
       b.dataset.v = String(left);
-      sleepVids = sleepVids === left ? 0 : left; sleepVidsRender();
+      if (sleepVids === left) { sleepVids = 0; sleepVidsRender(); return; }
+      if (sleepEnd) sleepSet(0);
+      sleepVids = left; sleepVidsRender();
       if (sleepVids === left) toast(T("Will stop when the queue finishes."));
     });
     sleepVidsChips.appendChild(b);
