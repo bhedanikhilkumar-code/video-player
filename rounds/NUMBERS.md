@@ -1928,3 +1928,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13561 | w3-storage | 2026-12-23 | Round 13561 (w3-storage): 13135 reads the two-branch promise 10702 now makes, and still refuses a badge that takes the line |
 | 13564 | w4 | 2026-12-23 | Round 13564 (w4): a gate refusal shows its tail, and an unreadable tree is not a failing check |
 | 13546 | w17 | 2026-12-23 | Round 13546 (w17): a moment is not shortened on the way in, and both chips that show it say when it is cut |
+| 13515 | w2 | 2026-12-23 | Round 13515 (w2, tooling): a guard that needs a landing declares it, and the suite stops carrying it as red |
