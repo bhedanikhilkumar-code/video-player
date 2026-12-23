@@ -5133,7 +5133,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.b80cc6012f.js"></script>
+<script src="app-1.cd23918912.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -9249,7 +9249,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       l.later = w;
       try {
         localStorage.setItem(LIB_KEY, JSON.stringify(l));
-        sessionStorage.setItem("vp-wlshare-added", (n === 0 ? T("Nothing new to add: those videos are already in your Watch later.") : T("Added") + " " + n + " " + (n === 1 ? T("video") : T("videos")) + " " + T("from the shared link.")) + (full ? " " + T("{n} not added: Watch later is full at 50 videos.").replace("{n}", full) : ""));
+        sessionStorage.setItem("vp-wlshare-added", (n === 0 ? T("Nothing new to add: those videos are already in your Watch later.") : T("Added") + " " + n + " " + (n === 1 ? T("video") : T("videos")) + " " + T("from the shared link.")) + (full ? " " + T("{n} not added: Watch later is full at " + LATER_CAP + " videos.").replace("{n}", full) : ""));
         location.replace(location.pathname);
       } catch (e) { p.textContent = T("Could not save: browser storage is full or blocked."); }
     }

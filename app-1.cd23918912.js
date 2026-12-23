@@ -1,5 +1,11 @@
 window.__vpBothEvents=function(fn){document.addEventListener("vp-video-loaded",fn);document.addEventListener("vp-local-video-ready",fn);};
 
+// Round 13737 (w3-storage): Watch later's cap is one number, the same shape as the playback queue's. It was typed in
+// the comparisons and again in every sentence that refuses at it, so the two could only drift. Both sides read this
+// now. The sentences stay built by joining this number onto their own text rather than through a placeholder, because
+// at the shipped cap the string handed to T() is byte for byte the key the Hindi and Gujarati rows carry.
+var LATER_CAP = 50;
+
 // Round 13712 (w3-storage): the playback queue's cap is one number. It was typed in sixty-odd comparisons and again
 // in every sentence that refuses at it, so the two could only drift: a cap that moved would have left the page saying
 // fifty while it refused at something else. Both sides read this now. The sentences stay built by joining this number
@@ -3260,7 +3266,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
          setting is raised (measured: 30 stored at a cap of 20 shows 20, and 30 again at a cap of 200). The queue and
          Watch later have no such setting, so the cut is named, in the words their own add paths use. */
       if (Array.isArray(savedLib.queue)) { var qKept9429 = keepRows9418(savedLib.queue, "queue"); overQ9429 = Math.max(0, qKept9429.length - 50); lib.queue = qKept9429.slice(0, 50); }
-      if (Array.isArray(savedLib.later)) { var lKept9429 = keepRows9418(savedLib.later, "later"); overL9429 = Math.max(0, lKept9429.length - 50); lib.later = lKept9429.slice(0, 50); }
+      if (Array.isArray(savedLib.later)) { var lKept9429 = keepRows9418(savedLib.later, "later"); overL9429 = Math.max(0, lKept9429.length - LATER_CAP); lib.later = lKept9429.slice(0, LATER_CAP); }
       // Round 150: restore the queue's place - qcur holds the video id of the row that
       // was current when the app was last open, so the ▶ marker, Next, Previous and
       // auto-next continue from there instead of jumping back to the first video.
@@ -3377,7 +3383,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
         var merged7472 = {
           queue: libMergeList7472(stored7472.queue, libBase7472.queue, lib.queue).slice(0, 50),
           favs: libMergeList7472(stored7472.favs, libBase7472.favs, lib.favs),
-          later: libMergeList7472(stored7472.later, libBase7472.later, lib.later).slice(0, 50),
+          later: libMergeList7472(stored7472.later, libBase7472.later, lib.later).slice(0, LATER_CAP),
           hist: libMergeList7472(stored7472.hist, libBase7472.hist, lib.hist),
           qcur: lib.qcur
         };
@@ -3721,7 +3727,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     var i = findIn(lib.later, id);
     // Round 258 fix: Watch later has no room past 50 and the next load cut the list back to 50,
     // so the 51st save looked fine and the oldest saved video vanished at the next open.
-    if (i < 0 && lib.later.length >= 50) { window.toastFail9064(T("Watch later is full (50 videos). Remove one first.")); return; }
+    if (i < 0 && lib.later.length >= LATER_CAP) { window.toastFail9064(T("Watch later is full (" + LATER_CAP + " videos). Remove one first.")); return; }
     var snapLat8267 = lib.later.slice();
     if (i >= 0) lib.later.splice(i, 1); else lib.later.unshift({ id: id, title: titleFor(id), ts: Date.now() });
     var okLat8267 = saveLib(); renderLib();
@@ -7419,7 +7425,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     var snap = lib.later.slice(), added = 0, full7351 = 0;
     qRows5650.forEach(function (q) {
       if (findIn(lib.later, q.id) >= 0) return;
-      if (lib.later.length >= 50) { full7351++; return; }
+      if (lib.later.length >= LATER_CAP) { full7351++; return; }
       // Round 7371 fix: the saved row was rebuilt as {id, title, ts}, so a pinned queue row (a pin the queue's
       // own clean-up chips honour) arrived in Watch later unpinned, and its note was dropped with it.
       var itL7371 = { id: q.id, title: q.title, ts: Date.now() };
@@ -7427,9 +7433,9 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
       if (typeof q.why === "string" && q.why.trim()) itL7371.why = q.why;
       lib.later.push(itL7371); added++;
     });
-    if (!added) { showLibErr(full7351 ? T("Watch later is full at 50 videos.") : T("Everything in the queue is already in Watch later.")); return; }
+    if (!added) { showLibErr(full7351 ? T("Watch later is full at " + LATER_CAP + " videos.") : T("Everything in the queue is already in Watch later.")); return; }
     var okLib7436_16 = saveLib(); renderLib(); showLibErr("");
-    if (okLib7436_16 !== false) toastUndo((added === 1 ? T("1 video saved to Watch later") : added + " " + T("videos saved to Watch later")) + (full7351 ? " " + full7351 + " " + T("left out - Watch later is full at 50.") : ""), function () { laterRestore11000(snap); renderLib(); }, T("Watch later restored"));
+    if (okLib7436_16 !== false) toastUndo((added === 1 ? T("1 video saved to Watch later") : added + " " + T("videos saved to Watch later")) + (full7351 ? " " + full7351 + " " + T("left out - Watch later is full at " + LATER_CAP + ".") : ""), function () { laterRestore11000(snap); renderLib(); }, T("Watch later restored"));
   });
   // Round 210 new 3: Save all to favourites - the queue could be saved to Watch later, as a playlist or as a
   // text file, but not kept as favourites in one tap. Videos not yet favourites go to the top of Favourites
@@ -16622,7 +16628,7 @@ function decorateQueue() {
     var added = 0, noRoom = 0, snapPL7409 = lib.later.slice();
     qPicked.forEach(function (it) {
       if (findIn(lib.later, it.id) >= 0) return;
-      if (lib.later.length >= 50) { noRoom++; return; }
+      if (lib.later.length >= LATER_CAP) { noRoom++; return; }
       // Round 7407: the picked row was rebuilt as {id, title, ts}, so a pinned queue row lost its pin and note on the
       // way into Watch later (and Favourites below). The row's own fields travel with it now.
       var itL7407 = { id: it.id, title: it.title || titleFor(it.id), ts: Date.now() };
@@ -16632,7 +16638,7 @@ function decorateQueue() {
     });
     qPicked = []; var okLib7456 = saveLib(); renderLib();
     // Round 258 fix: a full Watch later said "Already in Watch later." for videos that were not in it.
-    var msgPL7409 = (added ? T("Saved to Watch later.") : noRoom ? "" : T("Already in Watch later.")) + (noRoom ? (added ? " " : "") + T("Watch later is full (50 videos). Remove one first.") : "");
+    var msgPL7409 = (added ? T("Saved to Watch later.") : noRoom ? "" : T("Already in Watch later.")) + (noRoom ? (added ? " " : "") + T("Watch later is full (" + LATER_CAP + " videos). Remove one first.") : "");
     // Round 7456: saveLib() has reported a refused write since round 7424 (storageWarn says so on
     // screen), but this chip toasted "Saved to Watch later." from the rows it had just put in memory,
     // so a full device was promised a list that was gone at the next open. The toast waits for the write.
@@ -20012,14 +20018,14 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         var snapWL = lib.later.slice(), nWL = 0, dupWL = 0, fullWL = 0;
         pl.items.forEach(function (x) {
           if (findIn(lib.later, x.id) >= 0) { dupWL++; return; }
-          if (lib.later.length >= 50) { fullWL++; return; }
+          if (lib.later.length >= LATER_CAP) { fullWL++; return; }
           lib.later.push({ id: x.id, title: x.title || titleFor(x.id) || "", ts: Date.now() }); nWL++;
         });
-        if (!nWL) { plSay(dupWL ? T("Those videos are already in Watch later (or the list is full at 50).") : T("Watch later is full at 50 videos.")); return; }
+        if (!nWL) { plSay(dupWL ? T("Those videos are already in Watch later (or the list is full at " + LATER_CAP + ").") : T("Watch later is full at " + LATER_CAP + " videos.")); return; }
         var okLib7442_10 = saveLib(); renderLib();
         /* Round 10177: one answer, on the channel that carries the Undo - and it now carries what the card line used to add,
            the playlist's name and the rows the 50-cap left out. */
-        if (okLib7442_10 !== false) toastUndo(T("Parked in Watch later:") + " " + nWL + " (" + pl.name + ")." + (fullWL ? " " + fullWL + " " + T("left out - Watch later is full at 50.") : ""), function () { lib.later = snapWL; saveLib(); renderLib(); }, T("Watch later list restored"));
+        if (okLib7442_10 !== false) toastUndo(T("Parked in Watch later:") + " " + nWL + " (" + pl.name + ")." + (fullWL ? " " + fullWL + " " + T("left out - Watch later is full at " + LATER_CAP + ".") : ""), function () { lib.later = snapWL; saveLib(); renderLib(); }, T("Watch later list restored"));
       });
       btn(T("Queue playlist next"), "", function () { plQueueNext202(pl); });
       btn(T("Compare"), "", function () { plCompareOpen202(pl); });
@@ -21587,7 +21593,7 @@ var repl124149 = vpAddedSincePEND(snap415);
           playlists.push({ name: nm, pinned: p.pinned === true ? true : undefined, lock: p.lock === true ? true : undefined, note: typeof p.note === "string" && p.note ? p.note.slice(0, 80) : undefined, group: typeof p.group === "string" && p.group ? p.group.slice(0, 30) : undefined, lastPlay: typeof p.lastPlay === "number" && p.lastPlay > 0 ? p.lastPlay : undefined, speed: typeof p.speed === "number" && p.speed >= 0.25 && p.speed <= 3 ? p.speed : undefined, vol: typeof p.vol === "number" && [25, 50, 75, 100].indexOf(p.vol) >= 0 ? p.vol : undefined, items: items }); pn++;
         });
         var ln = 0;
-        (Array.isArray(d.later) ? d.later : []).forEach(function (x) { if (validItem(x) && findIn(lib.later, x.id) < 0 && lib.later.length >= 50) { try { window.__vpLaterDrop9484 = (window.__vpLaterDrop9484 || 0) + 1; } catch (e) {} } if (validItem(x) && findIn(lib.later, x.id) < 0 && lib.later.length < 50) { var li2 = { id: x.id, title: typeof x.title === "string" ? x.title : "", ts: typeof x.ts === "number" ? x.ts : 0, pin: x.pin === true }; if (typeof x.snoozeUntil === "number" && x.snoozeUntil > Date.now() && x.snoozeUntil < Date.now() + 30 * 864e5) li2.snoozeUntil = x.snoozeUntil; if (typeof x.why === "string" && x.why.trim()) li2.why = x.why.slice(0, 200); if (typeof x.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x.due)) li2.due = x.due; lib.later.push(li2); ln++; } });
+        (Array.isArray(d.later) ? d.later : []).forEach(function (x) { if (validItem(x) && findIn(lib.later, x.id) < 0 && lib.later.length >= LATER_CAP) { try { window.__vpLaterDrop9484 = (window.__vpLaterDrop9484 || 0) + 1; } catch (e) {} } if (validItem(x) && findIn(lib.later, x.id) < 0 && lib.later.length < LATER_CAP) { var li2 = { id: x.id, title: typeof x.title === "string" ? x.title : "", ts: typeof x.ts === "number" ? x.ts : 0, pin: x.pin === true }; if (typeof x.snoozeUntil === "number" && x.snoozeUntil > Date.now() && x.snoozeUntil < Date.now() + 30 * 864e5) li2.snoozeUntil = x.snoozeUntil; if (typeof x.why === "string" && x.why.trim()) li2.why = x.why.slice(0, 200); if (typeof x.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x.due)) li2.due = x.due; lib.later.push(li2); ln++; } });
         var cn = 0;
         // Round 3324 fix 1: channels beyond the device 30 were dropped in silence.
         var ccapN3324 = 0;
@@ -38235,7 +38241,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       // Round 7377 fix: with Watch later full the summary still only counted the videos found, so the panel showed a
       // disabled "Add to Watch later (0)" and never said why. The reason is in the summary now.
       sum.textContent = (found.length === 1 ? T("1 video found") : found.length + " " + T("videos found")) + " - " + u.all.length + " " + T("new in this range")
-        + (u.toLater && u.room === 0 && u.all.length ? " · " + T("Watch later is full at 50 videos - remove one first.") : "");
+        + (u.toLater && u.room === 0 && u.all.length ? " · " + T("Watch later is full at " + LATER_CAP + " videos - remove one first.") : "");
       addB.hidden = false; addB.disabled = n === 0;
       addB.textContent = (u.toLater ? T("Add to Watch later") : T("Add to favourites")) + " (" + n + ")";
       prev.hidden = false; prev.textContent = u.all.slice(0, 4).map(function (x) { return "\u2022 " + (x.title || x.id); }).join("\n");
@@ -38312,7 +38318,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       // Round 7358: the Watch later cap cut this import short with no word - the button said (50) before the
       // tap, but the result line counted only what went in, so the videos left out were invisible afterwards.
       var left7358 = u.toLater ? u.all.length - pickN.length : 0;
-      toastUndo(T("Imported from history file") + " " + pickN.length + (left7358 ? " - " + left7358 + " " + T("more did not fit - Watch later is full at 50.") : ""), function () { var o = JSON.parse(snap); lib.favs = o.f; lib.later = o.l; saveLib(); renderLib(); refresh(); }, T("Import undone"));
+      toastUndo(T("Imported from history file") + " " + pickN.length + (left7358 ? " - " + left7358 + " " + T("more did not fit - Watch later is full at " + LATER_CAP + ".") : ""), function () { var o = JSON.parse(snap); lib.favs = o.f; lib.later = o.l; saveLib(); renderLib(); refresh(); }, T("Import undone"));
     });
   })();
 
@@ -38654,7 +38660,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
         r.addEventListener("click", function () {
           var list = b.list === "favs" ? lib.favs : lib.later;
           if (findIn(list, b.item.id) >= 0) { toast(T("Already in that list.")); return; }
-          if (b.list === "later" && lib.later.length >= 50) { window.toastFail9064(T("Watch later is full (50 videos).")); return; }
+          if (b.list === "later" && lib.later.length >= LATER_CAP) { window.toastFail9064(T("Watch later is full (" + LATER_CAP + " videos).")); return; }
           var it = b.item; if (b.list === "later") it.ts = it.ts || Date.now();
           // Round 9321: the bin row was deleted and saved before the video was put back, so a refused list write
           // left the video nowhere - out of the bin (that write landed) and never in Favourites or Watch later - and
@@ -38853,7 +38859,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
       // state and says what actually happened - the videos were already in the other list and are no longer in
       // this one - instead of printing "Moved 0" over a list that had just been emptied.
       var movedTxt9319 = moved ? T("Moved {n}").replace("{n}", moved) : (already9319 ? T("Nothing was moved - those videos were already in the other list, and they are no longer in this one.") : T("Nothing was moved."));
-      if (okLib7440_11 !== false) toastUndo(movedTxt9319 + (stayed7353 ? " - " + stayed7353 + " " + T("stayed - Watch later is full at 50.") : ""), function () { restore(s); }, T("Restored the selection"));
+      if (okLib7440_11 !== false) toastUndo(movedTxt9319 + (stayed7353 ? " - " + stayed7353 + " " + T("stayed - Watch later is full at " + LATER_CAP + ".") : ""), function () { restore(s); }, T("Restored the selection"));
     });
   })();
   (function () { var st = document.createElement("style"); st.textContent = ".sel-cb{position:absolute;top:10px;left:10px;z-index:3;width:24px;height:24px;margin:0;border-radius:6px;box-shadow:0 0 0 2px rgba(255,255,255,.9);accent-color:var(--teal,#3f8f7d)}"; document.head.appendChild(st); })();
@@ -38987,13 +38993,13 @@ var addedPEND4 = vpAddedSincePEND(snap);
       var snapQ = lib.queue.slice(), snapL = lib.later.slice(), sp = qPos, sa = qAfter, moved = 0, kept = [], now = Date.now();
       var goneBeforeAfter = 0, afterGone = false;
       up.forEach(function (x, ui) {
-        var i = start + ui, dup = findIn(lib.later, x.id) >= 0, full = !dup && lib.later.length >= 50;
+        var i = start + ui, dup = findIn(lib.later, x.id) >= 0, full = !dup && lib.later.length >= LATER_CAP;
         if (dup || full) return;
         if (i < sa) goneBeforeAfter++; else if (i === sa) afterGone = true;
       });
       up.slice().reverse().forEach(function (x) {
         if (findIn(lib.later, x.id) >= 0) return;
-        if (lib.later.length >= 50) { kept.unshift(x); return; }
+        if (lib.later.length >= LATER_CAP) { kept.unshift(x); return; }
         // Round 7378 fix: the parked row was rebuilt as {id, title, ts}, so a pinned queue row arrived in Watch
         // later unpinned and its note was dropped - the same loss the two save-the-queue chips had (round 7371).
         var it = { id: x.id, title: x.title || "", ts: now };
@@ -44696,7 +44702,7 @@ var addedPEND5 = vpAddedSincePEND(snap);
           msg.textContent = T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.");
           return;
         }
-        msg.textContent = T("Bookmarks added: {n}").replace("{n}", added) + (skipped ? " " + T("{n} did not fit - Watch later stops at 50.").replace("{n}", skipped) : "");
+        msg.textContent = T("Bookmarks added: {n}").replace("{n}", added) + (skipped ? " " + T("{n} did not fit - Watch later stops at " + LATER_CAP + ".").replace("{n}", skipped) : "");
         // Round 262 fix: the Undo restored a snapshot of the whole list, so anything queued or saved
         // after the import (here or in another tab) was silently wiped. It now removes only the
         // videos this import added and leaves later additions alone.
@@ -46084,7 +46090,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         });
         $("cbL259").addEventListener("click", function () {
           hide(); if (findIn(lib.later, bar.vid) >= 0) { toast(T("Already in Watch later")); return; }
-          if (lib.later.length >= 50) { window.toastFail9064(T("Watch later is full (50 videos).")); return; }
+          if (lib.later.length >= LATER_CAP) { window.toastFail9064(T("Watch later is full (" + LATER_CAP + " videos).")); return; }
           lib.later.unshift({ id: bar.vid, title: "" }); var okLib7432_6 = saveLib(); renderLib(); if (okLib7432_6 !== false) toast(T("Saved to Watch later"));
         });
         $("cbX259").addEventListener("click", hide);
@@ -56866,7 +56872,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
       var i = findIn(lib.later, curId);
       if (i < 0) {
-        if (lib.later.length >= 50) { window.toastFail9064(T("Watch later is full (50 videos). Remove one first.")); return; }
+        if (lib.later.length >= LATER_CAP) { window.toastFail9064(T("Watch later is full (" + LATER_CAP + " videos). Remove one first.")); return; }
         lib.later.unshift({ id: curId, title: titleFor(curId), ts: Date.now() });
         saveLib(); renderLib(); fetchTitle(curId);
         if (typeof window.__vpSavePop === "function") window.__vpSavePop("later", curId);
@@ -66099,7 +66105,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     if (!archOpen388) return;
     fillList(ul, archData388, T("Nothing archived yet. Tap 📥 on a Watch later row to park a video here."), T("Unarchive"), function (item) {
       var i = archIdx388(item.id); if (i < 0) return;
-      if (findIn(lib.later, item.id) < 0 && lib.later.length >= 50) { window.toastFail9064(T("Watch later is full (50 videos). Remove one first.")); return; }
+      if (findIn(lib.later, item.id) < 0 && lib.later.length >= LATER_CAP) { window.toastFail9064(T("Watch later is full (" + LATER_CAP + " videos). Remove one first.")); return; }
       /* Round 11261: the archive store was written first and Watch later second, so a refused Watch later write left the row
          gone from the archive and never in the list - the parked video existed nowhere on the device. Watch later is
          written first now, and the archive only gives the row up once that write has landed. The other order is still
@@ -66301,7 +66307,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       archPicked392.forEach(function (id) {
         var ai = archIdx388(id); if (ai < 0) return;
         if (findIn(lib.later, id) >= 0) { archData388.splice(ai, 1); moved++; return; }
-        if (lib.later.length >= 50) { full++; return; }
+        if (lib.later.length >= LATER_CAP) { full++; return; }
         var it = archData388.splice(ai, 1)[0]; delete it.archTs;
         lib.later.push(it); moved++;
       });
@@ -66323,7 +66329,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       }
       renderLib(); renderArch388(); paint392();
       if (moved) if (okLib7438_9 !== false && okArch7449e !== false) toastUndo(T("Back in Watch later (") + moved + ")", function () { archData388 = snapA; lib.later = snapL; saveArch388(); saveLib(); renderLib(); renderArch388(); paint392(); }, T("Archived rows brought back"));
-      if (full) window.toastFail9064(T("Some stayed archived - Watch later is full (50 videos)."));
+      if (full) window.toastFail9064(T("Some stayed archived - Watch later is full (" + LATER_CAP + " videos)."));
     });
     bDel.addEventListener("click", function () {
       if (!archPicked392.length) { toast(T("Tap videos to pick them.")); return; }
@@ -81066,7 +81072,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
           return " " + (d === 1 ? T("The list holds 20 - the oldest entry was dropped.")
             : T("The list holds 20 - {n} older entries were dropped.").replace("{n}", d)); })() : "";
     if (over9429.queue > 0) said9429 += (said9429 ? " " : "") + over9429.queue + " " + T("left out - the queue holds " + QUEUE_CAP + " videos.");
-    if (over9429.later > 0) said9429 += (said9429 ? " " : "") + over9429.later + " " + T("left out - Watch later is full at 50.");
+    if (over9429.later > 0) said9429 += (said9429 ? " " : "") + over9429.later + " " + T("left out - Watch later is full at " + LATER_CAP + ".");
     var expired9431 = Number(window.__vpBinExpired9431 || 0);
     var unread9439 = Number(window.__vpBinUnread9439 || 0);
     if (unread9439 > 0) said9429 += (said9429 ? " " : "") + (unread9439 === 1 ? T("1 entry in the recently removed list could not be read and was dropped.") : T("{n} entries in the recently removed list could not be read and were dropped.").replace("{n}", unread9439));
