@@ -59,15 +59,18 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const toasts = await p.evaluate(() => (window.__t10003 || []).join(' | '));
   assert.ok(/Could not save: browser storage is full or blocked/.test(toasts),
     'the app says the device refused the write: ' + JSON.stringify(toasts));
-  assert.ok(!/Playing in shuffled order/.test(await msg()),
-    'a refused shuffle is not announced as playing: ' + JSON.stringify(await msg()));
+  assert.ok(!/Playing in shuffled order/.test(toasts),
+    'a refused shuffle is not announced as playing: ' + JSON.stringify(toasts));
   assert.deepEqual(await queue(), [], 'and the store still holds an empty queue');
 
   // with the store working the same chip speaks and the queue really changes, so the guard refuses the refusal
   await p.evaluate(() => { Storage.prototype.setItem = window.__realSet10003; });
   const sh2 = await press('Shuffle play');
   assert.equal(sh2.found, true, 'the chip is still there');
-  assert.match(await msg(), /Playing in shuffled order: "Study" - 3 videos\./, 'with the store working the shuffle speaks: ' + JSON.stringify(await msg()));
+  // Round 13490 (w9): the sentence lives in the toast now - the shuffle calls toastUndo with it - so that is where it is read.
+  // The card's own line is not part of this promise any more, and asserting it there is what kept this guard red.
+  const said = await p.evaluate(() => (window.__t10003 || []).join(' | '));
+  assert.match(said, /Playing in shuffled order: "Study" - 3 videos\./, 'with the store working the shuffle speaks in the toast: ' + JSON.stringify(said));
   assert.deepEqual((await queue()).sort(), ['First', 'Second', 'Third'], 'and the queue really holds all three: ' + JSON.stringify(await queue()));
   console.log('PASS shuffle play does not claim a queue the device refused');
 }).catch((e) => { console.error(e); process.exitCode = 1; });
