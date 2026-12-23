@@ -1,5 +1,8 @@
-// GUARD-BUDGET: 240 s - one browser run: boot, then two handlers each driven twice (write landing, write refused) with a
-// 12 s note collection per action. Measure it before landing; the sample kills at the declaration.
+// GUARD-BUDGET: 240 s - one browser run: boot, then FOUR handlers each driven twice (write landing, write refused) with a
+// 12 s note collection per action; measured 110 s on a quiet box, so 240 leaves the sample room on a busy one. The four
+// are the Add button, "Fill my break", a library row's + Queue chip and the rules card's "Queue all". The drop path is
+// not among them: with no video loaded a dropped link takes the "Playing the dropped link" branch, not the queue branch,
+// so it needs its own setup before it can be driven - see the round note.
 //
 // Round 13678 (w3-storage): when the library write is refused, saveLib() rolls every list back and says the true sentence
 // ("Could not save: browser storage is full or blocked..."). The handlers that add to the queue then say their own success
