@@ -58,6 +58,14 @@ const ALLOWED = [
     'the Ends at row asks the reader first; the element is only the fallback when the reader is missing'],
   ['if (n) window.__vpLpHistNote505(n, vid505.duration);', 1,
     'the history note passes the length the element has when the metadata arrives; the note refuses a non-finite length itself, and the row is given the learned length by __vpLpHistLen505 (round 8881), so this read is only the case where the element already knows'],
+  // Round 13489 (w3-storage): the seek bar reads the element into a local and argues on the next line, so the read
+  // itself names no element in its argument and this list read it as bare. Three sites, one shape, each read at
+  // its own call: the bar's fill (refuses a non-finite length and paints 0%), its seekAt (returns before it maps a
+  // pointer to a time) and its keydown (returns before it moves the playhead). The argument is on the local because
+  // the local is what the arithmetic uses - that is the same guard, written once.
+  ['var d = vid.duration;', 3,
+    'the seek bar reads the element once per handler and refuses a non-finite length on the very next line: the fill '
+    + 'paints 0%, seekAt returns before mapping a pointer to a time, and keydown returns before moving the playhead'],
 ];
 
 test('every read of the element own duration is one of the argued ones', () => {
