@@ -7230,6 +7230,12 @@ def resume(pr_number):
     parents = [p.get('sha', 'unknown') for p in mc.get('parents', [])] or ['merge has no parents listed']
     if sha not in parents:
         stop(6, 'SHA_FINAL is NOT proved - %s is not a parent of %s (parents %s)' % (sha, merge['sha'], parents))
+    # Round 13776 (w12), from 13770: the merge is recorded where it is proved, not only where it was first made. 13770 merged
+    # through the conflict-retry path, printed LANDED with a sha that is on main, and then exited 9 with "reached the end of
+    # main() without a commit and a merge" - a false ABORT that reads as a lost round and invites a duplicate landing.
+    _PHASE['merged'] = True
+    _PHASE['last'] = 'merged'
+    print_fast_merge_line()
     print('LANDED commit=%s merge=%s' % (sha, merge['sha']))
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
     # Round 11236: same here. The merge path clears the claim in main(); a resume merges by another route and used to leave
@@ -8012,6 +8018,20 @@ def reexec_target_ok(text):
     for truth would accept the target it had just refused. reexec_target_reason() carries the sentence.
     """
     return reexec_target_reason(text) is None
+
+
+def print_fast_merge_line():
+    """Print the fast-merge verdict once, on whichever path merged.
+
+    Round 13776 (w12), from 13770: the line was printed only on the first-attempt path, so a landing that lost the first merge
+    to a conflict and merged on the retry - which is most of them on a busy tree - printed no verdict at all. The demonstration
+    this line exists for is exactly that landing.
+    """
+    if not FAST_MERGE or _FAST.get('printed'):
+        return
+    _FAST['printed'] = True
+    print(fast_merge_line(_FAST['verdict'], _FAST['gate_base'], _FAST['live'], _FAST['lock_wait'],
+                          time.time() - _RUN_T0))
 
 
 def require_merged(args):
@@ -10515,10 +10535,7 @@ def main():
         # before the watch, and before any verification that needs the network. The base is named with it, because a commit on its
         # own does not say what it was built on, and the command beside it is the proof a lane can run when this line is all it has.
         print(merge_line(args.base, sha, merge['sha'], pr.get('number'), stack_shas))
-        if FAST_MERGE:
-            # Round 13763 (w12): the verdict, beside the proof, because everything after this point is what a cut call loses.
-            print(fast_merge_line(_FAST['verdict'], _FAST['gate_base'], _FAST['live'], _FAST['lock_wait'],
-                                  time.time() - _RUN_T0))
+        print_fast_merge_line()
         _PHASE['merged'] = True
         _PHASE['last'] = 'merged'
         # Round 13386 (w11), from main and w10's 13376: the tag is the thing that makes the version real, and it used to be
@@ -10660,6 +10677,15 @@ def main():
                 # Round 8986, from w10: this unpacked three names from a function that returns four, so the moment a
                 # merge came back 405 - main had moved under the re-applied landing - the handler for it raised
                 # ValueError instead. The commit was pushed and two pull requests were left open with no word said.
+                # Round 13776 (w12), from 13770: the re-apply resets the tree, so the row the first attempt wrote is gone by
+                # the time the retry commits - and 13770 landed at 98b77f4c with no row at all. The row is written again here,
+                # for the commit this path is about to build, and the ledger joins the list the commit carries.
+                if _number:
+                    if record_in_ledger(root, _number, landing_lane(args, _title), _title):
+                        print('land: wrote the row for round %s again after the re-apply, so the retry commit carries it'
+                              % _number)
+                    if LEDGER not in files2:
+                        files2 = list(files2) + [LEDGER]
                 sha, pr, title, _stack_shas = push_and_merge(plan['base'], files2, delete2, patches2)
                 try:
                     merge = merge_once(pr, title)
