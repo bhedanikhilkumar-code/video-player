@@ -1840,3 +1840,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13459 | w9 | 2026-12-23 | Round 13459 (w9): the gate sees the scripts it guards, and a sweep agrees with a landing about a guard's default |
 | 13461 | w13 | 2026-12-23 | Round 13461 (w13): the card follows another tab's queue change |
 | 13462 | w19 | 2026-12-23 | Round 13462: the lane note carries the landing shape that ended five launches |
+| 13465 | w4 | 2026-12-23 | Round 13465 (w4): the gate reads only a budget a guard actually declares |

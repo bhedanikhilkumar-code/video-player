@@ -3456,6 +3456,29 @@ def watch_pages(merge_sha, tok, limit=150):
 GUARD_BUDGET = re.compile(r'GUARD-BUDGET:\s*(\d+(?:\.\d+)?)\s*s')
 
 
+def unquoted(line):
+    """The line with every quoted span removed, so a declaration a guard only writes ABOUT is not read as its own.
+
+    Round 13465 (w4), from my own 13463 being refused twice. round8523's leading comment quotes the string round8519 put in
+    a fixture - GUARD-BUDGET: 0.1 s - and guard_budget read the quote as the guard's own budget, held a guard that takes
+    0.7 s to a tenth of a second, and aborted the landing as a budget failure on a guard that declares nothing. The sweep
+    fixed this shape one round earlier by requiring the declaration to start a comment line; that rule would also drop the
+    real declarations written in a /* block after a round name (240 s, 120 s and 90 s among them), so the rule here is the
+    one this file's own docstring already stated: a declaration inside a string is not a declaration.
+    """
+    out, quote = [], None
+    for ch in line:
+        if quote:
+            if ch == quote:
+                quote = None
+            continue
+        if ch in ('"', "'", '`'):
+            quote = ch
+            continue
+        out.append(ch)
+    return ''.join(out)
+
+
 def leading_comment(src):
     """The comment block at the top of a guard, and nothing after the first line of code.
 
@@ -3494,7 +3517,13 @@ def guard_budget(src, default=None, rel=''):
     # get 30 s like everything else, and the census showed that failing four guards in five.
     if default is None:
         default = BROWSER_BUDGET if str(rel).endswith('.browser.cjs') else NODE_BUDGET
-    m = GUARD_BUDGET.search(leading_comment(src))
+    declared = None
+    for line in leading_comment(src).splitlines():
+        m = GUARD_BUDGET.search(unquoted(line))
+        if m:
+            declared = m
+            break
+    m = declared
     if not m:
         return default
     try:
