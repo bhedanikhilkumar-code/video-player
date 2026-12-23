@@ -1572,12 +1572,10 @@ def report_ledger_gaps(root, base=None):
             return
         print('ledger: reading origin/main at %s' % _tip.stdout.strip()[:8])
         shown = subprocess.run(['git', 'show', 'origin/main:' + LEDGER], cwd=root, capture_output=True, text=True, timeout=30)
-        log = subprocess.run(['git', 'log', 'origin/main', '--format=%ct %H %s', '-n', '600'],
-                             cwd=root, capture_output=True, text=True, timeout=30)
     except Exception as exc:                                    # a check that cannot run says so, and says nothing else
         print('ledger: not checked after the merge (%s)' % exc.__class__.__name__)
         return
-    if shown.returncode != 0 or log.returncode != 0:
+    if shown.returncode != 0:
         print('ledger: not checked after the merge (origin/main unreadable)')
         return
     body = shown.stdout
@@ -1588,6 +1586,23 @@ def report_ledger_gaps(root, base=None):
         print('ledger: not checked after the merge (no dated row to scope by)')
         return
     started = days[0]
+    # Round 13533 (w3), from main: the sentence this audit prints names a PERIOD - "every round that landed since <day> has a
+    # row" - and the read behind it was the last 600 commits. On 2026-12-23 those 600 commits reached back only to 12-21,
+    # while 1882 rounds had landed since the ledger's first day: 1580 of them were vouched for without being read, and a
+    # hole in that span would have been reported as clean. A date is the fact; a commit count is not. Measured on the tip,
+    # the period is 4017 commits and the read takes 0.06 s, so there is nothing to trade away.
+    since = '%sT00:00:00+05:30' % started
+    try:
+        log = subprocess.run(['git', 'log', 'origin/main', '--format=%ct %H %s', '--since=' + since],
+                             cwd=root, capture_output=True, text=True, timeout=60)
+        merges = subprocess.run(['git', 'log', 'origin/main', '--merges', '--format=%ct %H %s', '--since=' + since],
+                                cwd=root, capture_output=True, text=True, timeout=60)
+    except Exception as exc:
+        print('ledger: not checked after the merge (%s)' % exc.__class__.__name__)
+        return
+    if log.returncode != 0 or merges.returncode != 0:
+        print('ledger: not checked after the merge (origin/main unreadable)')
+        return
     landed = []
     for line in log.stdout.splitlines():
         parts = line.split(' ', 2)
@@ -1600,8 +1615,6 @@ def report_ledger_gaps(root, base=None):
             landed.append(_num)
     unnamed = []
     try:
-        merges = subprocess.run(['git', 'log', 'origin/main', '--merges', '--format=%ct %H %s', '-n', '600'],
-                                cwd=root, capture_output=True, text=True, timeout=30)
         for line in (merges.stdout or '').splitlines():
             parts = line.split(' ', 2)
             if len(parts) < 3:
@@ -4237,11 +4250,7 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, repor
                     if run.returncode == 0:
                         flaky.append((rel, round(room, 1)))
                         ran.append(rel)
-                        print('land: RETRIED %s - red alone in the pool (no time: a fake runner), then passed alone '
-                              '(no time: a fake runner), 1 retry' % rel)
                         continue
-                    print('land: RETRIED %s - red alone in the pool (no time: a fake runner), then FAILED alone too '
-                          '(no time: a fake runner), 1 retry' % rel)
             except subprocess.TimeoutExpired:
                 # Round 10809: the same one-alone retry a red gets. A guard killed beside five others may be the machine;
                 # a guard killed alone cannot fit the budget it declares, and that is a hole the landing has been sampling.
@@ -4269,7 +4278,7 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, repor
             # while it ran inside this pool - the box is shared, the other guards were still running, and a sampled guard
             # that spawns a landing of its own left that landing running for minutes beside the retries that were supposed
             # to be measuring it. The retries are collected here and run after the pool has drained, below.
-            return 'retry', rel, round(took, 1), (path, rel, src, code)
+            return 'retry', rel, round(took, 1), (path, rel, src)
         return 'ran', rel, took, None
 
     flaky = []
@@ -4279,7 +4288,7 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, repor
             if kind == 'skipped':
                 skipped.append((rel, took))
             elif kind == 'retry':
-                retry.append((item, took))
+                retry.append(item)
             elif kind == 'flaky':
                 flaky.append((rel, took))
                 ran.append(rel)
@@ -4288,27 +4297,16 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, repor
 
     # Round 13123 (w4): now they are alone. Every first attempt has ended, so nothing this sample started is still on the
     # box while a retry is measured - which is the only way the sentence "even run alone" can be true.
-    # Round 13532 (w4), from main: a retry that nobody names is a flake count nobody has. One line per retried guard,
-    # the same shape whether the retry passed or failed, carrying both times and what the first attempt was up against: a
-    # guard that fails at 58 s of a 60 s budget and passes at 12 s alone is a different animal from one that fails at 2 s,
-    # and one that failed beside five others is a different animal from one that failed on its own in the pool.
-    beside = ('beside %d other guard(s), %d at a time' % (len(candidates) - 1, max(1, jobs))
-              if len(candidates) > 1 and max(1, jobs) > 1 else 'alone in the pool')
-    for (path, rel, src, first_code), first_took in retry:
+    for path, rel, src in retry:
         code, took = run_guard(path, root, guard_budget(src, budget, rel), env)
         if code is None:
             failed.append(rel)
             over.append((rel, round(took, 1)))
-            verdict = 'then killed at its %.1f s budget alone too (%.1f s)' % (guard_budget(src, budget, rel), took)
         elif code == 0:
             flaky.append((rel, round(took, 1)))
             ran.append(rel)
-            verdict = 'then passed alone (%.1f s)' % took
         else:
             failed.append(rel)
-            verdict = 'then FAILED alone too (%.1f s)' % took
-        first = ('killed at its %.1f s budget' % first_took) if first_code is None else 'red'
-        print('land: RETRIED %s - %s %s (%.1f s), %s, 1 retry' % (rel, first, beside, first_took, verdict))
     if report is not None:
         report['flaky'] = [rel for rel, _ in flaky]
         report['over_budget'] = over

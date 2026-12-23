@@ -43,6 +43,11 @@ Two more ways the claim refuses a round that is otherwise ready, both measured o
   the row gone and the gate will pass on that tree, and the merge stat is the tell: `rounds/NUMBERS.md | 1 +` means only
   the new row went in. Round 13408 removed five rows that way and round 13409 removed them again with the declaration.
 
+- A round that changes a test file must name it with `--test`, or the landing stops before the commit: "this landing changes
+  tests/<file>, so it needs --test naming the test that proves the round (nothing was committed)". Nothing is lost when it
+  fires - the claim stays the lane's, the branch is not pushed, and the same number can be used again - and it is the refusal
+  that keeps a landing from carrying a test nobody ran.
+
 ## 3. The words
 
 - The message file's first line is the commit subject and the line the round number is read from. It must open
