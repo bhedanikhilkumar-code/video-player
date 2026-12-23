@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run a command under a subreaper so the processes it orphans are collected instead of piling up on PID 1.
 
-Round 13513 (w4), from main: a clean browser run on this box adds 6 to 8 zombies every time. Measured, and it is not a
+Round 13517 (w4), from main: a clean browser run on this box adds 6 to 8 zombies every time. Measured, and it is not a
 guard forgetting to close its browser - chromium's own tree orphans at close and reparents to PID 1, which never reaps them,
 so the pile only grows, and a box that fills its PID table stops every lane at once. PR_SET_CHILD_SUBREAPER makes those
 orphans reparent to THIS process instead, and this process reaps them, so they never reach PID 1. Measured on the same smoke
@@ -26,7 +26,7 @@ import sys
 import time
 
 PR_SET_CHILD_SUBREAPER = 36
-DRAIN_SECONDS = 3.0
+DRAIN_SECONDS = 10.0
 
 
 def zombie_count():
@@ -104,13 +104,20 @@ def main(argv):
             status = st
         else:
             reaped += 1
-    # Drain what the browser tree left behind before saying the run is done.
+    # Drain what the browser tree left behind before saying the run is done. Waiting for the zombie count to stop rising is
+    # not the same as waiting for the children to be gone: an orphan that is still alive has not died yet, so a count taken
+    # now reads 0 while it is about to become a zombie at PID 1. Wait for "no children left" - waitpid answering ECHILD -
+    # which happens only once every orphan has exited and been reaped here.
     deadline = time.time() + DRAIN_SECONDS
     while time.time() < deadline:
-        reaped = drain(reaped)
-        if zombie_count() <= before:
+        try:
+            pid, _ = os.waitpid(-1, os.WNOHANG)
+        except ChildProcessError:
             break
-        time.sleep(0.02)
+        if pid == 0:
+            time.sleep(0.02)
+            continue
+        reaped += 1
     code = exit_from_status(status)
     if os.environ.get('VP_SUBREAPER_REPORT'):
         sys.stderr.write('run-under-subreaper: %d reaped here, box %d zombie(s) before and %d after\n'
