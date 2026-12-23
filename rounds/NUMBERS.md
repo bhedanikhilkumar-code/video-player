@@ -2066,3 +2066,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13712 | w3-storage | 2026-12-23 | Round 13712 (w3-storage): the playback queue's cap is one number, and every sentence that refuses at it reads it |
 | 13733 | w4 | 2026-12-23 | Round 13733 (w4): a sample is refused for a tree it did not run on |
 | 13735 | w13 | 2026-12-23 | Round 13735 (w13): the app player starts the drift-off sound the card promises |
+| 13732 | w11 | 2026-12-23 | Round 13732 (w11): the shelf names the limit it refused for |
