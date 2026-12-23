@@ -80,7 +80,11 @@ function scratch({ bundles = ['app-1.aaaaaaaaaa.js'], glob = 'app-1.*.js', name 
     fs.writeFileSync(msg, 'Round 1266' + (n - 1) + ' (w4): probe round ' + n + '\n');
     const t = path.join(tmp, 't' + n + '.txt');
     const b = path.join(tmp, 'b' + n + '.txt');
-    fs.writeFileSync(t, 'probe round ' + n + '\n');
+    // Round 13818 (worker 5): the title file has to name the round it takes. Round 13679 made that a refusal before
+    // anything is committed - a merge whose subject carries no number has nothing for a ledger row to be compared
+    // against - and this fixture's titles said "probe round 1", so the stack refused at the title instead of ever
+    // reaching the file resolution this guard is about. The subject is the round's own, the way a lane writes it.
+    fs.writeFileSync(t, 'Round 1266' + (n - 1) + ' (w4): probe round ' + n + '\n');
     fs.writeFileSync(b, 'probe round ' + n + '\n');
     const spec = path.join(tmp, 'round' + n + '.json');
     fs.writeFileSync(spec, JSON.stringify({
