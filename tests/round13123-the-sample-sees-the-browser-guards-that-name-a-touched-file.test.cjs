@@ -22,6 +22,11 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
+// Round 13467: the child that drives guards_naming needs call room of its own. land.py refuses to start a sample that cannot fit
+// the call it is in - correctly - and this pool declares about a second of guard work plus its sleeps, so with no room stated
+// the child aborts before it can measure anything and the guard fails on its own fixture. The room belongs to the fixture,
+// not to the assertion.
+const room = { ...process.env, VP_CALL_BUDGET: process.env.VP_CALL_BUDGET || '900' };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'r13123-'));
 fs.mkdirSync(path.join(tmp, 'tests'));
 fs.writeFileSync(path.join(tmp, 'tests', 'fake-shared.cjs'), '// the fixture every guard below requires\n');
@@ -43,7 +48,7 @@ const drive = (files) => {
     'land.guards_naming(' + JSON.stringify(tmp) + ', ' + JSON.stringify(files) + ', runner=runner, report=report, jobs=1)',
     "print(json.dumps({'report': report, 'ran': len(ran), 'said': land.sample_sentence(report)}))",
   ].join('\n');
-  return JSON.parse(execFileSync('python3', ['-c', script], { cwd: root, encoding: 'utf8' }).trim().split('\n').pop());
+  return JSON.parse(execFileSync('python3', ['-c', script], { cwd: root, encoding: 'utf8', env: room }).trim().split('\n').pop());
 };
 
 // The second half: the retry really is alone. This drives guards_naming's own pool - not the runner path, which is
@@ -75,7 +80,7 @@ const poolScript = [
   'ran, skipped, failed = land.guards_naming(' + JSON.stringify(tmp2) + ', ["tests/fake-shared.cjs"], jobs=3)',
   "print(json.dumps({'events': events, 'failed': failed}))",
 ].join('\n');
-const pooled = JSON.parse(execFileSync('python3', ['-c', poolScript], { cwd: root, encoding: 'utf8' }).trim().split('\n').pop());
+const pooled = JSON.parse(execFileSync('python3', ['-c', poolScript], { cwd: root, encoding: 'utf8', env: room }).trim().split('\n').pop());
 const retryStart = pooled.events.findIndex((e) => e[0] === 'start' && e[2] === 2);
 assert.ok(retryStart > 0, 'the guard that could not finish was retried: ' + JSON.stringify(pooled.events));
 const firstEnds = pooled.events.map((e, i) => [e, i]).filter(([e]) => e[0] === 'end' && e[2] === 1).map(([, i]) => i);

@@ -13,9 +13,13 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
+// Round 13467: the same room 13123 needed. guards_naming trims a sample to fit the call it is in, which is right for a landing
+// and wrong for a guard measuring the sample itself - the red fixture was left out as "would not fit" and the assertion saw an
+// empty failure list. The room is the fixture's.
+const room = { ...process.env, VP_CALL_BUDGET: process.env.VP_CALL_BUDGET || '900' };
 const py = (expr) => JSON.parse(execFileSync('python3', ['-c',
   'import json, sys\nsys.path.insert(0, "scripts")\nimport land\nprint(json.dumps(' + expr + '))'],
-  { cwd: root, encoding: 'utf8' }).trim().split('\n').pop());
+  { cwd: root, encoding: 'utf8', env: room }).trim().split('\n').pop());
 
 const tree = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-par-'));
 fs.mkdirSync(path.join(tree, 'tests'));
