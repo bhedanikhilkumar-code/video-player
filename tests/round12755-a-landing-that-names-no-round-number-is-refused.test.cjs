@@ -42,7 +42,14 @@ git('add', '-A');
 git('commit', '-q', '-m', 'A landing that names no round number at all');
 git('checkout', '-q', 'master');
 git('merge', '-q', '--no-ff', 'side', '-m', 'Merge pull request: A landing that names no round number at all');
-git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+// Round 13405 made the audit refresh origin/main and check the refresh, because a fetch that quietly failed would leave an
+// older main under the same name. A fixture that only sets a local ref cannot be refreshed at all, so this one carries a
+// real origin: a bare repository main is pushed to, which is the state the audit is written to read.
+const origin = fs.mkdtempSync(path.join(os.tmpdir(), 'numberless-origin-'));
+spawnSync('git', ['init', '-q', '--bare', origin], { encoding: 'utf8' });
+git('remote', 'add', 'origin', origin);
+git('push', '-q', 'origin', 'master:main');
+git('fetch', '-q', 'origin');
 
 // 1. the refusal: a landing whose title and message carry no round number stops before the gate, and says what to change
 const title = path.join(tmp, 't.txt');
@@ -83,4 +90,5 @@ assert.ok(Array.isArray(missing) && missing.length > 0 && missing.some((m) => St
   'the audit must return the unnamed landing as a hole, got ' + JSON.stringify(missing));
 
 fs.rmSync(tmp, { recursive: true, force: true });
+fs.rmSync(origin, { recursive: true, force: true });
 console.log('round 12755: a landing that names no round number is refused, and the audit reports an unnamed merge as a hole');
