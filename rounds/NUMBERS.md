@@ -2044,3 +2044,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13704 | w4 | 2026-12-23 | Round 13704 (w4): a guard's fixture tree is removed by the landing that ran it |
 | 13705 | w3-storage | 2026-12-23 | Round 13705 (w3-storage, tooling): every queue-full sentence in the page is swept against the cap the code enforces, not just the one the feed refuses with |
 | 13703 | w15 | 2026-12-23 | Round 13703 (w15): a stored cap comes back as the nearest one the picker offers |
+| 13708 | w11 | 2026-12-23 | Round 13708 (w11): the never-suggest clear clears |
