@@ -4055,18 +4055,80 @@ def mention_bound_sentence(dropped):
             % (len(dropped), ', '.join('%s (%d s)' % (rel, round(cost)) for rel, cost in dropped)))
 
 
-def killed_sentence(killed, base):
-    """The guards the base pass killed at their own declared budget, each named, because the landing sampled a hole.
+KILLED_RECORD = os.path.join(tempfile.gettempdir(), 'vp-killed-at-base.log')
 
-    Round 13453 (w9), from main: a kill was being returned as red on the base and inherited, so a landing that sampled a
-    guard too slow for its declaration went green having measured nothing and said main was red. The hole is named here in
-    land.py's own words, with the guard and the tree, because a hole that is counted and not named reads as coverage.
+
+def named_holes(holes, files):
+    """(named, strangers): the killed guards whose own name mentions a touched file, and the ones that do not.
+
+    Round 13636 (w4), from main and w11's three refusals: the sampler gives the name match the first slots and never samples
+    it away, so a killed guard whose name mentions a touched file was in the sample because of this round's change. A guard that
+    came in on the rotation names nothing this round touches, and its declaration is a defect of its own that should not hold
+    every landing behind it.
     """
-    return ('land: %d guard(s) could not be measured at the base because they were killed at the budget they declare for '
-            'themselves (%s), so this landing sampled a hole where they would have been and cannot say whether it broke '
-            'them: %s. A kill is not evidence that the base is red, so none of these is inherited; the declaration is the '
-            'defect, and the nightly sweep is where it gets fixed.'
-            % (len(killed), (base or 'no base named')[:8], ', '.join(killed)))
+    touched = {os.path.basename(f) for f in (files or [])}
+    named, strangers = [], []
+    for rel in (holes or []):
+        base = os.path.basename(rel)
+        (named if any(t and t in base for t in touched) else strangers).append(rel)
+    return named, strangers
+
+
+def record_killed(holes, base, path=None):
+    """Write the killed strangers where the nightly sweep can read them, and say where.
+
+    Round 13636 (w4), from main: a guard named and skipped has to go somewhere, or it vanishes and we are back to a silent
+    hole. The sweep runs every guard anyway; this is the line that tells it which ones a landing could not measure.
+    """
+    path = path or KILLED_RECORD
+    try:
+        with open(path, 'a', encoding='utf-8') as fh:
+            for rel in (holes or []):
+                fh.write('%s\t%s\tkilled at its declared budget on the base\n' % (time.strftime('%Y-%m-%dT%H:%M:%S'), rel))
+    except OSError:
+        return ''
+    return path
+
+
+def budget_basis(rel, root='.'):
+    """Whether a guard declares its own budget, or runs on the kind's default - round 13636 (w4).
+
+    w15 measured round439 at 21 s with a real assertion failure and no GUARD-BUDGET line at all, and the landing reported it
+    as "killed at the budget they declare for themselves". A guard with no declaration cannot be killed at a budget it
+    declares: guard_budget() applies the kind default and the sentence attributed it to the guard. Three lanes spent an
+    evening chasing declaration defects that did not exist, so the sentence now says which of the two it is.
+    """
+    try:
+        src = open(os.path.join(root, rel), encoding='utf-8').read()
+    except OSError:
+        return None
+    for line in leading_comment(src).splitlines():
+        if GUARD_BUDGET.search(unquoted(line)):
+            return 'declared'
+    return 'default'
+
+
+def killed_sentence(killed, base, root='.'):
+    """The guards the base pass could not measure, each named, with the tree and with WHICH budget was applied.
+
+    Round 13453 (w9): a kill was being returned as red on the base and inherited, so a landing that sampled a guard too slow
+    for its declaration went green having measured nothing and said main was red. Round 13636 (w4), from w15's round439:
+    the sentence said "the budget they declare for themselves" about a guard that declares none - it failed a real assertion
+    at 21 s - so the reader was told about a declaration that does not exist. Which budget was applied, and whether the guard
+    declared it, is part of the fact being reported.
+    """
+    _declared = [g for g in killed if budget_basis(g, root) == 'declared']
+    _defaulted = [g for g in killed if budget_basis(g, root) != 'declared']
+    _parts = []
+    if _declared:
+        _parts.append('killed at the budget they declare: %s' % ', '.join(_declared))
+    if _defaulted:
+        _parts.append('killed at the default, because they declare none: %s' % ', '.join(_defaulted))
+    return ('land: %d guard(s) could not be measured at the base (%s), so this landing sampled a hole where they would have '
+            'been and cannot say whether it broke them - %s. A kill is not evidence that the base is red, so none of these is '
+            'inherited; where a declaration is the defect the nightly sweep is where it gets fixed, and where there is no '
+            'declaration the default is what the guard was measured against.'
+            % (len(killed), (base or 'no base named')[:8], '; '.join(_parts)))
 
 
 def inherited_sentence(inherited, base):
@@ -8891,8 +8953,19 @@ def main():
         if _holes:
             # Round 13550 (w4), from main: a kill at the base measured nothing about the base, so it cannot be a waiver
             # either. The landing says it could not check and stops, rather than naming a hole and carrying on.
-            stop(5, killed_sentence(_holes, args.base) + ' Nothing was committed: a guard this landing could not measure on '
-                    'the base is not evidence that main is red.')
+            # Round 13636 (w4), from main and w11's three refusals: a kill is still not evidence, but only a guard whose
+            # own name mentions a touched file is evidence about THIS round. The strangers are named, recorded for the sweep,
+            # and left where they belong instead of holding every app round behind a queue of bad browser budgets.
+            _named_holes, _strangers = named_holes(_holes, args.files)
+            if _strangers:
+                _where = record_killed(_strangers, args.base)
+                print(killed_sentence(_strangers, args.base))
+                print('land: those %d guard(s) name nothing this round touches, so they are not evidence about it and this '
+                      'landing proceeds. They are recorded for the sweep%s.'
+                      % (len(_strangers), (' at ' + _where) if _where else ' (the record could not be written)'))
+            if _named_holes:
+                stop(5, killed_sentence(_named_holes, args.base) + ' These guards name a file this round touches, so they had '
+                        'to be measured and were not. Nothing was committed.')
         if _base_red is None and failed:
             print('land: the base tree could not be measured, so every failure above is reported as inherited rather '
                   'than caused - that is the weaker claim, and it is named rather than assumed')
