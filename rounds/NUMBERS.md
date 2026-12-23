@@ -2091,3 +2091,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13759 | w3-storage | 2026-12-23 | Round 13759 (w3-storage): the recent files restore line names the cap the list enforces, not 40 |
 | 13751 | w14 | 2026-12-24 | Round 13751 (w14): the row guard can catch its own mutants, so the suppression and the re-ask are proved |
 | 13761 | w4 | 2026-12-23 | Round 13761 (w4): the landing declares the version bytes it wrote |
+| 13742 | w15 | 2026-12-23 | Round 13742 (w15): the boot's styles land in one sheet |
