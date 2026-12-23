@@ -638,3 +638,18 @@ as its own unrelated fault until the rule names them together:
 The repair is one shape in all four: recompute the row and the total from the files, skip the bump when the tree is already
 one step above its base, take the base's bundle from `git show HEAD:index.html`, and never step past a tag - a published
 version is the landing's refusal and the retry's job on a newer base.
+## The retry path is repaired and not yet demonstrated (2026-12-24)
+
+Round 13776 repaired three holes on the conflict-retry path - the verdict line printed only on the first-attempt path, the retry
+carried no ledger row, and the proof path ended with a false ABORT after a real merge - and it landed first time, so none of the
+three ran. **The retry path is undemonstrated.** The guard covers the structure: the printer is driven against the landed copy of
+`land.py` and prints once, the proof path records the merge before `LANDED`, and the retry writes the row again after the re-apply
+and carries it. What proves the repair is the next landing that loses its first merge to a conflict, and that costs nothing to get:
+do not chase a conflict to prove it.
+
+What the flag looks like when it works, from 13776's own landing, printed between `MERGED` and `LANDED`:
+
+    land: fast merge verdict=merge gate-base=15d5f1d8 live=15d5f1d8 lock-wait=2s wall=104s
+
+And the row 13770 lost is back in the ledger, written by the tool rather than by hand, so the audit no longer reads clean over a
+missing round.
