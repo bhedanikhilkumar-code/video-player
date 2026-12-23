@@ -2455,3 +2455,36 @@ is known to have run with a lowered value. That is what one box can see, not wha
 `45.8.1` at `161ddd31` carries no tag, and that is deliberate rather than a miss. Every other version in the backfill got a
 signed annotated tag, 56 of them pushed in one push on 2026-12-22 at 18:10, and each reads `verified:true` at GitHub. This one
 is left alone because a tag is a claim that a version shipped; writing one after the fact makes the claim retrospectively.
+
+## Round 13475 (w9): a browser guard over its budget declares it, and the costs are kept where the next landing reads them
+
+The sweep and a landing now agree on the kind default, 60 s for a .browser.cjs and 30 s otherwise. That closes the class w6
+found, and it is worth recording what the class actually was: not slow guards, but an instrument. w6's four worst are all under
+the default as it now stands - 13435 at 56.9 s here (53.94 s on w6's box), 13447 at 17.8 s, 13437 at 19.9 s, 13416 at 21.5 s -
+and the sweep was killing them at five seconds. A guard killed at its budget records as nothing, which reads as a pass.
+
+So the sweep's own document is kept as docs/guard-costs.json, and scripts/record-guard-costs.py merges a sweep into it. The
+guard beside it holds the rule: a guard whose measured cost is over its effective budget has to declare a GUARD-BUDGET at or
+above that cost, and a record naming a guard that no longer exists is stale and fails rather than passing quietly. A list of
+names would be true today; a record plus a rule stays true while the sweep keeps refreshing it.
+
+The first slice, browser guards 1..12 of 6321: twelve ran, twelve passed, none over its budget, slowest 56.9 s (13435). That
+last number is the one to watch - it is 3.1 s under the default, so the next time that guard grows the ratchet is what says so.
+
+6205 of the 6318 browser guards declare no GUARD-BUDGET, which is fine while the kind default covers them and is exactly why
+the record matters: the declaration is only needed by the guards that outgrow the default, and without a record nobody knows
+which those are.
+
+## Four silences that read as passes, found on 2026-12-23
+
+1. Browser suite, workflow 455061025, total_count 0: the file reads like a promise and has never executed. 6318 browser guards
+   have never been run by CI, so every claim about browser coverage was about guards run by hand on a lane's box.
+2. verify-tip, by contrast, is real: it first ran on a7f6dfc4 (run 51236510805, 03:19Z), the first release after 13445
+   merged, and has succeeded on every release run since (3f15ac88, 11777efb, d5a9ccd1) - a dispatch survives the next merge,
+   which is the whole reason the tip check moved off the cron.
+3. The sweep's browser slice is the rotation a nightly needs: "browser slice 1 of 527 - guards 1..12 of 6321, next run starts
+   at offset 12", with the offset kept in a cache file. Anything that wants to run browser guards on a schedule should call
+   that rather than invent a sampler.
+4. When a probe finds nothing, check the selector before concluding anything about the app. A probe of mine looked for the
+   timed-note delete in an element called noteTimes, which is not the list; the real one is tnoteList306, and two runs went
+   into a conclusion about the app that was really a conclusion about my own selector.
