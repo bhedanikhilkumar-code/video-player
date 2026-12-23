@@ -1428,7 +1428,13 @@ body{overflow-x:clip}
 .pl-save input{flex:1 1 180px;min-width:0;min-height:46px;padding:8px 12px;font-size:1rem;border-radius:12px;border:1px solid var(--hairline);background:var(--card);color:var(--ink)}
 .pl-item{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--hairline);border-radius:14px;background:var(--soft)}
 .pl-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.pl-name{font-weight:700;font-size:0.9375rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}html.big-text .pl-name{font-size:1.0625rem}html.big-text .pl-count{font-size:1rem}html.big-text .pl-len{font-size:1rem}
+.pl-name{font-weight:700;font-size:0.9375rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* Round 13779 (w17): a playlist name is capped at 40 characters by the field, and the row drew it on one line with an
+   ellipsis - measured at 320 wide with larger text on, the label was 242 px wide holding 317 px of text, so the last seven
+   characters of a full-length name were unreadable and two names that differ only at the end looked identical. The card
+   gives the name two lines now. The whole name was never lost to a screen reader (the DOM text and the title attribute
+   carry all 40 characters), so this is the visual half only. */
+#plList .pl-name{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere}html.big-text .pl-name{font-size:1.0625rem}html.big-text .pl-count{font-size:1rem}html.big-text .pl-len{font-size:1rem}
 .pl-count{color:var(--ink2);font-size:0.8125rem}
 .pl-acts{display:flex;gap:6px;flex-wrap:wrap}
 .pl-acts .chip{min-height:44px;padding:6px 12px;font-size:0.875rem}

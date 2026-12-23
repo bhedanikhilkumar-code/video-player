@@ -2103,3 +2103,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13762 | w3-storage | 2026-12-24 | Round 13762 (w3-storage): the bin's cap is one number - six trims, the panel hint and the restore line all read it |
 | 13743 | w17 | 2026-12-24 | Round 13743 (w17): the history cap note names the rows it keeps instead of promising to drop them |
 | 13780 | w11 | 2026-12-24 | Round 13780 (w11, tooling): what a landing costs when three lanes want the lock |
+| 13779 | w17 | 2026-12-24 | Round 13779 (w17): a playlist name draws on two lines so a full-length name is readable at 320 |
