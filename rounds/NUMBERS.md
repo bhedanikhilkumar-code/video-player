@@ -1991,3 +1991,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13608 | queue | 2026-12-23 | Round 13608 (playlists): the Watch later queue chip names the videos the cap kept out |
 | 13649 | w4 | 2026-12-23 | Round 13649 (w4): a landing says how long it held the lock |
 | 13639 | w6 | 2026-12-23 | Round 13639 (w6, tooling): seven guards boot the app from their own tree, and a guard for the shape |
+| 13650 | w13 | 2026-12-23 | Round 13650 (w13): a held sleep timer stops promising a clock time |

@@ -11054,6 +11054,13 @@ var repl124144 = vpAddedSincePEND(snap415);
     // Round 214 new 5: the countdown also names the clock time playback stops ("14:59 (11:45 PM)"),
     // not only for clock-set timers as before - "pauses in 45 minutes" still leaves you doing the math.
     var sleepStopTxt = sleepEnd ? (sleepClockTxt || sleepStopClock(sleepEnd)) : "";
+    /* Round 13650 (lane 13): with "Count down only while playing" on and the video paused, the countdown is held - but the clock
+       time beside it went on promising a stop time the timer will not keep, because the end moves whenever playback resumes.
+       A held timer shows the countdown alone and the clock comes back the moment it is running again. */
+    var sleepHeldN = !!(typeof sleepPlayOnly !== "undefined" && sleepPlayOnly && sleepEnd && !playing
+      && !(typeof sleepLocalPlaying445 === "function" && sleepLocalPlaying445())
+      && !(typeof referencePlaying445 === "function" && referencePlaying445()));
+    if (sleepHeldN) sleepStopTxt = "";
     sleepLabel.setAttribute("aria-live", "off");
     // Round 10770 (w12): the card's countdown was one flat run at one size - "Pauses in 0:59 (06:29 AM)" - so the number
     // a person checks read no louder than the words around it, and the clock time sat at the same weight as the
