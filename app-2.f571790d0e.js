@@ -1011,7 +1011,11 @@ function render() {
       // cleared nothing and the row went on saying the link may have expired over a Save that had just worked.
       var from = it.saveOk8878 || it.started8878;
       var left = from + saveTTL8878 - now;
-      it._saveAge8878.textContent = left <= 0 && !it.saveState8878 ? " " + T("Save link may have expired. Open it to see.") : " " + T("The server keeps each file for 15 minutes, so save it before then.");
+      /* Round 13772 (lane 13): a row whose Save check came back gone kept the retention sentence, so one row told a person both
+         "Save link is no longer available. Download again from this row." and "The server keeps each file for 15 minutes, so save
+         it before then." The file is known gone, so the retention sentence is advice about something that is not there: the age
+         line says nothing and the row's own state sentence is the only claim it makes. */
+      it._saveAge8878.textContent = it.saveState8878 === "gone" ? "" : left <= 0 && !it.saveState8878 ? " " + T("Save link may have expired. Open it to see.") : " " + T("The server keeps each file for 15 minutes, so save it before then.");
       if (left > 0) next = Math.min(next, left);
     });
     if (isFinite(next)) saveAgeTimer8878 = setTimeout(saveAgePaint8878, next);
