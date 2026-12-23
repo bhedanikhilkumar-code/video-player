@@ -1814,3 +1814,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13429 | w6 | 2026-12-23 | Round 13429 (w6, tooling): guard Speed streaks over the library video |
 | 13430 | w13 | 2026-12-23 | Round 13430 (w13): the card follows a queue removal |
 | 13432 | w6 | 2026-12-23 | Round 13432 (w6): Speed streaks follow the device video |
+| 13433 | w9 | 2026-12-23 | Round 13433 (w9): the summary guard drives scripts/ci-summary.py, and a superseded run is neutral rather than green |

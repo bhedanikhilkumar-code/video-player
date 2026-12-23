@@ -18,20 +18,15 @@ const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const WORKFLOW = path.join(ROOT, '.github/workflows/ci.yml');
-const OPEN = "          python3 - <<'PY'\n";
+const SCRIPT = path.join(ROOT, 'scripts/ci-summary.py');
 
-function summaryBlock() {
-  const text = fs.readFileSync(WORKFLOW, 'utf8');
-  const open = text.indexOf(OPEN);
-  assert.ok(open >= 0, 'ci.yml still carries the summary job as a python heredoc');
-  const start = open + OPEN.length;
-  const close = text.indexOf('\n          PY', start);
-  assert.ok(close > start, 'the summary heredoc still closes with its own PY line');
-  return text
-    .slice(start, close)
-    .split('\n')
-    .map((line) => (line.startsWith('          ') ? line.slice(10) : line))
-    .join('\n');
+// Round 13433 (w9): the verdict moved out of the workflow's heredoc into scripts/ci-summary.py, so this guard runs the
+// script rather than lifting a block of YAML out of ci.yml. The rule it holds is unchanged; what changed is that a
+// superseded run now exits 78 (GitHub reads that as neutral) instead of exiting 0, so "not a verdict" can never read as
+// green again.
+function summaryScript() {
+  assert.ok(fs.existsSync(SCRIPT), 'the verdict is scripts/ci-summary.py');
+  return SCRIPT;
 }
 
 // Run the summary job's own logic over stub inputs and return the exit code and what it wrote to the step summary.
@@ -54,13 +49,14 @@ function verdict(options) {
     fs.writeFileSync(path.join(dir, 'collected-results', 'node-0', 'results.json'), JSON.stringify(results));
     const summaryPath = path.join(dir, 'step.md');
     fs.writeFileSync(summaryPath, '');
-    const run = spawnSync('python3', ['-c', summaryBlock()], {
+    const run = spawnSync('python3', [summaryScript()], {
       cwd: dir,
       encoding: 'utf8',
       env: Object.assign({}, process.env, {
         JOB_RESULTS: JSON.stringify(jobs),
         EVENT_NAME: options.event,
-        SCHEDULE: options.event === 'schedule' ? '17 2 * * *' : '',
+        GITHUB_SHA: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+        TIP_SHA: options.tip || 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
         GITHUB_STEP_SUMMARY: summaryPath,
       }),
     });
@@ -85,15 +81,16 @@ const allPassed = {
 };
 
 test('a push run that a newer push replaced, with nothing executed, is not a verdict', () => {
-  const r = verdict({ jobs: replaced, event: 'push', reported: 0 });
-  assert.strictEqual(r.code, 0, 'the run stays green (' + r.code + '): ' + r.out.slice(-600));
-  assert.match(r.summary, /Cancelled by a newer push, no verdict/, 'and the summary says why it has no verdict: ' + r.summary.slice(-600));
+  const r = verdict({ jobs: replaced, event: 'push', reported: 0, tip: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' });
+  assert.strictEqual(r.code, 78, 'the run is neutral, not green (' + r.code + '): ' + r.out.slice(-600));
+  assert.match(r.summary, /No verdict: this run was superseded before it finished/, 'and the summary says why it has no verdict: ' + r.summary.slice(-600));
+  assert.match(r.summary, /bbbbbbbb/, 'and names what superseded it: ' + r.summary.slice(-600));
 });
 
 test('the same push run, after some scripts had reported and passed, is still not a verdict', () => {
-  const r = verdict({ jobs: replaced, event: 'push', expected: 4, reported: 2 });
-  assert.strictEqual(r.code, 0, 'the run stays green (' + r.code + '): ' + r.out.slice(-600));
-  assert.match(r.summary, /Cancelled by a newer push, no verdict/, 'and the summary says why: ' + r.summary.slice(-600));
+  const r = verdict({ jobs: replaced, event: 'push', expected: 4, reported: 2, tip: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' });
+  assert.strictEqual(r.code, 78, 'the run is still neutral (' + r.code + '): ' + r.out.slice(-600));
+  assert.match(r.summary, /No verdict: this run was superseded before it finished/, 'and the summary says why: ' + r.summary.slice(-600));
 });
 
 test('a script that ran and failed is still a verdict on a cancelled push', () => {
