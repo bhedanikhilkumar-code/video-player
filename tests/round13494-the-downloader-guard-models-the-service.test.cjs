@@ -16,6 +16,10 @@
 //      wording-only check misses
 //   3. the restored-queue sentence names the count, in the plural form the module uses
 //   4. a task that answers "running" for ever is given up on after the module's own poll budget, and the loop stops asking
+//   5. a stalled download says the stalled sentence - one string, in the single download and in the queue row - and does
+//      not blame the connection for a server that answered every poll
+//   5. a stalled download says the stalled sentence - one string, in the single download and in the queue row - and does
+//      not blame the connection for a server that answered every poll
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -33,6 +37,19 @@ function slice(from, to) {
   const b = src.indexOf(to, a);
   assert.ok(b > a, 'the slice from ' + from + ' has no end marker ' + to);
   return src.slice(a, b);
+}
+
+// The ERR map is an object literal, so its end is found by matching braces rather than by a marker a nested object could
+// also match.
+function sliceBlock(from) {
+  const a = src.indexOf(from);
+  assert.ok(a >= 0, 'the module no longer carries ' + from);
+  let depth = 0;
+  for (let i = a; i < src.length; i++) {
+    if (src[i] === '{') depth += 1;
+    else if (src[i] === '}') { depth -= 1; if (depth === 0) return src.slice(a, i + 1); }
+  }
+  throw new Error('the block from ' + from + ' never closes');
 }
 
 // ---- the fake DOM: only what the sliced functions touch, and every other member throws with its own name so the next
@@ -205,8 +222,8 @@ const env = {
   const rejection = await env.__runTask4({ type: 'audio', url: 'https://vimeo.com/stuck' }, (p) => progress.push(p), null, null)
     .then((r) => ({ resolved: r }), (e) => ({ rejected: e }));
   assert.ok(rejection.rejected, 'a task that never completes is given up on rather than resolving: ' + JSON.stringify(rejection));
-  assert.equal(rejection.rejected.code, 'net',
-    'and the give-up names the answer that came back, not a completion: ' + JSON.stringify(rejection.rejected));
+  assert.equal(rejection.rejected.code, 'stalled',
+    'and the give-up says the download stalled rather than blaming the connection: ' + JSON.stringify(rejection.rejected));
   assert.ok(stub.stuckPolls > 1 && stub.stuckPolls <= 901,
     'it asked a bounded number of times before giving up, so the row cannot sit there for ever: ' + stub.stuckPolls);
   const after = stub.stuckPolls;
@@ -215,6 +232,48 @@ const env = {
   assert.ok(progress.length >= 1 && progress.every((p) => p === 0.1),
     'the caller saw the progress the stub reported before the give-up: ' + JSON.stringify(progress.slice(0, 3)));
   console.log('PASS a task that never completes is given up on after a bounded number of polls, and the loop stops asking');
+  console.log('PASS the give-up carries the stalled code, and the loop stops asking');
+}
+
+// ---- 5. the words a person reads when a download stalls: one sentence, the same in the single download and the queue row.
+// A message that is wrong about the cause is worse than a message that does not name it: the old one told the person to
+// check a connection that was never the problem, after a server that had answered every poll for twenty-two minutes.
+{
+  const errSrc = sliceBlock('  var ERR = {');
+  vm.runInNewContext(errSrc + '\nthis.__ERR = ERR;', env);
+  const sentence = 'This download did not finish. Tap Retry, or try again in a minute.';
+  assert.equal(env.__ERR.stalled, sentence,
+    'the give-up has its own sentence, and it does not blame the connection: ' + JSON.stringify(env.__ERR.stalled));
+
+  // the single download: fail() is what the download buttons call, and it shows ERR[code].
+  const failSrc = slice('  function fail(e) {', '\n\n  infoBtn.addEventListener("click"');
+  let shown = null;
+  Object.assign(env, { ERR: env.__ERR, showErr: (m) => { shown = m; }, setBusy: () => {}, retryFn: null,
+    statusEl: getEl('dlStatus'), bar: el('div'), copyBtn: el('button'), retryBtn: el('button'), lastRaw: '' });
+  vm.runInNewContext(failSrc + '\nthis.__fail = fail;', env);
+  env.__fail({ code: 'stalled' });
+  assert.equal(shown, sentence, 'a stalled single download says the stalled sentence: ' + JSON.stringify(shown));
+
+  // the queue row: qRender shows it.err, and the queue's catch sets it from the same ERR map.
+  const code = slice('  function qRender() {', '\n  function qSave922(');
+  const qEl = getEl('dlQ'); qEl.children = [];
+  Object.assign(env, { qEl, qWrap: getEl('dlQWrap'), Q: [], qRun: false, T,
+    CODEC_LABEL: {}, dlPct11950: (p) => Math.round((p || 0) * 100) + '%', hostOf: (u) => String(u || ''),
+    qSr: () => {}, qSrWith: () => {}, qSrRemoved: () => {}, queueLine9061: () => {}, queueResult9061: () => {},
+    qNext: () => false, saveAgePaint8878: () => {}, saveQueued8878: () => {}, qClearFinRender: () => {},
+    qCopyRender: () => {}, qRetryRender: () => {}, qTxtRender: () => {}, qSave922: () => {} });
+  vm.runInNewContext(code + '\nthis.__qRender5 = qRender;', env);
+  env.Q.push({ id: 1, title: 'Stub Clip', body: { kind: 'video', url: 'https://vimeo.com/1' },
+    status: 'error', err: env.__ERR.stalled });
+  env.__qRender5();
+  const failed = getEl('dlQ').children[0];
+  const errSpans = findAll(failed, (n) => String(n.className).split(' ').includes('err'));
+  assert.equal(errSpans.length, 1, 'the stalled row is still marked as failed');
+  assert.equal(errSpans[0].textContent, sentence,
+    'and the row says the stalled sentence, the same string the single download says: ' + JSON.stringify(errSpans[0].textContent));
+  const retry = findAll(failed, (n) => n.getAttribute && n.getAttribute('data-qkind') === 'retry');
+  assert.equal(retry.length, 1, 'a stalled row still offers Retry');
+  console.log('PASS a stalled download says the stalled sentence, the same string in the single download and in the queue row');
 }
 
 console.log('the downloader guard models the service from the module\'s own call sites, with no browser and no network');
