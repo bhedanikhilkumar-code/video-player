@@ -7,6 +7,8 @@
 //   1. it starts near full and ends near silence;
 //   2. it takes the length that was chosen, measured between the first sample off full and the last sample at the floor;
 //   3. two different lengths take two different times, so the number on the chip is the number in the ramp.
+// Extended by round 13700 (lane 13): the same row carries "Fade the picture to dark", which rides the same window through --vp-sleepfade, so the 30 second pass
+// samples that too: one pass, both promises.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
@@ -17,6 +19,7 @@ async function ramp(p, fadeLen, samples) {
   await p.evaluate((len) => {
     localStorage.setItem('vp-sleep-fade.v1', '1');
     localStorage.setItem('vp-sleep-fadelen.v1', String(len));
+    localStorage.setItem('vp-prefs.v1', JSON.stringify({ sleepPicFade: true }));
   }, fadeLen);
   await p.reload();
   await p.waitForTimeout(1600);
@@ -27,13 +30,18 @@ async function ramp(p, fadeLen, samples) {
   await p.waitForTimeout(500);
   const base = await p.evaluate(() => document.getElementById('lpVideo').volume);
   await p.evaluate(() => { document.getElementById('sleepMinutes').value = '1'; document.getElementById('sleepStart').click(); });
-  const series = [];
+  const series = [], pics = [];
   for (let i = 0; i < samples; i++) {
     await p.waitForTimeout(2000);
     series.push(await p.evaluate(() => Math.round(document.getElementById('lpVideo').volume * 100) / 100));
+    pics.push(await p.evaluate(() => {
+      const raw = getComputedStyle(document.documentElement).getPropertyValue('--vp-sleepfade') || 'brightness(1)';
+      const m = /brightness\(([0-9.]+)\)/.exec(raw);
+      return m ? Math.round(Number(m[1]) * 100) / 100 : 1;
+    }));
     if (series.length > 3 && series[series.length - 1] >= 0.95 && series[series.length - 2] < 0.2) break;
   }
-  return { base, series };
+  return { base, series, pics };
 }
 
 function rampSeconds(series, base) {
@@ -61,5 +69,8 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(bSecs !== null, 'the 1 minute fade has a start and an end, saw ' + JSON.stringify(b.series));
   assert.ok(Math.abs(bSecs - 60) <= TOLERANCE_S, 'the 1 minute fade takes about 60 s, measured ' + bSecs + ' s');
   assert.ok(bSecs - aSecs >= 18, 'the two lengths take two different times, saw ' + aSecs + ' s and ' + bSecs + ' s');
-  console.log('sound fade: 30 s chip ramped in ' + aSecs + ' s, 1 min chip in ' + bSecs + ' s');
+  // the picture fade rides the same window: full brightness at the start, near dark by the end
+  assert.ok(a.pics[0] >= 0.98, 'the picture starts at full brightness, saw ' + JSON.stringify(a.pics.slice(0, 3)));
+  assert.ok(a.pics.some((v) => v <= 0.2), 'the picture fade reaches near dark, saw ' + JSON.stringify(a.pics));
+  console.log('sound fade: 30 s chip ramped in ' + aSecs + ' s, 1 min chip in ' + bSecs + ' s; picture reached ' + Math.min.apply(null, a.pics));
 }).catch((e) => { console.error('GUARD FAILED: ' + (e && e.message)); process.exit(1); });
