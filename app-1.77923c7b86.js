@@ -28585,6 +28585,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
 
   // Sleep timer: stop after N more videos (counts each video that finishes).
   var sleepVidsChips = $("sleepVidsChips");
+  var sleepQueueArmN = false;
   function sleepVidsRender() {
     var lab = $("sleepVidsLab"); if (lab) lab.textContent = T("Stop after videos:");
     if (!sleepVidsChips) return;
@@ -28604,9 +28605,9 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
            stop-after-N count on top of a running clock timer replaced the sentence with the clock time and
            then stopped playback at the count - a promise about a future moment that the app broke earlier
            than it said. The count replaces the clock timer instead, and the Off toast says so. */
-        if (sleepVids === n) { sleepVids = 0; sleepVidsRender(); return; }
+        if (sleepVids === n) { sleepVids = 0; sleepQueueArmN = false; sleepVidsRender(); return; }
         if (sleepEnd) sleepSet(0);
-        sleepVids = n; sleepVidsRender();
+        sleepVids = n; sleepQueueArmN = false; sleepVidsRender();
       });
       sleepVidsChips.appendChild(b);
     });
@@ -28626,12 +28627,25 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       var left = (typeof lib === "object" && lib && Array.isArray(lib.queue)) ? lib.queue.length - (qPos >= 0 ? qPos : 0) : 0;
       if (left < 1) { sleepLabel.setAttribute("aria-live", "polite"); sleepLabel.textContent = T("The queue is empty."); return; }
       b.dataset.v = String(left);
-      if (sleepVids === left) { sleepVids = 0; sleepVidsRender(); return; }
+      if (sleepVids === left) { sleepVids = 0; sleepQueueArmN = false; sleepVidsRender(); return; }
       if (sleepEnd) sleepSet(0);
-      sleepVids = left; sleepVidsRender();
+      sleepVids = left; sleepQueueArmN = true; sleepVidsRender();
       if (sleepVids === left) toast(T("Will stop when the queue finishes."));
     });
     sleepVidsChips.appendChild(b);
+    /* Round 13731 (lane 13): this chip promises to stop "when the queue finishes", and the count it arms is the queue's length at
+       that moment. Removing a row afterwards left the card saying "Will stop after 3 more videos" over a queue of two - a count
+       that can never be reached, so the timer would never stop and the sentence described a future that no longer existed. The
+       count follows the queue while this chip is the one that armed it; a numbered chip keeps the number the person chose. */
+    document.addEventListener("vp-lib-change", function () {
+      if (!sleepQueueArmN || !(sleepVids > 0)) return;
+      var leftN = (typeof lib === "object" && lib && Array.isArray(lib.queue)) ? lib.queue.length - (qPos >= 0 ? qPos : 0) : 0;
+      if (leftN === sleepVids) return;
+      sleepVids = leftN > 0 ? leftN : 0;
+      if (!sleepVids) sleepQueueArmN = false;
+      sleepVidsRender();
+      if (!sleepVids) { if (typeof sleepEndRender === "function") sleepEndRender(); sleepRender(); }
+    });
     function paint() { b.textContent = "\u23CF " + T("Queue left"); }
     Object.assign(TR_MSG, {
       "Queue left": ["\u0915\u094D\u092F\u0942 \u092C\u093E\u0915\u0940", "\u0A95\u0ACD\u0AAF\u0AC2 \u0AAC\u0ABE\u0A95\u0AC0"],
