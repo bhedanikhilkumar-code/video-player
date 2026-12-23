@@ -1833,3 +1833,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13452 | w3-storage | 2026-12-23 | Round 13452 (w3-storage, tooling): the fixture repository commits as the owner, so a landing driven in it is not refused for someone else's address |
 | 13454 | w15 | 2026-12-23 | Round 13454 (w15): the guard's untrusted half names fixed files |
 | 13453 | w9 | 2026-12-23 | Round 13453 (w9): a guard killed on the base pass is unmeasured, not inherited |
+| 13457 | w4 | 2026-12-23 | Round 13457 (w4): the gate's guard asks the changed-set question its gate now asks |
