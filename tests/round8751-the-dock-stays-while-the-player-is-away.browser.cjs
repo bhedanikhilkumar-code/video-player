@@ -1,3 +1,6 @@
+// Round 8751 re-pinned 2026-12-23: it passes alone in 11.4 s on the tip, and the 3.3 s failure beside the pool was
+// the pool, not this guard - a six-job run on one CPU. Nothing in the guard changed; this line is the record so the
+// next lane reading a red beside the pool re-runs it alone before opening a round.
 // Round 8751: the file player's dock dropped while the player was thousands of pixels away.
 //
 // update447's undock branch reads `else if (ph447 && ph447.getBoundingClientRect().bottom > 90)`, which is true whenever
