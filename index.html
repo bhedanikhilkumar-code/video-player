@@ -933,6 +933,13 @@ body:has(#vpBootWarn325) #lp360{display:none}
     display: inline-flex; align-items: center; min-height: 38px; padding: 6px 14px;
     border-radius: 12px; font-size:0.875rem; font-weight: 600; white-space: nowrap;
     color: var(--ink2); text-decoration: none; border: 1px solid transparent;
+    /* Round 13816 (w17): #secAllOpen is the only .feat in its row that is a <button> - every other one is an <a> - and
+       this rule set color, border and padding but no background, so the browser's own button face showed through. In dark
+       theme Chrome paints that face #6B6B6B and the chip's text is var(--ink2) rgb(188,180,183): 2.53:1 at 15 px with
+       larger text on, under the 4.5:1 that size needs, which is why the picker's first chip read as a disabled control
+       among dark pills. The row's own surface shows through now, in both themes, and a button and a link in it paint the
+       same. .feat.active and .feat:hover set their own background, so neither state changes. */
+    background: transparent;
   }
   .feat:hover { color: var(--ink); background: var(--soft); }
   .feat.active { color: var(--teal-ink); background: var(--teal); }
