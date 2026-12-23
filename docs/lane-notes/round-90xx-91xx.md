@@ -4701,3 +4701,18 @@ Guard: `a-broken-filter-word-says-so.browser.cjs` measures five states in one ru
 hint and not the empty-list sentence, the same list with no query still says it is empty, the same list with "zzz" still gets the
 empty-list sentence and not the hint, and All lists and the full Queue keep the hint they already gave. Red on the base, green with
 the change.
+
+## Round  (worker 5): where the search's match highlighting actually lives
+
+The library search already highlights the stretch of a title it matched, and a probe that looks for `<mark>` will find nothing and
+conclude the feature is missing - which is exactly the wrong conclusion I reached tonight before dumping a row and seeing the
+highlight sitting in it.
+
+It is `span.lshl5558`, inside the row's title span. Measured on main with three titled rows seeded and the query typed into
+`#libSearch`: "ebra" marks "ebra" in the row titled "Zebra" and nothing in the others; "ZEB" marks "Zeb", so the match is
+case-insensitive and the mark carries the title's own casing; "a" marks the letter in every row that has one; "zzz" marks nothing.
+The row's visible text is unchanged by the mark.
+
+Recorded so the next highlighting question starts from `lshl5558` and these four cases rather than from a `<mark>` that is not
+there. A second highlight added under a different element name would double-mark every title and teach the next reader that both
+are load-bearing.
