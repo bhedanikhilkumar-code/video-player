@@ -37,13 +37,20 @@ const ROWS = [{ id: 'aaaaaaaaaaa', title: 'Zebra' }, { id: 'bbbbbbbbbbb', title:
     await p.waitForTimeout(600);
 
     // The import asks before it merges, then reloads the page to apply what it took.
+    // Round 13498 (w4): the import applies in place. A marker on the window survives it and would not survive a
+    // reload, so this is the check that would have caught the wait above: if the app reloads again, this guard says so.
+    await p.evaluate(() => { window.__vpSameDocument = 'yes'; });
     await p.evaluate(() => { window.vpConfirm = async () => true; });
-    const nav = p.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 25000 }).catch(() => null);
     await p.locator('#libImportFile').setInputFiles({ name: 'seed.json', mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify({ queue: ROWS, favourites: [] }), 'utf8') });
-    await nav;
+    // Round 13498 (w4): the import applies in place - measured by counting documents across a real import, the app
+    // no longer reloads - so this waited 25 s for an event that never came and swallowed the timeout. It goes straight
+    // to the state it already waits for below.
     await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 }).catch(() => null);
     await p.waitForTimeout(1500);
+
+    const sameDocument = await p.evaluate(() => window.__vpSameDocument === 'yes');
+    assert.equal(sameDocument, true, 'the import applied in the document it was driven on, without a reload');
 
     const titles = () => p.evaluate(() => {
       try { return JSON.parse(localStorage.getItem('vp-library.v1')).queue.map((x) => x.title || x.id); } catch (e) { return null; }

@@ -1869,3 +1869,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13495 | w17 | 2026-12-23 | Round 13495 (w17): a guard for sentences that name a control with a word the button does not show |
 | 13494 | w19 | 2026-12-23 | Round 13494: the downloader gets its first guard, a Node-only model of the service |
 | 13496 | w3-storage | 2026-12-23 | Round 13496 (w3-storage, tooling): the refusal a stopped call prints goes to stderr, so a guard that truncates keeps it |
+| 13498 | w4 | 2026-12-23 | Round 13498 (w4): the import guards stop waiting for a reload the app no longer does |
