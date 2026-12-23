@@ -3967,6 +3967,42 @@ def guard_env(env=None):
     return out
 
 
+_LAST_GUARD_OUT = ''   # Round 13694 (w4): the output of the last guard run_guard started, for the verdict
+
+
+def guard_verdict(rel, code, took, budget, output=''):
+    """(verdict, sentence): did this guard fail, or could it not run?
+
+    Round 13694 (w4), from main and four guards tonight: a non-zero exit was printed as FAILED whatever its cause, so a browser
+    that would not start and an assertion that did not hold read the same in a landing log. The evidence is in the tool already - how
+    much of the guard's own declared budget it used, and what it printed - and the two answers need different actions: a failure is
+    the round's, a could-not-run is the box's.
+
+    A guard that could not run is not a pass. The caller still refuses a named guard that could not run, exactly as it refuses a red
+    one; what changes is the sentence, and with it whether the next lane goes looking at its own change or at the machine.
+    """
+    if code == 0:
+        return 'passed', '%s passed (%.1f s)' % (rel, took)
+    if code is None:
+        return 'could-not-run', ('%s could not run: it was killed at its own %.1f s budget after %.1f s, so it never finished and '
+                                 'nothing it would have checked was checked' % (rel, budget, took))
+    low = (output or '').lower()
+    for marker, what in (('failed to launch the browser', 'the browser would not start'),
+                         ('error while loading shared libraries', 'a shared library was missing'),
+                         ('cannot find module', 'a module was not installed'),
+                         ('command not found', 'a command was missing from the box'),
+                         ('enotfound', 'the network was not reachable'),
+                         ('econnrefused', 'the network was not reachable'),
+                         ('eaddrinuse', 'a port it needs was taken by something else')):
+        if marker in low:
+            return 'could-not-run', ('%s could not run: %s, so its exit %d says nothing about the tree. This is the box, not the '
+                                     'round.' % (rel, what, code))
+    if budget and took >= 0.9 * budget:
+        return 'could-not-run', ('%s could not run: it used %.1f s of its own %.1f s budget and then exited %d, so it was out of '
+                                 'time rather than wrong' % (rel, took, budget, code))
+    return 'failed', '%s failed (%.1f s, exit %d)' % (rel, took, code)
+
+
 def run_guard(path, root, seconds, env=None):
     """Run one guard in its own process group, and kill the whole group if it runs over.
 
@@ -3981,8 +4017,11 @@ def run_guard(path, root, seconds, env=None):
     started = time.time()
     proc = subprocess.Popen(['node', path], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                             env=guard_env(env), start_new_session=True)
+    global _LAST_GUARD_OUT
     try:
-        proc.communicate(timeout=seconds)
+        out, err = proc.communicate(timeout=seconds)
+        # Round 13694 (w4): kept for the verdict, not for the caller - run_guard's return shape is unchanged on purpose.
+        _LAST_GUARD_OUT = (out or '') + (err or '')
         return proc.returncode, round(time.time() - started, 1)
     except subprocess.TimeoutExpired:
         # Round 13592 (w4), from main: the tree is read before the group is killed, because the parent links that make a
@@ -4857,7 +4896,9 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, repor
             verdict = 'then passed alone (%.1f s)' % took
         else:
             failed.append(rel)
-            verdict = 'then FAILED alone too (%.1f s)' % took
+            # Round 13694 (w4): failed, or could not run - the log says which, and the refusal is the same either way.
+            _kind, _said = guard_verdict(rel, code, took, guard_budget(src, budget, rel), _LAST_GUARD_OUT)
+            verdict = 'then ' + _said
         first = ('killed at its %.1f s budget' % first_took) if first_code is None else 'red'
         print('land: RETRIED %s - %s %s (%.1f s), %s, 1 retry' % (rel, first, beside, first_took, verdict))
     if report is not None:
