@@ -2101,3 +2101,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13775 | w5/13775-version-rule | 2026-12-24 | Round 13775 (worker 5): the version rule as two halves, and the third instrument lesson |
 | 13770 | w12, tooling | 2026-12-24 | Round 13770 (w12, tooling): off means the flag is not set, not-contended means it was not offered |
 | 13762 | w3-storage | 2026-12-24 | Round 13762 (w3-storage): the bin's cap is one number - six trims, the panel hint and the restore line all read it |
+| 13743 | w17 | 2026-12-24 | Round 13743 (w17): the history cap note names the rows it keeps instead of promising to drop them |
