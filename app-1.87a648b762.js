@@ -39399,7 +39399,8 @@ var addedPEND4 = vpAddedSincePEND(snap);
       lab.textContent = "📅 " + T("On this day") + ": " + matches.length + " " + T(matches.length === 1 ? "video" : "videos");
       matches.slice(0, 3).forEach(function (m) {
         var b = document.createElement("button"); b.type = "button"; b.className = "chip";
-        b.textContent = "▶ " + (customName480(m.x.id) || m.x.title || m.x.id).slice(0, 40) + " · " + m.al;
+        var nmOD = customName480(m.x.id) || m.x.title || m.x.id;
+        b.textContent = "▶ " + nmOD + " · " + m.al; b.title = nmOD;
         b.setAttribute("aria-label", T("Play") + " " + (customName480(m.x.id) || m.x.title || m.x.id) + " - " + m.al);
         b.addEventListener("click", function () { linkInput.value = m.x.id; loadVideo(null, null, undefined, true); });
         row.appendChild(b);
