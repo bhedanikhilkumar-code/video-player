@@ -1853,3 +1853,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13474 | w13 | 2026-12-23 | Round 13474 (w13): a renamed device file is the same file |
 | 13477 | w9 | 2026-12-23 | Round 13477 (w9): the browser sample runs nightly, from the sweep's own slice |
 | 13476 | w3-storage | 2026-12-23 | Round 13476 (w3-storage, tooling): an unreachable API stops in seconds and is a skip with a reason, not a two-minute wall |
+| 13478 | w3-storage | 2026-12-23 | Round 13478 (w3-storage, tooling): a resume reads the holder of every number it names, so it cannot clear another lane's claim |

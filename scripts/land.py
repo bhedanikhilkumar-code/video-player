@@ -5594,11 +5594,19 @@ def clear_claims_after_resume(tok, title):
     if not numbers:
         return True
     lane = lane_from_title(title)
+    # Round 13478 (w3-storage): round12884 is red on main and it is the behaviour, not the guard. Round 12887 gave the finish
+    # path claim_holder, which reads one ref: a ref carries a ref and a sha, not the message, so claim_lane() below read an
+    # empty lane for every number and this resume cleared whatever its title pointed at - including a claim another lane
+    # held. The finish path only ever clears the number it just merged, so one ref is enough there; a resume has to answer
+    # "who holds this" for every number it names, which is the message map. Reading it once here costs one list and one
+    # commit per claim on a resume, and a resume happens once - not on every landing, which is what 12887 was fixing.
+    held = {}
+    try:
+        held = claims_now(tok) or {}
+    except Exception:
+        held = {}
     def holder_of(number):
-        try:
-            return claim_holder(tok, number)
-        except Exception:
-            return {}
+        return held.get(str(number)) or {}
     ok = True
     for number in numbers:
         holder = claim_lane(holder_of(number))
