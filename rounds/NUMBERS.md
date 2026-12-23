@@ -1829,3 +1829,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13447 | w15 | 2026-12-23 | Round 13447 (w15): the history list keeps its day headers |
 | 13449 | w9 | 2026-12-23 | Round 13449 (w9): VP_GUARD_COST is a timeout, not a budget, and a kill is not inherited evidence |
 | 13445 | w9 | 2026-12-23 | Round 13445 (w9): the tip check rides the release dispatch, and the cron says what it is worth |
+| 13451 | w15 | 2026-12-23 | Round 13451 (w15): the lane file says why 13447's commit subject reads as 13436 |
