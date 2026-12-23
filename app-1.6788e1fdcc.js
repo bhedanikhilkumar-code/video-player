@@ -1384,6 +1384,8 @@ function sayQueueLine12435(txt) {
   }
 // Round 11810 (w2): the two sentences the downloader can say about a Save link, translated in the same edit.
 Object.assign(TR_MSG, {
+  "Clear finished and failed": ["पूरे हुए और असफल हटाएं", "પૂરા થયેલા અને નિષ્ફળ દૂર કરો"],
+  "Cleared {n} finished and failed downloads.": ["{n} पूरे हुए और असफल डाउनलोड हटाए गए।", "{n} પૂરા થયેલા અને નિષ્ફળ ડાઉનલોડ દૂર કર્યા."],
   "This app cannot look at the file on the server from here. Open the link to see whether it is still there.": ["यह ऐप यहां से सर्वर पर फ़ाइल नहीं देख सकता. लिंक खोलकर देखें कि फ़ाइल अभी है या नहीं.", "આ ઍપ અહીંથી સર્વર પરની ફાઇલ જોઈ શકતી નથી. લિંક ખોલીને જુઓ કે ફાઇલ હજી છે કે નહીં."],
   "Save link may have expired. Open it to see.": ["सेव लिंक की अवधि खत्म हो सकती है. देखने के लिए इसे खोलें.", "સેવ લિંકની અવધિ પૂરી થઈ હોઈ શકે. જોવા માટે તેને ખોલો."]
 });
@@ -26737,7 +26739,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#dlQVideoBtn", "+ Queue video", "+ वीडियो कतार में"],
     ["#dlQMp3Btn", "+ Queue MP3", "+ MP3 कतार में"],
     ["#dlQAudioBtn536", "+ Queue audio", "+ ऑडियो कतार में"],
-    ["#dlQClearFin", "Clear finished", "पूरे हुए हटाएँ"],
+    ["#dlQClearFin", "Clear finished and failed", "पूरे हुए और असफल हटाएं"],
     ["#dlQClear", "Clear", "साफ़ करें"],
     ["#dlHistClear", "Clear", "साफ़ करें"],
     ["#dlRetryBtn", "Retry", "फिर कोशिश करें"],
