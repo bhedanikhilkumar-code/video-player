@@ -45,14 +45,15 @@ const ROWS = [
     await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
     await p.waitForTimeout(600);
     await p.evaluate(() => { window.vpConfirm = async () => true; });
-    const nav = p.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 25000 }).catch(() => null);
     await p.locator('#libImportFile').setInputFiles({ name: 'seed.json', mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify({
         queue: ROWS.map((r) => ({ id: r.id, title: r.title })),
         favourites: [],
         history: ROWS.map((r, i) => ({ id: r.id, title: r.title, ts: T - 10000 + i * 1000, dur: r.dur })),
       }), 'utf8') });
-    await nav;
+    // Round 13501 (w4): the import applies in place - measured by counting documents across a real import, the app
+    // no longer reloads - so this waited 25 s for an event that never came and swallowed the timeout. It goes straight
+    // to the state it already waits for below.
     await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 }).catch(() => null);
     await p.waitForTimeout(1500);
 
