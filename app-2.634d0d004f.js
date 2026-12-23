@@ -1143,7 +1143,7 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
           if (it.saveState8878 === "retry") st.appendChild(document.createTextNode(" " + T("This app cannot look at the file on the server from here. Open the link to see whether it is still there.")));
         }
       }
-      else { st.className = "st err"; st.textContent = T(it.err || "Failed"); }
+      else { st.className = "st err"; st.textContent = it.err ? T(it.err) : T("The download failed, and the free server did not say why. Try again, or try another link."); }
       it._st = st;
       var right = document.createElement("span"); right.className = "row"; right.style.gap = "8px"; right.appendChild(st);
       if (it.status === "error") { var rb = document.createElement("button"); rb.className = "chip"; rb.type = "button"; rb.setAttribute("data-qkind", "retry"); rb.textContent = T("Retry"); rb.addEventListener("click", function () { it.status = "waiting"; it.err = ""; qRender(); qNext(); }); right.appendChild(rb); }
@@ -1363,7 +1363,7 @@ function qNext() {
       clearWakeQ(); it.status = "error"; var c = e && e.code;
       qSrWith(T("The download failed."), it.title || hostOf(it.body.url));
       batchResults8873.set(it.id, "error");
-      it.err = ERR[c] || (c === "net" || e instanceof TypeError ? "Could not reach the server." : "Failed");
+      it.err = ERR[c] || (c === "net" || e instanceof TypeError ? "Could not reach the server." : "The download failed, and the free server did not say why. Try again, or try another link.");
       // Round 11946 (w2): a pause is not this row's problem alone - measured today, three queued links became three
       // requests in seconds, each refused with rate_limited, because the queue started the next row immediately.
       if (c === "rate_limited") qPaused11946 = true;
