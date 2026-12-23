@@ -10,13 +10,6 @@ const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   const fake = require('./fake-player-iframe.cjs');
   const play = require('./play-link.cjs');
-  const TITLE = 'Probe Title 13051';
-  await p.context().route('**/oembed**', (r) => r.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    headers: { 'access-control-allow-origin': '*' },
-    body: JSON.stringify({ title: TITLE, author_name: 'Probe Channel' })
-  }));
   await boot();
   await fake.install(p);
 
@@ -47,6 +40,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     title: ((navigator.mediaSession && navigator.mediaSession.metadata) || {}).title || '',
     state: navigator.mediaSession ? navigator.mediaSession.playbackState : 'no mediaSession'
   }));
-  assert.equal(card.title, TITLE, 'premise: the card must have been painted for this link, its title was "' + card.title + '"');
+  // Round 13492 (w9): the title the page actually received. The fixture answers every oembed request (fake-player-iframe.cjs
+  // line 243, OEMBED_TITLE, page route at 248-249), and a request log during playLink shows the app asking - so this asserts
+  // the card was painted from the fetched metadata rather than from the link's id. The guard's own stub never answered, in
+  // any registration order, which is why it is gone rather than reordered.
+  assert.equal(card.title, fake.OEMBED_TITLE, 'premise: the card must be titled from the fetched metadata, its title was "' + card.title + '"');
   assert.equal(card.state, 'playing', 'a link that is playing must tell the session so: the card read "' + card.state + '"');
 });
