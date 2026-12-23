@@ -61,11 +61,11 @@ out = {}
 rels = ['tests/guard-a.test.cjs', 'tests/guard-b.test.cjs', 'tests/guard-c.test.cjs', 'tests/guard-d.test.cjs']
 buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
-    red, unmeasured = land.guards_failing_on_base(work, base, rels)
+    red, unmeasured, killed = land.guards_failing_on_base(work, base, rels)
 out['base_red'] = sorted(red or [])
 out['unmeasured'] = sorted(unmeasured or [])
 # a wall of zero measures nothing and says so instead of pretending the guards are green
-_none_red, _none_un = land.guards_failing_on_base(work, base, rels, wall=0)
+_none_red, _none_un, _none_killed = land.guards_failing_on_base(work, base, rels, wall=0)
 out['wall0_red'] = sorted(_none_red or [])
 out['wall0_unmeasured'] = sorted(_none_un or [])
 failed = ['tests/guard-a.test.cjs', 'tests/guard-b.test.cjs', 'tests/guard-d.test.cjs']
@@ -78,7 +78,7 @@ c2, i2, f2 = land.split_guard_failures(failed, None, ['tests/guard-c.test.cjs'])
 out['unmeasured_caused'] = c2
 out['unmeasured_inherited'] = i2
 # and a base that does not exist as a worktree at all
-_b_red, _b_un = land.guards_failing_on_base(work, 'deadbeefdeadbeefdeadbeefdeadbeefdeadbeef', rels)
+_b_red, _b_un, _b_killed = land.guards_failing_on_base(work, 'deadbeefdeadbeefdeadbeefdeadbeefdeadbeef', rels)
 out['bad_base'] = _b_red is None
 out['worktrees_left'] = [l for l in git('worktree', 'list', '--porcelain').splitlines() if l.startswith('worktree ')]
 print(json.dumps(out))
@@ -107,9 +107,10 @@ assert.deepEqual(out.unmeasured_inherited, ['tests/guard-a.test.cjs', 'tests/gua
   'an unmeasured base reports every failure as inherited: ' + JSON.stringify(out.unmeasured_inherited));
 assert.equal(out.bad_base, true, 'a base that cannot be checked out is reported as unmeasurable rather than as red');
 assert.deepEqual(out.unmeasured, [], 'nothing is left unmeasured when there is time for every guard: ' + JSON.stringify(out.unmeasured));
-assert.deepEqual(out.wall0_red, [], 'a wall of zero measures nothing: ' + JSON.stringify(out.wall0_red));
-assert.equal(out.wall0_unmeasured.length, 4,
-  'a wall of zero names every guard it did not measure rather than calling them inherited: ' + JSON.stringify(out.wall0_unmeasured));
+assert.deepEqual(out.wall0_red, ['tests/guard-a.test.cjs', 'tests/guard-c.test.cjs'],
+  'a wall of zero still measures every guard alone, so the base reds are named: ' + JSON.stringify(out.wall0_red));
+assert.equal(out.wall0_unmeasured.length, 0,
+  'the second pass measures every guard the wall did not reach, so nothing is left unmeasured: ' + JSON.stringify(out.wall0_unmeasured));
 
 // the pass leaves no worktree behind: a temp tree per landing that is never removed fills the box
 assert.equal(out.worktrees_left.length, 1,

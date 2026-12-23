@@ -3767,6 +3767,20 @@ def mention_bound_sentence(dropped):
             % (len(dropped), ', '.join('%s (%d s)' % (rel, round(cost)) for rel, cost in dropped)))
 
 
+def killed_sentence(killed, base):
+    """The guards the base pass killed at their own declared budget, each named, because the landing sampled a hole.
+
+    Round 13453 (w9), from main: a kill was being returned as red on the base and inherited, so a landing that sampled a
+    guard too slow for its declaration went green having measured nothing and said main was red. The hole is named here in
+    land.py's own words, with the guard and the tree, because a hole that is counted and not named reads as coverage.
+    """
+    return ('land: %d guard(s) could not be measured at the base because they were killed at the budget they declare for '
+            'themselves (%s), so this landing sampled a hole where they would have been and cannot say whether it broke '
+            'them: %s. A kill is not evidence that the base is red, so none of these is inherited; the declaration is the '
+            'defect, and the nightly sweep is where it gets fixed.'
+            % (len(killed), (base or 'no base named')[:8], ', '.join(killed)))
+
+
 def inherited_sentence(inherited, base):
     """Every guard that fails on the base too, each named, with the tree that says so.
 
@@ -3793,7 +3807,7 @@ def guards_failing_on_base(root, base, rels, env=None, budget=None, runner=None,
     """
     rels = [r for r in (rels or []) if r]
     if not rels or not base:
-        return None, []
+        return None, [], set()
     # the guards that name a file this landing CHANGED are the ones that can have been broken by it, so they are measured
     # first and a wall that runs out costs the least useful answer last.
     _first = set(first or ())
@@ -3803,7 +3817,7 @@ def guards_failing_on_base(root, base, rels, env=None, budget=None, runner=None,
                            cwd=root, capture_output=True, text=True)
     if added.returncode != 0:
         subprocess.run(['rm', '-rf', tmp], capture_output=True, text=True)
-        return None, []
+        return None, [], set()
     def _one(rel, left=None):
         if not os.path.exists(os.path.join(tmp, rel)):
             return None
@@ -3819,11 +3833,18 @@ def guards_failing_on_base(root, base, rels, env=None, budget=None, runner=None,
             if first.returncode != 0:
                 first = _run()
         except subprocess.TimeoutExpired:
-            return rel
+            # Round 13453 (w9): this used to return the guard as red on the base, and red on the base is the waived list -
+            # so a guard too slow for its own declared budget was inherited as if main were red, and its failure on the
+            # tree was waived. A kill says nothing about the base. It goes in its own bucket and the landing names it.
+            killed.add(rel)
+            return None
         return rel if first.returncode != 0 else None
 
     red = set()
     unmeasured = []
+    # Round 13453 (w9): the guards this pass killed at their own declared budget. A kill is not a measurement of the base,
+    # so it is neither a red nor an inherited red, and it is reported separately rather than waived.
+    killed = set()
     try:
         # Round 12958 (w4): the pass is parallel for the same reason the sample is - it is wall-clock on a landing, and a
         # sequential pass over thirteen failures measured 50 s tonight, a third of a window.
@@ -3853,7 +3874,7 @@ def guards_failing_on_base(root, base, rels, env=None, budget=None, runner=None,
     finally:
         subprocess.run(['git', 'worktree', 'remove', '--force', tmp], cwd=root, capture_output=True, text=True)
         subprocess.run(['rm', '-rf', tmp], capture_output=True, text=True)
-    return red, unmeasured
+    return red, unmeasured, killed
 
 
 def split_guard_failures(failed, base_red, edited=()):
@@ -8136,9 +8157,15 @@ def main():
         _edited_guards = [os.path.relpath(f, root) for f in args.files if str(f).endswith('.test.cjs')]
         _changed = set(os.path.basename(f) for f in list(args.files or []))
         _first = [g for g in list(failed or []) if any(n in _changed for n in [os.path.basename(g)])]
-        _base_red, _unmeasured = guards_failing_on_base(
+        _base_red, _unmeasured, _killed = guards_failing_on_base(
             root, args.base, sorted(set(list(failed or []) + _edited_guards)), env=env, first=_first)
-        caused, inherited, fixed = split_guard_failures(failed or [], _base_red, _edited_guards)
+        # Round 13453 (w9): a kill is not a red. The guards killed at the base come out of both sides of the split - not
+        # caused, because a kill measured nothing, and not inherited, because a kill is not evidence about main - and the
+        # landing names them below as the hole it sampled.
+        _killed = set(_killed or ())
+        _failed_for_split = [g for g in (failed or []) if g not in _killed]
+        caused, inherited, fixed = split_guard_failures(
+            _failed_for_split, None if _base_red is None else [g for g in _base_red if g not in _killed], _edited_guards)
         if caused:
             # Round 13012 (w4): a refusal says which measurement it rests on. A guard the base pass never reached is not
             # a guard that passed there, and naming it as broken by this landing is how a red inherited from main stops
@@ -8159,6 +8186,9 @@ def main():
             print('land: %d guard(s) could not be measured against the base inside the time this landing has, and are '
                   'reported as inherited rather than caused - that is the weaker claim and it is named: %s'
                   % (len(_unmeasured), ', '.join(_unmeasured[:6])))
+        _holes = [g for g in (failed or []) if g in _killed]
+        if _holes:
+            print(killed_sentence(_holes, args.base))
         if _base_red is None and failed:
             print('land: the base tree could not be measured, so every failure above is reported as inherited rather '
                   'than caused - that is the weaker claim, and it is named rather than assumed')
