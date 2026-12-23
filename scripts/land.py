@@ -1563,9 +1563,19 @@ def report_ledger_gaps(root, base=None):
         _f = subprocess.run(['git', 'fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main'],
                             cwd=root, capture_output=True, timeout=45)
         if _f.returncode != 0:
-            print('ledger: not checked after the merge (origin/main could not be refreshed: %s)'
-                  % (getattr(_f, 'stderr', '') or '').strip()[-160:])
-            return
+            # Round 13536 (w3), from main: a refresh that failed is not a reason to read nothing. The ref that is already
+            # here is what this audit has, and saying so is the rule everywhere else - report what was read and what
+            # could not be. Two guards on main are red on exactly this bail (12757, 12968): a fixture repository has no
+            # origin remote to fetch from, so the audit said "not checked" where the answer was one ref away.
+            _local = subprocess.run(['git', 'rev-parse', '--verify', '--quiet', 'refs/remotes/origin/main'],
+                                    cwd=root, capture_output=True, text=True, timeout=15)
+            if _local.returncode != 0 or not _local.stdout.strip():
+                print('ledger: not checked after the merge (origin/main could not be refreshed and there is no local ref '
+                      'to read: %s)' % (getattr(_f, 'stderr', '') or '').strip()[-160:])
+                return
+            print('ledger: origin/main could not be refreshed (%s), so this audit reads the ref it already has at %s'
+                  % ((getattr(_f, 'stderr', '') or '').strip()[-160:], _local.stdout.strip()[:8]))
+
         _tip = subprocess.run(['git', 'rev-parse', 'origin/main'], cwd=root, capture_output=True, text=True, timeout=15)
         if _tip.returncode != 0 or not _tip.stdout.strip():
             print('ledger: not checked after the merge (origin/main has no sha)')
