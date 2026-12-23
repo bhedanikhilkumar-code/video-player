@@ -2055,3 +2055,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13723 | w11 | 2026-12-23 | Round 13723 (w11, tooling): the offline shelf is measured after all |
 | 13721 | w12, tooling | 2026-12-23 | Round 13721 (w12, tooling): the settings audit, its method and its closing line |
 | 13719 | w4 | 2026-12-23 | Round 13719 (w4): an old claim is named for what it is |
+| 13709 | w5/13709-broken-filter-word | 2026-12-23 | Round 13709 (worker 5): a filter word with nothing after the colon says so, before the list is blamed |
