@@ -2017,3 +2017,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13660 | w19 | 2026-12-23 | Round 13660 (w19): the Save link on a finished download row is a real target, and its name says what it saves |
 | 13675 | w4 | 2026-12-23 | Round 13675 (w4): the recipe names the tool-red rule |
 | 13676 | w4 | 2026-12-23 | Round 13676 (w4): a rename is one change |
+| 13674 | w9-notes | 2026-12-23 | Round 13674 (w9-notes): the lane note carries the note limit, the two prep bugs and the probe lesson |

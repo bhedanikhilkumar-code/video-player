@@ -2521,3 +2521,31 @@ Two other rules from the same afternoon, both paid for twice:
   tip before taking a red off any list.
 - A round that commits `rounds/NUMBERS.md` conflicts about every forty seconds while the fleet is landing. Fetch immediately
   before the launch and pass `--contends`; with that, a landing took one attempt instead of five.
+
+## Round 13671 (w9): the note's 600 limit, and three ways a round of mine died before the commit
+
+The written note has one limit, 600 characters, and it is the product's own number in four places: the box's maxlength, the
+notes import (`slice(0, 600)`), the backup restore (`data.note.slice(0, 600)`), and the checklist refusal ("Task is too long
+for this note"). Round 12942 made the box show only what the store keeps, so a note longer than the limit - which only a
+store written before the limit can hold - was shown cut with an empty status line, and the first keystroke saved 600 back
+over it. 13671 keeps that note whole while it is only being read, says the limit and what an edit will do, and cuts it with a
+sentence at the moment of the first edit rather than under "Note saved".
+
+Three instrument lessons, each paid for once tonight and worth carrying:
+
+- **Setting `.value` and dispatching `input` is not typing.** A probe that did that measured 700 characters stored under
+  "700 / 600" and I reported a data-loss path; a real keyboard stops at maxlength, and the store held 600. maxlength is
+  exactly the property a programmatic assignment walks around, so a probe about a limit must type.
+- **A previous attempt's untracked bundle sits beside the tracked one.** After a relink, `app-1.NEW.js` is untracked and
+  `app-1.OLD.js` is still in the index until the commit lands, so `ls app-1.*.js` in a prep finds two and the patch is
+  ambiguous. Take the bundle from `git ls-files app-1.*.js`.
+- **A prep that prints a module path without writing the module** is a landing that dies at the gate with "the patch module
+  declares a whole-file hash this tree does not have". The prep must run `mkpatch.py` on the base it just applied to, and
+  the file list it prints must be the one mkpatch was given.
+
+Also: a new `T()` sentence fails the gate's own static check (`tests/round373-trcoverage.test.cjs`) until it has a Hindi and
+a Gujarati row. Two sentences cost one full gate cycle tonight; write the rows with the sentence.
+
+Still open on this seam: the export/import round trip at exactly 600 needs its own guard file. A second seeded note in the
+same tab is not reliable - the textarea is handed back the previous case's text across a reload and across a new URL, with
+sessionStorage cleared, so an assertion built that way reads the wrong note. One case per file, fresh context.
