@@ -1395,6 +1395,10 @@ qRun = false; qRender();
     var snap = Q.slice();
     Q = Q.filter(function (q) { return q.status !== "done" && q.status !== "error"; });
     qRender();
+    // Round 13598 (w19): with the last row cleared the card kept the batch sentence - "1 finished, 1 failed." over a queue
+    // that no longer holds either row - so the line described a batch nobody could see. An empty queue says what it says
+    // when it is empty.
+    if (!Q.length) statusEl.textContent = T(DEF_DL_STATUS);
     var n = snap.length - Q.length;
     // Round 9307: the note was assembled as a translated fragment plus a number, so Hindi and Gujarati got English
     // word order with the count glued on the end. It is one whole-sentence row with the number as a placeholder now,
