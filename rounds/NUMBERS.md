@@ -1901,3 +1901,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13532 | w4 | 2026-12-23 | Round 13532 (w4): a retried guard is named, with both times and what the first attempt was up against |
 | 13535 | w11 | 2026-12-23 | Round 13535 (w11): the landing recipe gets the sparse-clone section |
 | 13533 | w3-storage | 2026-12-23 | Round 13533 (w3-storage, tooling): the ledger audit reads the period its sentence names, not the last 600 commits |
+| 13538 | w4 | 2026-12-23 | Round 13538 (w4): a module from an older base is refused before it can revert a merged change |
+| 13531 | w6, tooling | 2026-12-23 | Round 13531 (w6, tooling): the car-seek guard declares the 57.4 s it costs |

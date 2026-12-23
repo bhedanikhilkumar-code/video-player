@@ -5112,6 +5112,41 @@ def _declared_hashes(patch_paths):
     return out
 
 
+def revert_refusal(root, base, declared):
+    """The files whose declared base is not what the tip holds, with the commit that changed each one.
+
+    Round 13538 (w4), from main. A patch module declares the base hash of every file it writes, and the gate checks that the
+    module's own pair agrees. That says nothing about the tip: a module built against a base older than the current one declares
+    a base that was true when it was written, and applying it writes the whole file back, taking out whatever landed in between.
+    That is how round 13533 silently reverted round 13532's change to scripts/land.py while passing every check.
+
+    Returns a list of (path, declared, actual, commit) for every declaration that no longer matches the tip.
+    """
+    import subprocess
+    bad = []
+    for rel, declared in sorted((declared or {}).items()):
+        if declared in ('', 'absent', None):
+            continue
+        now = _sha_of_blob(root, base, rel)
+        if now is None or now == declared:
+            continue
+        try:
+            who = subprocess.run(['git', 'log', '-1', '--format=%h %s', base, '--', rel], cwd=root,
+                                 capture_output=True, text=True, timeout=20).stdout.strip().splitlines()
+        except Exception:
+            who = []
+        bad.append((rel, declared, now, who[0] if who else 'a commit this cannot name'))
+    return bad
+
+
+def revert_sentence(rel, declared, now, commit):
+    """What a landing says when a module would write a file back from a base older than the tip."""
+    return ('land: REFUSED - the patch module writes %s from a base that is not this tip: it declares %s, and the tip holds '
+            '%s. %s changed it since. A module built against an older base writes the whole file back and takes out whatever '
+            'landed in between, which is how a merged change was reverted once already. Re-run the prep against this tip, or '
+            'make the module declare the base it is really applying to.' % (rel, declared[:12], now[:12], commit))
+
+
 def _wholefile_absent(patch_paths):
     """The paths a patch module declares as gone: WHOLEFILE_n = "<path> <base sha256> absent".
 
@@ -5558,6 +5593,11 @@ def preflight(root, base, patches, touched, markers_path, trust_plan=False, comm
             continue  # the base never had it, so the declaration deletes nothing
         stop(4, absent_declaration_sentence(_p, base))
     declared = _declared_hashes(patches)
+    # Round 13538 (w4), from main: a module's base is checked against the tip, not only against itself. --gate-only commits
+    # nothing, so it is not asked - the point of the check is the write.
+    if committing:
+        for _rel, _declared, _now, _who in revert_refusal(root, base, declared):
+            stop(4, revert_sentence(_rel, _declared, _now, _who))
     if committing:
         # Round 11797 (worker 4), from main: scripts/bundles.manifest records the bytes this tree shipped, and a relink rewrites it
         # (vp-relink does that itself). A bundle round that does not name it commits a tree whose manifest still names the
