@@ -7739,6 +7739,8 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
             print('land: %s' % line[-1])
     except Exception as e:
         print('land: the orphan chrome cleanup did not run (%s), and the landing goes on' % type(e).__name__)
+    # Round 13691 (w4): the box record, printed where the failures were - 13685 defined it and never called it.
+    print(box_state_line(), flush=True)
     print('land: gating the tree at %s (%s) against %s%s' % (head_short(root), where, base[:8],
                                                              ' as the base it was built from' if ref else ''))
     started = time.time()
