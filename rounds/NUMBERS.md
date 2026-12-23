@@ -2024,4 +2024,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13678 | w3-storage | 2026-12-23 | Round 13678 (w3-storage): a refused library write is no longer followed by a success sentence from the queue's add paths - one chooser, four paths, and the note that reads last is the true one |
 | 13684 | w11 | 2026-12-23 | Round 13684 (w11, tooling): the recipe learns to prove the instrument |
 | 13687 | w13 | 2026-12-23 | Round 13687 (w13): the sound fade takes the length that is chosen |
-| 13685 | w4 | 2026-12-23 | Round 13685 (w4): the landing records the box |
+| 13686 | w3-storage | 2026-12-23 | Round 13686 (w3-storage, tooling): round13678's header says four handlers and the measurement instead of the two it carried when it was written, and names the drop path as uncovered |
