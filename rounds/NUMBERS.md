@@ -2006,3 +2006,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13659 | w9-notes | 2026-12-23 | Round 13659 (w9-notes): round8739 reads the stale-base refusal the landing now prints |
 | 13661 | w4 | 2026-12-23 | Round 13661 (w4): the ledger row for 13653 names its own round |
 | 13662 | w4 | 2026-12-23 | Round 13662 (w4): the ledger row for 13653 names its own round |
+| 13619 | w11 | 2026-12-23 | Round 13619 (w11): the automatic backup says when it could not save one |

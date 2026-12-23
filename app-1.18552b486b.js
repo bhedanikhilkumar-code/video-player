@@ -56828,6 +56828,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     "Every month": ["\u0939\u0930 \u092e\u0939\u0940\u0928\u0947", "\u0aa6\u0ab0 \u0aae\u0ab9\u0abf\u0aa8\u0ac7"],
     "Downloads the backup file by itself when the last one is this old. Off by default.": ["\u091c\u092c \u092a\u093f\u091b\u0932\u093e \u092c\u0948\u0915\u0905\u092a \u0907\u0924\u0928\u093e \u092a\u0941\u0930\u093e\u0928\u093e \u0939\u094b \u091c\u093e\u090f, \u092b\u093c\u093e\u0907\u0932 \u0905\u092a\u0928\u0947-\u0906\u092a \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0939\u094b \u091c\u093e\u0924\u0940 \u0939\u0948. \u0921\u093f\u092b\u093c\u0949\u0932\u094d\u091f \u0930\u0942\u092a \u0938\u0947 \u092c\u0902\u0926.", "\u0a9c\u0acd\u0aaf\u0abe\u0ab0\u0ac7 \u0aaa\u0abe\u0a9b\u0ab2\u0ac1\u0a82 \u0aac\u0ac7\u0a95\u0a85\u0aaa \u0a86\u0a9f\u0ab2\u0ac1\u0a82 \u0a9c\u0ac1\u0aa8\u0ac1\u0a82 \u0aa5\u0abe\u0aaf, \u0aab\u0abe\u0a87\u0ab2 \u0a86\u0aaa\u0aae\u0ac7\u0ab3\u0ac7 \u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0aa5\u0a88 \u0a9c\u0abe\u0aaf. \u0aa1\u0abf\u0aab\u0ac9\u0ab2\u0acd\u0a9f \u0aac\u0a82\u0aa7."],
     "List tools": ["\u0932\u093f\u0938\u094d\u091f \u0915\u0947 \u0914\u091c\u093c\u093e\u0930", "\u0aaf\u0abe\u0aa6\u0ac0\u0aa8\u0abe \u0ab8\u0abe\u0aa7\u0aa8\u0acb"],
+    "Could not save an automatic backup - export one from the library.": ["ऑटोमेटिक बैकअप सेव नहीं हो सका - लाइब्रेरी से एक बैकअप एक्सपोर्ट करें.", "ઓટોમેટિક બેકઅપ સેવ થઈ શક્યું નહીં - લાઇબ્રેરીમાંથી એક બેકઅપ એક્સપોર્ટ કરો."],
     "Backup downloaded automatically.": ["\u092c\u0948\u0915\u0905\u092a \u0905\u092a\u0928\u0947-\u0906\u092a \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0939\u0941\u0906.", "\u0aac\u0ac7\u0a95\u0a85\u0aaa \u0a86\u0aaa\u0aae\u0ac7\u0ab3\u0ac7 \u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0aa5\u0aaf\u0ac1\u0a82."]
   });
   (function () {
@@ -56853,7 +56854,13 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         var c = choice(); if (!c) return;
         var last = bkLast(); if (last && (Date.now() - last) <= c * 864e5) return;
         if (bkSavedCount12728() < 3) return;
-        vpSaveBackup282(); bkMark();
+        // Round 13619 (w11): this timer ran the backup inside a bare catch and then toasted "Backup downloaded
+        // automatically." whether or not a file left the device - and this is the one backup nobody asked for, so a person
+        // who never clicked anything was told their library was safe. The save reports whether it started; the toast says
+        // which happened, and the record that a backup was made is written only when one was.
+        var bkAutoOk = vpSaveBackup282();
+        if (bkAutoOk === false) { toast(T("Could not save an automatic backup - export one from the library.")); return; }
+        bkMark();
         toast(T("Backup downloaded automatically."));
       } catch (e) {}
     }, 4000);
