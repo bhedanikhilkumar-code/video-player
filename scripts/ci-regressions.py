@@ -33,6 +33,10 @@ ENVIRONMENT_SKIPS = [
     (re.compile(r'no GitHub token: VP_GITHUB_TOKEN and GITHUB_TOKEN are unset'),
      "no GitHub token on a runner, and the vault is a lane box's"),
     (re.compile(r'playwright is not loadable'), 'playwright is not installed on a runner'),
+    # Round 13476 (w3-storage): land.py stops with this sentence when the API cannot be reached, which on a runner is
+    # the environment rather than the guard. Counted as a skip with its reason, never folded into passed.
+    (re.compile(r'the GitHub API could not be reached'),
+     'the GitHub API could not be reached from this runner'),
 ]
 
 
