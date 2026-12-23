@@ -597,3 +597,9 @@ if the landing has already written it.
 
 What a prep should do instead: print `base`, `files`, `delete` and `patch`, and let the landing put the version in the tree
 and the row in the ledger. A prep run on a clean tree should leave `git status` showing neither file touched.
+
+The sweep, 2026-12-23: thirteen of the fifty preps in `scripts/` still wrote a version - prep-13193, 13210, 13217, 13219,
+13229, 13292, 13295, 13317, 13318, 13329, 13360, 13372 and 13374, across several lanes. Each one now derives its number and
+prints it without writing it, and lists no `package.json` of its own; the landing puts the version in the tree. None of the
+fifty opened `rounds/NUMBERS.md` for writing. The guard checks all fifty rather than this lane's four, because a rule that
+holds in one lane is a rule the next lane writes around.

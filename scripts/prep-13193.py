@@ -106,16 +106,11 @@ else:
     CLAIMED_VERSION = '%d.%d.0' % (_major, _minor + 1)
 print('prep: the base carries %s, so this landing derives %s' % (base_version, CLAIMED_VERSION))
 pj = os.path.join(root, 'package.json')
-if os.path.exists(pj):
-    d = json.load(io.open(pj, encoding='utf-8'))
-    if d.get('version') != CLAIMED_VERSION:
-        d['version'] = CLAIMED_VERSION
-        io.open(pj, 'w', encoding='utf-8', newline='\n').write(json.dumps(d, indent=2, ensure_ascii=False) + '\n')
-        print('prep: package.json version set to %s' % CLAIMED_VERSION)
-_now = json.load(io.open(pj, encoding='utf-8')).get('version') if os.path.exists(pj) else None
-if _now != CLAIMED_VERSION:
-    raise SystemExit('prep: package.json says %s and this landing derived %s, so the commit and the tag would disagree'
-                     % (_now, CLAIMED_VERSION))
+# Round 13748 (w12), from main: the version is the landing's to write, not the prep's. A prep that writes it
+# looks, to the landing, like a deliberate bump it must not override - and if another lane published that
+# number first the finish refuses with "the version X this round carries is already published as vX", which
+# reads like a race and is not one. The number derived above is printed for the record only.
+print('prep: this landing derives %s, and the landing itself puts it in the tree' % CLAIMED_VERSION)
 
 if already:
     newname = os.path.basename(P)
@@ -207,7 +202,7 @@ io.open(index, 'w', encoding='utf-8', newline='\n').write(body)
 
 # index.html is in the list because vp-relink rewrites the script tag that names the bundle: without it the gate refuses
 # the tree as carrying a change no patch made (measured at 04:39).
-files = ['index.html', newname, 'package.json', 'tests/round13193-the-chapter-example-speaks-the-page-language.browser.cjs',
+files = ['index.html', newname, 'tests/round13193-the-chapter-example-speaks-the-page-language.browser.cjs',
          'scripts/patch-13193.py', 'scripts/bundles.manifest',
          'docs/lane-notes/coverage.md', 'docs/lane-notes.md',
          'scripts/prep-13193.py', 'scripts/land-13193.sh']
