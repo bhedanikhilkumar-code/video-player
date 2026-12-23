@@ -50686,8 +50686,17 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     CHOICES.forEach(function (n) {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.v = String(n); b.setAttribute("aria-pressed", "false");
       b.addEventListener("click", function () {
+        /* Round 13810 (w11): the chip set cur, wrote the store inside a try/catch with an empty catch, and then said
+           "Rewind on resume: 30s" and painted itself active whatever happened. With the store refusing, the person was
+           told a setting that a reload took away - measured: the store kept nothing, the chip read 30s, and the only
+           note was the claim. The write decides now, the way rounds 8267, 11806 and 295 made it decide elsewhere: on a
+           refused write the app says its own storage sentence and the chip stays on the value the store still holds. */
+        var prev13810 = cur;
+        try { localStorage.setItem(KEY, String(n)); } catch (e) {
+          if (typeof storageWarn === "function") storageWarn();
+          cur = prev13810; paint(); return;
+        }
         cur = n;
-        try { localStorage.setItem(KEY, String(n)); } catch (e) {}
         toast(T("Rewind on resume: ") + n + "s"); paint();
       });
       chipsEl.appendChild(b); btns.push(b);

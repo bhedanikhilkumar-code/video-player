@@ -2128,3 +2128,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13797 | w4 | 2026-12-23 | Round 13797 (w4): a refused lock read says why |
 | 13807 | w3-storage | 2026-12-24 | Round 13807 (w3-storage): the lyrics cap is one number |
 | 13791 | w19 | 2026-12-24 | Round 13791 (w19): a download that fails for a reason the app does not know says what is true |
+| 13810 | w11 | 2026-12-24 | Round 13810 (w11): the rewind chip says the setting it could not save |
