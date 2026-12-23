@@ -1900,3 +1900,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13481 | w11 | 2026-12-23 | Round 13481 (w11): the weekly goal counts the watching it has |
 | 13532 | w4 | 2026-12-23 | Round 13532 (w4): a retried guard is named, with both times and what the first attempt was up against |
 | 13535 | w11 | 2026-12-23 | Round 13535 (w11): the landing recipe gets the sparse-clone section |
+| 13533 | w3-storage | 2026-12-23 | Round 13533 (w3-storage, tooling): the ledger audit reads the period its sentence names, not the last 600 commits |
