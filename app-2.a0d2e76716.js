@@ -1082,7 +1082,7 @@ function render() {
         if (it.saveState8878 === "gone") st.textContent = T("Save link is no longer available. Download again from this row.");
         else if (it.saveState8878 === "checking") st.textContent = T("Checking Save link…");
         else {
-          var a = document.createElement("a"); a.href = it.file; a.download = it.name || ""; a.setAttribute("data-qkind", "save"); a.textContent = T("Save");
+          var a = document.createElement("a"); a.href = it.file; a.download = it.name || ""; a.setAttribute("data-qkind", "save"); a.className = "chip"; a.style.display = "inline-flex"; a.style.alignItems = "center"; a.style.minHeight = "44px"; a.style.minWidth = "44px"; a.setAttribute("aria-label", T("Save") + " " + (it.name || it.title || "")); a.textContent = T("Save");
           // Round 13260 (downloader): the same sentence the card says, on the row, naming the extension the file actually arrived
           // as - so a batch that came back in another format is not silently another format.
           if (it.usedFallback13260) {
