@@ -18,9 +18,16 @@ on:
   # assumption that it ran.
   workflow_dispatch:
   schedule:
-    # Round 13362 (w9): the tip-verification cron. It fires every twenty minutes, and the first job compares the tip with
-    # refs/ci-checked/tip: a tip that has already been checked costs nothing, whatever the answer was. A quiet period costs
-    # nothing because the tip has not moved; a busy period costs one run per twenty minutes instead of one per merge.
+    # Round 13362 (w9): the tip-verification cron, kept as best effort and not relied on.
+    #
+    # Round 13445 (w9): a schedule on this repository is delivered hours late and unpredictably, so nothing may depend on
+    # this one. The run list is the evidence: this cron asks for seventy-two fires a day and produced four in twenty-four
+    # hours - 2026-12-22T16:03Z, 21:50Z, 2026-12-23T00:40Z and 02:19Z - while the six-hourly secret scan it sits beside
+    # ran once on schedule at 2026-12-22T23:07Z. Late and irregular is the behaviour, not a fault to fix here.
+    #
+    # What the tip check actually rides is the release dispatch: Package and release runs on every versioned merge and its
+    # last job dispatches this workflow for the tip, and a dispatch is never cancelled by the next merge. So this cron is a
+    # second chance, not the signal.
     - cron: '*/20 * * * *'
     # 02:00 IST: the daily gate.
     - cron: '30 20 * * *'
