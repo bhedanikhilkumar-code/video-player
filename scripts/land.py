@@ -128,6 +128,15 @@ def api_stub():
     return _STUB_CACHE[API_STUB]
 
 
+# Round 13476 (w3-storage), from main: the socket timeout here used to be 120 s, which is the same number as the wall
+# scripts/ci-regressions.py kills a test at. An API this box cannot reach therefore lost that race every time: the
+# child was killed at the wall with nothing printed, and eight guards reported a red that said nothing about the code.
+# A short timeout turns that silence into a sentence, and the runner's ENVIRONMENT_SKIPS list turns the sentence into
+# a skip with its reason. The trade is deliberate: a landing on a genuinely slow network now fails at 20 s instead of
+# waiting up to 120, because a lane told the API is unreachable can act and a lane that sits for two minutes cannot.
+API_TIMEOUT = int(os.environ.get('VP_API_TIMEOUT', '20'))
+
+
 def api(method, path, body=None, tok=None, quiet=False):
     """One call to the API. quiet=True keeps a refusal off the log.
 
@@ -151,7 +160,7 @@ def api(method, path, body=None, tok=None, quiet=False):
     attempts = 0
     while True:
         try:
-            with urllib.request.urlopen(req, timeout=120) as r:
+            with urllib.request.urlopen(req, timeout=API_TIMEOUT) as r:
                 return json.loads(r.read().decode() or '{}')
         except urllib.error.HTTPError as e:
             raw = ''
@@ -179,6 +188,13 @@ def api(method, path, body=None, tok=None, quiet=False):
                                          headers={'Authorization': 'Bearer ' + tok,
                                                   'Accept': 'application/vnd.github+json',
                                                   'Content-Type': 'application/json'})
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            # Round 13476: an unreachable API is not a slow API. Say so once, in a sentence a runner can recognise, and
+            # stop: retrying here is what put a test against the harness wall with nothing in its log.
+            print('land: the GitHub API could not be reached from this box (%s). Not waiting on it: retry once, then'
+                  ' report the lock state rather than sitting - a lane told the API is unreachable can act, a lane that'
+                  ' sits for two minutes cannot.' % (e,))
+            raise
 
 
 def rate_limit_wait(code, body, headers, now=None):
