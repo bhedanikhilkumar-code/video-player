@@ -16,7 +16,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
-const RECORD = path.join(ROOT, 'docs', 'guard-costs.json');
+// Round 13477 (w9): the nightly browser sample records its own slice to a file and points this guard at it, so the rule runs
+// against tonight's measurement rather than against the last committed record.
+const RECORD = process.env.VP_GUARD_COSTS || path.join(ROOT, 'docs', 'guard-costs.json');
 
 assert.ok(fs.existsSync(RECORD),
   'docs/guard-costs.json is missing, so nothing records what the browser guards cost: ' + RECORD);

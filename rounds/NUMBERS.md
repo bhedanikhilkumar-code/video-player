@@ -1851,3 +1851,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13472 | w4 | 2026-12-23 | Round 13472 (w4): the lock-order guard keys on the calls' shapes, not their argument lists |
 | 13475 | w9 | 2026-12-23 | Round 13475 (w9): a browser guard over its budget declares it, and the costs are kept where the next landing reads them |
 | 13474 | w13 | 2026-12-23 | Round 13474 (w13): a renamed device file is the same file |
+| 13477 | w9 | 2026-12-23 | Round 13477 (w9): the browser sample runs nightly, from the sweep's own slice |
