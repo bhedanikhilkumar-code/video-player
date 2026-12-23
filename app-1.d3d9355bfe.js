@@ -3290,7 +3290,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
          History is different: its size is a setting, so rows over it are hidden, not lost, and come back when the
          setting is raised (measured: 30 stored at a cap of 20 shows 20, and 30 again at a cap of 200). The queue and
          Watch later have no such setting, so the cut is named, in the words their own add paths use. */
-      if (Array.isArray(savedLib.queue)) { var qKept9429 = keepRows9418(savedLib.queue, "queue"); overQ9429 = Math.max(0, qKept9429.length - 50); lib.queue = qKept9429.slice(0, 50); }
+      if (Array.isArray(savedLib.queue)) { var qKept9429 = keepRows9418(savedLib.queue, "queue"); overQ9429 = Math.max(0, qKept9429.length - QUEUE_CAP); lib.queue = qKept9429.slice(0, QUEUE_CAP); }
       if (Array.isArray(savedLib.later)) { var lKept9429 = keepRows9418(savedLib.later, "later"); overL9429 = Math.max(0, lKept9429.length - LATER_CAP); lib.later = lKept9429.slice(0, LATER_CAP); }
       // Round 150: restore the queue's place - qcur holds the video id of the row that
       // was current when the app was last open, so the ▶ marker, Next, Previous and
@@ -3406,7 +3406,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       var libDamaged9401 = !!raw7472 && (!stored7472 || typeof stored7472 !== "object" || Array.isArray(stored7472));
       if (stored7472 && typeof stored7472 === "object" && !Array.isArray(stored7472) && libBase7472) {
         var merged7472 = {
-          queue: libMergeList7472(stored7472.queue, libBase7472.queue, lib.queue).slice(0, 50),
+          queue: libMergeList7472(stored7472.queue, libBase7472.queue, lib.queue).slice(0, QUEUE_CAP),
           favs: libMergeList7472(stored7472.favs, libBase7472.favs, lib.favs),
           later: libMergeList7472(stored7472.later, libBase7472.later, lib.later).slice(0, LATER_CAP),
           hist: libMergeList7472(stored7472.hist, libBase7472.hist, lib.hist),
@@ -7213,7 +7213,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
         var raw11212 = localStorage.getItem("vp-library.v1");
         var st11212 = raw11212 ? JSON.parse(raw11212) : null;
         if (st11212 && typeof st11212 === "object" && !Array.isArray(st11212)) {
-          st11212.queue = back11212.list.slice(0, 50);
+          st11212.queue = back11212.list.slice(0, QUEUE_CAP);
           localStorage.setItem("vp-library.v1", JSON.stringify(st11212));
         }
       } catch (eW11212) { ok13105 = false; }
@@ -7584,7 +7584,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     var src = items.filter(validItem);
     if (!src.length) { libSay(T("Nothing here to play yet.")); return; }
     var snap415 = lib.queue.slice(), sp415 = qPos, sa415 = qAfter;
-    lib.queue = src.slice(0, 50).map(qRow7382); qPos = -1; qAfter = -1;
+    lib.queue = src.slice(0, QUEUE_CAP).map(qRow7382); qPos = -1; qAfter = -1;
     var okLib7435_11 = saveLib(); renderLib(); showLibErr("");
 var repl124144 = vpAddedSincePEND(snap415);
             if (okLib7435_11 !== false) toastUndo(T("Queue replaced and playing. Items:") + " " + lib.queue.length, function () { vpReplaceUndo12414(snap415, sp415, sa415, repl124144); saveLib(); renderLib(); }, T("Queue restored"));
@@ -19562,7 +19562,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
   function queueShuffleFill10144(pool) {
     var shuffled10144 = plShuffled(pool);
     var dropped10144 = Math.max(0, shuffled10144.length - 50);
-    lib.queue = shuffled10144.slice(0, 50);
+    lib.queue = shuffled10144.slice(0, QUEUE_CAP);
     if (dropped10144) { try { toastFail9064(T("{n} not added: the queue is full at " + QUEUE_CAP + " videos.").replace("{n}", dropped10144)); } catch (e10144) {} }
     return dropped10144;
   }
@@ -25912,7 +25912,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var raw11240 = localStorage.getItem("vp-library.v1");
       var st11240 = raw11240 ? JSON.parse(raw11240) : null;
       if (st11240 && typeof st11240 === "object" && !Array.isArray(st11240)) {
-        st11240.queue = list.slice(0, 50);
+        st11240.queue = list.slice(0, QUEUE_CAP);
         localStorage.setItem("vp-library.v1", JSON.stringify(st11240));
       }
     } catch (eW11240) { try { if (typeof storageWarn === "function") storageWarn(); } catch (e2) {} }
@@ -37933,7 +37933,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       if (!pool.length) { window.toastFail9064(T("No playlist has any videos yet.")); return; }
       var pl = pool[Math.floor(Math.random() * pool.length)];
       var snap = lib.queue.slice(), sp = qPos;
-      lib.queue = pl.items.slice(0, 50).map(function (x) { return { id: x.id, title: x.title || titleFor(x.id) || "" }; });
+      lib.queue = pl.items.slice(0, QUEUE_CAP).map(function (x) { return { id: x.id, title: x.title || titleFor(x.id) || "" }; });
       qPos = -1;
       var okLib7440_9 = saveLib(); renderLib();
       if (okLib7440_9 !== false) var replA2 = vpAddedSincePEND(snap); toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () {
@@ -38286,16 +38286,16 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       // repairing each other forever.
       var base7472 = libBase7472 || { queue: [], favs: [], later: [], hist: [] };
       var merged7472 = {
-        queue: libMergeList7472(o.queue, base7472.queue, lib.queue).slice(0, 50),
+        queue: libMergeList7472(o.queue, base7472.queue, lib.queue).slice(0, QUEUE_CAP),
         favs: libMergeList7472(o.favs, base7472.favs, lib.favs),
-        later: libMergeList7472(o.later, base7472.later, lib.later).slice(0, 50),
+        later: libMergeList7472(o.later, base7472.later, lib.later).slice(0, LATER_CAP),
         hist: libMergeList7472(o.hist, base7472.hist, lib.hist)
       };
       lib.queue = merged7472.queue; lib.favs = merged7472.favs; lib.later = merged7472.later; lib.hist = merged7472.hist;
       histCapNow();
       var pos = curQ ? findIn(lib.queue, curQ) : -1; qPos = pos;
       var agree7472 = JSON.stringify({ queue: merged7472.queue, favs: merged7472.favs, later: merged7472.later, hist: merged7472.hist })
-        === JSON.stringify({ queue: Array.isArray(o.queue) ? o.queue.filter(validItem).slice(0, 50) : [], favs: Array.isArray(o.favs) ? o.favs.filter(validItem) : [], later: Array.isArray(o.later) ? o.later.filter(validItem).slice(0, 50) : [], hist: Array.isArray(o.hist) ? o.hist.filter(validItem) : [] });
+        === JSON.stringify({ queue: Array.isArray(o.queue) ? o.queue.filter(validItem).slice(0, QUEUE_CAP) : [], favs: Array.isArray(o.favs) ? o.favs.filter(validItem) : [], later: Array.isArray(o.later) ? o.later.filter(validItem).slice(0, 50) : [], hist: Array.isArray(o.hist) ? o.hist.filter(validItem) : [] });
       libBase7472 = libSnap7472();
       renderLib();
       // Round 7476: no repair write here. A save that re-saved after adopting the other tab's copy could not

@@ -412,3 +412,26 @@ Reading, before and after, on a queue of 49 with three matching rows: one video 
 line under the card goes from "2 left out - the queue holds 50 videos." to "Fav Four and 1 more left out - the queue holds 50 videos."
 
 Guard: `tests/round13610-the-favourites-top-rated-chip-names-what-it-kept-out.browser.cjs`. Red on the base on the named sentence, green with the repair.
+
+## Round 13805 - the queue cuts read the queue cap, and the playlist's stay the playlist's
+
+13799 converted the twelve paths that cut a PLAYLIST down to its cap and named ten others as belonging to a different
+list. This round takes them: nine cuts of the QUEUE - its load, its two merge paths, its shuffle, its two restore points,
+its rebuild from a playlist and its duplicate-check - and the one cut of Watch later. Each now reads the number of the
+list it cuts, so a queue cut can no longer move with the playlist cap or stay on a literal while the playlist moves.
+
+The playlist's twelve are named in the guard as still reading PL_VID_CAP, so a constant put on the wrong list fails on the
+list it was put on. That is the whole reason this was two rounds and not one: the same number, 50, meant four different
+caps, and a single sweep would have changed a queue cut under a playlist constant with nothing to catch it.
+
+The three sites no code around them names are still untouched and still unclassified, listed here so the next lane does
+not re-derive them: the share-link payload cap (`items.slice(0, 50)` in `linkOf`), the calendar export's
+`p.list.slice(0, 50)`, and the cue rows (`}).slice(0, 50)` before the name is trimmed to 80). None of the three is
+visibly a queue cut; if one turns out to be, it belongs in a round that can say whose cap it is.
+
+The rule this round carries from 13799's own first pass: a prep throws when a site it was told to convert is not in the
+tree, and only tolerates "already converted". A prep that skips a literal it cannot find reports success over a site that
+stayed on the literal - which is how eleven of twelve were converted and called done.
+
+Guard: `tests/round13805-the-queue-cuts-read-the-queue-cap.test.cjs` - nine queue cuts, one Watch later cut, the
+playlist's twelve, and the three unclassified ones.
