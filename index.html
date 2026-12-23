@@ -1313,6 +1313,19 @@ h3#smSavedT262 { font-size:0.9375rem; margin:1.33em 0; }
 .qr-img svg { width:180px; height:180px; }
 .qr-hint { margin:0!important; text-align:center; }
 .lib-tools { margin:0 0 4px; }
+/* Round 13790 (w17): the storage card's row is a two-column grid (cell, button) whose cell opens with a nowrap flex of
+   [name][size + note]. At 320 wide with larger text on the nowrap note plus the button left the name a column 0 px wide -
+   "Settings" drew one letter per line, and in Hindi and Gujarati the note painted 13 px under the Clear button, covering
+   the half of the sentence that says clearing the entry frees nothing. At a narrow width the row stacks instead: the name
+   takes the cell's full width, the size and the note wrap under it, and the button takes its own line. Desktop is
+   untouched. */
+@media (max-width:520px){
+  #storageRows298 .row{grid-template-columns:minmax(0,1fr)!important}
+  #storageRows298 .row > span > span{flex-wrap:wrap!important}
+  #storageRows298 .row .label{flex:1 1 100%!important;min-width:6ch!important}
+  #storageRows298 .row .hint{flex:0 1 auto!important;white-space:normal!important}
+  #storageRows298 .row > button{justify-self:start!important}
+}
 /* Round 9502 (w2): once the backup chips said what they do (rounds 9499 and 9500), their labels made the
    wrapping row uneven - 110px beside 195px, then 191px beside 96px, so the card read as a stack of odd widths
    rather than a grid. Half the row is not enough for labels this long on a card this narrow (measured: at a
