@@ -2061,3 +2061,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13724 | w13 | 2026-12-23 | Round 13724 (w13): the fade length is offered whenever a fade is on |
 | 13728 | w9-notes | 2026-12-23 | Round 13728 (w9): the lyric line that lights up, measured with a saved video and a timeline |
 | 13714 | w14 | 2026-12-23 | Round 13714 (w14): the readiness row says "use Repair offline app" once, where the control is |
+| 13729 | w4 | 2026-12-23 | Round 13729 (w4): the version is decided under the lock |
