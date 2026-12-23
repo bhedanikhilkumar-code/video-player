@@ -4684,3 +4684,20 @@ also names what the region carried, so a red line says whether the contract brok
 
 Proof: ten runs on the base, 3 pass and 7 fail; twelve runs with the change, 12 pass and 0 fail. The old guard still fails for the
 same reason, which is the point - going green by being more forgiving would be worse than the flake.
+
+## Round  (worker 5): a filter word with nothing after the colon says so, before the list is blamed
+
+The library search line picks one sentence for the reason nothing is showing, and the order it picked in checked the list's own
+state before it checked whether the search could be read at all. In Watch later - empty, as a new list is - typing "channel:"
+answered "Nothing in this list yet. Clear the search to see how to fill it." The search was the thing that could not run: there is
+no word after the colon, and a person who follows that sentence clears the search and never learns what went wrong. The same order
+hid the hint behind a filter card and behind the notes sentence.
+
+A broken filter word is the person's own input and no list state can explain it, so it is answered first - after the one case where
+nothing is saved at all, where "Nothing saved yet to search" is the whole truth. Everything else keeps its order: an empty list with
+no query still says the list is empty, and a word that simply finds nothing is still not called a broken one.
+
+Guard: `a-broken-filter-word-says-so.browser.cjs` measures five states in one run - the empty list with "channel:" gets the colon
+hint and not the empty-list sentence, the same list with no query still says it is empty, the same list with "zzz" still gets the
+empty-list sentence and not the hint, and All lists and the full Queue keep the hint they already gave. Red on the base, green with
+the change.
