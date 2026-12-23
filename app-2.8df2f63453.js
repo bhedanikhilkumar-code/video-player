@@ -1045,6 +1045,40 @@ function render() {
       if (Q.indexOf(it) >= 0 && it.file === url) qRender();
     });
   }
+// Round 13688 (w17): the download queue lives in memory only, so a finished row - the one that carries the Save link
+// the free server keeps for fifteen minutes - vanished on the first reload, and with it the only route to a file that was
+// still there. Finished rows are kept in a store now, with the moment the server answered, and rebuilt on load: the age
+// label counts from that stored moment, so a reloaded row says how old it really is rather than looking fresh.
+var DL_DONE_KEY8878 = "vp-dl-done.v1", DL_DONE_MAX8878 = 20;
+function dlDoneSave8878(it) {
+  try {
+    var a = [];
+    try { a = JSON.parse(localStorage.getItem(DL_DONE_KEY8878) || "[]"); } catch (e) { a = []; }
+    if (!Array.isArray(a)) a = [];
+    a = a.filter(function (x) { return x && x.file && x.file !== it.file; });
+    var b = it.body || {};
+    a.push({ file: it.file, name: it.name || "", title: it.title || "", kind: b.kind || "", url: b.url || "", codec: b.codec || "", quality: b.quality || "",
+      started8878: it.started8878 || Date.now(), saveOk8878: it.saveOk8878 || 0, at: Date.now() });
+    localStorage.setItem(DL_DONE_KEY8878, JSON.stringify(a.slice(-DL_DONE_MAX8878)));
+  } catch (e) {}
+}
+function dlDoneRestore8878() {
+  try {
+    var a = JSON.parse(localStorage.getItem(DL_DONE_KEY8878) || "[]");
+    if (!Array.isArray(a)) return;
+    a.forEach(function (x) {
+      // only a row the server finished comes back: an entry with no file, or one that says it is still running, is not
+      // a finished row and must not be painted as one
+      if (!x || typeof x.file !== "string" || !x.file || x.status === "running" || x.status === "failed") return;
+      if (Q.some(function (q) { return q.file === x.file; })) return;
+      Q.push({ id: ++qSeq, title: x.title || "", status: "done", file: x.file, name: x.name || "",
+        body: { kind: x.kind || "video", url: x.url || x.file, codec: x.codec || "", quality: x.quality || "" },
+        started8878: x.started8878 || x.at || Date.now(), saveOk8878: x.saveOk8878 || 0 });
+    });
+  } catch (e) {}
+}
+dlDoneRestore8878();
+try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
   function qRender() {
     // Round 12987 (w16): a state change rebuilt the whole list, and the rebuild threw the caret out of it. Measured with
     // three links queued and the third row's Remove control focused: one state change later document.activeElement was
@@ -1303,7 +1337,7 @@ function qNext() {
       // Round 12974 (w16): Finishing is a state, not a progress tick - it is said once for this row and never again, and
       // the ticks either side of it stay silent.
       if (p >= 100 && !it.saidFin12974) { it.saidFin12974 = 1; qSr(T("Finishing - the server is packing the file.")); } }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }, function () { it.started8878 = Date.now(); it.saveOk8878 = 0; }).then(function (s) {
-      clearWakeQ(); it.status = "done"; it.file = API + s.file; it.name = s.name; batchResults8873.set(it.id, "done");
+      clearWakeQ(); it.status = "done"; it.file = API + s.file; it.name = s.name; batchResults8873.set(it.id, "done"); dlDoneSave8878(it);
       // Round 13260 (downloader): the answer says when the file is not the format that was asked for (round 13235). The single
       // download has said so since; a queued row threw the mark away, and a batch is where a substitution is most likely to
       // happen. Kept on the row so the render can say it, and so a repaint does not lose it.
