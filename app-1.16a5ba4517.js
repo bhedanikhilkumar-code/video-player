@@ -22166,9 +22166,9 @@ var repl124149 = vpAddedSincePEND(snap415);
         // Round 9484: capAll8228 added the queue's drops to a playlist's drops, so one sentence naming one list would
         // have been a new lie in the case where both happened. They are two clauses now, each naming its own list, and
         // a backup that overflows only one of them says only that one.
-        if (capN) add7650(T("Not added because the queue is full at {n}: ").replace("{n}", 50) + capN + ".", true);
+        if (capN) add7650(T("Not added because the queue is full at {n}: ").replace("{n}", QUEUE_CAP) + capN + ".", true);
         var laterDrop9484 = 0; try { laterDrop9484 = window.__vpLaterDrop9484 || 0; } catch (e) {}
-        if (laterDrop9484) add7650(T("Not added because Watch later is full at {n}: ").replace("{n}", 50) + laterDrop9484 + ".", true);
+        if (laterDrop9484) add7650(T("Not added because Watch later is full at {n}: ").replace("{n}", LATER_CAP) + laterDrop9484 + ".", true);
         /* Round 12587 (playlists lane): this line named PL_MAX as the number of videos a playlist holds, and PL_MAX
            is the number of playlists a device keeps (30). Every other line that names the row cap says 50 - the question
            before this import asks the same sentence with 50, and "A playlist holds up to 50 videos" is the app's own
@@ -40629,8 +40629,8 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
       });
       var preText8224 = parts.length ? T('This backup file would add') + ': ' + parts.join(', ') + '.' : '';
       // Round 8232: the same sentences the restore line uses, said before the decision rather than after it.
-      if (dropQ8232) preText8224 += (preText8224 ? ' ' : '') + T("Not added because the queue is full at {n}: ").replace("{n}", 50) + dropQ8232 + '.';
-      if (dropL8232) preText8224 += (preText8224 ? ' ' : '') + T("Not added because Watch later is full at {n}: ").replace("{n}", 50) + dropL8232 + '.';
+      if (dropQ8232) preText8224 += (preText8224 ? ' ' : '') + T("Not added because the queue is full at {n}: ").replace("{n}", QUEUE_CAP) + dropQ8232 + '.';
+      if (dropL8232) preText8224 += (preText8224 ? ' ' : '') + T("Not added because Watch later is full at {n}: ").replace("{n}", LATER_CAP) + dropL8232 + '.';
       if (dropH8232) preText8224 += (preText8224 ? ' ' : '') + T("Not added because history is full at {n}: ").replace("{n}", histCapMax395()) + dropH8232 + '.';
       if (plDrop8230) preText8224 += ' ' + T("Not added because the playlist holds {n} videos at most: ").replace("{n}", 50) + plDrop8230 + '.';
       if (badPre8224) preText8224 += ' ' + T("Left out saved rows it could not read: ") + badPre8224 + '.';
