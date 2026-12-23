@@ -70,4 +70,8 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const afterSwipe = await gesture(() => play.padSwipe(p, 'left'), /Back (\d+) seconds, now at (\d+:\d\d)/);
   assert.ok(Math.abs(afterSwipe - Math.max(0, afterTap - SWIPE)) <= NEAR,
     'a sideways swipe must move the step the pad is set to (' + SWIPE + 's): it went from ' + afterTap + 's to ' + afterSwipe + 's');
+  // Round 13596 (worker 8): this guard proved its promise and said nothing, so its only success signal was the exit code -
+  // which cannot be told apart from a guard that never ran its assertions. The line names what was proved, not that it passed.
+  console.log('PASS the pad moves the step its own label names: a ' + TAP + 's double-tap went ' + from + 's -> ' + afterTap +
+    's, and a ' + SWIPE + 's sideways swipe went ' + afterTap + 's -> ' + afterSwipe + 's');
 });
