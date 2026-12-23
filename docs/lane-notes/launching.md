@@ -653,3 +653,14 @@ What the flag looks like when it works, from 13776's own landing, printed betwee
 
 And the row 13770 lost is back in the ledger, written by the tool rather than by hand, so the audit no longer reads clean over a
 missing round.
+
+## A prep derived from another round's prep carries its predecessor's paths (2026-12-24)
+
+The sibling of the missing-site rule, from round 13805. That round's prep was written by copying 13799's and changing the
+cut list, and the copy still pointed at 13799's directory for the guard it installs. The landing refused on the round's own
+test - and the guard that failed belonged to 13799, not 13805, which is the symptom worth recognising: a round's own test
+failing on an assertion that round never wrote.
+
+The rule: a prep derived from another round's prep must re-point every path in it - its own directory, its guard, its module,
+its note, its index row - and the round's own guard is what catches a path nobody re-pointed. Re-point every path, then read
+the prep once for the names of the round it came from; a grep for the old number in the new prep is the whole check.
