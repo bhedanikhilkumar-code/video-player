@@ -41,10 +41,17 @@ const names = ['aaa.browser.cjs', 'ccc.browser.cjs'];
 const expectedRotation = names.slice().sort((a, b) => (sha1(a) < sha1(b) ? -1 : sha1(a) > sha1(b) ? 1 : 0))[0];
 
 let code = 0;
-const sweep = (sample) => {
+// Round 13656 (w9-notes): the sweep keeps its counter in a file now (round 13269), so a run without an explicit offset
+// starts wherever the last run on this box left it. The fixture pins the file into its own tree and names the offset, so
+// this guard measures the order the sweep promises rather than the counter's history on the box it happens to run on.
+const OFFSET = path.join(tmp, 'browser-offset.json');
+const sweep = (sample, offset) => {
+  const args = [path.join(root, 'scripts', 'sweep-guards.py'), '--root', tmp, '--json',
+    '--browser-sample', String(sample), '--browser-jobs', '1', '--timeout', '30'];
+  if (offset !== undefined) args.push('--browser-offset', String(offset));
   try {
-    return { json: JSON.parse(execFileSync('python3', [path.join(root, 'scripts', 'sweep-guards.py'), '--root', tmp, '--json',
-      '--browser-sample', String(sample), '--browser-jobs', '1', '--timeout', '30'], { cwd: root, encoding: 'utf8' })), code: 0 };
+    return { json: JSON.parse(execFileSync('python3', args, { cwd: root, encoding: 'utf8',
+      env: Object.assign({}, process.env, { VP_BROWSER_OFFSET_FILE: OFFSET }) })), code: 0 };
   } catch (e) {
     return { json: JSON.parse(String(e.stdout || '')), code: e.status };
   }
@@ -56,7 +63,11 @@ code = wide.code;
 assert.equal(r.browser_exist, 4, 'every browser guard in the tree is counted: ' + JSON.stringify(r.browser_exist));
 assert.equal(r.browser_ran, 4, 'the sample size is what runs: ' + JSON.stringify(r.browser_ran));
 assert.equal(r.browser_left, 0, 'and nothing is left when the sample covers the tree: ' + JSON.stringify(r.browser_left));
-assert.match(r.browser_sample_rule, /newest by the commit that added/, 'the rule the sample used is printed: ' + JSON.stringify(r.browser_sample_rule));
+// Round 13656 (w9-notes): the printed rule moved from "newest by the commit that added" to "a slice of the stable
+// browser order (newest first, then the sha1 of the path), advanced by a counter ... so N runs cover every guard in N
+// slices". The property this assertion exists for is that the rule is printed and that it is a stable order, so it asks
+// for the stable order and its two keys - the sentence around them is free to keep explaining itself.
+assert.match(r.browser_sample_rule, /stable browser order \(newest first, then the sha1 of the path\)/, 'the rule the sample used is printed: ' + JSON.stringify(r.browser_sample_rule));
 assert.deepEqual(r.browser_newest, ['bbb.browser.cjs', 'aaa.browser.cjs', 'ccc.browser.cjs'],
   'the newest by add commit come first, ties broken by name: ' + JSON.stringify(r.browser_newest));
 assert.deepEqual(r.browser_rotation, ['ddd.browser.cjs'],
@@ -70,8 +81,15 @@ assert.deepEqual(small.json.browser_newest, ['bbb.browser.cjs', 'aaa.browser.cjs
 assert.deepEqual(small.json.browser_rotation, [], 'with no capacity left for the rotation: ' + JSON.stringify(small.json.browser_rotation));
 assert.equal(small.json.browser_left, 2, 'and the rest are reported as left, not as passing: ' + JSON.stringify(small.json.browser_left));
 
-const again = sweep(4).json;
-assert.deepEqual(again.browser_newest, r.browser_newest, 'the same tree brings the same newest half');
+const again = sweep(4, 0).json;
+assert.deepEqual(again.browser_newest, r.browser_newest, 'the same tree at the same offset brings the same newest half');
 assert.deepEqual(again.browser_rotation, r.browser_rotation, 'and the same rotation, so a night is comparable with the one before it');
+// The slice is what the counter moves, and the tree is only the order it moves through: one step of the counter starts the
+// sample one guard further on and still runs the whole tree.
+const moved = sweep(4, 1).json;
+assert.deepEqual(moved.browser_newest, ['aaa.browser.cjs', 'ccc.browser.cjs', 'bbb.browser.cjs'],
+  'one step of the counter moves the slice by one guard: ' + JSON.stringify(moved.browser_newest));
+assert.equal(moved.browser_ran, 4, 'and the same number of guards runs: ' + JSON.stringify(moved.browser_ran));
+assert.ok(fs.existsSync(OFFSET), 'the counter is a file, so it outlives the shell that wrote it');
 
 console.log('round8567: the sweep runs a deterministic sample of browser guards and prints all five numbers');
