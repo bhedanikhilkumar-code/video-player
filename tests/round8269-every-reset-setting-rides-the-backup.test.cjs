@@ -50,6 +50,12 @@ function exportKeys() {
     const keys = (body.match(/"(vp-[A-Za-z0-9._-]+)"/g) || []).map((s) => s.slice(1, -1));
     if (keys.length > 20) keys.forEach((k) => out.add(k));
   }
+  // Round 13090: a store the backup carries under its own name inside settings instead of in one of the shared
+  // arrays - data.settings["vp-hot288.v1"] = ... on the way out, and the restore reads settings back by the same key.
+  // It went unseen here because the shared arrays were the only place this looked.
+  const re2 = /\.settings\[\s*"(vp-[A-Za-z0-9._-]+)"\s*\]\s*=/g;
+  let m2;
+  while ((m2 = re2.exec(src))) out.add(m2[1]);
   return out;
 }
 
