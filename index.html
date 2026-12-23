@@ -10473,19 +10473,30 @@ html.low-fx :focus-visible { box-shadow: none !important; }
   function fitRowChips13407() {
     var list = pendingFit13407.slice();
     if (!list.length) return;
+    /* Round 13717 (w15): every successful fit pushed a closure into window.__relang, and that closure captured this
+       fit's list - {el, name} objects holding the chip buttons. __relang is never pruned, so every chip ever fitted stayed
+       alive after its row was repainted: 5 detached chip buttons at boot on a 200-row history, 110 after twenty
+       repaints of the Recent row, and the retainer path of a detached chip was
+       button.chip <- {el, name} <- Array <- closure scope (list) <- window.__relang. The list holds weak references
+       now: a chip the page no longer shows is collectable, and a language change still re-fits the chips still there. */
+    var weak13407 = typeof WeakRef === "function";
+    if (weak13407) list = list.map(function (x) { return { ref: new WeakRef(x.el), name: x.name }; });
+    var elOf13407 = function (x) { if (!weak13407) return x.el; return x.ref ? x.ref.deref() : null; };
     var ro = null, armed = false;
     var stop = function () { if (ro) { try { ro.disconnect(); } catch (e) {} ro = null; } };
     var apply = function () {
       var i, b;
       /* write first: a chip that already carries a split is measured on its whole name, not on the two spans */
       for (i = 0; i < list.length; i++) {
-        b = list[i].el;
+        b = elOf13407(list[i]);
+        if (!b) continue;
         if (b.isConnected && b.classList.contains("rr-split")) { b.classList.remove("rr-split"); b.textContent = list[i].name; }
       }
       /* then every read, before any write: this is the pass the flush is paid for */
       var measured = [];
       for (i = 0; i < list.length; i++) {
-        b = list[i].el;
+        b = elOf13407(list[i]);
+        if (!b) continue;
         if (!b.isConnected) continue;
         var w = b.clientWidth;
         if (w <= 0) continue;
