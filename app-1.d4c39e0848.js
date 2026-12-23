@@ -18955,7 +18955,7 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
       // without a word, so a playlist the person made simply was not there. It is a saved row the app could not read,
       // which is what the load line already counts, so it goes into the same count and is named in the same words.
       if (!(p && typeof p.name === "string" && Array.isArray(p.items))) { badPl9419++; return; }
-      if (p && typeof p.name === "string" && Array.isArray(p.items)) playlists.push({ name: p.name.slice(0, 40), pinned: p.pinned === true ? true : undefined, lock: p.lock === true ? true : undefined, vol: typeof p.vol === "number" && [25, 50, 75, 100].indexOf(p.vol) >= 0 ? p.vol : undefined, note: typeof p.note === "string" ? p.note.slice(0, 80) : undefined, group: typeof p.group === "string" && p.group ? p.group.slice(0, 30) : undefined, lastPlay: typeof p.lastPlay === "number" && p.lastPlay > 0 ? p.lastPlay : undefined, speed: typeof p.speed === "number" && p.speed >= 0.25 && p.speed <= 3 ? p.speed : undefined, items: p.items.filter(function (x) { if (validItem(x)) return true; badPl9419++; return false; }).slice(0, 50).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; }) });
+      if (p && typeof p.name === "string" && Array.isArray(p.items)) playlists.push({ name: p.name, pinned: p.pinned === true ? true : undefined, lock: p.lock === true ? true : undefined, vol: typeof p.vol === "number" && [25, 50, 75, 100].indexOf(p.vol) >= 0 ? p.vol : undefined, note: typeof p.note === "string" ? p.note.slice(0, 80) : undefined, group: typeof p.group === "string" && p.group ? p.group.slice(0, 30) : undefined, lastPlay: typeof p.lastPlay === "number" && p.lastPlay > 0 ? p.lastPlay : undefined, speed: typeof p.speed === "number" && p.speed >= 0.25 && p.speed <= 3 ? p.speed : undefined, items: p.items.filter(function (x) { if (validItem(x)) return true; badPl9419++; return false; }).slice(0, 50).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; }) });
     });
   } catch (e) {}
   try { if (badPl9419) window.__vpBadRowsLoad9418 = (window.__vpBadRowsLoad9418 || 0) + badPl9419; } catch (eBadPl9419) {}
@@ -19509,7 +19509,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       var li = document.createElement("li"); li.className = "pl-item";
       li.dataset.playlistIndex = String(idx);
       var top = document.createElement("div"); top.className = "pl-top";
-      var nm = document.createElement("span"); nm.className = "pl-name"; nm.dir = "auto"; nm.textContent = (pl.pinned === true ? "📌 " : "") + pl.name;
+      var nm = document.createElement("span"); nm.className = "pl-name"; nm.dir = "auto"; nm.textContent = (pl.pinned === true ? "📌 " : "") + pl.name; nm.title = pl.name;
       var ct = document.createElement("span"); ct.className = "pl-count"; ct.textContent = pl.items.length + " " + (pl.items.length === 1 ? T("video") : T("videos"));
       top.appendChild(nm); top.appendChild(ct);
       if (typeof pl.lastPlay === "number" && pl.lastPlay > 0) {
@@ -45641,7 +45641,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     try {
       var a = JSON.parse(e.newValue); if (!Array.isArray(a)) return;
       var incoming13376 = a.filter(function (p) { return p && typeof p.name === "string" && Array.isArray(p.items); }).map(function (p) {
-        var c = Object.assign({}, p); c.name = p.name.slice(0, 40); c.items = p.items.filter(validItem); return c;
+        var c = Object.assign({}, p); c.name = p.name; c.items = p.items.filter(validItem); return c;
       });
       plSayCut13376(incoming13376.slice(PL_MAX));
       var next = incoming13376.slice(0, PL_MAX);
