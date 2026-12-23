@@ -603,3 +603,18 @@ The sweep, 2026-12-23: thirteen of the fifty preps in `scripts/` still wrote a v
 prints it without writing it, and lists no `package.json` of its own; the landing puts the version in the tree. None of the
 fifty opened `rounds/NUMBERS.md` for writing. The guard checks all fifty rather than this lane's four, because a rule that
 holds in one lane is a rule the next lane writes around.
+## A guard is not a demonstration, and the fast path now says so itself (2026-12-24)
+
+Round 13764 put the fast-merge verdict on one line beside the proof line: verdict, the base the gate proved, the live tip, the
+lock-wait and the wall time. It exists because every landing that used `VP_FAST_MERGE=1` tonight was cut at the shell wall after
+the merge, so the line that said whether the base the gate proved was still the tip was the line nobody saw - 13405's verdict had
+to be reconstructed from the lock's commit time and the merge's first parent.
+
+The guard for it drives `fast_merge_line` against the landed copy of `scripts/land.py`, so the wording, the fallback case and the
+flag's default are behavioural. Its ordering claim - the line printed after `merge_line` and before `maybe_publish_release` - is a
+source-order check, and the guard says so in its own comment. That distinction is the point: a round cannot demonstrate its own
+change, because a landing runs `origin/main`'s land.py. The demonstration is the next landing that takes the flag, and it is worth
+naming as such rather than letting a green guard stand in for it.
+
+What the line buys, measured: 13764's own finish was cut at the wall with the branch pushed and no merge, and `--resume` finished it
+in 20 s. With the flag on, that same cut leaves the verdict on screen instead of a lane reconstructing it from timestamps afterwards.
