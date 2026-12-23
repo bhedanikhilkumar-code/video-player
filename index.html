@@ -2051,6 +2051,12 @@ body:has(#playerDock.is-mini) #vpToast.vp-note-stack button{flex:none;min-width:
    outer edge of its focus ring. Their chips draw the ring just inside their own rounded edge instead,
    which every scroller shows whole; chips everywhere else keep the app's outer ring. */
 #featNav > .feat:focus-visible, .head-actions .chip:focus-visible { outline-offset: -4px; }
+  #secAllOpen { flex: 0 0 auto; }
+  #secAllDlg { border: 0; border-radius: 14px; padding: 0; max-width: min(92vw, 420px); max-height: 70vh; }
+  #secAllDlg::backdrop { background: rgba(0,0,0,.55); }
+  #secAllDlg .sec-all-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; }
+  #secAllList { list-style: none; margin: 0; padding: 0 12px 12px; overflow: auto; max-height: calc(70vh - 56px); display: grid; gap: 6px; }
+  #secAllList .sec-all-go { width: 100%; text-align: left; }
 /* Round 3524 (worker 4): the circle was 36px and carried an invisible 44x44 square so it could still be hit.
    The target cleared the floor, but the button a thumb aims at was the smallest thing in a strip of 44px chips.
    It is a 44px circle now - the square stays, so the corners of that circle are pressable too, and the strip
@@ -3965,6 +3971,10 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
 
   <div class="nav-caption"><span>YOUR WORKSPACE</span><button class="chip sec-all-btn" id="secAllBtn" type="button">Collapse all</button><span>Scroll to explore &rarr;</span></div>
   <div class="feat-nav feat-band" id="featBand"><nav class="feat-scroll" id="featNav" aria-label="All features">
+    <!-- Round 13614 (w15): the band holds 1,869 px of chips in a 294 px window at 390 and a 232 px one at 320, so 18 of its 21
+         destinations were off to the right with nothing saying there were more - Help, the route to settings, was the last of
+         them. The opener is the first chip, so it is visible at the band's own left edge at any width, and it says how many. -->
+    <button class="feat sec-all-open" id="secAllOpen" type="button" aria-haspopup="dialog" aria-controls="secAllDlg">All 21</button>
     <a class="feat" href="#link">Link</a>
     <a class="feat" href="#player">Player</a>
     <a class="feat" href="#musicBar">Music mode</a>
@@ -3987,6 +3997,44 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
     <a class="feat" href="#about">Info</a>
     <a class="feat" href="#help">Help</a>
   </nav></div>
+  <dialog id="secAllDlg" aria-label="Every section on this page">
+    <div class="sec-all-head"><span id="secAllCount">All sections</span><button class="chip" id="secAllClose" type="button">Close</button></div>
+    <ul id="secAllList"></ul>
+  </dialog>
+  <script>
+  (function () {
+    var open = document.getElementById('secAllOpen'), dlg = document.getElementById('secAllDlg');
+    var list = document.getElementById('secAllList'), cnt = document.getElementById('secAllCount'), close = document.getElementById('secAllClose');
+    if (!open || !dlg || !list) return;
+    // The list is built from the band itself, so a destination that is added to one is in the other - there is no second copy
+    // of the labels to drift.
+    var dests = function () { return Array.prototype.slice.call(document.querySelectorAll('#featNav a.feat[href^="#"]')); };
+    function build() {
+      var d = dests();
+      open.textContent = 'All ' + d.length;
+      list.textContent = '';
+      d.forEach(function (a) {
+        var li = document.createElement('li');
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip sec-all-go';
+        b.setAttribute('data-go', a.getAttribute('href'));
+        b.textContent = (a.textContent || '').trim() || a.getAttribute('href');
+        b.addEventListener('click', function () {
+          var t = document.querySelector(b.getAttribute('data-go'));
+          dlg.close();
+          if (t) t.scrollIntoView({ behavior: window.vpReducedMotion && window.vpReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+        });
+        li.appendChild(b);
+        list.appendChild(li);
+      });
+      cnt.textContent = d.length + ' sections';
+    }
+    open.addEventListener('click', function () { build(); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+    if (close) close.addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  })();
+  </script>
 
   <div class="resume simple-banner" id="simpleBanner">
     <span id="simpleBannerT">Simple mode is on - only the everyday controls are showing.</span>
