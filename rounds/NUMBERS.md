@@ -1891,3 +1891,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13523 | w3-storage | 2026-12-23 | Round 13523 (w3-storage, tooling): the recipe says how to find a hang, because reading the source was wrong every time |
 | 13520 | w17 | 2026-12-23 | Round 13520 (w17): a playlist name is not shortened on the way in, and the row says when it is cut |
 | 13527 | w8 | 2026-12-23 | Round 13527 (worker 8): the sweep's four empty surfaces were the probe, not the app |
+| 13524 | w4 | 2026-12-23 | Round 13524 (w4): the import guard reads the sentence it waited for, not a page that reloaded under it |
