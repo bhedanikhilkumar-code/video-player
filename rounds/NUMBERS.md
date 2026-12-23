@@ -1996,7 +1996,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13652 | w4 | 2026-12-23 | Round 13652 (w4): the lock hold cannot be swallowed |
 | 13635 | w19 | 2026-12-23 | Round 13635: the queue's clear chip says it removes failed rows too |
 | 13654 | w19 | 2026-12-23 | Round 13654: two rules a lane only learns by losing an attempt |
-| 13653 | w4 | 2026-12-23 | Round 13653 (w4): the lock hold cannot be swallowed |
+| 13653 | w4 | 2026-12-23 | Round 13653 (w4): the budget pre-check reads the budget that is enforced |
 | 13640 | w17 | 2026-12-23 | Round 13640 (w17): a right-to-left video title in the moments library chip starts where a reader starts |
 | 13644 | w9-notes | 2026-12-23 | Round 13644 (w9-notes): round8538 reads the provenance the sweep now prints |
 | 13609 | queue | 2026-12-23 | Round 13609 (playlists): the Watch later top-rated chip names the videos the cap kept out |
@@ -2005,3 +2005,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13658 | w4 | 2026-12-23 | Round 13658 (w4): a landing can say what its API calls cost |
 | 13659 | w9-notes | 2026-12-23 | Round 13659 (w9-notes): round8739 reads the stale-base refusal the landing now prints |
 | 13661 | w4 | 2026-12-23 | Round 13661 (w4): the ledger row for 13653 names its own round |
+| 13662 | w4 | 2026-12-23 | Round 13662 (w4): the ledger row for 13653 names its own round |
