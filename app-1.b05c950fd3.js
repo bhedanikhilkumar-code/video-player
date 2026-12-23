@@ -53608,9 +53608,9 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       // button sat alone under the strip. A driver reads that row as one unit, so below 430px the buttons share
       // the width instead of wrapping, and each one keeps at least the 44px tap target.
       + "@media (max-width:430px){#vpCar287 .car-row{flex-wrap:wrap;gap:8px;width:100%}"
-      + "#vpCar287 .car-row .car-btn{min-width:44px;flex:1 1 0;font-size:1.375rem}"
+      + "#vpCar287 .car-row .car-btn{min-width:44px;flex:0 0 auto;font-size:1.375rem}"
       + "#vpCar287 .car-row .car-play{flex:0 1 auto;min-width:58px;font-size:2.125rem}}"
-      + "#vpCar287 .car-btn{min-width:64px;min-height:64px;border-radius:20px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font-size:1.625rem;font-weight:700;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}"
+      + "#vpCar287 .car-btn{flex-shrink:0;min-width:64px;min-height:64px;border-radius:20px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font-size:1.625rem;font-weight:700;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}"
       + "#vpCar287 .car-btn:active{transform:scale(.94)}"
       // Round 3513 (worker 4): with one file loaded the previous and next buttons are disabled, but they were
       // painted exactly like the enabled ones - same fill, border and white glyph at opacity 1 - so a driver tapped
