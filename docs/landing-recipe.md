@@ -148,3 +148,29 @@ A measured sample, for spacing the windows: round 13402's landing sampled 27 gua
 
 One gate, one pull request, one merge, and one commit per round: docs/lane-notes/stacks.md, written from the first stack
 that landed and the three gates that stopped the fleet's first lane stack. This page does not repeat it.
+
+## 8. How to find a hang, because reading the source does not
+
+Eight guards died at the harness wall in one night, each with a log that said nothing but "Test exceeded 120 seconds". Reading the
+guard's source and guessing which call could block was wrong every time - seven times, in seven different files. Following the
+process tree to the call that was actually waiting found it every time, and each of the six causes was a different call: the API
+socket, land.py's fetch, a refusal truncated out of the message a guard reports, the git helper a timeout leaves behind, the
+guards' own untimed `git` questions, land.py's untimed `ls-remote`, and a partial-clone fetch that `git log -S` triggers on its own.
+
+The procedure, in the order that works:
+
+- Reproduce it under a blackholed network: `https_proxy=http://10.255.255.1:9 http_proxy=http://10.255.255.1:9`. A hang that
+  needs the real network to appear will not appear otherwise, and a fast-refusing proxy is not the same test - it fails where a
+  silent firewall waits.
+- At ten seconds, take the tree: `ps -o %cpu=,stat= -p PID` twice, two seconds apart, then `pgrep -P` for children and
+  grandchildren with their cmdlines.
+- A stuck node process with no child of its own is blocked inside node - a promise, a timer, or node's own socket. Zero CPU and
+  no socket (`ls -l /proc/PID/fd | grep socket`) means something will never answer.
+- `/proc/PID/io` settles it: rchar around 32 KB with wchar 0 is a process that has read its start-up and written nothing - waiting,
+  not working.
+- Follow the tree all the way down. `node -> node -> python3 -> git ls-remote` is four processes deep, and in the last of the eight
+  the wait was in the fourth one. Stopping at "the guard spawns land.py" would have named the wrong process every time.
+
+The fix each time was one line of thinking rather than one line of code: a call that can talk to the network gets a clock, and the
+clock that fires prints a sentence the runner can turn into a skip with a reason. Six rounds, one per call - which is the other
+lesson: "we fixed the socket" was true four times and incomplete four times.
