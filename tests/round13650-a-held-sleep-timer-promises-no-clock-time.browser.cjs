@@ -24,6 +24,13 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.evaluate(() => { const f = document.querySelector('iframe'); window.dispatchEvent(new MessageEvent('message', { data: { event: 'onStateChange', info: 2 }, origin: 'https://www.youtube.com', source: f.contentWindow })); });
   await p.waitForTimeout(2500);
   const held = await p.evaluate(() => document.getElementById('sleepLabel').textContent.trim());
+  // Round 13687 (lane 13): the pill on the video mirrors this label, including the held state, and nothing asserted it.
+  const pill = await p.evaluate(() => {
+    const card = document.getElementById('ctl-sleep');
+    const el = Array.from(document.querySelectorAll('body *')).find((e) => e.children.length === 0 && /Pauses in/.test(e.textContent || '') && !(card && card.contains(e)));
+    return el ? el.textContent.trim() : null;
+  });
+  assert.equal(pill, held, 'the pill on the video says the same as the card, saw ' + JSON.stringify(pill) + ' against ' + JSON.stringify(held));
   const left1 = await p.evaluate(() => document.getElementById('sleepLabel').textContent.trim());
   await p.waitForTimeout(2500);
   const left2 = await p.evaluate(() => document.getElementById('sleepLabel').textContent.trim());
