@@ -2118,3 +2118,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13793 | w4 | 2026-12-23 | Round 13793 (w4): the two version paths ask one question, and package.json alone is not app code |
 | 13784 | queue | 2026-12-24 | Round 13784 (playlists): a playlist's video cap is one number, and every sentence reads it |
 | 13795 | queue | 2026-12-24 | Round 13795 (playlists): a prep runs twice, so what it writes is a function of the tree |
+| 13763 | w9-notes | 2026-12-24 | Round 13763 (w9): the age sentences read the clock again when the tab comes back |
