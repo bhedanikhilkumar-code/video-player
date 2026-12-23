@@ -38,7 +38,11 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(shelfReaders(), 2, 'both shelf trims read that constant (' + shelfReaders() + ' of 2)');
   assert.ok(/__vpTrimPlaces13071\(m\)/.test(src), 'the place save asks the trim without a number of its own');
   assert.ok(!/__vpTrimPlaces13071\(m, \d+\)/.test(src), 'and no second literal rides in the call');
-  const body = /__vpTrimPlaces13071 = function \(m\) \{([\s\S]{0,500}?)\n  \};/.exec(src);
+  /* Round 13552 (lane 13): the window was 500 characters from the opening brace to the closing "\n  };" - and round 13085 wrote a
+     ten-line comment inside that function, so the window stopped before the body it was reading and the assertion reported null
+     rather than a false trim. The trim itself is unchanged and still reads the shelf's cap; the window now reaches the end of the
+     function, which is what it was always trying to do. */
+  const body = /__vpTrimPlaces13071 = function \(m\) \{([\s\S]{0,4000}?)\n  \};/.exec(src);
   assert.ok(body && /window\.__vpRecentMax12836/.test(body[1]),
     'the trim reads the shelf\'s cap rather than carrying one');
 
