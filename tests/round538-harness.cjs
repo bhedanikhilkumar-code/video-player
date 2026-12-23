@@ -1,3 +1,35 @@
+// Round 13513 (w4): every run of this harness goes through the subreaper first, so the processes a browser orphans at
+// close are collected here instead of piling up on PID 1. Measured before this: a clean boot-and-close added 6 to 8 zombies
+// every run, and 476 of them were already on the box with PID 1 as their parent, which never reaps. Under the wrapper the same
+// run added 0 and reaped 8 itself.
+//
+// It is a re-exec at load, so a lane gets it by running the guard exactly as it does today - no flag, nothing to remember -
+// and scripts/land.py's guard runner gets it for free because it runs the same file. Three ways out, each of which says so
+// out loud rather than quietly running without it: VP_SUBREAPER=0 for one run, a box with no python3, and a wrapper that is
+// not there. The wrapper inherits stdout and stderr and re-raises a killed child's signal, so a guard's own lines and its
+// exit code arrive exactly as they did before.
+(function underSubreaper(){
+  if(process.env.VP_SUBREAPER==='1')return;
+  if(process.env.VP_SUBREAPER==='0'){
+    console.log('round538-harness: VP_SUBREAPER=0 - running directly, so what this run orphans stays on the box');
+    return;
+  }
+  const entry=process.argv[1];
+  const script=require('node:path').join(__dirname,'..','scripts','run-under-subreaper.py');
+  if(!entry||!require('node:fs').existsSync(entry))return;
+  if(!require('node:fs').existsSync(script)){
+    console.log('round538-harness: no subreaper wrapper at '+script+' - running directly, so what this run orphans stays on the box');
+    return;
+  }
+  const r=require('node:child_process').spawnSync('python3',[script,process.execPath,entry].concat(process.argv.slice(2)),
+    {stdio:'inherit',env:Object.assign({},process.env,{VP_SUBREAPER:'1'})});
+  if(r.error){
+    console.log('round538-harness: python3 did not run ('+(r.error.code||r.error.message)+') - running directly, so what this run orphans stays on the box');
+    return;
+  }
+  if(r.signal){process.kill(process.pid,r.signal);return;}
+  process.exit(r.status===null?1:r.status);
+})();
 const {chromium}=require('playwright'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 // Round 9605: VP_TEST_TZ names the timezone the page runs in, for tests that need a clock that changes.
 // Unset, the context is created exactly as before and every test runs in whatever zone the machine has -
