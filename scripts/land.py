@@ -1608,6 +1608,39 @@ VERSION_START = 'v36.3'
 # Round 13068 (w4), from main: the version this round was given, kept where the commit step can see it. It is set by
 # claim_version and read back by version_for_number when the landing is a different process from the --number call.
 _CLAIMED_VERSION = None
+# Round 13781 (w4), from main and the refs: the version this landing ALLOCATED, as against one a round was named by. Only the
+# allocated one is the landing's to give back - a named ref belongs to the round that claimed it.
+_ALLOCATED_VERSION = None
+
+
+def release_allocated_version(reason=''):
+    """Give back the version this landing allocated, when the call is ending without a merge.
+
+    Round 13781 (w4): claim_version's own line said the ref stays even if the round is abandoned, and on the refs that is what
+    happened - v62.4 to v62.8 named rounds that never landed, and v62.9 was a marker for a dropped round. A version is a fact about
+    a merge; a landing that does not merge has nothing to name, so the ref goes back and the next round that needs it can have it.
+    A landing with a merge keeps its ref, which is what the release path cuts the tag from.
+    """
+    global _ALLOCATED_VERSION
+    version = _ALLOCATED_VERSION
+    if not version:
+        return False
+    if _PHASE.get('merged'):
+        return False
+    _ALLOCATED_VERSION = None
+    try:
+        api('DELETE', '/repos/%s/git/refs/versions/%s' % (REPO, version), tok=token())
+    except urllib.error.HTTPError as e:
+        print('land: the version %s this landing allocated could not be given back (http %s)%s' %
+              (version, e.code, (': ' + reason) if reason else ''))
+        return False
+    except Exception as e:
+        print('land: the version %s this landing allocated could not be given back (%s)%s' %
+              (version, e, (': ' + reason) if reason else ''))
+        return False
+    print('land: gave back version %s - it was allocated by this landing, the landing did not merge, and a version is a fact '
+          'about a merge' % version)
+    return True
 
 
 def version_ref(version):
@@ -1749,7 +1782,7 @@ def claim_version(tok, root, number, lane, why=''):
             stop(2, 'version %s was claimed by another lane between the read and the claim, so this round does not have it. '
                     'Nothing was committed; run --number again for the next version.' % version)
         stop(5, 'the claim for version %s could not be created (http %s). GitHub said: %s' % (version, e.code, http_detail(e)))
-    print('land: version %s rides with number %s for %s - the ref is %s, and it stays even if the round is abandoned'
+    print('land: version %s rides with number %s for %s - the ref is %s, and it goes back if this landing does not merge'
           % (version, number, lane, version_ref(version)))
     # Round 12919 (w4), from main: a lane handed a number and not told where it goes will put it nowhere. The release workflow
     # requires package.json to match the tag exactly, so a tag cut without the bump is a red workflow and a version that is
@@ -1757,6 +1790,8 @@ def claim_version(tok, root, number, lane, why=''):
     print("land: put %s in package.json in this round's own commit - the release workflow requires the file and the tag to "
           "match exactly, and a tag cut without the bump is a red workflow and a spent version" % version)
     _CLAIMED_VERSION = version
+    # Round 13781 (w4): this is the landing's own allocation, so it is the one it may give back if it never merges.
+    globals()['_ALLOCATED_VERSION'] = version
     return version
 
 def claim_holder(tok, number):
@@ -5639,6 +5674,10 @@ def restore_stack_tree():
 
 def stop(code, msg, extra=None):
     said = restore_stack_tree()
+    # Round 13781 (w4): a landing that does not merge gives its allocated version back, whatever the reason it stopped. It is
+    # the last thing before the sentence, because every abort that is not a merge comes through here.
+    if 'release_allocated_version' in globals():
+        release_allocated_version(msg[:80])
     print('ABORT: ' + msg)
     for line in (extra or []):
         print('  ' + line)
@@ -7532,6 +7571,14 @@ def publish_release(tok, merge_sha):
                 commit = (api('GET', '/repos/%s/git/tags/%s' % (REPO, who), tok=tok, quiet=True) or {}).get('object', {}).get('sha') or who
             except urllib.error.HTTPError:
                 commit = who
+        # Round 13781 (w4), from main and w17's 13743: the question is whether the tag points at THIS merge, not whether a
+        # tag exists. 13743 published v62.9 on its own merge, then read it back, found it, and called itself untagged - the same
+        # commit, two lines apart, because the check compared nothing but the tag's existence. A tag on this merge is this
+        # landing's tag whatever created it, and the untagged sentence is only true when it points somewhere else.
+        if commit and merge_sha and commit == merge_sha:
+            print('land: the tag %s is on this merge (%s), so this landing published it - the tag, its ref and the release '
+                  'dispatch are done' % (tag, merge_sha[:8]))
+            return tag
         print('land: MERGED-NOT-TAGGED - the merge is on origin and %s is not this landing\'s to cut: it already points at %s, '
               'whose landing published it. The merge stands and this landing has happened; the version stays untagged and the '
               'backfill owns it.' % (tag, (commit or 'a commit this landing could not read')[:8]))
@@ -7977,6 +8024,9 @@ def require_merged(args):
         return
     if _PHASE.get('merged'):
         return
+    # Round 13781 (w4): this exit is an abort that never went through stop(), so the version comes back here too.
+    if 'release_allocated_version' in globals():
+        release_allocated_version('the call ended without a merge')
     print('ABORT: this landing reached the end of main() without a commit and a merge, so nothing was committed. '
           'The last phase it reached was %s.' % _PHASE.get('last'))
     sys.exit(9)

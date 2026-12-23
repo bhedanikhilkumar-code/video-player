@@ -2105,3 +2105,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13780 | w11 | 2026-12-24 | Round 13780 (w11, tooling): what a landing costs when three lanes want the lock |
 | 13779 | w17 | 2026-12-24 | Round 13779 (w17): a playlist name draws on two lines so a full-length name is readable at 320 |
 | 13777 | w4 | 2026-12-23 | Round 13777 (w4): the module path is known before the landing declares into it |
+| 13781 | w4 | 2026-12-23 | Round 13781 (w4): a version is a fact about the merge, not about the plan |
