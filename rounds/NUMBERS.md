@@ -2130,3 +2130,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13791 | w19 | 2026-12-24 | Round 13791 (w19): a download that fails for a reason the app does not know says what is true |
 | 13810 | w11 | 2026-12-24 | Round 13810 (w11): the rewind chip says the setting it could not save |
 | 13813 | w11 | 2026-12-24 | Round 13813 (w11, tooling): the scan that swept a class, not a defect |
+| 13788 | w15 | 2026-12-24 | Round 13788 (w15, notes): where the boot's style cost goes |
