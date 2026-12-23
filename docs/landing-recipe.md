@@ -223,6 +223,23 @@ reads or a skip with a reason; neither is a reason to widen the set back to 818 
 
 ## The instruments: what a green gate does not tell you
 
+### Prove the instrument before you believe it
+
+Three lanes lost time to this on 2026-12-23, and all three findings were withdrawn. A probe reports what the element it read
+said, not what a person would see, and the two differ the moment a dialog is open or the control lives off screen.
+
+- Click and read only inside an element you have proved visible: an offsetParent that is not null, a computed display that is
+  not none, a bounding box with width and height. A document-wide search for a button by its text finds the hidden copy first,
+  and a click on that one changes nothing while the visible dialog stays open.
+- Prove the probe on the passing case before reporting a red. A probe that has never seen a success cannot tell silence from a
+  refusal, and an empty string reads exactly like a defect.
+- Look for the app's own dialog before concluding that nothing happened. The backup import opens a confirmation before it
+  applies; a probe that reads only the card behind it reports the app's question as nothing at all.
+
+The three findings that paid for this line: the pad's double-tap (a cold injection path, not the app), a link error line
+(hidden, not repainted), and an import card that seemed to keep a verdict through a cancel (a Cancel click outside the visible
+dialog). Each one read exactly like a defect until the instrument was checked.
+
 Three rules from 2026-12-23, each paid for by a round that reported success it did not have. They are one paragraph because
 they are one mistake: an instrument that reports a single number for many things cannot say what happened.
 
