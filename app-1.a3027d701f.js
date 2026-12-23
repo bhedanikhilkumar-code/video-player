@@ -1415,6 +1415,7 @@ Object.assign(TR_MSG, {
 ;
   Object.assign(TR_MSG, {
     "Line sync needs a saved video. These lyrics belong to a file from your device.": ["लाइन सिंक के लिए सेव किया वीडियो चाहिए। ये लिरिक्स आपके डिवाइस की फ़ाइल की हैं।", "લાઇન સિંક માટે સેવ કરેલ વીડિયો જોઈએ. આ લિરિક્સ તમારા ડિવાઇસની ફાઇલના છે."],
+    "Sync not saved - {a} of {b} lines were stamped, and those taps are gone. Tap Sync lines to start again.": ["सिंक सेव नहीं हुआ - {b} में से {a} पंक्तियों पर टैप हुआ था, और वे टैप चले गए। फिर से शुरू करने के लिए \"लाइनें सिंक करें\" दबाएँ।", "સિંક સેવ થયું નથી - {b} માંથી {a} લીટીઓ પર ટેપ થયો હતો, અને એ ટેપ ગયા. ફરી શરૂ કરવા \"લાઇન સિંક કરો\" દબાવો."],
 "Calm motion: on": ["शांत गति: चालू", "શાંત ગતિ: ચાલુ"], "Calm motion: off": ["शांत गति: बंद", "શાંત ગતિ: બંધ"], "Calm motion (keep glass, stop animations)": ["शांत गति (ग्लास रखें, एनिमेशन रोकें)", "શાંત ગતિ (ગ્લાસ રાખો, એનિમેશન રોકો)"], "Keep glass, stop app motion. Device reduced motion always takes priority.": ["ग्लास रखें, ऐप की गति रोकें. डिवाइस की कम गति सेटिंग हमेशा पहले आती है.", "ગ્લાસ રાખો, એપની ગતિ રોકો. ડિવાઇસની ઓછી ગતિ સેટિંગ હંમેશા પહેલા આવે છે."], "Stops app animations, ripples, smooth scrolling and vibration. Video playback is unchanged. Your device's reduced-motion setting always takes priority.": ["ऐप के एनिमेशन, लहरें, स्मूथ स्क्रॉल और कंपन रोकता है. वीडियो पहले जैसा चलता है. डिवाइस की कम गति सेटिंग हमेशा पहले आती है.", "એપના એનિમેશન, તરંગો, સ્મૂથ સ્ક્રોલ અને વાઇબ્રેશન રોકે છે. વીડિયો પહેલાં જેવો ચાલે છે. ડિવાઇસની ઓછી ગતિ સેટિંગ હંમેશા પહેલા આવે છે."]});
   Object.assign(TR_MSG, {"Exit at end: on": ["अंत में बाहर: चालू", "અંતે બહાર: ચાલુ"], "Exit at end: off": ["अंत में बाहर: बंद", "અંતે બહાર: બંધ"], "Exit at end on - full screen closes by itself when the video finishes.": ["अंत में बाहर चालू - वीडियो खत्म होते ही फुल स्क्रीन अपने आप बंद.", "અંતે બહાર ચાલુ - વીડિયો પૂરો થતાં ફુલ સ્ક્રીન આપોઆપ બંધ."], "Exit at end off.": ["अंत में बाहर बंद.", "અંતે બહાર બંધ."], "Leave full screen when the video ends": ["वीडियो खत्म होने पर फुल स्क्रीन छोड़ें", "વીડિયો પૂરો થાય ત્યારે ફુલ સ્ક્રીન છોડો"]});
   Object.assign(TR_MSG, {"Night volume": ["रात की वॉल्यूम", "રાતની વોલ્યુમ"], "night cap": ["रात की सीमा", "રાતની મર્યાદા"], "volume ceiling": ["अधिकतम वॉल्यूम", "મહત્તમ વોલ્યુમ"], "Between 10 pm and 7 am the volume is capped at the level you pick. Your normal volume stays saved for the day.": ["रात 10 बजे से सुबह 7 बजे तक आवाज़ आपकी चुनी सीमा तक ही रहती है. दिन की आवाज़ सेव रहती है.", "રાત્રે 10 થી સવારે 7 સુધી અવાજ તમારી પસંદ કરેલી મર્યાદા સુધી જ રહે છે. દિવસનો અવાજ સાચવેલો રહે છે."], "Night volume is on - volume capped at {n}% until 7 am.": ["रात की आवाज़ चालू - सुबह 7 बजे तक आवाज़ {n}% तक सीमित.", "રાતની અવાજ ચાલુ - સવારે 7 સુધી અવાજ {n}% સુધી મર્યાદિત."], "Night volume is off - back to your normal volume.": ["रात की आवाज़ बंद - आवाज़ वापस सामान्य.", "રાતની અવાજ બંધ - અવાજ ફરી સામાન્ય."], "Night volume off.": ["रात की वॉल्यूम बंद.", "રાતની વોલ્યુમ બંધ."], "Night volume set to {n}% between 10 pm and 7 am.": ["रात की आवाज़ रात 10 बजे से सुबह 7 बजे तक {n}% पर सेट.", "રાતની અવાજ રાત્રે 10 થી સવારે 7 સુધી {n}% પર સેટ."]});
@@ -31034,7 +31035,14 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     // shut while a file plays. The karaoke sync below stays keyed on the library id: it drives the video's own timeline.
     var lkey = window.__vpNoteKey10490();
     if (lyricsShown && lyricsShown !== lkey) lyricsFlush();
-    if (lyrSyncState && lyrSyncState.id !== curId) lyrSyncStop(false);
+    if (lyrSyncState && lyrSyncState.id !== curId) {
+      /* Round 13730 (w9-notes): a half-finished sync was dropped in silence when the video changed. Measured: six of
+         ten lines stamped, another video opened, the bar gone and no sentence anywhere - and the taps go with it,
+         because the times live in the bar and reach the store only at the last stamp. */
+      var droppedN13730 = lyrSyncState.times.length, ofN13730 = lyrSyncState.lines.length;
+      lyrSyncStop(false);
+      if (droppedN13730) toast(T("Sync not saved - {a} of {b} lines were stamped, and those taps are gone. Tap Sync lines to start again.").replace("{a}", String(droppedN13730)).replace("{b}", String(ofN13730)));
+    }
     lyricsShown = lkey || null;
     b.disabled = !lkey;
     b.placeholder = lkey ? T("Paste or write the lyrics for this video...") : T("Load a video first, then add lyrics.");
