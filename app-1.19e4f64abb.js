@@ -25085,10 +25085,11 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     mrBtn.addEventListener("click", function () {
       var loc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
       var now = new Date(), y = now.getFullYear(), m = now.getMonth(), last = now.getDate();
-      var secs = [], total = 0, watched = 0, bestI = -1, bestTies8551 = [];
+      var secs = [], rawSecs = [], total = 0, rawTotal = 0, watched = 0, bestI = -1, bestTies8551 = [];
       for (var k = 1; k <= last; k++) {
-        var sv = Math.floor(stats.days[dayKey(new Date(y, m, k))] || 0);
-        secs.push(sv); total += sv; if (sv > 0) watched++;
+        var rawSv = stats.days[dayKey(new Date(y, m, k))] || 0;
+        var sv = Math.floor(rawSv);
+        secs.push(sv); rawSecs.push(rawSv); total += sv; rawTotal += rawSv; if (sv > 0) watched++;
         // Round 8551: a tie for the best day left whichever day came first named as "the" best, while the
         // card counts its tied days (8534) and the month card names them (8536). A report read later made a
         // claim the app itself no longer makes. The days at the top are kept here too.
@@ -25099,11 +25100,18 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // "No watch stats yet." - the sentence the whole-panel exports use when the device has
       // nothing at all. A phone with months of history behind it read that as its stats being gone.
       // It now uses the month's own words, the same ones the month card shows.
-      if (total <= 0) { toast(T("No watching this month yet."), 2200, { now: true }); return; }
+      // Round 13434 (w11): the report refused on the sum of the month's days after each was floored to whole seconds, so a
+      // device holding 0.4 s this month was told "No watching this month yet." - it denied the watching, while the panel above
+      // it read "Today: under a minute". Round 9606 put that rule on the panel, its chart, the calendar and the saved files,
+      // and rounds 13425 and 13427 gave it to the week and month cards; a surface that refuses to draw is worse than one that
+      // draws a zero. The month's own raw sum decides now, and the lines below say "under a minute" for watching that floors
+      // to none instead of claiming there was none.
+      if (total <= 0 && !(rawTotal > 0)) { toast(T("No watching this month yet."), 2200, { now: true }); return; }
       var dl = function (k) { return new Date(y, m, k).toLocaleDateString(loc, { day: "numeric", month: "short" }); };
       var lines = [];
       lines.push(T("Month report") + " - " + new Date(y, m, 1).toLocaleDateString(loc, { month: "long", year: "numeric" }));
-      lines.push(T("Total watched") + ": " + fmtWatch(total));
+      var totalW13434 = total > 0 ? total : Math.floor(rawTotal);
+      lines.push(T("Total watched") + ": " + (totalW13434 > 0 ? fmtWatch(totalW13434) : T("under a minute")));
       // Round 7586 fix: the "of" figure counted every day of the month so far, including the days
       // before tracking began - a device that started on the 13th read "3/15" while its own day
       // list says "not tracked yet" about the twelve days before it, and the saved text file names
@@ -25116,7 +25124,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       // Round 8551: the tied days are named, or counted when there are too many to list, the way the card
       // (8534) and the month card (8536) answer the same question.
       var bestSecs8551 = bestI >= 0 ? secs[bestI] : 0;
-      lines.push(bestTies8551.length > 1
+      // Round 13434 (w11): a month whose only watching is under a second has no day holding a whole second, and once the
+      // report stopped refusing that month this line named day zero of it - "Best day: 0 · 0 sec". The panel and the month
+      // card both leave the line out when no day holds a second; the report leaves it out too.
+      if (bestI >= 0) lines.push(bestTies8551.length > 1
         ? (bestTies8551.length > 3
             ? T("Best days:") + " " + bestTies8551.length + " " + T("days") + " (" + fmtWatch(bestSecs8551) + " " + T("each") + ")"
             : T("Best days:") + " " + bestTies8551.map(dl).join(", ") + " (" + fmtWatch(bestSecs8551) + " " + T("each") + ")")
@@ -25125,8 +25136,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       lines.push(T("By week") + ":");
       var start = 1;
       while (start <= last) {
-        var dow = (new Date(y, m, start).getDay() + 6) % 7, end = Math.min(last, start + (6 - dow)), sub = 0;
-        for (var q = start; q <= end; q++) sub += secs[q - 1];
+        var dow = (new Date(y, m, start).getDay() + 6) % 7, end = Math.min(last, start + (6 - dow)), sub = 0, rawSub = 0;
+        for (var q = start; q <= end; q++) { sub += secs[q - 1]; rawSub += rawSecs[q - 1]; }
         // Round 7586 fix: a week that ended before tracking began was written as "No watching", the
         // words for a week that was watched and had nothing in it, while the day rows below say
         // "not tracked yet" about the same days. A week that ends before the first tracked day now
@@ -25140,14 +25151,14 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           var fd7621 = parseInt(stats.firstDay.slice(8, 10), 10) || 1;
           if (fd7621 > start && fd7621 <= end) wStart7621 = fd7621;
         }
-        lines.push(dl(wStart7621) + (end > wStart7621 ? " - " + dl(end) : "") + ": " + (sub > 0 ? fmtWatch(sub) : (stats.firstDay && dayKey(new Date(y, m, end)) < stats.firstDay ? T("not tracked yet") : T("No watching"))));
+        lines.push(dl(wStart7621) + (end > wStart7621 ? " - " + dl(end) : "") + ": " + (sub > 0 ? fmtWatch(sub) : (rawSub > 0 ? T("under a minute") : (stats.firstDay && dayKey(new Date(y, m, end)) < stats.firstDay ? T("not tracked yet") : T("No watching")))));
         start = end + 1;
       }
       lines.push("");
       lines.push(T("By day") + ":");
       // Round 7581 fix: same words as the saved file and the calendar - a day from before the first
       // tracked day says "not tracked yet" instead of claiming nothing was watched (round 3476).
-      for (var d2 = 1; d2 <= last; d2++) lines.push(new Date(y, m, d2).toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short" }) + ": " + statsDayWords3476(dayKey(new Date(y, m, d2)), secs[d2 - 1]));
+      for (var d2 = 1; d2 <= last; d2++) lines.push(new Date(y, m, d2).toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short" }) + ": " + statsDayWords3476(dayKey(new Date(y, m, d2)), secs[d2 - 1], rawSecs[d2 - 1]));
       try {
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/plain" }));
         a.download = "video-player-month-report-" + dayKey(now).slice(0, 7) + ".txt";
