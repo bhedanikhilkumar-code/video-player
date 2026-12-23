@@ -2025,3 +2025,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13684 | w11 | 2026-12-23 | Round 13684 (w11, tooling): the recipe learns to prove the instrument |
 | 13687 | w13 | 2026-12-23 | Round 13687 (w13): the sound fade takes the length that is chosen |
 | 13685 | w4 | 2026-12-23 | Round 13685 (w4): the landing records the box |
+| 13688 | w17 | 2026-12-23 | Round 13688 (w17): a finished download row survives a reload, with its Save link and its real age |
+| 13681 | w19 | 2026-12-23 | Round 13681 (w19): the refused-rows line says where the rows are, not a list nobody can open |
