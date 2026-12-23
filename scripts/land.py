@@ -6033,7 +6033,22 @@ def tree_changes(root, base=None):
     except OSError:
         return []
     changed = []
-    for entry in (out.stdout or '').split('\0'):
+    # Round 13676 (w4), from w19's three launches: with -z a RENAME is two records - the new path with the status "R ", then
+    # the OLD path with no status field at all - so the old path was read as "<status><path>" and its tail arrived as a changed
+    # path this landing could not carry ("-2.0cc4fa7fa8.js"). Every bundle round renames a file, because check-bundles requires the
+    # name to carry the content hash. The record that follows a rename is the original path and is consumed here; a delete and an
+    # add stay two ordinary records.
+    _records = (out.stdout or '').split('\0')
+    _kept = []
+    _skip = False
+    for _e in _records:
+        if _skip:
+            _skip = False
+            continue
+        _kept.append(_e)
+        if len(_e) >= 2 and _e[0] in ('R', 'C'):
+            _skip = True
+    for entry in _kept:
         if len(entry) < 4:
             continue
         status, rel = entry[:2], entry[3:]
