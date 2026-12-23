@@ -5271,7 +5271,8 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, repor
         report['over_budget'] = over
         # Round 13162 (w4): what this sample actually ran, and on which tree, recorded by the code that ran it.
         report['sample'] = {'tree': tree_hash(root), 'named': len(candidates), 'ran': sorted(ran),
-                            'drive_ran': [c[1] for c in dchosen], 'left': len(dleft) + len(left)}
+                            'drive_ran': [c[1] for c in dchosen], 'left': len(dleft) + len(left),
+                            'tree_obj': sample_tree_id(root)}
     return ran, skipped, failed
 
 
@@ -8471,7 +8472,50 @@ def _differing_files(root, a, b):
     return [l for l in p.stdout.decode('utf-8', 'replace').splitlines() if l.strip()]
 
 
-def sample_tree_refusal(root, sample_tree, now_tree, ran, allowed=False):
+def sample_named_files(files):
+    """The basenames a sample's guards can name, from the round's own file list: None when the list is not there.
+
+    Round 13749 (w4), from main: guards_naming() selects a guard by matching the BASENAMES of the files a landing touches
+    against the guard's own text, so the files a guard can name are exactly those basenames. That makes the allowance a set
+    comparison rather than a new index.
+    """
+    if files is None:
+        return None
+    return {os.path.basename(f) for f in files if str(f).endswith(GUARDED_EXTENSIONS)}
+
+
+def sample_tree_id(root='.'):
+    """The git tree object for the working tree, written against a temporary index: a real tree, so a difference is computable.
+
+    Round 13749 (w4), from main: tree_hash() is a sha256 of the working tree and not an object id, so `git diff` could never
+    resolve the two trees a stale sample compares - 13733's allowance path was dead from the day it landed, and its own fallback
+    said so in production on the first landing that reached it. This writes the tree the way a commit would, every tracked change
+    and untracked file, honouring .gitignore, into the object database and no ref: the loose objects are garbage the existing gc
+    handles. The id is recorded in the same record as the verdicts, so a verdict can never be paired with a tree it was not
+    measured on.
+    """
+    idx = os.path.join(tempfile.gettempdir(), 'vp-tree-index-%d-%s' % (os.getpid(), os.urandom(4).hex()))
+    env = dict(os.environ, GIT_INDEX_FILE=idx)
+    try:
+        add = subprocess.run(['git', 'add', '-A'], cwd=root, env=env, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, timeout=GIT_TIMEOUT)
+        if add.returncode != 0:
+            return None
+        out = subprocess.run(['git', 'write-tree'], cwd=root, env=env, stdout=subprocess.PIPE,
+                             stderr=subprocess.DEVNULL, timeout=GIT_TIMEOUT)
+        if out.returncode != 0:
+            return None
+        return (out.stdout or b'').decode('utf-8', 'replace').strip() or None
+    except (subprocess.SubprocessError, OSError):
+        return None
+    finally:
+        try:
+            os.unlink(idx)
+        except OSError:
+            pass
+
+
+def sample_tree_refusal(root, sample_tree, now_tree, ran, allowed=False, files=None):
     """Why a sample's verdicts cannot be trusted for the tree being committed, or None when they can.
 
     Round 13733 (w4), from main: the sample runs on the tree the prep produced, and a base that moves afterwards makes the
@@ -8486,28 +8530,40 @@ def sample_tree_refusal(root, sample_tree, now_tree, ran, allowed=False):
     if not sample_tree or not now_tree or sample_tree == now_tree:
         return None
     count = len(ran or ())
-    files = _differing_files(root, sample_tree, now_tree)
-    if allowed:
-        if files:
-            named = ', '.join(files[:8]) + (', and %d more' % (len(files) - 8) if len(files) > 8 else '')
-            detail = ('files differing between them: %s - none of them in the sample\'s file set is the lane\'s assertion, '
-                      'not this tool\'s' % named)
-        elif files == []:
-            detail = 'the two trees name no differing file, so nothing the sample ran against moved'
-        else:
-            detail = ('the files differing between them could not be computed here, so the lane\'s assertion that none of '
-                      'them is in the sample\'s file set is unchecked')
-        print('land: the sample ran on %s and this tree is %s, so its %d verdict(s) are about another tree - '
-              '--allow-stale-sample says that is acceptable here, and the gate has passed on this one; %s'
-              % (str(sample_tree)[:12], str(now_tree)[:12], count, detail))
+    moved_files = _differing_files(root, sample_tree, now_tree)
+    # Round 13749 (w4), from main: the allowance is a fact the tool computes, not a sentence a lane asserts. Every file
+    # that differs between the sampled tree and this one must be a file no guard in the sample names; when one of them is, the
+    # verdicts are stale whatever the lane asked for, and the refusal says which files made it so.
+    named = sample_named_files(files)
+    offending = []
+    if moved_files is not None:
+        differing_names = {os.path.basename(d) for d in moved_files}
+        offending = [f for f in (named or ()) if f in differing_names]
+    if moved_files == []:
+        print('land: the sample ran on %s and this tree is %s, but the two trees name no differing file - the verdicts stand'
+              % (str(sample_tree)[:12], str(now_tree)[:12]))
+        return None
+    if moved_files is not None and named is not None and not offending:
+        shown = ', '.join(moved_files[:8]) + (', and %d more' % (len(moved_files) - 8) if len(moved_files) > 8 else '')
+        print('land: the sample ran on %s and this tree is %s, so its %d verdict(s) are about another tree - and that is sound '
+              'here: the files that differ are %s, and no guard in the sample names any of them'
+              % (str(sample_tree)[:12], str(now_tree)[:12], count, shown))
         return None
     moved = ''
-    if files:
-        moved = ' Files that differ between them: %s.' % ', '.join(files[:8])
+    if moved_files:
+        moved = ' Files that differ between them: %s.' % ', '.join(moved_files[:8])
+    why = ''
+    if moved_files is None:
+        why = (' The files that differ could not be computed here, so whether the verdicts still hold is unknown, and an '
+               'unknown is not an allowance.')
+    elif offending:
+        why = (' %s among them %s named by a guard in the sample, so the verdicts are stale whatever this call was told.'
+               % (', '.join(offending[:6]), 'is' if len(offending) == 1 else 'are'))
+    elif named is None:
+        why = (' This call did not say which files the round writes, so the allowance cannot be computed and is not given.')
     return ('the guard sample ran on %s and this tree is %s, so its %d verdict(s) are evidence about a tree that is not the one '
-            'being committed - the gate re-passed on this tree, and the gate does not run the guards. Nothing was committed.%s '
-            'Re-run the sample on this tree, or pass --allow-stale-sample when the re-apply touched no file the sample ran '
-            'against.' % (str(sample_tree)[:12], str(now_tree)[:12], count, moved))
+            'being committed - the gate re-passed on this tree, and the gate does not run the guards. Nothing was committed.%s%s '
+            'Re-run the sample on this tree.' % (str(sample_tree)[:12], str(now_tree)[:12], count, moved, why))
 
 
 def commit_additions(root, files, delete, ledger_text=None):
@@ -9623,7 +9679,7 @@ def main():
     # 1a. The node guards that name a file this landing touches. The gate runs ci-static, not the round tests, so a
     # guard that rots stays green as far as a landing can see - six of them were red on main tonight. Selection by
     # touched file keeps this proportional; a guard over the budget is named rather than skipped in silence.
-    sample_ran, sample_tree = set(), None
+    sample_ran, sample_tree, sample_tree_obj = set(), None, None
     if args.no_guards:
         print(no_guards_sentence())
     else:
@@ -9632,10 +9688,14 @@ def main():
         # Round 13097: what the sample ran, and on which tree, so the round-test step below can reuse it instead of paying
         # for the same file twice - and can refuse to reuse it if anything moved in between.
         sample_ran, sample_tree = set(ran), tree_hash(root)
+        # Round 13749 (w4), from main: the tree the sample ran on, as a git tree object, from the same record as the
+        # verdicts. Absent - an older report - the refusal below treats the difference as uncomputable rather than assumed.
+        sample_tree_obj = sample.get('tree_obj') or None
         # Round 13162 (w4), from main: the call that runs the sample records it. A split landing's report is the file
         # this finish read, so the record goes back into it and the next reader sees what ran and on which tree.
         _marker = {'tree': sample_tree, 'named': sample.get('named') or len(sample_ran), 'ran': sorted(sample_ran),
-                   'drive_ran': list(sample.get('drive_ran') or []), 'left': sample.get('left') or 0}
+                   'drive_ran': list(sample.get('drive_ran') or []), 'left': sample.get('left') or 0,
+                   'tree_obj': sample_tree_obj}
         if getattr(args, 'from_gate', None):
             try:
                 with open(args.from_gate, encoding='utf8') as _fh:
@@ -9995,8 +10055,10 @@ def main():
         # moved and the round was re-applied, the tree being committed is not that tree, and the gate re-passing on it does not
         # re-run a single guard - so the landing would commit a tree whose guards nobody ran. The verdicts are named as stale
         # and the landing stops, unless the lane says the re-apply touched nothing the sample ran against.
-        _sample_said = sample_tree_refusal(root, sample_tree, tree_hash(root), sample_ran,
-                                           getattr(args, 'allow_stale_sample', False))
+        # Round 13749 (w4): the comparison is between two git trees, so the difference is computable at all - the hashes
+        # above stay for the gate handshake, which is a different question.
+        _sample_said = sample_tree_refusal(root, sample_tree_obj, sample_tree_id(root), sample_ran,
+                                           getattr(args, 'allow_stale_sample', False), files=args.files)
         if _sample_said:
             stop(2, _sample_said)
         drop_stale_branch(tok, args.branch)
