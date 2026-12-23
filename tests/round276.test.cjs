@@ -72,6 +72,13 @@ assert(html.includes('return ctx.setSinkId(id)'));
 assert(html.includes("['pause','seeking','emptied','loadstart'].forEach"));
 assert(html.includes('output276.gain.setValueAtTime(0,ctx.currentTime);flushDelay276()'));
 assert(html.includes('window.vpStorageWarning276 = storageWarn'));
-assert(html.includes("if(exact.length===1){apply(exact[0]);return;}"),'only exact filenames may auto-load subtitles');
+// Round 13555 (w3): 12975 put the language-suffixed siblings beside the one exact match, and the comment it wrote after the
+// opening brace is now the first thing in the block - so a pin that read the whole line as one string stopped reading the
+// auto-load at all, while the page still loads exactly one exact match and never loads a suffixed one on its own. The pin
+// reads the branch and the call, and states the part it used to imply: a suffixed match is offered, never loaded.
+const AUTO_LOAD276 = /if\(exact\.length===1\)\{[\s\S]{0,900}?apply\(exact\[0\]\);return;\}/;
+assert(AUTO_LOAD276.test(html),'only exact filenames may auto-load subtitles');
+assert.equal((html.match(/apply\(exact\[0\]\)/g) || []).length, 1, 'and an exact match loads once');
+assert.equal(/apply\(matches/.test(html), false, 'a suffixed match is offered, never loaded on its own');
 for(const name of ['Video contact sheet','Subtitle folder match','Audio sync delay','Local playlist exchange','Browse media folder'])assert(exchange.includes(name),name);
 console.log('round276: script syntax, recipe validation, filename matching, real audio reset and silence-detector regression checks passed');
