@@ -1,3 +1,11 @@
+// Round 13586 (worker 8): this guard was red on main with "the first double-tap skips back (30 -> 30)" and the pad was
+// not the problem - the pair was. Playwright's first touch injection on a fresh page carries the cold-start cost: two taps
+// asked for 80 ms apart reached the pad 526 ms apart, outside the pad's own 350 ms double-tap window, so the first pair
+// arrived as two single taps and the assertion failed on a pair that was never a double-tap. Warm the injection path with a
+// tap on the body first, record the pointerdown times the pad actually receives, and assert the delivered gap - a slow
+// injection is then an instrument fault with its own message, and a real window that shrank still fails loudly. Measured
+// after the fix: gap 218 ms, seek 30 -> 20, "Back 10 seconds, now at 0:20."
+//
 // Round 3350: a skip on the gesture pad must not move the pad out from under the finger.
 // The Undo-jump bar sits in the card above the pad. Every pad skip armed it, so it appeared
 // and pushed the pad 172px down the page while the finger was still tapping: the next tap
@@ -53,7 +61,21 @@ const root = path.resolve(__dirname, '..');
       const r = pad.getBoundingClientRect();
       return { x: r.left + r.width * 0.2, y: r.top + 40, top: Math.round(r.top) };
     });
+    // the pad's own double-tap window, and the times the pad really receives: a pair delivered slower than this is not a
+    // double-tap and must not be read as a dead pad
+    const DT_WINDOW = 350;
+    await p.evaluate(() => {
+      window.__padDowns = [];
+      const pad = document.getElementById('gesturePad');
+      if (pad) pad.addEventListener('pointerdown', () => window.__padDowns.push(Date.now()), true);
+    });
     const at = await spot();
+    // warm the injection path on the pad itself, 600 ms before the measured pair: long enough that the warm-up tap cannot
+    // pair with the first measured tap (600 > the pad's 350 ms window), and on the element whose path is the slow one - a
+    // warm-up on the body left the first pad tap at 411 ms, still outside the window
+    await p.touchscreen.tap(at.x, at.y);
+    await p.waitForTimeout(600);
+    await p.evaluate(() => { window.__padDowns.splice(0); });
     await p.waitForTimeout(400);
     const tapTwice = async () => { await p.touchscreen.tap(at.x, at.y); await p.waitForTimeout(80); await p.touchscreen.tap(at.x, at.y); };
     const state = () => p.evaluate(a => {
@@ -71,6 +93,9 @@ const root = path.resolve(__dirname, '..');
     // (a one-time appearance), so let the page settle before the measurement that matters.
     await tapTwice();
     await p.waitForTimeout(900);
+    const downs1 = await p.evaluate(() => window.__padDowns.splice(0));
+    const gap1 = downs1.length >= 2 ? downs1[1] - downs1[0] : null;
+    assert.ok(gap1 !== null && gap1 < DT_WINDOW, 'the first pair reaches the pad as a double-tap: its two taps landed ' + gap1 + ' ms apart against the pad\'s ' + DT_WINDOW + ' ms window (a slow first injection is an instrument fault, not a dead pad)');
     const one = await state();
     assert.ok(one.t <= before.t - 5, 'the first double-tap skips back (' + before.t + ' -> ' + one.t + ')');
     assert.equal(one.undoBarHidden, true, 'a pad skip does not arm the Undo-jump bar: that bar sits in the card above the pad and dropped it 172px under the finger, so the next tap undid the skip (the pad says where it went and the opposite gesture goes back)');
@@ -87,9 +112,12 @@ const root = path.resolve(__dirname, '..');
       undoBarHidden: document.getElementById('undoSeekWrap').hidden
     }), at2);
     await p.touchscreen.tap(at2.x, at2.y);
-    await p.waitForTimeout(150);
+    await p.waitForTimeout(80);
     await p.touchscreen.tap(at2.x, at2.y);
     await p.waitForTimeout(600);
+    const downs2 = await p.evaluate(() => window.__padDowns.splice(0));
+    const gap2 = downs2.length >= 2 ? downs2[1] - downs2[0] : null;
+    assert.ok(gap2 !== null && gap2 < DT_WINDOW, 'the second pair reaches the pad as a double-tap: its two taps landed ' + gap2 + ' ms apart against the pad\'s ' + DT_WINDOW + ' ms window');
     const two = await p.evaluate(a => {
       const hitEl = document.elementFromPoint(a.x, a.y);
       return {
@@ -104,6 +132,6 @@ const root = path.resolve(__dirname, '..');
     assert.equal(two.hit, 'gesturePad', 'the spot under the finger is still the pad, not something that appeared above it (hit ' + two.hit + ')');
     assert.equal(two.undoBarHidden, true, 'and no Undo bar is armed by the second skip either');
     assert.deepEqual(errors, []);
-    console.log('PASS pad skips arm no Undo bar; two double-taps in a row skip twice and the pad does not move');
+    console.log('PASS pad skips arm no Undo bar; two double-taps in a row skip twice and the pad does not move (delivered gaps ' + gap1 + ' ms and ' + gap2 + ' ms against a ' + DT_WINDOW + ' ms window)');
   } finally { await b.close(); await new Promise(r => s.close(r)); }
 })();
