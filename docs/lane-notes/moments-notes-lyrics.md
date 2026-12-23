@@ -2594,3 +2594,26 @@ sentence list.
 Not taken: keeping the partial stamps against the video they belong to. `lyrSyncValid` wants one time per line, so a
 partial array would sit inert in the store until a resume UI existed; that is a bigger round and the sentence is honest
 without it.
+## Round 13740 (w9): the cleared-recently chip reads its age from the clock
+
+The chip a person sees right after clearing a list said how long ago the clear happened, and it was painted once. Measured
+with the device clock moved while the page stayed open: "Cleared recently: Restore History (1 video · just now)" still read
+"just now" at +20 minutes, still at +3h20m, and still after ten minutes with the tab hidden and brought back. The age had no
+refresh path, so the one sentence a person reads exactly where they look after clearing was false within a minute.
+
+The age is read from the stored clear time now, through one helper used by both the first paint and the refresh, and it is
+refreshed two ways: a 60-second interval for a tab that simply stays open, and a `visibilitychange` repaint for the tab that
+was away. Only the chip's text is rewritten, so a chip being tapped keeps its place. The guard is
+`round13740-the-cleared-recently-chip-says-how-long-ago.browser.cjs`: clear, mark the chip node, go away twenty minutes and
+come back (reads "20 minutes ago", same node), then three more hours with the tab open (reads "3 hours ago" off the tick).
+Red-first: with the interval and the listener removed the guard failed at "just now" where twenty minutes was due.
+
+The rest of the family is its own round, and it is not measured here: "played today/yesterday/{n} days ago" on playlist rows,
+"Last backup: 2 days ago." (measured: still "2 days ago" 26 hours later, so it is wrong across a day boundary), "Oldest
+parked · today", library "Added today", the round-12916 deadline row, "Next review in {n} days", history-on-this-day
+"N weeks/months ago", "Reminder hidden until tomorrow" and "Today: under a minute". The sleep timer readout is the model:
+"Pauses in 29:59 (12:08 AM)" was "Pauses in 24:56 (12:08 AM)" five shimmed minutes later, so it is live.
+
+What this round could not drive, said rather than implied: the playlist rows need a playlist played through, the
+review/deadline rows need spaced-repetition state the harness cannot build, and the hidden-tab case is a proxy - the
+visibility flag and the event are fired by the test, not by a real backgrounded browser.
