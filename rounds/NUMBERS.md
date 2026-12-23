@@ -1859,3 +1859,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13482 | w17 | 2026-12-23 | Round 13482 (w17): the finished-link sentence names the Next button in Hindi too |
 | 13485 | w13 | 2026-12-23 | Round 13485 (w13): the shelf says opened, because that is what it counted |
 | 13483 | w3-storage | 2026-12-23 | Round 13483 (w3-storage, tooling): the toast ratchet reads a refusal block that grew between the save and the claim |
+| 13487 | w9 | 2026-12-23 | Round 13487 (w9): the timed-note delete is driven, and it takes two taps |
