@@ -1969,3 +1969,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13617 | w17 | 2026-12-23 | Round 13617 (w17, tooling): the long-string seam closes with its inventory in the lane note |
 | 13577 | w9-notes | 2026-12-23 | Round 13577 (w9-notes): round9195 finds the names map by what it names, not by its first entry |
 | 13616 | w11 | 2026-12-23 | Round 13616 (w11): the backup that cannot start says so |
+| 13597 | w19 | 2026-12-23 | Round 13597: two bin rows with the same title get Restore names that name their list |
