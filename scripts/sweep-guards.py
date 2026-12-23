@@ -510,6 +510,13 @@ def run_one(root, name, timeout):
               'timed_out': code == 124, 'killed': code is not None and code < 0, 'budget': declared_budget(path), 'last_line': tail[0][:200],
               'cause': cause}
     record.update(before)
+    # Round 13551 (w6): a guard killed after its own declared budget has OVERRUN that budget. Until now a kill was never a
+    # verdict, so a guard that declares 90 s and needs 150 was reported as "did not finish" - which the ratchet that reads
+    # the cost record cannot see, and which reads to a lane as nothing at all. Round 13162 is the case that named it: it
+    # declares 90 s and was still running at 100 s, and nothing anywhere recorded that.
+    if record['timed_out'] and timeout > record['budget']:
+        record['over_budget'] = True
+        record['overran'] = {'declared': record['budget'], 'reached': record['seconds']}
     return record
 
 
@@ -671,7 +678,7 @@ def main(argv=None):
                 # Round 8577, from main: a guard killed at the wall printed RED here, and a lane reading the progress line
                 # could not tell it from an assertion failure. It never reported a verdict, so it says TIME.
                 print('sweep: [%d/%d] %s %s %.2fs' % (done, len(names),
-                                                     'ok  ' if r['ok'] else ('TIME' if r.get('timed_out') else 'RED '),
+                                                     'ok  ' if r['ok'] else ('RED ' if r.get('over_budget') else ('TIME' if r.get('timed_out') else 'RED ')),
                                                      r['guard'], r['seconds']),
                       file=sys.stderr if args.json else sys.stdout)
 
@@ -713,8 +720,9 @@ def main(argv=None):
         if not write_browser_offset(bslice['path'], bslice['next']):
             print('sweep: the browser slice counter %s could not be written, so the next run takes this slice again'
                   % bslice['path'], file=sys.stderr if args.json else sys.stdout)
-    b_red = [r for r in browser_results if not r['ok'] and not r.get('timed_out')]
-    b_timeout = [r for r in browser_results if r.get('timed_out')]
+    b_over = [r for r in browser_results if r.get('over_budget')]
+    b_red = [r for r in browser_results if (not r['ok'] and not r.get('timed_out')) or r.get('over_budget')]
+    b_timeout = [r for r in browser_results if r.get('timed_out') and not r.get('over_budget')]
     browser_numbers = {'browser_exist': len(all_browser), 'browser_ran': len(browser_results),
                        'browser_newest': bnewest, 'browser_rotation': brotation, 'browser_slice': bslice,
                        'browser_sample_rule': 'a slice of the stable browser order (newest first, then the sha1 of the path), '
@@ -723,18 +731,20 @@ def main(argv=None):
                        'browser_left': max(0, bslice['total'] - (bslice['start'] + len(browser_results))),
                        'browser_red': b_red, 'browser_timed_out': b_timeout}
 
-    timed_out = [r for r in results if r.get('timed_out')]
+    timed_out = [r for r in results if r.get('timed_out') and not r.get('over_budget')]
+    over_budget = [r for r in results if r.get('over_budget')]
     # Round 11134, from main, through the first long resume run: three guards came back code -9 with no output and were
     # reported RED - round647, round648, round656 - and all three pass when run alone. A negative exit code is a signal,
     # not a verdict: the kernel or the group kill took the process, so the guard never said anything. Counting that as a
     # red sends a lane to fix a guard that is fine, which is the same fault as the missing NODE_PATH one round earlier.
     killed = [r for r in results if r.get('killed')]
-    red = [r for r in results if not r['ok'] and not r.get('timed_out') and not r.get('killed')]
+    red = [r for r in results if (not r['ok'] and not r.get('timed_out') and not r.get('killed')) or r.get('over_budget')]
     slow = [r for r in results if r['ok'] and r['seconds'] > r['budget']]
     ok = [r for r in results if r['ok'] and r['seconds'] <= r['budget']]
 
     if args.json:
         payload = {'ran': len(results), 'ok': len(ok), 'red': red, 'slow': slow, 'timed_out': timed_out,
+                   'over_budget': over_budget,
                    'not_run_here': not_run, 'not_run_here_count': len(not_run),
                    'box': {'cpus': os.cpu_count() or 1, 'jobs': jobs, 'browser_jobs': browser_jobs},
                    'browser_guards_not_run': browser}
@@ -782,12 +792,23 @@ def main(argv=None):
         print('sweep: TIMEOUT %s was still running at %.0fs against the %ds wall, with %d job(s) on %d CPU(s) - it did not '
               'finish, so it is not red and it is not passing. Re-run it alone before believing anything about it.'
               % (r['guard'], r['seconds'], args.timeout, jobs, os.cpu_count() or 1))
+    for r in over_budget:
+        print('sweep: RED   %s overran the %g s it declares and was killed at %.0fs - a declaration a guard can exceed '
+              'without a verdict is a declaration that means nothing, so this is a red and not a timeout'
+              % (r['guard'], r['budget'], r['seconds']))
     for r in red:
+        if r.get('over_budget'):
+            continue
         print('sweep: RED   %s exit %d: %s' % (r['guard'], r['code'], r['last_line']))
     for r in killed:
         print('sweep: KILLED %s after %.1fs with signal %d and no verdict - a signal is not a red, so re-run it alone '
               'before believing anything about it' % (r['guard'], r['seconds'], -r['code']))
+    for r in b_over:
+        print('sweep: BROWSER RED %s overran the %g s it declares and was killed at %.0fs - the same overrun as a node '
+              'guard, and the same red' % (r['guard'], r['budget'], r['seconds']))
     for r in b_red:
+        if r.get('over_budget'):
+            continue
         print('sweep: BROWSER RED %s exit %d: %s' % (r['guard'], r['code'], r['last_line']))
     for r in b_timeout:
         print('sweep: BROWSER TIMEOUT %s was still running at %.0fs against the %ds wall, with %d job(s) on %d CPU(s) - it '
