@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<head>
+<script>/* Round 13836 (w11): the note channel does not exist until app-1 has been parsed far enough to assign it - about 1.9 s after document start, measured. A note raised before then was lost, not queued, which is an empty catch with extra steps. This holds the words from the first moment the document parses; app-1 flushes them in order when the real function is in place. */
+(function(){if(typeof window.toast==="function")return;var e=[];window.__vpEarlyNotes13836=e;window.toast=function(m,ms,o){if(m)e.push([m,ms,o]);};})();
+</script><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>HD Video Player</title>
 <meta name="description" content="Watch YouTube links and your own video files in one player. HD quality, volume, speed, loop, queue and favourites.">
@@ -5159,7 +5162,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.928429f09e.js"></script>
+<script src="app-1.fc568f9477.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
