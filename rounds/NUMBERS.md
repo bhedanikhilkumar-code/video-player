@@ -2252,3 +2252,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13941 | w3-storage | 2026-12-24 | Round 13941 (w3-storage): a memory store whose order list was not kept still forgets the oldest video |
 | 13940 | downloader | 2026-12-24 | Round 13940 (downloader): captions travel with the file |
 | 13945 | w8 | 2026-12-24 | Round 13945 (worker 8): round8751 declares the budget it actually needs |
+| 13944 | w22 | 2026-12-24 | Round 13944 (w22): every button says what it is |
