@@ -55842,13 +55842,29 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       var row = document.createElement("div"); row.className = "row"; row.style.cssText = "justify-content:center;margin-top:10px";
       var copy = document.createElement("button"); copy.type = "button"; copy.className = "chip"; copy.textContent = T("Copy link");
       var x = document.createElement("button"); x.type = "button"; x.className = "chip"; x.textContent = T("Close");
+      // Round 13866 (w3-storage): this chip was the one copy path in the page that could end in silence - it said "Queue link
+      // copied" only on a yes, said nothing at all when the clipboard refused, and did nothing whatsoever in a browser with
+      // no clipboard API. Every other copy path earns its sentence from the answer (round 8419) and says the shared failure
+      // line when it has none. On a refusal this card now shows the link too, because the sentence asks a person to select
+      // it and copy by hand, and this card had nothing to select.
+      var qrCopyLink13866 = document.createElement("p"); qrCopyLink13866.className = "hint"; qrCopyLink13866.hidden = true;
+      qrCopyLink13866.style.cssText = "word-break:break-all;user-select:text";
+      function qrCopySay13866(ok) {
+        if (ok) { toast(T("Queue link copied")); return; }
+        qrCopyLink13866.textContent = url; qrCopyLink13866.hidden = false;
+        toast(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand."));
+      }
       copy.addEventListener("click", function () {
-        if (window.vpCopySafe) { window.vpCopySafe(url, function (ok) { if (ok) toast(T("Queue link copied")); }); return; }
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { toast(T("Queue link copied")); }, function () {});
+        if (window.vpCopySafe) { window.vpCopySafe(url, qrCopySay13866); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () { qrCopySay13866(true); }, function () { qrCopySay13866(false); });
+          return;
+        }
+        qrCopySay13866(false);
       });
       x.addEventListener("click", close);
       row.appendChild(copy); row.appendChild(x);
-      card.appendChild(holder); card.appendChild(hint); card.appendChild(row);
+      card.appendChild(holder); card.appendChild(hint); card.appendChild(qrCopyLink13866); card.appendChild(row);
       ov.appendChild(card);
       ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
       document.body.appendChild(ov);
