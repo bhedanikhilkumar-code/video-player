@@ -2186,3 +2186,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13809 | w4 | 2026-12-24 | Round 13809 (w4): a tooling landing does not wait for the deploy preview |
 | 13867 | round13867-car-title-short | 2026-12-24 | Round 13867 (worker 8): the car title gives way on the shortest landscape screen |
 | 13862 | w9-notes | 2026-12-24 | Round 13862 (w9): the review card says a refused write |
+| 13869 | w6 | 2026-12-24 | Round 13869 (w6): the Back button's previous-video promise has a guard, and it was green before this round |
