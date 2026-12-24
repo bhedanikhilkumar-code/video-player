@@ -616,6 +616,56 @@ function subSave11952(url, lang) {
   });
 }
 
+// Round 13943 (downloader): the caption choice that travels with a video download. The row above has listed a site's subtitle
+// tracks since round 11952 and every one of them was a second file to fetch and keep in step; the server now embeds the caption
+// in the video it saves, and this is the control that asks it to. The languages offered are the ones the site's own answer
+// names, so the choice can never be one the site has nothing for, and the whole row is absent when there is no caption at all.
+var dlCapOn = false, dlCapLang = "";
+try { dlCapOn = localStorage.getItem("vp-dl-caps") === "1"; } catch (e) {}
+var dlCapLangs = [];
+function capPaint(subs) {
+  var langs = Object.keys(subs || {}).filter(function (k) { return (subs[k] || [])[0]; });
+  dlCapLangs = langs;
+  if (dlCapLang && langs.indexOf(dlCapLang) < 0) dlCapLang = "";
+  if (!dlCapLang && langs.length) dlCapLang = langs[0];
+  if (!langs.length) dlCapOn = false;
+  var old = $("dlCapRow13943"); if (old && old.parentNode) old.parentNode.removeChild(old);
+  if (!langs.length) return;
+  var row = document.createElement("div");
+  row.id = "dlCapRow13943"; row.className = "row"; row.setAttribute("role", "group");
+  row.setAttribute("aria-label", T("Captions in the saved file"));
+  var lab = document.createElement("span"); lab.className = "label"; lab.textContent = T("Captions:"); row.appendChild(lab);
+  var wrap = document.createElement("span"); wrap.className = "chips"; row.appendChild(wrap);
+  var on = document.createElement("button");
+  on.type = "button"; on.className = "chip"; on.id = "dlCapOn13943"; on.textContent = T("Include subtitles");
+  on.setAttribute("aria-pressed", dlCapOn ? "true" : "false"); on.classList.toggle("active", dlCapOn);
+  on.addEventListener("click", function () {
+    dlCapOn = !dlCapOn;
+    try { localStorage.setItem("vp-dl-caps", dlCapOn ? "1" : "0"); } catch (e) {}
+    capPaint(subs);
+    toast(dlCapOn ? T("Captions will be added to the video.") : T("The video will be saved without captions."));
+  });
+  wrap.appendChild(on);
+  langs.forEach(function (lang) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.dataset.cap = lang; b.textContent = lang;
+    b.setAttribute("aria-pressed", lang === dlCapLang ? "true" : "false");
+    b.classList.toggle("active", lang === dlCapLang);
+    b.setAttribute("aria-label", T("Caption language") + " " + lang);
+    b.addEventListener("click", function () { dlCapLang = lang; capPaint(subs); });
+    b.hidden = !dlCapOn;
+    wrap.appendChild(b);
+  });
+  var hint = document.createElement("span"); hint.className = "hint"; hint.id = "dlCapHint13943";
+  hint.textContent = T("Added inside the video file, so one file holds both");
+  row.appendChild(hint);
+  subsEl.appendChild(row);
+}
+function capWish13943(body) {
+  if (!dlCapOn || !dlCapLang || dlCapLangs.indexOf(dlCapLang) < 0) return;
+  body.subs = [dlCapLang];
+}
+
 function render() {
     // Round 13189 (downloader): the formats the server reported travel with this answer, so the row is taught its list here -
     // both paths that show a card end in render(), and neither of them asks the server for anything of its own.
@@ -645,6 +695,8 @@ function render() {
         subSave11952(a.getAttribute("data-vtt11952"), lang).catch(function () { window.open(a.href, "_blank"); });
       });
     }
+    // Round 13943 (downloader): the caption row is painted from the same answer, after the links it belongs with.
+    capPaint(subs);
     box.hidden = false;
   }
 
@@ -656,6 +708,9 @@ function render() {
     var opt = fmtSel.options[fmtSel.selectedIndex], body = withItem({ type: "download", url: info.url, kind: kind });
     if (kind === "video" && opt.value !== "best") { body.format = opt.value; if (opt.dataset.mux === "1") body.mux = true; }
     if (kind === "mp3") { body.quality = mp3Q536; if (dlCodec !== "mp3") body.codec = dlCodec; }
+    // Round 13943 (downloader): the captions asked for travel with the request. Only a video download can carry one - the
+    // server refuses a caption on an audio-only request - so the choice is never sent where it would be refused.
+    if (kind === "video") capWish13943(body);
     if (from !== null) body.from = from; if (to !== null) body.to = to;
     nameWish13204(body);
     if (dlTags13234) body.tags = true;
@@ -673,6 +728,12 @@ function render() {
         // Round 13235 (downloader): the file that came back is not always the format that was asked for - the server retries
         // with the next one the site offers rather than failing. Said out loud, with the extension it actually arrived as, so
         // nobody wonders why an MP3 request saved an m4a.
+        // Round 13943 (downloader): what the file carries, not what was asked for. The server answers with the languages it
+        // really fetched, so a site with no caption in the picked language says so here rather than at the moment the video
+        // plays with none.
+        if (Array.isArray(s.captions) && s.captions.length === 0) {
+          toast(T("This site had no caption in that language - the video was saved without captions."));
+        }
         if (s.used === "fallback") {
           var ext13235 = ((s.name || "").match(/\.[A-Za-z0-9]{1,5}$/) || [""])[0].replace(".", "").toUpperCase();
           toast(T("That format was not available, so the file came as {f}.").replace("{f}", ext13235 || "another one"));
@@ -1601,6 +1662,9 @@ qRun = false; qRender();
     var opt = fmtSel.options[fmtSel.selectedIndex], body = withItem({ type: "download", url: info.url, kind: kind });
     if (kind === "video" && opt.value !== "best") { body.format = opt.value; if (opt.dataset.mux === "1") body.mux = true; }
     if (kind === "mp3") { body.quality = mp3Q536; if (dlCodec !== "mp3") body.codec = dlCodec; }
+    // Round 13943 (downloader): the captions asked for travel with the request. Only a video download can carry one - the
+    // server refuses a caption on an audio-only request - so the choice is never sent where it would be refused.
+    if (kind === "video") capWish13943(body);
     if (from !== null) body.from = from; if (to !== null) body.to = to;
     nameWish13204(body);
     if (dlTags13234) body.tags = true;
