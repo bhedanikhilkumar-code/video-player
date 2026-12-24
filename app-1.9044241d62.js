@@ -46083,7 +46083,19 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
   (function () {
     var KEY = "vp-plresume.v1", res = {}, active = null;
     try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); if (o && typeof o === "object" && !Array.isArray(o)) Object.keys(o).forEach(function (k) { if (o[k] && typeof o[k].id === "string") res[k] = { id: o[k].id }; }); } catch (e) {}
-    function persist() { try { localStorage.setItem(KEY, JSON.stringify(res)); } catch (e) {} }
+    function persist() {
+      try { localStorage.setItem(KEY, JSON.stringify(res)); return true; } catch (e) {
+        /* Round 13925 (w3-storage): the card draws a Continue chip for every point in this map, so a refused write left
+           the card promising a place to continue that the store never took - and the next open had the playlist at the
+           top with no word. The map goes back to what the store holds, so what the card shows is what the device has. */
+        try {
+          var keptRes13925 = JSON.parse(localStorage.getItem(KEY) || "{}"), backRes13925 = {};
+          if (keptRes13925 && typeof keptRes13925 === "object" && !Array.isArray(keptRes13925)) Object.keys(keptRes13925).forEach(function (k) { if (keptRes13925[k] && typeof keptRes13925[k].id === "string") backRes13925[k] = { id: keptRes13925[k].id }; });
+          res = backRes13925;
+        } catch (e2) { res = {}; }
+        return false;
+      }
+    }
     var base = plHookPlay246;
     plHookPlay246 = function (pl) { active = pl; return base.apply(this, arguments); };
     function inOrder(pl) {
