@@ -20613,7 +20613,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         // and the toast still said "Playlist restored", so the button promised a restore it did not make.
         toastUndo(T("Playlist deleted:") + " " + gone.name, function () {
           if (plFind(gone.name) >= 0) { window.toastFail9064(T("Could not restore it: a playlist with that name exists now.")); return; }
-          if (playlists.length >= PL_MAX) { window.toastFail9064(T("Could not restore it: the playlist list is full at 30.")); return; }
+          if (playlists.length >= PL_MAX) { window.toastFail9064(T("Could not restore it: the playlist list is full at " + PL_MAX + ".")); return; }
           playlists.splice(Math.min(idx, playlists.length), 0, gone); var plOk7430f = savePlaylists(); renderPlaylists();
           if (plOk7430f !== false) toast(T("Playlist restored"));
           if (plOk7430f !== false && hadRes9450 && window.__vpPlResumeKeep9450) { window.__vpPlResumeKeep9450(gone.name, hadRes9450); renderPlaylists(); }
@@ -41161,7 +41161,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function ab(t,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(t);b.addEventListener('click',fn);act.appendChild(b);}
     ab('Play this mix',function(){var r=last;if(!r.items.length)return;var snap=lib.queue.slice(),sp=qPos,sa=qAfter;lib.queue=r.items.map(function(c){return {id:c.id,title:c.title};});qPos=-1;qAfter=-1;var okLib7444_1 = saveLib();renderLib();var replX1 = vpAddedSincePEND(snap); if (okLib7444_1 !== false) toastUndo(T('Mix replaced the queue:')+' '+r.items.length,function(){vpReplaceUndo12414(snap, sp, sa, replX1);saveLib();renderLib();},T('Queue restored'));playQueueAt(0);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
     ab('Add to queue',function(){var n=0;last.items.forEach(function(c){if(findIn(lib.queue,c.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:c.id,title:c.title});n++;}});var okMixQ11612 = saveLib();renderLib();if (okMixQ11612 === false) { $('mxMsg').textContent = T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.'); return; } $('mxMsg').textContent=T('Mix added to the queue:')+' '+n;});
-    ab('Save as playlist',function(){if(!last.items.length)return;if(playlists.length>=PL_MAX){$('mxMsg').textContent=T('Playlist list is full (30). Delete one first.');return;}
+    ab('Save as playlist',function(){if(!last.items.length)return;if(playlists.length>=PL_MAX){$('mxMsg').textContent=T('Playlist list is full (' + PL_MAX + '). Delete one first.');return;}
     // Round 246 fix 4: two mixes saved on the same day both got "Mix builder 13 Nov" - two
     // playlists with one name, and features that find a playlist by name (Weekly plan) then
     // always picked the first. Number the name like the Library words saver does.
@@ -41710,7 +41710,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     m.slice(0,30).forEach(function(v){var p=document.createElement('p');p.className='hint';p.style.margin='3px 0';p.textContent=v.title;L.appendChild(p);});
     function ab(t,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(t);b.addEventListener('click',fn);A.appendChild(b);}
     ab('Queue these',function(){var n=0;m.forEach(function(v){if(findIn(lib.queue,v.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:v.id,title:v.title});n++;}});var okQueueSaid13853_2 = saveLib();renderLib();$('lwMsg').textContent = okQueueSaid13853_2 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Added to the queue:')+' '+n;});
-    ab('Save as playlist',function(){if(playlists.length>=PL_MAX){$('lwMsg').textContent=T('Playlist list is full (30). Delete one first.');return;}var nm=sel,k=2;while(playlists.some(function(p){return p.name.toLowerCase()===nm.toLowerCase();}))nm=sel+' '+(k++);playlists.push({name:nm,items:m.slice(0,50).map(function(v){return {id:v.id,title:v.title};})});var okSaid13860_3 = savePlaylists();renderPlaylists();$('lwMsg').textContent = okSaid13860_3 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Words playlist saved:')+' '+nm;});}
+    ab('Save as playlist',function(){if(playlists.length>=PL_MAX){$('lwMsg').textContent=T('Playlist list is full (' + PL_MAX + '). Delete one first.');return;}var nm=sel,k=2;while(playlists.some(function(p){return p.name.toLowerCase()===nm.toLowerCase();}))nm=sel+' '+(k++);playlists.push({name:nm,items:m.slice(0,50).map(function(v){return {id:v.id,title:v.title};})});var okSaid13860_3 = savePlaylists();renderPlaylists();$('lwMsg').textContent = okSaid13860_3 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Words playlist saved:')+' '+nm;});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   var oldRL6=renderLib;renderLib=function(){oldRL6();if(card.open&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#wordsCard')))paint();};
   (window.__relang=window.__relang||[]).push(paint);paint();
@@ -45011,9 +45011,9 @@ var addedPEND5 = vpAddedSincePEND(snap);
           var nm = fo.name, k = 2; while (plFind(nm) >= 0) { nm = cleanName(fo.name.slice(0, 34) + " (" + k + ")"); k++; }
           playlists.push({ name: nm, items: fo.items.slice(0, PL_VID_CAP) }); made++;
         });
-        if (!made) { msg.textContent = skipped ? (skipped === 1 ? T("1 folder did not fit - you can keep 30 playlists.") : T("{n} folders did not fit - you can keep 30 playlists.").replace("{n}", skipped)) : T("No bookmarks folder with new YouTube videos in that file."); return; }
-        savePlaylists(); renderPlaylists();
-        msg.textContent = T("Playlists made: {n}").replace("{n}", made) + (skipped ? " " + (skipped === 1 ? T("1 folder did not fit - you can keep 30 playlists.") : T("{n} folders did not fit - you can keep 30 playlists.").replace("{n}", skipped)) : "");
+        if (!made) { msg.textContent = skipped ? (skipped === 1 ? T("1 folder did not fit - you can keep " + PL_MAX + " playlists.") : T("{n} folders did not fit - you can keep " + PL_MAX + " playlists.").replace("{n}", skipped)) : T("No bookmarks folder with new YouTube videos in that file."); return; }
+        var okFolders13879 = savePlaylists(); renderPlaylists();
+        msg.textContent = okFolders13879 === false ? T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.") : T("Playlists made: {n}").replace("{n}", made) + (skipped ? " " + (skipped === 1 ? T("1 folder did not fit - you can keep " + PL_MAX + " playlists.") : T("{n} folders did not fit - you can keep " + PL_MAX + " playlists.").replace("{n}", skipped)) : "");
         toastUndo(msg.textContent, function () { playlists.length = 0; snap.forEach(function (p) { playlists.push(p); }); var okUndoFolders = savePlaylists(); renderPlaylists(); msg.textContent = okUndoFolders === false ? T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.") : T("Playlists removed."); }, T("Playlists removed."));
       };
       rd.readAsText(f);
