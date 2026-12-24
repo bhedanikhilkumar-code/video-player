@@ -711,3 +711,13 @@ the module (drop it from the mkpatch argument list). The landing writes the vers
 ("put 66.2.0 into package.json after the prep - the version is the landing's to write, not the lane's") and
 the version check then takes the number the landing chose. Three lanes reached this independently on
 2026-12-24.
+## Round 13850 (w9): start the landing on a fresh boot, not at a round minute
+
+Measured on 2026-12-24: inside one hour, three landings of the same round were refused or cut, and the one that finished
+was launched seconds after the box restarted, with the whole interval ahead of it. A run started at a fixed minute is a
+bet on when the next restart lands; a run started just after one is a bet on nothing.
+
+So read /proc/uptime before launching. Under about two minutes, go now - the slot is a convention, the boot is a fact.
+Past twenty minutes, expect the risk and say so when you report it. And after a run stops, read git for what survived
+(the branch sha, any open PR, the version ref) rather than the log alone: a landing can die in its own code and look
+exactly like a cut.

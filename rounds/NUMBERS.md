@@ -2173,3 +2173,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13853 | w3-storage | 2026-12-24 | Round 13853 (w3-storage): the queue chips read their write |
 | 13821 | w4 | 2026-12-24 | Round 13821 (w4): the guard sample runs at the box width |
 | 13855 | w19 | 2026-12-24 | Round 13855 (w19): the card does not call a gone file finished |
+| 13850 | w9-notes | 2026-12-24 | Round 13850 (w9): a review row that comes due moves to Due now |

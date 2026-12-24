@@ -2699,3 +2699,18 @@ the two registry pushes removed, the three sentences stayed where they were.
 Not covered, said rather than implied: a bin row whose deadline passes while the page is open is dropped by the load
 filter, and a repaint is not a re-read - that would need the list rebuilt; and the hidden-tab case is a proxy, since the
 test fires the visibility flag and event itself.
+## Round 13850 (w9): a review row that comes due moves to Due now, and the list is not rebuilt around it
+
+The last of the family 13763 left out, and a different shape: the three rounds before this one rewrote a sentence in
+place, this one moves a row between two lists. The review card builds "Due now" and "Coming up" once, when it is
+painted, so a row whose deadline passed while the page stayed open kept sitting under "Coming up" with no Play button -
+and it never said "in 0 days", because daysTo clamps at one, so a due row claimed it had a day left.
+
+The tick re-reads each row's deadline now and rebuilds only the row whose side changed, putting it at the top of the
+list it belongs to and dropping the "Nothing is due" line when one arrives. Every other row keeps its node. The guard
+checks exactly that: it marks the untouched row on the DOM node itself, and after the move it requires the same node, the
+same text, and the moved row carrying Play and no days left. Red-first: with the registry push removed the row stayed
+under "Coming up" with no Play.
+
+Not covered: a row leaving "Due now" (only "Reviewed" does that, and it repaints the whole card already), and a real
+backgrounded browser.
