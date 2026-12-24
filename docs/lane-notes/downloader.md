@@ -462,3 +462,24 @@ into a real mp4 with the command the embed step runs and reads the subtitle stre
 
 No version and no tag: the page cannot ask for a caption yet, so nothing here is a change a person using the app can meet. The
 card's own control is the next round in this lane.
+
+## Round 13943 (downloader lane): the card asks for the captions it now can get
+
+Round 13940 taught the server to embed a caption and left the page with nothing to press, which is a capability nobody can use.
+This is the control: the download card's caption row gains "Include subtitles" and, once it is on, one chip per language the
+site's own answer names - so the choice is never a language the site has nothing for. The row is built in the card's own script
+from the same info answer the links come from, appears only where that answer carries a caption, and remembers the on/off choice
+on the device (`vp-dl-caps`) the way the MP3 quality and the audio format already do.
+
+The state is what decides the request, on both paths: the single video download and a queue row send `subs: [lang]`, and only for
+`kind: "video"` - the server refuses a caption on an audio-only request, so the choice is never sent where it would be refused.
+The done answer is read for what the file carries rather than what was asked for: `captions: []` says the site had no caption in
+that language, in a toast, instead of letting a person find out when the video plays with none.
+
+The guard is `tests/round13943-the-caption-choice-reaches-the-request.browser.cjs`, and it is driven from the card rather than
+from the source: the page is served, the API is stubbed with two caption languages, and the guard holds four things - the row
+appears and starts off with the languages hidden, "off" sends no `subs` at all, "on" is `aria-pressed` and the second language
+picked is the one in the request body (`['hi']`, not the first chip), and an answer with no caption leaves the row out entirely.
+On the base it fails at the first of those ("a site with captions offers the choice", 0 !== 1); on this tree it passes in 14.7 s.
+
+A version and no tag: a person using the download card can now ask for captions inside the video they save.

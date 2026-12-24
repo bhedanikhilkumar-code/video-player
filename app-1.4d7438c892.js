@@ -3149,6 +3149,9 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     if(r446&&r446.video===$("lcVideo445")&&card446&&card446.open&&!r446.video.hidden&&!r446.video.ended&&r446.video.paused&&r446.generation===referenceResumeGeneration446&&(r446.video.currentSrc||r446.video.src)===r446.src){var rp446=r446.video.play();if(rp446&&rp446.catch)rp446.catch(function(){});}
   };
   TR_MSG["Focus resumes only its paused source"] = ["फ़ोकस सिर्फ़ अपना रोका वीडियो चलाता है", "ફોકસ ફક્ત પોતે અટકાવેલો વીડિયો ચલાવે છે"];
+  /* Round 13943 (downloader): the download card can ask for captions inside the saved video, in the three languages the app speaks. */  TR_MSG["Captions in the saved file"] = ["सहेजी गई फ़ाइल में कैप्शन", "સાચવેલી ફાઇલમાં કૅપ્શન"];  TR_MSG["Captions will be added to the video."] = ["कैप्शन वीडियो में जुड़ जाएंगे।", "કૅપ્શન વીડિયોમાં ઉમેરાશે."];  TR_MSG["Captions:"] = ["कैप्शन:", "કૅપ્શન:"];  TR_MSG["Include subtitles"] = ["सबटाइटल शामिल करें", "સબટાઇટલ ઉમેરો"];  TR_MSG["The video will be saved without captions."] = ["वीडियो बिना कैप्शन के सहेजा जाएगा।", "વીડિયો કૅપ્શન વગર સાચવાશે."];  TR_MSG["This site had no caption in that language - the video was saved without captions."] = ["इस साइट पर उस भाषा में कैप्शन नहीं थे - वीडियो बिना कैप्शन के सहेजा गया।", "આ સાઇટ પર એ ભાષામાં કૅપ્શન નહોતા - વીડિયો કૅપ્શન વગર સાચવાયો."];
+  TR_MSG["Added inside the video file, so one file holds both"] = ["वीडियो फ़ाइल के अंदर जुड़ते हैं, इसलिए एक ही फ़ाइल में दोनों", "વીડિયો ફાઇલની અંદર ઉમેરાય છે, એટલે એક જ ફાઇલમાં બંને"];
+  TR_MSG["Caption language"] = ["कैप्शन भाषा", "કૅપ્શન ભાષા"];
   window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("Focus resumes only its paused source", "#ctl-focus"); }, 950); });
   window.__vpPauseForBreak = function () { if (iframe && ready) send("pauseVideo"); };
   window.__vpPlayAfterBreak = function () { if (iframe && ready) send("playVideo"); };
