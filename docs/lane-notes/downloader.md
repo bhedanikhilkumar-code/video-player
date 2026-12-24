@@ -433,3 +433,32 @@ No version and no tag: this changes a help string and a guard, and adds nothing 
   between 30 and 60 s is fine on a landing and still under-declared for the sweep.
 - Round 13412: an index row counts sections, so a round that appends a section raises the row in the same commit; the
   gate is the only reader that catches the drift.
+
+## Round 13940 (downloader lane): captions travel with the file
+
+Measured before the change, with the download driven against a fake yt-dlp that records the options it is built with: a request
+carrying `subs: ["en"]` reached the downloader with `merge_output_format`, `max_filesize` and `format` and nothing else. No
+`writesubtitles`, no `subtitleslangs`, no postprocessor. The card had listed the site's subtitle tracks since round 11952 and
+built a `.vtt` on the device, so a person who saved a video got the picture and had to fetch the captions themselves and keep
+two files in step.
+
+`do_download` now takes `subs`: one to five language tokens, checked by `caption_langs` at the door (`create`) and again in the
+download, so a path, a blank, six of them or a number is refused with `bad_subs` before a work directory exists. A download with
+no video stream refuses a caption outright rather than accepting one and losing it: the muted pass maps `0:v:0` alone, so an
+embedded caption would be dropped there without a word. On a video the options ask for `writesubtitles`, the picked languages
+and `vtt/srt/best`, and the pipeline gains `FFmpegEmbedSubtitle` after the conversion steps and before the tags - a caption
+embedded before the audio is converted is a caption the conversion throws away.
+
+Two things this round had to fix that are not the feature itself. With captions on, the work directory holds `out.mp4` beside
+`out.en.vtt`, and the pick was `files[0]` from an unsorted `os.listdir`: a video download could hand back a text file. The pick
+now skips the extensions in `CAPTION_EXT`, and the guard reads the directory in a fixed order so that case is not a coin toss.
+And what the file carries is reported, not what was asked for: `requested_subtitles` is what yt-dlp actually fetched, so a site
+with no caption in the language picked answers `captions: []` and the panel can say so instead of implying captions the file has
+not got.
+
+The guard is `tests/round13940-captions-travel-with-the-file_test.py`, run through the node wrapper of the same name. On the base
+it fails eight of its eleven cases and errors on the other two; on this tree all eleven pass, including one that embeds a `.vtt`
+into a real mp4 with the command the embed step runs and reads the subtitle stream back with ffprobe.
+
+No version and no tag: the page cannot ask for a caption yet, so nothing here is a change a person using the app can meet. The
+card's own control is the next round in this lane.

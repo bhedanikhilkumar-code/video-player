@@ -2250,3 +2250,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13937 | ? | 2026-12-24 | Round 13937: the offline-copy guard declares the budget it measures |
 | 13939 | w17 | 2026-12-24 | Round 13939 (w17): the dialog traps hold Tab inside and give focus back on Escape |
 | 13941 | w3-storage | 2026-12-24 | Round 13941 (w3-storage): a memory store whose order list was not kept still forgets the oldest video |
+| 13940 | downloader | 2026-12-24 | Round 13940 (downloader): captions travel with the file |
