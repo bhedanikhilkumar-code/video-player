@@ -24693,7 +24693,21 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     GOAL_OPTS.forEach(function (v) {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.v = v; b.setAttribute("aria-pressed", "false");
       b.textContent = v === 0 ? T("Off") : v + " " + T("min");
-      b.addEventListener("click", function () { prefs.goalMin = v; savePrefs(); goalRender(); if (typeof toast === "function") toast(v === 0 ? T("Daily goal off") : T("Daily goal set") + ": " + v + " " + T("min")); });
+      b.addEventListener("click", function () {
+        /* Round 13847 (w11): the chip set the goal, called savePrefs() without reading what it returned, repainted and said
+           "Daily goal set: 60 min". With the store refusing, measured: the store kept 0, the chip painted Off, a reload
+           showed 0, and the line carried both the false claim and the refusal at once. The write decides now, the way rounds
+           13810 and 13824 made it decide on their controls. */
+        var prevGoal13847 = prefs.goalMin;
+        prefs.goalMin = v;
+        if (savePrefs() === false) {
+          prefs.goalMin = prevGoal13847; goalRender();
+          if (typeof storageWarn === "function") storageWarn();
+          return;
+        }
+        goalRender();
+        if (typeof toast === "function") toast(v === 0 ? T("Daily goal off") : T("Daily goal set") + ": " + v + " " + T("min"));
+      });
       chips.appendChild(b);
     });
     (window.__relang = window.__relang || []).push(goalRender);
@@ -24754,7 +24768,18 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     WGOAL_OPTS.forEach(function (v) {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.v = v; b.setAttribute("aria-pressed", "false");
       b.textContent = v === 0 ? T("Off") : (v / 60) + " " + T("hr");
-      b.addEventListener("click", function () { prefs.weekGoalMin = v; savePrefs(); wgoalRender(); if (typeof toast === "function") toast(v === 0 ? T("Weekly goal off") : T("Weekly goal set") + ": " + (v / 60) + " " + T("hours")); });
+      b.addEventListener("click", function () {
+        /* Round 13847 (w11): the weekly chip carried the same unread savePrefs() and the same claim; it takes the same repair. */
+        var prevWeek13847 = prefs.weekGoalMin;
+        prefs.weekGoalMin = v;
+        if (savePrefs() === false) {
+          prefs.weekGoalMin = prevWeek13847; wgoalRender();
+          if (typeof storageWarn === "function") storageWarn();
+          return;
+        }
+        wgoalRender();
+        if (typeof toast === "function") toast(v === 0 ? T("Weekly goal off") : T("Weekly goal set") + ": " + (v / 60) + " " + T("hours"));
+      });
       chips.appendChild(b);
     });
     var baseGoalRenderW = goalRender;
