@@ -8648,6 +8648,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   document.body.appendChild(view);
   var grid = $("lpGalGrid285"), msg = $("lpGalMsg285"), viewImg = view.querySelector("img");
   var MAX285 = 60, dbP = null, urls285 = [], cur285 = null, clearArm285 = 0, renderGeneration494 = 0;
+  var framesSig496 = null;
   var galleryReadError494=false,galleryRetry494=document.createElement('button');galleryRetry494.id='lpGalRetry494';galleryRetry494.type='button';galleryRetry494.className='chip';galleryRetry494.hidden=true;det.querySelector('.row').appendChild(galleryRetry494);galleryRetry494.addEventListener('click',function(){dbP=null;render();});
   var retryStyle494=document.createElement('style');retryStyle494.textContent='#lpGalRetry494[hidden]{display:none!important}';document.head.appendChild(retryStyle494);
   // Round 492: compare two already-saved stills, never the original video sources.
@@ -8786,7 +8787,12 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       /* Round 13923 (lane 13): every change to saved frames ends here - the add button, a delete, a clear, and the load - so this
          is where the gallery says it changed. The storage line under the backup row listens for this, and until now nothing
          outside the archive import said it at all: a delete left the line showing bytes the device no longer held. */
-      try { window.dispatchEvent(new Event("vp-frames-changed496")); } catch (e) {}
+      // Round 13943 (w17): this event is how the storage line learns that the saved frames changed (round 13923), but
+      // the gallery itself listens for the same event and re-renders - so a plain re-render announced a change that had
+      // not happened and asked for another render, about twenty times a second, each one re-reading every frame from
+      // storage. Announce only when the frames really changed: the ids and sizes are what the storage line shows.
+      var sig496 = rows.map(function (r) { return r.id + ":" + (r.blob ? r.blob.size : 0); }).join(",");
+      if (sig496 !== framesSig496) { framesSig496 = sig496; try { window.dispatchEvent(new Event("vp-frames-changed496")); } catch (e) {} }
       if (slide494.open) slideClose494();
       if (!rows.length) { say(success496||"No frames yet. Add one while a local file plays."); return; }
       say(success496);
@@ -8798,6 +8804,20 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         b.addEventListener("click", function () { open285(row, b); });
         grid.appendChild(b);
       });
+      // Round 13943 (w17): a rebuild that lands after the viewer closed replaces every thumbnail, so a restore that was
+      // waiting gets its frame here, from the nodes this render just made. It only moves focus when the rebuild took it
+      // (body, or a node that is no longer on the page), never away from a control a person is already on. A frame that is
+      // no longer in the grid - deleted while the viewer was open - falls back to the card's header, which is round 3516's
+      // third case.
+      if (restoreId285) {
+        var want285 = restoreId285; restoreId285 = null;
+        var now285 = document.activeElement;
+        var lost285 = !now285 || now285 === document.body || !document.body.contains(now285) || !grid.contains(now285);
+        if (lost285) {
+          var back285b = frame285(want285) || $("lpGalSum285");
+          if (back285b && back285b.focus) { try { back285b.focus(); } catch (e) {} }
+        }
+      }
     }).catch(function () {if(generation494!==renderGeneration494)return;galleryReadError494=true;galleryRetry494.hidden=false;cmpReset492();refreshCompare492([]);if(slide494.open)slideClose494();slideLabels494();say('Saved frames could not be read. Check browser storage access, then retry.');});
   }
   // Round 3516 (worker 4): the viewer is a modal, but closing it left focus on the page body, so a keyboard user
@@ -8805,22 +8825,45 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   // frame is gone (deleted while open, and the grid rebuilt without it) it falls back to the gallery's header,
   // which is always on screen.
   var returnFocus285 = null;
+  // Round 13943 (w17): the node that opens the viewer is not an identity here. The grid re-renders while the viewer is
+  // open (and once more when it closes), so the thumbnail that was clicked is detached by the time the restore runs - the
+  // restore then read a detached node, took the "the frame is gone" branch below and put a keyboard user on the card's
+  // header. The frame's own id is remembered instead and the thumbnail is found again by it, at close time and once more
+  // if a rebuild lands afterwards. The header is still the fallback for a frame that really is gone (deleted while the
+  // viewer was open), which is the case round 3516's guard pins.
+  var returnFocusId285 = null, restoreId285 = null;
+  function frame285(id) {
+    if (!id) return null;
+    var btns = grid.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) { var b = btns[i]; if (b._frame285 && b._frame285.id === id && b.getClientRects().length) return b; }
+    return null;
+  }
   function open285(row, fromBtn285) {
     if(viewImg.src)URL.revokeObjectURL(viewImg.src);
     cur285 = row;viewImg.alt=row.name||T("Saved frames");nameInput492.value=row.name||'';nameNotice492('');nameTitle492.textContent=row.name||T('Saved frames');
     viewImg.src = URL.createObjectURL(row.blob);
     returnFocus285 = fromBtn285 || document.activeElement;
+    returnFocusId285 = row && row.id ? row.id : null;
     view.hidden = false;view.showModal();window.dispatchEvent(new Event("resize"));$("lpGalClose285").focus();
   }
   function close285() {
     if(view.open)view.close();view.hidden = true; if (viewImg.src) URL.revokeObjectURL(viewImg.src); viewImg.removeAttribute("src"); cur285 = null;window.dispatchEvent(new Event("resize"));
     var back285 = returnFocus285; returnFocus285 = null;
+    var backId285 = returnFocusId285; returnFocusId285 = null;
     // A modal dialog hands focus back on its own when it closes, and it does that after this handler returns, so
     // the restore waits a turn. The frame it came from may also be gone (deleted while open) or hidden behind a
     // closed gallery card - either way the header takes the focus, because it is always on screen.
     setTimeout(function () {
-      var target285 = (back285 && back285.focus && document.body.contains(back285) && back285.getClientRects().length) ? back285 : $("lpGalSum285");
+      // Round 13943 (w17): find the frame again by its own id - the node that opened the viewer is detached by the
+      // re-render opening it causes. It has to have a box too: a frame behind a closed gallery card is not a place a
+      // keyboard user can land, so the header takes the focus there, exactly as it did before this round.
+      var target285 = frame285(backId285);
+      if (!target285 && back285 && back285.focus && document.body.contains(back285) && back285.getClientRects().length) target285 = back285;
+      if (!target285) target285 = $("lpGalSum285");
       if (target285 && target285.focus) { try { target285.focus(); } catch (e) {} }
+      // The close dispatches its own resize, so the grid can be rebuilt after this. Keep the frame pending: the render that
+      // rebuilds it puts focus back on the frame if this attempt landed on a node the rebuild replaced.
+      restoreId285 = backId285;
     }, 0);
   }
   view.addEventListener("cancel",function(e){e.preventDefault();close285();});
