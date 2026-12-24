@@ -703,3 +703,15 @@ report. `DELETE /tasks/<id>` and `POST /tasks/<id>/cancel` share one handler: po
 the work directory, answer `{"cancelled": true}`. The POST is there because a beacon can only POST. A second cancel of the same id
 answers the same thing rather than 404. `status()` answers a cancelled id with `cancelled` rather than 404, so a poll that arrives
 after a cancel is not told the free server restarted.
+
+## Round 14033 (downloader lane): the wake-callback guard reads the signature instead of pinning it
+
+`tests/round534.test.cjs` pinned `function runTask(body, onProg, onWake(?:, onPost)?)` against the page source. Round 7004 appended
+`onPost` and the line grew an optional tail for it; round 13990 appended `onWait` and `onStart` for the download record, and the
+line went red - not because `runTask` had stopped taking the wake callback, which is what it is there to prove, but because the
+argument list moved. Measured on 5e733e32: `node tests/round534.test.cjs` fails with "runTask takes onWake" while the function
+still takes it.
+
+The guard reads the parameters the page actually has now and asserts `onWake` is one of them. What is left to go red is the thing
+it names: the page carrying no `runTask`, or a `runTask` without the wake callback. `tests/round13494` got the same treatment in
+round 14017; those two were the only guards in the tree that pin this signature.

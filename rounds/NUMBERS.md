@@ -2344,3 +2344,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14042 | w11 | 2026-12-25 | Round 14042: a saved moment is पल in Hindi, not क्षण |
 | 14029 | w6 | 2026-12-25 | Round 14029 (w6): the circuit card follows the open file |
 | 13955 | w4 | 2026-12-24 | Round 13955 (w4): reads the Pages check once instead of skipping it |
+| 14033 | downloader | 2026-12-25 | Round 14033 (downloader): the wake-callback guard reads the signature instead of pinning it |
