@@ -118,6 +118,11 @@ def local_ffmpeg_args():
 # FFmpegExtractAudio names the codec with its own vocabulary, which is why "ogg" asks for vorbis.
 AUDIO_CODECS = {"mp3": ("libmp3lame", "mp3"), "m4a": ("aac", "m4a"), "wav": ("pcm_s16le", "wav"),
                 "ogg": ("libvorbis", "ogg"), "opus": ("libopus", "opus")}
+# Round 13940 (downloader): the most caption languages one download may ask for, and the extensions a site writes a caption
+# under. The second list is not decoration: with captions on, the work directory holds out.mp4 AND out.en.vtt, and the file
+# pick below used to take whichever name os.listdir returned first.
+MAX_CAPTIONS = 5
+CAPTION_EXT = ("vtt", "srt", "ass", "ssa", "lrc", "ttml", "json3", "srv1", "srv2", "srv3")
 _ENCODERS = None
 
 
@@ -135,6 +140,27 @@ def audio_codecs():
         except Exception:
             _ENCODERS = set()
     return [name for name, (enc, _ext) in AUDIO_CODECS.items() if enc in _ENCODERS]
+
+
+def caption_langs(subs, kind):
+    """The caption languages a download asked for, checked before anything is fetched.
+
+    Round 13940 (downloader): captions never travelled with the file. The card listed a site's subtitle tracks and built a .vtt
+    on the device, and the download asked for no caption at all - so a person who saved a video had to fetch the captions
+    themselves and keep two files in step. A language is a token yt-dlp matches against the site's own keys, so it is checked
+    as one here rather than pasted into an option: a path, a blank, or six languages are refused with a code the panel already
+    knows how to say, and a caption is refused outright on a download that has no video stream to carry it (the muted pass
+    maps the video stream alone, so an embedded caption would be dropped there without a word)."""
+    if kind != "video":
+        raise Bad("bad_subs", "Captions can only be added to a video download.")
+    if not isinstance(subs, list) or not subs or len(subs) > MAX_CAPTIONS:
+        raise Bad("bad_subs", "Ask for between 1 and %d caption languages." % MAX_CAPTIONS)
+    out = []
+    for s in subs:
+        if not isinstance(s, str) or not re.fullmatch(r"[A-Za-z0-9_.\-]{1,35}", s):
+            raise Bad("bad_subs", "Invalid caption language.")
+        if s not in out: out.append(s)
+    return out
 
 
 def base_opts():
@@ -223,6 +249,7 @@ def do_download(t, p):
         if codec not in audio_codecs(): raise Bad("codec_unavailable", "This server cannot make that audio format.")
     start, end = sec(p.get("from")), sec(p.get("to"))
     if start is not None and end is not None and end <= start: raise Bad("bad_range", "'To' must be later than 'From'.")
+    subs = caption_langs(p["subs"], kind) if p.get("subs") is not None else []
     d = os.path.join(WORK, t["id"]); os.makedirs(d)
     t["dir"] = d
     o = base_opts()
@@ -277,6 +304,15 @@ def do_download(t, p):
     # from the answer it already has, and it has to run AFTER the audio is converted - a postprocessor list is a pipeline, and
     # tags written before the conversion are tags the conversion throws away. Nothing is added when the request does not ask, so
     # a file from an older app is byte for byte what it was.
+    # Round 13940 (downloader): captions travel with the file. The embed step is appended after the conversion steps above and
+    # before the tags, which is the order the pipeline needs: a caption embedded before the audio is converted is a caption the
+    # conversion throws away. yt-dlp runs the merge itself before any postprocessor, so the caption lands in the container that
+    # was actually saved, and "best" lets a site that offers only srt still give an embeddable file.
+    if subs:
+        o["writesubtitles"] = True
+        o["subtitleslangs"] = subs
+        o["subtitlesformat"] = "vtt/srt/best"
+        pp.append({"key": "FFmpegEmbedSubtitle"})
     if p.get("tags") is True:
         pp.append({"key": "FFmpegMetadata", "add_metadata": True})
     if pp: o["postprocessors"] = pp
@@ -300,7 +336,11 @@ def do_download(t, p):
                     except OSError: pass
             if n == len(attempts) - 1: raise
     if (i.get("extractor_key") or "").lower().startswith("youtube"): raise Bad("youtube_blocked", "YouTube blocked.")
-    files = [f for f in os.listdir(d) if f.startswith("out.")]
+    # Round 13940 (downloader): a caption sidecar is not the download. With captions asked for, the work directory holds
+    # out.en.vtt beside out.mp4, and whichever name os.listdir returned first became "the" file - so a video download could
+    # hand back a text file. The pick is the media file, and a directory that holds nothing else is still a real failure.
+    files = [f for f in os.listdir(d)
+             if f.startswith("out.") and f.rsplit(".", 1)[-1].lower() not in CAPTION_EXT]
     if not files: raise Bad("no_file", "The file could not be created.")
     f = files[0]
     if kind == "muted":
@@ -323,6 +363,11 @@ def do_download(t, p):
         cmd += [trimmed]
         subprocess.run(cmd, check=True, timeout=120, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         os.replace(trimmed, source)
+    # Round 13940 (downloader): what the file carries, not what was asked for. yt-dlp records the caption languages it found and
+    # fetched in requested_subtitles, so a site that has no caption in the language picked comes back as an empty list - the
+    # panel can say the site had none instead of implying captions the file does not hold.
+    if subs:
+        t["captions"] = sorted((i.get("requested_subtitles") or {}).keys())
     title = re.sub(r"[^\w\-. ]+", "", i.get("title") or "video").strip()[:80] or "video"
     t["file"] = f; t["name"] = f"{title}.{f.rsplit('.', 1)[-1]}"
     # Round 13204 (downloader): the name the file is saved under is decided here, because this is where the header that the
@@ -661,6 +706,7 @@ def create():
         if b.get('format') is not None and not re.fullmatch(r'[A-Za-z0-9_.+\-]{1,60}', str(b['format'])): raise Bad('bad_format', 'Invalid format.')
         if str(b.get('quality') or '192') not in ('128', '192', '320'): raise Bad('bad_quality', 'Invalid MP3 quality.')
         if b.get('codec') is not None and b['codec'] not in AUDIO_CODECS: raise Bad('bad_codec', 'Invalid audio format.')
+        if b.get('subs') is not None: caption_langs(b['subs'], b.get('kind', 'video'))
         start, end = sec(b.get('from')), sec(b.get('to'))
         if start is not None and end is not None and end <= start: raise Bad('bad_range', 'Invalid time range.')
         b["url"] = check_url(b.get("url"))
@@ -685,7 +731,7 @@ def create():
 @app.get("/tasks/<tid>")
 def status(tid):
     t = TASKS.get(tid) or abort(404)
-    out = {k: t.get(k) for k in ("id", "type", "status", "progress", "result", "error", "name", "used")}
+    out = {k: t.get(k) for k in ("id", "type", "status", "progress", "result", "error", "name", "used", "captions")}
     if t["status"] == "done" and t.get("file"): out["file"] = f"/files/{tid}"
     return out
 
