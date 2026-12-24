@@ -2774,6 +2774,23 @@ def check_version_step(root, base, fix=False):
                     'no version, carries its base version and publishes nothing. Nothing was committed - drop package.json from '
                     'the round, and pass --tooling so the landing says so.'
                  % (', '.join(sorted(_FILES)[:6]) or 'the changed set is empty'))
+    # Round 13812 (w4), from w9's 13782: the number this landing allocated and wrote is the number the tree may carry, even
+    # when the base moved under it between the allocation and this check. The allocation reads the live tip; this check reads
+    # args.base; a lane landing in between moves the two apart, and re-deriving here would refuse a version that was free when
+    # it was chosen. What is re-checked is the chosen number itself, against the tags - the one thing that can make it unsafe.
+    allocated = version_for_number(root, None)
+    if allocated and _DECLARES_VERSION:
+        alloc_file = (str(allocated)[1:] if str(allocated).startswith('v') else str(allocated)) + '.0'
+        if have == alloc_file:
+            alloc_tag = 'v' + alloc_file.rsplit('.', 1)[0]
+            if alloc_tag in tags_on_origin(root):
+                stop(6, 'package.json in this tree carries %s, the version this landing allocated, and the tag %s is already on '
+                        'origin - so that number was taken by a lane that tagged it after this landing chose it. Nothing was '
+                        'committed. The round needs a fresh number: run --number again.' % (have, alloc_tag))
+            print('land: package.json carries %s, the version this landing allocated and wrote - so the version check takes the '
+                  'number this landing chose rather than one re-derived from a base that has moved since (the base carries %s)'
+                  % (have, base_v), flush=True)
+            return have
     if have == want_file:
         return have
     if not _DECLARES_VERSION and _TOOLING:
