@@ -19210,6 +19210,10 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
 
   // ---- Named playlists (saved on this device) ----
   var PL_KEY = "vp-playlists.v1", PL_MAX = 30;
+  // Round 13893 (w3-storage): the playlist cap is one number in one place. The playlist share script inline in
+  // index.html declared its own copy of it, so a share could refuse at a different count than the app does.
+  // That script asks this now, and this is the only declaration.
+  window.__vpPlMax = function () { return PL_MAX; };
   var plList = $("plList"), plName = $("plName"), plMsg = $("plMsg");
   var playlists = [];
   /* Round 9419: the same silent drop round 9418 closed for the library happened one store over - a playlist's rows

@@ -5180,7 +5180,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.759700c1bc.js"></script>
+<script src="app-1.9e82e0c49e.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -8891,7 +8891,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var T = window.T || function (x) { return x; };
-  var PL_KEY = "vp-playlists.v1", PL_MAX = 30;
+  var PL_KEY = "vp-playlists.v1";
   var plList = $("plList"), plMsg = $("plMsg"), lib = $("library");
   function readPls() {
     try {
@@ -9052,7 +9052,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       yes.textContent = T("Add to my playlists");
       yes.addEventListener("click", function () {
         var pls = readPls();
-        if (pls.length >= PL_MAX) { p.textContent = T("Your saved playlists are full. Delete one first."); return; }
+        if (window.__vpPlMax && pls.length >= window.__vpPlMax()) { p.textContent = T("Your saved playlists are full. Delete one first."); return; }
         var name = pl.name, n = 2;
         while (pls.some(function (x) { return x.name.toLowerCase() === name.toLowerCase(); })) { name = pl.name + " (" + n + ")"; n++; }
         pls.push({ name: name, items: pl.items });
