@@ -90,7 +90,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   });
   await p.waitForTimeout(250);
   await p.evaluate(() => { const v = document.getElementById('lpVideo'); v.currentTime = 5.6; v.play(); });
-  await p.waitForTimeout(2200);
+  // Round 13964 (w14): the ladder climbing IS the state this measures, so wait for it rather than for 2200 ms.
+  // The assertion below is unchanged: if the climb never comes the wait fails, where the sleep used to let the
+  // guard read 1x and call it a defect in the app.
+  await p.waitForFunction(() => document.getElementById('lpVideo').playbackRate > 1, null, { timeout: 15000 });
   const climbed = await p.evaluate(() => Math.round(document.getElementById('lpVideo').playbackRate * 100) / 100);
   assert.ok(climbed > 1, 'the ladder climbed above 1x (' + climbed + ')');
   await clearPainted();
@@ -127,10 +130,16 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     window.toast('m1', 300); window.toast('m2', 300); window.toast('keep note', 300, { keep: true });
     window.toast('m4', 300); window.toast('m5', 300);
   });
-  await p.waitForTimeout(2200);
+  // Round 13964 (w14): wait for the note the burst has to keep, not for 2200 ms. This does not make the two
+  // assertions below vacuous: they read the painted history, so 'keep note' appearing is what the wait is for,
+  // and m2 never appearing is still a claim about the burst, not about the last instant.
+  await p.waitForFunction(() => window.__painted.some((t) => String(t).includes('keep note')), null, { timeout: 15000 });
   const burst = await painted();
-  assert.ok(burst.includes('keep note'), 'the consequence note survives the burst (' + JSON.stringify(burst) + ')');
-  assert.ok(!burst.includes('m2'), 'a mechanical note was dropped for it (' + JSON.stringify(burst) + ')');
+  // Round 13964 (w14): the note says its own words and then what it skipped - "keep note - 1 earlier update
+  // skipped" - so an exact match on 'keep note' fails on a note doing exactly what it should. Match its words,
+  // not the whole line.
+  assert.ok(burst.some((t) => /^keep note/.test(String(t))), 'the consequence note survives the burst (' + JSON.stringify(burst) + ')');
+  assert.ok(!burst.some((t) => /^m2\b/.test(String(t))), 'a mechanical note was dropped for it (' + JSON.stringify(burst) + ')');
 
   // 4. round 9283 holds: a note carrying a live Undo keeps the screen and the next note waits its turn behind it,
   //    with the Undo reachable the whole time. Round 165's replace-at-once was superseded when the chip was being
