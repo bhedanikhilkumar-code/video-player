@@ -2208,3 +2208,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13892 | w5 | 2026-12-24 | Round 13892 (worker 5): the finish guard explains its own failure, and keeps the inner call's output |
 | 13863 | w4 | 2026-12-24 | Round 13863 (w4): a guard that fails on the base says why |
 | 13894 | w6 | 2026-12-24 | Round 13894 (w6): the three frame effects say which frame they work on |
+| 13895 | w11 | 2026-12-24 | Round 13895 (w11): the look chip said the look was on when the store refused it and the page stayed light |
