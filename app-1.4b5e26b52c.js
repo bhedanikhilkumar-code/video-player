@@ -49229,6 +49229,20 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
   // overlay are elsewhere - and each of them was spelling the name its own way, so the same file read "song.mp4" in one
   // place and "song" in another. One rule, one function: vpName13207 strips only the extensions this player opens.
   window.__vpName13207 = vpName13207;
+  // Round 13984 (lane 13): the card was assembled in two branches, each carrying its own copy of "is the card already saying this?" -
+  // one compared a key and a title, the other a key that had the album folded into it. Two answers to one question drift, and a card
+  // that is right for one source can keep the other source's line. The branches keep their own facts and hand one descriptor here;
+  // this is the only place a MediaMetadata is built. "Empty" and "not there" stay different: a local file's artwork is an empty list
+  // because it has no picture, a link's is filled because it has one, and a descriptor with no title is not a card at all.
+  function msSet273(key, card) {
+    if (!card || !card.title) return false;
+    var now = navigator.mediaSession.metadata;
+    if (key === msLast273 && now && now.title === card.title &&
+        (now.artist || "") === (card.artist || "") && (now.album || "") === (card.album || "")) return false;
+    msLast273 = key;
+    navigator.mediaSession.metadata = new MediaMetadata(card);
+    return true;
+  }
   function msPaint273() {
     if (!("mediaSession" in navigator) || typeof MediaMetadata !== "function") return;
     try {
@@ -49243,9 +49257,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
           var ltitle273 = vpName13207(lname273) || lname273;
           var lkey273 = "local|" + lname273;
           var lnow273 = navigator.mediaSession.metadata;
-          if (!(lkey273 === msLast273 && lnow273 && lnow273.title === ltitle273)) {
-            msLast273 = lkey273;
-            navigator.mediaSession.metadata = new MediaMetadata({
+          msSet273(lkey273, {
               title: ltitle273,
               artist: (typeof T === "function" ? T("Local file") : "Local file"),
               // Round 13200 (lane 13): this paint is the name of the file, not where the file sits. The player owns
@@ -49254,7 +49266,6 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
               album: (lnow273 && lnow273.album) || "HD Video Player",
               artwork: []
             });
-          }
         }
         if (lname273) { msActions273(false); return; }
       }
@@ -49274,9 +49285,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       // Round 9850 (lane 13): the guard used to skip whenever this video had been painted once, so a card that
       // another surface had since cleared (a local file, then Close) was never painted again for the same video.
       // It now skips only while the card really is showing this video.
-      if (key === msLast273 && navigator.mediaSession.metadata) return;
-      msLast273 = key;
-      navigator.mediaSession.metadata = new MediaMetadata({
+      if (!msSet273(key, {
         title: title,
         artist: inf.author || "",
         album: album13243,
@@ -49284,7 +49293,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
           { src: "https://i.ytimg.com/vi/" + curId + "/hqdefault.jpg", sizes: "480x360", type: "image/jpeg" },
           { src: "https://i.ytimg.com/vi/" + curId + "/mqdefault.jpg", sizes: "320x180", type: "image/jpeg" }
         ]
-      });
+      })) return;
     } catch (e) {}
       msActions273(true);
       // Round 13051 (lane 13): claiming the card is not the same as telling it what the player is doing. A link's
