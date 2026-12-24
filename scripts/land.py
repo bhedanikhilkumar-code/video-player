@@ -4990,7 +4990,7 @@ def killed_sentence(killed, base, root='.'):
             % (len(killed), (base or 'no base named')[:8], '; '.join(_parts)))
 
 
-def inherited_sentence(inherited, base):
+def inherited_sentence(inherited, base, messages=None):
     """Every guard that fails on the base too, each named, with the tree that says so.
 
     Round 13209 (w4), from main: the sentence counted every inherited guard and then printed the first six, so a lane read
@@ -4998,8 +4998,10 @@ def inherited_sentence(inherited, base):
     its list disagreeing is the same defect as an index total that does not match its rows, and it is worse here because
     these are the names a lane would hand to somebody to fix.
     """
+    messages = messages or {}
+    named = ['%s (%s)' % (rel, messages[rel]) if messages.get(rel) else rel for rel in inherited]
     return ('land: %d guard(s) fail on the base too (%s) and are not this landing\'s to fix: %s'
-            % (len(inherited), (base or 'no base named')[:8], ', '.join(inherited)))
+            % (len(inherited), (base or 'no base named')[:8], '; '.join(named)))
 
 
 class BaseTreeUnavailable(Exception):
@@ -5058,9 +5060,9 @@ def guards_failing_on_base(root, base, rels, env=None, budget=None, runner=None,
             # tree was waived. A kill says nothing about the base. It goes in its own bucket and the landing names it.
             killed.add(rel)
             return None
-        return rel if first.returncode != 0 else None
+        return (rel, failure_line(first)) if first.returncode != 0 else None
 
-    red = set()
+    red = {}
     unmeasured = []
     # Round 13453 (w9): the guards this pass killed at their own declared budget. A kill is not a measurement of the base,
     # so it is neither a red nor an inherited red, and it is reported separately rather than waived.
@@ -5079,7 +5081,7 @@ def guards_failing_on_base(root, base, rels, env=None, budget=None, runner=None,
                 continue
             got = _one(rel, left)
             if got:
-                red.add(got)
+                red[got[0]] = got[1]
         # Round 13012 (w4): the wall bounds the first pass, not the decision. A guard the wall did not reach came back
         # "not red on the base", and split_guard_failures reads that as this landing having broken it - so a red inherited
         # from main refused every page landing that drew it in its sample. Measured at 15:11 today: the guard sample ran
@@ -5089,7 +5091,7 @@ def guards_failing_on_base(root, base, rels, env=None, budget=None, runner=None,
         for rel in list(unmeasured):
             got = _one(rel, None)
             if got:
-                red.add(got)
+                red[got[0]] = got[1]
             unmeasured.remove(rel)
     finally:
         subprocess.run(['git', 'worktree', 'remove', '--force', tmp], cwd=root, capture_output=True, text=True)
@@ -8316,6 +8318,25 @@ def refresh_version_blob(args, root, versioned):
     return None
 
 
+def failure_line(completed, limit=200):
+    """The last meaningful line a guard printed, for the sentence that names it as failing on the base too.
+
+    Round 13863 (w4), from w5's round8747: a guard that is red on the base and red on the round for a harness reason is
+    indistinguishable from an inherited defect by the colour alone. The line the guard printed is what tells them apart, and it
+    was being read and discarded.
+    """
+    if completed is None:
+        return ''
+    text = ((getattr(completed, 'stdout', '') or '') + '\n' + (getattr(completed, 'stderr', '') or '')).strip()
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    if not lines:
+        return ''
+    for line in reversed(lines):
+        if not line.startswith('at ') and 'node:internal' not in line:
+            return line[:limit]
+    return lines[-1][:limit]
+
+
 def require_merged(args):
     """A landing that reaches the end of main() without a commit and a merge exits non-zero.
 
@@ -10321,7 +10342,7 @@ def main():
             stop(5, 'guards that could not be measured at the base inside their own budget, so this landing cannot say '
                     'whether it broke them: %s. Nothing was committed.' % ', '.join(_unknown))
         if inherited:
-            print(inherited_sentence(inherited, args.base))
+            print(inherited_sentence(inherited, args.base, _base_red if isinstance(_base_red, dict) else None))
             print('land: run python3 scripts/sweep-guards.py to see them all, and fix them where they belong')
         for _rel in fixed:
             print('land: %s was red on the base and passes on this tree - this landing repaired it' % _rel)
