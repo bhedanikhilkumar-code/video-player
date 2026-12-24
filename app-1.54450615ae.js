@@ -11175,7 +11175,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (!savePracticeLoops()) { if (arr.length) practiceLoops[pk] = arr; else delete practiceLoops[pk]; return; }
     $("practiceName").value = ""; renderPracticeLoops(); toast(T("Practice loop saved"));
   });
-  window.__vpRenderPractice8857 = renderPracticeLoops;
+  window.__vpRenderPractice8857 = function () { renderPracticeLoops(); if (window.__vpCircuitPaint421) window.__vpCircuitPaint421(); };
   (window.__relang = window.__relang || []).push(renderPracticeLoops); renderPracticeLoops();
   loopBtn.setAttribute("aria-pressed", String(prefs.loop));
   function updateAB() {
@@ -68038,6 +68038,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     function button(label, action, disabled) {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = T(label); b.disabled = !!disabled; b.addEventListener("click", action); return b;
     }
+    window.__vpCircuitPaint421 = paint;
     function paint() {
       card.querySelector("summary").textContent = T("Practice circuit");
       card.querySelector(".r239-desc").textContent = T("Build a session from this video's saved loops. Choose the order and passes for each loop. Uses its own pass counts, with no rests or count-in. Drafts last for this page only unless saved as a preset; changing video or A-B stops the circuit.");
