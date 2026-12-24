@@ -10,6 +10,29 @@ five times, and a page that says when it was true without saying who keeps it tr
 What a guard has to prove before it counts is a different page: docs/guard-discipline.md, and how two rounds ride in one
 landing is a third: docs/lane-notes/stacks.md. This one is only the landing.
 
+## An edited bundle is not an edit: the name is the cache key
+
+Paid for on round 13830 on 2026-12-24, and it is worse than a false red because nobody investigates a pass. An app
+bundle's name carries the first ten hex of its own sha1, `index.html` names it, and the worker serves `app-*.js`
+cache-first under that name. Edit the file and keep its name and every page afterwards loads the bytes the name was
+cached with, so a guard run against the edit measures the old code and passes. It measured the old bytes twice before
+the trap was found.
+
+The four steps, in this order, and the prep does all of them:
+
+1. Edit the bundle the base's `scripts/bundles.manifest` names.
+2. Copy it to a new name built from `sha1sum FILE | cut -c1-10` and delete the old file. A copy and a delete, never
+   `git mv`: land.py reads `git status --porcelain -z`, and a rename's second path arrives as a bare record whose first
+   two characters are taken as its status, so a renamed bundle reads as `-<hash>.js`.
+3. Repoint `index.html` and `scripts/bundles.manifest` at the new name, and declare all three in `--files` along with the
+   old name so the deletion is carried.
+4. Run `sh scripts/check-bundles.sh` before the gate. It refuses a bundle whose name is not its own content hash and an
+   `index.html` that points at a name the manifest does not carry.
+
+`dist/video-player/` keeps its own copy of each bundle and its own `index.html`, and the harness does not serve it - it
+serves the directory it was launched from. A stale `dist/` copy is therefore not a reason to edit two trees, and editing
+only `dist/` measures nothing at all.
+
 ## 1. Claim the number, then write it down
 
 Run `python3 scripts/land.py --number --lane w8` at the moment the prep starts, and write the number to a file before any
