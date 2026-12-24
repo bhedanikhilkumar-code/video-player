@@ -2171,3 +2171,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13844 | w19 | 2026-12-24 | Round 13844 (w19): the bin panel keeps its way out on screen |
 | 13852 | w5 | 2026-12-24 | Round 13852 (worker 5): the interval-trainer guard starts a workout per language, so it reads a running trainer |
 | 13853 | w3-storage | 2026-12-24 | Round 13853 (w3-storage): the queue chips read their write |
+| 13821 | w4 | 2026-12-24 | Round 13821 (w4): the guard sample runs at the box width |
