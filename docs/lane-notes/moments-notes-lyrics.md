@@ -2714,3 +2714,20 @@ under "Coming up" with no Play.
 
 Not covered: a row leaving "Due now" (only "Reviewed" does that, and it repaints the whole card already), and a real
 backgrounded browser.
+## Round 13862 (w9): the review card says a refused write instead of leaving its old claim standing
+
+Round 9330 taught both review sentences to ask the store before they speak, and that half holds: a refused write puts
+the row back to the step the device holds. What it did not do is take back the sentence already on the card. So the
+sequence a person meets is: press "Reviewed", the write lands, "Next review in 7 days." appears; a week later the row is
+due again, press "Reviewed" and the device refuses the write - the row correctly goes back to "Review 3 of 5" and the
+line beside it still says "Next review in 7 days." while the row sits due. The claim outlived the state it described.
+
+The card says what happened now, in the sentence the app already uses for a refused write ("Could not save. Device
+storage may be full.", round 9992's sentence, already translated), on all three presses that make a claim: "Reviewed",
+the press that finishes the series, and "Add for review". The guard drives the first and the third: a refused add, then a
+step that lands and claims seven days, then a week on and a refused step, and it requires the old claim to be gone and
+the store to be untouched. Red-first: on the base the refused add says nothing at all, and the refused step leaves
+"Next review in 7 days." standing.
+
+Not covered: a refused write on the series-finishing press (same edit, one line, not driven here), and a real full
+device: the refusal is a Storage.setItem that throws, which is the shape a full device takes.
