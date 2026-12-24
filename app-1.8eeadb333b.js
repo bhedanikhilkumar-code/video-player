@@ -1380,6 +1380,8 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Switch language": ["भाषा बदलें", "ભાષા બદલો"],
    "Cinema mode on / off": ["सिनेमा मोड चालू / बंद", "સિનેમા મોડ ચાલુ / બંધ"],
    "Collapse or expand all sections": ["सारे सेक्शन समेटें या खोलें", "બધા વિભાગ સમેટો કે ખોલો"],
+    "About downloads": ["डाउनलोड के बारे में", "ડાઉનલોડ વિશે"],
+    "The server is on a free plan, so the first request can take up to a minute. Some sites (such as Vimeo and Facebook) block free servers. Only download content you have the right to download.": ["सर्वर एक मुफ़़्त प्लान पर है, इसलिए पहला अनुरोध एक मिनट तक ले सकता है. कुछ साइटें (जैसे Vimeo और Facebook) मुफ़़्त सर्वर को रोक देती हैं. सिर्फ़़ वही सामग्री डाउनलोड करें जिसे डाउनलोड करने का अधिकार आपके पास है.", "સર્વર ફ્રી પ્લાન પર છે, તેથી પહેલી વિનંતી એક મિનિટ લઈ શકે છે. કેટલીક સાઇટો (જેમ કે Vimeo અને Facebook) ફ્રી સર્વરને રોકે છે. ફક્ત એ જ સામગ્રી ડાઉનલોડ કરો જે ડાઉનલોડ કરવાનો તમને હક છે."],
     "Every section on this page": ["इस पेज के सारे सेक्शन", "આ પેજના બધા વિભાગ"],
    "search everything": ["सब कुछ खोजें", "બધું શોધો"],
    "Break reminder": ["ब्रेक रिमाइंडर", "બ્રેક રિમાઇન્ડર"],
@@ -9912,7 +9914,20 @@ var repl124144 = vpAddedSincePEND(snap415);
     } catch (e) {}
   }
   if (unplugSup) { navigator.mediaDevices.addEventListener("devicechange", unplugCount); unplugCount(); }
-  (window.__relang = window.__relang || []).push(unplugPaint); unplugPaint();
+  (window.__relang = window.__relang || []).push(unplugPaint);
+  /* Round 13935 (w6): the downloader's "About downloads" fold was static English - no T() call, no row, so it
+     could not follow the language in either direction. It is painted now, and repainted on a language change. */
+  (function () {
+    var sum = $("dlAboutSum"), hint = $("dlAboutHint");
+    if (!sum && !hint) return;
+    function paintAboutDl() {
+      if (sum) sum.textContent = T("About downloads");
+      if (hint) hint.textContent = T("The server is on a free plan, so the first request can take up to a minute. Some sites (such as Vimeo and Facebook) block free servers. Only download content you have the right to download.");
+    }
+    (window.__relang = window.__relang || []).push(paintAboutDl);
+    paintAboutDl();
+  })();
+ unplugPaint();
 
   /* Fade in (round 85): when a video starts or Play is pressed after a pause, the volume
      rises from silence to the chosen volume over 2, 4 or 8 seconds. Seeking and buffering
