@@ -320,9 +320,17 @@ green landing that measured less than it claims.
 The same rule cuts the other way for anyone planning a real gate change: a round touching `scripts/prepush-check.sh` samples
 all 18 of those guards. Budget the window for it, or the call dies at the wall with the commit unwritten.
 
-And the stub itself has to be in the tree, not on top of it. Left as a working-tree change in a fixture, it is a change the
-sampled guards can see, and a guard that drives a landing refuses a tree with an undeclared change - correctly. Commit it
-into the fixture's base before the round's own changes go in, so it is part of the tree those guards are driving.
+And both ways of stubbing the gate are closed, measured the same night. Left as a working-tree change, the stub is a change
+the sampled guards can see, and a guard that drives a landing refuses a tree with an undeclared change - correctly, and in a
+way that reads as the guard under test failing rather than the fixture being wrong. Committed on top of origin/main instead,
+the base is no longer origin/main and land.py refuses before the gate runs: "this landing is written against 53cd9821 and
+origin/main is at <tip>, 0 commit(s) further on - fetch, reset the tree to origin/main and re-apply the change".
+
+So a fixture cannot stub the gate it is not testing, and a guard whose fixture drives real landings keeps paying for them:
+round13162 keeps its ~132 s and its 180 s declaration. The avenue that would actually pay is a way for land.py to take the
+gate command from its environment, so a fixture can point it at a stub without touching the tree the landing commits - that
+does not exist yet, and it is its own round. Naming a closed avenue with the refusal that closed it is worth more than a rule
+that sounds neat, because the next lane follows a rule and then concludes its own round is broken.
 
 What a landing costs is set by the number of guards that name the files it touches, not by where those files live. A docs
 round that names 106 guards costs what a scripts/land.py round costs, because both put the heavy tier in the sample: an app
