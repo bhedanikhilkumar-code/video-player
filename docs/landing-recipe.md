@@ -472,3 +472,36 @@ The lane must not: let two rounds write one ledger row; stack a round that chang
 cap round aborted on exactly that); or stack a land.py round with page rounds in a four-minute window, because a land.py round runs
 54 guards in the sampler and does not fit beside them.
 
+### The round file, and the numbers that decide how many fit
+
+Round 13907 (w4). Section 9 says what a round owes a stack; this is the file it hands `--round`, and the four numbers that decide
+how many rounds fit in one call. A lane should be able to copy this and change the names.
+
+```json
+{
+  "message_file": "/tmp/msg13886", "title_file": "/tmp/title13886", "body_file": "/tmp/body13886",
+  "files": ["scripts/land.py", "tests/round13886-lock-422.test.cjs", "rounds/NUMBERS.md"],
+  "delete": [],
+  "patch": ["scripts/patch-13886.py"],
+  "test": ["tests/round13886-lock-422.test.cjs"],
+  "prep": "VP_NUM=13886 node /downloads/prep-lock422.cjs $PWD"
+}
+```
+
+Then one call: `--stack --round /tmp/round-13886.json --round /tmp/round-13885.json --lane w4 --branch w4/stack-<a>-<b> --base
+$(git rev-parse HEAD)`. Each round is one commit, stacked on the previous one; the gate, the pull request and the merge are one each.
+
+**The version belongs to the last round.** A stack that ships something carries `package.json` in exactly one round's `files` - the
+last one - and the landing allocates the number under the lock. A tooling stack carries none: no version, no tag.
+
+**Four numbers decide how many rounds fit one call**, and they are in `scripts/land.py`:
+
+- `GUARD_SAMPLE` = 24 and `GUARDS_PER_ROUND` = 8: the sample is `max(24, 8 x rounds)`, so four rounds get 32 guards and no round is
+  starved to pay for the others. This is why a stack is not paid for in proof.
+- `GUARD_JOBS_MAX` = 6: six guards run at once on one core, so a stack's sample costs about a sixth of its declared budgets.
+- the call budget: `VP_CALL_BUDGET` is 2400 s, and the guard stage's ceiling is the sum of the sampled guards' declared budgets. A
+  tooling stack of two has measured 380 s end to end where the same two rounds as singles took 429 s and 580 s.
+- `--stack` takes up to 4 `--round` flags (`STACK_MAX`). Past that, the sample stops growing per round and the call budget, not the model, is
+  what runs out.
+
+The measured shape to size a window against: two tooling rounds, 380 s; one land.py round alone, 400-800 s depending on the lock.

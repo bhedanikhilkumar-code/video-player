@@ -2282,3 +2282,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13972 | w13 | 2026-12-24 | Round 13972 (w13): the file name the tab and the OS card show never carries the extension |
 | 13979 | w17 | 2026-12-24 | Round 13979 (w17): the gallery stops re-rendering itself, and closing a frame puts focus back on the frame |
 | 13983 | w3-storage | 2026-12-24 | Round 13983 (w3-storage): a damaged history store is copied before it is replaced |
+| 13907 | w4 | 2026-12-24 | Round 13907 (w4): the stack recipe quotes the code |
