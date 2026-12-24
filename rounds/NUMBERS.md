@@ -2279,3 +2279,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13930 | w4 | 2026-12-24 | Round 13930 (w4): an unclaimed number and a comma-joined file list are refused by name |
 | 13969 | w16 | 2026-12-24 | Round 13969 (w16): round8508 reads the week comparison across the pieces the card draws it in |
 | 13971 | w14 | 2026-12-24 | Round 13971 (w14): the note guard matches the note's own words, not the whole line |
+| 13972 | w13 | 2026-12-24 | Round 13972 (w13): the file name the tab and the OS card show never carries the extension |
