@@ -1,0 +1,241 @@
+# Hindi and Gujarati coverage
+
+How complete the two translations are, measured rather than assumed; the mechanism that left five labels English on a Hindi
+phone; and the way to measure this again.
+
+At the tip this was measured on (2026-12-21, 1433483d) the surface is **complete in both directions**: not one string is
+translated in Hindi and left English in Gujarati, or the other way round. That was checked over all 4,190 `T()` keys and all
+4,887 rendered strings - text nodes, `aria-label`, `title`, `placeholder` and `alt` - by rendering en, hi and gu and comparing
+the three. Read that as a measurement with a date on it, not as a guarantee: re-run the steps at the end rather than trusting
+this sentence, because a new label added tomorrow is English in both until someone gives it rows.
+
+## What is translated, measured by rendering (2026-12-21)
+
+The app translates two ways: `T()` at the point a string is written, and the `I18N` table that `applyLang` re-applies on every
+language pass. Counting `T()` keys that had no `TR_MSG` row said 179 keys were untranslated, and that number was wrong twice
+over. Translations arrive in a language pack that `Object.assign`s into `TR_MSG` at load, so a key with no inline row is not a
+missing translation. And reading keys out of the source text without decoding their `\uXXXX` escapes compares an escape against
+a real key, so every emoji-prefixed label looked untranslated.
+
+Measured by rendering instead - boot in en, hi and gu, wait for the pack to land, and compare what `T()` returns - there are
+4,190 keys and four untranslated: `...`, `<1%`, `BPM` and `YouTube`. The same pass answers the other question, which is the one
+that matters more to a reader: keys where Hindi is translated and Gujarati falls back to English, 0; the reverse, 0. A rendered diff of every text node and every aria-label,
+title and placeholder found 1,855 strings on the first screen, sixteen English in all three, and those sixteen are the app's
+own name, PiP, three storage key names (`vp-prefs.v1`, `vp-tips.v1`, `vp-tour.v1`) and example placeholders such as `5:20` and
+`https://site.com/video-link`. With the collapsed panels opened as well, 47 strings stayed English; after removing key names
+(Ctrl+V, Page Up, Esc), units (12 kHz, -1 dBFS, 24 fps), formats (WebM, PNG) and the preset name Nightcore, five real
+sentences were left. One-sided holes in the same diff: 0 in each direction, over 4,887 strings in en, 4,890 in hi and 4,894 in
+gu. A raw count reads 209 English-in-both until the `<style>` and `<script>` bodies are dropped - a leaf-text walk collects
+them, and they are code, not words a person reads.
+
+## The five labels, and the mechanism that kept them English (2026-12-21)
+
+"Clean link", "Loading video...", "Welcome back", "Pick up where you left off" and "Play next in queue" all already had rows in
+`TR_MSG` with both translations. What was missing was the pass that applies them, and the mechanism is worth naming because it
+is easy to re-introduce: the app's own repaint hook, `window.__relang`, fires on a language **change**. On a phone whose saved
+language is already Hindi, boot applies that language once, before the pack has landed, and no change follows - so a label
+painted by that early pass stays English until the person switches language by hand. Four of the five are painted that way
+(`paint296` for the greeting and its resume button, `paintSkip541` for the queue chip, and the loading skeleton). The fifth,
+`#cleanLinkBtn`, is static HTML in `index.html` with no `T()` call at all.
+
+They go in the `I18N` table, which `applyLang` re-applies on every pass, with their Gujarati rows in `I18N_GU`. A label that
+must repaint after the pack lands belongs there rather than in a one-off `__relang` push.
+
+Measured and deliberately not changed here:
+
+- The placeholder example `0:00 Intro / 1:23 Chorus` is English on a Hindi phone. It is an example of chapter syntax rather than
+  a label, so it wants its own small round rather than a fold-in.
+- `#playerYtBtn`, the Now playing card's "Open on YouTube" chip on a permanent error, holds English in the DOM on a Hindi
+  phone, but it is not the same fault as the five: its show path sets the text through `T()` every time it is shown
+  (`showPlayerYt`), and a `__relang` hook repaints it while it is visible, so it corrects itself whenever it appears. The only
+  window where a person could see it English is a permanent error landing between boot and the pack. No row, no round: the
+  app already repaints this one.
+
+## How to measure this again
+
+1. Boot the app three times - en, hi, gu - by writing the saved language into `localStorage['vp-prefs.v1'].lang` and reloading.
+   The pack arrives asynchronously, so wait for it: `T('Pause') !== 'Pause'` is the signal, not a fixed delay.
+2. For the `T()` surface, compare what `T()` returns for every key in all three languages, and sort both ways: English in
+   both, and English in one only. The second is the worse defect - a Gujarati reader seeing English where the Hindi reader does
+   not - and a check that only looks for "English in both" misses it. Do not compare source text against `TR_MSG` - see the 179
+   mistake above.
+3. For the surface that never goes through `T()`, diff the rendered DOM: every text node, plus every `aria-label`, `title` and
+   `placeholder`, in all three languages. Open the collapsed panels first, or the diff only covers the first screen.
+4. Sort what is left into deliberate and real before touching anything: key names a person types, units, formats, product and
+   preset names are deliberate. What remains is sentences.
+5. Prove a fix by rendering, not by reading: assert that the key has a row in both languages, that the rendered string differs
+   from English in hi and gu, and that the English rendering is unchanged. Red before, green after.
+
+**For the next lane: the prep's delete line.** A bundle round's prep names the bundle it replaces, and that name has to come
+from the base - `git ls-tree <base>` - never from the tree the prep is about to change. A prep that reads the tree names the
+bundle it has just relinked, so on its second run it plans to delete the round's own output; and land.py runs the prep again
+under its lock, so the gate would pass and the landing would destroy what it had just committed. Measured here: the first
+version of this round's prep read the tree and did exactly that, and the only reason it was caught is that the prep was run
+three times and the delete line compared. Everything a prep does has to survive that: the language rows, the relink, the note.
+Run it three times, not two, and read the delete line every time.
+
+**Devanagari, for the next lane writing Hindi by hand.** U+095E (precomposed फ़) followed by U+093C (nukta) is what a
+Devanagari keyboard emits for फ़, and it is the exact sequence round8806-no-invalid-devanagari-nukta refuses: the letter
+already carries the mark, so the second one is a doubled nukta a reader sees as a fault. Write U+092B U+093C (फ followed by
+the nukta) instead. Measured here: the first version of this round's "Clean link" row used the keyboard sequence, passed
+node --check, and was caught by that guard in the landing sample rather than by anyone reading it - which is the guard
+working exactly as intended.
+
+## The chapter example in the paste box (2026-12-21)
+
+The box that takes a pasted chapter list showed its example in English in all three languages: `0:00 Intro` / `1:23 Chorus`
+on a Hindi phone and on a Gujarati one. The box's own `aria-label` had been translated for a long time - its row is in the
+`I18N` table - but the example inside it was in no table at all, so it stayed English wherever the page went.
+
+The app already has the right home for this: `I18N_PH`, the placeholder table, painted on every language pass by
+`pick(row, I18N_GU_PH)` - Hindi from `row[2]`, Gujarati from `I18N_GU_PH[selector]`, English from `row[1]`. One row fixes
+both languages and repaints whenever the language is applied, which is the property the five labels in the section above
+needed and did not have.
+
+The words are the app's own where it has them: `इंट्रो` is what its "Skip intro" row already says, and `ઇન્ટ્રો` likewise;
+`कोरस` / `કોરસ` for chorus is new, and is the ordinary word rather than a coined one. The example keeps its shape - the same
+two timestamps, one chapter per line - and that half is proved, not assumed: the guard pastes the translated example into
+the box on a fake player with a 300-second duration and reads two chapters out of the store at 0 and 83 seconds, so a
+translation that no longer parses would fail rather than pass quietly.
+
+**One trap for the next lane, measured the hard way.** The last row of `I18N_PH` carries no trailing comma. A row appended
+after it without one makes the two a single member access - `["#dlTo", "end", "अंत"]["#markPasteText", ...]` - which is valid
+JavaScript, passes `node --check`, and leaves the table broken: the page throws "Cannot read properties of undefined (reading
+'0')" on load and never boots. The same is true of the other tables written this way (`I18N`, `I18N_ARIA`, `I18N_HTML`).
+Add the comma before you add the row, and boot the page once with the change applied before you trust a green syntax check.
+
+**And the same lesson about the prep itself.** This round's prep names the bundle it replaces from `git ls-tree <base>`,
+never from the tree it is about to change: a prep that reads the tree names the bundle it has just relinked, so its second run
+plans to delete the round's own output - and land.py runs the prep again under its lock. Run a prep three times and read the
+delete line each time.
+
+**And re-running the prep is the point, not a hazard.** land.py re-runs the prep inside its lock, and that is safe - it is
+what lets a round derive its version from the base it actually merged onto rather than the one it rehearsed against. The
+rule is that the prep must be DETERMINISTIC on the base it is given: reset to origin/main, apply the same edits, regenerate
+the patch module, read the version from the base just read. What killed 13175's first finish was not a re-run but a prep
+edited between the gate and the finish, so the second run built a different tree and the hash the gate approved no longer
+matched. Change the prep only before you gate, never between the gate and the finish.
+## Round 13873 (w9): a guard that drives a first-visit state goes stale when a new surface lands in front
+
+`tests/round3330-toast-above-a2hs.browser.cjs` was red on main and the app was not. It loads `?a2hs=1` on a fresh profile
+and waits for the add-to-home sheet. Since round 8789 and 9221 a first visit has two surfaces in front of that sheet - the
+language picker, then the welcome tour - so the sheet correctly waits for them and the guard timed out at a card that was
+behaving exactly as designed. The deferral is the feature (the sheet comes up when the tour closes, and a 60-wait cap
+reveals it even if nothing does), so the fix is in the guard, not the app.
+
+The rule: a guard that asserts about a surface must drive the state in which that surface is the one being measured. Seed
+the returning-visitor flags (`vp-tour.v1`, and the pref the language picker reads) rather than a fresh profile, and write
+in the guard which state it drives and why, so the next overlay does not silently turn it red again. This one still
+catches what it was written for: with the `body:has(#a2hs.show) #vpToast` rule removed it fails on the geometry line.
+
+## Round 13873 (w9): waitForFunction's second argument is the arg, not the options - and 994 calls in the fleet put options there
+
+`page.waitForFunction(fn, arg, options)`. The guard above passed `{ timeout: 6000 }` as the second argument, so the
+timeout it asked for was silently the 30 s default and the function received an object it never read. The red then read as
+a slow hang rather than a fast one, which is how a stale premise can look like a broken app.
+
+This is not one guard's mistake: a scan of the tree on 2026-12-24 found 994 `waitForFunction` calls in 926 test files
+passing an options object in the arg slot, e.g. `p.waitForFunction(() => ..., { timeout: 9000 })`. Each of them waits 30 s
+where it meant to wait its own number. The shape that works is `p.waitForFunction(() => ..., null, { timeout: 9000 })`, and
+a guard that wants the default can drop the second argument entirely. Worth a fleet-wide sweep of its own; a guard whose
+timeout is a lie still passes when the condition is true, so nothing else will report it.
+## Round 13898 (w9): a guard phase that measures nothing is a failure, not a pass - and the chip that "grew" was two rows by design
+
+`tests/round13546-a-moment-name-is-not-shortened-on-the-way-in.browser.cjs` was red on main for two different reasons, and
+neither of them was the app.
+
+The first was the measurement. The library chip is two rows on purpose: a title row (icon, video title with its own
+ellipsis, the time and count) and a `<bdi>` holding the moment's name on its own line with its own ellipsis. The guard
+counted the *chip's* text rows, read that design as "the chip grew past one line", and called it a regression. It now
+counts the rows of the element that holds the name, which is the promise the guard was written for.
+
+The second was worse and is the general lesson: the right-to-left half measured chips at 0 px wide and 0 px tall and
+passed, because a chip inside a collapsed section has no box and the guard never checked that it had one. A phase that
+lays out nothing proves nothing. Every chip that is measured now has to be laid out, both lists have to be among the
+measured ones, and a state where no chip is on screen at all is a named problem line rather than a quiet pass.
+
+The flakiness underneath both was the page: without a player the moments card renders on the browser's schedule, and one
+context in six never painted the chip at all. The guard installs the fake player now, so "a video is open" is
+deterministic and all six contexts measure in about 45 seconds.
+
+Proof the guard still bites: with the name shortened to twenty characters on the way into the chip it fails on "the chip
+paints ... of a 67-character name", and the tree's bundle md5 is identical before and after that mutation.
+
+## Round 13902 (w9): the note is lifted only for a control it can see - the strip is the visible strip, and the lift is recomputed when the keyboard moves
+
+`tests/round3332-toast-above-keyboard.browser.cjs` was red on main from 2026-12-18 (round 11617) until this round, and the
+number in its failure line was the whole story: "without a keyboard the toast is back at the bottom edge ({"bottom":461})"
+in an 844 px viewport. Bisected: green at 7c3e58560e, red at a473b0c6e1, the merge of 11617.
+
+Round 11617 gave the note a lift for a control standing in its strip - the Load video button a boot note's tap was landing
+on at 320x568. It measured the strip against `window.innerHeight`, the layout viewport, which does not shrink when the
+keyboard opens. On 390x844 with a 420 px keyboard Load video sits at y 487, behind the keyboard, and the note was lifted
+365 px for it: to y -16, its top cut off the screen. The old guard asked only "is it above the keyboard", so that state
+passed while nobody could see the note's top.
+
+The lift was also written once and never revisited: `--vp-cap-h` was set when a note was composed or its show class
+flipped, and the keyboard's own owner (`kbFit7541` in app-1) never re-ran it. The same note kept its 365 px lift after the
+keyboard closed, with Load video 219 px below its strip.
+
+Two changes, and neither touches the lift's arithmetic or the note-room ceiling: the strip is measured against the visible
+viewport (`vh - __vpKbPx7541`), so a control the keyboard covers is not counted, and a visualViewport resize or scroll
+that changes the keyboard height re-runs the same function, so the measurement is the one in force. That is why 11617's
+own promise still holds where the button really does stand in the strip.
+
+The new guard measures three states and states the premise of each: keyboard open (the note is wholly on screen, above the
+keyboard, with Load video behind it), keyboard closed with the same note still up (back at the bottom edge), and 320x568
+with the button in the strip (still clear of it). Red-first: on the unfixed tree the first phase fails on "top -16".
+
+## Round 13924 (w9): a note that carries the show class can still paint nothing
+
+`tests/round9273-the-note-never-sits-on-the-caption-bar.browser.cjs` failed on main with "the note really did move (18px)",
+and the app was right. The harness runs the round twice; its coarse-pointer pass boots with the app's landing stage up
+(`html.vp-land-on vp-land-lp`), and index.html:14143 hides every note in that state with
+`html.vp-land-on #vpToast{display:none!important}`. `#vpToast` therefore kept its `show` class with `display:none` and a
+0x0 box, and a 0x0 box passes both the overlap test and "top >= 0" in this file: four viewports and the 200% font phase
+were "clear" of a bar they had never been near.
+
+The guard ends the stage through the app's own exit chip (`#landExit7578`), before it scrolls the frame into view, because
+the stage's `leave()` restores the scroll position it saved; and every phase now requires the note to be painted before it
+asserts anything about where the note is.
+
+a phase that paints nothing measures nothing; a 0x0 box passes every overlap test.
+## Round 13877 (w9): 994 waitForFunction calls had their timeout in the arg slot, and none of those numbers ever applied
+
+`page.waitForFunction(fn, arg, options)`: the second argument is the value the function receives, not its options. 994
+calls in 926 test files passed `{ timeout: N }` there instead of third, so every one of them waited the 30 s default and
+handed the function an object it never read. The sweep puts a null in the arg slot and leaves the object where it applies;
+the shape is `waitForFunction(fn, null, { timeout: 9000 })`, and a call that wants the default needs no second argument at
+all. All 994 were the same two shapes - `{timeout:N}` 836 times, `{ timeout: N }` 158 times - with `timeout` the only key,
+so there was no call where the object was really the argument.
+
+The payoff, measured rather than assumed: a `waitForFunction` whose condition never comes true, asked for 5 s, took
+30,004 ms in the arg slot and 5,002 ms with the options third. A guard whose condition does come true exits as soon as it
+holds, so nothing is saved on the greens. The saving is on the reds: a guard that meant to give up in five seconds hung for
+thirty, and every lane watching a gate waited that extra 25 s per failing guard. Small on any single run, and it is the
+difference between a red that reads as a slow hang and one that reports its own number.
+
+The guard is an inventory: `tests/round13877-every-waitforfunction-passes-its-options-third.test.cjs` reads every test file
+and fails by file and line on the old shape. It reads 13,542 calls across the tree and finds none.
+
+## A kill is not a red
+
+- A guard killed at its budget has not been measured, so its kill is not evidence that the base is red. `land.py`
+  already says this; read it that way when a landing reports it.
+- A guard that declares no budget is measured against a default nobody chose for it. Before calling it red, give it a
+  measured `GUARD-BUDGET` with `scripts/guard-budget.py`, or cut the case so it fits - never trim a wait to fit a number.
+- Measure a browser guard **under the load it dies under**. They die in the pool, not alone: round 11246 passes in
+  26.4 s on its own and is killed at 60 s in a sample, and round 13601 measured three at once at 82.2 s where one takes
+  11.4 s. A budget for the solo number is a budget for a run nobody makes.
+- That tool could not measure a harness guard until round 13938: it ran guards with `cwd=tests`, and the round538
+  harness refuses a tree with no `index.html`. Every guard in this family is measured from the tree now.
+
+## Keep the output
+
+A guard run whose output went to /dev/null is not a measurement. On 2026-12-24 a census of nine browser guards ran
+three at a time with stdout discarded; one came back exit 1 in 106 s and was written down as red. Re-run twice with
+its output kept, the same guard passed both times - 39.6 s alone, 105.1 s under the same three-way load, the same
+PASS line - so the census had recorded a kill as a red.
+
+- A non-zero exit with no output is not evidence. Keep the tail, or do not report the run.
+- A guard that needs 105 s under load needs a budget above it: that one declares 120 s now.

@@ -1,0 +1,62 @@
+// Round 9351: the guard that stops the conversion from decaying. Every static test now reads the page through
+// tests/page-source.cjs, which returns the page as a browser assembles it - index.html plus the external script in
+//lined where the page loads it. A test that goes back to reading index.html directly still passes today, because the
+// script is still inline, and would silently measure a page with no script in it the moment the extraction lands.
+// One missed file is one test that measures nothing, and nothing would say so. This says so.
+//
+// The two exceptions are deliberate: the helper itself reads index.html, and scripts/ci-static.test.cjs is the gate's
+// own static checker, which moves together with the gate's step 4 in the extraction round rather than before it.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+// Round 9357: the first pattern here only caught the spellings I had seen, and two scanner tests read the page a
+// different way - a path variable built from __dirname, then read - so they went on measuring an index.html with no
+// script in it and failed only because they check their own key count. A guard that misses the forms that exist is
+// the same as no guard. The rule now is the shape, not the spelling: a file that builds a path to index.html from
+// __dirname or path.join and reads it is a source reader, unless it also starts a server - the browser harnesses read
+// the page to serve it, not to assert on it.
+// prepush-check.test.cjs writes its own temp index.html to exercise the gate itself, so it reads a file it made, not the app.
+// Round 8745 (w6): tests/round9170 reads the packaged artifact at dist/video-player/index.html, which is the shipped
+// page and not the source page this guard is about - page-source.cjs cannot stand in for it, because what that test
+// asserts is that the packaged copy carries every reference. It is named here with its reason instead of being left as
+// an offender, and every other source reader still has to go through the helper.
+const ALLOWED = ['tests/page-source.cjs', 'scripts/vp-relink.cjs', 'scripts/extract-inline.cjs', 'scripts/check-card-toasts.cjs', 'tests/prepush-check.test.cjs', 'tests/round9170-the-artifact-carries-every-reference.test.cjs',
+  // Round 8514: these two write a two-line fixture page into a temporary directory to test what a tool does with a
+  // tree, and never read the app's page - page-source.cjs cannot stand in for a fixture that has to be written.
+  'tests/round8471w4-bundle-names.test.cjs', 'tests/round8490-the-harness-serves-the-tree-it-was-launched-from.test.cjs',
+  // Round 8514: these two assert WHICH script the page names, which the assembled page no longer shows - the script
+  // is inlined there by definition. Reading the raw page is the thing they are for, so they are named with it.
+  'tests/round9792-the-two-copies-of-the-shortcut-rows-agree.test.cjs', 'tests/round9859-lane13-vh-pockets-become-dvh.test.cjs'];
+const root = path.join(__dirname, '..');
+const files = []
+  .concat(fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.cjs')).map(f => 'tests/' + f))
+  .concat(fs.readdirSync(path.join(root, 'scripts')).filter(f => f.endsWith('.cjs')).map(f => 'scripts/' + f));
+const offenders = [];
+for (const rel of files) {
+  if (ALLOWED.indexOf(rel) >= 0) continue;
+  const src = fs.readFileSync(path.join(root, rel), 'utf8');
+  const buildsPathToPage = /(path\.join\([^)]*index\.html|__dirname[^;]{0,40}index\.html)/.test(src);
+  if (!buildsPathToPage) continue;
+  // Round 11110: a path through a dist directory is the packaged artifact, not the source page this guard is about. That
+  // is the same case round9170 is named in ALLOWED for, and it stopped being an exception and became a shape when a second
+  // reader appeared (round11108's build test, which reads dist/video-player/index.html to see what two builds left behind).
+  // page-source.cjs cannot stand in for it: the packaged copy is the thing under test. A list of names rots; this does not.
+  if (/path\.join\([^)]*dist[^)]*index\.html/.test(src)) continue;
+  if (/createServer/.test(src)) continue;   // a harness that serves the page, not a test that reads it
+  // Round 8587: two landings of my own (8578, 8580) build a path to index.html in a temporary directory they made, to exercise a
+  // tool against a tree it did not write - the same shape as prepush-check.test.cjs, which had to be named in a list. A list of
+  // names is a rule that rots, so the exemption is the shape: a file that makes a temp directory and writes its own index.html
+  // into it is a fixture writer, and page-source.cjs cannot stand in for a page that has to be written first.
+  if (/mkdtempSync/.test(src) && /writeFileSync\([^)]*index\.html/.test(src)) continue;
+  // Round 13819 (worker 5): a round's prep module is landing machinery, not a test. Its job is to rewrite the page, so it
+  // has to read the raw file - and page-source.cjs, which returns the page as a browser assembles it, cannot stand in for a
+  // module that produces that page. Six of them had accumulated as offenders, which is a rule naming the wrong thing: what
+  // this guard is about is a test that MEASURES the page, and a prep does not measure it. land.py copies a round's prep
+  // into scripts/prep-<number>.cjs, so the shape is the name.
+  if (/^scripts\/prep-[^/]*\.cjs$/.test(rel)) continue;
+  if (/page-source\.cjs/.test(src)) continue;
+  offenders.push(rel);
+}
+assert.deepEqual(offenders, [],
+  'every source reader goes through tests/page-source.cjs, so a test cannot quietly measure a page with no script in it: ' + offenders.join(', '));
+console.log('PASS no test reads index.html directly (' + files.length + ' files checked, ' + ALLOWED.length + ' deliberate exceptions)');
