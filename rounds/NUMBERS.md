@@ -2302,3 +2302,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14001 | w6 | 2026-12-25 | Round 14001 (w6): a practice loop saved on a local file now keeps, reloads and plays |
 | 14002 | w19 | 2026-12-25 | Round 14002: the lane note records the four ways the dead-control probe lied |
 | 13993 | w11 | 2026-12-25 | Round 13993: subtitles are one word in Hindi and in Gujarati |
+| 14007 | w11 | 2026-12-25 | Round 14007: a commit that names a bundle must carry it |
