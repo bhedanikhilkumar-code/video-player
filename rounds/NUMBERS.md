@@ -2323,3 +2323,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13994 | w13 | 2026-12-25 | Round 13994 (w13): a queue keeps its next and previous on the media card |
 | 14011 | w3-storage | 2026-12-25 | Round 14011 (w3-storage): a damaged library store is copied before a save replaces it |
 | 14022 | w6 | 2026-12-25 | Round 14022 (w6): the toast's dismiss button says one word |
+| 13906 | w4 | 2026-12-24 | Round 13906 (w4): a lane can run one guard through the landing runner |
