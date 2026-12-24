@@ -5368,6 +5368,18 @@ def guard_jobs(cpus=None):
     return max(1, min(GUARD_JOBS_MAX, cpus))
 
 
+def sample_env(env=None):
+    """The environment a sampled guard runs in.
+
+    Round 13882 (worker 5): the gate command is for this landing, not for the guards it samples. A fake landing that names its
+    own gate (VP_GATE_CMD) must not hand that variable on: a sampled guard that drives a landing of its own would stub its
+    gate too and take a different path, which reads as that guard failing rather than as the fixture being wrong.
+    """
+    out = dict(env if env is not None else os.environ)
+    out.pop('VP_GATE_CMD', None)
+    return out
+
+
 def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, report=None, rounds=None):
 
     """The node guards that name a file this landing touches, run inside a time budget.
@@ -5386,6 +5398,8 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, re
 
     Returns (ran, skipped, failed).
     """
+    env = sample_env(env)
+
     touched = {os.path.basename(f) for f in files if f.endswith(GUARDED_EXTENSIONS)}
     # Round 13789 (w4): the rounds this landing carries, so the budget can scale with them and each one can be counted.
     _per_round = [list(r.get('files') or []) + list(r.get('delete') or []) for r in (rounds or [])] or [list(files)]
