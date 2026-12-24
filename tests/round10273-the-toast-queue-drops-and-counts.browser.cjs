@@ -33,13 +33,18 @@ const root = path.resolve(__dirname, '..');
     const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     await ctx.route('**/*', (r) => r.request().url().startsWith(origin) ? r.continue() : r.abort());
     await ctx.addInitScript(() => { if (location.hostname !== '127.0.0.1') return;
-      localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en' })); });
+      localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', lowFxHinted: true })); });
     const p = await ctx.newPage(); p.setDefaultTimeout(25000);
     await p.goto(origin + '/', { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
     await p.waitForTimeout(900);
 
     const read = () => p.evaluate(() => ((document.querySelector('#vpToast') || {}).textContent || '').trim());
+    // Round 14018 (w11): the page raises its own notes at load - the Low-end mode offer sits in the toast for 12 s - and a
+    // quiet queue is what this test measures the ordering of. Wait for the element to be clear before firing the probes,
+    // so a startup note is not read as a missing probe. lowFxHinted above keeps the offer from being raised again.
+    for (let i = 0; i < 40 && (await read()) !== ''; i++) await p.waitForTimeout(500);
+    assert.equal(await read(), '', 'the toast is clear before the probes are fired');
     await p.evaluate(() => { window.__seen = []; });
     await p.evaluate(() => { ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo'].forEach((n) => window.toast('Probe ' + n, 1200)); });
 
