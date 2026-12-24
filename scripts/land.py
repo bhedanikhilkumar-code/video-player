@@ -5719,6 +5719,33 @@ MERGE_CHECK_WAIT = int(os.environ.get('VP_MERGE_CHECK_WAIT', '90'))
 MERGE_CHECK_POLL = float(os.environ.get('VP_MERGE_CHECK_POLL', '10'))
 
 
+def merge_check_wait(tooling, files):
+    """How long this landing waits for a check on its own commit before asking for the merge.
+
+    Round 13809 (w4), from main's measurement: the Cloudflare Pages preview starts on every push, and the landing waited up to
+    90 s for it - 86 s on the round that measured this. The wait is not a gate: 13757, 13782 and 13789 each printed that the check
+    was still running after 90 s, merged anyway, and landed. So a landing that carries no app code does not wait at all, because
+    the build it would be watching has nothing to deploy; a landing that does carry app code keeps the wait it was given.
+    """
+    if tooling or not carries_app_code(files):
+        return 0
+    return MERGE_CHECK_WAIT
+
+
+def wait_for_merge_check(sha, tok, tooling, files):
+    """The wait, decided and taken in one place, so a lane reading the log knows which way this landing went and why.
+
+    The app-code path is unchanged: it still waits, and settle_checks_before_merge still names the check when it gives up waiting,
+    which is the line the 13753 refusal chain was written against.
+    """
+    wait = merge_check_wait(tooling, files)
+    if not wait:
+        print('land: this landing carries no app code, so it does not wait for the deploy preview before the merge - the check '
+              'still runs and still reports', flush=True)
+        return 0.0
+    return settle_checks_before_merge(sha, tok, wait=wait)
+
+
 def settle_checks_before_merge(sha, tok, wait=None, poll=None):
     """Wait, bounded, for a check still running on the commit about to be merged. Returns the seconds waited.
 
@@ -10765,7 +10792,9 @@ def main():
     # Round 13753 (w4), from main and three landings tonight: wait for a check that is still running on this commit before
     # asking for the merge. Handing the round back here costs a resume at best, and a re-apply - a stale sample, a conflict, a
     # second gate - at worst. The wait is bounded by the call's own budget, and a refused merge still ends in the resume line.
-    settle_checks_before_merge(sha, tok)
+    # Round 13809 (w4): the wait is decided by whether this landing carries app code - a tooling landing does not wait for a
+    # deploy preview, and the app-code path is unchanged.
+    wait_for_merge_check(sha, tok, args.tooling, args.files)
     try:
         merge = merge_with_405_backoff(merge_once, pr, title)
         # Round 8579, from main: two rounds in a row were killed at the sandbox wall after the merge, and the part that got cut was
