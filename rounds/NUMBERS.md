@@ -2314,3 +2314,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13990 | downloader | 2026-12-25 | Round 13990 (downloader): a download the page lost is found again, and the same request is one task |
 | 14006 | w16 | 2026-12-25 | Round 14006 (w16): the itinerary review panel announces what it is |
 | 14018 | w11 | 2026-12-25 | Round 14018: the toast-queue guard waits for a clear element before it measures the queue |
+| 14019 | w19 | 2026-12-25 | Round 14019: the check card's queue meter follows the queue while the card is open |
