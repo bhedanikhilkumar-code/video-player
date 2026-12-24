@@ -7008,23 +7008,36 @@ def lane_note_row_problems(root, base, files):
             continue                      # nothing appended: not this round's business
         m = re.search(r'^\| \[%s\]\(lane-notes/[^)]+\) \| (\d+) \|' % re.escape(name), index_text, re.M)
         stated = int(m.group(1)) if m else None
-        if stated == lane_note_sections(now) and LANE_NOTES_INDEX in (files or []):
+        # Round 13870 (w4), from w10's 13845: the row is the claim, and a row that already states the count the file carries
+        # is true whether or not the index travels. Requiring the index made a correct row a refusal, twice, and the sentence then
+        # said the row had not been raised while printing two equal numbers.
+        if stated == lane_note_sections(now):
             continue
         problems.append((path, lane_note_sections(was), lane_note_sections(now), stated))
     return problems
 
 
-def lane_note_row_sentence(problem):
-    """What the lane is told: both numbers, and the line to write."""
+def lane_note_row_sentence(problem, base=None, files=None):
+    """What the lane is told: the fact the refusal rests on, the base it measured, all three numbers, and the line to write."""
     path, was, now, stated = problem
+    at = (base or 'no base named')[:8]
     if stated is None:
         return ('%s now carries %d section(s) and %s has no row for it, so the index does not describe the file this round just '
                 'grew. Add a row to %s with %d in the sections column - the count is the file\'s own "## " headings.'
                 % (path, now, LANE_NOTES_INDEX, LANE_NOTES_INDEX, now))
-    return ('%s now carries %d section(s) and the index says %d, so the round that appended the section did not raise the row. '
-            'Put %d in the row for %s in %s, in this round\'s own commit: the row describes the round being landed, and no landing '
-            'touches the index, so the guard that would catch it never runs on the change that caused the drift.'
-            % (path, now, stated, now, os.path.basename(path), LANE_NOTES_INDEX))
+    if LANE_NOTES_INDEX not in (files or []):
+        # Round 13870 (w4), from w10's 13845: the fact was never the row - it was that the index was not declared, so the row
+        # could not travel with the section. The lane that reads "did not raise the row" edits a row that is already behind, lands
+        # nothing, and burns a second window.
+        return ('%s is not among this round\'s declared files, so the row for %s cannot travel with the section this round '
+                'appended: the file carried %d section(s) at %s and carries %d now, and the row states %d. Add %s to the round\'s '
+                'file list and put %d in that row, in this round\'s own commit - the row describes the round being landed, and no '
+                'landing touches the index, so the guard that would catch it never runs on the change that caused the drift.'
+                % (LANE_NOTES_INDEX, os.path.basename(path), was, at, now, stated, LANE_NOTES_INDEX, now))
+    return ('%s carried %d section(s) at %s and carries %d now, and the row for it in %s states %d - so the row is %s. Put %d in '
+            'that row, in this round\'s own commit: the row describes the round being landed, and no landing touches the index, so '
+            'the guard that would catch it never runs on the change that caused the drift.'
+            % (path, was, at, now, LANE_NOTES_INDEX, stated, 'behind the file' if stated < now else 'ahead of it', now))
 
 
 LANE_NOTE_TOTAL = re.compile(r'The rows above sum to (\d+) sections')
@@ -7117,7 +7130,7 @@ def preflight(root, base, patches, touched, markers_path, trust_plan=False, comm
     # catches - but only when something runs it, and no landing touches the index. The row belongs in the commit where the lane
     # still has the context, so the refusal is here, before the gate, and it names both numbers.
     for _note in lane_note_row_problems(root, base, touched):
-        stop(2, lane_note_row_sentence(_note) + ' Nothing was committed.')
+        stop(2, lane_note_row_sentence(_note, base, touched) + ' Nothing was committed.')
     _stale = declarations_only_stale(root, base, patches)
     if _stale:
         stop(4, declarations_only_stale_sentence(_stale[0][0], _stale[0][1], _stale[0][2], patches))
