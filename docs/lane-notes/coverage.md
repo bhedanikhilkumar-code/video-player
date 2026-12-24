@@ -229,3 +229,13 @@ and fails by file and line on the old shape. It reads 13,542 calls across the tr
   11.4 s. A budget for the solo number is a budget for a run nobody makes.
 - That tool could not measure a harness guard until round 13938: it ran guards with `cwd=tests`, and the round538
   harness refuses a tree with no `index.html`. Every guard in this family is measured from the tree now.
+
+## Keep the output
+
+A guard run whose output went to /dev/null is not a measurement. On 2026-12-24 a census of nine browser guards ran
+three at a time with stdout discarded; one came back exit 1 in 106 s and was written down as red. Re-run twice with
+its output kept, the same guard passed both times - 39.6 s alone, 105.1 s under the same three-way load, the same
+PASS line - so the census had recorded a kill as a red.
+
+- A non-zero exit with no output is not evidence. Keep the tail, or do not report the run.
+- A guard that needs 105 s under load needs a budget above it: that one declares 120 s now.

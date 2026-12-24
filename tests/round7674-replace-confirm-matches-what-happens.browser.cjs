@@ -1,3 +1,5 @@
+// GUARD-BUDGET: 110 s - measured 82.0 s under pool load on 2026-12-24 (three browser guards at a time on
+// one CPU, the shape a landing samples in), against a 60 s default this box does not fit.
 // Run: node tests/round7674-replace-confirm-matches-what-happens.browser.cjs
 // Round 7674: round 7673 made loading a collection stop the queue's own playback, but the confirmation shown before
 // it still said the current source "will not be started or stopped" - the app telling the user the opposite of what

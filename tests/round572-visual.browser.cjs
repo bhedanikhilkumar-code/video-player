@@ -1,3 +1,5 @@
+// GUARD-BUDGET: 110 s - measured 82.0 s under pool load on 2026-12-24 (three browser guards at a time on
+// one CPU, the shape a landing samples in), against a 60 s default this box does not fit.
 const assert=require('node:assert/strict');
 require('./round538-harness.cjs')(async({p,boot,errors})=>{
  await p.setViewportSize({width:390,height:1400});await p.locator('#lpFile').setInputFiles(require('./round548-video-fixture.cjs')());await p.locator('#lpVideo').evaluate(v=>{v.loop=true;return v.play();});await p.locator('#audioExcerpt549 summary').click();
