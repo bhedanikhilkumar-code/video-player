@@ -44,7 +44,10 @@ def step_for(seconds):
 def measure(path, cap):
     """(seconds, exit, last_line). Killed at the cap, the exit is None and the caller refuses."""
     started = time.time()
-    proc = subprocess.Popen(['node', path], cwd=os.path.dirname(os.path.abspath(path)) or '.',
+    proc = subprocess.Popen(['node', path], cwd=tree_root(path),  # Round 13938 (w19): the tree, not the guard's own folder - the round538 harness refuses a
+                            # directory with no index.html, so every harness guard was refused in 0.1 s as 'failed'
+                            # by the one tool built to give it a budget (measured: round11246 refused in 0.1 s from
+                            # tests/, 24.4 s from the tree).
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)
     try:
         out, _ = proc.communicate(timeout=cap)
@@ -76,6 +79,18 @@ def write_declaration(path, text, step, seconds, today):
     lines.insert(at, '// GUARD-BUDGET: %d s - measured %.1f s alone on %s by scripts/guard-budget.py'
                      % (step, seconds, today))
     open(path, 'w', encoding='utf-8').write('\n'.join(lines))
+
+
+def tree_root(path):
+    """The nearest directory at or above the guard that holds index.html - the tree the harness will accept."""
+    here = os.path.dirname(os.path.abspath(path))
+    while True:
+        if os.path.exists(os.path.join(here, "index.html")):
+            return here
+        parent = os.path.dirname(here)
+        if parent == here:
+            return os.path.dirname(os.path.abspath(path))
+        here = parent
 
 
 def main():

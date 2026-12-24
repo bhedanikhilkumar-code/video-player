@@ -217,3 +217,15 @@ difference between a red that reads as a slow hang and one that reports its own 
 
 The guard is an inventory: `tests/round13877-every-waitforfunction-passes-its-options-third.test.cjs` reads every test file
 and fails by file and line on the old shape. It reads 13,542 calls across the tree and finds none.
+
+## A kill is not a red
+
+- A guard killed at its budget has not been measured, so its kill is not evidence that the base is red. `land.py`
+  already says this; read it that way when a landing reports it.
+- A guard that declares no budget is measured against a default nobody chose for it. Before calling it red, give it a
+  measured `GUARD-BUDGET` with `scripts/guard-budget.py`, or cut the case so it fits - never trim a wait to fit a number.
+- Measure a browser guard **under the load it dies under**. They die in the pool, not alone: round 11246 passes in
+  26.4 s on its own and is killed at 60 s in a sample, and round 13601 measured three at once at 82.2 s where one takes
+  11.4 s. A budget for the solo number is a budget for a run nobody makes.
+- That tool could not measure a harness guard until round 13938: it ran guards with `cwd=tests`, and the round538
+  harness refuses a tree with no `index.html`. Every guard in this family is measured from the tree now.
