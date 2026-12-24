@@ -5,8 +5,9 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
-const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const name = (page.match(/app-1\.[0-9a-f]+\.js/) || [])[0];
+// The bundle name comes from tests/page-source.cjs, the helper that returns the page as a browser
+// assembles it (round 9351: a test that reads index.html directly measures a page no browser loads).
+const name = require('./page-source.cjs').namedScripts(root).find((s) => /^app-1\.[0-9a-f]+\.js$/.test(s));
 assert.ok(name, 'the page names the app-1 bundle');
 const src = fs.readFileSync(path.join(root, name), 'utf8');
 

@@ -3856,10 +3856,29 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     if (typeof renderLib === "function") renderLib();
     toast(next ? T("Rating saved: ") + next + "/5" : T("1 rating cleared"));
   }
+    /* Round 14025 (w3-storage): the star ratings live in one store, and every card parsed it inside its own try and answered a store it could not parse with an empty map - the ratings looked gone, and the next rating the person gave wrote a map of its own over the damaged bytes, with no copy and no word. This is the one place those cards go through now: the bytes are copied before anything writes over them and the notice says it once, the rule 9389/9401 set for every other store here. */
+    window.__vpRateStore14025 = function () {
+      var raw14025 = null;
+      try { raw14025 = localStorage.getItem("vp-rate.v1"); } catch (eR14025) { return {}; }
+      if (!raw14025) return {};
+      try {
+        var o14025 = JSON.parse(raw14025);
+        if (o14025 && typeof o14025 === "object" && !Array.isArray(o14025)) return o14025;
+        return {};
+      } catch (eP14025) {
+        try {
+          var copied14025 = false;
+          if (raw14025.length <= 102400) { try { localStorage.setItem("vp-corrupt-vp-rate.v1", raw14025); copied14025 = true; } catch (eC14025) {} }
+          if (!window.__vpRateDamaged14025) { window.__vpRateDamaged14025 = true;
+            if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389("vp-rate.v1", copied14025); }
+        } catch (eN14025) {}
+        return {};
+      }
+    };
   window.__vpRateMap9905 = function () {
     var m = {};
     try {
-      var raw = JSON.parse(localStorage.getItem("vp-rate.v1") || "{}");
+      var raw = window.__vpRateStore14025();
       if (raw && typeof raw === "object" && !Array.isArray(raw)) {
         Object.keys(raw).forEach(function (k) {
           var v = Math.round(Number(raw[k]));
@@ -6572,7 +6591,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
   var favRateLine = $("favRateLine");
   function favRateRender() {
     if (!favRateLine) return;
-    var m = {}; try { m = JSON.parse(localStorage.getItem("vp-rate.v1") || "{}") || {}; } catch (e) {}
+    var m = {}; try { m = window.__vpRateStore14025() || {}; } catch (e) {}
     var sum = 0, n = 0;
     lib.favs.forEach(function (x) {
       if (!x || !x.id) return;
@@ -6595,7 +6614,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
   if (favRateLine && favRateLine.parentNode) favRateLine.parentNode.insertBefore(favSpreadLine, favRateLine.nextSibling);
   function favSpreadRender() {
     if (!favSpreadLine) return;
-    var m = {}; try { m = JSON.parse(localStorage.getItem("vp-rate.v1") || "{}") || {}; } catch (e) {}
+    var m = {}; try { m = window.__vpRateStore14025() || {}; } catch (e) {}
     var c = [0, 0, 0, 0, 0, 0], n = 0;
     lib.favs.forEach(function (x) { if (!x || !x.id) return; var v = Math.round(Number(m[x.id])); if (v >= 1 && v <= 5) { c[v]++; n++; } });
     favSpreadLine.hidden = n < 2;
@@ -20210,7 +20229,7 @@ var addedPEND1 = vpAddedSincePEND(snapQ326);
       });
       var qTopBtn326 = btn(T("\u2b50 Queue playlist top rated"), "", function () {
         var rateM326 = {};
-        try { rateM326 = JSON.parse(localStorage.getItem("vp-rate.v1") || "{}") || {}; } catch (e) {}
+        try { rateM326 = window.__vpRateStore14025() || {}; } catch (e) {}
         function r326(id) { var r = rateM326[id] | 0; return r >= 1 && r <= 5 ? r : 0; }
         var snapQT = lib.queue.slice(), spQT = qPos, addQT = [], fullQT7413 = 0; if (!pl.items.length) { plSay(T("No videos in this playlist yet.")); return; }
         // Round 7413: the queue cap cut this add short with no word, and with no room at all the chip said the
@@ -21455,7 +21474,7 @@ var repl124149 = vpAddedSincePEND(snap415);
       // Round 215 fix: star ratings rode no backup - a device change silently lost every
       // rating while queue, notes and even channel volumes moved over. Export them like
       // the other maps (valid 11-character ids, whole 1-5 values only).
-      ratings: (function () { var o = {}; try { var m = JSON.parse(localStorage.getItem("vp-rate.v1") || "{}"); if (m && typeof m === "object") Object.keys(m).forEach(function (k) { var v = Math.round(Number(m[k])); if (/^[a-zA-Z0-9_-]{11}$/.test(k) && v >= 1 && v <= 5) o[k] = v; }); } catch (e) {} return o; })(),
+      ratings: (function () { var o = {}; try { var m = window.__vpRateStore14025(); if (m && typeof m === "object") Object.keys(m).forEach(function (k) { var v = Math.round(Number(m[k])); if (/^[a-zA-Z0-9_-]{11}$/.test(k) && v >= 1 && v <= 5) o[k] = v; }); } catch (e) {} return o; })(),
       // Round 231 fix 3: the recent-downloads list rode no backup - every other list the
       // app keeps could move to a new phone, but the downloads record went nowhere (round
       // 228 even added a text-file save because there was no other way to keep it). The
@@ -21912,7 +21931,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         // device wins, missing ones are added, and the stars repaint right away.
         var rtn = 0;
         if (d.ratings && typeof d.ratings === "object" && !Array.isArray(d.ratings)) {
-          var rmap = {}; try { rmap = JSON.parse(localStorage.getItem("vp-rate.v1") || "{}") || {}; } catch (e) { rmap = {}; }
+          var rmap = {}; try { rmap = window.__vpRateStore14025() || {}; } catch (e) { rmap = {}; }
           Object.keys(d.ratings).forEach(function (k) {
             var v = Math.round(Number(d.ratings[k]));
             if (!/^[a-zA-Z0-9_-]{11}$/.test(k) || !isFinite(v) || v < 1 || v > 5) return;
@@ -44613,7 +44632,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     function paint() { btn.textContent = T("Save top rated as a playlist"); }
     (window.__relang = window.__relang || []).push(paint); paint();
     btn.addEventListener("click", function () {
-      var m; try { m = JSON.parse(localStorage.getItem("vp-rate.v1") || "{}") || {}; } catch (e) { m = {}; }
+      var m; try { m = window.__vpRateStore14025() || {}; } catch (e) { m = {}; }
       var pool = [], seen = {};
       function take(x) { if (!x || !x.id || seen[x.id]) return; seen[x.id] = 1; if (m[x.id] >= 4) pool.push({ id: x.id, title: x.title || titleFor(x.id) || "", r: m[x.id] | 0 }); }
       lib.favs.forEach(take); lib.hist.forEach(take); lib.queue.forEach(take); lib.later.forEach(take);
