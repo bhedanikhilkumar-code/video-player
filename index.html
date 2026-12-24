@@ -273,12 +273,20 @@ window.vpReducedMotion = function () {
      quiet with it, because a teal border on a dead chip says the same wrong thing. */
   /* Round 13880: the chip shape was dimmed to .45, which measured 2.81:1 across thirteen cards. The state is painted
      now, the same way the .btn round paints it: the soft surface, the second ink, a hairline edge, and no shadow to lift it. */
-  .chip:disabled { background: var(--soft); color: var(--ink2); border-color: var(--hairline); box-shadow: none;
+  /* Round 13990 (w17): the same weight the .btn:disabled rule above needed. A later rule paints the enabled chip's gradient, and
+     without !important it won even against .chip:disabled, so a disabled chip kept the gradient and its label sat on whatever shade
+     the gradient had at its row - measured 3.07:1 on the lightest card in the dark theme. The flat surface is what the label is
+     measured against now, and it is also the difference from the enabled chip that does not rest on the label. */
+  .chip:disabled { background: var(--soft) !important; background-image: none !important; color: var(--ink2); border-color: var(--hairline); box-shadow: none;
     text-shadow: none; cursor: not-allowed; }
   /* The browser dims a disabled select itself, which no page rule of ours could be found to do: the page sets no opacity
      on one, yet a disabled select computes at .7. Pinning it back to 1 is what lets the painted colours above show. */
   :root select:disabled, :root input:disabled, :root textarea:disabled { background: var(--soft); color: var(--ink2);
     border-color: var(--hairline); opacity: 1; }
+  /* Round 13990 (w17): on the dark cards the disabled label sat at 4.27-4.47:1 against its own surface, just under the 4.5:1 a
+     label needs. It is one step brighter here (207,199,202 against the enabled chip's 241,236,238), so a disabled chip is still
+     plainly the dimmer of the two, and the difference is carried by the flat surface and the border as well. */
+  [data-theme="dark"] .chip:disabled { color: #cfc7ca; }
   .chip:disabled:hover { border-color: var(--hairline); }
   .btn:active, .chip:active { transform: scale(.98); }
   .chip {
