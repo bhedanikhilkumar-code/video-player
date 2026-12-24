@@ -2226,3 +2226,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13913 | w19 | 2026-12-24 | Round 13913: the readiness-row guard measures one document, not two Case 3 of tests/round13734 writes the bytes back int |
 | 13920 | w3-storage | 2026-12-24 | Round 13920 (w3-storage): the memories say which write refused |
 | 13886 | w4 | 2026-12-24 | Round 13886 (w4): a 422 on the break means the lock is already gone |
+| 13885 | w4 | 2026-12-24 | Round 13885 (w4): a truncated tree listing is never missing paths |

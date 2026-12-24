@@ -413,9 +413,39 @@ def absent_paths(tree_paths, files, deleted=()):
 
 
 def commit_tree_paths(tree_sha, tok):
-    """Every path in a commit's tree, read from GitHub rather than assumed."""
+    """Every path in a commit's tree, read from GitHub rather than assumed.
+
+    Round 13885 (w4), from main and w9's 13877: the recursive listing is capped, and the response says so in its own `truncated`
+    flag. This read the flag nowhere, so a listing that stopped halfway became a partial tree and absent_paths() reported 632 paths
+    missing from a commit that carried them - a false accusation about the round, made by the check that exists to be true about it.
+    """
     got = api('GET', '/repos/%s/git/trees/%s?recursive=1' % (REPO, tree_sha), tok=tok)
+    if got.get('truncated'):
+        return tree_paths_by_walk(tree_sha, tok)
     return [e.get('path') for e in got.get('tree', []) if e.get('type') == 'blob']
+
+
+def tree_paths_by_walk(tree_sha, tok, prefix='', depth=0):
+    """Every blob path under a tree, one directory per request, so no single response can truncate the answer.
+
+    Round 13885 (w4): a directory read carries no cap worth worrying about, and a tree that is still truncated at that size is a
+    listing that stopped, not a tree that is short. The landing refuses on that rather than answering from it.
+    """
+    if depth > 64:
+        stop(2, 'the tree %s did not resolve after 64 levels, so the paths this round was given cannot be checked against it. '
+                'Nothing was committed.' % tree_sha[:8])
+    got = api('GET', '/repos/%s/git/trees/%s' % (REPO, tree_sha), tok=tok)
+    if got.get('truncated'):
+        stop(2, 'the tree listing for %s was truncated at %d entries even one directory at a time, so this check cannot say what '
+                'the commit carries. Nothing was committed: a listing that stopped is not a list of paths the commit lacks.'
+                % (tree_sha[:8], len(got.get('tree') or [])))
+    out = []
+    for e in got.get('tree') or []:
+        if e.get('type') == 'blob':
+            out.append(prefix + (e.get('path') or ''))
+        elif e.get('type') == 'tree':
+            out.extend(tree_paths_by_walk(e.get('sha'), tok, prefix + (e.get('path') or '') + '/', depth + 1))
+    return out
 
 
 def describe_request(sent, limit=400):
