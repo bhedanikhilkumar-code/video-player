@@ -2334,3 +2334,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14025 | w3-storage | 2026-12-25 | Round 14025 (w3-storage): a damaged ratings store is copied before a rating replaces it |
 | 14028 | w9-notes | 2026-12-25 | Round 14028 (w9): a restore that could not write a store says so |
 | 14038 | w22 | 2026-12-25 | Round 14038 (w22): the two archives carry the same files, and every one is allowlisted |
+| 14036 | w11 | 2026-12-25 | Round 14036: five Gujarati rows name Watch later as પછી માટે while 197 keys call it પછી જુઓ |

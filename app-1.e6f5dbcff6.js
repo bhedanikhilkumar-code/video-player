@@ -545,9 +545,9 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Reverse order": ["क्रम उलटें", "ક્રમ ઉલટાવો"],
    "Queue order reversed": ["कतार का क्रम उलट दिया", "કતારનો ક્રમ ઉલટાવ્યો"],
    "Need at least 2 more videos after the current one to reverse.": ["उलटने के लिए मौजूदा वीडियो के बाद कम से कम 2 वीडियो चाहिए.", "ઉલટાવવા માટે હાલના વીડિયો પછી ઓછામાં ઓછા 2 વીડિયો જોઈએ."],
-   "Save all to Watch later": ["सब बाद के लिए सेव करें", "બધું પછી માટે સેવ કરો"],
-   "Everything in the queue is already in Watch later.": ["कतार का सब कुछ पहले से बाद के लिए सेव है.", "કતારમાં બધું પહેલેથી પછી માટે સેવ છે."],
-   "1 video saved to Watch later": ["1 वीडियो बाद के लिए सेव हुआ", "1 વીડિયો પછી માટે સેવ થયો"],
+   "Save all to Watch later": ["सब बाद के लिए सेव करें", "બધું પછી જુઓમાં સેવ કરો"],
+   "Everything in the queue is already in Watch later.": ["कतार का सब कुछ पहले से बाद के लिए सेव है.", "કતારમાં બધું પહેલેથી પછી જુઓમાં સેવ છે."],
+   "1 video saved to Watch later": ["1 वीडियो बाद के लिए सेव हुआ", "1 વીડિયો પછી જુઓમાં સેવ થયો"],
    "Queue order mixed": ["कतार का क्रम मिला दिया", "કતારનો ક્રમ મિક્સ થયો"],
    "Ends at": ["खत्म होगा", "પૂરું થશે"],
    "📊 Stats": ["📊 आंकड़े", "📊 આંકડા"],
@@ -40173,8 +40173,8 @@ var addedPEND4 = vpAddedSincePEND(snap);
     "Reason removed.": ["वजह हटाई गई.", "કારણ કઢાયું."],
     "Playlist to Watch later": ["प्लेलिस्ट बाद में देखें में", "પ્લેલિસ્ટ પછી જુઓમાં"],
     "To Watch later": ["बाद में देखें में", "પછી જુઓમાં"],
-    "Everything in this playlist is already in Watch later.": ["इस प्लेलिस्ट का सब कुछ पहले से बाद के लिए सेव है.", "આ પ્લેલિસ્ટમાં બધું પહેલેથી પછી માટે સેવ છે."],
-    "{a} already in Watch later, {b} left out - Watch later is full at 50.": ["{a} पहले से बाद के लिए सेव, {b} छोड़े गए - बाद में देखें 50 पर भर गया है.", "{a} પહેલેથી પછી માટે સેવ, {b} બાકી રહ્યા - પછી જુઓ 50 પર ભરાઈ ગયું છે."],
+    "Everything in this playlist is already in Watch later.": ["इस प्लेलिस्ट का सब कुछ पहले से बाद के लिए सेव है.", "આ પ્લેલિસ્ટમાં બધું પહેલેથી પછી જુઓમાં સેવ છે."],
+    "{a} already in Watch later, {b} left out - Watch later is full at 50.": ["{a} पहले से बाद के लिए सेव, {b} छोड़े गए - बाद में देखें 50 पर भर गया है.", "{a} પહેલેથી પછી જુઓમાં સેવ, {b} બાકી રહ્યા - પછી જુઓ 50 પર ભરાઈ ગયું છે."],
     "Watch later is full at 50 videos.": ["बाद में देखें 50 वीडियो पर भरा है.", "પછી જુઓ 50 વીડિયો\u0aa5\u0ac0 \u0aad\u0ab0\u0abe\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7."],
     "Parked in Watch later:": ["बाद में देखें में पार्क किए:", "પછી જુઓમાં પાર્ક કર્યા:"]
   });
