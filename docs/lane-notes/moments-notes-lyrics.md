@@ -2748,3 +2748,27 @@ removed they stayed at five and three.
 Not covered, said rather than implied: the other two reasons ("Rated N stars, not played lately", "You started this but
 never finished") carry no clock - they are fixed phrases - and the list is still rebuilt when the card is opened, which is
 the card's own design rather than a staleness.
+
+## Round 13902 (w9): the note is lifted only for a control it can see
+
+`--vp-cap-h` is the note's lift above whatever stands in its strip. It had two faults, both from round 11617: the strip was
+measured against `window.innerHeight`, the layout viewport, which does not shrink when the keyboard opens, so a control
+behind the keyboard still lifted the note - on 390x844 with a 420 px keyboard, 365 px to y -16 with its top off the screen -
+and the lift was only recomputed when a note was composed or its show class flipped, so it outlived the state that caused
+it: bottom 461 in an 844 px viewport with the keyboard closed.
+
+What is in the tree now: `vis13902 = max(0, vh - __vpKbPx7541)` bounds both strip tests (the caption bar and Load video),
+and a visualViewport resize/scroll listener beside `subCapVar9226` re-runs it when the keyboard height changes. It is
+registered from app-5, after app-1's `kbFit7541`, so it reads the height that is already in force; and it re-runs only when
+the height actually changed, so a viewport scroll that moves neither does not pay for a layout read.
+
+Guard: `tests/round13902-the-note-clears-what-it-can-see.browser.cjs`. Three states, each with its premise asserted, so a
+state that stops exercising the lift is a named failure: keyboard open (wholly on screen, above the keyboard, with Load
+video behind it), keyboard closed with the same note still up (back at the bottom edge), and 320x568 with the button in the
+strip (still clear of it - 11617's promise). The older `tests/round3332-toast-above-keyboard.browser.cjs` measures the
+first two of those without stating either premise; it goes green with this change rather than being rewritten.
+
+Not measured, said rather than implied: a note whose own height changes while the keyboard is open (a second line arriving
+in the same note) still only recomputes on the keyboard, the show-class flip or a page resize, which are the three owners
+that exist. And the note-room ceiling still uses the 48 px fallback when a note is not yet shown, so a very tall note in a
+very short picture can still be capped to the top edge - round 9275's territory, untouched here.

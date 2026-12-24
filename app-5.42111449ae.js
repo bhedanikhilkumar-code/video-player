@@ -96,6 +96,11 @@
   function subCapVar9226() {
     var h = 0;
     var vh = window.innerHeight || 0;
+    // Round 13902 (w9-notes): the strip below is the VISIBLE strip. window.innerHeight is the layout viewport and
+    // does not shrink when the keyboard opens, so a control the keyboard covers still counted as standing in the
+    // note's strip: on 390x844 with a 420px keyboard, Load video at y 487 lifted the note 365px to y -16 with its
+    // top cut off the screen. The keyboard owner (kbFit7541, app-1) publishes its height here.
+    var vis13902 = Math.max(0, vh - (window.__vpKbPx7541 || 0));
     if (ov && !ov.hidden) {
       var r = ov.getBoundingClientRect();
       // Only a bar that stands in the note's own strip counts - a bar on the bottom edge of the screen takes the
@@ -110,7 +115,7 @@
       var noteH = noteShown9348 ? t.offsetHeight : 0;
       var kb = window.__vpKbPx7541 || 0;
       var noteTop = vh - 18 - kb - noteH;
-      if (r.height > 0 && r.top < vh && r.bottom > noteTop) h = Math.round(vh - r.top + 8);
+      if (r.height > 0 && r.top < vis13902 && r.bottom > noteTop) h = Math.round(vh - r.top + 8);
     }
     // Round 11617 (worker 5, toast ordering): the caption bar is not the only thing standing in the note's strip. On a
     // 320x568 phone the primary Load video button stood there too, and the boot note's Turn on chip covered the top 39 px
@@ -125,7 +130,7 @@
       if (!lb || !noteH) return;
       var lbR = lb.getBoundingClientRect();
       var noteTop = vh - 18 - (window.__vpKbPx7541 || 0) - noteH;
-      if (lbR.height > 0 && lbR.top < vh && lbR.bottom > noteTop) h = Math.max(h, Math.round(vh - lbR.top + 8));
+      if (lbR.height > 0 && lbR.top < vis13902 && lbR.bottom > noteTop) h = Math.max(h, Math.round(vh - lbR.top + 8));
     })();
     // Round 12659 (w15): this and the note's room below were written on documentElement, and a custom property inherits,
     // so every write re-styled the whole tree - 72 ms at 14,118 nodes, and one click that opens the player paid for
@@ -164,6 +169,25 @@
     hook99999();
   })();
   window.__vpSubCapVar9226 = subCapVar9226;
+  // Round 13902 (w9-notes): --vp-cap-h was written only when a note was composed or its show class flipped, so the
+  // lift outlived the state that caused it - the same note kept a 365px lift after the keyboard closed and hung at
+  // bottom 461 in an 844px viewport, with Load video 219px below its strip. kbFit7541 in app-1 writes
+  // __vpKbPx7541 and --vp-kb from visualViewport resize/scroll and is registered before this bundle runs, so a
+  // listener here runs after it on the same event and reads the height that is now in force. It re-runs only when
+  // that height changed: a viewport scroll that moves nothing costs nothing.
+  (function () {
+    var vv13902 = window.visualViewport;
+    if (!vv13902) return;
+    var lastKb13902 = window.__vpKbPx7541 || 0;
+    function refit13902() {
+      var kb = window.__vpKbPx7541 || 0;
+      if (kb === lastKb13902) return;
+      lastKb13902 = kb;
+      subCapVar9226();
+    }
+    vv13902.addEventListener("resize", refit13902);
+    vv13902.addEventListener("scroll", refit13902);
+  })();
   // Round 9292 (w2): picture-in-picture is a surface that cannot contain DOM, so the app's own caption bar can never
   // appear in it. Measured on 34a2f15 with a sidecar .vtt loaded and a cue on screen: lpVideo.textTracks.length was 0
   // and the words lived only in #subOv314. While PiP is up the loaded cues are mirrored into a native text track, so

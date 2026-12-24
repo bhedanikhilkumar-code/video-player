@@ -160,3 +160,28 @@ deterministic and all six contexts measure in about 45 seconds.
 
 Proof the guard still bites: with the name shortened to twenty characters on the way into the chip it fails on "the chip
 paints ... of a 67-character name", and the tree's bundle md5 is identical before and after that mutation.
+
+## Round 13902 (w9): the note is lifted only for a control it can see - the strip is the visible strip, and the lift is recomputed when the keyboard moves
+
+`tests/round3332-toast-above-keyboard.browser.cjs` was red on main from 2026-12-18 (round 11617) until this round, and the
+number in its failure line was the whole story: "without a keyboard the toast is back at the bottom edge ({"bottom":461})"
+in an 844 px viewport. Bisected: green at 7c3e58560e, red at a473b0c6e1, the merge of 11617.
+
+Round 11617 gave the note a lift for a control standing in its strip - the Load video button a boot note's tap was landing
+on at 320x568. It measured the strip against `window.innerHeight`, the layout viewport, which does not shrink when the
+keyboard opens. On 390x844 with a 420 px keyboard Load video sits at y 487, behind the keyboard, and the note was lifted
+365 px for it: to y -16, its top cut off the screen. The old guard asked only "is it above the keyboard", so that state
+passed while nobody could see the note's top.
+
+The lift was also written once and never revisited: `--vp-cap-h` was set when a note was composed or its show class
+flipped, and the keyboard's own owner (`kbFit7541` in app-1) never re-ran it. The same note kept its 365 px lift after the
+keyboard closed, with Load video 219 px below its strip.
+
+Two changes, and neither touches the lift's arithmetic or the note-room ceiling: the strip is measured against the visible
+viewport (`vh - __vpKbPx7541`), so a control the keyboard covers is not counted, and a visualViewport resize or scroll
+that changes the keyboard height re-runs the same function, so the measurement is the one in force. That is why 11617's
+own promise still holds where the button really does stand in the strip.
+
+The new guard measures three states and states the premise of each: keyboard open (the note is wholly on screen, above the
+keyboard, with Load video behind it), keyboard closed with the same note still up (back at the bottom edge), and 320x568
+with the button in the strip (still clear of it). Red-first: on the unfixed tree the first phase fails on "top -16".
