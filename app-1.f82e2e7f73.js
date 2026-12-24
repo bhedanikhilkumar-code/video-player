@@ -21505,7 +21505,16 @@ var repl124149 = vpAddedSincePEND(snap415);
     try { var hotExp13090 = localStorage.getItem("vp-hot288.v1"); if (hotExp13090 !== null) data.settings["vp-hot288.v1"] = window.__vpCleanHeat13090(JSON.parse(hotExp13090)); } catch (e) {}
     data.settings.rawKeys = {};
     Object.keys(VP_RAW_KEYS).forEach(function (k) { try { var v = localStorage.getItem(k); if (v !== null && VP_RAW_KEYS[k].test(v)) data.settings.rawKeys[k] = v; } catch (e) { expUnreadableNEXT++; } });
-    data.unreadable = expUnreadableNEXT;
+    /* Round 14010 (w9-notes): the notes, moments and lyrics stores are read by their own loaders, not by the loop
+       above, so a refused read of one of them left it out of the file while the line still said "Backup saved ..." and
+       counted nothing unreadable - measured with vp-notes.v1 refusing: "Backup saved (0 queued, 0 favourites, 0
+       playlists). History included: 1. Watch stats included. Moments included: 1. Lyrics included: 1." with no word about
+       the notes. Round 13966 gave those three loaders a refusal flag; they are counted here, so the sentence that already
+       exists for an unreadable store is the one this file gets. */
+    if (notesReadRefused13966) expUnreadableNEXT++;
+    if (marksReadRefused13966) expUnreadableNEXT++;
+    if (lyricsReadRefused13966) expUnreadableNEXT++;
+        data.unreadable = expUnreadableNEXT;
     return data;
   }
   // Copy backup (round 282 new 4): a backup always left the app as a downloaded file,

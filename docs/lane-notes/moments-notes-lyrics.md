@@ -2816,3 +2816,26 @@ the note and the line are painted), empty (the empty-state sentence and no refus
 sentence and NOT the empty-state sentence). Red-first: on the tree before this round the refused phase fails on all
 three surfaces; with the three flag assignments removed again it fails the same way. A phase that paints nothing is a
 named failure here, because this file's subject is an answer given about nothing.
+
+## Round 14010 (w9): the backup names the store it could not read, and never calls a dropped store saved
+
+The export line counts what it carried: "Moments included: 1. Notes included: 1. Lyrics included: 1." Round 11327 added
+the unreadable-store counter to the loop over `VP_RAW_KEYS`, but these three stores are written from in-memory maps whose
+loaders run outside that loop, so a refused read of one was dropped from the file while the line still said "Backup
+saved". Measured on `0ef0c57269` at 390x844, clicking `#libExport`:
+
+- normal -> "Backup saved (0 queued, 0 favourites, 0 playlists). History included: 1. Watch stats included. Moments
+  included: 1. Notes included: 1. Lyrics included: 1."
+- `vp-notes.v1` refused -> the same line with "Notes included" gone and no word about a refusal
+- `vp-marks.v1` refused -> "Moments included" gone the same way
+- `vp-lyrics.v1` refused -> "Lyrics included" gone the same way
+
+`vpBuildBackup282` now counts those three refusals into `expUnreadableNEXT` before it sets `data.unreadable`, so the line
+says "1 saved store could not be read and is not in this file." - the sentence round 11327 already added, Hindi and
+Gujarati rows included - and still names the two stores that did read. A refused store is counted even when it may have
+been empty: the app cannot know, and saying "saved" over a store it never read is the one lie a backup cannot afford.
+
+Guard: `tests/round14010-the-backup-names-the-store-it-could-not-read.browser.cjs` - a healthy phase plus one refused
+phase per store, each asserting the line names every store it carried, says the unreadable sentence, and does not name
+the store it could not read. Red-first: with the three counter lines removed the guard fails on all three refused phases.
+A phase that paints nothing is a named failure here: a line that never rendered cannot be evidence about what it said.
