@@ -2405,7 +2405,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       (function () {
         if (document.getElementById("vpUndoStyle12930")) return;
         var st = document.createElement("style"); st.id = "vpUndoStyle12930";
-        st.textContent = ".vp-undo{border-color:color-mix(in srgb,var(--teal) 55%,transparent);color:var(--teal);font-weight:500}"
+        st.textContent = ".vp-undo{border-color:color-mix(in srgb,var(--teal) 55%,transparent);color: var(--teal-link);font-weight:500}"
           + ".vp-undo:hover{border-color:var(--teal)}";
         document.head.appendChild(st);
       })();
@@ -16021,7 +16021,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (document.getElementById("qNextStyle")) return;
     var st = document.createElement("style"); st.id = "qNextStyle";
     st.textContent = ".lib-item.q-next{box-shadow:inset 3px 0 0 var(--teal);background:color-mix(in srgb, var(--teal) 8%, transparent);transition:background-color .18s ease, box-shadow .18s ease}"
-      + ".lib-item.q-next .q-next-pill{flex:none;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:0.625rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);border:1px solid color-mix(in srgb, var(--teal) 45%, transparent);background:color-mix(in srgb, var(--teal) 12%, transparent)}"
+      + ".lib-item.q-next .q-next-pill{flex:none;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:0.625rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color: var(--teal-link);border:1px solid color-mix(in srgb, var(--teal) 45%, transparent);background:color-mix(in srgb, var(--teal) 12%, transparent)}"
       + "html.calm-motion .lib-item.q-next,html.low-fx .lib-item.q-next{transition:none}";
     document.head.appendChild(st);
   })();
@@ -25616,7 +25616,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     "Channels restored: ": ["\u091A\u0948\u0928\u0932 \u0935\u093E\u092A\u0938 \u092E\u093F\u0932\u0947: ", "\u0A9A\u0AC7\u0AA8\u0AB2\u0ACB \u0AAA\u0ABE\u0A9A\u0AC0 \u0AAE\u0AB3\u0AC0: "]
   });
   __vpAddStyle(".chan-star{padding:2px 8px;margin:-2px 0;font-size:0.8125rem;line-height:1.4}"
-    + ".chan-star.active{color:var(--teal)}"
+    + ".chan-star.active{color: var(--teal-link)}"
     + ".chan-row{margin:2px 0 8px;align-items:center}"
     + ".chan-chip-x{margin-left:2px;padding:2px 7px}");
   var CHANS_KEY = "vp-chans.v1", vpChans = [];
@@ -33593,7 +33593,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     + ".pl-prog-bar{flex:0 0 90px;height:4px;border-radius:2px;background:var(--hairline);overflow:hidden}"
     + ".pl-prog-bar>i{display:block;height:100%;background:var(--teal);border-radius:2px;transition:width .4s ease}"
     + ".pl-prog-txt{font-size:0.75rem;color:var(--ink2)}"
-    + ".pl-prog.pl-done .pl-prog-txt{color:var(--teal);font-weight:700}"
+    + ".pl-prog.pl-done .pl-prog-txt{color: var(--teal-link);font-weight:700}"
     + "@media (prefers-reduced-motion:reduce){.pl-prog-bar>i{transition:none}}");
   function plProgPaint() {
     if (typeof plList === "undefined" || !plList || !playlists.length) return;
@@ -33939,7 +33939,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     "Start the video from the beginning": ["वीडियो शुरुआत से चलाएं", "વીડિયો શરૂઆતથી ચલાવો"],
     "Could not start from the beginning - the browser is blocking this device's storage.": ["\u0936\u0941\u0930\u0942 \u0938\u0947 \u0928\u0939\u0940\u0902 \u091a\u0932\u093e \u091c\u093e \u0938\u0915\u093e - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u0915\u0940 \u0938\u094d\u091f\u094b\u0930\u0947\u091c \u0915\u094b \u092c\u0902\u0926 \u0915\u0930 \u0930\u0939\u093e \u0939\u0948.", "\u0ab6\u0ab0\u0ac2\u0a86\u0aa4\u0aa5\u0ac0 \u0a9a\u0ab2\u0abe\u0ab5\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0 \u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8\u0aa8\u0ac0 \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0ac7\u0a9c \u0aac\u0acd\u0ab2\u0acb\u0a95 \u0a95\u0ab0\u0ac0 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7."]
   });
-  __vpAddStyle(".vpStartOver{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:0.75rem;font-weight:600;color:var(--teal)}"
+  __vpAddStyle(".vpStartOver{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:0.75rem;font-weight:600;color: var(--teal-link)}"
     + ":root[data-theme=\"dark\"] .vpStartOver{color:#7fd2bf}"
     + ".vpStartOver[hidden]{display:none}"
     + ".vpStartOver .so-btn{padding:3px 10px;font-size:0.75rem}");
