@@ -4,8 +4,10 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const named = (html.match(/app-1\.[0-9a-f]+\.js/) || [])[0];
+// Round N (w14): the page is read through tests/page-source.cjs, which is the one door a static test uses
+// for the page. The bundle's name comes from the helper's own list, not from the raw markup - the assembled
+// page has no src attributes left to match.
+const named = require('./page-source.cjs').namedScripts(root).find((f) => /^app-1\.[0-9a-f]+\.js$/.test(f));
 if (!named) { console.error('FAIL the page names no app-1 bundle'); process.exit(1); }
 const app = fs.readFileSync(path.join(root, named), 'utf8');
 

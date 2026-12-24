@@ -26,7 +26,15 @@ const ALLOWED = ['tests/page-source.cjs', 'scripts/vp-relink.cjs', 'scripts/extr
   'tests/round8471w4-bundle-names.test.cjs', 'tests/round8490-the-harness-serves-the-tree-it-was-launched-from.test.cjs',
   // Round 8514: these two assert WHICH script the page names, which the assembled page no longer shows - the script
   // is inlined there by definition. Reading the raw page is the thing they are for, so they are named with it.
-  'tests/round9792-the-two-copies-of-the-shortcut-rows-agree.test.cjs', 'tests/round9859-lane13-vh-pockets-become-dvh.test.cjs'];
+  'tests/round9792-the-two-copies-of-the-shortcut-rows-agree.test.cjs', 'tests/round9859-lane13-vh-pockets-become-dvh.test.cjs',
+  // Round N (w14): round13944 counts the page's own <button> declarations. The assembled page inlines the bundles,
+  // so its regex would also match button markup inside the app's strings - the helper cannot stand in for a test
+  // whose subject is the raw markup itself.
+  'tests/round13944-every-button-says-what-it-is.test.cjs',
+  // Round 13982 (w14): round13987 counts how many times the page carries the new Settings hint, and the assembled
+  // page carries it twice - once in the markup and once in the bundle that inlines beside it. A count of the raw page
+  // cannot come from the assembled one.
+  'tests/round13987-the-settings-hint-answers-first.browser.cjs'];
 const root = path.join(__dirname, '..');
 const files = []
   .concat(fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.cjs')).map(f => 'tests/' + f))
