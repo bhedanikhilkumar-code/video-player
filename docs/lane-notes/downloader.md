@@ -602,3 +602,16 @@ checked - silence about an unopened link was the defect, so the unopened case ha
 
 Guard: `tests/round13968-a-pasted-link-is-opened-before-it-is-queued.browser.cjs` pastes the mixed case and holds six
 rows: five items with their own titles and item indexes, then the single link, plus a link whose lookup fails and says so.
+
+## Round 13973 - a guard waits for the state it is about, not for a number of milliseconds
+
+Round 13968's guard read the item indexes after a fixed 2500 ms wait. On a loaded box the five downloads that link queues
+had not all been posted by then, so it failed on a tree that was correct - measured on merged main: one run read
+[0,1,2,3,4] and the next [0,1,2,3] on the same commit. A guard that fails on a correct tree teaches the fleet to re-run it
+rather than read it.
+
+The guard now polls for the state it is about: the six rows, the fifth download for the five-item link, the rows carrying
+their titles, and the single link being queued once, each with a real timeout that names what it waited for.
+
+Proved both ways against the same stub, which is slow on purpose (each download task answers 900 ms later, so the paste
+takes about 4.5 s): the guard as it stood read [0,1] and failed; the guard in this round reads [0,1,2,3,4] and passes.
