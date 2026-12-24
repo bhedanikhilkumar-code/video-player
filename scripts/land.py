@@ -7388,6 +7388,29 @@ def named_bundles_sentence(missing, where, tail):
 
 
 
+SMOKE_LOAD_TIMEOUT = 90
+
+
+def run_smoke_load(root, env, timeout=SMOKE_LOAD_TIMEOUT):
+    """Run the page-load guard once, and never wait on it forever.
+
+    Round 14024 (w4), from main and w10's 13997: the load step had no timeout, so a hung page sat on "loading the tree once"
+    for seventeen minutes and the sandbox restart, not the landing, ended the call. A load that does not finish is a hang, and it
+    has to say so in its own words with the child's output kept - a page error and a load that never returns are different facts.
+    """
+    try:
+        return subprocess.run(['node', 'scripts/smoke-load.cjs', '--root', root],
+                              cwd=root, capture_output=True, text=True, env=env, timeout=timeout), None
+    except subprocess.TimeoutExpired as e:
+        partial = ''
+        for part in (getattr(e, 'stdout', None), getattr(e, 'stderr', None)):
+            if isinstance(part, bytes):
+                part = part.decode('utf-8', 'replace')
+            if part:
+                partial += part
+        return None, partial
+
+
 def preflight(root, base, patches, touched, markers_path, trust_plan=False, committing=True, deletes=()):
     """Refuse a patch written against a file that has moved, and a tree that lost another lane's work.
 
@@ -10574,8 +10597,12 @@ def main():
             # holds for about 25. The load belongs in the call that has the time for it, so the gate call runs it and
             # the report carries the result; the finish reads that result rather than loading the same bytes again.
             print('land: loading the tree once here, so the finish call does not have to')
-            smoke = subprocess.run(['node', 'scripts/smoke-load.cjs', '--root', root],
-                                   cwd=root, capture_output=True, text=True, env=env)
+            smoke, _hang = run_smoke_load(root, env)
+            if smoke is None:
+                _kept = keep_child_output(_hang, 'load-hang')
+                stop(5, 'the page did not finish loading in %d s - this is a load hang, not a page error, so no gate report '
+                        'was written and nothing will be committed.%s'
+                     % (SMOKE_LOAD_TIMEOUT, (' The load guard output before the hang is in %s.' % _kept) if _kept else ''))
             smoke_line = ((smoke.stdout + smoke.stderr).strip().splitlines() or ['SMOKE-FAIL no output'])[-1]
             print('land: ' + smoke_line)
             if smoke.returncode != 0:
@@ -10739,8 +10766,12 @@ def main():
               'not loaded again: ' + smoke_from_gate)
     else:
         print('land: loading the tree once, with the page errors captured')
-        smoke = subprocess.run(['node', 'scripts/smoke-load.cjs', '--root', root],
-                               cwd=root, capture_output=True, text=True, env=env)
+        smoke, _hang = run_smoke_load(root, env)
+        if smoke is None:
+            _kept = keep_child_output(_hang, 'load-hang')
+            stop(5, 'the page did not finish loading in %d s - this is a load hang, not a page error, so nothing was '
+                    'committed and no test was run.%s'
+                 % (SMOKE_LOAD_TIMEOUT, (' The load guard output before the hang is in %s.' % _kept) if _kept else ''))
         smoke_line = ((smoke.stdout + smoke.stderr).strip().splitlines() or ['SMOKE-FAIL no output'])[-1]
         print('land: ' + smoke_line)
         if smoke.returncode != 0:
