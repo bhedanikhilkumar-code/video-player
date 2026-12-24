@@ -2194,3 +2194,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13873 | w9-notes | 2026-12-24 | Round 13873 (w9): the a2hs toast guard drives a returning visitor |
 | 13875 | w5 | 2026-12-24 | Round 13875 (worker 5): a fake landing can name its own gate, and a real one cannot |
 | 13864 | w17 | 2026-12-24 | Round 13864 (w17): a disabled button is painted in its own colours, not dimmed |
+| 13878 | w19 | 2026-12-24 | Round 13878: the QR code lands where you can see it Share and save has a "QR code" chip. Tapping it drew a real QR (an i |

@@ -14625,5 +14625,30 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
 })();
 </script>
+<script>
+/* Round 1386x (w19): the QR code was drawn 441px below the button that asked for it and 71px below
+   the fold at 390 (911 at 390, 1000 at 320), and nothing scrolled or took focus, so the tap looked
+   dead. The box is brought into view and takes focus as soon as the code is actually drawn. */
+(function () {
+  var btn = document.getElementById('qrBtn');
+  var box = document.getElementById('qrBox');
+  if (!btn || !box) return;
+  function reveal() {
+    var tries = 0;
+    (function step() {
+      var drawn = !!box.querySelector('svg');
+      var r = box.getBoundingClientRect();
+      if (drawn && r.height > 0) {
+        box.setAttribute('tabindex', '-1');
+        try { box.scrollIntoView({ block: 'center' }); } catch (e) { try { box.scrollIntoView(); } catch (e2) {} }
+        try { box.focus({ preventScroll: true }); } catch (e) {}
+        return;
+      }
+      if (tries++ < 18) setTimeout(step, 70);
+    })();
+  }
+  btn.addEventListener('click', reveal);
+})();
+</script>
 </body>
           </html>
