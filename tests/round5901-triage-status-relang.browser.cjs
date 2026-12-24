@@ -3,7 +3,7 @@
 // while the buttons under it were translated.
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,errors})=>{
  const msg=()=>p.evaluate(()=>document.getElementById('trMsg').textContent);
- const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});await p.waitForTimeout(400);}};
+ const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});await p.waitForTimeout(400);}};
  const startTriage=()=>p.evaluate(()=>{const c=document.getElementById('triageCard');if(!c.open){c.open=true;c.dispatchEvent(new Event('toggle'));}const b=[...document.querySelectorAll('#trAct .chip')].find(x=>/Start triage/.test(x.textContent));if(b)b.click();});
  await startTriage();
  await p.waitForTimeout(400);

@@ -25,7 +25,7 @@ require('./round445-harness.cjs')(async ({ p, pick, files, origin }) => {
     const moved = v.textContent !== before;
     if (moved) document.getElementById('lpSubSyncReset').click();
     return moved;
-  }, { timeout: 10000 });
+  }, null, { timeout: 10000 });
 
   const row = () => p.evaluate(() => ({
     val: document.getElementById('lpSubSyncVal').textContent.trim(),

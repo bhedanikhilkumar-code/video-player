@@ -30,7 +30,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
     localStorage.setItem('vp-library.v1', JSON.stringify(lib));
   }, LIB);
   await p.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
-  await p.waitForFunction(() => window.__vpMainOk325, { timeout: 60000 });
+  await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
   await p.waitForTimeout(800);
 
   const line = (id) => p.evaluate((listId) => {
@@ -115,7 +115,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
     localStorage.setItem('vp-library.v1', JSON.stringify(lib));
   }, { queue: [], hist: [], favs: many, later: [] });
   await p.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
-  await p.waitForFunction(() => window.__vpMainOk325, { timeout: 60000 });
+  await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
   await p.waitForTimeout(900);
   const foldLabel = () => p.evaluate(() => {
     const b = [...document.querySelectorAll('#favList button')].find((x) => /Show all|Show less/.test(x.textContent || ''));

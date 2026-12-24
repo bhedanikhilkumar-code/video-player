@@ -50,7 +50,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   // And it speaks both languages.
   await p.locator('#langBtn').click();
-  await p.waitForFunction(() => document.getElementById('langBtn').getAttribute('aria-busy') !== 'true',{timeout:30000});
+  await p.waitForFunction(() => document.getElementById('langBtn').getAttribute('aria-busy') !== 'true', null,{timeout:30000});
   await p.waitForTimeout(600);
   const hi = await p.evaluate((sel) => (document.querySelector(sel) || {}).textContent || '', ROW);
   assert.match(hi, /Ctrl \+ Z/, 'the Hindi row keeps the keys: ' + JSON.stringify(hi));

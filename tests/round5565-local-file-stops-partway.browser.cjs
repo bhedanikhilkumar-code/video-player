@@ -23,7 +23,7 @@ assert.equal(await msg(),await T(LINE),'the player names a damaged copy for a pi
 assert.equal(await panel(),await T(PANEL),'the recovery card talks about the file, not a transfer or a connection');
 assert.ok(!/connection|transfer/i.test(await panel()),'no connection or transfer advice for a file off the device ('+JSON.stringify(await panel())+')');
 await p.locator('#langBtn').click();
-await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
 assert.equal(await panel(),await T(PANEL),'the card line follows the language switch');
 assert.deepEqual(errors,[]);
 console.log('PASS a picked file that stops partway is named as a damaged copy on both surfaces, in EN and HI');

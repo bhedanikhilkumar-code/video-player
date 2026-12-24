@@ -6,9 +6,9 @@ require('./round445-harness.cjs')(async ({ p, pick, errors }) => {
   const setT = async (id, val) => p.evaluate(([i, v]) => { const el = document.getElementById(i); el.value = v; el.dispatchEvent(new Event('change')); }, [id, val]);
   await setT('clipAT277', '0:01'); await setT('clipBT277', '0:04');
   await p.click('#clipGo277');
-  await p.waitForFunction(() => !document.getElementById('clipSave277').hidden, { timeout: 30000 });
+  await p.waitForFunction(() => !document.getElementById('clipSave277').hidden, null, { timeout: 30000 });
   await p.click('#clipWatchGo588');
-  await p.waitForFunction(() => document.querySelector('#clipWatchBox588 video').currentTime > 0.3, { timeout: 15000 });
+  await p.waitForFunction(() => document.querySelector('#clipWatchBox588 video').currentTime > 0.3, null, { timeout: 15000 });
   await p.evaluate(() => { document.getElementById('clipCut277').open = false; });
   await p.waitForTimeout(400);
   const st = await p.evaluate(() => {

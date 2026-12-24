@@ -22,7 +22,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
        favs: [row(1, 'zulu first', 600, 'f', 1), row(2, 'alpha second', 300, 'f', 2), row(3, 'mike third', 120, 'f', 3)],
        later: [row(1, 'zulu first', 600, 'l', 1), row(2, 'alpha second', 300, 'l', 2), row(3, 'mike third', 120, 'l', 3)] });
   await p.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
-  await p.waitForFunction(() => window.__vpMainOk325, { timeout: 60000 });
+  await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
   await p.waitForTimeout(1500);
 
   const state = () => p.evaluate(() => {

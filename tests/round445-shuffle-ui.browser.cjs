@@ -7,7 +7,7 @@ require('./round445-harness.cjs')(async({p,pick,files})=>{
  await p.locator('#localShuffleJourney445').evaluate(e=>e.open=true);
  await p.locator('#localQueueEditor443').evaluate(e=>e.open=false);
  for(const lang of ['en','hi','gu']){
-  await p.setViewportSize({width:390,height:844});await p.evaluate(l=>window.__vpSetLangOnce(l),lang);await p.waitForFunction(()=>document.querySelector('#langBtn').getAttribute('aria-busy')!=='true',{timeout:30000});
+  await p.setViewportSize({width:390,height:844});await p.evaluate(l=>window.__vpSetLangOnce(l),lang);await p.waitForFunction(()=>document.querySelector('#langBtn').getAttribute('aria-busy')!=='true', null,{timeout:30000});
   await p.locator('#lpVideo').evaluate(v=>{v.currentTime=8;});await p.locator('#localShuffleJourney445').scrollIntoViewIfNeeded();
   assert.equal(await p.locator('#localShuffleJourney445').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);

@@ -60,7 +60,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
 
   // Hindi: the no-match sentence is the page's language, not the English one.
   await p.locator('#langBtn').click();
-  await p.waitForFunction(() => document.getElementById('langBtn').getAttribute('aria-busy') === 'false',{timeout:30000});
+  await p.waitForFunction(() => document.getElementById('langBtn').getAttribute('aria-busy') === 'false', null,{timeout:30000});
   await p.waitForTimeout(900);
   await words('zzzznomatch');
   await p.waitForTimeout(300);

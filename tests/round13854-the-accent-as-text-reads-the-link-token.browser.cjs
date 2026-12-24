@@ -131,7 +131,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   // The toast that carries the chip shows itself a moment after load and lives about 6s, so wait for it before measuring
   // instead of racing it: a "measured nothing" pass here would be the guard's own timing, not the app's colour.
   let sawChip = false;
-  try { await p.waitForFunction(() => !!document.querySelector('button.vp-undo') || [...document.querySelectorAll('button')].some((b) => /Turn on/i.test(b.textContent || '')), { timeout: 12000 }); sawChip = true; } catch (e) {}
+  try { await p.waitForFunction(() => !!document.querySelector('button.vp-undo') || [...document.querySelectorAll('button')].some((b) => /Turn on/i.test(b.textContent || '')), null, { timeout: 12000 }); sawChip = true; } catch (e) {}
   if (!sawChip) problems.push('the toast chip never appeared within 12s of load, so the pixel half measured nothing');
   for (const theme of ['light']) {
     await p.evaluate((t) => { const pr = JSON.parse(localStorage.getItem('vp-prefs.v1') || '{}'); pr.theme = t; localStorage.setItem('vp-prefs.v1', JSON.stringify(pr)); document.documentElement.setAttribute('data-theme', t); }, theme);

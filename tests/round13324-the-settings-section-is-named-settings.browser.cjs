@@ -40,7 +40,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const tipOff = p.locator('#tipOffBtn');
   assert.equal(await tipOff.count(), 1, 'the tips card is not on screen to turn off');
   await tipOff.click();
-  await p.waitForFunction(() => /Tips turned off/.test(((document.getElementById('vpToast') || {}).textContent) || ''), { timeout: 5000 });
+  await p.waitForFunction(() => /Tips turned off/.test(((document.getElementById('vpToast') || {}).textContent) || ''), null, { timeout: 5000 });
   const toast = (await p.evaluate(() => ((document.getElementById('vpToast') || {}).textContent || '').replace(/\s+/g, ' ').trim()));
   assert.match(toast, /Settings and help/, 'the tips toast does not name the section: ' + toast);
   assert.ok(!/Help and FAQ/.test(toast), 'the tips toast still names the old section: ' + toast);

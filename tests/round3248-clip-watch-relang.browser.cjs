@@ -7,10 +7,10 @@ require('./round445-harness.cjs')(async ({ p, pick, errors }) => {
   await setT('clipAT277', '0:01'); await setT('clipBT277', '0:03');
   await p.click('#clipAddB585');
   await p.click('#clipBatchGo585');
-  await p.waitForFunction(() => document.querySelectorAll('#clipBatchOut585 button').length > 0, { timeout: 30000 });
+  await p.waitForFunction(() => document.querySelectorAll('#clipBatchOut585 button').length > 0, null, { timeout: 30000 });
   await p.evaluate(() => window.__vpSetLangOnce('hi'));
   // applyLang repaints in deferred chunks; wait for this button's turn.
-  await p.waitForFunction(() => document.querySelector('#clipBatchOut585 button').textContent === 'क्लिप देखें', { timeout: 10000 })
+  await p.waitForFunction(() => document.querySelector('#clipBatchOut585 button').textContent === 'क्लिप देखें', null, { timeout: 10000 })
     .catch(() => { throw new Error('batch Watch button never followed the switch to Hindi'); });
   await p.evaluate(() => window.__vpSetLangOnce('en'));
   require('node:assert/strict').deepEqual(errors, []);

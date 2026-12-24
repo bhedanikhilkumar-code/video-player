@@ -29,7 +29,7 @@ require('./round445-harness.cjs')(async({p,boot,pick,files})=>{
  await p.setViewportSize({width:1200,height:900});
  await p.screenshot({path:'/tmp/r453/passport-review-en.png'});
  for(const lang of ['hi','gu']){
-  await p.setViewportSize({width:390,height:844});await p.evaluate(l=>window.__vpSetLangOnce(l),lang);await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')!=='true',{timeout:30000});
+  await p.setViewportSize({width:390,height:844});await p.evaluate(l=>window.__vpSetLangOnce(l),lang);await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')!=='true', null,{timeout:30000});
   assert.doesNotMatch(await p.locator('#passportReviewTitle453').textContent(),/Review video passport/);
   assert.equal(await p.locator('#passportReview453').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true,'no dialog overflow '+lang);
   await p.screenshot({path:'/tmp/r453/passport-review-'+lang+'.png'});

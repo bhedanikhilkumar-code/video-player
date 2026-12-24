@@ -6,7 +6,7 @@ const server=http.createServer((q,r)=>{try{let file=path.join(root,new URL(q.url
 (async()=>{await new Promise(r=>server.listen(8439,r));const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});try{
  const ctx=await b.newContext(),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});await p.route('**/*',r=>r.request().url().startsWith('http://localhost:8439')?r.continue():r.abort());
  await p.addInitScript(()=>{if(sessionStorage.seed439)return;sessionStorage.seed439='1';localStorage.setItem('vp-tour.v1','1');localStorage.setItem('vp-prefs.v1',JSON.stringify({lang:'en',langPick360:true}));localStorage.setItem('vp-ctl-use.v1',JSON.stringify({counts:{'#ctl-sleep':4,'#ctl-sound':24,'#ctl-repeat':6},hidden:[]}));});
- const settle=()=>p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')!=='true',{timeout:30000});
+ const settle=()=>p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')!=='true', null,{timeout:30000});
  for(let repeat=0;repeat<2;repeat++){
   await p.goto('http://localhost:8439');await p.waitForFunction(()=>window.__vpMainOk325===true);await p.waitForTimeout(3700);await p.evaluate(()=>window.__vpSetLangOnce('en'));await settle();
   const counts=await p.evaluate(()=>{window.seen439=[];window.__relang.push(()=>{throw Error('isolated test hook')});window.__relang.push(()=>window.seen439.push(document.documentElement.lang));return window.__relang.length;});

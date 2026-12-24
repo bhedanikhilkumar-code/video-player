@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  const toastText=()=>p.evaluate(()=>{const t=document.querySelector('.vp-toast,#vpToast,.toast');return t?t.textContent.trim():'';});
  const arm=async(act)=>{await p.evaluate(a=>{const s=document.getElementById('xkAct280');s.value=a;document.getElementById('xkSet280').click();},act);await p.waitForTimeout(200);};
  const viz=()=>p.evaluate(()=>{const b=document.getElementById('lpVizBtn');return b?b.getAttribute('aria-pressed'):'none';});
- const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});await p.waitForTimeout(500);}};
+ const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});await p.waitForTimeout(500);}};
  await p.locator('#lpFile').setInputFiles(require('./round799-sqrt-fixture.cjs')());
  await p.waitForFunction(()=>lpVideo.readyState>=2);
  await arm('mute'); await p.keyboard.press('!'); await p.waitForTimeout(400);

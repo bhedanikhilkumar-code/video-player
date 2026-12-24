@@ -20,7 +20,7 @@ run(async({p,boot,bytes})=>{
   await p.waitForTimeout(300);
   const len=()=>p.evaluate(()=>{const m=/·\s*([\d.]+)s/.exec(document.querySelector('#lpLoopMsg').textContent);return m?+m[1]:null;});
   const toastText=()=>p.evaluate(()=>{const t=document.querySelector('#vpToast');return t?t.textContent.trim():'';});
-  const quiet=async()=>{try{await p.waitForFunction(()=>{const t=document.querySelector('#vpToast');return !t||!t.textContent.trim();},{timeout:6000});}catch(e){}};
+  const quiet=async()=>{try{await p.waitForFunction(()=>{const t=document.querySelector('#vpToast');return !t||!t.textContent.trim();}, null,{timeout:6000});}catch(e){}};
 
   const l0=await len();
   assert.ok(Math.abs(l0-0.5)<=0.11,'the loop is at the half-second floor: '+l0);

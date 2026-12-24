@@ -18,7 +18,7 @@ require('./round538-harness.cjs')(async ({p,c}) => {
   const mini = () => p.evaluate(() => document.getElementById('playerDock').classList.contains('is-mini'));
   const enterMini = async () => {
     await p.evaluate(() => { window.__vpCarVideo432 = true; dispatchEvent(new Event('scroll')); });
-    await p.waitForFunction(() => playerDock.classList.contains('is-mini'), { timeout: 8000 });
+    await p.waitForFunction(() => playerDock.classList.contains('is-mini'), null, { timeout: 8000 });
     await p.addStyleTag({ content: '#playerDock.is-mini{animation:none!important}' });
     await p.waitForTimeout(500);
   };

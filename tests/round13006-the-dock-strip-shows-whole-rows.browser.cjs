@@ -16,10 +16,10 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
     await boot(); await p.waitForTimeout(500);
     await p.fill('#linkInput', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
     await p.click('#loadBtn');
-    await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, { timeout: 9000 });
+    await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, null, { timeout: 9000 });
     await p.waitForTimeout(1200);
     await p.evaluate(() => { window.scrollTo({ top: Math.round(document.documentElement.scrollHeight * 0.5), behavior: 'instant' }); window.dispatchEvent(new Event('scroll')); });
-    await p.waitForFunction(() => document.getElementById('playerDock').classList.contains('is-mini'), { timeout: 6000 });
+    await p.waitForFunction(() => document.getElementById('playerDock').classList.contains('is-mini'), null, { timeout: 6000 });
     // The dock slides in with a scale(.92) entrance, so a reading taken mid-animation is 41px for a 44px chip. Settle
     // on four identical dock readings before measuring anything.
     let prev = '', same = 0;

@@ -28,10 +28,10 @@ assert.equal(await msg(),await T(LINKSTOP),'a link that stops partway says it st
 assert.ok((await msg()).indexOf('could not be played')<0,'the old "could not be played" line is gone');
 assert.equal(await panel(),await T(PANELSTOP),'the recovery panel names the stop instead of a decode failure');
 await p.locator('#langBtn').click();
-await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
 assert.equal(await msg(),await T(LINKSTOP),'the stop line follows the language switch');
-await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='gu'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
-await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='gu'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
+await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
 // The whole file over the same route plays through and is never called a stop.
 await p.evaluate(()=>{document.getElementById('lpLinkIn303').value=location.origin+'/__whole5562.mp4';document.getElementById('lpLinkGo303').click();});
 await p.waitForFunction(()=>document.getElementById('lpVideo').readyState>=2);

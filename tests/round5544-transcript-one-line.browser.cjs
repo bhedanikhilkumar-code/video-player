@@ -9,7 +9,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  await p.waitForFunction(()=>{const s=document.getElementById('edCue262');return s&&s.options.length===2;});
  assert.equal(await p.evaluate(()=>document.getElementById('trStatus261').textContent),'2 lines · page 1 of 1','two lines keep the plural');
  await p.locator('#langBtn').click();
- await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+ await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
  await p.waitForTimeout(400);
  const hi=await p.evaluate(()=>document.getElementById('trStatus261').textContent);
  assert.match(hi,/2 पंक्तियां/,hi);

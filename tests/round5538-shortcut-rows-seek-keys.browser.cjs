@@ -14,7 +14,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  }
  for(const [n,re] of [[1,/[\u0900-\u097F]/],[2,/[\u0A80-\u0AFF]/]]){
   await p.locator('#langBtn').click();
-  await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+  await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
   await p.waitForTimeout(400);
   for(const [id,[en,hi,gu]] of Object.entries(rows)){
    const txt=await p.evaluate(i=>document.getElementById(i).textContent,id);

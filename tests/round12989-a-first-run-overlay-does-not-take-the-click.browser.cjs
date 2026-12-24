@@ -8,7 +8,7 @@ require('./round538-harness.cjs')(async ({p,boot})=>{
   await p.setViewportSize({width:1280,height:900});
   await boot();
   p.setDefaultTimeout(30000);
-  const ready=async()=>{ await p.waitForFunction(()=>!!window.__vpMainOk325,{timeout:60000}); };
+  const ready=async()=>{ await p.waitForFunction(()=>!!window.__vpMainOk325, null,{timeout:60000}); };
   const check=async(label)=>{
     await p.waitForTimeout(3000);
     const hit=await p.evaluate(()=>{const b=document.getElementById('loadBtn');if(!b)return 'no-button';

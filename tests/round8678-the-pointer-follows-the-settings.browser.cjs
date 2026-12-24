@@ -60,12 +60,12 @@ assert.equal(s.queue,COULD+'.','and the queue box, which no countdown is taking 
 assert.doesNotMatch(s.card,/Media queue recovery/,'the card agrees with the line in this state too ('+s.card+')');
 // the line is a builder over a key, so a language switch rebuilds it - in Hindi it is the Hindi twin, whole
 await p.locator('#langBtn').click();
-await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
 await p.waitForTimeout(250);
 const hiLine=await p.evaluate(()=>document.getElementById('lpSessionMsg').textContent.trim());
 assert.equal(hiLine,'यह मीडिया लिंक नहीं चला. दूसरा लिंक चुनें.','the line is rebuilt in Hindi from the same key ('+hiLine+')');
-await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='gu'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
-await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='gu'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
+await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
 // 3. only one of the two options: still cannot act, because recovery needs both
 await setSettings(true,false);
 await add(origin+'/__f3.mp4');await add(origin+'/__g3.mp4');

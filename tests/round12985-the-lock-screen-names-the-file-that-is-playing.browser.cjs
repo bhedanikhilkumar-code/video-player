@@ -32,12 +32,12 @@ require('./round538-harness.cjs')(async ({p,boot})=>{
     const inp=document.getElementById('lpFile'); inp.files=dt.files;
     inp.dispatchEvent(new Event('change',{bubbles:true}));
   }, {b64: Buffer.from(fx.buffer||fx.data||Buffer.alloc(0)).toString('base64'), name: fx.name, mimeType: fx.mimeType});
-  await p.waitForFunction(()=>{const v=document.querySelector('#lpVideo');return v&&v.readyState>=2;},{timeout:20000});
+  await p.waitForFunction(()=>{const v=document.querySelector('#lpVideo');return v&&v.readyState>=2;}, null,{timeout:20000});
   const state=await p.evaluate(()=>{const v=document.querySelector('#lpVideo');
     return {ready:v?v.readyState:null,src:(v&&v.currentSrc||'').slice(0,5),name:v&&v.dataset?v.dataset.fileName276:null};});
   assert.equal(state.src,'blob:','premise: no file is loaded, so nothing here is about its card');
   assert.ok(state.name&&state.name.indexOf('owned-sqrt-fade-stereo')===0,'premise: the app did not take the file\'s name: '+JSON.stringify(state));
-  try{ await p.waitForFunction(()=>{const m=navigator.mediaSession&&navigator.mediaSession.metadata;return !!(m&&m.title==='owned-sqrt-fade-stereo');},{timeout:15000}); }catch(e){}
+  try{ await p.waitForFunction(()=>{const m=navigator.mediaSession&&navigator.mediaSession.metadata;return !!(m&&m.title==='owned-sqrt-fade-stereo');}, null,{timeout:15000}); }catch(e){}
   const fileCard=await card();
   assert.ok(fileCard,'the file is playing and the card is empty');
   assert.equal(fileCard.title,'owned-sqrt-fade-stereo','the lock screen names something other than the file that is playing: '+JSON.stringify(fileCard));
@@ -48,7 +48,7 @@ require('./round538-harness.cjs')(async ({p,boot})=>{
   // The link's own card is painted on a player event that arrives late under load - on the unfixed tree it does not paint
   // in this harness at all - so the pair is asserted on the fact and on the file's name leaving the card, not on the link's
   // title arriving. What must not survive a return to the link is the file.
-  try{ await p.waitForFunction(()=>window.__vpSourceLocal12980===false,{timeout:20000}); }catch(e){}
+  try{ await p.waitForFunction(()=>window.__vpSourceLocal12980===false, null,{timeout:20000}); }catch(e){}
   const backFact=await p.evaluate(()=>window.__vpSourceLocal12980);
   assert.equal(backFact,false,'the link is the source again and the app still says a local file is: '+String(backFact));
   const backCard=await card();

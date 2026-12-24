@@ -27,7 +27,7 @@ assert.equal(await panel(),await T(OK),'the recovery card reports the reload');
 assert.equal(await msg(),await T(OK),'the player status line stops telling the user to retry a retry that worked ('+JSON.stringify(await msg())+')');
 assert.ok((await msg()).indexOf('stopped partway')<0,'the old stop line is gone');
 await p.locator('#langBtn').click();
-await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
 assert.equal(await msg(),await T(OK),'the reloaded line follows the language switch');
 assert.deepEqual(errors,[]);
 console.log('PASS a working retry replaces the failure line, in EN and HI');

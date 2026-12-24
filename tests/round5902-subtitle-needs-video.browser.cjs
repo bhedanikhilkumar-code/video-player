@@ -2,7 +2,7 @@
 // track, and the pick was gone. It now says what to do, in the reader's language.
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,errors})=>{
  const msg=()=>p.evaluate(()=>document.getElementById('lpSubMsg').textContent);
- const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});await p.waitForTimeout(400);}};
+ const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});await p.waitForTimeout(400);}};
  const vtt={name:'a.vtt',mimeType:'text/vtt',buffer:Buffer.from('WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHi\n')};
  await p.locator('#lpSubFile').setInputFiles(vtt);
  await p.waitForTimeout(700);

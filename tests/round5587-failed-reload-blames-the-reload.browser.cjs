@@ -37,11 +37,11 @@ assert.equal(await msg(),await T(FAILED),'a failed reload says the reload failed
 assert.ok((await msg()).indexOf('address')<0,'it no longer tells the user to check the address that just worked');
 assert.equal(await card(),await T(FAILED),'and the card says the same thing');
 await p.locator('#langBtn').click();
-await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
 assert.equal(await msg(),await T(FAILED),'the line follows the language switch');
 assert.notEqual(await msg(),FAILED,'and is no longer English');
-await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='gu'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
-await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='gu'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
+await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
 // the next retry works and the plain reloaded line comes back
 fail=false;
 await p.evaluate(()=>document.getElementById('recoveryRetry346').click());

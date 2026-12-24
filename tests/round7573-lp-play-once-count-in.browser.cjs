@@ -32,12 +32,12 @@ run(async({p,boot,bytes})=>{
   assert.ok(Math.abs(early.t-5)<0.2,'with the playhead on A: '+early.t.toFixed(2));
   assert.equal(early.once,'true','and Play once still armed: '+early.once);
 
-  await p.waitForFunction(()=>!document.querySelector('#lpVideo').paused,{timeout:6000});
+  await p.waitForFunction(()=>!document.querySelector('#lpVideo').paused, null,{timeout:6000});
   const playing=await p.evaluate(()=>({t:document.querySelector('#lpVideo').currentTime,msg:document.querySelector('#lpCountInMsg7566').hidden}));
   assert.equal(playing.msg,true,'the count in clears when the pass starts');
   assert.ok(playing.t>=4.9&&playing.t<6.2,'and the pass starts from A, not from the beginning: '+playing.t.toFixed(2));
 
-  await p.waitForFunction(()=>document.querySelector('#lpVideo').paused,{timeout:6000});
+  await p.waitForFunction(()=>document.querySelector('#lpVideo').paused, null,{timeout:6000});
   const done=await p.evaluate(()=>({t:document.querySelector('#lpVideo').currentTime,once:document.querySelector('#lpPlayOnce7567').getAttribute('aria-pressed')}));
   assert.ok(Math.abs(done.t-7)<0.25,'the single pass stops at B: '+done.t.toFixed(2));
   assert.equal(done.once,'false','and Play once is spent: '+done.once);

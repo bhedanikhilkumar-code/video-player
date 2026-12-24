@@ -15,7 +15,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  assert.deepEqual(rows.filter(r=>!r.h).map(r=>r.t),want.map(r=>r.t),'and only the matching rows are left');
  // The copy chip copies what the box left, so pasting into a note gives just those keys.
  await p.evaluate(()=>{window.__copied=null;document.getElementById('scCopyBtn').click();});
- await p.waitForFunction(()=>window.__copied!==null,{timeout:5000});
+ await p.waitForFunction(()=>window.__copied!==null, null,{timeout:5000});
  const copied=await p.evaluate(()=>window.__copied);
  assert.equal(copied.split('\n\n')[1].split('\n').length,want.length,'the copy holds only the rows the box left');
  const told=want.length===1?'Copied 1 matching shortcut.':'Copied '+want.length+' matching shortcuts.';
@@ -27,7 +27,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  assert.equal((await vis()).filter(r=>!r.h).length,all,'clearing the box brings the whole list back');
  assert.equal(await p.evaluate(()=>document.getElementById('scFindEmpty').hidden),true,'and the empty note goes away');
  await p.locator('#langBtn').click();
- await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+ await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
  await p.waitForTimeout(800);
  assert.equal(await p.evaluate(()=>document.getElementById('scFind').getAttribute('placeholder')),'शॉर्टकट खोजें','the find box asks in Hindi');
  await p.locator('#scFind').fill('सेकंड');

@@ -19,7 +19,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
         .filter(x => (x.getAttribute('aria-label') || '').indexOf('Show the videos in this playlist: Mix') >= 0)[0];
       if (b) b.click();
     });
-    await p.waitForFunction(() => document.querySelectorAll('#plList .plv-box .plv-row[data-vid]').length > 0, { timeout: 5000 });
+    await p.waitForFunction(() => document.querySelectorAll('#plList .plv-box .plv-row[data-vid]').length > 0, null, { timeout: 5000 });
     await p.waitForTimeout(900);
   };
   const rows = () => p.evaluate(() => document.querySelectorAll('#plList .plv-box .plv-row[data-vid]').length);

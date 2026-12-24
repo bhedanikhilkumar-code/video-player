@@ -5,7 +5,7 @@ require('./round445-harness.cjs')(async({p})=>{
  await p.reload(); await p.waitForFunction(()=>window.__vpMainOk325===true);
  await p.locator('#linkInput').fill('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
  await p.locator('#loadBtn').click(); await p.locator('#controls').waitFor({state:'visible'});
- await p.waitForFunction(()=>document.querySelectorAll('#tnoteList306 button.chip').length>=2,{timeout:8000});
+ await p.waitForFunction(()=>document.querySelectorAll('#tnoteList306 button.chip').length>=2, null,{timeout:8000});
  await p.evaluate(n=>{const m=JSON.parse(localStorage.getItem('vp-tnotes306.v1'));m.aaaaaaaaaaa=n;localStorage.setItem('vp-tnotes306.v1',JSON.stringify(m));window.dispatchEvent(new StorageEvent('storage',{key:'vp-tnotes306.v1'}));},note('other tab'));
  // a stale tab: this write reached storage but no storage event reached the page
  await p.evaluate(n=>{const m=JSON.parse(localStorage.getItem('vp-tnotes306.v1'));m.bbbbbbbbbbb=n;localStorage.setItem('vp-tnotes306.v1',JSON.stringify(m));},note('stale'));

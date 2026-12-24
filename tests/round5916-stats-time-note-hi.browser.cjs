@@ -3,7 +3,7 @@
 // status line in between, so the Hindi text landed on an empty hidden element.
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,boot,errors})=>{
  const note=()=>p.evaluate(()=>{const e=document.getElementById('statsTimeNote');if(!e)return null;const r=e.getBoundingClientRect();return {t:e.textContent.trim(),shown:r.width>2&&r.height>2};});
- const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});await p.waitForTimeout(500);}};
+ const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});await p.waitForTimeout(500);}};
  await p.evaluate(()=>{document.querySelectorAll('details').forEach(d=>d.open=true);});
  await p.waitForTimeout(300);
  const en=await note();

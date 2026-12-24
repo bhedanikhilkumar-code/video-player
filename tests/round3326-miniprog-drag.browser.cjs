@@ -14,13 +14,13 @@ require('./round445-harness.cjs')(async ({ p, c, errors }) => {
   }));
   await p.fill('#linkInput', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
   await p.click('#loadBtn');
-  await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, { timeout: 9000 });
+  await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, null, { timeout: 9000 });
   await p.waitForTimeout(1200);
   // Round 7637: the page's own scroll-behavior is smooth, so scrollTo animates over about half a second and
   // a fixed 500ms wait raced the animation - the dock appears when the player actually leaves the viewport,
   // which is the right behaviour, but the fixed sleep could measure before it. Wait for the dock itself.
   await p.evaluate(() => { window.scrollTo(0, 3000); window.dispatchEvent(new Event('scroll')); });
-  await p.waitForFunction(() => document.getElementById('playerDock').classList.contains('is-mini'), { timeout: 6000 });
+  await p.waitForFunction(() => document.getElementById('playerDock').classList.contains('is-mini'), null, { timeout: 6000 });
   await p.waitForTimeout(400);
   const docked = await p.evaluate(() => document.getElementById('playerDock').classList.contains('is-mini'));
   assert.equal(docked, true, 'scrolling away docks the player into the mini player');

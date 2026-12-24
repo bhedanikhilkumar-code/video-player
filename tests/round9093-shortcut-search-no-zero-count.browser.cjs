@@ -66,7 +66,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.evaluate(() => { document.getElementById('scSheetFind').value = ''; });
   await p.keyboard.press('Escape');
   await p.locator('#langBtn').click();
-  await p.waitForFunction(() => document.getElementById('langBtn').getAttribute('aria-busy') === 'false',{timeout:30000});
+  await p.waitForFunction(() => document.getElementById('langBtn').getAttribute('aria-busy') === 'false', null,{timeout:30000});
   await p.waitForTimeout(900);
   const hiNone = await panel(NOWORD);
   assert.equal(hiNone.count, '', 'the panel still prints no count in Hindi');

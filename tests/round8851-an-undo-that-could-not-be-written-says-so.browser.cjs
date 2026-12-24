@@ -12,7 +12,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const clearThenUndo = async (refuse) => {
     // the seeded rows have to be on screen before the clear means anything: without this the click can land on a card
     // that has not been painted yet, and the test would be measuring its own timing
-    await p.waitForFunction(() => document.querySelectorAll('#histList > *').length >= 2, { timeout: 8000 });
+    await p.waitForFunction(() => document.querySelectorAll('#histList > *').length >= 2, null, { timeout: 8000 });
     await p.evaluate(() => { document.getElementById('clearHistBtn').click(); });
     await p.waitForTimeout(250);
     // the refusal belongs to the UNDO, not to the clear: the clear has to land or there is nothing to undo

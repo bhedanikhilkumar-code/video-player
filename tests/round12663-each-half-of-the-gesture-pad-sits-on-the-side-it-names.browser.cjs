@@ -41,7 +41,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
     await p.setViewportSize({ width: 360, height: 640 });
     await boot(); await p.waitForTimeout(600);
     await p.fill('#linkInput', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); await p.click('#loadBtn');
-    await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, { timeout: 9000 });
+    await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, null, { timeout: 9000 });
     await p.waitForTimeout(1000);
     // raise the pad clear of the dock, repeating the scroll because the page drifts back to the player
     let m = null;

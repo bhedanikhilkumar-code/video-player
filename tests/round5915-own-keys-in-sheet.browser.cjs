@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,boot,errors})=>{
  const row=()=>p.evaluate(()=>{const e=document.getElementById('scOwnKeys5915');return e?e.textContent.replace(/\s+/g,' ').trim():'';});
  const sheet=()=>p.evaluate(()=>!!document.getElementById('scHelpOverlay'));
- const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});await p.waitForTimeout(500);}};
+ const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});await p.waitForTimeout(500);}};
  await p.keyboard.press('?'); await p.waitForTimeout(400);
  assert.ok(await sheet(),'the sheet opens');
  assert.equal(await row(),'','with no keys of your own the sheet has no row for them');

@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,boot,errors})=>{
  const note=()=>p.evaluate(()=>{const n=document.getElementById('scNote');return n?n.textContent.replace(/\s+/g,' ').trim():null;});
  const muted=()=>p.evaluate(()=>document.getElementById('lpVideo').muted);
- const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});await p.waitForTimeout(700);}};
+ const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});await p.waitForTimeout(700);}};
  await p.locator('#lpFile').setInputFiles(require('./round799-sqrt-fixture.cjs')());
  await p.waitForFunction(()=>document.getElementById('lpVideo').readyState>=2);
  await p.evaluate(()=>{document.getElementById('controls').hidden=false;document.querySelectorAll('details').forEach(d=>d.open=true);});

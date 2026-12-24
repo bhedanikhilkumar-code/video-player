@@ -16,7 +16,7 @@ run(async({p,boot,pick,files,errors})=>{
   const line=()=>p.evaluate(()=>document.getElementById('lpSessionMsg').textContent.replace(/\s+/g,' ').trim());
   const langNow=()=>p.evaluate(()=>document.documentElement.lang);
   const T=(k)=>p.evaluate(k=>T(k),k);                     // the page's own translation, in the language on screen now
-  const toLang=async(t)=>{for(let i=0;i<4&&await langNow()!==t;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>langBtn.getAttribute('aria-busy')==='false',{timeout:30000});await p.waitForTimeout(350);}assert.equal(await langNow(),t,'the language switch reached '+t);};
+  const toLang=async(t)=>{for(let i=0;i<4&&await langNow()!==t;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>langBtn.getAttribute('aria-busy')==='false', null,{timeout:30000});await p.waitForTimeout(350);}assert.equal(await langNow(),t,'the language switch reached '+t);};
   const broken=Buffer.from('this is not a video');
   const fileLineHi=async()=>{const a=await T('File '),b=await T(' of '),c=await T(MEDIA);return a+'1'+b+'1: Opening.mp4'+c;};
   // Each state gets a fresh page: the language is remembered across loads, so phases must not inherit it.

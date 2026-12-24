@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,boot,errors})=>{
  const chip=()=>p.evaluate(()=>{const c=document.querySelector('#xkList280 .chip');return c?{text:c.textContent.trim(),tag:(c.querySelector('.xk-yt-tag')||{}).textContent||''}:'none';});
  const arm=async(act,key)=>{await p.evaluate(a=>{const s=document.getElementById('xkAct280');s.value=a;document.getElementById('xkSet280').click();},act);await p.waitForTimeout(200);await p.keyboard.press(key);await p.waitForTimeout(300);};
- const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});await p.waitForTimeout(500);}};
+ const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});await p.waitForTimeout(500);}};
  await arm('fav','!');
  const en=await chip();
  assert.equal(en.tag,'YouTube only','a YouTube-only action is tagged on its chip');

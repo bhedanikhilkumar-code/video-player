@@ -15,7 +15,7 @@ require('./round445-harness.cjs')(async ({ p, c }) => {
     await p.waitForTimeout(300);
     await p.fill('#linkInput', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
     await p.click('#loadBtn');
-    await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, { timeout: 9000 });
+    await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, null, { timeout: 9000 });
     await p.waitForTimeout(1000);
     await p.evaluate(() => { const c = document.getElementById('ambCard270'); if (c && c.tagName === 'DETAILS') { c.open = true; c.dispatchEvent(new Event('toggle')); } });
     await p.waitForTimeout(400);

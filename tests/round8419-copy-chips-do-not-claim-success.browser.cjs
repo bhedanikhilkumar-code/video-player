@@ -15,7 +15,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.waitForTimeout(500);
   // A real video file, so the chips that report resolution, aspect and quality have something to report.
   await p.locator('#lpFile').setInputFiles(require('./round548-video-fixture.cjs')());
-  await p.waitForFunction(() => document.getElementById('lpVideo').duration > 5, { timeout: 20000 });
+  await p.waitForFunction(() => document.getElementById('lpVideo').duration > 5, null, { timeout: 20000 });
   await p.waitForTimeout(400);
 
   const ids = await p.evaluate(() => [...document.querySelectorAll('button')].map((b) => b.id).filter((id) => /^lpCopy/.test(id)));

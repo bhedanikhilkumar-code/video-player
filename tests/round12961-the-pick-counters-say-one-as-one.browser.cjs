@@ -54,7 +54,7 @@ const TWO_GU = '2 \u0aaa\u0ab8\u0a82\u0aa6';
       for (let i = 0; i < 4; i++) {
         if ((await p.evaluate(() => document.documentElement.lang)) === want) return;
         await p.locator('#langBtn').click();
-        await p.waitForFunction(() => document.getElementById('langBtn').getAttribute('aria-busy') === 'false', { timeout: 30000 }).catch(() => null);
+        await p.waitForFunction(() => document.getElementById('langBtn').getAttribute('aria-busy') === 'false', null, { timeout: 30000 }).catch(() => null);
         await p.waitForTimeout(800);
       }
       assert.equal(await p.evaluate(() => document.documentElement.lang), want, 'the page reached ' + want);

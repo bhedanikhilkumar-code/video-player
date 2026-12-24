@@ -13,7 +13,7 @@ require('./round538-harness.cjs')(async({p,c,errors})=>{
   await p.evaluate(()=>{document.getElementById('lpLinkIn303').value=location.origin+'/__stall7590.mp4';document.getElementById('lpLinkGo303').click();});
   await p.waitForTimeout(3000);
   assert.equal(await state(),'none','a link still inside its wait is not reported as silent: '+await state());
-  await p.waitForFunction(()=>document.getElementById('lpVideo').dataset.linkwait5560==='no-media',{timeout:14000});
+  await p.waitForFunction(()=>document.getElementById('lpVideo').dataset.linkwait5560==='no-media', null,{timeout:14000});
   assert.ok((await msg()).indexOf(KEY)>=0,'and the line still says it in words: '+JSON.stringify(await msg()));
   await p.locator('#lpFile').setInputFiles(require('./round799-sqrt-fixture.cjs')());
   await p.waitForFunction(()=>document.getElementById('lpVideo').readyState>=2);
