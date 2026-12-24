@@ -9,6 +9,23 @@ const vm = require('node:vm');
 const html = require('./page-source.cjs')();
 
 const declared = [...html.matchAll(/var LATER_CAP\s*=\s*(\d+);/g)].map((m) => Number(m[1]));
+
+// Round 13825 (w3-storage): a declaration found as text is not a declaration the page runs. Round 13820 found four caps declared
+// inside the bundle's leading block comment, and every guard that was watching them was green because it found the line with a
+// regex. This runs the page from the opening comment up to the end of this declaration and reads the name back: a line inside
+// the comment leaves it undefined, and an unterminated comment does not even parse.
+{
+  const vm = require('node:vm');
+  const open = html.indexOf('/* Round 13742');
+  assert.ok(open >= 0, 'the bundle still opens with the comment this check is about');
+  const at = html.indexOf('var LATER_CAP = ');
+  assert.ok(at > open, 'LATER_CAP is declared in the page: ' + at);
+  const end = html.indexOf(';', at) + 1;
+  const ctx = vm.createContext({ window: {} });
+  vm.runInContext(html.slice(open, end), ctx);
+  assert.equal(typeof ctx.LATER_CAP, 'number', 'LATER_CAP is a number once the page runs: ' + typeof ctx.LATER_CAP);
+  assert.equal(ctx.LATER_CAP, declared[0], 'LATER_CAP is the shipped number once the page runs: ' + ctx.LATER_CAP);
+}
 assert.equal(declared.length, 1, 'Watch later cap is declared once, not ' + declared.length + ' times');
 const CAP = declared[0];
 assert.ok(CAP > 0, 'and it is a number: ' + CAP);
