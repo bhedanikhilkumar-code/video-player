@@ -1477,8 +1477,15 @@
   }
   function syncLocalTrackActions443() {
     if (!localSessionOwned443) return;
-    mediaAction("previoustrack", localCanStep443(-1) ? function(){localStep(-1);} : null);
-    mediaAction("nexttrack", localCanStep443(1) ? function(){localStep(1);} : null);
+    // Round 13994 (lane 13): this set both actions from the LOCAL file list alone, and that list holds one file while a link queue of
+    // two rows sits behind it - so a playing local file had its next and previous cleared off the card while the app's own
+    // #nextBtn and #prevQueueBtn were live on screen, and a lock screen or a car display had no way to reach the next track.
+    // The local list still steps locally when it can. When it cannot but the page's queue can, the card presses the same two chips
+    // the link path already presses (round 12500): the card offers what the app can do, not what one list happens to hold.
+    var pagePrev273 = document.getElementById("prevQueueBtn"), pageNext273 = document.getElementById("nextBtn");
+    var pageCanStep273 = !!(pagePrev273 && !pagePrev273.disabled && pageNext273 && !pageNext273.disabled);
+    mediaAction("previoustrack", localCanStep443(-1) ? function(){localStep(-1);} : (pageCanStep273 ? function(){ if (pagePrev273 && !pagePrev273.disabled) pagePrev273.click(); } : null));
+    mediaAction("nexttrack", localCanStep443(1) ? function(){localStep(1);} : (pageCanStep273 ? function(){ if (pageNext273 && !pageNext273.disabled) pageNext273.click(); } : null));
   }
   // Round 13228 (lane 13): a person watching a local queue in the floating window pressed Next and the window was gone - the
   // next file played in the page and nothing brought the window back. The app now remembers that the window was wanted: it is
