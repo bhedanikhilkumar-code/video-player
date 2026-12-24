@@ -136,6 +136,39 @@ AUDIO_CODECS = {"mp3": ("libmp3lame", "mp3"), "m4a": ("aac", "m4a"), "wav": ("pc
 # leaves yt-dlp to put them in one file, and it was always mp4 - so a webm-only stream was pushed through a container it does not
 # belong in, with no way to ask for anything else.
 MERGE_FORMATS = ("mp4", "webm", "mkv")
+# Round 13964 (downloader): the video formats this server can make. Audio could be converted five ways and video zero: a person
+# who wanted a smaller mp4, a webm, or a container that takes any codec had no way to ask, and the file came back in whatever
+# container the site chose. Each entry is (extension, ffmpeg arguments, the encoders it needs); "mkv" copies the streams, so it
+# needs no encoder at all and never loses quality.
+VIDEO_TARGETS = {
+    "mp4": ("mp4", ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-c:a", "aac", "-b:a", "128k"],
+            ("libx264", "aac")),
+    "mp4-small": ("mp4", ["-c:v", "libx264", "-preset", "veryfast", "-crf", "30", "-vf", "scale=-2:min(720\\,ih)",
+                          "-c:a", "aac", "-b:a", "96k"], ("libx264", "aac")),
+    "webm": ("webm", ["-c:v", "libvpx-vp9", "-crf", "34", "-b:v", "0", "-c:a", "libopus", "-b:a", "96k"],
+             ("libvpx-vp9", "libopus")),
+    "mkv": ("mkv", ["-c", "copy"], ()),
+}
+_VIDEO = None
+
+
+def video_targets():
+    """The video formats this server can actually make, read from its own ffmpeg.
+
+    Round 13964 (downloader): the same rule as audio_codecs - a panel that offers a format the free server cannot encode is worse
+    than one that offers fewer, because the person picks it and the download fails at the last step. Measured once per process
+    and reported by /health, and the same table decides whether a request is allowed."""
+    global _VIDEO
+    if _VIDEO is None:
+        try:
+            out = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True, timeout=15).stdout
+            have = {line.split()[1] for line in out.splitlines() if len(line.split()) > 1}
+            _VIDEO = [name for name, (_ext, _args, need) in VIDEO_TARGETS.items() if all(n in have for n in need)]
+        except Exception:
+            _VIDEO = ["mkv"]
+    return _VIDEO
+
+
 MAX_CAPTIONS = 5
 CAPTION_EXT = ("vtt", "srt", "ass", "ssa", "lrc", "ttml", "json3", "srv1", "srv2", "srv3")
 _ENCODERS = None
@@ -243,7 +276,7 @@ def do_info(url, item=None):
             # Round 13189 (downloader): the formats this server can make travel with the answer the panel already gets, so the
             # page never asks the server anything at load - a load-time fetch is a console error wherever the page is served
             # from an origin the server's allowlist does not name (measured by the gate on a port the allowlist omits).
-            "audio": audio_codecs()}
+            "audio": audio_codecs(), "video": video_targets()}
 
 def sec(x):
     if x in (None, ""): return None
@@ -265,6 +298,13 @@ def do_download(t, p):
     start, end = sec(p.get("from")), sec(p.get("to"))
     if start is not None and end is not None and end <= start: raise Bad("bad_range", "'To' must be later than 'From'.")
     subs = caption_langs(p["subs"], kind) if p.get("subs") is not None else []
+    # Round 13964 (downloader): the video format is checked here, with the other request checks, so a target this server cannot
+    # make is refused before a work directory exists or a byte is downloaded.
+    vformat = p.get("vformat")
+    if vformat is not None:
+        if vformat not in VIDEO_TARGETS: raise Bad("bad_vformat", "Invalid video format.")
+        if vformat not in video_targets(): raise Bad("vformat_unavailable", "This server cannot make that video format.")
+        if kind not in ("video", "muted"): raise Bad("bad_vformat", "A video format needs a video download.")
     d = os.path.join(WORK, t["id"]); os.makedirs(d)
     t["dir"] = d
     o = base_opts()
@@ -398,6 +438,22 @@ def do_download(t, p):
     # Round 13954 (downloader): the container the file actually came back as. A merge only happens when the site hands over
     # separate streams; a site that serves one ready-made file ignores the request, and the panel needs to know that rather than
     # tell a person their webm request was honoured.
+    # Round 13964 (downloader): the video format, applied to the file that came back. It runs after the trim so a clip is not
+    # converted twice, and before the saved name and the container are decided so both describe the file a person opens. The
+    # captions an earlier step embedded are carried through: mov_text inside an mp4, and a straight copy into a container that
+    # holds them as they are.
+    if vformat:
+        ext, args, _need = VIDEO_TARGETS[vformat]
+        source = os.path.join(d, f)
+        converted = os.path.join(d, "conv." + ext)
+        cmd = ["ffmpeg", "-nostdin", "-y", "-protocol_whitelist", "file,crypto,data", "-i", source] + args
+        if subs: cmd += ["-c:s", "mov_text" if ext == "mp4" else "copy"]
+        cmd += [converted]
+        subprocess.run(cmd, check=True, timeout=300, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        if not os.path.exists(converted): raise Bad("convert_failed", "The video could not be converted.")
+        os.remove(source)
+        f = os.path.basename(converted)
+        t["vformat"] = vformat
     t["container"] = f.rsplit(".", 1)[-1].lower()
     # Round 13951 (downloader): the finished clip is what the size gate is about. Measured after the cut, so a long source
     # trimmed to a few seconds is a file this server can keep - and a clip that is still over the limit says so in its own
@@ -682,7 +738,7 @@ def build_info():
 
 
 @app.get("/health")
-def health(): return {"ok": True, **build_info(), "security_revision": "media-guard-2", "yt_dlp": yt_dlp.version.__version__, "ffmpeg": bool(shutil.which("ffmpeg")), "audio": audio_codecs()}
+def health(): return {"ok": True, **build_info(), "security_revision": "media-guard-2", "yt_dlp": yt_dlp.version.__version__, "ffmpeg": bool(shutil.which("ffmpeg")), "audio": audio_codecs(), "video": video_targets()}
 
 def finished(t):
     # Round 13314: .get, so a retained dict without a "status" cannot raise here - make_room asks this of every value
@@ -756,6 +812,7 @@ def create():
         if b.get('codec') is not None and b['codec'] not in AUDIO_CODECS: raise Bad('bad_codec', 'Invalid audio format.')
         if b.get('subs') is not None: caption_langs(b['subs'], b.get('kind', 'video'))
         if b.get('merge') is not None and b['merge'] not in MERGE_FORMATS: raise Bad('bad_merge', 'Invalid container.')
+        if b.get('vformat') is not None and b['vformat'] not in VIDEO_TARGETS: raise Bad('bad_vformat', 'Invalid video format.')
         start, end = sec(b.get('from')), sec(b.get('to'))
         if start is not None and end is not None and end <= start: raise Bad('bad_range', 'Invalid time range.')
         b["url"] = check_url(b.get("url"))
@@ -779,7 +836,7 @@ def create():
 @app.get("/tasks/<tid>")
 def status(tid):
     t = TASKS.get(tid) or abort(404)
-    out = {k: t.get(k) for k in ("id", "type", "status", "progress", "result", "error", "name", "used", "captions", "container")}
+    out = {k: t.get(k) for k in ("id", "type", "status", "progress", "result", "error", "name", "used", "captions", "container", "vformat")}
     if t.get("status") == "queued":
         # Round 13953 (queue lane): a queued task says how many are queued ahead of it, so the app can say what the wait is.
         mine = created_at(t)
