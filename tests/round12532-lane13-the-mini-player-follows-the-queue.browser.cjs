@@ -10,6 +10,13 @@
 //
 // Measured at the tip, two rows queued and a link playing: the bar reads "Queue one" with "Next: Queue two", and one press
 // on #miniNext leaves it reading "Queue two" with no next line, the lock-screen card following to "Queue two".
+//
+// Round 13887 (w9-notes): that measurement held because the oEmbed lookup was silent. The bar's job is to say what is
+// actually playing, so the name comes from the player's oEmbed title when there is one, then from the queue row, and
+// only then "Video <id>" - measured on the tip: with the lookup answering, the bar and the lock-screen card both read
+// the oEmbed title; with it refused, both read the queue row's title; with no queue row either, "Video <id>". So this
+// guard keeps its own promise (the queue row is what the bar falls back to) by refusing the lookup for that half, and
+// then pins the precedence by letting the lookup answer and pressing next.
 const assert = require('node:assert/strict');
 process.chdir(require('node:path').join(__dirname, '..'));
 
@@ -26,6 +33,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await boot();
   await p.waitForTimeout(1200);
   await fake.install(p);
+  // Round 13887 (w9-notes): the first half is about the queue row, so the oEmbed lookup is refused until it has been
+  // asserted - otherwise the fake player's own title answers first and the queue row is never the one on screen.
+  const refuseOembed = (route) => route.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
+  await p.route('**/oembed**', refuseOembed);
   await p.evaluate(() => {
     const inp = document.querySelector('#url, #linkInput, input[type="url"]');
     inp.value = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
@@ -54,13 +65,17 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(before.title, 'Queue one', 'the bar names what is playing: ' + before.title);
   assert.equal(before.up, 'Next: Queue two', 'and offers the one after it: ' + before.up);
   assert.equal(before.next, true, 'and has its skip control (#miniNext - there is no #miniNextB)');
+  assert.equal(before.card, 'Queue one', 'and the lock-screen card names the same row: ' + before.card);
 
+  // Round 13887 (w9-notes): the lookup answers now, so the second half is the precedence: the player's own title
+  // wins over the queue row's.
+  await p.unroute('**/oembed**', refuseOembed);
   await p.evaluate(() => document.getElementById('miniNext').click());
-  await p.waitForTimeout(3500);
+  await p.waitForTimeout(4000);
   const after = await read();
-  assert.equal(after.title, 'Queue two', 'one press moves the bar to the next item: ' + after.title);
+  assert.equal(after.title, fake.OEMBED_TITLE, 'one press moves the bar to the next item, named by its oEmbed title: ' + after.title);
   assert.equal(after.up, '', 'with nothing left to offer after the last row: ' + after.up);
-  assert.equal(after.card, 'Queue two', 'and the lock-screen card follows the same item: ' + after.card);
+  assert.equal(after.card, fake.OEMBED_TITLE, 'and the lock-screen card follows the same item: ' + after.card);
 
   console.log('PASS the mini player names the item, offers the next one, and follows the queue on a press there.');
 }).catch((e) => { console.error(e); process.exitCode = 1; });
