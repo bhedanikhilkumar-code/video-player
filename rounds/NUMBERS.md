@@ -2213,3 +2213,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13880 | w17 | 2026-12-24 | Round 13880 (w17): the rest of the disabled class is painted in its own colours |
 | 13899 | w3-storage | 2026-12-24 | Round 13899 (w3-storage): a shared playlist that was saved says so |
 | 13870 | w4 | 2026-12-24 | Round 13870 (w4): the lane-note refusal names the missing declaration and the base |
+| 13896 | queue | 2026-12-24 | Round 13896: the add-to-playlist toast names a full playlist instead of a duplicate |

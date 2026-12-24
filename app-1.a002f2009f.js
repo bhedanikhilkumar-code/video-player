@@ -5333,13 +5333,13 @@ var repl124141 = vpAddedSincePEND(snapA475);
     var item = plPopItem; if (!item) { plPopClose(); return; }
     var pl = playlists[i]; if (!pl) { plPopClose(); return; }
     if (item.multi) {
-      var okN = 0, skN = 0;
+      var okN = 0, skN = 0, fullN13896 = 0;
       /* Round 10157: the picked batch had the same shape as the single row beside it - the pushes stayed on the card when
          the write was refused and only the toast was gated, so the playlist drew rows the store did not hold. The list goes
          back to the copy taken before the first push, and the refusal is named. */
       var plSnapM10157 = pl.items.slice();
       item.multi.forEach(function (m) {
-        if (findIn(pl.items, m.id) >= 0 || pl.items.length >= PL_VID_CAP) { skN++; return; }
+        if (findIn(pl.items, m.id) >= 0) { skN++; return; } if (pl.items.length >= PL_VID_CAP) { fullN13896++; return; }
         pl.items.push({ id: m.id, title: m.title || titleFor(m.id) || "" }); okN++;
       });
       if (okN) { var plOk7430a = savePlaylists(); renderPlaylists(); }
@@ -5349,7 +5349,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
         if (keepOpen333) { plRowTick333(i, pl); return; }
         plPopClose(); return;
       }
-      if (plOk7430a !== false) toast(plMultiMsg(pl.name, okN, skN));
+      if (plOk7430a !== false) toast(plMultiMsg(pl.name, okN, skN, fullN13896));
       if (keepOpen333) { plRowTick333(i, pl); return; }
       plPopClose(); return;
     }
@@ -5371,9 +5371,14 @@ var repl124141 = vpAddedSincePEND(snapA475);
     if (keepOpen333) { plRowTick333(i, pl); return; }
     plPopClose();
   }
-  function plMultiMsg(name, ok, sk) {
+  function plMultiMsg(name, ok, sk, full) {
     // Round 258 fix: one video read "1 videos added".
-    return T("Added to ") + "\"" + name + "\": " + ok + " " + T(ok === 1 ? "video added" : "videos added") + (sk ? ", " + sk + " " + T("skipped (already there or full)") : "");
+    // Round 13896: the cap is not a duplicate. The rows the playlist could not take are named in the app's own full and
+    // left-out sentences, so a person reading the toast can tell "it is already there" from "the playlist is full".
+    var msg = T("Added to ") + "\"" + name + "\": " + ok + " " + T(ok === 1 ? "video added" : "videos added");
+    if (sk) msg += ", " + sk + " " + T("skipped (already there or full)");
+    if (full) msg += " \u00b7 " + T("A playlist holds up to " + PL_VID_CAP + " videos - the other ") + full + " " + T(full === 1 ? "was left out." : "were left out.");
+    return msg;
   }
   function plRowCreate(name) {
     var item = plPopItem; if (!item) { plPopClose(); return; }
