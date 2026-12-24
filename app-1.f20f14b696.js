@@ -3170,6 +3170,9 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   /* Round 13943 (downloader): the download card can ask for captions inside the saved video, in the three languages the app speaks. */  TR_MSG["Captions in the saved file"] = ["सहेजी गई फ़ाइल में कैप्शन", "સાચવેલી ફાઇલમાં કૅપ્શન"];  TR_MSG["Captions will be added to the video."] = ["कैप्शन वीडियो में जुड़ जाएंगे।", "કૅપ્શન વીડિયોમાં ઉમેરાશે."];  TR_MSG["Captions:"] = ["कैप्शन:", "કૅપ્શન:"];  TR_MSG["Include subtitles"] = ["सबटाइटल शामिल करें", "સબટાઇટલ ઉમેરો"];  TR_MSG["The video will be saved without captions."] = ["वीडियो बिना कैप्शन के सहेजा जाएगा।", "વીડિયો કૅપ્શન વગર સાચવાશે."];  TR_MSG["This site had no caption in that language - the video was saved without captions."] = ["इस साइट पर उस भाषा में कैप्शन नहीं थे - वीडियो बिना कैप्शन के सहेजा गया।", "આ સાઇટ પર એ ભાષામાં કૅપ્શન નહોતા - વીડિયો કૅપ્શન વગર સાચવાયો."];
   /* Round 13954 (downloader): the container a merged download comes out in, in the three languages the app speaks. */
   TR_MSG["Container:"] = ["कंटेनर:", "કન્ટેનર:"];
+  /* Round 13990 (downloader): what a reloaded page says about the download it found, in the three languages the app speaks. */
+  TR_MSG["Finishing the download you started before the page reloaded..."] = ["पेज रीलोड होने से पहले शुरू किया डाउनलोड पूरा हो रहा है...", "પેજ રીલોડ થયા પહેલાં શરૂ કરેલું ડાઉનલોડ પૂરું થઈ રહ્યું છે..."];
+  TR_MSG["The download finished after the page reloaded, so it was saved now."] = ["पेज रीलोड होने के बाद डाउनलोड पूरा हुआ, इसलिए अब सहेजा गया.", "પેજ રીલોડ થયા પછી ડાઉનલોડ પૂરું થયું, એટલે હવે સાચવ્યું."];
   /* Round 13964 (downloader): the video format a download is converted to, in the three languages the app speaks. */
   TR_MSG["Video format:"] = ["वीडियो फ़ॉर्मैट:", "વીડિયો ફૉર્મેટ:"];
   TR_MSG["Video format"] = ["वीडियो फ़ॉर्मैट", "વીડિયો ફૉર્મેટ"];

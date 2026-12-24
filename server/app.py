@@ -740,6 +740,33 @@ def build_info():
 @app.get("/health")
 def health(): return {"ok": True, **build_info(), "security_revision": "media-guard-2", "yt_dlp": yt_dlp.version.__version__, "ffmpeg": bool(shutil.which("ffmpeg")), "audio": audio_codecs(), "video": video_targets()}
 
+# Round 13990 (downloader): what makes two download requests the same request. A refresh, a double tap or a retry after a blip
+# used to create a second task that downloaded the whole file again, so the same work ran twice and held two of the three job
+# slots. The identity is the set of fields that decide the file that comes back - what to fetch, which format, which trim, which
+# captions, which conversion - and nothing about the device (the names already saved on it are not part of the request). Written
+# out in full rather than hashed, so a reader can see exactly what counts as the same.
+IDENTITY = ("type", "kind", "url", "format", "mux", "item", "from", "to", "subs", "codec", "quality", "merge", "vformat", "tags",
+            "namepattern")
+
+
+def request_key(b):
+    out = []
+    for k in IDENTITY:
+        v = b.get(k)
+        if k == "subs" and isinstance(v, list):
+            v = sorted(str(x) for x in v)
+        out.append((k, v))
+    return tuple(out)
+
+
+def running_same(key):
+    """The task already doing this exact request, if one is queued or running."""
+    for t in TASKS.values():
+        if t.get("status") in ("queued", "running") and t.get("key") == key:
+            return t
+    return None
+
+
 def finished(t):
     # Round 13314: .get, so a retained dict without a "status" cannot raise here - make_room asks this of every value
     # in the list, and a dict the app did not build is still a dict a request can meet. A missing status reads as
@@ -817,12 +844,20 @@ def create():
         if start is not None and end is not None and end <= start: raise Bad('bad_range', 'Invalid time range.')
         b["url"] = check_url(b.get("url"))
         with LOCK:
+            # Round 13990 (downloader): the same request that is still running is answered with the task already doing it, before a
+            # slot is taken or the concurrency check can refuse it as "busy". A retry therefore resumes rather than duplicating.
+            if typ == "download":
+                same = running_same(request_key(b))
+                if same:
+                    return {"id": same["id"], "reused": True}
             if shutil.disk_usage(WORK).free < 512 * 1024 * 1024: raise Bad('busy', room_sentence())
             if len(TASKS) >= MAX_RETAINED and not make_room(): raise Bad('busy', room_sentence())
             # Round 13953 (queue lane): a fourth download was refused with "Server is busy, try again shortly." while three
             # ran, which is the moment a batch needs the line most. The task is created here and its own thread takes a slot
             # when one frees, so the only refusal left is the retained list, which is a real limit on the host.
             t = {"id": uuid.uuid4().hex, "type": typ, "status": "queued", "progress": 0, "created": time.time()}
+            if typ == "download":
+                t["key"] = request_key(b)
             TASKS[t["id"]] = t
     except Bad as e:
         return jsonify(error={"code": e.code, "message": e.msg}), 400
