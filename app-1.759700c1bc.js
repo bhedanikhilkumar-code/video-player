@@ -42982,18 +42982,33 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   __vpAddStyle('#picksCard .pk-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}#picksCard .pk-t{flex:1 1 100%;font-size:0.875rem;font-weight:600;overflow-wrap:anywhere}#picksCard .pk-w{flex:1 1 100%;font-size:0.75rem;opacity:.75}');
   function picks(){var out=[],seen={},inq={};(lib.queue||[]).forEach(function(x){if(x)inq[x.id]=1;});
     var now=Date.now();
-    function add(id,title,reason){if(out.length>=5||seen[id]||inq[id])return;seen[id]=1;out.push({id:id,title:title||titleFor(id)||id,reason:reason});}
-    (lib.later||[]).filter(validItem).slice().sort(function(a,b){return (a.ts||now)-(b.ts||now);}).forEach(function(x){if(out.length>=2)return;var hi=findIn(lib.hist,x.id);if(hi>=0&&lib.hist[hi]&&lib.hist[hi].done)return;var d=x.ts?vpDayDiff8777(x.ts):0;add(x.id,x.title,d<0?vpDayDate8777(x.ts):d===0?T('Parked today'):d===1?T('Parked yesterday'):T('Parked {n} days ago').replace('{n}',d));});
+    function add(id,title,reason,ts){if(out.length>=5||seen[id]||inq[id])return;seen[id]=1;out.push({id:id,title:title||titleFor(id)||id,reason:reason,ts:ts});}
+    (lib.later||[]).filter(validItem).slice().sort(function(a,b){return (a.ts||now)-(b.ts||now);}).forEach(function(x){if(out.length>=2)return;var hi=findIn(lib.hist,x.id);if(hi>=0&&lib.hist[hi]&&lib.hist[hi].done)return;var d=x.ts?vpDayDiff8777(x.ts):0;add(x.id,x.title,d<0?vpDayDate8777(x.ts):d===0?T('Parked today'):d===1?T('Parked yesterday'):T('Parked {n} days ago').replace('{n}',d),x.ts);});
     (lib.favs||[]).filter(function(x){return validItem(x)&&vpRateOf(x.id)>=4;}).forEach(function(x){if(out.length>=4)return;var hi=findIn(lib.hist,x.id);var last=hi>=0&&lib.hist[hi]?(lib.hist[hi].ts||0):0;if(now-last<14*864e5)return;add(x.id,x.title,T('Rated {n} stars, not played lately').replace('{n}',vpRateOf(x.id)));});
     (lib.hist||[]).forEach(function(x){if(out.length>=5)return;if(!validItem(x)||x.done)return;add(x.id,x.title,T('You started this but never finished'));});
     return out;}
+  // Round 13891 (w9-notes): "Parked 5 days ago" was written when the card was painted and never again, so a tab left
+  // open kept yesterday's reason. It rides the 13763 registry: the sentence is rebuilt from the parked time on each
+  // tick, in place, so no row moves under a finger.
+  function pkAges13891(){
+    var els=document.querySelectorAll('[data-pkts13891]');
+    for(var i=0;i<els.length;i++){
+      var ts=Number(els[i].dataset.pkts13891); if(!ts) continue;
+      var d=vpDayDiff8777(ts);
+      var t=d<0?vpDayDate8777(ts):d===0?T('Parked today'):d===1?T('Parked yesterday'):T('Parked {n} days ago').replace('{n}',d);
+      if(els[i].textContent!==t) els[i].textContent=t;
+    }
+  }
+  if(window.__vpAgePaint13763)window.__vpAgePaint13763.push(pkAges13891);
   function paint(){card.querySelector('summary').textContent=T('Picks for now');card.querySelector('.r239-desc').textContent=T('Five suggestions from your own lists, each with its reason - no random shuffle.');
     var L=$('pkList'),A=$('pkAct');L.textContent='';A.textContent='';$('pkMsg').textContent='';
     var t=picks();
     if(!t.length){var p=document.createElement('p');p.className='hint';p.textContent=T('Nothing to suggest yet - park or star a few videos first.');L.appendChild(p);}
     t.forEach(function(x){var r=document.createElement('div');r.className='pk-r';
       var n=document.createElement('div');n.className='pk-t';n.dir='auto';n.textContent=x.title;r.appendChild(n);
-      var w=document.createElement('div');w.className='pk-w';w.textContent=x.reason;r.appendChild(w);
+      var w=document.createElement('div');w.className='pk-w';w.textContent=x.reason;
+      if(x.ts)w.dataset.pkts13891=x.ts;   // Round 13891 (w9-notes): the reason keeps the parked time it is rebuilt from
+      r.appendChild(w);
       var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+(customName480(x.id)||x.title||x.id));
       b.addEventListener('click',function(){if(findIn(lib.queue,x.id)<0){if(lib.queue.length>=QUEUE_CAP){$('pkMsg').textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.unshift({id:x.id,title:x.title});}var qi=findIn(lib.queue,x.id);saveLib();renderLib();playQueueAt(qi);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});r.appendChild(b);
       var q=document.createElement('button');q.type='button';q.className='chip';q.textContent=T('Queue');q.setAttribute('aria-label',T('Queue')+': '+(customName480(x.id)||x.title||x.id));
