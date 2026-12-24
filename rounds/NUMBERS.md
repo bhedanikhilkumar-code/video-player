@@ -2195,3 +2195,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13875 | w5 | 2026-12-24 | Round 13875 (worker 5): a fake landing can name its own gate, and a real one cannot |
 | 13864 | w17 | 2026-12-24 | Round 13864 (w17): a disabled button is painted in its own colours, not dimmed |
 | 13879 | w3-storage | 2026-12-24 | Round 13879 (w3-storage): the folder import reads its save, and the playlist cap is one number |
+| 13882 | w5 | 2026-12-24 | Round 13882 (worker 5): the gate command is for this landing, not for the guards it samples |
