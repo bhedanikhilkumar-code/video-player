@@ -2329,3 +2329,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14023 | w14 | 2026-12-25 | Round 14023 (w14): the two visual guards wait for the samples card to settle before clicking it |
 | 13959 | w4 | 2026-12-24 | Round 13959 (w4): the landing writes the version, so a round cannot race another lane |
 | 14017 | downloader | 2026-12-25 | Round 14017 (downloader): a download can be stopped, and a stopped download says why |
+| 14013 | w12 | 2026-12-25 | Round 14013 (w12): a playlist deleted in one tab stays deleted in the other |

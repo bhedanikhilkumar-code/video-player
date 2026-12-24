@@ -2472,3 +2472,25 @@ saves and the tab that follows.
 Guard: `tests/round13986-a-rename-is-one-playlist-and-a-deleted-row-stays-deleted.test.cjs` drives the merge in six states,
 three of which fail on the base bundle by name: the rename seen from either side, and the deleted row coming back. The other
 three hold the behaviour round 7473 established, so the fix cannot buy one case with another.
+
+## Round 14013 (w12) - a playlist deleted in one tab stays deleted in the other
+
+Round 13986 fixed what a stale tab writes; this is what it does with a delete it never saw. The playlists merge keeps a
+playlist when the store does not have it, because round 7473's rule reads removals off this tab's own baseline diff and never
+off a playlist being absent - the rule exists so a stale copy is not mistaken for a delete. The other direction was open.
+
+Measured with two real tabs before building (`measure-open-item.cjs`): playlist Mix on screen in both, the second tab with its
+More menu open. The first tab deleted it - one write, `[]`. A beat later the second tab still showed Mix, and its own read of
+`vp-playlists.v1` was `["Mix"]` again: it had written the deleted playlist back, so the delete was lost in both tabs and would
+have come back on the next reload. That is worse than a stale screen: the person deleted something and the app undid it.
+
+The merge now drops a playlist the baseline holds, the store does not, and this tab is writing - deleted somewhere else, and
+that decision is the later one. It drops it whether or not this tab renamed or edited it, so a rename cannot outrun a delete.
+Two things the rule deliberately does not touch: a playlist this tab made is not in the baseline, so it is never dropped; and
+a playlist the store still has is merged exactly as before, including the videos the other tab added (13986) and the renames
+(13986).
+
+Guards: `tests/round14013-a-playlist-deleted-in-one-tab-stays-deleted.test.cjs` drives the merge in six states - the delete
+alone, the delete against a rename, one of two deleted, a playlist made here, the carried-in video, and both tabs' videos in
+one playlist - and is red on the base bundle by name on the first two. `tests/round14013-a-playlist-deleted-in-one-tab-leaves-the-other.browser.cjs`
+does it with two real tabs: the row leaves the other tab's screen, the store stays empty, and it is still empty a moment later.

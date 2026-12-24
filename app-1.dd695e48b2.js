@@ -19395,6 +19395,21 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
     var basePos7473 = {};
     base.forEach(function (p, i) { baseJson[p.name] = JSON.stringify(p); basePos7473[p.name] = i; if (!(p.name in curPos)) removed[p.name] = 1; });
     var names = Object.keys(curPos).concat(Object.keys(storedPos).filter(function (n) { return !(n in curPos) && !removed[n]; }));
+    /* Round 14013 (w12): a playlist deleted in the other tab came back. The rule above - removals come from this tab's
+       baseline diff, never from a playlist being absent - was written so a stale copy would not be read as a delete, and it
+       left the other direction open: the store is missing a playlist the baseline has, this tab never touched it, and the
+       merge put it back and saved it. Measured with two real tabs before this round: the tab still showing the playlist
+       wrote it into the store a beat after the other tab deleted it, so the delete was lost in both tabs. A playlist the
+       baseline holds and the store does not was deleted somewhere else, and that decision is the later one: it goes here
+       too, whether or not this tab renamed or edited it. A playlist this tab made is not in the baseline, so the rule never
+       touches it, and a playlist the store still has is not affected. */
+    var deletedElsewhere14013 = {};
+    Object.keys(curPos).forEach(function (n) {
+      if ((n in basePos7473) && !(n in storedPos)) deletedElsewhere14013[n] = 1;
+    });
+    if (Object.keys(deletedElsewhere14013).length) {
+      names = names.filter(function (n) { return !deletedElsewhere14013[n]; });
+    }
     var BIG = 1e6;
     // Order rule, the same shape as round 7476 for the queue: a deliberate reorder is the relative order of the
     // playlists this tab and its baseline share changing - a playlist shifting because another was added or
