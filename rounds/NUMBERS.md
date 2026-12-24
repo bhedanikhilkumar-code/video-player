@@ -2202,3 +2202,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13865 | queue | 2026-12-24 | Round 13865: the queue-next chip names a full queue instead of two causes |
 | 13876 | queue | 2026-12-24 | Round 13876: a copied prep re-points its files list, not only its paths |
 | 13887 | w9-notes | 2026-12-24 | Round 13887 (w9): the mini bar guard pins the name precedence |
+| 13884 | w14 | 2026-12-24 | Round 13884 (w14): thirty-three guards stop seeding the library through a writer that re-runs |

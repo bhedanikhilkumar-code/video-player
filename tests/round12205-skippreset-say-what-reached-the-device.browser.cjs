@@ -12,7 +12,8 @@
 const assert = require('node:assert/strict');
 
 require('./round538-harness.cjs')(async ({ p, c, boot }) => {
-  await c.addInitScript(() => {
+  
+    await p.evaluate(() => {
     try {
       if (!localStorage.getItem('vp-library.v1')) {
         localStorage.setItem('vp-library.v1', JSON.stringify({
@@ -31,7 +32,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
       }
     } catch (e) {}
   });
-  await boot();
+await boot();
   await p.waitForFunction(() => document.getElementById('vpToast') !== null, null, { timeout: 60000 });
 
   const refuse = (keys) => p.evaluate((ks) => {

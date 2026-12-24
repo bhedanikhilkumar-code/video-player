@@ -1,7 +1,8 @@
 // Round 3281a: the quick-actions sheet's Remove on a QUEUE row never moved
 // qPos/qAfter the way the row's own Remove chip does (round 3272) - removing a row above the playing one left qPos aiming one row late, so Next skipped a video.
 require('./round445-harness.cjs')(async ({ p, c, boot }) => {
-  await c.addInitScript(() => {
+  
+    await p.evaluate(() => {
     if (location.hostname !== 'localhost') return;
     try {
       localStorage.setItem('vp-library.v1', JSON.stringify({
@@ -16,7 +17,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
       }));
     } catch (e) {}
   });
-  await boot();
+await boot();
   await p.locator('#queueList li').nth(2).locator('button.lib-open').click();
   await p.waitForFunction(() => document.querySelector('#frameBox iframe') && /embed\/kJQP7kiw5Fk/.test(document.querySelector('#frameBox iframe').src), null, { timeout: 10000 });
   // right-click Alpha's row and choose Remove from this list

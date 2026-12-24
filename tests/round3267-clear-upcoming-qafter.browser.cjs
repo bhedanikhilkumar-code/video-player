@@ -4,7 +4,8 @@
 // qAfter spot is the first upcoming row: clear from there, move the pointer with its
 // row when a pin keeps it, clear it when its row is cut, and let Undo restore it.
 require('./round445-harness.cjs')(async ({ p, c, boot }) => {
-  await c.addInitScript(() => {
+  
+    await p.evaluate(() => {
     if (location.hostname !== 'localhost') return;
     try {
       localStorage.setItem('vp-library.v1', JSON.stringify({
@@ -18,7 +19,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
       }));
     } catch (e) {}
   });
-  await boot();
+await boot();
   // play the first row FROM the queue so qPos tracks it
   await p.locator('#queueList li').nth(0).locator('button.lib-open').click();
   await p.waitForFunction(() => document.querySelector('#frameBox iframe') && /embed\/dQw4w9WgXcQ/.test(document.querySelector('#frameBox iframe').src), null, { timeout: 10000 });
