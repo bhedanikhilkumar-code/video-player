@@ -9463,7 +9463,7 @@ def main():
     ap.add_argument('--stack', action='store_true',
                     help='land several rounds as one stack: a separate commit per round on one branch, one gate, one pull '
                          'request and one merge. Opt-in, so a fault in the stack path cannot reach a single-round landing, '
-                         'and capped at three rounds. A lane that hits a fault here falls back to single landings.')
+                         'and capped at STACK_MAX rounds (four unless a lane raises it). A lane that hits a fault here falls back to single landings.')
     ap.add_argument('--round', action='append', default=[], metavar='JSON',
                     help='one round of a --stack, as a JSON file naming {"message_file","title_file","body_file","files",'
                          '"patch","delete","test","prep"}. `prep` is a shell command that produces that round\'s tree, and a round '
