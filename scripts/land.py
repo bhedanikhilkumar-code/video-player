@@ -7248,6 +7248,73 @@ def patches_for_check(args):
     return every or list(getattr(args, 'patch', None) or [])
 
 
+TEST_READ_FILES = ('.gitleaks.toml',)
+
+NAMED_BUNDLE_SOURCES = ('index.html', 'scripts/bundles.manifest')
+BUNDLE_NAME_RE = re.compile(r'\bapp-\d+\.[0-9a-f]{6,}\.js\b')
+
+
+def ensure_test_files_present(root):
+    """Make sure the files the tree's own tests read are checked out, and say which are still missing.
+
+    Round 14003 (w4), from w11: a sparse worktree does not check out .gitleaks.toml, so
+    tests/gitleaks-storage-key-shape.test.cjs fails four times on a clean base and every lane that touches index.html or a bundle walks
+    through a false red. TEST_FILES_ARE_CHECKED_OUT. The list is about files the TESTS read, not files a round writes, so it is short
+    and it is the tree's business rather than any one round's.
+    """
+    missing = [p for p in TEST_READ_FILES if not os.path.exists(os.path.join(root, p))]
+    if not missing:
+        return []
+    sparse = subprocess.run(['git', 'config', '--get', 'core.sparseCheckout'], cwd=root, capture_output=True, text=True)
+    if (sparse.stdout or '').strip().lower() not in ('true', '1'):
+        return missing
+    add = subprocess.run(['git', 'sparse-checkout', 'add'] + missing, cwd=root, capture_output=True, text=True)
+    still = [p for p in missing if not os.path.exists(os.path.join(root, p))]
+    if not still:
+        print('land: checked out %s in this sparse worktree, because the tree\'s own tests read it and the gate would have '
+              'reported four reds that say nothing about the round' % ', '.join(missing))
+    elif add.returncode != 0:
+        print('land: this is a sparse worktree and %s could not be checked out (%s), so a test that reads it will be red for a '
+              'reason that is not this round' % (', '.join(still), (add.stderr or add.stdout or '').strip().splitlines()[-1:]))
+    return still
+
+
+def named_bundles(root):
+    """Every bundle name the page or the manifest gives the browser, in the order it first appears.
+
+    Round 14003 (w4), from main: index.html says by name which file the browser will ask for, and scripts/bundles.manifest
+    repeats the list. Those two lists are the only place the landing can learn what the page needs, and nothing in this file
+    compared them with what the tree - or the commit - actually carries.
+    """
+    names = []
+    for rel in NAMED_BUNDLE_SOURCES:
+        full = os.path.join(root, rel)
+        if not os.path.exists(full):
+            continue
+        with open(full, encoding='utf-8', errors='replace') as fh:
+            for m in BUNDLE_NAME_RE.finditer(fh.read()):
+                if m.group(0) not in names:
+                    names.append(m.group(0))
+    return names
+
+
+def missing_named_bundles(names, present):
+    """The names the caller's present() does not have.
+
+    present is a predicate because the two places answer differently: a worktree answers with os.path.exists at the root, a
+    commit answers with membership in the paths its tree carries. A name that only exists under dist/ is not the name the page
+    asks for, so a predicate that walks the tree is not the same check as one that looks at the root.
+    """
+    return [n for n in names if not present(n)]
+
+
+def named_bundles_sentence(missing, where, tail):
+    return ('index.html or scripts/bundles.manifest names %d bundle(s) that %s does not carry: %s. The browser asks for exactly '
+            'the name the page gives it, so the page and its bundle travel together or the page ships a script that 404s. %s'
+            % (len(missing), where, ', '.join(missing), tail))
+
+
+
 def preflight(root, base, patches, touched, markers_path, trust_plan=False, committing=True, deletes=()):
     """Refuse a patch written against a file that has moved, and a tree that lost another lane's work.
 
@@ -7341,6 +7408,14 @@ def preflight(root, base, patches, touched, markers_path, trust_plan=False, comm
             stop(4, 'the patch was written against a different %s: it declares base sha256 %s, and %s has %s. '
                     'The file moved since the patch was made - re-apply the patch on a fresh fetch, do not force it.'
                     % (path, got, base[:8], want))
+    # Round 14003 (w4), from main: the page names the bundles the browser will ask for, so the tree has to carry them by
+    # the name the page gives. This is the hole the merge of 13993 went through - index.html named app-1.9bd47c391c.js and the
+    # tree carried no app-1 at all, while the worktree the gate read still held the old bundle under its old name.
+    _named_gone = missing_named_bundles(named_bundles(root), lambda n: os.path.exists(os.path.join(root, n)))
+    if _named_gone:
+        stop(4, named_bundles_sentence(_named_gone, 'this tree',
+                                       'Nothing was committed.' if committing else 'Nothing was gated.'))
+
     if not markers_path or not os.path.exists(os.path.join(root, markers_path)):
         return 0
     missing = []
@@ -10364,6 +10439,10 @@ def main():
         env['NODE_PATH'] = _node_path
         print('land: NODE_PATH=%s (every directory this landing resolved, so a child that needs one of them has it)' % _node_path)
 
+    # Round 14003 (w4), from w11: before anything is gated, the files the tree's own tests read are made present. A sparse
+    # worktree that has never checked out .gitleaks.toml reports four reds on a clean base, and those reds are the checkout's.
+    ensure_test_files_present(root)
+
     # 1. The gate. Its verdict is the condition for everything after it. Round 8578: it gates a tree it is handed, and it says
     # which tree, because a tree produced later inside the lock has to be gated again before it is committed.
     # Round 8583: one budget, two claimants, and the split decided by whether anyone holds the lock.
@@ -10889,6 +10968,13 @@ def main():
             _declared_missing = declared_but_not_carried(module_declared_paths(args.patch, root), carried, delete or [])
             if _declared_missing:
                 stop(2, declared_missing_sentence(_declared_missing, args.patch, 'the commit %s' % new_sha))
+            # Round 14003 (w4), from main: and the bundles the page itself names. The commit's own file list is the
+            # authority for what main gets, so the page's list is read against it here - after the commit exists, before any
+            # pull request is merged. This is the check that would have stopped 13993: the page named app-1.9bd47c391c.js and
+            # the commit carried no app-1, so the merge put a page on main whose own script was not in the tree.
+            _named_gone = missing_named_bundles(named_bundles(root), lambda n: n in carried)
+            if _named_gone:
+                stop(2, named_bundles_sentence(_named_gone, 'the commit %s' % new_sha, 'Nothing was merged.'))
         ver = commit_info['commit']['verification']
         base_tree = api('GET', '/repos/%s/commits/%s' % (REPO, args.base), tok=tok)['commit']['tree']['sha']
         if trees_equal(base_tree, commit_info['commit']['tree']['sha']):
