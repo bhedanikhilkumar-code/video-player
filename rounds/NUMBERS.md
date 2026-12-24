@@ -2284,3 +2284,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13983 | w3-storage | 2026-12-24 | Round 13983 (w3-storage): a damaged history store is copied before it is replaced |
 | 13907 | w4 | 2026-12-24 | Round 13907 (w4): the stack recipe quotes the code |
 | 13973 | queue | 2026-12-24 | Round 13973: a guard waits for the state it is about, not for a number of milliseconds |
+| 13981 | w16 | 2026-12-24 | Round 13981 (w16): the Info section says what it is |
