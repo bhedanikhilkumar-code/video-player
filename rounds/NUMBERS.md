@@ -2163,3 +2163,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13815 | w4 | 2026-12-24 | Round 13815 (w4): the guard lessons and the app-stack discipline are written where a lane reads them |
 | 13814 | w4 | 2026-12-24 | Round 13814 (w4): the text-bearing teal takes the app's own darkening mix |
 | 13847 | w11 | 2026-12-24 | Round 13847 (w11): the goal chips said the goal they could not save |
+| 13849 | w5 | 2026-12-24 | Round 13849 (worker 5): the short-window dock guard routes the embed, so there is a player to dock |

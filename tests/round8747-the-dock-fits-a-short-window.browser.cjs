@@ -64,12 +64,22 @@ const MEASURE = () => {
     const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: vp });
     await ctx.addInitScript(() => { try { localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en' })); localStorage.setItem('vp-tour.v1', '1'); } catch (e) {} });
     const p = await ctx.newPage();
+    // Round 13849 (worker 5): the embed is routed, the way every other guard that docks a video does it (round 10031's
+    // harness routes it to a page that posts the player's own events). The app builds the player from that iframe and the
+    // dock only goes mini while an iframe is behind it - setMini(!!iframe && ... ) in updateMini - so with the real
+    // youtube-nocookie frame unreachable in a test box there was no player to dock, and this guard failed on its first
+    // assertion at every size for a reason that had nothing to do with the dock's height.
+    await ctx.route('**youtube-nocookie.com/embed/**', (r) => r.fulfill({ status: 200, contentType: 'text/html',
+      body: '<script>var n=0,t=setInterval(function(){parent.postMessage(JSON.stringify({event:"onReady"}),"*");parent.postMessage(JSON.stringify({event:"infoDelivery",info:{currentTime:10,duration:100}}),"*");if(++n>=6)clearInterval(t);},300);</script>' }));
     await p.goto(origin + '/', { waitUntil: 'commit' });
     await p.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 60000 });
     await p.waitForTimeout(700);
     await p.fill('#linkInput', 'https://www.youtube.com/watch?v=M7lc1UVf-VE');
     await p.click('#loadBtn');
     await p.waitForTimeout(1800);
+    // the player is really playing before the page is scrolled: the same wait round 10031 uses, so "never docked" cannot
+    // be a load that had not finished yet
+    await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, null, { timeout: 15000 });
     await p.evaluate(() => { window.scrollTo(0, Math.max(2000, document.body.scrollHeight - innerHeight)); window.dispatchEvent(new Event('scroll')); });
     await p.waitForTimeout(2200);
     out[vp.width + 'x' + vp.height] = await p.evaluate(MEASURE);
