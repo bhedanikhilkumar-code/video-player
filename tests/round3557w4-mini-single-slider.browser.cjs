@@ -14,10 +14,10 @@ require('./round445-harness.cjs')(async ({ p, c, errors }) => {
   }));
   await p.fill('#linkInput', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
   await p.click('#loadBtn');
-  await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, { timeout: 9000 });
+  await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, null, { timeout: 9000 });
   await p.waitForTimeout(1200);
   await p.evaluate(() => { window.scrollTo(0, 3000); window.dispatchEvent(new Event('scroll')); });
-  await p.waitForFunction(() => document.getElementById('playerDock').classList.contains('is-mini'), { timeout: 6000 });
+  await p.waitForFunction(() => document.getElementById('playerDock').classList.contains('is-mini'), null, { timeout: 6000 });
   await p.waitForTimeout(600);
 
   const shape = await p.evaluate(() => {

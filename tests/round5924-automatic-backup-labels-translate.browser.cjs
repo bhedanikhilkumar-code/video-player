@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
    lab:(document.getElementById('autoBkLab296')||{}).textContent||'',
    chips:Array.prototype.map.call(document.querySelectorAll('#autoBkChips296 .chip'),c=>c.textContent.trim())
  }));
- const lang=async()=>{await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});await p.waitForTimeout(600);};
+ const lang=async()=>{await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});await p.waitForTimeout(600);};
  await p.evaluate(()=>{document.getElementById('controls').hidden=false;document.querySelectorAll('details').forEach(d=>d.open=true);});
  await p.waitForTimeout(300);
  const en=await read();

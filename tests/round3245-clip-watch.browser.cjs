@@ -9,7 +9,7 @@ require('./round445-harness.cjs')(async ({ p, pick, errors }) => {
   await setT('clipAT277', '0:01'); await setT('clipBT277', '0:04');
   const mainSrc = await p.evaluate(() => document.getElementById('lpVideo').currentSrc || document.getElementById('lpVideo').src);
   await p.click('#clipGo277');
-  await p.waitForFunction(() => !document.getElementById('clipSave277').hidden, { timeout: 30000 });
+  await p.waitForFunction(() => !document.getElementById('clipSave277').hidden, null, { timeout: 30000 });
   const wg = await p.evaluate(() => !document.getElementById('clipWatchGo588').hidden);
   if (!wg) throw new Error('no Watch clip button appeared with the finished recording');
   await p.click('#clipWatchGo588');
@@ -18,8 +18,8 @@ require('./round445-harness.cjs')(async ({ p, pick, errors }) => {
   await p.waitForFunction(() => {
     const pv = document.querySelector('#clipWatchBox588 video');
     return pv && pv.readyState >= 2 && pv.videoWidth > 0;
-  }, { timeout: 15000 });
-  await p.waitForFunction(() => document.querySelector('#clipWatchBox588 video').currentTime > 0.4, { timeout: 10000 });
+  }, null, { timeout: 15000 });
+  await p.waitForFunction(() => document.querySelector('#clipWatchBox588 video').currentTime > 0.4, null, { timeout: 10000 });
   const mainSrcAfter = await p.evaluate(() => document.getElementById('lpVideo').currentSrc || document.getElementById('lpVideo').src);
   if (mainSrcAfter !== mainSrc) throw new Error('watching the clip stole the main player source');
   require('node:assert/strict').deepEqual(errors, []);

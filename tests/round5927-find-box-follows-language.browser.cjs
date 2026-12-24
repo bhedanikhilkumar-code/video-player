@@ -15,7 +15,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  assert.ok(en.length>0&&en.length<40,'the English word narrows the list: '+en.length);
  assert.ok(en.every(r=>!deva.test(r.t)),'the English rows are in English');
  await p.locator('#langBtn').click();
- await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+ await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
  await p.waitForTimeout(900);
  const hi=(await vis()).filter(r=>!r.h);
  assert.equal(hi.length,en.length,'the same rows are still showing after the switch: '+JSON.stringify(hi.map(r=>r.t.slice(0,40))));
@@ -27,7 +27,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  await p.locator('#scFind').fill('volume');
  await p.waitForTimeout(300);
  await p.locator('#langBtn').click();
- await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+ await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
  await p.waitForTimeout(900);
  const back=(await vis()).filter(r=>!r.h);
  assert.equal(back.length,en.length,'the same rows come back in English');

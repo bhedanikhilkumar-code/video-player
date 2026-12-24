@@ -20,7 +20,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
     localStorage.setItem('vp-library.v1', JSON.stringify(lib));
   }, { queue: [], hist: [], favs: favs, later: [] });
   await p.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
-  await p.waitForFunction(() => window.__vpMainOk325, { timeout: 60000 });
+  await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
   await p.waitForTimeout(1500);
 
   const state = () => p.evaluate(() => {

@@ -20,12 +20,12 @@ await p.waitForFunction(k=>document.getElementById('lpSessionMsg').textContent.i
 assert.equal(await msg(),await T(KEY),'a link that sent no media says so, in the language on screen');
 // the same line repaints on a language switch, like the other failure lines
 await p.locator('#langBtn').click();
-await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
 assert.equal(await msg(),await T(KEY),'the no-media notice follows the language switch');
 await p.locator('#langBtn').click();
-await p.waitForFunction(()=>document.documentElement.lang==='gu'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+await p.waitForFunction(()=>document.documentElement.lang==='gu'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
 await p.locator('#langBtn').click();
-await p.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+await p.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
 // 2. a link that does answer must not be accused of silence
 await p.evaluate(()=>{document.getElementById('lpLinkIn303').value=location.origin+'/__ok5560.wav';document.getElementById('lpLinkGo303').click();});
 await p.waitForFunction(()=>Number.isFinite(document.getElementById('lpVideo').duration));

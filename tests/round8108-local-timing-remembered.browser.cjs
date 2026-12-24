@@ -45,7 +45,7 @@ require('./round445-harness.cjs')(async ({ p, files, origin }) => {
     const moved = v.textContent !== before;
     if (moved) document.getElementById('lpSubSyncReset').click();
     return moved;
-  }, { timeout: 10000 });
+  }, null, { timeout: 10000 });
   await p.evaluate(() => { document.activeElement && document.activeElement.blur && document.activeElement.blur(); });
   await p.keyboard.press('F7');
   await p.waitForTimeout(250);

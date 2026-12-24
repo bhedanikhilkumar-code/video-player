@@ -31,7 +31,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
   const openPlayer = async () => {
     await boot(); await p.waitForTimeout(600);
     await p.fill('#linkInput', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); await p.click('#loadBtn');
-    await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, { timeout: 9000 });
+    await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, null, { timeout: 9000 });
     await p.waitForTimeout(1100);
     // the dock has to be scrolled into its docked state, and the pad kept off screen so pad-live does not hide the dock
     await p.evaluate(() => { window.scrollTo({ top: Math.round(document.documentElement.scrollHeight * 0.5), behavior: 'instant' }); window.dispatchEvent(new Event('scroll')); });

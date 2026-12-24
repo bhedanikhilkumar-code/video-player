@@ -33,7 +33,7 @@ module.exports = async function fakeSavedVideo({ p, duration = 100, start = 0, i
   await p.route('**youtube-nocookie.com/embed/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body }));
   await p.fill('#linkInput', 'https://www.youtube.com/watch?v=' + id);
   await p.click('#loadBtn');
-  await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 0, { timeout: 15000 });
+  await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 0, null, { timeout: 15000 });
   await p.waitForTimeout(1200);
   return p.evaluate(() => ({
     seekMax: Number(document.getElementById('seek').value),

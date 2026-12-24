@@ -13,7 +13,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
     localStorage.setItem('vp-pal-pins.v1', JSON.stringify(['feat:#pcSaved509']));
   });
   await p.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
-  await p.waitForFunction(() => window.__vpMainOk325, { timeout: 60000 });
+  await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
   await p.waitForTimeout(1200);
   assert.equal(await p.evaluate(() => document.documentElement.classList.contains('simple-mode')), true, 'the page is in the state this case is about');
 

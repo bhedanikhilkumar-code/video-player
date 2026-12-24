@@ -28,10 +28,10 @@ assert.ok(!/0:00/.test(never),'a source that never played does not claim a 0:00 
 assert.ok(/not played/i.test(never),'the card says the source has not played, got: '+never);
 // and it follows the language switch
 await p.locator('#langBtn').click();
-await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
 assert.ok(!/not played/i.test(await posText()),'the line follows the language switch');
-await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='gu'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
-await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='gu'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
+await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
 // a source that played and then stopped partway keeps its position line
 await c.route('**/__part5595.mp4',r=>r.fulfill({status:200,contentType:'video/mp4',headers:{'Content-Length':String(full.length)},body:part}));
 await p.evaluate(()=>{document.getElementById('lpLinkIn303').value=location.origin+'/__part5595.mp4';document.getElementById('lpLinkGo303').click();});

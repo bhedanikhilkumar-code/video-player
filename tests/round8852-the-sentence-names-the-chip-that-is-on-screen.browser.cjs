@@ -71,7 +71,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   });
   await load('aaaaaaaaaaa');
   await p.evaluate(() => { const b = document.getElementById('lyricsAutoBtn'); if (b) b.click(); });
-  await p.waitForFunction(() => { const el = document.getElementById('lyricsStatus'); return el && /Lyrics found/.test(el.textContent); }, { timeout: 8000 });
+  await p.waitForFunction(() => { const el = document.getElementById('lyricsStatus'); return el && /Lyrics found/.test(el.textContent); }, null, { timeout: 8000 });
   const syncChip = await textOf('#lyricsSyncBtn');
   assert.ok(syncChip, 'the Sync lines chip is on the page');
   const syncLine = await textOf('#lyricsStatus');
@@ -82,7 +82,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   // 4. the slow-load watchdog: the message says to press Try again
   await p.evaluate(() => { window.__vpWatchMs = 300; });
   await load('ccccccccccc');
-  await p.waitForFunction(() => { const el = document.getElementById('playerError'); return el && !el.hidden && /too long to load/.test(el.textContent); }, { timeout: 12000 });
+  await p.waitForFunction(() => { const el = document.getElementById('playerError'); return el && !el.hidden && /too long to load/.test(el.textContent); }, null, { timeout: 12000 });
   const retryChip = await textOf('#playerRetryBtn');
   assert.ok(retryChip, 'the Try again chip is on the page');
   const slowLine = await textOf('#playerError');

@@ -33,7 +33,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
 
   // 3. A picked file open: S shuffles, and must not be told to load a video.
   await p.locator('#lpFile').setInputFiles([{ name: 'a.wav', mimeType: 'audio/wav', buffer: wav(20) }, { name: 'b.wav', mimeType: 'audio/wav', buffer: wav(10) }]);
-  await p.waitForFunction(() => document.getElementById('lpVideo').duration > 5, { timeout: 20000 });
+  await p.waitForFunction(() => document.getElementById('lpVideo').duration > 5, null, { timeout: 20000 });
   await p.waitForTimeout(400);
   await blur();
   await clearToast();

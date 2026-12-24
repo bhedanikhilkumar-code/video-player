@@ -15,7 +15,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  await p.locator('#scFind').fill(''); await p.waitForTimeout(250);
  assert.equal((await cnt()).hidden,true,'and goes away when the box is cleared');
  await p.locator('#langBtn').click();
- await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+ await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
  await p.waitForTimeout(800);
  await p.locator('#scFind').fill('30'); await p.waitForTimeout(250);
  assert.equal((await cnt()).t,total+' में से '+n+' शॉर्टकट दिख रहे हैं.','the count reads in Hindi too');

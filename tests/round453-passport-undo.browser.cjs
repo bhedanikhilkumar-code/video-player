@@ -25,7 +25,7 @@ require('./round445-harness.cjs')(async({p,boot,pick,files})=>{
  await pick([files[0]]);await p.locator('#lpVideo').evaluate(v=>{v.muted=true;return v.play();});await p.locator('#lpViewWrap').scrollIntoViewIfNeeded();await p.waitForTimeout(600);
  await p.locator('#passportReceipts453').scrollIntoViewIfNeeded();await p.setViewportSize({width:1200,height:900});await p.waitForTimeout(500);
  await p.screenshot({path:'/tmp/r453/passport-receipts-en.png'});
- for(const lang of ['hi','gu']){await p.setViewportSize({width:390,height:844});await p.evaluate(l=>window.__vpSetLangOnce(l),lang);await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')!=='true',{timeout:30000});assert.doesNotMatch(await p.locator('#passportReceipts453 summary').textContent(),/Reversible passport imports/);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);}
+ for(const lang of ['hi','gu']){await p.setViewportSize({width:390,height:844});await p.evaluate(l=>window.__vpSetLangOnce(l),lang);await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')!=='true', null,{timeout:30000});assert.doesNotMatch(await p.locator('#passportReceipts453 summary').textContent(),/Reversible passport imports/);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);}
  // A bounded ledger never grows beyond five receipts.
  for(let n=0;n<6;n++)await imp({marks:[{t:100+n,name:'Another import '+n}]});
  assert.equal(await p.locator('#passportReceipts453 [data-receipt]').count(),5);

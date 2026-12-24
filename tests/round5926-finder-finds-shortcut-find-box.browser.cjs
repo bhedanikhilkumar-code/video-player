@@ -1,10 +1,10 @@
 // The find box on the shortcut sheet is the one way to look up a key without reading the whole list, so it
 // belongs in the feature finder like every other control - otherwise searching for it finds nothing.
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,boot,errors})=>{
- const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});await p.waitForTimeout(700);}};
+ const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});await p.waitForTimeout(700);}};
  const search=async(q)=>{
    await p.keyboard.press('Control+k');
-   await p.waitForFunction(()=>{const d=document.getElementById('vpPal');return d&&d.open;},{timeout:5000});
+   await p.waitForFunction(()=>{const d=document.getElementById('vpPal');return d&&d.open;}, null,{timeout:5000});
    await p.evaluate(()=>{const i=document.getElementById('vpPalIn');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));});
    await p.keyboard.type(q);
    await p.waitForTimeout(350);

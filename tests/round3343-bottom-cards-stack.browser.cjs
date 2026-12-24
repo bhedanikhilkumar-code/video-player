@@ -32,7 +32,7 @@ const root = path.resolve(__dirname, '..');
     p.on('pageerror', e => errors.push(e.message));
     await p.goto(origin + '/?a2hs=1', { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325);
-    await p.waitForFunction(() => { const el = document.getElementById('a2hs'); return el && el.classList.contains('show'); }, { timeout: 6000 });
+    await p.waitForFunction(() => { const el = document.getElementById('a2hs'); return el && el.classList.contains('show'); }, null, { timeout: 6000 });
     await p.waitForTimeout(500);
     const res = await p.evaluate(() => {
       const sheet = document.getElementById('a2hs').getBoundingClientRect();

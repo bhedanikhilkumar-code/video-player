@@ -11,7 +11,7 @@ require('./round445-harness.cjs')(async ({ p, c, errors }) => {
   }));
   await p.fill('#linkInput', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
   await p.click('#loadBtn');
-  await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, { timeout: 9000 });
+  await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, null, { timeout: 9000 });
   await p.waitForTimeout(1400);
   await p.focus('#seek');
   await p.waitForTimeout(200);

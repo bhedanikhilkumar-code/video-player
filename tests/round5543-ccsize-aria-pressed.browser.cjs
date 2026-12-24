@@ -10,7 +10,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  await p.waitForTimeout(300);
  assert.deepEqual(await state(),['Small=true','Medium=false','Large=false'],'Small is pressed after the tap');
  await p.locator('#langBtn').click();
- await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+ await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
  await p.waitForTimeout(400);
  const hi=await p.evaluate(()=>[...document.querySelectorAll('#lpSubSizes .chip')].map(c=>c.getAttribute('aria-pressed')));
  assert.deepEqual(hi,['true','false','false'],'a language switch keeps the pressed size');

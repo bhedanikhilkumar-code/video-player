@@ -32,7 +32,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.equal(await p.evaluate(() => Array.prototype.filter.call(document.querySelectorAll('#lpSubSync button'), (x) => x.textContent.trim() === '+0.5 s')[0].getAttribute('aria-disabled')), 'true', 'the chip that cannot go further says so');
 
   await p.locator('#langBtn').click();
-  await p.waitForFunction(() => document.getElementById('langBtn').getAttribute('aria-busy') === 'false',{timeout:30000});
+  await p.waitForFunction(() => document.getElementById('langBtn').getAttribute('aria-busy') === 'false', null,{timeout:30000});
   await p.waitForTimeout(700);
   assert.match(await msg(), /^सबटाइटल का समय अपनी सीमा पर है\. \(\+60\.0 s\)$/, 'and the limit line reads in Hindi too: ' + JSON.stringify(await msg()));
 

@@ -6,7 +6,7 @@ const label=()=>p.evaluate(()=>{const s=document.getElementById('hxFolder');retu
 assert.equal(await p.evaluate(()=>document.getElementById('hxPanel').hidden),false,'the import panel is open');
 assert.equal(await label(),'Folder','the folder filter has a name before any file is picked');
 await p.click('#langBtn');
-await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:20000});
+await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:20000});
 await p.waitForTimeout(900);
 const tr=await label();
 assert.match(tr,/फ़ोल्डर|ફોલ્ડર/,'and the name is translated, got: '+tr);

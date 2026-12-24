@@ -10,7 +10,7 @@ require('./round445-harness.cjs')(async ({ p, c, errors }) => {
   }));
   await p.fill('#linkInput', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
   await p.click('#loadBtn');
-  await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, { timeout: 9000 });
+  await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, null, { timeout: 9000 });
   const vt = await p.evaluate(() => document.getElementById('seek').getAttribute('aria-valuetext'));
   if (vt !== '0:10 / 1:40') throw new Error('seek aria-valuetext is ' + JSON.stringify(vt) + ' (expected "0:10 / 1:40")');
   require('node:assert/strict').deepEqual(errors, []);

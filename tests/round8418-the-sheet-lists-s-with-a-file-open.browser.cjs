@@ -36,7 +36,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.waitForFunction(() => window.__vpMainOk325);
   await p.waitForTimeout(500);
   await p.locator('#lpFile').setInputFiles([{ name: 'a.wav', mimeType: 'audio/wav', buffer: wav(20) }, { name: 'b.wav', mimeType: 'audio/wav', buffer: wav(10) }]);
-  await p.waitForFunction(() => document.getElementById('lpVideo').duration > 5, { timeout: 20000 });
+  await p.waitForFunction(() => document.getElementById('lpVideo').duration > 5, null, { timeout: 20000 });
   await p.waitForTimeout(400);
   await p.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); document.body.click(); });
   const pressed = () => p.evaluate(() => document.getElementById('lpShuffleBtn').getAttribute('aria-pressed'));

@@ -41,12 +41,12 @@ assert.doesNotMatch(s.line+' '+s.card,/Choose another link/,'nothing offers a li
 assert.doesNotMatch(s.line+' '+s.card,/Media queue recovery/,'and no pointer to a card that cannot act ('+s.line+' | '+s.card+')');
 // the sentence is a key with a row, so the language switch rebuilds it
 await p.locator('#langBtn').click();
-await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
 await p.waitForTimeout(250);
 const hiLine=await p.evaluate(()=>document.getElementById('lpSessionMsg').textContent.trim());
 assert.equal(hiLine,'यह मीडिया लिंक नहीं चला. यह कतार की आखिरी लिंक थी; पिछली लिंक चुनें.','the last-row sentence is rebuilt in Hindi from the same key ('+hiLine+')');
-await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='gu'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
-await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='gu'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
+await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
 // 2. the same last-row state with both options on: the sentence does not change, because there is still nowhere to
 // advance to - the last-row wording is not a settings state
 await setSettings(true,true);

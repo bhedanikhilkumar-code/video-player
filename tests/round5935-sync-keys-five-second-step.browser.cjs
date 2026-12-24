@@ -9,7 +9,7 @@ await p.keyboard.press('F7');await p.waitForTimeout(300);assert.equal(await v(),
 const en=await p.evaluate(()=>document.getElementById('sc49').textContent);
 assert.match(en,/Shift: 5 s/,'the shortcut sheet says Shift makes the step five seconds');
 await p.click('#langBtn');
-await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:20000});
+await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:20000});
 await p.waitForTimeout(900);
 const tr=await p.evaluate(()=>document.getElementById('sc49').textContent);
 assert.match(tr,/Shift/,'the translated sheet row keeps the Shift hint');

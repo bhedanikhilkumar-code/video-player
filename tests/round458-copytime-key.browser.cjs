@@ -12,7 +12,7 @@ require('./round445-harness.cjs')(async({p})=>{
  if(await p.locator('#miniClose').isVisible())await p.locator('#miniClose').click();
  await p.locator('h1').click(); // focus off inputs
  await p.keyboard.press('!');
- await p.waitForFunction(()=>{const t=(document.getElementById('shareMsg').textContent||'');return /Copied|Copy this link|Shared/.test(t);},{timeout:6000});
+ await p.waitForFunction(()=>{const t=(document.getElementById('shareMsg').textContent||'');return /Copied|Copy this link|Shared/.test(t);}, null,{timeout:6000});
  // with no video loaded the key says so instead of failing silently
  await p.evaluate(()=>{history.replaceState(null,'','/?cb=458k2');});
  console.log('PASS round 458: own key copies the at-this-time link; binding persists across reload');

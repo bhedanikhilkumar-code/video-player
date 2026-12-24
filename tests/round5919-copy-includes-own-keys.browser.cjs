@@ -1,11 +1,11 @@
 // The copy of the shortcut list took only the app's rows, so pasting it into a note dropped the keys
 // the reader had bound themselves - the ones hardest to remember. The copy now ends with them.
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,boot,errors})=>{
- const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});await p.waitForTimeout(600);}};
+ const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});await p.waitForTimeout(600);}};
  const copy=async()=>{
    await p.evaluate(()=>{window.__copied=null;});
    await p.evaluate(()=>document.getElementById('scCopyBtn').click());
-   await p.waitForFunction(()=>window.__copied!==null,{timeout:5000});
+   await p.waitForFunction(()=>window.__copied!==null, null,{timeout:5000});
    return p.evaluate(()=>window.__copied);
  };
  const status=()=>p.evaluate(()=>document.getElementById('scCopyMsg').textContent.trim());

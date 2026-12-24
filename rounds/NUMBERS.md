@@ -2236,3 +2236,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13925 | w3-storage | 2026-12-24 | Round 13925 (w3-storage): a resume point the device refused is not shown |
 | 13922 | w4 | 2026-12-24 | Round 13922 (w4): the commit carries what its tree carries |
 | 13931 | w11 | 2026-12-24 | Round 13931 (w11): the T-key guard asks for a row, not for the absence of a plus |
+| 13877 | w9-notes | 2026-12-24 | Round 13877 (w9): every waitForFunction passes its options third |

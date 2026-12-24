@@ -109,7 +109,7 @@ const state = () => {
 
     await page.fill('#linkInput', 'https://www.youtube.com/watch?v=' + VID);
     await page.click('#loadBtn');
-    await page.waitForFunction(() => Number(document.getElementById('seek').value) >= 0, { timeout: 20000 });
+    await page.waitForFunction(() => Number(document.getElementById('seek').value) >= 0, null, { timeout: 20000 });
     await page.waitForTimeout(1200);
     // The player itself reports 0:40, which is where the app reads the position from - no slider poking, so nothing here
     // depends on how the app turns a slider drag into a seek.
