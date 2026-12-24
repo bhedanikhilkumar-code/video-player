@@ -53967,7 +53967,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     }
     function onVis754() { if (document.visibilityState === "visible") takeWake754(); }
     var st = document.createElement("style");
-    st.textContent = "#vpCar287{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;box-sizing:border-box;position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:rgba(12,16,24,.72);backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);color:#fff;text-align:center}"
+    st.textContent = "#vpCar287{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;box-sizing:border-box;position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:rgba(12,16,24,.72);backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);color:#fff;text-align:center}"
       + "html.high-contrast #vpCar287{background:#000;backdrop-filter:none;-webkit-backdrop-filter:none}"
       // Round 3509 (worker 4): the stage's backdrop is 72% dark, which reads well over a dark page and not over
       // the light theme's white one - the exit chip's 15px label measured 4.27:1 there, under the 4.5 floor for
@@ -54017,7 +54017,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       // Round 3525 (worker 4): this block top-aligned the stage so the controls sit below a docked video, but it
       // did that with nothing docked too - at 844x390 the controls sat 12px from the top with 118px of empty
       // screen under them. It centres when nothing is up, and keeps the top alignment for the docked case.
-      + "@media (max-height:400px){#vpCar287{justify-content:center;gap:10px;padding:12px 16px}"
+      + "@media (max-height:400px){#vpCar287{justify-content:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}"
       + "#vpCar287.car-with-video432{justify-content:flex-start}"
       + "#vpCar287 .car-title{font-size:1rem;-webkit-line-clamp:1}"
       + "#vpCar287 .car-btn{min-width:56px;min-height:56px;font-size:1.375rem}"
@@ -54035,7 +54035,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       // chain - measured at 480x240, the content box was 235px in a 240px stage with 8px of padding and an
       // 18px gap between four children. The gap is 12px here: enough for the 6px and no less, because the gap
       // is what makes the transport buttons read as separate controls rather than one long bar.
-      + "@media (max-height:320px){#vpCar287{justify-content:center;gap:6px;padding:8px 12px}"
+      + "@media (max-height:320px){#vpCar287{justify-content:center;gap:6px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}"
       + "#vpCar287.car-with-video432{justify-content:flex-start}"
       + "#vpCar287 .car-title{font-size:0.875rem;-webkit-line-clamp:1}"
       + "#vpCar287 .car-btn{min-width:48px;min-height:48px;font-size:1.25rem}"
@@ -54049,7 +54049,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       // phone that is a 40px window, so Exit and the transport row were unreachable. On a short screen the video
       // now takes about a third of the height instead of 200px, and the controls get the rest.
       + "html.car-video432 #playerDock.is-mini.is-mini #frameBox{height:clamp(96px,30dvh,140px)!important;min-height:0!important;aspect-ratio:auto!important}"
-      + "#vpCar287.car-with-video432.car-with-video432{padding:calc(30dvh + 8px) 10px 0}"
+      + "#vpCar287.car-with-video432.car-with-video432{padding:calc(30dvh + 8px) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}"
       + "#vpCar287.car-with-video432.car-with-video432 .car-content432{max-height:calc(100dvh - 30dvh - 10px);gap:6px}"
       + "#vpCar287.car-with-video432 .car-title{display:none}"
       // Round 9118: the with-video rule set the slider to 32px and the rule that restored 44 for it sat
@@ -54078,7 +54078,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     // a notched phone is under the camera housing - measured top 12 with a 47px inset, so the top 35px of the
     // picture was hidden. It clears the top safe area now, and the overlay's measured padding follows it.
     st.textContent += "html.car-video432 #playerDock.is-mini.is-mini{inset:calc(12px + env(safe-area-inset-top,0px)) auto auto 50%!important}";
-    st.textContent += '#vpCar287 .car-content432{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}#vpCar287.car-with-video432{padding:264px 16px 12px;justify-content:flex-start}#vpCar287.car-with-video432 .car-content432{max-height:calc(100dvh - 280px);overflow:auto;padding:4px;box-sizing:border-box;gap:12px}html.car-video432 #playerDock.is-mini{inset:12px auto auto 50%!important;transform:translateX(-50%)!important;width:min(440px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important}html.car-video432 #playerDock.is-mini>:not(#frameBox){display:none!important}html.car-video432 #playerDock.is-mini #frameBox{min-height:200px!important;margin:0!important}@media(max-width:480px){#vpCar287.car-with-video432{padding-top:228px}#vpCar287.car-with-video432 .car-content432{max-height:calc(100dvh - 244px)}}';
+    st.textContent += '#vpCar287 .car-content432{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}#vpCar287.car-with-video432{padding:264px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));justify-content:flex-start}#vpCar287.car-with-video432 .car-content432{max-height:calc(100dvh - 280px);overflow:auto;padding:4px;box-sizing:border-box;gap:12px}html.car-video432 #playerDock.is-mini{inset:12px auto auto 50%!important;transform:translateX(-50%)!important;width:min(440px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important}html.car-video432 #playerDock.is-mini>:not(#frameBox){display:none!important}html.car-video432 #playerDock.is-mini #frameBox{min-height:200px!important;margin:0!important}@media(max-width:480px){#vpCar287.car-with-video432{padding-top:228px}#vpCar287.car-with-video432 .car-content432{max-height:calc(100dvh - 244px)}}';
     window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Car mode keeps YouTube visible","#carBtn287");},3920);});
     var carVideo432 = false, carMiniWas432 = false;
     function showCarVideo432(show) {
