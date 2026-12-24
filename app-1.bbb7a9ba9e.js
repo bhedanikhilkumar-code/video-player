@@ -58612,7 +58612,16 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     paint(); apply();
     pick.addEventListener("click", function () { file.click(); });
     off.addEventListener("click", function () {
-      try { localStorage.removeItem(KEY); } catch (e) {}
+      /* Round 13824 (w11): the chip removed the photo inside a try/catch with an empty catch and then said "Wallpaper off -
+         the plain backdrop is back." whatever happened. With the removal refused the store kept the photo, the backdrop
+         stayed on the page and a reload kept it, so the sentence claimed a state the app never reached. Measured on the
+         base: the only note was the claim, vp-wallpaper.v1 still held the photo, html.wp303 was still on. The removal
+         decides now: a refused one gets the app's own storage sentence and the backdrop stays, and only a removal that
+         went through says the backdrop is back. */
+      try { localStorage.removeItem(KEY); } catch (e) {
+        if (typeof storageWarn === "function") storageWarn();
+        apply(); paint(); return;
+      }
       apply(); paint(); toast(T("Wallpaper off - the plain backdrop is back."));
     });
     file.addEventListener("change", function () {
