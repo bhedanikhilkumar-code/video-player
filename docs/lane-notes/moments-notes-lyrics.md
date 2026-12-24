@@ -2792,3 +2792,27 @@ Red-first: with the two `leaveLanding` calls removed, the coarse pass fails on "
 box [0,0], landing stage true)". Green with them in place, both passes, and the app was never touched.
 
 a phase that paints nothing measures nothing; a 0x0 box passes every overlap test.
+
+## Round 13966 (w9): a refused read is not an empty store - the notes, moments and lyrics cards say which
+
+w3 measured this shape in the shelf: when the browser blocks a read, the reader answers `{}` and the card says
+"No suggestions yet". The three cards in this lane had the same hole, measured on 2026-12-24 at 390x844 with one key's
+`Storage.prototype.getItem` throwing `SecurityError`:
+
+- `vp-marks.v1` refused -> `#markList` still said "No moments saved for this video yet.", word for word what an empty
+  store says, so a person whose storage the browser blocked was told they had saved nothing.
+- `vp-notes.v1` refused -> `#noteStatus` empty, `#noteCount` "0 / 600", the box empty.
+- `vp-lyrics.v1` refused -> `#lyricsStatus` empty, `#lyricsCount` "0 / 4000", the box empty.
+
+Each reader now records a storage refusal where it reads (the notes load, both marks loads, the lyrics load) and each
+card paints the sentence the export path already owns - "Could not read this video's saved items - the browser is
+blocking this device's storage." - instead of its empty-state sentence. The empty sentence stays for a store that really
+is empty, and a damaged store keeps the corrupt-store notice it already had: the flag is set only for `SecurityError` and
+`QuotaExceededError`, not for a parse failure. The sentence's Hindi and Gujarati rows already existed in the bundle, so
+this round adds no translation rows.
+
+Guard: `tests/round13966-a-refused-read-is-not-an-empty-store.browser.cjs`, three states per surface - data (the row,
+the note and the line are painted), empty (the empty-state sentence and no refusal sentence), refused (the refusal
+sentence and NOT the empty-state sentence). Red-first: on the tree before this round the refused phase fails on all
+three surfaces; with the three flag assignments removed again it fails the same way. A phase that paints nothing is a
+named failure here, because this file's subject is an answer given about nothing.

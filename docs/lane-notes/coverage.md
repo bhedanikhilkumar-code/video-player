@@ -239,3 +239,15 @@ PASS line - so the census had recorded a kill as a red.
 
 - A non-zero exit with no output is not evidence. Keep the tail, or do not report the run.
 - A guard that needs 105 s under load needs a budget above it: that one declares 120 s now.
+
+## Round 13966 (w9): a read the browser refused is not an empty store
+
+w3 found the shape in the shelf (a refused read answered `{}`, the card said "No suggestions yet"). Measured here at
+390x844 with `Storage.prototype.getItem` throwing `SecurityError` for one key at a time: `vp-marks.v1` refused still
+painted "No moments saved for this video yet."; `vp-notes.v1` and `vp-lyrics.v1` refused left an empty box with "0 / 600"
+and "0 / 4000" and no word about the refusal. The notes, moments and lyrics readers now record the refusal where they
+read and paint the export path's own sentence instead of the empty-state sentence; an empty store still says it is empty,
+and a corrupt store keeps its own notice.
+
+a phase that paints nothing measures nothing - and a card that answers "nothing saved" to a read it never got is the
+same lie one step earlier.
