@@ -413,9 +413,39 @@ def absent_paths(tree_paths, files, deleted=()):
 
 
 def commit_tree_paths(tree_sha, tok):
-    """Every path in a commit's tree, read from GitHub rather than assumed."""
+    """Every path in a commit's tree, read from GitHub rather than assumed.
+
+    Round 13885 (w4), from main and w9's 13877: the recursive listing is capped, and the response says so in its own `truncated`
+    flag. This read the flag nowhere, so a listing that stopped halfway became a partial tree and absent_paths() reported 632 paths
+    missing from a commit that carried them - a false accusation about the round, made by the check that exists to be true about it.
+    """
     got = api('GET', '/repos/%s/git/trees/%s?recursive=1' % (REPO, tree_sha), tok=tok)
+    if got.get('truncated'):
+        return tree_paths_by_walk(tree_sha, tok)
     return [e.get('path') for e in got.get('tree', []) if e.get('type') == 'blob']
+
+
+def tree_paths_by_walk(tree_sha, tok, prefix='', depth=0):
+    """Every blob path under a tree, one directory per request, so no single response can truncate the answer.
+
+    Round 13885 (w4): a directory read carries no cap worth worrying about, and a tree that is still truncated at that size is a
+    listing that stopped, not a tree that is short. The landing refuses on that rather than answering from it.
+    """
+    if depth > 64:
+        stop(2, 'the tree %s did not resolve after 64 levels, so the paths this round was given cannot be checked against it. '
+                'Nothing was committed.' % tree_sha[:8])
+    got = api('GET', '/repos/%s/git/trees/%s' % (REPO, tree_sha), tok=tok)
+    if got.get('truncated'):
+        stop(2, 'the tree listing for %s was truncated at %d entries even one directory at a time, so this check cannot say what '
+                'the commit carries. Nothing was committed: a listing that stopped is not a list of paths the commit lacks.'
+                % (tree_sha[:8], len(got.get('tree') or [])))
+    out = []
+    for e in got.get('tree') or []:
+        if e.get('type') == 'blob':
+            out.append(prefix + (e.get('path') or ''))
+        elif e.get('type') == 'tree':
+            out.extend(tree_paths_by_walk(e.get('sha'), tok, prefix + (e.get('path') or '') + '/', depth + 1))
+    return out
 
 
 def describe_request(sent, limit=400):
@@ -3737,8 +3767,19 @@ def break_if_abandoned(root, tok):
               'whatever its age - breaking it from the wait and carrying on' % (holder, age))
     try:
         api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
-    except urllib.error.HTTPError:
-        return False
+    except urllib.error.HTTPError as e:
+        # Round 13886 (w4), from main and 13823's 645 s over the floor: a 422 on this delete is the ref already being gone, not a
+        # refusal to break it. Two waiters decide the same holder is dead and the first delete takes the ref; reporting "not broken"
+        # sent the second back to the poll, and the round paid the rest of its wait for a lock that was already free. The ref answers
+        # it: absent is the break, still on the remote means another lane has taken it and this call must not carry on.
+        if e.code != 422:
+            return False
+        if lock_ref_present(root):
+            print('land: the break was answered with 422 and the lock is still on the remote, so another lane has taken it - '
+                  'waiting rather than carrying on')
+            return False
+        print('land: the break was answered with 422 because the lock was already gone - that is the break, carrying on')
+        return True
     return not lock_ref_present(root)
 
 
@@ -7020,7 +7061,7 @@ def lane_note_row_problems(root, base, files):
 def lane_note_row_sentence(problem, base=None, files=None):
     """What the lane is told: the fact the refusal rests on, the base it measured, all three numbers, and the line to write."""
     path, was, now, stated = problem
-    at = (base or 'no base named')[:8]
+    at = base[:8] if base else 'no base given'
     if stated is None:
         return ('%s now carries %d section(s) and %s has no row for it, so the index does not describe the file this round just '
                 'grew. Add a row to %s with %d in the sections column - the count is the file\'s own "## " headings.'

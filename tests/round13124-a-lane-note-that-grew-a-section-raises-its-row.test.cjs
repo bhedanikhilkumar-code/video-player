@@ -53,10 +53,17 @@ const grew = drive([NOTE]);
 assert.equal(grew.problems.length, 1, 'appending a section without raising the row is refused: ' + JSON.stringify(grew.problems));
 assert.equal(grew.problems[0][2], 3, 'the refusal knows the file now carries three sections: ' + JSON.stringify(grew.problems[0]));
 assert.equal(grew.problems[0][3], 2, 'and that the index still says two: ' + JSON.stringify(grew.problems[0]));
-assert.match(grew.said[0], /now carries 3 section\(s\) and the index says 2/,
-  'and says both numbers to the lane: ' + grew.said[0]);
-assert.match(grew.said[0], /Put 3 in the row for zz-probe\.md in docs\/lane-notes\.md/,
-  'and names the line to write: ' + grew.said[0]);
+// Round __ROUND__ (w4), from main: 13870 rewrote this sentence to name the fact it rests on - the index is not among the round's
+// declared files - with the base and all three numbers. The guard pinned the old wording and went red on a refusal that had already
+// been fixed. What it pins now is what the sentence has to carry, in the order it now carries it.
+assert.match(grew.said[0], /is not among this round's declared files/,
+  'and names the missing declaration: ' + grew.said[0]);
+assert.match(grew.said[0], /carried 2 section\(s\) at no base given/,
+  'and what the file carried at the base: ' + grew.said[0]);
+assert.match(grew.said[0], /carries 3 now/, 'and what it carries now: ' + grew.said[0]);
+assert.match(grew.said[0], /the row states 2/, 'and what the row states: ' + grew.said[0]);
+assert.match(grew.said[0], /Add docs\/lane-notes\.md to the round's file list and put 3 in that row/,
+  'and names the two things to do: ' + grew.said[0]);
 
 // 2. the row raised in the same change
 fs.writeFileSync(indexPath, fs.readFileSync(indexPath, 'utf8').replace('| 2 | A probe lane. |', '| 3 | A probe lane. |'));
@@ -75,7 +82,7 @@ fx.cleanup();
 const src = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'land.py'), 'utf8');
 assert.match(src, /for _note in lane_note_row_problems\(root, base, touched\):/,
   'preflight asks the check, so the refusal fires before the gate and in --check-only too');
-assert.match(src, /stop\(2, lane_note_row_sentence\(_note\)/,
-  'and refuses with the sentence that names both numbers');
+assert.match(src, /stop\(2, lane_note_row_sentence\(_note, base, touched\)/,
+  'and refuses with the sentence that names both numbers, given the base and the file list it compared');
 
 console.log('round13124: a lane note that grows a section must raise its row, and the refusal names both numbers');

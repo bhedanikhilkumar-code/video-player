@@ -47,6 +47,8 @@ if r['has']:
     r['nonumber'] = call(None, ['index.html'], None)
     r['kinds'] = {f: m.carries_app_code([f]) for f in
                   ('index.html', 'app-1.abc123.js', 'package.json', 'scripts/bundles.manifest', 'scripts/land.py', 'tests/x.test.cjs')}
+    # Round __ROUND__ (w4): the rule 13793 set is about a round's whole file list, so the pair has to be asked for as a pair.
+    r['kinds']['package.json+index.html'] = m.carries_app_code(['package.json', 'index.html'])
 print('PROBE' + json.dumps(r))
 `;
 const p = spawnSync('python3', ['-c', probe], { cwd: root, encoding: 'utf8', timeout: 30000 });
@@ -76,9 +78,16 @@ assert.equal(r.tooling.claims.length, 0, 'a tooling round created a version clai
 assert.equal(r.nonumber.how, 'none', 'an unnamed app round allocated a version: ' + JSON.stringify(r.nonumber));
 
 // E. What counts as app code, on the real file names.
-for (const f of ['index.html', 'app-1.abc123.js', 'package.json', 'scripts/bundles.manifest']) {
+// Round __ROUND__ (w4), from main: 13793 changed this rule and left this list pinning the old one - package.json is where a version is
+// WRITTEN, not evidence that there is something to release, so on its own it is not app code. A round whose only app-ish file was
+// package.json took a number it then could not publish. What the guard asserts now is the rule, both ways round.
+for (const f of ['index.html', 'app-1.abc123.js', 'scripts/bundles.manifest']) {
   assert.equal(r.kinds[f], true, 'a file that ships the app is not counted as app code: ' + f);
 }
+assert.equal(r.kinds['package.json'], false,
+  'package.json alone is counted as app code, and a round that only writes a version takes a number it cannot publish');
+assert.equal(r.kinds['package.json+index.html'], true,
+  'a round that writes the version beside a file the player shows is not counted as app code');
 for (const f of ['scripts/land.py', 'tests/x.test.cjs']) {
   assert.equal(r.kinds[f], false, 'a tooling file is counted as app code: ' + f);
 }
