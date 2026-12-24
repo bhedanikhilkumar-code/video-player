@@ -4356,6 +4356,41 @@ def release_lock(tok, landed=None, lane=None):
         return False
 
 
+def pages_red_sentence(runs, merge_sha):
+    """One named line per red Pages check: what concluded, on which sha, and where to read it.
+
+    Round 13889 (w4), from main: "red Pages chup na rahe". The old line said only that something was red and named the sha; a lane
+    reading it had no check name and no run to open, and the site it protects is live.
+    """
+    bad = [r for r in (runs or [])
+           if 'Pages' in (r.get('name') or '') and (r.get('conclusion') or '') not in ('success', 'neutral', 'skipped')]
+    if not bad:
+        return 'land: no Pages check is red on %s' % merge_sha[:8]
+    return ' '.join('land: THE PAGES CHECK IS RED - "%s" concluded %s on %s; the live site (vp-player.pages.dev) may be broken: %s. '
+                    'This lane owns the revert: git revert -m 1 %s, then say so in one line.'
+                    % (r.get('name') or 'an unnamed check', r.get('conclusion') or 'unknown', merge_sha[:8],
+                       r.get('html_url') or 'no run url in the response', merge_sha[:8]) for r in bad)
+
+
+def wait_out_holding_checks(runs_now, tries=12, pause=5, sleep=None, say=None):
+    """Poll until no check is still running; name the one that outlived the wait, because the merge that follows is not silent.
+
+    Round 13889 (w4), from main: the loop broke out of its wait and merged anyway, printing nothing, so a lane reading its own log
+    could not tell a merge that waited from a merge that walked past a running check. Same wait; the expiry says what it expired on.
+    """
+    sleep = time.sleep if sleep is None else sleep
+    say = print if say is None else say
+    name = holding_check(runs_now())
+    for _ in range(tries):
+        if not name:
+            return None
+        sleep(pause)
+        name = holding_check(runs_now())
+    if name:
+        say('land: the "%s" check had not finished in %d s; merging anyway' % (name, tries * pause))
+    return name
+
+
 def pages_verdict(runs):
     """(settled, red, states) for a merged head's check runs, from the API's own fields."""
     pages = [r for r in (runs or []) if 'Pages' in (r.get('name') or '')]
@@ -4422,8 +4457,20 @@ def watch_pages(merge_sha, tok, limit=150):
     # watch costs about six calls per landing out of an allowance every lane is short of. It is off unless a lane asks for
     # it, and the lane that merged still owns a red Pages - the watch was never what made it notice.
     if not os.environ.get('VP_WATCH_PAGES'):
-        print('land: the Pages check on %s is not watched (it costs ~6 API calls a landing and has never been red). '
-              'VP_WATCH_PAGES=1 reads it.' % merge_sha[:8])
+        # Round 13889 (w4), from main: 13637 turned this watch off for its cost, and that also made a red Pages invisible - the
+        # live site (vp-player.pages.dev) can be broken by a merge and no lane is ever told. Off is not the same as blind: one read
+        # of the merged head's checks answers it, and a red one prints the line a lane needs to revert.
+        try:
+            runs = api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, merge_sha), tok=tok).get('check_runs', [])
+        except Exception as e:
+            print('land: could not read the Pages check on %s (%s); the lane that merged owns it' % (merge_sha[:8], e))
+            return None
+        settled, red, states = pages_verdict(runs)
+        if red:
+            print(pages_red_sentence(runs, merge_sha))
+            return False
+        print('land: the Pages check on %s was read once and is %s - not watched past that, and not red'
+              % (merge_sha[:8], ', '.join(states) or 'absent'))
         return None
     t0 = time.time()
     delays = pages_poll_delays(limit)
@@ -4441,8 +4488,7 @@ def watch_pages(merge_sha, tok, limit=150):
         settled, red, states = pages_verdict(runs)
         if settled:
             if red:
-                print('land: THE PAGES CHECK IS RED on %s (%s). This lane owns the revert: git revert -m 1 %s, then '
-                      'say so in one line.' % (merge_sha[:8], ', '.join(red), merge_sha))
+                print(pages_red_sentence(runs, merge_sha))
             else:
                 print('land: the Pages check on %s is %s' % (merge_sha[:8], ', '.join(states)))
             return settled and not red
@@ -7506,10 +7552,7 @@ def resume(pr_number):
                 'added to. (%s)' % why)
     if verdict == 'wait':
         print('land: ' + why + '; polling up to 60s')
-        for _ in range(12):
-            time.sleep(5)
-            if not holding_check(runs_now()):
-                break
+        wait_out_holding_checks(runs_now)
         pull = api('GET', '/repos/%s/pulls/%s' % (REPO, pr_number), tok=tok)
         again, why2 = resume_plan(pull, runs_now())
         if again == 'reapply':
