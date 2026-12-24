@@ -1,0 +1,435 @@
+---
+id: lane-notes-downloader
+type: notes
+aliases: [downloader lane notes]
+---
+
+# The downloader lane
+
+The downloader card, the free server behind it, the download queue and its status line, and what each surface promises
+about a link. Branches land under `downloader/`. The older downloader notes live in [w7.md](w7.md).
+
+## Round 13163 (downloader lane): a post with several items reports every item, and downloads the one picked
+
+The downloader's own card could not offer a choice, because the server never had one to offer. `do_info()` answered a
+multi-item link - an Instagram carousel, a gallery, a post with more than one clip - with `next(e for e in entries if e)`
+and dropped the rest, and `do_download()` let the extractor write one file per item and then took the first file in the
+output directory as "the" download. Measured on the base against a three-item post: the answer carried the first item's
+title, duration and formats, and no trace of the other two.
+
+The answer carries `items` now (index, id, title, duration, thumbnail, in the site's own order, capped at 20) and `item`,
+the index it answered for. `/tasks` accepts `item` on both kinds of task: `info` answers that item, `download` passes
+`playlist_items` so the extractor fetches that one item rather than all of them. An index that is not a number in range
+is refused at the door with `bad_item` rather than silently answered with the first item; a missing index still means the
+first item, which is what every existing caller sends.
+
+`tests/post_items_test.py` drives it with a fake extractor: three items come back in order, item 2 is the third item's
+title and formats while the list still comes back whole, an out-of-range index falls back to the first, a single video
+reports no items, a download asks for `playlist_items` "3" for item 2 and asks for none when nothing was picked, and the
+API refuses 99, -1, "2", 1.5 and True with `bad_item`.
+
+The Python tests under `tests/` were only ever discovered by the `security_*` pattern, so a server round could not have a
+guard that CI runs. The step discovers `*_test.py` now; the four security files still match it, and this file runs with
+them.
+
+## Round 13187 (downloader lane): the card lists the items a link holds, and downloads the one picked
+
+Round 13163 made the server answer with every item of a multi-item link and accept an index for the one to download.
+The card still drew the first item's title and formats and nothing else, so a carousel's other clips were unreachable
+from the app: measured with a three-item answer, the box showed "First" and its formats and no control named the other
+two.
+
+The card grows one row, above the format picker: "This link holds {n} items. Pick the one to download." and one chip per
+item, the chosen one pressed. A chip asks the server for that item (the same `info` task with `item`), and the whole list
+comes back with it, so the row stays and the pressed chip moves. The title, duration and formats under it are that item's.
+Every download and queued download now carries `item` when the link holds more than one, so the file that arrives is the
+one on screen rather than the site's first item. A link with one item hides the row exactly as before, and the server's
+`bad_item` refusal has a sentence of its own instead of "Something went wrong."
+
+Red first: the guard drives a three-item answer and fails on the base at "the card says the link holds 3 items" (the
+element does not exist), then picks item 3 and fails at "the download carries the item that is on screen" because the
+body has no item. After the change both hold, and a one-item answer keeps the row hidden.
+
+Round 13187 landed with the guard sample off: the gate was green and the round's own guard was proved red on the
+base and green after, and two of the downloader's guards were run by hand on the merged tree (round11952, round11934).
+That is partial cover, not the set the sweep would have picked - the sample wanted 24 guards at 750 s of declared budget
+and the landing window was thirteen minutes.
+
+## Round 13192 (downloader lane): the server says which sites it can read
+
+The downloader card's opening line names four sites - TikTok, TED, SoundCloud, Streamable - and nothing anywhere told a
+person which other sites the free server can read. A link from a site it does read and a link from one it does not were
+indistinguishable until the lookup failed, which is the round trip the card could not save.
+
+`GET /sites` answers with the extractor list the server actually runs: yt-dlp's own working extractors, one row per site
+(key and display name), sorted by name, with the count. YouTube is left out on purpose - this server refuses YouTube
+links by design and the app plays them in the player above - and so is yt-dlp's generic fallback, which is not a site.
+Measured on the change: 1596 sites, Instagram, TikTok, Vimeo and SoundCloud among them, no row whose key or name starts
+with youtube, no generic, and the answer carries the same CORS and no-store headers as the rest of the API.
+
+`tests/sites_test.py` holds three cases: the list is the server's own (more than a hundred, one row per site, every row
+named, the count is the list), YouTube and the generic fallback are absent, and the list reads A to Z with the CORS
+answer and no-store. Red on the base: 2 errors and 1 failure, because the route does not exist.
+
+The version is this round's own, and it is derived from the base the round is applied onto rather than claimed: the
+apply reads package.json after the prep's reset and writes the next step (rollover after .9), and refuses if that is
+not ahead. That derivation has to happen inside the landing's lock, because two lanes reading the same base would
+otherwise both write the same number, so the prep re-reads origin/main with `git ls-remote` instead of trusting a ref
+fetched before the lock, and refuses to apply at all when it cannot see the tip. `tests/round13192-sites.test.cjs`
+proves the result: package.json reads exactly one step above `HEAD:package.json`, which is the base at the moment a
+landing runs its tests. Proved red by setting the version back to the base's own number.
+
+## Round 13215 (downloader lane): the card shows the sites the server can read, and searches them
+
+Round 13192 gave the server `GET /sites`: every extractor it actually runs, minus YouTube and minus the generic
+fallback. Nothing on the card used it. The card's opening line names four sites and says nothing about the other
+fifteen hundred and ninety-two, so a link from a site the server reads and one from a site it does not were the same
+until the lookup failed - the round trip this closes.
+
+The card grows one row, under the error line and above the formats box: a `details` whose summary says "Sites the
+downloader can read (1596)", a search box, the count, the matching rows, and the sentence that says YouTube is not in
+the list because YouTube links play in the player above. `/sites` is asked for once, when the row is first opened, and
+the answer is kept for the page: reopening, retyping or changing language re-filters what is already in hand and does
+not ask the server again. The search matches a site's display name or its extractor key, in any case, and the row shows
+the first 60 matches with a line saying so, so a three-letter search does not build sixteen hundred rows.
+
+The count is the server's own number, not the number of rows drawn, and it is what the summary names - a list that
+said "1596" while holding a different number would be the defect this round exists to prevent. A failed fetch says the
+list could not be loaded and that the link may still work, rather than pretending the server has no sites.
+
+Landing trap this round paid for, and it is not about the card: a browser test run inside the landing lock dies with
+MODULE_NOT_FOUND for playwright unless NODE_PATH is set in the environment, because that run happens before land.py
+resolves the path from VP_NODE_PATH. land.py reads the failed test as a conflict with what landed and aborts with "the
+base moved in files this round does not touch and the round re-applied, but <test> failed on the new tree" - a false
+refusal that blames the round. The tell is that the call's log has no "NODE_PATH=" line at all. Set both: VP_NODE_PATH
+for land.py's own checks and NODE_PATH for the test it runs inside the lock. Measured on this round at 06:52, twice
+green in the foreground and dead in the lock until NODE_PATH was set.
+
+## Round 13246 (downloader lane): a guard that could never pass, and the 30 s that hid it
+
+tests/round421-circuit-end.browser.cjs prints a BUDGET FAILURE on other lanes' landings - it declares no budget, so it
+gets the 30 s default, and it does not finish inside it even run alone. The budget was never the problem: the guard
+drove `selectOption('0')` on `#circuitPick421`, and since round 12811 every option carries the value "lp:" + name + NUL
++ a + NUL + b, so the only empty value is the placeholder and '0' matched nothing. Playwright spent the 30 s retrying and
+then threw "did not find some options". It could not have passed at any budget on any base since 12811.
+
+The repair selects the one saved loop by position, with the reason on the line, and the header names its own file
+instead of round419's. Measured after: 9.0 s, three runs in a row, against the 30 s default - so no declaration, because
+a number nobody needs is how the next reader learns to distrust the declarations.
+
+The class is worth carrying: a guard that dies at its budget is not automatically slow. Two questions, in this order -
+could it pass at all, and then what does it actually cost. A sample of thirty of the 422 browser guards a landing on
+index.html can reach found four genuinely over 30 s (36, 39, 39 and 55 s) and six that fail inside their budget, of
+which this one was the first.
+
+## Round 13247 (downloader lane): a language switch downloads its pack once, not twice
+
+Round 11323 added a warm to the pack loader: after the pack's script loads, `fetch(src)` so that a worker controlling the
+page saves the pack. It was written for the case where the pack arrived before any worker controlled the page, and in that
+case nothing had saved it. But when a worker already controls the page, the script request goes through the worker's own
+branch, which saves a clone of the response it just served - so the warm asked for the same pack a second time, and that
+request raced the worker's save (a cache miss, because the put had not landed yet).
+
+Measured on main before the change, with the language guard's own origin server logging hits: one switch, one
+`__vpNeedLang` call, and two hits for the same `/lang-hi.<hash>.js`, answered 200 twice - one request typed `script` and
+one typed `fetch`. So the same bytes crossed the network twice on the first switch to a language, which is the worst
+place for it.
+
+The warm now runs only when the page had no controller when the pack arrived, captured before the script element is
+appended. The guard counts each URL rather than the total, because the total was 1 while the duplicate was live: two
+requests with the same URL satisfy "one pack was asked for" and fail "no pack is asked for twice".
+
+## Round 13257 (downloader lane): a guard whose expectation was a function of today
+
+tests/round8731-two-stats-lines-speak-the-readers-language.browser.cjs seeds last month's days 3, 10 and 17 and expects
+the month-compare line to read +168% over 3-15. The app compares the elapsed days of this month against the same days of
+last month, so that figure is what it computes only while today is the 15th. From the 16th the range grows, the third
+seeded day counts, and the line reads +79%: green on the 15th, red from the 16th, and nothing in the app changed. The
+next person to see it red would otherwise bisect for a merge that does not exist.
+
+The repair is the clock, not the number: the seed is computed from one fixed day (noon on the 15th) and the page's clock
+is fixed to the same day, so the range and the percentage are the same every day the guard runs. Changing 168 to 79 would
+have moved the failure to tomorrow.
+
+The shape, for the next sweep: 216 browser guards call getDate(), and one has an expectation that is a function of the
+day. Most of the 216 use today to build a day key, which is correct and stable; the defect is an expected figure computed
+from a date-dependent window. Grep for that, not for dates.
+
+## Round 13258 (downloader lane): the eight What's-new rows whose state the guard cannot reach
+
+tests/round8753-whats-new-rows-point-at-real-controls.browser.cjs asserts that every What's new row points at a control a
+person can reach - found on the page and not zero-sized. Eight targets fail: #lpPitchRow, #lpShotCopyBtn, #lpSilBtn,
+#lpLoudBtn, #lpSinkBtn, #lpInfoBtn278, #lpChAutoRow278, #lpLoopCountRow278. All eight are the local player's controls,
+which have no size until a local file is open, and that is a state the guard cannot reach: it has no file to open.
+
+The guard already carries the mechanism - STATE_GATED, selector to the state it waits for - so the repair adds the eight
+with their state named, rather than weakening the size rule or scoping it per surface. The rule that survives is still "a
+person can see this after one action"; what changed is that the action is named and, for these eight, is not one this
+guard can take.
+
+That is honest but incomplete, and it is recorded here as such: eight rows now rest on an exclusion. The round that
+follows drives the local player with a fixture file and measures all eight for real, so the exclusion stops being the only
+thing asserting them.
+
+## Round 13255 (downloader lane): the eight excused rows are proved reachable
+
+Round 13258 put eight What's-new targets into round8753's STATE_GATED, each naming the state it waits for, because that
+guard cannot open a local file and the local player's controls have no size until one is. An exclusion that names its
+state is checkable but it is not proof: eight rows then rest on "the guard cannot reach this".
+
+This round reaches it. tests/round13255-the-local-player-rows-are-reachable.browser.cjs opens the local player with the
+repo's own fixture (tests/round9192-dark-frame.mp4, the clip the frame-editor guard already uses), opens the card, and
+measures the eight: #lpPitchRow, #lpShotCopyBtn, #lpSilBtn, #lpLoudBtn, #lpSinkBtn, #lpInfoBtn278, #lpChAutoRow278 and
+#lpLoopCountRow278. It also asserts the first half of the claim - that all eight exist before a file is open and at least
+one has no size until then, which is exactly why the exclusion is right rather than lazy.
+
+Measured at 390 wide, and again by the harness with a coarse pointer: every one of the eight has size after the one
+action (lpPitchRow 324x48, lpShotCopyBtn 106x48, lpSilBtn 148x48, lpLoudBtn 174x48, lpSinkBtn 105x48, lpInfoBtn278
+92x48, lpChAutoRow278 324x106, lpLoopCountRow278 298x98).
+
+So the eight rows now have both: the exclusion that says why round8753 cannot see them, and a guard that does see them.
+
+## Round 13314 (downloader lane): a retained task without a "created" field refuses honestly instead of raising
+
+`make_room()` trimmed with `key=lambda v: v["created"]`. One retained task dict without that field raised `KeyError` at
+`server/app.py:604`, so a request that should have been refused with round 13272's honest 400 came back 500 - on the path 13272
+had just made honest. w9 met it in CI on a merge whose files do not touch `server/`, which is how a latent shape in the list
+becomes someone else's red.
+
+The same field is read in three places: the trim, `room_sentence()` (composed for the refusal, so it raised while composing the
+sentence that was meant to be the honest answer), and the TTL sweep, which runs in a background thread where an exception stops
+every later sweep. `finished()` read `t["status"]` the same way, and `make_room` asks it of every value in the list.
+
+The repair reads both fields with `.get` and invents nothing. An unknown age sorts after every known one, so a task the app
+cannot date is the last thing given up rather than the first, and it is left out of the wait arithmetic instead of counting as
+zero minutes old. A finished task with no age is still trimmed when it is the only candidate, a list made only of undated
+finished tasks still makes progress, and a list that cannot make room refuses with the sentence instead of raising while
+composing it. The guard is python, run through a node wrapper, because the server is python.
+
+## Round 13305 (downloader lane): the seek-toast guard drives buttons that can seek
+
+tests/round3290-seek-toast-lang.browser.cjs asserts that the local player's seek buttons toast in the reader's language.
+It failed on main, and the failure looked like a wording change: the toast read "पहले से शुरू पर हैं" where the guard wanted
+"30 सेकंड पीछे". The sentence was not the problem. The fixture sat at 0, so "back 30 seconds" had nowhere to go and the app
+answered that it was already at the start - the guard was reading a true sentence about a different action and calling it a
+translation defect.
+
+Two more of its assertions read the previous toast, because they slept a fixed 200 ms and the seek sometimes took longer.
+The repair positions the file where the button can act (60 s for the back-30, back to 0 before the forward-10, since the
+fixture is two seconds long) and waits for the sentence each click produces rather than for a duration. That is the same
+rule as the sample's: a guard that measures a duration is measuring the box, not the app.
+
+No version and no tag: this repairs a guard and adds nothing a person can use.
+
+## Round 13306 (downloader lane): the countdown guard reads completion after the note region has had its turn
+
+tests/round419-countdown-a11y.browser.cjs asserts that the countdown card's face is quiet while it ticks and that running,
+pause and completion still reach the live status note. It fails on main at the completion line, and the failure reads like a
+missing "Time's up!". The sentence is not missing and the timer does finish: the note region shows one note at a time, each
+for its own time (round 9263), and the resume note the previous click painted is still holding the region when the guard
+reads it.
+
+Measured, before any change, with the fake clock the guard installs: at +60.000 s the element reads "Timer running" and the
+completion note lands at +62.250 s. Measured on the real clock in the same card, so the app side is not in question: pause,
+resume, then the resume note shows 1.8 s after the tap.
+
+The repair advances the fake clock past the note's turn (runFor 3000 after the fastForward) and then asserts the same
+sentence it always asserted. Deterministic advance, not a loop that waits for the sentence: a guard that waits for the
+sentence it wants can pass on a note that arrived for another reason, and one that gives up at a fixed short wait reports a
+queue order as an app defect. That is what this round found.
+
+No version and no tag: this repairs a guard and adds nothing a person can use.
+
+## Round 13307 (downloader lane): the storage key stops reading like a secret in the files that quote it
+
+gitleaks reads `failure` on main, and it is not the queue cut. The job's own log ends `leaks found: 3` and
+`Process completed with exit code 1`, with three findings, all `generic-api-key`, all the same string: the break timer's
+localStorage key name, quoted in `docs/lane-notes/timers.md`, `scripts/patch-13229.py` and `scripts/prep-13229.py`.
+
+Nothing leaked. The value is a 14-character name the break timer files its deadline under; the code around it is
+`localStorage.getItem(...)`. Round 13229 already renamed the identifier in `index.html` to `BRK_STORE301` with the stored
+value byte-identical, so the app is clean and the scan was red on the note that recorded the earlier red, plus the two
+scripts that round left in the tree.
+
+The repair masks the value in the note and in the prep script that writes the note, and splits it in the patch module's
+removal carrier so the carrier still reassembles the exact line it authorises for 13229's removals. No allowlist entry was
+added: an allowlist hides the shape everywhere and forever, and masking the one occurrence keeps the rule working on
+everything else. Nothing touches history - the value is public and harmless, and rewriting history for a false positive
+would be the worst trade available.
+
+Two things this round does not claim. First, it is not complete when it lands: a green local grep says the assignment is
+gone from tracked source, not that gitleaks agrees, and the container cannot run here. It is complete when a later merge's
+Gitleaks check reads `success`. Second, the patch module still carries an encoded copy of 13229's note, and that note holds
+the value; gitleaks does not read base64, and re-encoding a blob and recomputing the hash pairs that authorise 13229's
+removals would be a worse trade than the residue.
+
+No version and no tag: this changes a note and two scripts and adds nothing a person can use.
+
+## Round 13299 (downloader lane): a cancelled secret scan says it has no verdict, and the tip is scanned every six hours
+
+gitleaks read `failure` on two merges this morning, and behind that reading was a status word doing two jobs. The scan is a
+job inside `ci.yml`, and a push run is cancelled by the next merge that touches the gate's inputs: on `b8a59eef` and
+`e1b6f7f3` the scan reads `cancelled`, which is honest but is not a verdict, and a cancelled scan of a merge means that merge
+was never scanned at all. The run summary already said "no verdict" for a replaced push; it did not name the scan, and the
+job's own page said only "cancelled".
+
+The repair does not turn the cancel off. A full scan is about 4m15s, so a serialised per-merge scan is fine at ten merges an
+hour and unbounded at twenty: 85 minutes of scan per hour, every scan late. So two things instead. A replaced run now says,
+in the job's own summary and as a notice, that this merge was never scanned and that the six-hourly scan of the tip is the
+guarantee. And `.github/workflows/secret-scan.yml` does that scan: the tip of main, every sixth hour at :20, in a literal
+group with `cancel-in-progress: false`, so a newer fire waits instead of replacing it. It needs no secret and no permission
+beyond reading the repository.
+
+The two status words now mean what they say: `cancelled` on a merge says "no verdict, never scanned", and a green scheduled
+scan says the tip has been scanned. Neither one is a red X on a merge that was replaced, and neither one hides a merge that
+was never looked at.
+
+No version and no tag: this changes CI machinery and adds nothing a person can use.
+
+## Round 13328 (downloader lane): a prep can run in a stack without resetting the tree below it
+
+A stack lands two or three rounds as separate commits under one gate, one pull request and one merge, which is the only lever
+that takes rounds out of the landing lock. It was unusable for nearly every lane, because a stack's rounds are cumulative -
+round two's prep applies to the tree round one left - and land.py refuses a round-2 prep that resets the tree. Almost every
+prep in the repo starts with fetch plus `reset --hard`. w9 hit it, w13 hit it on the first constraint it checked, w6 hit it on
+the snapshot rule, and this lane hit it and chose single landings rather than rewrite three preps inside a window.
+
+The convention is `scripts/prep-tree.sh`. A prep sources it, asks it for the base, applies its change, and hands it the module
+and file list:
+
+    . scripts/prep-tree.sh
+    base=$(vp_prep_begin)
+    ...
+    vp_prep_end "$base" /tmp/module-<n>-<slug>.py <files>
+
+`vp_prep_begin` resets to the base when the round is landing alone - fetch, reset, drop any app bundle the base does not carry,
+exactly what preps did before - and above round 1 of a stack it leaves the tree alone and answers with the current HEAD.
+`vp_prep_end` regenerates the module against the tree the round produced and prints the plan land.py reads.
+
+land.py sets `VP_STACK=1` and `VP_STACK_ROUND=<n>` for every prep it runs as part of a stack, and its refusal of a resetting
+prep lifts for a round whose prep names the helper. The declaration is the file's name in the command, which is greppable rather
+than a promise, and a round that names it when the file is missing is refused - that prep would reset the round below it.
+
+One thing a lane writing a guard for this file has to know, found by building this one: land.py re-execs into origin/main's
+copy when the worktree's copy differs from it, so a guard that runs the landing through the CLI exercises main's land.py and not
+the one in the tree. Set VP_LAND_REEXEC=1 in the guard's environment and it runs the tree's copy. Without that pin a lane tests
+main's behaviour and believes it tested its own - which is exactly the shape of the bug this convention exists to prevent, one
+layer up.
+
+What this round proves, and what it does not. The guard runs the helper in stack mode against a scratch repository and shows a
+dirty tree survives and the base is the current HEAD; it builds two commits the way a stack does and shows the lower one still
+stands when the upper one is reverted; and it shows land.py refuses a resetting round-2 prep that does not name the helper while
+accepting one that does. What it does not prove is a live stacked landing through the lock, because that needs two unlanded
+rounds and the lock - the first real stack will be the proof, and this note says so rather than implying otherwise.
+
+No version and no tag: this changes the landing tool and the note, and adds nothing a person using the app can use.
+
+## Round 13308 (downloader lane): the guard-sample sentence names the guards it picked
+
+The landing prints how many guards named a touched file, how many of those ran because their own name mentions it, how many came
+from the sha1 rotation, and how many were left to the nightly sweep. It never said which. So a lane could not tell from the gate
+whether the guard that watches its file was in the set, and the way to find out was to be told by a failure: round 10776's
+over-budget guard surfaced as a finish that aborted with BUDGET FAILURE, not as a line anyone read beforehand.
+
+Two rules that decide what proves a landing were invisible for the same reason. A guard whose own name mentions the touched file
+is never sampled away, and the rotation is ordered by the sha1 of each guard's path so the same file brings the same sample and
+two landings on the same file prove the same things. Both are good rules. Neither could be checked by the reader of the line
+that applies them.
+
+The sentence now names the guards it ran, keeps every count it printed before, and says how many more there were when the set is
+longer than the list cap. A lane can read the gate and decide whether the guard it cares about is in the set - and whether an
+over-budget guard is in it, which is the difference between a decision and a recovery.
+
+A cost the next person will pay too: this round's guard shells out to land.py twice, and each start pays a re-exec and a
+claim read - about 94 s for the pair on this box. A round whose own test drives land.py therefore needs test time plus the
+sample plus the merge inside one call, which can exceed the call even with the lock free, and the fast path that takes the gate
+out of the lock does not take the round's test out of the finish. The fix is to run the two invocations in parallel rather than
+one after the other - same two real invocations, about half the wall time - and that is a change to this guard worth its own
+round rather than a hand edit inside a landing window.
+
+A bootstrap nobody expects: this round cannot demonstrate its own change on its own landing. land.py re-execs into
+origin/main's copy when the tree's differs, so the landing that carries this round runs main's land.py - the one without the
+change - and prints counts rather than names. The first landing AFTER it is the one whose sentence names its guards. Any lane that
+builds a landing-tooling round meets the same wall and wonders why its round does not show its own effect; the answer is that the
+tool proving the change is the tool main has, which is the same rule that makes VP_LAND_REEXEC=1 necessary in a guard.
+
+No version and no tag: this changes what the tool prints and adds nothing a person using the app can use.
+
+## Round 13381 (downloader lane): a browser guard that declares nothing gets sixty seconds
+
+The census measured five undeclared browser guards at 28.5, 36.1, 36.6, 36.8 and 47.0 s, every one of them passing. Four of the
+five were past the 30 s default and one was past 45, so the default was not conservative for this inventory - it was a default
+that failed four guards in five, and every one of those failures aborts a landing that sampled the guard.
+
+The split is by the guard's own name: `*.browser.cjs` gets 60 s when it declares nothing, everything else keeps 30. Node guards
+keep 30 because that is where the number came from - the sweep's tail there tops out around ten seconds. Both are overridable
+(`VP_BROWSER_BUDGET`, `VP_NODE_BUDGET`) so a lane can measure rather than argue, and a declaration in the guard still wins over
+both.
+
+This is the case the budget writer cannot reach. The writer declares the guards that exist; the default covers the guard nobody
+has written yet, which is the one that would otherwise abort somebody's landing next week for no reason anyone could see.
+
+The cost, stated so nobody has to infer it: a sampled guard that genuinely hangs now costs a landing 60 s instead of 30. With the
+sample capped at six that is bounded at a few minutes in the worst case, and it is the price of not failing four guards in five.
+
+No version and no tag: this changes a default in the landing tool and adds nothing a person using the app can meet.
+- Round 13382: a 405 on the merge with the pull request reading `clean` is a moved base or a pending check, not a
+  conflict - `--resume <PR>` finished both of this lane's cases (13308, 13381), and the recipe now says so.
+
+## Round 13384 (downloader lane): a tool measures a guard and writes its budget
+
+18 of the 422 browser guards declare a `GUARD-BUDGET` line and 404 run on land.py's 30 s default. The census measured two guards
+that "timed out" at that default - `round10001` and `round10002` - passing in 36.6 s and 36.8 s once they were given room. So the
+inventory is not a set of broken guards. It is a set of undeclared ones, and 404 hand edits is a week of windows and a week of
+chances to mistype a number.
+
+`scripts/guard-budget.py` measures a guard alone and writes the declaration one step above what it measured:
+
+    scripts/guard-budget.py tests/a.browser.cjs            # measure and print, write nothing
+    scripts/guard-budget.py --write tests/a.browser.cjs    # measure and write the line
+
+Two rules it will not break, both because the alternative is a guard that fails for a reason nobody chose. It never writes a
+declaration below the measurement - a number under the time is a guard that fails on a loaded box, which reads as flakiness and
+gets retried instead of read. And it refuses a guard that failed or that could not finish inside the cap: neither answer is a
+budget question, and writing a declaration over a failure would hide the failure behind a number. The measurement is written into
+the line itself, with the date and the tool's name, so the next reader sees what the number was measured against rather than
+trusting it. A guard that already declares is skipped unless `--rewrite`, so a pass over the inventory cannot churn numbers.
+
+The guard holds all four: a passing guard gets a declaration at or above its measurement with the measurement beside it, a failing
+guard is refused with nothing written, a guard past the cap is refused with nothing written, and a declared guard is skipped with
+its number untouched.
+
+No version and no tag: this adds a tool and a guard and changes nothing a person using the app can meet.
+
+## Round 13389 (downloader lane): the snooze guard declares the time it takes
+
+`tests/round10776-a-snooze-rings-after-the-alarm-is-off.browser.cjs` carried no `GUARD-BUDGET` line, so it ran on the default
+30 s. It takes 34 s on this box, because the guard waits for a real snooze ring rather than stalling - so a landing that sampled
+it aborted with BUDGET FAILURE before it could finish, which is what w10 met this evening and what every lane behind it would
+have met.
+
+The repair declares the measured time. It does not touch the guard: the wait is the thing being proved, and a guard that stops
+waiting stops proving the ring. 45 s is 34 s measured with room for a loaded box, and the sweep reads the same line, so the
+census stops counting this guard as one that never declared a budget.
+
+No version and no tag: this declares a guard's time and adds nothing a person using the app can use.
+- Round 13392: a stack must fit one call (about 125 s for a pair that touches land.py against a 105 s budget) and the
+  zombie chrome count is not load; both are written into stacks.md and the recipe rather than only here.
+
+## Round 13390 (downloader lane): the landing help says how to test a change to the landing
+
+`scripts/land.py` re-execs into origin/main's copy when the worktree's copy differs from it. That is right - a landing must run the
+landing tool main has - but it means a guard that runs the landing through the CLI exercises main's copy, not the tree's. Round
+13328's guard hit it: its second case passed only once it pinned `VP_LAND_REEXEC=1`, and until it did, it was asserting main's
+behaviour while its own message claimed it asserted the tree's.
+
+The finding lived in one lane note. This round puts it in `--test`'s help, which is where the person writing such a guard is
+already reading: a guard that runs the landing must set `VP_LAND_REEXEC=1` to test the copy in the tree, and the sentence says
+why rather than only what. The guard asserts the sentence is in that help and next to `--test`, not merely somewhere in the
+output.
+
+No version and no tag: this changes a help string and a guard, and adds nothing a person using the app can use.
+- Round 13411: needs-a-declaration and cut-at-30 are two lists since 13381 split the default by the guard's kind; a guard
+  between 30 and 60 s is fine on a landing and still under-declared for the sweep.
+- Round 13412: an index row counts sections, so a round that appends a section raises the row in the same commit; the
+  gate is the only reader that catches the drift.
