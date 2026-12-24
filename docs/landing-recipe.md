@@ -295,6 +295,24 @@ they are one mistake: an instrument that reports a single number for many things
 
 ### The cost follows the guards, not the directory
 
+### Naming a file in `--files` is what selects the guards, so a stub is not free
+
+Measured on 2026-12-24 by worker 5, and it is the trap that turns a five-minute landing into a fifteen-minute one.
+
+A round's sample is chosen by the files the round declares: every guard whose text names one of them is selected. So a
+stubbed `scripts/prepush-check.sh` written into a fixture - a gate that prints `prepush-check: OK stub gate` and exits 0 -
+saves the gate's 20.8 s per call only if it is NOT in `--files`. Declared, it is a touched file, and every guard that names
+the gate joins the sample: 18 guards, 830 s at their declared budgets, and 5 of them dropped because they would not fit the
+call. The dropped ones are the quiet part: the sample says how many it left out, but a lane reading only the result sees a
+green landing that measured less than it claims.
+
+The same rule cuts the other way for anyone planning a real gate change: a round touching `scripts/prepush-check.sh` samples
+all 18 of those guards. Budget the window for it, or the call dies at the wall with the commit unwritten.
+
+And the stub itself has to be in the tree, not on top of it. Left as a working-tree change in a fixture, it is a change the
+sampled guards can see, and a guard that drives a landing refuses a tree with an undeclared change - correctly. Commit it
+into the fixture's base before the round's own changes go in, so it is part of the tree those guards are driving.
+
 What a landing costs is set by the number of guards that name the files it touches, not by where those files live. A docs
 round that names 106 guards costs what a scripts/land.py round costs, because both put the heavy tier in the sample: an app
 round samples about 24 guards and costs roughly four minutes end to end, while a round whose sample runs whole landings
