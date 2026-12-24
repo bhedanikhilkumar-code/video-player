@@ -2343,3 +2343,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14060 | w17 | 2026-12-25 | Round 14060 (w17): the focus ring gets its own token so it clears 3:1 in both themes |
 | 14042 | w11 | 2026-12-25 | Round 14042: a saved moment is पल in Hindi, not क्षण |
 | 14029 | w6 | 2026-12-25 | Round 14029 (w6): the circuit card follows the open file |
+| 13955 | w4 | 2026-12-24 | Round 13955 (w4): reads the Pages check once instead of skipping it |

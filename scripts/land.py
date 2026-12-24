@@ -4532,7 +4532,7 @@ def pages_poll_delays(limit=150, first=PAGES_POLL_FIRST, ceiling=PAGES_POLL_CEIL
     return waits
 
 
-def watch_pages(merge_sha, tok, limit=150):
+def watch_pages(merge_sha, tok, limit=150, once=False):
     """Watch the Pages check on a merged head, OUTSIDE the landing lock.
 
     Round 8503. The lock was never the slow part - seven seconds on a measured landing against 254 s reported by other
@@ -4540,13 +4540,18 @@ def watch_pages(merge_sha, tok, limit=150):
     merge is the thing the lock protects; what happens to the merged head afterwards is the merging lane's business.
     That lane owns the result: a red Pages means it reverts its own merge with `git revert -m 1` and says so, before it
     starts anything else.
+
+    Round 13955 (w4), from main: `once` is the lane asking for no wait, not for no answer. It takes the one read and prints the
+    same red line, so --no-watch means "read it, do not sit on it" rather than "do not look". NO_WATCH_READS_ONCE
     """
     # Round 11343 (w4): one REST call per wait, and the waits grow, so watching costs about six calls instead of
     # twenty-five. The verdict is the same, and the lane still owns a red Pages the moment it is known.
     # Round 13637 (w4), from main: the Pages check has never once been anything but green on this repository, and the
     # watch costs about six calls per landing out of an allowance every lane is short of. It is off unless a lane asks for
     # it, and the lane that merged still owns a red Pages - the watch was never what made it notice.
-    if not os.environ.get('VP_WATCH_PAGES'):
+    # Round 13955 (w4): once is the lane's own request, and it does not depend on the env var - a lane that asks for no wait
+    # gets the read even when the watch is on for everybody else.
+    if once or not os.environ.get('VP_WATCH_PAGES'):
         # Round 13889 (w4), from main: 13637 turned this watch off for its cost, and that also made a red Pages invisible - the
         # live site (vp-player.pages.dev) can be broken by a merge and no lane is ever told. Off is not the same as blind: one read
         # of the merged head's checks answers it, and a red one prints the line a lane needs to revert.
@@ -4559,8 +4564,8 @@ def watch_pages(merge_sha, tok, limit=150):
         if red:
             print(pages_red_sentence(runs, merge_sha))
             return False
-        print('land: the Pages check on %s was read once and is %s - not watched past that, and not red'
-              % (merge_sha[:8], ', '.join(states) or 'absent'))
+        print('land: the Pages check on %s was read once%s and is %s - not watched past that, and not red'
+              % (merge_sha[:8], ' because --no-watch was given' if once else '', ', '.join(states) or 'absent'))
         return None
     t0 = time.time()
     delays = pages_poll_delays(limit)
@@ -9727,8 +9732,8 @@ def main():
                          '"patch","delete","test","prep"}. `prep` is a shell command that produces that round\'s tree, and a round '
                          'without one is built from the working tree. Repeat the flag once per round. --stack is required with it.')
     ap.add_argument('--no-watch', dest='no_watch', action='store_true',
-                    help='do not wait for the Pages check on the merged head. The merge and the proof are unaffected; '
-                         'the lane still owns the result, it just does not watch it here.')
+                    help='do not wait for the Pages check on the merged head: read it once, so a red Pages still prints the '
+                         'line to revert, and return. The merge and the proof are unaffected; the lane still owns the result.')
     ap.add_argument('--reapply', help='a script that re-applies the round inside the landing lock, on the base the lock holds, '
                                       'and prints the same base/files/delete/patch lines --prep prints. For a round whose files '
                                       'must all hold still at once: it runs after the lock is taken and before the commit, its '
@@ -11339,8 +11344,7 @@ def main():
                         'repaired in its own round.'
                      % ('round(s) %s are on main and their rows are missing. ' % ', '.join(str(n) for n in (recorded_numbers or [_number])) if _mine else '',
                         len(missing_rows), ', '.join(missing_rows[:12]), merge['sha']))
-        if not args.no_watch:
-            watch_pages(merge['sha'], tok)
+        watch_pages(merge['sha'], tok, once=args.no_watch)
     except urllib.error.HTTPError as e:
         if e.code not in (405, 409, 422):
             stop(5, 'the merge call failed (http %s). GitHub said: %s. PR #%s and branch %s are left in place; check '
@@ -11454,8 +11458,7 @@ def main():
                     if _held_early:
                         release_lock_phased(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
                     verify_merged_if_tree_changed(root, merge['sha'], sha, args.test, env)
-                    if not args.no_watch:
-                        watch_pages(merge['sha'], tok)
+                    watch_pages(merge['sha'], tok, once=args.no_watch)
                     break
                 except urllib.error.HTTPError as e2:
                     last = (e2, pr, main_now)
