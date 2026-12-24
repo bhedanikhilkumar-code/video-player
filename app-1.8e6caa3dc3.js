@@ -49512,7 +49512,12 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     // own two chips, clicked.
     if (lib && lib.queue && lib.queue.length > 1) {
       acts.previoustrack = function () { var mm = (typeof marks === "object" && marks && curId && Array.isArray(marks[curId])) ? marks[curId] : []; var b = document.getElementById(mm.length ? "markPrevBtn" : "prevQueueBtn"); if (b && !b.disabled) b.click(); };       acts.nexttrack = function () { var mm = (typeof marks === "object" && marks && curId && Array.isArray(marks[curId])) ? marks[curId] : []; var b = document.getElementById(mm.length ? "markNextBtn" : "nextBtn"); if (b && !b.disabled) b.click(); };
-    } else {
+    } else if (on || wasOwn273) {
+      // Round 14026 (lane 13): this clear ran on every paint of the card, and a LOCAL file's paint runs it too - so the next and
+      // previous the file had just registered (round 13994) were taken off the card about a second after it started, while its own
+      // #lpNext and #lpPrev were live on the page. The window that draws those two buttons is the floating one: a local queue in
+      // picture-in-picture had no Next at all, and nothing on screen said why. It clears only what the link registered, the same
+      // narrowing rounds 9866 and 9874 made for the state and the actions.
       try { navigator.mediaSession.setActionHandler("previoustrack", null); navigator.mediaSession.setActionHandler("nexttrack", null); } catch (e) {}
     }
     if (!on) { if (wasOwn273) { try { if (navigator.mediaSession.setPositionState) navigator.mediaSession.setPositionState(); } catch (e) {} try { navigator.mediaSession.playbackState = "none"; } catch (e) {} } msPosAt273 = 0; }
