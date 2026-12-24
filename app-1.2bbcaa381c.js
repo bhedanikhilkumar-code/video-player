@@ -11011,6 +11011,8 @@ var repl124144 = vpAddedSincePEND(snap415);
   (window.__relang = window.__relang || []).push(renderRecentReplay); renderRecentReplay();
   // Round 65: named A-B ranges, isolated by video and included in library backups.
   var practiceLoops = Object.create(null), PRACTICE_KEY = "vp-practice-loops.v1";
+  // w6: a loop on a local file had no id to be saved under, so the card refused a loop that was on screen.
+  function practiceKey() { return curId || (typeof window.__vpPosKey8857 === "function" ? window.__vpPosKey8857() : null) || null; }
   function validPracticeLoop(x) {
     return x && typeof x.name === "string" && x.name.trim() && typeof x.a === "number" && typeof x.b === "number" && isFinite(x.a) && isFinite(x.b) && x.a >= 0 && x.b > x.a && x.b <= 604800;
   }
@@ -11020,7 +11022,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     // rides back on the function so the import can say what it left out.
     if (!data || typeof data !== "object" || Array.isArray(data)) { mergePracticeLoops.lastDropped = 0; return added; }
     Object.keys(data).slice(0, 200).forEach(function (id) {
-      if (!/^[a-zA-Z0-9_-]{11}$/.test(id) || !Array.isArray(data[id])) return;
+      if (!/^(?:[a-zA-Z0-9_-]{11}|.{1,300}\|\d{1,20}\|\d{1,20})$/.test(id) || !Array.isArray(data[id])) return;
       if (!practiceLoops[id] && Object.keys(practiceLoops).length >= 200) { dropped3327 += data[id].filter(validPracticeLoop).length; return; }
       var arr = practiceLoops[id] || [];
       data[id].slice(0, 12).forEach(function (x) {
@@ -11048,7 +11050,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     try {
       var data = JSON.parse(localStorage.getItem(PRACTICE_KEY) || "{}");
       if (data && typeof data === "object" && !Array.isArray(data)) Object.keys(data).slice(0, 200).forEach(function (id) {
-        if (!/^[a-zA-Z0-9_-]{11}$/.test(id) || !Array.isArray(data[id])) return;
+        if (!/^(?:[a-zA-Z0-9_-]{11}|.{1,300}\|\d{1,20}\|\d{1,20})$/.test(id) || !Array.isArray(data[id])) return;
         var arr = [];
         data[id].forEach(function (x) {
           if (!validPracticeLoop(x) || arr.length >= 12 || arr.some(function (y) { return y.a === x.a && y.b === x.b; })) return;
@@ -11081,7 +11083,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     $("practiceSave").textContent = T("Save current A-B");
     $("practiceHint").textContent = T("Saved on this device for this video. Up to 12 loops. Included in backup.");
     var list = $("practiceList"); list.textContent = "";
-    var arr = practiceLoops[curId] || [];
+    var arr = practiceLoops[practiceKey()] || [];
     $("practiceEmpty").hidden = !!arr.length; $("practiceEmpty").textContent = T("No saved loops for this video yet.");
     arr.forEach(function (x, i) {
       var row = document.createElement("div"); row.className = "row"; row.style.marginTop = "8px";
@@ -11090,6 +11092,7 @@ var repl124144 = vpAddedSincePEND(snap415);
       play.textContent = "↻ " + x.name + " · " + fmtAB(x.a) + " - " + fmtAB(x.b);
       play.setAttribute("aria-label", T("Play") + ": " + x.name + " " + fmtAB(x.a) + " " + fmtAB(x.b));
       play.addEventListener("click", function () {
+        if (!curId && typeof window.__vpSetLocalLoop8857 === "function") { window.__vpSetLocalLoop8857(x.a, x.b); return; }
         if (!ready || !(duration > 0)) { toast(T("Play a little first, then replay a section.")); return; }
         if (x.b > duration) { toast(T("This range is outside the current video.")); return; }
         abA = x.a; abB = x.b; abEnabled = true; abLoopCount = 0; updateAB(); manualSeek(abA); send("playVideo");
@@ -11097,7 +11100,7 @@ var repl124144 = vpAddedSincePEND(snap415);
       var del = document.createElement("button"); del.type = "button"; del.className = "chip";
       del.textContent = T("Remove"); del.setAttribute("aria-label", T("Remove") + ": " + x.name);
       del.addEventListener("click", function () {
-        var id = curId, old = (practiceLoops[id] || []).slice();
+        var id = practiceKey(), old = (practiceLoops[id] || []).slice();
         practiceLoops[id].splice(i, 1); if (!practiceLoops[id].length) delete practiceLoops[id];
         if (!savePracticeLoops()) { practiceLoops[id] = old; return; }
         renderPracticeLoops();
@@ -11121,20 +11124,24 @@ var repl124144 = vpAddedSincePEND(snap415);
   }
   $("practiceForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    if (!curId || abA == null || abB == null || abB <= abA || !(duration > 0) || abB > duration) { window.toastFail9064(T("Set A and B first, then save your practice loop.")); return; }
+    var pk = practiceKey();
+    var la = abA, lb = abB;
+    if (!curId && typeof window.__vpLocalLoop8857 === "function") { var ll = window.__vpLocalLoop8857(); la = ll ? ll.a : null; lb = ll ? ll.b : null; }
+    if (!pk || la == null || lb == null || lb <= la || !(duration > 0) || lb > duration) { window.toastFail9064(T("Set A and B first, then save your practice loop.")); return; }
     var name = $("practiceName").value.trim().slice(0, 40);
     if (!name) { window.toastFail9064(T("Name your loop first.")); $("practiceName").focus(); return; }
-    var arr = practiceLoops[curId] || [];
-    if (arr.some(function (x) { return x.a === abA && x.b === abB; })) { toast(T("This loop is already saved.")); return; }
+    var arr = practiceLoops[pk] || [];
+    if (arr.some(function (x) { return x.a === la && x.b === lb; })) { toast(T("This loop is already saved.")); return; }
     // Round 11265 (w2): two limits shared one sentence. This video holding 12 loops and the app holding loops for 200
     // videos at all are different walls, and the second one told a person to remove one of twelve loops from a video
     // that has none. Measured with loops seeded for 200 videos and a new video saved: the twelve-loop sentence answered.
     if (arr.length >= 12) { window.toastFail9064(T("You can save 12 loops per video. Remove one first.")); return; }
-    if (!practiceLoops[curId] && Object.keys(practiceLoops).length >= 200) { window.toastFail9064(T("Loops are kept for 200 videos at most. Remove one video's loops first.")); return; }
-    var next = arr.concat([{ name: name, a: abA, b: abB }]); practiceLoops[curId] = next;
-    if (!savePracticeLoops()) { if (arr.length) practiceLoops[curId] = arr; else delete practiceLoops[curId]; return; }
+    if (!practiceLoops[pk] && Object.keys(practiceLoops).length >= 200) { window.toastFail9064(T("Loops are kept for 200 videos at most. Remove one video's loops first.")); return; }
+    var next = arr.concat([{ name: name, a: la, b: lb }]); practiceLoops[pk] = next;
+    if (!savePracticeLoops()) { if (arr.length) practiceLoops[pk] = arr; else delete practiceLoops[pk]; return; }
     $("practiceName").value = ""; renderPracticeLoops(); toast(T("Practice loop saved"));
   });
+  window.__vpRenderPractice8857 = renderPracticeLoops;
   (window.__relang = window.__relang || []).push(renderPracticeLoops); renderPracticeLoops();
   loopBtn.setAttribute("aria-pressed", String(prefs.loop));
   function updateAB() {
