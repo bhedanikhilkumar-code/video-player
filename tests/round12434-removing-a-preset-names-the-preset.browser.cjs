@@ -17,7 +17,7 @@ require('./round538-harness.cjs')(async ({ p }) => {
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForTimeout(2000);
   await p.locator('#lpFile').setInputFiles('/home/sandbox/repo/tests/round9218-thirty-seconds.mp4');
-  await p.waitForFunction(() => window.lpVideo && lpVideo.readyState >= 2, null, { timeout: 30000 }).catch(() => {});
+  await p.waitForFunction(() => window.lpVideo && lpVideo.readyState >= 2, null, { timeout: 30000 }).catch((e) => { throw new Error('round12434-removing-a-preset-names-the-preset: the video never reached readyState 2 within its timeout - the state this guard measures below is a video that is not ready, so a timeout here is the finding, not a slow box: ' + (e && e.message ? e.message : e)); });
   await p.waitForTimeout(600);
 
   const asked = await p.evaluate(() => {

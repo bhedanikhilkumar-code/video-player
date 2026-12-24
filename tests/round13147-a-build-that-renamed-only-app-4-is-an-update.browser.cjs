@@ -151,7 +151,7 @@ const RELOAD_CHIP = 'Reload now';
     assert.equal(await page.evaluate(() => window.__vpBuildMarker4 || null), 'B', 'the reloaded page must be running the new app-4 code');
     // And the read-back must not claim the reload failed: the build really arrived. The read-back speaks 1.2 s after the
     // page's load event, so the check waits for load first - a check that ran before it would pass whatever the code did.
-    await page.waitForFunction(() => document.readyState === 'complete', null, { timeout: 60000 }).catch(() => {});
+    await page.waitForFunction(() => document.readyState === 'complete', null, { timeout: 60000 }).catch((e) => { throw new Error('round13147-a-build-that-renamed-only-app-4-is-an-update: the page never finished loading within its timeout - the state this guard measures below is a page that is still loading, so a timeout here is the finding, not a slow box: ' + (e && e.message ? e.message : e)); });
     await page.waitForTimeout(1600);
     const back = await note();
     assert.equal(back.text.indexOf('Could not reach the server.'), -1, 'a reload that delivered the build must not be reported as a failure: ' + JSON.stringify(back));
