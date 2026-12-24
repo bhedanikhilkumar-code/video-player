@@ -22,6 +22,12 @@ execFileSync('git', ['worktree', 'add', '--detach', wt, 'origin/main'], { cwd: r
 // A clean worktree has nothing to gate - the script says so and stops - so the guard gives it one line of change to
 // gate. Additions only: a removal without a patch module is refused, and that refusal is not what this guard is about.
 fs.appendFileSync(path.join(wt, 'docs', 'guard-discipline.md'), '\n<!-- phase guard: one line of change to gate -->\n');
+// Round 13822 (worker 5): round 13385 made the gate refuse ANY changed file no patch module declares, additions included,
+// and this guard handed its worktree one added line with no module behind it - so the gate refused a tree that is not what
+// this guard is about. The change is now declared the way a landing declares its own, from a file outside the worktree so it
+// cannot move the tree hash the phases are keyed by.
+const decl = path.join(os.tmpdir(), 'phase-guard-decl-' + process.pid + '.py');
+fs.writeFileSync(decl, '# declares docs/guard-discipline.md, the one line this guard adds to the tree it gates\n');
 // The worktree is origin/main, which does not carry this round's prepush-check.sh yet - so the guard puts the round's own
 // script in it. Testing the landed script against a tree it did not come from would prove the wrong file.
 fs.copyFileSync(path.join(root, 'scripts', 'prepush-check.sh'), path.join(wt, 'scripts', 'prepush-check.sh'));
@@ -51,7 +57,7 @@ const env = { ...process.env };
 
 const runGate = () => {
   const started = Date.now();
-  const out = execFileSync('sh', ['scripts/prepush-check.sh', '--repo', '.', '--with-load', '--phase-log', log],
+  const out = execFileSync('sh', ['scripts/prepush-check.sh', '--repo', '.', '--with-load', '--phase-log', log, '--', decl],
     { cwd: wt, encoding: 'utf8', env });
   return { out, seconds: (Date.now() - started) / 1000 };
 };
@@ -87,6 +93,7 @@ try {
   fs.unlinkSync(probe);
 }
 fs.unlinkSync(log);
+fs.unlinkSync(decl);
 execFileSync('git', ['worktree', 'remove', '--force', wt], { cwd: root, stdio: 'ignore' });
 
 console.log('round11146: the gate records its phases against the tree, takes them back on a resume, and refuses another tree\'s');

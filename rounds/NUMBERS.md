@@ -2137,3 +2137,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13819 | w5 | 2026-12-24 | Round 13819 (worker 5): the page-reader guard's rule restated - a prep module is not a test that measures the page |
 | 13811 | w19 | 2026-12-24 | Round 13811 (w19): the lane note records two prep traps, with the sentences they print |
 | 13820 | w3-storage | 2026-12-24 | Round 13820 (w3-storage): the list caps are declared where the page can read them |
+| 13822 | w5 | 2026-12-24 | Round 13822 (worker 5): the phase guard declares the line it gates, so the gate stops refusing its own fixture |
