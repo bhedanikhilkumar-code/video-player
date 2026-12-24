@@ -24,10 +24,35 @@ require('./round445-harness.cjs')(async ({ p, pick, files, origin }) => {
   // built and visible: without it they stay hidden and the sweep would be measuring nothing there
   await pick(files.slice(0, 1));
   await p.waitForFunction(() => { const v = document.querySelector('#lpVideo'); return v && v.readyState >= 1; });
+  // Round (w6): the language pack arrives asynchronously (__vpSetLangOnce waits on __vpNeedLang before it applies
+  // the language), so a fixed 600 ms read the page mid-flight - this guard printed 69, 310 and 69 again on the same
+  // clean tree. Wait for the language to be applied, then for the sweep's own count to stop moving, and only then
+  // measure. No fixed sleeps: both waits are on the page's own state.
   await p.evaluate(() => window.__vpSetLangOnce('hi'));
-  await p.waitForTimeout(600);
+  await p.waitForFunction(() => document.documentElement.lang === 'hi', null, {timeout: 30000});
   await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); });
-  await p.waitForTimeout(1000);
+  const countEnglish = () => p.evaluate(() => {
+    const EXEMPT = [/^https?:\/\//, /^vp-[a-z0-9.\-]+$/i, /^0:00/, /^1:23/, /^HD Video Player/,
+      /\.(mp4|webm|mov|mkv|m4v|mp3|wav|m4a|ogg|srt|vtt)$/i, /^\d+(\.\d+)? (kHz|Hz|MB|GB|px|ms)$/, /^\u{1F319} Nightcore$/];
+    let n = 0;
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    while (walk.nextNode()) {
+      const t = (walk.currentNode.nodeValue || '').trim();
+      if (t.length < 3) continue;
+      if (/[\u0900-\u097F\u0A80-\u0AFF]/.test(t)) continue;
+      if (!/[A-Za-z]{3}/.test(t)) continue;
+      if (EXEMPT.some((re) => re.test(t))) continue;
+      n++;
+    }
+    return n;
+  });
+  let last = -1, stable = 0;
+  for (let i = 0; i < 40 && stable < 2; i++) {
+    await p.waitForTimeout(250);
+    const now = await countEnglish();
+    stable = (now === last) ? stable + 1 : 0;
+    last = now;
+  }
 
   const seeded = await p.evaluate((title) => document.body.textContent.includes(title), TITLE);
   assert.equal(seeded, true, 'the seeded library row was built before the sweep');
