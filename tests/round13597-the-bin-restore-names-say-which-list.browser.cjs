@@ -1,4 +1,4 @@
-const R = '/home/sandbox/w19land/tests/';
+const R = __dirname + '/';
 require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   const DAY = 86400000, now = Date.now();
   const item = (id, title) => ({ id, url: 'https://vimeo.com/' + id, title });

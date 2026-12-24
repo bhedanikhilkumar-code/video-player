@@ -1,6 +1,6 @@
 // Round 13844 (w19): a bin with twenty rows in it pushed its own way out 1,300px below the fold.
 // Red on the tree before the fix: the panel was 1,630px tall, overflow visible, and Close sat at y=2172.
-const R = '/home/sandbox/w19land/tests/';
+const R = __dirname + '/';
 const assert = require('assert');
 
 function seed(n) {

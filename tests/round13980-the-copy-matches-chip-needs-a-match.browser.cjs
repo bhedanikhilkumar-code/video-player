@@ -1,7 +1,7 @@
 // Round ROUND (w19): the Copy matches chip is offered only when the search matched something.
 // Measured before this round: with one favourite in the library and the query "zzzznomatch" the search line said
 // "Nothing matches. Try another word." and the chip was still on screen; tapping it answered "Nothing matches to copy."
-const R = '/home/sandbox/w19land/tests/';
+const R = __dirname + '/';
 const assert = require('node:assert/strict');
 
 require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
