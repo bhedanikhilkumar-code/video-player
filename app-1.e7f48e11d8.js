@@ -35792,7 +35792,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
     function tick() {
       var cur = document.title || "", base = cur.replace(strip, "");
       var want = base;
-      if (prefs.tabTime === true && curId && duration > 0 && controls && !controls.hidden) {
+      if (prefs.tabTime === true && duration > 0 && (!curId || (controls && !controls.hidden))) {
         // Round 460 fix: the tab title counted content seconds left while every other
         // "left" clock in the app (round 460 fixes above, the Ends-at clock, the queue
         // totals) divides by the playback speed - at 2x the tab read double the real
