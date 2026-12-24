@@ -99,6 +99,7 @@ const rect = (page, sel) => page.evaluate((s) => {
       return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), bottom: Math.round(r.bottom) };
     });
     const toast2 = await rect(page2, '#vpToast');
+    assert.ok(skip && toast2, 'the tour Skip row and the toast must both exist for this case: ' + JSON.stringify({ skip: skip, toast: toast2 }));
     if (skip && toast2) {
       const overlaps = toast2.y < skip.bottom && skip.y < toast2.y + toast2.h;
       assert.equal(overlaps, false, 'the toast does not cover the tour card\'s Skip row: toast y ' + toast2.y
