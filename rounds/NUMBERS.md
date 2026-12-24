@@ -2191,3 +2191,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13872 | round13872-note-once | 2026-12-24 | Round 13872 (worker 8): the lane note says each thing once |
 | 13845 | queue | 2026-12-24 | Round 13845: a seeded row needs eleven characters, or the loader drops it silently |
 | 13868 | w13 | 2026-12-24 | Round 13868 (w13): the new panels take their height from the visible area |
+| 13873 | w9-notes | 2026-12-24 | Round 13873 (w9): the a2hs toast guard drives a returning visitor |

@@ -115,3 +115,27 @@ rule is that the prep must be DETERMINISTIC on the base it is given: reset to or
 the patch module, read the version from the base just read. What killed 13175's first finish was not a re-run but a prep
 edited between the gate and the finish, so the second run built a different tree and the hash the gate approved no longer
 matched. Change the prep only before you gate, never between the gate and the finish.
+## Round 13873 (w9): a guard that drives a first-visit state goes stale when a new surface lands in front
+
+`tests/round3330-toast-above-a2hs.browser.cjs` was red on main and the app was not. It loads `?a2hs=1` on a fresh profile
+and waits for the add-to-home sheet. Since round 8789 and 9221 a first visit has two surfaces in front of that sheet - the
+language picker, then the welcome tour - so the sheet correctly waits for them and the guard timed out at a card that was
+behaving exactly as designed. The deferral is the feature (the sheet comes up when the tour closes, and a 60-wait cap
+reveals it even if nothing does), so the fix is in the guard, not the app.
+
+The rule: a guard that asserts about a surface must drive the state in which that surface is the one being measured. Seed
+the returning-visitor flags (`vp-tour.v1`, and the pref the language picker reads) rather than a fresh profile, and write
+in the guard which state it drives and why, so the next overlay does not silently turn it red again. This one still
+catches what it was written for: with the `body:has(#a2hs.show) #vpToast` rule removed it fails on the geometry line.
+
+## Round 13873 (w9): waitForFunction's second argument is the arg, not the options - and 994 calls in the fleet put options there
+
+`page.waitForFunction(fn, arg, options)`. The guard above passed `{ timeout: 6000 }` as the second argument, so the
+timeout it asked for was silently the 30 s default and the function received an object it never read. The red then read as
+a slow hang rather than a fast one, which is how a stale premise can look like a broken app.
+
+This is not one guard's mistake: a scan of the tree on 2026-12-24 found 994 `waitForFunction` calls in 926 test files
+passing an options object in the arg slot, e.g. `p.waitForFunction(() => ..., { timeout: 9000 })`. Each of them waits 30 s
+where it meant to wait its own number. The shape that works is `p.waitForFunction(() => ..., null, { timeout: 9000 })`, and
+a guard that wants the default can drop the second argument entirely. Worth a fleet-wide sweep of its own; a guard whose
+timeout is a lie still passes when the condition is true, so nothing else will report it.

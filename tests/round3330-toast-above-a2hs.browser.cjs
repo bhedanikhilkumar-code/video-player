@@ -5,6 +5,14 @@
 // covered the card's own Not now / Got it buttons, so the card looked broken exactly when
 // the app was asking the user to add it. The toast now lifts above the card by the card's
 // own measured height while it is showing.
+//
+// Round 13873 (w9-notes): this guard was red on main and the app was not. It loaded ?a2hs=1 on a fresh profile, and
+// since round 8789 and 9221 a first visit has two surfaces in front of the sheet - the language picker, then the
+// welcome tour - so the sheet correctly waited for them and the guard timed out at its wait for the card. The
+// deferral is the app working as designed (the sheet comes up when the tour closes, and a 60-wait cap reveals it even
+// if nothing does). So the guard drives the state its assertions are about: a returning visitor, tour already seen,
+// language already picked, which leaves the sheet as the only overlay. Its wait also passed its options in Playwright's
+// arg slot, so the 6 s it asked for was the 30 s default - fixed here, and the failure now reads in 15 s.
 const assert = require('node:assert/strict'), http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
@@ -29,12 +37,20 @@ const root = path.resolve(__dirname, '..');
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage'] });
   try {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    // Round 13873 (w9-notes): a returning visitor - the tour is marked seen and the language already picked - so the
+    // add-to-home sheet is the only surface that comes up and the toast geometry is what the guard measures.
+    await c.addInitScript(() => {
+      try {
+        localStorage.setItem('vp-tour.v1', '1');
+        localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true }));
+      } catch (e) {}
+    });
     const p = await c.newPage(), errors = [];
     p.on('pageerror', e => errors.push(e.message));
     await p.goto(origin + '/?a2hs=1', { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325);
     // The card is forced by ?a2hs=1 and slides in 800ms after load.
-    await p.waitForFunction(() => { const el = document.getElementById('a2hs'); return el && el.classList.contains('show'); }, { timeout: 6000 });
+    await p.waitForFunction(() => { const el = document.getElementById('a2hs'); return el && el.classList.contains('show'); }, null, { timeout: 15000 });
     await p.waitForTimeout(500);
     const card = await p.evaluate(() => { const r = document.getElementById('a2hs').getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) }; });
     assert.ok(card.h > 100 && card.bottom > 700, 'the add-to-home-screen card is laid out at the bottom of the screen (' + JSON.stringify(card) + ')');
