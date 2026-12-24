@@ -2175,3 +2175,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13855 | w19 | 2026-12-24 | Round 13855 (w19): the card does not call a gone file finished |
 | 13850 | w9-notes | 2026-12-24 | Round 13850 (w9): a review row that comes due moves to Due now |
 | 13856 | w11 | 2026-12-24 | Round 13856 (w11): the share-card style chips said the style they could not save |
+| 13838 | w14 | 2026-12-24 | Round 13838 (w14): a library that already had content keeps what was added to it across a reload |
