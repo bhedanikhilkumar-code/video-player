@@ -4814,7 +4814,11 @@ GUARD_SAMPLE = int(os.environ.get('VP_GUARD_SAMPLE', '24'))
 # and 47.0 s, all passing. Node guards keep 30, which is where the old number came from - the sweep's tail there tops out
 # around ten seconds. Both are overridable so a lane can measure rather than argue.
 NODE_BUDGET = float(os.environ.get('VP_NODE_BUDGET', '30'))
-BROWSER_BUDGET = float(os.environ.get('VP_BROWSER_BUDGET', '60'))
+# Round 13946 (w4), from main and w19's measurement: nine undeclared browser guards under pool load, three at a time - the three
+# honest greens took 79.0, 82.0 and 82.0 s, so a 60 s default killed every one of them, and the six red ones took 65-175 s (red on their
+# own, a different matter). A guard whose own GUARD-BUDGET is above this keeps it; the default only has to stop killing the honest ones.
+# BROWSER_BUDGET_IS_120
+BROWSER_BUDGET = float(os.environ.get('VP_BROWSER_BUDGET', '120'))
 # Round 13123 (w4): how many browser guards a landing runs when a touched file is one they name. The cap is a smoke test,
 # not coverage - the lane that changes a shared fixture runs the full set itself (docs/lane-notes/w4.md).
 BROWSER_SAMPLE = int(os.environ.get('VP_BROWSER_SAMPLE', '3'))
