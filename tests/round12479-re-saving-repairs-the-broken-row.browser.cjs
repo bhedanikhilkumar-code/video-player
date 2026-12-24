@@ -1,3 +1,4 @@
+// GUARD-BUDGET: 60 s - measured 17 s alone on this box (2026-12-25); it launches a browser and drives a real save, a real removal and a real re-save.
 // Run with: node tests/round-pending-re-saving-repairs-the-broken-row.browser.cjs
 //
 // Worker 14, round 12479. When a copy's bytes go missing underneath it - a browser that clears one origin's storage, a
@@ -19,7 +20,15 @@ const assert = require('node:assert/strict');
 
 const root = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp', '.css': 'text/css', '.webm': 'video/webm' };
-const CLIP = fs.readFileSync('/tmp/clip.webm');
+// Round 14043 (downloader): the clip this guard needs is made here, not borrowed from the box. It used to be
+// fs.readFileSync('/tmp/clip.webm') - a file nothing in the tree creates - so on any machine without somebody's leftover
+// fixture it died with ENOENT before it opened a browser, and its red said nothing about the repair it is named for. One
+// second of black at 64x64 is a valid webm, it costs a kilobyte, and it is deleted with the rest of the temp directory.
+const clipDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vp-clip-'));
+const CLIP_PATH = path.join(clipDir, 'clip.webm');
+execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=c=black:s=64x64:d=1',
+  '-c:v', 'libvpx', '-b:v', '50k', '-y', CLIP_PATH], { stdio: 'ignore' });
+const CLIP = fs.readFileSync(CLIP_PATH);
 
 function serve(req, res) {
   const url = new URL(req.url, 'http://localhost');
@@ -85,7 +94,7 @@ function shelfStores(dropBytes) {
     await page.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 120000 });
     await page.evaluate(() => { const d = document.getElementById('offlineShelf432'); if (d) d.open = true; });
 
-    await page.setInputFiles('#offlineFiles432', '/tmp/clip.webm');
+    await page.setInputFiles('#offlineFiles432', CLIP_PATH);
     await page.waitForFunction(() => document.querySelectorAll('.offline-open432').length === 1, null, { timeout: 60000, polling: 200 });
     const saved = { count: await page.evaluate(() => (document.getElementById('offlineCount432') || {}).textContent), stores: await page.evaluate(shelfStores, false) };
 
@@ -104,7 +113,7 @@ function shelfStores(dropBytes) {
     assert.ok(broken.health && broken.health.hidden === false, 'the row must say its bytes are gone: ' + JSON.stringify(broken));
 
     // The instruction the row gives: re-save the original file.
-    await page.setInputFiles('#offlineFiles432', '/tmp/clip.webm');
+    await page.setInputFiles('#offlineFiles432', CLIP_PATH);
     await page.waitForFunction(() => /Saved: 1/.test((document.getElementById('offlineStatus432') || {}).textContent || ''), null, { timeout: 30000, polling: 200 });
     await page.waitForTimeout(800);
     const repaired = {
@@ -130,5 +139,6 @@ function shelfStores(dropBytes) {
     await browser.close();
     await new Promise(r => server.close(r));
     fs.rmSync(tmp, { recursive: true, force: true });
+    fs.rmSync(clipDir, { recursive: true, force: true });
   }
 })().catch(e => { console.error(String((e && e.message) || e).slice(0, 700)); process.exitCode = 1; });

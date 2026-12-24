@@ -2347,3 +2347,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14033 | downloader | 2026-12-25 | Round 14033 (downloader): the wake-callback guard reads the signature instead of pinning it |
 | 14039 | w9-notes | 2026-12-25 | Round 14039 (w9): the restore does not count lyrics it could not write |
 | 14044 | w8 | 2026-12-25 | Round 14044 (worker 8): the touch-target geometry is written down |
+| 14043 | downloader | 2026-12-25 | Round 14043 (downloader): the repair guard makes its own clip |
