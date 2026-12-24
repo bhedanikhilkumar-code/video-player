@@ -2325,3 +2325,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14022 | w6 | 2026-12-25 | Round 14022 (w6): the toast's dismiss button says one word |
 | 13906 | w4 | 2026-12-24 | Round 13906 (w4): a lane can run one guard through the landing runner |
 | 14024 | w4 | 2026-12-24 | Round 14024 (w4): the page-load step has a timeout, so a hang is a refusal and not a dead call |
+| 14020 | w16 | 2026-12-25 | Round 14020 (w16): the caption review panel announces what it is |
