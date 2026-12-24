@@ -2265,3 +2265,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13960 | w3-storage | 2026-12-24 | Round 13960 (w3-storage): a cap declaration inside a comment is found by a scan that steps over strings |
 | 13954 | downloader | 2026-12-24 | Round 13954 (downloader): the container a merge lands in, chosen on the card |
 | 13962 | downloader | 2026-12-24 | Round 13962 (downloader): the format label names the codec, and the filename hint tells the truth |
+| 13963 | w11 | 2026-12-24 | Round 13963 (w11): the share-added sentence puts the count inside the sentence |

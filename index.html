@@ -5190,7 +5190,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.d9fa188ed2.js"></script>
+<script src="app-1.3886445794.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -9198,7 +9198,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       // already taken and skipped the reload. Its own try cannot fail the save.
         // Round 7398: the videos past the 50-video cap vanished from a shared queue link while the note said
         // "Added N videos" as if every one had landed. The ones that did not fit are named now.
-      try { sessionStorage.setItem("vp-qshare-added", (n === 0 ? T("Nothing new to add: those videos are already in your queue.") : T("Added") + " " + n + " " + (n === 1 ? T("video") : T("videos")) + " " + T("from the shared link.")) + (full7398 ? " " + T("{n} not added: the queue is full at " + QUEUE_CAP + " videos.").replace("{n}", full7398) : "")); } catch (e2) {}
+      try { sessionStorage.setItem("vp-qshare-added", (n === 0 ? T("Nothing new to add: those videos are already in your queue.") : (n === 1 ? T("Added one video from the shared link.") : T("Added {n} videos from the shared link.").replace("{n}", n))) + (full7398 ? " " + T("{n} not added: the queue is full at " + QUEUE_CAP + " videos.").replace("{n}", full7398) : "")); } catch (e2) {}
       location.replace(location.pathname);
     }
     add.addEventListener("click", function () { take(false); });
@@ -9322,7 +9322,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       // Round 13914 (w3-storage): the marker that says what came back had its own failure reported as this
       // save's, so a browser that refuses sessionStorage said "Could not save" over rows the store had
       // already taken and skipped the reload. Its own try cannot fail the save.
-      try { sessionStorage.setItem("vp-wlshare-added", (n === 0 ? T("Nothing new to add: those videos are already in your Watch later.") : T("Added") + " " + n + " " + (n === 1 ? T("video") : T("videos")) + " " + T("from the shared link.")) + (full ? " " + T("{n} not added: Watch later is full at " + LATER_CAP + " videos.").replace("{n}", full) : "")); } catch (e2) {}
+      try { sessionStorage.setItem("vp-wlshare-added", (n === 0 ? T("Nothing new to add: those videos are already in your Watch later.") : (n === 1 ? T("Added one video from the shared link.") : T("Added {n} videos from the shared link.").replace("{n}", n))) + (full ? " " + T("{n} not added: Watch later is full at " + LATER_CAP + " videos.").replace("{n}", full) : "")); } catch (e2) {}
       location.replace(location.pathname);
     }
     add.addEventListener("click", function () { take(false); });
@@ -9451,7 +9451,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       // Round 13914 (w3-storage): the marker that says what came back had its own failure reported as this
       // save's, so a browser that refuses sessionStorage said "Could not save" over rows the store had
       // already taken and skipped the reload. Its own try cannot fail the save.
-      try { sessionStorage.setItem("vp-favshare-added", (n === 0 ? T("Nothing new to add: those videos are already in your favourites.") : T("Added") + " " + n + " " + (n === 1 ? T("video") : T("videos")) + " " + T("from the shared link."))); } catch (e2) {}
+      try { sessionStorage.setItem("vp-favshare-added", (n === 0 ? T("Nothing new to add: those videos are already in your favourites.") : (n === 1 ? T("Added one video from the shared link.") : T("Added {n} videos from the shared link.").replace("{n}", n)))); } catch (e2) {}
       location.replace(location.pathname);
     }
     add.addEventListener("click", function () { take(false); });

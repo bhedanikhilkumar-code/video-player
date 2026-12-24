@@ -600,6 +600,8 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Replace my queue": ["मेरी कतार बदलें", "મારી કતાર બદલો"],
    "That queue share link could not be read.": ["वह कतार शेयर लिंक पढ़ा नहीं जा सका.", "તે કતાર શેર લિંક વાંચી શકાઈ નહીં."],
    "from the shared link.": ["शेयर लिंक से.", "શેર લિંકથી."],
+    "Added one video from the shared link.": ["शेयर लिंक से एक वीडियो जोड़ा गया.", "શેર લિંકથી એક વીડિયો ઉમેરાયો."],
+    "Added {n} videos from the shared link.": ["शेयर लिंक से {n} वीडियो जोड़े गए.", "શેર લિંકથી {n} વીડિયો ઉમેરાયા."],
  "Nothing new to add: those videos are already in your queue.": ["जोड़ने के लिए कुछ नया नहीं: ये वीडियो पहले से आपकी कतार में हैं.", "ઉમેરવા માટે કંઈ નવું નથી: આ વીડિયો પહેલેથી તમારી કતારમાં છે."],
    "No duplicates in the queue.": ["कतार में कोई डुप्लिकेट नहीं है.", "કતારમાં કોઈ ડુપ્લિકેટ નથી."],
    "1 duplicate removed": ["1 डुप्लिकेट हटाया गया", "1 ડુપ્લિકેટ કાઢ્યું"],
