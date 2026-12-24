@@ -619,6 +619,18 @@ naming as such rather than letting a green guard stand in for it.
 What the line buys, measured: 13764's own finish was cut at the wall with the branch pushed and no merge, and `--resume` finished it
 in 20 s. With the flag on, that same cut leaves the verdict on screen instead of a lane reconstructing it from timestamps afterwards.
 
+**A red guard inside the parallel sample is starvation, not a defect.** `tests/round8508-the-gate-runs-the-guards-that-name-a-touched-file.test.cjs` went
+red inside land.py's eight-guard sample for every lane that landed between 05:30 and 05:45, and it is green every time it
+is run alone on a clean `origin/main` - w5 ran it twice, and this lane ran it once with a round's prep applied. The box has
+one CPU and the sample runs six guards at once, so each runs at about a sixth of its solo speed against a budget written for
+a solo run. The slowest one is the one that goes red, which is why the name changes from landing to landing.
+
+What discriminates: run the guard alone on a clean tree. If it passes there and fails only inside the sample, the sample is
+the finding, not the app. `land.py` already says which reds are not the landing's to fix ("1 guard(s) fail on the base too
+(<base>) and are not this landing's to fix"), so the landing proceeds; what the red costs is a retry inside the sample and a
+lane re-reading its own round. 13821 moves the pool to the box's width, so on this box the sample runs one at a time; until
+it lands, a red in that sample is not evidence about the app, and three lanes read it as one in the same hour.
+
 ## A prep runs twice, so what it writes is a function of the tree (2026-12-24)
 
 Round 13795, from four refused landings in one night. Every one of them had the same root: a prep runs twice - once when the

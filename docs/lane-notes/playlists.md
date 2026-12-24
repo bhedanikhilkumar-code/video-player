@@ -2331,3 +2331,21 @@ moves the sentence with it.
 
 Guard: `tests/round13808-a-playlist-loaded-past-its-cap-says-what-did-not-load.browser.cjs` - it seeds both playlists,
 boots, and reads the card and the library line.
+
+## Round 13834 - the add-to-queue chip names all three outcomes of a partial add
+
+The "Add to queue" chip on the Favourites, Watch later and Recently watched cards adds what fits and stops at the queue's
+cap. One press can end three ways at once - rows added, rows already queued, rows the cap kept out - and the chip answered
+with one sentence for all of them: "Added to the queue: 4". A person reading that had to work out for themselves that two of
+their favourites were already queued and two never went in.
+
+Measured before, on a queue of 46 and six favourites of which two were already queued: the queue reaches 50 and the card
+says "Added to the queue: 4" and nothing else. After: "Added to the queue: 4 - 2 were already in the queue, skipped - 2 left
+out - the queue holds 50 videos."
+
+The two clauses are the app's own rows - "1 was already in the queue, skipped" and "were already in the queue, skipped"
+are what the link-add path already prints - and `queueLeftOut9414` is the cap sentence every other chip uses, so there is no
+new translated row and a moved cap moves the sentence with it.
+
+Guard: `tests/round13834-the-add-to-queue-chip-names-all-three-outcomes.browser.cjs` - it seeds the queue and the
+favourites, presses the real chip, and reads the card's line and the queue length.

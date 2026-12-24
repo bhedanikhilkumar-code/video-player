@@ -7654,10 +7654,10 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
   }
   function listAdd(items) {
-    var n = 0;
-    items.filter(validItem).forEach(function (x) { if (findIn(lib.queue, x.id) < 0 && lib.queue.length < QUEUE_CAP) { lib.queue.push(qRow7382(x)); n++; } });
+    var n = 0, dup13834 = 0, full13834 = 0;
+    items.filter(validItem).forEach(function (x) { if (findIn(lib.queue, x.id) >= 0) { dup13834++; return; } if (lib.queue.length >= QUEUE_CAP) { full13834++; return; } lib.queue.push(qRow7382(x)); n++; });
     saveLib(); renderLib();
-    libSay(n ? T("Added to the queue:") + " " + n : T("Already in the queue, or the queue is full at " + QUEUE_CAP + "."));
+    libSay(n ? T("Added to the queue:") + " " + n + (dup13834 ? " - " + (dup13834 === 1 ? T("1 was already in the queue, skipped") : dup13834 + " " + T("were already in the queue, skipped")) : "") + (full13834 ? " - " + queueLeftOut9414(full13834) : "") : T("Already in the queue, or the queue is full at " + QUEUE_CAP + "."));
   }
   var listTools = [["lhFavs", function () { return favView(); }], ["lhLater", function () { return laterView(); }], ["lhHist", function () { return histView(); }]];
   listTools.forEach(function (x) {
