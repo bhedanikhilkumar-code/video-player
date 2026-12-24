@@ -30,7 +30,13 @@ assert(/[\u0A80-\u0AFF]/.test(tr[2]), 'net_slow Gujarati row');
 // --- Round 534 new 1: automatic wake-retry ---
 // Round 7004 appended onPost, so the exact three-argument signature this line pinned no longer
 // exists. What it guards is that runTask still takes the wake callback; the tail is optional.
-assert(/function runTask\(body, onProg, onWake(?:, onPost)?\)/.test(html), 'runTask takes onWake');
+// Round 14033 (downloader): the signature is read from the page instead of being pinned here. Round 7004 appended onPost and the
+// line grew a hole for it; round 13990 appended onWait and onStart, and the same line went red again - not because runTask stopped
+// taking the wake callback, which is what it is here to prove, but because the argument list moved. It reads the parameters the
+// page actually has now, so the red that means "runTask stopped taking onWake, or stopped existing" is the only red left.
+const runTaskParams = ((html.match(/function runTask\(([^)]*)\)/) || [])[1] || '');
+assert(runTaskParams, 'the page still carries runTask');
+assert(/\bonWake\b/.test(runTaskParams), 'runTask takes onWake');
 assert(html.includes('if (++tries > 3) throw e;'), 'bounded start-request retries');
 // Round 7623 added the host argument: while the link box no longer shows the link an attempt is about, the
 // waking line names its host. The helper still writes the plain line when no host is passed.
