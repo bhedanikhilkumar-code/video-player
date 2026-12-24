@@ -3,6 +3,13 @@
    error a person sees, the note simply never exists. That is the same shape as an empty catch, because the caller
    believes it told someone. This holds the words until the real function is in place; the assignment below flushes them
    in order, so a note raised inside that window is late rather than lost. */
+
+// Round 13842 (w3-storage): the moments cap is one number. It was typed in the comparisons that refuse a moment, in the
+// trim the merge keeps, and in four sentences a person reads - two of them translated keys that carry the number
+// inside the key. Every one of them reads this now, and at the shipped cap each composed string is byte for byte
+// the key it was, so no translated row moves.
+var MOMENT_CAP = 30;
+
 (function () {
   if (typeof window.toast === "function") return;
   var early13836 = [];
@@ -1975,7 +1982,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
        answering "Moment list is full (30)." only after the press. It is disabled at the cap now and carries that same
        sentence as its reason, so the rule is read before the press rather than learned by failing at it. The click
        guard stays, because a moment added in another tab can reach the cap between paints. */
-    window.vpWhyCard(card, function () { return "Moment list is full (30)."; }, "moments", "#markAddBtn");
+    window.vpWhyCard(card, function () { return "Moment list is full (" + MOMENT_CAP + ")."; }, "moments", "#markAddBtn");
   })();
   // Round 8404: the file row. Prev and Next are disabled both when nothing is open and when the reader is already at
   // that end of the list - two different facts - so their sentence is a function of state. "No file" is read from the
@@ -12323,7 +12330,7 @@ var repl124144 = vpAddedSincePEND(snap415);
         var t = Math.floor(curTime || 0);
         var arr = marks[curId] = marks[curId] || [];
         if (arr.some(function (x) { return x.t === t; })) { toast(T("This video already has that moment.")); return; }
-        if (arr.length >= 30) { window.toastFail9064(T("Moment list is full (30).")); return; }
+        if (arr.length >= MOMENT_CAP) { window.toastFail9064(T("Moment list is full (" + MOMENT_CAP + ").")); return; }
         /* Round 7427: marksSave() reports a refused write; only claim the moment when it went through. */arr.push({ t: t, name: "" });
         var miniOk7427 = marksSave(); renderMarks();
         if (miniOk7427 !== false) toast(T("Moment saved") + " \u00b7 " + fmt(t));
@@ -21757,7 +21764,7 @@ var repl124149 = vpAddedSincePEND(snap415);
             d.moments[id].forEach(function (m) {
               var mtI = m ? window.__vpStatedTime(m.t) : null;
               if (mtI === null || mtI < 0) return;
-              if (arr.length >= 30) { mcapN3325++; return; }
+              if (arr.length >= MOMENT_CAP) { mcapN3325++; return; }
               var tt = Math.floor(mtI);
               if (arr.some(function (x) { return x.t === tt; })) return;
               arr.push({ t: tt, name: typeof m.name === "string" ? m.name.slice(0, 40) : "" }); mn++;
@@ -29001,7 +29008,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
         renderMarks();
         toastUndo(T("Moment removed"), function () {
           var a2 = marks[vid] = marks[vid] || [];
-          if (!a2.some(function (x) { return x.t === gone.t; }) && a2.length < 30) { a2.push(gone); a2.sort(function (x, y) { return x.t - y.t; }); }
+          if (!a2.some(function (x) { return x.t === gone.t; }) && a2.length < MOMENT_CAP) { a2.push(gone); a2.sort(function (x, y) { return x.t - y.t; }); }
           var okX12781 = marksSave(); if (curId === vid) renderMarks();
           // Round 12781 (w3-storage): a refused write withholds the undo's "Moment restored".
           if (okX12781 === false) window.libWriteRefused8851 = true;
@@ -29035,7 +29042,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       var t = Math.floor(curTime || 0);
       var arr = marks[curId] = marks[curId] || [];
       if (arr.some(function (x) { return x.t === t; })) { toast(T("This video already has that moment.")); return; }
-      if (arr.length >= 30) { window.toastFail9064(T("Moment list is full (30).")); return; }
+      if (arr.length >= MOMENT_CAP) { window.toastFail9064(T("Moment list is full (" + MOMENT_CAP + ").")); return; }
       var name = await vpAsk(T("Name this moment"), fmt(t));
       if (name === null) return;
       arr.push({ t: t, name: name.trim().slice(0, 40) });
@@ -29096,7 +29103,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
         var have1020 = (live1020 && Array.isArray(live1020[vid])) ? live1020[vid] : [];
         var kept1020 = have1020.map(function (m) { return { t: m.t, name: m.name }; });
         snap.forEach(function (m) { if (!kept1020.some(function (x) { return x.t === m.t; })) kept1020.push({ t: m.t, name: m.name }); });
-        marks[vid] = kept1020.slice(0, 30); var okR12781 = marksSave(); if (curId === vid) renderMarks();
+        marks[vid] = kept1020.slice(0, MOMENT_CAP); var okR12781 = marksSave(); if (curId === vid) renderMarks();
         // Round 12781 (w3-storage): the same rule one line up - a refused write withholds the sentence.
         if (okR12781 === false) window.libWriteRefused8851 = true;
       }, T("Moments restored"));
@@ -29338,7 +29345,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
            read, and the box asked for the lines the person had just written. It is the twin of round 12831, which fixed
            the same sentence for times past the end of the video; the repeat is counted and named like the other two. */
         if (arr.some(function (x) { return x.t === sec; })) { dup12924++; return; }
-        if (arr.length >= 30) { full++; return; }
+        if (arr.length >= MOMENT_CAP) { full++; return; }
         arr.push({ t: sec, name: name }); added++;
       });
       if (!arr.length) delete marks[curId];
@@ -29350,7 +29357,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       var droppedM = pastEnd + full + dup12924;
       msg.textContent = added ? (T("Added ") + added + (added === 1 ? T(" moment.") : T(" moments."))) : (droppedM ? T("No new moments were added.") : T("No new times found - write lines like 1:23 Chorus."));
       if (pastEnd) msg.textContent += " " + pastEnd + " " + T("skipped: past the end of the video.");
-      if (full) msg.textContent += " " + full + " " + T("skipped: a video keeps up to 30 moments.");
+      if (full) msg.textContent += " " + full + " " + T("skipped: a video keeps up to " + MOMENT_CAP + " moments.");
       if (dup12924) msg.textContent += " " + dup12924 + " " + T("skipped: already in the list.");
     });
   })();
@@ -39838,7 +39845,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
       var arr = marks[curId] = marks[curId] || [];
       var tA = Math.round(abA * 10) / 10;
       if (arr.some(function (x) { return Math.abs(x.t - tA) < 0.2; })) { toast(T("A moment at this time already exists.")); return; }
-      if (arr.length >= 30) { window.toastFail9064(T("This video already has 30 moments. Remove one first.")); return; }
+      if (arr.length >= MOMENT_CAP) { window.toastFail9064(T("This video already has " + MOMENT_CAP + " moments. Remove one first.")); return; }
       arr.push({ t: tA, name: ("Loop " + fmt(abA) + " - " + fmt(abB)).slice(0, 40) });
       /* Round 7428: the fourth moment writer - marksSave() reports a refused write, so the chip must not claim the moment landed. */var loopOk7428 = marksSave(); renderMarks();
       if (loopOk7428 !== false) toast(T("Loop saved as a moment:") + " " + fmt(abA));
@@ -52213,7 +52220,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         var t = Math.round(duration * k / n);
         if (t < 2 || t > duration - 2) continue;
         if (arr.some(function (x) { return Math.abs(x.t - t) < 2; })) continue;
-        if (arr.length >= 30) { window.toastFail9064(T("Moment list is full (30).")); break; }
+        if (arr.length >= MOMENT_CAP) { window.toastFail9064(T("Moment list is full (" + MOMENT_CAP + ").")); break; }
         arr.push({ t: t, name: T("Part") + " " + (k + 1) }); added++;
       }
       if (!added) { window.toastFail9064(T("No part markers were needed - those spots already have moments.")); if (!arr.length) delete marks[curId]; return; }
@@ -55661,7 +55668,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       lastK = k;
       var t = Math.floor(curTime);
       var arr = marks[curId] = marks[curId] || [];
-      if (arr.length >= 30) return;
+      if (arr.length >= MOMENT_CAP) return;
       if (arr.some(function (x) { return Math.abs(x.t - t) <= 45; })) return;
       arr.push({ t: t, name: (T("Auto") + " " + fmt(t)).slice(0, 40) });
       var autoOk7427 = marksSave(); if (typeof renderMarks === "function") renderMarks();
@@ -60400,7 +60407,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       rows.forEach(function (r) {
         var t = Math.max(0, Math.floor(r.a));
         if (duration > 0 && t >= duration) { pastM++; return; }
-        if (arr.length >= 30) { fullM++; return; }
+        if (arr.length >= MOMENT_CAP) { fullM++; return; }
         if (arr.some(function (x) { return Math.abs(x.t - t) < 2; })) return;
         arr.push({ t: t, name: (r.name || "").slice(0, 40) }); added++;
       });
@@ -60408,10 +60415,10 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       // Round 12813 (w11): a moments list already at its 30 skipped every chapter and then said "All chapters are already
       // saved as moments." - they were not saved, there was no room. The full list is named now, and the line that
       // reports what did land says what could not.
-      var fullSayM = fullM ? " " + T("The moments list is full at 30 - delete one first.") : "";
+      var fullSayM = fullM ? " " + T("The moments list is full at " + MOMENT_CAP + " - delete one first.") : "";
       var pastSayM = pastM ? " " + pastM + " " + T("skipped: past the end of the video.") : "";
       if (added) { var chapOk7429 = marksSave(); renderMarks(); if (chapOk7429 !== false) toast(added + T(" chapters saved as moments.") + fullSayM + pastSayM); }
-      else if (fullM) toast(T("The moments list is full at 30 - delete one first.") + pastSayM);
+      else if (fullM) toast(T("The moments list is full at " + MOMENT_CAP + " - delete one first.") + pastSayM);
       else if (pastM) toast(T("No new moments were added.") + pastSayM);
       else toast(T("All chapters are already saved as moments."));
     });
@@ -62178,7 +62185,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       var t = Math.floor(curTime || 0);
       var arr = marks[curId] = marks[curId] || [];
       if (arr.some(function (x) { return x.t === t; })) { toast(T("This video already has that moment.")); return; }
-      if (arr.length >= 30) { window.toastFail9064(T("Moment list is full (30).")); return; }
+      if (arr.length >= MOMENT_CAP) { window.toastFail9064(T("Moment list is full (" + MOMENT_CAP + ").")); return; }
       arr.push({ t: t, name: line.slice(0, 40) });
       var spokenOk7429 = marksSave(); renderMarks(); if (spokenOk7429 !== false) toast(T("Moment saved with the spoken line."));
       if (window.__vpMarkComet) setTimeout(function () { window.__vpMarkComet(t); }, 60);
