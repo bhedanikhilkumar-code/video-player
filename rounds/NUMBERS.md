@@ -2308,3 +2308,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14003 | w4 | 2026-12-24 | Round 14003 (w4): every bundle the page names is in the commit before it merges |
 | 13988 | w12 | 2026-12-25 | Round 13988 (w12): two pins read the invariant, not the line |
 | 13946 | w4 | 2026-12-24 | Round 13946 (w4): a browser guard's default budget is 120 s |
+| 13947 | w4 | 2026-12-24 | Round 13947 (w4): mkpatch declares the ledger base hash itself |

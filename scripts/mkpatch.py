@@ -42,6 +42,7 @@ import os
 import subprocess
 import sys
 
+LEDGER = 'rounds/NUMBERS.md'
 BUNDLE = "app-"          # app-1.<sha1-10>.js and friends
 BIG = 2 * 1024 * 1024    # anything this large is declaration-only too, bundle name or not
 HUNKS_FROM = 4 * 1024     # from this size up a file is written as its diff when the diff is smaller than the file
@@ -156,6 +157,16 @@ def main(argv):
                 bodies.append("if os.path.exists(%r): os.remove(%r)" % (f, f))
             removed_all.extend(removed_here)
     removed = sorted({l for l in removed_all if l})
+    # Round 13947 (w4), from w14 and w21: every round writes a row in the ledger, and the landing refuses a module that does not
+    # declare the ledger's base hash - so a lane had to add BASEFILE_99 by hand, or know about --declarations-only. Neither is a
+    # decision a round should have to make. LEDGER_DECLARED_BY_MKPATCH
+    if LEDGER not in files and os.path.exists(LEDGER):
+        _base_bytes = git_blob(base, LEDGER)
+        _result = open(LEDGER, 'rb').read()
+        if _base_bytes is not None:
+            declarations.append('BASEFILE_%d = "%s %s"' % (len(files), LEDGER, sha(_base_bytes)))
+        else:
+            declarations.append('WHOLEFILE_%d = "%s absent %s"' % (len(files), LEDGER, sha(_result)))
     lines += ["import base64, io, os"] + declarations + hunks + bodies
     if removed:
         body = "\n".join(removed)
