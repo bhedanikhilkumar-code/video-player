@@ -36,6 +36,14 @@ const bundleName = pageSource.namedScripts(root).filter((f) => /^app-2\.[0-9a-f]
 assert.ok(bundleName, 'index.html names no app-2 bundle');
 const src = fs.readFileSync(path.join(root, bundleName), 'utf8');
 
+// Round 14017 (downloader): the signature is read from the module instead of being written out here. A guard that names
+// "function runTask(body, onProg, onWake, onPost) {" goes red the moment a round adds an argument - which is what happened to
+// this one when the download record needed a start hook - and a red that means "the code changed shape on purpose" hides the red
+// that means "the function is gone". The shape is what is checked: runTask exists, and the slices below still find their end
+// markers inside it.
+const RUN_TASK = (src.match(/  function runTask\(([^)]*)\) \{/) || [])[0];
+assert.ok(RUN_TASK, 'the module no longer carries a runTask(...) signature');
+
 function slice(from, to) {
   const a = src.indexOf(from);
   assert.ok(a >= 0, 'the module no longer carries ' + from);
@@ -157,7 +165,7 @@ const env = {
 (async () => {
 // ---- 1. the info round trip: runTask posts {type:"info", url} and hands back the stub's own result.
 {
-  const code = slice('  function runTask(body, onProg, onWake, onPost) {', '\n  // Round 7623');
+  const code = slice(RUN_TASK, '\n  // Round 7623');
   vm.runInNewContext(code + '\nthis.__runTask = runTask;', env);
   const result = await new Promise((resolve, reject) => {
     env.__runTask({ type: 'info', url: 'https://vimeo.com/123456789' }, null, null, null).then(resolve, reject);
@@ -221,7 +229,7 @@ const env = {
 // answering. The module's own budget is 900 polls; with setTimeout replaced by setImmediate that budget runs in
 // milliseconds, so this costs nothing and proves the loop ends instead of hanging the row.
 {
-  const code = slice('  function runTask(body, onProg, onWake, onPost) {', '\n  // Round 7623');
+  const code = slice(RUN_TASK, '\n  // Round 7623');
   vm.runInNewContext(code + '\nthis.__runTask4 = runTask;', env);
   const progress = [];
   const rejection = await env.__runTask4({ type: 'audio', url: 'https://vimeo.com/stuck' }, (p) => progress.push(p), null, null)

@@ -55,7 +55,10 @@
     // wrong. Please try again." and named neither the cause nor the wait.
     rate_limited: "The free server is asking for a pause. Wait a minute, then try again.",
     no_task: "The free server restarted and no longer has this task. Start the download again.",
-    bad_answer: "The free server answered with something that was not a task. Try again in a minute."
+    bad_answer: "The free server answered with something that was not a task. Try again in a minute.",
+    // Round 14017 (downloader): the sentence for a download the person stopped themselves - the server answers this code
+    // for a cancelled id, so a poll that arrives after the cancel says why it stopped rather than blaming the server.
+    cancelled: "You cancelled this download."
   };
   function isYT(u) {
     try { var h = new URL(u).hostname.toLowerCase(); return /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com|youtubekids\.com|yt\.be)$/.test(h); } catch (e) { return false; }
@@ -151,7 +154,9 @@
   (window.__relang = window.__relang || []).push(dlRelang);
   dlRelang();
   window.__dlHistRender = histRender;
-  function setBusy(b, msg) { busy = b; infoBtn.disabled = vBtn.disabled = mBtn.disabled = b; if (msg) { qCameBack922 = 0; statusEl.textContent = T(msg); } }
+  function setBusy(b, msg) { busy = b; infoBtn.disabled = vBtn.disabled = mBtn.disabled = b;
+    // Round 14017 (downloader): the Cancel chip is there exactly while there is a download to stop.
+    var cc14017 = $("dlCancel14017"); if (cc14017) cc14017.hidden = !b; if (msg) { qCameBack922 = 0; statusEl.textContent = T(msg); } }
   /* Leaving the page kills a running download - warn first (browser shows its own text). */
   window.addEventListener("beforeunload", function (e) {
     if (!busy && !qRun) return;
@@ -885,6 +890,37 @@ function render() {
   }
   // Round 922: a batch that was still waiting comes back once the page's own start-up has run, because the
   // queue it lives in is declared further down this block than this line.
+  // Round 14017 (downloader): the way out of a download that will not finish. Measured before this round: there was none -
+  // the card could start a download and watch it, and a download the server had lost or a site had stalled left the person with
+  // a bar that never moved and no button that stopped it. The chip appears while a download is running, and the beacon carries
+  // only a cancel the person asked for: a plain reload must leave the download running, because that is what round 13990 exists
+  // for, and a pagehide that cancelled every time would undo it.
+  var dlCancelAsked14017 = null;
+  function dlCancel14017() {
+    var rec = dlTaskRead13970();
+    if (!rec || !rec.id) return;
+    var id = rec.id;
+    dlCancelAsked14017 = id;
+    dlTaskClear13970();
+    try { fetch(API + "/tasks/" + id, { method: "DELETE" }).catch(function () {}); } catch (e) {}
+    bar.hidden = true; fill.style.width = "0%";
+    // "Start it again" is where the Retry chip lives, the same as for a download the server no longer holds.
+    retryFn = function () { if (rec.url) { urlIn.value = rec.url; } infoBtn.click(); };
+    fail({ code: "cancelled" });
+  }
+  function dlCancelChip14017() {
+    if ($("dlCancel14017")) return;
+    var b = document.createElement("button");
+    b.id = "dlCancel14017"; b.className = "chip"; b.type = "button"; b.hidden = true;
+    b.textContent = T("Cancel"); b.setAttribute("aria-label", T("Cancel the download"));
+    b.addEventListener("click", dlCancel14017);
+    var host = bar.parentNode || box;
+    host.insertBefore(b, bar.nextSibling);
+  }
+  window.addEventListener("pagehide", function () {
+    if (!dlCancelAsked14017) return;
+    try { navigator.sendBeacon(API + "/tasks/" + dlCancelAsked14017 + "/cancel", ""); } catch (e) {}
+  });
   // Round 13990 (downloader): a download the page lost. Measured before this round: a refresh during a download threw the
   // card's whole state away - the poll loop stopped, nothing on the device named the task, and the file the server was still
   // making finished into nothing. One record names the download that is running, so a reloaded page polls that id instead of
@@ -946,6 +982,7 @@ function render() {
   setTimeout(qRestore922, 0);
   // Round 13990 (downloader): a download the page lost resumes here, before the person has to notice it is gone.
   setTimeout(dlTaskResume13970, 0);
+  dlCancelChip14017();
   $("dlPlayBtn").addEventListener("click", function () { if (lastFile && window.vpPlayUrl) window.vpPlayUrl(lastFile, "dl|" + lastFile); });
   // Round 919: this button plays the address the server handed over, and the server keeps that file for
   // fifteen minutes. When it is gone the player's own line says the address is wrong - advice nobody here

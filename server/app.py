@@ -14,6 +14,13 @@ MAX_TASKS = 3          # concurrent running tasks (512 MB host)
 TTL = 15 * 60          # files/tasks live 15 min
 MAX_SECONDS = 3 * 3600 # refuse very long media
 TASKS = {}
+# Round 14017 (downloader): a download nobody wants any more. Measured before this round: DELETE /tasks/<id> answered 405 for a
+# queued task and for a running one, the task stayed in TASKS with its status on "running" for ever, and its work directory kept
+# its half-written part file - so a stuck download was a job slot gone until its thread ended by itself. The id stays here for the
+# same fifteen minutes the finished tasks do, so a poll after a cancel is told why it stopped instead of being told the task never
+# existed.
+CANCELLED = {}
+
 LOCK = threading.Lock()
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024
@@ -327,6 +334,9 @@ def do_download(t, p):
         o["playlist_items"] = str(item + 1)
     deadline = time.monotonic() + 180
     def hook(h):
+        # Round 14017 (downloader): the download's own progress hook is where a cancel lands - it is the one place every running
+        # download passes through, so the slot comes back as soon as the next report arrives rather than when the file ends.
+        if t.get("cancel"): raise Bad('cancelled', 'You cancelled this download.')
         if time.monotonic() > deadline or h.get('downloaded_bytes', 0) > source_cap:
             # Round 13951 (downloader): the sentence says which cap was hit. A clip asked for out of an item too large to pull
             # at all is not the same failure as a file too large to keep, and one sentence for both sent people to a smaller
@@ -490,6 +500,8 @@ def run(t, fn, p):
     # server is full waits its turn instead of being turned away. The route no longer reserves a slot.
     JOBS.acquire()
     try:
+        # Round 14017 (downloader): a task cancelled while it waited for a slot never starts its work at all.
+        if t.get("cancel"): return
         t["status"] = "running"
         if t["type"] == "info": t["result"] = do_info(p["url"], p.get("item"))
         else: do_download(t, p)
@@ -536,6 +548,9 @@ def cleanup():
             for k in [k for k, v in TASKS.items() if finished(v) and created_at(v) is not None and now - created_at(v) > TTL]:
                 d = TASKS.pop(k).get("dir")
                 if d: shutil.rmtree(d, ignore_errors=True)
+            # Round 14017 (downloader): the cancelled ids go on the same fifteen-minute clock, so the list cannot grow for ever.
+            for k in [k for k, at in CANCELLED.items() if now - at > TTL]:
+                CANCELLED.pop(k, None)
 threading.Thread(target=cleanup, daemon=True).start()
 
 
@@ -858,6 +873,7 @@ def create():
             t = {"id": uuid.uuid4().hex, "type": typ, "status": "queued", "progress": 0, "created": time.time()}
             if typ == "download":
                 t["key"] = request_key(b)
+                t["cancel"] = False
             TASKS[t["id"]] = t
     except Bad as e:
         return jsonify(error={"code": e.code, "message": e.msg}), 400
@@ -868,8 +884,33 @@ def create():
         return jsonify(error={'code': 'busy', 'message': 'Could not start the task.'}), 503
     return {"id": t["id"]}
 
+
+# Round 14017 (downloader): the way out of a download that will not finish. The slot goes back as soon as the download's own hook
+# sees the flag, the work directory goes at once, and the id answers "cancelled" for the next fifteen minutes instead of 404 - a
+# person who stopped a download should not be told the free server restarted.
+@app.delete("/tasks/<tid>")
+@app.post("/tasks/<tid>/cancel")
+def cancel(tid):
+    with LOCK:
+        t = TASKS.pop(tid, None)
+        if t is None:
+            # A second cancel of the same id answers the same thing: the person asked twice and got the same outcome, and a beacon
+            # that arrives after the fetch it was a fallback for must not read as an error.
+            if tid in CANCELLED: return {"cancelled": True}
+            abort(404)
+        t["cancel"] = True
+        CANCELLED[tid] = time.time()
+        d = t.get("dir")
+    if d: shutil.rmtree(d, ignore_errors=True)
+    return {"cancelled": True}
+
 @app.get("/tasks/<tid>")
 def status(tid):
+    # Round 14017 (downloader): a cancelled id says cancelled rather than 404, so a poll that arrives after the cancel does not
+    # read as "the free server restarted" - the two are different reasons and the card says different things.
+    if tid in CANCELLED and tid not in TASKS:
+        return {"id": tid, "type": "download", "status": "error",
+                "error": {"code": "cancelled", "message": "You cancelled this download."}}
     t = TASKS.get(tid) or abort(404)
     out = {k: t.get(k) for k in ("id", "type", "status", "progress", "result", "error", "name", "used", "captions", "container", "vformat")}
     if t.get("status") == "queued":
