@@ -41,7 +41,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   const fake = path.join(require('node:os').tmpdir(), 'soak.mp4');
   fs.writeFileSync(fake, Buffer.alloc(2048, 7));
   await p.locator('#lpFile').setInputFiles(fake);
-  await p.waitForFunction(() => window.lpVideo && lpVideo.readyState >= 2, null, { timeout: 60000 }).catch(() => {});
+  await p.waitForFunction(() => window.lpVideo && lpVideo.readyState >= 2, null, { timeout: 60000 }).catch((e) => { throw new Error('round9391-the-remembered-file-is-gone: the video never reached readyState 2 within its timeout - the state this guard measures below is a video that is not ready, so a timeout here is the finding, not a slow box: ' + (e && e.message ? e.message : e)); });
   await p.waitForTimeout(1200);
   const state = await p.evaluate(() => ({ open: !!(window.lpVideo && lpVideo.src), t: window.lpVideo ? Math.round(lpVideo.currentTime) : -1, dur: window.lpVideo ? Math.round(lpVideo.duration || 0) : -1 }));
   assert.equal(state.open, true, 'the replacement file opens (' + JSON.stringify(state) + ')');

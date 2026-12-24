@@ -2349,3 +2349,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14044 | w8 | 2026-12-25 | Round 14044 (worker 8): the touch-target geometry is written down |
 | 14043 | downloader | 2026-12-25 | Round 14043 (downloader): the repair guard makes its own clip |
 | 13961 | w4 | 2026-12-24 | Round 13961 (w4): the merge-retry re-apply moves the tree onto the tip first |
+| 14040 | w14 | 2026-12-25 | Round 14040 (w14): a readyState wait that times out now says which wait it was |

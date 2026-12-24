@@ -113,7 +113,7 @@ const state = () => {
     // while it parses - before the five bundles have finished, so load is later than this line. Reading the state three
     // seconds after the marker read it before the note existed; measured, the note was on screen at the assertion while
     // this check said nothing was there. Wait for the event the read-back is timed from, then for its second.
-    await page.waitForFunction(() => document.readyState === 'complete', null, { timeout: 45000 }).catch(() => {});
+    await page.waitForFunction(() => document.readyState === 'complete', null, { timeout: 45000 }).catch((e) => { throw new Error('round12657-the-note-comes-back-when-the-reload-could-not: the page never finished loading within its timeout - the state this guard measures below is a page that is still loading, so a timeout here is the finding, not a slow box: ' + (e && e.message ? e.message : e)); });
     await page.waitForTimeout(1600);
     const after = await page.evaluate(state).catch(e => ({ error: String(e) }));
     await page.screenshot({ path: '/downloads/reload-note-back.png' });
