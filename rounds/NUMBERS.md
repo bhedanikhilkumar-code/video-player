@@ -2204,3 +2204,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13887 | w9-notes | 2026-12-24 | Round 13887 (w9): the mini bar guard pins the name precedence |
 | 13884 | w14 | 2026-12-24 | Round 13884 (w14): thirty-three guards stop seeding the library through a writer that re-runs |
 | 13891 | w9-notes | 2026-12-24 | Round 13891 (w9): the picks reason reads the clock |
+| 13893 | w3-storage | 2026-12-24 | Round 13893 (w3-storage): the playlist cap is declared once |
