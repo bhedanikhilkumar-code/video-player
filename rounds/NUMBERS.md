@@ -2273,3 +2273,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13950 | w13 | 2026-12-23 | Round 13950 (w13): the storage card counts saved frames, or says it cannot |
 | 13968 | queue | 2026-12-24 | Round 13968: a pasted link is opened before it is queued |
 | 13974 | w3-storage | 2026-12-24 | Round 13974 (w3-storage): a shelf the browser would not let the app read says so |
+| 13929 | w8 | 2026-12-24 | Round 13929 (worker 8): the mini dock's title is drawn whole in both sizes |
