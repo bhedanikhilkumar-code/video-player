@@ -2229,3 +2229,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13885 | w4 | 2026-12-24 | Round 13885 (w4): a truncated tree listing is never missing paths |
 | 13909 | w4 | 2026-12-24 | Round 13909 (w4): the sentence 13870 rewrote is asserted by the guard that owns it |
 | 13921 | w11 | 2026-12-24 | Round 13921 (w11): the queue length filter said it was updated when the store refused it |
+| 13916 | queue | 2026-12-24 | Round 13916: an empty playlist's queue chips say the playlist is empty |

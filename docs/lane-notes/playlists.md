@@ -2412,3 +2412,19 @@ here` - so there is no new translated row and nothing is split at a conjunction 
 
 Guard: `tests/round13905-the-mixed-batch-says-each-outcome.browser.cjs`, which drives the real popover and names all three
 outcomes.
+
+## Round 13916 - an empty playlist's queue chips say it is empty
+
+An empty playlist's three queue chips answered from their own pools instead of from the playlist. With nothing in it they
+said: "Everything in this playlist is watched or already queued." (the unwatched chip - a claim about videos that do not
+exist), "No videos in this playlist rated 4 or 5 stars to add." (the top rated chip - true but about a different question),
+and "Already before or at the current video, or queue full: 0" (the next chip - two causes, neither of them possible, and a
+zero). The card already has the right sentence for this state, `No videos in this playlist yet.`, which its play path uses.
+
+Measured before: those three lines, with an empty playlist and an empty queue. After: all three say "No videos in this
+playlist yet.", and nothing reaches the queue.
+
+The guard drives the three real chips on an empty playlist and refuses any answer that claims something cannot be true -
+watched-or-queued, or a two-cause sentence - so a future chip that forgets the empty state is caught the same way.
+
+Guard: `tests/round13916-an-empty-playlists-queue-chips-say-it-is-empty.browser.cjs`.
