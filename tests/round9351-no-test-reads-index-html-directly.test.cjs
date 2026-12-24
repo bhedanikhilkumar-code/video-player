@@ -34,7 +34,11 @@ const ALLOWED = ['tests/page-source.cjs', 'scripts/vp-relink.cjs', 'scripts/extr
   // Round 13982 (w14): round13987 counts how many times the page carries the new Settings hint, and the assembled
   // page carries it twice - once in the markup and once in the bundle that inlines beside it. A count of the raw page
   // cannot come from the assembled one.
-  'tests/round13987-the-settings-hint-answers-first.browser.cjs'];
+  'tests/round13987-the-settings-hint-answers-first.browser.cjs',
+  // Round N (w14): round14003 writes its own temp repository, index.html included, to exercise the named-bundles tool
+  // against a tree it made - a fixture writer, the same shape as round8471w4 and round8490 above. page-source.cjs
+  // cannot stand in for a page the test writes itself.
+  'tests/round14003-named-bundles.test.cjs'];
 const root = path.join(__dirname, '..');
 const files = []
   .concat(fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.cjs')).map(f => 'tests/' + f))
@@ -43,7 +47,7 @@ const offenders = [];
 for (const rel of files) {
   if (ALLOWED.indexOf(rel) >= 0) continue;
   const src = fs.readFileSync(path.join(root, rel), 'utf8');
-  const buildsPathToPage = /(path\.join\([^)]*index\.html|__dirname[^;]{0,40}index\.html)/.test(src);
+  const buildsPathToPage = src.match(/(path\.join\([^)]*index\.html|__dirname[^;]{0,40}index\.html)/);
   if (!buildsPathToPage) continue;
   // Round 11110: a path through a dist directory is the packaged artifact, not the source page this guard is about. That
   // is the same case round9170 is named in ALLOWED for, and it stopped being an exception and became a shape when a second
@@ -63,7 +67,10 @@ for (const rel of files) {
   // into scripts/prep-<number>.cjs, so the shape is the name.
   if (/^scripts\/prep-[^/]*\.cjs$/.test(rel)) continue;
   if (/page-source\.cjs/.test(src)) continue;
-  offenders.push(rel);
+  // Round N (w14): name the line, not just the file - a lane told only "two new offenders" has to guess which
+  // read made it one, and the line is already in hand.
+  const line = src.slice(0, buildsPathToPage.index).split('\n').length;
+  offenders.push(rel + ':' + line + ' (' + buildsPathToPage[0].slice(0, 60) + ')');
 }
 assert.deepEqual(offenders, [],
   'every source reader goes through tests/page-source.cjs, so a test cannot quietly measure a page with no script in it: ' + offenders.join(', '));

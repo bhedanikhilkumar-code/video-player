@@ -23,9 +23,10 @@ const FIXTURE = '<script src="app-9.deadbeef00.js"></script>';
 assert.deepEqual(missing(FIXTURE, () => false), ['app-9.deadbeef00.js'], 'a named bundle that is not there is reported');
 assert.deepEqual(missing(FIXTURE, (n) => n === 'app-9.deadbeef00.js'), [], 'and the same page passes once the file exists');
 
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const names = named(html);
+// Round N (w14): the names the page loads come from tests/page-source.cjs, which is the one door a static test
+// uses for the page - namedScripts returns exactly what this guard is about.
+const names = require('./page-source.cjs').namedScripts(root).filter((n) => /^app-[0-9]\.[0-9a-f]{10}\.js$/.test(n));
 assert.ok(names.length >= 1, 'index.html names at least one bundle: found ' + names.length);
-const gone = missing(html, (n) => fs.existsSync(path.join(root, n)));
+const gone = names.filter((n) => !fs.existsSync(path.join(root, n)));
 assert.deepEqual(gone, [], 'index.html names a bundle the tree does not carry, so the page cannot load - commit the file or point index.html at one that is there');
 console.log('round14007: all ' + names.length + ' bundles index.html names are in the tree: ' + names.join(', '));

@@ -2317,3 +2317,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14019 | w19 | 2026-12-25 | Round 14019: the check card's queue meter follows the queue while the card is open |
 | 14016 | w17 | 2026-12-25 | Round 14016 (w17): every painted disabled control is measured in both themes, and a disabled chip is readable and still  |
 | 13998 | w4 | 2026-12-24 | Round 13998 (w4): the allocator reads the claim refs on origin, and a new claim is pushed at once |
+| 14014 | w14 | 2026-12-25 | Round 14014 (w14): the source readers go through the helper, and 9351 names the line |
