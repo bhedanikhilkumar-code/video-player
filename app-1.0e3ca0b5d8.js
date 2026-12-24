@@ -205,7 +205,7 @@ function sayQueueLine12435(txt) {
   // feature's own next write, which calls this. One sentence, the same words, and the raw bytes kept first.
   // Round 9931: the stores whose surface has a word of its own in the app, so a notice in Hindi or Gujarati does not
   // carry an English key name in the middle of a translated sentence. A store with no word of its own keeps its key name.
-  var STORE_WORDS9931 = { "vp-marks.v1": "Moments", "vp-library.v1": "Library", "vp-lp-pos.v1": "Continue watching", "vp-chans.v1": "Channels", "vp-lyrics.v1": "Lyrics", "vp-lyr-sync.v1": "Lyrics sync",
+  var STORE_WORDS9931 = { "vp-marks.v1": "Moments", "vp-library.v1": "Library", "vp-lp-pos.v1": "Continue watching", "vp-lphist.v1": "Recommended", "vp-chans.v1": "Channels", "vp-lyrics.v1": "Lyrics", "vp-lyr-sync.v1": "Lyrics sync",
     // Round 10064: three library cards read their stores through their own readers, and a store another tab broke mid-session
     // read as "nothing saved yet". They name their surface now, in the words the cards already carry.
     "vp-notes.v1": "Notes", "vp-vnotes.v1": "Voice notes", "vp-vphotos.v1": "Photo notes" };
@@ -81259,7 +81259,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
   // like vp-lp-pos.v1. The shelf UI lands in the next commit.
   (function () {
     var HK = "vp-lphist.v1";
-    function readHist() { try { var m = JSON.parse(localStorage.getItem(HK) || "{}"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
+    function readHist() { try { var m = JSON.parse(localStorage.getItem(HK) || "{}"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { /* Round 13983 (w3-storage): a damaged history store was answered with an empty map, and the next open wrote one row over it - the shelf lost every file but the last one opened, with no word and no copy. Every other store here already follows the rule 9389/9401 set: copy the bytes before anything writes over them, and say it once. */ try { var rawH13983 = localStorage.getItem(HK) || "", copiedH13983 = false; if (rawH13983 && rawH13983.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + HK, rawH13983); copiedH13983 = true; } catch (eC13983) {} } if (!window.__vpHistCorruptSaid13983) { window.__vpHistCorruptSaid13983 = true; if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389(HK, copiedH13983); } } catch (eN13983) {} return {}; } }
     /* Round 13391 (lane 13): the shelf's row for a device file was keyed by the file's name alone, so two different files that
        share a name shared one row - opening a 1 s clip called clip.mp4 rewrote the length a 30 s clip called clip.mp4 had
        measured, and the shelf then told the person their 30 s clip was short and that they had opened it twice. The row is keyed
