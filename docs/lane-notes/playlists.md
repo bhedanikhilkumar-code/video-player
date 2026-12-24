@@ -2494,3 +2494,32 @@ Guards: `tests/round14013-a-playlist-deleted-in-one-tab-stays-deleted.test.cjs` 
 alone, the delete against a rename, one of two deleted, a playlist made here, the carried-in video, and both tabs' videos in
 one playlist - and is red on the base bundle by name on the first two. `tests/round14013-a-playlist-deleted-in-one-tab-leaves-the-other.browser.cjs`
 does it with two real tabs: the row leaves the other tab's screen, the store stays empty, and it is still empty a moment later.
+
+## Round 14032 (w12) - a rename on a row deleted in another tab says so
+
+Round 14013 stopped a deleted playlist coming back. This is the prompt that was open on a row while it happened. Measured with
+two real tabs before building (`measure-typed-text.cjs`, the app's own prompt, not a stub):
+
+- the prompt opened on a queue row and the person half-typed a name;
+- the other tab deleted that row: the prompt stayed open, the text stayed, focus stayed - that part is honest;
+- the person pressed OK: the prompt closed, nothing was saved, and nothing was said.
+
+So the typed text is not lost, the write path is clean, and the person is left with a name that vanished. The app's own words
+for this family are "This link was removed from the queue. The player still holds it." and "This collection changed or was
+removed elsewhere. Your draft was kept." The new sentence follows that shape: "That video was removed in another tab. Your
+name was not saved." - English in the page, Hindi and Gujarati in the same row of the translation table, because a sentence
+fixed only in English leaves the other two readers with the silence.
+
+The sentence first sat behind the Low-end offer, and that is the second thing this round found. `toast()` does not jump the
+line: a note of another kind waits its turn, and the Low-end offer holds the toast line for six to twelve seconds - the browser
+guard measured the sentence queued behind it while the person who pressed Save saw nothing. It now takes the line at once with
+`{ now: true }`, which is the rule round 9062 already set for a note that answers something the person just picked, and the
+guard waits for the sentence rather than sampling one instant, so a queued note would still be caught.
+
+The check reads the store rather than this tab's copy, because the store is where the other tab's delete landed: the row is in
+the queue, favourites, Watch later, history, or a playlist. A row that was never in any of them when the prompt opened is not
+this case and is not affected.
+
+Guards: `tests/round14032-the-rename-prompt-says-the-row-was-removed.test.cjs` asserts the sentence in all three columns and
+that the prompt reads the row before it opens, and `tests/round14032-a-rename-on-a-row-deleted-elsewhere-says-so.browser.cjs`
+drives the real prompt across two real tabs - red on the base with "the prompt closed without saying the row was gone".
