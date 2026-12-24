@@ -2382,3 +2382,18 @@ cap sentence every other queue path uses - so no new translated row and a moved 
 chips on the card already answered a full queue plainly; only this one did not.
 
 Guard: `tests/round13865-the-playlist-queue-chips-name-a-full-queue.browser.cjs`.
+
+## Round 13896 - the add-to-playlist toast names a full playlist
+
+The add-to-playlist popover's multi branch counted two different refusals in one number - rows the playlist already had,
+and rows it could not take because it was at its cap - and printed "skipped (already there or full)". With a playlist at 50
+and a three-video batch it answered `Added to "Mine": 0 videos added, 3 skipped (already there or full)`, so the person
+reading it could not tell a duplicate from the cap.
+
+Measured before: that toast, with the playlist still at 50. After: `Added to "Mine": 0 videos added · A playlist holds up to
+50 videos - the other 3 were left out.` The duplicate count keeps its own clause, so a mixed batch says both.
+
+The cap sentence is the import path's own, composed from the same two keys, so no new translated row and a moved cap moves
+the words with it. This is the same shape 13865 fixed on the queue's next chip: one sentence that named two causes.
+
+Guard: `tests/round13896-the-playlist-add-names-a-full-playlist.browser.cjs`.
