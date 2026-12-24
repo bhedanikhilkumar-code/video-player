@@ -9185,11 +9185,14 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       l.queue = q;
       try {
         localStorage.setItem(LIB_KEY, JSON.stringify(l));
+      } catch (e) { p.textContent = T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."); return; }
+      // Round 13914 (w3-storage): the marker that says what came back had its own failure reported as this
+      // save's, so a browser that refuses sessionStorage said "Could not save" over rows the store had
+      // already taken and skipped the reload. Its own try cannot fail the save.
         // Round 7398: the videos past the 50-video cap vanished from a shared queue link while the note said
         // "Added N videos" as if every one had landed. The ones that did not fit are named now.
-        sessionStorage.setItem("vp-qshare-added", (n === 0 ? T("Nothing new to add: those videos are already in your queue.") : T("Added") + " " + n + " " + (n === 1 ? T("video") : T("videos")) + " " + T("from the shared link.")) + (full7398 ? " " + T("{n} not added: the queue is full at " + QUEUE_CAP + " videos.").replace("{n}", full7398) : ""));
-        location.replace(location.pathname);
-      } catch (e) { p.textContent = T("Could not save: browser storage is full or blocked."); }
+      try { sessionStorage.setItem("vp-qshare-added", (n === 0 ? T("Nothing new to add: those videos are already in your queue.") : T("Added") + " " + n + " " + (n === 1 ? T("video") : T("videos")) + " " + T("from the shared link.")) + (full7398 ? " " + T("{n} not added: the queue is full at " + QUEUE_CAP + " videos.").replace("{n}", full7398) : "")); } catch (e2) {}
+      location.replace(location.pathname);
     }
     add.addEventListener("click", function () { take(false); });
     // Round 257 fix: Replace emptied the saved queue at once with no way back. When there is a queue to lose, the first tap now asks for a second tap (5 seconds).
@@ -9308,9 +9311,12 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       l.later = w;
       try {
         localStorage.setItem(LIB_KEY, JSON.stringify(l));
-        sessionStorage.setItem("vp-wlshare-added", (n === 0 ? T("Nothing new to add: those videos are already in your Watch later.") : T("Added") + " " + n + " " + (n === 1 ? T("video") : T("videos")) + " " + T("from the shared link.")) + (full ? " " + T("{n} not added: Watch later is full at " + LATER_CAP + " videos.").replace("{n}", full) : ""));
-        location.replace(location.pathname);
-      } catch (e) { p.textContent = T("Could not save: browser storage is full or blocked."); }
+      } catch (e) { p.textContent = T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."); return; }
+      // Round 13914 (w3-storage): the marker that says what came back had its own failure reported as this
+      // save's, so a browser that refuses sessionStorage said "Could not save" over rows the store had
+      // already taken and skipped the reload. Its own try cannot fail the save.
+      try { sessionStorage.setItem("vp-wlshare-added", (n === 0 ? T("Nothing new to add: those videos are already in your Watch later.") : T("Added") + " " + n + " " + (n === 1 ? T("video") : T("videos")) + " " + T("from the shared link.")) + (full ? " " + T("{n} not added: Watch later is full at " + LATER_CAP + " videos.").replace("{n}", full) : "")); } catch (e2) {}
+      location.replace(location.pathname);
     }
     add.addEventListener("click", function () { take(false); });
     // Round 257 fix: Replace wiped the saved Watch later at once with no way back. When there is a list to lose, the first tap now asks for a second tap (5 seconds).
@@ -9434,9 +9440,12 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       l.favs = w;
       try {
         localStorage.setItem(LIB_KEY, JSON.stringify(l));
-        sessionStorage.setItem("vp-favshare-added", (n === 0 ? T("Nothing new to add: those videos are already in your favourites.") : T("Added") + " " + n + " " + (n === 1 ? T("video") : T("videos")) + " " + T("from the shared link.")));
-        location.replace(location.pathname);
-      } catch (e) { p.textContent = T("Could not save: browser storage is full or blocked."); }
+      } catch (e) { p.textContent = T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."); return; }
+      // Round 13914 (w3-storage): the marker that says what came back had its own failure reported as this
+      // save's, so a browser that refuses sessionStorage said "Could not save" over rows the store had
+      // already taken and skipped the reload. Its own try cannot fail the save.
+      try { sessionStorage.setItem("vp-favshare-added", (n === 0 ? T("Nothing new to add: those videos are already in your favourites.") : T("Added") + " " + n + " " + (n === 1 ? T("video") : T("videos")) + " " + T("from the shared link."))); } catch (e2) {}
+      location.replace(location.pathname);
     }
     add.addEventListener("click", function () { take(false); });
     // Same two-tap guard as the Watch later share (round 257 fix): the first tap asks
