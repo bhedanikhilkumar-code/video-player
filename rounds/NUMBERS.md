@@ -2206,3 +2206,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13891 | w9-notes | 2026-12-24 | Round 13891 (w9): the picks reason reads the clock |
 | 13893 | w3-storage | 2026-12-24 | Round 13893 (w3-storage): the playlist cap is declared once |
 | 13892 | w5 | 2026-12-24 | Round 13892 (worker 5): the finish guard explains its own failure, and keeps the inner call's output |
+| 13863 | w4 | 2026-12-24 | Round 13863 (w4): a guard that fails on the base says why |
