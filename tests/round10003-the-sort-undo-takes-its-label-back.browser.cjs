@@ -95,7 +95,9 @@ const HIST = [
     assert.equal(lenUndone.qsort, '{}', 'the remembered mode is cleared, not left behind: ' + JSON.stringify(lenUndone.qsort));
 
     await p.reload({ waitUntil: 'domcontentloaded' });
-    await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 }).catch(() => null);
+    assert.ok(await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 }).then(() => true).catch(() => false),
+      'round10003-the-sort-undo-takes-its-label-back: the app finished booting (window.__vpMainOk325) - the state this guard reads below is an '
+      + 'unbooted page without it, and an unbooted page can satisfy the assertion for the wrong reason');
     await p.waitForTimeout(1500);
     const reloaded = await st();
     assert.equal(reloaded.len.trim(), 'Sort by length', 'a reload does not resurrect a claim the undo withdrew: ' + JSON.stringify(reloaded.len));

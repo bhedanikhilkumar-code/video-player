@@ -2269,3 +2269,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13956 | queue | 2026-12-24 | Round 13956: the download queue takes every item in a link, and a queued row says it is waiting |
 | 13965 | w19 | 2026-12-24 | Round 13965: the QR guard declares the 90 s budget it measures |
 | 13967 | w11 | 2026-12-24 | Round 13967 (w11): the Hindi and Gujarati glossary, and the register |
+| 13957 | w14 | 2026-12-24 | Round 13957 (w14): eight guards assert the app finished booting instead of swallowing the wait |

@@ -38,7 +38,9 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   });
   // a landed import reloads the page, so wait for the app to be ready again rather than reading mid-reload
   await p.waitForTimeout(2500);
-  await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 }).catch(() => {});
+  assert.ok(await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 }).then(() => true).catch(() => false),
+    'round9412-a-backup-brings-back-the-stores-it-carries: the app finished booting (window.__vpMainOk325) - the state this guard reads below is an '
+    + 'unbooted page without it, and an unbooted page can satisfy the assertion for the wrong reason');
   await p.waitForTimeout(800);
   const lib = JSON.parse((await store('vp-library.v1')) || '{}');
   assert.equal((lib.queue || []).length, 1, 'the queue came back (' + JSON.stringify((lib.queue || []).map(x => x.id)) + ')');

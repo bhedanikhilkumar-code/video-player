@@ -126,7 +126,9 @@ const read = () => {
     await page.keyboard.press('Enter');
     await page.waitForTimeout(2500);
     assert.equal(page.url(), before, 'the reload stays on the same page address: ' + page.url());
-    await page.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 120000 }).catch(() => {});
+    assert.ok(await page.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 120000 }).then(() => true).catch(() => false),
+      'round12962-one-sentence-one-action: the app finished booting (window.__vpMainOk325) - the state this guard reads below is an '
+      + 'unbooted page without it, and an unbooted page can satisfy the assertion for the wrong reason');
     assert.deepEqual(errors, [], 'the page must run without errors: ' + errors.join(' | '));
 
     console.log('control: chip alone -> "' + alone.chipText + '" | note up -> chip "' + handed.chipText + '", focus on "' + handed.offerText + '", note shown ' + handed.noteShown);
