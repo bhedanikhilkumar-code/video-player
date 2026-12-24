@@ -40,3 +40,16 @@ for (const [name, value] of CAPS) {
 }
 
 console.log('PASS the four list caps are declared past the leading comment and are numbers when the page runs');
+
+// Round 13825 (w3-storage): the insertion rule is what caused 13820's bug, so it is refused here by name rather than left to the
+// next prep's care. Every cap declaration in the page has to sit past the leading comment, whatever round wrote it.
+{
+  const open = html.indexOf('/* Round 13742');
+  const close = open >= 0 ? html.indexOf('*/', open) : -1;
+  assert.ok(close > open, 'the bundle still opens with the comment this scan is about');
+  const decls = [...html.matchAll(/var\s+([A-Z][A-Z0-9_]*_CAP)\s*=\s*\d+;/g)];
+  assert.ok(decls.length >= 6, 'the page declares its caps where this scan can find them: ' + decls.length);
+  // The name and the byte offset, both: 'a cap is inside a comment' without the name sends the next person hunting.
+  const inside = decls.filter((m) => m.index < close).map((m) => m[1] + '@' + m.index);
+  assert.deepEqual(inside, [], 'no cap declaration sits inside the leading comment: ' + inside.join(', '));
+}
