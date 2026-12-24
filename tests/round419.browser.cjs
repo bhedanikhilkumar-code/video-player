@@ -60,7 +60,15 @@ const server = http.createServer((q, r) => {
     await page.locator('#ivRounds419').fill('2'); await page.locator('#ivGo419').click();
     await page.locator('#ivSound419').uncheck(); await page.locator('#ivSound419').check();
     await page.setViewportSize({ width: 390, height: 844 });
+    // Round 13852 (worker 5): each language is read against a workout that is running, because the loop's claims are about
+    // a running trainer - the fields are locked and the stage is not Ready. The workout this block used to observe was
+    // started before the phase tests above and is finished by the second language: the trainer correctly reports "all
+    // intervals complete" in Gujarati, and the assertion read that as a language switch breaking the trainer. The app is
+    // fine - a workout started on the real clock survives three language switches with its fields locked - so the fix is
+    // to start one per language rather than to relax the claim.
     for (const lang of ['hi', 'gu', 'en']) {
+      await page.locator('#ivReset419').click();
+      await page.locator('#ivRounds419').fill('2'); await page.locator('#ivGo419').click();
       await languageTap(page);
       assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('vp-prefs.v1')).lang), lang);
       assert.notEqual(await page.locator('#intervalCard419 > summary').textContent(), '');

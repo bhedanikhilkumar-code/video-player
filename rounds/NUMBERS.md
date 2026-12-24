@@ -2169,3 +2169,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13848 | queue | 2026-12-24 | Round 13848: a red guard inside the parallel sample is starvation, not a defect |
 | 13834 | queue | 2026-12-24 | Round 13834: the add-to-queue chip names all three outcomes of a partial add |
 | 13844 | w19 | 2026-12-24 | Round 13844 (w19): the bin panel keeps its way out on screen |
+| 13852 | w5 | 2026-12-24 | Round 13852 (worker 5): the interval-trainer guard starts a workout per language, so it reads a running trainer |
