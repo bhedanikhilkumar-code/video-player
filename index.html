@@ -14371,6 +14371,12 @@ html.pad-live #playerDock { visibility: hidden !important; pointer-events: none 
    its own 19em query already wraps its labels under that same mechanism, and it measures inside the viewport at both widths.
    box-sizing keeps the width the container's width, not the content's; a control that already fits is unchanged. */
 button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
+
+/* Round 13844 (w19): the bin's list grew the page instead of scrolling inside the panel - with twenty rows the panel
+   was 1,630px tall and its own Empty bin and Close sat 1,300px below the fold at 320 and 390. The list scrolls inside
+   a capped panel now, and the panel is brought into view when it opens, so the way out is on screen. */
+#binPanel{max-height:70vh;display:flex;flex-direction:column}
+#binList{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 </style>
 <script>
 /* Round 13083 (w16): the two lists under the "Watch later" heading carried no accessible name, so a person moving by
@@ -14596,6 +14602,18 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   document.addEventListener("vp-local-queue443", function () { queueMicrotask(edges); });
   if (typeof ResizeObserver === "function") { new ResizeObserver(edges).observe(q); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", edges); else edges();
+})();
+</script>
+<script>
+/* Round 13844 (w19): the bin panel opens under its button, so with a long bin its own Close sat
+   below the fold. It is brought into view when it opens, whatever toggled it. */
+(function () {
+  var panel = document.getElementById('binPanel');
+  if (!panel || !window.MutationObserver) return;
+  new MutationObserver(function () {
+    if (panel.hidden) return;
+    try { panel.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+  }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
 })();
 </script>
 </body>

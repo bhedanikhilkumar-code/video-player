@@ -33,6 +33,54 @@ The four steps, in this order, and the prep does all of them:
 serves the directory it was launched from. A stale `dist/` copy is therefore not a reason to edit two trees, and editing
 only `dist/` measures nothing at all.
 
+## Three refusals a round that touches a bundle will meet
+
+Paid for on round 13831 on 2026-12-24, in one landing, in this order. The sentences are quoted so a lane recognises
+them; each one is the desk refusing something that would otherwise have merged.
+
+**1. A deleted file is not carried by `--files`.** A renamed bundle's old name has to be in `--delete` as well as
+declared in the patch module:
+
+> `app-1.bbb7a9ba9e.js is declared absent, but the commit does not carry its deletion (it is in neither --files nor
+> --delete) and it exists at 788f5f3b. A declaration is not a change: either name it in --delete so the deletion
+> travels in this commit, or drop the declaration if the base never had it. Note that --files alone will not do it:
+> land.py drops a path that is not on disk from the file list, so a deleted file named only there is never carried.`
+
+**2. `package.json` cannot be declared and patched at once.** The landing writes the version into `package.json`
+under the lock. Declare its base hash in the module and the two collide:
+
+> `the patch module /tmp/module-13831.py declares package.json as a whole file, and the copy it carries drops a line
+> no patch script accounts for: '  "version": "65.0.0",'. A whole-file copy is a claim that nobody else changed the
+> file; when that claim is false this landing reverts the other lane's change and merges green, which is how 13091
+> took 13088's change out of tests/fake-player-iframe.cjs. Either carry the removed line in the module (mkpatch writes
+> them into REMOVED when it is handed the file), or patch the file's lines instead of replacing it.`
+
+The way through, measured: name `package.json` in `--files`, do not declare a base hash for it, and pass
+`--fix-version`. The desk then writes the version itself and says so.
+
+**3. "Already matches the base" is not a failure.** After an aborted attempt or a re-apply, a file the round expects to
+change can read:
+
+> `package.json already matches the base you gave (85b0c110), so it commits as no change. That is not your patch
+> failing: if an earlier attempt of this round merged before the call died, this file is already in. Check the merge
+> before re-running - git merge-base --is-ancestor <your sha> origin/main - and if it is in, land only the files that
+> still differ.`
+
+Read it as the desk telling you what the commit will carry. Check `git log origin/main --grep=<round>` before deciding
+the round failed, and never re-run it blind on that line alone.
+
+## The offline shell keeps its own copy of the name
+
+Paid for on round 13844 on 2026-12-24, at the gate rather than at preflight. `sw.js` precaches the shell under one cache
+name - `var CACHE = "vp-shell-v16"` - so a bundle renamed without bumping that name leaves a device serving the old
+shell, which asks for a bundle the tree has deleted. The offline guard refuses the landing with:
+
+> `the shell must save the script the page asks for: /app-1.<new>.js (saved: /app-1.<old>.js, ...)`
+
+`scripts/check-bundles.sh` does not catch this: it compares names, `index.html` and the manifest, and all three can agree
+while the shell is stale. So a bundle round bumps `sw.js`'s `CACHE` in the same commit, and `sw.js` is declared in
+`--files` with the rest.
+
 ## 1. Claim the number, then write it down
 
 Run `python3 scripts/land.py --number --lane w8` at the moment the prep starts, and write the number to a file before any

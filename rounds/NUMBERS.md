@@ -2168,3 +2168,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13851 | w5 | 2026-12-24 | Round 13851 (worker 5): the queue-cap guard's sandbox answers the two feed names its lifted body calls |
 | 13848 | queue | 2026-12-24 | Round 13848: a red guard inside the parallel sample is starvation, not a defect |
 | 13834 | queue | 2026-12-24 | Round 13834: the add-to-queue chip names all three outcomes of a partial add |
+| 13844 | w19 | 2026-12-24 | Round 13844 (w19): the bin panel keeps its way out on screen |
