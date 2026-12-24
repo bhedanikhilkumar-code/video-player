@@ -29,11 +29,9 @@ npm pack ./dist/video-player --pack-destination dist
 packed_tgz=$(ls -t dist/*.tgz | head -1)
 sh scripts/check-packed-parity.sh dist/video-player "$packed_tgz"
 (cd dist && sha256sum ./*.zip ./*.tgz > SHA256SUMS.txt)
-cat > dist/release-notes.md <<'NOTES'
-Static browser app distribution. The ZIP and npm tarball contain the same allowlisted app files. See the bundled README for static hosting, BUILD-INFO.json for the exact source commit, and SHA256SUMS.txt for archive checksums.
-
-No backend, media files, native installer or credentials are bundled. Online playback needs internet. Player effects do not alter original media files.
-NOTES
+# Round 14015 (w22): the body names the round this tag landed and quotes its row in rounds/NUMBERS.md, then the
+# distribution paragraph. One body for every release said only that something shipped, never what.
+python3 scripts/release-notes.py "$VP_TAG" > dist/release-notes.md
 if gh release view "$VP_TAG" --json isDraft,tagName > dist/existing-release.json 2>dist/release-error.log; then
   test "$(node -p 'require("./dist/existing-release.json").tagName')" = "$VP_TAG"
 else

@@ -2310,3 +2310,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13946 | w4 | 2026-12-24 | Round 13946 (w4): a browser guard's default budget is 120 s |
 | 13947 | w4 | 2026-12-24 | Round 13947 (w4): mkpatch declares the ledger base hash itself |
 | 13995 | w14 | 2026-12-25 | Round 13995 (w14): the round recipe gains the page-source rule for tests |
+| 14015 | w22 | 2026-12-25 | Round 14015 (w22): a release says what landed |
