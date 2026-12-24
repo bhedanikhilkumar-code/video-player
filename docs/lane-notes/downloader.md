@@ -688,3 +688,18 @@ still runs) and `tests/round13990-a-reloaded-page-finds-its-download.browser.cjs
 holds four things: after a reload the card polls the task it started and posts no second download; the running line appears only
 while the server still answers that id; when it finishes the file is saved and the record is cleared; and `no_task` says the server
 no longer has it, offers Retry, and clears the record rather than pretending.
+
+## Round 14017 (downloader lane): a download can be stopped, and a stopped download says why
+
+Measured before the change, with the server module driven through its own test client and the download threads stubbed so a task
+stayed where it was put: `DELETE /tasks/<id>` answered 405 for a queued task and for a running one. The task stayed in TASKS with
+its status on "running" for ever and its work directory kept the half-written part file, and with MAX_TASKS 3 the only way out of a
+stuck download was to wait for the thread to end by itself.
+
+`CANCELLED` keeps a cancelled id for the same fifteen minutes a finished task lives, `create()` gives a download a `cancel` flag,
+`run()` returns before any work when the flag is set (a task cancelled while it waited for a slot never starts), and the download's
+own progress hook raises on it - the one place every running download passes through, so the slot comes back at the next progress
+report. `DELETE /tasks/<id>` and `POST /tasks/<id>/cancel` share one handler: pop the task, set the flag, remember the id, remove
+the work directory, answer `{"cancelled": true}`. The POST is there because a beacon can only POST. A second cancel of the same id
+answers the same thing rather than 404. `status()` answers a cancelled id with `cancelled` rather than 404, so a poll that arrives
+after a cancel is not told the free server restarted.
