@@ -8658,9 +8658,21 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
     print(box_state_line(), flush=True)
     print('land: gating the tree at %s (%s) against %s%s' % (head_short(root), where, base[:8],
                                                              ' as the base it was built from' if ref else ''))
+    # Round 13875 (worker 5): a fake landing may name its own gate. A guard that drives whole landings to prove something the
+    # gate has nothing to do with - round13162 proves that a finish samples and records - pays the gate's twenty seconds
+    # twice for nothing, and there was no way to stub it: written into the tree it is an undeclared change the sampled
+    # guards refuse, and committed on top of origin/main the base stops being origin/main and this tool refuses it. So the
+    # gate command comes from the environment, but only for a landing whose API is stubbed too: a real landing that named
+    # a stub here would be skipping the gate, which is the one thing the gate exists to prevent.
+    stub_gate = (env or {}).get('VP_GATE_CMD')
+    if stub_gate and not (env or {}).get('VP_LAND_API_STUB'):
+        stop(2, 'VP_GATE_CMD names %r, and this landing\'s API is not stubbed: a gate command from the environment is '
+                'honoured only for a fake landing, because a real landing that named one would be skipping the gate. '
+                'Nothing was committed.' % stub_gate)
     started = time.time()
     try:
-        run = subprocess.run(['sh', 'scripts/prepush-check.sh', '--repo', root, '--base', base]
+        run = subprocess.run((['sh', stub_gate] if stub_gate else ['sh', 'scripts/prepush-check.sh'])
+                             + ['--repo', root, '--base', base]
                              + (['--ref', ref] if ref else []) + flags + list(patches or []),
                              cwd=root, capture_output=True, text=True, env=env, timeout=timeout)
     except subprocess.TimeoutExpired:
