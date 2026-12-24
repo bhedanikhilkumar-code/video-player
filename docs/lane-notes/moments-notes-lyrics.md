@@ -2772,3 +2772,23 @@ Not measured, said rather than implied: a note whose own height changes while th
 in the same note) still only recomputes on the keyboard, the show-class flip or a page resize, which are the three owners
 that exist. And the note-room ceiling still uses the 48 px fallback when a note is not yet shown, so a very tall note in a
 very short picture can still be capped to the top edge - round 9275's territory, untouched here.
+
+## Round 13924 (w9): the caption-bar note guard paints its note before it measures it
+
+`tests/round9273-the-note-never-sits-on-the-caption-bar.browser.cjs` was red on main with "the note really did move
+(18px)". It was the guard's blindness, not the app's lift. round538-harness runs every round twice, and the second pass -
+a coarse pointer at 320 wide - boots with the app's landing stage up (`html.vp-land-on vp-land-lp`). index.html:14143 has
+`html.vp-land-on #vpToast{display:none!important}`, so `#vpToast` kept its `show` class with `display:none` and a 0x0 box.
+The overlap test and the "still on screen" assertion both hold on a 0x0 box, so four viewports and the 200% phase passed
+on a note that was never painted; only the last assertion caught anything, and it blamed the app.
+
+What the guard does now: it ends the landing stage the way a person does - the app's own exit chip, `#landExit7578`, which
+`enter()` appends and `leave()` removes - and it ends it BEFORE scrolling the frame into view, because `leave()` restores
+the scroll position the stage saved: measured, clicking the chip after the scroll put the caption bar at y 3521 in a 600px
+viewport and the note "clear" of it for no reason. Before any overlap is asserted, every phase requires the note to be
+painted: computed display is not none, `offsetWidth > 0`, `offsetHeight > 0`, with a named failure otherwise.
+
+Red-first: with the two `leaveLanding` calls removed, the coarse pass fails on "320x160: the note is painted (display none,
+box [0,0], landing stage true)". Green with them in place, both passes, and the app was never touched.
+
+a phase that paints nothing measures nothing; a 0x0 box passes every overlap test.

@@ -2231,3 +2231,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13921 | w11 | 2026-12-24 | Round 13921 (w11): the queue length filter said it was updated when the store refused it |
 | 13916 | queue | 2026-12-24 | Round 13916: an empty playlist's queue chips say the playlist is empty |
 | 13918 | w14 | 2026-12-24 | Round 13918 (w14): the note guard asserts the note it measures, and two rules from the weak-guard scan |
+| 13924 | w9-notes | 2026-12-24 | Round 13924 (w9): the caption-bar note guard paints its note before it measures it |

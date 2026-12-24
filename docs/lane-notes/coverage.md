@@ -185,3 +185,18 @@ own promise still holds where the button really does stand in the strip.
 The new guard measures three states and states the premise of each: keyboard open (the note is wholly on screen, above the
 keyboard, with Load video behind it), keyboard closed with the same note still up (back at the bottom edge), and 320x568
 with the button in the strip (still clear of it). Red-first: on the unfixed tree the first phase fails on "top -16".
+
+## Round 13924 (w9): a note that carries the show class can still paint nothing
+
+`tests/round9273-the-note-never-sits-on-the-caption-bar.browser.cjs` failed on main with "the note really did move (18px)",
+and the app was right. The harness runs the round twice; its coarse-pointer pass boots with the app's landing stage up
+(`html.vp-land-on vp-land-lp`), and index.html:14143 hides every note in that state with
+`html.vp-land-on #vpToast{display:none!important}`. `#vpToast` therefore kept its `show` class with `display:none` and a
+0x0 box, and a 0x0 box passes both the overlap test and "top >= 0" in this file: four viewports and the 200% font phase
+were "clear" of a bar they had never been near.
+
+The guard ends the stage through the app's own exit chip (`#landExit7578`), before it scrolls the frame into view, because
+the stage's `leave()` restores the scroll position it saved; and every phase now requires the note to be painted before it
+asserts anything about where the note is.
+
+a phase that paints nothing measures nothing; a 0x0 box passes every overlap test.
