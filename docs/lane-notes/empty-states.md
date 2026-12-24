@@ -28,3 +28,21 @@ was written. The archive is the fifth fillList call site and the one where no ac
 Two things this audit does not cover, because they are refusals rather than empty states: a press that finds nothing to act
 on (toasts, and the playlist card's own status line), and the filter-empty sentences, which name the filter that emptied the
 list and are answered by that filter.
+
+## Round 13997 - a control that vanishes says why, and one that cannot work steps aside
+
+Three controls on the local player were lying in two different ways. Measured with a real one-audio-track mp4 loaded
+(#lpVideo.currentSrc a blob, readyState 4, zero text tracks):
+
+- The subtitles toggle (#lpSubOff, #subOff314) hid itself because the file has no subtitle tracks, and the row that should
+  explain it (#lpSubMsg) was visible and empty. The row now says the file has no subtitles and names the button that loads
+  one.
+- The quality card (#ctl-quality) stayed on screen for a local file, where none of its choices can do anything. It steps
+  aside for a local file and a line takes its place; a YouTube video brings it back.
+- The speaker chip (#lpSinkBtn) and its hint both stayed hidden where the browser has no per-tab output API, so the control
+  simply vanished. The hint now says why.
+
+Each is asserted in both directions: the line shows when its reason applies and is absent when it does not, and the
+quality card is hidden exactly while a local file is loaded.
+
+Guard: `tests/round13997-a-control-that-vanishes-says-why.browser.cjs`.

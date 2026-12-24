@@ -4024,7 +4024,7 @@
   // the browser actually holds, which is the set that can be drawn.
   function paintSubNote443() {
     if (!subMsg) return;
-    if (!subNote443) { subMsg.textContent = ""; return; }
+    if (!subNote443) { subMsg.textContent = subNone13997(); return; }
     var ex = subNote443.extra || {};
     // Round 9256 (w2): the own-subtitle row says how many lines a file brought ("Subtitles loaded: x.vtt (2 lines)")
     // and this row never did, so the same file told a person two different things depending on which row loaded it.
@@ -4045,6 +4045,25 @@
     if (ex.badTime) line += " " + window.__vpCountLine("1 line had a timing that could not be read.", "{n} lines had a timing that could not be read.", ex.badTime, { n: ex.badTime });
     subMsg.textContent = line;
   }
+  // Round 13997: a local file with no subtitle tracks hid the Subtitles toggle and left this row empty, so the row said
+  // nothing at all - the person looked for a control that was not there and the app was silent about it. The row now says
+  // why, and names the button that fixes it (the subtitle file button sits in the same row).
+  function subNone13997() {
+    if (!vid || !vid.currentSrc || !/^(blob:|file:)/.test(vid.currentSrc)) return "";
+    if ((vid.textTracks ? vid.textTracks.length : 0) || subTrack || subUrl) return "";
+    return T("This file has no subtitles. Load a subtitle file with the button below.");
+  }
+  // Round 13997: the quality card stayed on screen for a local file, where none of its choices can do anything - the other
+  // half of the same lie. It steps aside for the file and its line takes its place; a YouTube video brings it back.
+  function paintLocalCards13997() {
+    var local = !!(vid && vid.currentSrc && /^(blob:|file:)/.test(vid.currentSrc));
+    var card = document.getElementById("ctl-quality"), note = document.getElementById("qlLocalNote");
+    if (card) card.hidden = local;
+    if (note) note.hidden = !local;
+    paintSubNote443();
+  }
+  vid.addEventListener("loadedmetadata", paintLocalCards13997);
+  vid.addEventListener("emptied", paintLocalCards13997);
   function setSubNote443(kind, name, extra) { subNote443 = kind ? { kind: kind, name: name || "", extra: extra || null } : null; paintSubNote443(); }
   (window.__relang = window.__relang || []).push(paintSubNote443);
   // Round 5956 fix (w2): "Subtitles off" does not hide the track, it throws the picked file away -
