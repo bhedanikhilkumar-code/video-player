@@ -448,6 +448,16 @@ def tree_paths_by_walk(tree_sha, tok, prefix='', depth=0):
     return out
 
 
+def commit_carried_paths(commit_info, tok):
+    """Every path the commit's tree carries - not the commits endpoint's file list, which stops at 300 entries.
+
+    Round 13922 (w4), from w9's 13877 and main: a 936-path round was refused twice for 636 paths its commit carries, because the
+    check read `commit_info['files']` and GitHub caps that list at 300. 936 - 300 = 636, and the 932-file abort before it was 932 - 300
+    = 632 - the count was the cap, not the round. The tree is the authority the second check already used, and it has no cap.
+    """
+    return set(commit_tree_paths(commit_info['commit']['tree']['sha'], tok))
+
+
 def describe_request(sent, limit=400):
     """Round 8600, from main: one line naming the request that failed, so a 422 body can be read against the call that drew it.
 
@@ -10736,8 +10746,11 @@ def main():
         # printed its own "files" line, that plan replaced the --files list, and the test file the round was given never
         # reached the commit - while the round's test ran from the worktree and passed. The note landed describing a guard
         # that was not in the tree, and nothing in this file noticed. The commit's own file list is the authority here.
+        _tree_paths = None
         if not args.rounds:
-            carried = set(f.get('filename') for f in (commit_info.get('files') or []))
+            # Round 13922 (w4): the tree, not the endpoint's file list. See commit_carried_paths.
+            _tree_paths = commit_carried_paths(commit_info, tok)
+            carried = set(_tree_paths)
             dropped = dropped_paths(files, delete or [], carried)
             if dropped:
                 stop(2, 'the commit %s does not carry %d path(s) this landing was given: %s. Nothing was merged. A prep that '
@@ -10763,7 +10776,7 @@ def main():
         # Round 12708 (worker 4), from main and w15's 12536: a landing that commits fewer files than it was handed used
         # to report success, and main carried a note describing a guard that was not in the tree. The commit's own tree is
         # read and every path in --files must be in it, or the landing stops here and names what is missing.
-        tree_paths = commit_tree_paths(commit_info['commit']['tree']['sha'], tok)
+        tree_paths = _tree_paths if _tree_paths is not None else commit_tree_paths(commit_info['commit']['tree']['sha'], tok)
         missing = absent_paths(tree_paths, args.files, args.delete or [])
         survived = still_present(tree_paths, args.delete or [])
         if survived:

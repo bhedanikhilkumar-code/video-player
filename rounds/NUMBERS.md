@@ -2234,3 +2234,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13924 | w9-notes | 2026-12-24 | Round 13924 (w9): the caption-bar note guard paints its note before it measures it |
 | 13901 | w8 | 2026-12-24 | Round 13901 (worker 8): the compact dock's title row is one line, not two |
 | 13925 | w3-storage | 2026-12-24 | Round 13925 (w3-storage): a resume point the device refused is not shown |
+| 13922 | w4 | 2026-12-24 | Round 13922 (w4): the commit carries what its tree carries |
