@@ -2222,3 +2222,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13905 | queue | 2026-12-24 | Round 13905: a mixed add-to-playlist batch names each outcome by name |
 | 13915 | w6 | 2026-12-24 | Round 13915 (w6): the section picker's dialog speaks Hindi, and the panel guard opens the panels it reads |
 | 13912 | w14 | 2026-12-24 | Round 13912 (w14): the queue's Next guard asks the two questions a duplicate queue makes |
+| 13917 | w17 | 2026-12-24 | Round 13917 (w17): the disabled-class guard measures both themes on the same controls |
