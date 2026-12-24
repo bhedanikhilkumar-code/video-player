@@ -162,7 +162,10 @@ window.vpReducedMotion = function () {
 <style>
   :root {
     --ink: #1f1a1c; --ink2: #5a5457; --hairline: #e6e2e3;
-    --teal: #36816f; --teal-ink: #ffffff; --teal-link: #327867; --red: #c9252f; --page: #f4f1ef; --card: #ffffff;
+    --teal: #36816f; --teal-ink: #ffffff;
+  /* Round 13814 (w4): the teal a person reads, as opposed to the teal a person sees as a ring. The mix is the app's
+     own (.chip.active uses 58% teal), so every theme darkens its own hue rather than borrowing a fixed colour. */
+  --teal-deep: color-mix(in srgb, var(--teal) 58%, #000); --teal-link: #327867; --red: #c9252f; --page: #f4f1ef; --card: #ffffff;
     /* Round 240 fix: aliases for the legacy names some components still use - they were
        defined nowhere, so the mini player dock, the volume HUD, hint text and several
        input borders silently fell back to transparent or the wrong colour. */
@@ -2375,7 +2378,7 @@ details.faq[open] > p, details.tips[open] > p, details.shortcuts[open] > ul { an
 /* Round 13220 (worker 8): in the local player the accent belongs to the action, not to a hint. The two buttons that
    open a file picker were plain while "Swipe to change file" - a toggle, not an action - wore .chip.active, so the one
    thing styled as primary was the one thing that does nothing. */
-#lpPickRow .chip.primary{background:var(--teal);border-color:var(--teal);color:var(--teal-ink);font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 3px 10px rgba(31,60,90,.16)}
+#lpPickRow .chip.primary{background:var(--teal-deep);border-color:var(--teal-deep);color:var(--teal-ink);font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 3px 10px rgba(31,60,90,.16)}
 #lpPickRow .chip.primary:hover:not(:active){box-shadow:inset 0 0 0 2px rgba(255,255,255,.34),0 4px 12px rgba(31,60,90,.2)}
 #lpSwipeToggle3383.on{box-shadow:inset 0 0 0 1px var(--hairline),inset 0 -6px 10px rgba(0,0,0,.04)}
 .lp-workbench{padding:12px;border:1px solid var(--hairline);border-radius:16px;margin:12px 0;background:var(--card)}
@@ -5168,7 +5171,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.43286189b0.js"></script>
+<script src="app-1.df4c328b99.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a

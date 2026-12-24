@@ -375,3 +375,34 @@ conditions is not the number the tool holds you to.
   cannot catch it, because the kill happens inside the declaration. So the wall has to sit above the largest declaration,
   or a wall-kill has to be reported as unmeasured with that reason rather than as a result. Either way the number a lane
   reads depends on the wall, so the wall must be named in the output.
+
+## 9. How a lane turns four proved rounds into one stack
+
+Round 13815 (w4), written the night the stack path was read line by line and found already built: 8939 lifted the same-file
+refusal for rounds that carry their own prep, 12708 resolves a bundle name per round, 12815 reads a row per round, 13280 hands the
+gate the union of the rounds' modules, and 13328 added the helper. What was missing was not machinery, it was the paragraph a lane
+needs before it can use any of it.
+
+Each round carries five things of its own: a number claimed from the desk, its row in `rounds/NUMBERS.md`, its patch module, its
+test named with `--test`, and a guard shown red on the base and green on the tree. The landing carries one `--stack` with `--round N`
+once per round, up to four.
+
+A round's prep:
+
+- sources `scripts/prep-tree.sh` and calls `vp_prep_begin` / `vp_prep_end`. The helper resets the tree when the round lands alone
+  and leaves it alone when it is round 2 or later, which is what makes cumulative preps safe.
+- does not reset the tree above round 1. `land.py` refuses a round-2+ prep that resets, by name, because a reset wipes the round
+  below it and the stack lands one round and loses the other.
+- names the bundle as `app-N.*.js` in both `files` and `delete`. The delete glob is resolved against the tree before that round's
+  prep - the bundle it renames away - and the files glob against the tree the prep produced. Neither name has to be known in
+  advance, which is the only way a second app round can be written at all.
+
+Two rounds may share a file, and app rounds always do, because every one of them renames the bundle. That is allowed when both
+rounds carry their own prep: the landing snapshots each round's bytes right after its prep and builds the commits from the
+snapshots. A shared file where one round carries no prep is refused, and it should be - the working tree holds the final content,
+so the first commit would carry the second round's work with both commits verified.
+
+The lane must not: let two rounds write one ledger row; stack a round that changes a sentence another round's guard pins (tonight's
+cap round aborted on exactly that); or stack a land.py round with page rounds in a four-minute window, because a land.py round runs
+54 guards in the sampler and does not fit beside them.
+

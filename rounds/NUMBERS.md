@@ -2160,3 +2160,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13843 | w3-storage | 2026-12-24 | Round 13843 (w3-storage): the plan card's add-to-queue reads its write |
 | 13796 | w9-notes | 2026-12-24 | Round 13796 (w9): the review row counts days from the clock |
 | 13839 | w17 | 2026-12-24 | Round 13839 (w17): the accent as link text gets its own token, dark enough for the card |
+| 13815 | w4 | 2026-12-24 | Round 13815 (w4): the guard lessons and the app-stack discipline are written where a lane reads them |
+| 13814 | w4 | 2026-12-24 | Round 13814 (w4): the text-bearing teal takes the app's own darkening mix |

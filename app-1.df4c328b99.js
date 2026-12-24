@@ -40636,7 +40636,7 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
      toggle state that class means. */
   (function () {
     var st = document.createElement('style'); st.id = 'rpPrimary12920';
-    st.textContent = '#rpSave{border-color:color-mix(in srgb,var(--teal) 55%,transparent);color:var(--teal);font-weight:500}'
+    st.textContent = '#rpSave{border-color:color-mix(in srgb,var(--teal) 55%,transparent);color:var(--teal-deep);font-weight:500}'
       + '#rpSave:hover{border-color:var(--teal)}';
     document.head.appendChild(st);
   })();
