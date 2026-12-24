@@ -26763,8 +26763,18 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           // an accent no dot matches: the row showed no colour chosen at all, and the app quietly fell back to its
           // default tint. An unknown colour now wears as the default, which is the colour the app actually shows.
           var accentOK943 = lk.accent === "custom" || lk.accent === "video" || ACCENTS.some(function (o) { return o[0] === lk.accent; });
+          /* Round 13895 (w11): the look chip wrote the look's theme and colour, called savePrefs() without reading what it
+             returned, repainted and said "Look on: Night look". savePrefs() puts prefs back to what the store holds when it
+             refuses, so the repaint drew the OLD colours and the sentence described a state the page was not in - measured:
+             the page stayed light with no oled and no accent while the note said the look was on. The write decides now, as
+             rounds 13810, 13824, 13847, 13856, 13871 and 13883 made it decide on their controls. */
           prefs.theme = lk.theme; prefs.accent = accentOK943 ? lk.accent : "default"; prefs.accentCustom = lk.accentCustom; prefs.palette534 = lk.palette534 || "";
-          savePrefs(); applyAccent(); applyTheme();
+          if (savePrefs() === false) {
+            applyAccent(); applyTheme();
+            if (typeof storageWarn === "function") storageWarn();
+            return;
+          }
+          applyAccent(); applyTheme();
           toast(T("Look on: {name}").replace("{name}", lk.name));
         });
         c.addEventListener("contextmenu", function (e) { e.preventDefault(); looksRemove301(lk); });
