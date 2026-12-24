@@ -257,7 +257,16 @@ window.vpReducedMotion = function () {
     min-height: 52px; padding: 10px 20px; font-size:1rem; font-weight: 700; cursor: pointer;
     border-radius: 12px; border: 1px solid var(--teal); background: var(--teal); color: var(--teal-ink);
   }
-  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  /* Round 13864: a disabled button used to be dimmed (opacity .55), which faded its white label to 1.65:1 on the
+     light card. The state is painted now - the soft surface, the second ink, a hairline edge - so the label stays
+     readable while the button is still clearly not available.
+     The second rule is not redundant: `:root:not(.high-contrast) .btn` later in this sheet paints the live button with
+     a colour-mix with `!important` and outranks a bare `.btn:disabled` (three class-level selectors against two), so the
+     surface has to be named with the same weight or the dimmed gradient shows through again - measured, 1.35:1, when it did. */
+  .btn:disabled { background: var(--soft); color: var(--ink2); border-color: var(--hairline); box-shadow: none;
+    text-shadow: none; cursor: not-allowed; }
+  :root:not(.high-contrast) .btn:disabled { background: var(--soft) !important; border-color: var(--hairline); box-shadow: none;
+    text-shadow: none; }
   /* Round 9072: a disabled .btn was faded but a disabled .chip anywhere outside #lp was drawn exactly
      like a live one - full opacity, normal ink, cursor: pointer - so the app invited a click it would
      ignore. Measured with nothing open: 35 visible chips across thirteen cards. The hover border goes
