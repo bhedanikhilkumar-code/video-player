@@ -2228,3 +2228,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13886 | w4 | 2026-12-24 | Round 13886 (w4): a 422 on the break means the lock is already gone |
 | 13885 | w4 | 2026-12-24 | Round 13885 (w4): a truncated tree listing is never missing paths |
 | 13909 | w4 | 2026-12-24 | Round 13909 (w4): the sentence 13870 rewrote is asserted by the guard that owns it |
+| 13921 | w11 | 2026-12-24 | Round 13921 (w11): the queue length filter said it was updated when the store refused it |
