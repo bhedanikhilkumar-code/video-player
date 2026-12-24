@@ -2278,3 +2278,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13977 | w19 | 2026-12-24 | Round 13977: four browser guards declare the budgets they measure under load |
 | 13930 | w4 | 2026-12-24 | Round 13930 (w4): an unclaimed number and a comma-joined file list are refused by name |
 | 13969 | w16 | 2026-12-24 | Round 13969 (w16): round8508 reads the week comparison across the pieces the card draws it in |
+| 13980 | w19 | 2026-12-24 | Round 13980: the Copy matches chip is offered only when the search matched something |

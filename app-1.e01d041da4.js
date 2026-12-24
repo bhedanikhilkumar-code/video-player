@@ -18641,7 +18641,7 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
   function libCopyMatchPaint() { if (libCopyMatchBtn) { libCopyMatchBtn.textContent = T("📋 Copy matches"); libCopyMatchBtn.setAttribute("aria-label", T("Copy every video matching the search as a numbered list")); } }
   (window.__relang = window.__relang || []).push(libCopyMatchPaint);
   libCopyMatchPaint();
-  function libCopyMatchSync() { if (libCopyMatchBtn && libSearch) libCopyMatchBtn.hidden = !libSearch.value.trim(); }
+  function libCopyMatchSync() { if (!libCopyMatchBtn || !libSearch) return; var q5669 = libSearch.value.trim().toLowerCase(); if (!q5669) { libCopyMatchBtn.hidden = true; return; } var pool5669 = []; try { pool5669 = libMatchRows5669(q5669, function (it) { return it && it.id && libSearchHit202(it, q5669); }, { queue: 1, favs: 1, later: 1, hist: 1, pl: 1, arch: 1 }) || []; } catch (e5669) { pool5669 = []; } libCopyMatchBtn.hidden = !pool5669.length; }
   if (libSearch) {
     libSearch.addEventListener("input", libCopyMatchSync);
     libSearch.addEventListener("keydown", function (e) { if (e.key === "Escape") setTimeout(libCopyMatchSync, 0); });
