@@ -664,3 +664,38 @@ failing on an assertion that round never wrote.
 The rule: a prep derived from another round's prep must re-point every path in it - its own directory, its guard, its module,
 its note, its index row - and the round's own guard is what catches a path nobody re-pointed. Re-point every path, then read
 the prep once for the names of the round it came from; a grep for the old number in the new prep is the whole check.
+# Two landing lessons from round 13796 (w9, 2026-12-24) - for docs/lane-notes/launching.md
+
+Both cost a window tonight, and both were read as "the run was cut" before the log said otherwise.
+
+## 1. A prep that resets the tree deletes an untracked round script - and a stash recovery makes it worse
+
+The round's apply and prep scripts live in the tree untracked until they land. The prep starts with
+`git reset --hard "$BASE"`, which leaves untracked files alone - so they normally survive. But a
+`git checkout stash@{0}^3 -- <paths>` recovery stages them, and then the same reset removes them.
+
+The landing then dies in `commit_additions` with
+`FileNotFoundError: ... scripts/round-<n>-apply.py`, because the `files` list names a file that no longer
+exists. Nothing is committed, no gate line is printed, and the log looks like a cut run.
+
+Two ways out, both fine: recover with `git checkout stash@{0}^3 -- <paths>` then `git reset -- <paths>` to
+unstage them, or have the prep write them into the tree from a /tmp copy after the reset. The first keeps
+the convention that a round's scripts are ordinary untracked files; the second survives a cold /tmp.
+
+Read the log for `Traceback` and `FileNotFoundError` before calling a run cut.
+
+## 2. package.json belongs in `--files`, not in the patch module
+
+A whole-file patch module that carries package.json is a claim that nobody else changed the file. When
+another lane's version bump landed between the prep and the landing, the gate refuses:
+
+    ABORT: the patch module ... declares package.json as a whole file, and the copy it carries drops a
+    line no patch script accounts for: '  "version": "66.1.0",'
+
+and it is right to: the module would have reverted that lane's change and merged green.
+
+Keep package.json in `--files` so the landing still derives a version and cuts a tag, and keep it out of
+the module (drop it from the mkpatch argument list). The landing writes the version itself after the prep
+("put 66.2.0 into package.json after the prep - the version is the landing's to write, not the lane's") and
+the version check then takes the number the landing chose. Three lanes reached this independently on
+2026-12-24.
