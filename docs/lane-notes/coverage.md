@@ -265,3 +265,18 @@ the stores that did read.
 
 a backup that drops a store and still says "Backup saved" is the lie that costs the most: the person reads it as a
 complete copy and deletes the old one.
+
+## Round 14028 (w9): a restore that could not write a store says so
+
+Round 14010 closed the export side: the backup names a store it could not read. The import side had the same hole one
+step later. The notes and moments merges roll a refused save back so the result line cannot count rows that never landed
+(rounds 10013 and 10413), but they rolled it back in silence. Measured on `031ff059` at 390x844, importing a backup that
+carried a note, a moment and a lyric line, with one store's `localStorage.setItem` throwing `SecurityError`:
+
+- `vp-notes.v1` refused -> "Imported 0 queued, 0 favourites and 0 playlists. Moments restored: 1." and the note was gone
+- `vp-marks.v1` refused -> "Imported 0 queued, 0 favourites and 0 playlists. Notes restored: 1." and the moment was gone
+
+A person restoring on a new phone reads that as "this backup had no notes". Both rollbacks now count into a refused-store
+counter, and the line prints the sentence round 11290 already uses for a store the browser refused to write.
+
+a restore line that silently omits a store is read as a backup that never held it.

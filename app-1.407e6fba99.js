@@ -21820,6 +21820,14 @@ var repl124149 = vpAddedSincePEND(snap415);
            after it and the write itself: saveLib() never ran and nothing landed. It has its own try now, and the
            counters it fills are set to zero first so a failure leaves numbers behind, not undefined ones. */
         var listsBad10115 = false;
+        /* Round 14028 (w9-notes): the notes and moments merges below roll a refused save back so the result line cannot
+           count rows that never landed - but they rolled it back in silence, so a restore that lost the notes read exactly
+           like a file that carried none. Measured on 031ff059 at 390x844: with vp-notes.v1 refusing the write the line
+           said "Imported 0 queued, 0 favourites and 0 playlists. Moments restored: 1." and the notes were gone; with
+           vp-marks.v1 refusing it said "... Notes restored: 1." and the moments were gone. Both rollbacks count here.
+           The lyrics merge takes the same rollback; this file could not drive its refusal to a named line, so this round
+           does not claim it. */
+        var impStoreRefused14028 = 0;
         qn = 0; fn = 0; pn = 0; capN = 0; ln = 0; hn = 0; mn = 0; nn = 0; nl = 0; nSyn = 0; cn = 0; csn = 0; cqn = 0; cvn = 0; ccc = 0; rtn = 0; dn = 0; sn = 0; hcapN3319 = 0; pcapN3320 = 0; ncapN3323 = 0; ccapN3324 = 0; lcapN3325 = 0; mcapN3325 = 0; binN3316 = 0; binDrop7332 = 0; plItemDrop8228 = 0; vmN7642 = 0; vmTotal8259 = 0; chN7642 = 0; chTotal8258 = 0; /* Round 11242: the practice-loop count is not this block's to clear - its merge ran above this line, and zeroing it here emptied the ledger clause that names the loops, which is why round 7664 went red. */ gotSettings = false; prefOk7426 = true; s = null;
         try {
         var qn = 0, fn = 0, capN = 0;
@@ -21988,7 +21996,7 @@ var repl124149 = vpAddedSincePEND(snap415);
             if (!arr.length) delete marks[id];
           });
           /* Round 10413: a refused save left the rows this block added in memory and the summary line still counted them. */
-          if (mn) { if (marksSave() === false) { marks = mnSnap10013; mn = 0; } renderMarks(); }
+          if (mn) { if (marksSave() === false) { marks = mnSnap10013; mn = 0; impStoreRefused14028++; } renderMarks(); }
         }
         var nn = 0;
         // Round 3323 fix 1: notes beyond the device 200 were dropped in silence.
@@ -22002,7 +22010,7 @@ var repl124149 = vpAddedSincePEND(snap415);
             if (Object.keys(notes).length >= NOTES_CAP) { ncapN3323++; return; }
             notes[id] = v; nn++;
           });
-          if (nn) { if (notesSave() === false) { notes = nnSnap10013; nn = 0; } renderNotes(); }
+          if (nn) { if (notesSave() === false) { notes = nnSnap10013; nn = 0; impStoreRefused14028++; } renderNotes(); }
         }
         var nl = 0;
         // Round 3325 fix 1: lyrics beyond the device 100 were dropped in silence.
@@ -22490,6 +22498,7 @@ var repl124149 = vpAddedSincePEND(snap415);
            honest test: every list, cap and store writes a clause into it, so nothing in the file was new. */
         /* Round 11290: a refused write for any of those stores takes a line of its own, so the sentence below - which
            reads an empty ledger as proof the file matched - cannot fire over rows the device refused. */
+        if (impStoreRefused14028) add7650(T("Could not store the saved rows from that file - the browser refused the save. Free some space or allow storage for this site, then import again."), true);
         if (rawRefused11288) add7650(T("Could not store the saved rows from that file - the browser refused the save. Free some space or allow storage for this site, then import again."), true);
         /* Round 11296: a refused queue-mode write takes a line of its own, so the sentence below - which reads an
            empty ledger as proof the file matched - cannot fire over modes the device refused. */
