@@ -4666,14 +4666,33 @@ def guard_env(env=None):
     the caller already set are kept and this one is appended, so a caller that configures git itself is not
     silently overridden.
     """
-    out = dict(env or os.environ.copy())
-    try:
-        count = int(out.get('GIT_CONFIG_COUNT') or 0)
-    except (TypeError, ValueError):
-        count = 0
-    out['GIT_CONFIG_KEY_%d' % count] = 'gc.auto'
-    out['GIT_CONFIG_VALUE_%d' % count] = '0'
-    out['GIT_CONFIG_COUNT'] = str(count + 1)
+    # Round 13985 (w4), from w3's find on 13983's landing: the caller's pairs were left where they were and this one was
+    # appended at GIT_CONFIG_COUNT's index, so an env whose COUNT was larger than its pairs - or whose pairs were numbered past it -
+    # handed git a gap, and every guard that shells git died on its first call with "missing config key GIT_CONFIG_KEY_n". On the
+    # base too, which turns a guard this round broke into "fails on the base too" and waives it. GIT_CONFIG_IS_CONTIGUOUS
+    # What git is handed is now always contiguous: the caller's pairs are renumbered from zero, this one goes last, and COUNT is
+    # what is actually there.
+    src = dict(env or os.environ.copy())
+    out = dict(src)
+    indices = set()
+    for name in list(out):
+        if name.startswith('GIT_CONFIG_KEY_') or name.startswith('GIT_CONFIG_VALUE_'):
+            suffix = name.rsplit('_', 1)[-1]
+            if suffix.isdigit():
+                indices.add(int(suffix))
+            del out[name]
+    out.pop('GIT_CONFIG_COUNT', None)
+    pairs = []
+    for i in sorted(indices):
+        key = src.get('GIT_CONFIG_KEY_%d' % i)
+        value = src.get('GIT_CONFIG_VALUE_%d' % i)
+        if key is not None and value is not None:
+            pairs.append((key, value))
+    pairs.append(('gc.auto', '0'))
+    for i, (key, value) in enumerate(pairs):
+        out['GIT_CONFIG_KEY_%d' % i] = key
+        out['GIT_CONFIG_VALUE_%d' % i] = value
+    out['GIT_CONFIG_COUNT'] = str(len(pairs))
     return out
 
 
@@ -8456,10 +8475,22 @@ def failure_line(completed, limit=200):
     lines = [l.strip() for l in text.splitlines() if l.strip()]
     if not lines:
         return ''
+    # Round 13985 (w4), from main and 13983: this sentence is what a lane reads when a guard is waived as inherited, and it
+    # carried one line - often the node banner, which says nothing. The whole output goes to a file and the sentence names it, so the
+    # guard that failed can be read rather than guessed at.
+    kept = ''
+    try:
+        import tempfile
+        fh = tempfile.NamedTemporaryFile('w', prefix='land-base-fail-', suffix='.txt', delete=False, encoding='utf-8')
+        fh.write(text)
+        fh.close()
+        kept = ' (full output: %s)' % fh.name
+    except Exception:
+        kept = ''
     for line in reversed(lines):
-        if not line.startswith('at ') and 'node:internal' not in line:
-            return line[:limit]
-    return lines[-1][:limit]
+        if not line.startswith('at ') and 'node:internal' not in line and not line.startswith('Node.js v'):
+            return (line[:limit] + kept)
+    return (lines[-1][:limit] + kept)
 
 
 def require_merged(args):

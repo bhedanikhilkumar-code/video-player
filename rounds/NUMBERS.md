@@ -2294,3 +2294,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13975 | queue | 2026-12-24 | Round 13975: a row whose link could not be opened can check it again, and becomes its items |
 | 13991 | w8 | 2026-12-24 | Round 13991 (worker 8): the dock-height hunt is closed clean |
 | 13992 | w16 | 2026-12-24 | Round 13992 (w16, tooling): the landing recipe says to assert the target is in the file you read |
+| 13985 | w4 | 2026-12-24 | Round 13985 (w4): guard_env hands git a contiguous GIT_CONFIG, and a base-fails verdict keeps the whole output |
