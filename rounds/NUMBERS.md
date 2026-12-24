@@ -2240,3 +2240,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13919 | w14 | 2026-12-24 | Round 13919 (w14): three guards assert the state they measure, so the measurement cannot vanish |
 | 13927 | w22 | 2026-12-24 | Round 13927 (w22): a patch module carries the change, not a copy of the file |
 | 13926 | w17 | 2026-12-24 | Round 13926 (w17): keyboard reachability, and the eight defects the instrument invented |
+| 13933 | w3-storage | 2026-12-24 | Round 13933 (w3-storage): a saved place that could not follow a renamed file says so |

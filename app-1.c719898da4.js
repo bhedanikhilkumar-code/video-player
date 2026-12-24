@@ -72229,6 +72229,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
     "Suggestions use only files you opened in this app on this device. A browser cannot scan your phone's storage.": ["सुझाव सिर्फ उन फ़ाइलों से बनते हैं जो आपने इस ऐप में इस डिवाइस पर खोली हैं. ब्राउज़र आपके फ़ोन का स्टोरेज स्कैन नहीं कर सकता.", "સૂચનો ફક્ત એ જ ફાઇલો પરથી બને છે જે તમે આ ઍપમાં આ ડિવાઇસ પર ખોલી છે. બ્રાઉઝર તમારા ફોનનો સ્ટોરેજ સ્કેન કરી શકતું નથી."],
     "No suggestions yet. Play a few device files and this shelf will suggest what to watch next.": ["अभी कोई सुझाव नहीं. कुछ डिवाइस फ़ाइलें चलाएं, फिर यह शेल्फ बताएगी कि आगे क्या देखें.", "હજી કોઈ સૂચનો નથી. થોડી ડિવાઇસ ફાઇલો ચલાવો, પછી આ શેલ્ફ આગળ શું જોવું તે બતાવશે."],
     "Continue from ": ["यहाँ से जारी: ", "અહીંથી ચાલુ: "],
+    "Renamed, but its saved position stayed with the old name: browser storage is full or blocked.": ["नाम बदल गया, पर उसकी सेव की गई जगह पुराने नाम के साथ रह गई: ब्राउज़र स्टोरेज भरी है या बंद है.", "નામ બદલાઈ ગયું, પણ તેની સાચવેલી જગ્યા જૂના નામ સાથે રહી ગઈ: બ્રાઉઝર સ્ટોરેજ ભરેલું છે અથવા બંધ છે."],
     "Opened once": ["एक बार खुली", "એક વાર ખુલ્લી"],
     "Opened {n} times": ["{n} बार खोली", "{n} વાર ખોલી"],
     "Pick to play": ["चुनकर चलाएं", "પસંદ કરી ચલાવો"],
@@ -81203,6 +81204,19 @@ var repl1241414 = vpAddedSincePEND(snap478);
          path - it keeps reading the old key, and 13419's name-and-size rule still finds it. Cost: one read of 64 KB per open,
          taken from the blob the player is already holding; a file whose first 64 KB changes is treated as a different file, which
          is the trade this makes. The key shape is unchanged, so the eight readers of it stay correct. */
+      /* Round 13933 (w3-storage): a renamed file's saved place could not follow the name and nothing said so - the row moved,
+         the place stayed under the old key where nothing reads it, and the shelf listed the file with no Continue row until
+         the 40-file cap cleanup took the orphaned key. The move is a named function now, so it returns what the store took
+         and the caller can say which store refused instead of swallowing it. */
+      if (!window.__vpPosMove13933) window.__vpPosMove13933 = function (k, kNow) {
+        try {
+          var pm = JSON.parse(localStorage.getItem("vp-lp-pos.v1") || "{}") || {};
+          if (!pm || typeof pm !== "object" || Array.isArray(pm) || !pm[k] || pm[kNow]) return null;
+          pm[kNow] = pm[k];
+          delete pm[k];
+          try { localStorage.setItem("vp-lp-pos.v1", JSON.stringify(pm)); return true; } catch (eW) { return false; }
+        } catch (eR) { return null; }
+      };
       if (n && window.fetch && /^blob:/i.test(vid505.currentSrc || "")) (function () {
         var src = vid505.currentSrc, name = n, size = String((vid505.dataset || {}).fileSize5575 || "");
         fetch(src).then(function (r) { return r.blob(); }).then(function (b) {
@@ -81213,6 +81227,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
           var fp = ("0000000" + h.toString(16)).slice(-8);
           var m = readHist(), kNow = histKey505(name), now = m[kNow];
           if (!now || typeof now !== "object") return;
+          var posMoved13933 = null;
           Object.keys(m).forEach(function (k) {
             if (k === kNow || String(k).indexOf("file:") !== 0) return;
             var parts = String(k).split("|");
@@ -81223,14 +81238,17 @@ var repl1241414 = vpAddedSincePEND(snap478);
             now.t = Math.max(now.t | 0, e2.t | 0);
             if (!(now.d > 0) && e2.d > 0) now.d = e2.d;
             delete m[k];
-            try {
-              var pm = JSON.parse(localStorage.getItem("vp-lp-pos.v1") || "{}") || {};
-              if (pm && typeof pm === "object" && !Array.isArray(pm) && pm[k] && !pm[kNow]) { pm[kNow] = pm[k]; delete pm[k]; localStorage.setItem("vp-lp-pos.v1", JSON.stringify(pm)); }
-            } catch (eP) {}
+            if (window.__vpPosMove13933(k, kNow) === false) posMoved13933 = false;
           });
           now.pf = fp;
           m[kNow] = now;
           try { localStorage.setItem(HK, JSON.stringify(m)); document.dispatchEvent(new Event("vp-lphist505-change")); } catch (eW) { if (window.vpStorageWarning276) window.vpStorageWarning276(); }
+          /* Round 13933 (w3-storage): the row moved and the place did not, so the shelf says it in its own line rather than
+             listing the file with no Continue row and no word. */
+          if (posMoved13933 === false) {
+            var posMsg13933 = document.getElementById("lpRecsMsg505");
+            if (posMsg13933) posMsg13933.textContent = T("Renamed, but its saved position stayed with the old name: browser storage is full or blocked.");
+          }
         }).catch(function () {});
       })();
     });
