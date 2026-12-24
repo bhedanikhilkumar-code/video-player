@@ -2662,3 +2662,21 @@ prep script is untracked cannot be re-applied by land.py in a fresh tree (it exi
 workaround is an absolute copy outside the repo: copy the apply and prep scripts to /tmp, point the prep's python call at
 the /tmp apply, pin its `cd` to the repo, and pass `--prep /tmp/prep13763.sh`. That prep gated green twice on two trees
 before the lock re-point failures ended the attempts, which were tool failures rather than this round's.
+## Round 13796 (w9): the review row's "in N days" reads the clock again
+
+The first of the three sentences 13763 left out. Measured on the base with the device clock moved while the page stayed
+open: a review seeded three days out read "Review 2 of 5 - in 3 days" and still read "in 3 days" twenty-six hours later,
+because the count was written when the row was built and nothing repainted it.
+
+It rides the 13763 registry now: the row keeps its id in `data-rvid13796` (only the "Coming up" rows, which carry a
+count), and a painter rebuilds the text from `rv[id]` on the minute tick and when the tab comes back. Text is rewritten in
+place, so the row does not move under a finger. Guard: `round13796-the-review-row-counts-days-from-the-clock.browser.cjs`
+- seed three days out, read "in 3 days", hide the tab, move the clock twenty-six hours, show it, read "in 2 days" on the
+same row. Red-first: with the registry push removed it stayed at "in 3 days".
+
+Not covered, said rather than implied: a row that becomes due while the page is open has to move from "Coming up" to "Due
+now", which is a list rebuild rather than a text rewrite - its own round if it matters; and the hidden-tab case is a proxy,
+since the test fires the visibility flag and event itself.
+
+Still to do from that list: the Watch later rows' "Added ..." age and the bin row's "today" plus its "N days left", both in
+the 13763 shape, with the days-left number named in that round's body as its own clock-derived sentence.
