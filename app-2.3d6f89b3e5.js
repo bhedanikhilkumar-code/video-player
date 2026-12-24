@@ -165,6 +165,25 @@
     return p.reduce(function (a, x) { return a * 60 + x; }, 0);
   }
   function mb(n) { return n ? " (~" + (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + " MB)" : ""; }
+
+  // Round 13962 (downloader): the codec a format carries, in the name a person recognises. The server has sent vcodec and
+  // acodec on every format since the info answer was written, and the label named the resolution, the container and the size and
+  // never the codec - so two 1080p mp4 rows a person cannot tell apart in the list looked identical, and the one that plays on an
+  // older phone was a coin toss. A codec this list has no name for is shown as its own token rather than hidden.
+  function codecLab13962(v) {
+    var s = String(v || "").toLowerCase();
+    if (!s || s === "none") return "";
+    if (/^(avc|h264|avc1)/.test(s)) return "H.264";
+    if (/^(hev|hvc|h265|hevc)/.test(s)) return "H.265";
+    if (/^(av01|av1)/.test(s)) return "AV1";
+    if (/^vp0?9/.test(s)) return "VP9";
+    if (/^vp0?8/.test(s)) return "VP8";
+    if (/^(mp4a|aac)/.test(s)) return "AAC";
+    if (/^opus/.test(s)) return "Opus";
+    if (/^vorbis/.test(s)) return "Vorbis";
+    return s.split(".")[0].toUpperCase();
+  }
+
   // Round 9483 (w2): a download's length printed m:ss with no hour field, so a two-hour file read "120:00" on the
   // download card while every other length in the app reads "2:00:00". It asks the shared clock, keeping this
   // shape as the fallback for a first paint before that block has run.
@@ -355,7 +374,9 @@
     var seen = {}, html = '<option value="best">' + T("Best available (auto)") + '</option>';
     fs.forEach(function (f) {
       var key = f.height + f.ext + f.kind; if (seen[key]) return; seen[key] = 1;
-      var lab = (f.height ? f.height + "p " : (f.note || "") + " ") + (f.ext || "") + mb(f.size) + (f.kind === "video" ? " + " + T("audio merge") : "");
+      // Round 13962 (downloader): the codec is part of the name, between the container and the size.
+      var codec = codecLab13962(f.vcodec) || codecLab13962(f.acodec);
+      var lab = (f.height ? f.height + "p " : (f.note || "") + " ") + (f.ext || "") + (codec ? " " + codec : "") + mb(f.size) + (f.kind === "video" ? " + " + T("audio merge") : "");
       html += '<option value="' + String(f.id).replace(/[^\w.+\-]/g, "") + '" data-mux="' + (f.kind === "video+audio" || f.kind === "other" ? 1 : 0) + '">' + lab.replace(/[<>&]/g, "") + "</option>";
     });
     fmtSel.innerHTML = html;
@@ -976,7 +997,7 @@ function render() {
     if (!el) return;
     var paint = function () {
       if (lab) lab.textContent = T("Filename pattern");
-      if (hint) hint.textContent = T("Leave it empty to keep the site's own name. {title}, {site} and {date} are filled in.");
+      if (hint) hint.textContent = T("Leave it empty to use the video's title. {title}, {site} and {date} are filled in.");
       if (document.activeElement !== el) el.value = dlNamePat;
       el.setAttribute("aria-label", T("Filename pattern"));
     };

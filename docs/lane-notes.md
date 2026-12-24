@@ -13,7 +13,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | file | sections | what it holds |
 | --- | --- | --- |
 | [coverage.md](lane-notes/coverage.md) | 11 | Hindi and Gujarati coverage: what is translated, how it was measured, the mechanism that kept five labels English, and the way to measure it again. |
-| [downloader.md](lane-notes/downloader.md) | 25 | The downloader lane: what the free server answers for a link that holds several items, and which item a download fetches. |
+| [downloader.md](lane-notes/downloader.md) | 26 | The downloader lane: what the free server answers for a link that holds several items, and which item a download fetches. |
 | [core.md](lane-notes/core.md) | 2 | The core playback lane: the player, the speed and quality controls, loop and A-B, seeking, and the per-video memories those controls write. |
 | [library.md](lane-notes/library.md) | 3 | The library and search lane: the automatic backup's three-video gate, what the card's own line promises, and the reminder that still speaks for a device holding only notes. |
 | [w19.md](lane-notes/w19.md) | 69 | Multi-tab and data integrity: what a store the app could not read is kept as and what clearing it costs, the backup that names what it leaves out, the rollbacks that put both stores back, and the traps this lane paid for. |
@@ -46,7 +46,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [w21.md](lane-notes/w21.md) | 1 | The landing tool's own rounds: the stack clean-check that refused work no commit can carry. |
 | [empty-states.md](lane-notes/empty-states.md) | 1 | Empty states across the app: what each surface says when it holds nothing, and whether it offers the control it asks for. |
 | [w22.md](lane-notes/w22.md) | 2 | The landing path's own bytes: what a patch module carried before this lane, what it costs now, and the rule a round here follows. |
-The rows above sum to 2389 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
+The rows above sum to 2390 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
 `awk -F'|' '/^\| \[/{gsub(/ /,"",$3); s+=$3} END {print s}' docs/lane-notes.md`. A row's number is meant to be the
 number of `## ` headings in its file, `grep -c '^## ' docs/lane-notes/<file>`, and a lane that appends a section
 raises its row and this total with it. Whether each row still matches its file is a separate check, and this line
