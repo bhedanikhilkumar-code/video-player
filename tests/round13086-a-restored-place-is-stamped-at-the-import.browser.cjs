@@ -28,7 +28,9 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const nav = p.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 25000 }).catch(() => null);
   await p.locator('#libImportFile').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file), 'utf8') });
   await nav;
-  await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 }).catch(() => null);
+  assert.ok(await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 }).then(() => true).catch(() => false),
+    'round13086-a-restored-place-is-stamped-at-the-import: the app finished booting (window.__vpMainOk325) - the state this guard reads below is an '
+    + 'unbooted page without it, and an unbooted page can satisfy the assertion for the wrong reason');
   await p.waitForTimeout(1500);
   const store = await p.evaluate(() => {
     try { return JSON.parse(localStorage.getItem('vp-lp-pos.v1') || '{}'); } catch (e) { return {}; }

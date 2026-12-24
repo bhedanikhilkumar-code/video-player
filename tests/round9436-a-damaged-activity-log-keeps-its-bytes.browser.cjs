@@ -39,7 +39,9 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   assert.equal(await rows(), 1, 'the healthy log draws its row');
   const p2 = await c.newPage(); p2.on('pageerror', () => {});
   await p2.goto(p.url(), { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await p2.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 }).catch(() => {});
+  assert.ok(await p2.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 }).then(() => true).catch(() => false),
+    'round9436-a-damaged-activity-log-keeps-its-bytes: the app finished booting (window.__vpMainOk325) - the state this guard reads below is an '
+    + 'unbooted page without it, and an unbooted page can satisfy the assertion for the wrong reason');
   const cut = await p2.evaluate(() => { const v = '{"broken":[{"t":1'; localStorage.setItem('vp-activity.v1', v); return v; });
   await p2.close();
   await waitNote();

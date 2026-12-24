@@ -39,7 +39,9 @@ const HINT = /A filter needs a word after the colon/;
     await p.locator('#libImportFile').setInputFiles({ name: 'seed.json', mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify({ queue: QUEUE, favourites: [] }), 'utf8') });
     await nav;
-    await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 }).catch(() => null);
+    assert.ok(await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 }).then(() => true).catch(() => false),
+      'round13709-a-broken-filter-word-says-so: the app finished booting (window.__vpMainOk325) - the state this guard reads below is an '
+      + 'unbooted page without it, and an unbooted page can satisfy the assertion for the wrong reason');
     await p.waitForTimeout(1500);
 
     const msg = () => p.evaluate(() => ((document.querySelector('#libSearchMsg') || {}).textContent || '').trim());
