@@ -29007,7 +29007,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   });
 
   // Saved moments: named, tappable timestamps for the current YouTube video, saved on this device.
-  var MARKS_KEY = "vp-marks.v1", marks = {};
+  var MARKS_KEY = "vp-marks.v1", marks = {}, marksReadRefused13966 = false;
   // Reject corrupt rows before any player-load hook can read or sort them.
   function cleanMarks261(input) {
     var out = {};
@@ -29038,7 +29038,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     }
     marks = cleanMarks261(rawMarks9428);
     if (badM9428) window.__vpBadRowsLoad9418 = (window.__vpBadRowsLoad9418 || 0) + badM9428;
-  } catch (e) { marks = {}; }
+  } catch (e) { marks = {}; if (e && (e.name === "SecurityError" || e.name === "QuotaExceededError")) marksReadRefused13966 = true; }
   window.__vpCleanMarks261 = cleanMarks261; /* Round 8222: the reader cleaner, reachable so the restore and the tests use the same rule. */
   // Merge only this tab's timestamp-level edits into the latest stored collection.
   var marksBaseline261 = JSON.parse(JSON.stringify(marks));
@@ -29145,7 +29145,10 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     var addFull12915 = $("markAddBtn"); if (addFull12915) addFull12915.disabled = items.length >= 30; // round 12915: full list, visibly
     if (!items.length) {
       var empty = document.createElement("span"); empty.className = "hint";
-      empty.textContent = curId ? T("No moments saved for this video yet.") : window.__vpNoVideo10490("Load a video first, then save a moment.");
+      /* Round 13966 (w9-notes): a refused read painted "No moments saved for this video yet." - the same words an empty store
+         gets, so a person whose storage the browser blocked was told they had saved nothing. The refusal keeps its own sentence,
+         the one the export path already uses, and the empty-state sentence stays for a store that really is empty. */
+      empty.textContent = marksReadRefused13966 ? T("Could not read this video's saved items - the browser is blocking this device's storage.") : (curId ? T("No moments saved for this video yet.") : window.__vpNoVideo10490("Load a video first, then save a moment."));
       list.appendChild(empty); return;
     }
     items.forEach(function (m, mi) {
@@ -29939,8 +29942,12 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   })();
 
   // Notes: one short private note per YouTube video, saved on this device as you type.
-  var NOTES_KEY = "vp-notes.v1", notes = {};
-  try { var nIn = JSON.parse(localStorage.getItem(NOTES_KEY) || "null"); if (nIn && typeof nIn === "object" && !Array.isArray(nIn)) notes = nIn; } catch (e) {}
+  var NOTES_KEY = "vp-notes.v1", notes = {}, notesReadRefused13966 = false;
+  /* Round 13966 (w9-notes): a read the browser refused is not an empty store. Measured with Storage.getItem throwing for
+     vp-notes.v1: the card said "0 / 600" over an empty box and nothing named the refusal - the person was told their note
+     was gone when the app had not been allowed to look. The flag is set only for a storage refusal, so a damaged store keeps
+     the corrupt-store notice it already has. */
+  try { var nIn = JSON.parse(localStorage.getItem(NOTES_KEY) || "null"); if (nIn && typeof nIn === "object" && !Array.isArray(nIn)) notes = nIn; } catch (e) { if (e && (e.name === "SecurityError" || e.name === "QuotaExceededError")) notesReadRefused13966 = true; }
   // Round 457 fix 2: a note that is not text (a number, list or null left by a bad import or a
   // damaged store) made the Video task checklist call text.split on it while the main script was
   // still starting, which stopped everything after it (no player, no queue) for that browser. Only
@@ -30055,7 +30062,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     var has = !!b.value.trim();
     if ($("noteCopyBtn")) $("noteCopyBtn").disabled = !has;
     if ($("noteClearBtn")) $("noteClearBtn").disabled = !has;
-    if ($("noteStatus")) $("noteStatus").textContent = "";
+    if ($("noteStatus")) $("noteStatus").textContent = notesReadRefused13966 ? T("Could not read this video's saved items - the browser is blocking this device's storage.") : "";
     /* Round 13671 (w9-notes): a note written before the 600 limit is longer than the box and the store kept it, so
        opening it showed 4,000 characters under "4000 / 600" with an empty status line, typing did nothing at all
        (the browser refuses an insertion into a box already over maxlength), and the first Backspace saved 3,999
@@ -31037,7 +31044,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   // show them, with an even auto-scroll that follows the song (not an exact line-by-line
   // sync). Saved per video on this device, part of the backup, hidden in the mini player,
   // translated in Hindi and Gujarati.
-  var LYR_KEY = "vp-lyrics.v1", LYR_UI_KEY = "vp-lyrics-ui.v1", lyrics = {}, lyricsShown = null, lyricsTimer = null, lyrTickTimer = null;
+  var LYR_KEY = "vp-lyrics.v1", LYR_UI_KEY = "vp-lyrics-ui.v1", lyrics = {}, lyricsShown = null, lyricsTimer = null, lyrTickTimer = null, lyricsReadRefused13966 = false;
   // Round 98: tap-to-sync stores the start second of each line, so the on-video pane
   // can highlight the exact line being sung instead of an even scroll.
   var LYR_SYNC_KEY = "vp-lyr-sync.v1", lyrSync = {};
@@ -31070,7 +31077,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     lyrSync = vpReadObj467(LYR_SYNC_KEY); lyrSyncBase467 = vpSnap467(lyrSync);
   });
   function lyrSyncValid(id) { var a = id ? lyrSync[id] : null; return !!(Array.isArray(a) && a.length && a.length === lyricsLinesFor(id).length); }
-  try { var lyrIn = JSON.parse(localStorage.getItem(LYR_KEY) || "null"); if (lyrIn && typeof lyrIn === "object" && !Array.isArray(lyrIn)) lyrics = lyrIn; } catch (e) {}
+  try { var lyrIn = JSON.parse(localStorage.getItem(LYR_KEY) || "null"); if (lyrIn && typeof lyrIn === "object" && !Array.isArray(lyrIn)) lyrics = lyrIn; } catch (e) { if (e && (e.name === "SecurityError" || e.name === "QuotaExceededError")) lyricsReadRefused13966 = true; }
   var lyricsUi = { show: false, scroll: true };
   try { var luIn = JSON.parse(localStorage.getItem(LYR_UI_KEY) || "null"); if (luIn && typeof luIn === "object") { lyricsUi.show = !!luIn.show; lyricsUi.scroll = luIn.scroll !== false; } } catch (e) {}
   var lyricsBase467 = vpSnap467(lyrics);
@@ -31288,7 +31295,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     b.disabled = !lkey;
     b.placeholder = lkey ? T("Paste or write the lyrics for this video...") : T("Load a video first, then add lyrics.");
     b.value = (lkey && typeof lyrics[lkey] === "string") ? lyrics[lkey] : "";
-    var st2 = $("lyricsStatus"); if (st2) st2.textContent = "";
+    var st2 = $("lyricsStatus"); if (st2) st2.textContent = lyricsReadRefused13966 ? T("Could not read this video's saved items - the browser is blocking this device's storage.") : "";
     lyrForId = null; lyricsCounter(); lyricsPaintBtns(); lyricsPaintOv();
   }
   (function () {

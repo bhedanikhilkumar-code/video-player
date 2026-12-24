@@ -2286,3 +2286,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13973 | queue | 2026-12-24 | Round 13973: a guard waits for the state it is about, not for a number of milliseconds |
 | 13981 | w16 | 2026-12-24 | Round 13981 (w16): the Info section says what it is |
 | 13987 | w16 | 2026-12-24 | Round 13987 (w16): the Settings card answers first |
+| 13966 | w9-notes | 2026-12-24 | Round 13966 (w9): a refused read is not an empty store |
