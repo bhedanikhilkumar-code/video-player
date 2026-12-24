@@ -615,3 +615,30 @@ their titles, and the single link being queued once, each with a real timeout th
 
 Proved both ways against the same stub, which is slow on purpose (each download task answers 900 ms later, so the paste
 takes about 4.5 s): the guard as it stood read [0,1] and failed; the guard in this round reads [0,1,2,3,4] and passes.
+
+## Round 13964 (downloader lane): a video download can be converted, and the card can ask for it
+
+Measured before the change, with the download driven against a fake yt-dlp that records its options: `vformat: "mkv"`,
+`vcodec: "h264"` and `target: "mp4-small"` all reached it with the same options and no conversion step at all. Audio could be
+converted five ways (round 13189) and video zero, so a person who wanted a smaller mp4, a webm, or a container that takes any
+codec had no way to ask.
+
+`VIDEO_TARGETS` names four: mp4 (h264 crf 23 + aac 128k), mp4-small (crf 30, scaled to 720p), webm (vp9 + opus) and mkv (a
+stream copy, so a remux that needs no encoder and loses nothing). `video_targets()` measures them from the server's own ffmpeg
+exactly the way `audio_codecs()` does, and the list travels in `/health` and in the info answer, so the card offers only what
+this server can really make. The request field `vformat` is checked with the other request checks - an unknown target, a target
+this ffmpeg cannot make, and a target on an audio-only download are all refused before a work directory exists - and the
+conversion runs after the trim and the clip size gate and before the saved name and the container are decided, carrying an
+embedded caption through it (`-c:s mov_text` for mp4, `-c:s copy` otherwise).
+
+The card gains a Video format row under the container: "Keep as is" (the default, which sends nothing) plus one chip per target
+the server reports, remembered on the device (`vp-dl-vformat`, in index.html's Reset-to-default list).
+
+Measured with a real one-second clip driven through `do_download`: mkv comes back h264 in matroska, mp4 comes back h264 in mp4,
+webm comes back vp9 in webm, and the status answer's `container` is the file that was actually saved. That measurement caught the
+bug the first draft had - the conversion was placed after the container line and after the trim, so it reported the wrong
+container and trimmed a converted file.
+
+The guard is `tests/round13964-a-video-format-is-made-and-reported_test.py` through its node wrapper: eight cases, green here and
+red on the base (seven errors, one failure), including the three real conversions read back with ffprobe, the three door refusals,
+and that a download with no target is untouched.

@@ -2290,3 +2290,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13976 | w11 | 2026-12-24 | Round 13976: prove the What's new entry names are translated by asking the card |
 | 13982 | w14 | 2026-12-24 | Round 13982 (w14): the last four source readers go through the helper, so 9351 and 13118 are green |
 | 13984 | w13 | 2026-12-24 | Round 13984 (w13): the media card comes from one place, for both sources |
+| 13964 | downloader | 2026-12-24 | Round 13964 (downloader): a video download can be converted, and the card can ask for it |

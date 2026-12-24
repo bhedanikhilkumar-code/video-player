@@ -3164,6 +3164,15 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   /* Round 13943 (downloader): the download card can ask for captions inside the saved video, in the three languages the app speaks. */  TR_MSG["Captions in the saved file"] = ["सहेजी गई फ़ाइल में कैप्शन", "સાચવેલી ફાઇલમાં કૅપ્શન"];  TR_MSG["Captions will be added to the video."] = ["कैप्शन वीडियो में जुड़ जाएंगे।", "કૅપ્શન વીડિયોમાં ઉમેરાશે."];  TR_MSG["Captions:"] = ["कैप्शन:", "કૅપ્શન:"];  TR_MSG["Include subtitles"] = ["सबटाइटल शामिल करें", "સબટાઇટલ ઉમેરો"];  TR_MSG["The video will be saved without captions."] = ["वीडियो बिना कैप्शन के सहेजा जाएगा।", "વીડિયો કૅપ્શન વગર સાચવાશે."];  TR_MSG["This site had no caption in that language - the video was saved without captions."] = ["इस साइट पर उस भाषा में कैप्शन नहीं थे - वीडियो बिना कैप्शन के सहेजा गया।", "આ સાઇટ પર એ ભાષામાં કૅપ્શન નહોતા - વીડિયો કૅપ્શન વગર સાચવાયો."];
   /* Round 13954 (downloader): the container a merged download comes out in, in the three languages the app speaks. */
   TR_MSG["Container:"] = ["कंटेनर:", "કન્ટેનર:"];
+  /* Round 13964 (downloader): the video format a download is converted to, in the three languages the app speaks. */
+  TR_MSG["Video format:"] = ["वीडियो फ़ॉर्मैट:", "વીડિયો ફૉર્મેટ:"];
+  TR_MSG["Video format"] = ["वीडियो फ़ॉर्मैट", "વીડિયો ફૉર્મેટ"];
+  TR_MSG["Video format of the saved file"] = ["सहेजी गई फ़ाइल का वीडियो फ़ॉर्मैट", "સાચવેલી ફાઇલનું વીડિયો ફૉર્મેટ"];
+  TR_MSG["Keep as is"] = ["जैसा है वैसा रखें", "જેમ છે તેમ રાખો"];
+  TR_MSG["Video format set to {f}."] = ["वीडियो फ़ॉर्मैट {f} सेट हो गया।", "વીડિયો ફૉર્મેટ {f} સેટ થયું."];
+  TR_MSG["The file will be kept as the site made it."] = ["फ़ाइल वैसी ही रहेगी जैसी साइट ने बनाई।", "ફાઇલ એવી જ રહેશે જેવી સાઇટે બનાવી."];
+  TR_MSG["Converted on the server - it takes longer than the plain download"] = ["सर्वर पर बदला जाता है - सादे डाउनलोड से ज़्यादा समय लगता है", "સર્વર પર બદલાય છે - સાદા ડાઉનલોડ કરતાં વધુ સમય લાગે છે"];
+  TR_MSG["MP4 (smaller)"] = ["MP4 (छोटा)", "MP4 (નાનું)"];
   TR_MSG["Container"] = ["कंटेनर", "કન્ટેનર"];
   TR_MSG["Container of the saved file"] = ["सहेजी गई फ़ाइल का कंटेनर", "સાચવેલી ફાઇલનું કન્ટેનર"];
   TR_MSG["Container set to {f}."] = ["कंटेनर {f} सेट हो गया।", "કન્ટેનર {f} સેટ થયું."];

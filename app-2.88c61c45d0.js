@@ -769,6 +769,9 @@ function render() {
     // Round 13189 (downloader): the formats the server reported travel with this answer, so the row is taught its list here -
     // both paths that show a card end in render(), and neither of them asks the server for anything of its own.
     codecLearn(info && info.audio);
+    // Round 13964 (downloader): the video formats travel with the same answer, and the row is painted from them.
+    vformatLearn13964(info && info.video);
+    vformatRow13964();
     $("dlTitle").textContent = info.title || "Video";
     $("dlSub").textContent = [info.site, dur(info.duration)].filter(Boolean).join(" - ");
     var th = $("dlThumb"); if (info.thumbnail && /^https:/.test(info.thumbnail)) { th.src = info.thumbnail; th.hidden = false; } else th.hidden = true;
@@ -811,7 +814,7 @@ function render() {
     if (kind === "mp3") { body.quality = mp3Q536; if (dlCodec !== "mp3") body.codec = dlCodec; }
     // Round 13943 (downloader): the captions asked for travel with the request. Only a video download can carry one - the
     // server refuses a caption on an audio-only request - so the choice is never sent where it would be refused.
-    if (kind === "video") { capWish13943(body); mergeWish13954(body); }
+    if (kind === "video") { capWish13943(body); mergeWish13954(body); vformatWish13964(body); }
     if (from !== null) body.from = from; if (to !== null) body.to = to;
     nameWish13204(body);
     if (dlTags13234) body.tags = true;
@@ -992,6 +995,68 @@ function render() {
       if (codecList.indexOf(dlCodec) < 0) dlCodec = "mp3";
       var c = $("dlCodecChips"); if (c) c.innerHTML = "";
       codecPaint();
+  }
+
+  // Round 13964 (downloader): the video format a download is converted to. Audio could be converted five ways and video zero,
+  // so a person who wanted a smaller mp4, a webm, or a container that takes any codec had no way to ask. The row is filled from
+  // the targets the server reports with the formats it already sends, so a format this server cannot make is never offered;
+  // "Keep as is" is the default and sends nothing, which is exactly what an older app asks.
+  var VFORMAT_LABEL = { mp4: "MP4", "mp4-small": "MP4 (smaller)", webm: "WebM", mkv: "MKV" };
+  var dlVformat = "";
+  try { var v0_13964 = localStorage.getItem("vp-dl-vformat"); if (v0_13964 && VFORMAT_LABEL[v0_13964]) dlVformat = v0_13964; } catch (e) {}
+  var vformatList = [];
+  function vformatPaint() {
+    var c = $("dlVformatChips13964"), row = $("dlVformatRow13964");
+    if (!c || !row) return;
+    var lab = $("dlVformatLab13964"); if (lab) lab.textContent = T("Video format:");
+    var hint = $("dlVformatHint13964");
+    if (hint) hint.textContent = T("Converted on the server - it takes longer than the plain download");
+    row.setAttribute("aria-label", T("Video format of the saved file"));
+    var want = [""].concat(vformatList);
+    if (!c.children.length) want.forEach(function (k) {
+      var b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.dataset.vformat = k;
+      b.addEventListener("click", function () {
+        dlVformat = k;
+        try { localStorage.setItem("vp-dl-vformat", k); } catch (e) {}
+        vformatPaint();
+        toast(k ? T("Video format set to {f}.").replace("{f}", VFORMAT_LABEL[k]) : T("The file will be kept as the site made it."));
+      });
+      c.appendChild(b);
+    });
+    Array.prototype.forEach.call(c.children, function (b) {
+      var k = b.dataset.vformat;
+      b.textContent = k ? VFORMAT_LABEL[k] : T("Keep as is");
+      b.setAttribute("aria-pressed", k === dlVformat ? "true" : "false");
+      b.classList.toggle("active", k === dlVformat);
+      b.setAttribute("aria-label", k ? T("Video format") + " " + VFORMAT_LABEL[k] : T("Keep as is"));
+    });
+    row.hidden = vformatList.length === 0;
+    if (vformatList.length === 0) dlVformat = "";
+  }
+  function vformatRow13964() {
+    if ($("dlVformatRow13964")) { vformatPaint(); return; }
+    var host = $("dlMergeRow13954") || $("dlFmtRow") || $("dlFmt");
+    if (!host || !host.parentNode) return;
+    var row = document.createElement("div");
+    row.id = "dlVformatRow13964"; row.className = "row"; row.setAttribute("role", "group"); row.hidden = true;
+    var lab = document.createElement("span"); lab.className = "label"; lab.id = "dlVformatLab13964"; row.appendChild(lab);
+    var chips = document.createElement("span"); chips.className = "chips"; chips.id = "dlVformatChips13964"; row.appendChild(chips);
+    var hint = document.createElement("span"); hint.className = "hint"; hint.id = "dlVformatHint13964"; row.appendChild(hint);
+    host.parentNode.insertBefore(row, host.nextSibling);
+    vformatPaint();
+  }
+  function vformatLearn13964(a) {
+    if (!Array.isArray(a)) return;
+    var known = a.filter(function (k) { return VFORMAT_LABEL[k]; });
+    if (known.length === vformatList.length && known.every(function (k, i) { return k === vformatList[i]; })) return;
+    vformatList = known;
+    if (vformatList.indexOf(dlVformat) < 0) dlVformat = "";
+    var c = $("dlVformatChips13964"); if (c) c.innerHTML = "";
+    vformatPaint();
+  }
+  function vformatWish13964(body) {
+    if (!dlVformat || vformatList.indexOf(dlVformat) < 0) return;
+    body.vformat = dlVformat;
   }
 
   // Round 13204 (downloader): the name a download is saved under. Every file used to keep whatever name the site gave it, so a
@@ -1806,7 +1871,7 @@ qRun = false; qRender();
     if (kind === "mp3") { body.quality = mp3Q536; if (dlCodec !== "mp3") body.codec = dlCodec; }
     // Round 13943 (downloader): the captions asked for travel with the request. Only a video download can carry one - the
     // server refuses a caption on an audio-only request - so the choice is never sent where it would be refused.
-    if (kind === "video") { capWish13943(body); mergeWish13954(body); }
+    if (kind === "video") { capWish13943(body); mergeWish13954(body); vformatWish13964(body); }
     if (from !== null) body.from = from; if (to !== null) body.to = to;
     nameWish13204(body);
     if (dlTags13234) body.tags = true;
