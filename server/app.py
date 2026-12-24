@@ -132,6 +132,10 @@ AUDIO_CODECS = {"mp3": ("libmp3lame", "mp3"), "m4a": ("aac", "m4a"), "wav": ("pc
 # Round 13940 (downloader): the most caption languages one download may ask for, and the extensions a site writes a caption
 # under. The second list is not decoration: with captions on, the work directory holds out.mp4 AND out.en.vtt, and the file
 # pick below used to take whichever name os.listdir returned first.
+# Round 13954 (downloader): the containers a merge may target. A site that offers a video stream and an audio stream separately
+# leaves yt-dlp to put them in one file, and it was always mp4 - so a webm-only stream was pushed through a container it does not
+# belong in, with no way to ask for anything else.
+MERGE_FORMATS = ("mp4", "webm", "mkv")
 MAX_CAPTIONS = 5
 CAPTION_EXT = ("vtt", "srt", "ass", "ssa", "lrc", "ttml", "json3", "srv1", "srv2", "srv3")
 _ENCODERS = None
@@ -265,7 +269,12 @@ def do_download(t, p):
     t["dir"] = d
     o = base_opts()
     o["outtmpl"] = os.path.join(d, "out.%(ext)s")
-    o["merge_output_format"] = "mp4"
+    # Round 13954 (downloader): the container the streams are merged into, from the request. mp4 stays the default so every
+    # older app asks exactly as it did.
+    merge = p.get("merge")
+    if merge is not None and merge not in MERGE_FORMATS:
+        raise Bad("bad_merge", "Invalid container.")
+    o["merge_output_format"] = merge or "mp4"
     # Round 13951 (downloader): the gate applies to what is actually pulled. A trim pulls the whole source and keeps a slice
     # of it, so the source is held to MAX_TRIM_BYTES and the slice to MAX_BYTES below.
     trimming = start is not None or end is not None
@@ -386,6 +395,10 @@ def do_download(t, p):
     # panel can say the site had none instead of implying captions the file does not hold.
     if subs:
         t["captions"] = sorted((i.get("requested_subtitles") or {}).keys())
+    # Round 13954 (downloader): the container the file actually came back as. A merge only happens when the site hands over
+    # separate streams; a site that serves one ready-made file ignores the request, and the panel needs to know that rather than
+    # tell a person their webm request was honoured.
+    t["container"] = f.rsplit(".", 1)[-1].lower()
     # Round 13951 (downloader): the finished clip is what the size gate is about. Measured after the cut, so a long source
     # trimmed to a few seconds is a file this server can keep - and a clip that is still over the limit says so in its own
     # words instead of arriving as a download that quietly stops.
@@ -742,6 +755,7 @@ def create():
         if str(b.get('quality') or '192') not in ('128', '192', '320'): raise Bad('bad_quality', 'Invalid MP3 quality.')
         if b.get('codec') is not None and b['codec'] not in AUDIO_CODECS: raise Bad('bad_codec', 'Invalid audio format.')
         if b.get('subs') is not None: caption_langs(b['subs'], b.get('kind', 'video'))
+        if b.get('merge') is not None and b['merge'] not in MERGE_FORMATS: raise Bad('bad_merge', 'Invalid container.')
         start, end = sec(b.get('from')), sec(b.get('to'))
         if start is not None and end is not None and end <= start: raise Bad('bad_range', 'Invalid time range.')
         b["url"] = check_url(b.get("url"))
@@ -765,7 +779,7 @@ def create():
 @app.get("/tasks/<tid>")
 def status(tid):
     t = TASKS.get(tid) or abort(404)
-    out = {k: t.get(k) for k in ("id", "type", "status", "progress", "result", "error", "name", "used", "captions")}
+    out = {k: t.get(k) for k in ("id", "type", "status", "progress", "result", "error", "name", "used", "captions", "container")}
     if t.get("status") == "queued":
         # Round 13953 (queue lane): a queued task says how many are queued ahead of it, so the app can say what the wait is.
         mine = created_at(t)

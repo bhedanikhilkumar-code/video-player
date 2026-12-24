@@ -666,6 +666,56 @@ function capWish13943(body) {
   body.subs = [dlCapLang];
 }
 
+// Round 13954 (downloader): the container a merged download comes out in. A site that offers the video and the audio
+// separately leaves yt-dlp to put them in one file, and the server always chose mp4 - so a webm-only stream was pushed through
+// a container it does not belong in, with nothing on the page to ask for anything else. The choice is remembered on the device
+// like the other download settings, and the done answer says which container the file really came back as, because a site that
+// serves one ready-made file ignores the request.
+var MERGE_LABEL = { mp4: "MP4", webm: "WebM", mkv: "MKV" };
+var dlMerge = "mp4";
+try { var m0_13954 = localStorage.getItem("vp-dl-merge"); if (m0_13954 && MERGE_LABEL[m0_13954]) dlMerge = m0_13954; } catch (e) {}
+function mergePaint() {
+  var c = $("dlMergeChips13954");
+  if (!c) return;
+  var lab = $("dlMergeLab13954"); if (lab) lab.textContent = T("Container:");
+  var hint = $("dlMergeHint13954");
+  if (hint) hint.textContent = T("MP4 plays everywhere - WebM and MKV suit a webm-only site");
+  ["mp4", "webm", "mkv"].forEach(function (k) {
+    var b = c.querySelector('[data-merge="' + k + '"]');
+    if (!b) {
+      b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.dataset.merge = k;
+      b.addEventListener("click", function () {
+        dlMerge = k;
+        try { localStorage.setItem("vp-dl-merge", k); } catch (e) {}
+        mergePaint();
+        toast(T("Container set to {f}.").replace("{f}", MERGE_LABEL[k]));
+      });
+      c.appendChild(b);
+    }
+    b.textContent = MERGE_LABEL[k];
+    b.setAttribute("aria-pressed", k === dlMerge ? "true" : "false");
+    b.classList.toggle("active", k === dlMerge);
+    b.setAttribute("aria-label", T("Container") + " " + MERGE_LABEL[k]);
+  });
+}
+function mergeRow13954() {
+  if ($("dlMergeRow13954")) { mergePaint(); return; }
+  var host = $("dlFmtRow") || ($("dlFmt") && $("dlFmt").closest ? $("dlFmt").closest(".row") : null) || $("dlFmt");
+  if (!host || !host.parentNode) return;
+  var row = document.createElement("div");
+  row.id = "dlMergeRow13954"; row.className = "row"; row.setAttribute("role", "group");
+  row.setAttribute("aria-label", T("Container of the saved file"));
+  var lab = document.createElement("span"); lab.className = "label"; lab.id = "dlMergeLab13954"; row.appendChild(lab);
+  var chips = document.createElement("span"); chips.className = "chips"; chips.id = "dlMergeChips13954"; row.appendChild(chips);
+  var hint = document.createElement("span"); hint.className = "hint"; hint.id = "dlMergeHint13954"; row.appendChild(hint);
+  host.parentNode.insertBefore(row, host.nextSibling);
+  mergePaint();
+}
+function mergeWish13954(body) {
+  if (dlMerge && dlMerge !== "mp4") body.merge = dlMerge;
+}
+
 function render() {
     // Round 13189 (downloader): the formats the server reported travel with this answer, so the row is taught its list here -
     // both paths that show a card end in render(), and neither of them asks the server for anything of its own.
@@ -697,6 +747,8 @@ function render() {
     }
     // Round 13943 (downloader): the caption row is painted from the same answer, after the links it belongs with.
     capPaint(subs);
+    // Round 13954 (downloader): the container choice belongs to the format row, and the card is only in the document once.
+    mergeRow13954();
     box.hidden = false;
   }
 
@@ -710,7 +762,7 @@ function render() {
     if (kind === "mp3") { body.quality = mp3Q536; if (dlCodec !== "mp3") body.codec = dlCodec; }
     // Round 13943 (downloader): the captions asked for travel with the request. Only a video download can carry one - the
     // server refuses a caption on an audio-only request - so the choice is never sent where it would be refused.
-    if (kind === "video") capWish13943(body);
+    if (kind === "video") { capWish13943(body); mergeWish13954(body); }
     if (from !== null) body.from = from; if (to !== null) body.to = to;
     nameWish13204(body);
     if (dlTags13234) body.tags = true;
@@ -731,6 +783,12 @@ function render() {
         // Round 13943 (downloader): what the file carries, not what was asked for. The server answers with the languages it
         // really fetched, so a site with no caption in the picked language says so here rather than at the moment the video
         // plays with none.
+        // Round 13954 (downloader): a merge only happens when the site hands over separate streams. A site that serves one
+        // ready-made file ignores the container asked for, and the file's own extension is what says so.
+        if (body.merge && s.container && String(s.container).toLowerCase() !== body.merge) {
+          toast(T("The file came as {f} - this site serves it ready-made, so the container was not changed.")
+            .replace("{f}", String(s.container).toUpperCase()));
+        }
         if (Array.isArray(s.captions) && s.captions.length === 0) {
           toast(T("This site had no caption in that language - the video was saved without captions."));
         }
@@ -1664,7 +1722,7 @@ qRun = false; qRender();
     if (kind === "mp3") { body.quality = mp3Q536; if (dlCodec !== "mp3") body.codec = dlCodec; }
     // Round 13943 (downloader): the captions asked for travel with the request. Only a video download can carry one - the
     // server refuses a caption on an audio-only request - so the choice is never sent where it would be refused.
-    if (kind === "video") capWish13943(body);
+    if (kind === "video") { capWish13943(body); mergeWish13954(body); }
     if (from !== null) body.from = from; if (to !== null) body.to = to;
     nameWish13204(body);
     if (dlTags13234) body.tags = true;

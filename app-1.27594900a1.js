@@ -3154,6 +3154,13 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   };
   TR_MSG["Focus resumes only its paused source"] = ["फ़ोकस सिर्फ़ अपना रोका वीडियो चलाता है", "ફોકસ ફક્ત પોતે અટકાવેલો વીડિયો ચલાવે છે"];
   /* Round 13943 (downloader): the download card can ask for captions inside the saved video, in the three languages the app speaks. */  TR_MSG["Captions in the saved file"] = ["सहेजी गई फ़ाइल में कैप्शन", "સાચવેલી ફાઇલમાં કૅપ્શન"];  TR_MSG["Captions will be added to the video."] = ["कैप्शन वीडियो में जुड़ जाएंगे।", "કૅપ્શન વીડિયોમાં ઉમેરાશે."];  TR_MSG["Captions:"] = ["कैप्शन:", "કૅપ્શન:"];  TR_MSG["Include subtitles"] = ["सबटाइटल शामिल करें", "સબટાઇટલ ઉમેરો"];  TR_MSG["The video will be saved without captions."] = ["वीडियो बिना कैप्शन के सहेजा जाएगा।", "વીડિયો કૅપ્શન વગર સાચવાશે."];  TR_MSG["This site had no caption in that language - the video was saved without captions."] = ["इस साइट पर उस भाषा में कैप्शन नहीं थे - वीडियो बिना कैप्शन के सहेजा गया।", "આ સાઇટ પર એ ભાષામાં કૅપ્શન નહોતા - વીડિયો કૅપ્શન વગર સાચવાયો."];
+  /* Round 13954 (downloader): the container a merged download comes out in, in the three languages the app speaks. */
+  TR_MSG["Container:"] = ["कंटेनर:", "કન્ટેનર:"];
+  TR_MSG["Container"] = ["कंटेनर", "કન્ટેનર"];
+  TR_MSG["Container of the saved file"] = ["सहेजी गई फ़ाइल का कंटेनर", "સાચવેલી ફાઇલનું કન્ટેનર"];
+  TR_MSG["Container set to {f}."] = ["कंटेनर {f} सेट हो गया।", "કન્ટેનર {f} સેટ થયું."];
+  TR_MSG["MP4 plays everywhere - WebM and MKV suit a webm-only site"] = ["MP4 हर जगह चलता है - WebM और MKV उस साइट के लिए जो सिर्फ़ webm देती है", "MP4 દરેક જગ્યાએ ચાલે છે - WebM અને MKV એ સાઇટ માટે જે ફક્ત webm આપે છે"];
+  TR_MSG["The file came as {f} - this site serves it ready-made, so the container was not changed."] = ["फ़ाइल {f} के रूप में आई - यह साइट इसे तैयार देती है, इसलिए कंटेनर नहीं बदला।", "ફાઇલ {f} તરીકે આવી - આ સાઇટ એ તૈયાર આપે છે, એટલે કન્ટેનર બદલાયું નહીં."];
   TR_MSG["Added inside the video file, so one file holds both"] = ["वीडियो फ़ाइल के अंदर जुड़ते हैं, इसलिए एक ही फ़ाइल में दोनों", "વીડિયો ફાઇલની અંદર ઉમેરાય છે, એટલે એક જ ફાઇલમાં બંને"];
   TR_MSG["Caption language"] = ["कैप्शन भाषा", "કૅપ્શન ભાષા"];
   window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("Focus resumes only its paused source", "#ctl-focus"); }, 950); });
