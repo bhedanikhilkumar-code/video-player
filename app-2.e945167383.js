@@ -1038,7 +1038,9 @@ function saveQueued8878(it, checkOnly) {
     it.saveState8878 = "checking"; qRender(); qSr(T("Checking Save link…"));
     fetch(url, { method: "HEAD", cache: "no-store", redirect: "error", signal: c.signal }).then(function (response) {
       if (Q.indexOf(it) < 0 || it.file !== url) return;
-      if (response.status === 404 || response.status === 410) { it.saveState8878 = "gone"; qSr(T("Save link is no longer available. Download again from this row.")); return; }
+      if (response.status === 404 || response.status === 410) { it.saveState8878 = "gone"; qSr(T("Save link is no longer available. Download again from this row.")); /* Round 13855 (w19): the card's result line was written when the batch ended, so it went on saying "The download
+   finished." over a file this check has just found gone. The line is recomputed here, where the row's state changes. */
+      try { queueResult9061(); } catch (eR) {} return; }
       if (!response.ok) throw new Error("Save link check failed");
       it.saveState8878 = "";
       it.saveOk8878 = Date.now();
@@ -1298,8 +1300,10 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
     statusEl.textContent = T("Downloading ") + p.at + " / " + p.total;
   }
   function queueResult9061() {
-    var done = 0, failed = 0;
-    for (var i = 0; i < Q.length; i++) { if (Q[i].status === "done") done++; else if (Q[i].status === "error") failed++; }
+    var done = 0, failed = 0, gone = 0;
+    /* Round 13855 (w19): a finished task whose file the Save check found gone is not a finished download. The row
+       says so and the card, one line above, still said "The download finished." - measured with the file answering 404. */
+    for (var i = 0; i < Q.length; i++) { if (Q[i].status === "done") { done++; if (Q[i].saveState8878 === "gone") gone++; } else if (Q[i].status === "error") failed++; }
     // Round 13726 (w17): the result line counts the rows in the queue, and it was written once when the batch ended.
     // Removing a row afterwards left the sentence naming a row that was no longer there - measured with two downloads, one
     // finished and one refused: the failed row's own Remove chip took the row away, the Retry chip went with it, and the
@@ -1323,6 +1327,7 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
       // queued download that finished left the card reading "1 downloads finished.": a plural on a count of one,
       // in all three languages, because the Hindi and Gujarati rows are plurals too. The singular is its own
       // sentence, with its own rows, and it is used when the batch is exactly one.
+      : gone && gone === done ? T("Save link is no longer available. Download again from this row.")
       : done === 1 ? T("The download finished.") : T("{done} downloads finished.").replace("{done}", done);
   }
   // Round 11950 (w2): the server counts one stream and then merges, so its progress can pass 100 while the file is still
