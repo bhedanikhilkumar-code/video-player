@@ -9832,9 +9832,17 @@ var repl124144 = vpAddedSincePEND(snap415);
       navigator.mediaDevices.enumerateDevices().then(function (ds) {
         var n = 0;
         ds.forEach(function (d) { if (d.kind === "audiooutput") n++; });
-        if (unplugLastN !== null && unplugLastN > 0 && n < unplugLastN && prefs.pauseUnplug && iframe && ready && playing) {
-          send("pauseVideo");
-          toast(T("Paused - headphones disconnected"));
+        if (unplugLastN !== null && unplugLastN > 0 && n < unplugLastN && prefs.pauseUnplug) {
+          // Round 13828 (w6): this paused only the YouTube player, so with a file from this device or a saved link
+          // open the setting did nothing at all - the label promises the video pauses, not the YouTube one.
+          var unplugLocal = $("lpVideo");
+          if (iframe && ready && playing) {
+            send("pauseVideo");
+            toast(T("Paused - headphones disconnected"));
+          } else if (unplugLocal && !unplugLocal.hidden && !unplugLocal.paused && !unplugLocal.ended) {
+            unplugLocal.pause();
+            toast(T("Paused - headphones disconnected"));
+          }
         }
         unplugLastN = n;
       }).catch(function () {});
