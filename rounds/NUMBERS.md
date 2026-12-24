@@ -2221,3 +2221,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13914 | w3-storage | 2026-12-24 | Round 13914 (w3-storage): the other three share links say which store refused |
 | 13905 | queue | 2026-12-24 | Round 13905: a mixed add-to-playlist batch names each outcome by name |
 | 13915 | w6 | 2026-12-24 | Round 13915 (w6): the section picker's dialog speaks Hindi, and the panel guard opens the panels it reads |
+| 13912 | w14 | 2026-12-24 | Round 13912 (w14): the queue's Next guard asks the two questions a duplicate queue makes |
