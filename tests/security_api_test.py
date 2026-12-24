@@ -75,7 +75,6 @@ class APISecurityTests(unittest.TestCase):
             self.assertEqual(len(r.json['id']), 32)
 
     def test_task_error_is_generic_and_slot_is_released(self):
-        b.JOBS.acquire()
         t = {'type': 'info'}
         with patch.object(b, 'do_info', side_effect=RuntimeError('private internal URL and secret')):
             b.run(t, None, {'url': 'unused'})

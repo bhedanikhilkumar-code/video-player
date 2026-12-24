@@ -508,3 +508,18 @@ The guard is `tests/round13951-a-trim-is-measured-after-the-cut_test.py` through
 base it errors on four of its five cases and fails the fifth; on this tree all five pass: the cap a trim is held to, the hook's
 cap, a clip of 60 bytes kept from a source of 350, a clip of 350 refused in its own words, and the early refusal reaching the
 panel as `too_large`.
+
+## Round 13953 - a fourth download waits its turn instead of being refused
+
+The free server runs three tasks at once and answered the fourth request with "Server is busy, try again shortly." That
+fourth request is the one a batch makes a second after its third, so the line was refused exactly when it was needed.
+
+Measured before: three tasks held running, the fourth POST /tasks answered 400 with that sentence, and nothing was queued.
+Now the task is created and its own thread takes a slot when one frees; the only refusal left is the retained list, which
+is a real limit on the host rather than a moment of load. A queued task answers /tasks/<id> with its status and `ahead`,
+the number of downloads queued before it, so the app can say what the wait is.
+
+The security test that pre-acquired a slot to stand in for the route now lets run() own it, which is the stronger claim:
+a task that fails still gives its slot back.
+
+Guard: `tests/round13953-a-fourth-download-waits-its-turn.test.cjs` (python, because the server is python).

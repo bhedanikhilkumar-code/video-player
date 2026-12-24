@@ -2257,3 +2257,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13943 | downloader | 2026-12-24 | Round 13943 (downloader): the caption a person asks for is the one the server embeds |
 | 13936 | queue | 2026-12-24 | Round 13936: parking a playlist into Watch later names which reason kept a row out |
 | 13951 | downloader | 2026-12-24 | Round 13951 (downloader): the size gate measures the clip, not the item it was cut from |
+| 13953 | queue | 2026-12-24 | Round 13953: a fourth download waits its turn instead of being refused |
