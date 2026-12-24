@@ -29504,7 +29504,21 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     Object.keys(CARD_THEMES).forEach(function (k) {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.v = k; b.setAttribute("aria-pressed", "false");
       b.textContent = CARD_THEMES[k].name;
-      b.addEventListener("click", function () { prefs.cardTheme = k; savePrefs(); render(); if (typeof toast === "function") toast(T("Share card style:") + " " + T(CARD_THEMES[k].name)); });
+      b.addEventListener("click", function () {
+        /* Round 13856 (w11): the chip set the style, called savePrefs() without reading what it returned, repainted and said
+           "Share card style: Sunrise". With the store refusing, measured: the store kept midnight, the chip painted
+           midnight, a reload showed midnight, and the line carried the claim and the refusal at once. The write decides
+           now, as rounds 13810, 13824 and 13847 made it decide on their controls. */
+        var prevTheme13856 = prefs.cardTheme;
+        prefs.cardTheme = k;
+        if (savePrefs() === false) {
+          prefs.cardTheme = prevTheme13856; render();
+          if (typeof storageWarn === "function") storageWarn();
+          return;
+        }
+        render();
+        if (typeof toast === "function") toast(T("Share card style:") + " " + T(CARD_THEMES[k].name));
+      });
       chips.appendChild(b);
     });
     (window.__relang = window.__relang || []).push(render);
