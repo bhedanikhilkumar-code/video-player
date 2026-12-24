@@ -28,6 +28,10 @@ npm pack ./dist/video-player --pack-destination dist
 # proves the registry holds what was published, which is a different fact from what was packed.
 packed_tgz=$(ls -t dist/*.tgz | head -1)
 sh scripts/check-packed-parity.sh dist/video-player "$packed_tgz"
+# Round 14038 (w22): the parity check proves the tarball matches the built directory. The ZIP was compared to nothing,
+# and nothing asked whether a file in either archive is one the package may ship. Both questions are answered here,
+# before the release is created, so a mismatch stops the release instead of being published twice.
+python3 scripts/check-release-assets.py --built dist/video-player --zip "dist/video-player-$VERSION.zip" --tarball "$packed_tgz"
 (cd dist && sha256sum ./*.zip ./*.tgz > SHA256SUMS.txt)
 # Round 14015 (w22): the body names the round this tag landed and quotes its row in rounds/NUMBERS.md, then the
 # distribution paragraph. One body for every release said only that something shipped, never what.
