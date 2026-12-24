@@ -2287,3 +2287,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13981 | w16 | 2026-12-24 | Round 13981 (w16): the Info section says what it is |
 | 13987 | w16 | 2026-12-24 | Round 13987 (w16): the Settings card answers first |
 | 13966 | w9-notes | 2026-12-24 | Round 13966 (w9): a refused read is not an empty store |
+| 13982 | w14 | 2026-12-24 | Round 13982 (w14): the last four source readers go through the helper, so 9351 and 13118 are green |
