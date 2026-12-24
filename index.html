@@ -162,7 +162,9 @@ window.vpReducedMotion = function () {
 <style>
   :root {
     --ink: #1f1a1c; --ink2: #5a5457; --hairline: #e6e2e3;
-    --teal: #36816f; --teal-ink: #ffffff;
+    --teal: #36816f; --teal-ink: #ffffff; /* Round 14060 (w17): the ring gets its own token. In light it stays the teal that measures 3.63-3.76:1 on a
+       chip fill; in dark the same teal sits inside a dark fill and measures 2.15:1, so the dark theme brightens the ring
+       without touching the teal that text and borders use. */ --ring: var(--teal);
   /* Round 13814 (w4): the teal a person reads, as opposed to the teal a person sees as a ring. The mix is the app's
      own (.chip.active uses 58% teal), so every theme darkens its own hue rather than borrowing a fixed colour. */
   --teal-deep: color-mix(in srgb, var(--teal) 58%, #000); --teal-link: #327867; --red: #c9252f; --page: #f4f1ef; --card: #ffffff;
@@ -174,7 +176,13 @@ window.vpReducedMotion = function () {
     --seek-buf: rgba(31,26,28,.16);
     --radius: 16px; --shadow: 0 1px 2px rgba(0,0,0,.05), 0 6px 20px rgba(0,0,0,.05);
   }
+  /* Round 14060 (w17): the ring token is only useful if the rules that paint a ring follow it, and several name the teal
+     directly. This one line catches them in the dark theme. */
+  :root[data-theme="dark"] :focus-visible { outline-color: var(--ring); }
   :root[data-theme="dark"] {
+    /* Round 14060 (w17): #62bda4 has luminance 0.4167. Measured against the surfaces a ring is actually drawn on in
+       this theme: 3.15:1 on a chip fill (the painted gradient rgb(81,90,91)), 6.4-7.5:1 on the other dark surfaces. */
+    --ring: #62bda4;
     color-scheme: dark;
     --teal-link: #7fd2bf;
     --ink: #f1ecee; --ink2: #bcb4b7; --hairline: #3b3438; --page: #131012; --card: #1f1a1d;
@@ -200,7 +208,7 @@ window.vpReducedMotion = function () {
   }
   .skip { position: absolute; left: -999px; top: 8px; background: var(--card); color: var(--ink); padding: 10px 14px; border-radius: 8px; z-index: 10; }
   .skip:focus { left: 8px; }
-  :focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
   /* Round 8922 (worker 4): measured with the census sampler, #dlUrl showed one of four ring edges - top 0.00, left 0.00,
      right 0.00, bottom 0.25 - with a computed `outline: solid 3px ... off 1px`. The ring was painted and then clipped by
      the section body (`.sec-body-in { overflow: hidden }`), which is exactly as wide as these controls (324 px), so a ring
@@ -216,7 +224,11 @@ window.vpReducedMotion = function () {
      change, just not enough to clear its threshold, which is why the census read them as shadow rather than ring. White is
      5.0:1 on that fill. These three ids are the teal-filled ones; a control with a translucent fill is not listed here because
      its contrast has to be taken against the surface it composites onto, not against its own alpha colour. */
-  html #loadBtn:focus-visible, html #musicModeBtn:focus-visible, html #dlInfoBtn:focus-visible { outline-color: #fff; }
+  html #dlInfoBtn:focus-visible { outline-color: #fff; }
+  /* Round 14060 (w17): #loadBtn and #musicModeBtn draw their ring OUTSIDE the box (offset 2), on the page - a white ring
+     there measures 1.02:1 (ladder: ring rows 255/255/255, page rows 250/251/250). #dlInfoBtn draws its ring inside the dark
+     green fill (offset -6), where white is right, so it keeps it. */
+  html #loadBtn:focus-visible, html #musicModeBtn:focus-visible { outline-color: var(--ring); }
   .wrap { max-width: 760px; margin: 0 auto; padding: 14px 14px calc(40px + env(safe-area-inset-bottom)); }
 
   /* Header */
@@ -1572,7 +1584,7 @@ body{overflow-x:clip}
 .accent-dot { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--hairline); cursor: pointer; padding: 0; position: relative; }
 .accent-dot::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
 #infoChannel { display: inline-block; padding: 6px 0; margin: -6px 0; }
-.accent-dot.active { outline: 3px solid var(--teal); outline-offset: 2px; }
+.accent-dot.active { outline: 3px solid var(--ring); outline-offset: 2px; }
 :root[data-accent="blue"] { --teal: #2f6fd0; }
 :root:not([data-theme="dark"])[data-accent="blue"] { --teal-link: #2d6bc8; }
 :root[data-accent="purple"] { --teal: #7a4fd0; }
@@ -1588,7 +1600,7 @@ body{overflow-x:clip}
 .dt-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 2px; }
 .dt-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 6px 12px 6px 8px; border-radius: 14px; border: 1px solid var(--hairline); background: var(--card); color: var(--ink); font-weight: 600; font-size:0.875rem; font-family: inherit; cursor: pointer; }
 .dt-chip .dt-sw { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(127,127,127,.4); flex: none; }
-.dt-chip.active { outline: 3px solid var(--teal); outline-offset: 2px; }
+.dt-chip.active { outline: 3px solid var(--ring); outline-offset: 2px; }
 :root[data-palette="sunset"] body::before { background: radial-gradient(58% 42% at 12% -6%, rgba(255,122,89,.34), transparent 62%), radial-gradient(52% 40% at 94% 2%, rgba(255,176,102,.30), transparent 60%), radial-gradient(62% 48% at 50% 108%, rgba(154,77,196,.24), transparent 62%); }
 :root[data-theme="dark"][data-palette="sunset"] body::before { background: radial-gradient(58% 42% at 12% -6%, rgba(224,104,79,.26), transparent 62%), radial-gradient(52% 40% at 94% 2%, rgba(255,176,102,.20), transparent 60%), radial-gradient(62% 48% at 50% 108%, rgba(154,77,196,.22), transparent 62%); }
 :root[data-palette="ocean"] body::before { background: radial-gradient(58% 42% at 12% -6%, rgba(63,169,201,.32), transparent 62%), radial-gradient(52% 40% at 94% 2%, rgba(47,111,208,.28), transparent 60%), radial-gradient(62% 48% at 50% 108%, rgba(88,216,200,.24), transparent 62%); }
@@ -2218,7 +2230,7 @@ html.low-fx .fx-bars, html.low-fx .fx-sheen, html.low-fx .fx-progress { display:
 .dl-chk input[type="checkbox"]:checked::before { transform: translateX(18px); }
 .dl-chk input[type="checkbox"]:active::before { width: 26px; }
 .dl-chk input[type="checkbox"]:checked:active::before { transform: translateX(14px); }
-.dl-chk input[type="checkbox"]:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.dl-chk input[type="checkbox"]:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
 
 .dl-chk input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 :root[data-theme="dark"] .dl-chk input[type="checkbox"] {
@@ -2592,7 +2604,7 @@ html.high-contrast .vp-find-flash{animation:none;outline:3px solid var(--teal,#0
 /* Round 25: custom app colour picker + visual polish. */
 .accent-custom { background: conic-gradient(from 0deg, #e0533d, #e0b53d, #3aa86a, #3a6fd0, #8a4fd0, #e0533d); }
 #accentCustom { width: 46px; height: 34px; padding: 2px; border: 1px solid var(--hairline); border-radius: 10px; background: var(--card); cursor: pointer; }
-#accentCustom.accent-picked { outline: 3px solid var(--teal); outline-offset: 2px; }
+#accentCustom.accent-picked { outline: 3px solid var(--ring); outline-offset: 2px; }
 /* Moving background: slow drifting colours behind the glass (opt-in). */
 html.bg-motion body::before { inset: -12%; animation: bg-drift 46s ease-in-out infinite alternate; }
 @keyframes bg-drift {
@@ -8234,7 +8246,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    reached it and a keyboard user got a one-pixel teal border tint and the soft glow as the only sign of focus -
    measured at 1 painted row per edge, and nothing at all in high contrast. It takes the app's standard ring now:
    3px, 4px in high contrast, which needs !important here because the base rule sets outline-width that way. */
-#lpSubSearchQ:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+#lpSubSearchQ:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
 html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; }
 #lpSubSearchQ:focus:not(:focus-visible){border-color:var(--teal)}
 #lpSubSearchList{max-height:230px;overflow:auto}
@@ -12836,7 +12848,7 @@ html.low-fx input[type="number"]::-webkit-inner-spin-button, html.low-fx input[t
 :root #accentCustom:hover { transform: scale(1.1); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 6px 16px rgba(30,70,64,.26); }
 :root #accentCustom:active { transform: scale(.94); }
 :root #accentCustom:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
-:root #accentCustom.accent-picked { outline: 3px solid var(--teal); outline-offset: 2px; }
+:root #accentCustom.accent-picked { outline: 3px solid var(--ring); outline-offset: 2px; }
 :root[data-theme="dark"] #accentCustom { border-color: rgba(255,255,255,.22); background: linear-gradient(160deg, rgba(255,255,255,.2), rgba(255,255,255,.05)); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 4px 12px rgba(0,0,0,.45); }
 html.high-contrast #accentCustom { background: var(--card, #fff) !important; border: 2px solid var(--ink, #000) !important; box-shadow: none !important; }
 html.low-fx #accentCustom { transition: none; box-shadow: none !important; transform: none !important; }
@@ -12921,7 +12933,7 @@ html.low-fx input[type="file"]:hover::file-selector-button, html.low-fx input[ty
 :root .q-pick-box { border: 1px solid rgba(58,180,152,.6); background: linear-gradient(160deg, rgba(255,255,255,.9), rgba(255,255,255,.35)); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -3px 5px rgba(30,90,80,.12), 0 3px 10px rgba(30,70,64,.18); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-weight: 800; transition: transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .25s ease, background .2s ease; }
 :root .q-pick-box:hover { transform: scale(1.1); }
 :root .q-pick-box:active { transform: scale(.9); }
-:root .q-pick-box:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+:root .q-pick-box:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
 :root .q-pick-box.on { border-color: rgba(255,255,255,.7); background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.65) 0%, rgba(255,255,255,0) 42%), linear-gradient(160deg, var(--teal), #1f8f7a); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), inset 0 -4px 6px rgba(0,60,50,.3), 0 0 14px rgba(58,180,152,.6); text-shadow: 0 1px 2px rgba(0,60,50,.5); }
 :root .lib-item.q-picked { outline: 0; border-radius: 14px; background-image: linear-gradient(90deg, rgba(58,180,152,.2), rgba(58,180,152,.05)); box-shadow: inset 0 0 0 1px rgba(58,180,152,.55), inset 0 1px 0 rgba(255,255,255,.5); }
 :root[data-theme="dark"] .q-pick-box { border-color: rgba(255,255,255,.22); background: linear-gradient(160deg, rgba(255,255,255,.2), rgba(255,255,255,.05)); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 3px 10px rgba(0,0,0,.45); }
