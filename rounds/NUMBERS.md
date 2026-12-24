@@ -2217,3 +2217,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13903 | w11 | 2026-12-24 | Round 13903 (w11): the accent dot said "Colour updated" when the store refused it |
 | 13902 | w9-notes | 2026-12-24 | Round 13902 (w9): the note is lifted only for a control it can see |
 | 13908 | w13 | 2026-12-23 | Round 13908 (w13): the storage line is repainted when the shelf changes |
+| 13900 | w17 | 2026-12-24 | Round 13900 (w17): the toast phone-rule guard reads every 520px block |

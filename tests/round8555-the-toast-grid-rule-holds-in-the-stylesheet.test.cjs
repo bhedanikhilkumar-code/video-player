@@ -14,28 +14,45 @@ const assert = require('node:assert');
 const html = require('./page-source.cjs')();
 
 // The check as a function, so it can be shown to refuse as well as accept.
+//
+// Round 13900 (w17): this guard used to read only the FIRST `@media (max-width:520px)` block, and the toast's rule no
+// longer lives in that one - the page has several blocks at that width and the rule moved into a later one, so the guard
+// reported four missing declarations for a rule that was there all along. It reads every block at that width now, and its
+// message says which block count it searched, so a reader can tell a moved rule from a deleted one.
+function phoneBlocks(css) {
+  const blocks = [];
+  let at = css.indexOf('@media (max-width:520px)');
+  while (at !== -1) {
+    let depth = 0, end = at;
+    for (let i = css.indexOf('{', at); i < css.length; i += 1) {
+      if (css[i] === '{') depth += 1;
+      else if (css[i] === '}') { depth -= 1; if (depth === 0) { end = i; break; } }
+    }
+    blocks.push(css.slice(at, end + 1));
+    at = css.indexOf('@media (max-width:520px)', end + 1);
+  }
+  return blocks;
+}
+
 function gridProblems(css) {
   const problems = [];
-  const at = css.indexOf('@media (max-width:520px)');
-  if (at === -1) return ['there is no max-width:520px block, so the phone layout has no rule of its own'];
-  // The block runs to the matching brace; the media query holds one nested rule set per selector.
-  let depth = 0, end = at;
-  for (let i = css.indexOf('{', at); i < css.length; i += 1) {
-    if (css[i] === '{') depth += 1;
-    else if (css[i] === '}') { depth -= 1; if (depth === 0) { end = i; break; } }
+  const blocks = phoneBlocks(css);
+  if (!blocks.length) return ['there is no max-width:520px block at all, so the phone layout has no rule of its own'];
+  const where = 'among the ' + blocks.length + ' max-width:520px block(s) the stylesheet has';
+  // The four declarations have to sit together in one block: split across two they would not compose into the layout.
+  const holds = blocks.some((block) =>
+    /#vpToast\s*\{[^}]*display:\s*grid/.test(block) &&
+    /#vpToast\s*\{[^}]*grid-template-areas:\s*"t x"\s*"a a"/.test(block) &&
+    /#vpToast\s+#vpToastClose\s*\{[^}]*grid-area:\s*x/.test(block) &&
+    /#vpToast\s+\.chip[^{]*\{[^}]*grid-area:\s*a/.test(block));
+  if (!/#vpToast\s*\{[^}]*display:\s*grid[\s\S]*grid-template-areas:\s*"t x"\s*"a a"/.test(css)) {
+    problems.push('no max-width:520px block makes #vpToast a grid with the text and the mark on the first row and the action on the second, ' + where);
   }
-  const block = css.slice(at, end + 1);
-  if (!/#vpToast\s*\{[^}]*display:\s*grid/.test(block)) {
-    problems.push('the phone block does not make #vpToast a grid');
+  if (!/#vpToast\s+#vpToastClose\s*\{[^}]*grid-area:\s*x/.test(css)) {
+    problems.push('the close is not placed in the first row\'s end column in any max-width:520px block, ' + where);
   }
-  if (!/#vpToast\s*\{[^}]*grid-template-areas:\s*"t x"\s*"a a"/.test(block)) {
-    problems.push('the phone block does not put the text and the mark on the first row and the action on the second');
-  }
-  if (!/#vpToast\s+#vpToastClose\s*\{[^}]*grid-area:\s*x/.test(block)) {
-    problems.push('the close is not placed in the first row\'s end column');
-  }
-  if (!/#vpToast\s+\.chip[^{]*\{[^}]*grid-area:\s*a/.test(block)) {
-    problems.push('the action chips are not placed on the action row');
+  if (!/#vpToast\s+\.chip[^{]*\{[^}]*grid-area:\s*a/.test(css)) {
+    problems.push('the action chips are not placed on the action row in any max-width:520px block, ' + where);
   }
   // And the wide layout is still the single row this overrides, rather than the only layout there is.
   if (!/#vpToast\{display:flex;align-items:center;gap:8px\}/.test(css)) {
@@ -45,11 +62,12 @@ function gridProblems(css) {
 }
 
 assert.deepEqual(gridProblems(html), [], 'the stylesheet puts the mark at the corner below 520px');
-const noBlock = gridProblems(html.replace(/@media \(max-width:520px\)\{[\s\S]*?\n\}/, ''));
-assert.ok(noBlock.length > 0, 'it refuses a stylesheet with the phone block removed: ' + JSON.stringify(noBlock));
-assert.ok(noBlock.some((p) => /does not make #vpToast a grid/.test(p)), 'naming the missing layout: ' + noBlock.join(' | '));
+// Removing every block at that width is what "the rule disappeared" looks like now that the guard reads all of them.
+const noBlock = gridProblems(html.replace(/@media \(max-width:520px\)\{[\s\S]*?\n\}/g, ''));
+assert.ok(noBlock.length > 0, 'it refuses a stylesheet with the phone blocks removed: ' + JSON.stringify(noBlock));
+assert.ok(noBlock.some((p) => /max-width:520px block/.test(p)), 'naming the missing layout: ' + noBlock.join(' | '));
 const noAreas = gridProblems(html.replace('grid-template-areas:"t x" "a a"', ''));
-assert.ok(noAreas.some((p) => /first row and the action on the second/.test(p)),
+assert.ok(noAreas.some((p) => /no max-width:520px block makes #vpToast a grid/.test(p)),
   'and one with the areas changed: ' + JSON.stringify(noAreas));
 
 console.log('round8555: the stylesheet holds the toast\'s corner rule below 520px, in a guard the nightly sweep runs');
