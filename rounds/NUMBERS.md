@@ -2179,3 +2179,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13858 | w11 | 2026-12-24 | Round 13858 (w11, tooling): two gate rules from w14 landing night |
 | 13860 | w3-storage | 2026-12-24 | Round 13860 (w3-storage): the five chips 13853 could not see read their write |
 | 13854 | w17 | 2026-12-24 | Round 13854 (w17): the accent as text reads the link token, in every stylesheet the page ships or injects |
+| 13861 | w11 | 2026-12-24 | Round 13861 (w11, tooling): a landing is not finished until the next wake exists |
