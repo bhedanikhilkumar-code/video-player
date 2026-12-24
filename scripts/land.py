@@ -5513,10 +5513,12 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, re
 
     if runner is not None:
         flaky = []
+        retried_seq = []
         for path, rel, src in candidates:
             try:
                 run = runner(path)
                 if run.returncode != 0:
+                    retried_seq.append(rel)
                     # the same retry as the parallel path, so a test's fake runner and a real run classify alike
                     run = runner(path)
                     if run.returncode == 0:
@@ -5541,6 +5543,7 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, re
                 continue
             (ran if run.returncode == 0 else failed).append(rel)
         if report is not None:
+            report['retried'] = retried_seq
             report['flaky'] = [rel for rel, _ in flaky]
             report['over_budget'] = over
         _per_round_check()
@@ -5609,6 +5612,9 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, re
         first = ('killed at its %.1f s budget' % first_took) if first_code is None else 'red'
         print('land: RETRIED %s - %s %s (%.1f s), %s, 1 retry' % (rel, first, beside, first_took, verdict))
     if report is not None:
+        # Round 13823 (w4): the names of every guard this pass had to retry, so the summary can always count them - a retry
+        # that passed alone and a retry that failed are both retries, and a pass with neither must say zero rather than nothing.
+        report['retried'] = [rel for (_path, rel, _src, _code), _took in retry]
         report['flaky'] = [rel for rel, _ in flaky]
         report['over_budget'] = over
         # Round 13162 (w4): what this sample actually ran, and on which tree, recorded by the code that ran it.
@@ -10247,9 +10253,10 @@ def main():
             except Exception as _e:
                 print('land: the report could not be given the sample record (%s)' % _e)
         flaky = sample.get('flaky') or []
-        print('land: %d guard(s) name a file this landing touches - %d passed, %d did not run, %d failed%s'
-              % (len(ran) + len(skipped) + len(failed), len(ran), len(skipped), len(failed),
-                 (', %d passed only when re-run alone' % len(flaky)) if flaky else ''))
+        retried = sample.get('retried') or []
+        print('land: %d guard(s) name a file this landing touches - %d passed, %d did not run, %d failed, %d retried%s'
+              % (len(ran) + len(skipped) + len(failed), len(ran), len(skipped), len(failed), len(retried),
+                 (', %d of them passed only when re-run alone' % len(flaky)) if flaky else ''))
         said = sample_sentence(sample)
         if said:
             print(said)
