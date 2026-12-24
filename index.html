@@ -5190,7 +5190,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.52092c1dd5.js"></script>
+<script src="app-1.dab0296754.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -8964,7 +8964,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         copyText(url, function (ok) {
           if (ok) toast(T("Link copied"));
           if (plMsg) plMsg.textContent = ok
-            ? T("Share link copied for") + " \"" + pl.name + "\". " + T("Anyone who opens it can add this playlist.")
+            ? T("Share link copied for {name}.").replace("{name}", "\"" + pl.name + "\"") + " " + T("Anyone who opens it can add this playlist.")
             : T("Could not copy. The link is shown - copy it yourself.");
           if (!ok) vpAsk(T("Copy this link"), url, { readonly: true, okLabel: T("Done") });
         });
@@ -9043,7 +9043,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   function cleanUrl() { try { history.replaceState(null, "", location.pathname); } catch (e) {} }
   try {
     var added = sessionStorage.getItem("vp-plshare-added");
-    if (added) { sessionStorage.removeItem("vp-plshare-added"); if (plMsg) plMsg.textContent = T("Added the shared playlist") + " \"" + added + "\"."; }
+    if (added) { sessionStorage.removeItem("vp-plshare-added"); if (plMsg) plMsg.textContent = T("Added the shared playlist {name}.").replace("{name}", "\"" + added + "\""); }
   } catch (e) {}
 
   var raw = null;
@@ -9143,7 +9143,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     copyText(url, function (ok) {
       if (ok) {
         if (window.toast) window.toast(T("Queue link copied"));
-        if (msg) msg.textContent = T("Queue share link copied.") + " " + T("Anyone who opens it can add these") + " " + shown7399 + " " + (shown7399 === 1 ? T("video") : T("videos")) + "." + left7399;
+        if (msg) msg.textContent = T("Queue share link copied.") + " " + (shown7399 === 1 ? T("Anyone who opens it can add this one video.") : T("Anyone who opens it can add these {n} videos.").replace("{n}", shown7399)) + left7399;
       } else vpAsk(T("Copy this link"), url, { readonly: true, okLabel: T("Done") });
     });
   });
@@ -9272,7 +9272,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     var url = encodeWl(items);
     copyText(url, function (ok) {
       if (ok) {
-        if (window.toast) window.toast(T("Watch later link copied") + " - " + T("Anyone who opens it can add these") + " " + shown7399 + " " + (shown7399 === 1 ? T("video") : T("videos")) + "." + left7399);
+        if (window.toast) window.toast(T("Watch later link copied") + " - " + (shown7399 === 1 ? T("Anyone who opens it can add this one video.") : T("Anyone who opens it can add these {n} videos.").replace("{n}", shown7399)) + left7399);
       } else if (window.vpAsk) window.vpAsk(T("Copy this link"), url, { readonly: true, okLabel: T("Done") });
     });
   });
@@ -9402,7 +9402,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     var url = encodeFav(items);
     copyText(url, function (ok) {
       if (ok) {
-        if (window.toast) window.toast(T("Favourites link copied") + " - " + T("Anyone who opens it can add these") + " " + shown7399 + " " + (shown7399 === 1 ? T("video") : T("videos")) + "." + left7399);
+        if (window.toast) window.toast(T("Favourites link copied") + " - " + (shown7399 === 1 ? T("Anyone who opens it can add this one video.") : T("Anyone who opens it can add these {n} videos.").replace("{n}", shown7399)) + left7399);
       } else if (window.vpAsk) window.vpAsk(T("Copy this link"), url, { readonly: true, okLabel: T("Done") });
     });
   });

@@ -2259,3 +2259,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13951 | downloader | 2026-12-24 | Round 13951 (downloader): the size gate measures the clip, not the item it was cut from |
 | 13953 | queue | 2026-12-24 | Round 13953: a fourth download waits its turn instead of being refused |
 | 13938 | w19 | 2026-12-24 | Round 13938: the tool that gives a guard its budget can measure a harness guard |
+| 13952 | w11 | 2026-12-24 | Round 13952 (w11): the share-link sentences put the count and the name inside the sentence |

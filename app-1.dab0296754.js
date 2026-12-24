@@ -1201,6 +1201,10 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Frame saved as a download.": ["फ़्रेम डाउनलोड में सेव हुआ.", "ફ્રેમ ડાઉનલોડમાં સેવ થઈ."],
    "Share": ["शेयर", "શેર"],
    "Share link copied for": ["के लिए शेयर लिंक कॉपी हुआ", "માટે શેર લિંક કોપી થઈ"],
+    "Share link copied for {name}.": ["{name} के लिए शेयर लिंक कॉपी हुआ.", "{name} માટે શેર લિંક કોપી થઈ."],
+    "Added the shared playlist {name}.": ["शेयर की गई प्लेलिस्ट {name} जुड़ गई.", "શેર કરેલી પ્લેલિસ્ટ {name} ઉમેરાઈ."],
+    "Anyone who opens it can add this one video.": ["जो भी इसे खोलेगा वह यह एक वीडियो जोड़ सकता है.", "જે પણ આ ખોલશે તે આ એક વીડિયો ઉમેરી શકશે."],
+    "Anyone who opens it can add these {n} videos.": ["जो भी इसे खोलेगा वह ये {n} वीडियो जोड़ सकता है.", "જે પણ આ ખોલશે તે આ {n} વીડિયો ઉમેરી શકશે."],
    "Anyone who opens it can add this playlist.": ["जो भी इसे खोलेगा, यह प्लेलिस्ट जोड़ सकेगा.", "જે કોઈ તેને ખોલશે તે આ પ્લેલિસ્ટ ઉમેરી શકશે."],
    "Could not copy. The link is shown - copy it yourself.": ["कॉपी नहीं हो सका. लिंक दिख रहा है - खुद कॉपी करें.", "કોપી ન થઈ શક્યું. લિંક દેખાય છે - જાતે કોપી કરો."],
    "Shared playlist": ["शेयर की गई प्लेलिस्ट", "શેર કરેલી પ્લેલિસ્ટ"],
@@ -56032,7 +56036,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       var holder = document.createElement("div"); holder.id = "qrQImg291"; holder.innerHTML = svg;
       var sv = holder.querySelector("svg"); if (sv) sv.setAttribute("style", "width:min(260px,64vw);height:auto;margin:0 auto;display:block;background:#fff;border-radius:12px;padding:8px");
       var hint = document.createElement("p"); hint.className = "hint"; hint.style.marginTop = "10px";
-      hint.textContent = T("Scan to open this queue on another device.") + " " + T("Anyone who opens it can add these") + " " + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + ".";
+      hint.textContent = T("Scan to open this queue on another device.") + " " + (items.length === 1 ? T("Anyone who opens it can add this one video.") : T("Anyone who opens it can add these {n} videos.").replace("{n}", items.length));
       var row = document.createElement("div"); row.className = "row"; row.style.cssText = "justify-content:center;margin-top:10px";
       var copy = document.createElement("button"); copy.type = "button"; copy.className = "chip"; copy.textContent = T("Copy link");
       var x = document.createElement("button"); x.type = "button"; x.className = "chip"; x.textContent = T("Close");
