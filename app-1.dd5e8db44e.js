@@ -42331,7 +42331,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function known(){var m={},o=[];[lib.favs,lib.later,lib.queue,lib.hist].forEach(function(l){(l||[]).forEach(function(x){if(x&&/^[\w-]{11}$/.test(x.id)&&!m[x.id]){m[x.id]=1;o.push({id:x.id,title:x.title||titleFor(x.id)||x.id});}});});return o;}
   function say(t){$('rvMsg').textContent=t;}
   function daysTo(d){return Math.max(1,Math.ceil((d-Date.now())/DAY));}
-  function row(id,due){var e=rv[id],r=document.createElement('div');r.className='rv-row';var t=document.createElement('div');t.className='rv-t';t.textContent=e.t||id;r.appendChild(t);
+  function row(id,due){var e=rv[id],r=document.createElement('div');r.className='rv-row';
+    r.dataset.rvid13850=id;r.dataset.rvdue13850=due?'1':'0';   // Round 13850 (w9-notes): the row knows which side it was built forvar t=document.createElement('div');t.className='rv-t';t.textContent=e.t||id;r.appendChild(t);
     var m=document.createElement('span');m.className='rv-m';m.textContent=T('Review {n} of 5').replace('{n}',e.s+1)+(due?'':' · '+(daysTo(e.d)===1?T('in 1 day'):T('in {n} days').replace('{n}',daysTo(e.d))));
     if(!due)m.dataset.rvid13796=id;   // Round 13796 (w9-notes): the row keeps its id so its "in N days" can be rebuilt
     r.appendChild(m);
@@ -42354,6 +42355,27 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if(els[i].textContent!==t)els[i].textContent=t;}
   }
   if(window.__vpAgePaint13763)window.__vpAgePaint13763.push(rvAges13796);
+  // Round 13850 (w9-notes): a row whose deadline passed while the page was open stayed under "Coming up" with a "in 1
+  // day" and no Play, because the two lists were built once. The tick re-reads each row's deadline and rebuilds only
+  // the row whose side changed - the rest keep their nodes, so nothing moves under a finger and the list does not flash.
+  function rvDueCheck13850(){
+    var els=document.querySelectorAll('[data-rvid13850]'),moved=false;
+    for(var i=0;i<els.length;i++){
+      var el=els[i],id=el.dataset.rvid13850,e=rv[id];
+      if(!e||typeof e.d!=='number')continue;
+      var dueNow=e.d<=Date.now();
+      if(dueNow===(el.dataset.rvdue13850==='1'))continue;
+      var fresh=row(id,dueNow);
+      if(el.parentNode)el.parentNode.removeChild(el);
+      if(dueNow){var D=$('rvDue');if(D)D.insertBefore(fresh,D.firstChild);}else{var NX=$('rvNext');if(NX)NX.appendChild(fresh);}
+      moved=true;
+    }
+    if(!moved)return;
+    var D2=$('rvDue'),N2=$('rvNext'),anyDue=D2?!!D2.querySelector('[data-rvid13850]'):false;
+    if(D2){var h=D2.querySelector('.hint');if(h&&anyDue)D2.removeChild(h);}
+    $('rvNextH').hidden=!(N2&&N2.querySelector('[data-rvid13850]'));
+  }
+  if(window.__vpAgePaint13763)window.__vpAgePaint13763.push(rvDueCheck13850);
   function paint(){card.querySelector('summary').textContent=T('Review reminders');card.querySelector('.r239-desc').textContent=T('Pick videos you want to remember. They come back for review after 1, 3, 7, 14 and 30 days.');
     if(card.open||document.activeElement===$('rvPick'))fillRvPick10008();
     $('rvAdd').textContent=T('Add for review');$('rvDueH').textContent=T('Due now');$('rvNextH').textContent=T('Coming up');
