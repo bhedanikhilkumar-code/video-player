@@ -6,7 +6,8 @@
 // "queued as next" landed at the top, left the pointer aimed at the wrong row, and
 // Next played that wrong row - the video asked to play next never did.
 require('./round445-harness.cjs')(async ({ p, c, boot }) => {
-  await c.addInitScript(() => {
+  
+    await p.evaluate(() => {
     if (location.hostname !== 'localhost') return;
     try {
       localStorage.setItem('vp-library.v1', JSON.stringify({
@@ -19,7 +20,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
       }));
     } catch (e) {}
   });
-  await boot();
+await boot();
   // play Charlie from the queue, then remove its row: qAfter remembers Bravo at 1
   await p.locator('#queueList li').nth(2).locator('button.lib-open').click();
   await p.waitForFunction(() => document.querySelector('#frameBox iframe') && /embed\/kJQP7kiw5Fk/.test(document.querySelector('#frameBox iframe').src), null, { timeout: 10000 });

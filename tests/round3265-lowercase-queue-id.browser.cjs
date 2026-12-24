@@ -6,7 +6,12 @@
 // favourite/history row taps failed the same way. loadVideo now trusts a bare id the
 // library already knows; typed words not in the library are still refused.
 require('./round445-harness.cjs')(async ({ p, c, boot }) => {
-  await c.addInitScript(() => {
+  
+  await c.route('**youtube-nocookie.com/embed/**', route => route.fulfill({
+    status: 200, contentType: 'text/html',
+    body: '<script>var n=0,t=setInterval(function(){parent.postMessage(JSON.stringify({event:"onReady"}),"*");parent.postMessage(JSON.stringify({event:"infoDelivery",info:{currentTime:99,duration:100}}),"*");if(++n===2)parent.postMessage(JSON.stringify({event:"onStateChange",info:0}),"*");if(n>=3)clearInterval(t);},400);</script>'
+  }));
+    await p.evaluate(() => {
     if (location.hostname !== 'localhost') return;
     try {
       localStorage.setItem('vp-library.v1', JSON.stringify({
@@ -18,11 +23,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
       localStorage.setItem('vp-prefs.v1', JSON.stringify(pr));
     } catch (e) {}
   });
-  await c.route('**youtube-nocookie.com/embed/**', route => route.fulfill({
-    status: 200, contentType: 'text/html',
-    body: '<script>var n=0,t=setInterval(function(){parent.postMessage(JSON.stringify({event:"onReady"}),"*");parent.postMessage(JSON.stringify({event:"infoDelivery",info:{currentTime:99,duration:100}}),"*");if(++n===2)parent.postMessage(JSON.stringify({event:"onStateChange",info:0}),"*");if(n>=3)clearInterval(t);},400);</script>'
-  }));
-  await boot();
+await boot();
   await p.fill('#linkInput', 'https://www.youtube.com/watch?v=abcdefghijk');
   await p.click('#loadBtn');
   // the ended event arrives under a second later; the 3s countdown runs, then the next row must load

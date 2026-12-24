@@ -8,14 +8,15 @@ process.chdir(require('node:path').join(__dirname, '..'));
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   const thrown = [];
   p.on('pageerror', (e) => thrown.push(String(e.message).split('\n')[0].slice(0, 160)));
-  await p.addInitScript(() => {
+  
+  await p.setViewportSize({ width: 390, height: 844 });
+    await p.evaluate(() => {
     localStorage.setItem('vp-library.v1', JSON.stringify({
       queue: [], later: [], hist: [],
       favs: [{ id: 'aaaaaaaaaaa', title: 'Alpha short', dur: 30 }, { id: 'bbbbbbbbbbb', title: 'Beta long', dur: 900 }]
     }));
   });
-  await p.setViewportSize({ width: 390, height: 844 });
-  await boot();
+await boot();
   await p.waitForTimeout(1500);
 
   const read = () => p.evaluate(() => {

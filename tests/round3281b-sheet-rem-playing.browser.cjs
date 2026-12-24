@@ -1,7 +1,8 @@
 // Round 3281b: the quick-actions sheet's Remove on a QUEUE row never moved
 // qPos/qAfter the way the row's own Remove chip does (round 3272) - removing the playing row itself left qPos dangling, so Next played one row late instead of the row that took its place.
 require('./round445-harness.cjs')(async ({ p, c, boot }) => {
-  await c.addInitScript(() => {
+  
+    await p.evaluate(() => {
     if (location.hostname !== 'localhost') return;
     try {
       localStorage.setItem('vp-library.v1', JSON.stringify({
@@ -16,7 +17,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
       }));
     } catch (e) {}
   });
-  await boot();
+await boot();
   await p.locator('#queueList li').nth(1).locator('button.lib-open').click();
   await p.waitForFunction(() => document.querySelector('#frameBox iframe') && /embed\/oHg5SJYRHA0/.test(document.querySelector('#frameBox iframe').src), null, { timeout: 10000 });
   // right-click the playing row and choose Remove from this list

@@ -2,7 +2,8 @@
 // Remove chip had removed the playing row (qAfter remembers the next-up row,
 // qPos = -1, adopt no-ops), so the already-played rows counted toward the kept ten, cutting upcoming rows that should have stayed. The window now starts at the remembered row.
 require('./round445-harness.cjs')(async ({ p, c, boot }) => {
-  await c.addInitScript(() => {
+  
+    await p.evaluate(() => {
     if (location.hostname !== 'localhost') return;
     try {
       localStorage.setItem('vp-library.v1', JSON.stringify({
@@ -25,7 +26,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
       }));
     } catch (e) {}
   });
-  await boot();
+await boot();
   // play Bravo, remove its row: qAfter remembers Charlie at index 1
   await p.locator('#queueList li').nth(1).locator('button.lib-open').click();
   await p.waitForFunction(() => document.querySelector('#frameBox iframe') && /embed\/oHg5SJYRHA0/.test(document.querySelector('#frameBox iframe').src), null, { timeout: 10000 });

@@ -13,7 +13,9 @@ process.chdir(require('node:path').join(__dirname, '..'));
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   const thrown = [];
   p.on('pageerror', (e) => thrown.push(String(e.message).split('\n')[0].slice(0, 160)));
-  await p.addInitScript(() => {
+  
+  await p.setViewportSize({ width: 390, height: 844 });
+    await p.evaluate(() => {
     localStorage.setItem('vp-library.v1', JSON.stringify({
       queue: [{ id: 'aaaaaaaaaaa', title: 'Alpha one' }, { id: 'bbbbbbbbbbb', title: 'Beta two' }],
       favs: [{ id: 'ccccccccccc', title: 'Alpha fav' }, { id: 'ddddddddddd', title: 'Gamma fav' }],
@@ -21,8 +23,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
       hist: [{ id: 'ggggggggggg', title: 'Alpha hist' }, { id: 'hhhhhhhhhhh', title: 'Epsilon hist' }]
     }));
   });
-  await p.setViewportSize({ width: 390, height: 844 });
-  await boot();
+await boot();
   await p.waitForTimeout(1500);
 
   const read = () => p.evaluate(() => {

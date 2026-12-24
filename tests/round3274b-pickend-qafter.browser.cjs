@@ -2,7 +2,8 @@
 // pointer, same hole as Move to top: reordering left qAfter aimed at its old
 // index, so Next played whatever row landed there instead of the remembered one.
 require('./round445-harness.cjs')(async ({ p, c, boot }) => {
-  await c.addInitScript(() => {
+  
+    await p.evaluate(() => {
     if (location.hostname !== 'localhost') return;
     try {
       localStorage.setItem('vp-library.v1', JSON.stringify({
@@ -16,7 +17,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
       }));
     } catch (e) {}
   });
-  await boot();
+await boot();
   // play Alpha from the queue, remove its row: qAfter remembers Bravo at 0
   await p.locator('#queueList li').nth(0).locator('button.lib-open').click();
   await p.waitForFunction(() => document.querySelector('#frameBox iframe') && /embed\/dQw4w9WgXcQ/.test(document.querySelector('#frameBox iframe').src), null, { timeout: 10000 });
