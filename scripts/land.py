@@ -8247,6 +8247,28 @@ def merge_with_405_backoff(merge_once, pull, pr_title, sleep=None, pauses=(3, 8)
             sleep(pause)
 
 
+def refresh_version_blob(args, root, versioned):
+    """Re-read the blob for the file this landing just wrote, in the round of a stack that carries it.
+
+    Round 13857 (w4), from 45b2b8b7: a stack commits from blobs captured right after each round's prep, and the version is
+    written after every prep has run - so the version reached the worktree and both commits, and the merge, carried the base's.
+    Returns the round number it refreshed, or None when there was nothing to refresh.
+    """
+    if not versioned or not getattr(args, 'rounds', None) or not getattr(args, 'round_blobs', None):
+        return None
+    try:
+        fresh = open(os.path.join(root, versioned), 'rb').read()
+    except OSError:
+        return None
+    for i, rnd in enumerate(args.rounds):
+        if versioned in (rnd.get('files') or []) and i < len(args.round_blobs):
+            args.round_blobs[i] = [(p, fresh if p == versioned else b) for p, b in args.round_blobs[i]]
+            print('land: round %d of this stack carries %s, the version this landing just wrote, so its blob is read from the '
+                  'tree rather than from before the write' % (i + 1, versioned))
+            return i + 1
+    return None
+
+
 def require_merged(args):
     """A landing that reaches the end of main() without a commit and a merge exits non-zero.
 
@@ -9655,6 +9677,9 @@ def main():
         _versioned = put_version_in_tree(root, args.base)
         if _versioned and _versioned not in out:
             out.append(_versioned)
+        # Round 13857 (w4), from 45b2b8b7: the stack's commits are built from blobs captured before this write, so the blob
+        # for the file just written is re-read here - otherwise the version reaches the worktree and not the commit.
+        refresh_version_blob(args, root, _versioned)
         if declare_ledger_in_module(args.patch, args.base, root):
             print('land: %s now declares %s, so the gate can authorise the row' % (args.patch, LEDGER))
         if _versioned and declare_in_module(args.patch, _versioned, args.base, root):
