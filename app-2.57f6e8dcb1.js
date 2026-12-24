@@ -697,7 +697,11 @@ function render() {
           for (var i921 = 0; i921 < keys921.length - 30; i921++) delete rq920[keys921[i921]];
           localStorage.setItem("vp-dl-req.v1", JSON.stringify(rq920));
         } catch (e920) {}
-        lastFile = API + s.file; $("dlPlayBtn").hidden = false; nameKept13204(s.name); var a = document.createElement("a"); a.href = API + s.file; a.download = s.name || ""; document.body.appendChild(a); a.click(); a.remove();
+        /* Round 13837 (lane 13): the single download had the same hole - a done answer with no file handed the browser the
+           server root and called it a download. */
+        var fileOne8878 = dlFile8878(s.file);
+        if (!fileOne8878) throw { code: "extract_failed" };
+        lastFile = fileOne8878; $("dlPlayBtn").hidden = false; nameKept13204(s.name); var a = document.createElement("a"); a.href = fileOne8878; a.download = s.name || ""; document.body.appendChild(a); a.click(); a.remove();
       }).catch(function (e) { clearWake(); fail(e); });
   }
   // Round 922: a batch that was still waiting comes back once the page's own start-up has run, because the
@@ -1057,6 +1061,15 @@ function saveQueued8878(it, checkOnly) {
 // still there. Finished rows are kept in a store now, with the moment the server answered, and rebuilt on load: the age
 // label counts from that stored moment, so a reloaded row says how old it really is rather than looking fresh.
 var DL_DONE_KEY8878 = "vp-dl-done.v1", DL_DONE_MAX8878 = 20;
+/* Round 13837 (lane 13): the one place that says what a task's file field may be. The app prefixes API to it everywhere, so a
+   path is the shape it expects; an absolute http(s) address is accepted as it comes, because the app can carry one, and
+   anything else - empty, "/", a bare word, a space - is no file at all. Returns the address to use, or "" for none. */
+function dlFile8878(f) {
+  if (typeof f !== "string" || !f.trim() || /\s/.test(f)) return "";
+  if (f.charAt(0) === "/" && f.length > 1) return API + f;
+  if (/^https?:/i.test(f)) { try { new URL(f); return f; } catch (e) { return ""; } }
+  return "";
+}
 function dlDoneSave8878(it) {
   try {
     var a = [];
@@ -1353,7 +1366,13 @@ function qNext() {
       // Round 12974 (w16): Finishing is a state, not a progress tick - it is said once for this row and never again, and
       // the ticks either side of it stay silent.
       if (p >= 100 && !it.saidFin12974) { it.saidFin12974 = 1; qSr(T("Finishing - the server is packing the file.")); } }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }, function () { it.started8878 = Date.now(); it.saveOk8878 = 0; }).then(function (s) {
-      clearWakeQ(); it.status = "done"; it.file = API + s.file; it.name = s.name; batchResults8873.set(it.id, "done"); dlDoneSave8878(it);
+      /* Round 13837 (lane 13): "done" with no file is not a download. Measured with the task answering done and file "":
+         the card said "The download finished.", the row offered Save, and its address was the server root - the store kept
+         that too, so the person had a finished download whose file was an HTML page. A done answer that names no path is
+         the same failure the server already reports, so it takes that path and its existing sentence. */
+      var file8878 = dlFile8878(s.file);
+      if (!file8878) throw { code: "extract_failed" };
+      clearWakeQ(); it.status = "done"; it.file = file8878; it.name = s.name; batchResults8873.set(it.id, "done"); dlDoneSave8878(it);
       /* Round 13826 (lane 13): a task that says done is not a file on the disk. The browser was handed the address and the
          card said "The download finished." without ever asking whether that address answers - measured with the file route
          answering 404: the card said finished and the row offered Save for a file the server did not have. The check the
