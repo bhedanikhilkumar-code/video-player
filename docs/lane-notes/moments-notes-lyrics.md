@@ -2731,3 +2731,20 @@ the store to be untouched. Red-first: on the base the refused add says nothing a
 
 Not covered: a refused write on the series-finishing press (same edit, one line, not driven here), and a real full
 device: the refusal is a Storage.setItem that throws, which is the shape a full device takes.
+## Round 13891 (w9): the picks card's "Parked N days ago" reason reads the clock again
+
+Measured on the base with the device clock moved while the page stayed open: two videos parked five and three days ago
+read "Parked 5 days ago" and "Parked 3 days ago", and twenty-six hours later, after the tab was hidden and shown again,
+they read exactly the same. The reason is written when the card is painted and nothing repaints it - the same shape as the
+age sentences in 13763, 13846 and 13796, on a card none of them covered.
+
+The card rebuilds its list when it is opened, so this only bites a tab left open. The tick rewrites the reason in place
+now: each parked reason carries the parked time in `data-pkts13891` and a painter on the 13763 registry rebuilds the
+sentence from it, so no row moves under a finger. Guard:
+`round13891-the-picks-reason-reads-the-clock.browser.cjs` - two parked rows, "5 days" and "3 days", hide the tab, move
+the clock twenty-six hours, show it, read "6 days" and "4 days" on the same rows. Red-first: with the registry push
+removed they stayed at five and three.
+
+Not covered, said rather than implied: the other two reasons ("Rated N stars, not played lately", "You started this but
+never finished") carry no clock - they are fixed phrases - and the list is still rebuilt when the card is opened, which is
+the card's own design rather than a staleness.
