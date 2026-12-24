@@ -83,3 +83,18 @@ and a search word that matches nothing there is neither a sentence nor a chip.
 
 Guard: `tests/round13347-the-watch-later-card-offers-the-way-in.browser.cjs`. Red on the base on "and offers the way in",
 green with the repair.
+
+## Answer the prompt before you read the store
+
+Two probes on 2026-12-24 read "nothing was written" and were both wrong for the same reason: the app asked a
+question first.
+
+- Saved moments: the store only writes once the naming prompt is answered. A probe that skipped it read an empty
+  store and called it a defect.
+- Import backup: the import asks before it merges - a dialog with Cancel and Import. A probe that set the file and
+  read the card seconds later saw no message, no rows and no undo, and called that a defect too. Answered, the same
+  file restores: "Imported 0 queued, 1 favourite and 0 playlists. History restored: 1."
+
+The rule: after any action, before reading a store, look for a visible confirm and answer it. A probe that does not
+is measuring the prompt, not the app. The second signal is a second action in the same page saying "cancelled" -
+that is the first prompt still open.
