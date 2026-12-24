@@ -28519,7 +28519,7 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
   // What's new (kept at 10) and feature finder included.
   Object.assign(TR_MSG, {
     "Add every Continue watching video to the queue": ["देखना जारी रखें के सभी वीडियो कतार में डालें", "ચાલુ જોવાની દરેક વીડિયો કતારમાં નાખો"],
-    "No continue watching videos to add - they are all queued (or the queue is full).": ["डालने के लिए कोई जारी वीडियो नहीं - सभी कतार में हैं (या कतार भरी है).", "નાખવા માટે કોઈ ચાલુ વીડિયો નથી - બધી કતારમાં છે (કે કતાર ભરાઈ છે)."],
+    "{a} already in the queue, {b} left out - the queue holds 50 videos.": ["{a} पहले से कतार में, {b} छोड़े गए - कतार में 50 वीडियो ही रहते हैं.", "{a} પહેલેથી કતારમાં, {b} બાકી રહ્યા - કતારમાં 50 વીડિયો જ રહે છે."],
     "Queue all of Continue watching": ["देखना जारी रखें सभी कतार में", "ચાલુ જોવાનું બધું કતારમાં"]
   });
   // Round 222 fix 4: the Continue watching card shows at most six rows (renderContinue caps
@@ -28544,6 +28544,15 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     }
     return all5630;
   }
+  // Round 13928 (queue lane): the Queue all chip answered every refusal with one sentence naming two causes joined by an
+  // "or" - "they are all queued (or the queue is full)" - so a queue holding 1 of 50 videos was told it might be full, and a
+  // full queue was told the videos were already in it. The chip counts both reasons and names the true one, or both with their
+  // counts, in the queue's own words.
+  function contQueueWhy12537(queued, full) {
+    if (!full) return T("Already in the queue - nothing new was added.");
+    if (!queued) return queueLeftOut9414(full);
+    return T("{a} already in the queue, {b} left out - the queue holds " + QUEUE_CAP + " videos.").replace("{a}", queued).replace("{b}", full);
+  }
   var contQueueBtn = $("contQueueBtn");
   function contQueuePaint() { if (contQueueBtn) { contQueueBtn.textContent = T("Queue all"); contQueueBtn.setAttribute("aria-label", T("Add every Continue watching video to the queue")); } }
   (window.__relang = window.__relang || []).push(contQueuePaint);
@@ -28563,7 +28572,10 @@ window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang
     // first. The card's own empty sentence says it instead, and the queued/full sentence stays for the case it describes.
     if (!add.length) {
       var anyEligible12534 = contVisible().some(function (h) { return continueEligible266(h); });
-      window.toastFail9064(T(anyEligible12534 ? "No continue watching videos to add - they are all queued (or the queue is full)." : "Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here."));
+      if (!anyEligible12534) { window.toastFail9064(T("Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here.")); return; }
+      var queued12537 = 0;
+      contVisible().forEach(function (h) { if (continueEligible266(h) && findIn(lib.queue, h.id) >= 0) queued12537++; });
+      window.toastFail9064(contQueueWhy12537(queued12537, full7404));
       return;
     }
     add.forEach(function (x) { lib.queue.push(x); });
