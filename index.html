@@ -957,7 +957,7 @@ body:has(#vpBootWarn325) #lp360{display:none}
     display: inline-flex; align-items: center; min-height: 38px; padding: 6px 14px;
     border-radius: 12px; font-size:0.875rem; font-weight: 600; white-space: nowrap;
     color: var(--ink2); text-decoration: none; border: 1px solid transparent;
-    /* Round 13816 (w17): #secAllOpen is the only .feat in its row that is a <button> - every other one is an <a> - and
+    /* Round 13816 (w17): #secAllOpen is the only .feat in its row that is a <button type="button"> - every other one is an <a> - and
        this rule set color, border and padding but no background, so the browser's own button face showed through. In dark
        theme Chrome paints that face #6B6B6B and the chip's text is var(--ink2) rgb(188,180,183): 2.53:1 at 15 px with
        larger text on, under the 4.5:1 that size needs, which is why the picker's first chip read as a disabled control
@@ -4146,8 +4146,8 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <input id="linkInput" type="url" inputmode="url" enterkeyhint="go" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://youtube.com/watch?v=..." aria-label="YouTube link">
       </div>
       <div class="actions">
-        <button class="btn" id="loadBtn">Load video</button>
-        <button class="chip" id="queueBtn">+ Add to queue</button>
+        <button type="button" class="btn" id="loadBtn">Load video</button>
+        <button type="button" class="chip" id="queueBtn">+ Add to queue</button>
         <button class="chip" id="queueNextBtn" type="button">+ Play next</button>
         <button class="chip" id="pasteLinkBtn" type="button">Paste</button>
         <button class="chip" id="clearLinkBtn" type="button" hidden>Clear link</button>
@@ -4242,9 +4242,9 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <div class="row" id="favCtlBar" role="group" aria-label="Often used controls" style="margin-bottom:8px" hidden><span class="label" id="favCtlLab">Often used</span><span class="chips" id="favCtlChips"></span></div>
         <div class="ctl-card wide transport" id="ctl-transport">
           <div class="row" id="fxRow">
-            <button class="btn" id="playBtn" disabled>▶ Play</button>
+            <button type="button" class="btn" id="playBtn" disabled>▶ Play</button>
             <span class="time" id="timeLabel">0:00 / 0:00</span> <span class="ends-at" id="endsAt" hidden></span>
-            <button class="chip" id="fsBtn">⛶ Full screen</button> <button class="chip" id="cinemaBtn" type="button" aria-pressed="false">🎬 Cinema</button> <button class="chip" id="ambGlowBtn" type="button" aria-pressed="true">✨ Ambient light</button> <button class="chip" id="lockBtn" type="button" aria-pressed="false">🔒 Lock touch</button> <button class="chip" id="fsRotBtn" type="button" aria-pressed="true">🔄 Auto-rotate</button> <button class="chip" id="statsBtn" type="button" aria-pressed="false">📊 Stats</button> <button class="chip" id="clockOvBtn" type="button" aria-pressed="false">🕐 Clock</button> <button class="chip" id="mileBtn" type="button" aria-pressed="false">🏁 Milestones</button> <button class="chip" id="wmapBtn" type="button" aria-pressed="false">🗺 Watch map</button> <button class="chip" id="playFlashBtn" type="button" aria-pressed="false">⚡ Play flash</button> <button class="chip" id="tiltBtn" type="button" aria-pressed="false">🎥 Tilt</button> <button class="chip" id="progLineBtn" type="button" aria-pressed="false">📏 Progress line</button> <button class="chip" id="goalRingBtn" type="button" aria-pressed="false">🎯 Goal ring</button> <button class="chip" id="pauseClockBtn" type="button" aria-pressed="false">🕰 Paused clock</button> <button class="chip" id="skipRippleBtn" type="button" aria-pressed="false">⏪ Skip ripple</button> <button class="chip" id="filmBarsBtn" type="button" aria-pressed="false">🎞 Film bars</button> <button class="chip" id="curtainsBtn" type="button" aria-pressed="false">🎭 Curtains</button> <button class="chip" id="streaksBtn" type="button" aria-pressed="false">💨 Speed streaks</button> <button class="chip" id="liveFrameBtn" type="button" aria-pressed="false">🌈 Live frame</button> <button class="chip" id="sponBtn287" type="button" aria-pressed="false">🚫 Skip sponsors: off</button> <button class="chip" id="pipFloatBtn286" type="button" aria-pressed="false" hidden>🖼 Float</button>
+            <button type="button" class="chip" id="fsBtn">⛶ Full screen</button> <button class="chip" id="cinemaBtn" type="button" aria-pressed="false">🎬 Cinema</button> <button class="chip" id="ambGlowBtn" type="button" aria-pressed="true">✨ Ambient light</button> <button class="chip" id="lockBtn" type="button" aria-pressed="false">🔒 Lock touch</button> <button class="chip" id="fsRotBtn" type="button" aria-pressed="true">🔄 Auto-rotate</button> <button class="chip" id="statsBtn" type="button" aria-pressed="false">📊 Stats</button> <button class="chip" id="clockOvBtn" type="button" aria-pressed="false">🕐 Clock</button> <button class="chip" id="mileBtn" type="button" aria-pressed="false">🏁 Milestones</button> <button class="chip" id="wmapBtn" type="button" aria-pressed="false">🗺 Watch map</button> <button class="chip" id="playFlashBtn" type="button" aria-pressed="false">⚡ Play flash</button> <button class="chip" id="tiltBtn" type="button" aria-pressed="false">🎥 Tilt</button> <button class="chip" id="progLineBtn" type="button" aria-pressed="false">📏 Progress line</button> <button class="chip" id="goalRingBtn" type="button" aria-pressed="false">🎯 Goal ring</button> <button class="chip" id="pauseClockBtn" type="button" aria-pressed="false">🕰 Paused clock</button> <button class="chip" id="skipRippleBtn" type="button" aria-pressed="false">⏪ Skip ripple</button> <button class="chip" id="filmBarsBtn" type="button" aria-pressed="false">🎞 Film bars</button> <button class="chip" id="curtainsBtn" type="button" aria-pressed="false">🎭 Curtains</button> <button class="chip" id="streaksBtn" type="button" aria-pressed="false">💨 Speed streaks</button> <button class="chip" id="liveFrameBtn" type="button" aria-pressed="false">🌈 Live frame</button> <button class="chip" id="sponBtn287" type="button" aria-pressed="false">🚫 Skip sponsors: off</button> <button class="chip" id="pipFloatBtn286" type="button" aria-pressed="false" hidden>🖼 Float</button>
       <button class="chip" id="calmMotionBtn" type="button" aria-pressed="false">Calm motion: off</button> <button class="chip" id="fsExitBtn" type="button" aria-pressed="false">Exit at end: off</button> <button class="chip" id="introBtn" type="button" aria-pressed="false">⏭ Skip intro</button> <button class="chip" id="outroBtn" type="button" aria-pressed="false">⏩ Skip outro</button>
           </div>
           <div class="row" id="chIntroRow280" style="margin-top:6px"><span class="label" id="chIntroLab280">Channel intro</span><span class="chips" id="chIntroChips280"></span></div>
@@ -4311,7 +4311,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <div class="ctl-card" id="ctl-sound">
           <h3>Sound</h3>
           <div class="row">
-            <button class="chip" id="muteBtn">🔊 Mute</button>
+            <button type="button" class="chip" id="muteBtn">🔊 Mute</button>
             <label class="label" for="vol"><span id="volLabT">Volume: </span><span id="volLabel">80%</span></label>
           </div>
           <input class="slider" id="vol" type="range" min="0" max="100" step="1" value="80">
@@ -4402,13 +4402,13 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
 
         <div class="ctl-card" id="ctl-repeat">
           <h3>Repeat</h3>
-          <div class="row"><button class="chip" id="loopBtn">🔁 Loop off</button></div>
+          <div class="row"><button type="button" class="chip" id="loopBtn">🔁 Loop off</button></div>
           <div class="row" id="vidRepRow" style="margin-top:8px"><span class="label" id="vidRepLab">Repeat this video:</span><span class="chips" id="vidRepChips"></span></div>
           <span class="label" id="abSecLab">Repeat a section (A-B loop)</span>
           <div class="row" id="abSecRow" role="group" aria-labelledby="abSecLab">
-            <button class="chip" id="aBtn">Set A</button>
-            <button class="chip" id="bBtn">Set B</button>
-            <button class="chip" id="abClearBtn">Clear</button><button class="chip" id="abLast10Btn" type="button">⏪ Last 10s</button><button class="chip" id="abBEndBtn" type="button">B = end</button><button class="chip" id="abMarkBtn" type="button">🔖 Loop to moment</button><button class="chip" id="abLinkBtn298" type="button">🔗 Copy loop link</button>
+            <button type="button" class="chip" id="aBtn">Set A</button>
+            <button type="button" class="chip" id="bBtn">Set B</button>
+            <button type="button" class="chip" id="abClearBtn">Clear</button><button class="chip" id="abLast10Btn" type="button">⏪ Last 10s</button><button class="chip" id="abBEndBtn" type="button">B = end</button><button class="chip" id="abMarkBtn" type="button">🔖 Loop to moment</button><button class="chip" id="abLinkBtn298" type="button">🔗 Copy loop link</button>
           </div>
           <div class="row" id="abNudgeRow" style="margin-top:8px"><span class="ab-set" role="group" aria-labelledby="abNudgeLab"><span class="label" id="abNudgeLab">Fine-tune:</span><button class="chip" id="abAmBtn" type="button">A -1s</button><button class="chip" id="abApBtn" type="button">A +1s</button><button class="chip" id="abBmBtn" type="button">B -1s</button><button class="chip" id="abBpBtn" type="button">B +1s</button></span><span class="ab-set" role="group" aria-labelledby="abShiftLab"><span class="label" id="abShiftLab">Shift loop:</span><button class="chip" id="abShiftMBtn" type="button">-1s</button><button class="chip" id="abShiftPBtn" type="button">+1s</button></span><span class="ab-set" role="group" aria-labelledby="abScaleLab"><span class="label" id="abScaleLab">Loop length:</span><button class="chip" id="abHalfBtn" type="button">&frac12;</button><button class="chip" id="abDoubleBtn" type="button">2&times;</button></span></div>
           <span class="label" id="abLabel" role="status">Off</span>
@@ -4450,10 +4450,10 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <div class="ctl-card wide" id="ctl-share">
           <h3>Share and save</h3>
           <div class="row">
-            <button class="chip" id="favBtn">☆ Add to favourites</button>
+            <button type="button" class="chip" id="favBtn">☆ Add to favourites</button>
             <button class="chip" id="laterBtn" type="button">🕒 Watch later</button> <button class="chip" id="parkBtn296" type="button">🅿 Park this video</button>
             <button class="chip" id="watchedBtn" type="button" aria-pressed="false">✔ Mark as watched</button> <button class="chip" id="neverBtn316" type="button" aria-pressed="false">🚫 Never suggest this</button>
-            <button class="chip" id="shareBtn">🔗 Share at this time</button>
+            <button type="button" class="chip" id="shareBtn">🔗 Share at this time</button>
             <button class="chip" id="waBtn" type="button">📲 WhatsApp</button>
             <button class="chip" id="qrBtn" type="button">QR code</button>
             <button class="chip" id="ytOpenBtn" type="button">Open in YouTube</button>
@@ -4670,7 +4670,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       <div class="input-row">
         <input id="dlUrl" type="text" inputmode="url" enterkeyhint="go" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://site.com/video-link" aria-label="Video link from another site">
       </div>
-      <div class="actions"><button class="btn" id="dlInfoBtn">Get formats</button><button class="chip" id="dlPasteBtn" type="button">Paste</button><button class="chip" id="dlQAllBtn" type="button">Queue links</button><button class="chip" id="dlRetryBtn" type="button" hidden>Retry</button><button class="chip" id="dlCopyErr" type="button" hidden>Copy error</button></div>
+      <div class="actions"><button type="button" class="btn" id="dlInfoBtn">Get formats</button><button class="chip" id="dlPasteBtn" type="button">Paste</button><button class="chip" id="dlQAllBtn" type="button">Queue links</button><button class="chip" id="dlRetryBtn" type="button" hidden>Retry</button><button class="chip" id="dlCopyErr" type="button" hidden>Copy error</button></div>
       <div class="row" id="dlBulkKindRow" style="margin-top:6px"><label class="label" id="dlBulkKindLab" for="dlBulkKind">Queue links as</label> <select id="dlBulkKind" class="dl-sel"></select></div>
       <label class="dl-chk"><input type="checkbox" id="dlTagsBox"> <span id="dlTagsT">Write title and artist tags</span></label>
       <div class="row" id="dlMp3QRow536" role="group" aria-label="MP3 quality" style="margin-top:6px"><span class="label" id="dlMp3QLab536">MP3 quality:</span><span class="chips" id="dlMp3QChips536"></span> <span class="hint" id="dlMp3QHint536">128k smaller file - 320k best sound</span></div>
@@ -4689,9 +4689,9 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
           <label><span id="dlToTxt267">To</span> <input id="dlTo" inputmode="text" enterkeyhint="done" autocomplete="off" placeholder="end" aria-label="Trim to"></label>
         </div>
         <div class="actions">
-          <button class="btn" id="dlVideoBtn">Download video</button>
-          <button class="chip" id="dlMp3Btn">Download MP3</button>
-          <button class="chip" id="dlAudioBtn536">Audio file (no conversion)</button>
+          <button type="button" class="btn" id="dlVideoBtn">Download video</button>
+          <button type="button" class="chip" id="dlMp3Btn">Download MP3</button>
+          <button type="button" class="chip" id="dlAudioBtn536">Audio file (no conversion)</button>
           <button class="chip" id="dlMutedBtn" type="button">Video, no sound</button>
         </div>
         <div class="actions">
@@ -4700,7 +4700,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
           <button class="chip" id="dlQAudioBtn536" type="button">+ Queue audio</button>
           <button class="chip" id="dlQMutedBtn" type="button">+ Queue no sound</button>
         </div>
-        <div class="actions"><button class="chip" id="dlPlayBtn" hidden>Play last download here (with boost)</button></div>
+        <div class="actions"><button type="button" class="chip" id="dlPlayBtn" hidden>Play last download here (with boost)</button></div>
         <div class="dl-bar" id="dlBar" hidden><div id="dlBarFill"></div></div>
         <div id="dlSubs"></div>
       </div>
@@ -5029,7 +5029,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       <ul class="lib-list" id="plList"></ul>
       <p class="hint" id="plTotalLine" role="status" hidden></p>
       <div id="musicQueue">
-      <div class="lib-head"><h3 id="lhQueue">Up next (queue)</h3><span class="row"><button class="chip" id="nextBtn">Next ⏭</button><button class="chip" id="shareQueueBtn" type="button">Share</button><button class="chip" id="copyQueueBtn" type="button">Copy list</button><button class="chip" id="mixQueueBtn" type="button">Mix order</button><button class="chip" id="reverseQueueBtn" type="button">Reverse order</button><button class="chip" id="shufflePlayBtn" type="button">🎲 Shuffle play</button><button class="chip" id="qSurpriseBtn" type="button">🎲 Surprise me</button><button class="chip" id="qAllShufBtn475" type="button">🎰 Shuffle play everything</button><button class="chip" id="qKeepBtn" type="button">✂️ Keep next 10</button><button class="chip" id="sortLenQueueBtn" type="button">Sort by length</button><button class="chip" id="sortAzQueueBtn" type="button">Sort A to Z</button><button class="chip" id="queueToLaterBtn" type="button">Save all to Watch later</button><button class="chip" id="queueToFavBtn" type="button">Save all to favourites</button><button class="chip" id="dedupeQueueBtn" type="button">Remove duplicates</button><button class="chip" id="clearPlayedBtn" type="button">Clear watched</button><button class="chip" id="qDropLongBtn" type="button">⏱️ Drop 30+ min</button><button class="chip" id="qSkipWBtn" type="button" aria-pressed="false">Skip watched: off</button><button class="chip" id="qConsumeBtn" type="button" aria-pressed="false">Remove played: off</button><button class="chip" id="qFeedBtn" type="button" aria-pressed="false">Watch later feed: off</button><button class="chip" id="qPickBtn" type="button" aria-pressed="false">☑ Pick many: off</button><button class="chip" id="clearUpcomingBtn" type="button">Clear upcoming</button><button class="chip" id="clearQueueBtn">Clear</button></span></div>
+      <div class="lib-head"><h3 id="lhQueue">Up next (queue)</h3><span class="row"><button type="button" class="chip" id="nextBtn">Next ⏭</button><button class="chip" id="shareQueueBtn" type="button">Share</button><button class="chip" id="copyQueueBtn" type="button">Copy list</button><button class="chip" id="mixQueueBtn" type="button">Mix order</button><button class="chip" id="reverseQueueBtn" type="button">Reverse order</button><button class="chip" id="shufflePlayBtn" type="button">🎲 Shuffle play</button><button class="chip" id="qSurpriseBtn" type="button">🎲 Surprise me</button><button class="chip" id="qAllShufBtn475" type="button">🎰 Shuffle play everything</button><button class="chip" id="qKeepBtn" type="button">✂️ Keep next 10</button><button class="chip" id="sortLenQueueBtn" type="button">Sort by length</button><button class="chip" id="sortAzQueueBtn" type="button">Sort A to Z</button><button class="chip" id="queueToLaterBtn" type="button">Save all to Watch later</button><button class="chip" id="queueToFavBtn" type="button">Save all to favourites</button><button class="chip" id="dedupeQueueBtn" type="button">Remove duplicates</button><button class="chip" id="clearPlayedBtn" type="button">Clear watched</button><button class="chip" id="qDropLongBtn" type="button">⏱️ Drop 30+ min</button><button class="chip" id="qSkipWBtn" type="button" aria-pressed="false">Skip watched: off</button><button class="chip" id="qConsumeBtn" type="button" aria-pressed="false">Remove played: off</button><button class="chip" id="qFeedBtn" type="button" aria-pressed="false">Watch later feed: off</button><button class="chip" id="qPickBtn" type="button" aria-pressed="false">☑ Pick many: off</button><button class="chip" id="clearUpcomingBtn" type="button">Clear upcoming</button><button type="button" class="chip" id="clearQueueBtn">Clear</button></span></div>
       <div class="q-pick-bar" id="qPickBar" hidden>
         <div class="hint q-pick-count" role="status"><span id="qPickCount" role="status" aria-live="polite" aria-atomic="true"></span><span id="qPickTime" style="display:block;margin-top:4px"></span></div>
         <span class="row">
@@ -5084,7 +5084,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       <div class="row" id="listsCsv" style="margin-top:6px"></div>
       <p class="hint" id="favRateLine" role="status" hidden></p>
       <button class="chip" id="favStaleBtn" type="button" hidden></button>
-      <div class="lib-head"><h3 id="lhHist">Recently watched</h3><span class="row"><button class="chip" id="histTxtBtn" type="button">Save as text file</button><button class="chip" id="histCopyBtn" type="button">Copy list</button><button class="chip" id="histShufBtn" type="button">🎲 Shuffle play</button><button class="chip" id="histSurpriseBtn" type="button">🎲 Surprise me</button><button class="chip" id="histQueueBtn" type="button">Queue unfinished</button><button class="chip" id="histYestBtn" type="button">📅 Yesterday</button><button class="chip" id="histPlBtn" type="button">Save unfinished as playlist</button><button class="chip" id="histTrimBtn" type="button">Trim old history</button><button class="chip" id="histDoneBtn" type="button">Clear watched</button><button class="chip" id="histUnwBtn" type="button" aria-pressed="false">Only unwatched: off</button><button class="chip" id="histShortsBtn" type="button" aria-pressed="false">Hide shorts: off</button><button class="chip" id="clearHistBtn">Clear</button></span></div>
+      <div class="lib-head"><h3 id="lhHist">Recently watched</h3><span class="row"><button class="chip" id="histTxtBtn" type="button">Save as text file</button><button class="chip" id="histCopyBtn" type="button">Copy list</button><button class="chip" id="histShufBtn" type="button">🎲 Shuffle play</button><button class="chip" id="histSurpriseBtn" type="button">🎲 Surprise me</button><button class="chip" id="histQueueBtn" type="button">Queue unfinished</button><button class="chip" id="histYestBtn" type="button">📅 Yesterday</button><button class="chip" id="histPlBtn" type="button">Save unfinished as playlist</button><button class="chip" id="histTrimBtn" type="button">Trim old history</button><button class="chip" id="histDoneBtn" type="button">Clear watched</button><button class="chip" id="histUnwBtn" type="button" aria-pressed="false">Only unwatched: off</button><button class="chip" id="histShortsBtn" type="button" aria-pressed="false">Hide shorts: off</button><button type="button" class="chip" id="clearHistBtn">Clear</button></span></div>
       <ul class="lib-list" id="histList"></ul>
       <div class="row" id="histTidy" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"></div>
       <p class="hint" id="histFinLine" role="status" hidden></p>
