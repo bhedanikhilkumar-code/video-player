@@ -26665,7 +26665,21 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var b = document.createElement("button"); b.type = "button"; b.className = "accent-dot";
       b.dataset.value = o[0]; b.style.background = o[1];
       b.setAttribute("aria-label", T("App color: ") + T(o[0]));
-      b.addEventListener("click", function () { prefs.accent = o[0]; savePrefs(); applyAccent(); applyTheme(); toast(T("Colour updated")); });
+      b.addEventListener("click", function () {
+        /* Round 13903 (w11): the accent dot wrote the colour, called savePrefs() without reading what it returned, repainted
+           and said "Colour updated". savePrefs() puts prefs back to what the store holds when it refuses, so the repaint drew
+           the OLD colour and the sentence described a change that did not reach the screen - measured: the store kept default,
+           the page carried no data-accent, and the note said "Colour updated" beside the refusal. The write decides now, as
+           rounds 13810, 13824, 13847, 13856, 13871, 13883 and 13895 made it decide on their controls. */
+        prefs.accent = o[0];
+        if (savePrefs() === false) {
+          applyAccent(); applyTheme();
+          if (typeof storageWarn === "function") storageWarn();
+          return;
+        }
+        applyAccent(); applyTheme();
+        toast(T("Colour updated"));
+      });
       accentRow.appendChild(b);
     });
     var customDot = document.createElement("button");
