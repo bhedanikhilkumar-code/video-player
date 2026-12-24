@@ -2216,3 +2216,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13896 | queue | 2026-12-24 | Round 13896: the add-to-playlist toast names a full playlist instead of a duplicate |
 | 13903 | w11 | 2026-12-24 | Round 13903 (w11): the accent dot said "Colour updated" when the store refused it |
 | 13902 | w9-notes | 2026-12-24 | Round 13902 (w9): the note is lifted only for a control it can see |
+| 13908 | w13 | 2026-12-23 | Round 13908 (w13): the storage line is repainted when the shelf changes |

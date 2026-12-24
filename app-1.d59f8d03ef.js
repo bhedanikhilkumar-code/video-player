@@ -22392,7 +22392,8 @@ var repl124149 = vpAddedSincePEND(snap415);
   // A line under the backup row adds up every vp-* entry (lists, history, notes, settings)
   // and shows the rough size, switching to MB past a megabyte. It refreshes with the
   // backup line and on every repaint. Hindi and Gujarati text, What's new, feature finder.
-  function dataSizePaint() {
+  window.__vpDataSizePaint = dataSizePaint;
+function dataSizePaint() {
     var el = $("dataSize"); if (!el) return;
     var chars = 0;
     try {
@@ -68271,7 +68272,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       tx.oncomplete=function(){var r=meta.result,blob=file.result;if(!validBundleMeta437(r)||!(blob instanceof Blob)||blob.size!==r.size){reject(Error('incomplete'));return;}resolve({meta:r,blob:blob});};tx.onerror=tx.onabort=function(){reject(tx.error||Error('read'));};
     });}
     async function remove(id){var d=await db();return new Promise(function(resolve,reject){var tx=d.transaction(['meta','files'],'readwrite');tx.objectStore('meta').delete(id);tx.objectStore('files').delete(id);tx.oncomplete=function(){resolve();};tx.onerror=tx.onabort=function(){reject(tx.error||Error('delete'));};});}
-    async function refresh(){var mine=++revision;try{var found=await all();if(mine!==revision)return;rows=found.sort(function(a,b){return b.added-a.added;});paint();}catch(e){if(mine===revision)status('This browser cannot read the offline shelf right now. Your original files are unchanged.');}}
+    async function refresh(){var mine=++revision;try{var found=await all();if(mine!==revision)return;rows=found.sort(function(a,b){return b.added-a.added;});paint();try{if(window.__vpDataSizePaint)window.__vpDataSizePaint();}catch(e){}}catch(e){if(mine===revision)status('This browser cannot read the offline shelf right now. Your original files are unchanged.');}}
     function paint(){
       card.querySelector('summary').textContent=T("Offline file shelf");card.querySelector('.offline-intro432').textContent=T("Only files you choose from this device are copied here. Nothing is uploaded and no YouTube video is downloaded. Up to 20 files, 100 MB each and 250 MB total.");card.querySelector('.offline-warning432').textContent=T("Keep the originals. Clearing site data or browser cleanup can remove these copies. Video and audio files are not included in JSON backups.");
       paintBundle437();
@@ -68336,7 +68337,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     // size and the per-file cap, so the picker now walks every chosen file and lets it answer.
     input.addEventListener('change',async function(){if(busy)return;var chosen=Array.from(input.files||[]);input.value='';if(!chosen.length)return;busy=true;status("Saving offline copies...");paint();var counts={saved:0,same:0,failed:0};
       for(var i=0;i<chosen.length;i++){try{counts[await save(chosen[i])]++;}catch(e){counts.failed++;}}
-      busy=false;status("Saved: {saved}. Already saved: {same}. Not saved: {failed}.",counts);await refresh();if(counts.failed){statusExtra=(why437||T("Choose audio or video files within the shelf limits."))+" "+T("Remove a copy and try again. Originals are unchanged.");paintStatus();}
+      busy=false;status("Saved: {saved}. Already saved: {same}. Not saved: {failed}.",counts);await refresh();try{if(window.__vpDataSizePaint)window.__vpDataSizePaint();}catch(e){}if(counts.failed){statusExtra=(why437||T("Choose audio or video files within the shelf limits."))+" "+T("Remove a copy and try again. Originals are unchanged.");paintStatus();}
     });
     var clearAllBtn8129=$("offlineClearAll8129");
     if(clearAllBtn8129)clearAllBtn8129.addEventListener('click',async function(){
