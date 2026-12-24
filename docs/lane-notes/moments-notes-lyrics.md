@@ -2863,3 +2863,24 @@ store (notes, moments). Each phase builds its premise: the backup the file impor
 and a refused phase that finds the store still holding data is a named failure, so a refusal that did not happen cannot
 pass as one. Red-first: with the two increments removed, both refused phases fail ("the line says nothing about a store it
 could not write").
+
+## Round 14039 (w9): the restore does not count the lyrics when the browser refused to write them
+
+Round 14028 gave the notes and moments rollbacks a voice. The lyrics rollback could not fire, and the reason is a shared
+helper: `lyricsSave()` returns true unless something throws, and `vpMergeSave467` - the helper it calls - catches the
+refused write and returns the value the store already held (round 9324's rule, and a good one for the store). Measured on
+`84872a75` at 390x844, importing a backup with one lyric line while `vp-lyrics.v1` refused:
+
+- before: "Imported 0 queued, 0 favourites and 0 playlists. One more kind of saved data restored." over an empty store
+- after: "Imported 0 queued, 0 favourites and 0 playlists. Could not store the saved rows from that file - the browser
+  refused the save. Free some space or allow storage for this site, then import again." and no kind counted
+
+`window.__vpLyricsHeld14039` reads the store back and answers whether every row the map holds is on the device; the import
+rolls back and increments `impStoreRefused14028` when it is not. The helper sits beside `lyricsSave`, not inside the import
+block, because round 13807 runs that block in a `vm` with no `localStorage` and no `window` - the first shape of this fix
+turned that guard red and the landing refused it. The `typeof window` test in the block keeps the isolated run working.
+
+Guard: `tests/round14039-the-restore-does-not-count-lyrics-it-could-not-write.browser.cjs` - healthy (the kind is counted,
+the line is in the store, no refusal claimed) and lyrics refused (the store is empty as the premise, the line says the
+browser refused, and the kind is not counted). Red-first: with the helper made to answer true always, the refused phase
+fails both assertions.

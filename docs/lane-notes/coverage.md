@@ -280,3 +280,20 @@ A person restoring on a new phone reads that as "this backup had no notes". Both
 counter, and the line prints the sentence round 11290 already uses for a store the browser refused to write.
 
 a restore line that silently omits a store is read as a backup that never held it.
+
+## Round 14039 (w9): the restore does not count lyrics the browser refused to store
+
+Round 14028 taught the import to name a notes or moments write the browser refused. The lyrics merge had the same rollback
+and it could not fire: its verdict is `lyricsSave()`, which calls `vpMergeSave467`, and that helper catches the refused
+write and returns the value the store already held (round 9324), so the call returns true over a store that refused.
+Measured on `84872a75` at 390x844, importing a backup that carried one lyric line with `vp-lyrics.v1` refusing:
+"Imported 0 queued, 0 favourites and 0 playlists. One more kind of saved data restored." over an empty store.
+
+`window.__vpLyricsHeld14039` reads the store back and answers whether every row the map holds is on the device; the import
+rolls back and counts the refusal when it is not, so the line says the browser refused the save and the kind is not
+counted. The judgement sits outside the import block on purpose: round 13807 runs that block in a `vm` with no
+`localStorage` and no `window`, so a read-back written inside it turned that guard red - the landing refused it, and the
+helper plus the `typeof window` guard is the shape that keeps both true.
+
+a helper that answers with the stored value rather than throwing is right for the store and wrong for every caller that
+reads a verdict from it.
