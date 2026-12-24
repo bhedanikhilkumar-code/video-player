@@ -435,3 +435,23 @@ stayed on the literal - which is how eleven of twelve were converted and called 
 
 Guard: `tests/round13805-the-queue-cuts-read-the-queue-cap.test.cjs` - nine queue cuts, one Watch later cut, the
 playlist's twelve, and the three unclassified ones.
+
+## Round 13928 - Queue all on Continue watching names which reason kept a video out
+
+The Continue watching card's Queue all chip skips rows that are already queued and stops at the 50-video cap, which is two
+different reasons and two different sizes of loss. When it added nothing it answered both with one sentence - "No continue
+watching videos to add - they are all queued (or the queue is full)." - so a queue holding 1 of 50 videos was told it might
+be full, and a full queue was told the videos were already in it. Round 12534 had already taken the empty-card case out of
+that sentence; the two live reasons were still joined by an "or".
+
+Measured before, on the built page: one half-watched video already in a queue of 1, and the same video missing from a queue
+of 50. Both said the same two-cause sentence, and neither named the cause that was true.
+
+Now the chip counts both reasons - the eligible rows it found already queued, and the eligible rows the cap kept out - and
+says the true one, or both with their counts, in the queue's own words: "Already in the queue - nothing new was added."
+when the queue has room, "1 left out - the queue holds 50 videos." when the cap is the reason, and "1 already in the queue,
+1 left out - the queue holds 50 videos." when both are. The dead two-cause row is gone from the string table so it cannot
+be reused.
+
+Guard: `tests/round13928-continue-queue-all-names-which-reason-kept-a-video-out.browser.cjs` drives the real chip in all
+three states and refuses any answer that names a reason that is not true there, or that leaves one of the two counts out.

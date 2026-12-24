@@ -38,7 +38,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   assert.ok(await queueAll(), 'the card offers Queue all with a row on it');
   await p.waitForTimeout(600);
   const queuedMsg = await p.evaluate(() => (document.getElementById('vpToast') || {}).innerText || '');
-  assert.ok(/all queued|queue is full/.test(queuedMsg),
+  assert.ok(/Already in the queue - nothing new was added\./.test(queuedMsg),
     'and a row already queued still gets the sentence that says so: ' + JSON.stringify(queuedMsg));
 
   assert.deepEqual(errors, []);
