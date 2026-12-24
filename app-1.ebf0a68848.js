@@ -48170,7 +48170,22 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       var chips = document.createElement("span"); chips.className = "chips"; chips.setAttribute("role", "group"); chips.setAttribute("aria-labelledby", d[0] + "Lab"); row.appendChild(chips);
       var bs = d[3].map(function (o) {
         var c = document.createElement("button"); c.type = "button"; c.className = "chip"; c.dataset.value = String(o[0]); c.dataset.label = o[1];
-        c.addEventListener("click", function () { prefs[d[2]] = o[0]; savePrefs(); paintAll(); toast(T("Length filter updated.")); });
+        c.addEventListener("click", function () {
+          /* Round 13921 (w11): the length-filter chip wrote the value, called savePrefs() without reading what it returned,
+             repainted and said "Length filter updated." savePrefs() puts prefs back to what the store holds when it refuses,
+             so the chip repainted the OLD choice and the sentence claimed an update that did not happen - measured: the store
+             kept 0, the Off chip stayed pressed, and the sentence arrived 7.3 s later, behind the refusal note itself. The
+             write decides now, as rounds 13810, 13824, 13847, 13856, 13871, 13883, 13895 and 13903 made it decide. */
+          var lenPrev13921 = prefs[d[2]];
+          prefs[d[2]] = o[0];
+          if (savePrefs() === false) {
+            prefs[d[2]] = lenPrev13921; paintAll();
+            if (typeof storageWarn === "function") storageWarn();
+            return;
+          }
+          paintAll();
+          toast(T("Length filter updated."));
+        });
         chips.appendChild(c); return c;
       });
       paints.push(function () {
