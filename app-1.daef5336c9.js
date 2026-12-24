@@ -7319,8 +7319,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
       // kept, and the merge base re-snapshotted to match. The merge still owns every other write; this is the one place
       // whose intent it cannot express (round 9982 wrote the store directly for the same reason).
       try {
-        var raw11212 = localStorage.getItem("vp-library.v1");
-        var st11212 = raw11212 ? JSON.parse(raw11212) : null;
+        var st11212 = window.__vpLibraryStore14011();
         if (st11212 && typeof st11212 === "object" && !Array.isArray(st11212)) {
           st11212.queue = back11212.list.slice(0, QUEUE_CAP);
           localStorage.setItem("vp-library.v1", JSON.stringify(st11212));
@@ -26011,11 +26010,28 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // 9910 (the rate store) and 9911 (a playlist sort) answered: a whole-object restore loses a newer write unless it
   // says what it does with one. The Watch later row undo and the other "Removed from favourites" undo carry the same
   // line and are named in the lane note for the next round rather than changed here unmeasured.
+    /* Round 14011 (w3-storage): the library store holds every list and its history, and its reader answered a store it could not parse with null - the library looked empty, and the next save wrote one row over the damaged bytes, with no copy and no word. This is the one place the library's readers and its two order writers go through now: the bytes are copied before anything writes over them and the notice says it once, the rule 9389/9401 set for every other store here. */
+    window.__vpLibraryStore14011 = function () {
+      var raw14011 = null;
+      try { raw14011 = localStorage.getItem("vp-library.v1"); } catch (eR14011) { return null; }
+      if (!raw14011) return null;
+      try {
+        var o14011 = JSON.parse(raw14011);
+        if (o14011 && typeof o14011 === "object" && !Array.isArray(o14011)) return o14011;
+        return null;
+      } catch (eP14011) {
+        try {
+          var copied14011 = false;
+          if (raw14011.length <= 102400) { try { localStorage.setItem("vp-corrupt-vp-library.v1", raw14011); copied14011 = true; } catch (eC14011) {} }
+          if (!window.__vpLibraryDamaged14011) { window.__vpLibraryDamaged14011 = true;
+            if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389("vp-library.v1", copied14011); }
+        } catch (eN14011) {}
+        return null;
+      }
+    };
   function vpLibList9912(listName) {
-    try {
-      var lib9912 = JSON.parse(localStorage.getItem("vp-library.v1") || "null");
-      if (lib9912 && Array.isArray(lib9912[listName])) return lib9912[listName].slice();
-    } catch (e) {}
+    var lib14011 = window.__vpLibraryStore14011();
+    if (lib14011 && Array.isArray(lib14011[listName])) return lib14011[listName].slice();
     return null;
   }
   // Round 11228 (worker 19): the queue's reorder undos (Mix order, Reverse order, Sort A to Z) wrote the queue snapshot
@@ -26171,8 +26187,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   }
   function vpQueueOrderWrite11240(list) {
     try {
-      var raw11240 = localStorage.getItem("vp-library.v1");
-      var st11240 = raw11240 ? JSON.parse(raw11240) : null;
+      var st11240 = window.__vpLibraryStore14011();
       if (st11240 && typeof st11240 === "object" && !Array.isArray(st11240)) {
         st11240.queue = list.slice(0, QUEUE_CAP);
         localStorage.setItem("vp-library.v1", JSON.stringify(st11240));
