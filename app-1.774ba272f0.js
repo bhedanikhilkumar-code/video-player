@@ -27617,7 +27617,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // repaint, before the dynamic labels repaint (those already translate and win).
   var I18N_ARIA = [
     ["#installBtn", "Install app", "ऐप इंस्टॉल करें", "એપ ઇન્સ્ટોલ કરો"],
-    ["#vpToastClose", "Dismiss", "हटाएं", "દૂર કરો"],
+    ["#vpToastClose", "Dismiss", "बंद करें", "બંધ કરો"],
     ["#scFind", "Find a shortcut", "शॉर्टकट खोजें", "શોર્ટકટ શોધો"],
     ["#linkInput", "YouTube link", "यूट्यूब लिंक", "યુટ્યુબ લિંક"],
     ["#seek", "Seek through the video", "वीडियो में आगे-पीछे जाएं", "વીડિયોમાં આગળ-પાછળ જાઓ"],
@@ -27639,7 +27639,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#dlUrl", "Video link from another site", "दूसरी साइट का वीडियो लिंक", "બીજી સાઇટની વીડિયો લિંક"],
     ["#dlFrom", "Trim from", "यहाँ से काटें", "અહીંથી કાપો"],
     ["#dlTo", "Trim to", "यहाँ तक काटें", "અહીં સુધી કાપો"],
-    ["#resumeX", "Dismiss", "हटाएं", "દૂર કરો"],
+    ["#resumeX", "Dismiss", "बंद करें", "બંધ કરો"],
     ["#notesFileIn", "Import notes from a text file", "टेक्स्ट फ़ाइल से नोट इम्पोर्ट करें", "ટેક્સ્ટ ફાઇલમાંથી નોંધ ઇમ્પોર્ટ કરો"],
     ["#plPasteBox", "List of YouTube links", "YouTube लिंक की सूची", "YouTube લિંકની યાદી"],
     ["#lpFile", "Choose a video or audio file from your device", "अपने डिवाइस से वीडियो या ऑडियो फ़ाइल चुनें", "તમારા ડિવાઇસમાંથી વીડિયો કે ઓડિયો ફાઇલ પસંદ કરો"],
