@@ -1,3 +1,6 @@
+// GUARD-BUDGET: 90 s - measured 57.3 s through scripts/guard-budget.py on 2026-12-24 with the box loaded (the same
+// guard runs in about 20 s on an idle box). It declared nothing, so it sat one sample away from the 60 s browser
+// default that killed round 13169 - and a killed guard is not a measured one.
 // Round 1386x (w19): tapping "QR code" drew the code 441px below the button and 71px below the fold,
 // and nothing scrolled or took focus, so the tap looked dead.
 // Red on the tree before the fix: #qrBox top 915 on an 844 screen, activeElement still loadBtn.
