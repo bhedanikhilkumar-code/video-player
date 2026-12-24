@@ -29,7 +29,19 @@ require('./round538-harness.cjs')(async ({ p, boot, origin }) => {
   await boot();
   await p.evaluate(() => window.__vpSetLangOnce('hi'));
   await p.waitForTimeout(600);
+  // Round 13915 (w6): opening every <details> was not opening every panel. The sections are the app's own
+  // collapsible boxes (a section.sec-collapsed class, not the details attribute), and the What's new card lives in
+  // one of them - so the card stayed folded, its list kept the English labels it was built with at boot, and this
+  // guard read a panel the person had never opened. Expand through the app's own helper, then let it repaint.
   await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); });
+  await p.evaluate(() => {
+    if (window.vpExpandSection) {
+      document.querySelectorAll('section.sec-collapsed, section.collapsible').forEach((sec) => {
+        if (sec.id) { try { window.vpExpandSection(sec.id); } catch (e) {} }
+      });
+    }
+  });
+  await p.waitForTimeout(600);
   await p.waitForTimeout(900);
 
   // the seeded row must actually be built, or this guard is checking an empty panel again

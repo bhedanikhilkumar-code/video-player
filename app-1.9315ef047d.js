@@ -1380,6 +1380,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Switch language": ["भाषा बदलें", "ભાષા બદલો"],
    "Cinema mode on / off": ["सिनेमा मोड चालू / बंद", "સિનેમા મોડ ચાલુ / બંધ"],
    "Collapse or expand all sections": ["सारे सेक्शन समेटें या खोलें", "બધા વિભાગ સમેટો કે ખોલો"],
+    "Every section on this page": ["इस पेज के सारे सेक्शन", "આ પેજના બધા વિભાગ"],
    "search everything": ["सब कुछ खोजें", "બધું શોધો"],
    "Break reminder": ["ब्रेक रिमाइंडर", "બ્રેક રિમાઇન્ડર"],
    "Suggests a rest after this much active watching.": ["इतनी देर देखने पर आराम की याद दिलाता है.", "આટલું જોયા પછી આરામની યાદ અપાવે છે."],
