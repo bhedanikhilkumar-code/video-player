@@ -31,6 +31,7 @@ require('./round445-harness.cjs')(async ({ p, pick, files, origin }) => {
   await p.evaluate(() => window.__vpSetLangOnce('hi'));
   await p.waitForFunction(() => document.documentElement.lang === 'hi', null, {timeout: 30000});
   await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); });
+  await p.evaluate(() => { if (window.vpExpandSection) document.querySelectorAll('section.sec-collapsed, section.collapsible').forEach((sec) => { if (sec.id) { try { window.vpExpandSection(sec.id); } catch (e) {} } }); });
   const countEnglish = () => p.evaluate(() => {
     const EXEMPT = [/^https?:\/\//, /^vp-[a-z0-9.\-]+$/i, /^0:00/, /^1:23/, /^HD Video Player/,
       /\.(mp4|webm|mov|mkv|m4v|mp3|wav|m4a|ogg|srt|vtt)$/i, /^\d+(\.\d+)? (kHz|Hz|MB|GB|px|ms)$/, /^\u{1F319} Nightcore$/];
