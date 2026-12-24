@@ -2184,3 +2184,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13866 | w3-storage | 2026-12-24 | Round 13866 (w3-storage): the queue share card's copy link reads its answer |
 | 13859 | w19 | 2026-12-24 | Round 13859 (w19): the landing recipe says to prefer index.html |
 | 13809 | w4 | 2026-12-24 | Round 13809 (w4): a tooling landing does not wait for the deploy preview |
+| 13867 | round13867-car-title-short | 2026-12-24 | Round 13867 (worker 8): the car title gives way on the shortest landscape screen |
