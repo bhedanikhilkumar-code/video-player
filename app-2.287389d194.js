@@ -1336,6 +1336,12 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
       else { st.className = "st err"; st.textContent = it.err ? T(it.err) : T("The download failed, and the free server did not say why. Try again, or try another link."); }
       it._st = st;
       var right = document.createElement("span"); right.className = "row"; right.style.gap = "8px"; right.appendChild(st);
+      if (it.itemsUnknown13968) {
+        // Round 13968 (queue lane): a pasted link the app could not open is still queued, and this says the app never got to
+        // look inside it - otherwise a link that holds twelve items reads exactly like a link that holds one.
+        var unk13968 = document.createElement("span"); unk13968.className = "st";
+        unk13968.textContent = T("items could not be checked"); right.appendChild(unk13968);
+      }
       if (it.status === "error") { var rb = document.createElement("button"); rb.className = "chip"; rb.type = "button"; rb.setAttribute("data-qkind", "retry"); rb.textContent = T("Retry"); rb.addEventListener("click", function () { it.status = "waiting"; it.err = ""; qRender(); qNext(); }); right.appendChild(rb); }
       if (it.status === "done" && it.saveState8878 === "gone") {
         var again = document.createElement("button"); again.className = "chip"; again.type = "button"; again.setAttribute("data-qkind", "again"); again.textContent = T("Download again");
@@ -1742,11 +1748,41 @@ qRun = false; qRender();
     // both got "Paste one or more links first", which tells the second person to do what they already did.
     // The empty box keeps that sentence; text that holds no link is told what a link has to look like.
     if (!ls.length) return showErr(urlIn.value.trim() ? "No links in what you pasted. Each link has to start with https:// - separate several with a space." : "Paste one or more links first (separated by spaces).");
-    ls.forEach(function (u) { if (isYT(u)) { skipped++; return; } var b536 = { type: "download", url: u, kind: kind }; if (kind === "mp3") { b536.quality = mp3Q536; if (dlCodec !== "mp3") b536.codec = dlCodec; }
-      // Round 13261 (downloader): a pasted batch carries what the card carries. The bulk loop is the path a person uses with
-      // twenty links, and it was the one path where the filename pattern and the tags flag did not travel - the settings were
-      // "set once" for two paths out of three.
-      nameWish13204(b536); if (dlTags13234) b536.tags = true; if (qAdd(b536, null, true)) added++; });
+    // Round 13968 (queue lane): the bulk loop queued a link without opening it, so a link that holds twelve items put its
+    // first item in the queue and dropped the other eleven without a word - no title, no index, no sentence. Each link is
+    // opened first now, one at a time so the free server is not handed twenty lookups at once, and every item it holds takes
+    // its own row with its own title and item index. A link that cannot be opened keeps the old single row, and says on that
+    // row that the app never got to look inside it.
+    function bulkBody13968(u, item) {
+      var b = { type: "download", url: u, kind: kind };
+      if (item !== null) b.item = item;
+      if (kind === "mp3") { b.quality = mp3Q536; if (dlCodec !== "mp3") b.codec = dlCodec; }
+      // Round 13261 (downloader): a pasted batch carries what the card carries - the filename pattern and the tags flag.
+      nameWish13204(b); if (dlTags13234) b.tags = true;
+      return b;
+    }
+    function bulkDone13968() {
+      if (!added && skipped) toast(T(skipped === 1 ? "Nothing was added. Skipped 1 YouTube link (not downloadable)." : "Nothing was added. Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped));
+      else if (skipped && added) toast(T("Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped));
+      if (!qRun && added) statusEl.textContent = T("Added {n} to the queue.").replace("{n}", added) + (skipped ? " " + T("Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped) : "");
+      if (added) { if (!qNext()) qRender(); warm(); }
+    }
+    function bulkNext13968() {
+      var u = ls.shift();
+      if (!u) { bulkDone13968(); return; }
+      if (isYT(u)) { skipped++; bulkNext13968(); return; }
+      runTask({ type: "info", url: u }, null, null).then(function (s) {
+        var r = (s && s.result) || {}, items = (r.items || []).slice(0, 20);
+        if (items.length > 1) {
+          items.forEach(function (it, i) { if (qAdd(bulkBody13968(u, i), (it && it.title) || r.title || "", true)) added++; });
+        } else if (qAdd(bulkBody13968(u, null), r.title || "", true)) added++;
+        bulkNext13968();
+      }).catch(function () {
+        if (qAdd(bulkBody13968(u, null), "", true)) { added++; Q[Q.length - 1].itemsUnknown13968 = true; }
+        bulkNext13968();
+      });
+    }
+    bulkNext13968();
     // Round 9304: the skipped count is the only place a person learns a pasted link was refused, and this sentence
     // went to a line the queue takes in the same tick (9061) whenever anything was added - and was not written at all
     // when the queue was already running. The skip count goes to a toast, which survives both. The line keeps the
@@ -1760,11 +1796,6 @@ qRun = false; qRender();
     // a state, so it is named as one, and it goes to a toast because the queue takes the status line in the same
     // tick whenever anything is added. The refused count is the news, so it stays, with a singular sentence of its
     // own - "Skipped 1 YouTube link(s)" is not what a person should have to read.
-    if (!added && skipped) toast(T(skipped === 1 ? "Nothing was added. Skipped 1 YouTube link (not downloadable)." : "Nothing was added. Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped));
-    else if (skipped && added) toast(T("Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped));
-    if (!qRun && added) statusEl.textContent = T("Added {n} to the queue.").replace("{n}", added) + (skipped ? " " + T("Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped) : "");
-    // Round 8875: queue the whole batch before painting; starting it already paints the running row.
-    if (added) { if (!qNext()) qRender(); warm(); }
   });
   function qFromInfo(kind) {
     if (!info) return; showErr("");

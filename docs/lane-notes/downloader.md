@@ -585,3 +585,20 @@ lines were added to stop.
 
 Guard: `tests/round13956-the-download-queue-takes-every-item-and-says-it-is-waiting.browser.cjs` stubs the server: a link
 with five items, then a start request whose task answers queued with two ahead.
+
+## Round 13968 - a pasted link is opened before it is queued
+
+The bulk paste path queued a link without opening it. A link that holds several items therefore put its first item in the
+queue and dropped the rest without a word - no title, no item index, no sentence - while the single-link path had been able
+to queue every item since round 13956.
+
+Measured before, with a five-item link and a single-item link pasted together: two rows, both titled with the host name,
+no item index, and not one info request to the server. Four items of the first link were gone with nothing said.
+
+Each pasted link is opened first now, one at a time so twenty pasted links do not become twenty lookups at once, and every
+item it holds takes its own row with its own title and item index. A single-item link keeps one row, titled with what the
+page calls it. A link that cannot be opened keeps the old single row and says on that row that its items could not be
+checked - silence about an unopened link was the defect, so the unopened case has to say so too.
+
+Guard: `tests/round13968-a-pasted-link-is-opened-before-it-is-queued.browser.cjs` pastes the mixed case and holds six
+rows: five items with their own titles and item indexes, then the single link, plus a link whose lookup fails and says so.

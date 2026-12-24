@@ -2271,3 +2271,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13967 | w11 | 2026-12-24 | Round 13967 (w11): the Hindi and Gujarati glossary, and the register |
 | 13957 | w14 | 2026-12-24 | Round 13957 (w14): eight guards assert the app finished booting instead of swallowing the wait |
 | 13950 | w13 | 2026-12-23 | Round 13950 (w13): the storage card counts saved frames, or says it cannot |
+| 13968 | queue | 2026-12-24 | Round 13968: a pasted link is opened before it is queued |
