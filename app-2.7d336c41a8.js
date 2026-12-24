@@ -1407,6 +1407,20 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
         var unk13968 = document.createElement("span"); unk13968.className = "st";
         unk13968.textContent = T("items could not be checked"); right.appendChild(unk13968);
       }
+      if (it.itemsUnknown13968) {
+        // Round 13975 (queue lane): that row had no way back. The only route to the items was to paste the link again, so the
+        // row offers to open it once more, and says it is looking while it looks.
+        if (it.checking13975) {
+          var looking13975 = document.createElement("span"); looking13975.className = "st";
+          looking13975.textContent = T("Checking the link again…"); right.appendChild(looking13975);
+        } else {
+          var chk13975 = document.createElement("button"); chk13975.className = "chip"; chk13975.type = "button";
+          chk13975.setAttribute("data-qkind", "check"); chk13975.textContent = T("Check again");
+          chk13975.setAttribute("aria-label", T("Open this link again and look for its items"));
+          chk13975.addEventListener("click", function () { checkAgain13975(it); });
+          right.appendChild(chk13975);
+        }
+      }
       if (it.status === "error") { var rb = document.createElement("button"); rb.className = "chip"; rb.type = "button"; rb.setAttribute("data-qkind", "retry"); rb.textContent = T("Retry"); rb.addEventListener("click", function () { it.status = "waiting"; it.err = ""; qRender(); qNext(); }); right.appendChild(rb); }
       if (it.status === "done" && it.saveState8878 === "gone") {
         var again = document.createElement("button"); again.className = "chip"; again.type = "button"; again.setAttribute("data-qkind", "again"); again.textContent = T("Download again");
@@ -1500,6 +1514,47 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
     // over it whenever the box is closed - which is exactly the state a restore lands in.
     qCameBack922 = Q.length;
     statusEl.textContent = (qCameBack922 === 1 ? T("1 queued download came back and is waiting. Tap Start downloads.") : T("{n} queued downloads came back and are waiting. Tap Start downloads.")).replace("{n}", qCameBack922);
+  }
+  // Round 13975 (queue lane): a pasted link the app could not open sat in the queue with "items could not be checked" and no
+  // way back - the only route to its items was to paste the link again. The row opens it once more here: if it opens, the row
+  // becomes its items, each with the index the server lists it under, in the same place in the queue; if it does not, the row
+  // keeps saying its items are unchecked.
+  function checkAgain13975(it) {
+    if (!it || it.checking13975) return;
+    it.checking13975 = true; qRender();
+    runTask({ type: "info", url: it.body.url }, null, null).then(function (s) {
+      it.checking13975 = false;
+      var r = (s && s.result) || {}, items = (r.items || []).slice(0, 20);
+      if (items.length > 1) {
+        var at13975 = Q.indexOf(it);
+        if (at13975 < 0) { qRender(); return; }
+        // The row keeps the download it already started, and that download is this link's first item - so the index is
+        // written on it rather than left to the server's default. The rest of the items join it, in order, after it.
+        it.body.item = 0; it.title = (items[0] && items[0].title) || it.title || r.title || ""; it.itemsUnknown13968 = false;
+        var made13975 = [], leftOut13975 = 0;
+        items.slice(1).forEach(function (x, k) {
+          var i = k + 1;
+          if (Q.length + made13975.length >= 20) { leftOut13975++; return; }
+          var b13975 = { type: "download", url: it.body.url, kind: it.body.kind, item: i };
+          ["quality", "codec", "format", "mux", "name", "tags", "from", "to"].forEach(function (k) {
+            if (it.body[k] !== undefined) b13975[k] = it.body[k];
+          });
+          made13975.push({ id: ++qSeq, body: b13975, title: (x && x.title) || r.title || "", status: "waiting", progress: 0 });
+        });
+        Q.splice.apply(Q, [at13975 + 1, 0].concat(made13975));
+        if (leftOut13975) showErr(T("The queue is full (20 items). Remove an item to make room."));
+        else toast(T("This link holds {n} items - each one is in the queue now.").replace("{n}", String(items.length)));
+        qRender(); qNext();
+      } else {
+        it.title = r.title || it.title; it.itemsUnknown13968 = false;
+        toast(T("This link holds one item."));
+        qRender();
+      }
+    }).catch(function () {
+      it.checking13975 = false;
+      toast(T("The link could not be opened again. Its items are still unchecked."));
+      qRender();
+    });
   }
   function qAdd(body, title, deferPaint) {
     /* Round 8261: this sentence named "Clear finished items first", and that chip is hidden whenever nothing is finished

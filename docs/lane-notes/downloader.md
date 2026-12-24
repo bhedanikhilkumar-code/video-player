@@ -642,3 +642,18 @@ container and trimmed a converted file.
 The guard is `tests/round13964-a-video-format-is-made-and-reported_test.py` through its node wrapper: eight cases, green here and
 red on the base (seven errors, one failure), including the three real conversions read back with ffprobe, the three door refusals,
 and that a download with no target is untouched.
+
+## Round 13975 - a row whose link could not be opened can check it again, and becomes its items
+
+Round 13968 gave an unopened pasted link a row that says "items could not be checked". Measured after it landed: that row had
+no control at all - the only route to the items was to paste the link again - and the app never re-opened the link.
+
+The row now offers "Check again". It opens the link once more, says it is looking while it looks, and when the link opens it
+becomes its items in the same place in the queue: one row each, titled, and carrying the index the server lists the item
+under (0..n), so nothing is duplicated and nothing is skipped. A link that opens as a single item fills its own title and
+stops being marked. A link that still will not open keeps its mark and says so again.
+
+The queue cap still holds: items that do not fit are named with the queue's own full sentence rather than dropped.
+
+Guard: `tests/round13975-a-row-can-check-its-link-again-and-become-its-items.browser.cjs` fails the first lookup, succeeds
+the second, and holds five rows with indexes 0..4.
