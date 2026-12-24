@@ -2148,3 +2148,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13833 | w11 | 2026-12-24 | Round 13833 (w11, tooling): the recipe says pass --prep, never a base named at prep time |
 | 13835 | w5 | 2026-12-24 | Round 13835 (worker 5): the recipe names both closed stubbing avenues, with the refusal that closed each |
 | 13828 | w6 | 2026-12-24 | Round 13828 (w6): the headphone pause covers a file from this device, not only the YouTube player |
+| 13827 | w4 | 2026-12-24 | Round 13827 (w4): the merge is recorded where it is proved, and only a 405 is asked again |

@@ -8199,6 +8199,29 @@ def print_fast_merge_line():
                           time.time() - _RUN_T0))
 
 
+def merge_with_405_backoff(merge_once, pull, pr_title, sleep=None, pauses=(3, 8)):
+    """Ask for the merge, and ask again on a 405 before handing the round back to the caller.
+
+    Round 13827 (w4), from w6's 13711 and main: a 405 on this PUT is usually main moving under the landing, and the caller
+    answers it by re-applying the whole round - a prep, a gate and a test - when a few seconds and one more ask would do. Only
+    405 is retried. A 403 is a fact about permission and is raised on the first refusal, and a 409/422 is a conflict that the
+    caller re-applies on purpose.
+    """
+    if sleep is None:
+        sleep = time.sleep
+    attempts = len(pauses) + 1
+    for attempt in range(1, attempts + 1):
+        try:
+            return merge_once(pull, pr_title)
+        except urllib.error.HTTPError as e:
+            if e.code != 405 or attempt == attempts:
+                raise
+            pause = pauses[attempt - 1]
+            print('land: the merge of PR #%s was refused with http 405 (ask %d of %d) - waiting %d s and asking again, '
+                  'because a 405 here is usually main moving rather than a refusal' % (pull.get('number'), attempt, attempts, pause))
+            sleep(pause)
+
+
 def require_merged(args):
     """A landing that reaches the end of main() without a commit and a merge exits non-zero.
 
@@ -10694,7 +10717,7 @@ def main():
     # second gate - at worst. The wait is bounded by the call's own budget, and a refused merge still ends in the resume line.
     settle_checks_before_merge(sha, tok)
     try:
-        merge = merge_once(pr, title)
+        merge = merge_with_405_backoff(merge_once, pr, title)
         # Round 8579, from main: two rounds in a row were killed at the sandbox wall after the merge, and the part that got cut was
         # the proof line at the end - so the lane had to reconstruct the merge by hand from git afterwards. The last thing a killed
         # process does is the thing nobody sees, so the proof is printed the moment the merge returns: before the lock goes back,
@@ -10854,7 +10877,7 @@ def main():
                         files2 = list(files2) + [LEDGER]
                 sha, pr, title, _stack_shas = push_and_merge(plan['base'], files2, delete2, patches2)
                 try:
-                    merge = merge_once(pr, title)
+                    merge = merge_with_405_backoff(merge_once, pr, title)
                     # Round 11608 (w4), from main and w6: only the lane that took the lock gives it back.
                     if _held_early:
                         release_lock_phased(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
@@ -10892,6 +10915,11 @@ def main():
     if not (on_github and is_parent):
         stop(6, 'SHA_FINAL is NOT proved - %s on_github=%s is_parent_of_merge=%s, merge %s parents %s'
              % (sha, on_github, is_parent, merge['sha'], parents))
+    # Round 13827 (w4), from w6's 13711: the merge is recorded where it is PROVED, immediately before the verdict is
+    # printed, so no route can print LANDED and then be told it never merged. require_merged reads this flag; the re-apply
+    # path merged, printed LANDED and exited 9 because it set the flag nowhere.
+    _PHASE['merged'] = True
+    _PHASE['last'] = 'merged'
     print('LANDED commit=%s merge=%s' % (sha, merge['sha']))
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
     print('  PR #%s %s' % (pr['number'], pr['html_url']))
