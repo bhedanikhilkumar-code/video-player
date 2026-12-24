@@ -1,3 +1,14 @@
+/* Round 13836 (w11): the app's one message function is window.toast, and until this file has been parsed far enough to
+   assign it - about 1.9 s after document start, measured - a caller that raises a note gets nothing at all: no queue, no
+   error a person sees, the note simply never exists. That is the same shape as an empty catch, because the caller
+   believes it told someone. This holds the words until the real function is in place; the assignment below flushes them
+   in order, so a note raised inside that window is late rather than lost. */
+(function () {
+  if (typeof window.toast === "function") return;
+  var early13836 = [];
+  window.__vpEarlyNotes13836 = early13836;
+  window.toast = function (msg, ms, opts) { if (msg) early13836.push([msg, ms, opts]); };
+})();
 /* Round 13742 (w15): the boot added a style element per feature - measured on a 200-row library, 342 insertions into the live
 
 
@@ -2814,6 +2825,14 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     // through the queue was painted with its own words and the previous note's life. The paint owns both now.
     toastPlain(msg, ms, opts);
   };
+  /* Round 13836 (w11): the notes raised before this line ran are painted now, in the order they were raised. */
+  try {
+    var earlyFlush13836 = window.__vpEarlyNotes13836;
+    if (earlyFlush13836 && earlyFlush13836.length) {
+      for (var ei13836 = 0; ei13836 < earlyFlush13836.length; ei13836++) toast.apply(null, earlyFlush13836[ei13836]);
+      earlyFlush13836.length = 0;
+    }
+  } catch (e13836) {}
 
   // New badge shine (round 173): the little New badges in the What's new card
   // now catch a soft light sweep every few seconds, staggered badge by badge -

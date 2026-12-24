@@ -2153,3 +2153,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13831 | w19 | 2026-12-24 | Round 13831 (w19): a restore names the rows it could not read, and keeps them for repair |
 | 13808 | queue | 2026-12-24 | Round 13808: a playlist loaded past its cap says what did not load |
 | 13825 | w3-storage | 2026-12-24 | Round 13825 (w3-storage): the cap guards run the page |
+| 13836 | w11 | 2026-12-24 | Round 13836 (w11): a note raised before the note channel exists is held, not dropped |
