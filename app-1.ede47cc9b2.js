@@ -3896,7 +3896,8 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     // Round 93: Watch later rows say when the video was saved (only rows that have a saved time).
     if (showAge && typeof item.ts === "number" && item.ts > 0) {
       var ageDays = vpDayDiff8777(item.ts);
-      var ageEl = document.createElement("span"); ageEl.className = "later-age";
+      var ageEl = document.createElement("span"); ageEl.className = "later-age later-added13846";
+      ageEl.dataset.lts13846 = item.ts;   // Round 13846 (w9-notes): the row keeps its saved time so its "Added ..." can be rebuilt
       ageEl.textContent = ageDays < 0 ? T("Added") + " " + vpDayDate8777(item.ts) : ageDays === 0 ? T("Added today") : ageDays === 1 ? T("Added yesterday") : T("Added") + " " + ageDays + T(" days ago");
       box.appendChild(ageEl);
     }
@@ -6472,6 +6473,36 @@ var repl124143 = vpAddedSincePEND(snapSh412);
   }
   window.__vpAgePaint13763.push(function () { laterOldRender(); });
   laterOldRender();
+  // Round 13846 (w9-notes): the Watch later row's "Added today" and the bin row's "today - N days left" were written
+  // when the row was built and never again, so a tab left open overnight kept yesterday's answer. They ride the 13763
+  // registry: a minute tick and a repaint when the tab comes back, the text rewritten in place so no row moves.
+  function laterAdded13846() {
+    var els = document.querySelectorAll('[data-lts13846]');
+    for (var i = 0; i < els.length; i++) {
+      var ts = Number(els[i].dataset.lts13846); if (!ts) continue;
+      var d = vpDayDiff8777(ts);
+      var t = d < 0 ? T("Added") + " " + vpDayDate8777(ts) : d === 0 ? T("Added today") : d === 1 ? T("Added yesterday") : T("Added") + " " + d + T(" days ago");
+      if (els[i].textContent !== t) els[i].textContent = t;
+    }
+  }
+  function binAges13846() {
+    var els = document.querySelectorAll('[data-bat13846]');
+    for (var i = 0; i < els.length; i++) {
+      var at = Number(els[i].dataset.bat13846), keep = Number(els[i].dataset.bkeep13846);
+      if (!at || !keep) continue;
+      var t;
+      if (els[i].className.indexOf("bin-left") >= 0) {
+        var leftD = Math.ceil((keep * 86400000 - (Date.now() - at)) / 86400000);
+        t = " \u00b7 " + (leftD <= 0 ? T("less than a day left") : leftD === 1 ? T("1 day left") : leftD + T(" days left"));
+      } else {
+        var dd = Math.floor((Date.now() - at) / 86400000);
+        t = " \u00b7 " + (dd <= 0 ? T("today") : dd === 1 ? T("yesterday") : dd + T(" days ago"));
+      }
+      if (els[i].textContent !== t) els[i].textContent = t;
+    }
+  }
+  window.__vpAgePaint13763.push(laterAdded13846);
+  window.__vpAgePaint13763.push(binAges13846);
 
   // Average rating in Favourites (round 230 new 3): stars can be sorted by rating, but
   // the simple answer to "how good is my starred pile?" needed reading every row's
@@ -38630,7 +38661,9 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
         try {
           var ageD12916 = Math.floor((Date.now() - Number(b.at)) / 86400000);
           var ageT12916 = ageD12916 <= 0 ? T("today") : ageD12916 === 1 ? T("yesterday") : ageD12916 + T(" days ago");
-          t.appendChild(document.createTextNode(" \u00b7 " + ageT12916));
+          var ageS12916 = document.createElement("span"); ageS12916.className = "bin-age";
+          ageS12916.dataset.bat13846 = b.at; ageS12916.dataset.bkeep13846 = BIN_KEEP_DAYS;
+          ageS12916.textContent = " \u00b7 " + ageT12916; t.appendChild(ageS12916);
         } catch (eAge12916) {}
         // Round ROUND (w19): the row said when the removal happened, and the panel said the bin keeps 30 days, so
         // the one number a person deciding restore-now-or-later needs was left as subtraction - and the oldest row
@@ -38642,7 +38675,9 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
           var leftMs13143 = BIN_KEEP_DAYS * 86400000 - (Date.now() - Number(b.at));
           var leftD13143 = Math.ceil(leftMs13143 / 86400000);
           var leftT13143 = leftD13143 <= 0 ? T("less than a day left") : leftD13143 === 1 ? T("1 day left") : leftD13143 + T(" days left");
-          t.appendChild(document.createTextNode(" \u00b7 " + leftT13143));
+          var leftS13143 = document.createElement("span"); leftS13143.className = "bin-left";
+          leftS13143.dataset.bat13846 = b.at; leftS13143.dataset.bkeep13846 = BIN_KEEP_DAYS;
+          leftS13143.textContent = " \u00b7 " + leftT13143; t.appendChild(leftS13143);
         } catch (eLeft13143) {}
         var r = document.createElement("button"); r.type = "button"; r.className = "chip"; r.textContent = T("Restore");
         // Round 11799 (w16): two rows in the bin gave two chips both called "Restore", so a screen reader announced the

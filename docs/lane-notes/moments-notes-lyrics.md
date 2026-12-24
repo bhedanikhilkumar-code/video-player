@@ -2680,3 +2680,22 @@ since the test fires the visibility flag and event itself.
 
 Still to do from that list: the Watch later rows' "Added ..." age and the bin row's "today" plus its "N days left", both in
 the 13763 shape, with the days-left number named in that round's body as its own clock-derived sentence.
+## Round 13846 (w9): the Watch later row and the bin row count their days from the clock again
+
+The other two of the three sentences 13763 left out, and they are two different clocks off one timestamp. A Watch later
+row said "Added today" because the age was written when the row was built: measured with the device clock moved and the
+page left open, it still said "Added today" twenty-six hours later. The bin row carries two numbers off the removal time -
+"today" counting forward, "N days left" counting back from the 30 days the panel names - and both were written once, so a
+row two hours old read "today - 30 days left" a day later, with a day of its thirty gone.
+
+Both ride the 13763 registry now, the text rewritten in place so no row moves under a finger: the Watch later row keeps
+its saved time in `data-lts13846`, and the bin row's two sentences are their own spans carrying the removal time and the
+window the panel names (`data-bat13846`, `data-bkeep13846`), so the deadline cannot drift from the constant the load
+filter drops rows by. Guard: `round13846-the-watch-later-and-bin-rows-count-days-from-the-clock.browser.cjs` - seed a
+row saved a minute ago and two bin rows (28 days and two hours old), read "Added today" / "2 days left" / "today", hide
+the tab, move the clock twenty-six hours, show it, read "Added yesterday" / "1 day left" / "yesterday". Red-first: with
+the two registry pushes removed, the three sentences stayed where they were.
+
+Not covered, said rather than implied: a bin row whose deadline passes while the page is open is dropped by the load
+filter, and a repaint is not a re-read - that would need the list rebuilt; and the hidden-tab case is a proxy, since the
+test fires the visibility flag and event itself.
