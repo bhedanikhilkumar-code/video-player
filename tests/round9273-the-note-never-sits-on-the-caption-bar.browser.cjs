@@ -24,6 +24,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   });
   await p.setViewportSize({ width: 812, height: 600 });
   await boot();
+  // Round 13924 (w9-notes): the harness runs this round a second time with a coarse pointer, and that pass boots
+  // with the landing stage up (html.vp-land-on vp-land-lp) - where every note is display:none. The stage is ended
+  // here the way a person ends it: the app's own exit chip, #landExit7578, which enter() appends and leave() removes.
+  // Removing the class by hand would leave the guard blind to the state it just walked into.
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vp9273-'));
   const A = path.join(dir, 'note.mp4');
@@ -60,6 +64,13 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     const br = ov && !ov.hidden ? ov.getBoundingClientRect() : null;
     return {
       shown: !!(t && t.classList.contains('show')),
+      // Round 13924 (w9-notes): a note that carries the show class can still paint nothing - html.vp-land-on
+      // #vpToast{display:none!important} hides every note while the landing stage is up, and the box is 0x0. The
+      // guard reads the box, not the class, so a phase that paints nothing fails instead of passing every test below.
+      painted: !!(t && getComputedStyle(t).display !== 'none' && t.offsetWidth > 0 && t.offsetHeight > 0),
+      box: t ? [t.offsetWidth, t.offsetHeight] : null,
+      display: t ? getComputedStyle(t).display : null,
+      landing: document.documentElement.classList.contains('vp-land-on'),
       toast: tr ? [Math.round(tr.top), Math.round(tr.bottom)] : null,
       bar: br && br.height > 0 ? [Math.round(br.top), Math.round(br.bottom)] : null,
       lift: getComputedStyle(document.documentElement).getPropertyValue('--vp-cap-h').trim(),
@@ -69,9 +80,25 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   });
   const fire = () => p.evaluate(() => { window.toast('Subtitles loaded: note.vtt (1 line)', 9000); });
 
+  const leaveLanding = async (where) => {
+    const st = await p.evaluate(() => ({
+      on: document.documentElement.classList.contains('vp-land-on'),
+      chip: !!document.getElementById('landExit7578')
+    }));
+    if (!st.on) return 'no landing stage';
+    assert.ok(st.chip, where + ': the landing stage is up but the app painted no exit chip, so the note cannot be painted either');
+    await p.click('#landExit7578');
+    await p.waitForTimeout(400);
+    const still = await p.evaluate(() => document.documentElement.classList.contains('vp-land-on'));
+    assert.equal(still, false, where + ': pressing the landing stage\'s own exit chip ends it');
+    return 'left through the chip';
+  };
+  console.log('landing stage at boot: ' + await leaveLanding('boot'));
+
   const checkNoOverlap = async (label) => {
     const b = await boxes();
     assert.equal(b.shown, true, label + ': the note is up');
+    assert.equal(b.painted, true, label + ': the note is painted (display ' + b.display + ', box ' + JSON.stringify(b.box) + ', landing stage ' + b.landing + ') - a phase that paints nothing measures nothing, and a 0x0 box passes every overlap test in this file');
     assert.ok(b.bar, label + ': the caption bar is on screen');
     // No overlap means the two boxes do not intersect - the note above the bar, or below it where the bar sits
     // higher up the picture. Asserting "the note is above the bar" would fail a case that is already right.
@@ -85,6 +112,12 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await seek(2);
   for (const [w, h] of [[320, 160], [844, 390], [812, 600], [390, 844]]) {
     await p.setViewportSize({ width: w, height: h });
+    // Round 13924 (w9-notes): at 320x160 the app puts its landing stage up (it takes the whole screen on a phone
+    // turned sideways), and html.vp-land-on #vpToast{display:none!important} means a note fired there is never
+    // painted. The stage is ended through its own exit chip, and it is ended BEFORE the frame is scrolled into view:
+    // leave() restores the scroll position the stage saved, so clicking the chip afterwards would scroll the very
+    // frame this phase measures off the screen (measured: the bar at y 3521 in a 600px viewport).
+    await leaveLanding('before the note at ' + w + 'x' + h);
     await p.evaluate(() => document.getElementById('frameBox').scrollIntoView({ block: 'center' }));
     await p.waitForTimeout(400);
     // The cue ends at five seconds, so each viewport is measured with the bar back on screen.
@@ -97,6 +130,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // 2. the browser's own font at 200%: the note gets taller, so this is the case where it needs the room most.
   await p.setViewportSize({ width: 812, height: 600 });
   await p.addStyleTag({ content: 'html{font-size:32px!important}' });
+  await leaveLanding('before the note at 200% font');
   await p.evaluate(() => document.getElementById('frameBox').scrollIntoView({ block: 'center' }));
   await p.waitForTimeout(400);
   await seek(2);
@@ -111,6 +145,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const noBar = await boxes();
   assert.equal(noBar.bar, null, 'the bar is gone (' + JSON.stringify(noBar.bar) + ')');
   assert.equal(noBar.lift, '0px', 'and the room it was taking is 0 (' + noBar.lift + ')');
+  await leaveLanding('before the note with no bar');
   await fire();
   await p.waitForTimeout(500);
   const after = await boxes();
