@@ -2345,3 +2345,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14029 | w6 | 2026-12-25 | Round 14029 (w6): the circuit card follows the open file |
 | 13955 | w4 | 2026-12-24 | Round 13955 (w4): reads the Pages check once instead of skipping it |
 | 14033 | downloader | 2026-12-25 | Round 14033 (downloader): the wake-callback guard reads the signature instead of pinning it |
+| 14032 | w12 | 2026-12-25 | Round 14032 (w12): a rename on a row deleted in another tab says so |

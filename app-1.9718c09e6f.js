@@ -70948,11 +70948,40 @@ var repl1241414 = vpAddedSincePEND(snap478);
   // Round 10046 (w16): the page's own inline scripts build labels for videos too and had no way to read the
   // name the person gave one, so they announced the stored title. Exposed here, once, at load.
   window.customName480 = customName480;
+  /* Round 14032 (w12): the row a prompt is about can be deleted in another tab while the prompt is open, and the prompt then
+     closed with no word - the person typed a name, pressed OK, and nothing happened and nothing was said. Measured with two
+     real tabs before this round (measure-typed-text.cjs): the prompt stayed open with the typed text while the other tab
+     deleted the row, and pressing OK closed it silently. This reads the store rather than this tab's copy, because the store
+     is where the other tab's delete landed: the row is in the queue, favourites, Watch later, history, or a playlist. */
+  function vpRowGone14032(id) {
+    if (!id) return false;
+    try {
+      var st = JSON.parse(localStorage.getItem("vp-library.v1") || "{}") || {};
+      var lists = ["queue", "favs", "later", "hist"];
+      for (var i = 0; i < lists.length; i++) {
+        var a = st[lists[i]];
+        if (Array.isArray(a) && a.some(function (x) { return x && x.id === id; })) return false;
+      }
+    } catch (e) {}
+    try {
+      var pls = JSON.parse(localStorage.getItem("vp-playlists.v1") || "[]") || [];
+      if (Array.isArray(pls) && pls.some(function (p) { return p && Array.isArray(p.items) && p.items.some(function (x) { return x && x.id === id; }); })) return false;
+    } catch (e) {}
+    return true;
+  }
   async function renameVideo480(id) {
     if (!id) return;
     var cur480 = customName480(id) || titleFor(id) || "";
+    /* Round 14032 (w12): where the row was when the prompt opened, so a delete in the other tab can be told apart from a
+       row this prompt never had. */
+    var hadRow14032 = !vpRowGone14032(id);
     var nv480 = await vpAsk(T("Name for this video (empty clears your name)"), cur480);
     if (nv480 === null || typeof nv480 === "undefined") return;
+    /* Round 14032 (w12): the row left every list while the prompt was open, so there is nothing to name. Say it, and save
+       nothing - a name written now would be a name for a row the person no longer has. It takes the line at once, by the rule
+       round 9062 set: a note that answers something the person just picked is not queued behind the Low-end offer, which holds
+       the line for six to twelve seconds - measured in this round's own browser guard, where the sentence sat behind it. */
+    if (hadRow14032 && vpRowGone14032(id)) { toast(T("That video was removed in another tab. Your name was not saved."), undefined, { now: true }); return; }
     // Round 7376 fix: a long name was cut to 120 characters and the toast only said "Renamed.", so a pasted name
     // came back shortened with nothing saying why. The cut is named in the toast now.
     var raw7376 = String(nv480).trim();
@@ -70982,6 +71011,8 @@ var repl1241414 = vpAddedSincePEND(snap478);
   // filters only HIDE watched rows). Hindi and Gujarati names, feature finder entry and
   // What's new (staggered at 10020ms, past round 480's 9920ms) included.
   Object.assign(TR_MSG, {
+    /* Round 14032 (w12): the sentence a person reads when the row they were naming was deleted in another tab. */
+    "That video was removed in another tab. Your name was not saved.": ["वह वीडियो दूसरे टैब में हटा दिया गया। आपका नाम सेव नहीं हुआ।", "એ વીડિયો બીજા ટ્યાબમાં દૂર કરવામાં આવ્યો. તમારું નામ સેવ થયું નથી."],
     "Rename from the info card": ["जानकारी कार्ड से नाम बदलें", "માહિતી કાર્ડથી નામ બદલો"],
     "Dim watched rows": ["देखे हुए फीके दिखाएं", "જોયેલા ઝાંખા બતાવો"],
     "Dim watched: off": ["देखे हुए फीके: बंद", "જોયેલા ઝાંખા: બંધ"],
