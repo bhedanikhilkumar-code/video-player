@@ -30,8 +30,10 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { if (!d.open) d.open = true; }); });
     await p.waitForTimeout(300);
 
+    const carried = [];
     for (const id of CHIPS) {
       const before = await read(id);
+      if (before.pressed !== null) carried.push(id);
       assert.ok(before, lang + ': ' + id + ' is on the page');
       assert.ok(before.text.length > 0, lang + ': ' + id + ' has words (' + JSON.stringify(before.text) + ')');
       await click(id);
@@ -44,6 +46,10 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
       await click(id); // back to where it was
       await p.waitForTimeout(250);
     }
+    // Counted across the loop, not per chip: a chip that carries no aria-pressed skips its own state assertion,
+    // so the state half of this guard disappears silently if the app stops putting aria-pressed on the toggles.
+    assert.ok(carried.length >= 3, lang + ': at least three caption chips carry aria-pressed, so the state half of this '
+      + 'guard cannot vanish - carried ' + JSON.stringify(carried));
   }
 
   assert.deepEqual(errors, []);
