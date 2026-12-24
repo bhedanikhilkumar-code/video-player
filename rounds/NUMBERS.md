@@ -2255,3 +2255,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13944 | w22 | 2026-12-24 | Round 13944 (w22): every button says what it is |
 | 13948 | w6 | 2026-12-24 | Round 13948 (w6): the Hindi text sweep opens the app's own sections too, and finds nothing left |
 | 13943 | downloader | 2026-12-24 | Round 13943 (downloader): the caption a person asks for is the one the server embeds |
+| 13936 | queue | 2026-12-24 | Round 13936: parking a playlist into Watch later names which reason kept a row out |

@@ -20117,6 +20117,15 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
       // menu parks every video the backlog does not already hold (duplicates skipped, the
       // 50-video cap respected, both named honestly), each parked row stamped with the time
       // like the other add paths, and the usual Undo toast takes the whole batch back.
+      // Round 13936 (queue lane): parking a playlist into Watch later answered every refusal with one sentence naming two
+      // causes joined by an "or" - "already in Watch later (or the list is full at 50)" - so a list holding 2 of 50 videos was
+      // told it might be full, and a full list never said how many rows the cap kept out. The chip counts both reasons and
+      // names the true one, or both with their counts, in Watch later's own words.
+      function plLaterWhy13936(dup, full) {
+        if (!full) return T("Everything in this playlist is already in Watch later.");
+        if (!dup) return full + " " + T("left out - Watch later is full at " + LATER_CAP + ".");
+        return T("{a} already in Watch later, {b} left out - Watch later is full at " + LATER_CAP + ".").replace("{a}", dup).replace("{b}", full);
+      }
       btn(T("To Watch later"), "", function () {
         // Round 12442: the same empty-playlist answer as the other five chips on this card - one state, one
         // sentence, and one Hindi and Gujarati row for it.
@@ -20130,7 +20139,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
           if (lib.later.length >= LATER_CAP) { fullWL++; return; }
           lib.later.push({ id: x.id, title: x.title || titleFor(x.id) || "", ts: Date.now() }); nWL++;
         });
-        if (!nWL) { plSay(dupWL ? T("Those videos are already in Watch later (or the list is full at " + LATER_CAP + ").") : T("Watch later is full at " + LATER_CAP + " videos.")); return; }
+        if (!nWL) { plSay(plLaterWhy13936(dupWL, fullWL)); return; }
         var okLib7442_10 = saveLib(); renderLib();
         /* Round 10177: one answer, on the channel that carries the Undo - and it now carries what the card line used to add,
            the playlist's name and the rows the 50-cap left out. */
@@ -39984,7 +39993,8 @@ var addedPEND4 = vpAddedSincePEND(snap);
     "Reason removed.": ["वजह हटाई गई.", "કારણ કઢાયું."],
     "Playlist to Watch later": ["प्लेलिस्ट बाद में देखें में", "પ્લેલિસ્ટ પછી જુઓમાં"],
     "To Watch later": ["बाद में देखें में", "પછી જુઓમાં"],
-    "Those videos are already in Watch later (or the list is full at 50).": ["वे वीडियो पहले से बाद में देखें में हैं (या लिस्ट 50 पर भरी है).", "તે વીડિયો પહેલેથી પછી જુઓમાં છે (કે યાદી 50 પર ભરાઈ છે)."],
+    "Everything in this playlist is already in Watch later.": ["इस प्लेलिस्ट का सब कुछ पहले से बाद के लिए सेव है.", "આ પ્લેલિસ્ટમાં બધું પહેલેથી પછી માટે સેવ છે."],
+    "{a} already in Watch later, {b} left out - Watch later is full at 50.": ["{a} पहले से बाद के लिए सेव, {b} छोड़े गए - बाद में देखें 50 पर भर गया है.", "{a} પહેલેથી પછી માટે સેવ, {b} બાકી રહ્યા - પછી જુઓ 50 પર ભરાઈ ગયું છે."],
     "Watch later is full at 50 videos.": ["बाद में देखें 50 वीडियो पर भरा है.", "પછી જુઓ 50 વીડિયો\u0aa5\u0ac0 \u0aad\u0ab0\u0abe\u0aaf\u0ac1\u0a82 \u0a9b\u0ac7."],
     "Parked in Watch later:": ["बाद में देखें में पार्क किए:", "પછી જુઓમાં પાર્ક કર્યા:"]
   });

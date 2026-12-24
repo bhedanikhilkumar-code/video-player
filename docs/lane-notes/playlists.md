@@ -2428,3 +2428,21 @@ The guard drives the three real chips on an empty playlist and refuses any answe
 watched-or-queued, or a two-cause sentence - so a future chip that forgets the empty state is caught the same way.
 
 Guard: `tests/round13916-an-empty-playlists-queue-chips-say-it-is-empty.browser.cjs`.
+
+## Round 13936 - parking a playlist into Watch later names which reason kept a row out
+
+The playlist card's "To Watch later" chip skips rows the list already holds and stops at the 50-row cap. When it parked
+nothing it answered both reasons with one sentence - "Those videos are already in Watch later (or the list is full at 50)." -
+so a list holding 2 of 50 videos was told it might be full, and a full list never said how many rows the cap kept out.
+
+Measured before, on the built page: a playlist whose two videos were both already parked into a list of 2, and the same
+playlist against a full list of 50. The first named a full list that was not full; the second named no count at all.
+
+Now the chip counts both reasons - the rows already parked, and the rows the cap kept out - and says the true one, or both
+with their counts: "Everything in this playlist is already in Watch later." when the list has room, "2 left out - Watch
+later is full at 50." when the cap is the reason, and "1 already in Watch later, 1 left out - Watch later is full at 50."
+when both are. The dead two-cause row is gone from the string table so it cannot be reused. Its queue twin, "Those videos
+are already in the queue (or the queue is full at 50).", is already unreferenced and can go the same way in a later round.
+
+Guard: `tests/round13936-playlist-to-watch-later-names-which-reason-kept-a-row-out.browser.cjs` drives the real chip in
+all three states and refuses any answer that names a reason that is not true there, or that drops one of the counts.
