@@ -7,7 +7,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const src = require('./page-source.cjs')();
 const guards = [
-  ['add many from the library', 'if (findIn(pl.items, m.id) >= 0 || pl.items.length >= PL_VID_CAP) { skN++; return; }'],
+  // Round 13988 (w12): this entry quoted the whole line, and round 13896 split it in two - the duplicate skip, then
+  // the cap with a count of the rows it left out. The cap never left the path; the pin quoted a shape. It reads the
+  // invariant now: the duplicate is skipped, the cap is compared against the playlist's own number, and the left-out
+  // rows are counted for the sentence that reports them.
+  ['add many from the library: the duplicate is skipped', 'if (findIn(pl.items, m.id) >= 0) { skN++; return; }'],
+  ['add many from the library: the cap is compared, and the rows it left out are counted',
+    'if (pl.items.length >= PL_VID_CAP) { fullN13896++; return; }'],
   ['add one, and say the list is full', 'if (pl.items.length >= PL_VID_CAP) { toast("\\"" + pl.name + "\\" " + T("is full (" + PL_VID_CAP + " videos)."));'],
   ['add the whole queue', 'if (pl.items.length >= PL_VID_CAP) { full7352++; return; }'],
   ['move items between playlists', 'if (tgt.items.length >= PL_VID_CAP) { fullM7410++; return; }'],

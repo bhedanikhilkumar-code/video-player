@@ -24,11 +24,15 @@ playlist.forEach(function (line) {
   assert.ok(src.indexOf(line) >= 0, 'the playlist cut reads the playlist cap: ' + line);
 });
 
-// The queue's cuts are the queue's number, not the playlist's.
-['lib.queue = src.slice(0, 50)', 'st11212.queue = back11212.list.slice(0, 50)',
- 'lib.queue = shuffled10144.slice(0, 50)', 'st11240.queue = list.slice(0, 50)'].forEach(function (line) {
-  assert.ok(src.indexOf(line) >= 0, 'a queue cut still cuts at the queue cap and was not converted: ' + line);
+// The queue's cuts are the queue's number, not the playlist's. Round 13988 (w12): this half asserted the queue cuts "still
+// read 50", and a later round gave the queue its own constant - `var QUEUE_CAP = 50` - so every one of these lines read
+// QUEUE_CAP and the guard was red on main over an app that had got better, not worse. It reads the invariant now: each queue
+// cut compares against the queue's number, and that number is declared once.
+['lib.queue = src.slice(0, QUEUE_CAP)', 'st11212.queue = back11212.list.slice(0, QUEUE_CAP)',
+ 'lib.queue = shuffled10144.slice(0, QUEUE_CAP)', 'st11240.queue = list.slice(0, QUEUE_CAP)'].forEach(function (line) {
+  assert.ok(src.indexOf(line) >= 0, 'a queue cut reads the queue cap, not a literal and not the playlist cap: ' + line);
 });
+assert.equal((src.match(/var QUEUE_CAP = \d+;/g) || []).length, 1, 'the queue cap the four cuts read is declared once');
 
 // And the three this round could not name from the code around them are left exactly as they were.
 ['p.list.slice(0, 50)', '}).slice(0, 50).map(function (c) { return { name: String(c.name).slice(0, 80)'].forEach(function (line) {
