@@ -1550,6 +1550,43 @@ def ledger_numbers_at(root, ref='origin/main'):
             if line.startswith('|') and line.count('|') >= 4 and line.split('|')[1].strip().isdigit()}
 
 
+def remote_claim_numbers(root):
+    """The numbers that carry a claim ref on origin right now, read with git rather than from the cache.
+
+    Round 13998 (w4), from main and tonight's third clash: --number took its answer from claims_now(), which is a cache in the
+    shared clone, so it offered 13994 and 13995 while lane "queue" held both refs on the remote. A cache is a hint about the past; the
+    remote is the claim. CLAIMS_COME_FROM_THE_REMOTE. One ls-remote is git, not the API, and it is the one reading every lane can see.
+    """
+    try:
+        out = subprocess.run(['git', 'ls-remote', 'origin', 'refs/%s*' % CLAIM_PREFIX], cwd=root,
+                             capture_output=True, text=True, timeout=60)
+    except Exception:
+        return set()
+    nums = set()
+    for line in (out.stdout or '').splitlines():
+        ref = line.split('\t')[-1].strip()
+        if ref.startswith('refs/' + CLAIM_PREFIX):
+            tail = ref.rsplit('/', 1)[-1]
+            if tail.isdigit():
+                nums.add(tail)
+    return nums
+
+
+def push_claim_ref(root, number):
+    """Push a claim ref to origin, so the number is visible to every other lane before the round is built.
+
+    Round 13998 (w4), from main: a claim that exists only locally is invisible, and the lane that takes the same number next has
+    no way to know. git, not the API - one push, and the server refuses a ref that is already there.
+    """
+    ref = claim_ref(str(number))
+    try:
+        r = subprocess.run(['git', 'push', 'origin', '%s:%s' % (ref, ref)], cwd=root,
+                           capture_output=True, text=True, timeout=120)
+    except Exception:
+        return False
+    return r.returncode == 0
+
+
 def number_sentence(root, tok, lane='an unnamed lane'):
     """What --number prints: the number it has just claimed, alone on the first line, then what it skipped and why.
 
@@ -1568,6 +1605,8 @@ def number_sentence(root, tok, lane='an unnamed lane'):
     if not top:
         stop(2, 'no round number could be read from origin/main, so there is no next number to give. Fetch first.')
     claims = claims_now(tok)
+    # Round 13998 (w4): the cache above is a hint; these are the refs another lane can see.
+    remote = remote_claim_numbers(root)
     ledger = ledger_numbers_at(root)
     skipped = []
     candidate = top + 1
@@ -1575,6 +1614,10 @@ def number_sentence(root, tok, lane='an unnamed lane'):
         number = str(candidate)
         if number in ledger:
             skipped.append('%s is already in %s on main' % (number, LEDGER))
+            candidate += 1
+            continue
+        if number in remote and number not in claims:
+            skipped.append('%s has a claim ref on origin, which the local cache did not have' % number)
             candidate += 1
             continue
         claim = claims.get(number)
@@ -9767,12 +9810,19 @@ def main():
             # Exactly one line may reach stdout, and it is the first bare-numeric one; a diagnostic that happens to be
             # digits on its own line would otherwise ride out beside the number and a lane would have two to choose from.
             _printed = False
+            _picked = None
             for _line in number_sentence(os.path.abspath(args.repo_dir or '.'), tok, lane).splitlines():
                 if _line.strip().isdigit() and not _printed:
                     print(_line)
+                    _picked = _line.strip()
                     _printed = True
                 else:
                     print(_line, file=sys.stderr)
+            # Round 13998 (w4), from main: the claim ref goes to origin the moment it exists, before the round is built, so the
+            # number is taken for every lane and not only for this clone.
+            if _picked and push_claim_ref(os.path.abspath(args.repo_dir or '.'), _picked):
+                print('land: pushed %s, so %s is claimed on origin and not only here'
+                      % (claim_ref(_picked), _picked), file=sys.stderr)
         if args.claim:
             claim_number(tok, args.claim, lane, args.why)
         if args.break_claim:
