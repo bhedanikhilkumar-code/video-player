@@ -417,6 +417,9 @@ def do_download(t, p):
             if len(cand) <= 140: t["name"] = cand
 
 def run(t, fn, p):
+    # Round 13953 (queue lane): the slot is taken here, in the task's own thread, so a request that arrives while the
+    # server is full waits its turn instead of being turned away. The route no longer reserves a slot.
+    JOBS.acquire()
     try:
         t["status"] = "running"
         if t["type"] == "info": t["result"] = do_info(p["url"], p.get("item"))
@@ -745,9 +748,9 @@ def create():
         with LOCK:
             if shutil.disk_usage(WORK).free < 512 * 1024 * 1024: raise Bad('busy', room_sentence())
             if len(TASKS) >= MAX_RETAINED and not make_room(): raise Bad('busy', room_sentence())
-            if sum(1 for v in TASKS.values() if v["status"] in ("queued", "running")) >= MAX_TASKS:
-                raise Bad("busy", "Server is busy, try again shortly.")
-            if not JOBS.acquire(blocking=False): raise Bad('busy', 'Server is busy, try again shortly.')
+            # Round 13953 (queue lane): a fourth download was refused with "Server is busy, try again shortly." while three
+            # ran, which is the moment a batch needs the line most. The task is created here and its own thread takes a slot
+            # when one frees, so the only refusal left is the retained list, which is a real limit on the host.
             t = {"id": uuid.uuid4().hex, "type": typ, "status": "queued", "progress": 0, "created": time.time()}
             TASKS[t["id"]] = t
     except Bad as e:
@@ -756,7 +759,6 @@ def create():
         threading.Thread(target=run, args=(t, None, b), daemon=True).start()
     except Exception:
         with LOCK: TASKS.pop(t['id'], None)
-        JOBS.release()
         return jsonify(error={'code': 'busy', 'message': 'Could not start the task.'}), 503
     return {"id": t["id"]}
 
@@ -764,6 +766,12 @@ def create():
 def status(tid):
     t = TASKS.get(tid) or abort(404)
     out = {k: t.get(k) for k in ("id", "type", "status", "progress", "result", "error", "name", "used", "captions")}
+    if t.get("status") == "queued":
+        # Round 13953 (queue lane): a queued task says how many are queued ahead of it, so the app can say what the wait is.
+        mine = created_at(t)
+        out["ahead"] = sum(1 for k, v in TASKS.items()
+                           if k != tid and v.get("status") == "queued" and mine is not None
+                           and created_at(v) is not None and created_at(v) < mine)
     if t["status"] == "done" and t.get("file"): out["file"] = f"/files/{tid}"
     return out
 
