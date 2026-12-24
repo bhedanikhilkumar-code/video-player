@@ -1,3 +1,8 @@
+// GUARD-BUDGET: 120 s - measured 85.0 s total on tip 78058bee3 (2026-12-24): case 1 bad wifi 38.9 s, case 2 good
+// wifi 22.3 s, case 3 heal 23.4 s. Nine real app boots, three per case, each waiting for the app's ready flag, the
+// worker's controller and a settle. The three promises this file measures - a stalled update leaves the last whole
+// build and that build still opens, two updates in a row do not grow the cache, and one good load heals a broken
+// device - do not fit in the 60 s default, and cutting cases would cut measurement rather than cost.
 // Round 13169 (worker 14): the offline copy is the last WHOLE build, never a document that names a bundle the device
 // does not have.
 //
