@@ -50109,6 +50109,9 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
   // limit). Hindi and Gujarati, feature finder and What's new included.
   Object.assign(TR_MSG, {
     "Choose the speaker": ["स्पीकर चुनें", "સ્પીકર પસંદ કરો"],
+   "This file has no subtitles. Load a subtitle file with the button below.": ["इस फ़ाइल में सबटाइटल नहीं हैं. नीचे के बटन से सबटाइटल फ़ाइल लोड करें.", "આ ફાઇલમાં સબટાઇટલ નથી. નીચેના બટનથી સબટાઇટલ ફાઇલ લોડ કરો."],
+   "Quality choices are only for YouTube videos.": ["क्वालिटी के विकल्प सिर्फ़ YouTube वीडियो पर हैं.", "ક્વૉલિટીના વિકલ્પ ફક્ત YouTube વીડિયો પર છે."],
+   "This browser cannot send this tab's sound to another speaker. Chrome and Edge can.": ["यह ब्राउज़र इस टैब की आवाज़ दूसरे स्पीकर पर नहीं भेज सकता. Chrome और Edge भेज सकते हैं.", "આ બ્રાઉઝર આ ટૅબનો અવાજ બીજા સ્પીકર પર મોકલી શકતું નથી. Chrome અને Edge મોકલી શકે છે."],
     "🔊 Speaker": ["🔊 स्पीकर", "🔊 સ્પીકર"],
     "This tab's sound could not be moved there.": ["इस टैब की आवाज़ वहां नहीं भेजी जा सकी.", "આ ટૅબનો અવાજ ત્યાં મોકલી શકાયો નહીં."],
     "This tab's sound could not be moved there. Allow it in the browser settings.": ["इस टैब की आवाज़ वहां नहीं भेजी जा सकी. इसे ब्राउज़र सेटिंग्स में अनुमति दें.", "આ ટૅબનો અવાજ ત્યાં મોકલી શકાયો નહીં. તેને બ્રાઉઝર સેટિંગ્સમાં મંજૂરી આપો."],
@@ -50119,7 +50122,12 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     var vid = $("lpVideo"), btn = $("lpSinkBtn"), hint = $("lpSinkHint");
     if (!vid || !btn) return;
     var AC276 = window.AudioContext || window.webkitAudioContext;
-    if (!AC276 || typeof AC276.prototype.setSinkId !== "function" || !navigator.mediaDevices) return;
+    // Round 13997: this browser cannot move a tab's sound, so the chip was hidden and the hint with it - the control simply
+    // vanished. The row says why instead, in the same place the hint already speaks.
+    if (!AC276 || typeof AC276.prototype.setSinkId !== "function" || !navigator.mediaDevices) {
+      if (hint) { hint.hidden = false; hint.textContent = T("This browser cannot send this tab's sound to another speaker. Chrome and Edge can."); }
+      return;
+    }
     var picker = typeof navigator.mediaDevices.selectAudioOutput === "function" ? navigator.mediaDevices.selectAudioOutput.bind(navigator.mediaDevices) : null;
     var outs = [], outIdx = -1;
     function label(d, i) { return (d && d.label) || (T("Speaker") + " " + (i + 1)); }
