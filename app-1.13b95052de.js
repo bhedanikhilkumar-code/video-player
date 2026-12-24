@@ -72380,6 +72380,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
     "Suggestions use only files you opened in this app on this device. A browser cannot scan your phone's storage.": ["सुझाव सिर्फ उन फ़ाइलों से बनते हैं जो आपने इस ऐप में इस डिवाइस पर खोली हैं. ब्राउज़र आपके फ़ोन का स्टोरेज स्कैन नहीं कर सकता.", "સૂચનો ફક્ત એ જ ફાઇલો પરથી બને છે જે તમે આ ઍપમાં આ ડિવાઇસ પર ખોલી છે. બ્રાઉઝર તમારા ફોનનો સ્ટોરેજ સ્કેન કરી શકતું નથી."],
     "No suggestions yet. Play a few device files and this shelf will suggest what to watch next.": ["अभी कोई सुझाव नहीं. कुछ डिवाइस फ़ाइलें चलाएं, फिर यह शेल्फ बताएगी कि आगे क्या देखें.", "હજી કોઈ સૂચનો નથી. થોડી ડિવાઇસ ફાઇલો ચલાવો, પછી આ શેલ્ફ આગળ શું જોવું તે બતાવશે."],
     "Continue from ": ["यहाँ से जारी: ", "અહીંથી ચાલુ: "],
+    "Could not read your saved shelf: browser storage is full or blocked.": ["आपकी सेव की गई शेल्फ पढ़ी नहीं जा सकी: ब्राउज़र स्टोरेज भरी है या बंद है.", "તમારી સાચવેલી શેલ્ફ વાંચી ન શકાય: બ્રાઉઝર સ્ટોરેજ ભરેલું છે અથવા બંધ છે."],
     "Renamed, but its saved position stayed with the old name: browser storage is full or blocked.": ["नाम बदल गया, पर उसकी सेव की गई जगह पुराने नाम के साथ रह गई: ब्राउज़र स्टोरेज भरी है या बंद है.", "નામ બદલાઈ ગયું, પણ તેની સાચવેલી જગ્યા જૂના નામ સાથે રહી ગઈ: બ્રાઉઝર સ્ટોરેજ ભરેલું છે અથવા બંધ છે."],
     "Opened once": ["एक बार खुली", "એક વાર ખુલ્લી"],
     "Opened {n} times": ["{n} बार खोली", "{n} વાર ખોલી"],
@@ -72427,7 +72428,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
     }
     if (document.readyState === "complete" || document.readyState === "interactive") { place(); render(); } else window.addEventListener("DOMContentLoaded", function () { place(); render(); });
     var H = function (id) { return document.getElementById(id); };
-    function readMap(k) { try { var m = JSON.parse(localStorage.getItem(k) || "{}"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
+    function readMap(k) { try { var m = JSON.parse(localStorage.getItem(k) || "{}"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { /* Round 13974 (w3-storage): a getItem the browser refuses (storage blocked) was caught here and answered with an empty map, so the shelf below drew "No suggestions yet" over a store it was not allowed to read. The refusal is reported now; a damaged value still falls through as an empty map, because that is the corrupt-store case 9389 answers. */ if (e && (e.name === "SecurityError" || e.name === "QuotaExceededError")) window.__vpReadBlocked13974 = true; return {}; } }
     // Round 9483 (w2): "Continue from 60:00" for a video left at the hour mark, beside rows that say "1:00:00".
     function fmt(t) {
       if (typeof window.__vpClock8816 === "function") return window.__vpClock8816(Math.max(0, t || 0), false);
@@ -72587,7 +72588,10 @@ var repl1241414 = vpAddedSincePEND(snap478);
       });
       var list = H("lpRecsList505"); list.textContent = "";
       H("lpRecsEmpty505").hidden = items.length > 0;
-      if (!items.length) H("lpRecsEmpty505").textContent = T("No suggestions yet. Play a few device files and this shelf will suggest what to watch next.");
+      /* Round 13974 (w3-storage): when the browser refused the read, the shelf says that rather than telling the person they have nothing. */
+      if (!items.length) H("lpRecsEmpty505").textContent = window.__vpReadBlocked13974
+        ? T("Could not read your saved shelf: browser storage is full or blocked.")
+        : T("No suggestions yet. Play a few device files and this shelf will suggest what to watch next.");
       items.forEach(function (it) {
         var li = document.createElement("li"); li.className = "pl-item";
         var top = document.createElement("div"); top.className = "pl-top";
