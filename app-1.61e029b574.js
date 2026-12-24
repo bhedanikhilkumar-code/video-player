@@ -5376,7 +5376,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
     // Round 13896: the cap is not a duplicate. The rows the playlist could not take are named in the app's own full and
     // left-out sentences, so a person reading the toast can tell "it is already there" from "the playlist is full".
     var msg = T("Added to ") + "\"" + name + "\": " + ok + " " + T(ok === 1 ? "video added" : "videos added");
-    if (sk) msg += ", " + sk + " " + T("skipped (already there or full)");
+    if (sk) msg += ", " + (sk === 1 ? T("1 was already here") : T("{n} were already here").replace("{n}", sk));
     if (full) msg += " \u00b7 " + T("A playlist holds up to " + PL_VID_CAP + " videos - the other ") + full + " " + T(full === 1 ? "was left out." : "were left out.");
     return msg;
   }

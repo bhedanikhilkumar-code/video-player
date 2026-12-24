@@ -2219,3 +2219,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13908 | w13 | 2026-12-23 | Round 13908 (w13): the storage line is repainted when the shelf changes |
 | 13900 | w17 | 2026-12-24 | Round 13900 (w17): the toast phone-rule guard reads every 520px block |
 | 13914 | w3-storage | 2026-12-24 | Round 13914 (w3-storage): the other three share links say which store refused |
+| 13905 | queue | 2026-12-24 | Round 13905: a mixed add-to-playlist batch names each outcome by name |

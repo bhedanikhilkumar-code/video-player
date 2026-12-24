@@ -2397,3 +2397,18 @@ The cap sentence is the import path's own, composed from the same two keys, so n
 the words with it. This is the same shape 13865 fixed on the queue's next chip: one sentence that named two causes.
 
 Guard: `tests/round13896-the-playlist-add-names-a-full-playlist.browser.cjs`.
+
+## Round 13905 - a mixed batch names each outcome
+
+13896 gave the cap its own clause and left the duplicate clause saying "skipped (already there or full)". In a mixed batch that
+clause is the one that lies: the toast already names the cap separately, so the words "or full" offer a cause that has been
+accounted for. Measured on main after 13896, with a playlist at 48 and a four-video batch (one duplicate, three new):
+`Added to "Mine": 2 videos added, 1 skipped (already there or full) · A playlist holds up to 50 videos - the other 1 was left out.`
+
+After: `Added to "Mine": 2 videos added, 1 was already here · A playlist holds up to 50 videos - the other 1 was left out.`
+
+The duplicate words are a row the app already ships for the restore-point path - `1 was already here` and `{n} were already
+here` - so there is no new translated row and nothing is split at a conjunction to make a fragment.
+
+Guard: `tests/round13905-the-mixed-batch-says-each-outcome.browser.cjs`, which drives the real popover and names all three
+outcomes.
