@@ -25083,7 +25083,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   (function () {
     var it = $("infoTitle"); if (!it || !window.MutationObserver) return;
     var base = document.title;
-    function sync() { var t = (it.textContent || "").trim(); document.title = t ? t.slice(0, 80) + " - " + base : base; }
+    function sync() { var t = (it.textContent || "").trim(); if (t && window.__vpName13207) t = window.__vpName13207(t);
+      document.title = t ? t.slice(0, 80) + " - " + base : base; }
     new MutationObserver(sync).observe(it, { childList: true, characterData: true, subtree: true });
     sync();
   })();
@@ -49217,6 +49218,10 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     var m = s.match(/\.([A-Za-z0-9]{1,5})$/);
     return (m && vpExt13207[m[1].toLowerCase()]) ? s.slice(0, m.index) : s;
   }
+  // Round 13972 (lane 13): the readers of a local file's name are not all in this module - the tab title and the car
+  // overlay are elsewhere - and each of them was spelling the name its own way, so the same file read "song.mp4" in one
+  // place and "song" in another. One rule, one function: vpName13207 strips only the extensions this player opens.
+  window.__vpName13207 = vpName13207;
   function msPaint273() {
     if (!("mediaSession" in navigator) || typeof MediaMetadata !== "function") return;
     try {
@@ -54460,6 +54465,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       var v = localVid();
       showCarVideo432(!v && !!iframe && !controls.hidden);
       var t = v ? (v.dataset.fileName276 || "") : (infoTitle && infoTitle.textContent) || "";
+      if (t && window.__vpName13207) t = window.__vpName13207(t);
       ov.querySelector(".car-title").textContent = t || T("Nothing is playing yet - start a video first.");
       // Round 3514 (worker 4): the title is the dialog's description, so a screen reader hears it once when the
       // stage opens. Next and previous change that title without reopening the dialog, so a screen reader user
