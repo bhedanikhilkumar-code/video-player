@@ -42355,9 +42355,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       ab('Reviewed',function(){
         // Round 9330: both sentences ask the store. A refused write puts the row back as it was, so a finished series
         // is still in review and a stepped row still holds its old step - neither sentence may say otherwise.
-        if(e.s+1>=GAPS.length){delete rv[id];save();paint();if(!rv[id])say(T('Review series finished.'));return;}
+        if(e.s+1>=GAPS.length){delete rv[id];save();paint();if(!rv[id])say(T('Review series finished.'));else say(T("Could not save. Device storage may be full."));return;}
         e.s+=1;e.d=Date.now()+GAPS[e.s]*DAY;save();paint();
-        if(rv[id]&&rv[id].s===e.s)say(T('Next review in {n} days.').replace('{n}',GAPS[e.s]));});}
+        // Round 13862 (w9-notes): the sentence above is the claim. When the device refused the write the row went back
+        // to the step the store holds and this line stayed as it was, still claiming a next review beside a row that
+        // is due now. A refused write says so instead, in the sentence the app already uses for one.
+        if(rv[id]&&rv[id].s===e.s)say(T('Next review in {n} days.').replace('{n}',GAPS[e.s]));
+        else say(T("Could not save. Device storage may be full."));});}
     ab('Stop',function(){delete rv[id];save();paint();});return r;}
   // Round 13796 (w9-notes): "in 3 days" was written when the row was built and never again, so a tab left open
   // overnight kept yesterday's count. It rides the age registry from round 13763 now: a minute tick and a repaint
@@ -42401,7 +42405,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     rv[id]={t:(s.selectedOptions[0]&&s.selectedOptions[0].dataset.t||'').slice(0,120),s:0,d:Date.now()+GAPS[0]*DAY};save();s.value='';paint();
     // Round 9330: the note speaks only when the save left the row in the store. A refused write puts this store back
     // to what the device holds, so the video is not in review and the sentence must not say it is.
-    if(rv[id])say(T('Added for review. First review tomorrow.'));});
+    if(rv[id])say(T('Added for review. First review tomorrow.'));
+    // Round 13862 (w9-notes): the same for the add. A refused write leaves the video out of review, so the card
+    // says the write was refused rather than keeping whatever it said before.
+    else say(T("Could not save. Device storage may be full."));});
   card.addEventListener('toggle',function(){if(card.open)paint();});
   (window.__relang=window.__relang||[]).push(paint);paint();
   })();
