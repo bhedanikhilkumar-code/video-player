@@ -1,3 +1,5 @@
+// GUARD-BUDGET: 120 s - measured 105.1 s under pool load on 2026-12-24 (three browser guards at a time on
+// one CPU, the shape a landing samples in), against a 60 s default this box does not fit.
 // Run: node tests/round7647-import-line-names-per-file-settings.browser.cjs
 // Round 7647: the per-file speed, volume and equalizer stores ride the backup as raw keys and came back without a
 // word in the restore result. They are named now, and only the ones that landed: the count is read from the store

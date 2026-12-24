@@ -2275,3 +2275,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13974 | w3-storage | 2026-12-24 | Round 13974 (w3-storage): a shelf the browser would not let the app read says so |
 | 13929 | w8 | 2026-12-24 | Round 13929 (worker 8): the mini dock's title is drawn whole in both sizes |
 | 13978 | w6 | 2026-12-24 | Round 13978 (w6): React on video and Video reflection say they are on the YouTube frame |
+| 13977 | w19 | 2026-12-24 | Round 13977: four browser guards declare the budgets they measure under load |
