@@ -1,0 +1,62 @@
+name: Package and release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing signed tenth-step tag, for example v30.7'
+        required: true
+        type: string
+permissions:
+  contents: write
+  packages: write
+concurrency:
+  # One publish at a time for this package on this registry, whatever tag is being released.
+  # A tag-keyed group let two different tags run at once, which is how the npm latest tag can
+  # end up pointing at an older version when the older run finishes last.
+  group: publish-bhedanikhilkumar-code-video-player-to-npm-pkg-github
+  queue: max
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Validate tag input before checkout
+        env:
+          VP_TAG: ${{ inputs.tag }}
+        run: '[[ "$VP_TAG" =~ ^v[0-9]+\.[0-9]$ ]]'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@bhedanikhilkumar-code'
+      - name: Verify signed source, stage release, publish package and compare registry download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VP_TAG: ${{ inputs.tag }}
+        run: bash scripts/publish-release.sh
+
+  verify-tip:
+    # Round 13445 (w9): the tip check rides this event, not a cron. Package and release runs on every versioned merge, and
+    # a dispatch is never cancelled by the next merge, so the gate it starts here finishes. On this repository a */20 cron
+    # produced four runs in twenty-four hours (16:03, 21:50, 00:40, 02:19 on 22-23 December), which is why the signal hangs
+    # off the release instead. The gate's own tip check then skips the shards if refs/ci-checked/tip already names this sha.
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Dispatch the gate for the tip this release came from
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip=$(gh api "repos/${{ github.repository }}/git/ref/heads/main" --jq .object.sha)
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/ci.yml/dispatches" -f ref=main
+          echo "Dispatched the gate for tip $tip after releasing ${{ inputs.tag }}." >> "$GITHUB_STEP_SUMMARY"
