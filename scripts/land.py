@@ -8554,6 +8554,22 @@ def unchanged_sentence(path, base):
             'only the files that still differ.' % (path, (base or '')[:8]))
 
 
+def keep_child_output(text, label='child'):
+    """Write a child process's whole output to a file and return the path, for a refusal that used to carry only its last line.
+
+    Round 13996 (w4), from w16: "Node.js v22.24.0" is the bottom of a crash dump, and the line that says why is above it. A
+    refusal that names a file is one a lane can read; one that carries a tail is one a lane guesses at.
+    """
+    try:
+        import tempfile
+        fh = tempfile.NamedTemporaryFile('w', prefix='land-%s-' % label, suffix='.txt', delete=False, encoding='utf-8')
+        fh.write(text or '')
+        fh.close()
+        return fh.name
+    except Exception:
+        return ''
+
+
 def test_failed_sentence(test, code, where=''):
     """The line a lane reads when its own test fails, with the test's name in it.
 
@@ -10326,17 +10342,27 @@ def main():
     # the only way through was to set VP_NODE_PATH by hand. Resolve it whenever it exists, not only when playwright is
     # about to run.
     acorn = module_dir('acorn')
-    if acorn and os.path.realpath(acorn) != os.path.realpath(os.path.join(root, 'node_modules')):
-        env['NODE_PATH'] = acorn
-        print('land: NODE_PATH=%s (the static checks need acorn, and the repo has no devDependencies installed)' % acorn)
     if with_load or args.test:
         pw = module_dir('playwright')
         if not pw:
             stop(2, 'playwright is not loadable, so the page-load guard and the --test files cannot run. Looked in: '
                     '%s. Set VP_NODE_PATH to a node_modules directory that contains it.' % ', '.join(dict.fromkeys(want)))
-        if os.path.realpath(pw) != os.path.realpath(os.path.join(root, 'node_modules')):
-            env['NODE_PATH'] = ':'.join(dict.fromkeys([pw] + ([acorn] if acorn and acorn != pw else [])))
-            print('land: NODE_PATH=%s (playwright is not in the repo; found there)' % env['NODE_PATH'])
+
+
+    # Round 13996 (w4), from w16's two refusals: the landing resolved acorn for its own static checks and playwright for the load,
+    # and then exported ONE of them as NODE_PATH - so a child that needed the other could not resolve it, and the landing refused with
+    # the last line of a crash dump. NODE_PATH_CARRIES_EVERY_DIR. What a child gets now is every directory the landing resolved, plus
+    # the repo's own and whatever the box keeps for the test tools, so a lane does not have to know where its box put a module.
+    _dirs = [os.path.join(root, 'node_modules')]
+    for _d in (os.environ.get('VP_NODE_PATH'), acorn, pw if (with_load or args.test) else None,
+               '/tmp/vp-test-tools/node_modules'):
+        if _d and os.path.isdir(_d):
+            _dirs.append(_d)
+    _dirs += [d for d in os.environ.get('NODE_PATH', '').split(':') if d and os.path.isdir(d)]
+    _node_path = ':'.join(dict.fromkeys(os.path.realpath(d) for d in _dirs))
+    if _node_path:
+        env['NODE_PATH'] = _node_path
+        print('land: NODE_PATH=%s (every directory this landing resolved, so a child that needs one of them has it)' % _node_path)
 
     # 1. The gate. Its verdict is the condition for everything after it. Round 8578: it gates a tree it is handed, and it says
     # which tree, because a tree produced later inside the lock has to be gated again before it is committed.
@@ -10384,8 +10410,9 @@ def main():
             smoke_line = ((smoke.stdout + smoke.stderr).strip().splitlines() or ['SMOKE-FAIL no output'])[-1]
             print('land: ' + smoke_line)
             if smoke.returncode != 0:
+                _kept = keep_child_output(smoke.stdout + smoke.stderr, 'load')
                 stop(5, 'the tree does not load cleanly, so no gate report was written and nothing will be committed. '
-                        + smoke_line)
+                        + smoke_line + ((' The load guard\'s whole output is in %s.' % _kept) if _kept else ''))
             digest = tree_hash(root)
             with open(args.gate_report, 'w', encoding='utf8') as fh:
                 json.dump({'base': args.base, 'tree_hash': digest, 'gate': gate,
@@ -10548,7 +10575,9 @@ def main():
         smoke_line = ((smoke.stdout + smoke.stderr).strip().splitlines() or ['SMOKE-FAIL no output'])[-1]
         print('land: ' + smoke_line)
         if smoke.returncode != 0:
-            stop(5, 'the tree does not load cleanly, so nothing was committed and no test was run. ' + smoke_line)
+            _kept = keep_child_output(smoke.stdout + smoke.stderr, 'load')
+            stop(5, 'the tree does not load cleanly, so nothing was committed and no test was run. ' + smoke_line
+                 + ((' The load guard\'s whole output is in %s.' % _kept) if _kept else ''))
 
     # 1b. The round's own test, before anything is committed. Worker 4 ran it by hand through its ship.sh and that was
     # the only thing its ship.sh did that this script did not; a manual step is a step that gets skipped at 3am.
