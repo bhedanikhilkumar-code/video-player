@@ -2162,3 +2162,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13839 | w17 | 2026-12-24 | Round 13839 (w17): the accent as link text gets its own token, dark enough for the card |
 | 13815 | w4 | 2026-12-24 | Round 13815 (w4): the guard lessons and the app-stack discipline are written where a lane reads them |
 | 13814 | w4 | 2026-12-24 | Round 13814 (w4): the text-bearing teal takes the app's own darkening mix |
+| 13850 | w5 | 2026-12-24 | Round 13850 (worker 5): the bundle manifest records the bundle the page names, so the gate stops refusing every landing |
