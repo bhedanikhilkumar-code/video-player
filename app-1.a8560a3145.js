@@ -26772,9 +26772,20 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         nm = (nm || "").trim().slice(0, 20);
         if (!nm) return;
         if (prefs.looks301.length >= 4 && !prefs.looks301.some(function (x) { return x.name.toLowerCase() === nm.toLowerCase(); })) { window.toastFail9064(T("Four looks are saved already - hold one to remove it first.")); return; }
+        /* Round 13883 (w11): this handler added the named look, called savePrefs() without reading what it returned, repainted
+           and said "Look saved: Night look". With the store refusing, measured through the app's own chip: the store kept no
+           look, the row painted none, a reload showed none, and the note line carried the claim and the refusal at once - the
+           claim first. The write decides now, as rounds 13810, 13824, 13847, 13856 and 13871 made it decide on their controls.
+           The look the person already had is what the store holds, so a refused save puts that list back and paints it. */
+        var looksBefore13883 = prefs.looks301.slice();
         prefs.looks301 = prefs.looks301.filter(function (x) { return x.name.toLowerCase() !== nm.toLowerCase(); });
         prefs.looks301.push({ name: nm, theme: prefs.theme, accent: prefs.accent, accentCustom: prefs.accentCustom, palette534: prefs.palette534 || "" });
-        savePrefs(); looksPaint301();
+        if (savePrefs() === false) {
+          prefs.looks301 = looksBefore13883; looksPaint301();
+          if (typeof storageWarn === "function") storageWarn();
+          return;
+        }
+        looksPaint301();
         toast(T("Look saved: {name}").replace("{name}", nm));
       });
     });
