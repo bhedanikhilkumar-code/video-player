@@ -1,6 +1,7 @@
 // Hunt: every element whose own text is wider than the box that clips it, with the cut made invisible
 // (overflow hidden, text-overflow clip, no animation, no scroll). Same family as the mini title.
 const {chromium}=require('playwright');
+const fake=require('./fake-player-iframe.cjs');   // Round 13892 (w9-notes): a deterministic player, so the moments card renders in every context
 const fs=require('fs'),http=require('http'),path=require('path');
 const ROOT=path.resolve(__dirname,'..');
 function serve(){return new Promise((res,rej)=>{const s=http.createServer((q,r)=>{try{const rel=new URL(q.url,'http://l').pathname.replace(/^\//,'')||'index.html';const f=path.join(ROOT,rel);if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.statusCode=404;r.end('nope');return;}const ext=path.extname(f);r.setHeader('content-type',ext==='.html'?'text/html; charset=utf-8':ext==='.js'?'text/javascript':'application/octet-stream');r.end(fs.readFileSync(f));}catch(e){r.statusCode=500;r.end('e');}});s.on('error',rej);s.listen(0,'127.0.0.1',()=>res(s));});}
@@ -41,12 +42,29 @@ const SEEDS = [
     const p=await ctx.newPage();
     await p.goto(origin+'/',{waitUntil:'commit'});
     await p.waitForFunction(()=>window.__vpMainOk325===true,null,{timeout:60000});
+    await fake.install(p);
     await p.waitForTimeout(1200);
     await p.fill('#linkInput','https://www.youtube.com/watch?v='+VID);
     await p.click('#loadBtn');
     await p.waitForTimeout(2500);
-    await p.evaluate(()=>{ const h=document.getElementById('momentsH')||document.getElementById('notesH'); if(h){ const sec=h.closest('.sec')||h.parentElement; const t=sec&&sec.querySelector('.sec-toggle'); if(t&&sec.classList.contains('sec-collapsed')) t.click(); } });
-    await p.waitForTimeout(900);
+    // Round 13892 (w9-notes): the section this guard reads is collapsed on a fresh page, and a chip inside a collapsed
+    // section or a closed details has no box at all - the old guard read that as zero wide and zero tall and passed it.
+    // Everything that can hold a chip is opened here, so the measurement is of a laid-out page rather than of whatever
+    // the page happened to have open.
+    // Round 13892 (w9-notes): the section this guard reads starts collapsed, and a chip inside a collapsed section has no
+    // box at all - the old guard read that as zero wide and zero tall and passed it. The section is opened and then the
+    // page is asked whether the chips are laid out, up to six times, so the measurement is of a laid-out page rather than
+    // of whatever the page happened to have open when the timer fired.
+    await p.evaluate(()=>{
+      var h=document.getElementById('momentsH')||document.getElementById('notesH');
+      if(h){ var sec=h.closest('.sec')||h.parentElement; var t=sec&&sec.querySelector('.sec-toggle'); if(t&&sec.classList.contains('sec-collapsed')) t.click(); }
+    });
+    // Round 13892 (w9-notes): wait until the chip is on screen rather than for a fixed timer - the section opens on its
+    // own schedule, and a chip that has no box yet measures nothing.
+    await p.waitForFunction((name)=>{
+      var chips=Array.from(document.querySelectorAll('button.chip')).filter(function(b){return (b.textContent||'').indexOf(name.slice(0,8))>=0;});
+      return chips.length>0 && chips.some(function(c){ var r=c.getBoundingClientRect(); return r.width>0 && r.height>0; });
+    }, LONG, { timeout: 8000 }).catch(function(){});
     const read=await p.evaluate((name)=>{
       const chips=Array.from(document.querySelectorAll('button.chip')).filter(b=>(b.textContent||'').includes(name.slice(0,8)));
       return chips.map(function(chip){
@@ -57,17 +75,34 @@ const SEEDS = [
         function charBox(i){ if(!tn||idx<0||idx+i>=tn.nodeValue.length) return null; const r=document.createRange(); r.setStart(tn,idx+i); r.setEnd(tn,idx+i+1); const rr=r.getBoundingClientRect(); return {left:Math.round(rr.left), right:Math.round(rr.right), inside: rr.left>=box.left-1 && rr.right<=box.right+1}; }
         const r=document.createRange(); r.selectNodeContents(chip);
         const rects=Array.from(r.getClientRects()).filter(x=>x.width>0.5 && x.height>0.5);
+        // Round 13892 (w9-notes): the line count is the NAME's, not the chip's. The library chip is two rows by design -
+        // a title row and a <bdi> holding the moment's name on its own line, cut with its own ellipsis - so counting the
+        // chip's rows read that design as a chip that "grew past one line". The promise is that the name is not
+        // shortened, and it sits on one line wherever it is painted.
+        const holder=Array.from(chip.querySelectorAll('*')).filter(function(e){return e.children.length===0 && (e.textContent||'').indexOf(name)>=0;}).pop()||chip;
+        const hr=document.createRange(); hr.selectNodeContents(holder);
+        const hrects=Array.from(hr.getClientRects()).filter(x=>x.width>0.5 && x.height>0.5);
         return {where:chip.id||chip.className, list:chip.closest('#momLibList378')?'library':'moment', text:chip.textContent||'',
-                title:chip.getAttribute('title')||'', dir:cs.direction, lines:new Set(rects.map(x=>Math.round(x.top))).size,
+                title:chip.getAttribute('title')||'', dir:cs.direction, lines:new Set(hrects.map(x=>Math.round(x.top))).size,
+                holder:holder===chip?'chip':(holder.tagName||'').toLowerCase(),
                 h:Math.round(box.height), w:Math.round(box.width), first:charBox(0), last:charBox(name.length-1)};
       });
     }, LONG);
-    if(!read.length){ problems.push(seed.kind+' '+W+' px: no chip paints the moment name'); await ctx.close(); continue; }
-    read.forEach(function(c){
+    // Round 13892 (w9-notes): the page paints the same moment in more than one place, and the copies that are not on
+    // screen have no box. Only the laid-out copies are measured, and both lists have to be among them - a phase that
+    // measures nothing is a failure here, not a pass.
+    const shown = read.filter(function(c){ return c.w>0 && c.h>0; });
+    if(!shown.length){ problems.push(seed.kind+' '+W+' px: no chip that paints the moment name is laid out'); await ctx.close(); continue; }
+    ['moment','library'].forEach(function(list){
+      if(!shown.some(function(c){ return c.list===list; })) problems.push(seed.kind+' '+W+' px: no laid-out '+list+' chip paints the moment name');
+    });
+    shown.forEach(function(c){
       const tag = seed.kind+' '+W+' px ['+c.list+' chip]';
       if(!c.text.includes(LONG)) problems.push(tag+': the chip paints '+JSON.stringify(c.text.slice(0,60))+' ('+c.text.length+' chars) of a '+LONG.length+'-character name');
       if(c.title.indexOf(LONG) < 0) problems.push(tag+': the chip carries no title with the full name (title '+JSON.stringify(c.title)+')');
-      if(c.lines > 1) problems.push(tag+': the chip takes '+c.lines+' text lines - it grew past one line');
+      // Round 13892 (w9-notes): a chip that is not laid out measures nothing, and this guard used to read such a chip as
+      // zero wide and zero tall and pass it - the right-to-left phase was doing exactly that. It is a problem now.
+      if(c.lines > 1) problems.push(tag+': the name takes '+c.lines+' text lines in its own element ('+c.holder+') - it grew past one line');
       // The moment chip holds the name and nothing else, so it takes the name's own direction; a right-to-left name is then
       // cut at its end, which is the side a reader of that name starts from. The library chip is a mixed line by design
       // (video, time, name) and keeps the page's direction; its whole name is in the title.
@@ -83,5 +118,5 @@ const SEEDS = [
   }
   await b.close(); srv.close();
   if(problems.length){ console.error('Round 13546: FAIL - a saved moment is shortened, cut at the wrong end, or its chip does not say so:\n  '+problems.join('\n  ')); process.exit(1); }
-  console.log('Round 13546: a 67-character moment name is painted whole by every chip, carries its full name in the title, no chip grows past one line at 390 and 320 px, and a right-to-left name is laid out and cut at its own end');
+  console.log('Round 13546: a 67-character moment name is painted whole by every chip, carries its full name in the title, the name itself takes one line at 390 and 320 px and every chip that paints it is laid out, and a right-to-left name is laid out and cut at its own end');
 })().catch(e=>{console.error('ERR',e.message);process.exit(1)});

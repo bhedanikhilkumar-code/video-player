@@ -139,3 +139,24 @@ passing an options object in the arg slot, e.g. `p.waitForFunction(() => ..., { 
 where it meant to wait its own number. The shape that works is `p.waitForFunction(() => ..., null, { timeout: 9000 })`, and
 a guard that wants the default can drop the second argument entirely. Worth a fleet-wide sweep of its own; a guard whose
 timeout is a lie still passes when the condition is true, so nothing else will report it.
+## Round 13898 (w9): a guard phase that measures nothing is a failure, not a pass - and the chip that "grew" was two rows by design
+
+`tests/round13546-a-moment-name-is-not-shortened-on-the-way-in.browser.cjs` was red on main for two different reasons, and
+neither of them was the app.
+
+The first was the measurement. The library chip is two rows on purpose: a title row (icon, video title with its own
+ellipsis, the time and count) and a `<bdi>` holding the moment's name on its own line with its own ellipsis. The guard
+counted the *chip's* text rows, read that design as "the chip grew past one line", and called it a regression. It now
+counts the rows of the element that holds the name, which is the promise the guard was written for.
+
+The second was worse and is the general lesson: the right-to-left half measured chips at 0 px wide and 0 px tall and
+passed, because a chip inside a collapsed section has no box and the guard never checked that it had one. A phase that
+lays out nothing proves nothing. Every chip that is measured now has to be laid out, both lists have to be among the
+measured ones, and a state where no chip is on screen at all is a named problem line rather than a quiet pass.
+
+The flakiness underneath both was the page: without a player the moments card renders on the browser's schedule, and one
+context in six never painted the chip at all. The guard installs the fake player now, so "a video is open" is
+deterministic and all six contexts measure in about 45 seconds.
+
+Proof the guard still bites: with the name shortened to twenty characters on the way into the chip it fails on "the chip
+paints ... of a 67-character name", and the tree's bundle md5 is identical before and after that mutation.
