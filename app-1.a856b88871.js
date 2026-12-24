@@ -50664,6 +50664,16 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     window.__vpTrimMemVideos13129 = function (order, mem) {
       var keep = window.__vpMemVideosMax13129, dropped = [];
       if (!(keep > 0)) return dropped;
+      /* Round 13941 (w3-storage): the order list is written after the memories and its refusal is swallowed, so a store
+         that would not keep it came back with an order naming fewer videos than the store held - the trim shifted a list
+         that did not describe the memories, nothing was forgotten, and the store grew past the cap for good. When the
+         order does not name exactly the memories the store holds, the memories' own order is the order: they were
+         written oldest first. */
+      var memIds13941 = Object.keys(mem);
+      if (order.length !== memIds13941.length) {
+        order.length = 0;
+        memIds13941.forEach(function (id) { order.push(id); });
+      }
       while (order.length > keep) { var id = order.shift(); dropped.push(id); delete mem[id]; }
       return dropped;
     };
