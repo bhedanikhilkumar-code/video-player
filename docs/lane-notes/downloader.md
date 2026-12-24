@@ -657,3 +657,34 @@ The queue cap still holds: items that do not fit are named with the queue's own 
 
 Guard: `tests/round13975-a-row-can-check-its-link-again-and-become-its-items.browser.cjs` fails the first lookup, succeeds
 the second, and holds five rows with indexes 0..4.
+
+## Round 13990 (downloader lane): a download the page lost is found again, and the same request is one task
+
+Measured before the change, against a stubbed API and a real reload: a refresh during a download closed the card, put the status
+line back to its default, re-enabled the button, stopped the poll loop (three polls, then none) and left only `vp-dl-url` on the
+device. Two identical POSTs created two task ids, both of which ran to done with nothing polling them, and `DELETE /tasks/<id>`
+answered 405, so the only way out of a stuck download was to wait for the server to forget it.
+
+Two halves, and both are about the same file. On the server, `IDENTITY` names the fields that decide the file that comes back -
+type, kind, url, format, mux, item, from, to, subs, codec, quality, merge, vformat, tags, namepattern - and `request_key` reads
+them out of a request in full rather than hashing them, so a reader can see exactly what counts as the same. A download whose key
+matches a task that is still queued or running is answered with that task's id and `reused: true`, before the disk check and the
+concurrency check, so a retry resumes instead of duplicating and never meets "Server is busy". Nothing about the device is in the
+key: the names already saved on it are not part of the request.
+
+On the card, one record (`vp-dl-task.v1`, in index.html's Reset-to-default list) names the download that is running: its id, the
+request body, the kind, the url and the title. It is written before the start request goes and gains the id the moment the server
+answers with one. On load, `dlTaskResume13970` reads it and polls that id: while the server says the task is running the line says
+it is finishing the download started before the reload, and the record is cleared on done (the file is saved, once), on `no_task`,
+on a task that stops answering, and after twenty minutes, which is past the fifteen the server keeps a file. A download the server
+no longer holds ends on the card's error line with the sentence it already had for that answer ("The free server restarted and no
+longer has this task. Start the download again.") and the Retry chip, because that is where "start it again" lives: the first
+draft wrote the expired sentence into the status line, and the card's own opening sentence repainted over it on load. There is one
+key, so there is one row: a new download overwrites the old record instead of standing beside it.
+
+The guards are `tests/round13990-the-same-request-is-the-same-task_test.py` (seven cases: the same request reuses, a different
+format, trim or caption set does not, a finished task is not reused, an info lookup is never reused, and a download with no key
+still runs) and `tests/round13990-a-reloaded-page-finds-its-download.browser.cjs`, which drives the card against a stubbed API and
+holds four things: after a reload the card polls the task it started and posts no second download; the running line appears only
+while the server still answers that id; when it finishes the file is saved and the record is cleared; and `no_task` says the server
+no longer has it, offers Retry, and clears the record rather than pretending.

@@ -237,7 +237,7 @@
   // user tap Retry. Now the start request retries by itself a few times with growing
   // pauses, and the poll loop tolerates a longer blip, while the status line says what
   // is happening. Giving up still shows the same error and Retry chip as before.
-  function runTask(body, onProg, onWake, onPost, onWait) {
+  function runTask(body, onProg, onWake, onPost, onWait, onStart) {
     var tries = 0;
     function post() {
       if (onPost) onPost();
@@ -257,6 +257,7 @@
     }
     return post().then(function (r) {
       if (r.error) throw r.error;
+      if (onStart) onStart(r.id);
       return new Promise(function (res, rej) {
         var misses = 0, polls = 0;
         (function poll() {
@@ -818,6 +819,9 @@ function render() {
     if (from !== null) body.from = from; if (to !== null) body.to = to;
     nameWish13204(body);
     if (dlTags13234) body.tags = true;
+    // Round 13990 (downloader): the record that lets a reloaded page find this download again, written before the request
+    // goes - the task id joins it the moment the server answers with one.
+    dlTaskSave13970({ body: body, kind: kind, url: body.url || "", title: (info && info.title) || "", started: Date.now() });
     bar.hidden = false; fill.style.width = "3%";
     setBusy(true, kind === "mp3" ? (dlCodec === "mp3" ? "Making the MP3..." : T("Making the {f} file...").replace("{f}", CODEC_LABEL[dlCodec])) : kind === "audio" ? "Fetching the audio..." : kind === "muted" ? "Fetching the video without sound..." : "Downloading...");
     // Round 9998 (w2): this path set "Downloading..." and a 3% bar before the start request had been answered, and
@@ -826,7 +830,10 @@ function render() {
     // six-second line, and since Round 9707 that line expires; this path now arms the same two lines and clears them at
     // the first real progress report, so the line names a download only once one exists.
     var clearWake = armWakeLine(statusEl);
-    runTask(body, function (p) { clearWake(); fill.style.width = Math.max(5, p) + "%"; statusEl.textContent = (kind === "mp3" ? (dlCodec === "mp3" ? T("Making the MP3... ") : T("Making the {f} file...").replace("{f}", CODEC_LABEL[dlCodec]) + " ") : kind === "audio" ? T("Fetching the audio... ") : kind === "muted" ? T("Fetching the video without sound... ") : T("Downloading... ")) + p + "%"; }, function () { dlWakeMsg(statusEl); })
+    runTask(body, function (p) { clearWake(); fill.style.width = Math.max(5, p) + "%"; statusEl.textContent = (kind === "mp3" ? (dlCodec === "mp3" ? T("Making the MP3... ") : T("Making the {f} file...").replace("{f}", CODEC_LABEL[dlCodec]) + " ") : kind === "audio" ? T("Fetching the audio... ") : kind === "muted" ? T("Fetching the video without sound... ") : T("Downloading... ")) + p + "%"; }, function () { dlWakeMsg(statusEl); } , null, null, function (id) {
+      var rec = dlTaskRead13970() || { body: body, kind: kind, url: body.url || "", title: (info && info.title) || "", started: Date.now() };
+      rec.id = id; dlTaskSave13970(rec);
+    })
       .then(function (s) { clearWake();
         fill.style.width = "100%"; setBusy(false, T("Done! Your download will start: ") + (s.name || "file"));
         // Round 13235 (downloader): the file that came back is not always the format that was asked for - the server retries
@@ -873,11 +880,72 @@ function render() {
         var fileOne8878 = dlFile8878(s.file);
         if (!fileOne8878) throw { code: "extract_failed" };
         lastFile = fileOne8878; $("dlPlayBtn").hidden = false; nameKept13204(s.name); var a = document.createElement("a"); a.href = fileOne8878; a.download = s.name || ""; document.body.appendChild(a); a.click(); a.remove();
-      }).catch(function (e) { clearWake(); fail(e); });
+        dlTaskClear13970();
+      }).catch(function (e) { clearWake(); dlTaskClear13970(); fail(e); });
   }
   // Round 922: a batch that was still waiting comes back once the page's own start-up has run, because the
   // queue it lives in is declared further down this block than this line.
+  // Round 13990 (downloader): a download the page lost. Measured before this round: a refresh during a download threw the
+  // card's whole state away - the poll loop stopped, nothing on the device named the task, and the file the server was still
+  // making finished into nothing. One record names the download that is running, so a reloaded page polls that id instead of
+  // starting a second one, and says the download expired when the server no longer has it. There is one key, so there is one
+  // row: a new download overwrites the old record rather than standing beside it.
+  var DL_TASK_KEY = "vp-dl-task.v1";
+  function dlTaskSave13970(rec) { try { localStorage.setItem(DL_TASK_KEY, JSON.stringify(rec)); } catch (e) {} }
+  function dlTaskRead13970() {
+    try { var r = JSON.parse(localStorage.getItem(DL_TASK_KEY) || "null"); return r && r.id ? r : null; } catch (e) { return null; }
+  }
+  function dlTaskClear13970() { try { localStorage.removeItem(DL_TASK_KEY); } catch (e) {} }
+  function dlTaskLost13970(rec, code) {
+    dlTaskClear13970();
+    // The sentence for both of these already lives on the card's error line, and "start it again" is where the Retry chip is.
+    // A resumed download the server no longer holds says so there rather than in the status line, which the card's own opening
+    // sentence repaints over on load - measured: the expired line was written and the card's opening line replaced it.
+    retryFn = function () { if (rec && rec.url) { urlIn.value = rec.url; } infoBtn.click(); };
+    fail({ code: code });
+  }
+  function dlTaskFinish13970(rec, s) {
+    var fileOne13970 = dlFile8878(s.file);
+    dlTaskClear13970();
+    if (!fileOne13970) { setBusy(false); fail({ code: "extract_failed" }); return; }
+    fill.style.width = "100%"; setBusy(false, T("Done! Your download will start: ") + (s.name || "file"));
+    lastFile = fileOne13970; $("dlPlayBtn").hidden = false; nameKept13204(s.name);
+    histAdd({ url: rec.url || "", title: rec.title || "", kind: rec.kind || "video", codec: (rec.body && rec.body.codec) || "", t: Date.now() });
+    toast(T("The download finished after the page reloaded, so it was saved now."));
+    var a13970 = document.createElement("a");
+    a13970.href = fileOne13970; a13970.download = s.name || "";
+    document.body.appendChild(a13970); a13970.click(); a13970.remove();
+  }
+  function dlTaskResume13970() {
+    var rec = dlTaskRead13970();
+    if (!rec) { dlTaskClear13970(); return; }
+    // The server keeps a finished task's file for fifteen minutes and forgets the task itself, so a record older than twenty
+    // minutes is a row standing for something that cannot come back: it goes rather than sitting there saying a download runs.
+    if (!rec.started || Date.now() - rec.started > 20 * 60 * 1000) { dlTaskClear13970(); return; }
+    box.hidden = false; bar.hidden = false; fill.style.width = "3%";
+    setBusy(true, "Finishing the download you started before the page reloaded...");
+    var misses = 0;
+    (function poll() {
+      api("/tasks/" + rec.id).then(function (s) {
+        misses = 0;
+        if (s.status === "done") return dlTaskFinish13970(rec, s);
+        if (s.status === "error") return dlTaskLost13970(rec, "stalled");
+        var p = s.progress || 0;
+        fill.style.width = Math.max(5, p) + "%";
+        statusEl.textContent = T("Finishing the download you started before the page reloaded...") + " " + p + "%";
+        setTimeout(poll, 1500);
+      }).catch(function (e) {
+        // no_task is the server saying it does not hold this id; asking again cannot change that, so the line says what the
+        // person can do instead of polling a task that is gone.
+        if (e && e.code === "no_task") return dlTaskLost13970(rec, "no_task");
+        if (++misses > 24) return dlTaskLost13970(rec, "stalled");
+        setTimeout(poll, 2500);
+      });
+    })();
+  }
   setTimeout(qRestore922, 0);
+  // Round 13990 (downloader): a download the page lost resumes here, before the person has to notice it is gone.
+  setTimeout(dlTaskResume13970, 0);
   $("dlPlayBtn").addEventListener("click", function () { if (lastFile && window.vpPlayUrl) window.vpPlayUrl(lastFile, "dl|" + lastFile); });
   // Round 919: this button plays the address the server handed over, and the server keeps that file for
   // fifteen minutes. When it is gone the player's own line says the address is wrong - advice nobody here
