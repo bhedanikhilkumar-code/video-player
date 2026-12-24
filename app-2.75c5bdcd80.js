@@ -1022,7 +1022,9 @@ function render() {
   }
   window.addEventListener("focus", saveAgePaint8878);
   document.addEventListener("visibilitychange", saveAgePaint8878);
-  function saveQueued8878(it) {
+  /* Round 13826 (lane 13): the check can now run without taking the file, so a row that has just finished asks the server
+   whether the file is there before it offers Save. */
+function saveQueued8878(it, checkOnly) {
     if (it.saveState8878 === "checking" || it.saveState8878 === "gone") return;
     var url = it.file, c = new AbortController(), timer = setTimeout(function () { c.abort(); }, 12000);
     // Round 13048 (w16): the queue says its row states out loud since 12974, but not the save link's. A person
@@ -1036,6 +1038,7 @@ function render() {
       if (!response.ok) throw new Error("Save link check failed");
       it.saveState8878 = "";
       it.saveOk8878 = Date.now();
+      if (checkOnly) { qRender(); return; }
       // The browser's own downloader takes the file from the checked address, in a frame that is never
       // shown: the transfer streams instead of waiting for the whole file, and a file that disappears
       // now cannot put the server's error page in front of the person or replace this page.
@@ -1082,6 +1085,10 @@ function dlDoneRestore8878() {
   } catch (e) {}
 }
 dlDoneRestore8878();
+/* Round 13826 (lane 13): a finished row comes back on the next visit, and it came back offering Save without anyone asking
+   the server whether the file was still there - the half of this a person meets later, when the card is long gone. Every
+   restored row takes the same check-only answer. */
+try { Q.filter(function (it) { return it.status === "done" && it.file && !it.saveState8878; }).forEach(function (it) { saveQueued8878(it, true); }); } catch (e) {}
 try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
   function qRender() {
     // Round 12987 (w16): a state change rebuilt the whole list, and the rebuild threw the caret out of it. Measured with
@@ -1347,6 +1354,12 @@ function qNext() {
       // the ticks either side of it stay silent.
       if (p >= 100 && !it.saidFin12974) { it.saidFin12974 = 1; qSr(T("Finishing - the server is packing the file.")); } }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }, function () { it.started8878 = Date.now(); it.saveOk8878 = 0; }).then(function (s) {
       clearWakeQ(); it.status = "done"; it.file = API + s.file; it.name = s.name; batchResults8873.set(it.id, "done"); dlDoneSave8878(it);
+      /* Round 13826 (lane 13): a task that says done is not a file on the disk. The browser was handed the address and the
+         card said "The download finished." without ever asking whether that address answers - measured with the file route
+         answering 404: the card said finished and the row offered Save for a file the server did not have. The check the
+         Save chip runs now runs here first, check-only: 404 and 410 mark the row gone, and every other answer (405, a refused
+         connection, a host that will not answer HEAD) leaves the row exactly as it was, because unknown is not gone. */
+      saveQueued8878(it, true);
       // Round 13260 (downloader): the answer says when the file is not the format that was asked for (round 13235). The single
       // download has said so since; a queued row threw the mark away, and a batch is where a substitution is most likely to
       // happen. Kept on the row so the render can say it, and so a repaint does not lose it.

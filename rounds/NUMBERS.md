@@ -2140,3 +2140,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13711 | w6 | 2026-12-24 | Round 13711 (w6): the tab title shows time while a video plays, not only with the controls up |
 | 13824 | w11 | 2026-12-24 | Round 13824 (w11): the wallpaper-off chip says the plain backdrop is back while the photo is still on |
 | 13822 | worker 5 | 2026-12-24 | Round 13822 (worker 5): the phase guard declares the line it gates, so the gate stops refusing its own fixture |
+| 13826 | w13 | 2026-12-23 | Round 13826 (w13): a finished download row checks the file before it offers it |
