@@ -57889,11 +57889,87 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     // Round 9488 (w2): the card listed the eight biggest entries and said nothing about the whole - a person
     // opening Settings to find out how much this app is holding had to add the column up themselves, and the count
     // of what is stored at all never appeared. The summary carries both now, in the same size shape as the column.
+    // Round 13950 (lane 13): the card counted localStorage and nothing else, so a device holding a full frame gallery read
+    // "(10 entries · 4.8 KB)" - main's measurement: one 22.7 KB frame present and the number never moved, and at the 60-frame cap a
+    // person holds about 1.4 MB the card cannot see. The stores are read here from the app's own records rather than from
+    // navigator.storage.estimate(), because the estimate answers without its IndexedDB part while a gallery transaction has just
+    // closed (measured in round 13923: partless after the gallery add in four runs of four). Bytes from the stores and characters
+    // from the vp- keys are two units - characters are what this browser enforces for localStorage (round 9420) - and the card's
+    // total is the sum of both, which is the most it can prove. If a store cannot be read the card says so with "…" rather than
+    // printing a number smaller than what the device holds.
+    var paintGen298 = 0;
+    function sumStore298(dbName, storeName) {
+      return new Promise(function (resolve, reject) {
+        var r;
+        try { r = indexedDB.open(dbName); } catch (e) { reject(e); return; }
+        // A database this app has never written must not be created by reading it: open() with no version creates an empty one at
+        // version 1, and then the store that owns it can never be created at that version again. An upgrade that fires means the
+        // store was not there, so the transaction is aborted and the read reports "absent" rather than leaving an empty database.
+        r.onupgradeneeded = function () { try { r.transaction.abort(); } catch (e) {} reject(new Error('absent')); };
+        r.onerror = function () { reject(r.error || new Error('unreadable')); };
+        r.onsuccess = function () {
+          var db = r.result;
+          try {
+            if (!db.objectStoreNames.contains(storeName)) { db.close(); reject(new Error('absent')); return; }
+            var tx = db.transaction(storeName, 'readonly'), q = tx.objectStore(storeName).getAll();
+            q.onerror = function () { db.close(); reject(q.error || new Error('unreadable')); };
+            q.onsuccess = function () {
+              var rows = q.result || [], bytes = 0;
+              for (var i = 0; i < rows.length; i++) {
+                var row = rows[i];
+                if (!row) continue;
+                if (row.blob && typeof row.blob.size === 'number') bytes += row.blob.size;
+                else if (typeof row.size === 'number') bytes += row.size;
+              }
+              db.close(); resolve(bytes);
+            };
+          } catch (e) { try { db.close(); } catch (e2) {} reject(e); }
+        };
+      });
+    }
+    function readStores298() {
+      var parts = [{ name: 'frames', db: 'vp-frames.v1', store: 'frames' },
+                   { name: 'shelf', db: 'vp-offline-media432.v1', store: 'files' },
+                   { name: 'remember', db: 'vp-remember.v1', store: 'files' }];
+      return Promise.all(parts.map(function (p) {
+        return sumStore298(p.db, p.store).then(function (b) { return { ok: true, bytes: b }; },
+          function (e) { return { ok: false, absent: !!(e && e.message === 'absent') }; });
+      })).then(function (results) {
+        var bytes = 0, failed = false;
+        results.forEach(function (x) {
+          if (x.ok) bytes += x.bytes;
+          else if (!x.absent) failed = true;   // absent is a fresh device, not a card that cannot count
+        });
+        return { bytes: bytes, failed: failed };
+      });
+    }
+    function headTail298(count, chars, unknown) {
+      var span = document.getElementById('storTail298');
+      if (!span) return;
+      span.textContent = ' (' + count + ' ' + T(count === 1 ? 'entry' : 'entries') + ' \u00b7\u00a0' +
+        (unknown ? '\u2026' : window.__vpSize9485(chars).replace(/ /g, '\u00a0')) + ')';
+    }
+    function paintStores298(gen, items, total) {
+      readStores298().then(function (r) {
+        if (gen !== paintGen298) return;
+        if (items.length) {
+          if (r.bytes > 0 || r.failed) headTail298(items.length + 1, total + r.bytes, r.failed);
+        } else {
+          // The sentence reuses the key the storage line under the backup row already ships with Hindi and Gujarati rows, so a card
+          // that suddenly has saved data to report does not need a new translated sentence for one edge of the empty state.
+          var empty = document.getElementById('storEmpty298');
+          if (empty) {
+            if (r.failed) empty.textContent = T('saved files and frames: {size}').replace('{size}', '…');
+            else if (r.bytes > 0) empty.textContent = T('saved files and frames: {size}').replace('{size}', window.__vpSize9485(r.bytes));
+          }
+        }
+      });
+    }
     function paint298s() {
       if (sum) sum.textContent = T("Manage app storage");
       if (hint) hint.textContent = T("The biggest entries, biggest first. Clearing is permanent - export a backup first.");
       rows.textContent = "";
-      var items = [], total = 0, rewriteTotal298 = 0, i, k, v, blockedNEXT = false;
+      var items = [], total = 0, rewriteTotal298 = 0, i, k, v, blockedNEXT = false; var gen298 = ++paintGen298;
       try {
         for (i = 0; i < localStorage.length; i++) {
           k = localStorage.key(i); if (!k || k.indexOf("vp-") !== 0) continue;
@@ -57924,7 +58000,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         var head298 = document.createElement("span");
         head298.appendChild(document.createTextNode(T("Manage app storage")));
         if (items.length) {
-          var tail298 = document.createElement("span");
+          var tail298 = document.createElement("span"); tail298.id = "storTail298";
           /* Round 9425: at 200% text on a 320-wide screen this tail was a single 263 px run inside a 238 px summary, so the
              closing bracket was clipped - it could not fit on any line and nowrap stopped it breaking. The tail may break
              now, but only at the separator: the figure is joined to its unit and its bracket by non-breaking spaces, so
@@ -57939,8 +58015,9 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         // person reads to find this card was unreadable at the width a phone at 200% text has. The tail is dropped when
         // the header has no room for it; every row below still carries its own entry and size, and a resize repaints.
         if (tail298 && sum.getBoundingClientRect().width < 120) tail298.remove();
+      paintStores298(gen298, items, total);
       }
-      if (!items.length) { var p0 = document.createElement("p"); p0.className = "hint"; p0.textContent = T("Nothing stored yet."); rows.appendChild(p0); return; }
+      if (!items.length) { var p0 = document.createElement("p"); p0.className = "hint"; p0.id = "storEmpty298"; p0.textContent = T("Nothing stored yet."); rows.appendChild(p0); return; }
       function rowFor298(it) {
         // Round 9463 (w2): the row was a wrapping flex line, so a name, key and size wider than the card pushed
         // the Clear chip onto a second line at the left - and since the names differ in length, a permanent
