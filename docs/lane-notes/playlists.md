@@ -2446,3 +2446,29 @@ are already in the queue (or the queue is full at 50).", is already unreferenced
 
 Guard: `tests/round13936-playlist-to-watch-later-names-which-reason-kept-a-row-out.browser.cjs` drives the real chip in
 all three states and refuses any answer that names a reason that is not true there, or that drops one of the counts.
+
+## Round 13986 (w12) - a rename is one playlist, and a row another tab deleted stays deleted
+
+The playlists store is one array written whole, and round 7473 gave it a three-way merge against the copy the tab last saw.
+That merge keys a playlist by its name, so a rename arrived as two separate events - the old name gone, the new name come -
+and it read the baseline diff in one direction only. Three cases, measured on the merge itself before building
+(`measure-rename-merge.cjs`, the merge sliced out of the page's own bundle and driven directly):
+
+- the other tab renamed a playlist this tab still holds under its old name -> `Mix:a | Mix2:a`. One playlist came back as
+  two, and the old name was resurrected on the next save.
+- this tab renamed while the other tab added a video to that playlist -> `Mix2:a`. The rename wrote only the videos this tab
+  knew; the other tab's video was gone.
+- the other tab deleted a row, this tab was stale and added one -> `Mix:axy`. The deleted row came back as a ghost.
+
+The merge now pairs a rename first: a base playlist whose name is missing from one side, and a name that side has and the
+base does not, sharing at least one video, are one playlist. The new name wins and the videos merge by the rule the round
+already had, which carries what the other tab added. A playlist made beside another shares no video with the old name, so it
+is still a new playlist and never read as a rename. And the baseline diff now runs both ways: a row the baseline had that the
+store has dropped was deleted elsewhere, and it is not written back.
+
+Both paths use the same merge - the save (`savePlaylistsInner`) and the storage listener - so the fix covers the tab that
+saves and the tab that follows.
+
+Guard: `tests/round13986-a-rename-is-one-playlist-and-a-deleted-row-stays-deleted.test.cjs` drives the merge in six states,
+three of which fail on the base bundle by name: the rename seen from either side, and the deleted row coming back. The other
+three hold the behaviour round 7473 established, so the fix cannot buy one case with another.
