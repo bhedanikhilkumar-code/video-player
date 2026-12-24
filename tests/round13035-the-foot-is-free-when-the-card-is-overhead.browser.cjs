@@ -44,6 +44,8 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
   assert.ok(top.dock.t < 100, 'the card is not at the top after the drag (top ' + top.dock.t + ')');
   assert.equal(top.pillOverDock, 0, 'top corner: the pill covers the card - pill ' + top.pill.t + '..' + top.pill.b + ' against a card at ' + top.dock.t + '..' + top.dock.b + ', ' + top.pillOverDock + 'px2 shared');
   assert.ok(top.pillGapFromFoot <= 70, 'top corner: the pill is not at the foot - ' + top.pillGapFromFoot + 'px from the bottom of a ' + top.vh + ' tall screen');
+  assert.equal(top.noteShown, true, 'the drag must raise the note this case measures - it did not, so the two '
+    + 'overlap assertions below would never run: ' + JSON.stringify(top));
   if (top.noteShown) {
     assert.equal(top.noteOverDock, 0, 'top corner: the note covers the card - note ' + top.note.t + '..' + top.note.b + ' against a card at ' + top.dock.t + '..' + top.dock.b + ', ' + top.noteOverDock + 'px2 shared');
     assert.equal(top.noteOverPill, 0, 'top corner: the note covers the pill - note ' + top.note.t + '..' + top.note.b + ' against a pill at ' + top.pill.t + '..' + top.pill.b);
