@@ -3737,8 +3737,19 @@ def break_if_abandoned(root, tok):
               'whatever its age - breaking it from the wait and carrying on' % (holder, age))
     try:
         api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
-    except urllib.error.HTTPError:
-        return False
+    except urllib.error.HTTPError as e:
+        # Round 13886 (w4), from main and 13823's 645 s over the floor: a 422 on this delete is the ref already being gone, not a
+        # refusal to break it. Two waiters decide the same holder is dead and the first delete takes the ref; reporting "not broken"
+        # sent the second back to the poll, and the round paid the rest of its wait for a lock that was already free. The ref answers
+        # it: absent is the break, still on the remote means another lane has taken it and this call must not carry on.
+        if e.code != 422:
+            return False
+        if lock_ref_present(root):
+            print('land: the break was answered with 422 and the lock is still on the remote, so another lane has taken it - '
+                  'waiting rather than carrying on')
+            return False
+        print('land: the break was answered with 422 because the lock was already gone - that is the break, carrying on')
+        return True
     return not lock_ref_present(root)
 
 
