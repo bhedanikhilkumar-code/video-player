@@ -4843,6 +4843,32 @@ def run_guard(path, root, seconds, env=None):
         return None, round(time.time() - started, 1)
 
 
+def run_guard_cli(root, rel, seconds=None):
+    """Run one guard the way the sample runs it, keep everything it printed, and return its exit status.
+
+    Round 13906 (w4), from main and w5's two lost windows: "standalone green, landing red" cost five-minute landings to bisect,
+    because the landing's runner is not the same environment as a bare `node tests/x.test.cjs` - guard_env turns git's auto-gc off and
+    sample_env drops VP_GATE_CMD - and because the output of a guard that failed inside a landing was kept for the verdict and never
+    written anywhere a lane could open it.
+    """
+    name = os.path.basename(rel)
+    budget = seconds if seconds is not None else guard_budget(open(os.path.join(root, rel), encoding='utf-8').read(), None, rel)
+    code, took = run_guard(rel, root, budget, env=os.environ)
+    out = _LAST_GUARD_OUT or ''
+    log = os.path.join(tempfile.gettempdir(), 'runguard-%s.log' % name.replace('/', '-'))
+    with open(log, 'w', encoding='utf-8') as fh:
+        fh.write(out)
+    tail = [ln for ln in out.rstrip().split('\n') if ln.strip()][-12:]
+    print('land: ran %s through the landing runner in %.1f s (budget %.1f s) - %s'
+          % (rel, took, budget, 'killed at its budget' if code is None else 'exit %d' % code), flush=True)
+    print('land: its output is %s' % log, flush=True)
+    for ln in tail:
+        print('land:   %s' % ln, flush=True)
+    if code is None:
+        return 2
+    return code
+
+
 # Round 8556, from main: a file that many guards read cannot select all of them. 1,699 guards name tests/page-source.cjs,
 # and the guard stage could not finish inside a lane's 118 s wall, so round 8552 landed with --no-guards - "cannot finish, so
 # run with the guards off" is the shape that ends with the guards off permanently. A landing now runs a deterministic sample and
@@ -9625,6 +9651,10 @@ def main():
                     help='Round 13292 (w12): when the tree version is not exactly one step above its base, write the '
                          'version the rule derives instead of refusing. Loud: it prints the from, the to and the fact '
                          'that this landing wrote it.')
+    ap.add_argument('--run-guard', dest='run_guard', metavar='FILE', default=None,
+                    help='run one guard through the landing\'s own runner and environment, print where its output went, and exit '
+                         'with its status. Nothing is committed, no lock is taken and nothing is pushed: this is how a lane bisects '
+                         '"green standalone, red inside the landing" without a landing.')
     ap.add_argument('--no-guards', dest='no_guards', action='store_true',
                     help='do not run the node guards that name a file this landing touches. They cost a few seconds '
                          'each and catch the rot the gate does not: a guard that names a file you changed and no longer '
@@ -9714,6 +9744,12 @@ def main():
     ap.add_argument('--from-gate', help='finish a landing whose gate already passed: read the report, recompute the tree '
                                        'hash from this tree, and refuse if it is not the tree the gate saw')
     args = ap.parse_args()
+
+    # Round 13906 (w4): one guard, the landing's runner, no landing. It sits above the scratch sweep, the re-exec and every
+    # read of a token: a lane bisecting a guard must not need a claim, a lock, or a clean box.
+    if getattr(args, 'run_guard', None):
+        _root = os.environ.get('VP_REPO_DIR') or os.getcwd()
+        sys.exit(run_guard_cli(_root, args.run_guard))
 
     # Round 13370 (w19): before anything is created, clear what a killed call left behind. The age limit is what keeps this
     # from removing another lane's live tree - see sweep_scratch for why a kill, not a refusal, is the case that matters.
