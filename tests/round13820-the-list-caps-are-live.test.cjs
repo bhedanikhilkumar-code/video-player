@@ -42,14 +42,19 @@ for (const [name, value] of CAPS) {
 console.log('PASS the four list caps are declared past the leading comment and are numbers when the page runs');
 
 // Round 13825 (w3-storage): the insertion rule is what caused 13820's bug, so it is refused here by name rather than left to the
-// next prep's care. Every cap declaration in the page has to sit past the leading comment, whatever round wrote it.
+// next prep's care. Round 13960 (w3-storage): that rule was asked as "does this declaration sit before the end of the leading
+// comment", and it read "before the end" as "inside" - MOMENT_CAP is declared in the page's preamble, before that comment
+// opens, and it is live when the page runs, so the scan called a live declaration a commented-out one and this file went red
+// on main. It asks the question it meant now: is this offset inside a comment at all, found by a scan that steps over
+// strings, templates and regexes (tests/comment-spans.cjs).
 {
+  const { spans, insideAny } = require('./comment-spans.cjs');
   const open = html.indexOf('/* Round 13742');
-  const close = open >= 0 ? html.indexOf('*/', open) : -1;
-  assert.ok(close > open, 'the bundle still opens with the comment this scan is about');
+  const page = spans(html);
+  assert.ok(open >= 0 && insideAny(page, open + 3), 'the bundle still opens with the comment this scan is about');
   const decls = [...html.matchAll(/var\s+([A-Z][A-Z0-9_]*_CAP)\s*=\s*\d+;/g)];
   assert.ok(decls.length >= 6, 'the page declares its caps where this scan can find them: ' + decls.length);
   // The name and the byte offset, both: 'a cap is inside a comment' without the name sends the next person hunting.
-  const inside = decls.filter((m) => m.index < close).map((m) => m[1] + '@' + m.index);
-  assert.deepEqual(inside, [], 'no cap declaration sits inside the leading comment: ' + inside.join(', '));
+  const inside = decls.filter((m) => insideAny(page, m.index)).map((m) => m[1] + '@' + m.index);
+  assert.deepEqual(inside, [], 'no cap declaration sits inside a comment: ' + inside.join(', '));
 }

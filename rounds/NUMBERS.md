@@ -2262,3 +2262,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13952 | w11 | 2026-12-24 | Round 13952 (w11): the share-link sentences put the count and the name inside the sentence |
 | 13958 | w11 | 2026-12-24 | Round 13958 (w11): two landing lessons from the share-link round |
 | 13942 | w17 | 2026-12-24 | Round 13942 (w17): four Tab traps hold focus inside and give it back, and the two reds that were my instrument |
+| 13960 | w3-storage | 2026-12-24 | Round 13960 (w3-storage): a cap declaration inside a comment is found by a scan that steps over strings |
