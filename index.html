@@ -4080,6 +4080,9 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
     function build() {
       var d = dests();
       open.textContent = vpT('All {n}').replace('{n}', d.length);
+      // Round 13915 (w6): the dialog's own aria-label was the one string here that never went through T(), so a
+      // screen reader in Hindi heard "Every section on this page" over a picker whose chips were Hindi.
+      dlg.setAttribute('aria-label', vpT('Every section on this page'));
       list.textContent = '';
       d.forEach(function (a) {
         var li = document.createElement('li');
@@ -5187,7 +5190,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.61e029b574.js"></script>
+<script src="app-1.9315ef047d.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
