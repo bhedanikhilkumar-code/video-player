@@ -7034,7 +7034,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) restoreAgeTick13740(); });
   }
   window.__vpRestorePaint9378 = paintRestore9378;
-  clearHistBtn.addEventListener("click", function () {
+  clearHistBtn.addEventListener("click", async function () { if (!await vpConfirm(T("Clear the history? {n} entries will be removed.").replace("{n}", lib.hist.length), T("Clear"))) return;
     var snap = lib.hist.slice(), res = null;
     try { res = localStorage.getItem("vp-resume.v1"); } catch (e) {}
     // Round 7391 fix: this wiped a pinned (kept) history row too, while Clear this day, Remove older and Remove
@@ -7371,7 +7371,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
   // Round 7393 fix: this wiped a pinned queue row without a word, while Drop 30+ min, Remove duplicates, Clear
   // watched and Keep next 10 all leave a pinned row alone. The wipe stays (Clear means clear, Undo restores it) and
   // the toast names the pinned rows that went with it.
-  clearQueueBtn.addEventListener("click", function () { var snap = lib.queue.slice(), sp = qPos, sa = qAfter; var drop9378q = restoreWrite9378("queue", snap, { qPos: sp, qAfter: sa }); var pinQ7393 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.queue = []; qPos = -1; qAfter = -1; showLibErr(""); var okLib7445_2 = saveLib(); renderQueueOnly13458(); if (snap.length) if (okLib7445_2 !== false) toastUndo(T("Queue cleared") + restoreNote9378(drop9378q, snap.length) + (function(){var CLEARED = snap.length; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (pinQ7393 ? " \u00b7 " + pinQ7393 + " " + T(pinQ7393 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () {
+  clearQueueBtn.addEventListener("click", async function () { if (!await vpConfirm(T("Clear the queue? {n} videos will be removed.").replace("{n}", lib.queue.length), T("Clear"))) return; var snap = lib.queue.slice(), sp = qPos, sa = qAfter; var drop9378q = restoreWrite9378("queue", snap, { qPos: sp, qAfter: sa }); var pinQ7393 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.queue = []; qPos = -1; qAfter = -1; showLibErr(""); var okLib7445_2 = saveLib(); renderQueueOnly13458(); if (snap.length) if (okLib7445_2 !== false) toastUndo(T("Queue cleared") + restoreNote9378(drop9378q, snap.length) + (function(){var CLEARED = snap.length; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (pinQ7393 ? " \u00b7 " + pinQ7393 + " " + T(pinQ7393 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () {
     // Round 11245 (worker 19): the Undo wrote the queue snapshot back, so a row another tab queued between the clear and
     // the undo was dropped while the note said "Queue restored". The rows the clear took go back at the places they held,
     // into the queue the store has then, and the queue is written as the restore placed it - 11212's and 11240's answer
@@ -16998,6 +16998,8 @@ function decorateQueue() {
     "Turn off the list filters": ["सूची फ़िल्टर बंद करें", "યાદી ફિલ્ટર બંધ કરો"],
     "Turn off the filters": ["फ़िल्टर बंद करें", "ફિલ્ટર બંધ કરો"],
     "Clear the queue filter": ["कतार फ़िल्टर साफ़ करें", "કતાર ફિલ્ટર સાફ કરો"],
+   "Clear the queue? {n} videos will be removed.": ["कतार खाली करें? {n} वीडियो हट जाएंगे.", "કતાર ખાલી કરવી? {n} વિડિયો દૂર થશે."],
+   "Clear the history? {n} entries will be removed.": ["इतिहास खाली करें? {n} प्रविष्टियां हट जाएंगी.", "ઇતિહાસ ખાલી કરવો? {n} એન્ટ્રીઓ દૂર થશે."],
     // Round 11361 (w2): the four filter-off labels on the library search card named a match two ways in each language -
 // Hindi said मैच in all four, Gujarati said મેલ in two and મેચ in one - while the card's own action chips say मिलान
 // and મેળ, and the majority of the packs does too. One card, one word for a match, in both languages.
