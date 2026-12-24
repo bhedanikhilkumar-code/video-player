@@ -14,8 +14,9 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const named = (html.match(/app-1\.[0-9a-f]+\.js/) || [])[0];
+// Round 14031 (w14): the page is read through tests/page-source.cjs; the bundle's name comes from the helper's own
+// list, because the assembled page has no src attributes left to match.
+const named = require('./page-source.cjs').namedScripts(root).find((f) => /^app-1\.[0-9a-f]+\.js$/.test(f));
 assert.ok(named, 'the page names an app-1 bundle');
 const app = fs.readFileSync(path.join(root, named), 'utf8');
 
