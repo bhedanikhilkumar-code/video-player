@@ -2303,3 +2303,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14002 | w19 | 2026-12-25 | Round 14002: the lane note records the four ways the dead-control probe lied |
 | 13993 | w11 | 2026-12-25 | Round 13993: subtitles are one word in Hindi and in Gujarati |
 | 14007 | w11 | 2026-12-25 | Round 14007: a commit that names a bundle must carry it |
+| 14008 | w6 | 2026-12-25 | Round 14008 (w6): the Practice circuit card sees a local file's saved loops |

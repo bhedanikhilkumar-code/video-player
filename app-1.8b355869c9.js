@@ -67888,7 +67888,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     }
     function apply(playAfter) {
       var row = rows[index];
-      if (!row || source !== curId || !(duration > 0) || row.b > duration) { stop("This range is outside the current video.", true); return; }
+      if (!row || source !== practiceKey() || !(duration > 0) || row.b > duration) { stop("This range is outside the current video.", true); return; }
       expected = { a: row.a, b: row.b }; abA = row.a; abB = row.b;
       abEnabled = true; abLoopCount = 0; abLoopLimit = 0;
       window.__vpLoopMinEnd298 = 0; window.__vpLoopMinVal298 = 0;
@@ -67899,7 +67899,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     window.__vpCircuitActive421 = function () { return active; };
     window.__vpCircuitBoundary421 = function (restart) {
       if (!active) return false;
-      if (source !== curId || !expected || abA !== expected.a || abB !== expected.b || !abEnabled) { stop("Circuit stopped.", false); return false; }
+      if (source !== practiceKey() || !expected || abA !== expected.a || abB !== expected.b || !abEnabled) { stop("Circuit stopped.", false); return false; }
       pass++;
       if (pass > rows[index].passes) { index++; pass = 1; }
       if (index >= rows.length) { stop("Circuit complete. Playback paused.", true); return true; }
@@ -67908,7 +67908,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     var originalUpdate = updateAB;
     updateAB = function () {
       originalUpdate();
-      if (active && expected && (curId !== source || !abEnabled || abA !== expected.a || abB !== expected.b || abLoopLimit !== 0)) stop("Circuit stopped.", false);
+      if (active && expected && (practiceKey() !== source || !abEnabled || abA !== expected.a || abB !== expected.b || abLoopLimit !== 0)) stop("Circuit stopped.", false);
     };
     function button(label, action, disabled) {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = T(label); b.disabled = !!disabled; b.addEventListener("click", action); return b;
@@ -67916,15 +67916,15 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     function paint() {
       card.querySelector("summary").textContent = T("Practice circuit");
       card.querySelector(".r239-desc").textContent = T("Build a session from this video's saved loops. Choose the order and passes for each loop. Uses its own pass counts, with no rests or count-in. Drafts last for this page only unless saved as a preset; changing video or A-B stops the circuit.");
-      if (source && curId !== source) { active = false; expected = null; rows = []; source = curId; status = "Circuit stopped."; }
+      if (source && practiceKey() !== source) { active = false; expected = null; rows = []; source = practiceKey(); status = "Circuit stopped."; }
       var selected = picker.value; picker.textContent = "";
       var placeholder = document.createElement("option"); placeholder.value = ""; placeholder.textContent = T("Choose a saved loop"); picker.appendChild(placeholder);
       // Round 12811 (playlists lane): the picker carried each loop's position in the list, so another tab saving this video's
       // loops reordered them under the open card and the choice moved to a different loop - measured: "Second" chosen, the
       // list reversed, and the picker named "First". A loop is a range, so the choice is keyed to the loop itself.
-      (practiceLoops[curId] || []).forEach(function (lp) { var o = document.createElement("option"); o.value = "lp:" + lp.name + "\u0000" + lp.a + "\u0000" + lp.b; o.textContent = lp.name + " · " + fmt(lp.a) + " - " + fmt(lp.b); picker.appendChild(o); });
+      (practiceLoops[practiceKey()] || []).forEach(function (lp) { var o = document.createElement("option"); o.value = "lp:" + lp.name + "\u0000" + lp.a + "\u0000" + lp.b; o.textContent = lp.name + " · " + fmt(lp.a) + " - " + fmt(lp.b); picker.appendChild(o); });
       picker.value = selected; picker.setAttribute("aria-label", T("Choose a saved loop")); picker.disabled = active;
-      $("circuitAdd421").textContent = T("Add loop to circuit"); $("circuitAdd421").disabled = active || rows.length >= 12 || !(practiceLoops[curId] || []).length;
+      $("circuitAdd421").textContent = T("Add loop to circuit"); $("circuitAdd421").disabled = active || rows.length >= 12 || !(practiceLoops[practiceKey()] || []).length;
       list.textContent = "";
       rows.forEach(function (row, i) {
         var li = document.createElement("li"); if (active && i === index) li.setAttribute("aria-current", "true");
@@ -67957,20 +67957,20 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     }
     circuitWhy("circuitAdd421", function () {
       if (rows.length >= 12) return "A circuit holds 12 loops at most.";
-      if (!(practiceLoops[curId] || []).length) return "Save a loop for this item first.";
+      if (!(practiceLoops[practiceKey()] || []).length) return "Save a loop for this item first.";
       return "Add a loop first.";
     });
     circuitWhy("circuitGo421", function () { return "Add a loop first."; });
     circuitWhy("circuitNext421", function () { return "Start the circuit first."; });
     circuitWhy("circuitClear421", function () { return "Add a loop first."; });
     $("circuitAdd421").addEventListener("click", function () {
-      var lp = picker.value !== "" && (practiceLoops[curId] || []).filter(function (x) { return "lp:" + x.name + "\u0000" + x.a + "\u0000" + x.b === picker.value; })[0];
+      var lp = picker.value !== "" && (practiceLoops[practiceKey()] || []).filter(function (x) { return "lp:" + x.name + "\u0000" + x.a + "\u0000" + x.b === picker.value; })[0];
       if (!lp || active || rows.length >= 12) return;
-      source = curId; rows.push({ name: lp.name, a: lp.a, b: lp.b, passes: 1 }); status = ""; paint();
+      source = practiceKey(); rows.push({ name: lp.name, a: lp.a, b: lp.b, passes: 1 }); status = ""; paint();
     });
     go.addEventListener("click", function () {
       if (active) { stop("Circuit stopped.", true); return; }
-      if (!ready || !curId || !(duration > 0)) { status = "Play a little first, then replay a section."; paint(); return; }
+      if (!ready || !practiceKey() || !(duration > 0)) { status = "Play a little first, then replay a section."; paint(); return; }
       if (!rows.length || rows.some(function (r) { return r.b > duration; })) { status = "This range is outside the current video."; paint(); return; }
       document.dispatchEvent(new Event("vp-practice-circuit-start421"));
       active = true; index = 0; pass = 1; status = ""; apply(true);
