@@ -22047,7 +22047,7 @@ var repl124149 = vpAddedSincePEND(snap415);
             if (Object.keys(lyrics).length >= LYR_CAP) { lcapN3325++; return; }
             lyrics[id] = v; nl++;
           });
-          if (nl) { if (lyricsSave() === false) { lyrics = nlSnap10013; nl = 0; } renderLyrics(); }
+          if (nl) { if (lyricsSave() === false || (typeof window !== "undefined" && typeof window.__vpLyricsHeld14039 === "function" && !window.__vpLyricsHeld14039(lyrics))) { lyrics = nlSnap10013; nl = 0; impStoreRefused14028++; } renderLyrics(); }
         }
         var nSyn = 0;
         var nSynSnap10013 = JSON.parse(JSON.stringify(lyrSync));
@@ -31263,6 +31263,18 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   // same two-tab flaw as fixes 1 to 7. A save now merges only the videos this tab
   // changed into what is stored, and a change from another tab is adopted at once.
   function lyricsSave() { try { lyrics = vpMergeSave467(LYR_KEY, lyrics, lyricsBase467, 0); lyricsBase467 = vpSnap467(lyrics); return true; } catch (e) { storageWarn(); return false; } }
+  /* Round 14039 (w9-notes): lyricsSave cannot see a refused write - vpMergeSave467 catches the failure and returns the value
+     the store already held (round 9324), so the call returns true over a store that refused. Measured on 84872a75 at
+     390x844: importing a backup with one lyric line while vp-lyrics.v1 refused left the line saying "Imported 0 queued, 0
+     favourites and 0 playlists. One more kind of saved data restored." over an empty store. This reads the store back and
+     answers whether every row the map holds is on the device. */
+  window.__vpLyricsHeld14039 = function (map) {
+    try {
+      var now14039 = JSON.parse(localStorage.getItem(LYR_KEY) || "null");
+      if (!now14039 || typeof now14039 !== "object" || Array.isArray(now14039)) return false;
+      return Object.keys(map).every(function (k) { return JSON.stringify(now14039[k]) === JSON.stringify(map[k]); });
+    } catch (e14039) { return false; }
+  };
   window.addEventListener("storage", function (e) {
     if (e.key !== LYR_KEY && e.key !== null) return;
     lyrics = vpReadObj467(LYR_KEY); lyricsBase467 = vpSnap467(lyrics);
