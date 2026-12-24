@@ -715,3 +715,18 @@ still takes it.
 The guard reads the parameters the page actually has now and asserts `onWake` is one of them. What is left to go red is the thing
 it names: the page carrying no `runTask`, or a `runTask` without the wake callback. `tests/round13494` got the same treatment in
 round 14017; those two were the only guards in the tree that pin this signature.
+
+## Round 14043 (downloader lane): the repair guard makes its own clip
+
+`tests/round12479-re-saving-repairs-the-broken-row.browser.cjs` read `/tmp/clip.webm` at module load and nothing in the tree ever
+created that file. On this box it died with `ENOENT: no such file or directory, open '/tmp/clip.webm'` before it opened a browser -
+on ba608222, and on the base the gate measured earlier (42878353) for the same reason. A guard that cannot start is not a red about
+the app; it is a red about the machine, and it sat in the sweep as if the repair it is named for were broken.
+
+It now makes the clip it needs: one second of black at 64x64 with libvpx, about 1.1 KB, written into its own temp directory and
+deleted with it. It also declares `GUARD-BUDGET: 60 s` - it launches a browser and drives a real save, a real removal of the stored
+bytes and a real re-save, and measured 17 s alone here.
+
+Measured with the fix: saved `Offline files: 1 · 1.1 KB of 250 MB`; the bytes removed and the shelf read again gives the broken row
+with its health line visible and the count at 0; re-saving the same file puts the count back to 1, hides the health line, and the
+copy opens again. That is the repair the row asks for, measured end to end.
