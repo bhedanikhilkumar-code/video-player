@@ -41,6 +41,8 @@ const KEPT = new Map([
   ['vp-chapters.v1', 'the chapter lists the person made'],
   // Round 9388: the raw copy of a store that could not be read, kept so a reset is never a silent loss.
   ['vp-corrupt-', 'the raw bytes of a store that could not be read, kept before the reset'],
+  // Round 14034 (w3-storage): the damaged tags' copy is written under its full name, so it is a store of its own.
+  ['vp-corrupt-vp-tags.v1', 'the bytes a damaged tags store held before a tag replaced them, kept so the tags can be got back'],
   // Round 14025 (w3-storage): the damaged ratings' copy is written under its full name, so it is a store of its own.
   ['vp-corrupt-vp-rate.v1', 'the bytes a damaged ratings store held before a rating replaced them, kept so the ratings can be got back'],
   // Round 14011 (w3-storage): the damaged library's copy is written under its full name, so it is a store of its own.

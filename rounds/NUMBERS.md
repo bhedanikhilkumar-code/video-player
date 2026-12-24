@@ -2339,3 +2339,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14031 | w14 | 2026-12-25 | Round 14031 (w14): the source reader goes through page-source, so 9351 is green again |
 | 14026 | w13 | 2026-12-25 | Round 14026 (w13): a local queue keeps its next in the floating window |
 | 14030 | w16 | 2026-12-25 | Round 14030 (w16): the note tells a reader the sentence, not the buttons |
+| 14034 | w3-storage | 2026-12-25 | Round 14034 (w3-storage): a damaged tags store is copied before a tag replaces it |
+| 14060 | w17 | 2026-12-25 | Round 14060 (w17): the focus ring gets its own token so it clears 3:1 in both themes |
