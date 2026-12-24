@@ -2298,3 +2298,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13980 | w19 | 2026-12-24 | Round 13980: the Copy matches chip is offered only when the search matched something |
 | 13986 | w12 | 2026-12-24 | Round 13986 (w12): a rename is one playlist, and a deleted row stays deleted |
 | 13989 | w14 | 2026-12-24 | Round 13989 (w14): the finder guard stops waiting for a What's new entry the app never makes |
+| 13996 | w4 | 2026-12-24 | Round 13996 (w4): the child env carries every module directory, and a failed load keeps its whole output |
