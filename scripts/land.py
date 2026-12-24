@@ -7061,7 +7061,7 @@ def lane_note_row_problems(root, base, files):
 def lane_note_row_sentence(problem, base=None, files=None):
     """What the lane is told: the fact the refusal rests on, the base it measured, all three numbers, and the line to write."""
     path, was, now, stated = problem
-    at = (base or 'no base named')[:8]
+    at = base[:8] if base else 'no base given'
     if stated is None:
         return ('%s now carries %d section(s) and %s has no row for it, so the index does not describe the file this round just '
                 'grew. Add a row to %s with %d in the sections column - the count is the file\'s own "## " headings.'
