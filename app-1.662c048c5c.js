@@ -19668,7 +19668,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     "Playlist lined up next:": ["प्लेलिस्ट आगे लगाई:", "પ્લેલિસ્ટ આગળ ગોઠવી:"],
     "Already before or at the current video, or queue full:": ["मौजूदा वीडियो तक पहले से है, या कतार भरी है:", "હાલના વીડિયો સુધી પહેલેથી છે, અથવા કતાર ભરી છે:"]
   });
-  function plQueueNext202(pl) {
+  function plQueueNext202(pl) { if (!pl.items.length) { plSay(T("No videos in this playlist yet.")); return; }
     var snap = lib.queue.slice(), sp = qPos, prefix = snap.slice(0, sp + 1), tail = snap.slice(sp + 1);
     var room = Math.max(0, 50 - snap.length), add = [], picked = {}, skipped = 0, full13865 = 0;
     pl.items.forEach(function (x) {
@@ -20046,7 +20046,7 @@ var repl124148 = vpAddedSincePEND(snap415);
         "Queue the unwatched videos of this playlist after the playing queue": ["इस प्लेलिस्ट के बिना देखे वीडियो चल रही कतार के बाद कतार में डालें", "આ પ્લેલિસ્ટના ન જોયેલા \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb ચાલતી કતાર પછી કતારમાં ઉમેરો"],
         "Everything in this playlist is watched or already queued.": ["इस प्लेलिस्ट में सब कुछ देखा जा चुका है या पहले से कतार में है.", "આ પ્લેલિસ્ટમાં બધું જોઈ લીધું છે અથવા પહેલેથી કતારમાં છે."]
       });
-      var qUnwBtn326 = btn(T("\u2795 Queue playlist unwatched"), "", function () {
+      var qUnwBtn326 = btn(T("\u2795 Queue playlist unwatched"), "", function () { if (!pl.items.length) { plSay(T("No videos in this playlist yet.")); return; }
         var un = pl.items.filter(function (x) { var hi = findIn(lib.hist, x.id); return !(hi >= 0 && lib.hist[hi].done); });
         // Round 7354: the queue cap cut this add short with no word, and a full queue was reported as
         // "Everything in this playlist is watched or already queued." Both are counted and named now.
@@ -20074,7 +20074,7 @@ var addedPEND1 = vpAddedSincePEND(snapQ326);
         var rateM326 = {};
         try { rateM326 = JSON.parse(localStorage.getItem("vp-rate.v1") || "{}") || {}; } catch (e) {}
         function r326(id) { var r = rateM326[id] | 0; return r >= 1 && r <= 5 ? r : 0; }
-        var snapQT = lib.queue.slice(), spQT = qPos, addQT = [], fullQT7413 = 0;
+        var snapQT = lib.queue.slice(), spQT = qPos, addQT = [], fullQT7413 = 0; if (!pl.items.length) { plSay(T("No videos in this playlist yet.")); return; }
         // Round 7413: the queue cap cut this add short with no word, and with no room at all the chip said the
         // playlist had no 4/5-star videos - it had them, the queue was full. Both are counted and named now.
         pl.items.map(function (it, i) { return { it: it, r: r326(it.id), i: i }; })
