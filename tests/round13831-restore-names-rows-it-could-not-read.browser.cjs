@@ -1,6 +1,6 @@
 // Round 13831 (w19): a restore says which rows it could not read, and keeps them for repair.
 // Red on the tree before the fix: rpMsg read exactly "Lists restored." over four rows that vanished.
-const R = '/home/sandbox/w19land/tests/';
+const R = __dirname + '/';
 const assert = require('assert');
 const GOOD = { id: 'dQw4w9WgXcQ', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', title: 'Good row' };
 const GOOD2 = { id: 'aBcDeFgHiJk', url: 'https://www.youtube.com/watch?v=aBcDeFgHiJk', title: 'Good row two' };

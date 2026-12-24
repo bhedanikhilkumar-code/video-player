@@ -4,7 +4,7 @@
 // Round 1386x (w19): tapping "QR code" drew the code 441px below the button and 71px below the fold,
 // and nothing scrolled or took focus, so the tap looked dead.
 // Red on the tree before the fix: #qrBox top 915 on an 844 screen, activeElement still loadBtn.
-const R = '/home/sandbox/w19land/tests/';
+const R = __dirname + '/';
 const assert = require('assert');
 
 require(R + 'round538-harness.cjs')(async ({ p, boot }) => {

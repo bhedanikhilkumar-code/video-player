@@ -1,4 +1,4 @@
-const R = '/home/sandbox/w19land/tests/';
+const R = __dirname + '/';
 require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   const API = 'https://vp-downloader.onrender.com';
   let seq = 0;

@@ -2,7 +2,7 @@
 // Measured before this round: with the card open and the queue empty it read "Queue: 0/50"; queue three videos and the
 // card still read "Queue: 2/50" while the line under it said "3 videos in queue" - the meter repaints only when the
 // card is opened, so the last add (and any add after that) is missing until the card is closed and opened again.
-const R = '/home/sandbox/w19land/tests/';
+const R = __dirname + '/';
 const assert = require('node:assert/strict');
 
 require(R + 'round538-harness.cjs')(async ({ p, boot }) => {

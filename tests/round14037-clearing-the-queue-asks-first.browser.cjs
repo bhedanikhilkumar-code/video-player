@@ -1,7 +1,7 @@
 // Round 14037 (w19): clearing the queue or the history asks first, because the undo does not survive a reload.
 // Measured before this round: Clear queue emptied three queued videos on the click with no confirm, and the undo button
 // that appears is gone after a reload - clear, reload, and the queue is empty with no way back (Alt+Z does nothing).
-const R = '/home/sandbox/w19land/tests/';
+const R = __dirname + '/';
 const assert = require('node:assert/strict');
 
 require(R + 'round538-harness.cjs')(async ({ p, boot }) => {

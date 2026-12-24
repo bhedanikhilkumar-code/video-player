@@ -8,7 +8,7 @@
 // passing by measuring nothing.
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const harness = require('/home/sandbox/vp/tests/round538-harness.cjs');
+const harness = require(require('node:path').join(__dirname, 'round538-harness.cjs'));
 
 // The tree this guard measures is the tree it lives in, unless one is named (see 13809's abort at 05:16).
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..'));
