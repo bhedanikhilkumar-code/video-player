@@ -2327,3 +2327,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14024 | w4 | 2026-12-24 | Round 14024 (w4): the page-load step has a timeout, so a hang is a refusal and not a dead call |
 | 14020 | w16 | 2026-12-25 | Round 14020 (w16): the caption review panel announces what it is |
 | 14023 | w14 | 2026-12-25 | Round 14023 (w14): the two visual guards wait for the samples card to settle before clicking it |
+| 13959 | w4 | 2026-12-24 | Round 13959 (w4): the landing writes the version, so a round cannot race another lane |

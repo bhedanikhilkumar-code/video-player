@@ -2728,8 +2728,11 @@ def put_version_in_tree(root, base):
     do. Three cases, and the tree decides which one this is:
 
       - it already carries the claimed version: the round wrote it, so its own bytes are kept;
-      - it carries a version of its own, different from the base's (13065's shape): the round bumped the file deliberately,
-        and the landing leaves it - the version is the landing's to write only when the round did not write one;
+      - it carries a version of its own, different from the base's (13065's shape): the round bumped the file deliberately.
+        Round 13959 (w4) changed what happens here: the landing writes its own allocated number over it, because a number
+        derived from the base is stale by the time the lock is taken and two lanes derive the same one. A round whose own
+        number is the point passes --declare-version, and that number is kept only when it is not behind the base and not
+        behind the allocated one;
       - it still carries the base's version: the prep (or nobody) left it there, so the landing writes the claimed one.
     """
     claimed = _CLAIMED_VERSION
@@ -2760,13 +2763,39 @@ def put_version_in_tree(root, base):
     # its own version, the write declines to touch it, and the landing dies at the check on a tag another lane published while it
     # waited - gate green, nothing committed. The landing's own number is the landing's to move.
     _mine = bool(_ALLOCATED_VERSION) and '.'.join(str(have).split('.')[:2]) == str(_ALLOCATED_VERSION).lstrip('v')
+    # Round 13959 (w4), from main and three lanes' lost cycles: a bundle round derives its own number from a package.json
+    # that is already old by the time the lock is taken, so two lanes derive the same one and the second dies at the tag check -
+    # w21 twice (v71.5, v71.8), w11 once, w10 once. The version is not the round's to pick: it is what the tags leave free when the
+    # commit is built. So the landing writes its own number over a number the round set for itself, unless the round says with
+    # --declare-version that its number is the point. A declared number is kept only when it is not behind the base AND not behind
+    # the number this landing allocated; the allocated number is the floor, because a number under it is one another lane can also
+    # pick, which is the same race in a politer shape. A declared number behind the base is refused outright: that publishes
+    # backwards over a version that may already be tagged.
+    _overrode = False
     if have != at_base and not _mine:
-        print('land: package.json carries %s, which this round set for itself (the base carries %s), so the landing leaves it - '
-              'the version is the landing\'s to write only when the round did not write one' % (have, at_base))
-        return None
+        round_v = '.'.join(str(have).split('.')[:2])
+        base_v = '.'.join(str(at_base or '').split('.')[:2])
+        if _KEEPS_ROUND_VERSION:
+            if version_key(round_v) and version_key(base_v) and version_key(round_v) < version_key(base_v):
+                stop(6, 'package.json in this tree carries %s and its base carries %s, so this round declares a version behind the '
+                        'base it was written against. Nothing was committed: a version that goes backwards publishes over one that '
+                        'may already be tagged. Write a number above %s, or drop the version from the round and let the landing '
+                        'write %s.' % (have, at_base, at_base, file_version))
+            if version_key(round_v) and version_key(want) and version_key(round_v) >= version_key(want):
+                print('land: package.json carries %s, which this round declares with --declare-version, and it is not behind the '
+                      '%s this landing allocated, so the round keeps its own bytes' % (have, claimed))
+                return None
+            print('land: package.json carries %s, which this round declares, and it is behind the %s this landing allocated - a '
+                  'number under the allocated one is one another lane can pick too, so the landing writes %s over it'
+                  % (have, claimed, file_version))
+        else:
+            print('land: package.json carries %s, which this round set for itself (the base carries %s) - a number derived from '
+                  'the base is stale by the time the lock is taken, so the landing writes its own %s over it. A round whose own '
+                  'number is the point passes --declare-version' % (have, at_base, file_version))
+        _overrode = True
     ahead = version_key('.'.join(have.split('.')[:2]))
     ours = version_key(want)
-    if ahead and ours and ahead > ours:
+    if not _overrode and ahead and ours and ahead > ours:
         print('land: package.json carries %s, which is ahead of the claimed %s, so this landing does not write it backwards - '
               'a file ahead of its claim is the claim\'s problem, and a downgrade here would publish over a version that may '
               'already be tagged' % (have, claimed))
@@ -2789,6 +2818,8 @@ def put_version_in_tree(root, base):
 
 _FIX_VERSION = False
 _DECLARES_VERSION = False
+# Round 13959 (w4): a round that says with --declare-version that its own number is the point. VERSION_FLOOR_IS_THE_ALLOCATION
+_KEEPS_ROUND_VERSION = False
 _FILES = []
 _TOOLING = False
 
@@ -9678,6 +9709,11 @@ def main():
                     help='run one guard through the landing\'s own runner and environment, print where its output went, and exit '
                          'with its status. Nothing is committed, no lock is taken and nothing is pushed: this is how a lane bisects '
                          '"green standalone, red inside the landing" without a landing.')
+    ap.add_argument('--declare-version', dest='declare_version', action='store_true',
+                    help='Round 13959 (w4): this round\'s own package.json version is the point, so keep it instead of '
+                         'letting the landing write the number it allocated. It is kept only when it is not behind the base and '
+                         'not behind the allocated number - the allocated number is the floor, because a number under it is one '
+                         'another lane can pick too. A version behind the base is refused.')
     ap.add_argument('--no-guards', dest='no_guards', action='store_true',
                     help='do not run the node guards that name a file this landing touches. They cost a few seconds '
                          'each and catch the rot the gate does not: a guard that names a file you changed and no longer '
@@ -9787,6 +9823,8 @@ def main():
     _FIX_VERSION = bool(getattr(args, 'fix_version', False))
     global _DECLARES_VERSION
     _DECLARES_VERSION = 'package.json' in (getattr(args, 'files', None) or [])
+    global _KEEPS_ROUND_VERSION
+    _KEEPS_ROUND_VERSION = bool(getattr(args, 'declare_version', False))
     global _FILES
     _FILES = list(getattr(args, 'files', None) or [])
     # Round 13930 (w4), from main and w14's three aborts: --files is one flag with space-separated paths, and a comma-joined
