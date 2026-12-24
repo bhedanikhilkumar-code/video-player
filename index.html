@@ -2099,10 +2099,10 @@ body:has(#playerDock.is-mini) #vpToast.vp-note-stack button{flex:none;min-width:
    which every scroller shows whole; chips everywhere else keep the app's outer ring. */
 #featNav > .feat:focus-visible, .head-actions .chip:focus-visible { outline-offset: -4px; }
   #secAllOpen { flex: 0 0 auto; }
-  #secAllDlg { border: 0; border-radius: 14px; padding: 0; max-width: min(92vw, 420px); max-height: 70vh; }
+  #secAllDlg { border: 0; border-radius: 14px; padding: 0; max-width: min(92vw, 420px); max-height: 70dvh; }
   #secAllDlg::backdrop { background: rgba(0,0,0,.55); }
   #secAllDlg .sec-all-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; }
-  #secAllList { list-style: none; margin: 0; padding: 0 12px 12px; overflow: auto; max-height: calc(70vh - 56px); display: grid; gap: 6px; }
+  #secAllList { list-style: none; margin: 0; padding: 0 12px 12px; overflow: auto; max-height: calc(70dvh - 56px); display: grid; gap: 6px; }
   #secAllList .sec-all-go { width: 100%; text-align: left; }
 /* Round 3524 (worker 4): the circle was 36px and carried an invisible 44x44 square so it could still be hit.
    The target cleared the floor, but the button a thumb aims at was the smallest thing in a strip of 44px chips.
@@ -14375,7 +14375,7 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
 /* Round 13844 (w19): the bin's list grew the page instead of scrolling inside the panel - with twenty rows the panel
    was 1,630px tall and its own Empty bin and Close sat 1,300px below the fold at 320 and 390. The list scrolls inside
    a capped panel now, and the panel is brought into view when it opens, so the way out is on screen. */
-#binPanel{max-height:70vh;display:flex;flex-direction:column}
+#binPanel{max-height:70dvh;display:flex;flex-direction:column}
 #binList{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 </style>
 <script>

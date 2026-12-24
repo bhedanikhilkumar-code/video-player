@@ -2190,3 +2190,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13871 | w11 | 2026-12-24 | Round 13871 (w11): the Simple mode control said the mode was on when the store refused it |
 | 13872 | round13872-note-once | 2026-12-24 | Round 13872 (worker 8): the lane note says each thing once |
 | 13845 | queue | 2026-12-24 | Round 13845: a seeded row needs eleven characters, or the loader drops it silently |
+| 13868 | w13 | 2026-12-24 | Round 13868 (w13): the new panels take their height from the visible area |
