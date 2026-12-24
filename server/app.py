@@ -21,6 +21,12 @@ JOBS = threading.BoundedSemaphore(MAX_TASKS)
 ADMISSIONS = deque()
 MAX_RETAINED = 8
 MAX_BYTES = 64 * 1024 * 1024
+# Round 13951 (downloader): the largest source a trimmed download may pull. The size gate exists to keep the free host's disk
+# and its patience, and it was measuring the whole source against the size a finished file may be - so a twenty-second clip out
+# of a long item was refused as too large, which is the one thing a trim is for. A trim pulls the whole file (a progressive
+# download has no way to ask a site for a byte range), so the cap it is held to is this one; the clip that comes out of it is
+# then measured against MAX_BYTES, which is what the gate always meant.
+MAX_TRIM_BYTES = 3 * MAX_BYTES
 
 @app.before_request
 def admission():
@@ -69,6 +75,11 @@ def pre(p): return ("", 204)
 
 class Bad(Exception):
     def __init__(s, code, msg): s.code, s.msg = code, msg
+
+# Round 13951 (downloader): the two sentences a size refusal can have. A clip cut from an item too large to pull at all is a
+# different failure from a file too large to keep, and the person can act on the difference.
+TRIM_SOURCE_TOO_BIG = ("This item is too large to pull on the free server, even to cut a short clip from it. "
+                       "Pick a smaller format, or trim it after downloading it somewhere else.")
 
 @app.get("/sites")
 def sites():
@@ -255,7 +266,11 @@ def do_download(t, p):
     o = base_opts()
     o["outtmpl"] = os.path.join(d, "out.%(ext)s")
     o["merge_output_format"] = "mp4"
-    o["max_filesize"] = MAX_BYTES
+    # Round 13951 (downloader): the gate applies to what is actually pulled. A trim pulls the whole source and keeps a slice
+    # of it, so the source is held to MAX_TRIM_BYTES and the slice to MAX_BYTES below.
+    trimming = start is not None or end is not None
+    source_cap = MAX_TRIM_BYTES if trimming else MAX_BYTES
+    o["max_filesize"] = source_cap
     # A post with several items downloads the one that was picked, not every item in it: without this the
     # extractor wrote one file per item and whichever file os.listdir returned first became "the" download.
     item = p.get("item")
@@ -263,8 +278,11 @@ def do_download(t, p):
         o["playlist_items"] = str(item + 1)
     deadline = time.monotonic() + 180
     def hook(h):
-        if time.monotonic() > deadline or h.get('downloaded_bytes', 0) > MAX_BYTES:
-            raise Bad('too_large', 'Download exceeded the free server limit.')
+        if time.monotonic() > deadline or h.get('downloaded_bytes', 0) > source_cap:
+            # Round 13951 (downloader): the sentence says which cap was hit. A clip asked for out of an item too large to pull
+            # at all is not the same failure as a file too large to keep, and one sentence for both sent people to a smaller
+            # range when no range would have helped.
+            raise Bad('too_large', TRIM_SOURCE_TOO_BIG if trimming else 'Download exceeded the free server limit.')
         if h["status"] == "downloading":
             tot = h.get("total_bytes") or h.get("total_bytes_estimate") or 0
             if tot: t["progress"] = min(90, int(h["downloaded_bytes"] * 90 / tot))
@@ -368,6 +386,14 @@ def do_download(t, p):
     # panel can say the site had none instead of implying captions the file does not hold.
     if subs:
         t["captions"] = sorted((i.get("requested_subtitles") or {}).keys())
+    # Round 13951 (downloader): the finished clip is what the size gate is about. Measured after the cut, so a long source
+    # trimmed to a few seconds is a file this server can keep - and a clip that is still over the limit says so in its own
+    # words instead of arriving as a download that quietly stops.
+    if trimming:
+        kept = os.path.getsize(os.path.join(d, f))
+        if kept > MAX_BYTES:
+            raise Bad("too_large", "That clip is %d MB, and this free server keeps files up to %d MB. Try a shorter range."
+                      % (kept // (1024 * 1024) or 1, MAX_BYTES // (1024 * 1024)))
     title = re.sub(r"[^\w\-. ]+", "", i.get("title") or "video").strip()[:80] or "video"
     t["file"] = f; t["name"] = f"{title}.{f.rsplit('.', 1)[-1]}"
     # Round 13204 (downloader): the name the file is saved under is decided here, because this is where the header that the
@@ -410,10 +436,16 @@ def run(t, fn, p):
         # generic extract_failed, which reads like a dead link. Give them their own code
         # so the app can say "try again" instead of "unsupported link".
         if re.search(r"timed out|timeout|Temporary failure|Connection reset|Connection refused|Remote end closed|Name or service|EOF occurred", m, re.I): code = "net_slow"
+        # Round 13951 (downloader): yt-dlp refuses a file over max_filesize before it downloads a byte when the site says how
+        # big it is. That is the size gate working early, and it used to arrive as extract_failed - "the media request failed",
+        # which reads as a dead link.
+        if re.search(r"larger than max[- ]filesize|File is larger|exceeds the maximum", m, re.I): code = "too_large"
         # Round 13298 (downloader): which failure it was. "The media request failed. Try another supported link." is the
         # sentence that made a working link look dead; each failure now names its own cause and what to do about it.
         msg = "The media request failed. Try another supported link."
-        if code == "unsupported":
+        if code == "too_large":
+            msg = "That file is larger than this free server can pull. Pick a smaller format, or trim it somewhere else."
+        elif code == "unsupported":
             msg = "That link is a page with no video on it. Open the page it came from and use its download button."
         elif code == "unreadable":
             msg = ("The page loaded, but the server could not read the video on it. "

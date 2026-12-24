@@ -483,3 +483,28 @@ picked is the one in the request body (`['hi']`, not the first chip), and an ans
 On the base it fails at the first of those ("a site with captions offers the choice", 0 !== 1); on this tree it passes in 14.7 s.
 
 A version and no tag: a person using the download card can now ask for captions inside the video they save.
+
+## Round 13951 (downloader lane): the size gate measures the clip, not the item it was cut from
+
+Measured before the change, with the download driven against a fake yt-dlp that records its options: a request with `from=10,
+to=20` reached it with `max_filesize` 67,108,864 - the same cap a whole download gets - so a twenty-second clip out of a long
+item was refused as too large before the cut ever ran. That is the one thing a trim is for, and the code's own note recorded TED
+coming back `too_large` for exactly this.
+
+The gate is not gone; it is on the thing it is about. A trim pulls the whole source, because a progressive download has no way to
+ask a site for a byte range, so the source is held to `MAX_TRIM_BYTES` (three times the ordinary cap, 192 MB) and the clip that
+comes out is measured against `MAX_BYTES` after the cut - a 40-second slice of a 500 MB item is now a file this server can keep,
+and a clip that is still over the limit is refused in its own sentence ("That clip is N MB ... Try a shorter range") instead of
+arriving as a download that quietly stops.
+
+Three smaller things came with it, each of which was a wrong answer to a person. The progress hook enforces the same cap the
+option does, so the mid-download state and the option cannot disagree. yt-dlp's own early refusal - it checks `max_filesize`
+before fetching a byte when the site says how big the file is - used to arrive as `extract_failed`, "the media request failed",
+which reads as a dead link; it is `too_large` with a sentence about a smaller format now. And a source too large to pull even for
+a clip says so in words that name the trim, not the range, because no range would have helped.
+
+The guard is `tests/round13951-a-trim-is-measured-after-the-cut_test.py` through the node wrapper of the same name, with
+`MAX_BYTES` and `MAX_TRIM_BYTES` patched down to 100 and 400 bytes so the arithmetic is exact and no large file is made. On the
+base it errors on four of its five cases and fails the fifth; on this tree all five pass: the cap a trim is held to, the hook's
+cap, a clip of 60 bytes kept from a source of 350, a clip of 350 refused in its own words, and the early refusal reaching the
+panel as `too_large`.
