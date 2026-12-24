@@ -2157,3 +2157,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13841 | w11 | 2026-12-24 | Round 13841 (w11, tooling): the reader half of the store sweep is a covered surface |
 | 13840 | round13840-car-safe-area | 2026-12-24 | Round 13840 (worker 8): the car stage consumes the phone's safe-area insets on every edge it pads |
 | 13842 | w3-storage | 2026-12-24 | Round 13842 (w3-storage): the moments cap is one number |
+| 13843 | w3-storage | 2026-12-24 | Round 13843 (w3-storage): the plan card's add-to-queue reads its write |
