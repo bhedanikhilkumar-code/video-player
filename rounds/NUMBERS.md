@@ -2332,3 +2332,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14013 | w12 | 2026-12-25 | Round 14013 (w12): a playlist deleted in one tab stays deleted in the other |
 | 13997 | queue | 2026-12-25 | Round 13997: a control that vanishes says why, and one that cannot work steps aside |
 | 14025 | w3-storage | 2026-12-25 | Round 14025 (w3-storage): a damaged ratings store is copied before a rating replaces it |
+| 14028 | w9-notes | 2026-12-25 | Round 14028 (w9): a restore that could not write a store says so |

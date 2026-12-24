@@ -2839,3 +2839,27 @@ Guard: `tests/round14010-the-backup-names-the-store-it-could-not-read.browser.cj
 phase per store, each asserting the line names every store it carried, says the unreadable sentence, and does not name
 the store it could not read. Red-first: with the three counter lines removed the guard fails on all three refused phases.
 A phase that paints nothing is a named failure here: a line that never rendered cannot be evidence about what it said.
+
+## Round 14028 (w9): a restore that could not write the notes or moments says so
+
+The export side was closed in round 14010. The import side had the same hole: the notes and moments merges roll a refused
+save back so the result line cannot count rows that never landed (rounds 10013 and 10413), but the rollback was silent, so
+a restore that lost the notes read exactly like a backup that carried none. Measured on `031ff059` at 390x844, importing
+a backup with a note, a moment and a lyric line while one store's `localStorage.setItem` threw `SecurityError`:
+
+- `vp-notes.v1` refused -> "Imported 0 queued, 0 favourites and 0 playlists. Moments restored: 1." and the note was gone
+- `vp-marks.v1` refused -> "Imported 0 queued, 0 favourites and 0 playlists. Notes restored: 1." and the moment was gone
+
+Both rollbacks now increment `impStoreRefused14028`, and the result line adds the sentence round 11290 already owns for a
+store the browser refused to write - "Could not store the saved rows from that file - the browser refused the save. Free
+some space or allow storage for this site, then import again." - while still naming the store that did land. The count
+stays what landed: the rollback still drops it, so nothing is claimed that was not written.
+
+The lyrics merge takes the same rollback. This round does not claim it: driving its refusal produced no line at all in
+three attempts, so there is no measured difference to guard and it is left for a round that can produce one.
+
+Guard: `tests/round14028-a-restore-that-could-not-write-says-so.browser.cjs` - a healthy phase plus one refused phase per
+store (notes, moments). Each phase builds its premise: the backup the file imports is checked to carry all three stores,
+and a refused phase that finds the store still holding data is a named failure, so a refusal that did not happen cannot
+pass as one. Red-first: with the two increments removed, both refused phases fail ("the line says nothing about a store it
+could not write").
