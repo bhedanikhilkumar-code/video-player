@@ -12094,6 +12094,7 @@ var repl124144 = vpAddedSincePEND(snap415);
       // pulling the page with it. touch-action leaves taps (play, pause, seek) exactly as they
       // were and only stops the browser from panning the page from those spots.
       "#playerDock.is-mini :is(#frameBox,#miniTitle,#miniUpNext,#miniUpNext291){touch-action:none}"
+      + "#playerDock.is-mini.mini-cmp455 #miniTitle{line-height:1.2;padding-top:0}"
       + "#miniGrip302{touch-action:none;cursor:grab;min-width:40px}");
     var grip302 = document.createElement("button");
     grip302.type = "button"; grip302.className = "chip"; grip302.id = "miniGrip302"; grip302.textContent = "\u2725";
