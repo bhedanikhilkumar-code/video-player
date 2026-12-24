@@ -2201,7 +2201,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   window.vpStorageWarn475 = storageWarn; // downloader block lives outside this closure
   /* Toast feedback: one short note at the bottom for actions that used to be silent or
      only changed a far-away status line. role=status so screen readers announce it. */
-  var toastEl = null, toastTimer = 0, toastClose = null;
+  var toastEl = null, toastMsgEl = null, toastTimer = 0, toastClose = null;
   /* Round 3353: the docked player's measured size was recorded only when the first toast was
      built, so until then anything else that needs it (the scroll padding that keeps a focused
      control clear of the dock) saw nothing. Watch the dock from the start. */
@@ -2392,12 +2392,21 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       if (stale9385 && stale9385.parentNode) { try { stale9385.parentNode.removeChild(stale9385); } catch (e) {} }
       toastEl = document.createElement("div");
       toastEl.id = "vpToast";
-      toastEl.setAttribute("role", "status");
-      toastEl.setAttribute("aria-live", "polite");
+  /* Round 14030 (w16): the note's live region was the whole toast, so every button inside it joined the region's text -
+     a screen reader read "Queue cleared, 1 videoUndo (Alt+Z)", and an Undo chip's label arrived as part of the answer.
+     Round 9808 patched the repeat with a zero-width space; this puts the region on the words instead. The region is one
+     span, made once with the toast and never replaced, so it exists before its text changes - a region created and filled
+     in the same tick is announced by nothing. The Undo and Dismiss buttons stay in the host, outside the region. */
+  toastMsgEl = document.createElement("span");
+  toastMsgEl.className = "vp-toast-text3391";
+  toastMsgEl.setAttribute("role", "status");
+  toastMsgEl.setAttribute("aria-live", "polite");
+  toastMsgEl.setAttribute("aria-atomic", "true");
+  toastEl.appendChild(toastMsgEl);
       // Round 10264 (w5, toast component): role="status" and aria-live alone let a reader announce only the part of the
       // region that changed, and a note that replaces another can be read as a fragment. The app's own sr-only regions
       // already say aria-atomic="true"; the toast is the last one that did not.
-      toastEl.setAttribute("aria-atomic", "true");
+      /* Round 14030 (w16): aria-atomic rode on the host; it belongs to the message span now. */
       // Tap to dismiss (round 212 new 3): a confirmation can sit over the bottom controls
       // for seconds, and an Undo toast for ten. A tap anywhere on the note that is not the
       // Undo button closes it right away; the Undo button itself still works as before.
@@ -2609,8 +2618,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     if (toastEl.classList.contains("show")) {
       Array.prototype.slice.call(toastEl.querySelectorAll(".vp-offer")).forEach(function (cb) { if (typeof cb._displaced === "function") cb._displaced(); });
     }
-    var text3391 = document.createElement("span");
-    text3391.className = "vp-toast-text3391";
+    var text3391 = toastMsgEl;
     // Round 9808 (worker 5): the note that shows after a drop says how many never got their turn. The count is the truth
     // of what was dropped, and it is said in the app's own words and its own shape ("Added to queue - 2 earlier updates
     // skipped"), not as a second note that could itself be dropped. It is cleared as soon as it is said.
@@ -2634,7 +2642,8 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     // Round 8743 (w6): remember which key these words came from so a language change can write them again.
     try { text3391._key8743 = noteKey8743(msg); } catch (e) {}
     toastMsg9263 = String(msg);
-    toastEl.replaceChildren(text3391);
+    Array.prototype.slice.call(toastEl.children).forEach(function (c) { if (c !== text3391) toastEl.removeChild(c); });
+    if (text3391.parentNode !== toastEl) toastEl.appendChild(text3391);
     toastEl._undo = null;
     carry.forEach(function (cb) { toastEl.appendChild(cb); });
     toastHasUndo9263 = false;
