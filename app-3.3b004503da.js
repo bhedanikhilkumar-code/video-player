@@ -744,6 +744,7 @@
     clearUndo8839 = null;
   }
   var posKey = null, lastPos = 0;
+  window.__vpPosKey8857 = function () { return posKey; };
   // Round 9384: two tabs overwrote each other's place and the winner was whichever tab wrote last, not whoever was
   // watching - a tab parked at 0:35 wrote its stale place back over the 1:35 another tab had saved, and the person
   // reopened at 0:35. The place is stored with the time of the playback activity that produced it, and a tab skips
@@ -1147,7 +1148,7 @@
     // videos that share both (a "video.mp4" downloaded twice, same length) shared one position and the
     // second opened where the first was left. The file's last-modified time is part of the key now, so a
     // file resumes where it was and a different file with the same name and size starts at the beginning.
-    posKey = window.__vpFileKey8857(f); touchActivity9384();
+    posKey = window.__vpFileKey8857(f); touchActivity9384(); if (window.__vpRenderPractice8857) window.__vpRenderPractice8857();
     show(URL.createObjectURL(f), true); vid.dataset.fileName276 = f.name; vid.dataset.fileSize5575 = String(f.size); vid.dataset.fileModified7544 = String(f.lastModified || 0); updateLocalButtons();
     setFileLine5555(localIndex, f.name);
     // Round 8824: while an interruption holds playback the file loads where it belongs and stays paused, so the
@@ -5434,6 +5435,8 @@
   // not - a MediaRecorder webm, or anything still being written, reports Infinity. The guard that refused it
   // silently is gone: pressing a control and having the card behave as if you had not is the worst of the three
   // ways to say no, and there was nothing to say no to.
+  window.__vpLocalLoop8857 = function () { return { a: loopA, b: loopB }; };
+  window.__vpSetLocalLoop8857 = function (a, b) { loopA = a; loopB = b; lpLoopCount = 0; loopText(); try { vid.currentTime = a; } catch (e) {} localPlay(); };
   $("lpSetA").addEventListener("click",function(){loopUndoClose7568();var la8813=loopLen8813();if(la8813&&la8813<=0)return;loopA=vid.currentTime;loopB=null;lpLoopCount=0;loopText();});
   // Round 8802: B is the end of the passage, so it is placed against the file's length - and while that length
   // is not known the card says so instead of arming a loop it cannot place. The sentence carries the way
