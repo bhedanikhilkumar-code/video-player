@@ -5344,7 +5344,31 @@ def about_to_run_sentence(dchosen, dleft, mchosen, mleft, budget):
 GUARDS_PER_ROUND = int(os.environ.get('VP_GUARDS_PER_ROUND', '8'))
 
 
-def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, report=None, rounds=None):
+GUARD_JOBS_MAX = 6
+
+
+def guard_jobs(cpus=None):
+    """How many guards to run at once: the box's own width, capped at six.
+
+    Round 13821 (w4), from 13809's abort at 05:16 and main's arithmetic: on a one-CPU box six concurrent guards each run at
+    about a sixth of their solo speed, so a guard that needs 16.6 s alone needs ~100 s beside five neighbours and dies at a 60 s
+    budget - a false red that costs a whole landing. Total work is fixed, so concurrency above the CPU count buys no speed and
+    manufactures the starvation that kills guards. One at a time on one CPU is not slower; it is the same pass without the
+    retries.
+    """
+    if cpus is None:
+        try:
+            cpus = len(os.sched_getaffinity(0))
+        except Exception:
+            cpus = os.cpu_count() or 1
+    try:
+        cpus = int(cpus)
+    except Exception:
+        cpus = 1
+    return max(1, min(GUARD_JOBS_MAX, cpus))
+
+
+def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, report=None, rounds=None):
 
     """The node guards that name a file this landing touches, run inside a time budget.
 
@@ -5530,6 +5554,7 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=6, repor
             return 'retry', rel, round(took, 1), (path, rel, src, code)
         return 'ran', rel, took, None
 
+    jobs = guard_jobs() if jobs is None else max(1, int(jobs))
     flaky = []
     retry = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
