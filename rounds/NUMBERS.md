@@ -2307,3 +2307,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13999 | w3-storage | 2026-12-25 | Round 13999 (w3-storage): a damaged media shelf is copied before a link replaces it |
 | 14003 | w4 | 2026-12-24 | Round 14003 (w4): every bundle the page names is in the commit before it merges |
 | 13988 | w12 | 2026-12-25 | Round 13988 (w12): two pins read the invariant, not the line |
+| 13995 | w14 | 2026-12-25 | Round 13995 (w14): the round recipe gains the page-source rule for tests |

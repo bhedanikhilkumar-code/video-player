@@ -25,6 +25,24 @@ re-prepping against the base the lock actually holds, not the one you started wi
 
 This rule sits above the four bundle steps below rather than beside them, because following it makes them unnecessary.
 
+## A test that reads the page reads it through `page-source`
+
+Paid for on round 13982 on 2026-12-24: four test files read `index.html` through their own `path.join(root, 'index.html')`,
+`round9351` refused main naming them, and by the time the round landed the list had grown twice - three more files appeared
+from rounds that landed while it waited for its slot. Every fix was two lines and the guard was right every time; the cost was
+that the round could not land until the moving list stood still, and it took two attempts because another lane touched the
+same guard mid-flight.
+
+So: a round whose test reads the page, or wants the name of a bundle the page loads, takes it from `tests/page-source.cjs` -
+`require('./page-source.cjs')(root)` for the page as a browser assembles it, with the external scripts inlined, and
+`require('./page-source.cjs').namedScripts(root)` for the names of those scripts. A hard-coded path to `index.html` makes the
+test a source reader that `round9351` will name; the documented exceptions are the packaged copy under `dist/`, a page the test
+writes itself, and a test whose subject is the raw markup or a count of what the page itself carries - each named in that
+guard's `ALLOWED` list with its reason, rather than left to be discovered.
+
+This is the test-side rule. The bundle-side rule - assert the target is in the file you read, and print the file and
+the line it was found at - is its own section below; a round that edits a bundle follows both.
+
 ## An edited bundle is not an edit: the name is the cache key
 
 Paid for on round 13831 on 2026-12-24, and it is worse than a false red because nobody investigates a pass. An app
