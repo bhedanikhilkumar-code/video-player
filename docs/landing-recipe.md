@@ -72,8 +72,11 @@ the round failed, and never re-run it blind on that line alone.
 ## The offline shell keeps its own copy of the name
 
 Paid for on round 13844 on 2026-12-24, at the gate rather than at preflight. `sw.js` precaches the shell under one cache
-name - `var CACHE = "vp-shell-v16"` - so a bundle renamed without bumping that name leaves a device serving the old
-shell, which asks for a bundle the tree has deleted. The offline guard refuses the landing with:
+name - `var CACHE = "vp-shell-v16"`. A device online through a rename gets the new document and the new bundle,
+because the document is network-first and its install plan is built from what the document names; what a stale `CACHE`
+leaves is the old bundle in the cache as dead weight, about 11 MB per deploy, which `activate()` drops when the name moves.
+The shape that does break a page is the reverse - a `CACHE` bump whose new document names a script the install has not
+cached. The offline guard refuses the landing with:
 
 > `the shell must save the script the page asks for: /app-1.<new>.js (saved: /app-1.<old>.js, ...)`
 

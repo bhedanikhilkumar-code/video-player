@@ -51,7 +51,7 @@ const server = http.createServer((req, res) => {
       return { name, list, page: saved ? await saved.text() : '' };
     });
     assert.ok(cached.list.includes('/'), 'the shell must save the page itself (saved: ' + cached.list.join(', ') + ')');
-    for (const src of scripts) assert.ok(cached.list.includes(src), 'the shell must save the script the page asks for: ' + src + ' (saved: ' + cached.list.join(', ') + ')');
+    for (const src of scripts) assert.ok(cached.list.includes(src), 'the shell must save the script the page asks for, so the app can start offline: ' + src + ' (saved: ' + cached.list.join(', ') + ')');
     const savedNames = [...cached.page.matchAll(/<script\b[^>]*\ssrc\s*=\s*["']([^"']+)["']/gi)].map(m => m[1]);
     assert.deepEqual(savedNames.sort(), scripts.map(s => s.replace(/^\//, '')).sort(), 'the saved page must be the page whose scripts were saved');
     await context.setOffline(true);
