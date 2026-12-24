@@ -80,7 +80,7 @@ function run(files, label, staleBase) {
   const log = path.join(dir, 'calls-' + label + '.jsonl');
   const out = spawnSync('python3', ['scripts/land.py', '--branch', 'probe-' + label, '--base', base,
     '--lane', 'w4', '--allow-taken-round', '--message-file', msg, '--title-file', msg, '--body-file', msg,
-    '--files', files.join(' ').split(' '), '--test', 'tests/' + path.basename(__filename),
+    '--files', ...String(files).split(',').join(' ').split(' ').filter(Boolean), '--test', 'tests/' + path.basename(__filename),
     '--prep', 'exit 7', '--no-guards', '--no-watch'], {
     cwd: wt, encoding: 'utf8',
     env: Object.assign({}, process.env, { VP_LAND_API_STUB: stub, VP_STUB_LOG: log, VP_STUB_NUMBER: String(probeNumber), VP_GH_TOKEN_FILE: tokfile, VP_LAND_REEXEC: '1', VP_CALL_BUDGET: '105' }),

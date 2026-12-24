@@ -83,7 +83,7 @@ const reportFor = (base) => fs.writeFileSync(report, JSON.stringify({
 }));
 const run = (base, extra) => spawnSync('python3', [LAND, '--repo-dir', work, '--branch', 'lane4/gate-probe',
   '--base', base, '--message-file', msg, '--title-file', title, '--body-file', body,
-  '--from-gate', report].concat(extra || []),
+  '--from-gate', report, '--allow-taken-round'].concat(extra || []),
   { cwd: work, encoding: 'utf8', env: { ...ENV, GATE_LOG: gateLog } });
 
 // 1. the case that used to die: the round re-applies onto the moved tip, and the finish gates that tree and goes on

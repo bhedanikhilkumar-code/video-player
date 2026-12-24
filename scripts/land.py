@@ -3031,7 +3031,7 @@ def ledger_row(root, number):
     return None
 
 
-def claim_check(root, tok, number, lane):
+def claim_check(root, tok, number, lane, allow_missing=False):
     """Refuse a round whose number another lane holds, and warn about a stale claim instead of hiding it.
 
     Round 11144, from my own first attempt at landing it: the line for a round is written before the gate, so that the
@@ -3047,7 +3047,21 @@ def claim_check(root, tok, number, lane):
                 'one; nothing was committed.' % (number, LEDGER, row[1] if len(row) > 1 else 'another lane'))
     claim = claims_now(tok).get(number)
     if not claim:
-        return
+        # Round 13930 (w4), from main and w8's own account: it took a number from a listing and never created a claim, so two
+        # lanes worked 13926 and one prep was wasted. A number with no claim is a number nobody owns, and the landing is the last
+        # place that can say so.
+        # Round 13930 (w4), from round12654 and round11797: a number that is ALREADY on origin/main has no claim by design - the
+        # claim ref goes when the round lands - so a re-land, a resume, or a probe driving a round that landed long ago would be
+        # refused for a claim it could not have. The taken-round path is the one that governs those, and it has its own override.
+        # What this refusal is for is a number nobody has used and nobody owns: w8 took one from a listing and two lanes worked it.
+        # Round 13930 (w4), from the probes that drive a whole landing against a stubbed API with a fixture number: a landing whose
+        # API is a stub cannot reach the real repository at all, so it owns nothing and needs no claim. VP_LAND_API_STUB is how every
+        # probe says so, and it is set by the probe rather than by the landing.
+        if allow_missing or taken_round_number(root, number) or os.environ.get('VP_LAND_API_STUB'):
+            return
+        stop(2, 'number %s has no claim ref, so nothing owns it and this landing is not using it. Claim it before landing: '
+                'python3 scripts/land.py --claim %s --lane %s --why "<what the round does>". Nothing was committed.'
+             % (number, number, lane or 'wN'))
     # Round 11374 (w4): a claim whose message could not be read is unknown, and unknown is not another lane's.
     # Stopping here refused w14 the numbers the allocator had given it, during the burst when every read was failing.
     if claim.get('unknown'):
@@ -3064,9 +3078,11 @@ def claim_check(root, tok, number, lane):
               % (number, holder or 'an unnamed lane', age // 3600, number))
         return
     when = ('%d h ago' % (age // 3600)) if age else 'just now'
-    stop(2, 'number %s is claimed by %s %s, so this round is not using it. Run --number for the next free one, or '
-            'ask the desk to break the claim. Nothing was committed.'
-         % (number, holder or 'a lane that did not name itself', when))
+    # Round 13930 (w4), from main and w10: a claim and a landing have to name the same lane. w10 claimed under w12 and landed
+    # under another name, which left no way out but --break-claim - and breaking a claim to re-take it is how a lane loses a number.
+    stop(2, 'number %s is claimed by %s %s, so this round is not using it. Claim it again under the lane you will land with '
+            '(--claim %s --lane <the lane on this landing>), or run --number for the next free one. Nothing was committed.'
+         % (number, holder or 'a lane that did not name itself', when, number))
 
 
 def wall_note(budget=None, wall=None, prep=None, wait=None, guards=True, lock_free=False):
@@ -6657,7 +6673,9 @@ def revert_sentence(rel, declared, now, commit):
     return ('land: REFUSED - the patch module writes %s from a base that is not this tip: it declares %s, and the tip holds '
             '%s. %s changed it since. A module built against an older base writes the whole file back and takes out whatever '
             'landed in between, which is how a merged change was reverted once already. Re-run the prep against this tip, or '
-            'make the module declare the base it is really applying to.' % (rel, declared[:12], now[:12], commit))
+            'make the module declare the base it is really applying to. Both hashes here are sha256 of the file\'s bytes, not '
+            'git blob ids: a blob id pasted into BASEFILE_<n> gives this message about a file that has not moved.'
+            % (rel, declared[:12], now[:12], commit))
 
 
 def _wholefile_absent(patch_paths):
@@ -9543,6 +9561,12 @@ def main():
     _DECLARES_VERSION = 'package.json' in (getattr(args, 'files', None) or [])
     global _FILES
     _FILES = list(getattr(args, 'files', None) or [])
+    # Round 13930 (w4), from main and w14's three aborts: --files is one flag with space-separated paths, and a comma-joined
+    # string arrives as a single literal path - a manifest that names a file nobody has. Say what arrived, not just "invalid".
+    if len(_FILES) == 1 and ',' in _FILES[0]:
+        stop(2, '--files arrived as one comma-joined path (%s), so the landing would look for a file with commas in its name. '
+                'Pass the paths separated by spaces, after one --files: --files a.py b.py c.py. Nothing was committed.'
+             % _FILES[0][:160])
     global _TOOLING
     _TOOLING = bool(getattr(args, 'tooling', False))
     if args.version_for:
@@ -9795,7 +9819,7 @@ def main():
     recorded_numbers = []
     if _number:
         _lane = landing_lane(args, _title)
-        claim_check(root, token(), _number, _lane)
+        claim_check(root, token(), _number, _lane, allow_missing=bool(getattr(args, 'allow_taken_round', False)) or bool(getattr(args, 'check_only', False)))
         recorded_numbers.append(_number)
         _recorded = record_in_ledger(root, _number, _lane, _title, write=False)
         if _recorded:
@@ -9814,7 +9838,7 @@ def main():
         for _rn, _rtitle in _row_pairs:
             if str(_rn) in recorded_numbers:
                 continue
-            claim_check(root, token(), _rn, _lane)
+            claim_check(root, token(), _rn, _lane, allow_missing=bool(getattr(args, 'allow_taken_round', False)) or bool(getattr(args, 'check_only', False)))
             recorded_numbers.append(_rn)
         print('land: this stack lands %d round(s) and needs a row for each: %s'
               % (len(_row_pairs), ', '.join(str(_n) for _n, _t in _row_pairs)))
