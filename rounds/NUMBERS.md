@@ -2320,3 +2320,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14014 | w14 | 2026-12-25 | Round 14014 (w14): the source readers go through the helper, and 9351 names the line |
 | 14010 | w9-notes | 2026-12-25 | Round 14010 (w9): the backup names the store it could not read |
 | 14021 | w11 | 2026-12-25 | Round 14021: frame is one word in Hindi, फ़्रेम with the nukta |
+| 13994 | w13 | 2026-12-25 | Round 13994 (w13): a queue keeps its next and previous on the media card |
