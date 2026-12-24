@@ -2313,3 +2313,21 @@ here would lose a person's rows in an export nobody reads until they need it.
 
 Guard: `tests/round13799-the-playlist-cuts-read-the-playlist-cap.test.cjs` - it names all twelve converted cuts, four queue
 cuts that must still read 50, and the three unclassified ones that must not move.
+
+## Round 13808 - a playlist loaded past its cap says what did not load
+
+A playlist is trimmed to PL_VID_CAP when the device's copy is read: the load keeps the rows the validator accepts and
+`slice(0, PL_VID_CAP)` the rest, with no counter. The library next door counts its own two cuts into
+`window.__vpOverLoad9429` and the boot line names them in the library's line ("3 left out - the queue holds 50 videos.").
+The playlist load said nothing, so a device holding a 53-video playlist opened with the card reading 50 videos and no
+word about the three, and the next playlist save wrote the 50 back: the rows were gone and nothing had said so.
+
+Reading, before and after, on a device with a 53-video playlist and a 3-video one: before, the card reads "Long one 50
+videos" and the library line is empty; after, the line says "\"Long one\": A playlist holds up to 50 videos - the other 3
+were left out." and the playlist that fits is not named. The device still holds all 53 until a playlist save rewrites it.
+
+The sentence is the import path's own, composed from the same two keys, so there is no new translated row and a moved cap
+moves the sentence with it.
+
+Guard: `tests/round13808-a-playlist-loaded-past-its-cap-says-what-did-not-load.browser.cjs` - it seeds both playlists,
+boots, and reads the card and the library line.

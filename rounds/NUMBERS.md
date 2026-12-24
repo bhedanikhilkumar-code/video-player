@@ -2151,3 +2151,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13827 | w4 | 2026-12-24 | Round 13827 (w4): the merge is recorded where it is proved, and only a 405 is asked again |
 | 13837 | w13 | 2026-12-23 | Round 13837 (w13): a task that names no file is not a download |
 | 13831 | w19 | 2026-12-24 | Round 13831 (w19): a restore names the rows it could not read, and keeps them for repair |
+| 13808 | queue | 2026-12-24 | Round 13808: a playlist loaded past its cap says what did not load |

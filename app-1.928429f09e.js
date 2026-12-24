@@ -19159,7 +19159,7 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
      were filtered by the validator at load, so a playlist came back with fewer videos than the device held and
      nothing said so. The rows it leaves out are counted into the same load count, and the boot line that reads
      that count names them in the same words. */
-  var badPl9419 = 0;
+  var badPl9419 = 0, overPl13808 = [];
   try {
     var savedPl = JSON.parse(localStorage.getItem(PL_KEY) || "null");
     if (Array.isArray(savedPl)) savedPl.forEach(function (p) {
@@ -19167,10 +19167,12 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
       // without a word, so a playlist the person made simply was not there. It is a saved row the app could not read,
       // which is what the load line already counts, so it goes into the same count and is named in the same words.
       if (!(p && typeof p.name === "string" && Array.isArray(p.items))) { badPl9419++; return; }
+      if (p && typeof p.name === "string" && Array.isArray(p.items)) { var plKept13808 = p.items.filter(function (x) { return validItem(x); }).length; if (plKept13808 > PL_VID_CAP) overPl13808.push({ name: p.name, n: plKept13808 - PL_VID_CAP }); }
       if (p && typeof p.name === "string" && Array.isArray(p.items)) playlists.push({ name: p.name, pinned: p.pinned === true ? true : undefined, lock: p.lock === true ? true : undefined, vol: typeof p.vol === "number" && [25, 50, 75, 100].indexOf(p.vol) >= 0 ? p.vol : undefined, note: typeof p.note === "string" ? p.note.slice(0, 80) : undefined, group: typeof p.group === "string" && p.group ? p.group.slice(0, 30) : undefined, lastPlay: typeof p.lastPlay === "number" && p.lastPlay > 0 ? p.lastPlay : undefined, speed: typeof p.speed === "number" && p.speed >= 0.25 && p.speed <= 3 ? p.speed : undefined, items: p.items.filter(function (x) { if (validItem(x)) return true; badPl9419++; return false; }).slice(0, PL_VID_CAP).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; }) });
     });
   } catch (e) {}
   try { if (badPl9419) window.__vpBadRowsLoad9418 = (window.__vpBadRowsLoad9418 || 0) + badPl9419; } catch (eBadPl9419) {}
+  try { window.__vpOverPl13808 = overPl13808; } catch (eOverPl13808) {}
   // Round 7345: a failed save wrote the failure into plMsg, and the success line every caller says
   // right after the call overwrote it, so a full storage looked like a saved playlist. The save now
   // reports whether the write went through, and the one message that follows a failure is dropped.
@@ -80996,6 +80998,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
             : T("The list holds 20 - {n} older entries were dropped.").replace("{n}", d)); })() : "";
     if (over9429.queue > 0) said9429 += (said9429 ? " " : "") + over9429.queue + " " + T("left out - the queue holds " + QUEUE_CAP + " videos.");
     if (over9429.later > 0) said9429 += (said9429 ? " " : "") + over9429.later + " " + T("left out - Watch later is full at " + LATER_CAP + ".");
+    (window.__vpOverPl13808 || []).forEach(function (oPl13808) { said9429 += (said9429 ? " " : "") + "\"" + oPl13808.name + "\": " + T("A playlist holds up to " + PL_VID_CAP + " videos - the other ") + oPl13808.n + " " + T(oPl13808.n === 1 ? "was left out." : "were left out."); });
     var expired9431 = Number(window.__vpBinExpired9431 || 0);
     var unread9439 = Number(window.__vpBinUnread9439 || 0);
     if (unread9439 > 0) said9429 += (said9429 ? " " : "") + (unread9439 === 1 ? T("1 entry in the recently removed list could not be read and was dropped.") : T("{n} entries in the recently removed list could not be read and were dropped.").replace("{n}", unread9439));
