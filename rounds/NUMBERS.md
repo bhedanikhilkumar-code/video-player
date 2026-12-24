@@ -2189,3 +2189,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13869 | w6 | 2026-12-24 | Round 13869 (w6): the Back button's previous-video promise has a guard, and it was green before this round |
 | 13871 | w11 | 2026-12-24 | Round 13871 (w11): the Simple mode control said the mode was on when the store refused it |
 | 13872 | round13872-note-once | 2026-12-24 | Round 13872 (worker 8): the lane note says each thing once |
+| 13845 | queue | 2026-12-24 | Round 13845: a seeded row needs eleven characters, or the loader drops it silently |

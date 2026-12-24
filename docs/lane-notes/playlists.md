@@ -2349,3 +2349,19 @@ new translated row and a moved cap moves the sentence with it.
 
 Guard: `tests/round13834-the-add-to-queue-chip-names-all-three-outcomes.browser.cjs` - it seeds the queue and the
 favourites, presses the real chip, and reads the card's line and the queue length.
+
+## A seeded row needs eleven characters, or the loader drops it silently (2026-12-24)
+
+Two lanes lost data to the same rule this morning. A library row's id is a YouTube video id, eleven characters, and the
+loader keeps only rows whose id passes `validItem`: anything else is filtered out at load and counted into the bad-rows
+line, never shown. w19's probe seeded a library, read it back empty and concluded the list was broken; this lane's fixture
+seeded six favourites of which two had twelve-character ids, so the two rows that were supposed to reach the queue cap never
+arrived, and a guard that should have proved a cap loss passed while proving nothing.
+
+The rule: a seeded fixture uses eleven-character ids, or ids the app itself would have written, and a probe that reads back
+fewer rows than it seeded reads the bad-rows line before it concludes anything about the app. Here the count caught it, not
+the text - the guard asserted the queue reached its cap and the sentence named the loss, and the missing rows made the
+sentence empty.
+
+Guard: `tests/round13845-a-seeded-row-needs-eleven-characters.test.cjs` - it reads this note and the index row that counts
+its sections.
