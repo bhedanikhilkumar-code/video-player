@@ -19327,10 +19327,55 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
     });
     return ids.map(function (id) { return JSON.parse(JSON.stringify(rows[id])); });
   }
+  /* Round 13986 (w12): a rename is one playlist, not a delete plus an add. This merge keys a playlist by its name, so a
+     rename read as two separate events - the old name gone, the new name arrived - and it answered both the wrong way.
+     Measured on the bundle this round was built against, with the merge driven directly (measure-rename-merge.cjs): the tab
+     still holding the old name kept its copy and the store's new name was added beside it, so one playlist became "Mix" and
+     "Mix2"; and the tab that renamed while the other tab had added a video wrote the new name with only the videos it knew,
+     so the other tab's video was gone. Both are one playlist that changed its name. A base playlist whose name is missing
+     from one side, and a name that side has and the base does not, sharing at least one video, are the same playlist: the
+     new name wins and the videos merge by the rule below, which already carries what the other tab added. The pairing needs
+     a shared video, so a playlist made beside another is still a new playlist and never read as a rename. */
+  function plRename13986(baseArr, storedArr, curArr) {
+    var base = Array.isArray(baseArr) ? baseArr : [], stored = Array.isArray(storedArr) ? storedArr : [], cur = Array.isArray(curArr) ? curArr : [];
+    function byNm(arr) { var m = {}; arr.forEach(function (p) { if (p && typeof p.name === "string" && !(p.name in m)) m[p.name] = p; }); return m; }
+    var baseN = byNm(base), storedN = byNm(stored), curN = byNm(cur), alias = {}, taken = {};
+    function pair(sideN) {
+      var fresh = Object.keys(sideN).filter(function (n) { return !(n in baseN); });
+      var gone = Object.keys(baseN).filter(function (n) { return !(n in sideN); });
+      fresh.forEach(function (n) {
+        var mine = {};
+        (Array.isArray(sideN[n].items) ? sideN[n].items : []).forEach(function (x) { if (x && typeof x.id === "string") mine[x.id] = 1; });
+        var best = null, bestShared = 0;
+        gone.forEach(function (o) {
+          if (o in taken) return;
+          var shared = 0;
+          (Array.isArray(baseN[o].items) ? baseN[o].items : []).forEach(function (x) { if (x && typeof x.id === "string" && mine[x.id]) shared++; });
+          if (shared > bestShared) { bestShared = shared; best = o; }
+        });
+        if (best && bestShared > 0) { alias[best] = n; taken[best] = 1; }
+      });
+    }
+    pair(curN); pair(storedN);
+    if (!Object.keys(alias).length) return { base: base, stored: stored, cur: cur };
+    function renamed(arr) {
+      return arr.map(function (p) {
+        if (!p || typeof p.name !== "string" || !(p.name in alias)) return p;
+        var c = JSON.parse(JSON.stringify(p));
+        c.name = alias[p.name];
+        return c;
+      });
+    }
+    return { base: renamed(base), stored: renamed(stored), cur: renamed(cur) };
+  }
   function plMerge7473(storedArr, baseArr, curArr) {
     var stored = Array.isArray(storedArr) ? storedArr.filter(function (p) { return p && typeof p.name === "string" && Array.isArray(p.items); }) : [];
     var base = Array.isArray(baseArr) ? baseArr : [];
     var cur = Array.isArray(curArr) ? curArr : [];
+    /* Round 13986 (w12): the three copies are read through the rename pairing first, so a playlist that changed its name
+       is one playlist on all three sides and the merge below compares like with like. */
+    var ren13986 = plRename13986(base, stored, cur);
+    base = ren13986.base; stored = ren13986.stored; cur = ren13986.cur;
     var byName = {}, curPos = {}, storedPos = {}, baseJson = {}, removed = {};
     stored.forEach(function (p, i) { if (!(p.name in byName)) { byName[p.name] = p; storedPos[p.name] = i; } });
     cur.forEach(function (p, i) { curPos[p.name] = i; });
@@ -19383,6 +19428,18 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
       var b7473 = baseByName7473[n];
       if (b7473 && Array.isArray(b7473.items)) {
         b7473.items.forEach(function (x) { if (x && x.id && !have7473[x.id]) dropped7473[x.id] = 1; });
+      }
+      /* Round 13986 (w12): the baseline diff above runs one way only - a row this tab removed is not put back. The other
+         way was open: a row the store no longer has, still sitting in this tab's stale copy, was written back by this
+         tab's next save, so a video deleted in the other tab returned with no word and no way to tell it was a ghost.
+         A row in the baseline's copy of this playlist that the store has dropped was deleted somewhere else, and it is in
+         the baseline, so this tab did not add it: it goes here too. A row the store still has, and a row this tab added,
+         are both kept. */
+      if (b7473 && Array.isArray(b7473.items)) {
+        var storedIds13986 = {}, baseIds13986 = {};
+        (Array.isArray(s.items) ? s.items : []).forEach(function (x) { if (x && typeof x.id === "string") storedIds13986[x.id] = 1; });
+        b7473.items.forEach(function (x) { if (x && typeof x.id === "string") baseIds13986[x.id] = 1; });
+        pick.items = pick.items.filter(function (x) { return !(x && typeof x.id === "string" && (x.id in baseIds13986) && !(x.id in storedIds13986)); });
       }
       (Array.isArray(s.items) ? s.items : []).forEach(function (x) {
         if (validItem(x) && !have7473[x.id] && !dropped7473[x.id] && pick.items.length < PL_VID_CAP) { pick.items.push(JSON.parse(JSON.stringify(x))); have7473[x.id] = 1; }
