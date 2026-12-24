@@ -9110,7 +9110,45 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
     return run.stdout, seconds
 
 
-def run_reapply(cmd, root, env, budget):
+def bundles_declared(files):
+    """How many app bundles a round declares, in its files or its deletions.
+
+    Round 13961 (w4): a re-apply budget has to be about the work it pays for, and the work is the relinks. An app-<n>.<10 hex>.js
+    is the one declared file whose re-application costs seconds rather than milliseconds.
+    """
+    return len([f for f in (files or []) if re.search(r'(^|/)app-\d+\.[0-9a-f]{10}\.js$', str(f))])
+
+
+def reapply_budget_for(files):
+    """The seconds a --reapply script gets when the lane did not name one: 60, plus 30 for each bundle after the first, at most 240.
+
+    Round 13961 (w4), from main and w21's multi-bundle round: the budget was a flat 60 s, which a round that relinks two bundles
+    and rewrites a server file does not fit in - the re-apply was killed and the landing refused a round that would have applied.
+    RETRY_MOVES_THE_TREE
+    """
+    return min(240, 60 + 30 * max(0, bundles_declared(files) - 1))
+
+
+def move_tree_onto(root, tip, said):
+    """Put the tree on `tip` and point the local origin/main at it, so a prep that resets to origin/main applies onto `tip`.
+
+    Round 13961 (w4), from w22's 13944 and main: the in-lock re-prep has moved the tree before the prep since 13221, and the
+    merge-retry path never did. A prep that resets to origin/main resets to the LOCAL ref, which is as stale as the tree it is
+    standing on - so the re-apply applied onto 901a5606 while main was 5931b206, and the refusal blamed the prep for a tree the
+    landing had not moved. It fetches first, because the local ref is only as good as the last fetch.
+    """
+    git_fetch(root, 'origin', '+refs/heads/*:refs/remotes/origin/*', check=False)
+    moved = subprocess.run(['git', 'reset', '--hard', '-q', tip], cwd=root, capture_output=True, text=True)
+    if moved.returncode != 0:
+        stop(5, 'the base moved to %s and this landing could not put the tree on it, so the round was not re-applied onto the base '
+                'it would commit on and nothing was committed. Its last lines:'
+             % tip[:8], (moved.stderr or moved.stdout or '').strip().splitlines()[-12:])
+    subprocess.run(['git', 'update-ref', 'refs/remotes/origin/main', tip], cwd=root, check=False, capture_output=True, text=True)
+    print(said % tip[:8])
+    return True
+
+
+def run_reapply(cmd, root, env, budget, files=()):
     """Run a round's re-apply script inside the lock, bounded, and return (plan, seconds, error).
 
     Round 8574, from main. A round that needs several files to hold still - two bundles and index.html - cannot win a window that is
@@ -9125,7 +9163,10 @@ def run_reapply(cmd, root, env, budget):
     try:
         r = subprocess.run(['sh', '-c', cmd], cwd=root, capture_output=True, text=True, env=env, timeout=budget)
     except subprocess.TimeoutExpired:
-        return (None, time.time() - started, 'the --reapply script was still running at %d s and was killed' % budget)
+        return (None, time.time() - started,
+                'the --reapply script was still running at %d s and was killed - this round declares %d app bundle(s) and a bundle '
+                're-apply is the expensive part, so give it --reapply-budget %d'
+                % (budget, bundles_declared(files), max(budget * 2, reapply_budget_for(files) + 60)))
     if r.returncode != 0:
         return (None, time.time() - started, 'the --reapply script failed (exit %d)' % r.returncode)
     plan = parse_prep_output(r.stdout)
@@ -9739,9 +9780,12 @@ def main():
                                       'must all hold still at once: it runs after the lock is taken and before the commit, its '
                                       'plan replaces the one on the command line, and the round\'s tests run on what it produced. It is a shell command, so '
                                       'write it as sh ./script.sh unless the script is executable')
-    ap.add_argument('--reapply-budget', type=int, default=int(os.environ.get('VP_REAPPLY_BUDGET', '60')),
-                    help='kill the --reapply script after this many seconds (default 60, or VP_REAPPLY_BUDGET); a script that '
-                         'runs past it refuses the landing and releases the lock')
+    ap.add_argument('--reapply-budget', type=int,
+                    default=(int(os.environ['VP_REAPPLY_BUDGET']) if os.environ.get('VP_REAPPLY_BUDGET') else None),
+                    help='kill the --reapply script after this many seconds. Unset, it is scaled from the round\'s own declared '
+                         'bundles - 60 s with none, plus 30 s for each app-<n> bundle after the first, at most 240 - because the '
+                         'relinks are the expensive part and two of them do not fit in sixty seconds (VP_REAPPLY_BUDGET sets it '
+                         'for a whole run); a script that runs past it refuses the landing and releases the lock')
     ap.add_argument('--no-prep', dest='no_prep', action='store_true',
                     help='this bundle round will be re-applied by hand, so do not require --prep. A landing that '
                          'touches index.html or any app-<n>.<10 hex>.js bundle, in --files or in --delete, without '
@@ -10991,7 +11035,12 @@ def main():
     if args.reapply and not args.check_only:
         env_rp = dict(os.environ)
         env_rp['VP_BASE'] = main_tip(tok) or args.base
-        plan_rp, spent_rp, err_rp = run_reapply(args.reapply, root, env_rp, args.reapply_budget)
+        _rp_files = list(args.files or []) + list(args.delete or [])
+        _rp_budget = args.reapply_budget or reapply_budget_for(_rp_files)
+        if not args.reapply_budget:
+            print('land: the --reapply script gets %d s, scaled from the %d app bundle(s) this round declares - pass '
+                  '--reapply-budget to name it yourself' % (_rp_budget, bundles_declared(_rp_files)))
+        plan_rp, spent_rp, err_rp = run_reapply(args.reapply, root, env_rp, _rp_budget, files=_rp_files)
         if err_rp:
             stop(5, err_rp + ', so nothing was committed. The landing lock is released.', [])
         args.base = plan_rp['base']
@@ -11380,9 +11429,10 @@ def main():
             else:
                 print('land: PR #%s is not conflicted (%s), so it is left open - finish it with: python3 scripts/land.py '
                       '--resume %s' % (pr['number'], why, pr['number']))
-            stop(5, 'the merge call failed (http %s): %s. PR #%s and branch %s are left in place. Re-apply the round '
-                    'onto the new base, regenerate the module and land again - or pass --prep <command> and this script '
-                    'does that once for you.' % (e.code, why, pr['number'], args.branch))
+            stop(5, 'the merge call failed (http %s): %s. This round was given no --prep, so a base that moved after the gate '
+                    'cannot be re-applied: pass --prep <command>, which this script runs once onto the new base and retries, or '
+                    're-apply the round by hand and land again. PR #%s and branch %s are left in place.'
+                 % (e.code, why, pr['number'], args.branch))
         # Only a conflict re-applies the round. A wait either merged it or stopped with the check named, and
         # falling into this block after a successful wait ran the prep with nothing to run.
         if verdict == 'retry':
@@ -11403,6 +11453,11 @@ def main():
                 # Round 11608 (w4), from main and w6: only the lane that took the lock gives it back.
                 if _held_early:
                     release_lock(tok, lane=args.branch)
+                # Round 13961 (w4), from w22's 13944 and main: 13221 fixed this for the in-lock re-prep and left this path as it
+                # was. A prep that resets to origin/main resets to the LOCAL ref, which is as stale as the tree it stands on - so
+                # the re-apply applied onto 901a5606 while main was 5931b206, and the refusal below read like the prep's fault.
+                move_tree_onto(root, main_now, 'land: moved the tree to %s, the tip main is on now, before the re-apply - so the '
+                                               'prep applies onto the base this retry would commit on')
                 prep = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True,
                                       env=prep_env(_title, _message_text, env))
                 if prep.returncode != 0:
