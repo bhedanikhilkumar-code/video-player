@@ -523,3 +523,24 @@ The security test that pre-acquired a slot to stand in for the route now lets ru
 a task that fails still gives its slot back.
 
 Guard: `tests/round13953-a-fourth-download-waits-its-turn.test.cjs` (python, because the server is python).
+
+## Round 13954 (downloader lane): the container a merge lands in, chosen on the card
+
+Measured before the change: `merge_output_format` was the literal string "mp4" in `do_download`, so a site that offers a webm
+video stream and a webm audio stream had them pushed into an mp4, and nothing on the page could ask for anything else. A merge
+only happens when the site hands over separate streams, which is exactly the case where the container matters.
+
+The server takes `merge` now: one of mp4, webm, mkv, checked at the door with the other request checks (`bad_merge`) and again in
+the download, and mp4 stays the default so an older app asks exactly as it did. What the file actually came back as is reported
+too - `container` in the status answer is the extension of the file that was saved - because a site that serves one ready-made
+file ignores the request, and a panel that implied otherwise would be wrong about the file in the person's hands.
+
+The card gains a Container row next to the format: MP4 (the default), WebM and MKV, remembered on the device (`vp-dl-merge`, in
+index.html's Reset-to-default list) like the other download settings. It sends `merge` only for a video download and only when
+the pick is not the default, so the request an untouched card sends is byte for byte what it always was; and when the done answer
+names a container other than the one asked for, a toast says the file came as that instead.
+
+The guard is `tests/round13954-the-container-choice-reaches-the-request.browser.cjs`, driven from the card with a stubbed API:
+the row is there with the three containers and starts on MP4, an untouched container sends no `merge` field at all, and the
+container picked is `aria-pressed` and is the one in the request body (`webm`, with mp4 no longer pressed). On the base it fails
+at the first check (0 !== 1); on this tree it passes in 12.0 s.
