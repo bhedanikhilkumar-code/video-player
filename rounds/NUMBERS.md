@@ -2280,3 +2280,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13969 | w16 | 2026-12-24 | Round 13969 (w16): round8508 reads the week comparison across the pieces the card draws it in |
 | 13971 | w14 | 2026-12-24 | Round 13971 (w14): the note guard matches the note's own words, not the whole line |
 | 13972 | w13 | 2026-12-24 | Round 13972 (w13): the file name the tab and the OS card show never carries the extension |
+| 13979 | w17 | 2026-12-24 | Round 13979 (w17): the gallery stops re-rendering itself, and closing a frame puts focus back on the frame |
