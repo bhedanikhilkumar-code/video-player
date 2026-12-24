@@ -50610,7 +50610,15 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     var mem = {}, order = [];
     try { var raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") mem = raw; } catch (e) {}
     try { var rawO = JSON.parse(localStorage.getItem(KEY + ".o") || "[]"); if (Array.isArray(rawO)) order = rawO; } catch (e) {}
-    function persist() { try { localStorage.setItem(KEY, JSON.stringify(mem)); localStorage.setItem(KEY + ".o", JSON.stringify(order)); return true; } catch (e) { return false; } }
+    function persist() {
+      // Round 13920 (w3-storage): the memories and the order list that says which are oldest were written in one try, so
+      // a refusal on the order list was answered as a refusal of the memory - the chip said "your latest changes may
+      // be lost" over a memory the store had taken. The memory is the save; the order list is how the trim chooses
+      // what to forget, and its refusal cannot undo a memory that landed.
+      try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { return false; }
+      try { localStorage.setItem(KEY + ".o", JSON.stringify(order)); } catch (e2) {}
+      return true;
+    }
     function touch(id) { order = order.filter(function (x) { return x !== id; }); order.push(id); window.__vpMemDrop13129 = window.__vpTrimMemVideos13129(order, mem); }
     var host = $("abToggle") && $("abToggle").parentNode; if (!host) return;
     var row = document.createElement("div"); row.className = "row"; row.style.marginTop = "8px";
@@ -50673,7 +50681,15 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     var mem = {}, order = [];
     try { var raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") mem = raw; } catch (e) {}
     try { var rawO = JSON.parse(localStorage.getItem(KEY + ".o") || "[]"); if (Array.isArray(rawO)) order = rawO; } catch (e) {}
-    function persist() { try { localStorage.setItem(KEY, JSON.stringify(mem)); localStorage.setItem(KEY + ".o", JSON.stringify(order)); return true; } catch (e) { return false; } }
+    function persist() {
+      // Round 13920 (w3-storage): the memories and the order list that says which are oldest were written in one try, so
+      // a refusal on the order list was answered as a refusal of the memory - the chip said "your latest changes may
+      // be lost" over a memory the store had taken. The memory is the save; the order list is how the trim chooses
+      // what to forget, and its refusal cannot undo a memory that landed.
+      try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { return false; }
+      try { localStorage.setItem(KEY + ".o", JSON.stringify(order)); } catch (e2) {}
+      return true;
+    }
     function touch(id) { order = order.filter(function (x) { return x !== id; }); order.push(id); window.__vpMemDrop13129 = window.__vpTrimMemVideos13129(order, mem); }
     var host = speedChips && speedChips.parentNode; if (!host) return;
     var row = document.createElement("div"); row.className = "row"; row.style.marginTop = "6px";
@@ -50796,7 +50812,15 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     var mem = {}, order = [];
     try { var raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") mem = raw; } catch (e) {}
     try { var rawO = JSON.parse(localStorage.getItem(KEY + ".o") || "[]"); if (Array.isArray(rawO)) order = rawO; } catch (e) {}
-    function persist() { try { localStorage.setItem(KEY, JSON.stringify(mem)); localStorage.setItem(KEY + ".o", JSON.stringify(order)); return true; } catch (e) { return false; } }
+    function persist() {
+      // Round 13920 (w3-storage): the memories and the order list that says which are oldest were written in one try, so
+      // a refusal on the order list was answered as a refusal of the memory - the chip said "your latest changes may
+      // be lost" over a memory the store had taken. The memory is the save; the order list is how the trim chooses
+      // what to forget, and its refusal cannot undo a memory that landed.
+      try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { return false; }
+      try { localStorage.setItem(KEY + ".o", JSON.stringify(order)); } catch (e2) {}
+      return true;
+    }
     function touch(id) { order = order.filter(function (x) { return x !== id; }); order.push(id); window.__vpMemDrop13129 = window.__vpTrimMemVideos13129(order, mem); }
     var rotRowEl = $("rotRow"); if (!rotRowEl || !rotRowEl.parentNode) return;
     var row = document.createElement("div"); row.className = "row"; row.style.marginTop = "6px";
@@ -50870,7 +50894,15 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     var mem = {}, order = [];
     try { var raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") mem = raw; } catch (e) {}
     try { var rawO = JSON.parse(localStorage.getItem(KEY + ".o") || "[]"); if (Array.isArray(rawO)) order = rawO; } catch (e) {}
-    function persist() { try { localStorage.setItem(KEY, JSON.stringify(mem)); localStorage.setItem(KEY + ".o", JSON.stringify(order)); return true; } catch (e) { return false; } }
+    function persist() {
+      // Round 13920 (w3-storage): the memories and the order list that says which are oldest were written in one try, so
+      // a refusal on the order list was answered as a refusal of the memory - the chip said "your latest changes may
+      // be lost" over a memory the store had taken. The memory is the save; the order list is how the trim chooses
+      // what to forget, and its refusal cannot undo a memory that landed.
+      try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { return false; }
+      try { localStorage.setItem(KEY + ".o", JSON.stringify(order)); } catch (e2) {}
+      return true;
+    }
     function touch(id) { order = order.filter(function (x) { return x !== id; }); order.push(id); window.__vpMemDrop13129 = window.__vpTrimMemVideos13129(order, mem); }
     var host = $("picPresets266"); if (!host) return;
     var row = document.createElement("div"); row.className = "row"; row.style.marginTop = "10px";
@@ -65718,7 +65750,15 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     var mem = {}, order = [];
     try { var raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") mem = raw; } catch (e) {}
     try { var rawO = JSON.parse(localStorage.getItem(KEY + ".o") || "[]"); if (Array.isArray(rawO)) order = rawO; } catch (e) {}
-    function persist() { try { localStorage.setItem(KEY, JSON.stringify(mem)); localStorage.setItem(KEY + ".o", JSON.stringify(order)); return true; } catch (e) { return false; } }
+    function persist() {
+      // Round 13920 (w3-storage): the memories and the order list that says which are oldest were written in one try, so
+      // a refusal on the order list was answered as a refusal of the memory - the chip said "your latest changes may
+      // be lost" over a memory the store had taken. The memory is the save; the order list is how the trim chooses
+      // what to forget, and its refusal cannot undo a memory that landed.
+      try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { return false; }
+      try { localStorage.setItem(KEY + ".o", JSON.stringify(order)); } catch (e2) {}
+      return true;
+    }
     function touch(id) { order = order.filter(function (x) { return x !== id; }); order.push(id); window.__vpMemDrop13129 = window.__vpTrimMemVideos13129(order, mem); }
     /* Round 13133 (w3-storage): the complete-forget chip forgot the four stores it knew and left this one behind, and clearing localStorage
        alone would leave the running page remembering too - this module's own paint() reads mem. These are the shape the speed

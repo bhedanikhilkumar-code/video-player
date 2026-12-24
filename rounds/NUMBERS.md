@@ -2224,3 +2224,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13912 | w14 | 2026-12-24 | Round 13912 (w14): the queue's Next guard asks the two questions a duplicate queue makes |
 | 13917 | w17 | 2026-12-24 | Round 13917 (w17): the disabled-class guard measures both themes on the same controls |
 | 13913 | w19 | 2026-12-24 | Round 13913: the readiness-row guard measures one document, not two Case 3 of tests/round13734 writes the bytes back int |
+| 13920 | w3-storage | 2026-12-24 | Round 13920 (w3-storage): the memories say which write refused |
