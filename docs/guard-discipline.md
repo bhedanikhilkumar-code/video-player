@@ -1946,3 +1946,27 @@ confirmations, and `role="status"` / `role="alert"` for state - `#dlStatus` and 
 field's, `#volHud` is the volume slider's. A lane that finds a silence should prove the element was reachable and in the tree
 before it reports a defect, and should say which of those two patterns the app was expected to use.
 
+## 76. A pin that quotes a line goes stale when the code is refactored; pin the invariant, not the line
+
+Two guards were red on `origin/main` on 2026-12-24, and both were the guard's mistake rather than the app's (round 13988).
+
+`pin-every-playlist-add-path-honours-the-fifty-cap` pinned the whole add-many line, `if (findIn(...) >= 0 || pl.items.length
+>= PL_VID_CAP) { skN++; return; }`. Round 13896 split it into two statements so the rows the cap left out could be counted in
+the message the person reads. The cap never left the path; the pin quoted a shape that had moved.
+
+`round13799-the-playlist-cuts-read-the-playlist-cap` asserted its four queue cuts "still read 50". A later round gave the
+queue its own constant, `var QUEUE_CAP = 50`, and all four cuts read it - the app had got better and the guard was red.
+
+So the rule has two halves, and both are needed:
+
+**Pin the invariant, not the line.** A guard may name a line that carries a rule only while it also says which rule it is
+carrying. The stable form is the smallest fragment that cannot change without the rule changing - the comparison against the
+named number, the helper the path calls - plus an assertion on the number itself (declared once, and not shared with another
+list's number). A guard that quotes a paragraph of code is measuring the paragraph.
+
+**When a guard goes red on main, first ask whether the app got better.** A red guard has two causes, and the second is more
+common than it looks: the code moved to a better shape, or the function moved to another bundle (w13 lost three fixes in the
+wrong module the same night - the guard stayed red for that reason and not because the fix was wrong). Read the code the
+guard names before writing a fix, and read the bundle: the page loads `app-1` through `app-5`, and a function lives in one of
+them. A bundle-edit prep asserts the sentence or the function is in the file it is about to edit and refuses otherwise, so a
+wrong-module round stops at the prep instead of at a red guard.
