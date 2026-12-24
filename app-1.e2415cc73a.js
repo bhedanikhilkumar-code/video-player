@@ -15534,7 +15534,7 @@ var repl124144 = vpAddedSincePEND(snap415);
   // Simple mode, translated in Hindi and Gujarati, listed in the feature
   // finder and the What's new card.
   Object.assign(TR_MSG, {
-    "Video reveal (a soft glass fade-in when a video loads)": ["वीडियो रिवील (वीडियो लोड होने पर नरम ग्लास फेड-इन)", "વીડિયો રિવીલ (વીડિયો લોડ થાય ત્યારે સોફ્ટ ગ્લાસ ફેડ-ઇન)"],
+    "Video reveal (a soft glass fade-in on the YouTube frame when a video loads)": ["वीडियो रिवील (YouTube फ़्रेम पर वीडियो लोड होने पर नरम ग्लास फेड-इन)", "વીડિયો રિવીલ (YouTube ફ્રેમ પર વીડિયો લોડ થાય ત્યારે સોફ્ટ ગ્લાસ ફેડ-ઇન)"],
     "Video reveal on": ["वीडियो रिवील चालू", "વીડિયો રિવીલ ચાલુ"],
     "Video reveal off": ["वीडियो रिवील बंद", "વીડિયો રિવીલ બંધ"],
     "Video reveal": ["वीडियो रिवील", "વીડિયો રિવીલ"]
@@ -15588,7 +15588,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     toast(prefs.reveal ? T("Video reveal on") : T("Video reveal off"));
     if (prefs.reveal) window.__vpRevealTest();
   });
-  function revealRender() { var st = $("revealT"); if (st) st.textContent = T("Video reveal (a soft glass fade-in when a video loads)"); }
+  function revealRender() { var st = $("revealT"); if (st) st.textContent = T("Video reveal (a soft glass fade-in on the YouTube frame when a video loads)"); }
   (window.__relang = window.__relang || []).push(revealRender);
   revealRender(); revealApply();
 
@@ -15606,7 +15606,7 @@ var repl124144 = vpAddedSincePEND(snap415);
   // and Simple mode, translated in Hindi and Gujarati, listed in the feature
   // finder and the What's new card.
   Object.assign(TR_MSG, {
-    "Finish burst (sparks and a Finished ribbon when a video ends)": ["फिनिश बर्स्ट (वीडियो ख़त्म होने पर चिंगारियाँ और पूरा हुआ रिबन)", "ફિનિશ બર્સ્ટ (વીડિયો પૂરો થાય ત્યારે તણખા અને પૂરું થયું રિબન)"],
+    "Finish burst (sparks and a Finished ribbon on the YouTube frame when a video ends)": ["फिनिश बर्स्ट (YouTube फ़्रेम पर वीडियो ख़त्म होने पर चिंगारियाँ और पूरा हुआ रिबन)", "ફિનિશ બર્સ્ટ (YouTube ફ્રેમ પર વીડિયો પૂરો થાય ત્યારે તણખા અને પૂરું થયું રિબન)"],
     "Finish burst on": ["फिनिश बर्स्ट चालू", "ફિનિશ બર્સ્ટ ચાલુ"],
     "Finish burst off": ["फिनिश बर्स्ट बंद", "ફિનિશ બર્સ્ટ બંધ"],
     "Finish burst": ["फिनिश बर्स्ट", "ફિનિશ બર્સ્ટ"],
@@ -15653,7 +15653,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     toast(prefs.fin ? T("Finish burst on") : T("Finish burst off"));
     if (prefs.fin) { finLast = 0; finBurst(); }
   });
-  function finRender() { var st = $("finT"); if (st) st.textContent = T("Finish burst (sparks and a Finished ribbon when a video ends)"); }
+  function finRender() { var st = $("finT"); if (st) st.textContent = T("Finish burst (sparks and a Finished ribbon on the YouTube frame when a video ends)"); }
   (window.__relang = window.__relang || []).push(finRender);
   finRender(); finApply();
 
@@ -32837,7 +32837,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   // hide in the mini player and Simple mode, translated in Hindi and Gujarati,
   // listed in the feature finder and the What's new card.
   Object.assign(TR_MSG, {
-    "Cinema settle (the frame rests with a soft vignette while the video is paused)": ["सिनेमा सेटल (वीडियो रुकने पर फ्रेम नरम विग्नेट के साथ ठहर जाता है)", "સિનેમા સેટલ (વીડિયો રોકાય ત્યારે ફ્રેમ સોફ્ટ વિગ્નેટ સાથે ઠરી જાય છે)"],
+    "Cinema settle (the YouTube frame rests with a soft vignette while the video is paused)": ["सिनेमा सेटल (वीडियो रुकने पर YouTube फ़्रेम नरम विग्नेट के साथ ठहर जाता है)", "સિનેમા સેટલ (વીડિયો રોકાય ત્યારે YouTube ફ્રેમ સોફ્ટ વિગ્નેટ સાથે ઠરી જાય છે)"],
     "Cinema settle on": ["सिनेमा सेटल चालू", "સિનેમા સેટલ ચાલુ"],
     "Cinema settle off": ["सिनेमा सेटल बंद", "સિનેમા સેટલ બંધ"],
     "Cinema settle": ["सिनेमा सेटल", "સિનેમા સેટલ"],
@@ -32925,7 +32925,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     prefs.settle = settleChk.checked; savePrefs(); settleApply();
     toast(prefs.settle ? T("Cinema settle on") : T("Cinema settle off"));
   });
-  function settleRender() { var el = document.getElementById("settleT"); if (el) el.textContent = T("Cinema settle (the frame rests with a soft vignette while the video is paused)"); }
+  function settleRender() { var el = document.getElementById("settleT"); if (el) el.textContent = T("Cinema settle (the YouTube frame rests with a soft vignette while the video is paused)"); }
   (window.__relang = window.__relang || []).push(settleRender);
 
   // --- Theme wave ---
