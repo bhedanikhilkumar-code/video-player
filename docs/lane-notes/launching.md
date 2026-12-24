@@ -680,6 +680,18 @@ the prep once for the names of the round it came from; a grep for the old number
 
 Both cost a window tonight, and both were read as "the run was cut" before the log said otherwise.
 
+**## A copied prep re-points its files list, not only its paths.** A prep copied from another round keeps that round's declaration
+list, and re-pointing the paths does not re-point it. Round 13845's prep was copied from 13848's with every path changed and
+a --files list still naming three files, while the note it appends raises the playlists row and the index total. The landing
+refused twice on a tree that was right, reporting 105 sections against an index that said 105.
+
+The symptom worth recognising is a refusal that reports a number already matching. The proof is one command - the base's
+section count, the base's row, the files list - and here it showed the index was never declared, so a tree with 105 sections
+was compared against a committed 104. It was not the check: the same tree passed `--dry-run` the moment docs/lane-notes.md
+joined the list. A copied prep re-points every path and every declaration, and the round's own `--dry-run` shows the list
+before a slot is spent on it.
+
+
 ## 1. A prep that resets the tree deletes an untracked round script - and a stash recovery makes it worse
 
 The round's apply and prep scripts live in the tree untracked until they land. The prep starts with

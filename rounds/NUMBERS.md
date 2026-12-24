@@ -2199,3 +2199,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13878 | w19 | 2026-12-24 | Round 13878: the QR code lands where you can see it Share and save has a "QR code" chip. Tapping it drew a real QR (an i |
 | 13883 | w11 | 2026-12-24 | Round 13883 (w11): the "Save the current look" control said the look was saved when the store refused it |
 | 13823 | w4 | 2026-12-24 | Round 13823 (w4): the guard pass summary counts the retries |
+| 13865 | queue | 2026-12-24 | Round 13865: the queue-next chip names a full queue instead of two causes |
+| 13876 | queue | 2026-12-24 | Round 13876: a copied prep re-points its files list, not only its paths |
