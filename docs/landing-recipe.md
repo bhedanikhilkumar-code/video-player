@@ -1,6 +1,6 @@
 # The landing recipe: five minutes before a lane's first landing
 
-Last true: 2026-12-20. Every line below is a refusal or a wrong number seen on a real call in the week to that date, and each
+Last true: 2026-12-24. Every line below is a refusal or a wrong number seen on a real call in the week to that date, and each
 one names the round or the rule that paid for it. Nothing here is advice nobody has needed. If a line stops being true it is
 because a script changed, not because a lane outgrew it.
 
@@ -10,9 +10,24 @@ five times, and a page that says when it was true without saying who keeps it tr
 What a guard has to prove before it counts is a different page: docs/guard-discipline.md, and how two rounds ride in one
 landing is a third: docs/lane-notes/stacks.md. This one is only the landing.
 
+## Prefer `index.html`; rename a bundle only when the change cannot live there
+
+Paid for on round 13844 on 2026-12-24, after four aborted launches on four different bases. Every one failed the same way:
+the base moved while the landing waited for the lock, the move renamed `app-1`, and the `--delete` still named the bundle of
+the base the round had been prepped against. Lock waits that morning ran from 3 to 265 seconds, and the fleet renames a
+bundle most times somebody lands, so a static `--delete` cannot keep up. A CSS rule and a small observer moved into an
+inline `<script>` block in `index.html` turned the same round into a single-file change, and it merged on its first launch.
+
+So: a change that can live in `index.html` - CSS, an inline script block, markup - goes there, and the round touches
+`index.html`, its guard and its notes, with no bundle, no manifest and no service worker in the file list. Rename a bundle
+only when the change is inside one and cannot be expressed outside it, and expect to lose attempts when you do: budget for
+re-prepping against the base the lock actually holds, not the one you started with.
+
+This rule sits above the four bundle steps below rather than beside them, because following it makes them unnecessary.
+
 ## An edited bundle is not an edit: the name is the cache key
 
-Paid for on round 13830 on 2026-12-24, and it is worse than a false red because nobody investigates a pass. An app
+Paid for on round 13831 on 2026-12-24, and it is worse than a false red because nobody investigates a pass. An app
 bundle's name carries the first ten hex of its own sha1, `index.html` names it, and the worker serves `app-*.js`
 cache-first under that name. Edit the file and keep its name and every page afterwards loads the bytes the name was
 cached with, so a guard run against the edit measures the old code and passes. It measured the old bytes twice before
