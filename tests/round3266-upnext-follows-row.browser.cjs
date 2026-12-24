@@ -4,7 +4,12 @@
 // rest of the countdown. The countdown now re-peeks every second, so the bar keeps
 // naming the row the queue will actually play next.
 require('./round445-harness.cjs')(async ({ p, c, boot }) => {
-  await c.addInitScript(() => {
+  
+  await c.route('**youtube-nocookie.com/embed/**', route => route.fulfill({
+    status: 200, contentType: 'text/html',
+    body: '<script>var n=0,t=setInterval(function(){parent.postMessage(JSON.stringify({event:"onReady"}),"*");parent.postMessage(JSON.stringify({event:"infoDelivery",info:{currentTime:99,duration:100}}),"*");if(++n===2)parent.postMessage(JSON.stringify({event:"onStateChange",info:0}),"*");if(n>=3)clearInterval(t);},400);</script>'
+  }));
+    await p.evaluate(() => {
     if (location.hostname !== 'localhost') return;
     try {
       localStorage.setItem('vp-library.v1', JSON.stringify({
@@ -16,11 +21,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
       localStorage.setItem('vp-prefs.v1', JSON.stringify(pr));
     } catch (e) {}
   });
-  await c.route('**youtube-nocookie.com/embed/**', route => route.fulfill({
-    status: 200, contentType: 'text/html',
-    body: '<script>var n=0,t=setInterval(function(){parent.postMessage(JSON.stringify({event:"onReady"}),"*");parent.postMessage(JSON.stringify({event:"infoDelivery",info:{currentTime:99,duration:100}}),"*");if(++n===2)parent.postMessage(JSON.stringify({event:"onStateChange",info:0}),"*");if(n>=3)clearInterval(t);},400);</script>'
-  }));
-  await boot();
+await boot();
   await p.fill('#linkInput', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
   await p.click('#loadBtn');
   // the ended event arrives under a second later; the countdown names Bravo (queue row 2)

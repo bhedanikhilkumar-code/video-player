@@ -4,7 +4,8 @@
 // over: removing a row ABOVE the pointer's row left it aiming one row late (Next skips
 // a video), and its Undo restored the queue but wiped the pointer to -1.
 require('./round445-harness.cjs')(async ({ p, c, boot }) => {
-  await c.addInitScript(() => {
+  
+    await p.evaluate(() => {
     if (location.hostname !== 'localhost') return;
     try {
       localStorage.setItem('vp-library.v1', JSON.stringify({
@@ -18,7 +19,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
       }));
     } catch (e) {}
   });
-  await boot();
+await boot();
   // play Bravo from the queue, then remove its row: the qAfter pointer remembers Xray
   await p.locator('#queueList li').nth(1).locator('button.lib-open').click();
   await p.waitForFunction(() => document.querySelector('#frameBox iframe') && /embed\/oHg5SJYRHA0/.test(document.querySelector('#frameBox iframe').src), null, { timeout: 10000 });

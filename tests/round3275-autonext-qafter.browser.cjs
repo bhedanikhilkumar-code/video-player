@@ -4,7 +4,18 @@
 // but when the video ENDED on its own, upnextBegin's qPos < 0 branch jumped to
 // the queue's first row instead, going backward to a video nobody promised.
 require('./round445-harness.cjs')(async ({ p, c, boot }) => {
-  await c.addInitScript(() => {
+  
+  await c.route('**youtube-nocookie.com/embed/**', route => route.fulfill({
+    status: 200, contentType: 'text/html',
+    body: '<script>var n=0,t=setInterval(function(){'
+      + 'parent.postMessage(JSON.stringify({event:"onReady"}),"*");'
+      + 'parent.postMessage(JSON.stringify({event:"infoDelivery",info:{currentTime:10,duration:100}}),"*");'
+      + 'if(++n>=4)clearInterval(t);},300);'
+      + 'if(location.href.indexOf("kJQP7kiw5Fk")>=0)setTimeout(function(){'
+      + 'parent.postMessage(JSON.stringify({event:"onStateChange",info:1}),"*");parent.postMessage(JSON.stringify({event:"onStateChange",info:0}),"*");'
+      + '},2200);</script>'
+  }));
+    await p.evaluate(() => {
     if (location.hostname !== 'localhost') return;
     try {
       localStorage.setItem('vp-library.v1', JSON.stringify({
@@ -18,17 +29,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
       }));
     } catch (e) {}
   });
-  await c.route('**youtube-nocookie.com/embed/**', route => route.fulfill({
-    status: 200, contentType: 'text/html',
-    body: '<script>var n=0,t=setInterval(function(){'
-      + 'parent.postMessage(JSON.stringify({event:"onReady"}),"*");'
-      + 'parent.postMessage(JSON.stringify({event:"infoDelivery",info:{currentTime:10,duration:100}}),"*");'
-      + 'if(++n>=4)clearInterval(t);},300);'
-      + 'if(location.href.indexOf("kJQP7kiw5Fk")>=0)setTimeout(function(){'
-      + 'parent.postMessage(JSON.stringify({event:"onStateChange",info:1}),"*");parent.postMessage(JSON.stringify({event:"onStateChange",info:0}),"*");'
-      + '},2200);</script>'
-  }));
-  await boot();
+await boot();
   // play Charlie from the queue, then remove its row: qAfter remembers Delta at 2
   await p.locator('#queueList li').nth(2).locator('button.lib-open').click();
   await p.waitForFunction(() => document.querySelector('#frameBox iframe') && /embed\/kJQP7kiw5Fk/.test(document.querySelector('#frameBox iframe').src), null, { timeout: 10000 });

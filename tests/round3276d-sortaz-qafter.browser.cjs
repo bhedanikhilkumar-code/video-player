@@ -5,7 +5,8 @@
 // row landed there and skipped the remembered one. The pointer now follows its
 // row across the reorder, and Undo restores it.
 require('./round445-harness.cjs')(async ({ p, c, boot }) => {
-  await c.addInitScript(() => {
+  
+    await p.evaluate(() => {
     if (location.hostname !== 'localhost') return;
     
     try {
@@ -21,7 +22,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
       }));
     } catch (e) {}
   });
-  await boot();
+await boot();
   // play Bravo from the queue, remove its row: qAfter remembers the next row at 1
   await p.locator('#queueList li').nth(1).locator('button.lib-open').click();
   await p.waitForFunction(() => document.querySelector('#frameBox iframe') && /embed\/oHg5SJYRHA0/.test(document.querySelector('#frameBox iframe').src), null, { timeout: 10000 });

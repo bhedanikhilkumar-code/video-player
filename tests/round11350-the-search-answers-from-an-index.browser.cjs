@@ -16,12 +16,13 @@ const terms = 'video 1'.split(' ');
 const matches = favs.filter((f) => terms.every((t) => f.title.toLowerCase().indexOf(t) >= 0));
 
 require('./round538-harness.cjs')(async ({ p }) => {
-  await p.addInitScript((s) => {
+  
+    await p.evaluate((s) => {
     localStorage.setItem('vp-library.v1', JSON.stringify(s.store));
     localStorage.setItem('vp-prefs.v1', JSON.stringify(s.prefs));
     localStorage.setItem('vp-tour.v1', '1');
   }, { store: store, prefs: prefs });
-  await p.reload({ waitUntil: 'domcontentloaded' });
+await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForTimeout(3000);
 
   const type = (value) => p.evaluate(async (v) => {
