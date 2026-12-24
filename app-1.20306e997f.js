@@ -17126,9 +17126,23 @@ function decorateQueue() {
     return Array.isArray(tn389) && tn389.length > 0;
   }
   var tagsRawCache389b = null, tagsMapCache389b = {};
+      /* Round 14034 (w3-storage): the tags live in one store, and the three readers that serve the cards parsed it inside their own try and answered a store they could not parse with an empty map - the tags looked gone, and the next tag written replaced the damaged bytes with no copy and no word. This returns the raw value they cache on, and the one thing it adds is the copy and the notice, said once - the caches stay exactly as they are, because a cache keyed on the raw string is not a place to put a write. */
+    window.__vpTagRaw14034 = function () {
+      var raw14034 = null;
+      try { raw14034 = localStorage.getItem("vp-tags.v1"); } catch (eR14034) { return ""; }
+      if (!raw14034) return "";
+      try { JSON.parse(raw14034); } catch (eP14034) {
+        try {
+          var copied14034 = false;
+          if (raw14034.length <= 102400) { try { localStorage.setItem("vp-corrupt-vp-tags.v1", raw14034); copied14034 = true; } catch (eC14034) {} }
+          if (!window.__vpTagDamaged14034) { window.__vpTagDamaged14034 = true;
+            if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389("vp-tags.v1", copied14034); }
+        } catch (eN14034) {}
+      }
+      return raw14034;
+    };
   function videoHasTag389b(id, tag) {
-    var raw = "";
-    try { raw = localStorage.getItem("vp-tags.v1") || ""; } catch (e) {}
+    var raw = window.__vpTagRaw14034();
     if (raw !== tagsRawCache389b) { tagsRawCache389b = raw; try { tagsMapCache389b = JSON.parse(raw || "{}") || {}; } catch (e) { tagsMapCache389b = {}; } }
     var arr = tagsMapCache389b[id];
     if (!Array.isArray(arr)) return false;
@@ -17141,8 +17155,7 @@ function decorateQueue() {
   // no spelling. Reads the same raw-string cache as tag:name, re-parsed only when the
   // stored value changes.
   function anyTag398(id) {
-    var raw = "";
-    try { raw = localStorage.getItem("vp-tags.v1") || ""; } catch (e) {}
+    var raw = window.__vpTagRaw14034();
     if (raw !== tagsRawCache389b) { tagsRawCache389b = raw; try { tagsMapCache389b = JSON.parse(raw || "{}") || {}; } catch (e) { tagsMapCache389b = {}; } }
     var arr398 = tagsMapCache389b[id];
     return Array.isArray(arr398) && arr398.length > 0;
@@ -17569,8 +17582,7 @@ function decorateQueue() {
   var libTagRaw5560 = null, libTagMap5560 = {};
   function libTags5560(id) {
     if (!id) return [];
-    var raw = "";
-    try { raw = localStorage.getItem("vp-tags.v1") || ""; } catch (e) {}
+    var raw = window.__vpTagRaw14034();
     if (raw !== libTagRaw5560) {
       libTagRaw5560 = raw;
       try { var m = JSON.parse(raw || "{}"); libTagMap5560 = (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { libTagMap5560 = {}; }
