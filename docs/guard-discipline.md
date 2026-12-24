@@ -1917,3 +1917,32 @@ element, which never carries that class (the dock does), and it compared the tex
 `clientWidth` - equal, because the span is not the clipper and the container is. A guard reading a class off the wrong
 element, or a width off a clipper that does not clip, describes itself. The instrument has to name the element the property
 belongs to, and the box that actually cuts.
+
+## 73. A guard that measures nothing looks green
+
+Round 13815 (w4), from an accessibility pass that measured 1318 visible text nodes: the number is the guard. A scan of the page
+that finds no text is not a page with no problem, it is a scan that did not run, and it reports the same green either way. So a guard
+over a population asserts the population first - at least a thousand text nodes here - and fails when it measures fewer. The same
+applies to any guard whose subject is a list, a tree or a document: state the floor, and let the guard fail for measuring nothing
+rather than pass for it.
+
+## 74. A red is not evidence until the tree measured is the tree you meant
+
+Round 13815 (w4), from the same pass: the guard took the tree as its first argument and defaulted to a second checkout when it
+was given none. Run without one, it measured the other tree and reported that the fix had not worked. It had. A guard that can be
+pointed at a tree must say which tree it measured in its own output, and a lane reading a red must check that line before believing
+the red - the same rule as a measured tree that is not the one the landing will commit.
+
+## 75. Before trusting a silence, prove the thing was on screen, focusable and in the accessibility tree
+
+Round 13815 (w4), from three probes that each called a working feature broken, in two shapes. The volume slider's live region
+was correct and never fired, because the slider was 0x0 and could not be focused on the page as it loaded - the control existed and
+nobody could reach it. The error line was announced by `role="alert"` rather than by an `aria-live` attribute, so a probe that read
+only the attribute found nothing. A fourth probe compared one snapshot before a click with one 700 ms after and called a toast that
+appears and goes inside that window silent; a transient region needs a timeline, sampled every 100-150 ms, not a pair of snapshots.
+
+The announcement surface of the player is covered, and it is covered by two patterns: `#vpToast` (aria-live polite) for transient
+confirmations, and `role="status"` / `role="alert"` for state - `#dlStatus` and `#linkError` are the downloader's and the link
+field's, `#volHud` is the volume slider's. A lane that finds a silence should prove the element was reachable and in the tree
+before it reports a defect, and should say which of those two patterns the app was expected to use.
+
