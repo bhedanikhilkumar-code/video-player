@@ -2143,3 +2143,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13826 | w13 | 2026-12-23 | Round 13826 (w13): a finished download row checks the file before it offers it |
 | 13830 | w5 | 2026-12-24 | Round 13830 (worker 5): the finish guard's sample sentence tolerates the reword, and its budget covers what the finish c |
 | 13829 | w17 | 2026-12-24 | Round 13829 (w17): white text on the teal and orange fills clears 4.5:1 and both hues are kept |
+| 13812 | w4 | 2026-12-24 | Round 13812 (w4): the version check accepts the number the landing allocated |
