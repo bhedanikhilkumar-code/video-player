@@ -40657,7 +40657,11 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
   // Round 3329 fix 1: a stored point whose ts cannot be a date (1e300 from a hand-edited store
   // or another tool's file) reached the card as a row dated "Invalid Date"; such points are now
   // ignored on load, the one place paint, Peek, Pin, Rename, Export and Restore read through.
-  function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a.filter(function(p){return p&&typeof p.ts==='number'&&p.ts>0&&p.ts<4102444800000&&p.d&&typeof p.d==='object';}).map(function(p){p.d=cleanD484(p.d);return p;}):[];}catch(e){return [];}}
+  // Round 13831 (w19): the sanitiser below is the reader that drops rows it cannot open, so it is the only
+  // place that knows how many it threw away. The raw lists are kept per point in memory and never written
+  // back, so the store stays the cleaned shape it was.
+  var raw484ByTs = {};
+  function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');raw484ByTs={};return Array.isArray(a)?a.filter(function(p){return p&&typeof p.ts==='number'&&p.ts>0&&p.ts<4102444800000&&p.d&&typeof p.d==='object';}).map(function(p){raw484ByTs[p.ts]={queue:p.d.queue,favs:p.d.favs,later:p.d.later};p.d=cleanD484(p.d);return p;}):[];}catch(e){return [];}}
   var storeWhy8902='';
   /* Round 8902: a refused write reached the card as one sentence, "browser storage is full or blocked", whether the
      browser threw QuotaExceededError (delete something) or SecurityError (site data is blocked, and deleting will not
@@ -40764,7 +40768,33 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
         try { saveLib(); } catch (eBackSaveLib) {}
         renderLib(); $('rpMsg').textContent = T('Could not restore your lists - nothing was changed.'); paint(); return;
       }
-      renderLib();$('rpMsg').textContent=T('Lists restored.');paint();});
+      var unreadable9418 = rpRefuseUnreadable9418(p, [which]);
+      renderLib();$('rpMsg').textContent=rpRestoredLine9418(unreadable9418);paint();});
+  }
+  // Round 13831 (w19): the restore filtered its rows and said "Lists restored." over whatever it
+  // dropped - measured: a point holding two readable rows and four unreadable ones restored two and
+  // said nothing about the four, which then existed only inside a point nobody could read. The count
+  // comes from the raw lists load() keeps (the sanitiser is what drops them, so a count on the far
+  // side of it always reads zero), the sentence is the import path's own (round 8223), and the rows
+  // go to the refused store the load path already uses so the panel from round 13698 can repair them.
+  function rpRefuseUnreadable9418(p, lists) {
+    var n = 0;
+    var raw = raw484ByTs[p && p.ts];
+    for (var i = 0; i < lists.length; i++) {
+      var k = lists[i];
+      var a = (raw && Array.isArray(raw[k])) ? raw[k] : ((p && p.d && p.d[k]) || []);
+      if (!Array.isArray(a)) continue;
+      for (var j = 0; j < a.length; j++) {
+        if (validItem(a[j])) continue;
+        n++;
+        try { keepRefused9418(a[j], k); } catch (eKeep) {}
+      }
+    }
+    if (n) { try { saveRefused9418(); } catch (eSave) {} }
+    return n;
+  }
+  function rpRestoredLine9418(n) {
+    return T('Lists restored.') + (n ? ' ' + T('Left out saved rows it could not read: ') + n + '.' : '');
   }
   function restore(p){var q=(p.d.queue||[]).filter(validItem),f=(p.d.favs||[]).filter(validItem),l=(p.d.later||[]).filter(validItem),pl=(p.d.playlists||[]).filter(function(x){return x&&typeof x.name==='string'&&Array.isArray(x.items);});
     // Round 12460 (worker 19): the confirm says the current lists are saved first, so that save has to land before the
@@ -40793,7 +40823,8 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
       renderLib(); renderPlaylists();
       $('rpMsg').textContent = T('Could not restore your lists - nothing was changed.'); paint(); return;
     }
-    renderLib();renderPlaylists();$('rpMsg').textContent=T('Lists restored.');paint();}
+    var unreadable9418 = rpRefuseUnreadable9418(p, ['queue', 'favs', 'later']);
+    renderLib();renderPlaylists();$('rpMsg').textContent=rpRestoredLine9418(unreadable9418);paint();}
   function paint(){card.querySelector('summary').textContent=T('Restore points');var rpImp483=$('rpImport483');if(rpImp483){rpImp483.textContent=T('Import a point');rpImp483.setAttribute('aria-label',T('Import a restore point'));rpImp483.title=T('Import a restore point');}var rpAll484=$('rpExportAll484');if(rpAll484){rpAll484.textContent=T('Save all points as file');rpAll484.setAttribute('aria-label',T('Export all restore points'));rpAll484.title=T('Export all restore points');}card.querySelector('.r239-desc').textContent=T('Snapshots of your queue, favourites, Watch later and playlists. Restore one if a list goes wrong.');$('rpSave').textContent=T('Save a restore point now');
     var box=$('rpRows');box.textContent='';var a=load();
     if(!a.length){var e=document.createElement('p');e.className='hint';e.textContent=T('No restore points yet.');box.appendChild(e);return;}
