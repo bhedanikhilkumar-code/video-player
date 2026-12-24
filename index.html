@@ -9063,13 +9063,18 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         var name = pl.name, n = 2;
         while (pls.some(function (x) { return x.name.toLowerCase() === name.toLowerCase(); })) { name = pl.name + " (" + n + ")"; n++; }
         pls.push({ name: name, items: pl.items });
+        // Round 13899 (w3-storage): the playlist write and the marker that says which name came back were one try, so a
+        // browser that refuses sessionStorage (private mode, or a session quota of its own) threw after the playlist
+        // store had taken the row: the banner said "Could not save" over a playlist that was saved, and the reload that
+        // shows it never ran. The two writes are separate now, and the playlist refusal says the app sentence.
         try {
           localStorage.setItem(PL_KEY, JSON.stringify(pls));
-          sessionStorage.setItem("vp-plshare-added", name);
-          location.replace(location.pathname);
         } catch (e) {
-          p.textContent = T("Could not save: browser storage is full or blocked.");
+          p.textContent = T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.");
+          return;
         }
+        try { sessionStorage.setItem("vp-plshare-added", name); } catch (e2) {}
+        location.replace(location.pathname);
       });
     }
     no.addEventListener("click", function () { cleanUrl(); banner.remove(); });
