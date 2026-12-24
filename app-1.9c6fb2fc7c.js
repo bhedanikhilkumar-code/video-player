@@ -22395,6 +22395,11 @@ var repl124149 = vpAddedSincePEND(snap415);
   // and shows the rough size, switching to MB past a megabyte. It refreshes with the
   // backup line and on every repaint. Hindi and Gujarati text, What's new, feature finder.
   window.__vpDataSizePaint = dataSizePaint;
+/* Round 13923 (lane 13): the frame gallery says when it changed - vp-frames-changed496, from the archive import here and from
+   the gallery's own render in the page - and the storage line listens to that rather than to the one import path round 13908
+   guessed at. Any path that changes the gallery and says so repaints the line, which is the claim, made true by construction
+   rather than by a call placed where an add happens. */
+try { window.addEventListener("vp-frames-changed496", function () { try { window.__vpDataSizePaint(); } catch (e) {} }); } catch (e) {}
 function dataSizePaint() {
     var el = $("dataSize"); if (!el) return;
     var chars = 0;
@@ -68418,7 +68423,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     // size and the per-file cap, so the picker now walks every chosen file and lets it answer.
     input.addEventListener('change',async function(){if(busy)return;var chosen=Array.from(input.files||[]);input.value='';if(!chosen.length)return;busy=true;status("Saving offline copies...");paint();var counts={saved:0,same:0,failed:0};
       for(var i=0;i<chosen.length;i++){try{counts[await save(chosen[i])]++;}catch(e){counts.failed++;}}
-      busy=false;status("Saved: {saved}. Already saved: {same}. Not saved: {failed}.",counts);await refresh();try{if(window.__vpDataSizePaint)window.__vpDataSizePaint();}catch(e){}if(counts.failed){statusExtra=(why437||T("Choose audio or video files within the shelf limits."))+" "+T("Remove a copy and try again. Originals are unchanged.");paintStatus();}
+      busy=false;status("Saved: {saved}. Already saved: {same}. Not saved: {failed}.",counts);await refresh();if(counts.failed){statusExtra=(why437||T("Choose audio or video files within the shelf limits."))+" "+T("Remove a copy and try again. Originals are unchanged.");paintStatus();}
     });
     var clearAllBtn8129=$("offlineClearAll8129");
     if(clearAllBtn8129)clearAllBtn8129.addEventListener('click',async function(){

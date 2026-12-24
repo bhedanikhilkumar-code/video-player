@@ -5190,7 +5190,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.3c54b2b433.js"></script>
+<script src="app-1.9c6fb2fc7c.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -8783,6 +8783,10 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       rows = rows || [];
       rows.sort(function (a, b) { return b.id - a.id; });
       refreshCompare492(rows);slideLabels494();
+      /* Round 13923 (lane 13): every change to saved frames ends here - the add button, a delete, a clear, and the load - so this
+         is where the gallery says it changed. The storage line under the backup row listens for this, and until now nothing
+         outside the archive import said it at all: a delete left the line showing bytes the device no longer held. */
+      try { window.dispatchEvent(new Event("vp-frames-changed496")); } catch (e) {}
       if (slide494.open) slideClose494();
       if (!rows.length) { say(success496||"No frames yet. Add one while a local file plays."); return; }
       say(success496);
