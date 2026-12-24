@@ -21158,7 +21158,7 @@ var repl124149 = vpAddedSincePEND(snap415);
     "That format was not available, so the file came as {f}.": ["वह फ़ॉर्मैट उपलब्ध नहीं था, इसलिए फ़ाइल {f} में आई.", "તે ફોર્મેટ ઉપલબ્ધ નહોતું, તેથી ફાઇલ {f} માં આવી."],
     "Queue links as": ["लिंक कतार में किस रूप में जोड़ें", "લિંક કતારમાં કયા રૂપમાં ઉમેરવી"],
     "Filename pattern": ["फ़ाइल नाम का ढाँचा", "ફાઇલ નામની રચના"],
-    "Leave it empty to keep the site's own name. {title}, {site} and {date} are filled in.": ["खाली छोड़ें तो साइट का अपना नाम रहेगा. {title}, {site} और {date} भर दिए जाते हैं.", "ખાલી છોડો તો સાઇટનું પોતાનું નામ રહેશે. {title}, {site} અને {date} ભરી દેવામાં આવે છે."]
+    "Leave it empty to use the video's title. {title}, {site} and {date} are filled in.": ["खाली छोड़ें तो वीडियो का शीर्षक इस्तेमाल होगा। {title}, {site} और {date} भर दिए जाते हैं।", "ખાલી છોડો તો વિડિયોનું શીર્ષક વપરાશે. {title}, {site} અને {date} ભરી દેવામાં આવે છે."]
   });
   VP_RAW_KEYS["vp-stillwatch.v1"] = /^(0|2|3|5)$/;
   // Round 238 fix 1: nine small choices kept under their own keys rode no backup - the picture look

@@ -549,3 +549,22 @@ at the first check (0 !== 1); on this tree it passes in 12.0 s.
 copied file silently drops the other lane's rows - this round's first attempt did exactly that, and the TR_MSG coverage rule
 caught four keys from the shared-playlist round going missing. Re-apply the edits with a patch script onto the new base's bundle
 and relink (`scripts/prep-13954.py` is written that way: it derives both bundle names from `index.html` and `HEAD:index.html`).
+
+## Round 13962 (downloader lane): the format label names the codec, and the filename hint tells the truth
+
+Two labels the download card had wrong, both measured on the card itself.
+
+The format list built its row as `height + "p " + ext + size` - so two 1080p mp4 rows that differ only in codec read the same,
+and the codec the server has sent on every format since the info answer was written (`vcodec`/`acodec`) never reached the page.
+The label now carries it between the container and the size ("1080p mp4 H.264 (~19.1 MB)"), through one small table: avc/h264 ->
+H.264, hev/hvc -> H.265, av01 -> AV1, vp9/vp09 -> VP9, vp8 -> VP8, mp4a/aac -> AAC, opus -> Opus, vorbis -> Vorbis, and anything
+else as its own first token uppercased - a codec this list has no name for is shown, not hidden. Codec names are not sentences,
+so no translation row was needed for them.
+
+The filename hint said "Leave it empty to keep the site's own name." The server's default name is the media title (round 13204
+decides the saved name from the title, the site and the date), so the hint now says "Leave it empty to use the video's title."
+The Hindi and Gujarati rows are re-keyed to the new English sentence, because the row is keyed by the sentence itself.
+
+The guard is `tests/round13962-the-format-label-names-the-codec.browser.cjs`, driven from the card with a stubbed API that reports
+two 1080p rows differing only in codec: both labels name their codec (H.264 and VP9), and the filename hint says the title is the
+default and no longer says the site's own name is kept.
