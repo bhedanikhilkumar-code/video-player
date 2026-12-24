@@ -1063,6 +1063,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Queue all {n}": ["सभी {n} कतार में", "બધા {n} કતારમાં"],
    "Add every item in this link to the download queue": ["इस लिंक का हर आइटम डाउनलोड कतार में डालें", "આ લિંકનું દરેક આઇટમ ડાઉનલોડ કતારમાં નાખો"],
    "Queued {n} items from this link.": ["इस लिंक से {n} आइटम कतार में डाले.", "આ લિંકમાંથી {n} આઇટમ કતારમાં નાખ્યા."],
+   "items could not be checked": ["आइटम जाँचे नहीं जा सके.", "આઇટમ તપાસી શકાઈ નથી."],
    "Waiting for a free slot: {n} ahead.": ["सर्वर खाली होने का इंतज़ार - {n} आगे.", "સર્વર ખાલી થવાની રાહ - {n} આગળ."],
    "Waiting for a free slot.": ["सर्वर खाली होने का इंतज़ार.", "સર્વર ખાલી થવાની રાહ."],
    "That item is not in this link. Look it up again and pick one.": ["यह आइटम इस लिंक में नहीं है. लिंक फिर से देखें और एक चुनें.", "આ આઇટમ આ લિંકમાં નથી. લિંક ફરી જુઓ અને એક પસંદ કરો."],
