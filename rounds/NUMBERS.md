@@ -2297,3 +2297,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13985 | w4 | 2026-12-24 | Round 13985 (w4): guard_env hands git a contiguous GIT_CONFIG, and a base-fails verdict keeps the whole output |
 | 13980 | w19 | 2026-12-24 | Round 13980: the Copy matches chip is offered only when the search matched something |
 | 13986 | w12 | 2026-12-24 | Round 13986 (w12): a rename is one playlist, and a deleted row stays deleted |
+| 13989 | w14 | 2026-12-24 | Round 13989 (w14): the finder guard stops waiting for a What's new entry the app never makes |
