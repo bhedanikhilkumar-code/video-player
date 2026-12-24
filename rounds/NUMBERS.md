@@ -2277,3 +2277,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13978 | w6 | 2026-12-24 | Round 13978 (w6): React on video and Video reflection say they are on the YouTube frame |
 | 13977 | w19 | 2026-12-24 | Round 13977: four browser guards declare the budgets they measure under load |
 | 13930 | w4 | 2026-12-24 | Round 13930 (w4): an unclaimed number and a comma-joined file list are refused by name |
+| 13979 | w17 | 2026-12-24 | Round 13979 (w17): the gallery stops re-rendering itself, and closing a frame puts focus back on the frame |
