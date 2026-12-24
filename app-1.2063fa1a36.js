@@ -19660,20 +19660,20 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
   });
   function plQueueNext202(pl) {
     var snap = lib.queue.slice(), sp = qPos, prefix = snap.slice(0, sp + 1), tail = snap.slice(sp + 1);
-    var room = Math.max(0, 50 - snap.length), add = [], picked = {}, skipped = 0;
+    var room = Math.max(0, 50 - snap.length), add = [], picked = {}, skipped = 0, full13865 = 0;
     pl.items.forEach(function (x) {
       if (picked[x.id]) return;
       if (findIn(prefix, x.id) >= 0) { skipped++; return; }
       var existing = findIn(tail, x.id) >= 0;
-      if (!existing && room <= 0) { skipped++; return; }
+      if (!existing && room <= 0) { full13865++; return; }
       if (!existing) room--;
       picked[x.id] = true; add.push({id:x.id, title:x.title || titleFor(x.id) || ""});
     });
-    if (!add.length) { plSay(T("Already before or at the current video, or queue full:") + " " + skipped); return; }
+    if (!add.length) { plSay(full13865 ? T("The queue is full at " + QUEUE_CAP + " videos.") + " " + queueLeftOut9414(full13865) : T("Already before or at the current video, or queue full:") + " " + skipped); return; }
     lib.queue = prefix.concat(add, tail.filter(function (x) { return !picked[x.id]; }));
     resetShuffle(); saveLib(); renderLib();
     var message = T("Playlist lined up next:") + " " + pl.name + " (" + add.length + ")";
-    if (skipped) message += " · " + T("Already before or at the current video, or queue full:") + " " + skipped;
+    if (skipped) message += " · " + T("Already before or at the current video, or queue full:") + " " + skipped; if (full13865) message += " · " + queueLeftOut9414(full13865);
     var replA1 = vpAddedSincePEND(snap); toastUndo(message, function () {
       // Round 12425 (worker 19): an add, so it takes back exactly what it added (round 12309's shape).
       vpUndoAddPEND(replA1); resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));

@@ -2365,3 +2365,20 @@ sentence empty.
 
 Guard: `tests/round13845-a-seeded-row-needs-eleven-characters.test.cjs` - it reads this note and the index row that counts
 its sections.
+
+## Round 13865 - the queue-next chip names a full queue
+
+A playlist's "Queue playlist next" chip lines the playlist up after the playing row. It counts two different refusals in one
+number: rows already before or at the current video, and rows that did not fit because the queue was full. With a full
+queue and a six-video playlist it answered "Already before or at the current video, or queue full: 6" - two causes, and a
+number that does not say which.
+
+Measured before, on a queue of 50 and a six-video playlist: the card says that sentence and the queue stays at 50. After: it
+says "The queue is full at 50 videos. 6 left out - the queue holds 50 videos.", and a partial add names the full case
+separately from the before case.
+
+The two sentences are the app's own - the queue-full line is what the add chips already print, and `queueLeftOut9414` is the
+cap sentence every other queue path uses - so no new translated row and a moved cap moves the words with it. The other two
+chips on the card already answered a full queue plainly; only this one did not.
+
+Guard: `tests/round13865-the-playlist-queue-chips-name-a-full-queue.browser.cjs`.
