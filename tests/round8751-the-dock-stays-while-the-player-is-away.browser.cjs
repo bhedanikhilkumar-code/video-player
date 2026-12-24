@@ -1,3 +1,4 @@
+// GUARD-BUDGET: 150 s - measured 16.0 s alone and 70.5 s beside five other browser guards on 2026-12-24 (round 13945), all three readings green; the pool figure is twice the step above the pool measurement until a sample writes the real one.
 // Round 8751 re-pinned 2026-12-23: it passes alone in 11.4 s on the tip, and the 3.3 s failure beside the pool was
 // the pool, not this guard - a six-job run on one CPU. Nothing in the guard changed; this line is the record so the
 // next lane reading a red beside the pool re-runs it alone before opening a round.
