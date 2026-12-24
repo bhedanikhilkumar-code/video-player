@@ -2338,3 +2338,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14037 | w19 | 2026-12-25 | Round 14037: clearing the queue or the history asks first |
 | 14031 | w14 | 2026-12-25 | Round 14031 (w14): the source reader goes through page-source, so 9351 is green again |
 | 14026 | w13 | 2026-12-25 | Round 14026 (w13): a local queue keeps its next in the floating window |
+| 14030 | w16 | 2026-12-25 | Round 14030 (w16): the note tells a reader the sentence, not the buttons |
