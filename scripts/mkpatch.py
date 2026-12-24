@@ -22,6 +22,18 @@ Small files keep the inline body as well as the pair, and the removed-line recor
 out. The pair is only worth writing on the base the gate reads: land.py refuses a module whose declared base hash is not the
 base it was given, and the gate falls back to the line check when the base hash is stale.
 
+Round 13923 (w22): a body is a copy of a file the module has already named by hash, and on 2026-12-24 those copies were 92.6%
+of a 1,034.5 MB tree - 919 modules, 958.6 MB, a mean of 1,463 KB over the last twenty. index.html is 1.21 MB, so nearly every
+app round wrote a ~1.9 MB module to say what one line became. A file of HUNKS_FROM bytes or more is therefore written as the
+diff instead of the file:
+
+    HUNKS_n = "<path> <hunk count> <diff bytes>"
+    HUNK_n  = the output of `git diff BASE -- PATH`, in a raw triple-quoted string
+
+which is the same claim in the space the change takes, applies back onto the base blob with git apply, and keeps every removed
+line in the module where the gate's fallback line audit and a reviewer both read it. A file under HUNKS_FROM keeps its body:
+the pair authorises it either way, and a small body is cheaper than a diff and its header.
+
 The module never writes a file itself: land.py applies it to the worktree, which already carries the change.
 """
 import ast
@@ -32,6 +44,7 @@ import sys
 
 BUNDLE = "app-"          # app-1.<sha1-10>.js and friends
 BIG = 2 * 1024 * 1024    # anything this large is declaration-only too, bundle name or not
+HUNKS_FROM = 4 * 1024     # from this size up a file is written as its diff when the diff is smaller than the file
 
 
 def git_blob(base, path):
@@ -41,6 +54,19 @@ def git_blob(base, path):
 
 def sha(b):
     return hashlib.sha256(b).hexdigest()
+
+
+def carrier_for(text):
+    """The triple-quote pair that holds this text in a raw string, or (None, None) when it carries both.
+
+    A diff quotes the file it came from, and a file may hold either triple quote. This is the rule REMOVED has always used:
+    take the carrier the text does not contain, and refuse rather than write a module python cannot parse.
+    """
+    if chr(34) * 3 not in text:
+        return 'r' + chr(34) * 3, chr(34) * 3
+    if chr(39) * 3 not in text:
+        return "r" + chr(39) * 3, chr(39) * 3
+    return None, None
 
 
 def main(argv):
@@ -66,7 +92,7 @@ def main(argv):
         return 2
     out, base, files = rest[0], rest[1], rest[2:]
     lines = ["# Written by scripts/mkpatch.py - declarations for land.py; a file that removes a line carries the hash pair that authorises the removal."]
-    declarations, bodies, deleted, removed_all, paired = [], [], [], [], []
+    declarations, bodies, deleted, removed_all, paired, hunks = [], [], [], [], [], []
     for i, f in enumerate(files):
         base_bytes = git_blob(base, f)
         exists = os.path.exists(f)
@@ -80,6 +106,7 @@ def main(argv):
         # Round 11260 (w4): a file that removes a line is authorised by its hash pair, not line by line. A bundle is
         # already declaration-only for size, so its diff is never read here - that is the point of the pair.
         removed_here = []
+        diff = ""
         if not declaration_only and base_bytes is not None:
             diff = subprocess.run(["git", "diff", base, "--", f], capture_output=True, text=True).stdout
             removed_here = [line[1:].rstrip("\n") for line in diff.split("\n")
@@ -107,16 +134,29 @@ def main(argv):
             if removes and not declaration_only:
                 paired.append(f)
         if not declaration_only:
+            # Round 13923 (w22): a file of HUNKS_FROM bytes or more is declared by its diff instead of by a copy of itself.
+            # The pair above already authorises it, and the diff is what a reviewer needs and what the gate's fallback line
+            # audit reads; the copy was 92.6% of a 1,034.5 MB tree. A diff that is not smaller than the file - a rewrite - and
+            # a text that carries both triple quotes keep today's body, because a body is still the honest record there.
+            hunked = False
+            if result is not None and base_bytes is not None and len(result) >= HUNKS_FROM and diff.strip():
+                carrier, end = carrier_for(diff)
+                if carrier is not None and len(diff.encode("utf-8")) < len(result):
+                    declarations.append('HUNKS_%d = "%s %d %d"' % (
+                        i, f, len([l for l in diff.split("\n") if l.startswith("@@")]), len(diff.encode("utf-8"))))
+                    hunks.append("HUNK_%d = %s\n%s\n%s" % (i, carrier, diff.rstrip("\n"), end))
+                    hunked = True
             if result is not None:
-                import base64
-                bodies.append("F%d = base64.b64decode(r'''%s''').decode('utf-8')" % (i, base64.b64encode(result).decode("ascii")))
-                bodies.append("os.makedirs(os.path.dirname(%r) or '.', exist_ok=True)" % f)
-                bodies.append("io.open(%r, 'w', encoding='utf-8', newline='\\n').write(F%d)" % (f, i))
+                if not hunked:
+                    import base64
+                    bodies.append("F%d = base64.b64decode(r'''%s''').decode('utf-8')" % (i, base64.b64encode(result).decode("ascii")))
+                    bodies.append("os.makedirs(os.path.dirname(%r) or '.', exist_ok=True)" % f)
+                    bodies.append("io.open(%r, 'w', encoding='utf-8', newline='\\n').write(F%d)" % (f, i))
             else:
                 bodies.append("if os.path.exists(%r): os.remove(%r)" % (f, f))
             removed_all.extend(removed_here)
     removed = sorted({l for l in removed_all if l})
-    lines += ["import base64, io, os"] + declarations + bodies
+    lines += ["import base64, io, os"] + declarations + hunks + bodies
     if removed:
         body = "\n".join(removed)
         carrier = 'r"""' if '"""' not in body else ("r'''" if "'''" not in body else None)
@@ -128,10 +168,10 @@ def main(argv):
     text = "\n".join(lines) + "\n"
     ast.parse(text)
     open(out, "w", encoding="utf-8").write(text)
-    print("mkpatch: %d file(s), %d declaration-only, %d paired because it removes a line (%s), %d with a body, "
+    print("mkpatch: %d file(s), %d declaration-only, %d paired because it removes a line (%s), %d as a diff, %d with a body, "
           "%d removed line(s), %d bytes"
           % (len(files), len([d for d in declarations if d.startswith("WHOLEFILE_")]), len(paired),
-             ", ".join(paired) or "none", len([b for b in bodies if b.startswith("F")]), len(removed), len(text)))
+             ", ".join(paired) or "none", len(hunks), len([b for b in bodies if b.startswith("F")]), len(removed), len(text)))
     return 0
 
 
