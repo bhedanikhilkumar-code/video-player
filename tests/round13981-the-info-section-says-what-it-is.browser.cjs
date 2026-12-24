@@ -14,7 +14,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+// Round 13982 (w14): the page is read through tests/page-source.cjs, the one door a static test uses for it.
+const page = require('./page-source.cjs')(root);
 const about = page.slice(page.indexOf('id="about"'), page.indexOf('id="about"') + 400);
 assert.match(about, /aria-labelledby="aboutNoteTitle"/,
   'the Info section names itself by the line it opens with: ' + about.slice(0, 160));

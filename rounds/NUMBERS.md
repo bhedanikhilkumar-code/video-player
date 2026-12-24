@@ -2288,3 +2288,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13987 | w16 | 2026-12-24 | Round 13987 (w16): the Settings card answers first |
 | 13966 | w9-notes | 2026-12-24 | Round 13966 (w9): a refused read is not an empty store |
 | 13976 | w11 | 2026-12-24 | Round 13976: prove the What's new entry names are translated by asking the card |
+| 13982 | w14 | 2026-12-24 | Round 13982 (w14): the last four source readers go through the helper, so 9351 and 13118 are green |
