@@ -23249,8 +23249,19 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     if (smBannerOff) smBannerOff.textContent = T("Show everything");
   }
   function setSimple(on) {
-    prefs.simpleMode = on === true; savePrefs(); applySimple(); paintSimple();
+    /* Round 13871 (w11): this control set the mode, called savePrefs() without reading what it returned, repainted and said
+       "Simple mode on - advanced cards hidden. Nothing is deleted." With the store refusing, measured: the store kept no
+       simpleMode, a reload showed the mode off, and the note line carried the claim and the refusal at once - the claim
+       first. The write decides now, as rounds 13810, 13824, 13847 and 13856 made it decide on their controls. savePrefs()
+       has already put prefs back to what the store holds, so the repaint below paints the mode the person really has. */
+    prefs.simpleMode = on === true;
+    var kept13871 = savePrefs();
+    applySimple(); paintSimple();
     favCtlRender(); // Visibility and the five eligible shortcuts changed with the mode.
+    if (kept13871 === false) {
+      if (typeof storageWarn === "function") storageWarn();
+      return;
+    }
     toast(on ? T("Simple mode on - advanced cards hidden. Nothing is deleted.") : T("Simple mode off - everything is back."));
   }
   if (smBtn) smBtn.addEventListener("click", function () { setSimple(!(prefs.simpleMode === true)); });
