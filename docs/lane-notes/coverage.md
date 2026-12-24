@@ -200,3 +200,20 @@ the stage's `leave()` restores the scroll position it saved; and every phase now
 asserts anything about where the note is.
 
 a phase that paints nothing measures nothing; a 0x0 box passes every overlap test.
+## Round 13877 (w9): 994 waitForFunction calls had their timeout in the arg slot, and none of those numbers ever applied
+
+`page.waitForFunction(fn, arg, options)`: the second argument is the value the function receives, not its options. 994
+calls in 926 test files passed `{ timeout: N }` there instead of third, so every one of them waited the 30 s default and
+handed the function an object it never read. The sweep puts a null in the arg slot and leaves the object where it applies;
+the shape is `waitForFunction(fn, null, { timeout: 9000 })`, and a call that wants the default needs no second argument at
+all. All 994 were the same two shapes - `{timeout:N}` 836 times, `{ timeout: N }` 158 times - with `timeout` the only key,
+so there was no call where the object was really the argument.
+
+The payoff, measured rather than assumed: a `waitForFunction` whose condition never comes true, asked for 5 s, took
+30,004 ms in the arg slot and 5,002 ms with the options third. A guard whose condition does come true exits as soon as it
+holds, so nothing is saved on the greens. The saving is on the reds: a guard that meant to give up in five seconds hung for
+thirty, and every lane watching a gate waited that extra 25 s per failing guard. Small on any single run, and it is the
+difference between a red that reads as a slow hang and one that reports its own number.
+
+The guard is an inventory: `tests/round13877-every-waitforfunction-passes-its-options-third.test.cjs` reads every test file
+and fails by file and line on the old shape. It reads 13,542 calls across the tree and finds none.

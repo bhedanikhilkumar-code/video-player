@@ -18,7 +18,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
       localStorage.setItem('vp-library.v1', JSON.stringify({ queue: [], hist: [], favs: [], later: [] }));
     }, prefs);
     await p.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
-    await p.waitForFunction(() => window.__vpMainOk325, { timeout: 60000 });
+    await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
     await p.waitForTimeout(1200);
   };
   const state = () => p.evaluate(() => ({
@@ -51,7 +51,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   assert.deepEqual(s.active, ['sunset'], 'and marks that palette\'s chip (' + JSON.stringify(s.active) + ')');
   assert.equal(s.wash, 'sunset', 'with its wash (' + s.wash + ')');
   await p.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
-  await p.waitForFunction(() => window.__vpMainOk325, { timeout: 60000 });
+  await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
   await p.waitForTimeout(1200);
   s = await state();
   assert.equal(s.accent, SUNSET, 'and a reload comes back matching (' + s.accent + ')');

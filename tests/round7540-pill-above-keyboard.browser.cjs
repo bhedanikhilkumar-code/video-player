@@ -24,7 +24,7 @@ require('./round538-harness.cjs')(async ({p,c}) => {
   await p.addStyleTag({ content: '#playerDock.is-mini{animation:none!important}' });
   await p.waitForTimeout(400);
   await p.evaluate(() => [...document.querySelectorAll('#sleepChips button')].find(b => /10/.test(b.textContent)).click());
-  await p.waitForFunction(() => document.getElementById('sleepPill').classList.contains('show'), { timeout: 5000 });
+  await p.waitForFunction(() => document.getElementById('sleepPill').classList.contains('show'), null, { timeout: 5000 });
   await p.waitForTimeout(500);
   const still = await box();
   assert.ok(still.showing && still.bottom <= still.dockTop, `the running pill sits above the mini dock with no keyboard (${JSON.stringify(still)})`);

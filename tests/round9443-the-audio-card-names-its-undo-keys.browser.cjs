@@ -42,7 +42,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // Both languages.
   for (const want of ['hi', 'gu']) {
     await p.locator('#langBtn').click();
-    await p.waitForFunction(() => document.getElementById('langBtn').getAttribute('aria-busy') !== 'true',{timeout:30000});
+    await p.waitForFunction(() => document.getElementById('langBtn').getAttribute('aria-busy') !== 'true', null,{timeout:30000});
     await p.waitForTimeout(500);
     const cur = await read();
     assert.equal(await p.evaluate(() => document.documentElement.lang), want, 'switched to ' + want);

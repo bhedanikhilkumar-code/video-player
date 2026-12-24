@@ -45,11 +45,11 @@ assert.ok(ct<1,'the jump back did not hold on a host without range support ('+ct
 assert.equal(await msg(),await T(START),'the player line says it came back from the start');
 assert.equal(await panel(),await T(START),'and so does the card');
 await p.locator('#langBtn').click();
-await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
 assert.equal(await msg(),await T(START),'the line follows the language switch');
 assert.notEqual(await msg(),START,'and is no longer English');
-await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='gu'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
-await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='gu'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
+await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
 await p.evaluate(()=>document.getElementById('lpVideo').play().catch(()=>{}));
 await p.waitForFunction(()=>document.getElementById('lpVideo').currentTime>0.3);
 assert.ok((await msg()).indexOf('reloaded')<0,'the line steps aside once playback moves on ('+JSON.stringify(await msg())+')');

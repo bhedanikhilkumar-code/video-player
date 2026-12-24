@@ -43,7 +43,7 @@ const root = path.resolve(__dirname, '..');
     await p.waitForFunction(() => window.__vpMainOk325);
     await p.fill('#linkInput', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
     await p.click('#loadBtn');
-    await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, { timeout: 9000 });
+    await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, null, { timeout: 9000 });
     await p.waitForTimeout(2200);
     // Put the pad at a fixed spot once, then tap where the pad actually is.
     await p.evaluate(() => {

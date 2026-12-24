@@ -38,7 +38,7 @@ require('./round445-harness.cjs')(async ({ p, pick, files, origin }) => {
     const moved = v.textContent !== before;
     if (moved) document.getElementById('lpSubSyncReset').click();
     return moved;
-  }, { timeout: 10000 });
+  }, null, { timeout: 10000 });
   assert.equal(await timing(), '0.0 s', 'the timing starts at zero');
   assert.equal(await press('F6'), '-0.5 s', 'F6 moves the subtitles half a second earlier');
   assert.equal(await press('F7'), '0.0 s', 'F7 moves them back');

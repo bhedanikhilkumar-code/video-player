@@ -48,7 +48,7 @@ run(async({p,boot,bytes})=>{
   assert.equal(again.paused,false,'Run it again starts the drill over');
   assert.ok(again.t>=4.9&&again.t<6.4,'from A: '+again.t.toFixed(2));
   assert.match(again.msg,/Pass 1 of 2/,'with the pass count back to the first pass: '+again.msg);
-  await p.waitForFunction(()=>document.querySelector('#lpVideo').paused,{timeout:9000});
+  await p.waitForFunction(()=>document.querySelector('#lpVideo').paused, null,{timeout:9000});
   await p.waitForTimeout(300);
   const done2=await st();
   assert.match(String(done2.last),/2 passes/,'and it finishes again after the same two passes: '+done2.last);

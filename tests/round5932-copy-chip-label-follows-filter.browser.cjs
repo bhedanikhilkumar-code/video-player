@@ -12,7 +12,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  await p.locator('#scFind').fill(''); await p.waitForTimeout(250);
  assert.equal((await label()).t,'Copy the list','clearing the box restores the plain label');
  await p.locator('#langBtn').click();
- await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+ await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
  await p.waitForTimeout(800);
  await p.locator('#scFind').fill('30'); await p.waitForTimeout(250);
  assert.equal((await label()).t,'मिलती पंक्तियां कॉपी करें','and it reads in Hindi with the page');

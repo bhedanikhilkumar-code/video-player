@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  const row=()=>p.evaluate(()=>document.getElementById('sc8').textContent.replace(/\s+/g,' ').trim());
  const toastText=()=>p.evaluate(()=>{const t=document.querySelector('.vp-toast,#vpToast,.toast');return t?t.textContent.trim():'';});
  const sheet=()=>p.evaluate(()=>!!document.getElementById('scHelpOverlay'));
- const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});await p.waitForTimeout(500);}};
+ const lang=async(n)=>{for(let i=0;i<n;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});await p.waitForTimeout(500);}};
  assert.match(await row(),/no video open/,'the row says when the sheet opens');
  await p.keyboard.press('?'); await p.waitForTimeout(400);
  assert.ok(await sheet(),'with nothing open ? opens the sheet, as the row says');

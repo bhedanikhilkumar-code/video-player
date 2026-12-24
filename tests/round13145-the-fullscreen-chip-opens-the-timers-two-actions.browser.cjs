@@ -21,19 +21,19 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
   await p.evaluate(() => { try { localStorage.removeItem('vp-mini-corner.v1'); localStorage.removeItem('vp-mini-side.v1'); } catch (e) {} });
   await p.fill('#linkInput', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
   await p.click('#loadBtn');
-  await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, { timeout: 9000 });
+  await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, null, { timeout: 9000 });
   await p.waitForTimeout(1200);
   await p.evaluate(() => { window.scrollTo({ top: Math.round(document.documentElement.scrollHeight * 0.5), behavior: 'instant' }); window.dispatchEvent(new Event('scroll')); });
-  await p.waitForFunction(() => document.getElementById('playerDock').classList.contains('is-mini'), { timeout: 6000 });
+  await p.waitForFunction(() => document.getElementById('playerDock').classList.contains('is-mini'), null, { timeout: 6000 });
   await p.waitForTimeout(1200);
   // the timer survives a reload, so start one only when none is running - a second click would switch it off
   await p.evaluate(() => { const pl = document.getElementById('sleepPill'); if (!pl.classList.contains('show')) { const b = document.getElementById('miniSleepBtn304'); if (b) b.click(); } });
-  await p.waitForFunction(() => document.getElementById('sleepPill').classList.contains('show'), { timeout: 6000 });
+  await p.waitForFunction(() => document.getElementById('sleepPill').classList.contains('show'), null, { timeout: 6000 });
   await p.waitForTimeout(900);
   await p.evaluate(() => { const b = document.getElementById('fsBtn'); if (b) b.scrollIntoView({ block: 'center' }); });
   await p.waitForTimeout(400);
   await p.click('#fsBtn', { timeout: 6000 });
-  await p.waitForFunction(() => !!document.fullscreenElement, { timeout: 6000 });
+  await p.waitForFunction(() => !!document.fullscreenElement, null, { timeout: 6000 });
   await p.waitForTimeout(1500);
   const state = await p.evaluate(() => {
     const fs = document.fullscreenElement;
@@ -106,7 +106,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
   await p.click('#vpSleepOv', { timeout: 6000 });
   await p.waitForTimeout(400);
   await p.click('#vpSleepStop13145', { timeout: 6000 });
-  await p.waitForFunction(() => !document.getElementById('sleepPill').classList.contains('show'), { timeout: 6000 }).catch(() => {});
+  await p.waitForFunction(() => !document.getElementById('sleepPill').classList.contains('show'), null, { timeout: 6000 }).catch(() => {});
   const stopped = await p.evaluate(() => ({ pillShown: document.getElementById('sleepPill').classList.contains('show'), chipHidden: (() => { const ch = document.getElementById('vpSleepOv'); return ch ? ch.hidden : null; })() }));
   assert.ok(!stopped.pillShown, 'the stop control did not end the timer - the pill is still showing');
   assert.ok(stopped.chipHidden, 'the chip is still showing after the timer stopped - ' + JSON.stringify(stopped));

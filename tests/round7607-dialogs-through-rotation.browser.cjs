@@ -55,7 +55,7 @@ require('./round538-harness.cjs')(async ({p,c}) => {
   await p.reload();
   await p.waitForFunction(() => window.__vpMainOk325);
   await p.evaluate(() => { window.__vpCarVideo432 = true; dispatchEvent(new Event('scroll')); });
-  await p.waitForFunction(() => playerDock.classList.contains('is-mini'), { timeout: 8000 });
+  await p.waitForFunction(() => playerDock.classList.contains('is-mini'), null, { timeout: 8000 });
   await p.waitForTimeout(700);
   await p.evaluate(() => document.getElementById('miniSleepBtn304').click());
   await p.waitForTimeout(600);

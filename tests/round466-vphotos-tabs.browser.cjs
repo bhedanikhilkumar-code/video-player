@@ -5,7 +5,7 @@ require('./round445-harness.cjs')(async({p})=>{
  await p.reload(); await p.waitForFunction(()=>window.__vpMainOk325===true);
  await p.locator('#linkInput').fill('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
  await p.locator('#loadBtn').click(); await p.locator('#controls').waitFor({state:'visible'});
- await p.waitForFunction(()=>{const b=document.getElementById('vphotoDel298');return b&&!b.hidden;},{timeout:8000});
+ await p.waitForFunction(()=>{const b=document.getElementById('vphotoDel298');return b&&!b.hidden;}, null,{timeout:8000});
  // "another tab" saves a voice note for a different video
  await p.evaluate(n=>{const m=JSON.parse(localStorage.getItem('vp-vphotos.v1'));m.aaaaaaaaaaa=n;localStorage.setItem('vp-vphotos.v1',JSON.stringify(m));window.dispatchEvent(new StorageEvent('storage',{key:'vp-vphotos.v1'}));},note(5));
  // simulate a stale tab: no storage event reached it

@@ -19,14 +19,14 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
   await boot();
   await p.fill('#linkInput', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
   await p.click('#loadBtn');
-  await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, { timeout: 15000 });
+  await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, null, { timeout: 15000 });
 
   await p.evaluate(() => { const card = document.getElementById('ytCues514'); if (card && !card.open) card.open = true; });
-  await p.waitForFunction(() => { const b = document.getElementById('ycAdd514'); return b && !b.disabled; }, { timeout: 15000 });
+  await p.waitForFunction(() => { const b = document.getElementById('ycAdd514'); return b && !b.disabled; }, null, { timeout: 15000 });
   await p.fill('#ycName514', NAME);
   await p.fill('#ycTime514', '0:05');
   await p.evaluate(() => document.getElementById('ycAdd514').click());
-  await p.waitForFunction(() => document.querySelectorAll('#ycList514 li').length > 0, { timeout: 10000 });
+  await p.waitForFunction(() => document.querySelectorAll('#ycList514 li').length > 0, null, { timeout: 10000 });
 
   const st = await p.evaluate((NAME) => {
     const el = document.querySelector('#ycList514 li');

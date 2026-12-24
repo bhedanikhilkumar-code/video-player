@@ -45,7 +45,7 @@ const root = path.resolve(__dirname, '..');
     await p.waitForFunction(() => window.__vpMainOk325);
     await p.fill('#linkInput', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
     await p.click('#loadBtn');
-    await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, { timeout: 9000 });
+    await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, null, { timeout: 9000 });
     await p.waitForTimeout(1200);
     const snap = () => p.evaluate(() => {
       const pad = document.getElementById('gesturePad').getBoundingClientRect();

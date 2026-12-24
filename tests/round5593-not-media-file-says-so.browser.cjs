@@ -28,11 +28,11 @@ assert.equal(await msg(),await T(NOTMEDIA),'a picked file that is not media says
 assert.equal(await card(),await T(NOTMEDIA),'the card says it too');
 assert.ok((await msg()).indexOf('format your browser supports')<0,'the format advice is gone for a file that is not media');
 await p.locator('#langBtn').click();
-await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
 assert.equal(await msg(),await T(NOTMEDIA),'the line follows the language switch');
 assert.notEqual(await msg(),NOTMEDIA,'and is no longer English');
-await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='gu'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
-await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='gu'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
+await p.locator('#langBtn').click();await p.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
 await p.locator('#lpFile').setInputFiles({name:'cut.mp4',mimeType:'video/mp4',buffer:full.slice(0,200)});
 await p.waitForFunction(()=>{const v=document.getElementById('lpVideo');return v.error&&String(v.currentSrc).indexOf('blob:')===0;},null,{timeout:15000});
 await p.waitForTimeout(700);

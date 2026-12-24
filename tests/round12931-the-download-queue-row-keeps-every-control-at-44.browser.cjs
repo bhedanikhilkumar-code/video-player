@@ -14,7 +14,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
     await p.waitForTimeout(250);
     await p.fill('#dlUrl', 'https://example.com/clip.mp4');
     await p.click('#dlQAllBtn');
-    await p.waitForFunction(() => document.querySelectorAll('#dlQ li').length > 0, { timeout: 6000 });
+    await p.waitForFunction(() => document.querySelectorAll('#dlQ li').length > 0, null, { timeout: 6000 });
     await p.waitForTimeout(700);
   };
   const controls = () => p.evaluate(() => {

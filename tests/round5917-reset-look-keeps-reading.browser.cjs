@@ -19,7 +19,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  assert.ok(!/every visual effect/i.test(copy),'and no longer promises every visual effect');
  await p.evaluate(()=>{window.__preReset=1;});
  await p.evaluate(()=>{const b=document.querySelectorAll('#vpAskBg .vp-ask-row button');b[b.length-1].click();});
- await p.waitForFunction(()=>typeof window.__preReset==='undefined',{timeout:20000});
+ await p.waitForFunction(()=>typeof window.__preReset==='undefined', null,{timeout:20000});
  await p.waitForTimeout(600);
  const after=await p.evaluate(()=>{var P=window.__vpPrefs;return {subSize329:P.subSize329,subTop329:P.subTop329,hideCur286:P.hideCur286,simpleMode:P.simpleMode,leftHand303:P.leftHand303,bigText:P.bigText,theme:P.theme,accent:P.accent,lowFx:P.lowFx,easyRead:P.easyRead};});
  assert.equal(after.subSize329,2,'subtitle size stays');

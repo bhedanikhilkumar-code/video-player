@@ -24,7 +24,7 @@ require('./round445-harness.cjs')(async ({ p, pick, files, origin }) => {
     const moved = v.textContent !== before;
     if (moved) document.getElementById('lpSubSyncReset').click();
     return moved;
-  }, { timeout: 10000 });
+  }, null, { timeout: 10000 });
 
   const saveName = () => new Promise((resolve) => {
     p.once('download', (d) => resolve(d.suggestedFilename()));

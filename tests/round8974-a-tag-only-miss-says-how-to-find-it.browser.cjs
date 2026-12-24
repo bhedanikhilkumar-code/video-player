@@ -20,7 +20,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
     localStorage.setItem('vp-tags.v1', JSON.stringify(tags));
   }, { lib: { queue: [], hist: [], favs: favs, later: [] }, tags: allTagged });
   await p.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
-  await p.waitForFunction(() => window.__vpMainOk325, { timeout: 60000 });
+  await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
   await p.waitForTimeout(1500);
 
   const msg = () => p.evaluate(() => (document.getElementById('libSearchMsg').textContent || '').replace(/\s+/g, ' ').trim());

@@ -7,7 +7,7 @@ require('./round538-harness.cjs')(async ({p,boot})=>{
   await p.setViewportSize({width:390,height:844});
   await boot();
   p.setDefaultTimeout(30000);
-  const ready=async()=>{ await p.waitForFunction(()=>!!window.__vpMainOk325,{timeout:60000}); };
+  const ready=async()=>{ await p.waitForFunction(()=>!!window.__vpMainOk325, null,{timeout:60000}); };
   await ready();
   // A first visit is a browser with no saved preferences, and this harness seeds them.
   await p.evaluate(()=>{try{localStorage.clear();}catch(e){}});

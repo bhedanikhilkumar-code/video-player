@@ -17,7 +17,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
     hist: [item('h1', 'zebra one', true), item('h2', 'alpha two', false), item('h3', 'alpha three', true), item('h4', 'beta four', false)]
   });
   await p.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
-  await p.waitForFunction(() => window.__vpMainOk325, { timeout: 60000 });
+  await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
   await p.waitForTimeout(800);
 
   const state = () => p.evaluate(() => {

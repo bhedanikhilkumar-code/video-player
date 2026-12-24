@@ -48,7 +48,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
   assert.equal(both.header, 'Downloading 1 / 2', '10180 holds: a waiting row counts in the line (read "' + both.header + '" over ' + JSON.stringify(both.rows) + ')');
 
   // state A: the first row finishes while the second is still downloading
-  await p.waitForFunction(() => { const s = [...document.querySelectorAll('#dlQ li .st')]; return s.length > 1 && /Save/.test(s[0].textContent) && /%/.test(s[1].textContent); }, { timeout: 20000 });
+  await p.waitForFunction(() => { const s = [...document.querySelectorAll('#dlQ li .st')]; return s.length > 1 && /Save/.test(s[0].textContent) && /%/.test(s[1].textContent); }, null, { timeout: 20000 });
   const a = await read();
   assert.equal(a.header, 'Downloading 1 / 2', 'with one row finished and the next downloading the line counts what is left (read "' + a.header + '" over ' + JSON.stringify(a.rows) + ')');
   assert.match(a.rows[1], /40%/, 'the second row is still downloading in state A (' + JSON.stringify(a.rows) + ')');

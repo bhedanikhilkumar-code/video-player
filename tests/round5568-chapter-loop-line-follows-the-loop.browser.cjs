@@ -28,7 +28,7 @@ await p.locator('#lpChList .ch-item').first().locator('button.ch-mini').nth(0).c
 await p.waitForTimeout(400);
 const on2=await msg();
 await p.locator('#langBtn').click();
-await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+await p.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
 const hi=await msg();
 assert.notEqual(hi,on2,'the looping line is rebuilt in the new language ('+JSON.stringify({on2,hi})+')');
 assert.ok(hi.indexOf('Looping chapter')<0,'no English "Looping chapter" left after switching to Hindi ('+JSON.stringify(hi)+')');

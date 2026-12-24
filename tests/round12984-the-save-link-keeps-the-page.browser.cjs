@@ -33,7 +33,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
   await p.evaluate(() => { const d = document.getElementById('dl'); if (d) { const det = d.closest('details'); if (det) det.open = true; } });
   await p.waitForTimeout(250);
   await p.fill('#dlUrl', 'https://example.com/a.mp4'); await p.click('#dlQAllBtn');
-  await p.waitForFunction(() => /Save/.test((document.querySelector('#dlQ li .st') || {}).textContent || ''), { timeout: 15000 });
+  await p.waitForFunction(() => /Save/.test((document.querySelector('#dlQ li .st') || {}).textContent || ''), null, { timeout: 15000 });
   await p.waitForTimeout(400);
 
   // the file is there: the save goes through the hidden iframe and the page stays
@@ -61,7 +61,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
   await p.evaluate(() => { const d = document.getElementById('dl'); if (d) { const det = d.closest('details'); if (det) det.open = true; } });
   await p.waitForTimeout(250);
   await p.fill('#dlUrl', 'https://example.com/b.mp4'); await p.click('#dlQAllBtn');
-  await p.waitForFunction(() => { const s2 = document.querySelector('#dlQ li .st'); return s2 && /Save|no longer/.test(s2.textContent); }, { timeout: 15000 });
+  await p.waitForFunction(() => { const s2 = document.querySelector('#dlQ li .st'); return s2 && /Save|no longer/.test(s2.textContent); }, null, { timeout: 15000 });
   await p.waitForTimeout(1200);
   assert.equal(p.url(), appUrl, 'a queued row that saves itself with the file gone keeps the page (' + p.url() + ')');
   const auto = await read();

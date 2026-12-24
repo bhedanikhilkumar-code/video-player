@@ -19,12 +19,12 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  await type('0 - 9');
  assert.equal((await own()).filter(c=>!c.h).length,0,'a list word hides the own key');
  await p.evaluate(()=>document.getElementById('scCopyBtn').click());
- await p.waitForFunction(()=>window.__copied!==null,{timeout:5000});
+ await p.waitForFunction(()=>window.__copied!==null, null,{timeout:5000});
  assert.ok(!/Your own keys/.test(await p.evaluate(()=>window.__copied)),'the copy leaves out a key the box filtered away');
  await type('');
  assert.equal((await own()).filter(c=>!c.h).length,1,'clearing the box brings it back');
  await p.evaluate(()=>{window.__copied=null;document.getElementById('scCopyBtn').click();});
- await p.waitForFunction(()=>window.__copied!==null,{timeout:5000});
+ await p.waitForFunction(()=>window.__copied!==null, null,{timeout:5000});
  assert.match(await p.evaluate(()=>window.__copied),/\nYour own keys: ! = Mute$/,'and the copy carries it again');
  assert.deepEqual(errors,[]);
  console.log('PASS the find box filters the reader\'s own keys too');

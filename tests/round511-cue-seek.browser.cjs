@@ -22,7 +22,7 @@ require('./round445-harness.cjs')(async({p,pick})=>{
  // arm and play: the run must jump from ~1s to 5s and keep playing past it
  await p.locator('#pcArm509').click();
  await p.locator('#lpVideo').evaluate(v=>{v.currentTime=0;v.play();});
- await p.waitForFunction(()=>{const v=document.querySelector('#lpVideo');return v.currentTime>4.2&&!v.paused;},{timeout:8000});
+ await p.waitForFunction(()=>{const v=document.querySelector('#lpVideo');return v.currentTime>4.2&&!v.paused;}, null,{timeout:8000});
  const st=await p.locator('#pcStatus509').textContent();
  assert.ok(/Cue applied|क्यू लागू/.test(st),'applied cue is announced: '+st);
  // save the sheet on this device, then recall it: the seek cue round-trips

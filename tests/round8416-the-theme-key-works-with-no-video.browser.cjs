@@ -52,7 +52,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
 
   // 4. With a file open it flips once per press, not twice.
   await p.locator('#lpFile').setInputFiles(require('./round548-video-fixture.cjs')());
-  await p.waitForFunction(() => window.lpVideo && lpVideo.readyState >= 2, { timeout: 20000 });
+  await p.waitForFunction(() => window.lpVideo && lpVideo.readyState >= 2, null, { timeout: 20000 });
   // The file chooser keeps focus after picking, and an input is exactly where the sheet says keys stay
   // quiet - so put focus back on the page before pressing, and check it got there.
   await p.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); document.body.click(); });

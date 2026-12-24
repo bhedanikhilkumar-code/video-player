@@ -32,7 +32,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     for (let i = 0; i < 3; i++) {
       if (await p.evaluate(() => document.documentElement.lang) === want) return;
       await p.locator('#langBtn').click();
-      await p.waitForFunction(() => langBtn.getAttribute('aria-busy') === 'false', { timeout: 30000 });
+      await p.waitForFunction(() => langBtn.getAttribute('aria-busy') === 'false', null, { timeout: 30000 });
       await p.waitForTimeout(250);
     }
     assert.equal(await p.evaluate(() => document.documentElement.lang), want, 'the app is in ' + want);

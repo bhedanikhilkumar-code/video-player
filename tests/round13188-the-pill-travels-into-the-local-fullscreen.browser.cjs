@@ -25,7 +25,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     const b = row && Array.from(row.querySelectorAll('button')).find((x) => /\d/.test(x.textContent || ''));
     if (b) b.click();
   });
-  await p.waitForFunction(() => document.getElementById('sleepPill').classList.contains('show'), { timeout: 6000 });
+  await p.waitForFunction(() => document.getElementById('sleepPill').classList.contains('show'), null, { timeout: 6000 });
   await p.waitForTimeout(700);
   const read = async (label) => {
     for (let i = 0; i < 4; i++) await p.waitForTimeout(200);
@@ -51,7 +51,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.evaluate(() => { const b = document.getElementById('lpFullBtn'); if (b) { b.hidden = false; b.scrollIntoView({ block: 'center' }); } });
   await p.waitForTimeout(400);
   await p.click('#lpFullBtn', { timeout: 6000 });
-  await p.waitForFunction(() => !!document.fullscreenElement, { timeout: 6000 });
+  await p.waitForFunction(() => !!document.fullscreenElement, null, { timeout: 6000 });
   const fs = await read('B fullscreen');
   assert.equal(fs.fs, 'lpFullWrap', 'the local player did not go fullscreen - fullscreenElement ' + fs.fs);
   assert.ok(fs.pill && fs.pill.inFs, 'the pill is outside the fullscreen element - ' + JSON.stringify(fs.pill));

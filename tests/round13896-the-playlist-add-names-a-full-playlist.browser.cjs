@@ -24,7 +24,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
       .filter(x => (x.getAttribute('aria-label') || '').indexOf('Show the videos in this playlist: Mix') >= 0)[0];
     if (b) b.click();
   });
-  await p.waitForFunction(() => document.querySelectorAll('#plList .plv-box .plv-row[data-vid]').length > 0, { timeout: 5000 });
+  await p.waitForFunction(() => document.querySelectorAll('#plList .plv-box .plv-row[data-vid]').length > 0, null, { timeout: 5000 });
   await p.waitForTimeout(600);
   await p.evaluate(() => { const b = document.getElementById('plManyAll333'); if (b) b.click(); });
   await p.waitForTimeout(300);

@@ -17,7 +17,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.locator('#linkInput').fill('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
   await p.locator('#loadBtn').click();
   await p.locator('#controls').waitFor({ state: 'visible' });
-  await p.waitForFunction(() => document.querySelectorAll('#tnoteList306 button.chip').length >= 2, { timeout: 8000 });
+  await p.waitForFunction(() => document.querySelectorAll('#tnoteList306 button.chip').length >= 2, null, { timeout: 8000 });
 
   // 1. the band's height is reserved for scrolling. Round 8219 moved the reserve from an inline style on
   // <html> (which this page's own style writer wiped) to a stylesheet rule reading --nav-clearance, so the

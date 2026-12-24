@@ -23,7 +23,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
     arch: [{ id: 'ar10000abcd', title: 'archived long', dur: 900, ts: Date.now() }]
   });
   await p.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
-  await p.waitForFunction(() => window.__vpMainOk325, { timeout: 60000 });
+  await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
   await p.waitForTimeout(900);
 
   const msg = () => p.evaluate(() => (document.getElementById('libSearchMsg').textContent || '').replace(/\s+/g, ' ').trim());

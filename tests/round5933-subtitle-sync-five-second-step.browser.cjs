@@ -28,7 +28,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  await p.waitForTimeout(200);
  assert.equal(await val(),'0.0 s','Reset still clears it');
  await p.locator('#langBtn').click();
- await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false',{timeout:30000});
+ await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')==='false', null,{timeout:30000});
  await p.waitForTimeout(700);
  assert.match(await p.evaluate(()=>document.getElementById('lpSubPlus5').getAttribute('aria-label')),/उपशीर्षक 5 सेकंड बाद/,'the new chip is labelled in Hindi, worded like the 0.5 s chips');
  assert.deepEqual(errors,[]);

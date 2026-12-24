@@ -15,7 +15,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
       localStorage.setItem('vp-library.v1', JSON.stringify(d));
     }, lib);
     await p.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
-    await p.waitForFunction(() => window.__vpMainOk325, { timeout: 60000 });
+    await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
     await p.waitForTimeout(700);
   };
   const line = () => p.evaluate(() => (document.getElementById('qFilterMsg297').textContent || '').replace(/\s+/g, ' ').trim());

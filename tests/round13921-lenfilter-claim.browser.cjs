@@ -17,7 +17,7 @@ process.chdir(path.join(__dirname, '..'));
       await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', skipLong268: 0 })); });
       await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1600);
     };
-    const quiet = async () => { await p.waitForFunction(() => { const t = document.getElementById('vpToast'); return !t || !t.classList.contains('show'); }, { timeout: 30000 }).catch(() => {}); };
+    const quiet = async () => { await p.waitForFunction(() => { const t = document.getElementById('vpToast'); return !t || !t.classList.contains('show'); }, null, { timeout: 30000 }).catch(() => {}); };
     const click = () => p.evaluate(() => {
       const norm = (x) => String(x).replace(/[\u200b-\u200f\u2060\ufeff]/g, '').replace(/\s+/g, ' ').trim();
       window.__n = [];
@@ -42,7 +42,7 @@ process.chdir(path.join(__dirname, '..'));
     await quiet();
     const clicked = await click();
     assert.match(clicked, /^clicked /, 'the length-filter chip is on the page: ' + clicked);
-    await p.waitForFunction(() => (window.__n || []).some((n) => /Length filter updated/.test(n)), { timeout: 30000 }).catch(() => {});
+    await p.waitForFunction(() => (window.__n || []).some((n) => /Length filter updated/.test(n)), null, { timeout: 30000 }).catch(() => {});
     const ok = await read();
     assert.equal(ok.skip, 60, 'with storage working the filter is saved: ' + JSON.stringify(ok));
     assert.deepEqual(ok.pressed, ['60'], 'the chip paints the saved choice: ' + JSON.stringify(ok));
@@ -54,7 +54,7 @@ process.chdir(path.join(__dirname, '..'));
     await quiet();
     const refused = await click();
     assert.match(refused, /^clicked /, refused);
-    await p.waitForFunction(() => (window.__n || []).some((n) => /Could not save: browser storage is full or blocked/.test(n)), { timeout: 15000 }).catch(() => {});
+    await p.waitForFunction(() => (window.__n || []).some((n) => /Could not save: browser storage is full or blocked/.test(n)), null, { timeout: 15000 }).catch(() => {});
     // a queued sentence arrives behind the refusal note, so give the queue time to drain
     await p.waitForTimeout(9000);
     const bad = await read();

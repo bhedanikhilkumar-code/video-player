@@ -112,7 +112,7 @@ const QUEUE = [{ id: 'aaaaaaaaaaa', title: 'Zebra' }, { id: 'bbbbbbbbbbb', title
     const lang = async (clicks) => {
       for (let i = 0; i < clicks; i++) {
         await p.locator('#langBtn').click();
-        await p.waitForFunction(() => document.getElementById('langBtn').getAttribute('aria-busy') === 'false', { timeout: 30000 }).catch(() => null);
+        await p.waitForFunction(() => document.getElementById('langBtn').getAttribute('aria-busy') === 'false', null, { timeout: 30000 }).catch(() => null);
         await p.waitForTimeout(400);
       }
       return p.evaluate(() => ({ html: document.documentElement.lang, label: (document.querySelector('#qProg') || {}).getAttribute ? document.querySelector('#qProg').getAttribute('aria-label') : '' }));

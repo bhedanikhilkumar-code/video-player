@@ -33,11 +33,11 @@ require('./round445-harness.cjs')(async({p,boot})=>{
  // Hindi + Gujarati at 390px: translated, no overflow.
  await p.setViewportSize({width:390,height:844});
  for(const lang of ['hi','gu']){
-  await p.evaluate(l=>window.__vpSetLangOnce(l),lang);await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')!=='true',{timeout:30000});
+  await p.evaluate(l=>window.__vpSetLangOnce(l),lang);await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')!=='true', null,{timeout:30000});
   assert.doesNotMatch(await p.locator('#passExpBtn449').textContent(),/Export passport/);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'no page overflow at '+lang);
  }
- await p.evaluate(l=>window.__vpSetLangOnce(l),'en');await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')!=='true',{timeout:30000});
+ await p.evaluate(l=>window.__vpSetLangOnce(l),'en');await p.waitForFunction(()=>document.getElementById('langBtn').getAttribute('aria-busy')!=='true', null,{timeout:30000});
  // Fresh load: imported data survives and the row repaints.
  await boot();
  assert.equal(await p.evaluate(([id])=>JSON.parse(localStorage.getItem('vp-marks.v1'))[id].length,[vid]),4);

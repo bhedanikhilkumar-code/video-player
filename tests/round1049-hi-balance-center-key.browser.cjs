@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,errors})=>{
-for(let i=0;i<1;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>langBtn.getAttribute('aria-busy')==='false',{timeout:30000});await p.waitForTimeout(300)}
+for(let i=0;i<1;i++){await p.locator('#langBtn').click();await p.waitForFunction(()=>langBtn.getAttribute('aria-busy')==='false', null,{timeout:30000});await p.waitForTimeout(300)}
 assert.equal(await p.evaluate(()=>document.documentElement.lang),'hi');
 const html=await p.evaluate(()=>document.getElementById('sc42').textContent);
 assert.match(html,/\u092c\u0940\u091a \u092e\u0947\u0902 \u0932\u093e\u090f\u0901/,html);assert.doesNotMatch(html,/with a file open/);

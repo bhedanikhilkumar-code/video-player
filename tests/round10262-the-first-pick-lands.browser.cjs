@@ -97,7 +97,7 @@ const QUEUE = [{ id: 'aaaaaaaaaaa', title: 'Zebra' }, { id: 'bbbbbbbbbbb', title
 
     // the sentence follows the app's language like the rest of the panel
     await p.locator('#langBtn').click();
-    await p.waitForFunction(() => document.getElementById('langBtn').getAttribute('aria-busy') === 'false', { timeout: 30000 }).catch(() => null);
+    await p.waitForFunction(() => document.getElementById('langBtn').getAttribute('aria-busy') === 'false', null, { timeout: 30000 }).catch(() => null);
     await p.waitForTimeout(600);
     const hi = await state();
     assert.equal(await p.evaluate(() => document.documentElement.lang), 'hi', 'the page is in Hindi');
