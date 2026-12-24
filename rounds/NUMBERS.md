@@ -2207,3 +2207,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13893 | w3-storage | 2026-12-24 | Round 13893 (w3-storage): the playlist cap is declared once |
 | 13892 | w5 | 2026-12-24 | Round 13892 (worker 5): the finish guard explains its own failure, and keeps the inner call's output |
 | 13863 | w4 | 2026-12-24 | Round 13863 (w4): a guard that fails on the base says why |
+| 13894 | w6 | 2026-12-24 | Round 13894 (w6): the three frame effects say which frame they work on |
