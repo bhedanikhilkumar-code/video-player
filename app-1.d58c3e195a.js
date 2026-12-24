@@ -40211,10 +40211,10 @@ var addedPEND4 = vpAddedSincePEND(snap);
   Object.assign(TR_MSG, {
     "Loop to moment": ["इस पल तक दोहराएं", "લૂપથી ક્ષણ"],
     "🔖 Loop to moment": ["🔖 इस पल तक दोहराएं", "🔖 લૂપથી ક્ષણ"],
-    "Set A and B first, then save the loop as a moment.": ["पहले A और B सेट करें, फिर लूप को क्षण में सेव करें.", "પહેલા A અને B સેટ કરો, પછી લૂપને ક્ષણમાં સેવ કરો."],
-    "Loop saved as a moment:": ["लूप क्षण में सेव हुआ:", "લૂપ ક્ષણમાં સચવાયો:"],
-    "A moment at this time already exists.": ["इस समय पर पहले से एक क्षण है.", "આ સમયે પહેલેથી એક ક્ષણ છે."],
-    "This video already has 30 moments. Remove one first.": ["इस वीडियो में पहले से 30 क्षण हैं. पहले एक हटाएं.", "આ વીડિયોમાં પહેલેથી 30 ક્ષણો છે. પહેલા એક કાઢો."]
+    "Set A and B first, then save the loop as a moment.": ["पहले A और B सेट करें, फिर लूप को पल में सेव करें.", "પહેલા A અને B સેટ કરો, પછી લૂપને ક્ષણમાં સેવ કરો."],
+    "Loop saved as a moment:": ["लूप पल में सेव हुआ:", "લૂપ ક્ષણમાં સચવાયો:"],
+    "A moment at this time already exists.": ["इस समय पर पहले से एक पल है.", "આ સમયે પહેલેથી એક ક્ષણ છે."],
+    "This video already has 30 moments. Remove one first.": ["इस वीडियो में पहले से 30 पल हैं. पहले एक हटाएं.", "આ વીડિયોમાં પહેલેથી 30 ક્ષણો છે. પહેલા એક કાઢો."]
   });
   (function () {
     var btn = $("abMarkBtn"); if (!btn) return;
