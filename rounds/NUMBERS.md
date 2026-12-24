@@ -2287,3 +2287,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13981 | w16 | 2026-12-24 | Round 13981 (w16): the Info section says what it is |
 | 13987 | w16 | 2026-12-24 | Round 13987 (w16): the Settings card answers first |
 | 13966 | w9-notes | 2026-12-24 | Round 13966 (w9): a refused read is not an empty store |
+| 13976 | w11 | 2026-12-24 | Round 13976: prove the What's new entry names are translated by asking the card |
