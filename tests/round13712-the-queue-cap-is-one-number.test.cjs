@@ -60,6 +60,12 @@ function pull(queueLength, cap) {
     feedCount272: 0,
     feedIds272: {},
     customName480: () => '',
+    // Round 13851 (worker 5): the lifted qFeedPull also reads the playlist feed and the channel feed for its two synthetic
+    // feed indexes (fi >= 200000 and fi >= 300000). This guard drives neither, so they were never called and never missed -
+    // but a sandbox has to answer every name its body calls, or the next change that routes a case through one of them
+    // fails as a ReferenceError and reads as the app being broken. Round 12896's survey is what caught it, on main.
+    plFeedPl311: () => null,
+    qChanFeedCand320: () => null,
     feedPullRollback11004: () => false,
     window: { toastFail9064: (t) => refused.push(t) },
     curId: 'cur',
