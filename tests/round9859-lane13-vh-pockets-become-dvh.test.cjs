@@ -36,8 +36,15 @@ const there = [
   ['index.html view-mode dvh', html, '#lpVideo.lp-view{max-height:60dvh}'],
   ['index.html gallery 70dvh', html, 'max-height:70dvh'],
   ['index.html gallery 48dvh', html, 'max-height:48dvh'],
+  // Round 13868 (lane 13): two panels added after this pin took their height in vh again - the sections dialog and the bin
+  // panel - so the pin names them now, and the negative list above catches any new pocket the same way.
+  ['index.html sections dialog 70dvh', html, 'max-height: 70dvh; }'],
+  ['index.html sections list 70dvh', html, 'max-height: calc(70dvh - 56px)'],
+  ['index.html bin panel 70dvh', html, '#binPanel{max-height:70dvh'],
   ['car mode clamp dvh', car, 'clamp(96px,30dvh,140px)'],
-  ['car mode padding dvh', car, 'padding:calc(30dvh + 8px) 10px 0'],
+  // Round 13868 (lane 13): the padding gained a safe-area right inset since this pin was written, so the needle names the
+  // rule as it is now - still dvh, which is what this pin is about.
+  ['car mode padding dvh', car, 'padding:calc(30dvh + 8px) max(10px,env(safe-area-inset-right)) 0'],
   ['car mode content dvh', car, 'calc(100dvh - 30dvh - 10px)'],
 ];
 for (const [what, text, needle] of there) {
