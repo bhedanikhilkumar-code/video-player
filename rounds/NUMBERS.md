@@ -2253,3 +2253,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13940 | downloader | 2026-12-24 | Round 13940 (downloader): captions travel with the file |
 | 13945 | w8 | 2026-12-24 | Round 13945 (worker 8): round8751 declares the budget it actually needs |
 | 13944 | w22 | 2026-12-24 | Round 13944 (w22): every button says what it is |
+| 13948 | w6 | 2026-12-24 | Round 13948 (w6): the Hindi text sweep opens the app's own sections too, and finds nothing left |
