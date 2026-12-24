@@ -15420,7 +15420,7 @@ var repl124144 = vpAddedSincePEND(snap415);
   // and the mini player, translated in Hindi and Gujarati, listed in the feature
   // finder and the What's new card.
   Object.assign(TR_MSG, {
-    "Video reflection (a soft mirror of the video under the frame)": ["\u0935\u0940\u0921\u093f\u092f\u094b \u0930\u093f\u092b\u093c\u094d\u0932\u0947\u0915\u094d\u0936\u0928 (\u092b\u093c\u094d\u0930\u0947\u092e \u0915\u0947 \u0928\u0940\u091a\u0947 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u0940 \u0928\u0930\u092e \u091d\u0932\u0915)", "\u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0ab0\u0abf\u0aab\u0acd\u0ab2\u0ac7\u0a95\u0acd\u0ab6\u0aa8 (\u0aab\u0acd\u0ab0\u0ac7\u0aae\u0aa8\u0ac0 \u0aa8\u0ac0\u0a9a\u0ac7 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0ac0 \u0aa8\u0ab0\u0aae \u0a9d\u0ab2\u0a95)"],
+    "Video reflection (a soft mirror of the video, on the YouTube frame)": ["\u0935\u0940\u0921\u093f\u092f\u094b \u0930\u093f\u092b\u093c\u094d\u0932\u0947\u0915\u094d\u0936\u0928 (YouTube \u092b\u093c\u094d\u0930\u0947\u092e \u092a\u0930 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u0940 \u0928\u0930\u092e \u091d\u0932\u0915)", "\u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0ab0\u0abf\u0aab\u0acd\u0ab2\u0ac7\u0a95\u0acd\u0ab6\u0aa8 (YouTube \u0aab\u0acd\u0ab0\u0ac7\u0aae \u0aaa\u0ab0 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0ac0 \u0aa8\u0ab0\u0aae \u0a9d\u0ab2\u0a95)"],
     "Video reflection on": ["\u0935\u0940\u0921\u093f\u092f\u094b \u0930\u093f\u092b\u093c\u094d\u0932\u0947\u0915\u094d\u0936\u0928 \u091a\u093e\u0932\u0942", "\u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0ab0\u0abf\u0aab\u0acd\u0ab2\u0ac7\u0a95\u0acd\u0ab6\u0aa8 \u0a9a\u0abe\u0ab2\u0ac1"],
     "Video reflection off": ["\u0935\u0940\u0921\u093f\u092f\u094b \u0930\u093f\u092b\u093c\u094d\u0932\u0947\u0915\u094d\u0936\u0928 \u092c\u0902\u0926", "\u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0ab0\u0abf\u0aab\u0acd\u0ab2\u0ac7\u0a95\u0acd\u0ab6\u0aa8 \u0aac\u0a82\u0aa7"],
     "Video reflection": ["\u0935\u0940\u0921\u093f\u092f\u094b \u0930\u093f\u092b\u093c\u094d\u0932\u0947\u0915\u094d\u0936\u0928", "\u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0ab0\u0abf\u0aab\u0acd\u0ab2\u0ac7\u0a95\u0acd\u0ab6\u0aa8"]
@@ -15454,7 +15454,7 @@ var repl124144 = vpAddedSincePEND(snap415);
   });
   var saverDataRefl = $("saverData");
   if (saverDataRefl) saverDataRefl.addEventListener("change", function () { setTimeout(reflApply, 0); });
-  function reflRender() { var st = $("reflT"); if (st) st.textContent = T("Video reflection (a soft mirror of the video under the frame)"); }
+  function reflRender() { var st = $("reflT"); if (st) st.textContent = T("Video reflection (a soft mirror of the video, on the YouTube frame)"); }
   (window.__relang = window.__relang || []).push(reflRender);
   reflRender(); reflApply();
   // Fireflies (round 115): soft glowing wanderers drift slowly behind the whole
@@ -33453,7 +33453,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   // in Hindi and Gujarati, listed in the feature finder and the What's new
   // card.
   Object.assign(TR_MSG, {
-    "React on video (floating emoji bursts)": ["रिएक्ट ऑन वीडियो (तैरते इमोजी बर्स्ट)", "રિએક્ટ ઓન વીડિયો (તરતા ઇમોજી બર્સ્ટ)"],
+    "React on video (floating emoji bursts on the YouTube frame)": ["रिएक्ट ऑन वीडियो (YouTube फ़्रेम पर तैरते इमोजी बर्स्ट)", "રિએક્ટ ઓન વીડિયો (YouTube ફ્રેમ પર તરતા ઇમોજી બર્સ્ટ)"],
     "React on video on": ["रिएक्ट चालू", "રિએક્ટ ચાલુ"],
     "React on video off": ["रिएक्ट बंद", "રિએક્ટ બંધ"],
     "React to this video": ["इस वीडियो पर रिएक्ट करें", "આ વીડિયો પર રિએક્ટ કરો"],
@@ -33542,7 +33542,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     toast(prefs.react ? T("React on video on") : T("React on video off"));
   });
   function rxRender() {
-    var el = $("reactT"); if (el) el.textContent = T("React on video (floating emoji bursts)");
+    var el = $("reactT"); if (el) el.textContent = T("React on video (floating emoji bursts on the YouTube frame)");
     var pill = $("rxPill"); if (pill) pill.setAttribute("aria-label", T("React to this video"));
     if (rxBox) {
       var bs = rxBox.querySelectorAll(".rx-bar button");
