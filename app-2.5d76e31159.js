@@ -237,7 +237,7 @@
   // user tap Retry. Now the start request retries by itself a few times with growing
   // pauses, and the poll loop tolerates a longer blip, while the status line says what
   // is happening. Giving up still shows the same error and Retry chip as before.
-  function runTask(body, onProg, onWake, onPost) {
+  function runTask(body, onProg, onWake, onPost, onWait) {
     var tries = 0;
     function post() {
       if (onPost) onPost();
@@ -267,7 +267,11 @@
             misses = 0;
             if (s.status === "done") return res(s);
             if (s.status === "error") return rej(s.error || { code: "extract_failed" });
-            if (onProg) onProg(s.progress || 0);
+            // Round 13956 (queue lane): the server takes a fourth download into a line instead of refusing it, and says how
+            // many are queued ahead. The row has to say that, or a waiting download reads as a stalled one - and a queued task
+            // reports progress 0, which would paint "Downloading 0%" straight over the line.
+            if (s.status === "queued") { if (onWait) onWait(typeof s.ahead === "number" ? s.ahead : 0); }
+            else if (onProg) onProg(s.progress || 0);
             setTimeout(poll, 1500);
           }).catch(function (e) {
             // Round 11934 (w2): a 404 says the server does not have this task; asking again cannot change that. Any
@@ -402,6 +406,8 @@
     var lab = $("dlFmtLab");
     if (lab && lab.parentNode) lab.parentNode.insertBefore(itemsBox, lab); else box.insertBefore(itemsBox, box.firstChild);
     itemsRow.addEventListener("click", function (ev) {
+      var qAll13956 = ev.target && ev.target.closest ? ev.target.closest("button[data-qall]") : null;
+      if (qAll13956) { queueAllItems13956(); return; }
       var b = ev.target && ev.target.closest ? ev.target.closest("button[data-item]") : null;
       if (!b || busy || !info) return;
       var k = Number(b.getAttribute("data-item"));
@@ -426,6 +432,28 @@
       b.setAttribute("aria-label", T("Item {n} of {total}").replace("{n}", String(i + 1)).replace("{total}", String(list.length)) + (nm ? ": " + nm : ""));
       itemsRow.appendChild(b);
     });
+    // Round 13956 (queue lane): the item row could only ever queue the one item on screen, so a link holding twelve items
+    // was twelve pick-and-download rounds. The last chip queues every item into the download queue, inside the server's
+    // twenty-item limit, and says how many it took.
+    var qAll13956 = document.createElement("button"); qAll13956.type = "button"; qAll13956.className = "chip";
+    qAll13956.setAttribute("data-qall", "1");
+    qAll13956.textContent = T("Queue all {n}").replace("{n}", String(list.length));
+    qAll13956.setAttribute("aria-label", T("Add every item in this link to the download queue"));
+    itemsRow.appendChild(qAll13956);
+  }
+  function queueAllItems13956() {
+    if (!info || busy) return;
+    var list = (info.items || []).slice(0, 20);
+    if (list.length < 2) return;
+    showErr("");
+    var opt = fmtSel.options[fmtSel.selectedIndex], added = 0;
+    list.forEach(function (it, i) {
+      var body = { type: "download", url: info.url, kind: "video", item: i };
+      if (opt.value !== "best") { body.format = opt.value; if (opt.dataset.mux === "1") body.mux = true; }
+      capWish13943(body); nameWish13204(body); if (dlTags13234) body.tags = true;
+      if (qAdd(body, (it && it.title) || "", true)) added++;
+    });
+    if (added) { toast(T("Queued {n} items from this link.").replace("{n}", String(added))); if (!qNext()) qRender(); warm(); }
   }
   function pickItem(k) {
     var u = info.url;
@@ -1510,7 +1538,11 @@ function qNext() {
     runTask(it.body, function (p) { clearWakeQ(); it.progress = p; if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = dlPct11950(p); else qRender();
       // Round 12974 (w16): Finishing is a state, not a progress tick - it is said once for this row and never again, and
       // the ticks either side of it stay silent.
-      if (p >= 100 && !it.saidFin12974) { it.saidFin12974 = 1; qSr(T("Finishing - the server is packing the file.")); } }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }, function () { it.started8878 = Date.now(); it.saveOk8878 = 0; }).then(function (s) {
+      if (p >= 100 && !it.saidFin12974) { it.saidFin12974 = 1; qSr(T("Finishing - the server is packing the file.")); } }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }, function () { it.started8878 = Date.now(); it.saveOk8878 = 0; }, function (ahead) {
+      // Round 13956 (queue lane): the row says it is in the server's line, and how many downloads are ahead of it.
+      if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = ahead > 0
+        ? T("Waiting for a free slot: {n} ahead.").replace("{n}", String(ahead)) : T("Waiting for a free slot.");
+    }).then(function (s) {
       /* Round 13837 (lane 13): "done" with no file is not a download. Measured with the task answering done and file "":
          the card said "The download finished.", the row offered Save, and its address was the server root - the store kept
          that too, so the person had a finished download whose file was an HTML page. A done answer that names no path is

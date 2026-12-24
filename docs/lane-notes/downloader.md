@@ -568,3 +568,20 @@ The Hindi and Gujarati rows are re-keyed to the new English sentence, because th
 The guard is `tests/round13962-the-format-label-names-the-codec.browser.cjs`, driven from the card with a stubbed API that reports
 two 1080p rows differing only in codec: both labels name their codec (H.264 and VP9), and the filename hint says the title is the
 default and no longer says the site's own name is kept.
+
+## Round 13956 - the download queue takes every item in a link, and a queued row says it is waiting
+
+A link that holds several items - an Instagram carousel, a gallery, a post with more than one clip - was one pick per item:
+the item row could only queue the item on screen, so a twelve-item link was twelve pick-and-download rounds even though the
+server already reports all of them and takes an item index on the request.
+
+The row's last chip now queues every item into the download queue, inside the server's twenty-item limit, and says how many
+it took. The play queue is untouched: its promises are about video ids, and a download row there would have to be special
+cased in every one of them.
+
+The second half is round 13953's line on the server. A fourth download now waits instead of being refused, and the row says
+so - "Waiting for a free slot: 2 ahead." - because a waiting download that reads "Downloading 0%" is the same lie the waking
+lines were added to stop.
+
+Guard: `tests/round13956-the-download-queue-takes-every-item-and-says-it-is-waiting.browser.cjs` stubs the server: a link
+with five items, then a start request whose task answers queued with two ahead.

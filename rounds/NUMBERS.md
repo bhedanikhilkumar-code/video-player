@@ -2266,3 +2266,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13954 | downloader | 2026-12-24 | Round 13954 (downloader): the container a merge lands in, chosen on the card |
 | 13962 | downloader | 2026-12-24 | Round 13962 (downloader): the format label names the codec, and the filename hint tells the truth |
 | 13963 | w11 | 2026-12-24 | Round 13963 (w11): the share-added sentence puts the count inside the sentence |
+| 13956 | queue | 2026-12-24 | Round 13956: the download queue takes every item in a link, and a queued row says it is waiting |
