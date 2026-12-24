@@ -251,3 +251,17 @@ and a corrupt store keeps its own notice.
 
 a phase that paints nothing measures nothing - and a card that answers "nothing saved" to a read it never got is the
 same lie one step earlier.
+
+## Round 14010 (w9): the backup names the store it could not read
+
+The export line counts what it carried: "Moments included: 1. Notes included: 1. Lyrics included: 1." Round 11327 put the
+unreadable-store counter in the loop over `VP_RAW_KEYS`, but the moments, notes and lyrics stores are written from
+in-memory maps whose loaders sit outside that loop, so a refused read of one was dropped from the file while the line
+still said "Backup saved". Measured on `0ef0c57269` at 390x844, clicking `#libExport`: the normal line carried all three;
+`vp-notes.v1` refused lost "Notes included" and said nothing about a refusal; `vp-marks.v1` and `vp-lyrics.v1` refused lost
+their own phrase the same way. The three refusals now increment the same counter before `data.unreadable` is set, so the
+line prints the sentence the app already owns ("1 saved store could not be read and is not in this file.") and still names
+the stores that did read.
+
+a backup that drops a store and still says "Backup saved" is the lie that costs the most: the person reads it as a
+complete copy and deletes the old one.
