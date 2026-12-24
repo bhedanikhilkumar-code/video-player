@@ -2158,3 +2158,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13840 | round13840-car-safe-area | 2026-12-24 | Round 13840 (worker 8): the car stage consumes the phone's safe-area insets on every edge it pads |
 | 13842 | w3-storage | 2026-12-24 | Round 13842 (w3-storage): the moments cap is one number |
 | 13843 | w3-storage | 2026-12-24 | Round 13843 (w3-storage): the plan card's add-to-queue reads its write |
+| 13796 | w9-notes | 2026-12-24 | Round 13796 (w9): the review row counts days from the clock |

@@ -42272,7 +42272,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function say(t){$('rvMsg').textContent=t;}
   function daysTo(d){return Math.max(1,Math.ceil((d-Date.now())/DAY));}
   function row(id,due){var e=rv[id],r=document.createElement('div');r.className='rv-row';var t=document.createElement('div');t.className='rv-t';t.textContent=e.t||id;r.appendChild(t);
-    var m=document.createElement('span');m.className='rv-m';m.textContent=T('Review {n} of 5').replace('{n}',e.s+1)+(due?'':' · '+(daysTo(e.d)===1?T('in 1 day'):T('in {n} days').replace('{n}',daysTo(e.d))));r.appendChild(m);
+    var m=document.createElement('span');m.className='rv-m';m.textContent=T('Review {n} of 5').replace('{n}',e.s+1)+(due?'':' · '+(daysTo(e.d)===1?T('in 1 day'):T('in {n} days').replace('{n}',daysTo(e.d))));
+    if(!due)m.dataset.rvid13796=id;   // Round 13796 (w9-notes): the row keeps its id so its "in N days" can be rebuilt
+    r.appendChild(m);
     function ab(tx,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(tx);b.setAttribute('aria-label',T(tx)+': '+(e.t||id));r.appendChild(b);b.addEventListener('click',fn);}
     if(due){ab('Play',function(){if(findIn(lib.queue,id)<0){if(lib.queue.length>=QUEUE_CAP){say(T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.'));return;}lib.queue.unshift({id:id,title:e.t||''});}var i=findIn(lib.queue,id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
       ab('Reviewed',function(){
@@ -42282,6 +42284,16 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         e.s+=1;e.d=Date.now()+GAPS[e.s]*DAY;save();paint();
         if(rv[id]&&rv[id].s===e.s)say(T('Next review in {n} days.').replace('{n}',GAPS[e.s]));});}
     ab('Stop',function(){delete rv[id];save();paint();});return r;}
+  // Round 13796 (w9-notes): "in 3 days" was written when the row was built and never again, so a tab left open
+  // overnight kept yesterday's count. It rides the age registry from round 13763 now: a minute tick and a repaint
+  // when the tab comes back, text rewritten in place so the row does not move under a finger.
+  function rvAges13796(){
+    var els=document.querySelectorAll('[data-rvid13796]');
+    for(var i=0;i<els.length;i++){var id=els[i].dataset.rvid13796,e=rv[id];if(!e||typeof e.d!=='number')continue;
+      var t=T('Review {n} of 5').replace('{n}',e.s+1)+' · '+(daysTo(e.d)===1?T('in 1 day'):T('in {n} days').replace('{n}',daysTo(e.d)));
+      if(els[i].textContent!==t)els[i].textContent=t;}
+  }
+  if(window.__vpAgePaint13763)window.__vpAgePaint13763.push(rvAges13796);
   function paint(){card.querySelector('summary').textContent=T('Review reminders');card.querySelector('.r239-desc').textContent=T('Pick videos you want to remember. They come back for review after 1, 3, 7, 14 and 30 days.');
     if(card.open||document.activeElement===$('rvPick'))fillRvPick10008();
     $('rvAdd').textContent=T('Add for review');$('rvDueH').textContent=T('Due now');$('rvNextH').textContent=T('Coming up');
