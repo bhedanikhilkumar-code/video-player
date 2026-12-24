@@ -277,7 +277,7 @@ window.vpReducedMotion = function () {
      The inset ring and the accent colour were already the strong half of the state; they are untouched. The five
      per-row rules below had to change with it: they re-declare the weight at a higher specificity, and a change to this
      rule alone lost to them silently - the stroke applied and the weight did not. */
-  .chip.active { border-color: var(--teal); color: var(--teal); font-weight: 400; -webkit-text-stroke: 0.6px currentColor; box-shadow: inset 0 0 0 1px var(--teal); }
+  .chip.active { border-color: var(--teal); color: var(--teal-link); font-weight: 400; -webkit-text-stroke: 0.6px currentColor; box-shadow: inset 0 0 0 1px var(--teal); }
   :root[data-theme="dark"] .chip.active { color: #7fd2bf; }
   /* Round 210 fix: in the light themes a switched-on chip (Auto-next: on, 5s, Loop...) wrote its name in the
      plain accent colour on a pale glass pill - about 3.9:1 for the green, and the orange and pink accents are
@@ -1517,7 +1517,7 @@ body{overflow-x:clip}
   html body .gesture-pad .gp-half { flex: 1 1 calc(50% - 5px); min-width: 0; overflow-wrap: anywhere; }
   html body .gesture-pad .gp-vol { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; order: 3; }
 }
-.gp-flash { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 700; color: var(--teal); background: rgba(58,138,119,.14); opacity: 0; pointer-events: none; transition: opacity .18s; }
+.gp-flash { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 700; color: var(--teal-link); background: rgba(58,138,119,.14); opacity: 0; pointer-events: none; transition: opacity .18s; }
 .gp-flash.show { opacity: 1; }
 .lib-search { margin: 4px 0 12px; }
 .lib-search input { width: 100%; min-height: 44px; font-size:1rem; box-sizing: border-box; }
@@ -2343,7 +2343,7 @@ details.faq[open] > p, details.tips[open] > p, details.shortcuts[open] > ul { an
 </style>
 <style id="video-memory">
 /* Per-video memory note inside the info card. */
-.vmem-note { display: block; flex-basis: 100%; color: var(--teal); font-size:0.75rem; margin-top: 2px; font-weight: 600; }
+.vmem-note { display: block; flex-basis: 100%; color: var(--teal-link); font-size:0.75rem; margin-top: 2px; font-weight: 600; }
 :root[data-theme="dark"] .vmem-note { color: #7fd2bf; }
 /* Skip intro (round 74): glass chip on the video corner, Netflix style. */
 .vp-skip-intro { position:absolute; right:10px; bottom:12px; z-index:6; padding:9px 18px; border-radius:999px; background:rgba(20,20,30,.78); color:#fff; border:1px solid rgba(255,255,255,.34); box-shadow:0 6px 22px #0008; backdrop-filter:blur(14px) saturate(1.5); -webkit-backdrop-filter:blur(14px) saturate(1.5); font-size:0.875rem; font-weight:800; letter-spacing:.01em; cursor:pointer; animation:mp-pop .35s cubic-bezier(.34,1.56,.5,1) both; }
@@ -2478,7 +2478,7 @@ img.skel-img {
   flex: none; width: 40px; height: 40px; border-radius: 12px;
   display: flex; align-items: center; justify-content: center;
   background: linear-gradient(150deg, rgba(63,143,125,.16), rgba(106,47,214,.14));
-  border: 1px solid var(--hairline); color: var(--teal);
+  border: 1px solid var(--hairline); color: var(--teal-link);
 }
 .lib-empty-ic svg { width: 22px; height: 22px; display: block; }
 :root[data-theme="dark"] .lib-empty-ic { color: #7fd2bf; }
@@ -2895,7 +2895,7 @@ html.vp-playing #seek::-moz-range-thumb { box-shadow: 0 0 16px var(--teal); }
 .np-pill {
   display: inline-flex; align-items: center; gap: 7px; margin-bottom: 5px; padding: 3px 10px;
   border-radius: 99px; font-size:0.6875rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
-  color: var(--teal); background: var(--soft);
+  color: var(--teal-link); background: var(--soft);
 }
 @supports (background: color-mix(in srgb, red 10%, blue)) {
   .info-card { background: linear-gradient(120deg, color-mix(in srgb, var(--teal) 15%, var(--card)), var(--card) 65%); border-color: color-mix(in srgb, var(--teal) 32%, var(--hairline)); }
@@ -3549,7 +3549,7 @@ label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-heig
    for a failure - and the two terminal tones carry weight as well as colour, so the state is not carried by hue alone. */
 #updateCheckMsg.vp-chipmsg-checking12528{color:var(--ink2);font-weight:400}
 #updateCheckMsg.vp-chipmsg-ok12528{color:var(--ink);font-weight:600}
-#updateCheckMsg.vp-chipmsg-ready12528{color:var(--teal);font-weight:600}
+#updateCheckMsg.vp-chipmsg-ready12528{color: var(--teal-link);font-weight:600}
 #updateCheckMsg.vp-chipmsg-failed12528{color:var(--red);font-weight:600}
 </style>
 </head>
@@ -5171,7 +5171,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.85498fbace.js"></script>
+<script src="app-1.bcd31dce34.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
