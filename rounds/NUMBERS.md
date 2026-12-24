@@ -2315,3 +2315,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14006 | w16 | 2026-12-25 | Round 14006 (w16): the itinerary review panel announces what it is |
 | 14018 | w11 | 2026-12-25 | Round 14018: the toast-queue guard waits for a clear element before it measures the queue |
 | 14019 | w19 | 2026-12-25 | Round 14019: the check card's queue meter follows the queue while the card is open |
+| 14016 | w17 | 2026-12-25 | Round 14016 (w17): every painted disabled control is measured in both themes, and a disabled chip is readable and still  |
