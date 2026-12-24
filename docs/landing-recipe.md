@@ -76,6 +76,17 @@ Two more ways the claim refuses a round that is otherwise ready, both measured o
 - A gate proves the base it names, so check the report's base against `git rev-parse origin/main` before the finish. When
   main has moved, re-prep on the new tip and gate again rather than landing against a stale base. Round 12852 re-prepped
   because main went from 54cd55a4 to c366fc0a between its prep and its slot, and the gate then proved the tree that landed.
+- **Pass `--prep`, and do not land on a base named at prep time.** A base named when the prep runs is stale by the time the
+  lock is taken: main moved every two to four minutes through the night of 23-24 December, and a lane that named its base
+  once paid for it with aborts, a re-prep and a regenerated module, three times in one round (w11, round 13824). A landing
+  given `--prep <command>` re-applies the round onto whatever tip exists at lock time, so the base it gates is the base it
+  merges into, and the lane stops racing the fleet.
+  The prep that makes this work prints three lines - `base <sha>`, `patch <path>` and `files <paths>` - and it writes its
+  own module with `scripts/mkpatch.py`, appends a `BASEFILE` line for `rounds/NUMBERS.md`, and declares a deleted bundle's
+  old name as absent. It must not reset the tree when land.py has already written the round's ledger row: guard the reset
+  on the row being absent, or the reset wipes the row and the version and the landing reports "`rounds/NUMBERS.md` already
+  matches the base you gave", which reads like a stale ledger rather than a wiped one. `--files` is still required even
+  with `--prep`, and it is the one flag the prep's own `files` line does not satisfy.
 
 ## 5. Two calls, not one
 

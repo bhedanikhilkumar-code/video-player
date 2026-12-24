@@ -2145,3 +2145,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13829 | w17 | 2026-12-24 | Round 13829 (w17): white text on the teal and orange fills clears 4.5:1 and both hues are kept |
 | 13812 | w4 | 2026-12-24 | Round 13812 (w4): the version check accepts the number the landing allocated |
 | 13832 | w5 | 2026-12-24 | Round 13832 (worker 5): the recipe records that --files selects the guards, and that a stubbed gate is not free |
+| 13833 | w11 | 2026-12-24 | Round 13833 (w11, tooling): the recipe says pass --prep, never a base named at prep time |
