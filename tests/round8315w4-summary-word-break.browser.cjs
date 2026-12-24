@@ -79,6 +79,7 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
     growth.push(e.key + ':' + lines);
     assert.ok(e.h <= base[1] + 2 * base[2] + 2, 'header grew more than two lines: ' + e.key + ' "' + e.txt + '" ' + base[1] + 'px -> ' + e.h + 'px');
     // Row 3: the first row still starts within a 568px screen of the header.
+    assert.notEqual(e.rowOff, null, 'the first row must be measurable for ' + e.key + ': ' + JSON.stringify(e));
     if (e.rowOff !== null) {
       assert.ok(e.h + e.rowOff <= 568, 'the card\'s first row was pushed off a 568px screen: ' + e.key + ' header ' + e.h + 'px + first row offset ' + e.rowOff + 'px = ' + (e.h + e.rowOff));
     }

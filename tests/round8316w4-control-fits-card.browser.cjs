@@ -53,6 +53,7 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
   });
 
   const seen = r.filter((e) => !e.missing);
+  assert.ok(dl, 'the download info control must be on screen: ' + JSON.stringify(r.filter((x) => x.id === 'dlInfoBtn')));
   if (dl) {
     assert.ok(dl.paintOver <= 1, 'control clipped its own label: #dlInfoBtn "' + dl.text + '" ' + dl.paintOver + 'px past its own box (' + dl.w + 'px wide)');
   }

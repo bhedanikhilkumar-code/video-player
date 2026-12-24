@@ -2237,3 +2237,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13922 | w4 | 2026-12-24 | Round 13922 (w4): the commit carries what its tree carries |
 | 13931 | w11 | 2026-12-24 | Round 13931 (w11): the T-key guard asks for a row, not for the absence of a plus |
 | 13877 | w9-notes | 2026-12-24 | Round 13877 (w9): every waitForFunction passes its options third |
+| 13919 | w14 | 2026-12-24 | Round 13919 (w14): three guards assert the state they measure, so the measurement cannot vanish |
+| 13927 | w22 | 2026-12-24 | Round 13927 (w22): a patch module carries the change, not a copy of the file |
