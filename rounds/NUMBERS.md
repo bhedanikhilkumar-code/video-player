@@ -2198,3 +2198,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13882 | w5 | 2026-12-24 | Round 13882 (worker 5): the gate command is for this landing, not for the guards it samples |
 | 13878 | w19 | 2026-12-24 | Round 13878: the QR code lands where you can see it Share and save has a "QR code" chip. Tapping it drew a real QR (an i |
 | 13883 | w11 | 2026-12-24 | Round 13883 (w11): the "Save the current look" control said the look was saved when the store refused it |
+| 13823 | w4 | 2026-12-24 | Round 13823 (w4): the guard pass summary counts the retries |
