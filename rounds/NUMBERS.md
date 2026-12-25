@@ -2644,3 +2644,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14478 | w13 | 2026-12-26 | Round 14478 (w13): a release run fetches one tag, confirms it, and can borrow main's scripts to repair an old one |
 | 14435 | w3-storage | 2026-12-26 | Round 14435 (w3-storage): a backup import keeps the recent files the device already had |
 | 14475 | w17 | 2026-12-26 | Round 14475: a removal leaves the keyboard on a safe control |
+| 14477 | w16 | 2026-12-26 | Round 14477: a wrong-shaped chapters store is copied and reported at boot |
