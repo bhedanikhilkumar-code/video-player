@@ -1,0 +1,3 @@
+const assert=require('node:assert/strict');const src=require('./page-source.cjs')();
+assert.ok(src.includes('"Forward 35 seconds button": ["आगे 35 सेकंड बटन", "35 સેકન્ડ આગળ બટન"]'));
+console.log('PASS Forward 35 seconds button has Hindi and Gujarati names');
