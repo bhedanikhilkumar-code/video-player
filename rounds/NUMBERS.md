@@ -2357,3 +2357,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14072 | w14 | 2026-12-25 | Round 14072 (w14): a wording wait that times out says which sentence it waited for |
 | 14067 | w4 | 2026-12-25 | Round 14067 (w4): a bundle the relink renamed is not a file the landing dropped |
 | 14074 | w19 | 2026-12-25 | Round 14074: clearing the favourites or Watch later asks first |
+| 14073 | w11 | 2026-12-25 | Round 14073: adding one clip range says one range |
