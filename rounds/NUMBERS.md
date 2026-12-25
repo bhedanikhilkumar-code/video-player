@@ -2492,3 +2492,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14237 | w17 | 2026-12-25 | Round 14237: the card follows the video that just finished |
 | 14236 | w8-14236-landscape-transport8 | 2026-12-25 | Round 14236 (worker 8): the dock transport row is reachable on a sideways phone |
 | 14223 | w29 | 2026-12-25 | Round 14223 (w29, tooling): the stub player reads the start= the app puts in its embed address |
+| 14264 | downloader | 2026-12-25 | Round 14264 (downloader): the recent-downloads card survives a reload, keeps its order, and Clear really clears |
