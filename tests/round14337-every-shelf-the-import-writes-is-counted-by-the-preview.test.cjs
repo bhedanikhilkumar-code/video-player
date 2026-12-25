@@ -14,9 +14,11 @@ const src = require('./page-source.cjs')();
 
 // A shelf the import writes whose count a round not yet landed adds. An entry here must be removed the moment the
 // count appears: the check at the end fails if a pending shelf is counted, so a reason cannot outlive its gap.
+// Round 14415 (tooling, w3-storage): the last two entries are gone - round 14269 put the saved media positions and
+// the media collections in the preview, which reads both stores, holds posShown and collShown for them and pushes
+// both into the sentence, so the gap this map was written for is closed and the map is empty. It stays because the
+// rule it holds is the one that closed it: an entry here is removed the moment the count appears.
 const PENDING = new Map([
-  ['vp-media-progress347.v1', 'round 14269 adds the saved media positions count to the preview'],
-  ['vp-media-collections349.v1', 'round 14269 adds the media collections count to the preview'],
 ]);
 
 const SHELVES = [
