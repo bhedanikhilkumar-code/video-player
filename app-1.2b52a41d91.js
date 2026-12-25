@@ -5505,6 +5505,8 @@ var repl124141 = vpAddedSincePEND(snapA475);
        Snooze, Reason, playlist, queue and Remove only). Hindi and Gujarati text, feature
        finder and What's new included. */
     Object.assign(TR_MSG, {
+      "1 more video - find it with search.": ["1 और वीडियो - उसे खोज से ढूंढें.", "1 વધુ વિડિયો - તેને શોધમાં થી શોધો."],
+      "{n} more videos - find them with search.": ["{n} और वीडियो - उन्हें खोज से ढूंढें.", "{n} વધુ વિડિયો - તેમને શોધમાં થી શોધો."],
       "Mark watched up to here": ["यहां तक देखा हुआ करें", "અહીં સુધી જોયેલું કરો"],
       "Marked {n} videos as watched up to this row": ["इस पंक्ति तक {n} वीडियो देखे हुए किए", "આ પંક્તિ સુધી {n} વીડિયો જોયેલા કર્યા"],
    "Marked 1 video as watched up to this row": ["1 वीडियो इस पंक्ति तक देखा हुआ चिह्नित किया.", "આ પંક્તિ સુધીનો 1 વિડિયો જોયેલો તરીકે ચિહ્નિત કર્યો."],
@@ -42666,12 +42668,23 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   function fitTagName(text, sel) {
     text = String(text || "");
     if (!text) return "";
-    var cs = window.getComputedStyle(sel);
+    /* Round 14396 (w31): the style and the room depend on the element's box, not on the text, so they are read once per width
+       instead of once per option - the second half of the 11,263 ms an import spent here. */
+    var wNow = sel.clientWidth;
+    var memo = fitTagName.m || (fitTagName.m = new WeakMap());
+    var st = memo.get(sel);
+    if (!st || st.w !== wNow) {
+      var cs0 = window.getComputedStyle(sel);
+      st = { w: wNow,
+             font: (cs0.fontStyle || "normal") + " " + (cs0.fontWeight || "400") + " " + (cs0.fontSize || "16px") + " " + (cs0.fontFamily || "sans-serif"),
+             room: Math.max(60, wNow - (parseFloat(cs0.paddingLeft) || 0) - (parseFloat(cs0.paddingRight) || 0) - 24) };
+      memo.set(sel, st);
+    }
     var probe = fitTagName.c || (fitTagName.c = document.createElement("canvas"));
     var cx = probe.getContext && probe.getContext("2d");
     if (!cx) return text;
-    cx.font = (cs.fontStyle || "normal") + " " + (cs.fontWeight || "400") + " " + (cs.fontSize || "16px") + " " + (cs.fontFamily || "sans-serif");
-    var room = Math.max(60, sel.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 24);
+    cx.font = st.font;
+    var room = st.room;
     if (cx.measureText(text).width <= room) return text;
     function cut(n) { var head = Math.max(1, Math.ceil(n * 0.62)), tail = n - head; return text.slice(0, head) + "\u2026" + (tail > 0 ? text.slice(text.length - tail) : ""); }
     var lo = 2, hi = text.length - 1, best = 2;
@@ -42679,7 +42692,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     return cut(best);
   }
   function paint(){card.querySelector('summary').textContent=T('Video tags');card.querySelector('.r239-desc').textContent=T('Tag videos with your own words, then play or queue everything with a tag.');
-    var v=$('tgVid'),prev=v.value,cs=candidates();v.textContent='';v.setAttribute('aria-label',T('Video to tag'));cs.forEach(function(c){var o=document.createElement('option');o.value=c.id;var nmTG=customName480(c.id)||c.title||c.id;o.textContent=fitTagName(nmTG,v);o.title=nmTG;v.appendChild(o);});if(prev&&cs.some(function(c){return c.id===prev;}))v.value=prev;if(!v.__vpTitleHooked){v.__vpTitleHooked=1;v.addEventListener('change',function(){v.title=(v.options[v.selectedIndex]||{}).title||'';});}v.title=(v.options[v.selectedIndex]||{}).title||'';
+    var v=$('tgVid'),prev=v.value,cs=candidates();v.textContent='';v.setAttribute('aria-label',T('Video to tag'));
+    /* Round 14396 (w31): this select fitted one name per option and read the select's own width on the way, so
+       every option forced a layout of an 11 MB page. Measured on 7624e2e at 390x844 with the panels open: importing a
+       5,300-row backup blocked the main thread 11,263 ms, 9,507 ms of it here. The width is read once per paint now, the
+       options go in one append, and the list is capped at 200 with a line that says how many it did not list. */
+    var TG_CAP=200, csList=cs.slice(0,TG_CAP), frag=document.createDocumentFragment(), fitW=v.clientWidth;
+    csList.forEach(function(c){var o=document.createElement('option');o.value=c.id;var nmTG=customName480(c.id)||c.title||c.id;o.textContent=fitW>0?fitTagName(nmTG,v):nmTG;o.title=nmTG;frag.appendChild(o);});
+    v.appendChild(frag);
+    var moreN=cs.length-csList.length, moreEl=$('tgMore');
+    if(!moreEl){moreEl=document.createElement('p');moreEl.className='hint';moreEl.id='tgMore';v.parentNode.insertBefore(moreEl,v.nextSibling);}
+    moreEl.textContent=moreN?(moreN===1?T("1 more video - find it with search."):T("{n} more videos - find them with search.").replace("{n}",moreN)):'';if(prev&&cs.some(function(c){return c.id===prev;}))v.value=prev;if(!v.__vpTitleHooked){v.__vpTitleHooked=1;v.addEventListener('change',function(){v.title=(v.options[v.selectedIndex]||{}).title||'';});}v.title=(v.options[v.selectedIndex]||{}).title||'';
     $('tgIn').placeholder=T('Tag (e.g. workout)');$('tgIn').setAttribute('aria-label',T('Tag (e.g. workout)'));$('tgAdd').textContent=T('Add tag');
     var c=counts(),names=Object.keys(c).sort(function(a,b){return c[b]-c[a]||(a<b?-1:1);}),box=$('tgChips');box.textContent='';
     if(sel&&!c[sel])sel=null;
