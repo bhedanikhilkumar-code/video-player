@@ -9946,7 +9946,13 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     btn.setAttribute("aria-controls", body.id);
     btn.setAttribute("aria-expanded", "true");
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    sec.appendChild(btn);
+    /* Round 14091 (w17): the toggle is drawn in the section header (position:absolute, top 14px right 14px) but it was
+       appended to the section, so it landed AFTER the body: the collapse control was the LAST tab stop of its own section.
+       In the library that put 430 controls in front of it and then threw focus 20,623px back up to the header. Inserted
+       before the body it is the section's first tab stop, and the absolute position keeps it in the header row. */
+    // body is not always a direct child of the section (some sections hand their body to a wrapper), and insertBefore
+    // throws when the reference node belongs to another parent: those keep the old order rather than lose the button.
+    if (body && body.parentNode === sec) sec.insertBefore(btn, body); else sec.appendChild(btn);
     sec.classList.add("collapsible");
     btn.addEventListener("click", function (e) { e.stopPropagation(); toggle(id); });
     keep.addEventListener("click", function (e) {
