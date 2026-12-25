@@ -9419,7 +9419,26 @@ def refresh_patch_module(root, base, files, delete, module):
     return module
 
 
-def local_tree_commit(root):
+def module_absent_paths(patches):
+    """The paths the round's modules declare absent, read from their own WHOLEFILE lines.
+
+    Round w13, from main and w8's two attempts: a relink round declares the retired bundle in the module it hands in -
+    WHOLEFILE_9 = "<path> <base sha> absent" - and the commit the gate was given did not carry that deletion, so the gate said
+    "the worktree has changes the commit ... does not contain". The declaration is the round's own statement about the tree, so
+    it is read here and the commit answers with it.
+    """
+    out = []
+    for path in (patches or []):
+        try:
+            text = open(path, encoding='utf-8').read()
+        except (OSError, TypeError):
+            continue
+        for m in re.finditer(r'^WHOLEFILE_\d+\s*=\s*"([^"]+?)\s+[0-9a-f]{64}\s+absent"', text, re.M):
+            out.append(m.group(1))
+    return out
+
+
+def local_tree_commit(root, delete=()):
     """A local commit of the tree as it stands, so the gate can ask the commit its own questions.
 
     Round w13, from main and w10's two attempts: the gate decides a declared-absent file on the commit when it has one and on
@@ -9438,7 +9457,7 @@ def local_tree_commit(root):
         # disk, so `git add -A` sees it present and the commit the gate is handed does not carry the deletion - "the worktree
         # has changes the commit 158f937f does not contain: app-1.14aa991c94.js". The round's own delete list is removed from
         # this index, which is what the landing will commit.
-        for path in (globals().get('_DELETE') or []):
+        for path in list(delete or []) + list(globals().get('_DELETE') or []):
             subprocess.run(['git', 'update-index', '--force-remove', '--', path], cwd=root, env=env,
                            capture_output=True, text=True, timeout=60)
         got = subprocess.run(['git', 'write-tree'], cwd=root, env=env, capture_output=True, text=True, timeout=120)
@@ -9462,7 +9481,8 @@ def local_tree_commit(root):
             pass
 
 
-def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeout=None, declare_version_fix=False):
+def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeout=None, declare_version_fix=False,
+              deletes=()):
     """Run the pre-push gate on the tree at `root`, against `base`, and say which tree met which base.
 
     Round 8578, from main through w2's diagnosis. The gate ran once, before the lock, on the tree prepared from an older base -
@@ -9524,7 +9544,7 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
     started = time.time()
     # Round w13: the gate is asked about the commit this landing will make. Without it the absent-pair decision reads the
     # worktree, which still holds a file the commit retires, and the retired file's every line is "unauthored removal".
-    gate_commit = local_tree_commit(root)
+    gate_commit = local_tree_commit(root, list(deletes or []) + module_absent_paths(patches))
     if gate_commit:
         print('land: the gate is asked about the commit this landing will make (%s)' % gate_commit[:8], flush=True)
     command = ((['sh', stub_gate] if stub_gate else ['sh', 'scripts/prepush-check.sh'])
@@ -11584,7 +11604,7 @@ def main():
             # Round 8578: the re-prep produced a tree nobody had gated. It is gated here, before the commit, so the tree the
             # gate saw is the tree that gets committed. This is the lock's longest moment and the note says by how much.
             refresh_patch_module(root, args.base, args.files, args.delete, args.patch)
-            gate_tree(root, args.base, flags, gate_patches(args), env, 'the re-prepped tree')
+            gate_tree(root, args.base, flags, gate_patches(args), env, 'the re-prepped tree', deletes=args.delete)
             print('land: re-applied inside the lock in %.1f s onto %s, and the round\'s %d test file(s) passed on that tree '
                   'in %.1f s. The gate ran on that tree too, before the commit.'
                   % (spent, args.base[:8], len(args.test), test_seconds))
@@ -11627,7 +11647,8 @@ def main():
         # gate has run on the tree that did not have them. So the tree it produced is gated here, inside the lock, before the
         # commit - the lock hold grows by one gate, and a change nobody gated can no longer be committed by accident.
         refresh_patch_module(root, args.base, args.files, args.delete, args.patch)
-        gate_tree(root, args.base, flags, gate_patches(args), env, 'the re-applied tree', declare_version_fix=True)
+        gate_tree(root, args.base, flags, gate_patches(args), env, 'the re-applied tree', declare_version_fix=True,
+                  deletes=args.delete)
         print('land: --reapply re-applied the round inside the lock in %.1f s onto %s, and the round\'s %d test file(s) passed '
               'on that tree in %.1f s. The gate ran on that tree too, before the commit.'
               % (spent_rp, args.base[:8], len(args.test), test_seconds_rp))

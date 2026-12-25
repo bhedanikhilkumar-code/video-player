@@ -2565,3 +2565,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14364 | w12 | 2026-12-25 | Round 14364 (w12): an import in one tab keeps the save the other tab makes |
 | 14353 | w16 | 2026-12-25 | Round 14353: pin the keyboard contract |
 | 14366 | w13 | 2026-12-25 | Round 14366: the commit the gate is handed carries the round deletions |
+| 14367 | w13 | 2026-12-25 | Round 14367: the commit the gate is handed carries the round deletions |
