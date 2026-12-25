@@ -2545,4 +2545,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14326 | w4 | 2026-12-25 | Round 14326 (w4): a window shorter than the app's own delay manufactures a defect |
 | 14340 | w2 | 2026-12-25 | Round 14340 (w2): the stack notes carry the refusals a bundle lane meets |
 | 14345 | w14 | 2026-12-25 | Round 14345 (w14): the check names the round that emptied its list |
-| 14343 | w13 | 2026-12-25 | Round 14343: the sample has two tiers, and names what it leaves out |
+| 14344 | w8-14344-lane-note | 2026-12-25 | Round 14344 (worker 8): car mode with nothing playing measured at four phone shapes - controls reachable, taps answered, |
