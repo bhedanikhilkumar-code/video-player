@@ -105,7 +105,7 @@ async function lineOf(page) {
     idA = m[1];
     assert.deepEqual(errors, [], 'no page errors: ' + errors.join(' | '));
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => typeof window.__vpBuildId13176 === 'function', null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => typeof window.__vpBuildId13176 === 'function', null, { timeout: 20000 }).catch((e) => { throw new Error('round13176-the-device-says-which-build-it-runs: the build-id function never reappeared within its timeout - the version line this guard reads next comes from it, so a timeout here is the finding, not a slow box: ' + e.message); });
     await page.waitForTimeout(600);
     const again = await lineOf(page);
     assert.equal(again, line, 'the same build reads the same id on a second load: ' + JSON.stringify(again));

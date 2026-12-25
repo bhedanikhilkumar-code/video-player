@@ -147,7 +147,7 @@ const RELOAD_CHIP = 'Reload now';
     await page.waitForFunction((want) => Array.prototype.some.call(document.querySelectorAll('script[src]'), s => (s.getAttribute('src') || '').indexOf(want) >= 0), new4, { timeout: 60000 }).catch((e) => { throw new Error('round13147-a-build-that-renamed-only-app-4-is-an-update: the page never loaded a script whose name carries the new app-4 build within its timeout - the update this guard is about is that tag, so a timeout here is the finding, not a slow box: ' + e.message); });
     const after = await running();
     assert.ok(after.indexOf(new4) >= 0, 'the reload the note promised must serve the new app-4: ' + JSON.stringify(after));
-    await page.waitForFunction(() => window.__vpBuildMarker4 === 'B', null, { timeout: 30000 }).catch(() => {});
+    await page.waitForFunction(() => window.__vpBuildMarker4 === 'B', null, { timeout: 30000 }).catch((e) => { throw new Error('round13147-a-build-that-renamed-only-app-4-is-an-update: the page never reported the second build marker within its timeout - the update this guard reads next turns on that marker, so a timeout here is the finding, not a slow box: ' + e.message); });
     assert.equal(await page.evaluate(() => window.__vpBuildMarker4 || null), 'B', 'the reloaded page must be running the new app-4 code');
     // And the read-back must not claim the reload failed: the build really arrived. The read-back speaks 1.2 s after the
     // page's load event, so the check waits for load first - a check that ran before it would pass whatever the code did.
