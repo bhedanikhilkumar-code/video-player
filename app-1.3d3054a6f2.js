@@ -28604,7 +28604,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     if (jobs439.length) langTimer439 = setTimeout(step439, 0);
     else if (lb) lb.setAttribute("aria-busy", "false");
   }
-  if ($("langBtn")) $("langBtn").addEventListener("click", function () { var i = LANGS.indexOf(prefs.lang), next = LANGS[(i < 0 ? 0 : i + 1) % LANGS.length]; window.__vpNeedLang(next, function (ok) { if (!ok) { toast(T("Could not load that language. Check the connection and try again.")); return; } prefs.lang = next; savePrefs(); applyLang(true); }); });
+  if ($("langBtn")) $("langBtn").addEventListener("click", function () { var i = LANGS.indexOf(prefs.lang), next = LANGS[(i < 0 ? 0 : i + 1) % LANGS.length]; window.__vpNeedLang(next, function (ok) { if (!ok) { toast(T("Could not load that language. Check the connection and try again.")); return; } prefs.lang = next; savePrefs(); quietRepaint8728(next, function () { applyLang(true); }); }); });
   applyLang();
   window.__vpApplyLang = applyLang;
   // Round 438 fix: the first-open language offer reached Gujarati by clicking the
@@ -28668,7 +28668,45 @@ var q8728 = vpLangWaiters8728.splice(0);
 for (var i8728 = 0; i8728 < q8728.length; i8728++) { try { q8728[i8728](); } catch (e8728b) {} }
 });
 })();
-window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang === lg) return; window.__vpNeedLang(lg, function (ok) { if (!ok) return; prefs.lang = lg; savePrefs(); applyLang(true); }); };
+/* Round 14078 (w16): a language change repainted every line on the page, and 119 of them are live regions, so a
+     reader was read 147 sentences of unrelated status text - queue counts, storage lines, panel hints - and never told the
+     one thing that had changed. The repaint is silent now and the change is said once, in the new language, through a
+     region of its own. The regions are not removed or rebuilt: each one's aria-live is set to off for the paint and put
+     back afterwards, so nothing that was polite stops being polite after the switch. */
+  var LANG_SAID8728 = { en: "English", hi: "\u0939\u093f\u0928\u094d\u0926\u0940", gu: "\u0a97\u0ac1\u0a9c\u0ab0\u0abe\u0aa4\u0ac0" };
+  function quietRepaint8728(lg, paint) {
+    var all = document.querySelectorAll('[aria-live], [role="status"], [role="alert"]');
+    var held = [];
+    for (var i = 0; i < all.length; i++) {
+      held.push([all[i], all[i].getAttribute("aria-live")]);
+      all[i].setAttribute("aria-live", "off");
+    }
+    // The repaint is deferred - applyLang(true) hands its passes to a timer - so the quiet is held until those passes have
+    // run, not just until paint() returns. Measured: restoring at once left all 119 regions speaking again.
+    function restore() {
+      for (var j = 0; j < held.length; j++) {
+        if (held[j][1] === null) held[j][0].removeAttribute("aria-live");
+        else held[j][0].setAttribute("aria-live", held[j][1]);
+      }
+      var said = document.getElementById("langSaid");
+      if (said) {
+        said.textContent = "";
+        setTimeout(function () { said.textContent = T("Language") + ": " + (LANG_SAID8728[lg] || lg); }, 80);
+      }
+    }
+    // The repaint is deferred, and how long it takes depends on the box: a fixed wait held on an idle machine and lost on a
+    // busy one, where the landing's own guard sample was running. The app marks the language button aria-busy for the
+    // deferred passes and clears it when they are done, so the quiet ends on that flag rather than on a stopwatch.
+    try { paint(); } catch (e) { restore(); throw e; }
+    var waited = 0;
+    (function waitForPaint() {
+      var lb = document.getElementById("langBtn");
+      var busy = !!(lb && lb.getAttribute("aria-busy") === "true");
+      if (busy && waited < 6000) { waited += 50; setTimeout(waitForPaint, 50); return; }
+      setTimeout(restore, 120);
+    })();
+  }
+  window.__vpSetLangOnce = function (lg) { if (LANGS.indexOf(lg) < 0 || prefs.lang === lg) return; window.__vpNeedLang(lg, function (ok) { if (!ok) return; prefs.lang = lg; savePrefs(); quietRepaint8728(lg, function () { applyLang(true); }); }); };
 
   // Continue watching: every video with a saved position, with progress, not just the last one.
   // Round 452 new 1 strings (Start over / Queue on each row) live here so T() finds
