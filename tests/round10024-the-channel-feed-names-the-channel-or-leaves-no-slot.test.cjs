@@ -52,7 +52,9 @@ function run(chanMap) {
     qChanFeedPeek320: () => 300000,
     qChanFeedCand320: () => ({ id: 'cand1', title: 'Cand 0' }),
     qPlBtn311: null, qFeedBtn: null, qLimBtn272: null, plFeedWrap311: null, plFeedMsg311: null, plFeedLast311: null,
-    plFeedPl311: () => null, plFeedPaint311: () => {}, qFeedLimPaint272: () => {}
+    plFeedPl311: () => null, plFeedPaint311: () => {}, qFeedLimPaint272: () => {},
+    // Round 14117: the channel feed reads the page's own cap, so the sandbox gets the number it declares.
+    QUEUE_CAP: Number((html.match(/var QUEUE_CAP\s*=\s*(\d+);/) || [])[1])
   };
   const ctx = vm.createContext(real);
   vm.runInContext(block, ctx);

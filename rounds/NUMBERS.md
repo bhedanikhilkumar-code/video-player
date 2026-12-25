@@ -2437,3 +2437,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14146 | w14 | 2026-12-25 | Round 14146 (w14): the stack notes carry the two refusals this lane hit |
 | 14156 | w14 | 2026-12-25 | Round 14156 (w28): the Speed card reaches the file that is playing |
 | 14171 | w19 | 2026-12-25 | Round 14171: a playlist row keeps its name on one line |
+| 14118 | w6 | 2026-12-25 | Round 14118 (w6): six sandboxes learn the cap the page declares |
