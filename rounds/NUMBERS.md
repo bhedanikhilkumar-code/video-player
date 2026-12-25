@@ -2575,3 +2575,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14337 | w3-storage | 2026-12-25 | Round 14337 (tooling, w3-storage): every shelf the import writes is counted by the preview that asks first |
 | 14380 | w6 | 2026-12-25 | Round 14380 (w6): a refused queue-mode write puts the chip and the status line back |
 | 14375 | w4 | 2026-12-25 | Round 14375 (w4): the rating says "saved" only when it saved |
+| 14382 | downloader | 2026-12-25 | Round 14382 (w31): the favourites merge asks a set instead of rescanning the list it is growing |
+| 14384 | ? | 2026-12-25 | Round 14384: the absent pair comes from the landing own base |
+| 14381 | w12 | 2026-12-25 | Round 14381 (w12): a clear in one tab and an import in the other both stand |

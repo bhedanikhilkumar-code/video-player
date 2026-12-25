@@ -22451,7 +22451,12 @@ var repl124149 = vpAddedSincePEND(snap415);
         var hcapN3319 = 0;
         q.forEach(function (x) { if (validItem(x) && findIn(lib.queue, x.id) < 0 && lib.queue.length >= QUEUE_CAP) capN++; if (validItem(x) && findIn(lib.queue, x.id) < 0 && lib.queue.length < QUEUE_CAP) { var qi297 = { id: x.id, title: typeof x.title === "string" ? x.title : "" }; if (x.pin === true) qi297.pin = true; if (typeof x.why === "string" && x.why.trim()) qi297.why = x.why.slice(0, 200); lib.queue.push(qi297); qn++; } });
         if (typeof d.queuePos === "string") { var iqPos = findIn(lib.queue, d.queuePos); if (iqPos >= 0) qPos = iqPos; }
-        fv.forEach(function (x) { if (validItem(x) && findIn(lib.favs, x.id) < 0) { var fo284 = { id: x.id, title: typeof x.title === "string" ? x.title : "", pin: x.pin === true }; if (typeof x.why === "string" && x.why.trim()) fo284.why = x.why.slice(0, 200); lib.favs.push(fo284); fn++; } });
+        /* Round " + 14382 + " (w31): the merge asked findIn(lib.favs, x.id) for every row it was about to add, over a list
+           that grew to the size of the import - a 10,000-row backup examined 50,005,390 rows to merge itself. The ids
+           already here go into a set once; after that a row is a membership test. Same rule, same order. */
+        var haveFv9847 = new Set();
+        lib.favs.forEach(function (r9847) { if (r9847 && typeof r9847.id === "string") haveFv9847.add(r9847.id); });
+        fv.forEach(function (x) { if (validItem(x) && !haveFv9847.has(x.id)) { var fo284 = { id: x.id, title: typeof x.title === "string" ? x.title : "", pin: x.pin === true }; if (typeof x.why === "string" && x.why.trim()) fo284.why = x.why.slice(0, 200); lib.favs.push(fo284); haveFv9847.add(x.id); fn++; } });
         var pn = 0;
         // Round 3320 fix 1: playlists beyond the device 30 were dropped in silence.
         var pcapN3320 = 0;
