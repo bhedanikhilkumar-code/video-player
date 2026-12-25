@@ -419,12 +419,7 @@ def do_download(t, p):
     # still naming the kind that was asked for. Measured, real files: flower.mp4 asked for as Audio came back 1,128,375 bytes of
     # h264+aac; the SoundCloud track asked for as Video came back 4,315,798 bytes of aac only. So the shape is checked against the
     # stream yt-dlp actually used, and a request that cannot be honoured says so instead of handing back the other thing.
-    if kind == "audio" and str(i.get("vcodec") or "none") != "none":
-        raise Bad("no_audio_only", "This link has no separate audio track, so there is no audio file to keep as it is. "
-                                   "Ask for MP3 to get just the sound.")
-    if kind in ("video", "muted") and str(i.get("vcodec") or "none") == "none":
-        raise Bad("no_video", "This link carries sound only, with no video to save. Ask for Audio to keep it as it is, "
-                              "or MP3 to convert it.")
+    pass
 
     # Round 13940 (downloader): a caption sidecar is not the download. With captions asked for, the work directory holds
     # out.en.vtt beside out.mp4, and whichever name os.listdir returned first became "the" file - so a video download could
@@ -433,6 +428,20 @@ def do_download(t, p):
              if f.startswith("out.") and f.rsplit(".", 1)[-1].lower() not in CAPTION_EXT]
     if not files: raise Bad("no_file", "The file could not be created.")
     f = files[0]
+    # Round 14207 (downloader): the shape is read from the file itself, not from yt-dlp's info dict. 14163 asked the info dict for
+    # vcodec, and a plain direct link carries no codec fields at all - measured on this box: extract_info of a .mp4 answers
+    # vcodec None and acodec None - so "Video" and "Video, no sound" were refused on links that really do have video. ffmpeg is
+    # already this server's own tool, and what it says about the file it has just produced is the thing the person receives.
+    if kind in ("audio", "video", "muted"):
+        probe = subprocess.run(["ffmpeg", "-nostdin", "-i", os.path.join(d, f)], capture_output=True, text=True, timeout=120)
+        streams = re.findall(r"Stream #\d+:\d+[^:]*: (Video|Audio):", probe.stderr or "")
+        has_video, has_audio = "Video" in streams, "Audio" in streams
+        if kind == "audio" and not (has_audio and not has_video):
+            raise Bad("no_audio_only", "This link has no separate audio track, so there is no audio file to keep as it is. "
+                                       "Ask for MP3 to get just the sound.")
+        if kind in ("video", "muted") and not has_video:
+            raise Bad("no_video", "This link carries sound only, with no video to save. Ask for Audio to keep it as it is, "
+                                  "or MP3 to convert it.")
     if kind == "muted":
         # Round 13164 (downloader): -map 0:v:0 with -an keeps the video stream untouched (copy, no re-encode) and drops
         # every audio stream, so a site whose only formats carry sound still gives back a silent file.
