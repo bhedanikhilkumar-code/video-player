@@ -138,6 +138,22 @@ function rootVarW15(name, val) {
       panel.setAttribute("role", "region");
       panel.setAttribute("aria-labelledby", btn.id);
     }
+    /* Round w30: the panel is where the answer is, and the next Tab skipped it - the panels sit after the whole
+       row, so Tab went to the next chip and a keyboard user had to walk the rest of the row to reach what they had
+       just opened (measured: 10 of these 11 panels). The panel now takes focus when it opens, the way the page's own
+       section links hand focus to the section they name, so the next Tab continues inside it. Only when the person
+       is still on the button: a click that moved focus somewhere else is not ours to undo. */
+    if (!btn.__w30focus) {
+      btn.__w30focus = true;
+      btn.addEventListener("click", function () {
+        setTimeout(function () {
+          var pnl = document.getElementById(PAIRS[btn.id]);
+          if (!pnl || pnl.hidden || !pnl.getClientRects().length) return;
+          if (!pnl.hasAttribute("tabindex")) pnl.setAttribute("tabindex", "-1");
+          if (document.activeElement === btn) { try { pnl.focus(); } catch (e) {} }
+        }, 0);
+      });
+    }
   }
   function all() {
     Object.keys(PAIRS).forEach(function (id) { pair(document.getElementById(id)); });

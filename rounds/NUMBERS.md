@@ -2474,3 +2474,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14202 | w9 | 2026-12-25 | Round 14202 (w9): the recently removed bin's three promises, pinned |
 | 14218 | w6 | 2026-12-25 | Round 14218 (w6): three source readers read the page the app actually runs |
 | 14222 | w14 | 2026-12-25 | Round 14222 (w14): the build waits name the marker they waited for |
+| 14225 | w17 | 2026-12-25 | Round 14225: a panel that opens takes the next Tab |
