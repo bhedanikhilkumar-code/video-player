@@ -1380,7 +1380,7 @@ function render() {
          "Save link is no longer available. Download again from this row." and "The server keeps each file for 15 minutes, so save
          it before then." The file is known gone, so the retention sentence is advice about something that is not there: the age
          line says nothing and the row's own state sentence is the only claim it makes. */
-      it._saveAge8878.textContent = it.saveState8878 === "gone" ? "" : left <= 0 && !it.saveState8878 ? " " + T("Save link may have expired. Open it to see.") : " " + T("The server keeps each file for 15 minutes, so save it before then.");
+      it._saveAge8878.textContent = it.saveState8878 === "gone" ? "" : left <= 0 && (!it.saveState8878 || it.saveState8878 === "retry") ? " " + T("Save link may have expired. Open it to see.") : " " + T("The server keeps each file for 15 minutes, so save it before then.");
       if (left > 0) next = Math.min(next, left);
     });
     if (isFinite(next)) saveAgeTimer8878 = setTimeout(saveAgePaint8878, next);

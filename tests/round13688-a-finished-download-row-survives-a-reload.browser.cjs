@@ -72,7 +72,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); });
   await p.fill('#dlUrl', 'https://example.com/clip.mp4');
   await p.click('#dlQAllBtn');
-  await p.waitForFunction(() => /Save/.test((document.getElementById('dlQ') || {}).textContent || ''), null, { timeout: 25000 }).catch(() => {});
+  await p.waitForFunction(() => /Save/.test((document.getElementById('dlQ') || {}).textContent || ''), null, { timeout: 25000 }).catch((e) => { throw new Error('round13688-a-finished-download-row-survives-a-reload: the queue never showed a row with Save in it within its timeout - the state this guard reads below is that row, so a timeout here is the finding, not a slow box: ' + e.message); });
   await p.waitForTimeout(800);
   const store = await p.evaluate(() => { try { return JSON.parse(localStorage.getItem('vp-dl-done.v1') || 'null'); } catch (e) { return 'parse-error'; } });
   const p2 = [];
