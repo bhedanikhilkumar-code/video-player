@@ -2507,6 +2507,10 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
         var heldTxt9062 = "";
         for (var hi9062 = 0; hi9062 < held9062.length; hi9062++) heldTxt9062 += (held9062[hi9062].textContent || "");
         heldTxt9062 = heldTxt9062.replace(/\s+/g, " ").trim();
+        // Round 14338 (w9-notes): a note that carried an offer chip is not put back without it. Its chip's own _displaced
+        // hands the offer back to the app, which fires it again with the chip attached - measured: the sentence came back
+        // alone ("This phone may run smoother in Low-end mode") with nothing to press, then read again when it re-fired.
+        var heldOffer9062 = !!(toastEl && toastEl.querySelector(".vp-offer"));
         var heldMs9062 = ms || 2200;
         // Round 8725: a refusal can raise two warnings a breath apart (the save path's own, then the storage
         // warning behind it), and the second one cut the first before it could hand the interrupted note back, so
@@ -2524,7 +2528,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
           }
         }
         toastPaint9263(msg, ms, keep, kind);
-        if (!requeue8725) setTimeout(function () { toastRestore9062(held9062, heldTxt9062); }, heldMs9062);
+        if (!requeue8725 && !heldOffer9062) setTimeout(function () { toastRestore9062(held9062, heldTxt9062); }, heldMs9062);
         return;
       }
       if (kind && kind === toastKind9263) { toastPaint9263(msg, ms, keep, kind); return; }
@@ -2611,6 +2615,14 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
         toastQueue9263.unshift({ msg: cutTxt8725, ms: 2600, keep: false, kind: "" });
         while (toastQueue9263.length > TOAST_CAP9263) toastDropOldest9263();
       }
+      return;
+    }
+    // Round 14338 (w9-notes): the held nodes may have been repainted while the note was set aside, in which case they
+    // carry the answer's words - the words captured at set-aside time are what go back, not whatever the nodes say now.
+    var nowTxt9062 = "";
+    for (var ni9062 = 0; ni9062 < nodes.length; ni9062++) nowTxt9062 += (nodes[ni9062].textContent || "");
+    if (typeof words9062 === "string" && words9062 && nowTxt9062.replace(/\s+/g, " ").trim() !== words9062) {
+      toastPaint9263(words9062, 2600, false, "");
       return;
     }
     while (toastEl.firstChild) toastEl.removeChild(toastEl.firstChild);

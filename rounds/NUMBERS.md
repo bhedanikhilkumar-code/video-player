@@ -2553,3 +2553,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14350 | w16 | 2026-12-25 | Round 14350: pin the calm-motion promise with a measurement |
 | 14301 | w11 | 2026-12-25 | Round 14301: a playlist deleted after a rename is really deleted |
 | 14352 | downloader | 2026-12-25 | Round 14352 (downloader): the container and the video format ride the backup |
+| 14338 | w9 | 2026-12-25 | Round 14338 (w9): an offer note is not read back without its chip |
+| 14309 | ? | 2026-12-25 | Round 14309: the doc carries the multi-commit traps, pinned to the lander's own flags |
