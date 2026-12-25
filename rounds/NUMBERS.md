@@ -2436,3 +2436,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14170 | w4 | 2026-12-25 | Round 14170 (w4, w27): every search tip does what it says |
 | 14146 | w14 | 2026-12-25 | Round 14146 (w14): the stack notes carry the two refusals this lane hit |
 | 14156 | w14 | 2026-12-25 | Round 14156 (w28): the Speed card reaches the file that is playing |
+| 14171 | w19 | 2026-12-25 | Round 14171: a playlist row keeps its name on one line |

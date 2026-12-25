@@ -1521,7 +1521,8 @@ body{overflow-x:clip}
    characters of a full-length name were unreadable and two names that differ only at the end looked identical. The card
    gives the name two lines now. The whole name was never lost to a screen reader (the DOM text and the title attribute
    carry all 40 characters), so this is the visual half only. */
-#plList .pl-name{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere}html.big-text .pl-name{font-size:1.0625rem}html.big-text .pl-count{font-size:1rem}html.big-text .pl-len{font-size:1rem}
+/* Round 14171 (w19): the row was clamped to two lines, so a long playlist name took 45 px at a 23 px line and the row grew - measured at 390 and 320 px on a 66-character name. One line, ellipsis, and the full name stays in the row's title, which is what the row was always meant to do. */
+#plList .pl-name{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden;overflow-wrap:anywhere}html.big-text .pl-name{font-size:1.0625rem}html.big-text .pl-count{font-size:1rem}html.big-text .pl-len{font-size:1rem}
 .pl-count{color:var(--ink2);font-size:0.8125rem}
 .pl-acts{display:flex;gap:6px;flex-wrap:wrap}
 .pl-acts .chip{min-height:44px;padding:6px 12px;font-size:0.875rem}
