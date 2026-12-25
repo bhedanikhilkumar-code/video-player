@@ -196,7 +196,12 @@ self.addEventListener("fetch", function(e) {
   // content-hashed name always holds the same bytes, so a saved copy is served first; a name the
   // cache has not seen is fetched once and saved, because the worker only reinstalls when sw.js
   // itself changes and a new build must save its own scripts as it loads.
-  if ((APP_SCRIPT.test(url.pathname) || LANG_PACK.test(url.pathname)) && req.cache !== "reload") {
+  // Round 14210 (w14): a page reload marks its subresource requests with cache mode "reload", and this branch used to
+  // skip them entirely - so a reload with the network down sent every bundle to a 503 and the saved offline copy could
+  // not open, which is the one thing the offline promise is for. The branch is already network-first and refreshes the
+  // cache when the network answers, so a reload gets fresh bytes through it too; the only thing the old condition bought
+  // was losing the fallback on exactly the request that needs it.
+  if (APP_SCRIPT.test(url.pathname) || LANG_PACK.test(url.pathname)) {
     // Round 11795 (worker 4), from main: this branch served the saved copy first, on the promise that a content-hashed name
     // always holds the same bytes. That promise stops being true the moment the bundle's name is stable - and a guard written
     // against a promise that has quietly become false keeps telling the truth about a world the app no longer lives in. So the
@@ -209,8 +214,13 @@ self.addEventListener("fetch", function(e) {
       if (res && res.ok) {
         var copy = res.clone();
         e.waitUntil(caches.open(CACHE).then(function(c) { return c.put(url.pathname, copy); }).catch(function() {}));
+        return res;
       }
-      return res;
+      // Round 14210 (w14): a server that answers but refuses - a 503 while the site is down, a captive portal, an error
+      // page - is not an answer for a script the page needs to boot. Before this, that response was handed straight to the
+      // page, so the saved copy was never tried: a reload got a 503 for every bundle and the app could not open offline.
+      // A refusal now takes the same road as a failed fetch and falls back to the saved copy.
+      throw new Error('sw: not ok ' + (res && res.status));
     });
     e.waitUntil(netScript.catch(function() {}));
     e.respondWith(new Promise(function(resolve) {

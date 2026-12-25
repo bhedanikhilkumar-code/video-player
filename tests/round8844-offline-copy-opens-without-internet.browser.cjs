@@ -2,8 +2,13 @@
 // in this repo launches with serviceWorkers:'block', so no offline claim has ever been driven there - this file is its own
 // harness: a real https origin with a real worker, the shell cached, then the server answering 503 and a cold reload.
 //
-// Measured on main: online boot 3.6 s, worker activated and controlling, vp-shell-v16 holding 11 entries; with the server
-// refusing every request the page still boots in 2.8 s, 221 sections, title "HD Video Player".
+// Measured on main: online boot 3.6 s, worker activated and controlling, its shell cache holding 11 entries; with the
+// server refusing every request the page still boots in 2.8 s, 221 sections, title "HD Video Player".
+//
+// Round 14205 (w14): the shell cache's name is the worker's, not this guard's. The guard read `vp-shell-v16` while sw.js
+// had moved to `vp-shell-v27`, so the lookup found nothing, `shell` was 0 and the assertion failed with the real contents
+// printed beside it - a red that named the app and was the guard's copy of a name that had moved on. It now reads the
+// name out of sw.js, which is the file it is testing.
 //
 // Note on the offline banner: it stays hidden here, and that is right - navigator.onLine is still true because only the
 // server is down, and the banner answers the browser's offline event, not a failed request. Do not "fix" that from this test.
@@ -51,7 +56,10 @@ function serve(req, res) {
   });
   assert.equal(state.active, 'activated', 'the worker is running on a real https origin: ' + JSON.stringify(state));
   assert.ok(state.controlled, 'and it controls the page: ' + JSON.stringify(state));
-  const shell = state.caches['vp-shell-v16'] || 0;
+  const workerSrc = fs.readFileSync(require('node:path').join(__dirname, '..', 'sw.js'), 'utf8');
+  const named = workerSrc.match(/var CACHE = "([^"]+)"/);
+  assert.ok(named, 'the worker names its shell cache: ' + workerSrc.slice(0, 80));
+  const shell = state.caches[named[1]] || 0;
   assert.ok(shell >= 8, 'the shell cache holds the app: ' + JSON.stringify(state.caches));
 
   down = true;
