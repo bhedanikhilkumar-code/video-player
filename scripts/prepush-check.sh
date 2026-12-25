@@ -211,8 +211,12 @@ if [ -n "$COMMIT" ]; then
   if ! git rev-parse --verify -q "$COMMIT^{commit}" >/dev/null 2>&1; then
     no "the --commit sha '$COMMIT' is not a commit in this repository"
   fi
-  git show --name-only --format= "$COMMIT" | sed '/^$/d' | sort -u > "$TMPD/incommit"
-  { git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sed '/^$/d' | sort -u | drop_node_modules > "$TMPD/uncommitted"
+  # Round 14369: a rename has two sides, and the commit listing has to keep both.
+  # git collapses a rename into one path in `git show --name-only`, so the side the commit removed is missing from
+  # the list and the worktree's deletion of it reads as a change the commit does not carry. Every round that retires
+  # a bundle renames one, so both listings are asked for both sides.
+  git show --no-renames --name-only --format= "$COMMIT" | sed '/^$/d' | sort -u > "$TMPD/incommit"
+  { git diff --no-renames --name-only HEAD; git ls-files --others --exclude-standard; } | sed '/^$/d' | sort -u | drop_node_modules > "$TMPD/uncommitted"
   MISSING=$(comm -23 "$TMPD/uncommitted" "$TMPD/incommit")
   if [ -n "$MISSING" ]; then
     echo "prepush-check: the worktree has changes the commit $COMMIT does not contain:" >&2
