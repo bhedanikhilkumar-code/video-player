@@ -68,7 +68,7 @@ const waitNote = (p) => p.waitForFunction(() => {
   const t = document.getElementById('vpToast');
   const s = t && t.querySelector('.vp-toast-text3391');
   return !!(t && t.classList.contains('show') && s && (s.textContent || '').trim().length > 12);
-}, null, { timeout: 15000 }).catch(() => {});
+}, null, { timeout: 15000 }).catch((e) => { throw new Error('round8743: no note was on screen for the language switch, so the wording read below is not the one that followed it: ' + e.message); });
 
 (async () => {
   const srv = await serve();

@@ -79,7 +79,7 @@ assert.doesNotMatch(s.line,/Media queue recovery/,'one option on is not enough, 
 // is left is a whole sentence rather than a stem with a clause added
 await setSettings(true,true);
 await p.evaluate(()=>{const b=document.getElementById('mediaQueueClear347');if(b)b.click();});
-await p.waitForFunction(()=>/could not play/.test(document.getElementById('lpSessionMsg').textContent),null,{timeout:8000}).catch(()=>{});
+await p.waitForFunction(()=>/could not play/.test(document.getElementById('lpSessionMsg').textContent),null,{timeout:8000}).catch((e) => { throw new Error('round8678: the session line never said the link could not play, so the sentence read below is not the one this guard compares: ' + e.message); });
 await p.waitForTimeout(300);
 s=await st();
 assert.match(s.line,/^This media link could not play\. (Choose|Add) another link/,'the reworded line is the app\'s own failure sentence ('+s.line+')');

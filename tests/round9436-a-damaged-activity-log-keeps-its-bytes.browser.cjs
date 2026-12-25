@@ -10,7 +10,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   const waitNote = () => p.waitForFunction(() => {
     const el = document.getElementById('vpToast');
     return !!el && /Could not read your saved .* Starting fresh/.test(el.textContent || '');
-  }, null, { timeout: 15000 }).catch(() => {});
+  }, null, { timeout: 15000 }).catch((e) => { throw new Error('round9436: the note saying the saved activity could not be read never appeared, which is the promise this guard measures: ' + e.message); });
   const seed = (value, lang) => p.evaluate(({ v, l }) => {
     localStorage.clear();
     localStorage.setItem('vp-tour.v1', '1');
