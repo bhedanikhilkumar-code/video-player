@@ -486,3 +486,27 @@ Guard: `tests/round14200-the-speed-volume-and-escape-keys-keep-their-promises.br
 fail: dropping 3x from the player's ladder turned the speed walk red on exactly its own assertion
 (`[1.25, 1.5, 2, 2.5, 2.5]` against `[1.25, 1.5, 2, 2.5, 3]`), and killing the cinema Escape handler turned the
 "Escape leaves cinema mode" assertion red. Both were restored before the landing.
+
+## Round 14205 - the queue keys wait for a link, and the slash does not steal
+
+Measured on 2026-12-25 on merged main, with a three-row queue loaded in `vp-library.v1` and real key events. The sheet
+qualifies the queue keys "with a link open", so the question was whether they stay quiet when a local FILE is open, and
+what they do with nothing open at all. Both answers were already true; this round only pins them.
+
+- With a local file playing: `n`, `p`, `e`, `z` and `w` left the queue exactly as it was (Queue A, B, C), added nothing to
+  Favourites and nothing to Watch later. `z` did not remove the playing row and `e` did not append one, which is the
+  expensive way this could have been wrong.
+- With a local file playing: `q` turned picture-in-picture on, as its row says, and the queue stayed untouched.
+- With nothing open at all: the same five keys still changed nothing, and `q` answered "Not playing from the queue - here
+  it is." The sheet does not cover that case, and the sentence is true.
+- `/` put focus in the library search box in both states, and a slash pressed while the box already had "abc" in it became
+  the text "abc/" - the box is not stolen from, so a slash in a search word stays a slash.
+
+One case this round could NOT measure: `v` (search your videos with your voice). Its press showed the previous toast
+still on screen, so its own answer was never confirmed; it stays unmeasured rather than called a gap. Measuring it needs
+the speech API stubbed.
+
+Guard: `tests/round14205-the-queue-keys-wait-for-a-link-and-the-slash-does-not-steal.browser.cjs`. Proved able to fail
+twice: taking the focus call out of the `/` handler went red on "/ puts focus in the library search box with nothing
+open" (`''` against `libSearch`), and killing the file player's `q` branch went red on "q with a file open turns
+picture-in-picture on" (`false` against `true`). Both restored before the landing.

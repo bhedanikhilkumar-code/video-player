@@ -2477,3 +2477,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14225 | w17 | 2026-12-25 | Round 14225: a panel that opens takes the next Tab |
 | 14226 | w14 | 2026-12-25 | Round 14226 (w14): the saved offline copy opens on a reload |
 | 14227 | w19 | 2026-12-25 | Round 14227: two tabs saving a playlist in the same instant keep both |
+| 14205 | queue | 2026-12-25 | Round 14205 (queue lane): the queue keys wait for a link, and the slash does not steal |
