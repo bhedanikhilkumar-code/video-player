@@ -2903,3 +2903,24 @@ notes only (one sentence, the note not named), raw only (one sentence, the note 
 sentence, not two). Each phase asserts its premise: the note store empty after the refusal, the raw key absent, and a
 phase whose store still holds data is a named failure. Red-first: with the two clauses restored, the both-refused phase
 fails with "the sentence appears 2 times".
+
+## Round 14084 (w9): the Search box opens on a first visit, and a real dialog still blocks it
+
+This started as the two finder rows round 9164 asked for (`offlineFixNow342`, `offlineStaleDismiss13266`) and turned into
+the reason no finder row can be reached on a fresh device. The palette refuses to open while any element with
+`aria-modal=true` is visible - a rule written for a closed saved-frame dialog left in the DOM. `#lp360`, the language card
+on a first visit, is an inline div that carries `aria-modal`, sits below the fold, and stays until a language is picked.
+
+Measured at 390x844 on `727b67658a`:
+
+- `#palBtn` clicked -> focus stays on the button, `#vpPal` never appears
+- the same click after `#lp360`'s `aria-modal` is cleared -> the palette opens with `#vpPalIn` focused
+
+The check now asks for an open `dialog[aria-modal=true]`, so a real modal still keeps Search shut and the language card
+no longer does. The two finder rows are not in this round: they are the next one, and they can be driven now that the
+palette opens.
+
+Guard: `tests/round14084-the-search-box-opens-on-a-first-visit.browser.cjs` - first visit (the card is present, below the
+fold, aria-modal=true as the premise, and the Search chip opens a focused palette) and dialog open (a real open dialog
+still keeps it shut, with the dialog's own state asserted as the premise). Red-first: with the old check back, the first
+visit fails with "the Search chip did nothing while the language card was on the page".

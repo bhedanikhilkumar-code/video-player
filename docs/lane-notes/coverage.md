@@ -308,3 +308,16 @@ sentence printed, then the same sentence again, in one line.
 The counters stay separate, because each still says which stores refused; the sentence is said once.
 
 two counters, one sentence: a line that repeats itself reads as two problems, and the person stops reading.
+
+## Round 14084 (w9): the Search box opens on a first visit
+
+The palette refuses to open while any element with `aria-modal=true` is visible, a rule written for a closed saved-frame
+dialog left in the DOM. The language card on a first visit (`#lp360`) is an inline div that carries `aria-modal`, sits
+below the fold, and stays on the page until a language is picked - so on a first visit the Search chip did nothing at
+all. Measured at 390x844: `#palBtn` clicked, focus stayed on the button and `#vpPal` never appeared; unmark the card and
+the palette opened at once.
+
+Only an open `dialog` blocks Search now, which is what the line meant. A modal claim on an element that is not a dialog
+is not a modal.
+
+a finder nobody can open is not a finder.
