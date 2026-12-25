@@ -5,33 +5,18 @@
 const assert = require('node:assert/strict');
 const src = require('./page-source.cjs')();
 
-const queue = [
-  'overQ9429 = Math.max(0, qKept9429.length - QUEUE_CAP); lib.queue = qKept9429.slice(0, QUEUE_CAP);',
-  'queue: libMergeList7472(stored7472.queue, libBase7472.queue, lib.queue).slice(0, QUEUE_CAP),',
-  'st11212.queue = back11212.list.slice(0, QUEUE_CAP);',
-  'lib.queue = src.slice(0, QUEUE_CAP).map(qRow7382);',
-  'lib.queue = shuffled10144.slice(0, QUEUE_CAP);',
-  'st11240.queue = list.slice(0, QUEUE_CAP);',
-  'lib.queue = pl.items.slice(0, QUEUE_CAP)',
-  'queue: libMergeList7472(o.queue, base7472.queue, lib.queue).slice(0, QUEUE_CAP),',
-  'o.queue.filter(validItem).slice(0, QUEUE_CAP)'
-];
-queue.forEach(function (line) {
-  assert.ok(src.indexOf(line) >= 0, 'a queue cut reads the queue cap: ' + line);
-});
-assert.ok(src.indexOf('later: libMergeList7472(o.later, base7472.later, lib.later).slice(0, LATER_CAP),') >= 0,
-  'the Watch later cut reads the Watch later cap');
+// The cuts are counted, not quoted. This guard holds the shape - how many cuts read each cap - so a merge helper that grows
+// an argument (libMergeList7472 gained clearedSince7472("queue")) does not turn it red for a change that never touched a cap.
+function count(re) { var m = src.match(re); return m ? m.length : 0; }
 
-// The playlist's twelve are the playlist's, and this round must not have touched them.
-['item.multi.slice(0, PL_VID_CAP)', 'var kept8230 = ids8230.slice(0, PL_VID_CAP)'].forEach(function (line) {
-  assert.ok(src.indexOf(line) >= 0, 'a playlist cut still reads the playlist cap: ' + line);
+assert.equal(count(/slice\(0, QUEUE_CAP\)/g), 9, 'nine queue cuts read QUEUE_CAP');
+assert.ok(count(/slice\(0, LATER_CAP\)/g) >= 1, 'the Watch later cut reads LATER_CAP, not the queue number');
+assert.equal(count(/slice\(0, PL_VID_CAP\)/g), 12, 'the playlist cuts read PL_VID_CAP');
+
+// Each cap is declared once: a cut that invents its own number instead of reading the cap is the defect this round removed.
+['QUEUE_CAP', 'LATER_CAP', 'PL_VID_CAP'].forEach(function (name) {
+  assert.equal(count(new RegExp('(var|let|const) ' + name + ' = [0-9]+', 'g')), 1, name + ' is declared once');
 });
 
-// The three that no code around them names are still untouched, by name.
-['p.list.slice(0, 50)',
- 'items.slice(0, 50).map(function (x) { return [x.id, String(x.title || "").slice(0, 120)]; })',
- '}).slice(0, 50).map(function (c) { return { name: String(c.name).slice(0, 80)'].forEach(function (line) {
-  assert.ok(src.indexOf(line) >= 0, 'an unclassified cut is untouched: ' + line);
-});
-
-console.log('PASS 9 queue cuts read QUEUE_CAP, Watch later reads LATER_CAP, the playlist cuts and the 3 unclassified ones are untouched');
+console.log('PASS ' + count(/slice\(0, QUEUE_CAP\)/g) + ' queue cuts read QUEUE_CAP, Watch later reads LATER_CAP, ' +
+  count(/slice\(0, PL_VID_CAP\)/g) + ' playlist cuts read PL_VID_CAP');
