@@ -21,7 +21,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [w2.md](lane-notes/w2.md) | 207 | The captions, settings, shortcut-help and i18n lane. Everything whose branch names w2. |
 | [w7.md](lane-notes/w7.md) | 1 | The downloader, the download queue and its status line, and which note holds the line. |
 | [round-96xx-97xx.md](lane-notes/round-96xx-97xx.md) | 97 | The same captions lane, from before its branches were named w2/ - cue selects, cloze cards, the caption reader, the sheet. Frozen: append to w2.md. |
-| [w3.md](lane-notes/w3.md) | 506 | The storage lane: saves, the write order, what a refused write frees. |
+| [w3.md](lane-notes/w3.md) | 507 | The storage lane: saves, the write order, what a refused write frees. |
 | [round-94xx-95xx.md](lane-notes/round-94xx-95xx.md) | 7 | Rounds whose branches named no lane: dead keys, formatters, an offer on the wrong surface. Frozen unless a round lands under that branch prefix again. |
 | [history.md](lane-notes/history.md) | 7 | Sections from branches that predate the per-lane naming, and one-rule / clean-sweep notes. Frozen. |
 | [round-90xx-91xx.md](lane-notes/round-90xx-91xx.md) | 200 | The finder lane: the Search-everything box, its filter, sorting, match highlighting and rows. |
@@ -48,7 +48,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [w22.md](lane-notes/w22.md) | 8 | The landing path's own bytes: what a patch module carried before this lane, what it costs now, and the rule a round here follows. |
 | [w31.md](lane-notes/w31.md) | 1 | Big data and long sessions: what the app says about a large playlist, a large import or export and a full store, measured against what it does. |
 | [w29.md](lane-notes/w29.md) | 1 | Copy and share: what the app says about a copy or a share has to be true of the clipboard and the sheet, not of the attempt. |
-The rows above sum to 2497 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
+The rows above sum to 2498 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
 `awk -F'|' '/^\| \[/{gsub(/ /,"",$3); s+=$3} END {print s}' docs/lane-notes.md`. A row's number is meant to be the
 number of `## ` headings in its file, `grep -c '^## ' docs/lane-notes/<file>`, and a lane that appends a section
 raises its row and this total with it. Whether each row still matches its file is a separate check, and this line

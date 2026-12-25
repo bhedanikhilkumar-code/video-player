@@ -82193,7 +82193,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
       } catch (e) {}
       return { v: 1, rows: [], dropped: 0 };
     }
-    function writeStore(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+    function writeStore(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { return false; } }
     // the eleven-character id this app can show, read out of the link the row already carries
     function idFromUrl(u) {
       if (typeof u !== "string") return "";
@@ -82284,10 +82284,12 @@ var repl1241414 = vpAddedSincePEND(snap478);
             if (Array.isArray(ls2[key2])) {
               var same = null; try { same = JSON.stringify(r.row); } catch (e) { same = null; }
               if (same) ls2[key2] = ls2[key2].filter(function (x) { try { return JSON.stringify(x) !== same; } catch (e) { return true; } });
-              try { localStorage.setItem("vp-library.v1", JSON.stringify(ls2)); } catch (e) {}
+              var okLib14162 = true;
+              try { localStorage.setItem("vp-library.v1", JSON.stringify(ls2)); } catch (e) { okLib14162 = false; }
+              if (!okLib14162) { say(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
             }
             recs.rows.splice(idx, 1);
-            writeStore(recs);
+            if (writeStore(recs) === false) { say(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); render(); return; }
             render();
             say(T("Restored") + " " + (fixed.title || fixed.id));
           });
