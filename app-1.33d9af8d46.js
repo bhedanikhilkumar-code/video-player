@@ -50524,6 +50524,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     "One range per line, like 0:10 - 0:20.": ["हर लाइन में एक रेंज, जैसे 0:10 - 0:20.", "દરેક લાઇનમાં એક રેન્જ, જેમ કે 0:10 - 0:20."],
     "Add these ranges": ["ये रेंज जोड़ें", "આ રેન્જ ઉમેરો"],
     "Added {n} ranges to the batch.": ["बैच में {n} रेंज जुड़ीं.", "બૅચમાં {n} રેન્જ ઉમેરાઈ."],
+    "Added 1 range to the batch.": ["बैच में 1 रेंज जुड़ी.", "બૅચમાં 1 રેન્જ ઉમેરાઈ."],
     "{n} skipped (outside the file, too long, or batch full).": ["{n} छोड़ी गईं (फ़ाइल के बाहर, बहुत लंबी या बैच भरा).", "{n} છોડી દેવાઈ (ફાઇલની બહાર, બહુ લાંબી કે બૅચ ભરાયેલો)."],
     "No usable ranges in the list. One range per line, like 0:10 - 0:20, inside this file and at most 10 minutes each.": ["लिस्ट में कोई रेंज उपयोगी नहीं. हर लाइन में एक रेंज, जैसे 0:10 - 0:20, फ़ाइल के अंदर और हर एक अधिकतम 10 मिनट.", "લિસ્ટમાં કોઈ રેન્જ ઉપયોગી નથી. દરેક લાઇનમાં એક રેન્જ, જેમ કે 0:10 - 0:20, ફાઇલની અંદર અને દરેક વધુમાં વધુ 10 મિનિટ."],
     "Merge batch into one clip": ["बैच को एक क्लिप में जोड़ें", "બૅચને એક ક્લિપમાં જોડો"],
@@ -50687,7 +50688,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         batch.push({a:a0,b:Math.min(b0,clipLen8888()||b0),audio:!!$('clipAudio277').checked});added++;
       });
       if(added)ta.value='';
-      state.textContent=added?T('Added {n} ranges to the batch.').replace('{n}',added)+(skipped?' '+T('{n} skipped (outside the file, too long, or batch full).').replace('{n}',skipped):''):T('No usable ranges in the list. One range per line, like 0:10 - 0:20, inside this file and at most 10 minutes each.');
+      state.textContent=added?(added===1?T('Added 1 range to the batch.'):T('Added {n} ranges to the batch.').replace('{n}',added))+(skipped?' '+T('{n} skipped (outside the file, too long, or batch full).').replace('{n}',skipped):''):T('No usable ranges in the list. One range per line, like 0:10 - 0:20, inside this file and at most 10 minutes each.');
       paintBatch();
     });
     // Round 586: merge mode - the queued ranges record back to back into ONE WebM
