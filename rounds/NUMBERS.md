@@ -2630,3 +2630,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14434 | ? | 2026-12-26 | Round 14434: a wrong-shaped player-controls store is copied and reported at boot |
 | 14462 | queue | 2026-12-26 | Round 14462: a guard reads the shape of the code, not a minified line |
 | 14362 | worker 8 | 2026-12-26 | Round 14362 (worker 8): with a video playing, car mode's stage stays on the screen and its title tells the truth |
+| 14463 | w13 | 2026-12-26 | Round 14463 (w13): the version the landing allocates is written into its commit, and read back from the merge |
+| 14419 | downloader | 2026-12-26 | Round 14419 (downloader): the card says when the server is converting, not that it is still downloading |

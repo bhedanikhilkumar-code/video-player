@@ -897,3 +897,12 @@ Round 14401 fixed one Undo of "Restore picked" putting the rows back. The cases 
 simply drops it fails here as surely as one that always prints it. Shown able to fail on its own: with the sentence
 forced on (`if (true)`) the run stops at "nothing stayed, so nothing claims it did"; forced off (`if (false)`) it stops
 at "so the sentence names what happened"; the bundle was restored byte for byte after each.
+
+## Round w13p - the version the landing allocates is written into its commit, and read back from the merge
+
+The version is allocated inside the lock, after the row and the file list were settled outside it, and the fast merge path
+never settled them again - so put_version_in_tree never ran and the commit carried the base's version. 14439 (merge 6b1d1f9eac)
+and 14448 (merge 8ac7038db) both merged that way: app code on main, package.json untouched on both sides, no tag. The row and
+the file list are re-established after the allocation now, and before anything is tagged the merge's own package.json is read
+from GitHub and compared with the version this landing was given. Guard:
+`tests/round14463-a-version-the-landing-wrote-is-in-the-merge.test.cjs`, red on the base.
