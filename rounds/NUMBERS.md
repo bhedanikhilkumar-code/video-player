@@ -2541,3 +2541,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14329 | w31 | 2026-12-25 | Round 14329 (w31): the file picker says how many copies it left out |
 | 14335 | w13 | 2026-12-25 | Round 14335: the landing counts its own API calls, by phase |
 | 14336 | downloader | 2026-12-25 | Round 14336 (downloader): the trim, the conversion and the captions, measured together |
+| 14322 | w6 | 2026-12-25 | Round 14322 (w6): clicking a row in Recently watched keeps focus on that video |
