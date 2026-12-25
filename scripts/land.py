@@ -764,7 +764,11 @@ except Exception:
 
 LOCK_REF = os.environ.get('VP_LOCK_REF', 'refs/locks/land')
 # Round 13360 (w12): the fast path takes the lock for the merge alone, after the gate has already run outside it.
-FAST_MERGE = os.environ.get('VP_FAST_MERGE') == '1'
+# Round w13m, from main: the split is the default, not a flag. The fleet's ceiling was the lock, not the lanes' work - a
+# landing held it from the prep to the merge (95 to 120 s measured, and w8's three attempts died waiting for it, w3 counted
+# about fifty polls without a free one) while the prep, the round's tests and the gate touch nothing another lane holds.
+# VP_FAST_MERGE=0 is the kill switch back to the one-piece landing.
+FAST_MERGE = os.environ.get('VP_FAST_MERGE', '1') != '0'
 # Round 13763 (w12), from main: the fast path's verdict is printed as soon as the merge returns, not at the end of the call.
 # Every landing that used the flag tonight was cut at the shell wall after the merge, so the line that says whether the base
 # the gate proved was still the live tip was the one line nobody ever saw - 13405's verdict had to be reconstructed from the
@@ -774,6 +778,49 @@ FAST_MERGE = os.environ.get('VP_FAST_MERGE') == '1'
 # run" when the truth was "it was not offered". The record starts at the fact, not at the configuration.
 _FAST = {'verdict': 'not-contended' if FAST_MERGE else 'off', 'gate_base': '', 'live': '', 'lock_wait': None}
 _RUN_T0 = time.time()
+
+
+def split_plan(args, gate_ran, gate_base, report_base):
+    """Whether this landing runs in two halves, and the base the gate proved.
+
+    Round w13m, from main: the lock is the fleet's ceiling. A gate proves a tree against a base, and the only part of a
+    landing another lane can collide with is the serial half - the version, the row, the commit, the push, the merge and
+    the tag. So the prep, the round's tests and the gate run outside the lock, and it is taken for the serial half alone.
+
+    The base compared with the live tip is the base the gate actually used: the prep's base when the gate ran in this call,
+    and the report's base when this call resumes a gate another call ran. Everything else keeps the one-piece landing it
+    had - a round with no --prep cannot re-apply itself onto a base that moved, and a call that never merges takes no lock
+    for a merge.
+    """
+    if not FAST_MERGE:
+        return {'split': False, 'base': None, 'why': 'VP_FAST_MERGE=0, so the lock is taken before the prep'}
+    if getattr(args, 'gate_only', False) or getattr(args, 'check_only', False):
+        return {'split': False, 'base': None, 'why': 'a call that never merges takes no lock for a merge'}
+    if getattr(args, 'from_gate', False):
+        return {'split': True, 'base': report_base, 'why': 'the gate report names the base this call resumes on'}
+    if not gate_ran:
+        return {'split': False, 'base': None, 'why': 'no gate ran in this call, so there is no proved base to compare'}
+    if not getattr(args, 'prep', None) or getattr(args, 'no_prep', False):
+        return {'split': False, 'base': None,
+                'why': 'a round with no --prep cannot re-apply itself onto a base that moved'}
+    return {'split': True, 'base': gate_base,
+            'why': 'the gate in this call proved the tree against %s' % (gate_base or 'no base')[:8]}
+
+
+def split_action(verdict, from_gate):
+    """What a split landing does with the comparison between the base the gate proved and the live tip.
+
+    'merge' takes the lock for the serial half alone. 'fallback' runs the whole landing under the lock, which re-applies
+    the round onto the live tip and gates that tree - the path every lane ran before the split existed. 'stop' stays for
+    the two-call landing: a --from-gate call spent no prep and no test run on this tree, so a base that went behind is a
+    report to its caller. A landing whose own gate just ran falls back instead, because stopping there spends a whole call
+    - a prep, a test run and a gate - to learn that main moved.
+    """
+    if verdict == 'merge':
+        return 'merge'
+    if from_gate and verdict in ('behind-during-gate', 'behind-at-prep'):
+        return 'stop'
+    return 'fallback'
 
 
 def fast_merge_line(verdict, gate_base, live, lock_wait, wall):
@@ -4334,8 +4381,11 @@ def acquire_lock(tok, lane, root='.', units=None):
                       % (holder, ','.join(sorted(_held_units)), ','.join(sorted(units))))
                 return None
             if not abandoned and lock_abandoned(age, holder, branch_ref_present(root, holder)):
+                # Round w13m: the split moved the wait here, so this is the sentence a landing now prints when it breaks
+                # a corpse - the same one the early wait printed, word for word, because it is the same decision and the
+                # guard that reads it (round12602) is about the decision, not about which function made it.
                 print('land: the landing lock names %s, which has not beaten for %d s and has no branch on the remote, '
-                      'so it is abandoned whatever its age - breaking it and carrying on' % (holder, age))
+                      'so it is abandoned whatever its age - breaking it from the wait and carrying on' % (holder, age))
                 abandoned = True
                 try:
                     api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
@@ -11073,9 +11123,9 @@ def main():
     _units = round_units(args.files, page=getattr(args, 'page', False))
     if _contends and not args.check_only and not args.gate_only and not args.from_gate:
         if FAST_MERGE:
-            print('land: VP_FAST_MERGE is on, so the lock is NOT taken before the prep: the prep, the tests and the '
-                  'gate run outside it, and it is taken for the merge alone once the base the gate named still matches '
-                  'the live tip')
+            print('land: the landing is split in two halves - the prep, the tests and the gate run outside the lock, and it '
+                  'is taken for the serial half alone (the version, the row, the commit, the push, the merge and the tag) '
+                  'once the base the gate proved still matches the live tip')
         else:
             # Round 11507 (w4), from main: 11506 acquired the lock here, above the line that builds the token, and every
             # lane's landing died with UnboundLocalError before any lock, commit or push. token() is a file read, not a call.
@@ -11593,20 +11643,26 @@ def main():
     # Round 11608 (w4), from main and w6: a free round announced it was running free and then waited 43 s here.
     _fast_ok = False
     if not _held_early and _contends:
-        _fast_base = ((rep or {}).get('base') if args.from_gate else None)
-        _live = main_tip(tok) if FAST_MERGE else None
-        _verdict = fast_merge_verdict(_fast_base, _live, _tip_before_prep) if FAST_MERGE else 'off'
+        # Round w13m: the split is decided once, by a function the guard can drive. The base compared with the live tip
+        # is the base the gate in THIS call used - the prep's base - so a one-call landing is split on the same terms a
+        # --from-gate call was, without needing a gate call of its own first.
+        _plan = split_plan(args, bool(gate), args.base, ((rep or {}).get('base') if args.from_gate else None))
+        _FAST['plan'] = _plan['why']
+        _fast_base = _plan['base']
+        _live = main_tip(tok) if _plan['split'] else None
+        _verdict = fast_merge_verdict(_fast_base, _live, _tip_before_prep) if _plan['split'] else 'off'
         _FAST['verdict'] = _verdict
         _FAST['gate_base'] = _fast_base or ''
         _FAST['live'] = _live or ''
-        if _verdict == 'merge':
+        _action = split_action(_verdict, bool(getattr(args, 'from_gate', False))) if _plan['split'] else 'fallback'
+        if _action == 'merge':
             print('land: fast merge - the gate proved %s and origin/main is still %s, so the lock is taken for the merge '
                   'alone, with no re-prep and no second gate' % (_fast_base[:8], _live[:8]))
             _t_wait = time.time()
             _late = take_lock(tok, args.branch, root=root, units=_units)
             _FAST['lock_wait'] = time.time() - _t_wait
             _fast_ok = True
-        elif _verdict in ('behind-during-gate', 'behind-at-prep'):
+        elif _action == 'stop':
             # Round 13360 (w12), from w13 chasing a fetch that was never stale: the two ways a base goes behind are not the
             # same problem and must not read the same. If the base the gate proved was the live tip when this call prepped,
             # the move happened during the gate; if it was already behind then, the prep itself was stale and a re-gate
@@ -11624,6 +11680,14 @@ def main():
                   'the current path rather than guessing' % ((_fast_base or 'no base')[:8], (_live or 'nothing')[:8]))
             _late = take_lock(tok, args.branch, root=root, units=_units)
         else:
+            # Round w13m: a split landing whose base moved during its own gate does not stop. The lane is already here
+            # with a gated tree; the fallback re-applies it onto the live tip and gates that tree under the lock, which is
+            # the landing every lane ran before the split existed. Stopping would spend the whole call to learn that main
+            # moved, which at sixteen lanes it does every ten to thirty seconds.
+            if _plan['split']:
+                print('land: the base the gate proved (%s) is not the live tip (%s) any more, so this landing falls back to '
+                      'the one-piece path: the lock is taken, and the round is re-applied onto the live tip and gated there'
+                      % ((_fast_base or 'no base')[:8], (_live or 'nothing')[:8]))
             _late = take_lock(tok, args.branch, root=root, units=_units)
 
     # Round 13291 (w19): the version this round carries is checked here, with the lock ours and before a byte is
