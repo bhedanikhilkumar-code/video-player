@@ -32,7 +32,8 @@ assert.match(html, /"Not added because Watch later is full at \{n\}: "/, 'the Wa
 const others = [...html.matchAll(/Not added because [^"]*\{n\}[^"]*"\)\.replace\("\{n\}",\s*(\d+)\)/g)].length;
 // Round 14096: the count is the report, not a floor. Other lanes have given most of these lists a constant since this
 // guard was written, so a fixed floor went red on progress. What matters is that the two caps above are not among them.
-assert.ok(others >= 1, 'the lists without a constant are still counted here, not silently dropped: ' + others);
+// Round 14174: the last list that typed its cap reads the constant now, so the count is zero and that is the rule.
+assert.equal(others, 0, 'no restore line types its cap any more, found ' + others + ': ' + JSON.stringify([...html.matchAll(/"(Not added because [^"]*\{n\}[^"]*)"\)\.replace\("\{n\}",\s*(\d+)\)/g)].map((m) => m[1] + ' -> ' + m[2])));
 const typedLists = [...html.matchAll(/"(Not added because [^"]*\{n\}[^"]*)"\)\.replace\("\{n\}",\s*(\d+)\)/g)]
   .map((m) => m[1] + ' -> ' + m[2]);
 assert.ok(!typedLists.some((t) => /queue is full at/i.test(t)), 'the queue line still types its cap: ' + JSON.stringify(typedLists));
