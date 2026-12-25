@@ -2601,3 +2601,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14422 | w13 | 2026-12-26 | Round 14422 (w13): the absent pair carries the content sha256 the gate asks for |
 | 14425 | w11 | 2026-12-26 | Round 14425: section 78 - a sentence built with + is not a literal, so grep a fragment before trusting a red proof |
 | 14427 | w13 | 2026-12-26 | Round 14427 (w13): a guard that cannot fetch origin skips instead of failing |
+| 14401 | w9-notes | 2026-12-26 | Round 14401: the Undo of Restore picked puts Watch later back |

@@ -764,3 +764,30 @@ A fetch this box could not complete is a skip with its reason now, exactly as a 
 skip is about fetch alone: every other git command still throws, so a real fault is still a red. Guard:
 `tests/round14427-a-guard-that-cannot-fetch-skips-instead-of-failing.test.cjs`, which runs four copies of the guard at once
 and requires every one to end at status 0 - the pool's own condition, not a single quiet run.
+
+## Round w27 (app) - the undo of Restore picked puts Watch later back
+
+Measured on the tip (696ab903, app-1.ea53202361.js): forty-eight videos in Watch later, three on the Archived shelf,
+Pick many -> All -> Restore picked. The screen says "Back in Watch later (2)" and the store holds 50 - correct. Then
+Undo says "Archived rows brought back" and the shelf really does come back to its three rows, but Watch later stays at
+50: the two restored videos sit in both lists and Watch later keeps two rows it should have given up, on its own cap.
+
+| what the person sees | before the fix | after |
+| --- | --- | --- |
+| shelf after Undo | 3 rows | 3 rows |
+| Watch later after Undo | 50 (the cap, with the undone rows still in it) | 48 |
+| the undone row | in Watch later and on the shelf | on the shelf only |
+| after a reload | 50 / 3 | 48 / 3 |
+
+The cause is the library write's own merge (round 14155's fresh-write marker): a row this tab wrote in the last fifteen
+seconds is kept against a store that does not carry it, because that is how a row another tab lost is saved from being
+read as a removal. The undo removes two rows this tab wrote two seconds earlier, so the merge put them straight back.
+The undo now says the removal is deliberate - `libWroteDrop7472(ids)` clears the marker for exactly those rows - before
+it writes. The control is unchanged and pinned: without the undo the same steps still leave 50 in Watch later.
+
+Guard: `tests/round14401-the-undo-of-restore-picked-puts-watch-later-back.browser.cjs` (about 40 s). It runs the restore
+once as a control (50, shelf 1), then again with the Undo, and reads the store rather than the page - then reloads and
+reads it once more, so a page that merely repainted cannot pass.
+
+Shown able to fail: on the base the guard reports
+`and Watch later goes back to 48, not 50 - the row is in one list, not two: {"later":50,"arch":3}`.
