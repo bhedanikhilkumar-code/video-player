@@ -1,0 +1,65 @@
+// Round 14290 (w14): a guard's wait must not swallow its own timeout.
+//
+// The shape: `p.waitForFunction(...)` (or waitForEvent, waitForSelector, waitForLoadState) whose statement ends in
+// `.catch(() => {})`. A timeout then passes silently, the guard goes on reading the state it never confirmed, and it
+// fails two steps later with a message about a line, a sentence or a count - a red that names the wrong thing and sends
+// the next lane to the app instead of to the wait. Twenty-three of these were converted by hand today; this check is
+// what stops the twenty-fourth coming back, and the list below is the backlog that is still to convert, file:line.
+//
+// The match is by statement, not by line: the wait's own parentheses are walked to their close and only a `.catch` that
+// follows that close counts. A `.catch` on a neighbouring statement - `v.play().catch(() => {})` after a wait - is not a
+// swallowed wait, and a line-based grep calls it one.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+// The backlog as it stood when this check landed. Shrink it as sites convert; never add to it.
+// Round 14318 converted the last of it: the set is empty on purpose, and it must stay empty - a wait that ends in an
+// empty catch is now a red on the round that adds it, with no list to add it to.
+const KNOWN = new Set([]);
+
+const WAIT = /waitFor(Function|Event|Selector|LoadState)\s*\(/g;
+
+function closeParen(text, open) {
+  let depth = 0, quote = null;
+  for (let i = open; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === '\\') { i++; continue; }
+      if (ch === quote) quote = null;
+    } else if (ch === '"' || ch === "'" || ch === '`') quote = ch;
+    else if (ch === '(') depth++;
+    else if (ch === ')') { depth--; if (depth === 0) return i; }
+  }
+  return -1;
+}
+
+function offenders(text) {
+  const out = [];
+  WAIT.lastIndex = 0;
+  let m;
+  while ((m = WAIT.exec(text)) !== null) {
+    const close = closeParen(text, m.index + m[0].length - 1);
+    if (close < 0) continue;
+    const rest = text.slice(close + 1, close + 80).replace(/^\s+/, '');
+    if (/^\.catch\(\s*\(\s*\)\s*=>\s*\{\s*\}\s*\)/.test(rest)) {
+      out.push(text.slice(0, m.index).split('\n').length);
+    }
+  }
+  return out;
+}
+
+test('no guard adds a wait that swallows its own timeout', () => {
+  const dir = __dirname;
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.browser.cjs'));
+  const fresh = [];
+  for (const f of files) {
+    for (const line of offenders(fs.readFileSync(path.join(dir, f), 'utf8'))) {
+      const key = f + ':' + line;
+      if (!KNOWN.has(key)) fresh.push(key);
+    }
+  }
+  assert.deepEqual(fresh, [], 'a wait that ends in .catch(() => {}) hides its own timeout; name the state it waited for: '
+    + fresh.join(' '));
+});
