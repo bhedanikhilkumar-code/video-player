@@ -4048,7 +4048,12 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
        playing), so those two are painted and the finished-count line and the day headings are written directly. */
     var okH9409 = saveLib();
     paintHist11358(typeof markUpToAction473 === "function" ? markUpToAction473 : null);
-    paintQueue12471();
+    /* Round 14295 (w6): this painted the whole queue to move one row's marker. Measured on the tip with a 50-row
+       queue: one row click added 54 <li> and 54 <span> to #queueList and changed 187-244 attributes, 150-288 ms of
+       handler and 382-544 ms to the next painted frame, for a queue whose contents had not changed - and the rebuild
+       destroyed the row button that had focus, so a keyboard user's place in the list fell to <body>. The marker is
+       moved in place now. A queue that really changed still goes through paintQueue12471, on every row edit. */
+    queueMarkCurrent14295();
     if (typeof histFinRender === "function") histFinRender();
     if (typeof paintHistDays === "function") paintHistDays();
     fetchTitle(id);
@@ -4539,6 +4544,31 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   }
   /* Round 12471 (w15): the queue painter, lifted out of the library repaint so an action that changes only the queue can
      paint only the queue. The block is moved and not changed, and the queue's own total line is refreshed with it. */
+  /* Round 14295 (w6): move the "playing now" row without rebuilding the list. buildItem paints two things for the
+     current row - the is-current class, and the live row-eq bars between the thumbnail and the title - so both move
+     here and nothing else in the row is touched. */
+  function queueMarkCurrent14295() {
+    var ul = queueList;
+    if (!ul) return;
+    var rows = ul.querySelectorAll("li.lib-item");
+    var want = (qPos >= 0 && qPos < lib.queue.length && lib.queue[qPos]) ? lib.queue[qPos].id : null;
+    for (var i = 0; i < rows.length; i++) {
+      var li = rows[i], on = want !== null && li.getAttribute("data-vid") === want;
+      if (on === li.classList.contains("is-current")) continue;
+      li.classList.toggle("is-current", on);
+      var open = li.querySelector(".lib-open");
+      if (!open) continue;
+      var eq = open.querySelector(".row-eq");
+      if (on && !eq) {
+        eq = document.createElement("span");
+        eq.className = "row-eq"; eq.setAttribute("aria-hidden", "true");
+        eq.innerHTML = "<i></i><i></i><i></i>";
+        open.insertBefore(eq, open.children[1] || null);
+      } else if (!on && eq) {
+        eq.parentNode.removeChild(eq);
+      }
+    }
+  }
   function paintQueue12471() {
     fillList(queueList, lib.queue, T("Queue is empty. Add links with Add to queue."), T("Remove"), function (item, idx) {
       // Round 3272 fix: the most common queue edit never moved the qAfter removal
