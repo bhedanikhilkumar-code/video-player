@@ -21,7 +21,25 @@ assert(html.includes('function mp3QPaint536()'), 'chip painter exists');
 // promise it asserts - a single download and a queued row both send the picked MP3 quality - is unchanged.
 assert(html.includes('if (kind === "mp3") { body.quality = mp3Q536;'), 'single + queue bodies send quality');
 assert((html.match(/if \(kind === "mp3"\) \{ body\.quality = mp3Q536;/g) || []).length === 2, 'both single-download and queue-from-info send quality');
-assert(html.includes('b536.quality = mp3Q536'), 'bulk queue sends quality');
+// Round 14105: the bulk path moved into bulkBody13968(), so a name match says nothing about what it sends. The guard
+// runs the builder with a picked quality and reads the body back.
+{
+  const at = html.indexOf('function bulkBody13968(');
+  assert.ok(at > 0, 'the bulk body builder is in the page');
+  let k = html.indexOf('{', at), depth = 0, stop = -1;
+  for (; k < html.length; k++) {
+    if (html[k] === '{') depth++;
+    else if (html[k] === '}') { depth--; if (depth === 0) { stop = k + 1; break; } }
+  }
+  assert.ok(stop > at, 'and its body is closed');
+  const box = { kind: 'mp3', mp3Q536: '320', dlCodec: 'mp3', nameWish13204() {}, dlTags13234: false };
+  const build = require('node:vm').runInNewContext('(' + html.slice(at, stop) + ')', box);
+  const body = build('https://example.com/a.mp3', null);
+  assert.equal(body.quality, '320', 'the bulk queue sends the picked quality: ' + JSON.stringify(body));
+  box.kind = 'video';
+  const vbody = build('https://example.com/a.mp4', null);
+  assert.equal(vbody.quality, undefined, 'and a video body carries no audio quality: ' + JSON.stringify(vbody));
+}
 assert(html.includes('"MP3 " + (it.body.quality || "192") + "k - "'), 'queue row names the bitrate');
 assert(html.includes('localStorage.getItem("vp-dl-mp3q")'), 'choice persisted');
 assert(html.includes('__vpWnew283("MP3 quality choice", "#dlMp3QRow536")'), "What's new entry");

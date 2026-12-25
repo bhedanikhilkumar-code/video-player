@@ -50,6 +50,9 @@ assert(KEEPING.test(sync[0]),
 // The 30-day expiry and 20-row cap still guard both reads.
 assert.equal((html.match(/(?:30|BIN_KEEP_DAYS) \* 86400000/g) || []).length >= 3, true,
   'the keep window on load, sync and merge, in whichever spelling the page uses');
-assert(/\.slice\(0, 20\)/.test(load[0]) && /\.slice\(0, 20\)/.test(sync[0]), '20-row cap kept');
+// Round 14105: the row cap has a name now, so the guard asks for the name and for the number behind it.
+assert.equal([...html.matchAll(/var BIN_CAP\s*=\s*(\d+);/g)].length, 1, 'the bin declares its row cap once');
+assert.equal(Number((html.match(/var BIN_CAP\s*=\s*(\d+);/) || [])[1]), 20, 'and the cap is twenty rows');
+assert(/\.slice\(0, BIN_CAP\)/.test(load[0]) && /\.slice\(0, BIN_CAP\)/.test(sync[0]), 'the row cap is kept on both reads');
 
 console.log('Round 524 bin write-back wiring OK (' + blocks + ' script blocks parse)');

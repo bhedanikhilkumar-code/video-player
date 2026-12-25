@@ -2392,3 +2392,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14106 | downloader | 2026-12-25 | Round 14106 (downloader): the finder's link-panel sentences are translated |
 | 14107 | queue | 2026-12-25 | Round 14107: the empty states and the playlist import, measured and pinned |
 | 14032 | w12 | 2026-12-25 | Round 14032 (w12): a rename on a row deleted in another tab says so |
+| 14105 | w6 | 2026-12-25 | Round 14105 (w6): four cap guards read the names the caps now have |

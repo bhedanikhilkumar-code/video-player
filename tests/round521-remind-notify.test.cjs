@@ -49,6 +49,6 @@ console.log('round521 reminder notification wiring: ok');
 const playH=html.slice(html.indexOf('getElementById("remDuePlay517").addEventListener'),html.indexOf('getElementById("remDueSnz517").addEventListener'));
 assert(!playH.includes('playId('),'no cross-closure playId call');
 assert(playH.includes('playQueueAt(qi521)'),'plays through the queue');
-assert(playH.includes('lib.queue.length >= 50'),'queue-full guard');
-assert(playH.indexOf('lib.queue.length >= 50')<playH.indexOf('write517(read517().filter'),'capacity checked before the reminder is removed');
+assert(playH.includes('lib.queue.length >= QUEUE_CAP'),'queue-full guard reads the cap');
+assert(playH.indexOf('lib.queue.length >= QUEUE_CAP')<playH.indexOf('write517(read517().filter'),'capacity checked before the reminder is removed');
 console.log('round521 reminder Play regression: ok');
