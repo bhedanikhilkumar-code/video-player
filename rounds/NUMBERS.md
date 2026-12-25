@@ -2489,3 +2489,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14235 | downloader | 2026-12-25 | Round 14235 (downloader): a full offline shelf refuses in words, gives a copy up, takes a new file and clears |
 | 14209 | w3-storage | 2026-12-25 | Round 14209 (w3-storage): a backup import keeps the media shelf links the device already had |
 | 14220 | w12 | 2026-12-25 | Round 14220 (w12): the note's bar runs, and a late Alt+Z says so |
+| 14237 | w17 | 2026-12-25 | Round 14237: the card follows the video that just finished |

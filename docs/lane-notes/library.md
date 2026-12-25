@@ -264,3 +264,25 @@ the seed matched the shape the app writes.
 Guard: `tests/round14233-every-search-tip-does-what-it-says.browser.cjs`. Nothing in it changes the page. It is proved able
 to fail: with `is:short`'s minute rule moved from `<= 60` to `< 60`, the `is:short` case goes red ("Nothing matches these
 rules." instead of the two 60-second rows) and the other twenty-seven cases stay green.
+
+## Round w27 - the card follows the video that just finished
+
+The library card was open with two history rows - "Watched to end" at 0:10 / 5:00 and "Stopped halfway" at 2:30 / 5:00.
+The first was opened and played to its end: the app wrote its own truth into the store (the row became `{t: 0, done: true}`)
+and the card kept showing the state before it.
+
+| what the person reads | before the end | after the end, on the base | after the end, with the change |
+| --- | --- | --- | --- |
+| `#histFinLine` | "0 / 2 finished" | "0 / 2 finished" | "1 / 2 finished" |
+| Continue watching | both rows | "Watched to end 0:10 / 5:00 - 4 min left" still offered | the finished row is gone |
+
+Neither a scope chip (History, then All), nor re-opening the library section, nor three more seconds repainted it; a reload
+showed the truth. `saveResume` writes `done` and calls `updateWatchedBtn`, and the only `renderLib()` in that branch is
+inside the "was it in Watch later" case - so a video that finished and was not in Watch later left the card stale. The
+repaint now runs on the call that turned the row done, once, not on every later save of a video already finished.
+
+Guard: `tests/round14237-a-finished-video-leaves-the-continue-card.browser.cjs` (about 20 s). It drives the same three
+messages a real player posts at the end (time 300, playerState 0, onStateChange 0), checks the store really says done, and
+then reads only the two sentences a person reads. Red on the base on "the line under History counts the video that just
+finished, without a reload" with `"0 / 2 finished"` against `"1 / 2 finished"`; green with the change, where the finished
+row has also left Continue watching and the row left is the one still half watched.
