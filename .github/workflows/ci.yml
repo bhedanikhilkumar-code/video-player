@@ -1,0 +1,314 @@
+name: CI - real regressions and security
+on:
+  # 2026-12-15: no pull_request trigger. A round opens a pull request and merges it seconds later,
+  # so a round used to queue two full matrices - one on the branch that was merged before its run
+  # could start, one on the merge - and neither proved anything before the next round replaced it.
+  # A concurrency group only replaces the run at the head of its group, so every merge still added
+  # one more queued run: 964 queued at 16:52 against a handful of runners. A merged change is now
+  # proved by the gate below, which runs on the tip on a cadence instead of once per commit. What a
+  # run proves is unchanged; how often it is re-proven is not.
+  #
+  # 2026-12-16: the gate no longer depends on the scheduler alone. GitHub's scheduled events are
+  # best-effort and this account has lost them: the 12:00Z gate on 2026-12-15 was never delivered,
+  # the three scheduled runs before it were created 28 minutes to 2.5 hours late and then sat in
+  # the queue until a sweep cancelled them, and the 20:30Z gate on 2026-12-15 (= 02:00 IST on
+  # 2026-12-16) had produced no run at all by 02:55 IST. So the schedule stays, a second fire a day
+  # hedges a single dropped fire, and a push that touches the gate's own machinery or its security
+  # inputs runs the same gate with no scheduler involved. A missing gate is still an alert, not an
+  # assumption that it ran.
+  workflow_dispatch:
+  schedule:
+    # Round 13362 (w9): the tip-verification cron, kept as best effort and not relied on.
+    #
+    # Round 13445 (w9): a schedule on this repository is delivered hours late and unpredictably, so nothing may depend on
+    # this one. The run list is the evidence: this cron asks for seventy-two fires a day and produced four in twenty-four
+    # hours - 2026-12-22T16:03Z, 21:50Z, 2026-12-23T00:40Z and 02:19Z - while the six-hourly secret scan it sits beside
+    # ran once on schedule at 2026-12-22T23:07Z. Late and irregular is the behaviour, not a fault to fix here.
+    #
+    # What the tip check actually rides is the release dispatch: Package and release runs on every versioned merge and its
+    # last job dispatches this workflow for the tip, and a dispatch is never cancelled by the next merge. So this cron is a
+    # second chance, not the signal.
+    - cron: '*/20 * * * *'
+    # 02:00 IST: the daily gate.
+    - cron: '30 20 * * *'
+    # 14:00 IST: the same gate again, so one dropped fire costs a delay and not a day.
+    - cron: '30 8 * * *'
+  push:
+    # Not every merge: the app bundle and the lane notes change on almost every round, so a filter
+    # on those would be a gate per merge again. This fires on a merge that changes what the gate
+    # itself reads or the security surface it scans, which is exactly when the scheduler being
+    # quiet must not be the reason nothing was proved.
+    branches: [main]
+    paths:
+      - '.github/workflows/ci.yml'
+      - '.gitleaks.toml'
+      - 'scripts/ci-regressions.py'
+      - 'scripts/ci-static.test.cjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'server/**'
+      - 'tests/security_*'
+      # 13383: the secret-scanning guards are a security input too. 13361 changed one and produced no run at
+      # all, because this filter named tests/security_* and nothing under tests/gitleaks-*.
+      - 'tests/gitleaks-*'
+permissions:
+  contents: read
+concurrency:
+  # Two groups, never one per commit. GitHub cancels an existing *pending* run in a group whenever
+  # a newer run enters that group, whatever cancel-in-progress says, and cancel-in-progress only
+  # governs runs that are already executing
+  # (https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
+  #
+  # A gate - scheduled or dispatched - keeps a group of its own that nothing cancels, so a merge
+  # can never kill the only full run of the day. A push run is the one that is meant to be
+  # replaced: a newer merge that touches the gate's inputs cancels the older one instead of adding
+  # another queued run, which is what piled up 964 runs on 12-15 when the group was keyed per
+  # commit. #2487 and the 12-14 change keyed the group on the commit, which left every merge in
+  # the queue.
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'push' && 'merge' || 'gate' }}
+  # Round 13581 (w2), from main: a run that cancels its own shards can never answer the count. Node 3/4 was cancelled
+  # by the next run entering the group, and two such runs made 50 failures look like 30 - the 23 that "went away"
+  # were guards that never ran. A newer run now waits in the queue instead of ending the one in flight.
+  cancel-in-progress: false
+jobs:
+  tipcheck:
+    # Round 13362 (w9): has this tip been checked already? The cron fires every twenty minutes; this job is the only thing
+    # that runs when the answer is yes. refs/ci-checked/tip moves on every run that COMPLETED, whatever its verdict - so a
+    # red tip is checked once, not every twenty minutes until someone fixes it. refs/ci-verified/tip moves only on green,
+    # and the two being different is the standing signal that the tip is red.
+    #
+    # It moves only from a run whose jobs all completed: not cancelled, not neutral. A cancelled run moving ci-checked
+    # would let the cron skip a tip that was never checked, which is the same defect one layer down.
+    name: Is this tip already checked
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.cmp.outputs.run }}
+      tip: ${{ steps.cmp.outputs.tip }}
+    steps:
+      - name: Compare the tip with the last checked sha
+        id: cmp
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip=$(gh api "repos/${{ github.repository }}/git/ref/heads/main" --jq .object.sha)
+          echo "tip=$tip" >> "$GITHUB_OUTPUT"
+          checked=$(gh api "repos/${{ github.repository }}/git/ref/ci-checked/tip" --jq .object.sha 2>/dev/null || true)
+          if [ "$checked" = "$tip" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "The tip $tip has already been checked; this fire spends no shards." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "Checking tip $tip (last checked: ${checked:-never})." >> "$GITHUB_STEP_SUMMARY"
+          fi
+  node:
+    name: Node regressions (${{ matrix.shard }}/4)
+    needs: tipcheck
+    # Round 13394 (w9): always() is load-bearing. tipcheck runs only on the schedule, and GitHub skips a job whose need
+    # was skipped whatever this line says - without always() the whole gate runs nothing on a push or a dispatch.
+    if: always() && (github.event_name != 'schedule' || needs.tipcheck.outputs.run == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # 2026-12-16: not every regression script is pure node. Two of them (round9166's strip test and
+      # round9170's artifact test) run scripts/package-static.mjs, which strips with acorn, so on a clean
+      # runner they failed with "the stripper needs the acorn parser" while the other 1835 passed. Same
+      # install as the static job, for the same reason.
+      - name: Install the dev dependency the package build strips with
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      # Round 13279 (w4), from main: round11274 builds a soak fixture with ffmpeg and round11292 reads it back, so on a
+      # runner without ffmpeg two node scripts failed for a missing binary rather than for the code. The python job has
+      # installed it since it gained a media test; the node job is where the two scripts actually run. About 45 s a shard
+      # (apt update plus the package), so roughly three minutes across the four shards - the next run's timings say exactly.
+      - name: Install ffmpeg for the soak-fixture scripts
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      # Round 13332 (w9): a runner has no committer, so every guard that drives a landing died on the gate's own refusal -
+      # "this landing would commit as nobody" - which says nothing about the code. The identity is the runner's.
+      - name: Give the runner a committer identity
+        run: |
+          git config --global user.name "CI runner"
+          git config --global user.email "ci-runner@users.noreply.github.com"
+      # Round 13332 (w9): one guard reads origin/main~1, and a shallow checkout does not carry it.
+      - name: Deepen the checkout so origin/main~1 exists
+        run: git fetch --quiet --deepen 2 origin main || true
+      # Round 13332 (w9) added yt-dlp here by hand, for one guard that imported it. Round 13442: the next server dependency did
+      # not follow - flask is imported by server/app.py, five node guards run python guards that import the app, and all five
+      # died on "ModuleNotFoundError: No module named 'flask'" in the scheduled gate. The server's own job installs
+      # server/requirements.txt, so this job installs the same file rather than a list a person has to remember to extend.
+      - name: Install the server's requirements for the server-import guards
+        run: python3 -m pip install --quiet -r server/requirements.txt
+      - run: python3 scripts/ci-regressions.py node --shard ${{ matrix.shard }} --shards 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: node-${{ matrix.shard }}
+          path: test-results/
+          retention-days: 7
+  landing:
+    name: Landing guards (need a landing context)
+    needs: tipcheck
+    if: always() && (github.event_name != 'schedule' || needs.tipcheck.outputs.run == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # Round 13515 (w2), from main: a guard that drives the landing needs a tree a landing could run against - history
+    # back past origin/main~1, a committer, the server's imports - and it must not be the main suite's red. Read-only on
+    # purpose: a runner may read the ledger, never hold a lane's lock. A guard that still fails here has not been fixed
+    # by moving it, and this job is where that shows.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the dev dependency the package build strips with
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Give the runner a committer identity
+        run: |
+          git config --global user.name "CI runner"
+          git config --global user.email "ci-runner@users.noreply.github.com"
+      - name: Install the server's requirements for the server-import guards
+        run: python3 -m pip install --quiet -r server/requirements.txt
+      - name: Run only the guards that declare they need a landing
+        env:
+          VP_LANDING_CONTEXT: '1'
+          VP_GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci-regressions.py node --landing
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          # No trailing digit: the summary collects *-[0-9]* and this must not be counted twice.
+          name: landing-context
+          path: test-results/
+
+  static:
+    name: Inline syntax, assets, PWA and package
+    needs: tipcheck
+    # Round 13394 (w9): always() is load-bearing. tipcheck runs only on the schedule, and GitHub skips a job whose need
+    # was skipped whatever this line says - without always() the whole gate runs nothing on a push or a dispatch.
+    if: always() && (github.event_name != 'schedule' || needs.tipcheck.outputs.run == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # 2026-12-16: the package build strips comments with acorn, a devDependency, and this job never
+      # installed it, so the static check could not run at all: it failed in 12 s on a clean runner with
+      # "strip: the stripper needs the acorn parser, and this worktree does not have it installed". The
+      # install is at the repository root because strip-script.mjs resolves acorn through createRequire
+      # from scripts/, and --ignore-scripts keeps playwright's postinstall from pulling browsers this job
+      # never uses. What the job checks is unchanged; it can now run.
+      - name: Install the dev dependency the package build strips with
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test scripts/ci-static.test.cjs
+  python:
+    name: Python security, Bandit and dependency audit
+    needs: tipcheck
+    # Round 13394 (w9): always() is load-bearing. tipcheck runs only on the schedule, and GitHub skips a job whose need
+    # was skipped whatever this line says - without always() the whole gate runs nothing on a push or a dispatch.
+    if: always() && (github.event_name != 'schedule' || needs.tipcheck.outputs.run == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: python -m pip install -r server/requirements.txt bandit==1.8.6 pip-audit==2.9.0
+      - name: Every Python regression under tests/ (API, SSRF, local trim, hostile XML, post items)
+        run: python -m unittest discover -s tests -p '*_test.py' -v
+      - name: Bandit medium/high severity, medium/high confidence
+        if: ${{ !cancelled() }}
+        run: bandit -r server -ll -ii
+      - name: Audit installed backend dependency requirements
+        if: ${{ !cancelled() }}
+        run: pip-audit -r server/requirements.txt
+  secrets:
+    name: Gitleaks tracked-source secret scan
+    needs: tipcheck
+    # Round 13394 (w9): always() is load-bearing. tipcheck runs only on the schedule, and GitHub skips a job whose need
+    # was skipped whatever this line says - without always() the whole gate runs nothing on a push or a dispatch.
+    if: always() && (github.event_name != 'schedule' || needs.tipcheck.outputs.run == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan tracked source without printing secrets
+        run: |
+          mkdir /tmp/vp-secret-scan
+          git archive HEAD | tar -x -C /tmp/vp-secret-scan
+          docker run --rm -v /tmp/vp-secret-scan:/scan:ro ghcr.io/gitleaks/gitleaks:v8.24.3 dir /scan --config /scan/.gitleaks.toml --redact --no-banner --verbose
+      - name: Say that a replaced run has no verdict
+        if: cancelled()
+        run: |
+          echo "::notice title=No verdict::A newer merge replaced this run before the scan finished, so this merge was never scanned. The six-hourly scan of main's tip is the guarantee (.github/workflows/secret-scan.yml)."
+          {
+            echo '### No verdict: a newer merge replaced this run'
+            echo
+            echo 'This merge was never scanned, so this check says nothing about the code. The six-hourly full scan of main'"'"'s tip (.github/workflows/secret-scan.yml) is the guarantee.'
+          } >> "$GITHUB_STEP_SUMMARY"
+  summary:
+    name: CI result and exact script counts
+    if: always()
+    needs: [node, static, python, secrets, landing]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Round 13362 (w9): this job writes refs/ci-checked/tip and refs/ci-verified/tip, so it is the only job that needs to
+    # write. Everything else stays read-only.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '*-[0-9]*'
+          path: collected-results
+          merge-multiple: true
+      - name: Read the tip this run is judged against
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip=$(gh api "repos/${{ github.repository }}/git/ref/heads/main" --jq .object.sha)
+          echo "TIP_SHA=$tip" >> "$GITHUB_ENV"
+      - name: Report every executed script and decide the verdict
+        id: verdict
+        env:
+          JOB_RESULTS: ${{ toJSON(needs) }}
+          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          code=0
+          python3 scripts/ci-summary.py || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit $code
+      - name: Write the refs the cron reads
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Round 13362 (w9): only a run whose jobs all completed moves these refs - not cancelled, not neutral.
+          code="${{ steps.verdict.outputs.code }}"
+          if [ "$code" != "0" ] && [ "$code" != "1" ]; then
+            echo "No ref moves: this run did not complete (verdict code ${code:-none})." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          put() {
+            gh api -X PUT "repos/${{ github.repository }}/git/refs" -f ref="$1" -f sha="${{ github.sha }}" >/dev/null 2>&1 \
+              || gh api -X PATCH "repos/${{ github.repository }}/git/refs/${1#refs/}" -f sha="${{ github.sha }}" -f force=true >/dev/null
+          }
+          put refs/ci-checked/tip
+          if [ "$code" = "0" ]; then put refs/ci-verified/tip; fi
+          echo "Moved refs/ci-checked/tip to ${{ github.sha }}${code:+ }$([ "$code" = "0" ] && echo 'and refs/ci-verified/tip')." >> "$GITHUB_STEP_SUMMARY"
