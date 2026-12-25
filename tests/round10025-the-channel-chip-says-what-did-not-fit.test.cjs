@@ -36,6 +36,8 @@ const chanMap = { seed: 'Chan X' };
 favs.forEach((x) => { chanMap[x.id] = 'Chan X'; });
 
 const ctx = vm.createContext({
+  // Round 14117: the feed and the shuffle read the page's own cap, so the sandbox gets the number it declares.
+  QUEUE_CAP: Number((html.match(/var QUEUE_CAP\s*=\s*(\d+);/) || [])[1]),
   TR_MSG: {},
   curId: 'seed', qPos: 0,
   lib: { queue: [], favs, later: [], hist: [] },
