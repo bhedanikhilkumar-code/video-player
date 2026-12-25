@@ -135,17 +135,22 @@ const press = async (page) => {
     const { page } = await openApp(origin, ctx, 'hi');
     await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30000 });
     await page.waitForTimeout(800);
-    await page.evaluate(async () => {
+    const missingName = await page.evaluate(async () => {
       const ks = await caches.keys();
       for (const k of ks) {
         if (k.indexOf('vp-shell-') !== 0) continue;
         const c = await caches.open(k);
-        for (const req of await c.keys()) { if (/^\/app-2\.[0-9a-f]+\.js$/.test(new URL(req.url).pathname)) { await c.delete(req); return; } }
+        for (const req of await c.keys()) { const name = new URL(req.url).pathname; if (/^\/app-2\.[0-9a-f]+\.js$/.test(name)) { await c.delete(req); return name; } }
       }
     });
     await page.waitForFunction(() => window.T && window.T('The saved page asks for a file this device does not have: {name}. Use Repair offline app.') !== 'The saved page asks for a file this device does not have: {name}. Use Repair offline app.', null, { timeout: 20000 }).catch((e) => { throw new Error('round13206-the-readiness-check-names-what-is-wrong: the page never had the reader\'s-language wording for "The saved page asks for a file this device does not have: {name}. Use Repair offline app." within its timeout - the state this guard measures below is that wording, so a timeout here is the finding, not a slow box: ' + e.message); });
     const r = await press(page);
     assert.ok(String(r.why).indexOf('\u0938\u0947\u0935 \u0915\u093f\u092f\u093e \u092a\u0947\u091c') >= 0, 'in Hindi the sentence is the app\u2019s own words: ' + JSON.stringify(r.why));
+    // The card must paint the whole sentence once: the frame, the name, and the repair phrase exactly one time.
+    // A version that appended the repair phrase to a sentence that already carried it passed the loose check above,
+    // so this one reads the sentence itself.
+    const expected = await page.evaluate((name) => window.T('The saved page asks for a file this device does not have: {name}. Use Repair offline app.').replace('{name}', name), missingName);
+    assert.equal(String(r.why), expected, 'the card paints the Hindi sentence once, with the name in it: ' + JSON.stringify(r.why));
     console.log('5 hindi     : ' + JSON.stringify(r.why));
     await page.close();
   });

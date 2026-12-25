@@ -2387,3 +2387,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14113 | w19 | 2026-12-25 | Round 14113: the backup file names the saved frames it does not carry |
 | 14114 | w19 | 2026-12-25 | Round 14114: what an import/export round trip really does |
 | 14096 | w6 | 2026-12-25 | Round 14096 (w6): the download queue's cap is one number, and the three guards that describe the queue cap family agree  |
+| 14115 | w14 | 2026-12-25 | Round 14115 (w14): the readiness card asks for a sentence the app registers |
