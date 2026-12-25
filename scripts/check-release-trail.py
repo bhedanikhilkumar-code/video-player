@@ -21,6 +21,12 @@ The two lookups that need the network can be handed in as files (--releases-json
 whole thing offline, or asked for here with --ask. A registry it cannot read is reported as unknown rather than as a hole: a
 token without packages:read is not evidence that a version is missing.
 
+A round that merged without a version can be DECLARED in rounds/release-trail-exceptions.txt rather than backfilled: one line
+per round, "14115 e7ae9d8c - merged without a version; named, not backfilled". A declared round is not counted as a hole, and it
+is still named in the output, so the record says what happened instead of hiding it. A declared round that turns out to have a
+tag, or a line whose merge does not match the round, is reported - an exception list that is never read is a place holes go to
+be forgotten.
+
 Round NEXT (w22), from main: the sentence above said "without them the script asks GitHub and the registry itself", and it did
 not - both stayed None and every column printed "not asked", so the one thing the check exists for could never be answered
 from CI. --ask is that promise made true: gh release list for the releases, npm view for each tagged version, and any failure
@@ -102,6 +108,31 @@ def asked_registry(name, tags, registry_url='https://npm.pkg.github.com'):
     return answers
 
 
+EXCEPTIONS = 'rounds/release-trail-exceptions.txt'
+
+
+def declared(cwd, path):
+    """{round: (sha, reason)} from the exception file, or {} when there is none.
+
+    Round NEXT (w22), from main: a round that merged without a version is a fact that cannot be undone - a tag cut on it now
+    would be a release older than the ones above it, and GitHub would call it the latest. The list is how the fact is recorded
+    instead of hidden: one line per round, the round number, the merge it landed as, and the reason after a dash.
+    """
+    full = os.path.join(cwd, path)
+    if not path or not os.path.exists(full):
+        return {}
+    out = {}
+    with open(full, encoding='utf-8') as fh:
+        for line in fh:
+            line = line.strip()
+            if not line or line.startswith('#'):
+                continue
+            m = re.match(r'^(\d+)\s+([0-9a-f]{7,40})\s*-\s*(.*)$', line)
+            if m:
+                out[int(m.group(1))] = (m.group(2).lower(), m.group(3).strip())
+    return out
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument('--count', type=int, default=20)
@@ -115,6 +146,8 @@ def main(argv):
     ap.add_argument('--releases-json', help='a file holding the GitHub releases list, instead of asking')
     ap.add_argument('--registry-json', help='a file holding {"version": "present"|"absent"} answers, instead of asking')
     ap.add_argument('--package', default='package.json')
+    ap.add_argument('--exceptions', default=EXCEPTIONS,
+                    help='rounds that merged without a version and are declared rather than backfilled; empty disables it')
     args = ap.parse_args(argv)
     cwd = args.repo
 
@@ -174,7 +207,8 @@ def main(argv):
         # Only the tags this run will actually print are asked about: the registry has no list endpoint worth paying for.
         registry = asked_registry(package.get('name'), list(tag_by_round.values()), args.registry_url)
 
-    checked, problems, unknown = 0, [], []
+    exceptions = declared(cwd, args.exceptions)
+    checked, problems, unknown, excused, stale = 0, [], [], [], []
     print('%-7s %-8s %-8s %-9s %s' % ('round', 'tag', 'release', 'registry', 'verdict'))
     for number, merge in landed:
         if number not in rows:
@@ -184,10 +218,24 @@ def main(argv):
         checked += 1
         tag = tag_by_round.get(number)
         if not tag:
-            print('%-7d %-8s %-8s %-9s %s' % (number, '-', '-', '-', 'NO TAG'))
-            problems.append('round %d landed as %s and has no version tag, so nothing was released for it'
-                            % (number, merge[:8]))
+            if number in exceptions:
+                sha, reason = exceptions[number]
+                if merge.lower().startswith(sha):
+                    print('%-7d %-8s %-8s %-9s %s' % (number, '-', '-', '-', 'declared'))
+                    excused.append((number, reason))
+                else:
+                    print('%-7d %-8s %-8s %-9s %s' % (number, '-', '-', '-', 'EXCEPTION MISMATCH'))
+                    problems.append('round %d is listed in %s for %s, but it landed as %s - the line names the wrong merge'
+                                    % (number, args.exceptions, sha[:8], merge[:8]))
+            else:
+                print('%-7d %-8s %-8s %-9s %s' % (number, '-', '-', '-', 'NO TAG'))
+                problems.append('round %d landed as %s and has no version tag, so nothing was released for it'
+                                % (number, merge[:8]))
         else:
+            if number in exceptions:
+                stale.append(number)
+                problems.append('round %d is listed in %s as an exception, but it is tagged %s - take it off the list'
+                                % (number, args.exceptions, tag))
             has_release = None if releases is None else (tag in releases)
             holds = None
             if registry is not None:
@@ -209,12 +257,19 @@ def main(argv):
             break
 
     print('')
+    if excused:
+        print('%d declared exception(s): %s' % (len(excused), '; '.join(
+            'round %d - %s' % (n, r or 'no reason given') for n, r in excused)))
     if problems:
         print('The release trail has %d hole(s):' % len(problems), file=sys.stderr)
         for p in problems:
             print('  ' + p, file=sys.stderr)
         return 1
-    print('the last %d app round(s) each have a tag, a release and a package%s'
+    print('the last %d app round(s) each have a tag, a release and a package%s, with %d named above as a declared exception'
+          % (checked, '' if not unknown else ' (%d registry answer(s) unknown: %s)'
+             % (len(unknown), ', '.join(str(n) for n in unknown)), len(excused))
+          if excused else
+          'the last %d app round(s) each have a tag, a release and a package%s'
           % (checked, '' if not unknown else ' (%d registry answer(s) unknown: %s)'
              % (len(unknown), ', '.join(str(n) for n in unknown))))
     return 0
