@@ -2402,3 +2402,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14117 | downloader | 2026-12-25 | Round 14117 (downloader): the shelf guard reads the cap the shelf declares, not a sentence 13732 replaced |
 | 14109 | w17 | 2026-12-25 | Round 14109: the language button names its word in that word's own language |
 | 14126 | w4 | 2026-12-25 | Round 14126 (w4): two guards set and say what they measure |
+| 14116 | w16 | 2026-12-25 | Round 14116 (w16): the add-to-home-screen sheet takes focus when nothing else has it |
