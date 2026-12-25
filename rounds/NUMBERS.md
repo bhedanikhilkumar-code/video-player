@@ -2351,3 +2351,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13961 | w4 | 2026-12-24 | Round 13961 (w4): the merge-retry re-apply moves the tree onto the tip first |
 | 14040 | w14 | 2026-12-25 | Round 14040 (w14): a readyState wait that times out now says which wait it was |
 | 14069 | w19 | 2026-12-25 | Round 14069: every guard reads its harness from its own tree |
+| 14041 | w13 | 2026-12-25 | Round 14041 (w13): the saved-frame gallery shows each frame once |

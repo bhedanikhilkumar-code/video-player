@@ -8799,9 +8799,13 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     var generation494 = ++renderGeneration494;
     galleryReadError494=false;galleryRetry494.hidden=true;say('Loading saved frames…');
     urls285.forEach(function (u) { URL.revokeObjectURL(u); }); urls285 = [];
-    grid.textContent = "";
     return tx("readonly", function (s) { return s.getAll(); }).then(function (rows) {
       if (generation494 !== renderGeneration494) return;
+      // Round 14041 (lane 13): this clear ran before the read, so two paints in flight each emptied the grid and then each
+      // appended the whole list - a change announces itself (round 13943's vp-frames-changed496), the gallery listens to that
+      // event and paints again, and every saved frame showed twice. Measured on the tip: one frame -> two thumbnails, three
+      // frames -> six, while the store held one, two and three rows. Only the newest paint touches the grid now.
+      grid.textContent = "";
       rows = rows || [];
       rows.sort(function (a, b) { return b.id - a.id; });
       refreshCompare492(rows);slideLabels494();
@@ -8839,7 +8843,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
           if (back285b && back285b.focus) { try { back285b.focus(); } catch (e) {} }
         }
       }
-    }).catch(function () {if(generation494!==renderGeneration494)return;galleryReadError494=true;galleryRetry494.hidden=false;cmpReset492();refreshCompare492([]);if(slide494.open)slideClose494();slideLabels494();say('Saved frames could not be read. Check browser storage access, then retry.');});
+    }).catch(function () {if(generation494!==renderGeneration494)return;grid.textContent="";galleryReadError494=true;galleryRetry494.hidden=false;cmpReset492();refreshCompare492([]);if(slide494.open)slideClose494();slideLabels494();say('Saved frames could not be read. Check browser storage access, then retry.');});
   }
   // Round 3516 (worker 4): the viewer is a modal, but closing it left focus on the page body, so a keyboard user
   // who opened a frame lost their place in the grid. It remembers what opened it and gives focus back; when that
