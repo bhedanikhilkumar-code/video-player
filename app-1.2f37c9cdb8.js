@@ -17566,10 +17566,24 @@ function decorateQueue() {
   // Round 5559: the note store is read straight from its saved value (re-parsed only when
   // that value changes), because this script block cannot see the notes map itself.
   var libNoteRaw5559 = null, libNoteMap5559 = {};
+      /* Round 14061 (w3-storage): the notes live in one store, and the reader that serves the note cards parsed it inside its own try and answered a store it could not parse with an empty map - the notes looked gone, and the next note written replaced the damaged bytes with no copy and no word. This returns the raw value they cache on, and the one thing it adds is the copy and the notice, said once - the caches stay exactly as they are, because a cache keyed on the raw string is not a place to put a write. */
+    window.__vpNoteRaw14061 = function () {
+      var raw14061 = null;
+      try { raw14061 = localStorage.getItem("vp-notes.v1"); } catch (eR14061) { return ""; }
+      if (!raw14061) return "";
+      try { JSON.parse(raw14061); } catch (eP14061) {
+        try {
+          var copied14061 = false;
+          if (raw14061.length <= 102400) { try { localStorage.setItem("vp-corrupt-vp-notes.v1", raw14061); copied14061 = true; } catch (eC14061) {} }
+          if (!window.__vpNoteDamaged14061) { window.__vpNoteDamaged14061 = true;
+            if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389("vp-notes.v1", copied14061); }
+        } catch (eN14061) {}
+      }
+      return raw14061;
+    };
   function libNote5559(id) {
     if (!id) return "";
-    var raw = "";
-    try { raw = localStorage.getItem("vp-notes.v1") || ""; } catch (e) {}
+    var raw = window.__vpNoteRaw14061();
     if (raw !== libNoteRaw5559) {
       libNoteRaw5559 = raw;
       try { var m = JSON.parse(raw || "{}"); libNoteMap5559 = (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { libNoteMap5559 = {}; }
