@@ -906,3 +906,15 @@ and 14448 (merge 8ac7038db) both merged that way: app code on main, package.json
 the file list are re-established after the allocation now, and before anything is tagged the merge's own package.json is read
 from GitHub and compared with the version this landing was given. Guard:
 `tests/round14463-a-version-the-landing-wrote-is-in-the-merge.test.cjs`, red on the base.
+
+## Round w13d - a version behind the registry latest publishes under its own dist-tag
+
+v87.9 is tagged, has a Release, and the registry never took 87.9.0: the publish step refused any version below the
+registry's latest, because publishing it as latest would move that tag backwards. The refusal was right about latest and
+wrong about everything else - a round that shipped became a hole in the release trail, every Package-and-release run since
+reports it, and that red skips verify-tip, so the gate is not dispatched after releases.
+
+scripts/release-dist-tag.sh answers one question: the dist-tag this version publishes under, or nothing when it may take
+latest. A version behind latest publishes as legacy-<version>: the registry holds the version, latest does not move, and the
+trail closes. The publish step asks it and passes its answer, and the refusal that lost 87.9.0 is gone. Guard:
+`tests/round14474-a-version-behind-latest-publishes-under-its-own-tag.test.cjs`, red on the base.
