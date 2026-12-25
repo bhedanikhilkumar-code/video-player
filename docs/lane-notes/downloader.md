@@ -730,3 +730,30 @@ bytes and a real re-save, and measured 17 s alone here.
 Measured with the fix: saved `Offline files: 1 · 1.1 KB of 250 MB`; the bytes removed and the shelf read again gives the broken row
 with its health line visible and the count at 0; re-saving the same file puts the count back to 1, hides the health line, and the
 copy opens again. That is the repair the row asks for, measured end to end.
+
+## Round 14066 (downloader lane): the link panel is in the feature finder
+
+Measured with `tests/round9164-every-control-is-reachable.browser.cjs` on ba608222: eleven controls on the page were unreachable
+from the feature finder with nothing explaining them, and six of them are the link panel's - `loadBtn` ("Load video"), `queueBtn`
+("+ Add to queue"), `pasteLinkBtn` ("Paste"), `clearLinkBtn`, `cleanLinkBtn` and `dlHandoffBtn` ("Open in Downloader"). The finder's
+only downloader target is `#dl`, and the link panel is not inside it, so the one search the page offers could not reach the panel's
+own buttons at all.
+
+The finder table is `FEATS` in app-4: triples of the sentence a person would search for, the words they might use, and the control
+it lands on. That is the table round 9164 reads and the one the finder searches. app-1 also carries a four-element table of the same
+controls with Hindi and Gujarati rows; that table is not what makes a control reachable, and entries added there change nothing in
+9164 - measured, because that is the first thing this round tried.
+
+The second trap is inside the guard: it reads the sentence with a 60-character limit. The first entry written for Clean link was
+"Clean the link: keep the video and its start time, drop the rest" - 66 characters - so 9164 never saw it, the control stayed
+unreachable, and the only clue was the control still being in its list. The entry reads "Clean the link" and the explanation travels
+in the search words instead.
+
+The other five controls 9164 names are not this lane's: `secAllClose` (the close button of the collapse-all dialog), `laterNudgeGo`
+and `laterNudgeX` (the later nudge chip) and the two offline repair controls (`offlineFixNow342`, `offlineStaleDismiss13266`, which
+went to w9). They stay red in 9164 until their owners either give them finder entries or declare them in
+`tests/finder-gaps-allow.cjs` with a reason.
+
+The guard is `tests/round14066-the-link-panel-is-in-the-finder.test.cjs`: it reads the page the app actually serves, checks each of
+the six controls still exists in it, and checks each one is named by a finder entry - so it goes red when a control loses its entry
+and when an entry is written for a control that no longer exists.
