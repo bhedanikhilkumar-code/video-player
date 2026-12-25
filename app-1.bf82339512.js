@@ -2501,6 +2501,12 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       // is not mistaken for one.
       if ((window.__vpPickAnswer9062 || (opts && opts.fail)) && !toastEl.querySelector(".vp-undo:not(.vp-offer)")) {
         var held9062 = Array.prototype.slice.call(toastEl.childNodes);
+        // Round 14281 (w9-notes): the set-aside held the toast's live nodes, and a later paint writes its words into the same
+        // span - so by the time the restore ran, the held note's words were the next note's. Measured: "A passive note that is
+        // holding the line." was never read again. The words are captured here, before anything paints over them.
+        var heldTxt9062 = "";
+        for (var hi9062 = 0; hi9062 < held9062.length; hi9062++) heldTxt9062 += (held9062[hi9062].textContent || "");
+        heldTxt9062 = heldTxt9062.replace(/\s+/g, " ").trim();
         var heldMs9062 = ms || 2200;
         // Round 8725: a refusal can raise two warnings a breath apart (the save path's own, then the storage
         // warning behind it), and the second one cut the first before it could hand the interrupted note back, so
@@ -2518,7 +2524,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
           }
         }
         toastPaint9263(msg, ms, keep, kind);
-        if (!requeue8725) setTimeout(function () { toastRestore9062(held9062); }, heldMs9062);
+        if (!requeue8725) setTimeout(function () { toastRestore9062(held9062, heldTxt9062); }, heldMs9062);
         return;
       }
       if (kind && kind === toastKind9263) { toastPaint9263(msg, ms, keep, kind); return; }
@@ -2587,7 +2593,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   });
   // Round 9062 (w7): the note a pick cut, put back once the answer has had the line. It comes back only
   // when nothing else has taken the line or is waiting for it, so a restore never jumps a queue.
-  function toastRestore9062(nodes) {
+  function toastRestore9062(nodes, words9062) {
     if (!toastEl || !nodes || !nodes.length) return;
     // Round 8725: this used to drop the cut note whenever another note had taken the line or was waiting for it -
     // and a refusal can raise two warnings in a row, so the second one silently ate the note the first had set
@@ -2595,11 +2601,14 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     // still reads what it interrupted. Nodes are kept as they were when the line is free, so buttons keep their
     // listeners.
     if (toastEl.classList.contains("show") || toastQueue9263.length) {
-      var cutTxt8725 = "";
-      for (var ci = 0; ci < nodes.length; ci++) cutTxt8725 += (nodes[ci].textContent || "");
+      // Round 14281 (w9-notes): the words captured when the note was set aside, not whatever the nodes say now.
+      var cutTxt8725 = typeof words9062 === "string" ? words9062 : "";
+      if (!cutTxt8725) for (var ci = 0; ci < nodes.length; ci++) cutTxt8725 += (nodes[ci].textContent || "");
       cutTxt8725 = cutTxt8725.replace(/\s+/g, " ").trim();
       if (cutTxt8725) {
-        toastQueue9263.push({ msg: cutTxt8725, ms: 2600, keep: false, kind: "" });
+        // Round 14281 (w9-notes): the front of the queue, not the back. The note was on screen before the notes that arrived
+        // during the answer, and at the back two of them took the line first and it was never read.
+        toastQueue9263.unshift({ msg: cutTxt8725, ms: 2600, keep: false, kind: "" });
         while (toastQueue9263.length > TOAST_CAP9263) toastDropOldest9263();
       }
       return;

@@ -2515,3 +2515,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14294 | w14 | 2026-12-25 | Round 14294 (w14): the library tail guards name the row they waited for |
 | 14285 | w13 | 2026-12-25 | Round 14285: the offline refusal follows the page's language and keeps the slot to itself |
 | 14299 | w14 | 2026-12-25 | Round 14299 (w14): four more waits name the state they waited for |
+| 14281 | w9 | 2026-12-25 | Round 14281 (w9): a note set aside for an answer comes back, and the guard reads the region where it lives |
