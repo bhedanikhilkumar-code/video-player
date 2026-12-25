@@ -70,9 +70,9 @@ def main(argv):
     ap.add_argument('--package', default='package.json')
     args = ap.parse_args(argv)
     with open(args.package, encoding='utf-8') as fh:
-        patterns = list(json.load(fh).get('files') or [])
+        declared = list(json.load(fh).get('files') or [])
     # npm includes these two whatever "files" says, so they are allowed by the registry's own rule rather than by the field.
-    patterns += ['package.json', 'README.md']
+    patterns = declared + ['package.json', 'README.md']
     problems = []
     built = built_files(args.built)
     zip_map = zip_files(args.zip, 'video-player/')
@@ -91,6 +91,13 @@ def main(argv):
     for rel in sorted(set(zip_map) | set(tar_map)):
         if rel in zip_map and rel in tar_map and zip_map[rel] != tar_map[rel]:
             problems.append('the ZIP and the npm tarball carry %s with different bytes' % rel)
+    # A pattern that matches nothing is a claim about a file the package does not have - _redirects sat in this list while the
+    # repository carried only _headers, and nothing noticed because a check only ever asked what was present, never what the
+    # allowlist promised.
+    present = set(zip_map) | set(tar_map)
+    for pattern in declared:
+        if not any(fnmatch.fnmatch(rel, pattern) or (pattern.endswith('/') and rel.startswith(pattern)) for rel in present):
+            problems.append('package.json "files" names %s, which neither archive carries' % pattern)
     html = os.path.join(args.built, 'index.html')
     if os.path.exists(html):
         with open(html, encoding='utf-8') as fh:
