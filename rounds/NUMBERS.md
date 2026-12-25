@@ -2439,3 +2439,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14171 | w19 | 2026-12-25 | Round 14171: a playlist row keeps its name on one line |
 | 14118 | w6 | 2026-12-25 | Round 14118 (w6): six sandboxes learn the cap the page declares |
 | 14161 | w9-notes | 2026-12-25 | Round 14161 (w9): the calendar plan line says there is nothing to schedule |
+| 14172 | w29 | 2026-12-25 | Round 14172 (w29): the WhatsApp chip says the tab was blocked, and copies the message |
