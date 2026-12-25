@@ -2705,6 +2705,40 @@ def version_in_tree(root):
         return None
 
 
+def package_json_only_drops_a_files_entry(root, base):
+    """Whether this tree's package.json differs from the base's only by dropping entries from "files".
+
+    Round 14068 (w4), from main and w20's _redirects fix: a tooling round may need to take an entry OUT of "files" - the field
+    that decides what gets published - and that is not a version. The refusal exists because declaring package.json used to mean
+    cutting a version for a change nobody can see; a diff that leaves the version line (and every other key) alone does not.
+
+    Everything is compared, not sampled: the two bodies with "files" removed must be equal, and "files" may only shrink by removal.
+    A bump, an added entry, a reordered or reformatted key - anything that makes the two bodies differ - is not this case.
+    """
+    try:
+        with open(os.path.join(root, 'package.json'), encoding='utf-8') as fh:
+            now = json.load(fh)
+    except (OSError, ValueError):
+        return False
+    was_raw = subprocess.run(['git', 'show', '%s:package.json' % base], cwd=root, capture_output=True, text=True)
+    if was_raw.returncode != 0:
+        return False
+    try:
+        was = json.loads(was_raw.stdout)
+    except ValueError:
+        return False
+    if not isinstance(now, dict) or not isinstance(was, dict):
+        return False
+    now_files, was_files = now.get('files'), was.get('files')
+    if not isinstance(now_files, list) or not isinstance(was_files, list):
+        return False
+    if len(now_files) >= len(was_files):
+        return False
+    if not set(now_files).issubset(set(was_files)):
+        return False
+    return ({k: v for k, v in now.items() if k != 'files'} == {k: v for k, v in was.items() if k != 'files'})
+
+
 def version_at_base(root, base):
     """The version package.json carried at the base this landing was written against."""
     if not base:
@@ -2895,10 +2929,19 @@ def check_version_step(root, base, fix=False):
     want_file = (want[1:] if want.startswith('v') else want) + '.0'
     if _DECLARES_VERSION:
         if _TOOLING:
-            stop(6, 'this round is declared tooling (--tooling) and it declares package.json anyway, so it would cut a version '
-                    'and a tag for a change nobody can see. The two cannot both be true: drop package.json from the round, or '
-                    'drop --tooling if the round really does change something a person using the player can see. Nothing was '
-                    'committed.')
+            # Round 14068 (w4), from main and w20's _redirects fix: one narrow exception. A tooling round that only takes
+            # entries OUT of "files" is not cutting a version - the field decides what is published, and a smaller list
+            # publishes less. Everything else still stops here.
+            if package_json_only_drops_a_files_entry(root, base):
+                print('land: this round is tooling and declares package.json, but the only change in it is an entry removed '
+                      'from "files" - the version line and every other key are the base\'s, so nothing is published for a '
+                      'change nobody can see')
+            else:
+                stop(6, 'this round is declared tooling (--tooling) and it declares package.json anyway, so it would cut a version '
+                        'and a tag for a change nobody can see. The two cannot both be true: drop package.json from the round, or '
+                        'drop --tooling if the round really does change something a person using the player can see. The one '
+                        'exception is a package.json whose only change is entries removed from "files", and this one is not that. '
+                        'Nothing was committed.')
         seen = player_source(_FILES)
         if not seen:
             stop(6, 'this landing declares package.json, so it would derive a version and cut a tag, but nothing in its changed '
