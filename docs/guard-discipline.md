@@ -1970,3 +1970,20 @@ wrong module the same night - the guard stayed red for that reason and not becau
 guard names before writing a fix, and read the bundle: the page loads `app-1` through `app-5`, and a function lives in one of
 them. A bundle-edit prep asserts the sentence or the function is in the file it is about to edit and refuses otherwise, so a
 wrong-module round stops at the prep instead of at a red guard.
+## A claim the app makes about a link is made in more than one place
+
+Three rounds on 2026-12-25 closed the same seam one chip at a time. The share card (14185) said the link opened this video at
+0:03 and looped 0:03 to 0:05; the WhatsApp chip (14273) built the same sentence from the clock instead; the QR caption
+(14314) captioned a code carrying `from=3&to=5` with "QR code for this video at 0:03." Each was written where its own
+sentence was easy, and each was true of the clock and false of the link it handed over.
+
+The rule that would have caught all three at once: when a round fixes a sentence that describes a link, a copy or a sheet,
+find every other path that builds the same claim before writing the fix - grep the link builder (`shareLink(`) and the
+clipboard call, not the chip's label - and measure each path on the same link. One link described by four chips is one
+claim made in four places; a round that fixes one leaves three wrong, and the next rounds cost what the first would have.
+
+The same rule holds for what a guard is allowed to believe about the player. Round 14223 found every "opens at 0:05" claim
+unmeasurable because the YouTube stub read no address: the app had been putting the moment in the embed (`&start=`), and the
+stub answered 0 however the page asked. A guard built on the stub's answer would have reported a defect in the app that did
+not exist. Before trusting a harness answer, check the harness was asked the question - the stub reads `start=` now, and
+says so in its own header.
