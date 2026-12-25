@@ -2957,7 +2957,7 @@ def player_source(files):
     return out
 
 
-def check_version_step(root, base, fix=False):
+def check_version_step(root, base, fix=False, on_write=None):
     """The version a tree carries must be exactly one step above the version its base carries.
 
     Round 13292 (w12): round 13210 checked the SHAPE of the version and nothing else, so a tree that kept its base's version
@@ -3050,12 +3050,16 @@ def check_version_step(root, base, fix=False):
             want = fresh
             want_file = (want[1:] if want.startswith('v') else want) + '.0'
         package = os.path.join(root, 'package.json')
-        text = open(package, encoding='utf-8').read()
+        with open(package, encoding='utf-8', newline='') as fh:
+            text = fh.read()
         new_text, count = re.subn(r'("version"\s*:\s*")[^"]*(")',
                                   lambda m: m.group(1) + want_file + m.group(2), text, count=1)
         if count != 1:
             stop(6, 'package.json has no "version" line this landing can write, so --fix-version could not set %s' % want_file)
-        open(package, 'w', encoding='utf-8').write(new_text)
+        with open(package, 'w', encoding='utf-8', newline='') as fh:
+            fh.write(new_text)
+        if on_write and text != new_text:
+            on_write(text.encode('utf-8'), new_text.encode('utf-8'))
         print('land: --fix-version wrote %s into package.json (the tree carried %s, its base %s, so the rule says one step '
               'above the base)' % (want_file, have, base_v))
         return want_file
@@ -9274,7 +9278,7 @@ def box_state_line():
     return 'land: the box: ' + ', '.join(parts)
 
 
-def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeout=None):
+def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeout=None, declare_version_fix=False):
     """Run the pre-push gate on the tree at `root`, against `base`, and say which tree met which base.
 
     Round 8578, from main through w2's diagnosis. The gate ran once, before the lock, on the tree prepared from an older base -
@@ -9298,7 +9302,16 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
     check_version_shape(root)
     # Round 13292 (w12): and the step, against the base this gate was given - the shape check above passes a tree that
     # kept its base's version, which is how a merge that could never be released got merged.
-    check_version_step(root, base, fix=bool(_FIX_VERSION))
+    version_hashes = []
+
+    def note_version_write(before, after):
+        # The re-apply plan is printed before --fix-version writes. Only attest to the lander's own edit: if the package
+        # already differed from the base, its earlier changes still have to be accounted for by the round's own patch.
+        base_sha = _sha_of_blob(root, base, 'package.json')
+        if base_sha == hashlib.sha256(before).hexdigest():
+            version_hashes.extend((base_sha, hashlib.sha256(after).hexdigest()))
+
+    check_version_step(root, base, fix=bool(_FIX_VERSION), on_write=note_version_write if declare_version_fix else None)
     # Round 12708 (worker 4), from main and w13's count of 66: the box carries orphan chrome processes whose parent is 1, and
     # every lane's timing is read through them. The cleanup runs before the gate, is best-effort, and never fails a landing.
     try:
@@ -9325,11 +9338,23 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
                 'honoured only for a fake landing, because a real landing that named one would be skipping the gate. '
                 'Nothing was committed.' % stub_gate)
     started = time.time()
+    command = ((['sh', stub_gate] if stub_gate else ['sh', 'scripts/prepush-check.sh'])
+               + ['--repo', root, '--base', base] + (['--ref', ref] if ref else []) + flags)
+    modules = list(patches or [])
     try:
-        run = subprocess.run((['sh', stub_gate] if stub_gate else ['sh', 'scripts/prepush-check.sh'])
-                             + ['--repo', root, '--base', base]
-                             + (['--ref', ref] if ref else []) + flags + list(patches or []),
-                             cwd=root, capture_output=True, text=True, env=env, timeout=timeout)
+        if version_hashes:
+            # Keep the declaration outside the tree and leave the prep's patch unchanged. Put the final pair first: the
+            # gate uses the first pair for a path, and a prep may already name the base's unchanged package.json.
+            with tempfile.NamedTemporaryFile(mode='w', prefix='land-version-', suffix='.py', encoding='utf-8') as declaration:
+                base_sha, result_sha = version_hashes
+                declaration.write('BASEFILE_0 = "package.json %s"\n' % base_sha)
+                declaration.write('WHOLEFILE_0 = "package.json %s %s"\n' % (base_sha, result_sha))
+                declaration.flush()
+                print('land: declared the package.json version this landing wrote for the re-applied tree')
+                run = subprocess.run(command + [declaration.name] + modules, cwd=root, capture_output=True,
+                                     text=True, env=env, timeout=timeout)
+        else:
+            run = subprocess.run(command + modules, cwd=root, capture_output=True, text=True, env=env, timeout=timeout)
     except subprocess.TimeoutExpired:
         stop(3, 'the gate was still running at %d s and was killed, because the landing lock is held and the wait needs its share of '
                 'this call. Nothing was committed. Re-run when the lock is free, or with a longer wall.' % int(timeout or 0))
@@ -11384,6 +11409,8 @@ def main():
             stop(5, err_rp + ', so nothing was committed. The landing lock is released.', [])
         args.base = plan_rp['base']
         args.files = plan_rp['files']
+        _FILES = list(args.files)
+        _DECLARES_VERSION = 'package.json' in _FILES
         if plan_rp['delete'] is not None:
             args.delete = plan_rp['delete']
         if plan_rp['patch'] is not None:
@@ -11402,7 +11429,7 @@ def main():
         # Round 8578, from main: this is the hole the hook opened. --reapply rewrites the files that get committed, after the
         # gate has run on the tree that did not have them. So the tree it produced is gated here, inside the lock, before the
         # commit - the lock hold grows by one gate, and a change nobody gated can no longer be committed by accident.
-        gate_tree(root, args.base, flags, gate_patches(args), env, 'the re-applied tree')
+        gate_tree(root, args.base, flags, gate_patches(args), env, 'the re-applied tree', declare_version_fix=True)
         print('land: --reapply re-applied the round inside the lock in %.1f s onto %s, and the round\'s %d test file(s) passed '
               'on that tree in %.1f s. The gate ran on that tree too, before the commit.'
               % (spent_rp, args.base[:8], len(args.test), test_seconds_rp))
