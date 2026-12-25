@@ -13,6 +13,12 @@ assert.equal(decl.length, 1, 'the playlist video cap is declared exactly once, g
 const cap = Number(/var PL_VID_CAP = (\d+);/.exec(decl[0])[1]);
 assert.equal(cap, 50, 'and it is still 50 videos: ' + cap);
 
+// Round 14174: the two restore lines name the same cap and typed it, in a part of the page this slice never read.
+assert.equal(src.split('playlist holds {n} videos at most: ").replace("{n}", 50)').length - 1, 0,
+  'no restore line for the playlist types its cap');
+assert.equal(src.split('playlist holds {n} videos at most: ").replace("{n}", PL_VID_CAP)').length - 1, 2,
+  'both restore lines read PL_VID_CAP');
+
 ['pl.items.length >= 50', 'tgt.items.length >= 50', 'pick.items.length < 50',
  'T("is full (50 videos).")', 'T("A playlist holds up to 50 videos - the other ")', '+ "/50"'].forEach(function (literal) {
   assert.equal(src.split(literal).length - 1, 0, 'no comparison or sentence still types the cap as a literal: ' + literal);
