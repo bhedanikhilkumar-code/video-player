@@ -14867,5 +14867,38 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   window.addEventListener("load", fix);
 })();
 </script>
+<script id="r14121-link-invalid">
+/* Round 14121 (w17): the link box says it is invalid, and points at the sentence that says why.
+   A bad link is answered with a sentence in #linkError, and round 14063 made that line's politeness follow what it says
+   - alert for an error, status for a no-op. The input itself was never told: measured after a refusal, #linkInput had
+   no aria-invalid and no aria-describedby, so a reader that came back to the field heard "YouTube link, edit" and
+   nothing about the error (WCAG 3.3.1 Error Identification). The app already does this for its time and jump inputs, so
+   this mirrors their pattern: the field is invalid exactly while an alert sentence stands, and points at it. */
+(function () {
+  "use strict";
+  var i = document.getElementById("linkInput"), e = document.getElementById("linkError");
+  if (!i || !e) return;
+  var busy = false;
+  function sync() {
+    if (busy) return;
+    var isError = !e.hidden && e.getAttribute("role") === "alert" && (e.textContent || "").trim().length > 0;
+    busy = true;
+    try {
+      if (isError) {
+        if (i.getAttribute("aria-invalid") !== "true") i.setAttribute("aria-invalid", "true");
+        if (i.getAttribute("aria-describedby") !== "linkError") i.setAttribute("aria-describedby", "linkError");
+      } else {
+        if (i.getAttribute("aria-invalid") === "true") i.setAttribute("aria-invalid", "false");
+        if (i.getAttribute("aria-describedby") === "linkError") i.removeAttribute("aria-describedby");
+      }
+    } finally { busy = false; }
+  }
+  sync();
+  // The message element is the state: it is shown, hidden and re-roled by the app itself, so watching it covers every
+  // route that answers the box - Load, Add to queue, Paste, and the Clear chip that hides the sentence.
+  if (window.MutationObserver) new MutationObserver(sync).observe(e, { attributes: true, attributeFilter: ["hidden", "role"], childList: true, characterData: true, subtree: true });
+  window.addEventListener("load", sync);
+})();
+</script>
 </body>
           </html>
