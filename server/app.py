@@ -147,6 +147,11 @@ MERGE_FORMATS = ("mp4", "webm", "mkv")
 # who wanted a smaller mp4, a webm, or a container that takes any codec had no way to ask, and the file came back in whatever
 # container the site chose. Each entry is (extension, ffmpeg arguments, the encoders it needs); "mkv" copies the streams, so it
 # needs no encoder at all and never loses quality.
+# Round 14313 (downloader): the caption codec each container this server makes accepts. A downloaded caption arrives as mov_text
+# inside an mp4, and `-c:s copy` into a webm or an mkv is refused by ffmpeg - measured on 2026-12-25: "Only VP8 or VP9 or AV1 video and
+# Vorbis or Opus audio and WebVTT subtitles are supported for WebM" and "Subtitle codec mov_text (94213) is not supported" for matroska.
+# So a conversion to either one failed after the whole download, with a sentence that named the conversion rather than the captions.
+SUB_CODEC = {"mp4": "mov_text", "webm": "webvtt", "mkv": "srt"}
 VIDEO_TARGETS = {
     "mp4": ("mp4", ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-c:a", "aac", "-b:a", "128k"],
             ("libx264", "aac")),
@@ -488,7 +493,11 @@ def do_download(t, p):
         source = os.path.join(d, f)
         converted = os.path.join(d, "conv." + ext)
         cmd = ["ffmpeg", "-nostdin", "-y", "-protocol_whitelist", "file,crypto,data", "-i", source] + args
-        if subs: cmd += ["-c:s", "mov_text" if ext == "mp4" else "copy"]
+        # Round 14313 (downloader): the captions travel into every container this server makes. The streams are mapped explicitly so
+        # the subtitle is not left behind, and each container gets the caption codec it accepts (SUB_CODEC): mov_text in an mp4,
+        # webvtt in a webm, subrip in an mkv. A re-encode of the caption is the price of the conversion, and it keeps the cue times,
+        # which is what a person reads.
+        if subs: cmd += ["-map", "0:v:0", "-map", "0:a?", "-map", "0:s?", "-c:s", SUB_CODEC.get(ext, "copy")]
         cmd += [converted]
         subprocess.run(cmd, check=True, timeout=300, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         if not os.path.exists(converted): raise Bad("convert_failed", "The video could not be converted.")

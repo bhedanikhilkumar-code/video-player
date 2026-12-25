@@ -1023,3 +1023,23 @@ row's `captions` list names the track the file really holds.
 Shown able to fail by taking the maps out of the trim (the shipped command): the cut is still 2.00 s and still has picture and sound, and
 the guard fails with "a trimmed clip must keep the caption track the download embedded: ['video', 'audio']" - the assertion a duration or
 a stream count cannot make. App round: the file a person gets is the file the card describes.
+
+## Round 14313 (downloader lane): a converted download keeps its captions
+
+13940 made the captions travel with the file and 13964 let a person choose the container. Nobody had driven the two together, and they do
+not compose: the convert pass asked for `-c:s copy` in every container but mp4, and none of the three takes a mov_text track as it stands.
+
+Measured on 2026-12-25 with the real ffmpeg on a 5 s clip carrying one mov_text track: the shipped conversion was refused outright for webm
+("Only VP8 or VP9 or AV1 video and Vorbis or Opus audio and WebVTT subtitles are supported for WebM") and for matroska ("Subtitle codec
+mov_text (94213) is not supported"). Both fail after the whole download has been pulled. ffmpeg's refusal comes back as a raised command rather than a
+sentence of this server's, so the app reports an extract failure - the fetch worked, and the person is told the wrong step went wrong with
+nothing to try next. Each container now gets the
+caption codec it accepts (mov_text in an mp4, webvtt in a webm, subrip in an mkv) and the streams are mapped explicitly, so the track
+travels and the cue times are unchanged.
+
+Guard: `tests/round14313-a-converted-download-keeps-its-captions_test.py`, run through its `.test.cjs` entry point because land.py runs a
+round test with node. The fake yt-dlp writes a clip with an embedded caption track, the guard asks for each container in turn, and reads the
+produced file back with ffmpeg: the container it came back in, the streams it holds, the caption codec inside it, the cues and where they
+sit, and the row's captions list. Shown able to fail by putting the shipped `-c:s copy` back: the webm and the mkv cases raise
+"convert_failed" and the guard fails with "a converted download must keep its caption track". App round: the file a person gets is the file
+the card describes, in the container they asked for.
