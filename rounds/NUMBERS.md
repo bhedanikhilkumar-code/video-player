@@ -2384,3 +2384,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14094 | w3-storage | 2026-12-25 | Round 14094 (w3-storage): a damaged prepared-pictures list is copied before the next prepare replaces it |
 | 14077 | w4 | 2026-12-25 | Round 14077 (w4): the landing asks GitHub whether its tag is verified |
 | 14095 | downloader | 2026-12-25 | Round 14095 (downloader): two guards that stopped measuring what they name |
+| 14113 | w19 | 2026-12-25 | Round 14113: the backup file names the saved frames it does not carry |
