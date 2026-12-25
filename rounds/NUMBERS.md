@@ -2609,3 +2609,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14433 | w13 | 2026-12-26 | Round 14433 (w13): the version is allocated inside the lock, at the commit that carries it |
 | 14394 | w17 | 2026-12-26 | Round 14394: a download failure is said once, and the batch counts what arrived |
 | 14416 | w4 | 2026-12-26 | Round 14416 (w4): a second press on a Remove chip takes nothing until the pointer moves |
+| 14440 | w4 | 2026-12-26 | Round 14440 (w4): a second press on a collection's Remove takes nothing until the pointer moves |
+| 14346 | ? | 2026-12-26 | Round 14346: a control you cannot see is not in the tab order |
+| 14437 | w13 | 2026-12-26 | Round 14437 (w13): the merge does not wait for the Pages preview, so the base does not go stale while it waits |
+| 14314 | w29 | 2026-12-26 | Round 14314 (w29): the QR caption names the loop its code carries, in the link's own numbers |
