@@ -1,3 +1,4 @@
+// GUARD-BUDGET: 5 s - measured 1.4 s in this box's own pool on 2026-12-26, plus margin.
 // Round 12708 (w4): two bundle rounds stack, and the first commit carries only the first round's work.
 //
 // A bundle round's file name only exists after that round's relink, and for the second round of a stack it depends on the

@@ -4,7 +4,7 @@
 // a landing that declares no version returns without a single API call and publishes nothing, and one that does claim a
 // version still refuses before the commit when that tag is taken, and returns the tag when it is free.
 //
-// GUARD-BUDGET: 20 s
+// GUARD-BUDGET: 5 s - measured 0.3 s in this box's own pool on 2026-12-26, plus margin.
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');

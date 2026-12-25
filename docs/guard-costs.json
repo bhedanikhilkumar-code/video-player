@@ -1,74 +1,81 @@
 {
-  "recorded_at": "2026-12-23T09:39+05:30",
-  "source": "sweep-guards.py --limit 1 --browser-sample 12 (browser slice 1 of 527)",
+  "recorded_at": "2026-12-26T00:30+05:30",
+  "source": "round 14403 measured the guards a bundle landing drives, one at a time on the landing box",
   "note": "costs measured on this box; a guard over its effective budget must declare a GUARD-BUDGET at or above its measured cost",
   "guards": [
     {
-      "guard": "tests/round13448-the-selection-survives-200-percent-zoom.browser.cjs",
-      "seconds": 31.0,
+      "guard": "tests/round11608-a-free-round-never-waits-for-the-lock.test.cjs",
+      "seconds": 6.3,
       "ok": true,
-      "budget_seconds": 60.0,
-      "declared": false
+      "budget_seconds": 30.0,
+      "declared": true
     },
     {
-      "guard": "tests/round13456-the-data-estimate-counts-the-watching-it-has.browser.cjs",
-      "seconds": 18.9,
+      "guard": "tests/round12403-the-number-comes-from-the-title.test.cjs",
+      "seconds": 0.5,
       "ok": true,
-      "budget_seconds": 60.0,
-      "declared": false
+      "budget_seconds": 30.0,
+      "declared": true
     },
     {
-      "guard": "tests/round13458-the-queue-action-paints-the-queue.browser.cjs",
-      "seconds": 16.9,
+      "guard": "tests/round12415-a-declared-ledger-row-deletion-lands.test.cjs",
+      "seconds": 1.1,
       "ok": true,
-      "budget_seconds": 60.0,
-      "declared": false
+      "budget_seconds": 30.0,
+      "declared": true
     },
     {
-      "guard": "tests/round13447-the-history-list-keeps-its-day-headers.browser.cjs",
-      "seconds": 17.8,
+      "guard": "tests/round12416-a-declared-ledger-row-deletion-lands.test.cjs",
+      "seconds": 1.2,
       "ok": true,
-      "budget_seconds": 60.0,
-      "declared": false
+      "budget_seconds": 30.0,
+      "declared": true
     },
     {
-      "guard": "tests/round13435-car-seek-labels-stay-inside-their-buttons.browser.cjs",
-      "seconds": 56.9,
+      "guard": "tests/round12418-a-declared-ledger-row-deletion-lands.test.cjs",
+      "seconds": 1.4,
       "ok": true,
-      "budget_seconds": 60.0,
-      "declared": false
+      "budget_seconds": 30.0,
+      "declared": true
     },
     {
-      "guard": "tests/round13440-the-selection-says-how-big-each-file-is.browser.cjs",
-      "seconds": 28.4,
+      "guard": "tests/round12439-mkpatch-declares-a-deleted-file-as-a-pair.test.cjs",
+      "seconds": 0.1,
       "ok": true,
-      "budget_seconds": 60.0,
-      "declared": false
+      "budget_seconds": 30.0,
+      "declared": true
     },
     {
-      "guard": "tests/round13437-the-pad-reads-two-taps-as-one-only-when-they-are-close.browser.cjs",
-      "seconds": 19.9,
+      "guard": "tests/round12602-a-corpse-lock-is-broken-from-the-wait.test.cjs",
+      "seconds": 18.2,
       "ok": true,
-      "budget_seconds": 60.0,
-      "declared": false
+      "budget_seconds": 30.0,
+      "declared": true
     },
     {
-      "guard": "tests/round13434-the-month-report-counts-the-watching-it-has.browser.cjs",
-      "seconds": 20.2,
+      "guard": "tests/round12708-two-bundle-rounds-stack-without-lying.test.cjs",
+      "seconds": 1.4,
       "ok": true,
-      "budget_seconds": 60.0,
-      "declared": false
+      "budget_seconds": 30.0,
+      "declared": true
     },
     {
-      "guard": "tests/round13432-speed-streaks-follow-a-device-video.browser.cjs",
-      "seconds": 16.2,
+      "guard": "tests/round13192-sites.test.cjs",
+      "seconds": 0.1,
       "ok": true,
-      "budget_seconds": 60.0,
-      "declared": false
+      "budget_seconds": 30.0,
+      "declared": true
     },
     {
-      "guard": "tests/round13430-the-card-follows-a-queue-removal.browser.cjs",
-      "seconds": 22.8,
+      "guard": "tests/round13309-the-version-check-reads-the-files.test.cjs",
+      "seconds": 0.3,
+      "ok": true,
+      "budget_seconds": 30.0,
+      "declared": true
+    },
+    {
+      "guard": "tests/round13428-fixture-holds-and-releases-the-playhead.browser.cjs",
+      "seconds": 17.9,
       "ok": true,
       "budget_seconds": 60.0,
       "declared": false
@@ -81,11 +88,102 @@
       "declared": false
     },
     {
-      "guard": "tests/round13428-fixture-holds-and-releases-the-playhead.browser.cjs",
-      "seconds": 17.9,
+      "guard": "tests/round13430-the-card-follows-a-queue-removal.browser.cjs",
+      "seconds": 22.8,
       "ok": true,
       "budget_seconds": 60.0,
       "declared": false
+    },
+    {
+      "guard": "tests/round13432-speed-streaks-follow-a-device-video.browser.cjs",
+      "seconds": 16.2,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": false
+    },
+    {
+      "guard": "tests/round13434-the-month-report-counts-the-watching-it-has.browser.cjs",
+      "seconds": 20.2,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": true
+    },
+    {
+      "guard": "tests/round13435-car-seek-labels-stay-inside-their-buttons.browser.cjs",
+      "seconds": 56.9,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": false
+    },
+    {
+      "guard": "tests/round13437-the-pad-reads-two-taps-as-one-only-when-they-are-close.browser.cjs",
+      "seconds": 19.9,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": false
+    },
+    {
+      "guard": "tests/round13440-the-selection-says-how-big-each-file-is.browser.cjs",
+      "seconds": 28.4,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": false
+    },
+    {
+      "guard": "tests/round13447-the-history-list-keeps-its-day-headers.browser.cjs",
+      "seconds": 17.8,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": false
+    },
+    {
+      "guard": "tests/round13448-the-selection-survives-200-percent-zoom.browser.cjs",
+      "seconds": 31.0,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": false
+    },
+    {
+      "guard": "tests/round13456-the-data-estimate-counts-the-watching-it-has.browser.cjs",
+      "seconds": 18.9,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": true
+    },
+    {
+      "guard": "tests/round13458-the-queue-action-paints-the-queue.browser.cjs",
+      "seconds": 16.9,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": false
+    },
+    {
+      "guard": "tests/round14038-the-two-archives-carry-the-same-files.test.cjs",
+      "seconds": 0.3,
+      "ok": true,
+      "budget_seconds": 30.0,
+      "declared": true
+    },
+    {
+      "guard": "tests/round14127-the-allowlist-promises-nothing-it-does-not-ship.test.cjs",
+      "seconds": 0.3,
+      "ok": true,
+      "budget_seconds": 30.0,
+      "declared": true
+    },
+    {
+      "guard": "tests/round14360-the-gate-is-asked-about-the-commit.test.cjs",
+      "seconds": 0.1,
+      "ok": true,
+      "budget_seconds": 30.0,
+      "declared": true
+    },
+    {
+      "guard": "tests/round8739-land-refuses-a-stale-patch-and-a-lost-marker.test.cjs",
+      "seconds": 5.5,
+      "ok": true,
+      "budget_seconds": 30.0,
+      "declared": true
     }
   ]
 }

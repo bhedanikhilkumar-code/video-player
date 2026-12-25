@@ -1,3 +1,4 @@
+// GUARD-BUDGET: 15 s - measured 5.5 s in this box's own pool on 2026-12-26, plus margin.
 // Round 8739: land.py refuses a patch written against a file that has moved, and a tree that lost another lane's work.
 //
 // Round 9388 rewrote app-1 from a copy taken before round 8738 merged and took that change out of the tree, with every

@@ -9,7 +9,7 @@
 // Measured on the base (2fed3e62) through the app's own path: one play (the app's own play counter) and 0.4 s of watching
 // (the app's own accrual), the panel reads "Today: under a minute" and the card reads "This month: about 1 MB (0 sec watched)".
 // After: "This month: about 1 MB (under a minute watched)", and a month of whole seconds still prints its time.
-// GUARD-BUDGET: 90 s
+// GUARD-BUDGET: 40 s - measured 18.9 s in this box's own pool on 2026-12-26, plus margin.
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const harness = require('./round538-harness.cjs');

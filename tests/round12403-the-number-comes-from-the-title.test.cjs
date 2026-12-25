@@ -1,3 +1,4 @@
+// GUARD-BUDGET: 5 s - measured 0.5 s in this box's own pool on 2026-12-26, plus margin.
 // Round NUMBER (worker 4), from main and w2's 11934 repair: land.py took the round number from the first "Round N" in the
 // message file, so a message whose opening sentence was about an earlier round - "Round 204 cleared the status line" - claimed
 // 204, wrote a ledger row numbered 204, and then audited for 11936 and reported "NO ROW: 11936" after a merge that did carry a

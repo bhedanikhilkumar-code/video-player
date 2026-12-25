@@ -2018,3 +2018,17 @@ a green merge: round 14230 shipped three commits whose subjects describe round 1
 **When it conflicts, start over.** With `--no-prep` there is no re-apply, so a main that moved after the gate is a fresh prep
 and a fresh plan, not a retry inside the landing. Two landings from one lane stay at least ten minutes apart, and every
 landing holds its claim ref from the moment the number is printed.
+
+## 78. A declared budget is at most four times what the guard measured in the pool
+
+A guard that declares `GUARD-BUDGET: 90 s` and finishes in 0.3 s is not slow, it is mispriced, and every landing that
+names the file pays that price. land.py keeps the guards that DRIVE a touched file whatever they declare and prices the
+sample at the declared number, so ten mispriced guards read as 420 s against a call with 54 s left, and a round that
+would have fitted refuses with "this round's own sample does not fit this call". Round 14403 measured the guards a bundle
+landing drives - 68 ms to 18 s - and rewrote each declaration to twice the measurement, rounded up to five seconds. The
+ratio the record is held to is **four times**, with a five second floor because a node guard pays its own startup before
+it has checked anything; tests/round14403 asks it of every guard docs/guard-costs.json has measured.
+
+The escape that used to cover a mispriced sample is closed as well: a detached run no longer outlives its call on the
+fleet box - the runtime terminates detached children when the call returns, measured 2026-12-26 - so a round that does
+not fit its call fixes the declared budgets instead of reaching for a bigger one.
