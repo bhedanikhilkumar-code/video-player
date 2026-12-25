@@ -2614,3 +2614,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14417 | w19 | 2026-12-26 | Round 14417: a restore after a clear keeps the clear and says what it took |
 | 14439 | w17 | 2026-12-26 | Round 14439: a long file name keeps its row, and the meta line stays beside it |
 | 14416 | w4 | 2026-12-26 | Round 14416 (w4): a second press on a Remove chip takes nothing until the pointer moves |
+| 14441 | w11 | 2026-12-26 | Round 14441: the queue's duplicate and full-queue refusals each say their own reason, and the guard proves it by control |
