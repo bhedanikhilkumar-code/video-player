@@ -37,7 +37,11 @@ let code = 0;
 try {
   out = execFileSync('python3', [file], {
     cwd: root, encoding: 'utf8', stdio: 'pipe',
-    env: Object.assign({}, process.env, { https_proxy: BLACKHOLE, http_proxy: BLACKHOLE, VP_API_TIMEOUT: '2' }),
+    // Round 14126 (w4): round 13725 gave the fetch a clock of its own (VP_GIT_TIMEOUT, 90 s) and left the API's to
+    // the API. This guard set only VP_API_TIMEOUT, so the fetch it drives waited its full 90 s while the guard asserted
+    // "under 20" - a red that measured the guard's own configuration. The clock it measures is the clock it sets.
+    env: Object.assign({}, process.env, { https_proxy: BLACKHOLE, http_proxy: BLACKHOLE, VP_API_TIMEOUT: '2',
+                                          VP_GIT_TIMEOUT: '2' }),
   });
 } catch (e) {
   code = e.status === undefined || e.status === null ? -1 : e.status;
