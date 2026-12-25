@@ -5050,7 +5050,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       </div>
       <div class="pl-paste hx-panel" id="hxPanel" hidden>
         <p class="hint" id="hxHint"></p>
-        <div class="row"><button class="chip" id="hxPick" type="button">Choose file</button> <select class="chip" id="hxRange"><option value="30">Last 30 days</option><option value="180">Last 6 months</option><option value="0">Everything</option></select> <select class="chip" id="hxDest"><option value="later">Add to Watch later</option><option value="fav">Add to favourites</option></select></div>
+        <div class="row"><button class="chip" id="hxPick" type="button">Choose file</button> <span class="hint" style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px"><label class="hint" for="hxRange" id="hxRangeL">How far back</label><select class="chip" id="hxRange"><option value="30">Last 30 days</option><option value="180">Last 6 months</option><option value="0">Everything</option></select></span> <span class="hint" style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px"><label class="hint" for="hxDest" id="hxDestL">Where to add</label><select class="chip" id="hxDest"><option value="later">Add to Watch later</option><option value="fav">Add to favourites</option></select></div>
         <select class="chip" id="hxFolder" hidden></select>
         <input id="hxFile" type="file" accept="application/json,.json,text/html,.html,.htm" hidden>
         <p class="hint" id="hxSum" role="status"></p>
@@ -5058,7 +5058,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <div class="row"><button class="chip" id="hxAdd" type="button" hidden></button> <button class="chip" id="hxClose" type="button">Close</button></div>
       </div>
       <div class="pl-paste" id="calPanel" hidden>
-        <div class="row"><select class="chip" id="calSrc"><option value="queue">Queue</option><option value="later">Watch later</option></select> <label class="hint" id="calWhenL" for="calWhen">Starts at</label> <input class="chip" type="datetime-local" id="calWhen"></div>
+        <div class="row"><span class="hint" style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px"><label class="hint" for="calSrc" id="calSrcL">Which list</label><select class="chip" id="calSrc"><option value="queue">Queue</option><option value="later">Watch later</option></select> <label class="hint" id="calWhenL" for="calWhen">Starts at</label> <input class="chip" type="datetime-local" id="calWhen"></div>
         <p class="hint" id="calInfo" role="status"></p>
         <div class="row"><button class="chip" id="calGo" type="button">Save calendar file</button> <button class="chip" id="calClose" type="button">Close</button></div>
       </div>
@@ -5235,7 +5235,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.2ffa40a2e7.js"></script>
+<script src="app-1.5ede87ca39.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
