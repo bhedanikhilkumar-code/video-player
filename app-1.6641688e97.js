@@ -3641,6 +3641,13 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     var at = libWrote7472[id];
     return typeof at === "number" && Date.now() - at < 15000;
   }
+  /* Round (w27): a row this tab removed on purpose in the same breath it wrote it. libWroteFresh7472 keeps such a row
+     against a stale store, which is right for a row another tab lost and wrong for a row this tab just took back:
+     measured on 696ab903, "Restore picked" then Undo put the shelf back to 3 rows and left Watch later at 50, the two
+     restored videos sitting in both lists. A deliberate removal says so here first. */
+  function libWroteDrop7472(ids) {
+    for (var i = 0; i < (ids || []).length; i++) delete libWrote7472[ids[i]];
+  }
   function libMergeList7472(storedList, baseList, curList, clearedSince7472) {
     var stored = Array.isArray(storedList) ? storedList.filter(validItem) : [];
     var cur = Array.isArray(curList) ? curList : [];
@@ -67951,7 +67958,15 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
         return;
       }
       renderLib(); renderArch388(); paint392();
-      if (moved) if (okLib7438_9 !== false && okArch7449e !== false) toastUndo(T("Back in Watch later (") + moved + ")", function () { archData388 = snapA; lib.later = snapL; saveArch388(); saveLib(); renderLib(); renderArch388(); paint392(); }, T("Archived rows brought back"));
+      if (moved) if (okLib7438_9 !== false && okArch7449e !== false) toastUndo(T("Back in Watch later (") + moved + ")", function () {
+        /* Round (w27): the rows this undo takes back out of Watch later were written seconds ago, so the library write
+           read them as rows another tab had lost and put them straight back - the shelf reverted and Watch later stayed
+           on its cap with the video in both lists. The removal is deliberate, so it is said here before the write. */
+        var back392 = [];
+        (lib.later || []).forEach(function (x) { if (x && x.id && !snapL.some(function (y) { return y && y.id === x.id; })) back392.push(x.id); });
+        libWroteDrop7472(back392);
+        archData388 = snapA; lib.later = snapL; saveArch388(); saveLib(); renderLib(); renderArch388(); paint392();
+      }, T("Archived rows brought back"));
       if (full) window.toastFail9064(T("Some stayed archived - Watch later is full (" + LATER_CAP + " videos)."));
     });
     bDel.addEventListener("click", function () {
