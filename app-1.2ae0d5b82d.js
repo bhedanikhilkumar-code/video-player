@@ -22812,7 +22812,7 @@ var repl124149 = vpAddedSincePEND(snap415);
             return raw;
           };
           ["vp-lp.v1", "vp-lp-pos.v1", "vp-lphist.v1", "vp-playback-cues.v1", "vp-ytcues.v1", "vp-lpview.v1", "vp-chapters.v1", "vp-suboff.v1", "vp-suboff314.v1", "vp-srtwritten.v1", "vp-lock288.v1", "vp-land-auto.v1", "vp-ctl-use.v1", "vp-search-hist.v1", "vp-chanmap.v1", "vp-focus.v1", "vp-scratch.v1", "vp-flip.v1", "vp-keymap.v1", "vp-tags.v1", "vp-plan.v1", "vp-review.v1", "vp-today.v1", "vp-saved-searches.v1", "vp-media-shelf346.v1", "vp-media-progress347.v1", "vp-media-collections349.v1", "vp-circuit-presets421.v1", "vp-interval-routines440.v1", "vp-offline-sessions435.v1", "vp-plresume.v1", "vp-recall.v1", "vp-activity.v1", "vp-smart.v1", "vp-profiles.v1", "vp-chintro.v1", "vp-abmem.v1", "vp-abmem.v1.o", "vp-speedmem.v1", "vp-speedmem.v1.o", "vp-rotmem.v1", "vp-rotmem.v1.o", "vp-picmem.v1", "vp-picmem.v1.o", "vp-zoommem.v1", "vp-zoommem.v1.o", "vp-sections.v1", "vp-recent-hide.v1", "vp-resume.v1", "vp-lyrics-ui.v1", "vp-vnotes.v1", "vp-vphotos.v1", "vp-tnotes306.v1", "vp-archive388.v1", "vp-restorepoints.v1", "vp-offline-links.v1", "vp-pal-recent.v1", "vp-pal-pins.v1", "vp-remind517.v1", "vp-hsort5654.v1", "vp-lensort5645.v1", "vp-qsort5648.v1", "vp-sortaz5646.v1", "vp-favdir5655.v1", "vp-qdir5655.v1", "vp-ldir5655.v1"].forEach(function (k) {
-            if (s[k] !== undefined) { try { if(k==="vp-playback-cues.v1")s[k]=window.__vpCleanCueSheets509(s[k]); if(k==="vp-hsort5654.v1"||k==="vp-lensort5645.v1"||k==="vp-qsort5648.v1"||k==="vp-sortaz5646.v1"||k==="vp-favdir5655.v1"||k==="vp-qdir5655.v1"||k==="vp-ldir5655.v1")s[k]=cleanSortModes7460(s[k]); if(k==="vp-restorepoints.v1")s[k]=cleanRestorePoints483(s[k]); if(k==="vp-lp-pos.v1")s[k]=cleanPos13086(s[k]); if(k==="vp-offline-links.v1")s[k]=cleanOfflineLinks484(s[k]); if(k==="vp-pal-pins.v1")s[k]=cleanPalKeys486(s[k],8); if(k==="vp-remind517.v1")s[k]=window.__vpCleanRemind517(s[k]); if(k==="vp-pal-recent.v1")s[k]=cleanPalKeys486(s[k],5); if(k==="vp-lphist.v1"){s[k]=cleanLpHist505(s[k]);window.__vpHistDrop505=cleanLpHist505.lastDropped||0;} if(k==="vp-media-shelf346.v1")s[k]=mergeShelf14209(cleanMediaShelf346(s[k])); if(k==="vp-media-progress347.v1")s[k]=cleanMediaProgress347(s[k]); if(k==="vp-media-collections349.v1")s[k]=cleanMediaCollections349(s[k]); if(k==="vp-circuit-presets421.v1")s[k]=cleanCircuitPresets421(s[k]); if(k==="vp-interval-routines440.v1")s[k]=cleanIntervalRoutines440(s[k]); if(k==="vp-offline-sessions435.v1")s[k]=cleanOfflineSessions435(s[k]); if (!impSet3314(k, JSON.stringify(s[k]))) { rawRefused11288++; return; } if(k==="vp-circuit-presets421.v1")document.dispatchEvent(new Event("vp-circuit-presets421-change")); if(k==="vp-interval-routines440.v1")document.dispatchEvent(new Event("vp-interval-routines440-change")); if(k==="vp-offline-sessions435.v1")document.dispatchEvent(new Event("vp-offline-sessions435-change")); if(k==="vp-media-shelf346.v1")document.dispatchEvent(new Event("vp-media-shelf346-change")); if(k==="vp-media-collections349.v1")document.dispatchEvent(new Event("vp-media-collections349-change")); if(k==="vp-playback-cues.v1")document.dispatchEvent(new Event("vp-playback-cues509-change")); if(k==="vp-activity.v1"&&window.__vpActivityReload262)window.__vpActivityReload262(); if(k==="vp-restorepoints.v1")document.dispatchEvent(new Event("vp-restorepoints483-change")); if(k==="vp-offline-links.v1")document.dispatchEvent(new Event("vp-offline-links484-change")); if(k==="vp-remind517.v1")document.dispatchEvent(new Event("vp-remind517-change")); gotSettings = true; } catch (e) {} }
+            if (s[k] !== undefined) { try { if(k==="vp-playback-cues.v1")s[k]=window.__vpCleanCueSheets509(s[k]); if(k==="vp-hsort5654.v1"||k==="vp-lensort5645.v1"||k==="vp-qsort5648.v1"||k==="vp-sortaz5646.v1"||k==="vp-favdir5655.v1"||k==="vp-qdir5655.v1"||k==="vp-ldir5655.v1")s[k]=cleanSortModes7460(s[k]); if(k==="vp-restorepoints.v1")s[k]=cleanRestorePoints483(s[k]); if(k==="vp-lp-pos.v1")s[k]=cleanPos13086(s[k]); if(k==="vp-offline-links.v1")s[k]=cleanOfflineLinks484(s[k]); if(k==="vp-pal-pins.v1")s[k]=cleanPalKeys486(s[k],8); if(k==="vp-remind517.v1")s[k]=window.__vpCleanRemind517(s[k]); if(k==="vp-pal-recent.v1")s[k]=cleanPalKeys486(s[k],5); if(k==="vp-lphist.v1"){s[k]=cleanLpHist505(s[k]);window.__vpHistDrop505=cleanLpHist505.lastDropped||0;} if(k==="vp-media-shelf346.v1")s[k]=mergeShelf14209(cleanMediaShelf346(s[k])); if(k==="vp-media-progress347.v1")s[k]=mergePos14269(cleanMediaProgress347(s[k])); if(k==="vp-media-collections349.v1")s[k]=mergeColl14269(cleanMediaCollections349(s[k])); if(k==="vp-circuit-presets421.v1")s[k]=cleanCircuitPresets421(s[k]); if(k==="vp-interval-routines440.v1")s[k]=cleanIntervalRoutines440(s[k]); if(k==="vp-offline-sessions435.v1")s[k]=cleanOfflineSessions435(s[k]); if (!impSet3314(k, JSON.stringify(s[k]))) { rawRefused11288++; return; } if(k==="vp-circuit-presets421.v1")document.dispatchEvent(new Event("vp-circuit-presets421-change")); if(k==="vp-interval-routines440.v1")document.dispatchEvent(new Event("vp-interval-routines440-change")); if(k==="vp-offline-sessions435.v1")document.dispatchEvent(new Event("vp-offline-sessions435-change")); if(k==="vp-media-shelf346.v1")document.dispatchEvent(new Event("vp-media-shelf346-change")); if(k==="vp-media-collections349.v1")document.dispatchEvent(new Event("vp-media-collections349-change")); if(k==="vp-playback-cues.v1")document.dispatchEvent(new Event("vp-playback-cues509-change")); if(k==="vp-activity.v1"&&window.__vpActivityReload262)window.__vpActivityReload262(); if(k==="vp-restorepoints.v1")document.dispatchEvent(new Event("vp-restorepoints483-change")); if(k==="vp-offline-links.v1")document.dispatchEvent(new Event("vp-offline-links484-change")); if(k==="vp-remind517.v1")document.dispatchEvent(new Event("vp-remind517-change")); gotSettings = true; } catch (e) {} }
           });
           // Round 8248: the markers come back with the backup, cleaned the way the app keeps them - a non-empty key
           // that is a file identity, value 1, the newest 200 kept.
@@ -23009,8 +23009,19 @@ var repl124149 = vpAddedSincePEND(snap415);
             if (shelfSaid14209) add7650(T("Media shelf restored: ") + shelfSaid14209 + ".", true);
             if (window.__shelfDrop14209) add7650(T("Not added because the media shelf is full at {n}: ").replace("{n}", 20) + window.__shelfDrop14209 + ".", true);
           }
-          if (s && s[keys9460.pos] !== undefined && n9460(keys9460.pos)) add7650(T("Saved media positions restored: ") + n9460(keys9460.pos) + ".", true);
-          if (s && s[keys9460.coll] !== undefined && n9460(keys9460.coll)) add7650(T("Media collections restored: ") + n9460(keys9460.coll) + ".", true);
+          if (s && s[keys9460.pos] !== undefined && n9460(keys9460.pos)) {
+            /* Round 14269 (w3-storage): the line counted the file's rows, not the ones the merge added, and said
+               nothing about the positions that did not fit - the store keeps what the device holds first now. */
+            var posSaid14269 = (typeof window.__posAdded14269 === "number") ? window.__posAdded14269 : n9460(keys9460.pos);
+            if (posSaid14269) add7650(T("Saved media positions restored: ") + posSaid14269 + ".", true);
+            if (window.__posDrop14269) add7650(T("Not added because the media positions are full at {n}: ").replace("{n}", 20) + window.__posDrop14269 + ".", true);
+          }
+          if (s && s[keys9460.coll] !== undefined && n9460(keys9460.coll)) {
+            /* Round 14269 (w3-storage): same shape for the collections - the merge adds, the line counts what it added. */
+            var collSaid14269 = (typeof window.__collAdded14269 === "number") ? window.__collAdded14269 : n9460(keys9460.coll);
+            if (collSaid14269) add7650(T("Media collections restored: ") + collSaid14269 + ".", true);
+            if (window.__collDrop14269) add7650(T("Not added because the media collections are full at {n}: ").replace("{n}", 8) + window.__collDrop14269 + ".", true);
+          }
         })();
         /* Round 9467: the backup carries the recent local files and the positions saved for them, and this line named
            neither - a person who restored two recent files and their positions read "Imported 0 queued, 0 favourites
@@ -32579,6 +32590,8 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     "Watch stats included.": ["देखने के आंकड़े शामिल.", "જોવાના આંકડા સામેલ."],
     "Media shelf restored: ": ["मीडिया शेल्फ़ वापस आया: ", "મીડિયા શેલ્ફ પાછું આવ્યું: "],
     "Not added because the media shelf is full at {n}: ": ["जोड़े नहीं गए क्योंकि मीडिया शेल्फ़ भरा है ({n} तक): ", "ઉમેર્યા નથી કારણ કે મીડિયા શેલ્ફ ભરાયેલું છે ({n} સુધી): "],
+    "Not added because the media positions are full at {n}: ": ["जोड़े नहीं गए क्योंकि सेव मीडिया जगहें भर गई हैं ({n} तक): ", "ઉમેર્યા નથી કારણ કે સેવ કરેલી મીડિયા જગ્યાઓ ભરાઈ ગઈ છે ({n} સુધી): "],
+    "Not added because the media collections are full at {n}: ": ["जोड़े नहीं गए क्योंकि मीडिया संग्रह भर गए हैं ({n} तक): ", "ઉમેર્યા નથી કારણ કે મીડિયા સંગ્રહ ભરાઈ ગયા છે ({n} સુધી): "],
     "Recent local files restored: ": ["हाल की लोकल फ़ाइलें वापस आईं: ", "તાજેતરની લોકલ ફાઇલો પાછી આવી: "],
     "Saved positions for local files restored: ": ["लोकल फ़ाइलों की सेव जगहें वापस आईं: ", "લોકલ ફાઇલોની સાચવેલી જગ્યાઓ પાછી આવી: "],
     "Saved media positions restored: ": ["सेव मीडिया जगहें वापस आईं: ", "સેવ કરેલી મીડિયા જગ્યાઓ પાછી આવી: "],
@@ -41695,7 +41708,23 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
       var shelfNew14209 = 0, seenShelf14209 = {};
       shelfRows14209.forEach(function (x) { if (!x || typeof x.url !== 'string' || !x.url || seenShelf14209[x.url] || shelfHave14209[x.url]) return; seenShelf14209[x.url] = 1; shelfNew14209++; });
       var shelfShown14209 = Math.min(shelfNew14209, Math.max(0, 20 - shelfHeld14209));
-      if(archShown10158)parts.push(T('Archived')+' +'+archShown10158);if(shelfShown14209)parts.push(T('Media shelf')+' +'+shelfShown14209);
+            /* Round 14269 (w3-storage): the positions and the collections ride the same raw-key path the shelf did before
+         round 14209, and the preview counted neither - a file that carried only these imported with no dialog at
+         all, while the sentence that dialog exists to say reads "Nothing changes until you confirm." Counted here
+         the way the import merges them: rows this device does not hold yet, against each store's own cap. */
+      var posHave14269 = {}, posHeld14269 = 0;
+      try { var posNow14269 = JSON.parse(localStorage.getItem('vp-media-progress347.v1') || '[]'); (Array.isArray(posNow14269) ? posNow14269 : []).forEach(function (x) { if (x && typeof x.url === 'string' && x.url) { posHave14269[x.url] = 1; posHeld14269++; } }); } catch (ePos14269) {}
+      var posRows14269 = (d.settings && Array.isArray(d.settings['vp-media-progress347.v1'])) ? d.settings['vp-media-progress347.v1'] : [];
+      var posNew14269 = 0, seenPos14269 = {};
+      posRows14269.forEach(function (x) { if (!x || typeof x.url !== 'string' || !x.url || seenPos14269[x.url] || posHave14269[x.url]) return; seenPos14269[x.url] = 1; posNew14269++; });
+      var posShown14269 = Math.min(posNew14269, Math.max(0, 20 - posHeld14269));
+      var collHave14269 = {}, collNames14269 = {}, collHeld14269 = 0;
+      try { var collNow14269 = JSON.parse(localStorage.getItem('vp-media-collections349.v1') || '[]'); (Array.isArray(collNow14269) ? collNow14269 : []).forEach(function (x) { if (!x || typeof x.id !== 'string' || !x.id) return; collHave14269[x.id] = 1; collNames14269[String(x.name || '').toLowerCase()] = 1; collHeld14269++; }); } catch (eColl14269) {}
+      var collRows14269 = (d.settings && Array.isArray(d.settings['vp-media-collections349.v1'])) ? d.settings['vp-media-collections349.v1'] : [];
+      var collNew14269 = 0;
+      collRows14269.forEach(function (x) { if (!x || typeof x.id !== 'string' || !x.id || typeof x.name !== 'string' || !x.name) return; if (collHave14269[x.id] || collNames14269[x.name.toLowerCase()]) return; collHave14269[x.id] = 1; collNames14269[x.name.toLowerCase()] = 1; collNew14269++; });
+      var collShown14269 = Math.min(collNew14269, Math.max(0, 8 - collHeld14269));
+      if(archShown10158)parts.push(T('Archived')+' +'+archShown10158);if(shelfShown14209)parts.push(T('Media shelf')+' +'+shelfShown14209);if(posShown14269)parts.push(T('Media positions')+' +'+posShown14269);if(collShown14269)parts.push(T('Media collections')+' +'+collShown14269);
       // Round 8232: rows this device cannot take because a list is already full. news() trims to the cap, so the
       // difference between the trimmed and the untrimmed count is what the cap would refuse.
       var dropQ8232 = news(lib.queue, d.queue) - news(lib.queue, d.queue, 50);
@@ -41703,7 +41732,7 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
       var dropH8232 = Math.max(0, histPlain8233 - histFits8233);
       /* Round 10158: a file whose parked rows the shelf has no room for still goes straight through - the result card
          names them (round 10149) - but one that fits gets the preview it was missing. */
-      if(!parts.length && !(dropQ8232 + dropL8232 + dropH8232) && !archShown10158 && !shelfShown14209){go();return;}
+      if(!parts.length && !(dropQ8232 + dropL8232 + dropH8232) && !archShown10158 && !shelfShown14209 && !posShown14269 && !collShown14269){go();return;}
       // Round 8224: the sentence that asks for the decision now carries the count the restore line reports after
       // it - what the file would add, and what it would have to leave out.
       var badPre8224 = leftOutRows8225(d);
@@ -41723,6 +41752,8 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
       if (dropL8232) preText8224 += (preText8224 ? ' ' : '') + T("Not added because Watch later is full at {n}: ").replace("{n}", LATER_CAP) + dropL8232 + '.';
       if (dropH8232) preText8224 += (preText8224 ? ' ' : '') + T("Not added because history is full at {n}: ").replace("{n}", histCapMax395()) + dropH8232 + '.';
       if (shelfNew14209 > shelfShown14209) preText8224 += (preText8224 ? ' ' : '') + T("Not added because the media shelf is full at {n}: ").replace("{n}", 20) + (shelfNew14209 - shelfShown14209) + '.';
+      if (posNew14269 > posShown14269) preText8224 += (preText8224 ? ' ' : '') + T("Not added because the media positions are full at {n}: ").replace("{n}", 20) + (posNew14269 - posShown14269) + '.';
+      if (collNew14269 > collShown14269) preText8224 += (preText8224 ? ' ' : '') + T("Not added because the media collections are full at {n}: ").replace("{n}", 8) + (collNew14269 - collShown14269) + '.';
       if (plDrop8230) preText8224 += ' ' + T("Not added because the playlist holds {n} videos at most: ").replace("{n}", PL_VID_CAP) + plDrop8230 + '.';
       if (badPre8224) preText8224 += ' ' + T("Left out saved rows it could not read: ") + badPre8224 + '.';
       window.vpConfirm(preText8224 + ' ' + T('Nothing changes until you confirm.'), T('Import')).then(function(ok){
@@ -66538,6 +66569,41 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     window.addEventListener("load",function(){setTimeout(function(){window.__vpWnew283("Media link queue","#mediaLinkQueue347");},1240);});
   })();
 
+  /* Round 14269 (w3-storage): the positions and the collections ride the raw-key path of a backup import, which wrote
+     each store from the file and nothing else - a device holding positions or collections of its own lost them to
+     the import and was told nothing, while the result line read as if the file had only added. Both merge the way
+     the shelf does since round 14209: the rows this device holds stay, the file's are added while there is room
+     under each store's own cap, and the ones that did not fit are counted so the result line can name them. */
+  function mergePos14269(fromFile) {
+    var held = [], out = [], seen = Object.create(null), added = 0, dropped = 0;
+    try { held = cleanMediaProgress347(JSON.parse(localStorage.getItem("vp-media-progress347.v1") || "[]")); } catch (e) { held = []; }
+    held.forEach(function (x) { if (!x || !x.url || seen[x.url]) return; seen[x.url] = 1; out.push(x); });
+    (Array.isArray(fromFile) ? fromFile : []).forEach(function (x) {
+      if (!x || typeof x.url !== "string" || !x.url || seen[x.url]) return;
+      seen[x.url] = 1;
+      if (out.length >= 20) { dropped++; return; }
+      out.push(x); added++;
+    });
+    window.__posAdded14269 = added;
+    window.__posDrop14269 = dropped;
+    return out;
+  }
+  function mergeColl14269(fromFile) {
+    var held = [], out = [], ids = Object.create(null), names = Object.create(null), added = 0, dropped = 0;
+    try { held = cleanMediaCollections349(JSON.parse(localStorage.getItem("vp-media-collections349.v1") || "[]")); } catch (e) { held = []; }
+    held.forEach(function (x) { if (!x || !x.id || ids[x.id] || names[String(x.name || "").toLowerCase()]) return; ids[x.id] = 1; names[String(x.name || "").toLowerCase()] = 1; out.push(x); });
+    (Array.isArray(fromFile) ? fromFile : []).forEach(function (x) {
+      if (!x || typeof x.id !== "string" || !x.id || typeof x.name !== "string" || !x.name) return;
+      var fold = x.name.toLowerCase();
+      if (ids[x.id] || names[fold]) return;
+      ids[x.id] = 1; names[fold] = 1;
+      if (out.length >= 8) { dropped++; return; }
+      out.push(x); added++;
+    });
+    window.__collAdded14269 = added;
+    window.__collDrop14269 = dropped;
+    return out;
+  }
   function cleanMediaProgress347(raw) {
     var out=[],seen=Object.create(null);if(!Array.isArray(raw))return out;
     raw.forEach(function(x){if(out.length>=20||!x)return;var a=cleanMediaShelf346([{url:x.url}]);if(!a.length||seen[a[0].url]||!Number.isFinite(x.time)||!Number.isFinite(x.duration)||x.time<5||x.duration<=0||x.time>=x.duration-3)return;seen[a[0].url]=true;out.push({url:a[0].url,time:x.time,duration:x.duration});});return out;

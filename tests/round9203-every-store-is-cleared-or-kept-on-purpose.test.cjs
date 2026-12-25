@@ -66,6 +66,8 @@ const KEPT = new Map([
   ['vp-playlists.v1', 'the playlists the person made'],
   ['vp-lploops.v1', 'the practice loops the person set on their own files'],
   ['vp-media-shelf346.v1', 'the media files added to the shelf'],
+  ['vp-media-progress347.v1', 'where each saved media link stopped - the place the person left it'],
+  ['vp-media-collections349.v1', 'the named collections of saved media links the person made'],
   ['vp-notes.v1', 'the notes the person wrote'],
   ['vp-rate.v1', 'the star ratings'],
   ['vp-remind517.v1', 'the reminders already sent'],
