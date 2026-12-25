@@ -57,7 +57,7 @@ jobs:
             exit 0
           fi
           set +e
-          trail=$(python3 scripts/check-release-trail.py --count 25 --ask --github-repo "${{ github.repository }}" 2>&1)
+          trail=$(python3 scripts/check-release-trail.py --count 25 --ask --skip-newest 1 --github-repo "${{ github.repository }}" 2>&1)
           code=$?
           set -e
           printf '%s\n' "$trail"
