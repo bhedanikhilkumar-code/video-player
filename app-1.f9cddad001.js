@@ -4576,6 +4576,12 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       var okLib7432_9 = saveLib(); renderLib();
       if (okLib7432_9 !== false) toast(lib.hist[hi320].keep320 === true ? T("Kept in history") : T("No longer kept"));
     } }, { label: T("Remove"), removes: true, fn: function (item) {
+      /* Round 14416 (w4): a removal repaints the list, so the row that slides up puts a different Remove chip under the
+         finger, and a second press a moment later took a video nobody aimed at - measured: three rows, two presses 60 ms
+         apart, two removals, the neighbour gone. The chip stays inert until the pointer has moved, so a repeat without
+         leaving the spot does nothing, while moving away and pressing again still removes the next row. */
+      if (Date.now() - (window.__vpRemoveArm14416 || 0) < 900 && !window.__vpRemoveMoved14416) return;
+
       var i = findIn(lib.hist, item.id);
       // Round 7457: this row chip said "Removed from history." from the row it had just taken out of
       // memory, whatever saveLib() returned, so on a full device the row was back at the next open and
@@ -4584,7 +4590,8 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       the strength of it - so with the device refusing the removal the row went, the note said "Removed from history.", and
       the Continue card stayed on screen still offering the video the person had just deleted, with nothing saying why. The
       card is hidden only when the record is really gone, and a refusal is named. */
-      try { var rkH = JSON.parse(resH || "null"); if (rkH && rkH.id === item.id) { try { localStorage.removeItem("vp-resume.v1"); } catch (e) { resKeptH = true; } if (!resKeptH) { try { resKeptH = localStorage.getItem("vp-resume.v1") !== null; } catch (e2) { resKeptH = true; } } resGoneH = !resKeptH; if (resGoneH) { var rbH = $("resumeBox"); if (rbH) rbH.hidden = true; } } } catch (e) {} lib.hist.splice(i, 1); var okLib7457 = saveLib(); renderHistOnly13380(); if (okLib7457 !== false) { if (typeof libSay === "function") libSay(T("Removed from history.")); toastUndo(T("Removed from history.") + (resKeptH ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () {
+      try { var rkH = JSON.parse(resH || "null"); if (rkH && rkH.id === item.id) { try { localStorage.removeItem("vp-resume.v1"); } catch (e) { resKeptH = true; } if (!resKeptH) { try { resKeptH = localStorage.getItem("vp-resume.v1") !== null; } catch (e2) { resKeptH = true; } } resGoneH = !resKeptH; if (resGoneH) { var rbH = $("resumeBox"); if (rbH) rbH.hidden = true; } } } catch (e) {} lib.hist.splice(i, 1); var okLib7457 = saveLib(); renderHistOnly13380(); if (okLib7457 !== false) { if (typeof libSay === "function") libSay(T("Removed from history.")); window.__vpRemoveArm14416 = Date.now(); window.__vpRemoveMoved14416 = false;
+      toastUndo(T("Removed from history.") + (resKeptH ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () {
       // Round 9971 (w18): this undo wrote the whole history back as it was when the row was removed, so a row another
       // tab removed in between came back - "History restored" restored more than it removed. Measured: this tab
       // removing one row, another tab removing another, the undo leaving all three. The helper the other row undos
@@ -4698,6 +4705,10 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       }
       return;
     }
+    /* Round 14416 (w4): the arm above is released by the pointer moving anywhere, which is what "leaving that spot"
+       means for a person - a mouse, a finger or a pen. Added once, not once per row. */
+    if (!window.__vpRemoveHooked14416) { window.__vpRemoveHooked14416 = true;
+      document.addEventListener("pointermove", function () { window.__vpRemoveMoved14416 = true; }, true); }
     var vpRowFrag13774 = document.createDocumentFragment();
     items.forEach(function (item, idx) { vpRowFrag13774.appendChild(buildItem(item, actionLabel, function () {
       // Round 9008: removing a row threw focus to the top of the page, so a person working down a list

@@ -2605,3 +2605,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14428 | w22 | 2026-12-26 | Round 14428 (w22): the lane counter documents its two numbers |
 | 14430 | w13 | 2026-12-26 | Round 14430 (w13): the count-line guard carries its own two clips instead of reading /tmp |
 | 14385 | w6 | 2026-12-26 | Round 14385 (w6): a refused sort write leaves the queue Sort A-Z chip where it was |
+| 14416 | w4 | 2026-12-26 | Round 14416 (w4): a second press on a Remove chip takes nothing until the pointer moves |
