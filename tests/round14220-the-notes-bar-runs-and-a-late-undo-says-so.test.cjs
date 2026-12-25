@@ -1,0 +1,35 @@
+/* Round 14220 (w12): the note's bar starts where the note is painted, and a late Alt+Z answers.
+ *
+ * The browser guard drives both. This one holds the source: the drain class is added in the same block that sets the note's
+ * own --tms (so the bar and the life are set by one call, which is the rule round 9385 wrote), the late-Undo sentence exists
+ * in Hindi and Gujarati, and the key handler says it instead of returning silently when no undo is live. */
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const named = (html.match(/app-1\.[0-9a-f]+\.js/) || [])[0];
+assert.ok(named, 'the page names an app-1 bundle');
+const app = fs.readFileSync(path.join(root, named), 'utf8');
+
+// the bar is started by the same call that sets the note's life
+const paint = app.slice(app.indexOf("toastEl.style.setProperty('--tms'"), app.indexOf("toastEl.style.setProperty('--tms'") + 700);
+assert.ok(/classList\.add\("vp-drain"\)/.test(paint), 'the paint starts the bar where it sets --tms: ' + paint.slice(0, 160).replace(/\n/g, ' '));
+assert.ok(paint.indexOf('--tms') < paint.indexOf('vp-drain'), 'and sets the life before the bar runs');
+
+// the late answer
+assert.ok(app.includes('T("Too late to undo - that offer has gone.")'), 'the late answer is asked for through T()');
+const row = app.match(/"Too late to undo - that offer has gone\.":\s*\[([^\]]*)\]/);
+assert.ok(row, 'the sentence has a translation row');
+const parts = (row[1].match(/"[^"]*"/g) || []).map((x) => x.slice(1, -1));
+assert.equal(parts.length, 2, 'the row carries Hindi and Gujarati: ' + row[1].slice(0, 60));
+parts.forEach((x, i) => assert.ok(x.replace(/\s/g, '').length > 4, 'column ' + i + ' is not empty'));
+
+// the key handler: a live undo still clicks, and with none it says so once
+const key = app.slice(app.indexOf('if (!e.altKey || e.ctrlKey'), app.indexOf('if (!e.altKey || e.ctrlKey') + 1400);
+assert.ok(/lastUndo14220/.test(key), 'the handler remembers the last offer it made');
+assert.ok(key.includes('Too late to undo'), 'and says the offer has gone when there is no live undo');
+assert.ok(key.indexOf('btn.click()') > key.indexOf('Too late to undo'), 'while a live undo still clicks its button');
+assert.ok(/lastUndo14220 = null;/.test(key), 'and says it once, not on every press after');
+console.log('PASS the bar starts where the note is painted, and a late Alt+Z says the offer has gone, in three languages');
