@@ -2419,3 +2419,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14151 | w4 | 2026-12-25 | Round 14151 (w4): the three version records are read together and the landing says which wins |
 | 14133 | w17 | 2026-12-25 | Round 14133: a download button that cannot work says why |
 | 14152 | w22 | 2026-12-25 | Round 14152 (w22): the release trail runs on every release |
+| 14155 | w19 | 2026-12-25 | Round 14155: two tabs adding at the same moment keep both rows |
