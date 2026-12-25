@@ -207,8 +207,16 @@ function sayQueueLine12435(txt) {
       if (!raw) return;
       var head = raw.charAt(0);
       if ("{[\"".indexOf(head) < 0 && raw !== "null" && raw !== "true" && raw !== "false") return;
-      var bad = false;
-      try { JSON.parse(raw); } catch (e) { bad = true; }
+      var bad = false, parsed9388 = null;
+      try { parsed9388 = JSON.parse(raw); } catch (e) { bad = true; }
+      /* Round 14370 (w16): a store that parses but is the wrong shape was read as "nothing saved yet" - the library
+         opened empty with no word, while a store that does not parse kept a copy and said so. A value that parses
+         to anything but an object is damage for the stores that must hold an object, and it goes down the same
+         path: bytes copied, key dropped, one sentence from announce9388. */
+      if (!bad && (k === "vp-library.v1" || k === "vp-library.v1.o")) {
+        if (!parsed9388 || typeof parsed9388 !== "object" || Array.isArray(parsed9388)) bad = true;
+        else { ["queue", "favs", "later", "hist", "pls"].forEach(function (fld9388) { if (fld9388 in parsed9388 && !Array.isArray(parsed9388[fld9388])) bad = true; }); }
+      }
       if (!bad) return;
       var copied = false;
       if (raw.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + k, raw); copied = true; } catch (e) {} }
