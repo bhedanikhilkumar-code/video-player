@@ -906,3 +906,18 @@ check alone would not have caught it: the store is shared, so a tab that never h
 on screen is what separates the two.
 
 Guard: `tests/round14359-a-playlist-saved-in-one-tab-shows-up-in-the-other.browser.cjs` (about 39 s - two boots and a reload).
+
+## Round 14364 (w12) - an import in one tab keeps the save the other tab makes
+
+The backup import merges a file into the library the store holds, and a second tab can write to that store while the merge
+is running. Measured with two real tabs: tab A imports a 500-row backup while tab B saves a video to favourites in the same
+instant. B's save is in the store in both tabs, the import's rows are there too (up to the queue's own 50-row cap), no id
+appears twice, and both tabs still agree after a reload of the tab that imported.
+
+Proved able to fail: with the import's change handler returning early, the guard goes red on "the import put rows in the
+queue" with 2. Two other edits were tried and did not make it fail, which is the more useful finding: an import that wipes
+the favourites list before merging, and one that swallows the other tab's row, are both repaired back by the second tab's
+own copy. So the guard pins the outcome a person sees and catches an import that stops merging - it is not a trap for every
+way a write could go wrong underneath.
+
+Guard: `tests/round14364-an-import-keeps-the-other-tabs-save.browser.cjs` (about 45 s - two boots, the import and a reload).
