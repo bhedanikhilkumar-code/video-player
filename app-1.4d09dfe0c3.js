@@ -3536,6 +3536,14 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     });
     return o;
   }
+  /* Round 14155 (w19): the rows this tab itself wrote in the last few seconds. A later write from another tab that does
+     not carry one of them lost it rather than this tab removing it, and the merge cannot tell those two apart from the
+     baseline alone - reading a lost row as a removal is what deleted it. */
+  var libWrote7472 = {};
+  function libWroteFresh7472(id) {
+    var at = libWrote7472[id];
+    return typeof at === "number" && Date.now() - at < 15000;
+  }
   function libMergeList7472(storedList, baseList, curList) {
     var stored = Array.isArray(storedList) ? storedList.filter(validItem) : [];
     var cur = Array.isArray(curList) ? curList : [];
@@ -3543,14 +3551,25 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     var curPos = {}, storedPos = {}, basePos = {}, curRow = {}, storedRow = {}, baseRow = {}, removed = {};
     cur.forEach(function (x, i) { if (!(x.id in curPos)) { curPos[x.id] = i; curRow[x.id] = x; } });
     stored.forEach(function (x, i) { if (!(x.id in storedPos)) { storedPos[x.id] = i; storedRow[x.id] = x; } });
-    base.forEach(function (x, i) { if (!(x.id in basePos)) basePos[x.id] = i; baseRow[x.id] = JSON.stringify(x); if (!(x.id in curPos)) removed[x.id] = 1; });
+    base.forEach(function (x, i) { if (!(x.id in basePos)) basePos[x.id] = i; baseRow[x.id] = JSON.stringify(x); if (!(x.id in curPos) && !libWroteFresh7472(x.id)) removed[x.id] = 1; });
     // Round 7474: a tab that changed nothing here simply takes the stored copy, so an edit or a move made in
     // the other tab is adopted instead of being merged back against a stale view (that is what stops two tabs
     // rewriting each other in a loop).
     var changed7474 = false;
     Object.keys(removed).forEach(function () { changed7474 = true; });
     Object.keys(curPos).forEach(function (id) { if (!(id in basePos) || baseRow[id] !== JSON.stringify(curRow[id]) || curPos[id] !== basePos[id]) changed7474 = true; });
-    if (!changed7474) return stored.map(function (x) { return JSON.parse(JSON.stringify(x)); });
+    if (!changed7474) {
+      /* Round 14155 (w19): taking the other tab's copy wholesale is right for a tab that changed nothing - except when the
+         copy is missing a row this tab itself wrote a moment ago. That row is put back here rather than dropped from this
+         tab's memory, which is what left one tab showing a row the store had and the other not showing it at all. */
+      var kept7472 = stored.map(function (x) { return JSON.parse(JSON.stringify(x)); });
+      var have7472 = {};
+      kept7472.forEach(function (x) { if (x && x.id) have7472[x.id] = 1; });
+      cur.forEach(function (x) {
+        if (x && x.id && !have7472[x.id] && libWroteFresh7472(x.id)) { kept7472.push(JSON.parse(JSON.stringify(x))); have7472[x.id] = 1; }
+      });
+      return kept7472;
+    }
     var ids = [];
     Object.keys(curPos).forEach(function (id) { ids.push(id); });
     Object.keys(storedPos).forEach(function (id) { if (!(id in curPos) && !removed[id]) ids.push(id); });
@@ -3624,7 +3643,17 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
         Object.keys(stored7472).forEach(function (k) { if (!(k in merged7472)) merged7472[k] = stored7472[k]; });
         var mergedRaw7472 = JSON.stringify(merged7472);
         if (mergedRaw7472 !== raw7472) {
+          try {
+            var wroteAt7472 = Date.now();
+            ["queue", "favs", "later", "hist"].forEach(function (k) {
+              var was = {};
+              (Array.isArray(libBase7472[k]) ? libBase7472[k] : []).forEach(function (x) { if (x && x.id) was[x.id] = 1; });
+              (Array.isArray(lib[k]) ? lib[k] : []).forEach(function (x) { if (x && x.id && !was[x.id]) libWrote7472[x.id] = wroteAt7472; });
+            });
+            Object.keys(libWrote7472).forEach(function (id) { if (wroteAt7472 - libWrote7472[id] > 60000) delete libWrote7472[id]; });
+          } catch (eMark7472) {}
           localStorage.setItem(LIB_KEY, mergedRaw7472);
+          /* the repair for a lost row lives in the storage listener, where the loss becomes visible */
           // the other tab's rows are in the store now, so this tab shows them too (the queue's place follows
           // its row by id, the way the storage listener keeps it)
           var curQ7472 = (qPos >= 0 && lib.queue[qPos]) ? lib.queue[qPos].id : null;
@@ -38966,6 +38995,12 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       // after one repair the copies agree and saveLib() writes nothing - the tabs settle instead of
       // repairing each other forever.
       var base7472 = libBase7472 || { queue: [], favs: [], later: [], hist: [] };
+      /* Round 14155 (w19): a list the other tab emptied is taken as emptied here first, so a clear is not undone by a
+         row this tab was in the middle of adding - the store says the list is empty and that is the newer decision. */
+      var cleared7472 = [];
+      ["queue", "favs", "later", "hist"].forEach(function (k) {
+        if (Array.isArray(o[k]) && !o[k].length && Array.isArray(lib[k]) && lib[k].length) { lib[k] = []; base7472[k] = []; cleared7472.push(k); }
+      });
       var merged7472 = {
         queue: libMergeList7472(o.queue, base7472.queue, lib.queue).slice(0, QUEUE_CAP),
         favs: libMergeList7472(o.favs, base7472.favs, lib.favs),
@@ -38974,6 +39009,43 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       };
       lib.queue = merged7472.queue; lib.favs = merged7472.favs; lib.later = merged7472.later; lib.hist = merged7472.hist;
       histCapNow();
+      /* Round 14155 (w19): the moment a copy arrives that does not carry a row this tab wrote a moment ago, the row goes
+         back into the store. The event is when the loss becomes visible, so this does not depend on how far apart the two
+         writes are - the timer version was green twice and red once on the same tree. A list the arriving copy holds empty
+         was cleared after this tab's write, and a clear is the newer decision, so nothing goes back into it. The write is
+         a union: it can only add this tab's own fresh rows, never drop the other tab's. */
+      try {
+        var lost7472 = 0;
+        ["queue", "favs", "later", "hist"].forEach(function (k) {
+          var theirs = Array.isArray(o[k]) ? o[k] : [];
+          if (!theirs.length && Array.isArray(lib[k]) && lib[k].length) return;
+          var have = {}; theirs.forEach(function (y) { if (y && y.id) have[y.id] = 1; });
+          (Array.isArray(lib[k]) ? lib[k] : []).forEach(function (x) { if (x && x.id && !have[x.id] && libWroteFresh7472(x.id)) lost7472++; });
+        });
+        if (lost7472) {
+          var rawNow7472 = localStorage.getItem(LIB_KEY);
+          var stNow7472 = rawNow7472 ? JSON.parse(rawNow7472) : null;
+          if (stNow7472 && typeof stNow7472 === "object" && !Array.isArray(stNow7472)) {
+            var put7472 = 0;
+            ["queue", "favs", "later", "hist"].forEach(function (k) {
+              var theirs = Array.isArray(stNow7472[k]) ? stNow7472[k].slice() : [];
+              if (!theirs.length && Array.isArray(lib[k]) && lib[k].length) { stNow7472[k] = []; return; }
+              var have = {}; theirs.forEach(function (y) { if (y && y.id) have[y.id] = 1; });
+              var cap = k === "queue" ? QUEUE_CAP : (k === "later" ? LATER_CAP : (k === "hist" ? HIST_MAX : 1e9));
+              (Array.isArray(lib[k]) ? lib[k] : []).forEach(function (x) {
+                if (x && x.id && !have[x.id] && libWroteFresh7472(x.id) && theirs.length < cap) { theirs.push(x); have[x.id] = 1; put7472++; }
+              });
+              stNow7472[k] = theirs;
+            });
+            if (put7472) {
+              localStorage.setItem(LIB_KEY, JSON.stringify(stNow7472));
+              ["queue", "favs", "later", "hist"].forEach(function (k) { if (Array.isArray(stNow7472[k])) lib[k] = stNow7472[k]; });
+              libBase7472 = libSnap7472();
+              renderLib();
+            }
+          }
+        }
+      } catch (eRepairEv7472) {}
       var pos = curQ ? findIn(lib.queue, curQ) : -1; qPos = pos;
       var agree7472 = JSON.stringify({ queue: merged7472.queue, favs: merged7472.favs, later: merged7472.later, hist: merged7472.hist })
         === JSON.stringify({ queue: Array.isArray(o.queue) ? o.queue.filter(validItem).slice(0, QUEUE_CAP) : [], favs: Array.isArray(o.favs) ? o.favs.filter(validItem) : [], later: Array.isArray(o.later) ? o.later.filter(validItem).slice(0, 50) : [], hist: Array.isArray(o.hist) ? o.hist.filter(validItem) : [] });
