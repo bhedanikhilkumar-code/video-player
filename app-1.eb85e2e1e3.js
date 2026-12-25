@@ -5892,7 +5892,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
     shareMsg.textContent = findIn(lib.later, curId) >= 0 ? T("Saved to Watch later.") : T("Removed from Watch later.");
   });
   // Round 7392 fix: same for Watch later - the Clear wiped a pinned parked row silently; the toast names it now.
-  if (laterClearBtn) laterClearBtn.addEventListener("click", async function () { if (!await vpConfirm(T("Clear Watch later? {n} videos will be removed.").replace("{n}", lib.later.length), T("Clear"))) return; var snap = lib.later.slice(); var drop9378l = restoreWrite9378("later", snap, null); var pinL7392 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.later = []; var okLib7445_1 = saveLib(); renderLib(); if (snap.length) if (okLib7445_1 !== false) toastUndo(T("Watch later list cleared") + restoreNote9378(drop9378l, snap.length) + (function(){var CLEARED = snap.length; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (pinL7392 ? " \u00b7 " + pinL7392 + " " + T(pinL7392 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () { laterRestore11000(snap); renderLib(); }, T("Watch later list restored")); });
+  if (laterClearBtn) laterClearBtn.addEventListener("click", async function () { if (!lib.later.length) { toast(T("Watch later is already empty.")); return; } if (!await vpConfirm(T("Clear Watch later? {n} videos will be removed.").replace("{n}", lib.later.length), T("Clear"))) return; var snap = lib.later.slice(); var drop9378l = restoreWrite9378("later", snap, null); var pinL7392 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.later = []; var okLib7445_1 = saveLib(); renderLib(); if (snap.length) if (okLib7445_1 !== false) toastUndo(T("Watch later list cleared") + restoreNote9378(drop9378l, snap.length) + (function(){var CLEARED = snap.length; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (pinL7392 ? " \u00b7 " + pinL7392 + " " + T(pinL7392 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () { laterRestore11000(snap); renderLib(); }, T("Watch later list restored")); });
   // Sort Watch later A to Z (round 227 new 5): the backlog parks videos in the order they
   // were saved, which is right for "what did I park first" but wrong for "where is that one
   // lecture" in a forty-video pile; the queue, playlists and favourites can already be
@@ -7226,7 +7226,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) restoreAgeTick13740(); });
   }
   window.__vpRestorePaint9378 = paintRestore9378;
-  clearHistBtn.addEventListener("click", async function () { if (!await vpConfirm(lib.hist.length===1?T("Clear the history? 1 entry will be removed."):T("Clear the history? {n} entries will be removed.").replace("{n}", lib.hist.length), T("Clear"))) return;
+  clearHistBtn.addEventListener("click", async function () { if (!lib.hist.length) { toast(T("The history is already empty.")); return; } if (!await vpConfirm(lib.hist.length===1?T("Clear the history? 1 entry will be removed."):T("Clear the history? {n} entries will be removed.").replace("{n}", lib.hist.length), T("Clear"))) return;
     var snap = lib.hist.slice(), res = null;
     try { res = localStorage.getItem("vp-resume.v1"); } catch (e) {}
     // Round 7391 fix: this wiped a pinned (kept) history row too, while Clear this day, Remove older and Remove
@@ -49786,6 +49786,8 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     "Clear queue": ["कतार खाली करें", "કતાર ખાલી કરો"],
     "Queue cleared.": ["कतार खाली हुई.", "કતાર ખાલી થઈ."],
     "The queue is already empty.": ["कतार पहले से खाली है.", "કતાર પહેલેથી ખાલી છે."],
+   "Watch later is already empty.": ["बाद में देखें पहले से खाली है.", "પછી જુઓ પહેલેથી ખાલી છે."],
+   "The history is already empty.": ["इतिहास पहले से खाली है.", "ઇતિહાસ પહેલેથી ખાલી છે."],
     "Every waiting video is removed at once. The video playing keeps playing; Undo brings the queue back.": ["इंतज़ार के सभी वीडियो एक साथ हटते हैं. चल रहा वीडियो चलता रहता है; 'पहले जैसा करें' से कतार लौट आती है.", "રાહમાં રહેલા બધા વીડિયો એકસાથે કઢાય છે. ચાલતો વીડિયો ચાલતો રહે છે; 'પાછું લાવો' થી કતાર પાછી આવે છે."]
   });
   var qClearBtn273 = null, qOptsRow273 = $("queueOptsRow");
