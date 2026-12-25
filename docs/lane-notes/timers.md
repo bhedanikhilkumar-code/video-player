@@ -876,3 +876,19 @@ The first tab's listener drops those rows, the store ends empty, and the cleared
 
 Measured both ways: green on main, and red on a tree whose reassert was disabled on purpose ("the first tab drops the rows a
 copy that never saw the clear carried: [\"ccccccccccc\"]"). A guard that cannot be made to fail is not a guard.
+
+## Round 14331 (w12) - the playlist delete-undo keeps another tab's playlist
+
+The playlists area had no guard from this lane, and its delete offers an Undo that puts the row back into the list. Measured
+with two real tabs on one playlist store: delete a playlist in the first tab, save a new playlist in the second while the
+undo is still on the line, then press Undo in the first. The deleted playlist comes back and the second tab's playlist is
+still there, in the store both tabs read and in the rows both tabs paint.
+
+Measured while proving the guard: a tree whose undo writes the captured row back over the list (`playlists = [gone]`) still
+passes it, because the second tab's copy is repaired back into the store by the listener. The guard therefore pins the
+outcome a person sees, not that one class of write, and that is the honest description of what it protects.
+
+Proved able to fail: with the undo's restore removed, it goes red on "the deleted playlist is back". A guard that cannot be
+made to fail is not a guard.
+
+Guard: `tests/round14331-a-playlist-undo-keeps-another-tabs-playlist.browser.cjs` (about 32 s - two boots and a reload).

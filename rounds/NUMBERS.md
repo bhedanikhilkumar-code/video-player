@@ -2535,3 +2535,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14313 | downloader | 2026-12-25 | Round 14313 (downloader): a converted download keeps its captions |
 | 14323 | w27 | 2026-12-25 | Round 14323 (tooling): the queue says what it left out |
 | 14328 | w16 | 2026-12-25 | Round 14328: the local-file quality note speaks the page language |
+| 14331 | w12 | 2026-12-25 | Round 14331 (w12): the guard for a playlist delete-undo that keeps another tab playlist |
