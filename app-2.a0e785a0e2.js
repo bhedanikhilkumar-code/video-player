@@ -108,7 +108,9 @@
       li.appendChild(b); histEl.appendChild(li);
     });
   }
-  $("dlHistClear").addEventListener("click", function () {
+  $("dlHistClear").addEventListener("click", async function () {
+    var rowsNow = 0; try { rowsNow = (JSON.parse(localStorage.getItem(HK) || "[]") || []).length; } catch (e) {}
+    if (rowsNow && !await window.vpConfirm(T("Clear the download history? {n} entries will be removed.").replace("{n}", rowsNow), T("Clear"))) return;
     var snap = null; try { snap = localStorage.getItem(HK); } catch (e) {}
     // Round 8245: the clear said "Recent downloads cleared" and offered Undo whether or not the removal landed - a
     // refused removal left the list in storage and the card said it was gone. The removal is checked first now, and a
