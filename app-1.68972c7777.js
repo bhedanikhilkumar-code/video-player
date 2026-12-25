@@ -21597,6 +21597,11 @@ var repl124149 = vpAddedSincePEND(snap415);
     // a text editor, a notes app or a chat. English like the rest of the file: every key and value in it is
     // English, and the importer ignores what it does not know.
     notIncluded: "Offline shelf copies - the video and audio files you saved with Save device files offline - are not in this backup. They stay on the device that saved them, so save them again on the new device."
+      // Round 14113 (w19): the saved-frame gallery is the one store the file never named. It is IndexedDB (vp-frames.v1),
+      // the card already says the app backup does not include those images and gives them their own archive, and the
+      // export has no field for them - so a person holding this file after the app is gone read a list of what is missing
+      // that did not mention a whole gallery. The sentence names them and names the archive that does carry them.
+      + " Saved frames - the stills you kept in the saved-frame gallery - are not in this backup either: they are images, and they travel in their own archive, which that card exports and imports (Export saved-frame archive)."
       + (function () {
         // Round 12578 (worker 19): a store the app could not read is kept as vp-corrupt-<store> and is the only copy of
         // that data. A backup does not carry it, so the file has to say so - measured with a truncated notes store, whose
