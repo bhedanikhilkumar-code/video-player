@@ -2483,3 +2483,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14208 | w16 | 2026-12-25 | Round 14208 (w16): the downloader error line is a live region before its sentence |
 | 14229 | w13 | 2026-12-25 | Round 14229: the player stops claiming offline when the connection returns |
 | 14230 | w11 | 2026-12-25 | Round 14230: an empty playlist is told it has no videos, not that it has one |
+| 14231 | w13 | 2026-12-25 | Round 14231: the queue's Filter box answers a leave-out word the way the search box does |
