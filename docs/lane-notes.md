@@ -1,0 +1,85 @@
+# Lane notes: index
+
+Every lane used to append to this one file, so a landing that touched it collided with every other lane landing at
+the same moment - a rebase and a force-push each time, for a file nobody reads in order. The notes now live one
+file per lane under `docs/lane-notes/`, and this page is the index. It holds no notes of its own.
+
+Append to the file for your lane. If your lane has no file here yet, add one named after its branch prefix and a
+row to this table; do not append to another lane's file, and do not rewrite what is in it.
+
+Before writing a guard, read [guard-discipline.md](guard-discipline.md). Six rules, each one paid for by the round that
+got it wrong first, with that round named beside it so the sentence can be checked rather than trusted.
+
+| file | sections | what it holds |
+| --- | --- | --- |
+| [coverage.md](lane-notes/coverage.md) | 25 | Hindi and Gujarati coverage: what is translated, how it was measured, the mechanism that kept five labels English, and the way to measure it again. |
+| [downloader.md](lane-notes/downloader.md) | 53 | The downloader lane: what the free server answers for a link that holds several items, and which item a download fetches. |
+| [core.md](lane-notes/core.md) | 2 | The core playback lane: the player, the speed and quality controls, loop and A-B, seeking, and the per-video memories those controls write. |
+| [library.md](lane-notes/library.md) | 31 | The library and search lane: the automatic backup's three-video gate, what the card's own line promises, and the reminder that still speaks for a device holding only notes. |
+| [w19.md](lane-notes/w19.md) | 70 | Multi-tab and data integrity: what a store the app could not read is kept as and what clearing it costs, the backup that names what it leaves out, the rollbacks that put both stores back, and the traps this lane paid for. |
+| [ci.md](lane-notes/ci.md) | 6 | The Actions queue and its API: why cancel accepts and does nothing, force-cancel, and why a concurrency group keyed on the ref was one group for every run. |
+| [w2.md](lane-notes/w2.md) | 207 | The captions, settings, shortcut-help and i18n lane. Everything whose branch names w2. |
+| [w7.md](lane-notes/w7.md) | 1 | The downloader, the download queue and its status line, and which note holds the line. |
+| [round-96xx-97xx.md](lane-notes/round-96xx-97xx.md) | 97 | The same captions lane, from before its branches were named w2/ - cue selects, cloze cards, the caption reader, the sheet. Frozen: append to w2.md. |
+| [w3.md](lane-notes/w3.md) | 508 | The storage lane: saves, the write order, what a refused write frees. |
+| [round-94xx-95xx.md](lane-notes/round-94xx-95xx.md) | 7 | Rounds whose branches named no lane: dead keys, formatters, an offer on the wrong surface. Frozen unless a round lands under that branch prefix again. |
+| [history.md](lane-notes/history.md) | 7 | Sections from branches that predate the per-lane naming, and one-rule / clean-sweep notes. Frozen. |
+| [round-90xx-91xx.md](lane-notes/round-90xx-91xx.md) | 200 | The finder lane: the Search-everything box, its filter, sorting, match highlighting and rows. |
+| [w6.md](lane-notes/w6.md) | 43 | One section from the hang lane. |
+| [w8.md](lane-notes/w8.md) | 8 | Fetching main in this box, and measuring a surface after it has stopped moving. |
+| [round-88xx-89xx.md](lane-notes/round-88xx-89xx.md) | 2 | The core playback lane: the controls, seeking, media loading, and the length reader every surface asks. Rounds whose branches named no lane. |
+| [w4.md](lane-notes/w4.md) | 54 | The player's visual design and accessibility: focus, contrast, tap targets, the sweeps that measure them, the widths where a layout stops holding, what a measuring instrument owes the page, and how a count about the suite can be wrong. |
+| [w17.md](lane-notes/w17.md) | 173 | Long strings and mixed direction: a number inside a sentence (the count-of-a-set audit and the Getting started line that ignored its count), the two sites that still shorten a name by UTF-16 units, and the placeholder audit that came back clean. |
+| [playlists.md](lane-notes/playlists.md) | 113 | The playlists card: create, rename, playlist order, row order, the .m3u import, and what a row that is unavailable does. |
+| [w11.md](lane-notes/w11.md) | 203 | The channel chips, the ratings, and the feed stop rule: what the surfaces promise at 390 wide, the round that found the Feed limit describing two of its five feeds, and the traps this lane paid for. |
+| [w13.md](lane-notes/w13.md) | 153 | Full screen, picture-in-picture and the media session: what the OS is handed, what each surface promises, and the file that had no picture to float. |
+| [w14.md](lane-notes/w14.md) | 119 | Offline and update: the service worker, the cache, the update prompt, what a person sees with no network, and the round that found the update check claiming the latest version with the network down. |
+| [w15.md](lane-notes/w15.md) | 103 | Performance and long sessions: big stores, 200+ rows, scroll and render cost, memory over an hour of use, and the clear that a no-op guard turned into nothing. |
+| [w18.md](lane-notes/w18.md) | 30 | Multi-tab and data integrity: two tabs writing the same store, stale state in one tab, the backup round trip, and the storage card that did not follow another tab. |
+| [queue.md](lane-notes/queue.md) | 26 | The queue and the up-next strip: the reorder controls the queue-only painter dropped after a removal and its undo, what the strip promises, what this lane ruled out, and two rules it paid for. |
+| [moments-notes-lyrics.md](lane-notes/moments-notes-lyrics.md) | 129 | The moment list and the markers a person adds, the notes text, and the lyric lines: what each surface promises, the instrument notes for driving these cards, and the clear that claimed a clear over words the store still held. The note's 600 limit and the three instrument lessons that cost rounds before they landed. |
+
+| [launching.md](lane-notes/launching.md) | 36 | Launching a landing and knowing it finished: the 120-second call cap, `VP_CALL_BUDGET`, the detached process question, and how a lane reads what its landing did. |
+| [stacks.md](lane-notes/stacks.md) | 10 | Stacks: two rounds in one landing - the shapes that landed, and the three gates that stopped the fleet's first lane stack. |
+| [timers.md](lane-notes/timers.md) | 59 | The timers and reminders: the sleep timer, the break reminder, the Take a break chip, the stall watch and the snooze - what each one does when the time it promises arrives. |
+| [w16.md](lane-notes/w16.md) | 99 | Screen-reader semantics and live regions: roles, labels, announcements and focus order. |
+| [w21.md](lane-notes/w21.md) | 1 | The landing tool's own rounds: the stack clean-check that refused work no commit can carry. |
+| [empty-states.md](lane-notes/empty-states.md) | 2 | Empty states across the app: what each surface says when it holds nothing, and whether it offers the control it asks for. |
+| [w22.md](lane-notes/w22.md) | 13 | The landing path's own bytes: what a patch module carried before this lane, what it costs now, and the rule a round here follows. |
+| [w30.md](lane-notes/w30.md) | 3 | Dynamic content and announcements: the four long-running flows measured clean, and the storage check that answered where nobody hears. |
+| [w31.md](lane-notes/w31.md) | 3 | Big data and long sessions: what the app says about a large playlist, a large import or export and a full store, measured against what it does. |
+| [w29.md](lane-notes/w29.md) | 6 | Copy and share: what the app says about a copy or a share has to be true of the clipboard and the sheet, not of the attempt. |
+| [w28.md](lane-notes/w28.md) | 1 | Playback settings truth: whether the Speed card reaches the file that is playing, what the local speed setter owns, and the four card controls that wrote the preference themselves. |
+The rows above sum to 2603 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
+`awk -F'|' '/^\| \[/{gsub(/ /,"",$3); s+=$3} END {print s}' docs/lane-notes.md`. A row's number is meant to be the
+number of `## ` headings in its file, `grep -c '^## ' docs/lane-notes/<file>`, and a lane that appends a section
+raises its row and this total with it. Whether each row still matches its file is a separate check, and this line
+does not claim it: the number above is only ever the sum of the rows as they are written.
+
+## Measuring a row that is hidden
+
+The library's search hides rows instead of removing them: a filtered-out row keeps its node, its place in the DOM and its
+classes, and only stops being laid out. A probe that counts `.lib-item` nodes therefore reads "nothing changed" for every
+query - which is how round 13015's note came to record the search as unmeasured when it was working all along.
+
+Count what is laid out, never what exists: `el.offsetParent !== null`, or `getBoundingClientRect()` with a non-zero width
+and height. The rule is not about the search: it applies to every surface that filters, folds or hides - the folded Watch
+later rows, the rows behind a closed section, the panel a toggle has hidden.
+
+And when a probe shows nothing changing, suspect the instrument before the app. The shape that works: one query matching
+exactly one seeded row in one list, with the other lists expected to reach zero visible rows, so a blind probe fails loudly
+instead of reading as a clean result.
+
+The same blindness has a second form, and it outlives the probe: a guard that seeds a store by hand keeps passing after the
+app changes the shape it writes. Round 12867 covers "a forgotten file takes its positions with it" and is green against a
+seed of `{"file-1.mp4|v1": ...}`, a key shape the app stopped writing when round 7548 keyed per-file memory by
+`"file:<name>|<size>|<modified>"` - against the real shape the comparison never matches and the file's saved place is left
+behind. So seed through the app's own path, or read the shape from the code that writes it, and never by hand.
+
+## Driving two tabs
+
+The multi-tab behaviour of a store is not proved by dispatching a storage event: that proves the listener fires, not that
+the app ends up right. Open a second real page from the same browser context (`page.context().newPage()`), load the app in
+it, act in one page and read the other. The four cases in w19's note were driven that way - a favourite removed, a bin row
+restored with the panel open, an archived row unarchived, a queue reorder - and each read the second tab's own DOM and the
+store afterwards.
