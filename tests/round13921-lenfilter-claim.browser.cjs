@@ -42,7 +42,7 @@ process.chdir(path.join(__dirname, '..'));
     await quiet();
     const clicked = await click();
     assert.match(clicked, /^clicked /, 'the length-filter chip is on the page: ' + clicked);
-    await p.waitForFunction(() => (window.__n || []).some((n) => /Length filter updated/.test(n)), null, { timeout: 30000 }).catch(() => {});
+    await p.waitForFunction(() => (window.__n || []).some((n) => /Length filter updated/.test(n)), null, { timeout: 30000 }).catch((e) => { throw new Error('round13921-lenfilter-claim: the note "Length filter updated" never appeared within its timeout - the state this guard reads below is that note, so a timeout here is the finding, not a slow box: ' + e.message); });
     const ok = await read();
     assert.equal(ok.skip, 60, 'with storage working the filter is saved: ' + JSON.stringify(ok));
     assert.deepEqual(ok.pressed, ['60'], 'the chip paints the saved choice: ' + JSON.stringify(ok));
@@ -54,7 +54,7 @@ process.chdir(path.join(__dirname, '..'));
     await quiet();
     const refused = await click();
     assert.match(refused, /^clicked /, refused);
-    await p.waitForFunction(() => (window.__n || []).some((n) => /Could not save: browser storage is full or blocked/.test(n)), null, { timeout: 15000 }).catch(() => {});
+    await p.waitForFunction(() => (window.__n || []).some((n) => /Could not save: browser storage is full or blocked/.test(n)), null, { timeout: 15000 }).catch((e) => { throw new Error('round13921-lenfilter-claim: the note "Could not save: browser storage is full or blocked" never appeared within its timeout - the state this guard reads below is that note, so a timeout here is the finding, not a slow box: ' + e.message); });
     // a queued sentence arrives behind the refusal note, so give the queue time to drain
     await p.waitForTimeout(9000);
     const bad = await read();

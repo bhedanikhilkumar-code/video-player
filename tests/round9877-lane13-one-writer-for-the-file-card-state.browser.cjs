@@ -34,7 +34,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot, errors }) => {
   assert.equal(await state(), 'paused', 'route 2, paused: the card says paused');
 
   await p.evaluate(() => { const v = document.getElementById('lpVideo'); v.currentTime = 1; return v.play().catch(() => {}); });
-  await p.waitForFunction(() => navigator.mediaSession.playbackState === 'playing', null, { timeout: 8000 }).catch(() => {});
+  await p.waitForFunction(() => navigator.mediaSession.playbackState === 'playing', null, { timeout: 8000 }).catch((e) => { throw new Error('round9877-lane13-one-writer-for-the-file-card-state: the browser never reported the media session as playing within its timeout - the state this guard measures below is that playback state, so a timeout here is the finding, not a slow box: ' + e.message); });
   assert.equal(await state(), 'playing', 'route 3, playing again: the card says playing');
 
   await p.evaluate(() => document.getElementById('lpVideo').pause());

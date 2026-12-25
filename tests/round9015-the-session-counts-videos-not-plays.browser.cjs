@@ -58,7 +58,7 @@ require('./round445-harness.cjs')(async ({ p, pick, files, origin, errors }) => 
   shapes.en = await read();
   for (const lang of ['hi', 'gu']) {
     await p.evaluate(() => document.getElementById('langBtn').click());
-    await p.waitForFunction((prev) => window.T('This session: {m} min, 1 video') !== prev, shapes.en.one, { timeout: 20000 }).catch(() => {});
+    await p.waitForFunction((prev) => window.T('This session: {m} min, 1 video') !== prev, shapes.en.one, { timeout: 20000 }).catch((e) => { throw new Error('round9015-the-session-counts-videos-not-plays: the session line never changed within its timeout - the state this guard reads below is that line, so a timeout here is the finding, not a slow box: ' + e.message); });
     shapes[lang] = await read();
   }
   for (const lang of ['en', 'hi', 'gu']) {

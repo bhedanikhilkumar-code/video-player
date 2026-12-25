@@ -27,7 +27,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   });
   const clicked = await p.evaluate(() => { const x = document.querySelector('.chan-chip-x'); if (!x) return 'no-chip'; x.click(); return 'clicked'; });
   assert.equal(clicked, 'clicked', 'a saved channel is there to remove');
-  await p.waitForFunction(() => (window.__notes9408 || []).some(t => /Could not save/.test(t)), null, { timeout: 12000 }).catch(() => {});
+  await p.waitForFunction(() => (window.__notes9408 || []).some(t => /Could not save/.test(t)), null, { timeout: 12000 }).catch((e) => { throw new Error('round9408-a-refused-channel-save-still-warns: no "Could not save" note ever appeared within its timeout - the state this guard reads below is that note, so a timeout here is the finding, not a slow box: ' + e.message); });
   const notes = await p.evaluate(() => { clearInterval(window.__rec9408); return window.__notes9408; });
   const warned = notes.filter(t => /Could not save/.test(t));
   assert.equal(warned.length >= 1, true, 'a refused channel save still warns the person (' + JSON.stringify(notes) + ')');
