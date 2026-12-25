@@ -862,3 +862,17 @@ Guard: `tests/round14298-a-save-after-an-empty-list-survives.browser.cjs` drives
 list, the save in the other tab, the four-second wait and the reload; red on the base with "the row tab B just saved is in the
 library, not wiped by tab A". The node guard holds the order of the check (before the drop) and that a copy from a tab that
 never saw the clear is still filtered.
+
+## Round 14305 (w12) - the guard for the other half of the reassert
+
+Round 14298 taught the ten-second reassert to keep a row another tab saved on purpose, which left the other half of that
+block load-bearing and untested: a copy written by a tab that never saw the clear must still lose the cleared rows. This
+round adds the guard for it, and changes no app code.
+
+`tests/round14305-a-stale-copy-cannot-restore-a-cleared-list.browser.cjs` opens two tabs, removes the last favourite in the
+first (so the list is empty and the clear is written into the store), then has the second tab write the library's own bytes
+back with the row in them and no clear mark - exactly what a tab that has been sitting open since before the clear writes.
+The first tab's listener drops those rows, the store ends empty, and the cleared row is not painted.
+
+Measured both ways: green on main, and red on a tree whose reassert was disabled on purpose ("the first tab drops the rows a
+copy that never saw the clear carried: [\"ccccccccccc\"]"). A guard that cannot be made to fail is not a guard.
