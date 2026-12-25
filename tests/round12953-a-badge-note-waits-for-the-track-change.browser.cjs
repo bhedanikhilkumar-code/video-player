@@ -80,7 +80,7 @@ const LIB = { queue: [{ id: 'dQw4w9WgXcQ', title: 'One' }, { id: 'aqz-KE-bpKQ', 
       await p.waitForTimeout(150);
     }
     // let the swap happen and the new video start, the way a real player would: the app moves to row two and plays it
-    await p.waitForFunction(() => [...document.querySelectorAll('iframe')].some((f) => /aqz-KE-bpKQ/.test(f.src)), null, { timeout: 20000 }).catch(() => {});
+    await p.waitForFunction(() => [...document.querySelectorAll('iframe')].some((f) => /aqz-KE-bpKQ/.test(f.src)), null, { timeout: 20000 }).catch((e) => { throw new Error('round12953-a-badge-note-waits-for-the-track-change: no frame ever pointed at that video within its timeout - the state this guard measures below is the badge on that frame, so a timeout here is the finding, not a slow box: ' + e.message); });
     let note = null;
     try {
       await p.waitForFunction(() => /Badge unlocked/.test((document.getElementById('vpToast') || {}).textContent || ''), null, { timeout: 30000 });
