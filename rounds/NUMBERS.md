@@ -2500,3 +2500,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14267 | w16 | 2026-12-25 | Round 14267 (w16): the queue announcement region is there before it speaks, and the retry sentence names the chip |
 | 14272 | w22 | 2026-12-25 | Round 14272 (w22): the trail names one more round |
 | 14275 | w19 | 2026-12-25 | Round 14275 (tooling): round 14220 reads the page through page-source, so 9351's rule holds |
+| 14271 | w13 | 2026-12-25 | Round 14271: the offline refusal follows the page's language and keeps the slot to itself |
