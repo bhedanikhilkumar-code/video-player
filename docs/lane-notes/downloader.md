@@ -1233,3 +1233,18 @@ none - and the first progress report takes the line back, which is what it did b
 
 Guard: `tests/round14472-a-waiting-single-download-is-not-a-waking-server.browser.cjs` - red on the base with
 "a queued download says it is waiting for a slot: \"Waking up the free server. This can take up to a minute, please wait.\"".
+
+## Round 14487 (downloader lane): a queued download that asked for captions and got none says so
+
+The server sends `captions` only when the request asked for subtitles, and an empty list means the site had none in the language picked
+(Round 13940). The card's single download has said that out loud since; a queued row said nothing. Measured on this tree with a queued
+download that asked for `subs: ["en"]` and answered `captions: []`: the only note was "Added to the queue.", and the row finished
+offering Save for a video saved without the caption the person picked.
+
+The queue's done handler says the same sentence the single download says, from the same string - this round adds none - and says
+nothing when the caption did arrive. A batch says it once for each row that lost its caption, which is the shape the toast queue
+already coalesces.
+
+Guard: `tests/round14487-a-queued-download-says-when-the-caption-did-not-come.browser.cjs` - red on the base with
+"the batch says the site had no caption in that language: [\"Added to the queue.\"]", green after, and it holds the other side too:
+a caption that did arrive says nothing.

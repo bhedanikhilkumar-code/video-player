@@ -1883,6 +1883,13 @@ function qNext() {
       // Round 13260 (downloader): the answer says when the file is not the format that was asked for (round 13235). The single
       // download has said so since; a queued row threw the mark away, and a batch is where a substitution is most likely to
       // happen. Kept on the row so the render can say it, and so a repaint does not lose it.
+      /* Round 14487 (downloader): the server sends captions only when the request asked for subtitles, and an empty list
+         means the site had none in the language picked (Round 13940). The card's single download has said that out loud
+         since; a queued row said nothing, so a batch saved the video without the caption the person picked and never
+         mentioned it. The same sentence, from the same string - a batch says it once for each row that lost its caption. */
+      if (Array.isArray(s.captions) && s.captions.length === 0) {
+        toast(T("This site had no caption in that language - the video was saved without captions."));
+      }
       it.usedFallback13260 = (s.used === "fallback");
       qSrWith(T("Done"), it.name || it.title || hostOf(it.body.url));
       histAdd({ url: it.body.url, title: it.title || hostOf(it.body.url), kind: it.body.kind, t: Date.now() });
