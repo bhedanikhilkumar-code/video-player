@@ -2802,6 +2802,19 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   // the line, so the Undo is still there for the person who wants it.
   function toastUndo(msg, undoFn, doneMsg) {
     vpUndoKeep13900(msg, doneMsg);
+    /* Round 14265 (w12): a second undo note used to take the first one's Undo with it - the paint clears the note's children,
+       so the chip (and the offer behind it) was gone before anything could put it back. Measured on the base: remove a
+       favourite, then a Watch later row 250 ms later, one chip on the line, and only the later row came back; the favourite was
+       gone for good under a note that had promised its undo. A displaced offer is put on the note queue as a keep note with the
+       same function, before the paint runs, so it returns after the newer note's time and both removals stay undoable. The
+       queue's cap still bounds the stack, and a note it drops is counted and reported by round 9808. */
+    var carried14265 = (toastEl && toastEl.classList.contains("show")) ? toastEl.querySelector(".vp-undo:not(.vp-offer)") : null;
+    var offer14265 = carried14265 && carried14265._undoOffer14265;
+    if (offer14265 && offer14265.undoFn && !offer14265.spent) {
+      offer14265.spent = true;
+      toastQueue9263.push({ msg: offer14265.msg, ms: 10000, keep: true, kind: "", after: function () { attachUndo9075(offer14265.msg, offer14265.undoFn, offer14265.doneMsg); } });
+      while (toastQueue9263.length > TOAST_CAP9263) toastDropOldest9263();
+    }
     if (toastEl && toastEl.classList.contains("show") && performance.now() - paintedAt9263 < 50) {
       toastQueue9263.push({ msg: msg, ms: 10000, keep: true, kind: "", after: function () { attachUndo9075(msg, undoFn, doneMsg); } });
       return null;
@@ -2849,6 +2862,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       if (doneMsg && said13057 !== false && !libWriteRefused8851 && !threw11213) toast(doneMsg);
     });
     lastUndo14220 = { msg: msg, at: Date.now() };
+    b._undoOffer14265 = { msg: msg, undoFn: undoFn, doneMsg: doneMsg, spent: false };
     toastEl._undo = b;
     toastEl.appendChild(b);
     toastHasUndo9263 = true;

@@ -2504,3 +2504,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14278 | downloader | 2026-12-25 | Round 14278 (downloader): a trimmed download starts and ends where the person asked |
 | 14276 | w16 | 2026-12-25 | Round 14276 (w16): a mixed batch says which link failed, finishes the rest, counts both, and retries only the failure |
 | 14280 | w31 | 2026-12-25 | Round 14280 (w31, tooling): the big-data seam is recorded with the numbers it was measured at |
+| 14265 | w12 | 2026-12-25 | Round 14265 (w12): a second undo note no longer eats the first |

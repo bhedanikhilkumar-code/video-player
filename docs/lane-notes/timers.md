@@ -821,3 +821,22 @@ What was measured and left alone: with the note up, Alt+Z still clicks the live 
 Guard: `tests/round14220-the-notes-bar-runs-and-a-late-undo-says-so.browser.cjs` drives the bar (present, running for the
 note's own time, visibly drained two seconds in), the late press (says so, restores nothing) and the live press (still undoes,
 no late sentence). The node guard holds the paint block, the three languages, and the once-only rule.
+
+## Round 14265 (w12) - a second undo note no longer eats the first
+
+Measured on the base: remove a favourite, then a Watch later row 250 ms later. The second note replaces the first, exactly one
+Undo chip exists, and it restores only the Watch later row - the favourite is gone for good, under a note that had promised
+"Removed from favourites - Undo (Alt+Z)". The note queue already holds a note that carries a live Undo until the line is free,
+so the machinery for a second chance was there; what was missing was putting the displaced offer back on it.
+
+A chip now carries its own offer (its message, its undo function and its done message), and a displaced offer goes back on the
+queue as a keep note with the same function. After the newer note's time the earlier note returns with its own Undo, so both
+removals stay undoable, in the order they were made. The queue's cap of three still bounds the stack, and a note the cap drops
+is already counted and reported by round 9808.
+
+Two things this does not change: exactly one Undo is on the line at a time, and the newest action always owns it first. An
+offer that has been spent (its Undo pressed, or the note it belonged to replaced twice) is not queued again.
+
+Guard: `tests/round14265-a-second-undo-note-keeps-the-first.browser.cjs` removes a favourite and a Watch later row a quarter of
+a second apart, undoes the newer one, waits for the earlier note to come back with its own Undo, undoes that, and checks both
+rows are home. The node guard holds the offer on the chip, the queue push with the same function, and the cap.
