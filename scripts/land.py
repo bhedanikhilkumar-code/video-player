@@ -2936,6 +2936,7 @@ _DECLARES_VERSION = False
 # Round 13959 (w4): a round that says with --declare-version that its own number is the point. VERSION_FLOOR_IS_THE_ALLOCATION
 _KEEPS_ROUND_VERSION = False
 _FILES = []
+_DELETE = []
 _TOOLING = False
 
 # Round 13317 (w12): the served surface, derived by inversion rather than listed. A Pages project with no build step
@@ -9395,6 +9396,11 @@ def refresh_patch_module(root, base, files, delete, module):
     so running it here makes the module describe the tree that is gated and merged. Nothing is regenerated when there is no
     module or no file list, and a failure leaves the lane's module in place rather than stopping the landing.
     """
+    # Round w13, from main and w16's 14353: args.patch is a LIST (a round may carry several modules), and it was handed
+    # straight to os.path.exists - TypeError: stat: path should be string ... not list - so every landing that re-prepped
+    # inside the lock crashed at this line. The first module is the one this rebuilds; the rest are left alone.
+    if isinstance(module, (list, tuple)):
+        module = module[0] if module else None
     if not module or not os.path.exists(module) or not files:
         return module
     mkpatch = os.path.join(root, 'scripts', 'mkpatch.py')
@@ -9402,7 +9408,7 @@ def refresh_patch_module(root, base, files, delete, module):
         return module
     named = [f for f in list(files) + list(delete or []) if f]
     got = subprocess.run([sys.executable, mkpatch, module, base] + named, cwd=root,
-                         capture_output=True, text=True, timeout=300)
+                         capture_output=True, text=True, timeout=120)
     if got.returncode != 0:
         detail = ((got.stderr or got.stdout or '').strip().splitlines() or ['no output'])[-1][:120]
         print('land: the patch module could not be rebuilt from this tree (%s), so the one the round brought is used'
@@ -9428,6 +9434,13 @@ def local_tree_commit(root):
             got = subprocess.run(['git'] + step, cwd=root, env=env, capture_output=True, text=True, timeout=120)
             if got.returncode != 0:
                 return None
+        # Round w13, from main and w8's four attempts: a landing commits a deletion through the API and leaves the file on
+        # disk, so `git add -A` sees it present and the commit the gate is handed does not carry the deletion - "the worktree
+        # has changes the commit 158f937f does not contain: app-1.14aa991c94.js". The round's own delete list is removed from
+        # this index, which is what the landing will commit.
+        for path in (globals().get('_DELETE') or []):
+            subprocess.run(['git', 'update-index', '--force-remove', '--', path], cwd=root, env=env,
+                           capture_output=True, text=True, timeout=60)
         got = subprocess.run(['git', 'write-tree'], cwd=root, env=env, capture_output=True, text=True, timeout=120)
         if got.returncode != 0:
             return None
@@ -10413,8 +10426,9 @@ def main():
     _DECLARES_VERSION = 'package.json' in (getattr(args, 'files', None) or [])
     global _KEEPS_ROUND_VERSION
     _KEEPS_ROUND_VERSION = bool(getattr(args, 'declare_version', False))
-    global _FILES
+    global _FILES, _DELETE
     _FILES = list(getattr(args, 'files', None) or [])
+    _DELETE = list(getattr(args, 'delete', None) or [])
     # Round 13930 (w4), from main and w14's three aborts: --files is one flag with space-separated paths, and a comma-joined
     # string arrives as a single literal path - a manifest that names a file nobody has. Say what arrived, not just "invalid".
     if len(_FILES) == 1 and ',' in _FILES[0]:
