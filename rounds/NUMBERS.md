@@ -2573,3 +2573,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14379 | w12 | 2026-12-25 | Round 14379 (w12): an import says what it took, and both tabs paint what landed |
 | 14374 | downloader | 2026-12-25 | Round 14374 (downloader): a download stopped half way leaves nothing behind |
 | 14337 | w3-storage | 2026-12-25 | Round 14337 (tooling, w3-storage): every shelf the import writes is counted by the preview that asks first |
+| 14380 | w6 | 2026-12-25 | Round 14380 (w6): a refused queue-mode write puts the chip and the status line back |
