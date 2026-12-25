@@ -14,7 +14,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   // The toast hides itself, so the first non-empty text after a click is the message - read it as soon as it appears.
   const save = async (name) => {
     // Wait for the previous toast to go, so the message read below is this attempt's.
-    await p.waitForFunction(() => { const t = document.getElementById('vpToast'); return !t || !t.classList.contains('show'); }, null, { timeout: 8000 }).catch(() => {});
+    await p.waitForFunction(() => { const t = document.getElementById('vpToast'); return !t || !t.classList.contains('show'); }, null, { timeout: 8000 }).catch((e) => { throw new Error('round9631-profile-refusals-name-their-case: the toast from the previous step never cleared within its timeout - this guard reads the next toast, so a timeout here is the finding, not a slow box: ' + e.message); });
     await p.fill('#prName262', name);
     await p.evaluate(() => document.getElementById('prSave262').click());
     let seen = '';
