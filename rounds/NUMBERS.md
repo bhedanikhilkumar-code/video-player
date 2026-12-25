@@ -2587,3 +2587,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14404 | w11 | 2026-12-26 | Round 14404: four guards hold the refusals that speak, and one that goes red the day a bin path skips its cap |
 | 14407 | downloader | 2026-12-26 | Round 14407 (downloader): when the server hands back another format, the card says so |
 | 14397 | w13 | 2026-12-26 | Round 14397 (w13): the gate runs outside the lock, and the lock is taken for the serial half alone |
+| 14405 | w12 | 2026-12-26 | Round 14405 (w12): both tabs show the winning rename |

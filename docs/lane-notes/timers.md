@@ -954,3 +954,19 @@ first". A snapshot write at that site did not make it fail - the other tab repai
 pins the outcome a person sees rather than the write.
 
 Guard: `tests/round14381-a-clear-and-an-import-both-stand.browser.cjs` (about 35 s - two boots, the clear, the import and a reload).
+
+## Round 14405 (w12) - both tabs show the winning rename
+
+Two tabs opened the same history row and submitted different names together. Both completed the storage write and both received
+native storage events, but the losing tab still showed its own name under "Renamed." until reload. The generic listener skipped
+custom names once this tab had touched the map, and did not explicitly repaint the rows for a name change.
+
+Video names now follow the current stored map even in a tab that edited it. The listener reads storage rather than an event that
+may be queued behind a newer write, then repaints the library and any playing title that changed. The rename handler waits briefly
+before acknowledging its own write and checks the actual stored name. If another tab won, it says the name changed in another tab,
+with Hindi and Gujarati translations. A refused save keeps its existing storage warning.
+
+The browser guard opens both dialogs before either Save handler runs. It checks both writes and both native events, both rendered
+rows against the stored winner before reload, the winner and loser notices, and the rendered name after reload. Red on the base:
+NameB was in storage but tab A showed NameA and both said "Renamed." Green after: both showed NameB, and only tab B said
+"Renamed."

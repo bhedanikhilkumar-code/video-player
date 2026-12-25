@@ -40252,13 +40252,24 @@ var addedPEND4 = vpAddedSincePEND(snap);
     // setting this tab has not changed itself since it loaded; a tab's own pick always
     // wins. Language and theme repaint in place, the rest applies on its next natural use.
     window.addEventListener("storage", function (e) {
-      if (e.key !== "vp-prefs.v1" || !e.newValue) return;
+      if (e.key !== "vp-prefs.v1") return;
       try {
+        /* Round 14405 (w12): video names follow the stored winner even if this tab touched the map.
+           A queued storage event can describe the older write, so read the current map, not its payload. */
+        var names14405 = readNames14405();
+        if (names14405 && JSON.stringify(names14405) !== JSON.stringify(prefs.customNames480)) {
+          var playingName14405 = customName480(curId);
+          prefs.customNames480 = names14405;
+          base.customNames480 = JSON.stringify(names14405);
+          renderLib();
+          if (playingName14405 !== customName480(curId)) paintPlayingName14405(curId);
+        }
+        if (!e.newValue) return;
         var stored = JSON.parse(e.newValue);
         if (!stored || typeof stored !== "object" || Array.isArray(stored)) return;
         var langWas = prefs.lang, themeWas = prefs.theme, accentWas = prefs.accent + "|" + prefs.accentCustom, adopted = false;
         Object.keys(stored).forEach(function (k) {
-          if (touched426[k] || !(Object.prototype.hasOwnProperty.call(prefs, k)) || typeof stored[k] !== typeof prefs[k]) return;
+          if (k === "customNames480" || touched426[k] || !(Object.prototype.hasOwnProperty.call(prefs, k)) || typeof stored[k] !== typeof prefs[k]) return;
           var mine; try { mine = JSON.stringify(prefs[k]); } catch (err) { return; }
           if (JSON.stringify(stored[k]) !== mine) { prefs[k] = stored[k]; adopted = true; }
         });
@@ -71975,6 +71986,23 @@ var repl1241414 = vpAddedSincePEND(snap478);
     } catch (e) {}
     return true;
   }
+  function readNames14405() {
+    try {
+      var stored14405 = JSON.parse(localStorage.getItem("vp-prefs.v1") || "{}");
+      if (!stored14405 || typeof stored14405 !== "object" || Array.isArray(stored14405)) return null;
+      var names14405 = stored14405.customNames480;
+      return names14405 && typeof names14405 === "object" && !Array.isArray(names14405) ? names14405 : {};
+    } catch (e) { return null; }
+  }
+  function paintPlayingName14405(id) {
+    if (!id || typeof curId === "undefined" || curId !== id) return;
+    var shown480 = customName480(id) || titleFor(id) || (T("Video ") + id);
+    var it480 = $("infoTitle"); if (it480) it480.textContent = shown480;
+    var bg480 = $("backgroundVideo"); if (bg480) bg480.textContent = shown480;
+    // Round 9862 (lane 13): the media-session card is the other place the app shows the video's name.
+    if (typeof window.__vpMsPaint273 === "function") window.__vpMsPaint273();
+  }
+  var pendingRename14405 = Object.create(null);
   async function renameVideo480(id) {
     if (!id) return;
     var cur480 = customName480(id) || titleFor(id) || "";
@@ -71993,17 +72021,26 @@ var repl1241414 = vpAddedSincePEND(snap478);
     var raw7376 = String(nv480).trim();
     nv480 = raw7376.slice(0, 120);
     if (nv480 === cur480) return;
+    // Read the latest map before changing one entry, so an already saved name for a different video stays put.
+    var latest14405 = readNames14405();
+    if (latest14405) prefs.customNames480 = latest14405;
     if (nv480) prefs.customNames480[id] = nv480; else delete prefs.customNames480[id];
-    var okName48012424 = savePrefs(); renderLib();
-    if (typeof curId !== "undefined" && curId === id) {
-      var shown480 = customName480(id) || titleFor(id) || (T("Video ") + id);
-      var it480 = $("infoTitle"); if (it480) it480.textContent = shown480;
-      var bg480 = $("backgroundVideo"); if (bg480) bg480.textContent = shown480;
-      // Round 9862 (lane 13): the media-session card is the other place the app shows the video's name.
-      if (typeof window.__vpMsPaint273 === "function") window.__vpMsPaint273();
-    }
+    clearTimeout(pendingRename14405[id]);
+    delete pendingRename14405[id];
+    var okName48012424 = savePrefs(); renderLib(); paintPlayingName14405(id);
     // Round 12424 (w17): a refused write put the old name back, so neither sentence is true.
-    if (okName48012424 !== false) toast(nv480 ? T("Renamed.") + (raw7376.length > 120 ? " · " + T("the name was cut to 120 characters") : "") : T("Custom name removed."));
+    if (okName48012424 === false) return;
+    // Round 14405 (w12): let near-simultaneous saves settle, then confirm only the name still in storage.
+    pendingRename14405[id] = setTimeout(function () {
+      delete pendingRename14405[id];
+      var kept14405 = readNames14405();
+      if (!kept14405) return;
+      if ((typeof kept14405[id] === "string" ? kept14405[id] : "") !== nv480) {
+        toast(T("The name changed in another tab."), undefined, { now: true });
+        return;
+      }
+      toast(nv480 ? T("Renamed.") + (raw7376.length > 120 ? " · " + T("the name was cut to 120 characters") : "") : T("Custom name removed."), undefined, { now: true });
+    }, 250);
   }
   // Round 481 new 1: Dim watched rows. A watched video keeps its green Watched pill, but in
   // a long queue or Watch later list the finished rows still shout as loud as the ones left
@@ -72019,6 +72056,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
   Object.assign(TR_MSG, {
     /* Round 14032 (w12): the sentence a person reads when the row they were naming was deleted in another tab. */
     "That video was removed in another tab. Your name was not saved.": ["वह वीडियो दूसरे टैब में हटा दिया गया। आपका नाम सेव नहीं हुआ।", "એ વીડિયો બીજા ટ્યાબમાં દૂર કરવામાં આવ્યો. તમારું નામ સેવ થયું નથી."],
+    "The name changed in another tab.": ["नाम दूसरे टैब में बदल गया।", "નામ બીજા ટૅબમાં બદલાયું."],
     "Rename from the info card": ["जानकारी कार्ड से नाम बदलें", "માહિતી કાર્ડથી નામ બદલો"],
     "Dim watched rows": ["देखे हुए फीके दिखाएं", "જોયેલા ઝાંખા બતાવો"],
     "Dim watched: off": ["देखे हुए फीके: बंद", "જોયેલા ઝાંખા: બંધ"],
