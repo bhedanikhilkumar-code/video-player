@@ -975,3 +975,15 @@ NameB was in storage but tab A showed NameA and both said "Renamed." Green after
 
 Round 14453 - a focused note box must not write an older note over another tab's save - was prepared and proven on w12: the gate passed 16 OK lines, all 11 guards naming the touched files passed, and the two-tab browser guard was red on the clean base and green with the fix. It did not land here. That round needs about 130 s of work inside a 120 s call (gate, guard sample, round test, then commit, pull request and merge) and the landing lock stayed busy for minutes at a time, so main moved the round to w11. w12 released its claim and the version ref that named it; the prepared tree, the prep and the guard went with the round to its new owner.
 
+## Round 14453 (w12): leaving an untouched note cannot undo a save in another tab
+
+Measured on main with two real tabs. Tab A focused the video’s note without editing. Tab B replaced the note and saved it.
+The native storage event reached A, but A kept the old text because the field was focused. Leaving that field then wrote the
+old text back and said "Note saved", even though nobody typed in A.
+
+The box now remembers the text it last painted or saved, and focus or blur alone cannot turn that text into an edit. The
+storage listener shows the latest saved text in a clean box even with focus. An actual draft stays in the box and keeps the
+existing retry on a refused save. A successful save and an explicit revert update what the box considers unchanged.
+
+The two-tab browser guard was red on the base when A’s unedited blur restored the old note. It proves B’s edit survives A’s
+focus, blur and reload, then confirms a real edit in A still reaches both tabs.

@@ -31016,7 +31016,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   // Round 116: the first library paint ran before the notes were read, so paint the lists
   // again now that the Note pills can show.
   if (typeof renderLib === "function") renderLib();
-  var noteTimer = null, noteShown = null;
+  var noteTimer = null, noteShown = null, notePainted14453 = "";
   var notesBaseline239 = Object.assign({}, notes);
   function notesSave() {
     try {
@@ -31045,14 +31045,15 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     }
   }
   window.addEventListener("storage", function (e) {
-    if (e.key !== NOTES_KEY || noteTimer) return;
-    try { var incoming = JSON.parse(e.newValue || "{}"); if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) return; notes = incoming; notesBaseline239 = Object.assign({}, notes);
-      /* Round 10417: the other tab's write was adopted and the box was repainted over whatever the person was typing -
-         measured: "half typed here" in a focused box, another tab writes for the same video, and the box reads the other
-         tab's text with the typing gone. Round 10415's rule for the lyrics box, in this card: adopt the store, and repaint
-         the box only when the person is not in it. While they are, the list repaints and their words stay. */
+    if (e.key !== NOTES_KEY) return;
+    try { var incoming = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}"); if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) return; notes = incoming; notesBaseline239 = Object.assign({}, notes);
+      /* Round 14453 (w12): focus alone is not an edit. A focused field that still shows its last painted text follows
+         the saved note, and a real draft still stays in the box (round 10417), including one a refused write left there.
+         Read the store rather than a queued event's payload, which can already be older than a later save. */
       var nb1017 = $("noteBox");
-      if (nb1017 && document.activeElement === nb1017) { renderLib(); } else { renderNotes(); renderLib(); }
+      var incoming14453 = noteShown && typeof notes[noteShown] === "string" ? notes[noteShown] : "";
+      if (nb1017 && nb1017.value === notePainted14453 && nb1017.value !== incoming14453) renderNotes();
+      renderLib();
     } catch (err) {}
   });
   // Times written in a note (1:23 or 1:02:03) become buttons that jump to that moment.
@@ -31077,7 +31078,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
   function noteFlush() {
     if (noteTimer) { clearTimeout(noteTimer); noteTimer = null; }
     var b = $("noteBox"), st = $("noteStatus");
-    if (!b || !noteShown || !notes) return;
+    if (!b || !noteShown || !notes || b.value === notePainted14453) return;
     /* Round 12942 (w11): the box holds 600 characters and the store cut every save to 600 as well - so a note longer
        than the limit, which only a restored backup or an older version can produce (the box's own maxlength stops a
        person typing past it), was shown in full, counted "901 / 600", and then silently cut to 600 on the next
@@ -31090,7 +31091,8 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     // Round 9815: a save the device refused leaves the store holding what it held, so an empty box here is not a note
     // the person deleted - it is the same words, still in the store. Put them back rather than leave the screen showing
     // a deletion that did not happen (which the next save would then carry out).
-    if (stored === false && !v.trim() && typeof notes[noteShown] === "string" && notes[noteShown].trim()) { b.value = notes[noteShown]; v = b.value; }
+    if (stored !== false) notePainted14453 = b.value;
+    if (stored === false && !v.trim() && typeof notes[noteShown] === "string" && notes[noteShown].trim()) { b.value = notes[noteShown]; v = notePainted14453 = b.value; }
     // Round 116: refresh the library rows only when the note's empty/full state flipped,
     // so the Note pill appears or disappears without rebuilding the lists on every keystroke.
     if ((hadNote !== !!v.trim() || libSearchNotes202) && typeof renderLib === "function") renderLib();
@@ -31115,6 +31117,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     b.disabled = !key;
     b.placeholder = key ? T("Write a note for this video...") : T("Load a video first, then write a note.");
     b.value = (key && typeof notes[key] === "string") ? notes[key] : "";
+    notePainted14453 = b.value;
     var has = !!b.value.trim();
     if ($("noteCopyBtn")) $("noteCopyBtn").disabled = !has;
     if ($("noteClearBtn")) $("noteClearBtn").disabled = !has;
