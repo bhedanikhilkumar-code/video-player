@@ -8478,6 +8478,17 @@ def maybe_publish_release(tok, merge_sha, files):
     guard could not see it because it drove the check and not the line that calls it. The decision is a function that takes
     the file list, so the caller passes one and the guard drives the same function main() calls.
     """
+    # Round w13p, from main and w17's 14448: a landing said it wrote v93.3 and the merge carried 93.2.0, and nothing noticed -
+    # the log line was the only evidence, and the log line was the claim, not the file. The merge is read back here, from GitHub,
+    # before anything is tagged: a landing that claimed a version publishes only the version its merge actually carries.
+    _claimed = globals().get('_CLAIMED_VERSION')
+    if _claimed and declares_version(files):
+        _carried = version_in_commit(tok, merge_sha)
+        if _carried and _carried != _claimed[1:] + '.0' and not _carried.startswith(_claimed[1:] + '.'):
+            print('land: this landing was given %s and the merge %s carries %s, so the version did not reach the commit - and a '
+                  'tag cut here would publish a number the tree does not carry. Nothing is tagged for this merge; the merge is '
+                  'on main and its version is owed.' % (_claimed, merge_sha[:8], _carried))
+            return None
     if declares_version(files) and merge_introduces_version(tok, merge_sha):
         return publish_release(tok, merge_sha)
     print('land: this round publishes no version - it declares none, or the merge carries the version its first parent already '
@@ -11781,6 +11792,16 @@ def main():
                                                       globals().get('_CLAIMED_VERSION'))
         if _how != 'named':
             globals()['_CLAIMED_VERSION'] = _allocated
+        # Round w13p, from main and w17's 14448: the version is allocated HERE, inside the lock, but the row and the file list
+        # were settled outside it - and on the fast path nothing settles them again, so put_version_in_tree never ran, package.json
+        # never entered the file list, and the commit carried the base's version while the check's own sentence said this landing
+        # wrote the claimed one. 14439 and 14448 both merged that way: app code on main, no bump, no tag. The re-apply path has
+        # always re-established the row after the version exists (_adopt_locked); the fast path re-establishes it here, for the
+        # same reason - the version exists now, and the commit is built after this line.
+        if globals().get('_CLAIMED_VERSION'):
+            args.files = _keep_ledger_row(args.files)
+            print('land: the version was allocated after the row and the file list were settled, so both are re-established with '
+                  'it now - the commit this landing makes carries %s' % globals()['_CLAIMED_VERSION'], flush=True)
 
     # Round 13291 (w19): the version this round carries is checked here, with the lock ours and before a byte is
     # committed. 13248 merged at 12:01 and then aborted on "the tag v46.8 is already on origin", so origin/main
