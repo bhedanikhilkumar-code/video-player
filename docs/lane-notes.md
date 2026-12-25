@@ -47,7 +47,8 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [empty-states.md](lane-notes/empty-states.md) | 2 | Empty states across the app: what each surface says when it holds nothing, and whether it offers the control it asks for. |
 | [w22.md](lane-notes/w22.md) | 8 | The landing path's own bytes: what a patch module carried before this lane, what it costs now, and the rule a round here follows. |
 | [w31.md](lane-notes/w31.md) | 1 | Big data and long sessions: what the app says about a large playlist, a large import or export and a full store, measured against what it does. |
-The rows above sum to 2496 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
+| [w29.md](lane-notes/w29.md) | 1 | Copy and share: what the app says about a copy or a share has to be true of the clipboard and the sheet, not of the attempt. |
+The rows above sum to 2497 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
 `awk -F'|' '/^\| \[/{gsub(/ /,"",$3); s+=$3} END {print s}' docs/lane-notes.md`. A row's number is meant to be the
 number of `## ` headings in its file, `grep -c '^## ' docs/lane-notes/<file>`, and a lane that appends a section
 raises its row and this total with it. Whether each row still matches its file is a separate check, and this line

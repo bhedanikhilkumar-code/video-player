@@ -10309,15 +10309,28 @@ var repl124144 = vpAddedSincePEND(snap415);
   if (tellFriendBtn) {
     tellFriendBtn.addEventListener("click", function () {
       var text = T("Try this video player I use - paste YouTube links, queue them, watch your way. No ads of its own, free: ") + location.origin + location.pathname;
-      if (navigator.share) { navigator.share({ text: text }).catch(function () {}); return; }
-      function done(ok) { toast(ok ? T("App link copied - send it to a friend") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
-      function fallback() {
-        try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var ok2 = document.execCommand("copy"); ta.remove(); done(!!ok2); } catch (e) { done(false); }
+      // Round 14138 (w29): the chip asked the phone's share sheet and swallowed the answer with an empty catch, so a
+      // sheet that refused left the chip doing nothing at all - no note, no copy - and the person met a control that
+      // neither worked nor said it had not. A cancel is the person's own choice and stays quiet; a refusal falls back
+      // to the chip's own copy path, whose sentence is earned by the copy and not by the attempt.
+      function copyIt() {
+        function done(ok) { toast(ok ? T("App link copied - send it to a friend") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
+        function fallback() {
+          try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var ok2 = document.execCommand("copy"); ta.remove(); done(!!ok2); } catch (e) { done(false); }
+        }
+        var settled = false, done0 = done;
+        done = function (ok) { if (settled) return; settled = true; done0(ok); };
+        setTimeout(function () { if (!settled) fallback(); }, 1500);
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback); else fallback();
       }
-      var settled = false, done0 = done;
-      done = function (ok) { if (settled) return; settled = true; done0(ok); };
-      setTimeout(function () { if (!settled) fallback(); }, 1500);
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback); else fallback();
+      if (navigator.share) {
+        navigator.share({ text: text }).then(function () {}, function (err) {
+          if (err && err.name === "AbortError") return;
+          copyIt();
+        });
+        return;
+      }
+      copyIt();
     });
     (window.__relang = window.__relang || []).push(function () { tellFriendBtn.textContent = T("Tell a friend"); });
     tellFriendBtn.textContent = T("Tell a friend");
