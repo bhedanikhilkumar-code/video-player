@@ -5938,6 +5938,30 @@ def sample_env(env=None):
 _GUARDS_SUBSET = False
 
 
+def guard_match_ignores(path):
+    """Whether a landing file is one a guard cannot be broken by: docs, the ledger, or the package manifest.
+
+    Round w13, from main and w3's measurement: a two-file round drew 70 guards because docs/lane-notes/w3.md's name sits in
+    comments, synthetic module strings and assertion lists across the suite. A guard that names a docs file is not about that
+    docs file.
+    """
+    if path.startswith('docs/') or path.startswith('rounds/'):
+        return True
+    if path.endswith('.md'):
+        return True
+    return os.path.basename(path) in ('package.json', 'package-lock.json')
+
+
+def strip_comments(text):
+    """The source without its C-style comments, so a path named in a comment is not a match.
+
+    Round w13, from w3's list: round10136 names docs/lane-notes/w3.md in a comment on line 6, and that one line put the whole
+    guard in the sample. A comment cannot be broken by a change to the file it mentions.
+    """
+    text = re.sub(r'/\*.*?\*/', ' ', text, flags=re.S)
+    return re.sub(r'(?m)^\s*//.*$', ' ', text)
+
+
 def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, report=None, rounds=None, subset=None):
     subset = _GUARDS_SUBSET if subset is None else subset
 
@@ -5959,7 +5983,11 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, re
     """
     env = sample_env(env)
 
-    touched = {os.path.basename(f) for f in files if f.endswith(GUARDED_EXTENSIONS)}
+    # Round w13, from main and w3's 70-guard subset for a two-file round: a docs file, the ledger, or package.json never
+    # breaks a guard by being mentioned - and their names appear in comments and assertion strings all over the suite. They are
+    # not match keys, and the match itself reads the source with its comments removed.
+    touched = {os.path.basename(f) for f in files
+               if f.endswith(GUARDED_EXTENSIONS) and not guard_match_ignores(f)}
     # Round 13789 (w4): the rounds this landing carries, so the budget can scale with them and each one can be counted.
     _per_round = [list(r.get('files') or []) + list(r.get('delete') or []) for r in (rounds or [])] or [list(files)]
     _cap = max(GUARD_SAMPLE, GUARDS_PER_ROUND * len(_per_round))
@@ -5972,7 +6000,7 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, re
             src = open(path, encoding='utf-8').read()
         except OSError:
             continue
-        if not any(name in src for name in touched):
+        if not any(name in strip_comments(src) for name in touched):
             continue
         candidates.append((path, rel, src))
     # Round 13136 (w4): a guard that RUNS a touched file is never displaced by one that only mentions it, and neither
@@ -5998,7 +6026,7 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, re
             src = open(path, encoding='utf-8').read()
         except OSError:
             continue
-        if not any(name in src for name in touched):
+        if not any(name in strip_comments(src) for name in touched):
             continue
         browser.append((path, rel, src))
     bchosen, bleft = sample_browser(browser, seed=changed_seed(root, files), subset=subset)
