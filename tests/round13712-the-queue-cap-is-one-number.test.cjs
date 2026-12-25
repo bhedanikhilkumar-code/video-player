@@ -100,7 +100,15 @@ assert.equal(typed.length, 0, 'a queue-full sentence types the number instead of
 
 // The one sentence in this family that is not translated is built the same way, so it is checked by name.
 assert.match(html, /"The queue is full at " \+ QUEUE_CAP \+ " links\./, 'the collection append reads the cap too');
-assert.match(html, /queue is full \(20 items\)/, 'the download card keeps its own sentence about its own queue');
+// Round 14096: the download card's queue has its own cap, and its sentences read that cap rather than typing 20.
+assert.match(html, /DL_CAP\s*=\s*(\d+)/, 'the download card declares its own cap');
+{
+  const dl = Number((html.match(/DL_CAP\s*=\s*(\d+)/) || [])[1]);
+  assert.ok(dl > 1, 'and it is a number: ' + dl);
+  const reads = html.split('The queue is full ({n} items)').length - 1;
+  assert.ok(reads >= 2, 'the download card reads its cap in both of its sentences, found ' + reads);
+  assert.equal([...html.matchAll(/The queue is full \(20 items\)/g)].length, 0, 'and no sentence still types 20');
+}
 
 // A threshold above one is the cap; "> 0" and "> 1" are how the page asks whether the queue has anything in it.
 const hard = [...html.matchAll(/lib\.queue\.length\s*[<>]=?\s*(\d+)/g)]

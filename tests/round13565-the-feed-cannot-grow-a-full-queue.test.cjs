@@ -21,6 +21,10 @@ for (; i < html.length; i++) {
 assert(end > start, 'and its body is closed');
 const SRC = html.slice(start, end);
 
+// Round 14096: the feed reads the page's own cap, so the sandbox gets the number the page declares.
+const QUEUE_CAP = Number((html.match(/var QUEUE_CAP\s*=\s*(\d+);/) || [])[1]);
+assert.ok(QUEUE_CAP > 1, 'the page declares the queue cap: ' + QUEUE_CAP);
+
 function pull(queueLength) {
   const queue = [];
   for (let n = 0; n < queueLength; n++) queue.push({ id: 'q' + n, title: 'Queued ' + n });
@@ -29,6 +33,7 @@ function pull(queueLength) {
   const refused = [];
   const box = {
     lib: { queue: queue, later: later, favs: [] },
+    QUEUE_CAP: QUEUE_CAP,
     qFeedPeek: () => 0,
     saveLib: () => true,
     renderLib: () => {},
@@ -46,17 +51,17 @@ function pull(queueLength) {
   return { got, queue: box.lib.queue.length, later: box.lib.later.length, said, refused, added: box.feedCount272 };
 }
 
-const full = pull(50);
+const full = pull(QUEUE_CAP);
 assert.equal(full.got, false, 'a full queue refuses the pull: ' + JSON.stringify(full));
-assert.equal(full.queue, 50, 'and the queue is still fifty, not fifty-one: ' + JSON.stringify(full));
+assert.equal(full.queue, QUEUE_CAP, 'and the queue is still at its cap, not one past it: ' + JSON.stringify(full));
 assert.equal(full.later, 1, 'and the Watch later row is still there, because a refused pull is not a pull: ' + JSON.stringify(full));
 assert.equal(full.added, 0, 'and the pull was not counted: ' + JSON.stringify(full));
 assert.ok(full.refused.length, 'and the refusal is said, in the same words the manual add uses: ' + JSON.stringify(full));
 assert.match(String(full.refused[0]), /queue is full/i, 'the sentence names the queue being full: ' + full.refused[0]);
 
-const room = pull(49);
+const room = pull(QUEUE_CAP - 1);
 assert.equal(room.got, true, 'a queue with room still pulls: ' + JSON.stringify(room));
-assert.equal(room.queue, 50, 'and lands on fifty, not beyond: ' + JSON.stringify(room));
+assert.equal(room.queue, QUEUE_CAP, 'and lands on the cap, not beyond: ' + JSON.stringify(room));
 assert.equal(room.later, 0, 'and the Watch later row it used is gone: ' + JSON.stringify(room));
 
 console.log('round 13565: the up-next feed refuses a full queue and leaves the Watch later row where it was');

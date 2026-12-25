@@ -1277,7 +1277,7 @@ function render() {
     });
   })();
   // ---- Download queue ----
-  var Q = [], qRun = false, qSeq = 0, qPaused11946 = false, qEl = $("dlQ"), qWrap = $("dlQWrap"), batchResults8873 = new Map(), qFailedLastBatch8873 = [];
+  var Q = [], DL_CAP = 20, qRun = false, qSeq = 0, qPaused11946 = false, qEl = $("dlQ"), qWrap = $("dlQWrap"), batchResults8873 = new Map(), qFailedLastBatch8873 = [];
   // Round 12974 (w16): the queue's only live region was the card's batch line, so a person who cannot see the list heard
   // "Downloading 1 / 3" and then nothing until "1 finished, 1 failed." - four row state changes in between, and a removal
   // that said only that a denominator had changed. This region speaks the states a person can act on - a row starting,
@@ -1641,7 +1641,7 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
         var made13975 = [], leftOut13975 = 0;
         items.slice(1).forEach(function (x, k) {
           var i = k + 1;
-          if (Q.length + made13975.length >= 20) { leftOut13975++; return; }
+          if (Q.length + made13975.length >= DL_CAP) { leftOut13975++; return; }
           var b13975 = { type: "download", url: it.body.url, kind: it.body.kind, item: i };
           ["quality", "codec", "format", "mux", "name", "tags", "from", "to"].forEach(function (k) {
             if (it.body[k] !== undefined) b13975[k] = it.body[k];
@@ -1649,7 +1649,7 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
           made13975.push({ id: ++qSeq, body: b13975, title: (x && x.title) || r.title || "", status: "waiting", progress: 0 });
         });
         Q.splice.apply(Q, [at13975 + 1, 0].concat(made13975));
-        if (leftOut13975) showErr(T("The queue is full (20 items). Remove an item to make room."));
+        if (leftOut13975) showErr(T("The queue is full ({n} items). Remove an item to make room.").replace("{n}", DL_CAP));
         else toast(T("This link holds {n} items - each one is in the queue now.").replace("{n}", String(items.length)));
         qRender(); qNext();
       } else {
@@ -1667,7 +1667,7 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
     /* Round 8261: this sentence named "Clear finished items first", and that chip is hidden whenever nothing is finished
        (qClearFinRender) - which is the ordinary way a queue of twenty gets there, since twenty pending items are the
        common shape. It names a control that exists in the state it is printed in. */
-    if (Q.length >= 20) { showErr(Q.some(function (q) { return q.status === "done" || q.status === "error"; }) ? "The queue is full (20 items). Clear finished items first." : "The queue is full (20 items). Remove an item to make room."); return false; }
+    if (Q.length >= DL_CAP) { showErr(Q.some(function (q) { return q.status === "done" || q.status === "error"; }) ? T("The queue is full ({n} items). Clear finished items first.").replace("{n}", DL_CAP) : T("The queue is full ({n} items). Remove an item to make room.").replace("{n}", DL_CAP)); return false; }
     Q.push({ id: ++qSeq, body: body, title: title, status: "waiting", progress: 0 });
     if (!deferPaint && !qNext()) qRender();
     // Round 10180 (w2): the card's count is written when a row starts, so a row that joined a running queue left the
