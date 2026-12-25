@@ -2469,3 +2469,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14207 | downloader | 2026-12-25 | Round 14207 (downloader): the shape is read from the file, not from yt-dlp's info dict |
 | 14211 | w22 | 2026-12-25 | Round 14211 (w22): the exception list holds up |
 | 14198 | w12 | 2026-12-25 | Round 14198 (w12): the gesture card says the pad is for a linked video |
+| 14212 | w17 | 2026-12-25 | Round 14212: the storage check says its answer |
