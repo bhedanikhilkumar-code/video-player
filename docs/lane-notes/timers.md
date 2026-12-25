@@ -799,3 +799,25 @@ Guard: `tests/round14198-the-card-says-the-pad-is-for-a-linked-video.browser.cjs
 asserts the refusal and the card's line are the same words; then loads a linked video and asserts the pad acts instead of
 refusing; and checks the line is the Hindi sentence after a language switch. The node guard holds the single shared sentence
 and its two translations.
+
+## Round 14220 (w12) - the note's bar runs, and a late Alt+Z answers
+
+Two promises on the same note, both measured false on the base.
+
+The thin bar along the note's bottom edge is meant to run for exactly as long as the note lives (round 173), so a glance says
+how long an Undo still has. Sampled every 500 ms for 16 s after a queue removal: the note never carried `vp-drain` and its
+`::before` stayed at `scaleX(0)` - the bar never appeared - while `--tms` correctly said `10000ms`. The class was only ever
+added on the queue's own repaint path, never where a note is painted, so every note painted straight to the line (every Undo
+note among them) had no bar at all. It now starts in the same block that sets the note's own `--tms`, which is the rule round
+9385 wrote for the queue path.
+
+The note also advertises `Undo (Alt+Z)`, and once the note had gone the key did nothing at all: the handler returned unless a
+note was showing, so a person one second late got silence. An offer that has gone now answers once, within a minute of being
+made - "Too late to undo - that offer has gone." in Hindi and Gujarati in the same row - and a press with no offer behind it
+still does nothing, so the key does not become a running commentary.
+
+What was measured and left alone: with the note up, Alt+Z still clicks the live Undo and the row comes back.
+
+Guard: `tests/round14220-the-notes-bar-runs-and-a-late-undo-says-so.browser.cjs` drives the bar (present, running for the
+note's own time, visibly drained two seconds in), the late press (says so, restores nothing) and the live press (still undoes,
+no late sentence). The node guard holds the paint block, the three languages, and the once-only rule.

@@ -2542,6 +2542,9 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     if (n.after) { try { n.after(); } catch (e) {} }
   }
   var toastKind9263 = "", toastHasUndo9263 = false, toastMsg9263 = "";
+  /* Round 14220 (w12): the last undo offer this page made, so a press of the key the note names can say the offer has gone
+     rather than doing nothing. */
+  var lastUndo14220 = null;
   // Round 9808 (worker 5): how many waiting notes were dropped without ever being shown. The next note that does show
   // carries the count, so a person is told that something was said and did not reach them instead of losing it silently.
   var toastSkipped9263 = 0;
@@ -2705,6 +2708,11 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     // words with the resume note's ten-second bar, and the badge's own four seconds never applied.
     if (toastEl.querySelector && toastEl.querySelector('.vp-undo') && showMs < 6000) showMs = 6000;
     try { toastEl.style.setProperty('--tms', showMs + 'ms'); } catch (e) {}
+    /* Round 14220 (w12): the thin bar that says how long a note lives was only ever started on the queue's own repaint, so a
+       note painted straight to the line - every Undo note among them - never showed it. Measured on the base: sampled every
+       500 ms for 16 s after a queue removal, the note never carried vp-drain and its ::before stayed at scaleX(0) while
+       --tms correctly said 10000ms. The bar starts here now, by the same call that sets the note's life (round 9385's rule). */
+    toastEl.classList.remove("vp-drain"); void toastEl.offsetWidth; toastEl.classList.add("vp-drain");
     toastTimer = setTimeout(hideToast3449, showMs);
     // Round 3492 (worker 4): the note closes on a plain timer, and a note that carries Undo is the one
     // case where the user has to reach it. A keyboard user who tabbed onto Undo, or onto the note's own
@@ -2840,6 +2848,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       try { said13057 = undoFn(); } catch (e) { threw11213 = true; }
       if (doneMsg && said13057 !== false && !libWriteRefused8851 && !threw11213) toast(doneMsg);
     });
+    lastUndo14220 = { msg: msg, at: Date.now() };
     toastEl._undo = b;
     toastEl.appendChild(b);
     toastHasUndo9263 = true;
@@ -2943,12 +2952,25 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     if (e.key !== "z" && e.key !== "Z") return;
     var t = document.activeElement;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-    if (!toastEl || !toastEl.classList.contains("show")) return;
-    var btn = toastEl.querySelector(".vp-undo:not(.vp-offer)");
-    if (!btn) return;
+    var liveNote14220 = !!(toastEl && toastEl.classList.contains("show"));
+    var btn = liveNote14220 ? toastEl.querySelector(".vp-undo:not(.vp-offer)") : null;
+    if (!btn) {
+      /* Round 14220 (w12): this note names the key, and once the note had gone the key did nothing at all - the handler
+         returned before it could say anything, so a person one second late got silence. An offer that has gone says so
+         once, within a minute of it being made, and never on a press that never had an offer behind it. */
+      if (lastUndo14220 && Date.now() - lastUndo14220.at < 60000) {
+        lastUndo14220 = null;
+        e.preventDefault();
+        toast(T("Too late to undo - that offer has gone."));
+      }
+      return;
+    }
     e.preventDefault();
     btn.click();
   }, true);
+  Object.assign(TR_MSG, {
+    "Too late to undo - that offer has gone.": ["\u092c\u0939\u0941\u0924 \u0926\u0947\u0930 \u0939\u094b \u0917\u0908 - \u0935\u0939 \u0935\u093e\u092a\u0938 \u0932\u0947\u0928\u0947 \u0915\u093e \u0935\u093f\u0915\u0932\u094d\u092a \u091c\u093e \u091a\u0941\u0915\u093e \u0939\u0948.", "\u0aac\u0ab9\u0ac1 \u0aae\u0acb\u0aa1\u0ac1\u0a82 \u0aa5\u0a88 \u0a97\u0aaf\u0ac1\u0a82 - \u0a8f \u0aaa\u0abe\u0a9b\u0ac1\u0a82 \u0ab2\u0ac7\u0ab5\u0abe\u0aa8\u0acb \u0ab5\u0abf\u0a95\u0ab2\u0acd\u0aaa \u0a97\u0aaf\u0acb."]
+  });
 
 
   // Toast timer line (round 173): every toast now carries a thin accent line
