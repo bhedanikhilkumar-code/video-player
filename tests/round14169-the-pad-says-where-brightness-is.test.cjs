@@ -5,14 +5,10 @@
  * never drift), and the switch itself repaints both at once - a sentence that only corrects itself after a reload is wrong
  * for as long as the person is looking at it. */
 const assert = require('node:assert/strict');
-const fs = require('fs');
-const path = require('path');
-
-const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const named = (html.match(/app-1\.[0-9a-f]+\.js/) || [])[0];
-assert.ok(named, 'the page names an app-1 bundle');
-const app = fs.readFileSync(path.join(root, named), 'utf8');
+// Round 14203: this test read index.html and then the bundle it names, which is a page with no script in it.
+// The assembled page is the thing under test, so it comes from the helper every source reader uses.
+const html = require('./page-source.cjs')();
+const app = html;
 
 // the visible line chooses its words by the switch
 assert.ok(app.includes('prefs.padBright ? T("Swipe up or down: volume (left third: brightness)") : T("Swipe up or down: volume")'),

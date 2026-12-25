@@ -4,14 +4,10 @@
  * refusal uses (so the two cannot drift apart in a later edit), that sentence has its Hindi and Gujarati in the translation
  * table, and the hint is added to the Gesture pad card itself. */
 const assert = require('node:assert/strict');
-const fs = require('fs');
-const path = require('path');
-
-const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const named = (html.match(/app-1\.[0-9a-f]+\.js/) || [])[0];
-assert.ok(named, 'the page names an app-1 bundle');
-const app = fs.readFileSync(path.join(root, named), 'utf8');
+// Round 14203: this test read index.html and then the bundle it names, which is a page with no script in it.
+// The assembled page is the thing under test, so it comes from the helper every source reader uses.
+const html = require('./page-source.cjs')();
+const app = html;
 
 const SENTENCE = 'The pad works with a linked video. Your own file uses the player\'s own controls.';
 assert.ok(app.includes('T("' + SENTENCE + '")'), 'the sentence is asked for through T(), so it is translated where it is shown');
