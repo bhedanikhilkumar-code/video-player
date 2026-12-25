@@ -3205,7 +3205,11 @@
     if (ov) { input.focus(); return; }
     // A closed saved-frame dialog remains in the DOM with aria-modal=true.
     // Only an active, visible modal owns focus and should block Search.
-    if(Array.prototype.some.call(document.querySelectorAll("[aria-modal=true]"),function(e){return !e.hidden&&(e.tagName!=="DIALOG"||e.open)&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=="hidden";})) return;
+    /* Round 14084 (w9-notes): the language card is an inline div that carries aria-modal, sits below the fold, and made
+       this return early - so on a first visit the Search chip did nothing at all (measured at 390x844: #palBtn clicked,
+       focus stays on the button, #vpPal never appears; unmark the card and it opens at once). A modal claim on an element
+       that is not a dialog is not a modal, so only an open dialog blocks Search now, which is what this line meant. */
+    if(Array.prototype.some.call(document.querySelectorAll("dialog[aria-modal=true]"),function(e){return !e.hidden&&e.open&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=="hidden";})) return;
     prevFocus = document.activeElement; oldOverflow=document.body.style.overflow; document.body.style.overflow="hidden";
     ov = document.createElement("dialog");
     ov.id = "vpPal"; ov.setAttribute("aria-modal", "true");

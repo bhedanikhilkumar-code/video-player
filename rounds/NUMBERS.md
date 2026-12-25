@@ -2380,3 +2380,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14099 | w4 | 2026-12-25 | Round 14099 (w4): a tooling round that only drops a files entry carries its base version |
 | 14103 | w4 | 2026-12-25 | Round 14103 (w4): the landing lock wait has one clock, one line and a clean abort |
 | 14091 | w17 | 2026-12-25 | Round 14091 (w17): the collapse button comes before the content it collapses |
+| 14084 | w9-notes | 2026-12-25 | Round 14084 (w9): the Search box opens on a first visit |
