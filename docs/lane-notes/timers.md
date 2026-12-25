@@ -921,3 +921,19 @@ own copy. So the guard pins the outcome a person sees and catches an import that
 way a write could go wrong underneath.
 
 Guard: `tests/round14364-an-import-keeps-the-other-tabs-save.browser.cjs` (about 45 s - two boots, the import and a reload).
+
+## Round 14379 (w12) - an import says what it took, and both tabs paint what landed
+
+The import merges a file into the library the store holds, and the queue keeps its own cap of 50 rows. Measured with a
+500-row backup imported into a 2-row queue: the import's own line reads "Imported 48 queued, 0 favourites and 0 playlists.
+Not added because the queue is full at 50: 452." - the rows that landed and the rows the cap refused, in one sentence. Both
+tabs paint the 50 rows without a reload, and the tab that imported still paints them after one.
+
+Nothing was broken here. Round 14364 pins the store both tabs read; this one pins the sentence a person reads and the rows a
+person sees, which is the half that guard could not cover.
+
+Proved able to fail: with the queue-cap sentence silenced (`if (capN && 0)`), it goes red on "and names the rows the cap
+refused instead of dropping them in silence" with the line reading only "Imported 48 queued, 0 favourites and 0 playlists."
+That is the exact shape of the defect the sentence exists to prevent.
+
+Guard: `tests/round14379-an-import-says-what-it-took.browser.cjs` (about 45 s - two boots, the import and a reload).
