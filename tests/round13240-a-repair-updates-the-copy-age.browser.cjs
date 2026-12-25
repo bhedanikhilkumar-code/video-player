@@ -204,7 +204,7 @@ const recordOf = (page) => page.evaluate(() => new Promise((resolve) => {
     await page.waitForTimeout(800);
     await seedOld(page, Date.now() - 3 * 3600 * 1000);
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.waitForFunction(() => window.T && window.T('Offline copy updated {when}') !== 'Offline copy updated {when}', null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => window.T && window.T('Offline copy updated {when}') !== 'Offline copy updated {when}', null, { timeout: 20000 }).catch((e) => { throw new Error('round13240-a-repair-updates-the-copy-age: the page never had the reader\'s-language wording for "Offline copy updated {when}" within its timeout - the state this guard measures below is that wording, so a timeout here is the finding, not a slow box: ' + e.message); });
     await page.waitForTimeout(800);
     assert.ok(/3 \u0918\u0902\u091f\u0947 \u092a\u0939\u0932\u0947/.test(String(await lineOf(page))), 'the case starts in Hindi with a copy three hours old');
     assert.ok(await pressRepair(page), 'the repair control is there');
