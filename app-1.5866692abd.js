@@ -11571,12 +11571,28 @@ var repl124144 = vpAddedSincePEND(snap415);
 
   // WhatsApp share: opens WhatsApp with the title and the share link (current time, or the
   // A-B range when one is set), ready to send. Nothing is sent until send is tapped in WhatsApp.
+  // Round 14172 (w29): window.open answers null when a popup blocker refuses the tab, and the chip went on saying
+  // "Opening WhatsApp..." over a tab that never opened - the one sentence the person gets described something that did
+  // not happen. The blocked answer says so and puts the message on the clipboard, because the message is what the chip
+  // was for; an opened tab keeps the sentence it always had.
+  Object.assign(TR_MSG, {
+    "The browser blocked the WhatsApp tab. The message is copied - paste it into WhatsApp.": ["\u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0928\u0947 WhatsApp \u091f\u0948\u092c \u0930\u094b\u0915 \u0926\u093f\u092f\u093e. \u0938\u0902\u0926\u0947\u0936 \u0915\u0949\u092a\u0940 \u0939\u094b \u0917\u092f\u093e - \u0909\u0938\u0947 WhatsApp \u092e\u0947\u0902 \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u0947\u0902.", "\u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0\u0ac7 WhatsApp \u0a9f\u0ac8\u0aac \u0ab0\u0acb\u0a95\u0ac0 \u0aa6\u0ac0\u0aa7\u0ac0. \u0ab8\u0a82\u0aa6\u0ac7\u0ab6 \u0a95\u0ac9\u0aaa\u0ac0 \u0aa5\u0a88 \u0a97\u0aaf\u0acb - \u0aa4\u0ac7\u0aa8\u0ac7 WhatsApp \u0aae\u0abe\u0a82 \u0aaa\u0ac7\u0ab8\u0acd\u0a9f \u0a95\u0ab0\u0acb."],
+    "The browser blocked the WhatsApp tab. Copy this text into WhatsApp yourself: ": ["\u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0928\u0947 WhatsApp \u091f\u0948\u092c \u0930\u094b\u0915 \u0926\u093f\u092f\u093e. \u092f\u0939 \u091f\u0947\u0915\u094d\u0938\u094d\u091f \u0916\u0941\u0926 WhatsApp \u092e\u0947\u0902 \u0915\u0949\u092a\u0940 \u0915\u0930\u0947\u0902: ", "\u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0\u0ac7 WhatsApp \u0a9f\u0ac8\u0aac \u0ab0\u0acb\u0a95\u0ac0 \u0aa6\u0ac0\u0aa7\u0ac0. \u0a86 \u0a9f\u0ac7\u0a95\u0acd\u0ab8\u0acd\u0a9f \u0a9c\u0abe\u0aa4\u0ac7 WhatsApp \u0aae\u0abe\u0a82 \u0a95\u0ac9\u0aaa\u0ac0 \u0a95\u0ab0\u0acb: "]
+  });
   var waBtn = $("waBtn");
   if (waBtn) waBtn.addEventListener("click", function () {
     if (!curId) { shareMsg.textContent = T("Load a video first, then share it at the current time."); return; }
     var link = shareLink(), at = fmt(Math.floor(curTime));
     var text = (infoTitle.textContent || "Video") + "\n" + T("Watch from ") + at + ": " + link;
-    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+    var opened = window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+    if (!opened) {
+      vpCopySafe(text, function (ok) {
+        shareMsg.textContent = ok
+          ? T("The browser blocked the WhatsApp tab. The message is copied - paste it into WhatsApp.")
+          : T("The browser blocked the WhatsApp tab. Copy this text into WhatsApp yourself: ") + text;
+      });
+      return;
+    }
     shareMsg.textContent = T("Opening WhatsApp with this video at ") + at + ". " + T("Nothing is sent until you tap send there.");
   });
 
