@@ -1,0 +1,39 @@
+{
+  "name": "@bhedanikhilkumar-code/video-player",
+  "version": "93.2.0",
+  "description": "Static browser app for YouTube embeds and local video playback",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bhedanikhilkumar-code/video-player.git"
+  },
+  "homepage": "https://vp-player.pages.dev",
+  "author": "bhedanikhilkumar-code",
+  "license": "MIT OR Apache-2.0",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "public"
+  },
+  "files": [
+    "index.html",
+    "app-*.js",
+    "lang-*.js",
+    "sw.js",
+    "*.map",
+    "manifest.webmanifest",
+    "favicon.svg",
+    "apple-touch-icon.png",
+    "icon-192.png",
+    "icon-512.png",
+    "icon-maskable-512.png",
+    "assets/",
+    "_headers",
+    "BUILD-INFO.json"
+  ],
+  "scripts": {
+    "build:package": "node scripts/package-static.mjs"
+  },
+  "devDependencies": {
+    "acorn": "^8.19.2",
+    "playwright": "^1.66.0"
+  }
+}
