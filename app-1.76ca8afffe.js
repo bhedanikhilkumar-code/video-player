@@ -68060,7 +68060,8 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       abEnabled = true; abLoopCount = 0; abLoopLimit = 0;
       window.__vpLoopMinEnd298 = 0; window.__vpLoopMinVal298 = 0;
       if (window.__vpLoopMinPaint298) window.__vpLoopMinPaint298();
-      updateAB(); renderAbLoops(); send("seekTo", [row.a, true]); curTime = row.a; if (playAfter) send("playVideo"); paint();
+      updateAB(); renderAbLoops();
+      if (!curId && typeof window.__vpSetLocalLoop8857 === "function") { window.__vpSetLocalLoop8857(row.a, row.b); } else { send("seekTo", [row.a, true]); curTime = row.a; if (playAfter) send("playVideo"); } paint();
     }
     // Called by the existing A-B boundary, including a loop that ends at video end.
     window.__vpCircuitActive421 = function () { return active; };
@@ -68138,7 +68139,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     });
     go.addEventListener("click", function () {
       if (active) { stop("Circuit stopped.", true); return; }
-      if (!ready || !practiceKey() || !(duration > 0)) { status = "Play a little first, then replay a section."; paint(); return; }
+      if ((curId && !ready) || !practiceKey() || !(duration > 0)) { status = "Play a little first, then replay a section."; paint(); return; }
       if (!rows.length || rows.some(function (r) { return r.b > duration; })) { status = "This range is outside the current video."; paint(); return; }
       document.dispatchEvent(new Event("vp-practice-circuit-start421"));
       active = true; index = 0; pass = 1; status = ""; apply(true);
@@ -68146,7 +68147,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     $("circuitNext421").addEventListener("click", function () { if (!active) return; pass = rows[index].passes; window.__vpCircuitBoundary421(); });
     $("circuitClear421").addEventListener("click", function () { if (active) return; rows = []; status = ""; paint(); });
     document.addEventListener("vp-youtube-selected", function () { if (active) stop("Circuit stopped.", false); rows = []; source = null; paint(); });
-    document.addEventListener("vp-local-playing", function () { if (active) stop("Circuit stopped.", false); });
+    document.addEventListener("vp-local-playing", function () { if (active && source !== practiceKey()) stop("Circuit stopped.", false); });
     document.addEventListener("vp-moment-drill-start421", function () { if (active) stop("Circuit stopped.", true); });
     card.addEventListener("toggle", function () { if (card.open) paint(); });
     var oldRender = renderPracticeLoops; renderPracticeLoops = function () { oldRender(); paint(); };
