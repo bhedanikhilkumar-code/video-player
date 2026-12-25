@@ -2381,3 +2381,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14103 | w4 | 2026-12-25 | Round 14103 (w4): the landing lock wait has one clock, one line and a clean abort |
 | 14091 | w17 | 2026-12-25 | Round 14091 (w17): the collapse button comes before the content it collapses |
 | 14084 | w9-notes | 2026-12-25 | Round 14084 (w9): the Search box opens on a first visit |
+| 14094 | w3-storage | 2026-12-25 | Round 14094 (w3-storage): a damaged prepared-pictures list is copied before the next prepare replaces it |

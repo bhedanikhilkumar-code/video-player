@@ -64808,7 +64808,24 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       if (preparedTrimmed342) text += " " + T("Only the first 200 videos are kept. The earlier pictures were cleared.");
       msg.textContent = text.trim();
     }
-    async function cacheCount() { var c = await caches.open("vp-thumbs-prepared-v1"); var ks = await c.keys(); count = ks.length; var byId342 = {}, full342 = 0, rec342 = []; ks.forEach(function (k) { var m342 = /\/vi\/([a-zA-Z0-9_-]{11})\//.exec(k.url); if (!m342) return; byId342[m342[1]] = (byId342[m342[1]] || 0) + 1; }); try { rec342 = JSON.parse(localStorage.getItem("vp-pics-prepared.v1") || "[]"); } catch (e342) { rec342 = []; } if (!Array.isArray(rec342)) rec342 = []; rec342.forEach(function (id342) { if ((byId342[id342] || 0) >= 2) full342++; }); preparedVideos342 = { full: full342, any: rec342.length }; }
+        /* Round 14094 (w3-storage): the prepared-pictures list lives in one store, and both places that read it parsed it inside a try - a store it could not parse left the list empty, so the storage review counted no prepared pictures while the cache still held them, and the save after a prepare threw before its own setItem, so nothing was ever recorded and the damaged bytes were never copied. This returns the list both places share, and the one thing it adds is the copy and the notice, said once - a cache keyed on the list is not a place to put a write. */
+    window.__vpPicsList14094 = function () {
+      var raw14094 = null;
+      try { raw14094 = localStorage.getItem("vp-pics-prepared.v1"); } catch (eR14094) { return []; }
+      if (!raw14094) return [];
+      var list14094 = null;
+      try { list14094 = JSON.parse(raw14094); } catch (eP14094) {
+        try {
+          var copied14094 = false;
+          if (raw14094.length <= 102400) { try { localStorage.setItem("vp-corrupt-vp-pics-prepared.v1", raw14094); copied14094 = true; } catch (eC14094) {} }
+          if (!window.__vpPicsDamaged14094) { window.__vpPicsDamaged14094 = true;
+            if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389("vp-pics-prepared.v1", copied14094); }
+        } catch (eN14094) {}
+        return [];
+      }
+      return Array.isArray(list14094) ? list14094 : [];
+    };
+    async function cacheCount() { var c = await caches.open("vp-thumbs-prepared-v1"); var ks = await c.keys(); count = ks.length; var byId342 = {}, full342 = 0, rec342 = []; ks.forEach(function (k) { var m342 = /\/vi\/([a-zA-Z0-9_-]{11})\//.exec(k.url); if (!m342) return; byId342[m342[1]] = (byId342[m342[1]] || 0) + 1; }); try { rec342 = window.__vpPicsList14094(); } catch (e342) { rec342 = []; } if (!Array.isArray(rec342)) rec342 = []; rec342.forEach(function (id342) { if ((byId342[id342] || 0) >= 2) full342++; }); preparedVideos342 = { full: full342, any: rec342.length }; }
     review.onclick = async function () { stats = null; reportKey = ""; try { await cacheCount(); } catch (e) { reportKey = "Picture storage is unavailable or full. Export a backup before clearing app data."; } paint(); };
     clear.onclick = async function () { if (!confirm(T("Clear only cached pictures? Your lists, notes and offline app will stay."))) return; stats = null; try { await caches.delete("vp-thumbs-v1"); await caches.delete("vp-thumbs-prepared-v1"); try { localStorage.removeItem("vp-pics-prepared.v1"); } catch (e342) {} count = 0; preparedVideos342 = null; preparedTrimmed342 = 0; reportKey = "Pictures cleared. Your library is unchanged."; } catch(e) { reportKey = "Picture storage is unavailable or full. Export a backup before clearing app data."; } paint(); };
     stop.onclick = function () { cancelled = true; if (controller) controller.abort(); paint(); };
@@ -64842,7 +64859,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
             if (!cancelled) { stats.done++; progress.value = stats.done; paint(); }
           }
         }
-        try { var rec342 = JSON.parse(localStorage.getItem("vp-pics-prepared.v1") || "[]"); if (!Array.isArray(rec342)) rec342 = []; source.slice(0,100).forEach(function (x342) { var at342 = rec342.indexOf(x342.id); if (at342 >= 0) rec342.splice(at342, 1); rec342.push(x342.id); }); preparedTrimmed342 = 0; while (rec342.length > 200) { var gone342 = rec342.shift(); for (var gi342 = 0; gi342 < 2; gi342++) { if (await cache.delete("https://i.ytimg.com/vi/" + gone342 + "/" + (gi342 ? "default.jpg" : "mqdefault.jpg"))) preparedTrimmed342++; } } localStorage.setItem("vp-pics-prepared.v1", JSON.stringify(rec342)); } catch (e342) {}
+        try { var rec342 = window.__vpPicsList14094(); source.slice(0,100).forEach(function (x342) { var at342 = rec342.indexOf(x342.id); if (at342 >= 0) rec342.splice(at342, 1); rec342.push(x342.id); }); preparedTrimmed342 = 0; while (rec342.length > 200) { var gone342 = rec342.shift(); for (var gi342 = 0; gi342 < 2; gi342++) { if (await cache.delete("https://i.ytimg.com/vi/" + gone342 + "/" + (gi342 ? "default.jpg" : "mqdefault.jpg"))) preparedTrimmed342++; } } localStorage.setItem("vp-pics-prepared.v1", JSON.stringify(rec342)); } catch (e342) {}
         await cacheCount(); reportKey = cancelled ? "Picture preparation cancelled." : "Picture preparation finished.";
       } catch(e) { reportKey = "Picture storage is unavailable or full. Export a backup before clearing app data."; }
       finally { busy = false; progress.hidden = true; controller = null; paint(); }
