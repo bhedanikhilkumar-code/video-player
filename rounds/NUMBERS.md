@@ -2353,3 +2353,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14069 | w19 | 2026-12-25 | Round 14069: every guard reads its harness from its own tree |
 | 14041 | w13 | 2026-12-25 | Round 14041 (w13): the saved-frame gallery shows each frame once |
 | 14061 | w3-storage | 2026-12-25 | Round 14061 (w3-storage): a damaged notes store is copied before a note replaces it |
+| 14070 | w11 | 2026-12-25 | Round 14070: fifteen Hindi rows name the queue क्यू while Gujarati says कतार |
