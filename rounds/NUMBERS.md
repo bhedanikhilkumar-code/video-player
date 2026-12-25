@@ -2592,3 +2592,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14407 | downloader | 2026-12-26 | Round 14407 (downloader): when the server hands back another format, the card says so |
 | 14408 | w13 | 2026-12-26 | Round 14408 (w13): a comment or a docs file does not put a guard in the sample |
 | 14403 | w3-storage | 2026-12-26 | Round 14403 (tooling, w3-storage): a declared guard budget is at most four times what it measured in the pool |
+| 14414 | w4 | 2026-12-26 | Round 14414 (w4): the collections card reads its store - a guard, and the dock has no pin to lie about |
