@@ -2519,3 +2519,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14298 | w12 | 2026-12-25 | Round 14298 (w12): a row another tab saved right after a list was emptied stays saved |
 | 14302 | w17 | 2026-12-25 | Round 14302 (tooling): the 150-match cap and the way out of it, pinned |
 | 14293 | w31 | 2026-12-25 | Round 14293 (w31): the save chip names the reasons that can actually stop it |
+| 14273 | w29 | 2026-12-25 | Round 14273 (w29): the WhatsApp message takes its time from the link, and names the loop it carries |
