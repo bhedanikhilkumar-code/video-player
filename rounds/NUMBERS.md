@@ -2480,3 +2480,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14205 | queue | 2026-12-25 | Round 14205 (queue lane): the queue keys wait for a link, and the slash does not steal |
 | 14224 | w5 | 2026-12-25 | Round 14224: the single-switch scan keeps its highlight clear of the mini dock |
 | 14228 | w13 | 2026-12-25 | Round 14228 (w13): re-apply declares the version the lander writes |
+| 14208 | w16 | 2026-12-25 | Round 14208 (w16): the downloader error line is a live region before its sentence |

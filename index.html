@@ -378,6 +378,10 @@ window.vpReducedMotion = function () {
   html.low-fx .btn:active { box-shadow: inset 0 0 0 2px rgba(255,255,255,.9) !important; }
   .hint { color: var(--ink2); font-size:0.8125rem; margin: 10px 0 0; }
   .error { color: var(--red); font-size:0.875rem; margin: 10px 0 0; font-weight: 600; }
+  /* Round 14208 (w16): a live region has to be in the accessibility tree before its text arrives, or the text is not a
+     live change and nothing is announced. The downloader error line is always in the tree now and collapsed while it
+     is empty, with the same clip .sr-only uses. */
+  #dlError:empty { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
   .tips { margin-top: 10px; font-size:0.875rem; color: var(--ink2); }
 
   /* Keyboard shortcuts: keys look like little key caps instead of plain bold text. */
@@ -4724,7 +4728,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       <div class="row" id="dlNameRow" style="margin-top:6px"><label class="label" id="dlNameLab" for="dlNamePat">Filename pattern</label> <input id="dlNamePat" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="{title}" aria-describedby="dlNameHint"> <span class="hint" id="dlNameHint">Leave it empty to use the video's title. {title}, {site} and {date} are filled in.</span></div>
       <div class="row" id="dlCodecRow" role="group" aria-label="Audio format" style="margin-top:6px" hidden><span class="label" id="dlCodecLab">Audio format:</span><span class="chips" id="dlCodecChips"></span> <span class="hint" id="dlCodecHint">MP3 plays everywhere - the other formats are for editing</span></div>
       <p class="hint" id="dlStatus" role="status">YouTube links can't be downloaded - play them in the player above. For other sites (for example TikTok, TED, SoundCloud, Streamable) paste the link here.</p>
-      <p class="error" id="dlError" role="alert" hidden></p>
+      <p class="error" id="dlError" role="alert"></p>
       <div id="dlBox" hidden>
         <div class="dl-meta"><img id="dlThumb" alt="" width="96" height="54" loading="lazy" decoding="async"><div><strong id="dlTitle"></strong><div class="hint" id="dlSub"></div></div></div>
         <label class="dl-lab" for="dlFmt" id="dlFmtLab">Quality / format</label>
@@ -5428,7 +5432,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   });
 })();
 </script>
-<script src="app-2.50a1fdf15e.js"></script>
+<script src="app-2.671c6ef812.js"></script>
 <script src="app-3.fe3708dc58.js"></script>
 <script>
 /* Picture-in-Picture for local files, where the browser allows it. The YouTube iframe cannot be
