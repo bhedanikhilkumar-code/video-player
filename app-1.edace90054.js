@@ -23277,7 +23277,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         if (pvNew7646["vp-lpvols.v1"]) add7650(T("Volume per file") + " " + T("restored: ") + pvNew7646["vp-lpvols.v1"] + ".", false);
         if (pvNew7646["vp-lpeqs.v1"]) add7650(T("Equalizer per file") + " " + T("restored: ") + pvNew7646["vp-lpeqs.v1"] + ".", false);
         if (pvNew7646["vp-lpview.v1"]) add7650(T("Player view") + " " + T("restored: ") + pvNew7646["vp-lpview.v1"] + ".", false);
-        if (miscNew7647["vp-saved-searches.v1"]) add7650(T("Saved searches") + " " + T("restored: ") + miscNew7647["vp-saved-searches.v1"] + ".", false);
+        if (miscNew7647["vp-saved-searches.v1"]) add7650(T("Saved searches") + " " + T("restored: ") + miscNew7647["vp-saved-searches.v1"] + ".", true);
         if (miscNew7647["vp-scratch.v1"]) add7650(T("Scratch pad restored."), false);
         if (lastNew7648["vp-pal-recent.v1"] || lastNew7648["vp-pal-pins.v1"]) add7650(T("Palette picks") + " " + T("restored: ") + ((lastNew7648["vp-pal-recent.v1"] || 0) + (lastNew7648["vp-pal-pins.v1"] || 0)) + ".", false);
         if (lastNew7648["vp-restorepoints.v1"]) add7650(T("Restore points") + " " + T("restored: ") + lastNew7648["vp-restorepoints.v1"] + ".", false);
