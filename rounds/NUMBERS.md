@@ -2599,3 +2599,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13707 | w2 | 2026-12-26 | Round 13707 (w2): the note is emptied when it goes, not only hidden |
 | 14423 | w3-storage | 2026-12-26 | Round 14423 (tooling, w3-storage): four pins for the library's search, sort, filter and empty states |
 | 14422 | w13 | 2026-12-26 | Round 14422 (w13): the absent pair carries the content sha256 the gate asks for |
+| 14424 | w2 | 2026-12-26 | Round 14424 (w2): the note hands focus back before it empties itself |
