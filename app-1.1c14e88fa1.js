@@ -2373,15 +2373,17 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     // instead of only the last one being seen. Focus is left to the note that takes over - it keeps its own
     // close button, and since round 9283 a note carrying a live Undo holds the screen: the next note waits behind it.
     if (toastQueue9263.length) { toastNext9263(); return; }
-    // Round 13707 (w2): the note is hidden by opacity and never removed, so its last sentence stayed in the live
-    // region after it was gone - anything reading the element (a screen reader, a copy, a check) saw a sentence
-    // that was no longer true. The queue is empty here, so the stage is clear: empty it, and the undo chip goes
-    // with it because the chip is a child of this element.
+    // Round 14424 (w2): the handoff comes first. Round 13707 emptied the note here, and emptying removes its children -
+    // including the close button or Undo chip that had focus - so the question below was asked about a note that no
+    // longer held focus and the answer was always "not inside": the page never got focus back.
+    if (toastEl.contains(document.activeElement)) {
+      var back = toastEl._back3449;
+      if (back && back.isConnected && back.offsetParent !== null) { try { back.focus(); } catch (e) {} }
+      else { try { document.activeElement.blur(); } catch (e) {} }
+    }
+    // Round 13707 (w2): the note is hidden by opacity and never removed, so its last sentence stayed in the live region
+    // after it was gone. The queue is empty here, so the stage is clear: empty it, and the undo chip goes with it.
     toastEl.textContent = "";
-    if (!toastEl.contains(document.activeElement)) return;
-    var back = toastEl._back3449;
-    if (back && back.isConnected && back.offsetParent !== null) { try { back.focus(); return; } catch (e) {} }
-    try { document.activeElement.blur(); } catch (e) {}
   }
   // Round 7541 (vp-note-follows-keyboard-7541): the note measured the keyboard once, when it appeared, and
   // kept that height for its whole life - a note that was up when the keyboard closed stayed floating near the
