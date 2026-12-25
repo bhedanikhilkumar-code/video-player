@@ -1,0 +1,36 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), vm = require('node:vm');
+const html = require('./page-source.cjs')();
+const begin = html.indexOf("    $('recipeMedia276').addEventListener('change'");
+const end = html.indexOf('    (window.__relang=', begin);
+const tie = html.indexOf('window.__vpPlanHit8863 = function');
+assert.ok(begin >= 0 && end > begin && tie >= 0);
+const entries = [100,200].map(lastModified => ({name:'same.mp4',size:20,lastModified}));
+const media = mt => ({name:'same.mp4',size:20,lastModified:mt});
+const events = {}, applied = [];
+const env = {window:{vpRestoreLocalPlan276(...args){applied.push(args);}},
+  $: id => ({addEventListener(type, fn){events[id] = fn;}}), paint(){},
+  plan:{files:entries,index:1,position:8}, review:[], matched:[], state:''};
+vm.runInNewContext(html.slice(tie,html.indexOf('\n};',tie)+3)+'\n'+html.slice(begin,end),env);
+const locate = (...files) => events.recipeMedia276.call({files});
+const matches = () => Array.from(env.review, r => r.ok);
+const first = media(100), second = media(200), moved = media(300);
+locate(second);
+assert.deepEqual(matches(),[false,true],'one picked file belongs only in its exact saved row');
+events.recipeApply276();
+assert.deepEqual(Array.from(applied[0][0]),[second]);
+assert.deepEqual(applied[0].slice(1),[0,8],'the position follows the intended row after skipping the missing one');
+locate(moved);
+assert.deepEqual(matches(),[false,false],'two rows claiming a changed timestamp are ambiguous');
+locate(second, first);
+assert.deepEqual(matches(),[true,true]);
+events.recipeApply276();
+assert.deepEqual(Array.from(applied[1][0]),[first,second],'distinct files restore in recipe order, not pickup order');
+assert.deepEqual(applied[1].slice(1),[1,8],'the saved position still belongs to the second recipe row');
+env.plan={files:[entries[0]],index:0,position:8};
+locate(moved);
+assert.deepEqual(matches(),[true],'a unique moved file still matches');
+events.recipeApply276();
+assert.deepEqual(Array.from(applied[2][0]),[moved],'the moved file reaches Restore despite its changed timestamp');
+assert.deepEqual(applied[2].slice(1),[0,8],'the moved file keeps the saved position');
+console.log('PASS recipe matching never uses one picked file twice');
