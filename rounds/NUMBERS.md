@@ -2390,3 +2390,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14115 | w14 | 2026-12-25 | Round 14115 (w14): the readiness card asks for a sentence the app registers |
 | 14112 | w16 | 2026-12-25 | Round 14112 (w16): a section link takes focus to the section it names |
 | 14106 | downloader | 2026-12-25 | Round 14106 (downloader): the finder's link-panel sentences are translated |
+| 14107 | queue | 2026-12-25 | Round 14107: the empty states and the playlist import, measured and pinned |

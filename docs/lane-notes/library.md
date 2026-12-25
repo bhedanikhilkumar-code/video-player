@@ -117,3 +117,31 @@ first as silence. The toast queue holds one note at a time, so the sweep measure
 measurement; two of the "dead chips" it reported answer perfectly well.
 
 Guard: `tests/round14035-a-list-that-could-not-be-read-says-so.browser.cjs`.
+
+## Round 14107 - the measurements behind the empty states and the playlist import
+
+Measured on 2026-12-25, after round 14035, in three states - genuinely empty, filtered to nothing, and storage blocked -
+and the result was that every one of them was already telling the truth:
+
+- Genuinely empty: "No favourites yet. Load a video and tap Add to favourites.", "Nothing saved for later yet. Load a
+  video and tap Watch later.", "Videos you play will show up here.", "Queue is empty. Add links with Add to queue.",
+  "No saved playlists yet. Fill the queue, type a name above and tap Save.", "Load a video first, then save a moment."
+- Filtered to nothing: `#libSearchMsg` says "Nothing matches. Try another word.", the lists keep their rows (the search
+  hides them rather than emptying them), and the playlists card draws no empty line while a playlist exists.
+- Storage blocked: 14035 covers favourites, watch later, history, queue and the continue label; the moments card already
+  said "Could not read this video's saved items - the browser is blocking this device's storage."
+
+Two findings died on a second look, both from reading the wrong element: the downloader card read as empty because
+innerText of a collapsed section is empty (its textContent is 1,495 characters, with the placeholder and the
+"YouTube links can't be downloaded" sentence), and the playlists card looked as if it lied because the probe saved with
+`#plBtn` (the YouTube import) instead of `#plSaveBtn` (save queue as playlist).
+
+The playlist import itself was measured with the free server stubbed, five cases: a link with no list= never reaches the
+server and says "Paste a YouTube playlist link first (it has list=... in it)."; an empty playlist says "No videos found in
+that playlist."; sixty videos fill the queue to 50 in playlist order and say "Added 50 videos ... The queue is now full
+(50)."; a queue at 48 takes 2 and says the same; an all-duplicate import says "Those videos are already in the queue." and
+the row survives a reload.
+
+All of it is pinned in `tests/round14107-the-import-and-the-empty-lines-keep-their-words.browser.cjs`, and each assertion
+was proved able to fail by mutating the sentence it watches (the empty-playlist line and the cap note were both replaced
+and the guard went red on exactly those two).
