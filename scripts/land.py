@@ -10926,14 +10926,11 @@ def main():
     # version_for_number fetches the version refs (git, not the API), which is why it is not left to the commit step.
     if _number:
         globals()['_CLAIMED_VERSION'] = version_for_number(root, _number)
-        # Round 13757 (w4), from main: a round that carries app code and has no version ref allocates one here, inside the
-        # lock, and the release path that already exists cuts the tag from that ref. Until this, the tag trail was carried by the
-        # prep's own write of package.json's version - the write that loses the version race - and when that write was removed,
-        # 13737 and 13752 landed carrying their base's version with no tag and no release.
-        _allocated, _how = allocate_version_if_needed(token(), root, _number, _lane, args.files,
-                                                      globals().get('_CLAIMED_VERSION'))
-        if _how != 'named':
-            globals()['_CLAIMED_VERSION'] = _allocated
+        # Round w13v, from main and the audit lane: a version allocated HERE is allocated before the lock, so two lanes that
+        # prep on one base derive the same number, the first claim wins, and the second round refuses and has to be run
+        # again. main's audit of main's own history shows the result: 14405 carried 92.0.0 at 00:46, 14269 carried 91.6.0 at
+        # 00:55, and 14400 carried 91.9.0 at 01:02 - versions that go backwards, because the tag follows package.json.
+        # The allocation moved to the lock, where the commit is built. Only a version a ref already names is read here.
 
     def _keep_ledger_row(files):
         """Put this round's row back after a prep has reset the tree, and make sure the list and the module carry it.
@@ -11722,6 +11719,16 @@ def main():
                       'the one-piece path: the lock is taken, and the round is re-applied onto the live tip and gated there'
                       % ((_fast_base or 'no base')[:8], (_live or 'nothing')[:8]))
             _late = take_lock(tok, args.branch, root=root, units=_units)
+
+    # Round w13v, from main: the number is allocated here, with the lock ours and nothing else allocating, so the version a
+    # round carries is decided against the tree it is about to commit on rather than against the base two lanes happened to
+    # share. A round that carries app code and has no version ref takes the next one now; the write into package.json happens
+    # in _keep_ledger_row below, after any re-apply, which is the only moment that tree exists.
+    if _number:
+        _allocated, _how = allocate_version_if_needed(tok, root, _number, _lane, args.files,
+                                                      globals().get('_CLAIMED_VERSION'))
+        if _how != 'named':
+            globals()['_CLAIMED_VERSION'] = _allocated
 
     # Round 13291 (w19): the version this round carries is checked here, with the lock ours and before a byte is
     # committed. 13248 merged at 12:01 and then aborted on "the tag v46.8 is already on origin", so origin/main

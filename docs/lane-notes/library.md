@@ -801,3 +801,16 @@ every bundle round touches, it stopped every bundle round that sampled it.
 The guard carries its own two clips now - a 0.2 s black frame and a 0.3 s white frame, VP8 in WebM, 16x16, written into a
 directory of its own at startup - so it has its fixture wherever it runs. Measured with no /tmp/clip.webm present: the
 guard passes and reports the count line it is about ("Offline files: 1 - 0.7 KB of 250 MB" after one copy's bytes are gone).
+
+## Round w13v - the version is allocated inside the lock
+
+A version allocated before the lock is allocated against the base, not against main. Two lanes that prep on one base derive
+the same number, the first claim wins, and the second round refuses and is run again. Main's own history shows the worse
+case: 14405 carried 92.0.0 at 00:46, 14269 carried 91.6.0 at 00:55, 14400 carried 91.9.0 at 01:02 - versions that go
+backwards, because the tag follows package.json.
+
+The allocation moved to where the lock is ours and the commit is about to be built: after take_lock, before
+check_version_free. The write into package.json is unchanged - _keep_ledger_row still does it after any re-apply, which is
+the only moment the tree the commit is built from exists. Guard:
+`tests/round14433-the-version-is-allocated-inside-the-lock.test.cjs` drives the order in the source, checks that the early
+block only reads a version a ref names, and drives the function's three answers; red on the base.
