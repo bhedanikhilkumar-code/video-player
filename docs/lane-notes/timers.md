@@ -970,3 +970,8 @@ The browser guard opens both dialogs before either Save handler runs. It checks 
 rows against the stored winner before reload, the winner and loser notices, and the rendered name after reload. Red on the base:
 NameB was in storage but tab A showed NameA and both said "Renamed." Green after: both showed NameB, and only tab B said
 "Renamed."
+
+## Round 14511 (w12): the note fix moves to w11, and what the landing path cost
+
+Round 14453 - a focused note box must not write an older note over another tab's save - was prepared and proven on w12: the gate passed 16 OK lines, all 11 guards naming the touched files passed, and the two-tab browser guard was red on the clean base and green with the fix. It did not land here. That round needs about 130 s of work inside a 120 s call (gate, guard sample, round test, then commit, pull request and merge) and the landing lock stayed busy for minutes at a time, so main moved the round to w11. w12 released its claim and the version ref that named it; the prepared tree, the prep and the guard went with the round to its new owner.
+
