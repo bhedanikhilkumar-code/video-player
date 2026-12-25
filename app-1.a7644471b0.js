@@ -38929,8 +38929,8 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       pick.textContent = T("Choose file"); closeB.textContent = T("Close");
       [["30", "Last 30 days"], ["180", "Last 6 months"], ["0", "Everything"]].forEach(function (r, i) { rng.options[i].textContent = T(r[1]); });
       dest.options[0].textContent = T("Add to Watch later"); dest.options[1].textContent = T("Add to favourites");
-      rng.setAttribute("aria-label", T("Last 30 days") + " / " + T("Last 6 months") + " / " + T("Everything"));
-      dest.setAttribute("aria-label", T("Add to Watch later") + " / " + T("Add to favourites"));
+      document.getElementById("hxRangeL").textContent = T("How far back");
+      document.getElementById("hxDestL").textContent = T("Where to add");
       // Round 5944 fix (w2): the folder select was the one control in the import panel with no name.
       folderSel.setAttribute("aria-label", T("Folder"));
       refresh();
@@ -39146,7 +39146,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
     function paint() {
       btn.textContent = T("Add to calendar"); $("calClose").textContent = T("Close"); go.textContent = T("Save calendar file"); whenL.textContent = T("Starts at");
       src.options[0].textContent = T("Queue"); src.options[1].textContent = T("Watch later");
-      src.setAttribute("aria-label", T("Queue") + " / " + T("Watch later")); when.setAttribute("aria-label", T("Starts at"));
+      document.getElementById("calSrcL").textContent = T("Which list"); when.setAttribute("aria-label", T("Starts at"));
       var p = plan(), h = Math.floor(p.mins / 60), m = p.mins % 60;
       // Round 14161 (w9-notes): an empty list promised "0 videos - Blocks out 1 hr 0 min" and the Save button then
       // refused with "Nothing in that list to schedule." The line says what the button does, in the same words.
@@ -45481,6 +45481,9 @@ var addedPEND5 = vpAddedSincePEND(snap);
     "Import browser bookmarks": ["ब्राउज़र बुकमार्क इम्पोर्ट करें", "બ્રાઉઝર બુકમાર્ક ઇમ્પોર્ટ કરો"],
     "Pick the bookmarks.html your browser exported. Only YouTube video links are used, and the file is read on this device only.": ["ब्राउज़र से निकाली bookmarks.html चुनें. सिर्फ़ YouTube वीडियो लिंक लिए जाते हैं और फ़ाइल सिर्फ़ इसी डिवाइस पर पढ़ी जाती है.", "બ્રાઉઝરમાંથી કાઢેલી bookmarks.html પસંદ કરો. ફક્ત YouTube વીડિયો લિંક લેવાય છે અને ફાઇલ ફક્ત આ ડિવાઇસ પર વાંચાય છે."],
     "Add to": ["यहाँ जोड़ें", "અહીં ઉમેરો"],
+    "How far back": ["कितना पीछे तक", "કેટલું પાછળ સુધી"],
+    "Where to add": ["कहाँ जोड़ें", "ક્યાં ઉમેરવું"],
+    "Which list": ["कौन सी सूची", "કઈ સૂચિ"],
     "Choose bookmarks file": ["बुकमार्क फ़ाइल चुनें", "બુકમાર્ક ફાઇલ પસંદ કરો"],
     "No new YouTube videos in that file.": ["उस फ़ाइल में कोई नया YouTube वीडियो नहीं.", "તે ફાઇલમાં કોઈ નવો YouTube વીડિયો નથી."],
     "That file could not be read as a bookmarks file.": ["वह फ़ाइल बुकमार्क फ़ाइल के रूप में नहीं पढ़ी जा सकी.", "તે ફાઇલ બુકમાર્ક ફાઇલ તરીકે વાંચાઈ શકી ન હતી."],
