@@ -4761,6 +4761,10 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <div id="dlSubs"></div>
       </div>
       <div id="dlQWrap" hidden>
+      <!-- Round 14267 (w16): the queue announces a row's failure through this region. It used to be created at the
+           first announcement and filled in the same task, so that first sentence never arrived inside a region that was
+           already there. It lives in the page from the start now, empty and sr-only. -->
+      <span id="dlQSr" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span>
         <div class="lib-head"><h3 id="lhDlQ">Download queue</h3><button class="chip" id="dlQStart" type="button" hidden>Start downloads</button><button class="chip" id="dlQRetry" type="button" hidden>Retry failed</button><button class="chip" id="dlQClearFin" type="button" hidden>Clear finished and failed</button><button class="chip" id="dlQCopyBtn" type="button" hidden>Copy list</button><button class="chip" id="dlQTxtBtn" type="button" hidden>Save as text file</button><button class="chip" id="dlQClear" type="button" hidden>Clear</button></div>
         <ul class="lib-list" id="dlQ" aria-labelledby="lhDlQ"></ul><!-- Round 13081 (w16): the queue list had no accessible name, so a reader moving by lists heard "list, 2 items" among
      seventy-one unnamed lists on the page. It is named from its own heading now. -->
@@ -5246,7 +5250,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.33064d281f.js"></script>
+<script src="app-1.7f5152c96f.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -5439,7 +5443,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   });
 })();
 </script>
-<script src="app-2.671c6ef812.js"></script>
+<script src="app-2.8a94e804b2.js"></script>
 <script src="app-3.fe3708dc58.js"></script>
 <script>
 /* Picture-in-Picture for local files, where the browser allows it. The YouTube iframe cannot be

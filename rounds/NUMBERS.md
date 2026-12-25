@@ -2497,3 +2497,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14268 | queue | 2026-12-25 | Round 14268 (queue lane): m, f and r act on the file player, and v still waits for a link |
 | 14234 | w6 | 2026-12-25 | Round 14234 (w6): the progress bar's spoken position keeps its hours |
 | 14270 | w19 | 2026-12-25 | Round 14270 (tooling): a clear sticks for Watch later and the recent downloads too |
+| 14267 | w16 | 2026-12-25 | Round 14267 (w16): the queue announcement region is there before it speaks, and the retry sentence names the chip |
