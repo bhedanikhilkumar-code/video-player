@@ -4518,6 +4518,44 @@ def install_term_release(tok):
             pass
 
 
+def git_lock_message(root='.'):
+    """The lock ref's commit message, read over git: the sha from ls-remote, then a fetch of just that commit.
+
+    Round w13: the release asks two questions - is the ref there, and who does it name - and both are git questions. None of
+    it is charged to the API budget, which is where the fleet's ceiling is (14335: 133 of 150 calls were the lock).
+    Returns (state, message) with state in ('held', 'gone', 'unknown').
+    """
+    try:
+        out = subprocess.run(['git', 'ls-remote', 'origin', LOCK_REF], cwd=root, capture_output=True, text=True,
+                             timeout=60)
+        if out.returncode != 0:
+            return 'unknown', None
+        line = (out.stdout or '').strip().split('\n')[0].strip()
+        if not line:
+            return 'gone', None
+        sha = line.split()[0]
+        got = subprocess.run(['git', 'fetch', '--quiet', 'origin', sha], cwd=root, capture_output=True, text=True,
+                             timeout=120)
+        if got.returncode != 0:
+            return 'held', None
+        msg = subprocess.run(['git', 'log', '-1', '--format=%B', sha], cwd=root, capture_output=True, text=True,
+                             timeout=60)
+        return 'held', (msg.stdout or '')
+    except Exception:
+        return 'unknown', None
+
+
+def git_drop_lock(root='.'):
+    """Give the lock back with a push of a delete. True when git says the ref is gone afterwards."""
+    try:
+        out = subprocess.run(['git', 'push', 'origin', ':' + LOCK_REF], cwd=root, capture_output=True, text=True,
+                             timeout=120)
+        state, _ = git_lock_message(root)
+        return state == 'gone'
+    except Exception:
+        return False
+
+
 def release_lock(tok, landed=None, lane=None):
     global _RELEASED, _HOLD_SAID
     # Round 13652 (w4): the hold is said here, above the early return, because that return is what swallowed the number in
@@ -4550,9 +4588,18 @@ def release_lock(tok, landed=None, lane=None):
     # lock names this run. It compares the run id rather than the commit sha, because a live holder re-points the ref at a
     # fresh commit every beat and the sha therefore changes under its own feet.
     try:
-        current = api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok, quiet=True)
-        info = api('GET', '/repos/%s/git/commits/%s' % (REPO, current['object']['sha']), tok=tok, quiet=True)
-        message = info.get('message') or ''
+        # Round w13: the two reads that decide whose lock this is are git reads now. REST is asked only when git cannot answer.
+        git_state, git_msg = git_lock_message()
+        if git_state == 'gone':
+            print('land: released the landing lock (the ref is gone, read over git)')
+            return True
+        if git_state == 'held' and git_msg is not None:
+            message = git_msg
+            current = None
+        else:
+            current = api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok, quiet=True)
+            info = api('GET', '/repos/%s/git/commits/%s' % (REPO, current['object']['sha']), tok=tok, quiet=True)
+            message = info.get('message') or ''
         held_run = message.rsplit(' run ', 1)[-1].strip() if ' run ' in message else ''
         held_lane = message.split(' by ')[-1].split(' unit ')[0].strip() if ' by ' in message else ''
         if held_run and held_run != RUN_ID:
@@ -4564,6 +4611,11 @@ def release_lock(tok, landed=None, lane=None):
     except Exception:
         pass
     release_error = None
+    # Round w13: the delete itself goes over git, and git's own read-back proves it. A push that cannot reach the remote leaves
+    # release_error set, and the REST delete below is the fallback it always was.
+    if git_drop_lock():
+        print('land: released the landing lock (a push of a delete, read back over git)')
+        return True
     for attempt in (1, 2):
         try:
             api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)

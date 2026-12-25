@@ -619,3 +619,15 @@ commit the landing makes.
 Guard: tests/round14366-the-gate-commit-carries-the-rounds-deletions.test.cjs (about a second). The retired bundle stays on disk,
 the delete list names it, and the commit is asked three questions: it does not carry the retired file, it carries the deletion,
 and it carries the bundle the round adds. Red on the base, where the commit carries the file.
+
+## Round w13s - the landing lock is read and given back over the git protocol
+
+Round 14335's own tally: 150 API calls for one landing, 133 of them the lock. The release alone is four - two reads to learn
+whose lock it is, a delete, and a read-back - and every one of those questions is a git question. Git traffic is not charged to
+the shared budget, and that budget is the fleet's ceiling (w19 and w2 both lost landings to it with their work green).
+
+The release now asks git: the ref's sha from ls-remote, its commit message from a fetch of that one commit, the delete as a push
+of a delete, and the read-back as one more ls-remote. A remote that cannot answer falls back to the REST path exactly as before.
+
+Guard: tests/round14373-the-lock-is-given-back-over-git.test.cjs (about a second). It runs both helpers against a real bare
+remote - a lock ref pushed, read, dropped, read again - so a helper that still asked the API could not pass.
