@@ -585,3 +585,24 @@ way reads a dismissal as a failed undo. The Undo chip is `button.vp-undo`; the g
 Guard: `tests/round14356-the-queue-rows-own-controls-say-what-they-do.browser.cjs`. Proved able to fail: making the lock
 chip always say "Lock in the queue" turned it red on "the chip says it is locked now, and still names its row"
 (`Lock in the queue: Queue A` against `Locked - clean-up chips keep it: Queue A`), then restored.
+
+## Round 14327 - the Clear queue question names the pinned video
+
+Measured on 2026-12-25 on merged main, with a three-row queue and real clicks. The lock chip's own words are "Locked -
+clean-up chips keep it", and its toast says "Queue B: Locked in the queue - clean-up chips keep it." Clear queue is a
+clean-up chip, and it asked "Clear the queue? 3 videos will be removed." and then wiped the pinned row too, saying so
+only in the toast afterwards: "Queue cleared - 3 videos - 1 pinned video was cleared too".
+
+The wipe is deliberate - round 7393 kept it on purpose, because Clear means clear and Undo restores it, while Drop 30+
+min, Remove duplicates, Clear watched and Keep next 10 leave a pinned row alone. So the fix is the question, not the
+behaviour: when the queue holds pinned rows the question now says so before the person answers ("3 videos will be
+removed, including 1 pinned video"), with the plural form for more than one. Watch later's Clear had the same shape and
+gets the same sentence.
+
+The question was also English on a Hindi or Gujarati page - there was no row for it at all - so the two questions and
+their pinned forms carry rows now, in the words the app already uses for the queue, the count and a pinned video.
+
+Guard: `tests/round14327-the-clear-question-names-the-pinned-video.browser.cjs`. It was red first on the old
+question ("and it names the pinned video it is about to take" failed with "Clear the queue? 3 videos will be removed."),
+and it also holds the plain question when nothing is pinned, the cancel path, that confirming still clears the pinned
+row, that the toast still names it, and that the Hindi page gets a Devanagari question rather than the English one.
