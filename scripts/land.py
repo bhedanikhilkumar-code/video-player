@@ -10095,7 +10095,7 @@ def main():
                     help='do not run the node guards that name a file this landing touches. They cost a few seconds '
                          'each and catch the rot the gate does not: a guard that names a file you changed and no longer '
                          'passes.')
-    ap.add_argument('--commits', metavar='JSON',
+    ap.add_argument('--commits', metavar='PLAN_FILE',
                     help='a JSON list of {message_file, files}: commit this round as one commit per entry, in order, under one gate, one sample and one merge')
     ap.add_argument('--stack', action='store_true',
                     help='land several rounds as one stack: a separate commit per round on one branch, one gate, one pull '
