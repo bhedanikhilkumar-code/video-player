@@ -2420,3 +2420,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14133 | w17 | 2026-12-25 | Round 14133: a download button that cannot work says why |
 | 14152 | w22 | 2026-12-25 | Round 14152 (w22): the release trail runs on every release |
 | 14155 | w19 | 2026-12-25 | Round 14155: two tabs adding at the same moment keep both rows |
+| 14122 | queue | 2026-12-25 | Round 14122: the shortcut list says what h does on both players |
