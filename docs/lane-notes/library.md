@@ -851,3 +851,22 @@ trim_drivers(dchosen, always, left_in_call, budget) prices every driver and keep
 round ships always runs, the rest run in ascending declared cost, and the ones left out are named for the nightly sweep. The
 refusal stays for the case where even that cannot fit. Guard:
 `tests/round14445-a-driver-sample-that-does-not-fit-is-trimmed.test.cjs`, red on the base.
+
+## Round w27 (tooling) - the Continue card's saved positions, pinned
+
+Four more seams in this lane, measured on the tip (2026-12-26, app-1.cf48fbebe5.js) and found clean. Each is a guard
+now, because the card's numbers and its rules are what a person plans a break around.
+
+| seam | what was measured | guard |
+| --- | --- | --- |
+| the numbers | history at 120 s of 600 and 60 s of 900 draws "2:00 / 10:00 · 8 min left" and "1:00 / 15:00 · 14 min left", and the line above them reads "Total left: 22 min · 2 videos" | `round14447-the-continue-card-prints-the-numbers-its-rows-are-in.browser.cjs` |
+| the five-second line | a row at 297 s of 300 is not on the card; one at 120 s of 600 is. The card's own rule is `t < dur - 5` (with the finished-at preference able to make it earlier), and a video three seconds from its end is finished | `round14447-a-video-three-seconds-from-its-end-is-not-offered.browser.cjs` |
+| the ten-second floor | a row saved at position 0 is not offered; the card's rule is `t >= 10`, so a video saved without being started is not something to continue | `round14447-a-video-saved-at-position-zero-is-not-offered.browser.cjs` |
+| the ten-second jog | pressing the row saved at 2:00 opens the player at `start=110` and raises "Started 10 seconds early to jog your memory" - both halves in one guard, because a jog with no word is a lie and a word with no jog is a promise the player does not keep | `round14447-a-row-saved-at-two-minutes-opens-ten-seconds-early-and-says-so.browser.cjs` |
+
+Each guard was shown able to fail:
+
+- the card's five-second line removed (`t < dur - 5` -> `t < dur`) -> "the video 3 s from its end is not - five seconds is the line: ... Nearly done clip 4:57 / 5:00 · 3 sec left"
+- the ten-second floor removed (`t >= 10` -> `t >= 0`) -> "the one saved at position 0 is not: ... Untouched clip 0:00 / 6:40 · 6 min left"
+- the numbers guard seeded at 180 s instead of 120 -> "and it prints 2:00 of 10:00 with 8 min left: Halfway clip 3:00 / 10:00 · 7 min left"
+- the jog guard seeded at 180 s -> "the row says the saved position is 2:00: Halfway clip 3:00 / 10:00 · 7 min left"
