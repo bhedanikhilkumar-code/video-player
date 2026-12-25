@@ -73782,7 +73782,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
     stEmptyRule12951.textContent = "p.vp-empty{max-width:min(48ch,100%);margin:16px auto;padding:18px;border-radius:14px;"
       + "border:1px solid rgba(120,140,150,.22);background:rgba(120,140,150,.06);text-align:center;line-height:1.5}";
     document.head.appendChild(stEmptyRule12951);
-    st.textContent = "#lpRecs505{margin-top:12px}#lpRecs505 .rec-sub{display:block;font-size:0.75rem;opacity:.72;margin-top:2px}#lpRecs505 .rec-bar{display:block;height:4px;border-radius:99px;background:rgba(120,140,150,.28);margin-top:6px;overflow:hidden}#lpRecs505 .rec-fill{display:block;height:100%;border-radius:99px;background:var(--accent,#3a8a77)}";
+    st.textContent = "#lpRecs505{margin-top:12px}#lpRecs505 .rec-sub{display:block;font-size:0.75rem;opacity:.72;margin-top:2px}.pl-top{flex-wrap:nowrap}.pl-name{flex:1 1 auto;min-width:0}.rec-sub{flex:0 0 auto}#lpRecs505 .rec-bar{display:block;height:4px;border-radius:99px;background:rgba(120,140,150,.28);margin-top:6px;overflow:hidden}#lpRecs505 .rec-fill{display:block;height:100%;border-radius:99px;background:var(--accent,#3a8a77)}";
     document.head.appendChild(st);
     function place() {
       var rem = document.getElementById("lpRemember");
