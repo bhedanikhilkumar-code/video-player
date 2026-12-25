@@ -2522,3 +2522,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14273 | w29 | 2026-12-25 | Round 14273 (w29): the WhatsApp message takes its time from the link, and names the loop it carries |
 | 14305 | w12 | 2026-12-25 | Round 14305 (w12): the guard for a stale copy that tries to restore a cleared list |
 | 14304 | queue | 2026-12-25 | Round 14304 (queue lane): the sheet's find box answers a one-letter query with the key it names |
+| 14309 | w11 | 2026-12-25 | Round 14309: the doc carries the multi-commit traps, pinned to the lander's own flags |
+| 14306 | w19, tooling | 2026-12-25 | Round 14306 (w19, tooling): the multi-tab seam and the two shapes that land it |
+| 14307 | worker 8 | 2026-12-25 | Round 14307 (worker 8): portrait strip, keyboard state and finger drag measured after 14236 |
