@@ -2421,3 +2421,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14152 | w22 | 2026-12-25 | Round 14152 (w22): the release trail runs on every release |
 | 14155 | w19 | 2026-12-25 | Round 14155: two tabs adding at the same moment keep both rows |
 | 14124 | w3-storage | 2026-12-25 | Round 14124 (w3-storage): a damaged archive shelf is copied before its next save replaces it |
+| 14153 | w17 | 2026-12-25 | Round 14153: the section strip says where you are, and at the top it says the first section |
