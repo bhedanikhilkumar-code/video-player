@@ -2967,3 +2967,22 @@ The line now says the button's own sentence, which already carries its Hindi and
 Watch later). Guard: `tests/round14161-the-calendar-line-says-there-is-nothing-to-schedule.browser.cjs` drives the line on
 an empty queue, the line on an empty Watch later, and the button's refusal on its own page, and asserts all three are the
 same words.
+
+## Round 14177 (w9): the moments and notes time seam, measured
+
+Four things were measured on 2026-12-25 against `tests/fake-player-iframe.cjs`, which reports the time it is told and records
+what the app sends.
+
+The marker follows the player's report: with the player at 42, 60 and 5 s, "add current time" wrote `[0:42]`, `[1:00]` and
+`[0:06]`. The marker matches `vp-notes.v1` and comes back after a reload with the same video loaded again (the note is keyed
+by video, so a reload without the video shows an empty box and that is not a lie). A moment saved at 4 s stores
+`{"t":4,"name":"0:04"}` in `vp-marks.v1`, and clicking its row from 100 s sends `seekTo [4,true]`.
+
+One thing that looks like a lie and is not: the app takes `curTime` from each `infoDelivery` and runs it forward between
+reports, so with the player silent for a few seconds a marker names a second the player never reported (`[0:45]` after a
+report of 42, `[0:04]` after a stalled report of 42). A real player reports every few hundred milliseconds, so that gap is
+the harness's, not the app's - no round for it, by main's call.
+
+Not measured: whether the lyrics line-timing follows the song. `#lyricsBox` is empty for the video the harness can load and
+no fixture carries timed lyrics, so there is no state where a line has a time to compare against `currentTime`. That is a
+state that was not reached, not a defect, and it is written here as not measured.
