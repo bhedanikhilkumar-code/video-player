@@ -277,6 +277,21 @@ def _api_log_say():
 
 atexit.register(_api_log_say)
 
+def retry_is_safe(method, path, body):
+    """Whether the same request may be sent again after a transient failure.
+
+    Round w13t, from main and w4's 499 on /graphql: a read can be repeated safely; a write cannot, because the server may
+    have acted on the first one - a merge retried after a 499 is how a round merges twice. GET is always safe, and the one
+    POST that is safe is a GraphQL read: a query, never a mutation.
+    """
+    if method == 'GET':
+        return True
+    if method == 'POST' and str(path).rstrip('/').endswith('/graphql'):
+        text = json.dumps(body or {}).lower()
+        return 'mutation' not in text
+    return False
+
+
 def api(method, path, body=None, tok=None, quiet=False):
     """One call to the API. quiet=True keeps a refusal off the log.
 
@@ -299,10 +314,22 @@ def api(method, path, body=None, tok=None, quiet=False):
                                           'Accept': 'application/vnd.github+json',
                                           'Content-Type': 'application/json'})
     attempts = 0
+    transient = 0
     while True:
         try:
             with urllib.request.urlopen(req, timeout=API_TIMEOUT) as r:
                 return json.loads(r.read().decode() or '{}')
+        except urllib.error.URLError as e:
+            # Round w13t, from main and w4's HTTP 499: a server-side answer that is not a refusal - a reset connection, a
+            # gateway timeout - is worth one more try when repeating the request cannot double an effect.
+            if transient < 2 and retry_is_safe(method, path, body):
+                transient += 1
+                print('land: %s %s failed at the connection (%s), which is the server or the network rather than this landing, '
+                      'so the same request is sent once more in 3 s (attempt %d of 2)'
+                      % (method, path, getattr(e, 'reason', e), transient + 1))
+                time.sleep(3)
+                continue
+            raise
         except urllib.error.HTTPError as e:
             raw = ''
             try:
@@ -325,6 +352,12 @@ def api(method, path, body=None, tok=None, quiet=False):
                          max(0, int((int(heads.get('x-ratelimit-reset')) - time.time()) / 60))))
             if 400 <= e.code < 500 and not quiet:
                 print(refusal_note(method, path, e.code, raw, heads))
+            if e.code in (499, 500, 502, 503, 504) and transient < 2 and retry_is_safe(method, path, body):
+                transient += 1
+                print('land: %s %s answered http %s, which is the server side rather than this landing, so the same request is '
+                      'sent once more in 3 s (attempt %d of 2)' % (method, path, e.code, transient + 1))
+                time.sleep(3)
+                continue
             wait = rate_limit_wait(e.code, raw, heads)
             attempts += 1
             if wait is None or attempts >= 3:
@@ -5097,6 +5130,12 @@ def guard_verdict(rel, code, took, budget, output=''):
     if budget and took >= 0.9 * budget:
         return 'could-not-run', ('%s could not run: it used %.1f s of its own %.1f s budget and then exited %d, so it was out of '
                                  'time rather than wrong' % (rel, took, budget, code))
+    # Round w13t, from main and 14471: "failed (0.0 s, exit 1)" with no message left the lane in the dark - the guard knew
+    # why it failed and the log did not. The last lines it printed are the reason, so they travel with the sentence.
+    _tail = [ln for ln in (output or '').strip().splitlines() if ln.strip()][-20:]
+    if _tail:
+        return 'failed', ('%s failed (%.1f s, exit %d). Its last %d line(s):\n%s'
+                          % (rel, took, code, len(_tail), '\n'.join(_tail)))
     return 'failed', '%s failed (%.1f s, exit %d)' % (rel, took, code)
 
 
@@ -8648,8 +8687,41 @@ def release_exists(tok, tag):
         raise
 
 
+def release_run_waiting(tok):
+    """The publish run that is already queued or working, or None - read from the workflow's own runs.
+
+    Round w13d, from main and the night's release trail: the package-and-release workflow serializes every publish on one
+    concurrency group, so a dispatch made while a run is queued only joins the queue behind it. Six runs ended cancelled
+    after 11 to 18 minutes in actions/checkout, four more sat pending behind them, and every one of those was a landing
+    that dispatched again because it could not see the queue. One read of the workflow's runs is enough to know: a run that
+    is queued, pending or in progress is this tag's Release being on its way, and another dispatch does not hurry it.
+    """
+    try:
+        got = api('GET', '/repos/%s/actions/workflows/%s/runs?per_page=10' % (REPO, RELEASE_WORKFLOW), tok=tok, quiet=True)
+    except urllib.error.HTTPError as e:
+        print('land: the %s runs could not be read (http %s), so this landing cannot tell whether a publish is already queued '
+              'and does not add one - the tag is cut and the Release is owed' % (RELEASE_WORKFLOW, e.code))
+        return 'unreadable'
+    for run in (got or {}).get('workflow_runs') or ():
+        if (run or {}).get('status') in ('queued', 'pending', 'in_progress', 'waiting', 'requested'):
+            return run
+    return None
+
+
 def dispatch_release_workflow(tok, tag):
-    """Ask the package-and-release workflow to cut the Release and update the package for `tag`."""
+    """Ask the package-and-release workflow to cut the Release and update the package for `tag`.
+
+    Round w13d: unless a publish is already queued, in which case this landing waits for that one instead of adding a second
+    run behind it.
+    """
+    waiting = release_run_waiting(tok)
+    if waiting == 'unreadable':
+        return None
+    if waiting:
+        print('land: a %s run is already %s (id %s), so this landing does not dispatch another for %s - it waits for that one, '
+              'which is the run that will cut the Release'
+              % (RELEASE_WORKFLOW, waiting.get('status'), waiting.get('id'), tag))
+        return None
     api('POST', '/repos/%s/actions/workflows/%s/dispatches' % (REPO, RELEASE_WORKFLOW),
         {'ref': 'main', 'inputs': {'tag': tag}}, tok=tok)
     print('land: dispatched %s for %s' % (RELEASE_WORKFLOW, tag))
