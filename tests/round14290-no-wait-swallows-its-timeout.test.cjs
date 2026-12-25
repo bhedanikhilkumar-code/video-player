@@ -15,7 +15,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 // The backlog as it stood when this check landed. Shrink it as sites convert; never add to it.
-// Round 14318 converted the last of it: the set is empty on purpose, and it must stay empty - a wait that ends in an
+// Round 14324 converted the last of it: the set is empty on purpose, and it must stay empty - a wait that ends in an
 // empty catch is now a red on the round that adds it, with no list to add it to.
 const KNOWN = new Set([]);
 
