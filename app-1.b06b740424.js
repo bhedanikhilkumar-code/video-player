@@ -2863,6 +2863,23 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       }));
     } catch (e) {}
   }
+  /* Round 14142 (w19): the download history keeps its rows in its own store, so its clear could not use the record the
+     library's clears leave. The same record now names any store: the words, the bytes before, and the bytes after. A
+     store that is not the library is compared by those bytes, which is exactly the question the offer asks - has anything
+     written to it since the clear. */
+  window.vpUndoKeepStore13900 = function (store, pre, post, msg, done) {
+    if (typeof store !== "string" || typeof pre !== "string") return false;
+    /* A store with nothing left in it is removed rather than written empty, so "after the clear" is null here and is
+       recorded as the empty string; the offer and the boot script read a missing store the same way. */
+    var after13900 = (post === null || post === undefined) ? "" : String(post);
+    if (pre === after13900) return false;
+    try {
+      sessionStorage.setItem(UNDO_KEEP13900, JSON.stringify({
+        msg: String(msg || ""), done: done ? String(done) : "", pre: pre, sig: after13900, store: store, at: Date.now()
+      }));
+      return true;
+    } catch (e) { return false; }
+  };
   function vpUndoOffer13900() {
     var rec = null;
     try {
@@ -2870,13 +2887,14 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       if (!raw) return;
       rec = JSON.parse(raw);
       if (!rec || typeof rec !== "object" || typeof rec.pre !== "string" || typeof rec.sig !== "string" ||
-          typeof rec.msg !== "string" || typeof rec.store !== "string" || typeof rec.at !== "number" ||
-          Date.now() - rec.at > UNDO_AGE13900 || rec.at > Date.now() + 60000 || !rec.sig) {
+          typeof rec.msg !== "string" || typeof rec.store !== "string" || typeof rec.at !== "number" || rec.sig === undefined ||
+          Date.now() - rec.at > UNDO_AGE13900 || rec.at > Date.now() + 60000) {
         sessionStorage.removeItem(UNDO_KEEP13900);
         return;
       }
       var cur = localStorage.getItem(rec.store);
-      if (libSig13900(cur) !== rec.sig) { sessionStorage.removeItem(UNDO_KEEP13900); return; }
+      var same13900 = (rec.store === LIB_KEY) ? (libSig13900(cur) === rec.sig) : (((cur === null || cur === undefined) ? "" : cur) === rec.sig);
+      if (!same13900) { sessionStorage.removeItem(UNDO_KEEP13900); return; }
     } catch (e) { return; }
     toastUndo(rec.msg + " \u00b7 " + T("Still undoable after the reload"), function () {
       try { sessionStorage.setItem(UNDO_GIVE13900, JSON.stringify(rec)); sessionStorage.removeItem(UNDO_KEEP13900); } catch (e) {}
