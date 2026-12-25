@@ -839,3 +839,15 @@ samples them shows 5-7 reds that are nobody's change - which is how a real red h
   assigned above it.
 - 13601's fixture guards named index.html in a comment, and round 14408 made a comment stop counting as a mention. The
   fixture names the file in its code now, the way a real guard does.
+
+## Round w13b2 - a driver sample that does not fit is trimmed to the call
+
+A declared GUARD-BUDGET is a ceiling, not a measurement. w16's 14434 drew ten driver guards that declare 120 s between them
+(round12602 40 s, round8508 30 s, round11608 15 s) and aborted with "this round's own sample does not fit this call" - while
+the same guards measured 12.4 s, 1.9 s and 7.4 s on the day. Only the second tier was ever trimmed; the drivers ran or the
+landing died.
+
+trim_drivers(dchosen, always, left_in_call, budget) prices every driver and keeps what fits: a guard whose own file this
+round ships always runs, the rest run in ascending declared cost, and the ones left out are named for the nightly sweep. The
+refusal stays for the case where even that cannot fit. Guard:
+`tests/round14445-a-driver-sample-that-does-not-fit-is-trimmed.test.cjs`, red on the base.
