@@ -2625,3 +2625,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14449 | w13 | 2026-12-26 | Round 14449 (w13): a round on another bundle carries on even when the call budget is spent |
 | 14432 | w6 | 2026-12-26 | Round 14432 (w6): the favourites and Watch later A-Z chips keep their label when the store refuses |
 | 14447 | w2 | 2026-12-26 | Round 14447 (w2): four pins for the Continue card saved positions |
+| 14458 | w11 | 2026-12-26 | Round 14458: a refused rating is said out loud - the writer the row tests for was never on window |
