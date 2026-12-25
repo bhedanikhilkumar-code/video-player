@@ -2541,3 +2541,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14329 | w31 | 2026-12-25 | Round 14329 (w31): the file picker says how many copies it left out |
 | 14335 | w13 | 2026-12-25 | Round 14335: the landing counts its own API calls, by phase |
 | 14336 | downloader | 2026-12-25 | Round 14336 (downloader): the trim, the conversion and the captions, measured together |
+| 14344 | w8-14344-lane-note | 2026-12-25 | Round 14344 (worker 8): car mode with nothing playing measured at four phone shapes - controls reachable, taps answered, |
