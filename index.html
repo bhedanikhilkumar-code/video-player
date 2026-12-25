@@ -81,7 +81,8 @@
     if(!/^vp-[A-Za-z0-9._-]+$/.test(rec.store))return;
     var sig=function(s){try{var v=JSON.parse(s||'null');if(!v||typeof v!=='object')return '';var ids=function(a){return Array.isArray(a)?a.map(function(x){return x&&typeof x.id==='string'?x.id:'';}).join(','):'';};return ids(v.queue)+'|'+ids(v.favs)+'|'+ids(v.later)+'|'+ids(v.hist);}catch(e){return '';}};
     var cur=null;try{cur=localStorage.getItem(rec.store);}catch(eC){return;}
-    if(sig(cur)!==rec.sig){try{sessionStorage.setItem('vp-undo-left.v1','1');}catch(eL){}return;}
+    var same=(rec.store==='vp-library.v1')?(sig(cur)===rec.sig):(((cur===null||cur===undefined)?'':cur)===rec.sig);
+    if(!same){try{sessionStorage.setItem('vp-undo-left.v1','1');}catch(eL){}return;}
     localStorage.setItem(rec.store,rec.pre);
     if(rec.done){try{sessionStorage.setItem('vp-undo-said.v1',rec.done);}catch(eD){}}
     try{sessionStorage.removeItem('vp-undo-keep.v1');}catch(eK){}
@@ -5233,7 +5234,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.b215bfbfa6.js"></script>
+<script src="app-1.b06b740424.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -5426,7 +5427,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   });
 })();
 </script>
-<script src="app-2.9c457ce8a9.js"></script>
+<script src="app-2.5e0c9947a6.js"></script>
 <script src="app-3.dc48a6a849.js"></script>
 <script>
 /* Picture-in-Picture for local files, where the browser allows it. The YouTube iframe cannot be

@@ -131,6 +131,15 @@
     try { localStorage.removeItem(HK); gone8245 = localStorage.getItem(HK) === null; } catch (eG8245) { gone8245 = false; }
     histRender();
     if (!gone8245) { try { if (window.vpStorageWarning276) window.vpStorageWarning276(); } catch (eW8245) {} return; }
+    // Round 14142 (w19): the same record the library's clears leave, for this store - so the Undo is still offered
+    // after a reload and its click puts the rows back through the boot script in index.html.
+    try {
+      /* One moment later, because the note's own undo writes a record for the library store in the same task and would
+         replace this one; this clear is not a library change, so the two are not the same record. */
+      if (snap) setTimeout(function () {
+        try { if (window.vpUndoKeepStore13900) window.vpUndoKeepStore13900(HK, snap, localStorage.getItem(HK), T("Recent downloads cleared"), T("Recent downloads restored")); } catch (eKeep19) {}
+      }, 0);
+    } catch (eKeep19b) {}
     if (snap) window.vpToastUndo(T("Recent downloads cleared"), function () {
       // Round 9305: the undo checks that the restore reached the device, so a refused write cannot leave the note
       // claiming the list came back. The toast helper turns a refused write into its own failure sentence.

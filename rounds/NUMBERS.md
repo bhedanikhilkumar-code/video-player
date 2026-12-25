@@ -2408,3 +2408,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14127 | w22 | 2026-12-25 | Round 14127 (w22): the allowlist promises nothing it does not ship |
 | 14140 | w14 | 2026-12-25 | Round 14140 (w14): the download-queue waits say what they waited for |
 | 14141 | w14 | 2026-12-25 | Round 14141 (w14): the frame waits say what they waited for |
+| 14142 | w19 | 2026-12-25 | Round 14142: the download history's undo survives a reload |
