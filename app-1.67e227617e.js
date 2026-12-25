@@ -4482,12 +4482,22 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   // Round 9009: Undo put the row back but left focus on the page body - the toast that held the button was
   // gone, so a person who undid a removal was looking at a list that had changed under them with nothing to
   // say where they were. Focus goes to the row that came back.
+  /* Round w17: a key that is held down repeats, and a repeated Enter on a destructive chip removed row after row. The
+     repeat is swallowed before the button sees it; a single press is untouched. The guard cannot make a browser repeat a
+     key, so this path is covered by hand (hold Enter on a Remove chip: one row goes, the rest stay). */
+  document.addEventListener("keydown", function (ev) {
+    if (!ev.repeat || (ev.key !== "Enter" && ev.key !== " " && ev.key !== "Spacebar")) return;
+    var t = ev.target;
+    if (t && t.closest && t.closest(".lib-act, .pl-del")) { ev.preventDefault(); ev.stopPropagation(); }
+  }, true);
   function focusRow9009(ul, idx) {
     if (!ul) return;
     var rows9009 = ul.querySelectorAll(".lib-item");
     if (!rows9009.length) return;
     var target9009 = rows9009[Math.min(idx, rows9009.length - 1)];
-    var act9009 = target9009.querySelector(".lib-act") || target9009.querySelector("button");
+    /* Round w17: the row's own open/title button takes the keyboard, never the destructive chip - after a removal the
+       key that is still under the finger must not land on another Remove. */
+    var act9009 = target9009.querySelector(".lib-open") || target9009.querySelector(".lib-act") || target9009.querySelector("button");
     if (act9009) { try { act9009.focus(); } catch (e) {} }
   }
   /* Round 11325 (w15): the favourites painter, lifted out of the library repaint so the search pass can draw the list for
@@ -4764,7 +4774,9 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
         return;
       }
       var target9008 = left9008[Math.min(idx, left9008.length - 1)];
-      var act9008 = target9008.querySelector(".lib-act") || target9008.querySelector("button");
+      /* Round w17: the row that takes the removed row's place hands the keyboard to its own open/title control. Landing on
+         its Remove chip made a second press delete a second row, which was never the intent. */
+      var act9008 = target9008.querySelector(".lib-open") || target9008.querySelector(".lib-act") || target9008.querySelector("button");
       if (act9008) { try { act9008.focus(); } catch (e) {} }
     }, onOpen ? function () { onOpen(item, idx); } : null, ul === queueList && idx === qPos, extraAction, showAge)); });
     ul.appendChild(vpRowFrag13774);
@@ -74053,7 +74065,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
       try {
         var afterLis505 = [].slice.call(H("lpRecs505").querySelectorAll(".pl-item"));
         var next505 = afterLis505[Math.min(keepIdx505 < 0 ? 0 : keepIdx505, afterLis505.length - 1)];
-        var btn505 = next505 ? next505.querySelector(".pl-del") : null;
+        var btn505 = next505 ? (next505.querySelector(".pl-acts .chip") || next505.querySelector(".pl-del")) : null;
         if (btn505) { btn505.focus(); }
         else { var head505 = H("lpRecsH505"); if (head505) { head505.setAttribute("tabindex", "-1"); head505.focus(); } }
       } catch (eF505) {}
