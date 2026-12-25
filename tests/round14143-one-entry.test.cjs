@@ -1,4 +1,4 @@
-/* ROUNDMARK (w11): clearing a history of one entry asks "Clear the history? 1 entries will be removed."
+/* 14143 (w11): clearing a history of one entry asks "Clear the history? 1 entries will be removed."
    The clear-history confirm builds its question from T("Clear the history? {n} entries will be removed.") with {n} replaced by
    lib.hist.length, and it has no singular form, so one entry reads "1 entries". The confirm itself belongs to w19's dialog from
    14037 - this round only gives its question the one-entry form, and does not touch the dialog or its wording.
@@ -28,4 +28,4 @@ assert.ok(m, 'the one-entry question has its Hindi and Gujarati rows');
 assert.match(m[1], /[\u0900-\u097F]/, 'the Hindi row is Hindi: ' + m[1]);
 assert.match(m[2], /[\u0A80-\u0AFF]/, 'the Gujarati row is Gujarati: ' + m[2]);
 assert.ok(src.indexOf('"' + PLURAL + '"') > 0, 'the counted question is still there for two or more');
-console.log('ROUNDMARK: one entry reads "Clear the history? 1 entry will be removed." and two or more keep the counted question');
+console.log('14143: one entry reads "Clear the history? 1 entry will be removed." and two or more keep the counted question');

@@ -588,7 +588,7 @@
       return;
     }
     var hits = sitesMatch13215(all, q);
-    if (!q.trim()) sitesCount.textContent = T("{n} sites. Type to narrow the list.").replace("{n}", String(n));
+    if (!q.trim()) sitesCount.textContent = (n === 1 ? T("1 site. Type to narrow the list.") : T("{n} sites. Type to narrow the list.").replace("{n}", String(n)));
     else if (!hits.length) sitesCount.textContent = T("No site matches \"{q}\".").replace("{q}", q.trim());
     else sitesCount.textContent = T("{m} of {n} sites match \"{q}\".").replace("{m}", String(hits.length))
       .replace("{n}", String(n)).replace("{q}", q.trim());
