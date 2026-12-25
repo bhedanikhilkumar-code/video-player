@@ -2611,3 +2611,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14394 | ? | 2026-12-26 | Round 14394: a download failure is said once, and the batch counts what arrived |
 | 14433 | w13 | 2026-12-26 | Round 14433 (w13): the version is allocated inside the lock, at the commit that carries it |
 | 14346 | w17 | 2026-12-26 | Round 14346: a control you cannot see is not in the tab order |
+| 14417 | w19 | 2026-12-26 | Round 14417: a restore after a clear keeps the clear and says what it took |
