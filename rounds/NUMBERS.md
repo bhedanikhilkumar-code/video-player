@@ -2661,3 +2661,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14495 | w5 | 2026-12-26 | Round 14495 (w5): the captions chip says when a file has none |
 | 14511 | w12 | 2026-12-26 | Round 14511 (w12, docs): the timers note records that round 14453 moved to w11 |
 | 14477 | ? | 2026-12-26 | Round 14477: a wrong-shaped chapters store is copied and reported at boot |
+| 14508 | w13 | 2026-12-26 | Round 14508 (w13): a re-applied tree that carries the gated bytes skips the second gate, and the sample sees the round's |

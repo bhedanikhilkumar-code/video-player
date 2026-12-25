@@ -951,3 +951,14 @@ sha256 of every touched file before the lock and compares the re-applied tree wi
 still stands, so only the push and the merge are left in the window. Any difference keeps the old path - tests and gate again -
 and names the files that differed. Guard:
 `tests/round14489-a-reapplied-tree-that-carries-the-gated-bytes-skips-the-second-gate.test.cjs`, red on the base.
+
+## Round w13c2 - a re-applied tree that carries the gated bytes skips the second test and the second gate
+
+The split gates and tests outside the lock, then re-applies inside it and used to re-run both. The landing records the sha256
+of every touched file before the lock and compares the re-applied tree with it: identical bytes mean the proved result still
+stands, so only the push and the merge are left in the window. Any difference keeps the old path - tests and gate again - and
+names the files that differed. Two fleet-blocking defects ride with it: a commit made through the API stub carries what the
+fixture tree carries (the refusal that made round13097 red on clean main), and a round's own new test file is a sample
+candidate by name, which it never was. Guards:
+`tests/round14508-a-reapplied-tree-that-carries-the-gated-bytes-skips-the-second-gate.test.cjs`, and round13097 - red before
+this round - now green.

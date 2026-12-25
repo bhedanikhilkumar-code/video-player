@@ -512,6 +512,17 @@ def tree_paths_by_walk(tree_sha, tok, prefix='', depth=0):
     return out
 
 
+def worktree_paths(root='.'):
+    """Every file the worktree carries, relative to its root, without the git directory or the installed modules."""
+    out = set()
+    for base, dirs, names in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in ('.git', 'node_modules', '__pycache__', '.release-scripts')]
+        for name in names:
+            rel = os.path.relpath(os.path.join(base, name), root)
+            out.add(rel.replace(os.sep, '/'))
+    return out
+
+
 def commit_carried_paths(commit_info, tok):
     """Every path the commit's tree carries - not the commits endpoint's file list, which stops at 300 entries.
 
@@ -6075,6 +6086,19 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, re
         if not any(name in strip_comments(src) for name in touched):
             continue
         candidates.append((path, rel, src))
+    # Round w13c2, from main and 13097: a round's OWN new test file is a candidate whatever it says. At selection time it is
+    # untracked, and it mentions the file it drives only in a comment - which the match strips - so no round's own new guard
+    # was ever sampled, and 13097 measures exactly that premise. The round's own tests are added here, by name.
+    _seen = {c[1] for c in candidates}
+    for _f in list(files or ()):
+        _rel = str(_f).replace(os.sep, '/')
+        if not _rel.startswith('tests/') or not _rel.endswith(('.test.cjs', '.browser.cjs')) or _rel in _seen:
+            continue
+        _full = os.path.join(root, _rel)
+        if not os.path.exists(_full):
+            continue
+        candidates.append((_full, _rel, open(_full, encoding='utf-8').read()))
+        _seen.add(_rel)
     # Round 13136 (w4): a guard that RUNS a touched file is never displaced by one that only mentions it, and neither
     # tier is unbounded. The drivers take the cap first and the mentions fill what is left of it, so a mention cannot
     # take a driver's slot and the sample is still bounded by the cap it always was - landing scripts/land.py itself
@@ -12170,6 +12194,18 @@ def main():
             # Round 13922 (w4): the tree, not the endpoint's file list. See commit_carried_paths.
             _tree_paths = commit_carried_paths(commit_info, tok)
             carried = set(_tree_paths)
+            # Round w13c2, from main and 13097: in a guard's fixture the commit comes from the API stub, whose tree lists only
+            # the paths the landing itself added - so a page naming five bundles the base already carries read as a page whose
+            # scripts the commit had dropped, and the landing refused with "names 5 bundle(s) that the commit does not carry".
+            # The landing knows its commit came from the API here, and in that mode the fixture tree is the authority for what
+            # the commit carries. A real landing never takes this path: the API's own tree is complete there, and nothing is
+            # added to it.
+            if api_stub() is not None:
+                _local = worktree_paths(root)
+                _added = _local - carried
+                carried |= _local
+                print('land: this landing commits through the API stub, so the fixture tree is authoritative for what the '
+                      'commit carries - %d path(s) the stub did not list are taken from the tree' % len(_added))
             dropped = dropped_paths(files, delete or [], carried)
             if dropped:
                 stop(2, 'the commit %s does not carry %d path(s) this landing was given: %s. Nothing was merged. A prep that '
