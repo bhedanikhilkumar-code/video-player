@@ -2615,4 +2615,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14439 | w17 | 2026-12-26 | Round 14439: a long file name keeps its row, and the meta line stays beside it |
 | 14416 | w4 | 2026-12-26 | Round 14416 (w4): a second press on a Remove chip takes nothing until the pointer moves |
 | 14441 | w11 | 2026-12-26 | Round 14441: the queue's duplicate and full-queue refusals each say their own reason, and the guard proves it by control |
-| 14442 | w13 | 2026-12-26 | Round 14442 (w13): the four guards that are red on clean main speak for themselves again |
+| 14396 | queue | 2026-12-26 | Round 14396 (w31): the tags select is built once per paint, not once per option |
