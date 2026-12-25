@@ -26,7 +26,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   // another tab writes a broken value into the same store, mid-session
   const p2 = await c.newPage(); p2.on('pageerror', () => {});
   await p2.goto(p.url(), { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await p2.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 }).catch(() => {});
+  await p2.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 }).catch((e) => { throw new Error('round9389-a-store-broken-mid-session-recovers: the app never reached its ready flag within its timeout - the recovery this guard measures starts from the booted app, so a timeout here is the finding, not a slow box: ' + e.message); });
   await p2.evaluate(() => localStorage.setItem('vp-lp-pos.v1', '{broken'));
   await p2.close();
   await p.waitForTimeout(400);

@@ -45,7 +45,7 @@ function serve(req, res) {
   const page = await ctx.newPage();
   await page.goto(origin + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 });
-  await page.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller !== null, null, { timeout: 60000 }).catch(() => {});
+  await page.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller !== null, null, { timeout: 60000 }).catch((e) => { throw new Error('round8844-offline-copy-opens-without-internet: the service worker never took control of the page within its timeout - the offline copy this guard opens comes from that worker, so a timeout here is the finding, not a slow box: ' + e.message); });
   await page.waitForTimeout(4000);
   const state = await page.evaluate(async () => {
     const reg = await navigator.serviceWorker.getRegistration();
