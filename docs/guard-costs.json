@@ -1,0 +1,91 @@
+{
+  "recorded_at": "2026-12-23T09:39+05:30",
+  "source": "sweep-guards.py --limit 1 --browser-sample 12 (browser slice 1 of 527)",
+  "note": "costs measured on this box; a guard over its effective budget must declare a GUARD-BUDGET at or above its measured cost",
+  "guards": [
+    {
+      "guard": "tests/round13448-the-selection-survives-200-percent-zoom.browser.cjs",
+      "seconds": 31.0,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": false
+    },
+    {
+      "guard": "tests/round13456-the-data-estimate-counts-the-watching-it-has.browser.cjs",
+      "seconds": 18.9,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": false
+    },
+    {
+      "guard": "tests/round13458-the-queue-action-paints-the-queue.browser.cjs",
+      "seconds": 16.9,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": false
+    },
+    {
+      "guard": "tests/round13447-the-history-list-keeps-its-day-headers.browser.cjs",
+      "seconds": 17.8,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": false
+    },
+    {
+      "guard": "tests/round13435-car-seek-labels-stay-inside-their-buttons.browser.cjs",
+      "seconds": 56.9,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": false
+    },
+    {
+      "guard": "tests/round13440-the-selection-says-how-big-each-file-is.browser.cjs",
+      "seconds": 28.4,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": false
+    },
+    {
+      "guard": "tests/round13437-the-pad-reads-two-taps-as-one-only-when-they-are-close.browser.cjs",
+      "seconds": 19.9,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": false
+    },
+    {
+      "guard": "tests/round13434-the-month-report-counts-the-watching-it-has.browser.cjs",
+      "seconds": 20.2,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": false
+    },
+    {
+      "guard": "tests/round13432-speed-streaks-follow-a-device-video.browser.cjs",
+      "seconds": 16.2,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": false
+    },
+    {
+      "guard": "tests/round13430-the-card-follows-a-queue-removal.browser.cjs",
+      "seconds": 22.8,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": false
+    },
+    {
+      "guard": "tests/round13429-library-speed-streaks.browser.cjs",
+      "seconds": 33.0,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": false
+    },
+    {
+      "guard": "tests/round13428-fixture-holds-and-releases-the-playhead.browser.cjs",
+      "seconds": 17.9,
+      "ok": true,
+      "budget_seconds": 60.0,
+      "declared": false
+    }
+  ]
+}
