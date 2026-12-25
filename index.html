@@ -7388,8 +7388,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   window.__vpScHit9460 = function (row, q) {
     if (!q) return true;
     if (/^[\x21-\x7E]$/.test(q)) {
+      // Round 14304 (queue lane): "m" answered with "Home / End" because the cap "Home" contains an m. A one-letter
+      // query is a question about a key, so a cap now matches only when one of its key tokens IS that letter -
+      // tokens split on + and /, so "J / L" answers both j and l, and "Home" answers neither h nor m.
       return Array.prototype.some.call(row.querySelectorAll("b"), function (b) {
-        return window.__vpFoldHi(b.textContent).indexOf(q) >= 0;
+        return window.__vpFoldHi(b.textContent).split(/[+\/]/).some(function (t) { return t.trim() === q; });
       });
     }
     return window.__vpFoldHi(row.textContent).indexOf(q) >= 0
@@ -7398,7 +7401,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   window.__vpScChipHit9460 = function (chip, q) {
     if (!q) return true;
     if (/^[\x21-\x7E]$/.test(q)) {
-      return window.__vpFoldHi(String(chip.textContent || "").split(" = ")[0].replace(/^Shift\+/, "")).indexOf(q) >= 0;
+      // Round 14304: the same rule for the reader's own keys, so "a" answers a key that IS a, not "Shift" for its s.
+      return window.__vpFoldHi(String(chip.textContent || "").split(" = ")[0]).split(/[+\/]/).some(function (t) { return t.trim() === q; });
     }
     return window.__vpFoldHi(chip.textContent).indexOf(q) >= 0;
   };
