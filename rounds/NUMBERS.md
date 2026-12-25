@@ -2463,3 +2463,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14185 | w29 | 2026-12-25 | Round 14185 (w29): the share sentence names the loop the link carries, in the link's own numbers |
 | 14192 | w11 | 2026-12-25 | Round 14192: an empty Watch later and an empty history answer instead of asking to remove 0 videos |
 | 14204 | w4 | 2026-12-25 | Round 14204 (tooling): the search card does what it says - the scope chips, Enter and Slash, pinned |
+| 14200 | queue | 2026-12-25 | Round 14200 (queue lane): the speed, volume and Escape keys keep what the sheet promises |
