@@ -702,3 +702,16 @@ that main moved. A two-call `--from-gate` landing still stops on a moved base: i
 Guard: `tests/round14397-the-gate-runs-outside-the-lock.test.cjs` (about 2 s). It drives both decisions through the real
 functions, checks the default and the kill switch, and checks the landing asks them. Red on the base with AttributeError
 (there is no split_plan at all).
+
+## Round w13s - a comment or a docs file does not put a guard in the sample
+
+--guards-subset keeps every guard whose source names one of the landing's files, and "names" meant the substring appears
+anywhere: in a comment, in a synthetic module string, in an assertion's expected list. w3 measured a two-file round drawing
+70 guards; w8's bundle round drew 163, so the call ended at 150 s and the landing never finished. A guard that mentions a
+docs file cannot be broken by a change to that docs file.
+
+Two narrow changes: docs/**, rounds/**, *.md, package.json and package-lock.json are not match keys at all, and the match
+reads each guard with its C-style comments removed, so a path in a comment no longer counts. The subset then answers the
+question it was built for - which guards could this change break.
+
+Guard: `tests/round14408-a-comment-or-a-docs-file-does-not-put-a-guard-in-the-sample.test.cjs` (about 1 s), red on the base.
