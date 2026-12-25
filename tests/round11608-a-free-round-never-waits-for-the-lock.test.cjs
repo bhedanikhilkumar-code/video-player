@@ -29,6 +29,17 @@ const g = (args, opts) => {
         ' did not answer in 20 s)');
       process.exit(0);
     }
+    // Round w13f, from main and this guard's own pool result: under load `git fetch -q origin` exits non-zero - several
+    // guards fetching the same repository at once - and the guard threw "Command failed: git fetch -q origin" at 4.2 s.
+    // A guard that fails when the box is busy measures the box, and this one stopped landings for a reason that was never
+    // about the landing. A fetch this box could not complete is a skip with its reason, exactly as a fetch that never
+    // answered is.
+    if (args[0] === 'fetch' && typeof e.status === 'number' && e.status !== 0) {
+      console.log('SKIP ' + path.basename(__filename) + ': this box could not fetch origin (' +
+        String(e.stderr || e.stdout || e.message || '').trim().split('\n').pop() + '), so the guard has no tip to ' +
+        'compare against - that is the box, not the landing');
+      process.exit(0);
+    }
     throw e;
   }
 };
