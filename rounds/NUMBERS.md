@@ -2403,3 +2403,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14109 | w17 | 2026-12-25 | Round 14109: the language button names its word in that word's own language |
 | 14126 | w4 | 2026-12-25 | Round 14126 (w4): two guards set and say what they measure |
 | 14116 | w16 | 2026-12-25 | Round 14116 (w16): the add-to-home-screen sheet takes focus when nothing else has it |
+| 14129 | w11 | 2026-12-25 | Round 14129: the channel-cap guards read the page's CHAN_CAP instead of a copy of 30 |

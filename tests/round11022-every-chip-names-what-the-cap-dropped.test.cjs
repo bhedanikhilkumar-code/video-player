@@ -9,6 +9,9 @@
 const assert = require('node:assert/strict');
 
 const html = require('./page-source.cjs')();
+// 14129 (w11): the page declares the cap; the guard reads it instead of carrying a copy of 30.
+const CHAN_CAP = Number((html.match(/var CHAN_CAP = (\d+);/) || [])[1]);
+assert.ok(CHAN_CAP > 0, 'the page declares CHAN_CAP');
 
 function closeOf(src, from) {
   const open = src.indexOf('{', from);
@@ -38,7 +41,7 @@ for (const chip of chips) {
   const body = html.slice(html.indexOf('{', start), closeOf(html, start));
   assert.ok(/filter\(function \(k\) \{ return k !== n && !ch\w+Find\(k\); \}\)/.test(body), 'the ' + chip[0] + ' chip works out which channels the save dropped');
   assert.ok(/forEach\(function \(k\) \{ toast\(T\("Channel \w+ forgotten for \{c\}\."\)/.test(body), 'and names each one');
-  assert.ok(/Some did not fit - saved channels stop at 30\./.test(body), 'and says why');
+  assert.ok(/Some did not fit - saved channels stop at /.test(body) && /CHAN_CAP/.test(body), 'and says why, off the page cap');
 }
 
 console.log('PASS all four per-channel chips name what the 30-cap dropped (' + chips.length + ' chips)');
