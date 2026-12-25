@@ -1167,3 +1167,25 @@ and `name: fixture.webm`: the card says the format was not available and names W
 able to fail by making the card ignore the marker: the guard fails with "the card says the format was not available".
 
 Nothing here is an app change: the sentence and the marker both already existed, and this is the round that proves they reach a person.
+
+## Round 14413 (downloader lane): two downloads at once
+
+The card keeps one running record (`vp-dl-task.v1`) and one Cancel chip, so "two downloads at once" is really a question about the second:
+what the card does with it, and whose task its Cancel stops.
+
+Measured on 2026-12-26 in the page against a stubbed API, and on the live server with two real tasks:
+
+  - while a download runs the card's Download button is disabled, so a second download cannot start behind the record's back: a click at
+    that moment sends nothing. The card shows the one download it is running;
+  - the Cancel chip deletes the task the card is showing and only that one - `DELETE /tasks/d1` for d1, nothing else;
+  - the queue is the other door: two queued items are two rows, and the second starts on its own when the first finishes, which is the
+    card's own `qNext` step and not a second click;
+  - on the server, two concurrent tasks both run. Cancelling one leaves the other running: it answered `{"cancelled": true}` for the
+    first while the second went on, and a task started afterwards completed normally too. Cancel is per task.
+
+One thing seen while measuring and left alone: a conversion task (webm) sat at `running 90` for minutes on the free instance while a plain
+mp4 started afterwards finished in seconds - the progress number stops at 90 through the convert step. That is the progress scale, not the
+two-at-once question, and it is written here so the next lane measuring progress knows what a stuck-looking 90 can be.
+
+Guard: `tests/round14413-two-downloads-at-once.browser.cjs`. Shown able to fail by pointing the Cancel at a fixed id: the guard fails with
+"the cancel goes to the card own task: [DELETE /tasks/d0, GET /tasks/d1]".
