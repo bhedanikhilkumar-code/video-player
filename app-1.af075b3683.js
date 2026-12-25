@@ -43767,6 +43767,17 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "One of {t} candidates": ["{t} में से एक उम्मीदवार", "{t} માંથી એક ઉમેદવાર"]
   });
   (function(){var host=$('plList');if(!host)return;var off=0;
+  /* Round 14491 (w11): the pick is the day plus this offset, and the offset lived in memory only - so a person who
+     pressed Another got a different video back on the next visit, while the card says "the same all day". The offset
+     is kept for the day it was chosen on, in its own store, so the swap is the pick the rest of the day shows. */
+  try{var dpSaved14491=JSON.parse(localStorage.getItem("vp-dp.v1")||"null");
+    if(dpSaved14491&&dpSaved14491.d===dayNum()&&typeof dpSaved14491.o==="number"&&isFinite(dpSaved14491.o))
+      off=Math.max(0,Math.round(dpSaved14491.o));}catch(e){}
+  function dpSave14491(){var v=JSON.stringify({d:dayNum(),o:off});
+    if(typeof vpSafeSet475==="function"){vpSafeSet475("vp-dp.v1",v);return;}
+    try{localStorage.setItem("vp-dp.v1",v);}catch(e){if(typeof storageWarn==="function")storageWarn();}}
+  window.__vpDpSave14491=dpSave14491;
+
   var card=document.createElement('details');card.id='dailyPickCard';card.className='r239-card';
   card.innerHTML='<summary></summary><p class="hint r239-desc"></p><p id="dpTitle" dir="auto" class="dp-title" style="font-weight:650;margin:8px 0;overflow-wrap:anywhere"></p><div class="row" id="dpAct" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div><p class="hint" id="dpInfo" role="status"></p>';
   host.parentNode.insertBefore(card,host);
@@ -43786,7 +43797,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function ab(tx,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(tx);b.setAttribute('aria-label',T(tx)+': '+nm10046);A.appendChild(b);b.addEventListener('click',fn);}
     ab('Play',function(){if(findIn(lib.queue,p.id)<0){if(lib.queue.length>=QUEUE_CAP){I.textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.unshift({id:p.id,title:p.title});}var i=findIn(lib.queue,p.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
     ab('Queue',function(){var okSaid13860_5 = true;var add=findIn(lib.queue,p.id)<0&&lib.queue.length<QUEUE_CAP;if(add){lib.queue.push({id:p.id,title:p.title});okSaid13860_5 = saveLib();renderLib();}I.textContent = okSaid13860_5 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : add?T('Added to the queue:')+' 1':T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');});
-    if(pool.length>1)ab('Another',function(){off+=1;paint();});}
+    if(pool.length>1)ab('Another',function(){off+=1;dpSave14491();paint();});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   var oldRL7=renderLib;renderLib=function(){oldRL7();if(card.open&&!(document.activeElement&&document.activeElement.closest('#dailyPickCard')))paint();};
   (window.__relang=window.__relang||[]).push(paint);paint();
