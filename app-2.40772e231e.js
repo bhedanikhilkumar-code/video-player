@@ -913,7 +913,18 @@ function render() {
         if (!fileOne8878) throw { code: "extract_failed" };
         lastFile = fileOne8878; $("dlPlayBtn").hidden = false; nameKept13204(s.name); var a = document.createElement("a"); a.href = fileOne8878; a.download = s.name || ""; document.body.appendChild(a); a.click(); a.remove();
         dlTaskClear13970();
-      }).catch(function (e) { clearWake(); dlTaskClear13970(); fail(e); });
+      }).catch(function (e) {
+      clearWake(); dlTaskClear13970();
+      /* Round 14391 (downloader): the Retry chip asks the right question. A download that failed because the link would not resolve -
+         extract_failed, the live server's answer to a dead link, "The media request failed. Try another supported link." - left the chip
+         pointing at the same request, so tapping it posted the same dead link again and the person read the same sentence. A link-level
+         failure now retries by looking the link up again, which is what a person means by trying the link again; a failure that is not
+         about the link (a clip over the size gate, a stopped download, a conversion the server could not make) still retries the
+         download itself, because that request can come out differently. */
+      var linkCodes1391 = { extract_failed: 1, site_blocked: 1, unsupported: 1 };
+      if (e && linkCodes1391[e.code]) retryFn = function () { infoBtn.click(); };
+      fail(e);
+    });
   }
   // Round 922: a batch that was still waiting comes back once the page's own start-up has run, because the
   // queue it lives in is declared further down this block than this line.

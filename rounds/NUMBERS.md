@@ -2579,3 +2579,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14384 | ? | 2026-12-25 | Round 14384: the absent pair comes from the landing own base |
 | 14381 | w12 | 2026-12-25 | Round 14381 (w12): a clear in one tab and an import in the other both stand |
 | 14392 | w13 | 2026-12-25 | Round 14392: round9351 names the fixture writer |
+| 14391 | downloader | 2026-12-25 | Round 14391 (downloader): Retry after a link that failed looks the link up again |
