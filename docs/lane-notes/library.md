@@ -145,3 +145,21 @@ the row survives a reload.
 All of it is pinned in `tests/round14107-the-import-and-the-empty-lines-keep-their-words.browser.cjs`, and each assertion
 was proved able to fail by mutating the sentence it watches (the empty-playlist line and the cap note were both replaced
 and the guard went red on exactly those two).
+
+## Round w27 (tooling) - the scope chips, Enter and Slash, pinned
+
+The search card says it can be used three ways beyond typing, and all three were measured true on this tree (base b0fa590)
+before anything was written down:
+
+- the seven scope chips read All / Queue / Playlists / Favourites / Watch later / Archived / History, and each shows exactly
+  its own list: with one row in each of the six lists, picking a scope leaves that list's row visible and hides the other
+  five;
+- a scope whose list holds no match says "Nothing in this list. Use Search all lists to find the matches." and shows the
+  "Search all lists" chip, which switches the scope to All and shows the row it promised ("Showing 1 of 5 · Queue 1");
+- Enter on a word that matches opens the first match - the note reads "Opened the first match." and the player holds that
+  video - and Enter on a word that matches nothing says "No match to open." and leaves the player on what it was playing;
+- "/" from the page body puts the cursor in the search box.
+
+Guard: `tests/round14204-the-search-card-does-what-it-says.browser.cjs`. It changes nothing on the page. Proved able to
+fail: with the Enter walk's `hit.click()` removed, the guard goes red on "and the player holds that video" (the player holds
+nothing) and the note still reads "Opened the first match." - which is the lie the assertion exists to catch.
