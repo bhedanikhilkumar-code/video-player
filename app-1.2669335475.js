@@ -47425,7 +47425,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     // and called once now, and stays on the list for every later language switch.
     function paintCross8735() {
       var t = $("crossPauseT"); if (t) t.textContent = T("Pause when another tab plays");
-      chk.setAttribute("aria-label", T("Pause this tab when another tab or the installed app starts a video."));
+      chk.setAttribute("aria-label", T("Pause when another tab plays") + ". " + T("Pause this tab when another tab or the installed app starts a video."));
     }
     (window.__relang = window.__relang || []).push(paintCross8735);
     paintCross8735();
@@ -47578,7 +47578,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     var navId = null, busy = false;
     function paint() {
       var t = $("backNavT"); if (t) t.textContent = T("Back button returns to the previous video (with a link open)");
-      chk.setAttribute("aria-label", T("Back goes to the previous video you opened, instead of leaving the app."));
+      chk.setAttribute("aria-label", T("Back button returns to the previous video (with a link open)") + ". " + T("Back goes to the previous video you opened, instead of leaving the app."));
     }
     chk.checked = prefs.backNav === true;
     chk.addEventListener("change", function () {
