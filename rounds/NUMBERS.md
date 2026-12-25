@@ -2494,3 +2494,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14223 | w29 | 2026-12-25 | Round 14223 (w29, tooling): the stub player reads the start= the app puts in its embed address |
 | 14264 | downloader | 2026-12-25 | Round 14264 (downloader): the recent-downloads card survives a reload, keeps its order, and Clear really clears |
 | 14266 | w17 | 2026-12-25 | Round 14266: a field hears its own help |
+| 14268 | queue | 2026-12-25 | Round 14268 (queue lane): m, f and r act on the file player, and v still waits for a link |
