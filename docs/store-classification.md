@@ -41,6 +41,7 @@ hand-written, and each one carries the round that decided it.
 | `vp-dl-tags` | the raw-key table | copied whole by the raw-key table |
 | `vp-dl-url` | device only | the last download link, offered as a shortcut on this device |
 | `vp-dlim-grant.v1` | device only | today's daily-limit grant, which is about this day on this device |
+| `vp-dp.v1` | device only | the day and the offset of the video-of-the-day pick this device is showing, measured against this device's clock - round 14491 |
 | `vp-errlog.v1` | device only | diagnostics from this device's sessions |
 | `vp-eyewatch.v1` | device only | the watching counted since the last eye-rest prompt in this sitting - dropped after ten minutes away, and it means nothing on another device |
 | `vp-fadein.v1` | the raw-key table | copied whole by the raw-key table |
