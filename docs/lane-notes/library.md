@@ -918,3 +918,11 @@ scripts/release-dist-tag.sh answers one question: the dist-tag this version publ
 latest. A version behind latest publishes as legacy-<version>: the registry holds the version, latest does not move, and the
 trail closes. The publish step asks it and passes its answer, and the refusal that lost 87.9.0 is gone. Guard:
 `tests/round14474-a-version-behind-latest-publishes-under-its-own-tag.test.cjs`, red on the base.
+
+## Round w13f - a release run fetches one tag, confirms it, and can borrow main's scripts
+
+Six publish runs ended cancelled after 11 to 18 minutes in actions/checkout fetching 450 MB of history for one tag. The
+workflow now fetches one commit plus the tags, confirms the tag with ls-remote before fetching anything, takes a `scripts_ref`
+input (empty by default - the tag's own scripts; main for a repair, where only scripts/ comes from that ref and the package is
+still built from the tag), and reports a release-trail hole as a warning instead of failing a publish that already happened.
+Guard: `tests/round14478-a-release-run-fetches-what-it-needs.test.cjs`, red on the base.

@@ -6,6 +6,15 @@ on:
         description: 'Existing signed tenth-step tag, for example v30.7'
         required: true
         type: string
+      scripts_ref:
+        # Round w13f, from main and the v87.9 hole: this workflow checks out the TAG, so a repair run for an old tag runs
+        # that tag's own scripts - the ones that contain the defect being repaired. The default is the tag, which is what a
+        # normal publish should run; a repair sets this to main, and only the scripts come from there, never the tree the
+        # package is built from.
+        description: 'Ref the release scripts come from: the tag itself (default), or main for a repair of an old tag'
+        required: false
+        default: ''
+        type: string
 permissions:
   contents: write
   packages: write
@@ -25,10 +34,37 @@ jobs:
         env:
           VP_TAG: ${{ inputs.tag }}
         run: '[[ "$VP_TAG" =~ ^v[0-9]+\.[0-9]$ ]]'
+      - name: Confirm the tag exists before anything is built
+        # Round w13f, from main and the v93.0 dispatch: the shape check above passes for a tag that does not exist, and the
+        # run then died in checkout with no useful line. One ls-remote answers it, before a byte is fetched.
+        env:
+          VP_TAG: ${{ inputs.tag }}
+        run: |
+          if ! git ls-remote --exit-code --tags "${{ github.server_url }}/${{ github.repository }}" "refs/tags/$VP_TAG" > /dev/null; then
+            echo "##[error]No tag $VP_TAG on origin, so there is nothing to release." >> "$GITHUB_STEP_SUMMARY"
+            echo "No tag $VP_TAG on origin, so there is nothing to release." >&2
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.tag }}
-          fetch-depth: 0
+          # Round w13f, from main and six runs that ended cancelled after 11 to 18 minutes in this step: the job needs one
+          # tag and its commit, not 450 MB of history. A shallow fetch of the tag plus its tags is enough for the signed
+          # source check, and it is seconds instead of minutes.
+          fetch-depth: 1
+          fetch-tags: true
+      - name: Take the release scripts from the repair ref when one is named
+        # Round w13f: a repair of an old tag has to run the CURRENT scripts, because the defect being repaired is in the
+        # old ones. Only scripts/ is taken from that ref - the package is still built from the tag's tree, which is what
+        # makes the version, the bundle and the signed source check mean what they say.
+        if: ${{ inputs.scripts_ref != '' }}
+        env:
+          VP_SCRIPTS_REF: ${{ inputs.scripts_ref }}
+        run: |
+          git fetch --depth 1 origin "$VP_SCRIPTS_REF"
+          mkdir -p .release-scripts
+          git archive FETCH_HEAD scripts | tar -x -C .release-scripts
+          echo "Release scripts taken from $VP_SCRIPTS_REF; the package is still built from ${{ inputs.tag }}." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -39,7 +75,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VP_TAG: ${{ inputs.tag }}
-        run: bash scripts/publish-release.sh
+        run: |
+          # Round w13f: a repair runs the scripts the repair ref supplied, everything else runs the tag's own.
+          if [ -f .release-scripts/scripts/publish-release.sh ]; then
+            exec bash .release-scripts/scripts/publish-release.sh
+          fi
+          exec bash scripts/publish-release.sh
       - name: Check the release trail of the last twenty-five app rounds
         # Round NEXT (w22): the trail rule - every app round carries a tag, a release and a package - is enforced here,
         # because a release is the one place where all three exist at once and this workflow runs on every one of them. It
@@ -75,7 +116,10 @@ jobs:
               echo "hole. This failure is the second kind: nothing here is hidden, and the fix is a line with a reason or a"
               echo "release that was never cut."
             } >> "$GITHUB_STEP_SUMMARY"
-            exit "$code"
+            # Round w13f, from main: the publish above has already happened by the time this runs, so a hole in an older
+            # round must not turn a successful publish red - it is reported in the summary, where a person reads it, and
+            # the run stays green. The hole itself is repaired by a run for that tag, not by failing this one.
+            echo "::warning::The release trail has a hole - see the summary. ${{ inputs.tag }} published anyway."
           fi
 
   verify-tip:
