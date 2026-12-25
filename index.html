@@ -14949,5 +14949,37 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   });
 })();
 </script>
+<script id="r14153-nav-top">
+/* Round 14153 (w17): the section strip says where you are, and at the top it says the first section.
+   The strip's own paint picks its current chip as nav.querySelector('.feat.active') || (scrollY < 100 ? first chip : null),
+   so the top of the page already has a fallback - but a chip the reader once clicked keeps its .active class, and .active
+   wins over that fallback. Measured on the base: click Speed, scroll back to the top, and four seconds later the strip
+   still said Speed(aria-current=location) at y=0. A reader that asks where they are gets a wrong answer (WCAG 4.1.2).
+   So at the top - the same 100px threshold the strip's own fallback uses - the clicked class comes off and the first chip
+   is marked, which is what the fallback was written to do. */
+(function () {
+  "use strict";
+  var chips = [].slice.call(document.querySelectorAll("a.feat"));
+  if (!chips.length) return;
+  var TOP = 100;
+  function atTop() {
+    if (window.scrollY >= TOP) return;
+    var first = chips[0];
+    chips.forEach(function (a) { if (a !== first && a.classList.contains("active")) a.classList.remove("active"); });
+    if (!first.classList.contains("active")) first.classList.add("active");
+    chips.forEach(function (a) {
+      if (a === first) { if (a.getAttribute("aria-current") !== "location") a.setAttribute("aria-current", "location"); }
+      else if (a.hasAttribute("aria-current")) a.removeAttribute("aria-current");
+    });
+  }
+  atTop();
+  // Settled, not passing: a chip's own click scrolls through the top on its way down, and a mark that snapped back to the
+  // first chip mid-flight would undo the click. The check runs once the page has stopped moving.
+  var settle = 0;
+  function onScroll() { if (settle) clearTimeout(settle); settle = setTimeout(atTop, 90); }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("load", atTop);
+})();
+</script>
 </body>
           </html>
