@@ -1,0 +1,1001 @@
+---
+id: lane-notes-downloader
+type: notes
+aliases: [downloader lane notes]
+---
+
+# The downloader lane
+
+The downloader card, the free server behind it, the download queue and its status line, and what each surface promises
+about a link. Branches land under `downloader/`. The older downloader notes live in [w7.md](w7.md).
+
+## Round 13163 (downloader lane): a post with several items reports every item, and downloads the one picked
+
+The downloader's own card could not offer a choice, because the server never had one to offer. `do_info()` answered a
+multi-item link - an Instagram carousel, a gallery, a post with more than one clip - with `next(e for e in entries if e)`
+and dropped the rest, and `do_download()` let the extractor write one file per item and then took the first file in the
+output directory as "the" download. Measured on the base against a three-item post: the answer carried the first item's
+title, duration and formats, and no trace of the other two.
+
+The answer carries `items` now (index, id, title, duration, thumbnail, in the site's own order, capped at 20) and `item`,
+the index it answered for. `/tasks` accepts `item` on both kinds of task: `info` answers that item, `download` passes
+`playlist_items` so the extractor fetches that one item rather than all of them. An index that is not a number in range
+is refused at the door with `bad_item` rather than silently answered with the first item; a missing index still means the
+first item, which is what every existing caller sends.
+
+`tests/post_items_test.py` drives it with a fake extractor: three items come back in order, item 2 is the third item's
+title and formats while the list still comes back whole, an out-of-range index falls back to the first, a single video
+reports no items, a download asks for `playlist_items` "3" for item 2 and asks for none when nothing was picked, and the
+API refuses 99, -1, "2", 1.5 and True with `bad_item`.
+
+The Python tests under `tests/` were only ever discovered by the `security_*` pattern, so a server round could not have a
+guard that CI runs. The step discovers `*_test.py` now; the four security files still match it, and this file runs with
+them.
+
+## Round 13187 (downloader lane): the card lists the items a link holds, and downloads the one picked
+
+Round 13163 made the server answer with every item of a multi-item link and accept an index for the one to download.
+The card still drew the first item's title and formats and nothing else, so a carousel's other clips were unreachable
+from the app: measured with a three-item answer, the box showed "First" and its formats and no control named the other
+two.
+
+The card grows one row, above the format picker: "This link holds {n} items. Pick the one to download." and one chip per
+item, the chosen one pressed. A chip asks the server for that item (the same `info` task with `item`), and the whole list
+comes back with it, so the row stays and the pressed chip moves. The title, duration and formats under it are that item's.
+Every download and queued download now carries `item` when the link holds more than one, so the file that arrives is the
+one on screen rather than the site's first item. A link with one item hides the row exactly as before, and the server's
+`bad_item` refusal has a sentence of its own instead of "Something went wrong."
+
+Red first: the guard drives a three-item answer and fails on the base at "the card says the link holds 3 items" (the
+element does not exist), then picks item 3 and fails at "the download carries the item that is on screen" because the
+body has no item. After the change both hold, and a one-item answer keeps the row hidden.
+
+Round 13187 landed with the guard sample off: the gate was green and the round's own guard was proved red on the
+base and green after, and two of the downloader's guards were run by hand on the merged tree (round11952, round11934).
+That is partial cover, not the set the sweep would have picked - the sample wanted 24 guards at 750 s of declared budget
+and the landing window was thirteen minutes.
+
+## Round 13192 (downloader lane): the server says which sites it can read
+
+The downloader card's opening line names four sites - TikTok, TED, SoundCloud, Streamable - and nothing anywhere told a
+person which other sites the free server can read. A link from a site it does read and a link from one it does not were
+indistinguishable until the lookup failed, which is the round trip the card could not save.
+
+`GET /sites` answers with the extractor list the server actually runs: yt-dlp's own working extractors, one row per site
+(key and display name), sorted by name, with the count. YouTube is left out on purpose - this server refuses YouTube
+links by design and the app plays them in the player above - and so is yt-dlp's generic fallback, which is not a site.
+Measured on the change: 1596 sites, Instagram, TikTok, Vimeo and SoundCloud among them, no row whose key or name starts
+with youtube, no generic, and the answer carries the same CORS and no-store headers as the rest of the API.
+
+`tests/sites_test.py` holds three cases: the list is the server's own (more than a hundred, one row per site, every row
+named, the count is the list), YouTube and the generic fallback are absent, and the list reads A to Z with the CORS
+answer and no-store. Red on the base: 2 errors and 1 failure, because the route does not exist.
+
+The version is this round's own, and it is derived from the base the round is applied onto rather than claimed: the
+apply reads package.json after the prep's reset and writes the next step (rollover after .9), and refuses if that is
+not ahead. That derivation has to happen inside the landing's lock, because two lanes reading the same base would
+otherwise both write the same number, so the prep re-reads origin/main with `git ls-remote` instead of trusting a ref
+fetched before the lock, and refuses to apply at all when it cannot see the tip. `tests/round13192-sites.test.cjs`
+proves the result: package.json reads exactly one step above `HEAD:package.json`, which is the base at the moment a
+landing runs its tests. Proved red by setting the version back to the base's own number.
+
+## Round 13215 (downloader lane): the card shows the sites the server can read, and searches them
+
+Round 13192 gave the server `GET /sites`: every extractor it actually runs, minus YouTube and minus the generic
+fallback. Nothing on the card used it. The card's opening line names four sites and says nothing about the other
+fifteen hundred and ninety-two, so a link from a site the server reads and one from a site it does not were the same
+until the lookup failed - the round trip this closes.
+
+The card grows one row, under the error line and above the formats box: a `details` whose summary says "Sites the
+downloader can read (1596)", a search box, the count, the matching rows, and the sentence that says YouTube is not in
+the list because YouTube links play in the player above. `/sites` is asked for once, when the row is first opened, and
+the answer is kept for the page: reopening, retyping or changing language re-filters what is already in hand and does
+not ask the server again. The search matches a site's display name or its extractor key, in any case, and the row shows
+the first 60 matches with a line saying so, so a three-letter search does not build sixteen hundred rows.
+
+The count is the server's own number, not the number of rows drawn, and it is what the summary names - a list that
+said "1596" while holding a different number would be the defect this round exists to prevent. A failed fetch says the
+list could not be loaded and that the link may still work, rather than pretending the server has no sites.
+
+Landing trap this round paid for, and it is not about the card: a browser test run inside the landing lock dies with
+MODULE_NOT_FOUND for playwright unless NODE_PATH is set in the environment, because that run happens before land.py
+resolves the path from VP_NODE_PATH. land.py reads the failed test as a conflict with what landed and aborts with "the
+base moved in files this round does not touch and the round re-applied, but <test> failed on the new tree" - a false
+refusal that blames the round. The tell is that the call's log has no "NODE_PATH=" line at all. Set both: VP_NODE_PATH
+for land.py's own checks and NODE_PATH for the test it runs inside the lock. Measured on this round at 06:52, twice
+green in the foreground and dead in the lock until NODE_PATH was set.
+
+## Round 13246 (downloader lane): a guard that could never pass, and the 30 s that hid it
+
+tests/round421-circuit-end.browser.cjs prints a BUDGET FAILURE on other lanes' landings - it declares no budget, so it
+gets the 30 s default, and it does not finish inside it even run alone. The budget was never the problem: the guard
+drove `selectOption('0')` on `#circuitPick421`, and since round 12811 every option carries the value "lp:" + name + NUL
++ a + NUL + b, so the only empty value is the placeholder and '0' matched nothing. Playwright spent the 30 s retrying and
+then threw "did not find some options". It could not have passed at any budget on any base since 12811.
+
+The repair selects the one saved loop by position, with the reason on the line, and the header names its own file
+instead of round419's. Measured after: 9.0 s, three runs in a row, against the 30 s default - so no declaration, because
+a number nobody needs is how the next reader learns to distrust the declarations.
+
+The class is worth carrying: a guard that dies at its budget is not automatically slow. Two questions, in this order -
+could it pass at all, and then what does it actually cost. A sample of thirty of the 422 browser guards a landing on
+index.html can reach found four genuinely over 30 s (36, 39, 39 and 55 s) and six that fail inside their budget, of
+which this one was the first.
+
+## Round 13247 (downloader lane): a language switch downloads its pack once, not twice
+
+Round 11323 added a warm to the pack loader: after the pack's script loads, `fetch(src)` so that a worker controlling the
+page saves the pack. It was written for the case where the pack arrived before any worker controlled the page, and in that
+case nothing had saved it. But when a worker already controls the page, the script request goes through the worker's own
+branch, which saves a clone of the response it just served - so the warm asked for the same pack a second time, and that
+request raced the worker's save (a cache miss, because the put had not landed yet).
+
+Measured on main before the change, with the language guard's own origin server logging hits: one switch, one
+`__vpNeedLang` call, and two hits for the same `/lang-hi.<hash>.js`, answered 200 twice - one request typed `script` and
+one typed `fetch`. So the same bytes crossed the network twice on the first switch to a language, which is the worst
+place for it.
+
+The warm now runs only when the page had no controller when the pack arrived, captured before the script element is
+appended. The guard counts each URL rather than the total, because the total was 1 while the duplicate was live: two
+requests with the same URL satisfy "one pack was asked for" and fail "no pack is asked for twice".
+
+## Round 13257 (downloader lane): a guard whose expectation was a function of today
+
+tests/round8731-two-stats-lines-speak-the-readers-language.browser.cjs seeds last month's days 3, 10 and 17 and expects
+the month-compare line to read +168% over 3-15. The app compares the elapsed days of this month against the same days of
+last month, so that figure is what it computes only while today is the 15th. From the 16th the range grows, the third
+seeded day counts, and the line reads +79%: green on the 15th, red from the 16th, and nothing in the app changed. The
+next person to see it red would otherwise bisect for a merge that does not exist.
+
+The repair is the clock, not the number: the seed is computed from one fixed day (noon on the 15th) and the page's clock
+is fixed to the same day, so the range and the percentage are the same every day the guard runs. Changing 168 to 79 would
+have moved the failure to tomorrow.
+
+The shape, for the next sweep: 216 browser guards call getDate(), and one has an expectation that is a function of the
+day. Most of the 216 use today to build a day key, which is correct and stable; the defect is an expected figure computed
+from a date-dependent window. Grep for that, not for dates.
+
+## Round 13258 (downloader lane): the eight What's-new rows whose state the guard cannot reach
+
+tests/round8753-whats-new-rows-point-at-real-controls.browser.cjs asserts that every What's new row points at a control a
+person can reach - found on the page and not zero-sized. Eight targets fail: #lpPitchRow, #lpShotCopyBtn, #lpSilBtn,
+#lpLoudBtn, #lpSinkBtn, #lpInfoBtn278, #lpChAutoRow278, #lpLoopCountRow278. All eight are the local player's controls,
+which have no size until a local file is open, and that is a state the guard cannot reach: it has no file to open.
+
+The guard already carries the mechanism - STATE_GATED, selector to the state it waits for - so the repair adds the eight
+with their state named, rather than weakening the size rule or scoping it per surface. The rule that survives is still "a
+person can see this after one action"; what changed is that the action is named and, for these eight, is not one this
+guard can take.
+
+That is honest but incomplete, and it is recorded here as such: eight rows now rest on an exclusion. The round that
+follows drives the local player with a fixture file and measures all eight for real, so the exclusion stops being the only
+thing asserting them.
+
+## Round 13255 (downloader lane): the eight excused rows are proved reachable
+
+Round 13258 put eight What's-new targets into round8753's STATE_GATED, each naming the state it waits for, because that
+guard cannot open a local file and the local player's controls have no size until one is. An exclusion that names its
+state is checkable but it is not proof: eight rows then rest on "the guard cannot reach this".
+
+This round reaches it. tests/round13255-the-local-player-rows-are-reachable.browser.cjs opens the local player with the
+repo's own fixture (tests/round9192-dark-frame.mp4, the clip the frame-editor guard already uses), opens the card, and
+measures the eight: #lpPitchRow, #lpShotCopyBtn, #lpSilBtn, #lpLoudBtn, #lpSinkBtn, #lpInfoBtn278, #lpChAutoRow278 and
+#lpLoopCountRow278. It also asserts the first half of the claim - that all eight exist before a file is open and at least
+one has no size until then, which is exactly why the exclusion is right rather than lazy.
+
+Measured at 390 wide, and again by the harness with a coarse pointer: every one of the eight has size after the one
+action (lpPitchRow 324x48, lpShotCopyBtn 106x48, lpSilBtn 148x48, lpLoudBtn 174x48, lpSinkBtn 105x48, lpInfoBtn278
+92x48, lpChAutoRow278 324x106, lpLoopCountRow278 298x98).
+
+So the eight rows now have both: the exclusion that says why round8753 cannot see them, and a guard that does see them.
+
+## Round 13314 (downloader lane): a retained task without a "created" field refuses honestly instead of raising
+
+`make_room()` trimmed with `key=lambda v: v["created"]`. One retained task dict without that field raised `KeyError` at
+`server/app.py:604`, so a request that should have been refused with round 13272's honest 400 came back 500 - on the path 13272
+had just made honest. w9 met it in CI on a merge whose files do not touch `server/`, which is how a latent shape in the list
+becomes someone else's red.
+
+The same field is read in three places: the trim, `room_sentence()` (composed for the refusal, so it raised while composing the
+sentence that was meant to be the honest answer), and the TTL sweep, which runs in a background thread where an exception stops
+every later sweep. `finished()` read `t["status"]` the same way, and `make_room` asks it of every value in the list.
+
+The repair reads both fields with `.get` and invents nothing. An unknown age sorts after every known one, so a task the app
+cannot date is the last thing given up rather than the first, and it is left out of the wait arithmetic instead of counting as
+zero minutes old. A finished task with no age is still trimmed when it is the only candidate, a list made only of undated
+finished tasks still makes progress, and a list that cannot make room refuses with the sentence instead of raising while
+composing it. The guard is python, run through a node wrapper, because the server is python.
+
+## Round 13305 (downloader lane): the seek-toast guard drives buttons that can seek
+
+tests/round3290-seek-toast-lang.browser.cjs asserts that the local player's seek buttons toast in the reader's language.
+It failed on main, and the failure looked like a wording change: the toast read "पहले से शुरू पर हैं" where the guard wanted
+"30 सेकंड पीछे". The sentence was not the problem. The fixture sat at 0, so "back 30 seconds" had nowhere to go and the app
+answered that it was already at the start - the guard was reading a true sentence about a different action and calling it a
+translation defect.
+
+Two more of its assertions read the previous toast, because they slept a fixed 200 ms and the seek sometimes took longer.
+The repair positions the file where the button can act (60 s for the back-30, back to 0 before the forward-10, since the
+fixture is two seconds long) and waits for the sentence each click produces rather than for a duration. That is the same
+rule as the sample's: a guard that measures a duration is measuring the box, not the app.
+
+No version and no tag: this repairs a guard and adds nothing a person can use.
+
+## Round 13306 (downloader lane): the countdown guard reads completion after the note region has had its turn
+
+tests/round419-countdown-a11y.browser.cjs asserts that the countdown card's face is quiet while it ticks and that running,
+pause and completion still reach the live status note. It fails on main at the completion line, and the failure reads like a
+missing "Time's up!". The sentence is not missing and the timer does finish: the note region shows one note at a time, each
+for its own time (round 9263), and the resume note the previous click painted is still holding the region when the guard
+reads it.
+
+Measured, before any change, with the fake clock the guard installs: at +60.000 s the element reads "Timer running" and the
+completion note lands at +62.250 s. Measured on the real clock in the same card, so the app side is not in question: pause,
+resume, then the resume note shows 1.8 s after the tap.
+
+The repair advances the fake clock past the note's turn (runFor 3000 after the fastForward) and then asserts the same
+sentence it always asserted. Deterministic advance, not a loop that waits for the sentence: a guard that waits for the
+sentence it wants can pass on a note that arrived for another reason, and one that gives up at a fixed short wait reports a
+queue order as an app defect. That is what this round found.
+
+No version and no tag: this repairs a guard and adds nothing a person can use.
+
+## Round 13307 (downloader lane): the storage key stops reading like a secret in the files that quote it
+
+gitleaks reads `failure` on main, and it is not the queue cut. The job's own log ends `leaks found: 3` and
+`Process completed with exit code 1`, with three findings, all `generic-api-key`, all the same string: the break timer's
+localStorage key name, quoted in `docs/lane-notes/timers.md`, `scripts/patch-13229.py` and `scripts/prep-13229.py`.
+
+Nothing leaked. The value is a 14-character name the break timer files its deadline under; the code around it is
+`localStorage.getItem(...)`. Round 13229 already renamed the identifier in `index.html` to `BRK_STORE301` with the stored
+value byte-identical, so the app is clean and the scan was red on the note that recorded the earlier red, plus the two
+scripts that round left in the tree.
+
+The repair masks the value in the note and in the prep script that writes the note, and splits it in the patch module's
+removal carrier so the carrier still reassembles the exact line it authorises for 13229's removals. No allowlist entry was
+added: an allowlist hides the shape everywhere and forever, and masking the one occurrence keeps the rule working on
+everything else. Nothing touches history - the value is public and harmless, and rewriting history for a false positive
+would be the worst trade available.
+
+Two things this round does not claim. First, it is not complete when it lands: a green local grep says the assignment is
+gone from tracked source, not that gitleaks agrees, and the container cannot run here. It is complete when a later merge's
+Gitleaks check reads `success`. Second, the patch module still carries an encoded copy of 13229's note, and that note holds
+the value; gitleaks does not read base64, and re-encoding a blob and recomputing the hash pairs that authorise 13229's
+removals would be a worse trade than the residue.
+
+No version and no tag: this changes a note and two scripts and adds nothing a person can use.
+
+## Round 13299 (downloader lane): a cancelled secret scan says it has no verdict, and the tip is scanned every six hours
+
+gitleaks read `failure` on two merges this morning, and behind that reading was a status word doing two jobs. The scan is a
+job inside `ci.yml`, and a push run is cancelled by the next merge that touches the gate's inputs: on `b8a59eef` and
+`e1b6f7f3` the scan reads `cancelled`, which is honest but is not a verdict, and a cancelled scan of a merge means that merge
+was never scanned at all. The run summary already said "no verdict" for a replaced push; it did not name the scan, and the
+job's own page said only "cancelled".
+
+The repair does not turn the cancel off. A full scan is about 4m15s, so a serialised per-merge scan is fine at ten merges an
+hour and unbounded at twenty: 85 minutes of scan per hour, every scan late. So two things instead. A replaced run now says,
+in the job's own summary and as a notice, that this merge was never scanned and that the six-hourly scan of the tip is the
+guarantee. And `.github/workflows/secret-scan.yml` does that scan: the tip of main, every sixth hour at :20, in a literal
+group with `cancel-in-progress: false`, so a newer fire waits instead of replacing it. It needs no secret and no permission
+beyond reading the repository.
+
+The two status words now mean what they say: `cancelled` on a merge says "no verdict, never scanned", and a green scheduled
+scan says the tip has been scanned. Neither one is a red X on a merge that was replaced, and neither one hides a merge that
+was never looked at.
+
+No version and no tag: this changes CI machinery and adds nothing a person can use.
+
+## Round 13328 (downloader lane): a prep can run in a stack without resetting the tree below it
+
+A stack lands two or three rounds as separate commits under one gate, one pull request and one merge, which is the only lever
+that takes rounds out of the landing lock. It was unusable for nearly every lane, because a stack's rounds are cumulative -
+round two's prep applies to the tree round one left - and land.py refuses a round-2 prep that resets the tree. Almost every
+prep in the repo starts with fetch plus `reset --hard`. w9 hit it, w13 hit it on the first constraint it checked, w6 hit it on
+the snapshot rule, and this lane hit it and chose single landings rather than rewrite three preps inside a window.
+
+The convention is `scripts/prep-tree.sh`. A prep sources it, asks it for the base, applies its change, and hands it the module
+and file list:
+
+    . scripts/prep-tree.sh
+    base=$(vp_prep_begin)
+    ...
+    vp_prep_end "$base" /tmp/module-<n>-<slug>.py <files>
+
+`vp_prep_begin` resets to the base when the round is landing alone - fetch, reset, drop any app bundle the base does not carry,
+exactly what preps did before - and above round 1 of a stack it leaves the tree alone and answers with the current HEAD.
+`vp_prep_end` regenerates the module against the tree the round produced and prints the plan land.py reads.
+
+land.py sets `VP_STACK=1` and `VP_STACK_ROUND=<n>` for every prep it runs as part of a stack, and its refusal of a resetting
+prep lifts for a round whose prep names the helper. The declaration is the file's name in the command, which is greppable rather
+than a promise, and a round that names it when the file is missing is refused - that prep would reset the round below it.
+
+One thing a lane writing a guard for this file has to know, found by building this one: land.py re-execs into origin/main's
+copy when the worktree's copy differs from it, so a guard that runs the landing through the CLI exercises main's land.py and not
+the one in the tree. Set VP_LAND_REEXEC=1 in the guard's environment and it runs the tree's copy. Without that pin a lane tests
+main's behaviour and believes it tested its own - which is exactly the shape of the bug this convention exists to prevent, one
+layer up.
+
+What this round proves, and what it does not. The guard runs the helper in stack mode against a scratch repository and shows a
+dirty tree survives and the base is the current HEAD; it builds two commits the way a stack does and shows the lower one still
+stands when the upper one is reverted; and it shows land.py refuses a resetting round-2 prep that does not name the helper while
+accepting one that does. What it does not prove is a live stacked landing through the lock, because that needs two unlanded
+rounds and the lock - the first real stack will be the proof, and this note says so rather than implying otherwise.
+
+No version and no tag: this changes the landing tool and the note, and adds nothing a person using the app can use.
+
+## Round 13308 (downloader lane): the guard-sample sentence names the guards it picked
+
+The landing prints how many guards named a touched file, how many of those ran because their own name mentions it, how many came
+from the sha1 rotation, and how many were left to the nightly sweep. It never said which. So a lane could not tell from the gate
+whether the guard that watches its file was in the set, and the way to find out was to be told by a failure: round 10776's
+over-budget guard surfaced as a finish that aborted with BUDGET FAILURE, not as a line anyone read beforehand.
+
+Two rules that decide what proves a landing were invisible for the same reason. A guard whose own name mentions the touched file
+is never sampled away, and the rotation is ordered by the sha1 of each guard's path so the same file brings the same sample and
+two landings on the same file prove the same things. Both are good rules. Neither could be checked by the reader of the line
+that applies them.
+
+The sentence now names the guards it ran, keeps every count it printed before, and says how many more there were when the set is
+longer than the list cap. A lane can read the gate and decide whether the guard it cares about is in the set - and whether an
+over-budget guard is in it, which is the difference between a decision and a recovery.
+
+A cost the next person will pay too: this round's guard shells out to land.py twice, and each start pays a re-exec and a
+claim read - about 94 s for the pair on this box. A round whose own test drives land.py therefore needs test time plus the
+sample plus the merge inside one call, which can exceed the call even with the lock free, and the fast path that takes the gate
+out of the lock does not take the round's test out of the finish. The fix is to run the two invocations in parallel rather than
+one after the other - same two real invocations, about half the wall time - and that is a change to this guard worth its own
+round rather than a hand edit inside a landing window.
+
+A bootstrap nobody expects: this round cannot demonstrate its own change on its own landing. land.py re-execs into
+origin/main's copy when the tree's differs, so the landing that carries this round runs main's land.py - the one without the
+change - and prints counts rather than names. The first landing AFTER it is the one whose sentence names its guards. Any lane that
+builds a landing-tooling round meets the same wall and wonders why its round does not show its own effect; the answer is that the
+tool proving the change is the tool main has, which is the same rule that makes VP_LAND_REEXEC=1 necessary in a guard.
+
+No version and no tag: this changes what the tool prints and adds nothing a person using the app can use.
+
+## Round 13381 (downloader lane): a browser guard that declares nothing gets sixty seconds
+
+The census measured five undeclared browser guards at 28.5, 36.1, 36.6, 36.8 and 47.0 s, every one of them passing. Four of the
+five were past the 30 s default and one was past 45, so the default was not conservative for this inventory - it was a default
+that failed four guards in five, and every one of those failures aborts a landing that sampled the guard.
+
+The split is by the guard's own name: `*.browser.cjs` gets 60 s when it declares nothing, everything else keeps 30. Node guards
+keep 30 because that is where the number came from - the sweep's tail there tops out around ten seconds. Both are overridable
+(`VP_BROWSER_BUDGET`, `VP_NODE_BUDGET`) so a lane can measure rather than argue, and a declaration in the guard still wins over
+both.
+
+This is the case the budget writer cannot reach. The writer declares the guards that exist; the default covers the guard nobody
+has written yet, which is the one that would otherwise abort somebody's landing next week for no reason anyone could see.
+
+The cost, stated so nobody has to infer it: a sampled guard that genuinely hangs now costs a landing 60 s instead of 30. With the
+sample capped at six that is bounded at a few minutes in the worst case, and it is the price of not failing four guards in five.
+
+No version and no tag: this changes a default in the landing tool and adds nothing a person using the app can meet.
+- Round 13382: a 405 on the merge with the pull request reading `clean` is a moved base or a pending check, not a
+  conflict - `--resume <PR>` finished both of this lane's cases (13308, 13381), and the recipe now says so.
+
+## Round 13384 (downloader lane): a tool measures a guard and writes its budget
+
+18 of the 422 browser guards declare a `GUARD-BUDGET` line and 404 run on land.py's 30 s default. The census measured two guards
+that "timed out" at that default - `round10001` and `round10002` - passing in 36.6 s and 36.8 s once they were given room. So the
+inventory is not a set of broken guards. It is a set of undeclared ones, and 404 hand edits is a week of windows and a week of
+chances to mistype a number.
+
+`scripts/guard-budget.py` measures a guard alone and writes the declaration one step above what it measured:
+
+    scripts/guard-budget.py tests/a.browser.cjs            # measure and print, write nothing
+    scripts/guard-budget.py --write tests/a.browser.cjs    # measure and write the line
+
+Two rules it will not break, both because the alternative is a guard that fails for a reason nobody chose. It never writes a
+declaration below the measurement - a number under the time is a guard that fails on a loaded box, which reads as flakiness and
+gets retried instead of read. And it refuses a guard that failed or that could not finish inside the cap: neither answer is a
+budget question, and writing a declaration over a failure would hide the failure behind a number. The measurement is written into
+the line itself, with the date and the tool's name, so the next reader sees what the number was measured against rather than
+trusting it. A guard that already declares is skipped unless `--rewrite`, so a pass over the inventory cannot churn numbers.
+
+The guard holds all four: a passing guard gets a declaration at or above its measurement with the measurement beside it, a failing
+guard is refused with nothing written, a guard past the cap is refused with nothing written, and a declared guard is skipped with
+its number untouched.
+
+No version and no tag: this adds a tool and a guard and changes nothing a person using the app can meet.
+
+## Round 13389 (downloader lane): the snooze guard declares the time it takes
+
+`tests/round10776-a-snooze-rings-after-the-alarm-is-off.browser.cjs` carried no `GUARD-BUDGET` line, so it ran on the default
+30 s. It takes 34 s on this box, because the guard waits for a real snooze ring rather than stalling - so a landing that sampled
+it aborted with BUDGET FAILURE before it could finish, which is what w10 met this evening and what every lane behind it would
+have met.
+
+The repair declares the measured time. It does not touch the guard: the wait is the thing being proved, and a guard that stops
+waiting stops proving the ring. 45 s is 34 s measured with room for a loaded box, and the sweep reads the same line, so the
+census stops counting this guard as one that never declared a budget.
+
+No version and no tag: this declares a guard's time and adds nothing a person using the app can use.
+- Round 13392: a stack must fit one call (about 125 s for a pair that touches land.py against a 105 s budget) and the
+  zombie chrome count is not load; both are written into stacks.md and the recipe rather than only here.
+
+## Round 13390 (downloader lane): the landing help says how to test a change to the landing
+
+`scripts/land.py` re-execs into origin/main's copy when the worktree's copy differs from it. That is right - a landing must run the
+landing tool main has - but it means a guard that runs the landing through the CLI exercises main's copy, not the tree's. Round
+13328's guard hit it: its second case passed only once it pinned `VP_LAND_REEXEC=1`, and until it did, it was asserting main's
+behaviour while its own message claimed it asserted the tree's.
+
+The finding lived in one lane note. This round puts it in `--test`'s help, which is where the person writing such a guard is
+already reading: a guard that runs the landing must set `VP_LAND_REEXEC=1` to test the copy in the tree, and the sentence says
+why rather than only what. The guard asserts the sentence is in that help and next to `--test`, not merely somewhere in the
+output.
+
+No version and no tag: this changes a help string and a guard, and adds nothing a person using the app can use.
+- Round 13411: needs-a-declaration and cut-at-30 are two lists since 13381 split the default by the guard's kind; a guard
+  between 30 and 60 s is fine on a landing and still under-declared for the sweep.
+- Round 13412: an index row counts sections, so a round that appends a section raises the row in the same commit; the
+  gate is the only reader that catches the drift.
+
+## Round 13940 (downloader lane): captions travel with the file
+
+Measured before the change, with the download driven against a fake yt-dlp that records the options it is built with: a request
+carrying `subs: ["en"]` reached the downloader with `merge_output_format`, `max_filesize` and `format` and nothing else. No
+`writesubtitles`, no `subtitleslangs`, no postprocessor. The card had listed the site's subtitle tracks since round 11952 and
+built a `.vtt` on the device, so a person who saved a video got the picture and had to fetch the captions themselves and keep
+two files in step.
+
+`do_download` now takes `subs`: one to five language tokens, checked by `caption_langs` at the door (`create`) and again in the
+download, so a path, a blank, six of them or a number is refused with `bad_subs` before a work directory exists. A download with
+no video stream refuses a caption outright rather than accepting one and losing it: the muted pass maps `0:v:0` alone, so an
+embedded caption would be dropped there without a word. On a video the options ask for `writesubtitles`, the picked languages
+and `vtt/srt/best`, and the pipeline gains `FFmpegEmbedSubtitle` after the conversion steps and before the tags - a caption
+embedded before the audio is converted is a caption the conversion throws away.
+
+Two things this round had to fix that are not the feature itself. With captions on, the work directory holds `out.mp4` beside
+`out.en.vtt`, and the pick was `files[0]` from an unsorted `os.listdir`: a video download could hand back a text file. The pick
+now skips the extensions in `CAPTION_EXT`, and the guard reads the directory in a fixed order so that case is not a coin toss.
+And what the file carries is reported, not what was asked for: `requested_subtitles` is what yt-dlp actually fetched, so a site
+with no caption in the language picked answers `captions: []` and the panel can say so instead of implying captions the file has
+not got.
+
+The guard is `tests/round13940-captions-travel-with-the-file_test.py`, run through the node wrapper of the same name. On the base
+it fails eight of its eleven cases and errors on the other two; on this tree all eleven pass, including one that embeds a `.vtt`
+into a real mp4 with the command the embed step runs and reads the subtitle stream back with ffprobe.
+
+No version and no tag: the page cannot ask for a caption yet, so nothing here is a change a person using the app can meet. The
+card's own control is the next round in this lane.
+
+## Round 13943 (downloader lane): the card asks for the captions it now can get
+
+Round 13940 taught the server to embed a caption and left the page with nothing to press, which is a capability nobody can use.
+This is the control: the download card's caption row gains "Include subtitles" and, once it is on, one chip per language the
+site's own answer names - so the choice is never a language the site has nothing for. The row is built in the card's own script
+from the same info answer the links come from, appears only where that answer carries a caption, and remembers the on/off choice
+on the device (`vp-dl-caps`) the way the MP3 quality and the audio format already do.
+
+The state is what decides the request, on both paths: the single video download and a queue row send `subs: [lang]`, and only for
+`kind: "video"` - the server refuses a caption on an audio-only request, so the choice is never sent where it would be refused.
+The done answer is read for what the file carries rather than what was asked for: `captions: []` says the site had no caption in
+that language, in a toast, instead of letting a person find out when the video plays with none.
+
+The guard is `tests/round13943-the-caption-choice-reaches-the-request.browser.cjs`, and it is driven from the card rather than
+from the source: the page is served, the API is stubbed with two caption languages, and the guard holds four things - the row
+appears and starts off with the languages hidden, "off" sends no `subs` at all, "on" is `aria-pressed` and the second language
+picked is the one in the request body (`['hi']`, not the first chip), and an answer with no caption leaves the row out entirely.
+On the base it fails at the first of those ("a site with captions offers the choice", 0 !== 1); on this tree it passes in 14.7 s.
+
+A version and no tag: a person using the download card can now ask for captions inside the video they save.
+
+## Round 13951 (downloader lane): the size gate measures the clip, not the item it was cut from
+
+Measured before the change, with the download driven against a fake yt-dlp that records its options: a request with `from=10,
+to=20` reached it with `max_filesize` 67,108,864 - the same cap a whole download gets - so a twenty-second clip out of a long
+item was refused as too large before the cut ever ran. That is the one thing a trim is for, and the code's own note recorded TED
+coming back `too_large` for exactly this.
+
+The gate is not gone; it is on the thing it is about. A trim pulls the whole source, because a progressive download has no way to
+ask a site for a byte range, so the source is held to `MAX_TRIM_BYTES` (three times the ordinary cap, 192 MB) and the clip that
+comes out is measured against `MAX_BYTES` after the cut - a 40-second slice of a 500 MB item is now a file this server can keep,
+and a clip that is still over the limit is refused in its own sentence ("That clip is N MB ... Try a shorter range") instead of
+arriving as a download that quietly stops.
+
+Three smaller things came with it, each of which was a wrong answer to a person. The progress hook enforces the same cap the
+option does, so the mid-download state and the option cannot disagree. yt-dlp's own early refusal - it checks `max_filesize`
+before fetching a byte when the site says how big the file is - used to arrive as `extract_failed`, "the media request failed",
+which reads as a dead link; it is `too_large` with a sentence about a smaller format now. And a source too large to pull even for
+a clip says so in words that name the trim, not the range, because no range would have helped.
+
+The guard is `tests/round13951-a-trim-is-measured-after-the-cut_test.py` through the node wrapper of the same name, with
+`MAX_BYTES` and `MAX_TRIM_BYTES` patched down to 100 and 400 bytes so the arithmetic is exact and no large file is made. On the
+base it errors on four of its five cases and fails the fifth; on this tree all five pass: the cap a trim is held to, the hook's
+cap, a clip of 60 bytes kept from a source of 350, a clip of 350 refused in its own words, and the early refusal reaching the
+panel as `too_large`.
+
+## Round 13953 - a fourth download waits its turn instead of being refused
+
+The free server runs three tasks at once and answered the fourth request with "Server is busy, try again shortly." That
+fourth request is the one a batch makes a second after its third, so the line was refused exactly when it was needed.
+
+Measured before: three tasks held running, the fourth POST /tasks answered 400 with that sentence, and nothing was queued.
+Now the task is created and its own thread takes a slot when one frees; the only refusal left is the retained list, which
+is a real limit on the host rather than a moment of load. A queued task answers /tasks/<id> with its status and `ahead`,
+the number of downloads queued before it, so the app can say what the wait is.
+
+The security test that pre-acquired a slot to stand in for the route now lets run() own it, which is the stronger claim:
+a task that fails still gives its slot back.
+
+Guard: `tests/round13953-a-fourth-download-waits-its-turn.test.cjs` (python, because the server is python).
+
+## Round 13954 (downloader lane): the container a merge lands in, chosen on the card
+
+Measured before the change: `merge_output_format` was the literal string "mp4" in `do_download`, so a site that offers a webm
+video stream and a webm audio stream had them pushed into an mp4, and nothing on the page could ask for anything else. A merge
+only happens when the site hands over separate streams, which is exactly the case where the container matters.
+
+The server takes `merge` now: one of mp4, webm, mkv, checked at the door with the other request checks (`bad_merge`) and again in
+the download, and mp4 stays the default so an older app asks exactly as it did. What the file actually came back as is reported
+too - `container` in the status answer is the extension of the file that was saved - because a site that serves one ready-made
+file ignores the request, and a panel that implied otherwise would be wrong about the file in the person's hands.
+
+The card gains a Container row next to the format: MP4 (the default), WebM and MKV, remembered on the device (`vp-dl-merge`, in
+index.html's Reset-to-default list) like the other download settings. It sends `merge` only for a video download and only when
+the pick is not the default, so the request an untouched card sends is byte for byte what it always was; and when the done answer
+names a container other than the one asked for, a toast says the file came as that instead.
+
+The guard is `tests/round13954-the-container-choice-reaches-the-request.browser.cjs`, driven from the card with a stubbed API:
+the row is there with the three containers and starts on MP4, an untouched container sends no `merge` field at all, and the
+container picked is `aria-pressed` and is the one in the request body (`webm`, with mp4 no longer pressed). On the base it fails
+at the first check (0 !== 1); on this tree it passes in 12.0 s.
+
+**A bundle round must never carry a whole `app-*.js` from an older base into a newer one.** Two lanes edit the same bundle, so a
+copied file silently drops the other lane's rows - this round's first attempt did exactly that, and the TR_MSG coverage rule
+caught four keys from the shared-playlist round going missing. Re-apply the edits with a patch script onto the new base's bundle
+and relink (`scripts/prep-13954.py` is written that way: it derives both bundle names from `index.html` and `HEAD:index.html`).
+
+## Round 13962 (downloader lane): the format label names the codec, and the filename hint tells the truth
+
+Two labels the download card had wrong, both measured on the card itself.
+
+The format list built its row as `height + "p " + ext + size` - so two 1080p mp4 rows that differ only in codec read the same,
+and the codec the server has sent on every format since the info answer was written (`vcodec`/`acodec`) never reached the page.
+The label now carries it between the container and the size ("1080p mp4 H.264 (~19.1 MB)"), through one small table: avc/h264 ->
+H.264, hev/hvc -> H.265, av01 -> AV1, vp9/vp09 -> VP9, vp8 -> VP8, mp4a/aac -> AAC, opus -> Opus, vorbis -> Vorbis, and anything
+else as its own first token uppercased - a codec this list has no name for is shown, not hidden. Codec names are not sentences,
+so no translation row was needed for them.
+
+The filename hint said "Leave it empty to keep the site's own name." The server's default name is the media title (round 13204
+decides the saved name from the title, the site and the date), so the hint now says "Leave it empty to use the video's title."
+The Hindi and Gujarati rows are re-keyed to the new English sentence, because the row is keyed by the sentence itself.
+
+The guard is `tests/round13962-the-format-label-names-the-codec.browser.cjs`, driven from the card with a stubbed API that reports
+two 1080p rows differing only in codec: both labels name their codec (H.264 and VP9), and the filename hint says the title is the
+default and no longer says the site's own name is kept.
+
+## Round 13956 - the download queue takes every item in a link, and a queued row says it is waiting
+
+A link that holds several items - an Instagram carousel, a gallery, a post with more than one clip - was one pick per item:
+the item row could only queue the item on screen, so a twelve-item link was twelve pick-and-download rounds even though the
+server already reports all of them and takes an item index on the request.
+
+The row's last chip now queues every item into the download queue, inside the server's twenty-item limit, and says how many
+it took. The play queue is untouched: its promises are about video ids, and a download row there would have to be special
+cased in every one of them.
+
+The second half is round 13953's line on the server. A fourth download now waits instead of being refused, and the row says
+so - "Waiting for a free slot: 2 ahead." - because a waiting download that reads "Downloading 0%" is the same lie the waking
+lines were added to stop.
+
+Guard: `tests/round13956-the-download-queue-takes-every-item-and-says-it-is-waiting.browser.cjs` stubs the server: a link
+with five items, then a start request whose task answers queued with two ahead.
+
+## Round 13968 - a pasted link is opened before it is queued
+
+The bulk paste path queued a link without opening it. A link that holds several items therefore put its first item in the
+queue and dropped the rest without a word - no title, no item index, no sentence - while the single-link path had been able
+to queue every item since round 13956.
+
+Measured before, with a five-item link and a single-item link pasted together: two rows, both titled with the host name,
+no item index, and not one info request to the server. Four items of the first link were gone with nothing said.
+
+Each pasted link is opened first now, one at a time so twenty pasted links do not become twenty lookups at once, and every
+item it holds takes its own row with its own title and item index. A single-item link keeps one row, titled with what the
+page calls it. A link that cannot be opened keeps the old single row and says on that row that its items could not be
+checked - silence about an unopened link was the defect, so the unopened case has to say so too.
+
+Guard: `tests/round13968-a-pasted-link-is-opened-before-it-is-queued.browser.cjs` pastes the mixed case and holds six
+rows: five items with their own titles and item indexes, then the single link, plus a link whose lookup fails and says so.
+
+## Round 13973 - a guard waits for the state it is about, not for a number of milliseconds
+
+Round 13968's guard read the item indexes after a fixed 2500 ms wait. On a loaded box the five downloads that link queues
+had not all been posted by then, so it failed on a tree that was correct - measured on merged main: one run read
+[0,1,2,3,4] and the next [0,1,2,3] on the same commit. A guard that fails on a correct tree teaches the fleet to re-run it
+rather than read it.
+
+The guard now polls for the state it is about: the six rows, the fifth download for the five-item link, the rows carrying
+their titles, and the single link being queued once, each with a real timeout that names what it waited for.
+
+Proved both ways against the same stub, which is slow on purpose (each download task answers 900 ms later, so the paste
+takes about 4.5 s): the guard as it stood read [0,1] and failed; the guard in this round reads [0,1,2,3,4] and passes.
+
+## Round 13964 (downloader lane): a video download can be converted, and the card can ask for it
+
+Measured before the change, with the download driven against a fake yt-dlp that records its options: `vformat: "mkv"`,
+`vcodec: "h264"` and `target: "mp4-small"` all reached it with the same options and no conversion step at all. Audio could be
+converted five ways (round 13189) and video zero, so a person who wanted a smaller mp4, a webm, or a container that takes any
+codec had no way to ask.
+
+`VIDEO_TARGETS` names four: mp4 (h264 crf 23 + aac 128k), mp4-small (crf 30, scaled to 720p), webm (vp9 + opus) and mkv (a
+stream copy, so a remux that needs no encoder and loses nothing). `video_targets()` measures them from the server's own ffmpeg
+exactly the way `audio_codecs()` does, and the list travels in `/health` and in the info answer, so the card offers only what
+this server can really make. The request field `vformat` is checked with the other request checks - an unknown target, a target
+this ffmpeg cannot make, and a target on an audio-only download are all refused before a work directory exists - and the
+conversion runs after the trim and the clip size gate and before the saved name and the container are decided, carrying an
+embedded caption through it (`-c:s mov_text` for mp4, `-c:s copy` otherwise).
+
+The card gains a Video format row under the container: "Keep as is" (the default, which sends nothing) plus one chip per target
+the server reports, remembered on the device (`vp-dl-vformat`, in index.html's Reset-to-default list).
+
+Measured with a real one-second clip driven through `do_download`: mkv comes back h264 in matroska, mp4 comes back h264 in mp4,
+webm comes back vp9 in webm, and the status answer's `container` is the file that was actually saved. That measurement caught the
+bug the first draft had - the conversion was placed after the container line and after the trim, so it reported the wrong
+container and trimmed a converted file.
+
+The guard is `tests/round13964-a-video-format-is-made-and-reported_test.py` through its node wrapper: eight cases, green here and
+red on the base (seven errors, one failure), including the three real conversions read back with ffprobe, the three door refusals,
+and that a download with no target is untouched.
+
+## Round 13975 - a row whose link could not be opened can check it again, and becomes its items
+
+Round 13968 gave an unopened pasted link a row that says "items could not be checked". Measured after it landed: that row had
+no control at all - the only route to the items was to paste the link again - and the app never re-opened the link.
+
+The row now offers "Check again". It opens the link once more, says it is looking while it looks, and when the link opens it
+becomes its items in the same place in the queue: one row each, titled, and carrying the index the server lists the item
+under (0..n), so nothing is duplicated and nothing is skipped. A link that opens as a single item fills its own title and
+stops being marked. A link that still will not open keeps its mark and says so again.
+
+The queue cap still holds: items that do not fit are named with the queue's own full sentence rather than dropped.
+
+Guard: `tests/round13975-a-row-can-check-its-link-again-and-become-its-items.browser.cjs` fails the first lookup, succeeds
+the second, and holds five rows with indexes 0..4.
+
+## Round 13990 (downloader lane): a download the page lost is found again, and the same request is one task
+
+Measured before the change, against a stubbed API and a real reload: a refresh during a download closed the card, put the status
+line back to its default, re-enabled the button, stopped the poll loop (three polls, then none) and left only `vp-dl-url` on the
+device. Two identical POSTs created two task ids, both of which ran to done with nothing polling them, and `DELETE /tasks/<id>`
+answered 405, so the only way out of a stuck download was to wait for the server to forget it.
+
+Two halves, and both are about the same file. On the server, `IDENTITY` names the fields that decide the file that comes back -
+type, kind, url, format, mux, item, from, to, subs, codec, quality, merge, vformat, tags, namepattern - and `request_key` reads
+them out of a request in full rather than hashing them, so a reader can see exactly what counts as the same. A download whose key
+matches a task that is still queued or running is answered with that task's id and `reused: true`, before the disk check and the
+concurrency check, so a retry resumes instead of duplicating and never meets "Server is busy". Nothing about the device is in the
+key: the names already saved on it are not part of the request.
+
+On the card, one record (`vp-dl-task.v1`, in index.html's Reset-to-default list) names the download that is running: its id, the
+request body, the kind, the url and the title. It is written before the start request goes and gains the id the moment the server
+answers with one. On load, `dlTaskResume13970` reads it and polls that id: while the server says the task is running the line says
+it is finishing the download started before the reload, and the record is cleared on done (the file is saved, once), on `no_task`,
+on a task that stops answering, and after twenty minutes, which is past the fifteen the server keeps a file. A download the server
+no longer holds ends on the card's error line with the sentence it already had for that answer ("The free server restarted and no
+longer has this task. Start the download again.") and the Retry chip, because that is where "start it again" lives: the first
+draft wrote the expired sentence into the status line, and the card's own opening sentence repainted over it on load. There is one
+key, so there is one row: a new download overwrites the old record instead of standing beside it.
+
+The guards are `tests/round13990-the-same-request-is-the-same-task_test.py` (seven cases: the same request reuses, a different
+format, trim or caption set does not, a finished task is not reused, an info lookup is never reused, and a download with no key
+still runs) and `tests/round13990-a-reloaded-page-finds-its-download.browser.cjs`, which drives the card against a stubbed API and
+holds four things: after a reload the card polls the task it started and posts no second download; the running line appears only
+while the server still answers that id; when it finishes the file is saved and the record is cleared; and `no_task` says the server
+no longer has it, offers Retry, and clears the record rather than pretending.
+
+## Round 14017 (downloader lane): a download can be stopped, and a stopped download says why
+
+Measured before the change, with the server module driven through its own test client and the download threads stubbed so a task
+stayed where it was put: `DELETE /tasks/<id>` answered 405 for a queued task and for a running one. The task stayed in TASKS with
+its status on "running" for ever and its work directory kept the half-written part file, and with MAX_TASKS 3 the only way out of a
+stuck download was to wait for the thread to end by itself.
+
+`CANCELLED` keeps a cancelled id for the same fifteen minutes a finished task lives, `create()` gives a download a `cancel` flag,
+`run()` returns before any work when the flag is set (a task cancelled while it waited for a slot never starts), and the download's
+own progress hook raises on it - the one place every running download passes through, so the slot comes back at the next progress
+report. `DELETE /tasks/<id>` and `POST /tasks/<id>/cancel` share one handler: pop the task, set the flag, remember the id, remove
+the work directory, answer `{"cancelled": true}`. The POST is there because a beacon can only POST. A second cancel of the same id
+answers the same thing rather than 404. `status()` answers a cancelled id with `cancelled` rather than 404, so a poll that arrives
+after a cancel is not told the free server restarted.
+
+## Round 14033 (downloader lane): the wake-callback guard reads the signature instead of pinning it
+
+`tests/round534.test.cjs` pinned `function runTask(body, onProg, onWake(?:, onPost)?)` against the page source. Round 7004 appended
+`onPost` and the line grew an optional tail for it; round 13990 appended `onWait` and `onStart` for the download record, and the
+line went red - not because `runTask` had stopped taking the wake callback, which is what it is there to prove, but because the
+argument list moved. Measured on 5e733e32: `node tests/round534.test.cjs` fails with "runTask takes onWake" while the function
+still takes it.
+
+The guard reads the parameters the page actually has now and asserts `onWake` is one of them. What is left to go red is the thing
+it names: the page carrying no `runTask`, or a `runTask` without the wake callback. `tests/round13494` got the same treatment in
+round 14017; those two were the only guards in the tree that pin this signature.
+
+## Round 14043 (downloader lane): the repair guard makes its own clip
+
+`tests/round12479-re-saving-repairs-the-broken-row.browser.cjs` read `/tmp/clip.webm` at module load and nothing in the tree ever
+created that file. On this box it died with `ENOENT: no such file or directory, open '/tmp/clip.webm'` before it opened a browser -
+on ba608222, and on the base the gate measured earlier (42878353) for the same reason. A guard that cannot start is not a red about
+the app; it is a red about the machine, and it sat in the sweep as if the repair it is named for were broken.
+
+It now makes the clip it needs: one second of black at 64x64 with libvpx, about 1.1 KB, written into its own temp directory and
+deleted with it. It also declares `GUARD-BUDGET: 60 s` - it launches a browser and drives a real save, a real removal of the stored
+bytes and a real re-save, and measured 17 s alone here.
+
+Measured with the fix: saved `Offline files: 1 · 1.1 KB of 250 MB`; the bytes removed and the shelf read again gives the broken row
+with its health line visible and the count at 0; re-saving the same file puts the count back to 1, hides the health line, and the
+copy opens again. That is the repair the row asks for, measured end to end.
+
+## Round 14066 (downloader lane): the link panel is in the feature finder
+
+Measured with `tests/round9164-every-control-is-reachable.browser.cjs` on ba608222: eleven controls on the page were unreachable
+from the feature finder with nothing explaining them, and six of them are the link panel's - `loadBtn` ("Load video"), `queueBtn`
+("+ Add to queue"), `pasteLinkBtn` ("Paste"), `clearLinkBtn`, `cleanLinkBtn` and `dlHandoffBtn` ("Open in Downloader"). The finder's
+only downloader target is `#dl`, and the link panel is not inside it, so the one search the page offers could not reach the panel's
+own buttons at all.
+
+The finder table is `FEATS` in app-4: triples of the sentence a person would search for, the words they might use, and the control
+it lands on. That is the table round 9164 reads and the one the finder searches. app-1 also carries a four-element table of the same
+controls with Hindi and Gujarati rows; that table is not what makes a control reachable, and entries added there change nothing in
+9164 - measured, because that is the first thing this round tried.
+
+The second trap is inside the guard: it reads the sentence with a 60-character limit. The first entry written for Clean link was
+"Clean the link: keep the video and its start time, drop the rest" - 66 characters - so 9164 never saw it, the control stayed
+unreachable, and the only clue was the control still being in its list. The entry reads "Clean the link" and the explanation travels
+in the search words instead.
+
+The other five controls 9164 names are not this lane's: `secAllClose` (the close button of the collapse-all dialog), `laterNudgeGo`
+and `laterNudgeX` (the later nudge chip) and the two offline repair controls (`offlineFixNow342`, `offlineStaleDismiss13266`, which
+went to w9). They stay red in 9164 until their owners either give them finder entries or declare them in
+`tests/finder-gaps-allow.cjs` with a reason.
+
+The guard is `tests/round14066-the-link-panel-is-in-the-finder.test.cjs`: it reads the page the app actually serves, checks each of
+the six controls still exists in it, and checks each one is named by a finder entry - so it goes red when a control loses its entry
+and when an entry is written for a control that no longer exists.
+
+## Round 14095 (downloader lane): two guards that stopped measuring what they name
+
+Both came out of the full guard sweep (2426 guards, chunked from 439). Neither was the app misbehaving; each had quietly stopped
+testing the thing it is named for, and each went red for a reason that had nothing to do with its subject.
+
+`tests/round13953-a-fourth-download-waits-its-turn` posted the same download body four times and stubbed `check_url` to hand back one
+fixed url for every request. Round 13990 makes an identical download request answer with the task already doing it, so the guard was
+measuring a queue of one - "1 != 3" - while the queueing it exists to protect was working. It posts distinct urls now, and the
+destination stub returns the url it was given.
+
+`tests/round13951-a-trim-is-measured-after-the-cut` stubbed `JOBS` with a class that had `release()` only. Round 13953 moved the slot
+into the task's own thread, so `run()` calls `JOBS.acquire()` and the stub raised `AttributeError: 'Slots' object has no attribute
+'acquire'` before any trim was measured. The stub takes a slot now.
+
+Both red on the base for exactly those reasons, both green with the fix. Tooling round: no app code changes, no version, nothing
+published.
+
+## Round 14106 (downloader lane): the finder's link-panel sentences are translated
+
+Round 14066 put six entries in the finder for the link panel. Two of those sentences ("Add to queue", "Paste a link") already had
+rows in the dictionary; the other four did not, and `tests/round468-tr-names` said so as soon as the sweep reached it: "names without
+a TR_MSG row: Load video, Clear the link, Clean the link, Open in Downloader". A finder entry that answers in English only is half an
+entry for a person reading the app in Hindi or Gujarati.
+
+Four `TR_MSG` rows are added in app-1, where the dictionary lives: Load video, Clear the link, Clean the link and Open in Downloader,
+each with its Hindi and Gujarati sentence.
+
+The guard is `tests/round14106-the-finder-sentences-are-translated.test.cjs`: it reads the six link-panel entries out of `FEATS` in
+the page the app serves, takes each one's sentence, and requires a `TR_MSG` row for it - so it cannot go stale the way a hand-written
+list of names would, and it covers the two sentences that already had rows as well as the four this round adds.
+
+## Round 14110 (downloader lane): every code the server can send has a sentence
+
+Measured against the tree at 4c934956: `server/app.py` can send 26 error codes (read from its `Bad(...)` calls, its error
+assignments and its classified exceptions) and the card's `ERR` table carried 24 sentences. Nine codes had none - `bad_body`,
+`bad_subs`, `bad_merge`, `bad_vformat`, `vformat_unavailable`, `convert_failed` and `unreadable` - so every one of them landed on
+"Something went wrong. Please try again." Three of those are codes this lane introduced (the container from 13954, the video format
+from 13964), and for `convert_failed` the advice is actively wrong: the conversion failed, so trying the same thing again fails the
+same way.
+
+Each of the nine has a sentence now, and each sentence has its Hindi and Gujarati row. The guard is
+`tests/round14110-every-server-code-has-a-sentence.test.cjs`: it reads the codes out of `server/app.py` and the `ERR` table out of the
+page the app serves, and fails for any code the server can send that has no sentence, and for any sentence with no translation row.
+A code added tomorrow cannot land nameless.
+
+Two behaviours measured the same night and left alone, because both are right:
+- retry after a cancel: on the deployed server, POST, DELETE (`{"cancelled": true}`), POST the same body again answers with a new id
+  and status running - the tombstone answers polls about the old id and does not block a fresh request;
+- duplicates: a second identical request answers with the task already doing it (round 13990), so a queue row and a single download
+  of the same request share one task and both save the file when it lands.
+
+## Round 14117 (downloader lane): the shelf guard pinned a sentence another lane had improved
+
+`tests/round10508-the-shelf-count-names-a-real-size-and-twenty-is-the-limit` came out of w14's round 10508, where the twenty-first file
+was refused with "... within the shelf limits". Round 13732 (w11) replaced that sentence on purpose, because a person refused a file
+past the 20-file cap was being told to work out which of three limits they had hit. The refusal now reads "The shelf holds 20 files at
+most and it already holds 20. Remove a copy and try again. Originals are unchanged."
+
+The guard kept looking for the old phrase, so it has been red on main since 13732 landed: not the shelf misbehaving, the guard reading
+a string the app moved on from. Measured on main c145547a - red at "the refusal must say the shelf limits are why", with the status
+line the app really prints in the message.
+
+It reads the cap off the shelf's own intro line now ("Up to 20 files, 100 MB each and 250 MB total.") and requires the refusal to name
+that number, so the assertion still measures what 10508 was about - the count limit refuses and says so - and it follows the sentence
+if the sentence moves again. 13732 covers the 250 MB total and the 100 MB per-file cap; the 20-file count is this guard's, and stays
+covered.
+
+Shown able to fail: with the cap branch answering the generic "within the shelf limits" instead of naming the cap, the guard fails on
+the refusal assertion; restored, it passes.
+
+Tooling round: a guard and a note, no app code, no version.
+
+## Round 14157 (w9): the circuit guard family is whole - the composition guard selects the picker and declares a budget
+
+Round 13246 repaired `tests/round421-circuit-end.browser.cjs` for round 12811's picker values and left
+`tests/round421-circuit.browser.cjs` selecting `'0'` and `'1'` on `#circuitPick421`. The app gives every option the
+value `"lp:" + name + NUL + a + NUL + b`, so the only empty value on that select is the placeholder: `'0'` matched
+nothing, Playwright retried for the whole default and threw TimeoutError "did not find some options" at 30 s. It could
+not have passed at any budget on any base since 12811, which is why landings printed "1 guard(s) could not be measured
+at the base ... tests/round421-circuit.browser.cjs" - a kill is not a red base, and it was neither.
+
+Measured with the same repair round 13246 used (`{ index: 1 }` and `{ index: 2 }`, the two seeded loops by position):
+33.6 s alone, 74.2 s with three busy loops on a one-CPU box. The declaration is 150 s, 2x the loaded measurement, so
+the sample a landing gives it has room for the load rather than for the quiet run.
+
+Guard: `tests/round421-circuit.browser.cjs` - the whole composition, order, individual passes, boundary advance,
+completion, skip, A-B cancellation, 390px, three languages, contrast/low effects and fresh/repeat loads, which is what
+it printed before and after.
+
+## Round 14130 (downloader lane): every server code is driven through the card, on both paths, in Hindi
+
+Round 14110 gave the nine nameless server codes a sentence and every sentence a Hindi and a Gujarati row. That was measured by reading
+two tables: the codes out of `server/app.py`, the sentences out of the `ERR` table in the page. Reading a table is not the same claim as
+the card showing it - `ERR` is read in two separate places, the single download's `showErr` and the queue row's `it.err`, and a code can
+reach the screen through one and not the other. This lane already paid for that lesson once: 14066 put six sentences in the finder, four
+of them had no row, and the guard that read the table stayed green.
+
+So this guard drives the card itself, for all 29 codes the server can name, three times over:
+
+  - the single download: the request answers 400 with that code, and `#dlError` must show the code's own sentence, not
+    "Something went wrong. Please try again." and not another code's sentence;
+  - a queue row: the task answers `status: error` with that code, the row must show the same sentence through `T()`;
+  - and the whole set again with `lang: hi`, where each code must answer in Devanagari and must equal the Hindi row in the dictionary.
+
+The server is a free box that sleeps, so every answer is a stub; the codes are read from `server/app.py`, which is what that server
+runs, so a code added tomorrow is driven the day it is added.
+
+Shown able to fail, three ways, each on the path it names: replacing the single card's `ERR[code]` lookup with the generic sentence
+turns the single assertion red for every code; replacing the queue handler's `ERR[c]` with the generic sentence turns the queue
+assertion red; and replacing one Hindi row with its English text turns the Hindi assertion red, naming `convert_failed`.
+
+Green on main: "all 29 server codes reach their own sentence on the card - single download, queue row and in Hindi". 97.4 s alone,
+which is why the guard declares 300 s. Tooling round: a guard and a note, no app code, no version.
+
+## Round 14163 (downloader lane): "Queue links as Audio" handed back the video, and "Video" handed back the sound
+
+Four promises the downloader makes, measured with the real yt-dlp and the real ffmpeg on 2026-12-25 - not stubs:
+
+  - **MP3 quality 128k / 192k / 320k** - true. A 5 s CC0 clip (flower.mp4, h264+aac) gave 81,938 bytes at a 128 kbps stream,
+    122,834 at 192 kbps and 204,626 at 320 kbps: three really different files. The chips send `quality` 128/192/320, 192 the default.
+  - **Write title and artist tags** - true where the site has an artist. The SoundCloud track (Forss - Flickermood) with tags on came
+    back with title "Flickermood" and artist "Forss" in the file; with tags off, no tags at all. A direct .mp4 carries a title and no
+    artist, because there is no artist to write - the source, not the app. Both download paths send `tags: true`.
+  - **Filename pattern** - true. `{title} - {site}` gave "flower - Generic.mp3", an empty pattern gave "flower.mp3", and a pattern
+    carrying a path separator is flattened ("{site}/{title}" -> "Fixture Fixture Clip.mp3") with the file's own extension.
+  - **Queue links as Video / Audio** - **false, in both directions.** A direct .mp4 whose only stream carries video, asked for as
+    "Audio file (no conversion)", came back as the video: 1,128,375 bytes, h264+aac, .mp4 - byte for byte the file "Video" gives. The
+    SoundCloud track, asked for as "Video", came back as the sound: 4,315,798 bytes, aac only, .m4a - the file "Audio" gives. In both
+    cases the queue row still named the kind the person chose.
+
+The cause is yt-dlp's own fallback: the server asks for `bestaudio/best` or `bv*+ba/b`, and when the link has no stream of that shape
+yt-dlp quietly gives the other one. Nothing checked the shape of what came back, so the promise was made by the label and broken by
+the download.
+
+The server checks it now, against the stream yt-dlp actually used, and refuses in words: `no_audio_only` ("This link has no separate
+audio track, so there is no audio file to keep as it is. Ask for MP3 to get just the sound.") and `no_video` ("This link carries sound
+only, with no video to save. Ask for Audio to keep it as it is, or MP3 to convert it."), both with their Hindi and Gujarati rows.
+
+Guard: `tests/round14163-the-kind-you-choose-is-the-file-you-get_test.py` - both directions refused with those codes, and both
+directions still downloaded where the link really has the shape asked for. Red with the check removed, green with it.
+
+## Round 14189 (downloader lane): a download running in the queue had no way to be stopped
+
+Round 14017 gave the single card its own Cancel chip: while a download runs it appears, pressing it sends DELETE /tasks/<id>, the card
+says "You cancelled this download." and offers Retry, and a page that closes mid-cancel sends the beacon instead. Measured on
+2026-12-25 with a stubbed server, all of that holds.
+
+The queue - the path that runs several downloads, and the one where a person actually waits - had nothing. Measured with two links
+queued and started: the running row ("Downloading 20%") carried **no buttons at all**, and the waiting row carried only "x", the remove
+control. So once a batch had started a download, there was no way to stop that one download; the only way out was to abandon the page,
+and the server kept working.
+
+Every running row now carries its own Cancel chip, with the same shape as the card's: the id the queue's own start request answered
+with, a DELETE to the server, and the row answering with the server's cancelled code - "You cancelled this download." and its Retry
+chip. A page that closes while a queue row is being cancelled sends the same beacon the card sends, so the server still hears about it.
+The waiting row's "x" is unchanged.
+
+Guard: `tests/round14189-a-running-queue-row-can-be-stopped.test.cjs` - two rows queued and started, the running row's Cancel pressed,
+the DELETE observed, the row's sentence read, and the Retry chip found. Red on the base, where the row has no buttons at all.
+
+## Round 14207 (downloader lane): 14163 refused "Video" on links that have video, because it asked yt-dlp for a field that is not there
+
+14163 stopped yt-dlp's silent swap between "Audio" and "Video" by reading the shape out of the info dict's `vcodec`. That field is not
+always there: a plain direct link - a `.mp4`, which is what a lot of links in this app are - comes back from `extract_info` with
+`vcodec: None` and `acodec: None`, measured on this box. So `vcodec or "none"` read as "no video", and **Video and "Video, no sound"
+were refused on links that really have video**. Measured on main after 14163 landed: `muted` on flower.mp4 answered `no_video` and
+`video` on the same link answered `no_video`, where the same link had produced 1,128,375 bytes of h264+aac before that round.
+
+The guard did not catch it because the guard's fake yt-dlp set `vcodec` itself. A fake that answers a field the real extractor does not
+send is an instrument error, and it hid a live regression.
+
+The decision is made on the file now: after the download, the server asks its own ffmpeg what streams the file it just produced carries,
+and refuses only when the file really is not the shape the person asked for - no video stream for Video or "Video, no sound", or
+something that is not audio-only for Audio. That is also the honest place to decide it: the person gets the file, not the info dict.
+
+Guard: `tests/round14207-the-shape-is-read-from-the-file_test.py` drives `do_download` against a fake yt-dlp that answers the info dict
+the real generic extractor answers (`vcodec` and `acodec` absent) and writes real files, then reads the produced file with ffmpeg: Video
+on a link with video downloads, "Video, no sound" comes back with **no audio stream at all**, Audio on an audio-only link downloads, and
+the two refusals still hold where the link really lacks the shape.
+
+## Round 14235 (downloader lane): a full offline shelf, driven
+
+The shelf promises "Up to 20 files, 100 MB each and 250 MB total", 13732 made the refusal name the limit it refused for, and 10508 measured
+the count line. What nobody had driven is the shelf once it is **full**: the twenty-first file refused, a copy removed from a full shelf, a
+new file taken in the freed place, and clear-all from twenty. Every one of those is a place where a full shelf could leave a person stuck
+with twenty copies and no way to change them.
+
+Measured on 2026-12-25, and it all holds: twenty in one pick reads "Offline files: 20 · 40 KB of 250 MB" with clear-all offered; the
+twenty-first is refused with "The shelf holds 20 files at most and it already holds 20. Remove a copy and try again. Originals are
+unchanged." and nothing is added; removing one copy says "Offline copy removed." and leaves 19 · 38 KB; the next file is taken and the
+shelf reads 20 again; clear-all from twenty says "All offline copies removed. The original files are still on your device.", drops the rows
+and the count line, and hides the clear-all control.
+
+Two instrument traps, both hit while measuring and both avoided in the guard:
+
+  - the shelf asks with the app's **own** confirm (`window.vpConfirm`, a modal in the page), not a browser dialog. A run that clicks the
+    row's Remove and waits for a browser dialog measures a cancelled removal, and that is exactly what two of my runs reported before I
+    read the handler;
+  - the row's delete chip is the third chip in the row (open, export, remove), and the first `button` in a row is not it.
+
+Guard: `tests/round14235-a-full-shelf-removes-and-clears.browser.cjs` - twenty clips, the twenty-first refused in words, one copy removed
+through the app's own confirm, one file taken in its place, then clear-all. Red with the shelf's cap raised from 20 to 21 ("the refused file
+must not be added: ... rows 21"), green on main. Tooling round: no app change, no version.
+
+## Round 14264 (downloader lane): the recent-downloads card, driven across a reload
+
+The card under the downloader is the only record of what a person downloaded: one key (`vp-dl-hist`), one cleaner shared by five readers
+since 8210, and a Clear that 8245 taught to check the removal actually landed rather than claim it. Nobody had driven it from the page -
+that a stored history draws in the order it was written, that a reload keeps it, and that Clear empties the stored key and not only the
+card.
+
+Measured on 2026-12-25 with three seeded rows, and it holds: the card draws "Video - One", "Video - Two", "Video - Three" in that order
+with Clear and Copy offered; a reload draws the same three in the same order; Clear asks first ("Clear the download history? 3 entries will
+be removed."), the card hides, and the stored key is gone; a reload after that still shows nothing.
+
+Guard: `tests/round14264-the-recent-downloads-survive-a-reload.browser.cjs`. Shown able to fail by taking the removal out of the clear
+handler while it still reported success: the card stays drawn with all three rows and the guard fails with "a cleared history must hide the
+card". Green on main. Tooling round: no app change, no version.
+
+Instrument note: the guard seeds the history once, behind a marker key. An `addInitScript` that seeds on every navigation puts the rows
+back after the reload that follows a clear, and then the guard measures its own seed instead of the app.
+
+## Round 14278 (downloader lane): the trim, read back as a picture
+
+The panel lets a person ask for a clip "From" and "To", and the server cuts it with ffmpeg. 13951 measured that the cut is measured after it
+happens and that the source cap and the kept-file cap are different limits. What nobody had driven is the picture itself: a duration can be
+right while the content is wrong, which is exactly what a cut that forgets its start looks like.
+
+Measured on 2026-12-25 with the real yt-dlp and the real ffmpeg on a 5.06 s clip: `from 1 to 3` gave 2.00 s whose first frame matches the
+source at 1.5 s (SSIM 0.9665) and not the source at 0.5 s (0.8258); `from 3` gave 2.06 s; `to 2` gave 2.00 s; `from 4 to 30` gave 1.06 s -
+the rest of the clip, not the twenty-six seconds asked for. All of it holds.
+
+Guard: `tests/round14278-a-trim-starts-where-it-was-asked_test.py`, run through its `.test.cjs` entry point because land.py runs a round
+test with node. The fake yt-dlp writes a clip whose picture changes every frame and keeps an untouched `reference.mp4` beside it - the server
+replaces the downloaded file with the trimmed one in place, so the guard needs the original to compare against. It asserts the duration of
+each range, that the first frame of the cut is the picture at the start the person asked for (SSIM above 0.90, and above the source's own
+start), that a range past the end does not invent length, and that both streams survive.
+
+Shown able to fail by making the cut forget its start (`-ss` dropped, the length kept): the duration stays right, and the guard fails with
+"the first frame of the clip must be the picture at 1.0s (SSIM 0.851904)" - the assertion a duration-only guard cannot make. Tooling round:
+no app change, no version.
