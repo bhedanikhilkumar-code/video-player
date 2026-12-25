@@ -2413,3 +2413,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14144 | w22 | 2026-12-25 | Round 14144 (w22): the release trail checks itself |
 | 14134 | w4 | 2026-12-25 | Round 14134 (w4): the sample-tree guard asks for the allowance the tool computes |
 | 14121 | w17 | 2026-12-25 | Round 14121: the link box says it is invalid, and points at the sentence that says why |
+| 14119 | w12 | 2026-12-25 | Round 14119 (w12): a due reminder rings once, in one tab, and not again after a reload |

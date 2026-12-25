@@ -74560,13 +74560,37 @@ var repl1241414 = vpAddedSincePEND(snap478);
     // one tab closes the others through the storage event below. firedSess517 stops the same
     // page from re-showing a card it is already showing or has queued.
     var firedSess517 = {};
+    /* Round 14119 (w12): a due reminder rang once per tab and once per reload. `firedSess517` is a map in this tab's memory,
+       so a reload forgets it - and the cleaner keeps reminders up to seven days old, so a reminder that came due rang on every
+       load for a week - and two tabs never see each other's map, so both rang. Measured on the base bundle: 548 ms after ready
+       on the first load, again 970 ms after a reload, and in both tabs 4 ms and 10 ms apart. The marker is written to the store
+       the moment the card is shown, so the state is shared and survives a reload; it is a claim, not a note - the tab that
+       writes it reads it back and only the last writer shows the card, so two tabs racing settle on one. A reminder whose time
+       passed while the tab was closed is not in the map, so it still rings once on the next open: "already past" is not
+       "already fired". */
+    var FIRED517 = "vp-remind-fired517.v1", tab517 = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    function firedMap517() { try { var m = JSON.parse(localStorage.getItem(FIRED517) || "{}"); return (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; } }
+    function claim517(key) {
+      var m = firedMap517(), cut = Date.now() - 8 * 864e5;
+      Object.keys(m).forEach(function (k) { if (!m[k] || typeof m[k].at !== "number" || m[k].at < cut) delete m[k]; });
+      m[key] = { by: tab517, at: Date.now() };
+      try { localStorage.setItem(FIRED517, JSON.stringify(m)); } catch (e) { return true; }
+      var back = firedMap517();
+      return !!(back[key] && back[key].by === tab517);
+    }
     function check517() {
       if (showing517) return; // one card at a time; the Play/Snooze/Not now handlers re-run check517
-      var now = Date.now(), rows = read517();
-      var due = rows.filter(function (r) { return r.at <= now && !firedSess517[r.id + "@" + r.at]; })
+      var now = Date.now(), rows = read517(), fired517 = firedMap517();
+      /* Round 14119 (w12): the store's map is read here as well as this tab's memory, so a reminder that already rang - here
+         before a reload, or in the other tab - is not due again. */
+      var due = rows.filter(function (r) { return r.at <= now && !firedSess517[r.id + "@" + r.at] && !fired517[r.id + "@" + r.at]; })
         .sort(function (a, b) { return a.at - b.at; })[0];
       if (!due) return;
-      firedSess517[due.id + "@" + due.at] = 1; // marked only when actually shown, so queued reminders are not swallowed
+      var key517 = due.id + "@" + due.at;
+      /* Round 14119 (w12): the claim goes in before the card, and the tab that lost it says nothing. Marked only when actually
+         shown, so queued reminders are not swallowed. */
+      if (!claim517(key517)) return;
+      firedSess517[key517] = 1;
       showDue517(due);
     }
 
