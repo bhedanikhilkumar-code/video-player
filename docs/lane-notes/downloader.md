@@ -788,3 +788,23 @@ each with its Hindi and Gujarati sentence.
 The guard is `tests/round14106-the-finder-sentences-are-translated.test.cjs`: it reads the six link-panel entries out of `FEATS` in
 the page the app serves, takes each one's sentence, and requires a `TR_MSG` row for it - so it cannot go stale the way a hand-written
 list of names would, and it covers the two sentences that already had rows as well as the four this round adds.
+
+## Round 14110 (downloader lane): every code the server can send has a sentence
+
+Measured against the tree at 4c934956: `server/app.py` can send 26 error codes (read from its `Bad(...)` calls, its error
+assignments and its classified exceptions) and the card's `ERR` table carried 24 sentences. Nine codes had none - `bad_body`,
+`bad_subs`, `bad_merge`, `bad_vformat`, `vformat_unavailable`, `convert_failed` and `unreadable` - so every one of them landed on
+"Something went wrong. Please try again." Three of those are codes this lane introduced (the container from 13954, the video format
+from 13964), and for `convert_failed` the advice is actively wrong: the conversion failed, so trying the same thing again fails the
+same way.
+
+Each of the nine has a sentence now, and each sentence has its Hindi and Gujarati row. The guard is
+`tests/round14110-every-server-code-has-a-sentence.test.cjs`: it reads the codes out of `server/app.py` and the `ERR` table out of the
+page the app serves, and fails for any code the server can send that has no sentence, and for any sentence with no translation row.
+A code added tomorrow cannot land nameless.
+
+Two behaviours measured the same night and left alone, because both are right:
+- retry after a cancel: on the deployed server, POST, DELETE (`{"cancelled": true}`), POST the same body again answers with a new id
+  and status running - the tombstone answers polls about the old id and does not block a fresh request;
+- duplicates: a second identical request answers with the task already doing it (round 13990), so a queue row and a single download
+  of the same request share one task and both save the file when it lands.
