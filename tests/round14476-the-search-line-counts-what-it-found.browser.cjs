@@ -67,5 +67,18 @@ require('./round538-harness.cjs')(async ({ p }) => {
   assert.ok(!/Showing \d/.test(none.msg), 'a query with no match claims no count: ' + none.msg);
   assert.match(none.msg, /nothing matches/i, 'and it says so: ' + none.msg);
 
+  // Round 14486 (w4): the note. Present on the seed where one video sits in three lists, absent where the parts
+  // already agree with the headline - a query that matches rows in one list only, and a favourites-scoped search.
+  const NOTE = '(a video can be in more than one list)';
+  assert.ok(alpha.msg.trim().endsWith(NOTE), 'the note says why: ' + alpha.msg);
+  assert.ok(beta.msg.indexOf(NOTE) < 0, 'a one-list match gets no note: ' + beta.msg);
+  await p.evaluate(() => { const b = document.querySelector('button[data-scope="favs"]'); if (b) b.click(); });
+  await p.waitForTimeout(500);
+  const scoped = await type('alpha');
+  assert.ok(!/Showing \d/.test(scoped.msg) || scoped.msg.indexOf(NOTE) < 0, 'a scoped search gets no note: ' + scoped.msg);
+  await p.evaluate(() => { const b = document.querySelector('button[data-scope="all"]'); if (b) b.click(); });
+  await p.waitForTimeout(400);
+  const back = await type('alpha');
+  assert.ok(back.msg.trim().endsWith(NOTE), 'and the unscoped line still carries it: ' + back.msg);
   console.log('ok - the search line counts distinct videos and names the lists that hold them');
 });
