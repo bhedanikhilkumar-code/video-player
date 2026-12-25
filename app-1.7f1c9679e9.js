@@ -2760,6 +2760,8 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     "Undo": ["पहले जैसा करें", "પાછું લાવો"],
     // Round 3494 (worker 4): the note is the last element in the body, so its Undo could not be
     // reached with Tab from anywhere in the page. The chip now names the key that reaches it.
+    "Still undoable after the reload": ["\u0930\u0940\u0932\u094b\u0921 \u0915\u0947 \u092c\u093e\u0926 \u092d\u0940 \u092a\u0939\u0932\u0947 \u091c\u0948\u0938\u093e \u0915\u093f\u092f\u093e \u091c\u093e \u0938\u0915\u0924\u093e \u0939\u0948", "\u0ab0\u0ac0\u0ab2\u0acb\u0aa1 \u0aac\u0abe\u0aa6 \u0aaa\u0aa3 \u0aaa\u0abe\u0a9b\u0ac1\u0a82 \u0a95\u0ab0\u0ac0 \u0ab6\u0a95\u0abe\u0aaf \u0a9b\u0ac7"],
+    "Could not undo the clear - the list changed since.": ["\u0938\u093e\u092b\u093c \u0915\u0930\u0928\u093e \u092a\u0939\u0932\u0947 \u091c\u0948\u0938\u093e \u0928\u0939\u0940\u0902 \u0915\u093f\u092f\u093e \u091c\u093e \u0938\u0915\u093e - \u0938\u0942\u091a\u0940 \u092c\u093e\u0926 \u092e\u0947\u0902 \u092c\u0926\u0932 \u0917\u0908 \u0939\u0948.", "\u0ab8\u0abe\u0aab \u0a95\u0ab0\u0ab5\u0abe\u0aa8\u0ac1\u0a82 \u0aaa\u0abe\u0a9b\u0ac1\u0a82 \u0a95\u0ab0\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aaf\u0abe\u0aa6\u0ac0 \u0aaa\u0a9b\u0ac0 \u0aac\u0aa6\u0ab2\u0abe\u0a88 \u0a97\u0a88 \u0a9b\u0ac7."],
     "Undo (Alt+Z)": ["पहले जैसा करें (Alt+Z)", "પાછું લાવો (Alt+Z)"]
   });
   // A toast with an Undo button for destructive clears; stays up longer so the button is reachable.
@@ -2769,6 +2771,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   // in this same task now gets its turn: the Undo note waits behind it and its button is attached when it takes
   // the line, so the Undo is still there for the person who wants it.
   function toastUndo(msg, undoFn, doneMsg) {
+    vpUndoKeep13900(msg, doneMsg);
     if (toastEl && toastEl.classList.contains("show") && performance.now() - paintedAt9263 < 50) {
       toastQueue9263.push({ msg: msg, ms: 10000, keep: true, kind: "", after: function () { attachUndo9075(msg, undoFn, doneMsg); } });
       return null;
@@ -2798,6 +2801,9 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       // the write's own result. Before this, "Queue restored", "Favourites restored" and the rest were printed whether
       // or not the restore reached the device - the list showed the restore and the next open showed it undone.
       libWriteRefused8851 = false;
+      // Round 14085 (w19): the record a clear left for the next page belongs to this undo. Taken here it is gone, so a
+      // later reload cannot offer the same rows back a second time over a list the person has since filled.
+      try { sessionStorage.removeItem(UNDO_KEEP13900); } catch (eK13900) {}
       // Round 11213 (worker 19): this catch swallowed the undo's own failure and the line below still printed its done
       // message, so "Queue restored" - and every sibling sentence - could be said over a restore that threw and never
       // happened. That is the rule round 8851 built for a refused write, one case out: a throw withholds the sentence.
@@ -2821,6 +2827,72 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   }
   // Download controls live outside this closure and need the same Undo helper.
   window.vpToastUndo = toastUndo;
+  /* Round 14085 (w19): one record carries a clear's undo across a reload. It holds the words the note used, the store
+     as it was before the clear, and the four lists as the clear left them. The next page offers it as the same Undo
+     chip; its click hands the record to the boot script in index.html (the one round 435 built for an import), which
+     writes the store back before any app state is read - so the rows come back with the page instead of after a second
+     render of a list that was already read empty. The record is only offered while the lists are still what the clear
+     left: a row added since is not wiped to put an older list back, and the app says so rather than restoring nothing
+     under a note that claims it did. It also ages out - an undo offered under words from another session is not the
+     action the person just took. */
+  var UNDO_KEEP13900 = "vp-undo-keep.v1", UNDO_GIVE13900 = "vp-undo-give.v1",
+      UNDO_LEFT13900 = "vp-undo-left.v1", UNDO_SAID13900 = "vp-undo-said.v1",
+      UNDO_AGE13900 = 10 * 60 * 1000;
+  function libSig13900(raw) {
+    try {
+      var v = JSON.parse(raw || "null");
+      if (!v || typeof v !== "object") return "";
+      var ids = function (a) { return Array.isArray(a) ? a.map(function (x) { return x && typeof x.id === "string" ? x.id : ""; }).join(",") : ""; };
+      return ids(v.queue) + "|" + ids(v.favs) + "|" + ids(v.later) + "|" + ids(v.hist);
+    } catch (e) { return ""; }
+  }
+  function vpUndoKeep13900(msg, doneMsg) {
+    var pre = libPreRaw13900, post = libPostRaw13900;
+    libPreRaw13900 = null; libPostRaw13900 = null;
+    if (typeof pre !== "string" || typeof post !== "string" || pre === post) return;
+    var sig = libSig13900(post);
+    if (!sig) return;
+    try {
+      sessionStorage.setItem(UNDO_KEEP13900, JSON.stringify({
+        msg: String(msg || ""), done: doneMsg ? String(doneMsg) : "",
+        pre: pre, sig: sig, store: LIB_KEY, at: Date.now()
+      }));
+    } catch (e) {}
+  }
+  function vpUndoOffer13900() {
+    var rec = null;
+    try {
+      var raw = sessionStorage.getItem(UNDO_KEEP13900);
+      if (!raw) return;
+      rec = JSON.parse(raw);
+      if (!rec || typeof rec !== "object" || typeof rec.pre !== "string" || typeof rec.sig !== "string" ||
+          typeof rec.msg !== "string" || typeof rec.store !== "string" || typeof rec.at !== "number" ||
+          Date.now() - rec.at > UNDO_AGE13900 || rec.at > Date.now() + 60000 || !rec.sig) {
+        sessionStorage.removeItem(UNDO_KEEP13900);
+        return;
+      }
+      var cur = localStorage.getItem(rec.store);
+      if (libSig13900(cur) !== rec.sig) { sessionStorage.removeItem(UNDO_KEEP13900); return; }
+    } catch (e) { return; }
+    toastUndo(rec.msg + " \u00b7 " + T("Still undoable after the reload"), function () {
+      try { sessionStorage.setItem(UNDO_GIVE13900, JSON.stringify(rec)); sessionStorage.removeItem(UNDO_KEEP13900); } catch (e) {}
+      location.reload();
+      return false;
+    }, null);
+  }
+  (function () {
+    var run = function () { setTimeout(function () { try { vpUndoOffer13900(); } catch (e) {} }, 2600); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+    else run();
+    try {
+      var said = sessionStorage.getItem(UNDO_SAID13900);
+      if (said) { sessionStorage.removeItem(UNDO_SAID13900); setTimeout(function () { try { toast(T(said)); } catch (e) {} }, 1200); }
+      if (sessionStorage.getItem(UNDO_LEFT13900)) {
+        sessionStorage.removeItem(UNDO_LEFT13900);
+        setTimeout(function () { try { toast(T("Could not undo the clear - the list changed since.")); } catch (e) {} }, 1200);
+      }
+    } catch (e) {}
+  })();
   // Round 3494 (worker 4): the note is the last element in the body, so its Undo sat at focus stop
   // 2820 of 2821 - a keyboard user could reach it only by wrapping round from the top of the page.
   // Alt+Z undoes the action the live note is offering, from wherever the focus is. It does nothing
@@ -3534,8 +3606,17 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
      the reader had just emptied and would not appear for the third video saved in the same session. */
   var libWriteRefused8851 = false;
   var libCorruptSaid9401 = false;
+  /* Round 14085 (w19): the Undo a clear offers lived only in the page that offered it - the closure that would put the
+     rows back, and the rows themselves, were both in memory, so a reload left the list empty with no way back. saveLib
+     is the one write every library action ends in, so the bytes the store held before a write are kept here as a pair,
+     overwritten by each write, and the undo a write's note offers takes that pair into one record for the next page
+     (vpUndoKeep13900). A write the device refused keeps no pair: there is nothing to put back. */
+  var libPreRaw13900 = null, libPostRaw13900 = null;
   function saveLib() {
+    var pre13900 = null;
+    try { pre13900 = localStorage.getItem(LIB_KEY); } catch (e) { pre13900 = null; }
     var ok = saveLibInner();
+    if (ok) { try { libPreRaw13900 = pre13900; libPostRaw13900 = localStorage.getItem(LIB_KEY); } catch (e) { libPreRaw13900 = null; libPostRaw13900 = null; } }
     libWriteRefused8851 = (ok === false);
     if (ok) { try { document.dispatchEvent(new Event("vp-lib-change")); } catch (e) {} return ok; }
     /* Round 8773: a refused library write left the lists holding rows the device never took, so a removed row vanished
