@@ -17845,6 +17845,23 @@ function decorateQueue() {
       }
       return raw14071;
     };
+      /* Round 14108 (w3-storage): the record of the last restore lives in one store, and the two places that read it parsed it inside their own try - a store it could not parse left the storage card with no "Last restore" line at all, and the restore that follows wrote a fresh record over the damaged bytes with no copy. This returns the record both places share, and the one thing it adds is the copy and the notice, said once. */
+    window.__vpLastRestore14108 = function () {
+      var raw14108 = null;
+      try { raw14108 = localStorage.getItem("vp-lastrestore.v1"); } catch (eR14108) { return null; }
+      if (!raw14108) return null;
+      var rec14108 = null;
+      try { rec14108 = JSON.parse(raw14108); } catch (eP14108) {
+        try {
+          var copied14108 = false;
+          if (raw14108.length <= 102400) { try { localStorage.setItem("vp-corrupt-vp-lastrestore.v1", raw14108); copied14108 = true; } catch (eC14108) {} }
+          if (!window.__vpLastRestoreDamaged14108) { window.__vpLastRestoreDamaged14108 = true;
+            if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389("vp-lastrestore.v1", copied14108); }
+        } catch (eN14108) {}
+        return null;
+      }
+      return (rec14108 && typeof rec14108 === "object") ? rec14108 : null;
+    };
   function libChan5564(id) {
     if (!id) return "";
     var raw = window.__vpChanRaw14071();
@@ -22714,7 +22731,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         // refused write left the card claiming a restore with nothing behind it, so a refusal takes the same line a
         // refused settings write takes and the page does not reload.
         /* Round 9413: an import that restored settings reloads the page 1.2 s later, and that reload is what erased the one sentence a person needs most - what came back, right after they replaced their data. The line is kept here, in the words already assembled for this import, and the boot path shows it once after the reload. The condition now also writes when only settings came back: there is no ledger entry then, but the sentence still existed and the reload still erased it. */
-        if (ledger7650.length || gotSettings) { if (!impSet3314("vp-lastrestore.v1", JSON.stringify({ at: Date.now(), text: ledger7650.join(" "), line: gotSettings ? libBackupMsg.textContent : "" }))) prefOk7426 = false; }
+        if (ledger7650.length || gotSettings) { window.__vpLastRestore14108(); if (!impSet3314("vp-lastrestore.v1", JSON.stringify({ at: Date.now(), text: ledger7650.join(" "), line: gotSettings ? libBackupMsg.textContent : "" }))) prefOk7426 = false; }
         if (gotSettings) { if (!prefOk7426) { libBackupMsg.textContent += " " + T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); } else { libBackupMsg.textContent += " " + T("Settings restored. Reloading to apply\u2026"); setTimeout(function () { location.reload(); }, 1200); } }
       } catch (e) {
         /* Round 10110: this catch is one try around the whole merge, so a throw in any section after the rows landed
@@ -39997,7 +40014,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
       // Round 7650: the restore line names the lists and the stores a person would miss; the full ledger of what
       // the last restore brought back lives here, where the curious can read it.
       try {
-        var last7650 = JSON.parse(localStorage.getItem("vp-lastrestore.v1") || "null");
+        var last7650 = window.__vpLastRestore14108();
         if (last7650 && typeof last7650.text === "string" && last7650.text.trim()) {
           var lr7650 = document.createElement("p"); lr7650.className = "hint"; lr7650.id = "lastRestore7650";
           lr7650.textContent = T("Last restore") + ": " + last7650.text;
@@ -81950,7 +81967,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
   // in about a second, so an older record is a restore this person has already been told about, and the line is
   // taken out of the record as it is shown so a later open does not claim the same restore again.
   try {
-    var lr9413 = JSON.parse(localStorage.getItem("vp-lastrestore.v1") || "null");
+    var lr9413 = window.__vpLastRestore14108();
     if (lr9413 && typeof lr9413.line === "string" && lr9413.line && Date.now() - Number(lr9413.at || 0) < 6e5) {
       var lrEl9413 = document.getElementById("libBackupMsg");
       if (lrEl9413) lrEl9413.textContent = lr9413.line;
