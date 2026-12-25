@@ -703,3 +703,28 @@ before this round - passes with it.
 Round 13307 masks the value in this note. The sentence above quoted the assignment verbatim, and gitleaks' generic-api-key rule reads a name like `BRK_KEY301` being assigned a string as a key - so the scan stayed red on the
 note that recorded its own earlier red. The value is unchanged in the app: it is still the name every running break is
 filed under, and `BRK_STORE301` still reads it byte for byte.
+
+## Round 14119 (w12) - a due reminder rings once, in one tab, and not again after a reload
+
+The reminder card keeps up to five reminders in `vp-remind517.v1` and rings when one comes due. Measured on the base bundle
+with the app's own store, reading the due alert off the tab title (round 519 leads it with an alarm marker; the setup card is
+always on the page and is not a signal):
+
+- one reminder seeded five seconds out fired 548 ms after the page was ready, the store still held it, and a plain reload rang
+  it AGAIN 970 ms after ready;
+- with two tabs open it rang in both, 4 ms and 10 ms apart.
+
+The cause is `firedSess517`: a map in the tab's memory, lost on reload and never shared, while the cleaner keeps a reminder for
+seven days - so a reminder that came due rang on every load for a week, and twice for anyone with two tabs open.
+
+The marker is now written to `vp-remind-fired517.v1` the moment the card is shown. It is a claim rather than a note: the tab
+writes it, reads it back, and only the last writer shows the card, so two tabs racing settle on one. Entries older than eight
+days are dropped on each write, one day past the cleaner's own window.
+
+What deliberately did not change: a reminder whose time passed while the tab was closed. Nothing is in the map for it, so it
+rings once on the next open - "already past" is not "already fired". The guard pins that state beside the two the round fixes,
+because a fix for the repeat could easily be written as "do not ring anything that was already due" and take the honest case
+with it.
+
+Guard: `tests/round14119-a-due-reminder-rings-once.browser.cjs` drives four states in four contexts - rings once, does not ring
+after a reload, rings in exactly one of two tabs, and a reminder missed while the tab was closed still rings once and not twice.
