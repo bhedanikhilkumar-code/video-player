@@ -4796,6 +4796,13 @@ def guard_env(env=None):
 _LAST_GUARD_OUT = ''   # Round 13694 (w4): the output of the last guard run_guard started, for the verdict
 
 
+def no_such_test(root, tests):
+    # Round 13970 (w4): every path a landing is given is a claim about a file, and a --test naming nothing was the one
+    # claim nothing checked early - the finish refused it at the point it ran the file, and the gate, the re-apply and the
+    # stack paths did not. A round that cannot be proved by the test it names is refused before the gate, by name.
+    return [t for t in (tests or []) if not os.path.exists(os.path.join(root, t))]
+
+
 def guard_verdict(rel, code, took, budget, output=''):
     """(verdict, sentence): did this guard fail, or could it not run?
 
@@ -4813,6 +4820,16 @@ def guard_verdict(rel, code, took, budget, output=''):
         return 'could-not-run', ('%s could not run: it was killed at its own %.1f s budget after %.1f s, so it never finished and '
                                  'nothing it would have checked was checked' % (rel, budget, took))
     low = (output or '').lower()
+    # Round 13970 (w4), from w16's green runs: node says "Cannot find module '/path/to/tests/x.test.cjs'" for a guard file that is
+    # not in the tree, which is the same text as a dependency that is not installed - so a sample that named a file nobody has read as
+    # "the box, not the round", and the hole was counted as the machine's. The path is the evidence: when the module node could not
+    # find IS this guard, nothing about the tree was tested and nothing about the box was either. A_MISSING_FILE_IS_NOT_THE_BOX
+    _missing = re.search(r"cannot find module '([^']+)'", low) or re.search(r'cannot find module "([^"]+)"', low)
+    if _missing:
+        _wanted = os.path.basename(_missing.group(1).strip())
+        if _wanted and _wanted == os.path.basename(str(rel)):
+            return 'missing', ('%s is not in this tree: node could not find the guard file itself, so nothing ran. A guard that is '
+                               'not there is not a pass and not a box fault - the sample named a file nobody has.' % rel)
     # Round 13699 (w4): markers are matched as whole tokens, and a module comes before a network word. The bare substring
     # 'enotfound' is inside 'ModuleNotFoundError', which named 13332's missing yt-dlp a network outage - the same fault this
     # function exists to catch, inside the function. A guard that quotes a failure in its own fixture is named for what it
@@ -5812,6 +5829,12 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, re
 
     def one(item):
         path, rel, src = item
+        # Round 13970 (w4): a sampled guard whose file is not on disk is not spawned at all - it is counted as a guard that did
+        # not run, named in the log, and refused like any other hole. Running node on a path nobody has produces the
+        # module-not-found sentence that made this look like the box.
+        if not os.path.exists(os.path.join(root, rel)):
+            print('land: NOT RUN %s - the file is not in this tree, so nothing it would have checked was checked' % rel)
+            return 'missing', rel, 0.0, (path, rel, src, None)
         # Round 13601 (w4): a browser guard holds the browser slot for as long as it runs, so two of them are never
         # driving a page at once; everything else about the pool is unchanged. The slot is released in a finally because a
         # guard killed at its budget returns normally from run_guard and a slot nobody gives back would deadlock the sample.
@@ -10354,6 +10377,11 @@ def main():
         return subprocess.run(['git', 'cat-file', '-e', '%s:%s' % (args.base, path)],
                               cwd=root, capture_output=True).returncode == 0
 
+    _absent = no_such_test(root, args.test)
+    if _absent:
+        stop(2, 'no such test file: %s %s not in this tree, so the round cannot be proved by it. Nothing was committed - name the '
+                'test that is there, or drop it from the round.'
+             % (', '.join(_absent[:4]), 'is' if len(_absent) == 1 else 'are'))
     orphaned = [t for t in args.test if os.path.normpath(t) not in files_norm and not in_base(t)]
     if orphaned:
         stop(2, 'the test %s is named by --test but is neither among --files nor already in %s, so it would run here '
