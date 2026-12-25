@@ -2658,3 +2658,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14491 | ? | 2026-12-26 | Round 14491: the video of the day keeps the pick a person chose with Another |
 | 14501 | queue | 2026-12-26 | Round 14501: a bundle prep makes its own module, and it never renames the bundle |
 | 14496 | w11 | 2026-12-26 | Round 14496 (w26): clearing a big list keeps the recently-removed bin at its 20 on every insert |
+| 14484 | w19 | 2026-12-26 | Round 14484: the restore names the saved searches it brought back |
