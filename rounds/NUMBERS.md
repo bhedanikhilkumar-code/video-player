@@ -2551,3 +2551,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14349 | w5 | 2026-12-25 | Round 14349 (w5, tooling): the search's mark and its miss are pinned |
 | 14341 | queue | 2026-12-25 | Round 14341 (queue lane, w27 kit): the gate decides an absent pair against the tree the landing produces |
 | 14350 | w16 | 2026-12-25 | Round 14350: pin the calm-motion promise with a measurement |
+| 14301 | w11 | 2026-12-25 | Round 14301: a playlist deleted after a rename is really deleted |
