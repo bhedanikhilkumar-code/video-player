@@ -26,6 +26,9 @@ const SHELVES = [
   { key: 'vp-media-shelf346.v1', what: 'the media shelf', count: /shelfShown\d+/ },
   { key: 'vp-media-progress347.v1', what: 'the saved media positions', count: /posShown\d+/ },
   { key: 'vp-media-collections349.v1', what: 'the media collections', count: /collShown\d+/ },
+  // Round 14479 (tooling, w3-storage): the recent files were the fifth store on this path and the rule did not name
+  // them - round 14435 gave them a count in the preview, so the guard that asks this of every shelf asks it here too.
+  { key: 'vp-lphist.v1', what: 'the recent files', count: /histShown\d+/ },
 ];
 
 // the import's own key list: the array literal the raw-key loop walks
