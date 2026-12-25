@@ -1,0 +1,26 @@
+# Rounds that merged without a version, declared rather than backfilled.
+#
+# This is the record of the rounds that landed while the version rule was not being kept - nothing enforced it, and each of
+# these merged with no tag, so nothing was ever released for them. No new round is added to this list: the rule now lives in
+# land.py and scripts/check-release-trail.py runs on every release, so a round that merges without a version from here on is a
+# hole and not a line in this file.
+#
+# One line per round: <round> <merge sha> - <reason>. A round listed here is named in the check's output and is not counted as
+# a hole. It is not backfilled: a tag cut on an old merge now would be published as the newest version, and the download would
+# be an older build than the ones above it. A line whose merge is wrong is a hole, and a line whose round has since been
+# tagged is a hole too - the list cannot go stale, and it cannot be used to forget.
+14007 0ef0c5726932e7366131666f50e8dfba1ffaad5f - merged without a version; named, not backfilled
+14021 ee9e3f5b022e362bd2094d0bf0f6714eccaf9116 - merged without a version; named, not backfilled
+14036 2cf562b914ca1f835b104440ad232aaaf86693a5 - merged without a version; named, not backfilled
+14042 d79987e50069b0f07db04e06d33d9f4feb17a3b9 - merged without a version; named, not backfilled
+14060 f42a818ab97311ef6df3929f8644a63a7bf5812c - merged without a version; named, not backfilled
+14064 a46f0ad8588c7cb5a9d0db11cb57634abea5de43 - merged without a version; named, not backfilled
+14070 def80d472062ab4ce8a2e26e1b9be29e992c23f7 - merged without a version; named, not backfilled
+14073 6ab204e4aa4d9f23a743fc98015f6d05bfb2e0ab - merged without a version; named, not backfilled
+14075 ca2f79979ab6ed35996622b8bcee87a42cdec628 - merged without a version; named, not backfilled
+14091 ed334882c0609d5c8448f3ed8c03137151f2f482 - merged without a version; named, not backfilled
+14101 83e38ba67c2af3a0e534fa0894ab89a8091e4251 - merged without a version; named, not backfilled
+14115 e7ae9d8c3123d0e96647b6dcc322633c430397f3 - merged without a version; named, not backfilled
+14143 143b65399a6b671c20e01d8e10f82e21691e6c52 - base already carried its version (80.9.0), so the landing published nothing
+14148 315bd95c5c1969351c95ede798408000a2eb400d - base already carried its version (82.8.0), so the landing published nothing
+14159 d2bd8e826834d03f857c5319fdb530414d641ec6 - base already carried its version (82.4.0), so the landing published nothing
