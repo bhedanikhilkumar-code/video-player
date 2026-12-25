@@ -9436,11 +9436,29 @@ var repl124144 = vpAddedSincePEND(snap415);
     });
   }
 
+  // Round 14156 (w28): the Speed card is the app's speed setting - round 9714 made it the speed a local file opens at -
+  // but every control in it applied the pick with send("setPlaybackRate") and nothing else. With a file open, tapping
+  // 1.5x lit the chip, wrote prefs.speed and left the file running at 1x, and nothing said so: the card claimed a speed
+  // the video was not playing at. One setter now applies the card's pick to whichever source is playing - the player it
+  // already reached, and the file when the file is the source (through the local card's own setter, so that card's row,
+  // its saved rate and the per-file memory follow the same number).
+  function vpCardSpeed(s) {
+    var n = Number(s);
+    if (!(n > 0)) return;
+    prefs.speed = n; savePrefs(); send("setPlaybackRate", [n]); markActive(speedChips, String(n));
+    if (window.__vpSourceLocal12980 === true) {
+      var lv = window.lpVideo;
+      if (lv && (lv.currentSrc || lv.src) && Math.abs((lv.playbackRate || 1) - n) > 0.001) {
+        if (typeof window.__vpSetRate3364 === "function") window.__vpSetRate3364(n); else lv.playbackRate = n;
+      }
+    }
+  }
+
   SPEEDS.forEach(function (s) {
     var b = document.createElement("button");
     b.className = "chip"; b.textContent = s + "x"; b.dataset.value = String(s);
     b.type = "button"; b.setAttribute("aria-pressed", "false");
-    b.addEventListener("click", function () { if (vpCapSpeed294(s) !== s) { toast(T("Speed ceiling is {n}x - faster chips stay off.").replace("{n}", prefs.speedCap294)); return; } prefs.speed = s; savePrefs(); send("setPlaybackRate", [s]); markActive(speedChips, String(s)); });
+    b.addEventListener("click", function () { if (vpCapSpeed294(s) !== s) { toast(T("Speed ceiling is {n}x - faster chips stay off.").replace("{n}", prefs.speedCap294)); return; } vpCardSpeed(s); });
     speedChips.appendChild(b);
   });
   QUALITIES.forEach(function (q) {
@@ -9521,7 +9539,7 @@ var repl124144 = vpAddedSincePEND(snap415);
       var v2 = SPEEDS[i];
       if (vpCapSpeed294(v2) !== v2) { toast(T("Speed ceiling is {n}x - faster chips stay off.").replace("{n}", prefs.speedCap294)); return; }
       inp.value = v2;
-      prefs.speed = v2; savePrefs(); send("setPlaybackRate", [v2]); markActive(speedChips, String(v2));
+      vpCardSpeed(v2);
       toast(T("Speed {n}x").replace("{n}", v2), 1200);
       if (typeof paintEndsAt === "function") paintEndsAt(seeking ? Number(seek.value) : (curTime || 0));
     }
@@ -9538,7 +9556,7 @@ var repl124144 = vpAddedSincePEND(snap415);
       v = Math.round(v * 100) / 100;
       if (vpCapSpeed294(v) !== v) { toast(T("Speed ceiling is {n}x - faster chips stay off.").replace("{n}", prefs.speedCap294)); return; }
       inp.value = v;
-      prefs.speed = v; savePrefs(); send("setPlaybackRate", [v]); markActive(speedChips, String(v));
+      vpCardSpeed(v);
       spdKey = "Speed set to"; spdArgs = { v: v }; relangSpeed();
       if (typeof paintEndsAt === "function") paintEndsAt(seeking ? Number(seek.value) : (curTime || 0));
     }
@@ -57993,7 +58011,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
             var ni = Math.max(0, Math.min(SPEEDS.length - 1, i + s));
             if (ni !== i) {
               var v = vpCapSpeed294(SPEEDS[ni]);
-              if (SPEEDS.indexOf(v) >= 0 && v !== cur) { prefs.speed = v; savePrefs(); send("setPlaybackRate", [v]); markActive(speedChips, String(v)); }
+              if (SPEEDS.indexOf(v) >= 0 && v !== cur) vpCardSpeed(v);
             }
           }
         } catch (e) {}
@@ -62953,7 +62971,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         b.addEventListener("click", function () {
           var chip = null;
           Array.prototype.forEach.call(speedChips.children, function (c) { if (c.dataset.value === String(s)) chip = c; });
-          if (chip) chip.click(); else { prefs.speed = s; savePrefs(); send("setPlaybackRate", [s]); markActive(speedChips, String(s)); }
+          if (chip) chip.click(); else vpCardSpeed(s);
           toast(T("Speed {n}x").replace("{n}", s)); hideSug314();
         });
         btns314.appendChild(b);

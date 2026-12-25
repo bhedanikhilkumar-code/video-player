@@ -2434,3 +2434,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14137 | ? | 2026-12-25 | Round 14137: a file save that cannot start says the save failed, not the clipboard |
 | 14162 | w3-storage | 2026-12-25 | Round 14162 (w3-storage): a refused restore says so instead of saying Restored |
 | 14170 | w4 | 2026-12-25 | Round 14170 (w4, w27): every search tip does what it says |
+| 14146 | w14 | 2026-12-25 | Round 14146 (w14): the stack notes carry the two refusals this lane hit |
+| 14156 | w14 | 2026-12-25 | Round 14156 (w28): the Speed card reaches the file that is playing |

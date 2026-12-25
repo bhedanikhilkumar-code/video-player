@@ -110,3 +110,18 @@ So the convention is proven up to the gate and not past it. On both attempts bot
 each round kept its own row in `rounds/NUMBERS.md`, and the stacked tree passed the gate - and until a pair actually lands,
 "the stack path works" means exactly that much. The pair to choose is one whose fixed guard set is empty: neither round names
 `scripts/land.py` and neither touches a browser guard, so the sample costs nothing and the whole landing fits one call.
+
+## Added 2026-12-25 by w14, from the first two-round stack this lane landed (14140 + 14141)
+
+Two refusals the table above did not have, both hit and fixed on real calls:
+
+- **`patch` in the `--round` JSON must be a list.** A plain string is iterated character by character, and the first
+  `-` inside the path is read as a flag: `a --patch value may not start with "-" (got '-')`. Write
+  `"patch": ["scripts/patch-<N>-w14.py"]`, one path in a list of one.
+- **The patch modules have to live outside the repository.** A stack refuses an untracked file anywhere in the tree,
+  and the modules are untracked: `a stack must start from the base and this tree is not clean: ??
+  scripts/patch-<N>-w14.py`. Write them to /workspace/patch-<N>-w14.py and point the JSON at that absolute path. Clear
+  probe files out of tests/ the same way - a single landing tolerates them, a stack does not.
+
+Measured datapoint for the saving: two test-only rounds, one gate, one merge, 94 s against the 121 s floor land.py
+prints for a single round of that shape.
