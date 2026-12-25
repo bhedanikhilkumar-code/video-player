@@ -780,6 +780,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Continue where you left off": ["जहां छोड़ा था वहीं से जारी रखें", "જ્યાં છોડ્યું હતું ત્યાંથી ચાલુ રાખો"],
    "your last video": ["आपका आखिरी वीडियो", "તમારો છેલ્લો વીડિયો"],
    "Pauses in ": ["रुकने का समय ", "રોકાવાનો સમય "],
+   "Held at ": ["रुका हुआ: ", "થોભેલું: "],
    "Sleep timer finished - paused. Press Play to continue.": ["स्लीप टाइमर पूरा - रोक दिया. जारी रखने के लिए चलाएं दबाएं.", "સ્લીપ ટાઈમર પૂરો - રોકાયું. ચાલુ રાખવા ચલાવો દબાવો."],
    "Stopped here - the sleep timer finished in another tab.": ["यहां रोका गया - स्लीप टाइमर दूसरे टैब में पूरा हुआ.", "અહીં રોકાયું - સ્લીપ ટાઇમર બીજા ટૅબમાં પૂરો થયો."],
    "Sleep timer finished.": ["\u0938\u094d\u0932\u0940\u092a \u091f\u093e\u0907\u092e\u0930 \u092a\u0942\u0930\u093e.", "\u0ab8\u0acd\u0ab2\u0ac0\u0aaa \u0a9f\u0abe\u0a87\u0aae\u0ab0 \u0aaa\u0ac2\u0ab0\u0ac1\u0a82."],
@@ -11621,8 +11622,14 @@ var repl124144 = vpAddedSincePEND(snap415);
     // lead with the number while the pill keeps the one run it has to fit: the pill's own countdown was given the same
     // spans first and broke round 3380 - three lines at 320px - so changing the pill to carry this means giving it a
     // width plan of its own, not a smaller number, and 3380 stays the guard that says whether it fits.
+    /* Round 14148 (w12): with "Count down only while playing" on and nothing playing, the countdown holds - and the line
+       went on saying "Pauses in 4:58" over a number that was not moving, so the screen promised a pause the timer was not
+       counting toward. Measured on the base with a video actually playing: armed at 4:59, paused, and eleven seconds later
+       it still read "Pauses in 4:58", the stored end pushed forward on every tick. A held timer now says it is held. The
+       number keeps its span and the line keeps its width, so the pill's one run still fits (round 3380), and the clock
+       time stays dropped, because the end moves the moment playback resumes. */
     sleepLabel.innerHTML = sleepEnd
-      ? T("Pauses in ") + '<span class="sp-num">' + fmt(left) + '</span>' + (sleepStopTxt ? ' <span class="sp-sub">(' + sleepStopTxt + ')</span>' : '')
+      ? T(sleepHeldN ? "Held at " : "Pauses in ") + '<span class="sp-num">' + fmt(left) + '</span>' + (sleepStopTxt ? ' <span class="sp-sub">(' + sleepStopTxt + ')</span>' : '')
       : T("Off");
     if (sleepExtend) sleepExtend.hidden = !sleepEnd;
     if (typeof sleepShrinkPaint === "function") sleepShrinkPaint();
