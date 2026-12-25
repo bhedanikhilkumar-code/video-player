@@ -2054,3 +2054,24 @@ mutation has to hit every site the fragment names - four in this case, and the r
 And when a mutation is being ruled out, the evidence that the page received the edit is a `fetch` from inside the page
 plus `performance.getEntriesByType('resource')`, not the fact that a file on disk changed: the file changed in the false
 run too.
+
+## 80. A guard reads the shape of the code, not a minified line
+
+Three guards were red on main on 2026-12-26 for one reason: each of them pinned a line of the page's source as text, and
+the line moved under it. `tests/round13805` pinned
+`queue: libMergeList7472(stored7472.queue, libBase7472.queue, lib.queue).slice(0, QUEUE_CAP),` and a round that added a
+fourth argument to the merge helper turned it red while the cut still read `QUEUE_CAP`.
+`tests/round347-media-resume.test.cjs` pinned the whole minified statement
+`if(k==="vp-media-progress347.v1")s[k]=cleanMediaProgress347(s[k])`, and round 14269 wrapped the call in
+`mergePos14269(...)`, so the guard failed on a change that made the store safer. `tests/round11790` pinned the number of
+literals its premise expected (`>= 6`) and the downloader line legitimately shrank to four.
+
+The rule: **a guard names the shape it needs - the identifier, the call, the count it just measured, the absence of a
+wrong literal - and never a whole source line or a minified snippet.** A call is matched by its name and its argument
+shape, `[A-Za-z0-9_$]+\(cleanMediaProgress347\(s\[k\]\)\)`, not by the text around it. A count is computed in the
+guard from the page and asserted against itself, so a premise cannot drift away from what it describes. When a guard
+must pin a number, it says which day it was measured and what it means, and the assertions that follow do the real work.
+
+The cost of the other habit is not the red itself but the read: a lane that finds a red like this cannot tell a broken
+promise from a moved line without opening both, and on a busy night that is a round lost. `tests/round14462` holds this
+rule: it fails if either guard pins a minified statement again, and it recomputes the downloader premise from the page.
