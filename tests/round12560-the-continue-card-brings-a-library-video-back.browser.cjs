@@ -113,7 +113,7 @@ const state = () => {
     await page.waitForTimeout(1200);
     // The player itself reports 0:40, which is where the app reads the position from - no slider poking, so nothing here
     // depends on how the app turns a slider drag into a seek.
-    await page.waitForFunction(() => Number(document.getElementById('seek').value) > 30, null, { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => Number(document.getElementById('seek').value) > 30, null, { timeout: 15000 }).catch((e) => { throw new Error('round12560-the-continue-card-brings-a-library-video-back: the seek bar never moved past 30 s within its timeout - the state this guard measures below is the seek position, so a timeout here is the finding, not a slow box: ' + e.message); });
     await page.waitForTimeout(600);
     const before = await page.evaluate(state);
     assert.equal(before.iframe, true, 'the library video must be open before the reload: ' + JSON.stringify(before));
@@ -149,7 +149,7 @@ const state = () => {
     await page.click('#resumeGo');
     await page.waitForFunction(() => Number(document.getElementById('seek').max) > 1, null, { timeout: 20000 });
     // The place arrives through the player's own report, so wait for it rather than for a fixed pause.
-    await page.waitForFunction(() => Number(document.getElementById('seek').value) > 30, null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => Number(document.getElementById('seek').value) > 30, null, { timeout: 20000 }).catch((e) => { throw new Error('round12560-the-continue-card-brings-a-library-video-back: the seek bar never moved past 30 s within its timeout - the state this guard measures below is the seek position, so a timeout here is the finding, not a slow box: ' + e.message); });
     const resumed = await page.evaluate(state);
     assert.equal(resumed.iframe, true, 'Continue must open the video again: ' + JSON.stringify(resumed));
     // Round PENDING: the place is not sent to the player as a message at all - the app puts it in the embed URL, which is
