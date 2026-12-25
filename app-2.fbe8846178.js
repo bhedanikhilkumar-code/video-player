@@ -269,6 +269,21 @@
   // user tap Retry. Now the start request retries by itself a few times with growing
   // pauses, and the poll loop tolerates a longer blip, while the status line says what
   // is happening. Giving up still shows the same error and Retry chip as before.
+  function w30Progress(el, prefix, p) {
+    /* Round w30: the visible line counts up on every poll; the announcement does not. The percentage rides in a span
+       the accessibility tree does not carry, so a screen reader hears the sentence once when the work starts - before
+       this, every poll wrote a new percentage into the live line (measured: 20%, 40%, 60%, 80% for a five-poll
+       download), which is the noise the queue's own region already refuses to make. */
+    var pct = Math.max(0, Math.min(100, Math.round(p || 0))) + "%";
+    var span = el.querySelector("#dlPctW30");
+    if (!span || el.getAttribute("data-w30p") !== prefix) {
+      el.setAttribute("data-w30p", prefix);
+      el.innerHTML = String(prefix).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        + '<span id="dlPctW30" aria-hidden="true">' + pct + "</span>";
+      return;
+    }
+    if (span.textContent !== pct) span.textContent = pct;
+  }
   function runTask(body, onProg, onWake, onPost, onWait, onStart) {
     var tries = 0;
     function post() {
@@ -880,7 +895,7 @@ function render() {
         statusEl.textContent = want ? T("Converting to {f}...").replace("{f}", want) : T("Converting the file...");
         return;
       }
-      statusEl.textContent = (kind === "mp3" ? (dlCodec === "mp3" ? T("Making the MP3... ") : T("Making the {f} file...").replace("{f}", CODEC_LABEL[dlCodec]) + " ") : kind === "audio" ? T("Fetching the audio... ") : kind === "muted" ? T("Fetching the video without sound... ") : T("Downloading... ")) + p + "%"; }, function () { dlWakeMsg(statusEl); }, null, function (ahead) {
+      w30Progress(statusEl, (kind === "mp3" ? (dlCodec === "mp3" ? T("Making the MP3... ") : T("Making the {f} file...").replace("{f}", CODEC_LABEL[dlCodec]) + " ") : kind === "audio" ? T("Fetching the audio... ") : kind === "muted" ? T("Fetching the video without sound... ") : T("Downloading... ")) , p); }, function () { dlWakeMsg(statusEl); }, null, function (ahead) {
         /* Round 14472 (downloader): the server takes a fourth download into a line and answers "queued" with how many are ahead.
            The card armed its waking line before the start request and only progress cleared it, so a download waiting behind three
            others said the free server was waking up - about a server that had already answered. The queue rows have said this since
