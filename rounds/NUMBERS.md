@@ -2465,3 +2465,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14204 | w4 | 2026-12-25 | Round 14204 (tooling): the search card does what it says - the scope chips, Enter and Slash, pinned |
 | 14200 | queue | 2026-12-25 | Round 14200 (queue lane): the speed, volume and Escape keys keep what the sheet promises |
 | 14189 | downloader | 2026-12-25 | Round 14189 (downloader): a download running in the queue can be stopped from its own row |
+| 14203 | w16 | 2026-12-25 | Round 14203 (w16): three more fields are named by their labels, not by their options |
