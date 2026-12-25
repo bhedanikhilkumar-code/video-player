@@ -2626,3 +2626,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14432 | w6 | 2026-12-26 | Round 14432 (w6): the favourites and Watch later A-Z chips keep their label when the store refuses |
 | 14447 | w2 | 2026-12-26 | Round 14447 (w2): four pins for the Continue card saved positions |
 | 14434 | w16 | 2026-12-26 | Round 14434: a wrong-shaped player-controls store is copied and reported at boot |
+| 14436 | w5 | 2026-12-26 | Round 14436: the Recommended shelf says how many files it shows |
