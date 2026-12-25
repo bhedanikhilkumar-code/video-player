@@ -2585,5 +2585,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14398 | downloader | 2026-12-26 | Round 14398 (downloader): the download history tells the truth about what finished |
 | 14400 | w2 | 2026-12-26 | Round 14400 (w2): only the sort chip that is in effect names an order |
 | 14404 | w11 | 2026-12-26 | Round 14404: four guards hold the refusals that speak, and one that goes red the day a bin path skips its cap |
-| 14407 | downloader | 2026-12-26 | Round 14407 (downloader): when the server hands back another format, the card says so |
+| 14406 | w4 | 2026-12-26 | Round 14406 (w4): a removal reads the store - two guards for the destructive actions |
 | 14397 | w13 | 2026-12-26 | Round 14397 (w13): the gate runs outside the lock, and the lock is taken for the serial half alone |
