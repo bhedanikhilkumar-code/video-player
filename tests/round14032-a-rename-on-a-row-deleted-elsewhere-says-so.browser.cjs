@@ -45,7 +45,7 @@ const SENT = 'That video was removed in another tab. Your name was not saved.';
     await B.locator('#vpAskBg .vp-ask-row .chip').last().click();
     await B.waitForTimeout(900);
 
-    await B.waitForFunction((s) => { const t = document.getElementById('vpToast'); return !!t && (t.textContent || '').indexOf(s) >= 0; }, SENT, { timeout: 20000 }).catch(() => {});
+    await B.waitForFunction((s) => { const t = document.getElementById('vpToast'); return !!t && (t.textContent || '').indexOf(s) >= 0; }, SENT, { timeout: 20000 }).catch((e) => { throw new Error('round14032-a-rename-on-a-row-deleted-elsewhere-says-so: the toast never named the rename within its timeout - the sentence this guard reads is that toast, so a timeout here is the finding, not a slow box: ' + e.message); });
     const said = await B.evaluate(() => { const t = document.getElementById('vpToast'); return (t && t.textContent || '').trim(); });
     assert.ok(said.indexOf(SENT) >= 0, 'the prompt says the row was removed in another tab: the prompt closed without saying the row was gone (toast was ' + JSON.stringify(said) + ')');
 
