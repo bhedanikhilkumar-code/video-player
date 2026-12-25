@@ -240,7 +240,7 @@ const settle = (page, want) => page.waitForFunction((wantLine) => {
     await page.waitForTimeout(800);
     await seedOld(page, Date.now() - OLD);
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.waitForFunction(() => window.T && window.T('Offline copy updated {when}') !== 'Offline copy updated {when}', null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => window.T && window.T('Offline copy updated {when}') !== 'Offline copy updated {when}', null, { timeout: 20000 }).catch((e) => { throw new Error('round13266-the-old-copy-offers-an-update: the page never had the reader\'s-language wording for "Offline copy updated {when}" within its timeout - the state this guard measures below is that wording, so a timeout here is the finding, not a slow box: ' + e.message); });
     await page.waitForTimeout(800);
     assert.ok(await pressCheck(page), 'the readiness check is there');
     await settle(page, true);

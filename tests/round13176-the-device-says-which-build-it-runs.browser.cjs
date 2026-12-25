@@ -151,7 +151,7 @@ async function lineOf(page) {
     // page says it is in Hindi - not a fixed wait.
     // The pack is applied after the first paint (applyLang runs again on vp-lang-done441), so wait until the app has
     // the Hindi row at all - then the assertion below is about the line, not about the wait.
-    await page.waitForFunction(() => window.T && window.T('Version on this device') !== 'Version on this device', null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => window.T && window.T('Version on this device') !== 'Version on this device', null, { timeout: 20000 }).catch((e) => { throw new Error('round13176-the-device-says-which-build-it-runs: the page never had the reader\'s-language wording for "Version on this device" within its timeout - the state this guard measures below is that wording, so a timeout here is the finding, not a slow box: ' + e.message); });
     await page.waitForTimeout(600);
     const line = await lineOf(page);
     assert.ok(line && line.indexOf('\u0938\u0902\u0938\u094d\u0915\u0930\u0923') >= 0, 'in Hindi the line uses the app\u2019s own word for a version (the one the update note already uses): ' + JSON.stringify(line));
