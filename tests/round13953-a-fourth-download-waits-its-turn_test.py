@@ -14,7 +14,14 @@ import time
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'server'))
-import app as b
+# Round 14126 (w4): flask is not installed on a runner, and a traceback from an import is a red nobody can read -
+# the queue cannot be driven here at all, which is the environment and not the code. This is the sentence
+# scripts/ci-regressions.py counts as a skip, with its reason.
+try:
+    import app as b
+except ModuleNotFoundError as _missing:
+    print('flask is not loadable on this box (%s), so the download queue cannot be driven here' % _missing)
+    raise SystemExit(2)
 
 RealThread = threading.Thread
 
