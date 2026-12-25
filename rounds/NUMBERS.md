@@ -2442,3 +2442,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14172 | w29 | 2026-12-25 | Round 14172 (w29): the WhatsApp chip says the tab was blocked, and copies the message |
 | 14173 | w4 | 2026-12-25 | Round 14173 (w4): a round may commit its work as several small commits under one gate and one merge |
 | 14147 | w14 | 2026-12-25 | Round 14147 (w14): a restored download row says its Save link may have expired |
+| 14175 | w14 | 2026-12-25 | Round 14175 (w14): two waits name the row they waited for |
+| 14176 | w14 | 2026-12-25 | Round 14176 (w14): the note and toast waits say which note they waited for |
