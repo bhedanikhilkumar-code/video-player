@@ -1081,3 +1081,24 @@ Guard: `tests/round14352-the-container-and-the-video-format-ride-the-backup.brow
 reads the file, then clears the device and imports the same file: both choices are in the backup and both are back on the device with the
 same values, while the cap and the running task appear nowhere in the file. Shown able to fail by taking the two lines back out of
 `VP_RAW_KEYS`: the backup carries neither key and the guard fails with "the container rides the backup".
+
+## Round 14374 (downloader lane): a download stopped half way leaves nothing behind
+
+14017 gave the card a Cancel and 14189 gave a queue row one. What neither drove is the state a cancel leaves: a partial file in the
+library, a row on the offline shelf, a history entry, a bar stuck where the download stopped, or a queue row still saying running would
+each be a cancel that only half happened.
+
+Measured on 2026-12-25 against a stubbed API whose download sits at forty percent, and on the live Render server:
+
+  - the card says "You cancelled this download.", offers Retry, takes the Cancel chip away, hides the bar and puts its width back to zero;
+  - the running record is cleared, the library store is byte-for-byte what it was before the download, there is no `vp-dl-hist` entry and
+    no `vp-media-shelf346.v1` row, and no queue row is left saying a stopped download is running;
+  - a reload afterwards sends nothing about that task - no resume, no poll - and writes no record back;
+  - the server drops the task's work directory on cancel: a second cancel answers `{"cancelled": true}`, the status reads
+    `{"code": "cancelled", "message": "You cancelled this download."}`, and `/files/<id>` answers 404, so no half file is served.
+
+All of it holds, so this round adds a guard and no app change.
+
+Guard: `tests/round14374-a-cancelled-download-leaves-nothing-behind.browser.cjs`, a stub of the API and the card driven through a
+download, a cancel and a reload. Shown able to fail by taking the record clear out of the card's cancel: the guard fails with "the record a
+reload would resume is cleared" - a cancel that stops the bar but leaves the download resumable. Tooling round: no app change, no version.
