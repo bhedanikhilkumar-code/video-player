@@ -23242,7 +23242,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         if (cqn) add7650(T("Channel qualities restored: ") + cqn + ".", false);
         if (cvn) add7650(T("Channel volumes restored: ") + cvn + ".", false);
         if (ccc) add7650(T("Channel captions restored: ") + ccc + ".", false);
-        if (rtn) add7650(T("Ratings restored: ") + rtn + ".", false);
+        if (rtn) add7650(T("Ratings restored: ") + rtn + ".", true);
         if (dn) add7650(T("Downloads restored: ") + dn + ".", true);
         /* Round 13049 (w19): the bin clause was written with matters=false, and add7650 only prints a clause when
            matters is true - so a restore on a new phone put the Recently removed rows back in the panel and then hid
