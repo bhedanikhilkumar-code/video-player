@@ -18302,6 +18302,13 @@ function decorateQueue() {
        history, queue, watch later, every card - to change one list. Only the favourites list answers to that fold, so only
        it is painted here; the pass that follows hides the rows in the other lists that do not match, as before. */
     if (wantFull !== favSearchOpen219) { favSearchOpen219 = wantFull; paintFavs10014(); applyLibSearch(); return; }
+    /* Round w27: the favourites list draws only the rows that match the word (round 9882, capped at 150 by round 10910),
+       so a list painted for the previous word is not the list this pass counts. Measured at 31 favourites - two of them
+       matching "mango", thirty matching "video" - typing "mango" and then "video" left the headline "Showing 1 of 3 ·
+       Favourites 30" above the thirty rows it had just drawn, and the same word typed again read "Showing 30 of 32".
+       The list is painted for this word first and the pass runs again; favCapQuery10014 names this word by then, so the
+       second pass counts the rows the screen holds and does not come back here. */
+    if (qNow && favSearchOpen219 && favCapQuery10014 !== qNow) { paintFavs10014(); applyLibSearch(); return; }
     // Round 399 fix 1: the Watch later fold (round 324) caps the rendered list at 30 rows,
     // but only the favourites fold got the round-219 search treatment - with a 31+ row Watch
     // later, typing in the library search filtered just the 30 rendered rows, so matches in
@@ -18472,6 +18479,17 @@ function decorateQueue() {
        than the ones the painter drew for the word before it. */
     if (q) favCapNote10014(favsShown5651, fvShow9882.length);
     if (fvNot9882.length && inScope("favs")) { for (var fn9882 = 0; fn9882 < fvNot9882.length; fn9882++) countId9872(totalIds9872, fvNot9882[fn9882]); }
+    /* Round w27: the matches past the 150-row cap are never drawn, so the walk above cannot count them and the headline
+       said "Showing 150 of 150" beside the list's own note, "the first 150 of 400 matches". The list knows the number it
+       found (favMatchTotal10014), so the matches it did not draw join the total by their own keys - distinct videos, not
+       rows - and the two sentences on the screen name the same 400. The total is trusted only when it was found for this
+       word and the cap actually bit: sorting while a word sits in the box repaints the list without a new word, and a stale
+       total added its matches a second time - measured with five favourites, "video" then Sort A-Z then "video is:short"
+       read "Showing 2 of 8" where the base reads "Showing 2 of 5". favCapQuery10014 === q with favCapDrawn10014 below the
+       total is exactly the case the cap note is on screen for. */
+    if (q && inScope("favs") && favCapQuery10014 === q && favMatchTotal10014 > favCapDrawn10014 && favMatchTotal10014 > favsShown5651) {
+      for (var fc10014 = favsShown5651; fc10014 < favMatchTotal10014; fc10014++) totalIds9872["cap:" + fc10014] = 1;
+    }
     var histShown5651 = filt(histList, histView(), "hist", "History") || 0;
     if (plList && typeof playlists !== "undefined" && playlists) {
       var scoped = inScope("playlists"), n = 0, plTotal5635 = 0, plHid5658 = 0;

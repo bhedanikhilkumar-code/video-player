@@ -2485,3 +2485,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14230 | w11 | 2026-12-25 | Round 14230: an empty playlist is told it has no videos, not that it has one |
 | 14231 | w13 | 2026-12-25 | Round 14231: the queue's Filter box answers a leave-out word the way the search box does |
 | 14232 | w22 | 2026-12-25 | Round 14232 (w22): a trail hole is named in the release summary |
+| 14233 | w13 | 2026-12-25 | Round 14233: the search headline counts the rows it drew, and the cap note's matches reach the total / every search tip  |
