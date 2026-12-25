@@ -81,7 +81,7 @@
   }
   var retryFn = null, retryBtn = $("dlRetryBtn"), lastErrMsg = "";
   var copyBtn = $("dlCopyErr"), lastRaw = "";
-  function showErr(m) { lastErrMsg = m || ""; errEl.textContent = T(m); errEl.hidden = !m; if (m && window.vpExpandSection) window.vpExpandSection("dl"); if (!m) { retryBtn.hidden = true; copyBtn.hidden = true; } }
+  function showErr(m) { lastErrMsg = m || ""; errEl.textContent = T(m); if (m && window.vpExpandSection) window.vpExpandSection("dl"); if (!m) { retryBtn.hidden = true; copyBtn.hidden = true; } }
   copyBtn.addEventListener("click", function () {
     var t = "Downloader error: " + errEl.textContent + (lastRaw ? " | " + lastRaw : "") + " | " + (info && info.url || urlIn.value);
     vpCopySafe(t, function (ok) {
