@@ -5870,7 +5870,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-watch-later.txt";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       toast(T("Watch later saved as a text file") + (lib.later.length > lv7366.length ? " " + T("{n} of {m} videos - your search and filters narrow the file.").replace("{n}", lv7366.length).replace("{m}", lib.later.length) : ""));
-    } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
+    } catch (e) { window.toastFail9064(T("Could not save the file. Try again.")); }
   });
   if (laterBtn) laterBtn.addEventListener("click", function () {
     if (!curId) { shareMsg.textContent = T("Load a video first, then save it for later."); return; }
@@ -7389,7 +7389,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
       a.href = URL.createObjectURL(blob); a.download = "video-player-queue.txt"; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       toast(T("Queue saved as a text file") + (lib.queue.length > qRows5649.length ? " " + T("{n} of {m} videos - your search and filters narrow the file.").replace("{n}", qRows5649.length).replace("{m}", lib.queue.length) : ""));
-    } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
+    } catch (e) { window.toastFail9064(T("Could not save the file. Try again.")); }
   });
   // Save queue as .m3u (round 300): the queue could leave as a readable text file but
   // not in the one format VLC, Kodi and music apps import. Extended M3U - titles ride
@@ -7410,7 +7410,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
       a.href = URL.createObjectURL(blob); a.download = "video-player-queue.m3u"; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       toast(T("Queue saved as an .m3u file.") + (lib.queue.length > qRowsM9457.length ? " " + T("{n} of {m} videos - your search and filters narrow the file.").replace("{n}", qRowsM9457.length).replace("{m}", lib.queue.length) : ""));
-    } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
+    } catch (e) { window.toastFail9064(T("Could not save the file. Try again.")); }
   });
   // Copy list for Watch later, Favourites and Recently watched (round 116): one tap puts the
   // numbered titles and links on the clipboard, ready to paste into a chat or a note app.
@@ -21336,7 +21336,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
       // playlists saved" with N counting only the non-empty ones, so a skipped list was invisible.
       var empty7355 = playlists.length - withItems.length;
       plSay((withItems.length === 1 ? T("1 playlist saved as a text file.") : T("All {n} playlists saved as a text file.").replace("{n}", withItems.length)) + (empty7355 ? " " + (empty7355 === 1 ? T("1 empty playlist was skipped.") : empty7355 + " " + T("empty playlists were skipped.")) : ""));
-    } catch (e) { plSay(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
+    } catch (e) { plSay(T("Could not save the file. Try again.")); }
   });
   (window.__relang = window.__relang || []).push(plAllTxtPaint); plAllTxtPaint();
   // Copy all playlists (round 228 new 3): every playlist could leave as a text file, but
@@ -25884,7 +25884,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt8512], { type: "text/plain" })); a.download = "video-player-watch-stats.txt";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       toast(T("Watch stats saved as a text file"), 2200, { now: true });
-    } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
+    } catch (e) { window.toastFail9064(T("Could not save the file. Try again.")); }
   });
 
 
@@ -29189,7 +29189,7 @@ var repl1241410 = vpAddedSincePEND(snapSh412);
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-continue.txt";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       toast(T("Continue watching saved as a text file"));
-    } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
+    } catch (e) { window.toastFail9064(T("Could not save the file. Try again.")); }
   });
   (window.__relang = window.__relang || []).push(function () { if (contTxtBtn) { contTxtBtn.textContent = T("Save as text file"); contTxtBtn.setAttribute("aria-label", T("Save the continue watching list as a text file")); } });
   if (contTxtBtn) contTxtBtn.setAttribute("aria-label", T("Save the continue watching list as a text file"));
@@ -30028,7 +30028,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-moments.txt";
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         toast(T("All moments saved as a text file"));
-      } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
+      } catch (e) { window.toastFail9064(T("Could not save the file. Try again.")); }
     });
   })();
   // Saved moments also appear as dots under the seek bar, so favourite spots are visible while watching.
@@ -31166,7 +31166,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = name;
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         toast(T(okMsg));
-      } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
+      } catch (e) { window.toastFail9064(T("Could not save the file. Try again.")); }
     }
     var nb = $("noteTxtBtn");
     if (nb) nb.addEventListener("click", function () {
@@ -45540,7 +45540,7 @@ var addedPEND5 = vpAddedSincePEND(snap);
         $("bmExpMsg").textContent = (n === 1
           ? (groups.length === 1 ? T("Bookmarks file saved: 1 video in 1 folder") : T("Bookmarks file saved: 1 video in {m} folders"))
           : (groups.length === 1 ? T("Bookmarks file saved: {n} videos in 1 folder") : T("Bookmarks file saved: {n} videos in {m} folders"))).replace("{n}", n).replace("{m}", groups.length);
-      } catch (e) { $("bmExpMsg").textContent = T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand."); }
+      } catch (e) { $("bmExpMsg").textContent = T("Could not save the file. Try again."); }
     });
     (window.__relang = window.__relang || []).push(paint);
     paint();
@@ -45575,7 +45575,7 @@ var addedPEND5 = vpAddedSincePEND(snap);
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([xml], { type: "text/x-opml" })); a.download = "youtube-channels.opml";
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         msg.textContent = (ok.length === 1 ? T("OPML file saved: 1 channel") : T("OPML file saved: {n} channels").replace("{n}", ok.length)) + (out ? " " + T("{n} left out - only channels saved with a /channel/UC... link have a feed.").replace("{n}", out) : "");
-      } catch (e) { msg.textContent = T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand."); }
+      } catch (e) { msg.textContent = T("Could not save the file. Try again."); }
     });
     (window.__relang = window.__relang || []).push(paint);
     paint();
@@ -63652,7 +63652,7 @@ var addedPEND6 = vpAddedSincePEND(snapQ);
         /* Round 9455: the file holds the card's view, so a search or a filter leaves rows out of it - and the toast
            said the list was saved. It names the count when the file is narrower than the list. */
         toast(T(okMsg) + (typeof total === "number" && total > items.length ? " " + T("{n} of {m} videos - your search and filters narrow the file.").replace("{n}", items.length).replace("{m}", total) : ""));
-      } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
+      } catch (e) { window.toastFail9064(T("Could not save the file. Try again.")); }
     }
     function addM3uBtn330(afterId, id, fn) {
       var anchor = $(afterId);
