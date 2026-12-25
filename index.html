@@ -11327,6 +11327,10 @@ html.low-fx main.main.lang-swap { animation: none; }
   };
   function lg() { var l = document.documentElement.lang; return D[l] ? l : "en"; }
   var el = document.createElement("div"); el.id = "a2hs"; el.setAttribute("role", "dialog");
+  // Round 14116: a dialog nothing focuses is a dialog a screen-reader user never hears. The sheet itself is
+  // focusable so it can hold focus and be announced by the name fill() gives it.
+  el.setAttribute("tabindex", "-1");
+  var prevFocus = null;
   function fill() {
     var d = D[lg()];
     // Round 391 fix 2: the card announced itself as a nameless dialog - role="dialog"
@@ -11336,14 +11340,19 @@ html.low-fx main.main.lang-swap { animation: none; }
     el.innerHTML = "<b>\ud83d\udcf2 " + d[0] + "</b><div style='font-size:0.8125rem;color:var(--ink2);margin-bottom:6px'>" + d[1] + "</div><ol>" + d[2].map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol><div class='row'><button class='chip' type='button' data-a='later'>" + d[3] + "</button><button class='btn' type='button' data-a='ok'>" + d[4] + "</button></div>";
   }
   fill(); (window.__relang = window.__relang || []).push(fill);
-  function close(remember) { el.classList.remove("show"); document.body.style.removeProperty("--vp-a2hs-h"); if (remember) { try { localStorage.setItem(KEY, "1"); } catch (e) {} } setTimeout(function () { el.remove(); }, 400); }
+  function close(remember) { document.removeEventListener("keydown", onKeyA2hs, true); el.classList.remove("show"); document.body.style.removeProperty("--vp-a2hs-h"); if (remember) { try { localStorage.setItem(KEY, "1"); } catch (e) {} } setTimeout(function () { el.remove(); var back = prevFocus; prevFocus = null; if (back && back !== document.body && document.documentElement.contains(back) && back.focus) { try { back.focus(); } catch (e) {} } }, 400); }
+  // Round 14116: Escape closes the sheet the way "Not now" does - this visit only, never remembered.
+  function onKeyA2hs(e) { if (e.key === "Escape" || e.key === "Esc") { e.preventDefault(); close(false); } }
   // Round 387 fix 1: "Not now" used to bury the card forever. Both buttons called
   // close(true), so a tap on "Not now" (હમણાં નહીં / अभी नहीं - literally "later") set
   // vp-a2hs.v1 and the iPhone owner never saw the add-to-home-screen steps again, the
   // opposite of what the label promises. Only "Got it" dismisses for good now; "Not
   // now" closes the card for this visit and it can help again on a later one.
   el.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (b) close(b.getAttribute("data-a") === "ok"); });
-  function revealA2hs(){ document.body.appendChild(el); requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("show"); document.body.style.setProperty("--vp-a2hs-h", el.offsetHeight + "px"); }); }); } /* Round 9221: one surface at a time on a first visit. The welcome tour is the introduction and this sheet is a suggestion, so the sheet waits for the tour instead of sitting behind it - measured at 390x780, "Got it" hit-tested to #tourOverlay - and it comes up when the tour closes. Deferred, never lost. */ function tourIsUp(){ var t = document.getElementById("tourOverlay"); if (!t || !t.getClientRects().length) return false; if (t.classList.contains("tour-out")) return false; return getComputedStyle(t).pointerEvents !== "none"; } function tourAlreadySeen(){ try { return !!localStorage.getItem("vp-tour.v1"); } catch (e) { return true; } } var sawTour = false, waits = 0; function revealWhenTourClear(){ if (document.getElementById("tourOverlay")) sawTour = true; if (tourIsUp() || (!sawTour && !tourAlreadySeen())) { if (waits++ < 60) { setTimeout(revealWhenTourClear, 1200); return; } } revealA2hs(); } setTimeout(revealWhenTourClear, force ? 800 : 8000);
+  function revealA2hs(){ prevFocus = document.activeElement; document.body.appendChild(el); document.addEventListener("keydown", onKeyA2hs, true); requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("show"); document.body.style.setProperty("--vp-a2hs-h", el.offsetHeight + "px");
+    // Round 14116: take focus only when nothing else has it. The sheet appears by itself 8 s in, so a
+    // control or field the user is already on keeps focus and only the untouched page hands it over.
+    if (!prevFocus || prevFocus === document.body || prevFocus === document.documentElement) { try { el.focus(); } catch (e) {} } }); }); } /* Round 9221: one surface at a time on a first visit. The welcome tour is the introduction and this sheet is a suggestion, so the sheet waits for the tour instead of sitting behind it - measured at 390x780, "Got it" hit-tested to #tourOverlay - and it comes up when the tour closes. Deferred, never lost. */ function tourIsUp(){ var t = document.getElementById("tourOverlay"); if (!t || !t.getClientRects().length) return false; if (t.classList.contains("tour-out")) return false; return getComputedStyle(t).pointerEvents !== "none"; } function tourAlreadySeen(){ try { return !!localStorage.getItem("vp-tour.v1"); } catch (e) { return true; } } var sawTour = false, waits = 0; function revealWhenTourClear(){ if (document.getElementById("tourOverlay")) sawTour = true; if (tourIsUp() || (!sawTour && !tourAlreadySeen())) { if (waits++ < 60) { setTimeout(revealWhenTourClear, 1200); return; } } revealA2hs(); } setTimeout(revealWhenTourClear, force ? 800 : 8000);
 })();
 </script>
 <style id="r49-statefx">
