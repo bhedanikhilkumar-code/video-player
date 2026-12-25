@@ -507,3 +507,56 @@ is always the whole list - a guard has to count the rows that are visible. The f
 favourites render 30 rows and a "Show all (5 more)" row, and a search inside that folded list still finds its matches.
 
 Guard: `tests/round14349-the-search-marks-what-it-matched-and-says-when-nothing-did.browser.cjs`.
+
+## Round w27 (tooling) - an absent pair is decided against the tree the landing produces
+
+From main and w12: a round that retires an old bundle declares
+
+    WHOLEFILE_7 = "app-1.ea53202361.js e5890283...c8b3 absent"
+
+and the gate answered `unauthored removal in app-1.ea53202361.js` for every line of it. Three things were verified
+before this round: the declaration is a plain top-level literal, the file is really gone from the worktree the lane
+prepared, and the declared base hash is the one `git cat-file blob origin/main:<path>` has. The gate still refused.
+
+Measured here (base b9f74cec, 2026-12-25), on a throwaway repository with the same shape: the base carries the file, the
+commit deletes it, and the worktree still holds it - which is exactly what a landing through `--delete` looks like,
+because the commit is built remotely and the local tree keeps the file the prep removed. The gate printed
+
+    unauthored removal in old-card.js: console.log("the bundle this round retires");
+    NO - a removed line is not authored by any patch script
+
+while the module declared the pair and the commit did not carry the file at all. The absent branch was skipped because
+its test was `[ ! -e "$f" ]` - the working tree - and the path reached the audit from `git diff "$REFSHA"...HEAD`, the
+commit side. The declaration was never mentioned in the output, which is why w12's lane could not see what failed.
+
+| what the gate decides | on | before | now |
+| --- | --- | --- | --- |
+| is the file gone for this landing | `--commit` given | the working tree | that commit's tree |
+| is the file gone for this landing | no `--commit` | the working tree | the working tree (unchanged) |
+| a pair that says absent over a file the landing keeps | either | fell through to the line audit, no word | refused, naming the tree that still carries it |
+
+With `--commit` the gate now says which tree decided it:
+
+    OK - old-card.js is authorised by hash for its removal: wholesale, not line by line - it started at 6fd28f28 and the
+    commit <sha> does not carry it (this worktree still has the file: a landing deletes it through --delete)
+
+and a declaration that contradicts the landing is refused instead of passing quietly:
+
+    the deletion of tests/a.test.cjs is not authorised: the patch declares it absent, but the working tree still has it -
+    a declaration is not a deletion, so the landing would keep the file
+
+Compatibility: `tests/round11146-the-gate-records-its-phases.test.cjs` copies the round's own `scripts/prepush-check.sh`
+into a worktree of origin/main before it gates, so a round that changes the gate hands that tree a changed file no patch
+module declares and the gate answers "your worktree has changes this patch did not make: scripts/prepush-check.sh". The
+guard is about the phases, not that diff, so the prep teaches it to declare the copied script as a whole-file pair when
+the bytes differ from the base's - the way a bundle round declares a file it rewrites wholesale. It is inert on a base
+where the two are equal, and the guard passes either way (measured: exit 0 with the fix and exit 0 without it, 64 s each,
+this box).
+
+Guard: `tests/round14341-the-absent-pair-is-decided-against-the-commit-tree.test.cjs` (about 1 s). It builds a throwaway
+repository - base carries the file, the commit deletes it, the worktree keeps it - and asks for both cases.
+
+Shown able to fail: on the base it reports `unauthored removal in old-card.js` and exits 1 where the guard wants the
+wholesale line; with the commit test put back to `[ -e "$f" ]` it fails the same way; with the new refusal sentence
+removed it fails on the sentence. The existing gate suite (`tests/prepush-check.test.cjs`, 30 s budget) passes with the
+fix, its five whole-file cases included.
