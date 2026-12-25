@@ -961,3 +961,21 @@ Two instrument traps, both hit while measuring and both avoided in the guard:
 Guard: `tests/round14235-a-full-shelf-removes-and-clears.browser.cjs` - twenty clips, the twenty-first refused in words, one copy removed
 through the app's own confirm, one file taken in its place, then clear-all. Red with the shelf's cap raised from 20 to 21 ("the refused file
 must not be added: ... rows 21"), green on main. Tooling round: no app change, no version.
+
+## Round 14264 (downloader lane): the recent-downloads card, driven across a reload
+
+The card under the downloader is the only record of what a person downloaded: one key (`vp-dl-hist`), one cleaner shared by five readers
+since 8210, and a Clear that 8245 taught to check the removal actually landed rather than claim it. Nobody had driven it from the page -
+that a stored history draws in the order it was written, that a reload keeps it, and that Clear empties the stored key and not only the
+card.
+
+Measured on 2026-12-25 with three seeded rows, and it holds: the card draws "Video - One", "Video - Two", "Video - Three" in that order
+with Clear and Copy offered; a reload draws the same three in the same order; Clear asks first ("Clear the download history? 3 entries will
+be removed."), the card hides, and the stored key is gone; a reload after that still shows nothing.
+
+Guard: `tests/round14264-the-recent-downloads-survive-a-reload.browser.cjs`. Shown able to fail by taking the removal out of the clear
+handler while it still reported success: the card stays drawn with all three rows and the guard fails with "a cleared history must hide the
+card". Green on main. Tooling round: no app change, no version.
+
+Instrument note: the guard seeds the history once, behind a marker key. An `addInitScript` that seeds on every navigation puts the rows
+back after the reload that follows a clear, and then the guard measures its own seed instead of the app.
