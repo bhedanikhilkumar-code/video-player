@@ -11692,8 +11692,15 @@ var repl124144 = vpAddedSincePEND(snap415);
   var waBtn = $("waBtn");
   if (waBtn) waBtn.addEventListener("click", function () {
     if (!curId) { shareMsg.textContent = T("Load a video first, then share it at the current time."); return; }
-    var link = shareLink(), at = fmt(Math.floor(curTime));
-    var text = (infoTitle.textContent || "Video") + "\n" + T("Watch from ") + at + ": " + link;
+    var link = shareLink();
+    // Round 14273 (w29): the lie round 14185 fixed on the share card lived here too - with an A-B loop set the link
+    // carries the loop while this message named the clock's moment, so a friend landed somewhere the message did not
+    // describe. Both lines take the link's own start now, and the message names the loop.
+    var loopA = null, loopB = null;
+    if (abA != null && abB != null) { loopA = Math.floor(abA); loopB = Math.ceil(abB); }
+    var at = fmt(loopA != null ? loopA : Math.floor(curTime));
+    var loopSay = loopA != null ? " " + T("It loops {a} to {b}.").replace("{a}", fmt(loopA)).replace("{b}", fmt(loopB)) : "";
+    var text = (infoTitle.textContent || "Video") + "\n" + T("Watch from ") + at + ": " + link + loopSay;
     var opened = window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
     if (!opened) {
       vpCopySafe(text, function (ok) {
