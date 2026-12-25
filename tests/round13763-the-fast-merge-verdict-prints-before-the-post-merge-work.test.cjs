@@ -28,13 +28,13 @@ print(json.dumps({
   "default": m._FAST,
   "flag": m.FAST_MERGE,
 }))
-`], { encoding: 'utf8', env: Object.assign({}, process.env, { VP_FAST_MERGE: '', VP_LAND_REEXEC: '1' }) });
+`], { encoding: 'utf8', env: Object.assign({}, process.env, { VP_FAST_MERGE: '0', VP_LAND_REEXEC: '1' }) });
 assert.equal(probe.status, 0, 'the landed land.py loads: ' + (probe.stderr || '').slice(0, 300));
 const out = JSON.parse(probe.stdout.trim().split('\n').pop());
 assert.match(out.merge, /^land: fast merge verdict=merge gate-base=abcdef12 live=abcdef12 lock-wait=3s wall=51s$/, 'the match line names all five facts: ' + out.merge);
 assert.match(out.cannot, /verdict=cannot-compare gate-base=abcdef12 live=none lock-wait=n\/a wall=12s/, 'a fallback reads as itself, with no lock wait: ' + out.cannot);
-assert.equal(out.default.verdict, 'off', 'without the flag the record starts at off, so a landing never claims a verdict');
-assert.equal(out.flag, false, 'and the flag is off unless the environment says otherwise');
+assert.equal(out.default.verdict, 'off', 'with the fast path switched off the record starts at off, so a landing never claims a verdict');
+assert.equal(out.flag, false, 'and VP_FAST_MERGE=0 is the kill switch back to the one-piece landing');
 
 // 1b. the same file with the flag set: the record starts at not-contended, which is a different fact from off (round 13771)
 const withFlag = spawnSync('python3', ['-c', `

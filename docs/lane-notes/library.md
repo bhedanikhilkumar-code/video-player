@@ -685,3 +685,20 @@ order the rows are drawn in and both chips' own words, presses A to Z, then leng
 Shown able to fail: on the base it reports
 `and the A to Z chip does not claim the order the list is not in: Sort: A to Z`.
 With the mirror removed from the length handler alone it fails the same way, which is the half of the fix that matters.
+
+## Round w13m - the split is the default: the gate runs outside the lock
+
+The landing lock was the fleet's ceiling, not the lanes' work. A landing took it before the prep and held it through the
+prep, the round's tests and the gate - 95 to 120 s measured - while w8's three attempts died waiting for it and w3 counted
+about fifty polls without a free one. None of that half touches anything another lane holds.
+
+`split_plan(args, gate_ran, gate_base, report_base)` decides once: a landing whose own gate ran in this call is split, on
+the base that gate used, exactly as a `--from-gate` call was; a call that never merges, a round with no `--prep` (it cannot
+re-apply itself onto a base that moved) and `VP_FAST_MERGE=0` all keep the one-piece landing. `split_action` answers the
+second question: a base that moved during this call's own gate falls back to the one-piece path - the lock is taken, the
+round is re-applied onto the live tip and gated there - instead of stopping, because stopping spends a whole call to learn
+that main moved. A two-call `--from-gate` landing still stops on a moved base: it spent no prep on that tree.
+
+Guard: `tests/round14397-the-gate-runs-outside-the-lock.test.cjs` (about 2 s). It drives both decisions through the real
+functions, checks the default and the kill switch, and checks the landing asks them. Red on the base with AttributeError
+(there is no split_plan at all).
