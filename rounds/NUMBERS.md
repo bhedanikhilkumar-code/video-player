@@ -2632,3 +2632,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14362 | worker 8 | 2026-12-26 | Round 14362 (worker 8): with a video playing, car mode's stage stays on the screen and its title tells the truth |
 | 14464 | w6 | 2026-12-26 | Round 14464 (w6): the queue-cap guard counts the cuts instead of quoting them |
 | 14419 | downloader | 2026-12-26 | Round 14419 (downloader): the card says when the server is converting, not that it is still downloading |
+| 14450 | w4 | 2026-12-26 | Round 14450 (w4): the arm belongs in fillList, so every list row's Remove has it |
+| 14463 | w13 | 2026-12-26 | Round 14463 (w13): the version the landing allocates is written into its commit, and read back from the merge |
