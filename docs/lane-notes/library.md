@@ -395,3 +395,29 @@ Guard: `tests/round14316-a-landing-runs-only-the-guards-that-name-its-files.test
 sample_guards on the landed copy of scripts/land.py: the default path still rotates guards in and leaves some out, the
 subset runs every candidate that names the file with none rotated and none left out, and the landing passes the flag into
 its sample. Red on the base with TypeError (no subset argument).
+
+## Round w27 (tooling) - the two filter chips and the headline agree at every step
+
+Measured true on the tip (5996af0, 2026-12-25) with five favourites - A, B, C unwatched, D and E already watched (in history
+with `done`) - and a rating of 4 on B and 5 on D:
+
+| step | what the card shows |
+| --- | --- |
+| base | five rows, both chips "off" and `aria-pressed="false"` |
+| Only unwatched | A, B, C - the two watched rows gone, chip "on", `aria-pressed="true"` |
+| + the word "video" | three favourite rows, headline "Showing 5 of 5 - Favourites 3 - History 2": the watched rows are hidden by the chip, not by the word, and the number counts the rows on the screen across the lists |
+| + Only rated | B alone, "Showing 3 of 3 - Favourites 1 - History 2" |
+| search cleared | B alone |
+| Only unwatched off | B and D, the two rated rows |
+| both off | all five rows back |
+
+Nothing here was broken. The guard exists because a chip that hides rows and a headline that counts rows are two sentences
+about the same list, and the two are written in different places: a later round that changes one can leave the other saying
+something the screen does not show.
+
+Guard: `tests/round14319-the-filter-chips-and-the-headline-agree.browser.cjs` (about 21 s). It seeds the five rows and the
+two ratings, walks the seven steps above, and at the two steps where a word is in the box it checks the headline's first
+number against the rows the screen is showing in both lists.
+
+Shown able to fail: seed only E as watched instead of D and E, and the "Only unwatched" step reports four rows where it
+expects three (`{"favRows":4,"histRows":1,...}`).

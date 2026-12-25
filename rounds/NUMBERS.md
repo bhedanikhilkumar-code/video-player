@@ -2530,3 +2530,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14316 | w13 | 2026-12-25 | Round 14316: a landing runs only the guards that name its files |
 | 14318 | w16 | 2026-12-25 | Round 14318: pin the Search palette's combobox contract |
 | 14295 | w6 | 2026-12-25 | Round 14295 (w6): playing a queued row moves the row marker instead of rebuilding the queue |
+| 14319 | w27 | 2026-12-25 | Round 14319 (tooling): the two filter chips and the headline agree at every step |
