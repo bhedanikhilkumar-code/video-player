@@ -163,3 +163,28 @@ before anything was written down:
 Guard: `tests/round14204-the-search-card-does-what-it-says.browser.cjs`. It changes nothing on the page. Proved able to
 fail: with the Enter walk's `hit.click()` removed, the guard goes red on "and the player holds that video" (the player holds
 nothing) and the note still reads "Opened the first match." - which is the lie the assertion exists to catch.
+
+## Round w27 - the player stops claiming offline when the connection returns
+
+With the browser offline, pressing Load with a link answers in the player's error slot with "You're offline. Playing videos
+needs internet - everything works again when you're back online." and keeps the link on the "Waiting for internet" card.
+That sentence is right while it is offline. Measured on the base (65e7e8f), the connection then came back:
+
+| after the online event | the banner | the app's own toast | the player's error slot |
+| --- | --- | --- | --- |
+| 1.5 s | hidden | "Back online - saved links are waiting." | "You're offline. Playing videos needs internet - everything works again when you're back online." |
+| 11 s | hidden | gone | the same offline sentence, unchanged |
+
+So the page said two things about one moment: the banner and the toast knew the connection was back, and the line beside the
+player still said it was offline and that everything would work again when it returned. Round 470 already built the way on -
+the saved link sits on the waiting card with Play, Queue and Remove - so the sentence only had to stop.
+
+The offline sentence is now marked when it is written and dropped when the network returns, before the banner's own early
+return. No new sentence anywhere, and nothing changes while the page is offline: round 10103's guard, which measures that
+tap while offline still refuses in the app's own words, is untouched.
+
+Guard: `tests/round14229-back-online-the-player-stops-claiming-offline.browser.cjs` (about 18 s). Offline it loads a link and
+checks the sentence and the waiting card; back online it requires that nothing visible says "You're offline", that the player
+slot carries no offline sentence, and that the saved link's Play still loads the video. Red on the base on the
+"nothing on the screen claims offline" assertion with `playerError :: You're offline. Playing videos needs internet -
+everything works again when you're back online.`; green with the change.

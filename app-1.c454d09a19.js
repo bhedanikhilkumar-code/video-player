@@ -23377,6 +23377,16 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     if (!offlineBanner) return;
     if (offlineLeaveTimer12528) { clearTimeout(offlineLeaveTimer12528); offlineLeaveTimer12528 = 0; }
     if (navigator.onLine === false) { offlineSettle12528(); offlineBanner.hidden = false; return; }
+    /* Round w27: the player's offline sentence outlived the connection it described. Measured on the base: offline, press
+       Load with a link and the player answers "You're offline. Playing videos needs internet - everything works again when
+       you're back online."; bring the connection back and the banner leaves and round 470's own handler toasts "Back
+       online - saved links are waiting." while the player still reads the same offline sentence eleven seconds later. The
+       line is dropped the moment the network returns, so the screen never claims a state the page is not in; the waiting
+       card's Play is the way on, and it still loads the link. */
+    if (playerError && playerError.getAttribute("data-vp-off12528") === "1") {
+      playerError.removeAttribute("data-vp-off12528");
+      playerError.hidden = true;
+    }
     if (offlineBanner.hidden) return;
     if (offlineCalm12528()) { offlineSettle12528(); offlineBanner.hidden = true; return; }
     offlineBanner.style.height = offlineBanner.offsetHeight + "px";
@@ -23399,6 +23409,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     if (navigator.onLine === false) {
       linkError.hidden = true;
       playerError.textContent = T("You're offline. Playing videos needs internet - everything works again when you're back online.");
+      playerError.setAttribute("data-vp-off12528", "1");
       playerError.hidden = false;
       return;
     }
