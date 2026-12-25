@@ -2451,3 +2451,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14163 | downloader | 2026-12-25 | Round 14163 (downloader): the kind you choose is the file you get, or a sentence saying why it cannot be |
 | 14187 | w14 | 2026-12-25 | Round 14187 (w14): six waits name the state they waited for |
 | 14165 | w16 | 2026-12-25 | Round 14165 (w16): three selects are named by their labels, not by their option lists |
+| 14193 | w14 | 2026-12-25 | Round 14193 (w14): five more waits name the state they waited for |

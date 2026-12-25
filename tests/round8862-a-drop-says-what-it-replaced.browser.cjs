@@ -27,7 +27,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForTimeout(1400);
   // A real click on the row, so the browser treats play() as gesture-driven.
   await p.click('#lpQueue li:nth-child(1) button[data-file-index]');
-  await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return !v.paused && !v.ended; }, null, { timeout: 8000 }).catch(() => {});
+  await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return !v.paused && !v.ended; }, null, { timeout: 8000 }).catch((e) => { throw new Error('round8862-a-drop-says-what-it-replaced: the file never started playing within its timeout - the line this guard reads is the one a drop writes while it plays, so a timeout here is the finding, not a slow box: ' + e.message); });
   await p.waitForTimeout(600);
   const held = await st();
   assert.deepEqual(held.names, ['alpha.mp4'], 'one file is in the list (' + held.names + ')');

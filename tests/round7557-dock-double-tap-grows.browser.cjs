@@ -70,7 +70,7 @@ require('./round538-harness.cjs')(async ({p,c}) => {
   const beforeBar7557 = await backs();
   // the grow path briefly un-docks and re-docks; wait for the bar to be back at full width
   await p.evaluate(() => { window.__vpCarVideo432 = true; dispatchEvent(new Event('scroll')); });
-  await p.waitForFunction(() => { const e = document.getElementById('miniBar'); return e && e.getBoundingClientRect().width > 100; }, null, { timeout: 6000 }).catch(() => {});
+  await p.waitForFunction(() => { const e = document.getElementById('miniBar'); return e && e.getBoundingClientRect().width > 100; }, null, { timeout: 6000 }).catch((e) => { throw new Error('round7557-dock-double-tap-grows: the mini bar never grew past its width within its timeout - the dock this guard measures is that element, so a timeout here is the finding, not a slow box: ' + e.message); });
   await p.waitForTimeout(300);
   const bar7557 = await p.evaluate(() => { const e = document.getElementById('miniBar'); const r = e.getBoundingClientRect();
     return { x: Math.round(r.left + r.width * 0.3), y: Math.round(r.top + r.height / 2), w: Math.round(r.width) }; });

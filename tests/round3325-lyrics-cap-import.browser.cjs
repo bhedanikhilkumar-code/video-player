@@ -21,7 +21,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     setTimeout(() => resolve(seen.join(' | ')), 1800);
   }));
   assert.match(msg, /Not added because the lyrics list is full at 100: 2/, 'the result names the lyrics: ' + msg);
-  await p.waitForFunction(() => window.__vpMainOk325).catch(() => {});
+  await p.waitForFunction(() => window.__vpMainOk325).catch((e) => { throw new Error('round3325-lyrics-cap-import: the app never reached its ready flag within its timeout - every state this guard reads after it comes from the booted app, so a timeout here is the finding, not a slow box: ' + e.message); });
   const n = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('vp-lyrics.v1') || '{}')).length);
   assert.equal(n, 100, 'the device keeps its hundred: ' + n);
   assert.deepEqual(errors, []);
