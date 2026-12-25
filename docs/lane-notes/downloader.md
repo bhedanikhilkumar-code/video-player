@@ -917,3 +917,23 @@ The waiting row's "x" is unchanged.
 
 Guard: `tests/round14189-a-running-queue-row-can-be-stopped.test.cjs` - two rows queued and started, the running row's Cancel pressed,
 the DELETE observed, the row's sentence read, and the Retry chip found. Red on the base, where the row has no buttons at all.
+
+## Round 14207 (downloader lane): 14163 refused "Video" on links that have video, because it asked yt-dlp for a field that is not there
+
+14163 stopped yt-dlp's silent swap between "Audio" and "Video" by reading the shape out of the info dict's `vcodec`. That field is not
+always there: a plain direct link - a `.mp4`, which is what a lot of links in this app are - comes back from `extract_info` with
+`vcodec: None` and `acodec: None`, measured on this box. So `vcodec or "none"` read as "no video", and **Video and "Video, no sound"
+were refused on links that really have video**. Measured on main after 14163 landed: `muted` on flower.mp4 answered `no_video` and
+`video` on the same link answered `no_video`, where the same link had produced 1,128,375 bytes of h264+aac before that round.
+
+The guard did not catch it because the guard's fake yt-dlp set `vcodec` itself. A fake that answers a field the real extractor does not
+send is an instrument error, and it hid a live regression.
+
+The decision is made on the file now: after the download, the server asks its own ffmpeg what streams the file it just produced carries,
+and refuses only when the file really is not the shape the person asked for - no video stream for Video or "Video, no sound", or
+something that is not audio-only for Audio. That is also the honest place to decide it: the person gets the file, not the info dict.
+
+Guard: `tests/round14207-the-shape-is-read-from-the-file_test.py` drives `do_download` against a fake yt-dlp that answers the info dict
+the real generic extractor answers (`vcodec` and `acodec` absent) and writes real files, then reads the produced file with ffmpeg: Video
+on a link with video downloads, "Video, no sound" comes back with **no audio stream at all**, Audio on an audio-only link downloads, and
+the two refusals still hold where the link really lacks the shape.
