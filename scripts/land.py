@@ -2794,6 +2794,29 @@ def version_for_number(root, number):
     return None
 
 
+def version_records_note(root, base, claimed, have=None):
+    """One sentence on the three places a version is recorded - the ref, the tree, and the base - and which one wins.
+
+    Round 14151 (w4), from w13's measurement on 14086: the base already carried 79.9.0 and the landing went on to merge,
+    because the landing compared the tree's version with the number it was about to write and never with the ref that named it.
+    A ref and a tree that disagree are a question with an answer, and the answer belongs in the log before anything is written.
+    """
+    have = version_in_tree(root) if have is None else have
+    base_v = version_at_base(root, base)
+    want = str(claimed or '').lstrip('v')
+    have_key = '.'.join(str(have or '').split('.')[:2])
+    base_key = '.'.join(str(base_v or '').split('.')[:2])
+    if not want or not have:
+        return ('the version records cannot all be read here (ref %r, tree %r), so this landing has nothing to compare'
+                % (claimed, have))
+    if have_key == want:
+        return ('the version ref and package.json agree on v%s - one version, and nothing is duplicated by this landing' % want)
+    if have_key == base_key:
+        return ("the ref names v%s and the tree still carries the base's %s, so this landing writes v%s" % (want, have, want))
+    return ('the ref names v%s and the tree carries %s, which this round set for itself - this landing writes v%s over it unless '
+            'the round declares %s, and the ref stays the record of what was asked for' % (want, have, want, have))
+
+
 def put_version_in_tree(root, base):
     """Put the version this round was given into package.json, after the prep has had its turn.
 
@@ -2835,6 +2858,7 @@ def put_version_in_tree(root, base):
     have = version_in_tree(root)
     if have is None:
         return None
+    print('land: %s' % version_records_note(root, base, claimed, have=have), flush=True)
     if have == file_version or have.startswith(want + '.'):
         print('land: package.json already carries %s, so the round keeps its own bytes' % have)
         return None
