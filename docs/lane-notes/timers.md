@@ -751,3 +751,30 @@ Three states, and the round changes exactly one of them:
 
 Guard: `tests/round14148-a-held-timer-says-it-is-held.browser.cjs` drives all three with the app's own player, and
 `tests/round14148-a-held-timer-says-it-is-held.test.cjs` holds the words in all three languages and the dropped clock.
+
+## Round 14169 (w12) - the gesture pad says where brightness is
+
+"Brightness swipe" is a switch in the Gesture pad card: with it on, a swipe up or down on the left third of the pad changes
+the picture brightness and the rest of the pad still changes volume. Measured on the base with the switch ON, driving the pad
+with real pointer events and a linked video playing:
+
+- a swipe on the left third took the picture from 100% to 115%, flash `☀️ 115%`, line "Brightness 115%.";
+- the pad's own line still read "Swipe up or down: volume";
+- its aria-label still said "Swipe up or down to change the volume".
+
+So a third of the pad did the opposite of what the visible line and the screen reader both said. The switch's own hint in the
+card explained it; the pad, which is the thing the hand is on, did not.
+
+The line now reads "Swipe up or down: volume (left third: brightness)" while the switch is on, and the label adds the card's own
+brightness sentence (reused, not retyped, so the two cannot drift). The switch repaints both as it flips, because a sentence
+that only corrects itself after a reload is wrong for as long as the person is looking at it. With the switch off, both keep
+exactly the words they had.
+
+What was measured and left alone, because it was already true: the pad's -10s/+10s labels follow the Double-tap skip setting,
+its "swipe left or right: {n}s" line follows the horizontal swipe distance (set 60, the line said 60s and the pad jumped 60),
+the hold hint and the label follow the rush-speed setting, and the volume and brightness feedback matched the stored value and
+the command the player received.
+
+Guards: `tests/round14169-the-pad-says-where-brightness-is.browser.cjs` drives the three states (off, on, and flipped in
+place) and checks that the left third really changes brightness while the rest really changes volume; the node guard holds the
+three languages, the reuse of the card's row, and the repaint on the switch.

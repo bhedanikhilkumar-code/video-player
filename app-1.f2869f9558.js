@@ -14547,7 +14547,11 @@ var repl124144 = vpAddedSincePEND(snap415);
     var gpSides304 = lh303
       ? T("Gesture pad. Left-handed layout: double-tap the left side to go forward {a} seconds, the right side to go back {b} seconds on the swapped pad. Swipe up or down to change the volume.").replace("{a}", st).replace("{b}", st)
       : T("Gesture pad. Double-tap the left side to go back {a} seconds, the right side to go forward {b} seconds. Swipe up or down to change the volume.").replace("{a}", st).replace("{b}", st);
-    if (pad2) pad2.setAttribute("aria-label", gpSides304 + " " + T("Swipe left or right to jump {n} seconds.").replace("{n}", swipeStep266()) + " " + T("Press and hold for {n}x speed.").replace("{n}", typeof rushRate === "function" ? rushRate() : 2) + " " + T("Arrow keys work here too.") + (typeof pinchPadSuffix === "function" ? pinchPadSuffix() : "") + (typeof window.__vpTripPadSuffix308 === "function" ? " " + window.__vpTripPadSuffix308() : ""));
+    /* Round 14169 (w12): with "Brightness swipe" on, the left third of the pad changes the picture brightness - and this label
+       went on telling a screen reader that swiping up or down changes the volume, over the third where it does not. Measured
+       on the base with the switch on: a swipe on the left third took the picture from 100% to 115% while the label said
+       volume. The sentence it adds is the card's own brightness row, so the two can never drift apart. */
+    if (pad2) pad2.setAttribute("aria-label", gpSides304 + " " + (prefs.padBright ? T("Swipe up or down on the left third of the gesture pad to change picture brightness. The rest of the pad still changes volume.") + " " : "") + T("Swipe left or right to jump {n} seconds.").replace("{n}", swipeStep266()) + " " + T("Press and hold for {n}x speed.").replace("{n}", typeof rushRate === "function" ? rushRate() : 2) + " " + T("Arrow keys work here too.") + (typeof pinchPadSuffix === "function" ? pinchPadSuffix() : "") + (typeof window.__vpTripPadSuffix308 === "function" ? " " + window.__vpTripPadSuffix308() : ""));
     var dc = $("dtSeekChips");
     if (dc) [].forEach.call(dc.children, function (c) { var on = Number(c.dataset.v) === st; c.classList.toggle("active", on); c.setAttribute("aria-pressed", on ? "true" : "false"); c.setAttribute("aria-label", T("Double-tap skip") + " " + c.dataset.v + " " + T("seconds")); });
     // Round 9577 (w2): round 6058 rebuilt this row here with the step the person has right now, and that painter was
@@ -48191,11 +48195,12 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     "Swipe left or right to jump {n} seconds.":["बाएं या दाएं स्वाइप से {n} सेकंड आगे-पीछे जाएं.","ડાબે કે જમણે સ્વાઇપથી {n} સેકંડ આગળ-પાછળ જાઓ."],
     "Horizontal swipes use this distance. Double-tap and arrow-key skip keep their own setting.":["बाएं-दाएं स्वाइप में यह दूरी लगेगी. डबल-टैप और तीर कुंजी का स्किप अलग रहता है.","આડા સ્વાઇપમાં આ અંતર વપરાય છે. ડબલ-ટૅપ અને એરો કીનો સ્કિપ અલગ રહે છે."],
     "Swipe up or down: volume":["ऊपर या नीचे स्वाइप: आवाज़","ઉપર કે નીચે સ્વાઇપ: અવાજ"],
+    "Swipe up or down: volume (left third: brightness)":["ऊपर या नीचे स्वाइप: आवाज़ (बाएं तिहाई: चमक)","ઉપર કે નીચે સ્વાઇપ: અવાજ (ડાબો ત્રીજો ભાગ: તેજ)"],
     "Swipe left or right: {n}s":["बाएं या दाएं स्वाइप: {n} सेकंड","ડાબે કે જમણે સ્વાઇપ: {n} સેકંડ"]
   });
   var swipeRow266=document.createElement("div");swipeRow266.id="swipeRow266";swipeRow266.innerHTML='<h4 id="swipeLab266"></h4><div class="row" role="group" aria-labelledby="swipeLab266" id="swipeChips266"></div><p class="hint"></p>';$("gesturePad").parentNode.appendChild(swipeRow266);
   [15,30,60,90].forEach(function(n){var b=document.createElement("button");b.type="button";b.className="chip";b.dataset.n=n;b.textContent=n+"s";b.onclick=function(){prefs.swipeStep=n;savePrefs();swipePaint266();dtRender();};$("swipeChips266").appendChild(b);});
-  function swipePaint266(){$("swipeLab266").textContent=T("Horizontal swipe distance");swipeRow266.querySelector("p").textContent=T("Horizontal swipes use this distance. Double-tap and arrow-key skip keep their own setting.");Array.prototype.forEach.call($("swipeChips266").children,function(b){var on=Number(b.dataset.n)===swipeStep266();b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on));});var span=document.querySelector("#gesturePad .gp-vol");if(span){span.textContent="";span.append(document.createTextNode(T("Swipe up or down: volume")),document.createElement("br"),document.createTextNode(T("Swipe left or right: {n}s").replace("{n}",swipeStep266())));}}
+  function swipePaint266(){$("swipeLab266").textContent=T("Horizontal swipe distance");swipeRow266.querySelector("p").textContent=T("Horizontal swipes use this distance. Double-tap and arrow-key skip keep their own setting.");Array.prototype.forEach.call($("swipeChips266").children,function(b){var on=Number(b.dataset.n)===swipeStep266();b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on));});var span=document.querySelector("#gesturePad .gp-vol");if(span){span.textContent="";span.append(document.createTextNode(prefs.padBright ? T("Swipe up or down: volume (left third: brightness)") : T("Swipe up or down: volume")),document.createElement("br"),document.createTextNode(T("Swipe left or right: {n}s").replace("{n}",swipeStep266())));}}
   (window.__relang=window.__relang||[]).push(swipePaint266);swipePaint266();dtRender();
   WNEW.unshift(["Horizontal swipe distance","#swipeRow266"]);WNEW.length=Math.min(10,WNEW.length);wnewRender();
 
@@ -48275,7 +48280,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     "Brightness ": ["चमक ", "બ્રાઇટનેસ "]
   });
   chipRow267("padBrightRow267", "Brightness swipe", "Swipe up or down on the left third of the gesture pad to change picture brightness. The rest of the pad still changes volume.",
-    [[0, "Off"], [1, "On"]], function () { return prefs.padBright ? 1 : 0; }, function (v) { prefs.padBright = v === 1; }, "swipeRow266");
+    [[0, "Off"], [1, "On"]], function () { return prefs.padBright ? 1 : 0; }, function (v) { prefs.padBright = v === 1; (window.__relang || []).forEach(function (f) { try { f(); } catch (e) {} }); }, "swipeRow266");
 
   WNEW.unshift(["Brightness swipe","#padBrightRow267"]);WNEW.length=Math.min(10,WNEW.length);wnewRender();
 
