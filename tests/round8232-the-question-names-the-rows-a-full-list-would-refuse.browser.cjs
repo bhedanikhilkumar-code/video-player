@@ -31,7 +31,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
 
   // 2. the same file confirmed: the restore line agrees
   await p.evaluate(() => { localStorage.removeItem('vp-lastrestore.v1'); window.vpConfirm = function () { return Promise.resolve(true); }; });
-  const loaded = p.waitForEvent('load').catch(() => {});
+  const loaded = p.waitForEvent('load').catch((e) => { throw new Error("round8232-the-question-names-the-rows-a-full-list-would-refuse: the page's load event never fired within its timeout - the rows this guard reads come after that load, so a timeout here is the finding, not a slow box: " + e.message); });
   await p.locator('#libImportFile').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: body });
   await p.waitForTimeout(2500);
   const line = await p.evaluate(() => (document.getElementById('libBackupMsg') || {}).textContent || '');
