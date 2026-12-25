@@ -304,7 +304,9 @@
             // many are queued ahead. The row has to say that, or a waiting download reads as a stalled one - and a queued task
             // reports progress 0, which would paint "Downloading 0%" straight over the line.
             if (s.status === "queued") { if (onWait) onWait(typeof s.ahead === "number" ? s.ahead : 0); }
-            else if (onProg) onProg(s.progress || 0);
+            // Round 14419 (downloader): the whole status rides along, so a caller can say which step the work is in
+            // instead of reading it out of a number that is capped at 90.
+            else if (onProg) onProg(s.progress || 0, s);
             setTimeout(poll, 1500);
           }).catch(function (e) {
             // Round 11934 (w2): a 404 says the server does not have this task; asking again cannot change that. Any
@@ -862,7 +864,16 @@ function render() {
     // six-second line, and since Round 9707 that line expires; this path now arms the same two lines and clears them at
     // the first real progress report, so the line names a download only once one exists.
     var clearWake = armWakeLine(statusEl);
-    runTask(body, function (p) { clearWake(); fill.style.width = Math.max(5, p) + "%"; statusEl.textContent = (kind === "mp3" ? (dlCodec === "mp3" ? T("Making the MP3... ") : T("Making the {f} file...").replace("{f}", CODEC_LABEL[dlCodec]) + " ") : kind === "audio" ? T("Fetching the audio... ") : kind === "muted" ? T("Fetching the video without sound... ") : T("Downloading... ")) + p + "%"; }, function () { dlWakeMsg(statusEl); } , null, null, function (id) {
+    runTask(body, function (p, st) { clearWake(); fill.style.width = Math.max(5, p) + "%";
+      /* Round 14419 (downloader): a conversion is not a download. The server caps progress at 90 while it downloads and
+         keeps it there through the trim and the convert, so the card said "Downloading... 90%" for minutes while the file
+         was already here and ffmpeg was working. The server now names the step; a server with no phase keeps the old line. */
+      if (st && st.phase === "convert") {
+        var want = String(body.vformat || "").toUpperCase();
+        statusEl.textContent = want ? T("Converting to {f}...").replace("{f}", want) : T("Converting the file...");
+        return;
+      }
+      statusEl.textContent = (kind === "mp3" ? (dlCodec === "mp3" ? T("Making the MP3... ") : T("Making the {f} file...").replace("{f}", CODEC_LABEL[dlCodec]) + " ") : kind === "audio" ? T("Fetching the audio... ") : kind === "muted" ? T("Fetching the video without sound... ") : T("Downloading... ")) + p + "%"; }, function () { dlWakeMsg(statusEl); } , null, null, function (id) {
       var rec = dlTaskRead13970() || { body: body, kind: kind, url: body.url || "", title: (info && info.title) || "", started: Date.now() };
       rec.id = id; dlTaskSave13970(rec);
     })
