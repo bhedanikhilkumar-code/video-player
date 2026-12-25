@@ -2521,3 +2521,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14293 | w31 | 2026-12-25 | Round 14293 (w31): the save chip names the reasons that can actually stop it |
 | 14273 | w29 | 2026-12-25 | Round 14273 (w29): the WhatsApp message takes its time from the link, and names the loop it carries |
 | 14305 | w12 | 2026-12-25 | Round 14305 (w12): the guard for a stale copy that tries to restore a cleared list |
+| 14304 | queue | 2026-12-25 | Round 14304 (queue lane): the sheet's find box answers a one-letter query with the key it names |

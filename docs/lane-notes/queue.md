@@ -531,3 +531,21 @@ Guard: `tests/round14268-the-player-keys-and-voice-search-wait-for-what-they-nee
 killing the file player's `f` branch went red on "f with a file open turns full screen on" (`false` against `true`), and
 killing its `r` branch went red on "r with a file open turns loop on" (`false` against `true`). Both restored before the
 landing.
+
+## Round 14304 - a one-letter query in the sheet answers with the key it names
+
+Measured on 2026-12-25 on merged main. The panel and the ? sheet share one matcher (`__vpScHit9460`), and for a
+one-character query it matched the folded cap text with `indexOf`, so any key whose NAME contains that letter matched:
+typing "m" answered "Showing 2 of 71 shortcuts." with "Home / End: jump to the start, or a second before the end" beside
+the M row, and "a" answered with "Space or K: play / pause" and "Page Up / Page Down". Twenty of the twenty-six letters
+showed at least one row that does not carry that key.
+
+The rule the panel already states in a comment is that a single character is a question about a key. A cap now matches
+only when one of its key tokens IS that letter, tokens split on + and /: "J / L" answers both j and l, "Home" answers
+neither h nor m, and "Shift + ." answers the full stop. The reader's own keys follow the same rule.
+
+A longer word still searches the sentence, so "home" still finds the Home / End row and "volume" still finds the rows
+that mention the volume.
+
+Guard: `tests/round14304-the-sheet-finds-the-key-you-asked-for.browser.cjs`. It was red first on the old matcher
+("every row shown for \"m\" carries that key" failed with the Home / End row), and it is green with the fix.
