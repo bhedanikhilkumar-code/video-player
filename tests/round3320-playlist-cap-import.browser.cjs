@@ -15,7 +15,6 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await boot();
   await p.waitForFunction(() => window.__vpMainOk325);
   await p.evaluate(() => { window.vpConfirm = null; });
-  const loaded = p.waitForEvent('load').catch(() => {});
   await p.locator('#libImportFile').setInputFiles({ name: 'pl.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
   const msg = await p.evaluate(() => new Promise(resolve => {
     const el = document.getElementById('libBackupMsg'), seen = [];
@@ -23,7 +22,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     setTimeout(() => resolve(seen.join(' | ')), 1800);
   }));
   assert.match(msg, /Not added because the playlist list is full at 30: 2/, 'the import result says the playlists were left out: ' + msg);
-  await loaded; await p.waitForFunction(() => window.__vpMainOk325);
+  await p.waitForFunction(() => window.__vpMainOk325);
   const n = await p.evaluate(() => (JSON.parse(localStorage.getItem('vp-playlists.v1') || '[]') || []).length);
   assert.equal(n, 30, 'the device keeps its 30 playlists: ' + n);
   assert.deepEqual(errors, []);

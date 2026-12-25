@@ -14,7 +14,6 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await boot();
   await p.waitForFunction(() => window.__vpMainOk325);
   await p.evaluate(() => { window.vpConfirm = null; });
-  const loaded = p.waitForEvent('load').catch(() => {});
   await p.locator('#libImportFile').setInputFiles({ name: 'lyr.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
   const msg = await p.evaluate(() => new Promise(resolve => {
     const el = document.getElementById('libBackupMsg'), seen = [];
@@ -22,7 +21,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     setTimeout(() => resolve(seen.join(' | ')), 1800);
   }));
   assert.match(msg, /Not added because the lyrics list is full at 100: 2/, 'the result names the lyrics: ' + msg);
-  await loaded; await p.waitForFunction(() => window.__vpMainOk325).catch(() => {});
+  await p.waitForFunction(() => window.__vpMainOk325).catch(() => {});
   const n = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('vp-lyrics.v1') || '{}')).length);
   assert.equal(n, 100, 'the device keeps its hundred: ' + n);
   assert.deepEqual(errors, []);

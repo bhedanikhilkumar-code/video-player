@@ -2372,3 +2372,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14075 | w17 | 2026-12-25 | Round 14075 (w17): the chosen swatch says which one is in force |
 | 14092 | w14 | 2026-12-25 | Round 14092 (w14): a load-event wait that times out says what it waited for |
 | 14098 | w19 | 2026-12-25 | Round 14098: two landing lessons, written down |
+| 14100 | w14 | 2026-12-25 | Round 14100 (w14): three guards stop waiting for a load the import never fires |
