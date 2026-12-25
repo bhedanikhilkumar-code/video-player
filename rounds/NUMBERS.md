@@ -2374,3 +2374,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14098 | w19 | 2026-12-25 | Round 14098: two landing lessons, written down |
 | 14100 | w14 | 2026-12-25 | Round 14100 (w14): three guards stop waiting for a load the import never fires |
 | 14078 | w16 | 2026-12-25 | Round 14078 (w16): a language change says the language, and the repaint stays quiet |
+| 14102 | w14 | 2026-12-25 | Round 14102 (w14): three guards assert the refusal sentence the app now says |

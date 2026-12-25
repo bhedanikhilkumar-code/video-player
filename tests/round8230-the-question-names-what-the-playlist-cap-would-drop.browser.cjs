@@ -19,7 +19,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForFunction(() => window.__pre8230, null, { timeout: 8000 });
   const question = await p.evaluate(() => window.__pre8230);
   assert.match(question, /Playlists \+1/, 'the question names the playlist it would add: ' + JSON.stringify(question));
-  assert.match(question, /Not added because the list holds 50 at most: 2\./, 'and the two videos its cap would drop: ' + JSON.stringify(question));
+  assert.match(question, /Not added because the playlist holds 50 videos at most: 2\./, 'and the two videos its cap would drop: ' + JSON.stringify(question));
 
   // 2. the same file confirmed: the restore line gives the same number
   await p.evaluate(() => { localStorage.removeItem('vp-lastrestore.v1'); window.vpConfirm = function () { return Promise.resolve(true); }; });
@@ -27,7 +27,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.locator('#libImportFile').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: body });
   await p.waitForTimeout(2500);
   const ledger = await p.evaluate(() => (JSON.parse(localStorage.getItem('vp-lastrestore.v1') || 'null') || {}).text || '');
-  assert.match(ledger, /Not added because the list holds 50 at most: 2\./, 'the restore line agrees with the question: ' + JSON.stringify(ledger));
+  assert.match(ledger, /Not added because the playlist holds 50 videos at most: 2\./, 'the restore line agrees with the question: ' + JSON.stringify(ledger));
   await loaded; await p.waitForFunction(() => window.__vpMainOk325);
 
   // 3. the same file again: the playlist is already here, so nothing is added and nothing is dropped

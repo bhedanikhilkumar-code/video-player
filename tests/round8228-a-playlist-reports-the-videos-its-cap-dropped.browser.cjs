@@ -19,7 +19,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.locator('#libImportFile').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
   await p.waitForTimeout(2500);
   const ledger = await p.evaluate(() => (JSON.parse(localStorage.getItem('vp-lastrestore.v1') || 'null') || {}).text || '');
-  assert.match(ledger, /Not added because the list holds 50 at most: 2\./, 'the restore says the two videos its 50-row cap dropped: ' + JSON.stringify(ledger));
+  assert.match(ledger, /Not added because the playlist holds 50 videos at most: 2\./, 'the restore says the two videos its 50-row cap dropped: ' + JSON.stringify(ledger));
   await loaded; await p.waitForFunction(() => window.__vpMainOk325);
   const kept = await p.evaluate(() => {
     var raw = JSON.parse(localStorage.getItem('vp-playlists.v1') || '[]');
