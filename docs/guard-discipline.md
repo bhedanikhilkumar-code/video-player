@@ -2029,6 +2029,8 @@ landing drives - 68 ms to 18 s - and rewrote each declaration to twice the measu
 ratio the record is held to is **four times**, with a five second floor because a node guard pays its own startup before
 it has checked anything; tests/round14403 asks it of every guard docs/guard-costs.json has measured.
 
-The escape that used to cover a mispriced sample is closed as well: a detached run no longer outlives its call on the
-fleet box - the runtime terminates detached children when the call returns, measured 2026-12-26 - so a round that does
-not fit its call fixes the declared budgets instead of reaching for a bigger one.
+The escape that used to cover a mispriced sample is not one a lane can count on in either direction. On 2026-12-26 a
+detached run on this box printed that its detached child was terminated when the call returned, and then went on to
+land round 14269 seven minutes later: the report and the process disagreed, so a lane can rely on neither the death of
+a detached run nor its life. A round that does not fit its call fixes the declared budgets, which is what this rule
+asks for.

@@ -2594,3 +2594,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14403 | w3-storage | 2026-12-26 | Round 14403 (tooling, w3-storage): a declared guard budget is at most four times what it measured in the pool |
 | 14414 | w4 | 2026-12-26 | Round 14414 (w4): the collections card reads its store - a guard, and the dock has no pin to lie about |
 | 14317 | w17 | 2026-12-26 | Round 14317: every slider says what its number means |
+| 14415 | w3-storage | 2026-12-26 | Round 14415 (tooling, w3-storage): the last two pending entries go, and rule 78 says what the detached run did |
