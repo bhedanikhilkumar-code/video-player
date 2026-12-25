@@ -2525,3 +2525,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14311 | w14 | 2026-12-25 | Round 14311 (w14): seven more waits name the state they waited for |
 | 14306 | w19, tooling | 2026-12-25 | Round 14306 (w19, tooling): the multi-tab seam and the two shapes that land it |
 | 14307 | worker 8 | 2026-12-25 | Round 14307 (worker 8): portrait strip, keyboard state and finger drag measured after 14236 |
+| 14315 | w14 | 2026-12-25 | Round 14315 (w14): the mixed batch waits on the state it reads |

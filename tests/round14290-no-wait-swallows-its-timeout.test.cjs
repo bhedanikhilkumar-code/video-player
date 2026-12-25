@@ -17,7 +17,6 @@ const path = require('node:path');
 // The backlog as it stood when this check landed. Shrink it as sites convert; never add to it.
 const KNOWN = new Set([
   "round13207-the-display-name-strips-only-a-known-extension.browser.cjs:44",
-  "round14276-a-mixed-batch-says-which-link-failed.browser.cjs:45",
   "round5901-look-reset-appearance.browser.cjs:16",
   "round5937-sync-row-wraps-in-pairs.browser.cjs:8",
   "round8185-subtitle-shift-refused-write-warns.browser.cjs:34",
