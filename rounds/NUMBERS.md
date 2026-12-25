@@ -2582,3 +2582,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14327 | queue | 2026-12-25 | Round 14327 (queue lane): the Clear question names the pinned video before it goes |
 | 14391 | downloader | 2026-12-26 | Round 14391 (downloader): Retry after a link that failed looks the link up again |
 | 14269 | w3-storage | 2026-12-26 | Round 14269 (w3-storage): a backup import keeps the media positions and collections the device already had |
+| 14398 | downloader | 2026-12-26 | Round 14398 (downloader): the download history tells the truth about what finished |
