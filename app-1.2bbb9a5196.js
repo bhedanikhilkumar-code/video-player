@@ -73936,7 +73936,20 @@ var repl1241414 = vpAddedSincePEND(snap478);
       var posOk = true;
       if (changed) { try { localStorage.setItem(PK2, JSON.stringify(pm)); } catch (e) { posOk = false; } }
       H("lpRecsMsg505").textContent = posOk ? T("Hidden. It returns if you play it again.") : T("Hidden, but its saved position could not be removed: browser storage is full or blocked.");
+      /* Round w17: hiding a row deletes the button that had the keyboard, so focus fell to the page body and a keyboard user
+         had to tab in from the top again. The row's index is read before the render that removes it, and focus goes to the
+         next row's Hide - or, when that was the last row, to the shelf heading, which takes tabindex="-1" for it. */
+      var keepIdx505 = -1;
+      try { var liveLis505 = [].slice.call(H("lpRecs505").querySelectorAll(".pl-item"));
+            keepIdx505 = liveLis505.indexOf(document.activeElement ? document.activeElement.closest(".pl-item") : null); } catch (eK505) {}
       render();
+      try {
+        var afterLis505 = [].slice.call(H("lpRecs505").querySelectorAll(".pl-item"));
+        var next505 = afterLis505[Math.min(keepIdx505 < 0 ? 0 : keepIdx505, afterLis505.length - 1)];
+        var btn505 = next505 ? next505.querySelector(".pl-del") : null;
+        if (btn505) { btn505.focus(); }
+        else { var head505 = H("lpRecsH505"); if (head505) { head505.setAttribute("tabindex", "-1"); head505.focus(); } }
+      } catch (eF505) {}
     }
     function render() {
       H("lpRecsH505").textContent = T("Recommended");
