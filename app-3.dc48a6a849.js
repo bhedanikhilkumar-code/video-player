@@ -5508,12 +5508,12 @@
     if(lpOnce7567){ lpOnce7567=false; lpOncePaint7567(); try{vid.pause();}catch(e){} loopText(); return; }
     lpLadderTick();
     if(lpLoopLimit>0){lpLoopCount++;if(lpLoopCount>=lpLoopLimit){var n=lpLoopLimit;var msg557=lpDrillDone(n);lpDrillFinish7579();toast(msg557);return;}}
-    vid.currentTime=loopA;loopText();
+    if (window.__vpCircuitBoundary421 && window.__vpCircuitBoundary421(false)) return; vid.currentTime=loopA;loopText();
   });
   vid.addEventListener("ended",function(){if(loopA!==null&&loopB!==null){
     lpLadderTick();
     if(lpLoopLimit>0){lpLoopCount++;if(lpLoopCount>=lpLoopLimit){var n2=lpLoopLimit;var msg557=lpDrillDone(n2);lpDrillFinish7579();toast(msg557);return;}}
-    vid.currentTime=loopA;localPlay();}});
+    if (window.__vpCircuitBoundary421 && window.__vpCircuitBoundary421(false)) return; vid.currentTime=loopA;localPlay();}});
 
   // Round 278 new 4: File info for local files. Until now the app never said what a chosen
   // file actually is; one tap on 'File info' shows its name, size, type, length, picture
