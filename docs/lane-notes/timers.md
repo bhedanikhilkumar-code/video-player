@@ -892,3 +892,17 @@ Proved able to fail: with the undo's restore removed, it goes red on "the delete
 made to fail is not a guard.
 
 Guard: `tests/round14331-a-playlist-undo-keeps-another-tabs-playlist.browser.cjs` (about 32 s - two boots and a reload).
+
+## Round 14359 (w12) - a playlist saved in one tab shows up in the other
+
+The playlists store is written whole on every save, so two tabs on it are the shape where one tab's write can quietly drop
+the other's playlist. Measured with two real tabs on one store: tab A saves the queue as "MixA" and tab B paints its row
+without a reload; tab B then saves its own "MixB" and both tabs hold both, before and after a reload of the tab that saved
+first. Nothing in this lane had a guard on the playlists store until 14331, and that one covers the delete-undo.
+
+Proved able to fail: with the playlists storage listener ignoring its key (`if (e.key !== PL_KEY) return;` disabled), the
+guard goes red on "the other tab paints the row for the playlist this one saved" with 0 rows. Worth knowing why the store
+check alone would not have caught it: the store is shared, so a tab that never hears the change still reads it, and the row
+on screen is what separates the two.
+
+Guard: `tests/round14359-a-playlist-saved-in-one-tab-shows-up-in-the-other.browser.cjs` (about 39 s - two boots and a reload).
