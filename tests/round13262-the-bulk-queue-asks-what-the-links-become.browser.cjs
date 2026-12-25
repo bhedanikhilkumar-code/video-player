@@ -46,7 +46,7 @@ const API = 'https://vp-downloader.onrender.com';
     // a batch already queued keeps running; clear it and wait for the list to empty, or the request counted here is an older
     // item with the kind it was built with
     await p.evaluate(() => { const c = document.getElementById('dlQClear'); if (c) c.click(); });
-    await p.waitForFunction(() => document.querySelectorAll('#dlQ .dl-q-item').length === 0, null, { timeout: 15000 }).catch(() => {});
+    await p.waitForFunction(() => document.querySelectorAll('#dlQ .dl-q-item').length === 0, null, { timeout: 15000 }).catch((e) => { throw new Error('round13262-the-bulk-queue-asks-what-the-links-become: the download queue never emptied within its timeout - the state this guard reads below is the queue itself, so a timeout here is the finding, not a slow box: ' + e.message); });
     posted.length = 0;
     await p.evaluate((k) => { const sel = document.getElementById('dlBulkKind'); sel.value = k; sel.dispatchEvent(new Event('change', { bubbles: true })); }, kind);
     await p.evaluate(() => { const el = document.getElementById('dlUrl'); el.value = 'https://fixture.example.com/one'; el.dispatchEvent(new Event('input', { bubbles: true })); });
