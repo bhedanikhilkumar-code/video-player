@@ -45,10 +45,15 @@ exit 1
   return result;
 }
 
-test('refuses to publish a version lower than the registry latest, and names the reason', () => {
+// Round w13p: the behind-latest case publishes under a dist-tag of its own instead of aborting. The rule the guard exists
+// for is unchanged - latest never moves backwards - but refusing outright left versions that shipped with a tag, a Release
+// and no package (87.9.0), and every release run after them reported the hole.
+test('publishes a version lower than the registry latest under its own dist-tag, and leaves latest alone', () => {
   const r = runGuard({latest: '35.9.0', version: '35.8.0'});
-  assert.equal(r.status, 1, 'a lower version must abort');
-  assert.match(r.stderr, /Not publishing 35\.8\.0: latest is already 35\.9\.0/);
+  assert.equal(r.status, 0, 'a lower version publishes rather than aborting');
+  assert.match(r.stdout, /Publishing 35\.8\.0 under the dist-tag legacy-35\.8\.0/);
+  assert.match(r.stdout, /latest is already 35\.9\.0/);
+  assert.doesNotMatch(r.stdout + r.stderr, /--tag latest/);
 });
 
 test('publishes when the version is higher than the registry latest', () => {
@@ -62,10 +67,10 @@ test('compares numerically, so 35.10.0 publishes over 35.9.0', () => {
   assert.equal(r.status, 0, '35.10.0 is newer than 35.9.0 despite string order');
 });
 
-test('compares numerically, so 35.9.0 is refused when latest is 35.10.0', () => {
+test('compares numerically, so 35.9.0 goes under its own tag when latest is 35.10.0', () => {
   const r = runGuard({latest: '35.10.0', version: '35.9.0'});
-  assert.equal(r.status, 1, '35.9.0 is older than 35.10.0 despite string order');
-  assert.match(r.stderr, /latest is already 35\.10\.0/);
+  assert.equal(r.status, 0, '35.9.0 is older than 35.10.0 despite string order, and it still publishes');
+  assert.match(r.stdout, /legacy-35\.9\.0/);
 });
 
 test('proceeds when the registry has no latest tag yet', () => {

@@ -58,19 +58,25 @@ if npm view "$NAME@$VERSION" version --registry="$REGISTRY" >dist/registry-versi
 else
   if ! grep -q E404 dist/registry-error.log; then cat dist/registry-error.log; exit 1; fi
   # latest-guard: start
-  # A queued run for an older tag can finish after a newer version has published. Publishing
-  # then would move the registry's latest tag backwards, so refuse and say why.
+  # Round w13p, from main and the v87.9 hole: a queued run for an older tag can finish after a newer version published,
+  # and publishing it as latest would move that tag backwards. Refusing outright was right about latest and wrong about
+  # everything else - 87.9.0 never reached the registry, so a round that shipped has a tag, a Release and no package, and
+  # every release run since reports it as a hole. A version behind latest publishes under a dist-tag of its own: the
+  # registry holds the version, latest does not move, and the trail closes. The block decides the tag; the publish below
+  # carries it, so a caller that stubs npm still only sees the decision.
+  DIST_TAG=""
   if LATEST=$(npm view "$NAME" dist-tags.latest --registry="$REGISTRY" 2>dist/latest-error.log); then
     LATEST=$(printf '%s' "$LATEST" | tr -d '\r\n')
-    if [ -n "$LATEST" ] && [ "$(printf '%s\n%s\n' "$LATEST" "$VERSION" | sort -V | tail -1)" != "$VERSION" ]; then
-      echo "Not publishing $VERSION: latest is already $LATEST, so publishing this version would move the latest tag backwards." >&2
-      exit 1
+    if [ -n "$LATEST" ] && [ "$LATEST" != "$VERSION" ] &&
+       [ "$(printf '%s\n%s\n' "$LATEST" "$VERSION" | sort -V | tail -1)" != "$VERSION" ]; then
+      DIST_TAG="legacy-$VERSION"
+      echo "Publishing $VERSION under the dist-tag $DIST_TAG: latest is already $LATEST, so this version does not take latest."
     fi
   else
     if ! grep -q E404 dist/latest-error.log; then cat dist/latest-error.log; exit 1; fi
   fi
   # latest-guard: end
-  npm publish ./dist/video-player --registry="$REGISTRY"
+  npm publish ./dist/video-player --registry="$REGISTRY" ${DIST_TAG:+--tag "$DIST_TAG"}
 fi
 mkdir -p dist/registry-check
 (cd dist/registry-check && npm pack "$NAME@$VERSION" --registry="$REGISTRY" && tar -xzf ./*.tgz)
