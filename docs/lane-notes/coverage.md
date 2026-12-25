@@ -347,3 +347,11 @@ box.
 `#calInfo` counted an empty list (`0 videos - Blocks out 1 hr 0 min - ...`) while the Save button refused the same list
 with "Nothing in that list to schedule." The line now shows that sentence on both sources, and the guard asserts the line
 and the refusal are the same words.
+
+## Round 14177 (w9): the moments and notes time seam, measured
+
+Marker follows the player's reported time (42 -> `[0:42]`, 60 -> `[1:00]`, 5 -> `[0:06]`), matches `vp-notes.v1`, and
+survives a reload with the video loaded again; a moment stored at t=4 seeks to 4 from 100 s. The app advances `curTime`
+between `infoDelivery` reports, so a stale report lets a marker name a second the player never reported - the harness's gap,
+not the app's. Lyrics line-timing: **not measured** (no fixture carries timed lyrics, `#lyricsBox` empty for the loadable
+video).
