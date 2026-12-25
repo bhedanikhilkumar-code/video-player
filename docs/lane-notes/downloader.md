@@ -1062,3 +1062,22 @@ recorded: a cue that straddles the end keeps its words, so the subtitle stream i
 All of it holds, so this round adds no guard - the two guards that own these paths (14282 for the cut, 14313 for the container) each drive
 their half against the same fixture, and a third guard would measure the same two functions in the same order. Tooling round: no app
 change, no version.
+
+## Round 14352 (downloader lane): the container and the video format ride the backup
+
+The download card keeps six choices for a person. Five of them were in `VP_RAW_KEYS`, the table the backup exports and the restore writes
+back - the audio format, the quality, the tags, the bulk kind and the filename pattern - and two were not: the container a merge lands in
+(`vp-dl-merge`) and the video format (`vp-dl-vformat`). Round 8269's standing scan said so on 2026-12-25: Reset all settings cleared both,
+and a backup carried neither, so a restore on a new phone silently reset them to the defaults while the four choices beside them came back.
+
+Measured on 2026-12-25 in the page: with `vp-dl-merge` set to `webm` and `vp-dl-vformat` set to `mkv`, the backup written by the export
+button carried neither key, and an import on a cleared device left both stores absent.
+
+Two stores stay out on purpose, and the guard holds that line too: `vp-dl-caps` is whether the caption chip is on for this device, and
+`vp-dl-task.v1` is a download running right now - work on this device, not a setting to carry to the next one. w20's exemption table in
+`tests/round8269-every-reset-setting-rides-the-backup.test.cjs` names both, with those reasons.
+
+Guard: `tests/round14352-the-container-and-the-video-format-ride-the-backup.browser.cjs` seeds the two stores beside a running task, exports,
+reads the file, then clears the device and imports the same file: both choices are in the backup and both are back on the device with the
+same values, while the cap and the running task appear nowhere in the file. Shown able to fail by taking the two lines back out of
+`VP_RAW_KEYS`: the backup carries neither key and the guard fails with "the container rides the backup".
