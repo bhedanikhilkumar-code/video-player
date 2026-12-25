@@ -2544,3 +2544,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14322 | w6 | 2026-12-25 | Round 14322 (w6): clicking a row in Recently watched keeps focus on that video |
 | 14326 | w4 | 2026-12-25 | Round 14326 (w4): a window shorter than the app's own delay manufactures a defect |
 | 14340 | w2 | 2026-12-25 | Round 14340 (w2): the stack notes carry the refusals a bundle lane meets |
+| 14345 | w14 | 2026-12-25 | Round 14345 (w14): the check names the round that emptied its list |
