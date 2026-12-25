@@ -2103,3 +2103,26 @@ card had the same shape with no confirm at all. 14450 moved the arm into fillLis
 queue, favourites, Watch later, the search results and the smart list all take it, and it is taken only when the row really
 left - a refused removal arms nothing. The whole-list chips (Clear, Clear watched, Trim old history) were measured the same
 way and are no-ops on a second press: the first clears, the second opens no confirm and takes nothing.
+
+## 83. A bundle round's prep makes its own module, and it never renames the bundle
+
+Two rules came out of one night of bundle landings, both paid for with a run.
+
+**The prep writes the module.** A landing's patch module is a statement about a base - the base hash of every file it
+writes and the pair that authorises each removal - and on a busy night the base moves between the moment a lane writes
+its module and the moment the gate reads it. A module written before the landing then declares hashes the tip no longer
+has, and the gate refuses a tree that is correct: "the patch module writes X from a base that is not this tip". A prep
+that runs `scripts/mkpatch.py` on the tree it just prepared, with `git rev-parse HEAD` as the base, is re-runnable by the
+landing and always describes the tree it is asked about. Round 14466's prep does this and its gate passed on two
+different bases in one evening.
+
+**The prep does not rename the bundle.** When the re-prep runs on a moved base it writes a bundle name that differs from
+the one in `--files`, and a landing that reads a fixed list then looks for a file that is not there: `FileNotFoundError`
+in the commit step, after the gate and the round's own test have both passed. Renaming the bundle inside the prep to keep
+the name stable is not a fix either - the gate refuses it with "run `node scripts/vp-relink.cjs` on the bundle you edited,
+then commit the renamed file, the deletion of the old one and the `index.html` line together", because a bundle name
+changes only through the relink tool. The prep leaves the name to the relink tool, and the landing's file list is taken
+from a fresh prep run.
+
+`tests/round14501` holds both halves: it fails if a prep under `scripts/` renames a bundle itself, and if the section above
+loses either rule.

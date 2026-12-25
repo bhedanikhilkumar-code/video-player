@@ -2656,3 +2656,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14493 | downloader | 2026-12-26 | Round 14493 (downloader): a cancelled download cannot paint progress over its own cancel |
 | 14498 | downloader | 2026-12-26 | Round 14498 (downloader): the lane note names the rounds that landed with no version |
 | 14491 | ? | 2026-12-26 | Round 14491: the video of the day keeps the pick a person chose with Another |
+| 14501 | queue | 2026-12-26 | Round 14501: a bundle prep makes its own module, and it never renames the bundle |
