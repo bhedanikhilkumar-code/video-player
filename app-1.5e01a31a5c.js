@@ -73971,6 +73971,9 @@ var repl1241414 = vpAddedSincePEND(snap478);
     "Could not read your saved shelf: browser storage is full or blocked.": ["आपकी सेव की गई शेल्फ पढ़ी नहीं जा सकी: ब्राउज़र स्टोरेज भरी है या बंद है.", "તમારી સાચવેલી શેલ્ફ વાંચી ન શકાય: બ્રાઉઝર સ્ટોરેજ ભરેલું છે અથવા બંધ છે."],
     "Renamed, but its saved position stayed with the old name: browser storage is full or blocked.": ["नाम बदल गया, पर उसकी सेव की गई जगह पुराने नाम के साथ रह गई: ब्राउज़र स्टोरेज भरी है या बंद है.", "નામ બદલાઈ ગયું, પણ તેની સાચવેલી જગ્યા જૂના નામ સાથે રહી ગઈ: બ્રાઉઝર સ્ટોરેજ ભરેલું છે અથવા બંધ છે."],
     "Opened once": ["एक बार खुली", "એક વાર ખુલ્લી"],
+    "Showing {shown} of {total} files": ["{total} में से {shown} फ़़ाइलें दिख रही हैं", "{total} માંથી {shown} ફાઇલો દેખાય છે"],
+    "Showing all {n} files": ["सभी {n} फ़़ाइलें दिख रही हैं", "બધી {n} ફાઇલો દેખાય છે"],
+
     "Opened {n} times": ["{n} बार खोली", "{n} વાર ખોલી"],
     "Pick to play": ["चुनकर चलाएं", "પસંદ કરી ચલાવો"],
     "Hide": ["छिपाएं", "છુપાવો"],
@@ -73991,12 +73994,16 @@ var repl1241414 = vpAddedSincePEND(snap478);
       var n = String(k == null ? "" : k).split("|")[0];
       return n.indexOf("file:") === 0 ? n.slice(5) : n;
     }
+    /* Round 14492 (lane w27): the shelf keeps up to 40 files and drew eight of them, with nothing on the card saying
+       the rest existed - twenty files opened left twelve with no way to reach them. One switch remembers whether the
+       rest are open, so a render from a storage event or a play does not fold the list back under the person. */
+    var showAll505 = false;
     var box = document.createElement("div"); box.id = "lpRecs505";
     // Round 8208: the shelf follows the history it reads, in this tab and from another one.
     document.addEventListener("vp-lphist505-change", render);
     window.addEventListener("storage", function (e) { if (!e.key || e.key === "vp-lphist.v1") render(); });
 
-    box.innerHTML = '<h3 id="lpRecsH505"></h3><p class="hint" id="lpRecsHint505"></p><p class="hint vp-empty" id="lpRecsEmpty505" hidden></p><ul class="lib-list" id="lpRecsList505"></ul><p class="hint" id="lpRecsMsg505" role="status"></p>';
+    box.innerHTML = '<h3 id="lpRecsH505"></h3><p class="hint" id="lpRecsHint505"></p><p class="hint vp-empty" id="lpRecsEmpty505" hidden></p><ul class="lib-list" id="lpRecsList505"></ul><p class="hint" id="lpRecsCount505" hidden></p><button type="button" class="chip" id="lpRecsMore505" hidden></button><p class="hint" id="lpRecsMsg505" role="status"></p>';
     var st = document.createElement("style");     st.id = "lpRecsStyle505";
     /* Round 12951 (w3-storage): the empty-state card was two copies of the same six declarations, one per surface, and a third
        surface was about to become a third copy. It is one named rule now: the shelf, the queue editor and the saved
@@ -74158,7 +74165,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
       });
       if (posJunk505) { try { localStorage.setItem(PK2, JSON.stringify(pos)); } catch (ePj505) { if (window.vpStorageWarning276) window.vpStorageWarning276(); } }
       Object.keys(pos).reverse().forEach(function (k) {
-        if (items.length >= 4) return;
+        if (!showAll505 && items.length >= 4) return;
         // Round 9384: a place is stored with the time of the activity that produced it now, so the shelf reads the
         // number out of either shape - a bare number is what every device held before this round. Without this the
         // shelf silently lost every Continue row, because Number({t:35,a:...}) is NaN.
@@ -74177,7 +74184,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
       });
       Object.keys(hist).sort(function (a, b) { return (hist[b].p - hist[a].p) || (hist[b].t - hist[a].t); }).forEach(function (hk505) {
         var nm505 = (hist[hk505] && hist[hk505].n) || recName505(hk505);
-        if (items.length >= 8 || seen[hk505]) return;
+        if (seen[hk505]) return;
         /* Round 13391: two files under one name are two rows, so the row carries the length it measured - that is the only thing
            on the shelf that tells them apart, and the length is what this round is about. */
 /* Round NUM (lane 13): the shelf's number is a count of opens - the row is written when a file's metadata arrives, before
@@ -74187,6 +74194,11 @@ var repl1241414 = vpAddedSincePEND(snap478);
         items.push({ key: hk505, name: nm505, sub: sub, pct: 0 });
         seen[hk505] = 1;
       });
+      /* Round 14492 (lane w27): both lists are read to the end now, so the card knows how many files the shelf
+         holds before it decides how many to draw. The short shelf still shows eight; the number under it is the
+         whole count, and the chip opens the rest. Eight or fewer files and the card says nothing extra. */
+      var total505 = items.length;
+      if (!showAll505 && total505 > 8) items = items.slice(0, 8);
       var list = H("lpRecsList505"); list.textContent = "";
       H("lpRecsEmpty505").hidden = items.length > 0;
       /* Round 13974 (w3-storage): when the browser refused the read, the shelf says that rather than telling the person they have nothing. */
@@ -74213,6 +74225,21 @@ var repl1241414 = vpAddedSincePEND(snap478);
         acts.appendChild(play); acts.appendChild(hide);
         li.appendChild(top); li.appendChild(acts); list.appendChild(li);
       });
+      var cnt505 = H("lpRecsCount505"), more505 = H("lpRecsMore505"), rest505 = total505 - items.length;
+      if (cnt505) {
+        cnt505.hidden = !(total505 > 8);
+        cnt505.textContent = total505 > 8
+          ? (showAll505 ? T("Showing all {n} files").replace("{n}", total505)
+            : T("Showing {shown} of {total} files").replace("{shown}", items.length).replace("{total}", total505))
+          : "";
+      }
+      if (more505) {
+        more505.hidden = !(total505 > 8);
+        more505.textContent = !(total505 > 8) ? ""
+          : (showAll505 ? T("Show less") : T("Show all") + " (" + rest505 + " " + T("more") + ")");
+        more505.setAttribute("aria-expanded", showAll505 ? "true" : "false");
+        more505.onclick = function () { showAll505 = !showAll505; render(); };
+      }
     }
     (window.__relang = window.__relang || []).push(render);
     var lastRef = 0;
