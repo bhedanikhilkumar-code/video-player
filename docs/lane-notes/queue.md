@@ -510,3 +510,24 @@ Guard: `tests/round14205-the-queue-keys-wait-for-a-link-and-the-slash-does-not-s
 twice: taking the focus call out of the `/` handler went red on "/ puts focus in the library search box with nothing
 open" (`''` against `libSearch`), and killing the file player's `q` branch went red on "q with a file open turns
 picture-in-picture on" (`false` against `true`). Both restored before the landing.
+
+## Round 14268 - m, f and r act on the file player, and v still waits for a link
+
+Measured on 2026-12-25 on merged main, with real key events, in two states. Everything below was already true; this round
+only pins it.
+
+- With nothing open at all: m, f, r and v changed nothing (mute, loop and full screen all stayed as they were) and none of
+  them said anything. That is what the sheet implies - there is nothing to mute or loop yet.
+- With a local file playing: m unmuted a muted file, f turned full screen on, and r turned loop on. All three act on the
+  file player, as their rows say.
+- With a local file playing, v changed nothing: the sheet gives v to "a link open" (search your videos with your voice),
+  and it stays quiet for a file. That qualifier is the one worth pinning, because the cheap way to break it is to let the
+  voice search open over a local file.
+
+The voice search itself (with a link open) is still unmeasured: it needs the speech API and a video, and this sandbox has
+no network. It stays unmeasured rather than called a gap.
+
+Guard: `tests/round14268-the-player-keys-and-voice-search-wait-for-what-they-need.browser.cjs`. Proved able to fail twice:
+killing the file player's `f` branch went red on "f with a file open turns full screen on" (`false` against `true`), and
+killing its `r` branch went red on "r with a file open turns loop on" (`false` against `true`). Both restored before the
+landing.
