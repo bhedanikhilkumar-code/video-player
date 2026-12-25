@@ -39281,6 +39281,14 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       ["queue", "favs", "later", "hist"].forEach(function (k) {
         if (!libClearedAt7472[k] || Date.now() - libClearedAt7472[k] > 10000) return;
         if (!Array.isArray(o[k]) || !o[k].length) return;
+        /* Round 14298 (w12): a row another tab saved right after this one emptied the list is not the clear's row back.
+           The arriving copy carries the clear it was written after - every save keeps cleared7472 - so a copy whose mark is
+           this clear or newer was written by a tab that knew the list was empty, and a cleared row it holds again was put
+           back on purpose. A copy from a tab that never saw the clear still loses those rows, and the store is still told
+           what the clear said below. Measured on the base: remove the last favourite here, save the same video from history
+           in the other tab, and the save vanished in both tabs under a note that said it was saved. */
+        var seenBy14298 = (o.cleared7472 && typeof o.cleared7472 === "object") ? o.cleared7472[k] : null;
+        if (typeof seenBy14298 === "number" && seenBy14298 >= libClearedAt7472[k]) return;
         var gone = libClearedIds7472[k] || [];
         var kept = o[k].filter(function (x) { return !(x && x.id && gone.indexOf(x.id) !== -1); });
         if (kept.length !== o[k].length) { o[k] = kept; reassert7472 = true; }
