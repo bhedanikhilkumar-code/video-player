@@ -2642,3 +2642,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14469 | w4 | 2026-12-26 | Round 14469 (w4): two rules for the destructive family, in guard-discipline |
 | 14472 | downloader | 2026-12-26 | Round 14472 (downloader): a single download waiting behind other downloads is not told the server is waking |
 | 14478 | w13 | 2026-12-26 | Round 14478 (w13): a release run fetches one tag, confirms it, and can borrow main's scripts to repair an old one |
+| 14435 | w3-storage | 2026-12-26 | Round 14435 (w3-storage): a backup import keeps the recent files the device already had |
