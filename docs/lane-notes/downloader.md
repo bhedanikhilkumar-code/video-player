@@ -757,3 +757,20 @@ went to w9). They stay red in 9164 until their owners either give them finder en
 The guard is `tests/round14066-the-link-panel-is-in-the-finder.test.cjs`: it reads the page the app actually serves, checks each of
 the six controls still exists in it, and checks each one is named by a finder entry - so it goes red when a control loses its entry
 and when an entry is written for a control that no longer exists.
+
+## Round 14095 (downloader lane): two guards that stopped measuring what they name
+
+Both came out of the full guard sweep (2426 guards, chunked from 439). Neither was the app misbehaving; each had quietly stopped
+testing the thing it is named for, and each went red for a reason that had nothing to do with its subject.
+
+`tests/round13953-a-fourth-download-waits-its-turn` posted the same download body four times and stubbed `check_url` to hand back one
+fixed url for every request. Round 13990 makes an identical download request answer with the task already doing it, so the guard was
+measuring a queue of one - "1 != 3" - while the queueing it exists to protect was working. It posts distinct urls now, and the
+destination stub returns the url it was given.
+
+`tests/round13951-a-trim-is-measured-after-the-cut` stubbed `JOBS` with a class that had `release()` only. Round 13953 moved the slot
+into the task's own thread, so `run()` calls `JOBS.acquire()` and the stub raised `AttributeError: 'Slots' object has no attribute
+'acquire'` before any trim was measured. The stub takes a slot now.
+
+Both red on the base for exactly those reasons, both green with the fix. Tooling round: no app code changes, no version, nothing
+published.

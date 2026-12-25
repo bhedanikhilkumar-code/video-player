@@ -36,7 +36,10 @@ class AFourthDownloadWaitsItsTurn(unittest.TestCase):
         self.release = threading.Event()
         self.started = []
         b.threading.Thread = FakeThread
-        b.check_url = lambda u: 'https://unit.invalid/v'
+        # Round 14095 (downloader): the stub hands back the url it was given. It used to hand back one fixed url for every
+        # request, which round 13990's reuse now reads as the same request posted again - so the guard saw one task where it was
+        # measuring a queue.
+        b.check_url = lambda u: u
 
         def held_run(t, fn, p):
             b.JOBS.acquire()
@@ -58,7 +61,11 @@ class AFourthDownloadWaitsItsTurn(unittest.TestCase):
         b.run, b.check_url = self._run, self._check
 
     def post(self):
-        return self.client.post('/tasks', json={'type': 'download', 'url': 'https://unit.invalid/v', 'kind': 'video'})
+        # Round 14095 (downloader): each post is its own request. Round 13990 made an identical download body answer with the task
+        # already doing it, so identical posts are one task now - which is what that round wanted, and it left this guard
+        # measuring a queue of one. A distinct url is a distinct request, which is what queueing is about.
+        self.n = getattr(self, 'n', 0) + 1
+        return self.client.post('/tasks', json={'type': 'download', 'url': 'https://unit.invalid/v%d' % self.n, 'kind': 'video'})
 
     def test_the_fourth_download_is_accepted_and_waits_its_turn(self):
         ids = []

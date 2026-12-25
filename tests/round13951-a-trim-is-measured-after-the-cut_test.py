@@ -112,6 +112,12 @@ class TheClipIsWhatIsMeasured(unittest.TestCase):
 class AnEarlyRefusalIsTheSameAnswer(unittest.TestCase):
     def test_a_file_over_the_cap_reaches_the_panel_as_too_large(self):
         class Slots:
+            # Round 14095 (downloader): run() takes the slot itself since round 13953 moved it into the thread, so the stub needs
+            # acquire() as well as release(). Without it the guard failed on an AttributeError that said nothing about the trim
+            # it is named for.
+            def acquire(self, *a, **k):
+                return True
+
             def release(self):
                 pass
 
