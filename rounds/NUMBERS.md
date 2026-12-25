@@ -2513,3 +2513,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14282 | downloader | 2026-12-25 | Round 14282 (downloader): a trimmed clip keeps the captions it was saved with |
 | 14290 | w17 | 2026-12-25 | Round 14290 (tooling): the numbers that describe a list, pinned |
 | 14294 | w14 | 2026-12-25 | Round 14294 (w14): the library tail guards name the row they waited for |
+| 14273 | w29 | 2026-12-25 | Round 14273 (w29): the WhatsApp message takes its time from the link, and names the loop it carries |
