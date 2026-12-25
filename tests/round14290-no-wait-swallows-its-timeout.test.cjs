@@ -16,14 +16,7 @@ const path = require('node:path');
 
 // The backlog as it stood when this check landed. Shrink it as sites convert; never add to it.
 const KNOWN = new Set([
-  "round12528-an-open-page-is-told-a-new-build-is-ready.browser.cjs:129",
-  "round12557-the-reload-does-not-claim-the-device-file-came-back.browser.cjs:116",
-  "round13147-a-build-that-renamed-only-app-4-is-an-update.browser.cjs:136",
   "round13207-the-display-name-strips-only-a-known-extension.browser.cjs:44",
-  "round13266-the-old-copy-offers-an-update.browser.cjs:126",
-  "round14138-tell-a-friend-copies-when-the-share-sheet-refuses.browser.cjs:71",
-  "round14138-tell-a-friend-copies-when-the-share-sheet-refuses.browser.cjs:104",
-  "round14224-the-scan-keeps-its-highlight-clear-of-the-dock.browser.cjs:53",
   "round14276-a-mixed-batch-says-which-link-failed.browser.cjs:45",
   "round5901-look-reset-appearance.browser.cjs:16",
   "round5937-sync-row-wraps-in-pairs.browser.cjs:8",

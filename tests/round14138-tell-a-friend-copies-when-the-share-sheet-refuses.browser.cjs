@@ -71,7 +71,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot, origin }) => {
   await p.waitForFunction(() => {
     const t = document.getElementById('vpToast');
     return !!(t && (t.textContent || '').trim());
-  }, null, { timeout: 6000 }).catch(() => {});
+  }, null, { timeout: 6000 }).catch((e) => { throw new Error('round14138: the note the refused share sheet falls back to never appeared: ' + e.message); });
   await p.waitForTimeout(400);
   const refused = { calls: await p.evaluate(() => window.__shareCalls.slice()), toast: await toastText(), state: await toastState(), clip: await clipboard() };
   console.log('refused ' + JSON.stringify(refused));
@@ -104,7 +104,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot, origin }) => {
   await p.waitForFunction(() => {
     const t = document.getElementById('vpToast');
     return !!(t && (t.textContent || '').trim());
-  }, null, { timeout: 6000 }).catch(() => {});
+  }, null, { timeout: 6000 }).catch((e) => { throw new Error('round14138: the note the no-sheet copy path shows never appeared: ' + e.message); });
   await p.waitForTimeout(400);
   const plain = { toast: await toastText(), clip: await clipboard() };
   console.log('no-sheet ' + JSON.stringify(plain));
