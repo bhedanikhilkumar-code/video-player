@@ -144,7 +144,7 @@ const RELOAD_CHIP = 'Reload now';
     // 5. The promise the note and the chip just made is real: the reload hands them the new app-4.
     await page.evaluate(() => { const b = document.querySelector('#vpToast button.vp-offer'); if (b) b.click(); });
     await page.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 120000 });
-    await page.waitForFunction((want) => Array.prototype.some.call(document.querySelectorAll('script[src]'), s => (s.getAttribute('src') || '').indexOf(want) >= 0), new4, { timeout: 60000 }).catch(() => {});
+    await page.waitForFunction((want) => Array.prototype.some.call(document.querySelectorAll('script[src]'), s => (s.getAttribute('src') || '').indexOf(want) >= 0), new4, { timeout: 60000 }).catch((e) => { throw new Error('round13147-a-build-that-renamed-only-app-4-is-an-update: the page never loaded a script whose name carries the new app-4 build within its timeout - the update this guard is about is that tag, so a timeout here is the finding, not a slow box: ' + e.message); });
     const after = await running();
     assert.ok(after.indexOf(new4) >= 0, 'the reload the note promised must serve the new app-4: ' + JSON.stringify(after));
     await page.waitForFunction(() => window.__vpBuildMarker4 === 'B', null, { timeout: 30000 }).catch(() => {});

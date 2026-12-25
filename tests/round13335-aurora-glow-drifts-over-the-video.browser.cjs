@@ -23,7 +23,7 @@ require('./round538-harness.cjs')(async ({ p, boot, openSource }) => {
 
   await p.click('label.dl-chk:has(#auroraChk)');
   await p.waitForTimeout(500);
-  await p.waitForFunction(() => { const b = document.querySelector('.vpAurora'); return !!b && getComputedStyle(b).display !== 'none'; }, null, { timeout: 8000 }).catch(() => {});
+  await p.waitForFunction(() => { const b = document.querySelector('.vpAurora'); return !!b && getComputedStyle(b).display !== 'none'; }, null, { timeout: 8000 }).catch((e) => { throw new Error('round13335-aurora-glow-drifts-over-the-video: the aurora overlay never came up within its timeout - the glow this guard measures is that element, so a timeout here is the finding, not a slow box: ' + e.message); });
   s = await look();
   assert.equal(s.checked, true, 'the box did not turn on');
   assert.equal(s.exists, true, 'the box is on and there is no aurora layer on the page');

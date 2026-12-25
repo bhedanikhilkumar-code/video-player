@@ -32,7 +32,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.waitForTimeout(400);
   // 45 s of a paused video with the controls up is the promise, so the guard waits for it rather than reaching for the show
   // hook the app exposes: the hook would build the layer and say nothing about the pause, the arming or the controls.
-  await p.waitForFunction(() => { const b = document.querySelector('.vpOrbs'); return !!b && getComputedStyle(b).display !== 'none'; }, null, { timeout: 60000 }).catch(() => {});
+  await p.waitForFunction(() => { const b = document.querySelector('.vpOrbs'); return !!b && getComputedStyle(b).display !== 'none'; }, null, { timeout: 60000 }).catch((e) => { throw new Error('round13343-the-orbs-arm-for-a-file-open: the orbs overlay never came up within its timeout - the state this guard reads next is that element, so a timeout here is the finding, not a slow box: ' + e.message); });
   s = await look();
   assert.equal(s.checked, true, 'the box did not turn on');
   assert.equal(s.exists, true, 'the box is on, the file is paused and there is no orb layer: the promise is unreachable for a file open');
