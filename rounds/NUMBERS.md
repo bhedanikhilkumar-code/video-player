@@ -2566,3 +2566,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14353 | w16 | 2026-12-25 | Round 14353: pin the keyboard contract |
 | 14366 | w13 | 2026-12-25 | Round 14366: the commit the gate is handed carries the round deletions |
 | 14367 | w13 | 2026-12-25 | Round 14367: the commit the gate is handed carries the round deletions |
+| 14287 | w4 | 2026-12-25 | Round 14287 (w4): the seek bar keeps a focus ring in forced-colors mode |

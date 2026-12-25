@@ -704,6 +704,14 @@ html.big-tap #lpSeekBar .lp-seekfill { top: 8px !important; bottom: 8px !importa
 html.high-contrast #lpSeekWrap:has(#lpSeekBar:focus-visible)::after { height: 24px; box-shadow: inset 0 0 0 4px var(--teal, #3a8a77), inset 0 0 0 5px var(--ink, #111); }
 html.big-tap #lpSeekWrap:has(#lpSeekBar:focus-visible)::after { height: 24px; }
 html.high-contrast #lpSeekBar:focus-visible { box-shadow: inset 0 0 0 4px var(--teal, #3a8a77), inset 0 0 0 5px var(--ink, #111) !important; }
+/* Round 14287 (w4): in forced-colors mode the browser forces every box-shadow to none, and this bar's ring is a
+   box-shadow on the wrapper (round 3572) - so the one control a keyboard user seeks with had no focus indicator
+   there at all. The app's own forced-colors focus rule is a plain :focus-visible, and this bar's ID-specific
+   `outline: none !important` beat it. The frame is a real border in that mode, inset by box-sizing so it sits
+   inside the 24px band the shadow ring drew and above the playhead preview bubble. */
+@media (forced-colors: active){
+  #lpSeekWrap:has(#lpSeekBar:focus-visible)::after{ box-sizing: border-box; border: 3px solid Highlight; }
+}
 
 /* Round 3568 (worker 4): bigger tap targets is turned on when thumbs need more room, and it was making two
    switches in the download panel SMALLER - 46x28 became 24x24 - because the rule that sizes real checkboxes
