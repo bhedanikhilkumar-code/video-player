@@ -58519,7 +58519,25 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         }
       });
     }
-    function paint298s() {
+      /* Round 14139 (w3-storage): when the browser refuses this site its storage the app does say so, but both lines sit far below the first screen - measured on the real page with the block in place before the scripts ran: the storage card's own hint at 1442px and the live line at 15802px on a 720px viewport, and no toast. A person who never scrolls sees a page that looks normal and can save nothing. This puts the same sentence above the first card, in a live region, and opens the card, and it removes it again when the device can be read. */
+  window.__vpBlockedBanner14139 = function (show) {
+    var el14139 = document.getElementById("storBlockedBanner14139");
+    if (!el14139) {
+      if (!show) return;
+      el14139 = document.createElement("p");
+      el14139.id = "storBlockedBanner14139";
+      el14139.className = "hint";
+      el14139.setAttribute("role", "status");
+      el14139.setAttribute("aria-live", "polite");
+      el14139.style.cssText = "margin:10px 12px;padding:10px 12px;border:1px solid currentColor;border-radius:10px;font-weight:600;grid-column:1 / -1";
+      var host14139 = document.querySelector("main.main") || document.body;
+      if (host14139) host14139.insertBefore(el14139, host14139.firstChild);
+      else document.body.appendChild(el14139);
+    }
+    el14139.textContent = T("Could not read this device's storage - the browser is blocking it. Nothing here can be cleared until it allows access.");
+    el14139.hidden = !show;
+  };
+  function paint298s() {
       if (sum) sum.textContent = T("Manage app storage");
       if (hint) hint.textContent = T("The biggest entries, biggest first. Clearing is permanent - export a backup first.");
       rows.textContent = "";
@@ -58539,6 +58557,8 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
          a person got about a full device was a write that failed. The cap measured on this browser is 5,200,000 characters
          (round 9420), so from 80% of it the card says so, with the one action that helps; with room to spare it says what
          it always said. */
+      if (blockedNEXT) { try { window.__vpBlockedBanner14139(true); card.open = true; } catch (eB14139) {} }
+      else { try { window.__vpBlockedBanner14139(false); } catch (eB214139) {} }
       if (hint && blockedNEXT) hint.textContent = T("Could not read this device's storage - the browser is blocking it. Nothing here can be cleared until it allows access.");
       else if (hint) hint.textContent = (total - rewriteTotal298) >= 4160000
         ? T("Nearly full: a browser gives this app about 5 MB and this device is close to it. Clear an entry or export a backup first.")
