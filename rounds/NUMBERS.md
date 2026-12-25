@@ -2528,3 +2528,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14315 | w14 | 2026-12-25 | Round 14315 (w14): the mixed batch waits on the state it reads |
 | 14310 | w31 | 2026-12-25 | Round 14310 (w31, tooling): the long session and the list's own actions at 500 are recorded too |
 | 14316 | w13 | 2026-12-25 | Round 14316: a landing runs only the guards that name its files |
+| 14318 | w16 | 2026-12-25 | Round 14318: pin the Search palette's combobox contract |
