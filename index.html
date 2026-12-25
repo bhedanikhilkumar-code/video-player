@@ -14985,5 +14985,35 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   window.addEventListener("load", atTop);
 })();
 </script>
+<script id="r14167-jump-why">
+/* Round 14167 (w17): a jump chip that cannot move says which step is missing.
+   Thirteen of the player's jump chips answer a press with nothing when no file is open - their handlers begin
+   "if (!v || !len8845) return" - while their two neighbours on the same row say "Already at the start." and "Forward 10
+   seconds". Measured on the base: 13 silent presses across English and Hindi, 2 answered. A control that looks available
+   and answers with nothing is a lie about what it can do, so a press that the card did not answer now says the sentence
+   the app already carries in all three languages: "Load a video first."
+   The card takes these clicks in a capture handler on the document and stops the event there - a listener on the chip
+   itself never runs (measured: 0 calls) - so this listens at the same level, after it, and says its line only when the
+   card answered nothing and no length is known. */
+(function () {
+  "use strict";
+  var IDS = { lpMidBtn: 1, lpEndBtn: 1, lpQuarterBtn: 1, lpThreeQBtn: 1, lpHalfBtn: 1, lpJump20Btn: 1, lpJump95Btn: 1,
+              lpTenPctBtn: 1, lpNinetyPctBtn: 1, lpPlayMidBtn: 1, lpPlayLastBtn: 1, lpPauseMidBtn: 1, lpPauseEndBtn: 1 };
+  function toastText() { var t = document.getElementById("vpToast"); return t ? (t.textContent || "") : ""; }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("button[id]") : null;
+    if (!b || !IDS[b.id]) return;
+    var was = toastText();
+    setTimeout(function () {
+      if (toastText() !== was) return;
+      var v = document.getElementById("lpVideo");
+      var len = v && isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
+      if (len) return;
+      var line = window.T ? window.T("Load a video first.") : "Load a video first.";
+      if (window.toast) window.toast(line);
+    }, 0);
+  }, true);
+})();
+</script>
 </body>
           </html>
