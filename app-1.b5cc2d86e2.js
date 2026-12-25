@@ -286,6 +286,15 @@ function sayQueueLine12435(txt) {
 
   var $ = function (id) { return document.getElementById(id); };
   var linkInput = $("linkInput"), loadBtn = $("loadBtn"), linkError = $("linkError");
+  /* Round 14063 (w16): the link box had one message line and it was role="alert", so a no-op answer interrupted whatever
+     a reader was hearing: "Already in the queue - nothing new was added." arrived as an alarm, and so did a plain
+     instruction like "Paste a YouTube link first." The line keeps its place and its words; its politeness now follows what
+     it is saying. An error is an alert, a no-op or an instruction is a status, and the element flips between them. */
+  function linkSayLink(text, isError) {
+    linkError.setAttribute("role", isError ? "alert" : "status");
+    linkError.textContent = text;
+    linkError.hidden = false;
+  }
   var frameBox = $("frameBox"), placeholder = $("placeholder"), controls = $("controls");
   var frameSkel = $("frameSkel"), frameSkelText = $("frameSkelText");
   function skelShow(on) {
@@ -5292,7 +5301,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
       if (typeof item.why === "string" && item.why.trim()) itQ7379.why = item.why;
       lib.queue.push(itQ7379);
       resetShuffle(); var okLib7432_3 = saveLib(); renderLib();
-      if (okLib7432_3 !== false) toast(T("Added to queue"));
+      if (okLib7432_3 !== false) toast(T("Added 1 video to the queue."));
     } };
   }
   function plRowAction() {
@@ -7077,8 +7086,11 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
       // Round 9417: with every pasted link refused at the cap this said only "The queue is full at 50 videos." and
       // threw away the count it had in queueAddLastFull, so a person who pasted ten links did not learn that ten were
       // waiting in the box. It names the number now, in the words the rest of the queue uses.
-      linkError.textContent = queueAddLastFull ? queueLeftOut9414(queueAddLastFull) : queueAddLastSkipped ? T("Already in the queue - nothing new was added.") : T("No valid YouTube link found to add. Paste one or more full YouTube links.");
-      linkError.hidden = false;
+      if (queueAddLastFull || queueAddLastSkipped) {
+        linkSayLink(queueAddLastFull ? queueLeftOut9414(queueAddLastFull) : T("Already in the queue - nothing new was added."), false);
+      } else {
+        linkSayLink(T("No valid YouTube link found to add. Paste one or more full YouTube links."), true);
+      }
     } else {
       linkError.hidden = true; showLibErr("");
       /* Round 8918: the box was cleared on any add that added something, so the links the cap turned away were lost.
@@ -9580,17 +9592,17 @@ var repl124144 = vpAddedSincePEND(snap415);
       var mHost = rawLink.match(/^https?:\/\/([^\s/]+)/i);
       var isYtHost = mHost && /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/i.test(mHost[1]);
       if (!rawLink) {
-        linkError.textContent = T("Paste a YouTube link first.");
+        linkSayLink(T("Paste a YouTube link first."), false);
         showDlHandoff(false);
       } else if (mHost && !isYtHost) {
-        linkError.textContent = T("That is not a YouTube link. The Downloader below can save videos from other sites.");
+        linkSayLink(T("That is not a YouTube link. The Downloader below can save videos from other sites."), true);
         showDlHandoff(true, rawLink);
       } else if (isYtHost && /(\/playlist\b|[?&]list=)/i.test(rawLink)) {
         // round 265 fix 3: a playlist link has no single video in it, but the box called it "not valid"
-        linkError.textContent = T("That is a playlist link, not one video. Tap Add playlist to queue to bring its videos in.");
+        linkSayLink(T("That is a playlist link, not one video. Tap Add playlist to queue to bring its videos in."), false);
         showDlHandoff(false);
       } else {
-        linkError.textContent = T("That link does not look valid. Paste a full YouTube link, such as https://youtube.com/watch?v=...");
+        linkSayLink(T("That link does not look valid. Paste a full YouTube link, such as https://youtube.com/watch?v=..."), true);
         showDlHandoff(false);
       }
       linkError.hidden = false;
@@ -9727,7 +9739,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (!link && q.has("text")) {
       var found = q.get("text").match(/https?:\/\/[^\s]+/gi);
       if (!found) {
-        linkError.textContent = T("No link found in the shared text.");
+        linkSayLink(T("No link found in the shared text."), false);
         linkError.hidden = false;
         return;
       }
@@ -16010,7 +16022,7 @@ var repl124144 = vpAddedSincePEND(snap415);
   if (plBtn) plBtn.addEventListener("click", function () {
     var pid = playlistIdOf(linkInput.value);
     if (!pid) {
-      linkError.textContent = T("Paste a YouTube playlist link first (it has list=... in it).");
+      linkSayLink(T("Paste a YouTube playlist link first (it has list=... in it)."), false);
       linkError.hidden = false;
       return;
     }
@@ -53328,7 +53340,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         if (findIn(lib.queue, id) >= 0) { toast(T("That video is already in the queue.")); return; }
         if (lib.queue.length >= QUEUE_CAP) { showLibErr(T("The queue holds up to " + QUEUE_CAP + " videos. Extra links were skipped.")); return; }
         lib.queue.push({ id: id, title: titleFor(id) }); fetchTitle(id); var okLib7432_3 = saveLib(); renderLib();
-        if (okLib7432_3 !== false) toast(T("Added to queue"));
+        if (okLib7432_3 !== false) toast(T("Added 1 video to the queue."));
         return;
       }
       // Round 8721: Cancel called act("cancel"), which matched none of the branches below and fell off the
