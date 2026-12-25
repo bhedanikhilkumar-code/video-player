@@ -8,8 +8,10 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const named = (html.match(/app-1\.[0-9a-f]+\.js/) || [])[0];
+// Round 14275 (w19): the bundle name comes from the page the way page-source reads it. Reading index.html here
+// directly is the shape round 9351 refuses - a page read on its own stops naming its scripts once the script
+// moves out of it - and it is the same one-line move w6 made for three readers in round 14218.
+const named = require('./page-source.cjs').namedScripts(root).find((f) => /^app-1\.[0-9a-f]+\.js$/.test(f));
 assert.ok(named, 'the page names an app-1 bundle');
 const app = fs.readFileSync(path.join(root, named), 'utf8');
 
