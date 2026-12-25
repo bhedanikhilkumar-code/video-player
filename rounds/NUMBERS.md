@@ -2584,3 +2584,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14269 | w3-storage | 2026-12-26 | Round 14269 (w3-storage): a backup import keeps the media positions and collections the device already had |
 | 14398 | downloader | 2026-12-26 | Round 14398 (downloader): the download history tells the truth about what finished |
 | 14400 | w2 | 2026-12-26 | Round 14400 (w2): only the sort chip that is in effect names an order |
+| 14404 | w11 | 2026-12-26 | Round 14404: four guards hold the refusals that speak, and one that goes red the day a bin path skips its cap |
