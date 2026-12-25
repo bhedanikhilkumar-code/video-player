@@ -238,11 +238,20 @@ def kill_fetch_helpers(root, args):
 _API_LOG = os.environ.get('VP_API_LOG') or None
 _API_LOG_COUNTS = {}
 _API_LOG_SAID = False
+_API_LOG_TOTAL = 0
 
 
 def _api_log_call(method, path):
-    key = method + ' ' + re.sub(r'[0-9a-f]{7,40}|[0-9]+', '*', path.split('?')[0])
+    # Round w13: the count carries the phase the call was made in, so the tally answers "where did the budget go" and
+    # not only "to which endpoint". _PHASE is defined further down and exists only once the finish has begun, so it is
+    # read through globals(): a call made before it exists counts as 'start'.
+    global _API_LOG_TOTAL
+    where = (globals().get('_PHASE') or {}).get('last') or 'start'
+    key = where + ' ' + method + ' ' + re.sub(r'[0-9a-f]{7,40}|[0-9]+', '*', path.split('?')[0])
     _API_LOG_COUNTS[key] = _API_LOG_COUNTS.get(key, 0) + 1
+    _API_LOG_TOTAL += 1
+    if _API_LOG is None:
+        return
     try:
         with open(_API_LOG, 'a', encoding='utf-8') as f:
             f.write('%s %s\n' % (method, path))
@@ -252,11 +261,12 @@ def _api_log_call(method, path):
 
 def _api_log_say():
     global _API_LOG_SAID
-    if _API_LOG is None or _API_LOG_SAID or not _API_LOG_COUNTS:
+    if _API_LOG_SAID or not _API_LOG_COUNTS:
         return
     _API_LOG_SAID = True
     total = sum(_API_LOG_COUNTS.values())
-    print('land: this landing made %d API call(s) across %d endpoint(s):' % (total, len(_API_LOG_COUNTS)), flush=True)
+    print('land: this landing made %d API call(s) across %d endpoint(s), by phase:' % (total, len(_API_LOG_COUNTS)),
+          flush=True)
     for key, n in sorted(_API_LOG_COUNTS.items(), key=lambda kv: (-kv[1], kv[0])):
         print('land:   %5d  %s' % (n, key), flush=True)
 
@@ -270,8 +280,7 @@ def api(method, path, body=None, tok=None, quiet=False):
     person reads it as a fault - one lane read thirty of them as a loop and killed a landing that was working. The lock
     wait prints its own line naming the holder and the age, and passes quiet for the attempts it makes while waiting.
     """
-    if _API_LOG is not None:
-        _api_log_call(method, path)
+    _api_log_call(method, path)
     stub = api_stub()
     if stub is not None:
         if not quiet:
@@ -4442,6 +4451,10 @@ def phase(name):
     phases at the end would say nothing on the one occasion it matters. Each line carries the seconds since the process
     started and is flushed at once, so the last line on stdout is the phase the wall landed in.
     """
+    try:
+        _PHASE['last'] = name
+    except NameError:
+        pass
     print('land: phase %s at %.1fs' % (name, time.time() - _PHASE_T0), flush=True)
 
 
