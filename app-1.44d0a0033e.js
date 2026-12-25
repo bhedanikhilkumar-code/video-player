@@ -16460,7 +16460,14 @@ var repl124144 = vpAddedSincePEND(snap415);
       qr.make();
       qrImg.innerHTML = qr.createSvgTag(4, 0, { text: T("QR code") });
       qrBox.hidden = false;
-      shareMsg.textContent = T("QR code for this video at ") + fmt(Math.floor(curTime)) + ".";
+      // Round 14314 (w29): the code carries shareLink(), which carries the A-B loop, and the caption named the clock -
+      // "QR code for this video at 0:03." over a code that opens at 0:02 and loops to 0:05. The caption takes the link's
+      // own start now and names the loop, the same words the share chip and the WhatsApp message use.
+      var qrLoopA = (abA != null && abB != null) ? Math.floor(abA) : null;
+      var qrLoopB = (abA != null && abB != null) ? Math.ceil(abB) : null;
+      var qrAt = fmt(qrLoopA != null ? qrLoopA : Math.floor(curTime));
+      var qrLoopSay = qrLoopA != null ? " " + T("It loops {a} to {b}.").replace("{a}", fmt(qrLoopA)).replace("{b}", fmt(qrLoopB)) : "";
+      shareMsg.textContent = T("QR code for this video at ") + qrAt + "." + qrLoopSay;
     } catch (e) {
       shareMsg.textContent = T("Could not make the QR code in this browser. Copy link at this time still works.");
     }
