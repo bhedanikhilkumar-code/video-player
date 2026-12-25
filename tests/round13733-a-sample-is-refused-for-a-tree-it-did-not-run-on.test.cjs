@@ -37,7 +37,10 @@ names = [x for x in subprocess.run(['git', 'diff', '--name-only', t_old, t_new],
                                    stdout=subprocess.PIPE).stdout.decode().splitlines() if x.strip()]
 buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
-    r['realdiff'] = m.sample_tree_refusal(root, t_old, t_new, ['x'], True)
+    # Round 14134 (w4): the sample's file list is what the allowance is computed against, and this call left it None - so
+    # the allowed path could never print and the guard read the refusal as a missing line. It names the sample's own file.
+    r['realdiff'] = m.sample_tree_refusal(root, t_old, t_new, ['x'], True,
+                                          files=['tests/round13733-a-sample-is-refused-for-a-tree-it-did-not-run-on.test.cjs'])
 r['realdiff_said'] = buf.getvalue().strip()
 r['realnames'] = names
 print('PROBE' + json.dumps(r))
@@ -53,17 +56,25 @@ assert.ok(c.moved && c.moved.length > 40, 'a moved tree was not refused');
 assert.match(c.moved, /aaaa1111/);
 assert.match(c.moved, /bbbb2222/);
 assert.match(c.moved, /3 verdict\(s\)/, 'the refusal does not say how many verdicts are stale: ' + c.moved);
-assert.match(c.moved, /--allow-stale-sample/, 'the refusal does not name the way through: ' + c.moved);
-assert.equal(c.allowed, null, '--allow-stale-sample did not let the landing through: ' + c.allowed);
-assert.match(c.allowed_said, /about another tree/, 'the allowed path says nothing in the log: ' + c.allowed_said);
-// With hashes that name no trees, the tool must say the file list is unchecked rather than invent one.
-assert.match(c.allowed_said, /could not be computed here/, 'the allowed path does not admit an uncomputed file list: ' + c.allowed_said);
+// Round 14134 (w4): this asked the refusal to name --allow-stale-sample. That flag is the way through no refusal here:
+// where the allowance can be computed the landing is allowed and there is no sentence at all, and where it cannot - these
+// hashes name no trees - the flag cannot help, which is what the refusal says in as many words.
+assert.match(c.moved, /could not be computed here/, 'the refusal does not say why the allowance is not given: ' + c.moved);
+assert.match(c.moved, /an unknown is not an allowance/, 'the refusal does not say an unknown is not an allowance: ' + c.moved);
+// Round 14134 (w4): a flag is not an allowance for an unknown. With hashes that name no trees the file list cannot be
+// computed, so the landing is refused even with --allow-stale-sample, and it says so and prints no allowance line.
+assert.ok(c.allowed && /an unknown is not an allowance/.test(c.allowed),
+  '--allow-stale-sample turned an unknown file list into an allowance: ' + c.allowed);
+assert.equal(c.allowed_said, '', 'the refused path printed an allowance line: ' + c.allowed_said);
 assert.ok(c.realnames.length > 0, 'the two trees used for the real-diff case are identical, so it proves nothing');
-assert.match(c.realdiff_said, /files differing between them: /, 'the allowed path names no files: ' + c.realdiff_said);
+// Round 14134 (w4): "files differing between them" is the REFUSAL's phrasing; the allowed path says "the files that differ
+// are ...". This asserts the line it actually prints.
+assert.match(c.realdiff_said, /the files that differ are /, 'the allowed path names no files: ' + c.realdiff_said);
 for (const n of c.realnames.slice(0, 3)) {
   assert.ok(c.realdiff_said.includes(n), 'the allowed path left out a file that differs (' + n + '): ' + c.realdiff_said);
 }
-assert.match(c.realdiff_said, /none of them in the sample's file set is the lane's assertion/,
+// Round 14134 (w4): the allowed line says the file set is the lane's to vouch for in these words, not the older ones.
+assert.match(c.realdiff_said, /no guard in the sample names any of them/,
   'the allowed path does not say whose assertion the file set is: ' + c.realdiff_said);
 
 const fx = fixtureRepo();
