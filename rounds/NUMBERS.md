@@ -2358,3 +2358,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14067 | w4 | 2026-12-25 | Round 14067 (w4): a bundle the relink renamed is not a file the landing dropped |
 | 14074 | w19 | 2026-12-25 | Round 14074: clearing the favourites or Watch later asks first |
 | 14073 | w11 | 2026-12-25 | Round 14073: adding one clip range says one range |
+| 14063 | w16 | 2026-12-25 | Round 14063 (w16): the link line answers a no-op politely and an error as an alarm |
