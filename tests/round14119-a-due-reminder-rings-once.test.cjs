@@ -8,8 +8,9 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const named = (html.match(/app-1\.[0-9a-f]+\.js/) || [])[0];
+// Round 14131 (w16): the bundle's name comes from the helper's own list of the scripts the page names, so this test
+// reads the page through tests/page-source.cjs like the other bundle readers, not index.html directly.
+const named = require('./page-source.cjs').namedScripts(root).find((f) => /^app-1\.[0-9a-f]+\.js$/.test(f));
 assert.ok(named, 'the page names an app-1 bundle');
 const app = fs.readFileSync(path.join(root, named), 'utf8');
 

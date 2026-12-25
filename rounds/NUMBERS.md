@@ -2428,3 +2428,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14122 | queue | 2026-12-25 | Round 14122: the shortcut list says what h does on both players |
 | 14139 | w3-storage | 2026-12-25 | Round 14139 (w3-storage): a blocked device says so on the first screen |
 | 14130 | downloader | 2026-12-25 | Round 14130 (downloader): every code the server can send is driven through the card, on both paths, in Hindi |
+| 14131 | w16 | 2026-12-25 | Round 14131 (w16): the two straggler bundle readers go through the helper, and the page-reader guard is green |
