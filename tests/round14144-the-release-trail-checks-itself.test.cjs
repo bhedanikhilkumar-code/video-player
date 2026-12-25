@@ -27,6 +27,11 @@ function repo(rounds) {
   run(['commit', '-qm', 'base']);
   for (const r of rounds) {
     const file = r.app ? 'index.html' : 'docs.md';
+    if (r.app) {
+      const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+      pkg.version = '1.0.' + r.n;
+      fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(pkg, null, 2) + '\n');
+    }
     fs.writeFileSync(path.join(dir, file), 'change ' + r.n + '\n');
     fs.appendFileSync(path.join(dir, 'rounds', 'NUMBERS.md'), '| ' + r.n + ' | w1 | 2026-12-25 | Round ' + r.n + ' (w1): x |\n');
     run(['add', '-A']);

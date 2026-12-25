@@ -31,11 +31,13 @@ function fixture(opts = {}) {
   git('add', '-A');
   git('commit', '-qm', 'base');
   fs.writeFileSync(path.join(dir, 'index.html'), '<!doctype html>\n<!-- 100 -->\n');
+  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: '@scope/x', version: '1.0.1' }, null, 2) + String.fromCharCode(10));
   git('add', '-A');
   git('commit', '-qm', 'Round 100: the one that merged without a version');
   const untagged = git('rev-parse', 'HEAD').trim();
   if (opts.tagUntagged) git('tag', 'v80.5');
   fs.writeFileSync(path.join(dir, 'index.html'), '<!doctype html>\n<!-- 101 -->\n');
+  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: '@scope/x', version: '1.0.2' }, null, 2) + String.fromCharCode(10));
   git('add', '-A');
   git('commit', '-qm', 'Round 101: the one that was released');
   const tagged = git('rev-parse', 'HEAD').trim();

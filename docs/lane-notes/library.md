@@ -560,3 +560,17 @@ Shown able to fail: on the base it reports `unauthored removal in old-card.js` a
 wholesale line; with the commit test put back to `[ -e "$f" ]` it fails the same way; with the new refusal sentence
 removed it fails on the sentence. The existing gate suite (`tests/prepush-check.test.cjs`, 30 s budget) passes with the
 fix, its five whole-file cases included.
+
+## Round w13n - the trail check leaves the just-landed round out of the count
+
+`Check the release trail of the last twenty-five app rounds` runs inside package-release.yml, on the newest merge's own
+release - so the round it counts first is the round whose release this very run is creating. It had not been created yet,
+the check called that a hole, and every merge went red on it in public: v90.2's release was created at 15:25:54Z after two
+runs for it had already failed, and the same check passed locally minutes later.
+
+The newest round is left out by default and the line says which one and why. The rounds behind it are checked exactly as
+before - that is the half that found v87.9's missing release.
+
+Guard: tests/round14358-the-trail-check-leaves-the-just-landed-round-out.test.cjs (about a second). The workflow's own
+setup: a release list where every tag has a release except the newest round's. With it the newest round is a hole when
+nothing skips it, is not one by default, and the skip can be turned off - so a real hole behind it is still reported.

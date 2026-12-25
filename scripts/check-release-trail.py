@@ -52,6 +52,17 @@ def version_key(tag):
     return (int(m.group(1)), int(m.group(2))) if m else (-1, -1)
 
 
+def carries_a_version(merge, cwd):
+    """Whether this round touched package.json - which is what makes a version tag expected.
+
+    Round w13, from main: a fix-only app round - app-1/app-2/app-3 or index.html, no package.json - ships no new function and
+    has no version, so its missing tag is expected and not a hole. A round that does touch package.json still owes a tag, a
+    release and a package, so this does not turn a real hole green.
+    """
+    files = git('diff', '--name-only', merge + '^1', merge, cwd=cwd).stdout.split(chr(10))
+    return any(f.strip() == 'package.json' for f in files)
+
+
 def is_app_round(merge, cwd):
     files = git('diff', '--name-only', merge + '^1', merge, cwd=cwd).stdout.split('\n')
     for f in files:
@@ -146,6 +157,9 @@ def main(argv):
     ap.add_argument('--releases-json', help='a file holding the GitHub releases list, instead of asking')
     ap.add_argument('--registry-json', help='a file holding {"version": "present"|"absent"} answers, instead of asking')
     ap.add_argument('--package', default='package.json')
+    ap.add_argument('--skip-newest', type=int, default=0,
+                    help='app rounds at the head to leave out of the count: this check runs on the newest round\'s own '
+                         'release, so its release does not exist yet when the check starts (round w13)')
     ap.add_argument('--exceptions', default=EXCEPTIONS,
                     help='rounds that merged without a version and are declared rather than backfilled; empty disables it')
     args = ap.parse_args(argv)
@@ -210,10 +224,18 @@ def main(argv):
     exceptions = declared(cwd, args.exceptions)
     checked, problems, unknown, excused, stale = 0, [], [], [], []
     print('%-7s %-8s %-8s %-9s %s' % ('round', 'tag', 'release', 'registry', 'verdict'))
+    # Round w13, from main and w6: this check runs on the newest round's own release, so that round's release does not
+    # exist yet when the check starts - v90.2's was created at 15:25:54Z after two runs had already gone red on it. The
+    # newest rounds are left out by name instead of being called holes; everything behind them is checked as before.
+    skipped = []
     for number, merge in landed:
         if number not in rows:
             continue
         if not is_app_round(merge, cwd):
+            continue
+        if len(skipped) < max(0, args.skip_newest):
+            skipped.append(number)
+            print('%-7d %-8s %-8s %-9s %s' % (number, '-', '-', '-', 'just landed, not counted'))
             continue
         checked += 1
         tag = tag_by_round.get(number)
@@ -227,6 +249,8 @@ def main(argv):
                     print('%-7d %-8s %-8s %-9s %s' % (number, '-', '-', '-', 'EXCEPTION MISMATCH'))
                     problems.append('round %d is listed in %s for %s, but it landed as %s - the line names the wrong merge'
                                     % (number, args.exceptions, sha[:8], merge[:8]))
+            elif not carries_a_version(merge, cwd):
+                print('%-7d %-8s %-8s %-9s %s' % (number, '-', '-', '-', 'fix round, no version expected'))
             else:
                 print('%-7d %-8s %-8s %-9s %s' % (number, '-', '-', '-', 'NO TAG'))
                 problems.append('round %d landed as %s and has no version tag, so nothing was released for it'
@@ -257,6 +281,9 @@ def main(argv):
             break
 
     print('')
+    if skipped:
+        print('%d just-landed round(s) left out of the count: %s - this run is publishing the newest of them, so its '
+              'release did not exist when the check started' % (len(skipped), ', '.join(str(n) for n in skipped)))
     if excused:
         print('%d declared exception(s): %s' % (len(excused), '; '.join(
             'round %d - %s' % (n, r or 'no reason given') for n, r in excused)))
