@@ -1102,3 +1102,20 @@ All of it holds, so this round adds a guard and no app change.
 Guard: `tests/round14374-a-cancelled-download-leaves-nothing-behind.browser.cjs`, a stub of the API and the card driven through a
 download, a cancel and a reload. Shown able to fail by taking the record clear out of the card's cancel: the guard fails with "the record a
 reload would resume is cleared" - a cancel that stops the bar but leaves the download resumable. Tooling round: no app change, no version.
+
+## Round 14391 (downloader lane): Retry after a link that failed looks the link up again
+
+The Retry chip is one chip with several meanings, and the card picks the meaning from the failure. Measured on 2026-12-25: a download that
+failed because the link itself would not resolve - the live server answers a dead link with `extract_failed` and "The media request failed.
+Try another supported link." - put the chip back on the same request. Tapping Retry posted the same dead link again and the person read the
+same sentence, so the chip repeated a failure it could not change.
+
+A link-level failure (`extract_failed`, `site_blocked`, `unsupported`) now retries by looking the link up again - the card's own Get formats
+- which is what a person means by trying the link again, and shows the lookup's own answer rather than a download that cannot start. A
+failure that is not about the link (a clip over the size gate, a stopped download, a conversion the server could not make) still retries
+the download itself, because that request can come out differently.
+
+Guard: `tests/round14391-retry-looks-a-failed-link-up-again.browser.cjs`, a stubbed API driven through both kinds of failure and their
+Retry: after a link failure the next request is a lookup and not another download of the same link, and after a size-gate failure the next
+request is the download again. Shown able to fail by taking the new branch out: the guard fails with "Retry after a link failure looks the
+link up again: [\"download\"]". App round: the chip does what its name says.
