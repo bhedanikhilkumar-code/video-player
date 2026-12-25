@@ -40985,6 +40985,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
     "Press a key...": ["कोई कुंजी दबाएं...", "કોઈ કી દબાવો..."],
     "Repeat toggle": ["दोहराना चालू/बंद", "ફરી ચલાવવું ચાલુ/બંધ"],
     "Save to favourites": ["पसंदीदा में सेव करें", "મનપસંદમાં સાચવો"],
+   "Save to favourites on a YouTube video; on a local file, the file player's keys": ["YouTube वीडियो पर पसंदीदा में सेव करें; लोकल फ़ाइल पर फ़ाइल प्लेयर की कुंजियाँ", "YouTube વીડિયો પર મનપસંદમાં સાચવો; લોકલ ફાઇલ પર ફાઇલ પ્લેયરની કીઓ"],
     "Faster speed": ["तेज़ गति", "ઝડપી ગતિ"],
     "Slower speed": ["धीमी गति", "ધીમી ગતિ"],
     "Shortcut set:": ["शॉर्टकट सेट:", "શૉર્ટકટ સેટ:"],
@@ -41007,7 +41008,8 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
   });
   (function(){var host=$('help');if(!host)return;
   var KEY='vp-keymap.v1';
-  var ACTS=[['play','k','Play or pause'],['back','j','Back 10 seconds'],['fwd','l','Forward 10 seconds'],['mute','m','Mute or unmute'],['fs','f','Fullscreen toggle'],['cc','c','Captions toggle'],['next','n','Next in queue'],['loop','r','Repeat toggle'],['fav','h','Save to favourites'],['fast','>','Faster speed'],['slow','<','Slower speed'],['theme','d','Dark theme toggle']];
+  var ACTS=[['play','k','Play or pause'],['back','j','Back 10 seconds'],['fwd','l','Forward 10 seconds'],['mute','m','Mute or unmute'],['fs','f','Fullscreen toggle'],['cc','c','Captions toggle'],['next','n','Next in queue'],['loop','r','Repeat toggle'],// Round 14122: the row for h names both meanings - favourites on a YouTube video, the file player's keys on a local file.
+['fav','h','Save to favourites on a YouTube video; on a local file, the file player\'s keys'],['fast','>','Faster speed'],['slow','<','Slower speed'],['theme','d','Dark theme toggle']];
   var KEPT='abxpstqgwuiyzeo,.0123456789';
   var map={};
   function defaults(){var m={};ACTS.forEach(function(a){m[a[0]]=a[1];});return m;}
