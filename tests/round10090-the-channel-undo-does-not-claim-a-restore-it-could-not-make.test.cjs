@@ -9,6 +9,9 @@
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const html = require('./page-source.cjs')();
+// 14129 (w11): the page declares the cap; the guard reads it instead of carrying a copy of 30.
+const CHAN_CAP = Number((html.match(/var CHAN_CAP = (\d+);/) || [])[1]);
+assert.ok(CHAN_CAP > 0, 'the page declares CHAN_CAP');
 
 const line = html.slice(html.indexOf('toastUndo(T("Channel removed"), function () {'),
                        html.indexOf('T("Channel restored"));') + 'T("Channel restored"));'.length);
@@ -19,6 +22,7 @@ function run(len) {
   let refused = null, undo = null, done = null;
   const pushed = [];
   const ctx = vm.createContext({
+    CHAN_CAP: CHAN_CAP,
     TR_MSG: {},
     vpChans: { length: len, push(x) { pushed.push(x); this.length++; } },
     gone: { n: 'Lofi Girl', u: '' },
@@ -40,7 +44,7 @@ assert.equal(room.pushed.length, 1, 'with room the channel is put back');
 assert.notEqual(room.refused, true, 'and nothing is reported as refused');
 
 // 2. The list refilled to 30 before the tap: nothing comes back, and the app says so instead of claiming a restore.
-const full = run(30);
+const full = run(CHAN_CAP);
 assert.equal(full.pushed.length, 0, 'with no room nothing is put back');
 assert.equal(full.refused, true, 'and the done message is withheld');
 assert.ok(full.toasts.some((t) => /saved channels stop at 30/.test(t)),

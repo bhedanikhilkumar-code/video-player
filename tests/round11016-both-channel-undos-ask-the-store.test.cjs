@@ -9,6 +9,9 @@
 const assert = require('node:assert/strict');
 
 const html = require('./page-source.cjs')();
+// 14129 (w11): the page declares the cap; the guard reads it instead of carrying a copy of 30.
+const CHAN_CAP = Number((html.match(/var CHAN_CAP = (\d+);/) || [])[1]);
+assert.ok(CHAN_CAP > 0, 'the page declares CHAN_CAP');
 
 function closeOf(src, from) {
   const open = src.indexOf('{', from);
@@ -40,7 +43,7 @@ assert.ok(found.length >= 2, 'both removes offer the same Undo, and this found '
 for (const body of found) {
   assert.ok(/vpChansSave\(\)\s*===\s*false/.test(body), 'the Undo reads what the save said before it calls the channel restored');
   assert.ok(/__vpUndoWriteRefused8851/.test(body), 'and holds the done sentence through the refusal gate');
-  assert.ok(/stop at 30/.test(body), 'and still says why when the list is full');
+  assert.ok(/stop at /.test(body) && /CHAN_CAP/.test(body), 'and still says why when the list is full, off the page cap');
   // Round 12899 (w19): the three checks above prove the refusal branch exists, reads the save and holds the sentence. None
   // of them reads whether the channel is taken back off the card, which is the other half of the same promise: drop the
   // splice out of one copy and that Undo leaves the channel on the card over a store that refused it, while this pin

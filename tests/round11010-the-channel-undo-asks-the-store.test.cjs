@@ -10,6 +10,9 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 
 const html = require('./page-source.cjs')();
+// 14129 (w11): the page declares the cap; the guard reads it instead of carrying a copy of 30.
+const CHAN_CAP = Number((html.match(/var CHAN_CAP = (\d+);/) || [])[1]);
+assert.ok(CHAN_CAP > 0, 'the page declares CHAN_CAP');
 
 function closeOf(src, from) {
   const open = src.indexOf('{', from);
@@ -35,6 +38,7 @@ function runUndo(saveOk, held) {
   const said = [];
   const state = { gate: [] };
   const ctx = vm.createContext({
+    CHAN_CAP: CHAN_CAP,
     T: function (x) { return x; },
     toastFail9064: function (m) { said.push(String(m)); },
     vpChans: held,
@@ -64,9 +68,9 @@ assert.deepEqual(took.gate, [], 'and does not set the gate');
 
 // The list is full: the channel stays out and the reason is said (round 10090).
 const full = [];
-for (let i = 0; i < 30; i++) full.push({ n: 'Chan ' + i, u: '' });
+for (let i = 0; i < CHAN_CAP; i++) full.push({ n: 'Chan ' + i, u: '' });
 const capped = runUndo(true, full);
-assert.equal(capped.list.length, 30, 'a full list keeps its 30 channels');
+assert.equal(capped.list.length, CHAN_CAP, 'a full list keeps its ' + CHAN_CAP + ' channels');
 assert.deepEqual(capped.gate, [true], 'and the done sentence is gated off');
 assert.ok(capped.said.some(function (m) { return m.indexOf('stop at 30') >= 0; }), 'and it says why: ' + JSON.stringify(capped.said));
 
