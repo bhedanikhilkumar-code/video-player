@@ -17,7 +17,7 @@ require('./round538-harness.cjs')(async ({ p }) => {
   };
   const seek = async (t) => {
     await p.evaluate((tt) => { const v = document.getElementById('lpVideo'); if (v) { v.pause(); v.currentTime = tt; } }, t);
-    await p.waitForFunction((tt) => { const v = document.getElementById('lpVideo'); return v && Math.abs(v.currentTime - tt) < 0.4; }, t, {timeout: 8000}).catch(() => {});
+    await p.waitForFunction((tt) => { const v = document.getElementById('lpVideo'); return v && Math.abs(v.currentTime - tt) < 0.4; }, t, {timeout: 8000}).catch((e) => { throw new Error('round14001-practice-loop-saves-on-a-local-file: the file never reached the saved loop position within its timeout - the state this guard reads next is the file at that second, so a timeout here is the finding, not a slow box: ' + e.message); });
   };
   const save = async (name) => {
     await p.evaluate((n) => { const el = document.getElementById('practiceName'); if (el) { el.value = n; el.dispatchEvent(new Event('input', {bubbles: true})); } }, name);

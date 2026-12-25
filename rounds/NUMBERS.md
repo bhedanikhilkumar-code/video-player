@@ -2505,3 +2505,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14276 | w16 | 2026-12-25 | Round 14276 (w16): a mixed batch says which link failed, finishes the rest, counts both, and retries only the failure |
 | 14280 | w31 | 2026-12-25 | Round 14280 (w31, tooling): the big-data seam is recorded with the numbers it was measured at |
 | 14265 | w12 | 2026-12-25 | Round 14265 (w12): a second undo note no longer eats the first |
+| 14286 | w14 | 2026-12-25 | Round 14286 (w14): eight more waits name their state, and a check that keeps it that way |

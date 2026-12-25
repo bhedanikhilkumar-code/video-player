@@ -17,7 +17,7 @@ process.chdir(path.join(__dirname, '..'));
       await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', skipLong268: 0 })); });
       await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1600);
     };
-    const quiet = async () => { await p.waitForFunction(() => { const t = document.getElementById('vpToast'); return !t || !t.classList.contains('show'); }, null, { timeout: 30000 }).catch(() => {}); };
+    const quiet = async () => { await p.waitForFunction(() => { const t = document.getElementById('vpToast'); return !t || !t.classList.contains('show'); }, null, { timeout: 30000 }).catch((e) => { throw new Error('round13921-lenfilter-claim: a toast never cleared within its timeout - every step of this guard starts from a quiet toast, so a timeout here is the finding, not a slow box: ' + e.message); }); };
     const click = () => p.evaluate(() => {
       const norm = (x) => String(x).replace(/[\u200b-\u200f\u2060\ufeff]/g, '').replace(/\s+/g, ' ').trim();
       window.__n = [];
