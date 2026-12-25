@@ -2659,3 +2659,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14501 | queue | 2026-12-26 | Round 14501: a bundle prep makes its own module, and it never renames the bundle |
 | 14496 | w11 | 2026-12-26 | Round 14496 (w26): clearing a big list keeps the recently-removed bin at its 20 on every insert |
 | 14495 | w5 | 2026-12-26 | Round 14495 (w5): the captions chip says when a file has none |
+| 14497 | w29 | 2026-12-26 | Round 14497 (w29): the Markdown copy chip writes its own copy line |
+| 14477 | ? | 2026-12-26 | Round 14477: a wrong-shaped chapters store is copied and reported at boot |
