@@ -3427,6 +3427,9 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   TR_MSG["Converting to {f}..."] = ["{f} में बदला जा रहा है...", "{f} માં બદલાઈ રહ્યું છે..."];
   /* Round 14490 (downloader): the trim is a step of its own, said in its own words - the server names it and the
      card called it a download at 90% like the convert before Round 14419. */
+  /* Round 14493 (downloader): a cancel the server never heard is not a cancel - the download is still running there,
+     and the card says so instead of leaving a stopped-looking screen. */
+  TR_MSG["The cancel did not reach the server, so the download may still finish. Tap Retry to start it again."] = ["कैंसिल सर्वर तक नहीं पहुँचा, तो डाउनलोड अब भी पूरा हो सकता है. फिर से शुरू करने के लिए Retry दबाएं.", "કૅન્સલ સર્વર સુધી પહોંચ્યું નથી, તેથી ડાઉનલોડ હજી પૂરું થઈ શકે છે. ફરીથી શરૂ કરવા Retry દબાવો."];
   TR_MSG["Trimming the clip..."] = ["क्लिप काटी जा रही है...", "ક્લિપ કાપવામાં આવી રહી છે..."];
   TR_MSG["Converting the file..."] = ["फ़ाइल बदली जा रही है...", "ફાઇલ બદલાઈ રહી છે..."];
   TR_MSG["Video format set to {f}."] = ["वीडियो फ़ॉर्मैट {f} सेट हो गया।", "વીડિયો ફૉર્મેટ {f} સેટ થયું."];
