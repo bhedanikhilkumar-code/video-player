@@ -2539,3 +2539,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14332 | w13 | 2026-12-25 | Round 14332: the Release is read back before it is reported |
 | 14333 | queue | 2026-12-25 | Round 14333 (queue lane): the list copies whole, and a word still finds its rows |
 | 14329 | w31 | 2026-12-25 | Round 14329 (w31): the file picker says how many copies it left out |
+| 14335 | w13 | 2026-12-25 | Round 14335: the landing counts its own API calls, by phase |

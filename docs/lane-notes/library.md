@@ -461,3 +461,17 @@ owed, never "done" on the tag alone. One place dispatches the workflow, so there
 Guard: `tests/round14332-the-release-is-read-back-before-it-is-reported.test.cjs` (about 2 s). A stub answers 404 for one
 tag and 200 for another, so a reader that always says true and one that always says false both fail; and both message
 sites are checked to ask it first. Red on the base with AttributeError (no release_exists at all).
+
+## Round w13k - the landing counts its own API calls, by phase
+
+The fleet's ceiling is the shared GitHub API budget (5000 an hour, and w19 and w2 both lost landings to it with their work
+green). The number that decides how many landings fit - how many calls one landing takes, and where - was measurable only
+by a lane that knew to set `VP_API_LOG`, so a counter existed and nobody saw it.
+
+The count now runs on every landing. Each count carries the phase the call was made in, so the tally says where the
+budget went and not only to which endpoint, and `phase()` records the phase it announces - before this, the recorded
+phase was written only at the lock and at the merge, so a tally would have said "start" for most of a landing.
+
+Guard: `tests/round14335-the-landing-counts-its-own-api-calls.test.cjs` (under a second). Three calls in two phases
+through `api()` itself, network stubbed, `VP_API_LOG` deliberately unset: a counter that needs the variable fails, and so
+does one that drops the phase. Red on the base, where nothing is counted without the variable.
