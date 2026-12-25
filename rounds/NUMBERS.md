@@ -2571,3 +2571,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14373 | w13 | 2026-12-25 | Round 14373: the landing lock is read and given back over git |
 | 14370 | w16 | 2026-12-25 | Round 14370: a library store of the wrong shape is copied and reported at boot |
 | 14379 | w12 | 2026-12-25 | Round 14379 (w12): an import says what it took, and both tabs paint what landed |
+| 14374 | downloader | 2026-12-25 | Round 14374 (downloader): a download stopped half way leaves nothing behind |
