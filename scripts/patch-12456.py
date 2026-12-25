@@ -1,0 +1,3 @@
+# Round 12456 (w4): the base hashes this round was written against.
+WHOLEFILE_0 = "rounds/NUMBERS.md bf53e87903190b5b357b55b5ee6ce9acc080b53707d4d76e064991b1d0c322fc 2b35d4436e2d9c44b8667e7a18a16626ea67591e1d746e0a2be515fa9c9ba50c"
+WHOLEFILE_1 = "scripts/land.py 56b5a020d9320790f68445651aa5144130653916f32541fc63af290aae880f2c bc08246fcc0c28a74c584c2e9256c47feaff89d8f70b1f41b21e7b4f67cf9b12"
