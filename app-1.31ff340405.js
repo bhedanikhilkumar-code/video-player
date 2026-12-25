@@ -19682,8 +19682,20 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
     });
   }
   [["shuffleQueueBtn","shuffle"],["repeatQueueBtn","repeat"],["autoNextBtn","auto"]].forEach(function(x) {
-    $(x[0]).addEventListener("click", function() { queueModes[x[1]] = !queueModes[x[1]]; if (!queueModes.shuffle) shuffleForcedNext465 = []; resetShuffle(); renderQueueModes();
-      vpSafeSet475("vp-queue-modes.v1", JSON.stringify(queueModes));
+    $(x[0]).addEventListener("click", function() {
+      /* Round 14380 (w6): with the store refusing, this flipped the mode, painted the chip and wrote the queue's own
+         status line ("Shuffle on. ...") over the refusal note - measured with setItem throwing for vp-queue-modes.v1:
+         chip aria-pressed true, status "Shuffle on", store null, and the mode off again after a reload. The write
+         decides now, as it does on the settings chips since round 13871: a refused save puts the mode back and the
+         chip and the status line go back with it, and vpSafeSet475 has already raised the refusal note. */
+      var was14380 = queueModes[x[1]];
+      queueModes[x[1]] = !was14380; if (!queueModes.shuffle) shuffleForcedNext465 = []; resetShuffle(); renderQueueModes();
+      var kept14380 = vpSafeSet475("vp-queue-modes.v1", JSON.stringify(queueModes));
+      if (kept14380 === false) {
+        queueModes[x[1]] = was14380; if (!queueModes.shuffle) shuffleForcedNext465 = []; resetShuffle(); renderQueueModes();
+        renderQueueModeMsg();
+        return;
+      }
       renderQueueModeMsg();
       /* Round 12869 (queue lane): Repeat changes what plays after the last row and Shuffle changes which rows are next,
          and neither moves a node in the queue list, so the strip kept describing the queue as it was before the
