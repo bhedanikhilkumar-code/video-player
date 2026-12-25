@@ -321,3 +321,15 @@ Only an open `dialog` blocks Search now, which is what the line meant. A modal c
 is not a modal.
 
 a finder nobody can open is not a finder.
+
+## Round 14104 (w9): the finder reaches the two offline chips
+
+Round 9164 named `#offlineFixNow342` and `#offlineStaleDismiss13266` as controls the feature finder cannot reach. Neither
+was in the palette's catalogue. Both are chips the offline card shows only when it has something to say - an incomplete
+copy, an old copy - so a row that scrolls to them would land on nothing.
+
+Each now has a palette row, and the finder's own hidden-destination answer speaks in that chip's words: "This chip appears
+when a check finds the saved copy incomplete - it opens the repair and starts it." and "This chip appears when the check
+says this copy is old - it silences that offer for this build." Hindi and Gujarati rows are in with them.
+
+a row that scrolls to a control nobody can see is a promise the page cannot keep; the finder already had the honest shape.
