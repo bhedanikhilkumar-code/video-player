@@ -4252,7 +4252,13 @@ def acquire_lock(tok, lane, root='.', units=None):
             if wait_deadline > time.monotonic() and wait_said[0] is False:
                 print(wait_line, flush=True)
                 wait_said[0] = True
-        if time.monotonic() >= wait_deadline:
+        # Round w13u, from main and 11618's own guard: the deadline decides whether this round WAITS, and a round on another
+        # bundle never waits - it carries on beside the holder and the merge is what proves the two never overlapped. Round
+        # 14103 put the clock check at the top of the loop, ahead of the refusal path, so a lane whose budget was already
+        # spent stopped with the wait sentence before it ever read who held the lock: the disjoint decision, the mine-self
+        # decision and the corpse break all sit one refused create away, and none of them were reached. A call that has not
+        # read the holder takes the one refusal it needs to decide; only a call that has read it gives up.
+        if time.monotonic() >= wait_deadline and stamp[0] is not None:
             stop(5, lock_sentence(holder, _lock_age(stamp[0]),
                                   waited=time.monotonic() - (wait_started or time.monotonic()),
                                   retook=holder_retook))

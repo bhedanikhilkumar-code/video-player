@@ -2622,3 +2622,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14445 | w13 | 2026-12-26 | Round 14445 (w13): a driver sample that does not fit is trimmed to the call, cheapest first |
 | 14440 | w4 | 2026-12-26 | Round 14440 (w4): a second press on a collection's Remove takes nothing until the pointer moves |
 | 14448 | w17 | 2026-12-26 | Round 14448: hiding a shelf row keeps the keyboard where the row was |
+| 14449 | w13 | 2026-12-26 | Round 14449 (w13): a round on another bundle carries on even when the call budget is spent |

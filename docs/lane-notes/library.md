@@ -851,3 +851,13 @@ trim_drivers(dchosen, always, left_in_call, budget) prices every driver and keep
 round ships always runs, the rest run in ascending declared cost, and the ones left out are named for the nightly sweep. The
 refusal stays for the case where even that cannot fit. Guard:
 `tests/round14445-a-driver-sample-that-does-not-fit-is-trimmed.test.cjs`, red on the base.
+
+## Round w13u - a spent call budget does not skip the decision that the round can carry on
+
+round11618 was red on clean main for a real reason: a round writing app-1, meeting the landing lock held on app-5, stopped
+with the wait-it-could-not-get sentence instead of carrying on beside the holder. The wait clock that 14103 put at the top
+of the acquire loop fires before the refusal path, so a call whose budget was already spent never read who held the lock -
+and the disjoint decision, the mine-self decision and the corpse break all sit one refused create past that point. The
+give-up now needs the holder read once, so the one refusal that decides comes first; a round that must really wait still
+stops with the same sentence. The guard's own registration assertion was also wrong - it counted the take's offset twice -
+and now measures from the function. Guard: `tests/round11618-two-bundles-land-side-by-side.test.cjs`, red on the base.
