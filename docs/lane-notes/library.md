@@ -421,3 +421,27 @@ number against the rows the screen is showing in both lists.
 
 Shown able to fail: seed only E as watched instead of D and E, and the "Only unwatched" step reports four rows where it
 expects three (`{"favRows":4,"histRows":1,...}`).
+
+## Round w27 (tooling) - the queue says what it left out
+
+Measured true on the tip (5996af0, 2026-12-25): forty-eight videos in the queue, then five links pasted into the link box and
+Add to queue pressed - four new ones and one already in the queue. Afterwards:
+
+| what the person reads | measured |
+| --- | --- |
+| the queue | 50 videos, the cap it names |
+| the line beside the box | "2 left out - the queue holds 50 videos." |
+
+The app has a longer sentence for this ("The queue holds up to 50 videos. Extra links were skipped.") and the card uses the
+shorter one; either way the count and the cap are on the screen, so five links becoming two rows is not a silent drop. The
+duplicate is handled by the queue's own rule - a video already in the queue is moved to play next rather than added twice -
+which is why the arithmetic is 48 + 2 = 50 and not 48 + 4.
+
+Nothing here was broken. The guard exists because a cap that silently drops links is the kind of thing a later round can
+reintroduce without touching any other test.
+
+Guard: `tests/round14323-the-queue-says-what-it-left-out.browser.cjs` (about 20 s). It seeds the forty-eight, pastes the
+five links, presses Add to queue, and checks both the queue length and the sentence.
+
+Shown able to fail: paste seven links instead of five and the same guard reports
+`"4 left out - the queue holds 50 videos."` against the expected `"2 left out ..."`.
