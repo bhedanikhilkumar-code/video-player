@@ -814,3 +814,15 @@ check_version_free. The write into package.json is unchanged - _keep_ledger_row 
 the only moment the tree the commit is built from exists. Guard:
 `tests/round14433-the-version-is-allocated-inside-the-lock.test.cjs` drives the order in the source, checks that the early
 block only reads a version a ref names, and drives the function's three answers; red on the base.
+
+## Round w13p2 - the merge does not wait for the Pages preview
+
+The Cloudflare Pages preview starts on every push and takes about 80 s. The landing waited for it before asking for the
+merge, and in that window the fleet moved main: the pull request's base went stale and the merge came back 405 after a wait
+that bought nothing - and the round was re-applied, which cost a prep, a gate, a test and another lock. w17 lost a round
+twice to it, w14's chain timed out on the lock three times, w4 lost five attempts.
+
+The deploy happens AFTER the merge, on main. It cannot be a correctness gate on the merge itself, so no landing waits for it
+now: the check still runs and still reports, and the log says the landing did not wait rather than leaving it silent.
+--pages-watch asks the old wait back for a lane that wants to see the preview first. Guard:
+`tests/round14437-the-merge-does-not-wait-for-the-pages-preview.test.cjs`, red on the base.

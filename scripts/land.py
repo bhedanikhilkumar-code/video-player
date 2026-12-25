@@ -6345,29 +6345,34 @@ MERGE_CHECK_WAIT = int(os.environ.get('VP_MERGE_CHECK_WAIT', '90'))
 MERGE_CHECK_POLL = float(os.environ.get('VP_MERGE_CHECK_POLL', '10'))
 
 
-def merge_check_wait(tooling, files):
+def merge_check_wait(tooling, files, pages_watch=False):
     """How long this landing waits for a check on its own commit before asking for the merge.
 
     Round 13809 (w4), from main's measurement: the Cloudflare Pages preview starts on every push, and the landing waited up to
     90 s for it - 86 s on the round that measured this. The wait is not a gate: 13757, 13782 and 13789 each printed that the check
-    was still running after 90 s, merged anyway, and landed. So a landing that carries no app code does not wait at all, because
-    the build it would be watching has nothing to deploy; a landing that does carry app code keeps the wait it was given.
+    was still running after 90 s, merged anyway, and landed.
+
+    Round w13p2, from main and w24's two 405s: the wait is not free either. The Pages check takes about 90 s, the fleet moves
+    main every ten to thirty seconds, and the pull request's base goes stale inside that window - so the merge is refused with
+    405 after a wait that bought nothing, and the round is re-applied. The deploy happens AFTER the merge; it cannot be a
+    correctness gate on the merge itself. No landing waits for it now. --pages-watch asks for the old wait back, for a lane
+    that wants to see the preview before the merge.
     """
-    if tooling or not carries_app_code(files):
+    if not pages_watch or tooling or not carries_app_code(files):
         return 0
     return MERGE_CHECK_WAIT
 
 
-def wait_for_merge_check(sha, tok, tooling, files):
+def wait_for_merge_check(sha, tok, tooling, files, pages_watch=False):
     """The wait, decided and taken in one place, so a lane reading the log knows which way this landing went and why.
 
     The app-code path is unchanged: it still waits, and settle_checks_before_merge still names the check when it gives up waiting,
     which is the line the 13753 refusal chain was written against.
     """
-    wait = merge_check_wait(tooling, files)
+    wait = merge_check_wait(tooling, files, pages_watch)
     if not wait:
-        print('land: this landing carries no app code, so it does not wait for the deploy preview before the merge - the check '
-              'still runs and still reports', flush=True)
+        print('land: this landing does not wait for the deploy preview before the merge - the Pages check runs after the merge '
+              'and still reports, and a merge that waited for it only went stale while it waited', flush=True)
         return 0.0
     return settle_checks_before_merge(sha, tok, wait=wait)
 
@@ -10496,6 +10501,9 @@ def main():
                     help='Round 13317 (w12): this round changes nothing a person using the player can see. It must not '
                          'declare package.json; the landing refuses the combination, and refuses a version on a changed '
                          'set with no player source in it either way.')
+    ap.add_argument('--pages-watch', dest='pages_watch', action='store_true',
+                    help='wait up to %d s for the Cloudflare Pages preview before the merge (default: do not wait - the '
+                         'deploy happens after the merge and waiting only lets the base go stale)' % MERGE_CHECK_WAIT)
     ap.add_argument('--fix-version', dest='fix_version', action='store_true',
                     help='Round 13292 (w12): when the tree version is not exactly one step above its base, write the '
                          'version the rule derives instead of refusing. Loud: it prints the from, the to and the fact '
@@ -12136,7 +12144,7 @@ def main():
     # second gate - at worst. The wait is bounded by the call's own budget, and a refused merge still ends in the resume line.
     # Round 13809 (w4): the wait is decided by whether this landing carries app code - a tooling landing does not wait for a
     # deploy preview, and the app-code path is unchanged.
-    wait_for_merge_check(sha, tok, args.tooling, args.files)
+    wait_for_merge_check(sha, tok, args.tooling, args.files, bool(getattr(args, 'pages_watch', False)))
     try:
         merge = merge_with_405_backoff(merge_once, pr, title)
         # Round 8579, from main: two rounds in a row were killed at the sandbox wall after the merge, and the part that got cut was

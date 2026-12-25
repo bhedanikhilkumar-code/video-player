@@ -15,7 +15,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [coverage.md](lane-notes/coverage.md) | 25 | Hindi and Gujarati coverage: what is translated, how it was measured, the mechanism that kept five labels English, and the way to measure it again. |
 | [downloader.md](lane-notes/downloader.md) | 57 | The downloader lane: what the free server answers for a link that holds several items, and which item a download fetches. |
 | [core.md](lane-notes/core.md) | 2 | The core playback lane: the player, the speed and quality controls, loop and A-B, seeking, and the per-video memories those controls write. |
-| [library.md](lane-notes/library.md) | 40 | The library and search lane: the automatic backup's three-video gate, what the card's own line promises, and the reminder that still speaks for a device holding only notes. |
+| [library.md](lane-notes/library.md) | 41 | The library and search lane: the automatic backup's three-video gate, what the card's own line promises, and the reminder that still speaks for a device holding only notes. |
 | [w19.md](lane-notes/w19.md) | 70 | Multi-tab and data integrity: what a store the app could not read is kept as and what clearing it costs, the backup that names what it leaves out, the rollbacks that put both stores back, and the traps this lane paid for. |
 | [ci.md](lane-notes/ci.md) | 6 | The Actions queue and its API: why cancel accepts and does nothing, force-cancel, and why a concurrency group keyed on the ref was one group for every run. |
 | [w2.md](lane-notes/w2.md) | 207 | The captions, settings, shortcut-help and i18n lane. Everything whose branch names w2. |
@@ -50,7 +50,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [w31.md](lane-notes/w31.md) | 3 | Big data and long sessions: what the app says about a large playlist, a large import or export and a full store, measured against what it does. |
 | [w29.md](lane-notes/w29.md) | 7 | Copy and share: what the app says about a copy or a share has to be true of the clipboard and the sheet, not of the attempt. |
 | [w28.md](lane-notes/w28.md) | 1 | Playback settings truth: whether the Speed card reaches the file that is playing, what the local speed setter owns, and the four card controls that wrote the preference themselves. |
-The rows above sum to 2627 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
+The rows above sum to 2628 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
 `awk -F'|' '/^\| \[/{gsub(/ /,"",$3); s+=$3} END {print s}' docs/lane-notes.md`. A row's number is meant to be the
 number of `## ` headings in its file, `grep -c '^## ' docs/lane-notes/<file>`, and a lane that appends a section
 raises its row and this total with it. Whether each row still matches its file is a separate check, and this line
