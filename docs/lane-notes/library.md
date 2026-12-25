@@ -574,3 +574,18 @@ before - that is the half that found v87.9's missing release.
 Guard: tests/round14358-the-trail-check-leaves-the-just-landed-round-out.test.cjs (about a second). The workflow's own
 setup: a release list where every tag has a release except the newest round's. With it the newest round is a hole when
 nothing skips it, is not one by default, and the skip can be turned off - so a real hole behind it is still reported.
+
+## Round w13o - the gate is asked about the commit the landing will make
+
+scripts/prepush-check.sh decides a declared-absent file on the commit when it is given one (--commit SHA, line 157) and on the
+worktree otherwise. land.py never passed it, and a landing commits through the API - so a round that retires a bundle, with the
+module declaring the file absent, was judged against a worktree that still held it: the absent branch was skipped and every line
+of the retired file came back as "unauthored removal". w10's 14327 stopped twice on exactly this.
+
+The landing now builds the commit it is about to make with local plumbing (git read-tree, git add -A, git write-tree,
+git commit-tree) and passes its sha. The commit is local and unreferenced - asking the question pushes nothing - and if it
+cannot be built the gate runs exactly as before.
+
+Guard: tests/round14360-the-gate-is-asked-about-the-commit.test.cjs (about a second). It builds a tree in which a bundle is
+retired and asserts what the gate will read: the commit does not carry the retired file, does carry its deletion, still carries
+a file the round keeps, and the gate command carries the sha.
