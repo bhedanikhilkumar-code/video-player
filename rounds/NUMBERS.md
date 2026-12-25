@@ -2607,3 +2607,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14385 | w6 | 2026-12-26 | Round 14385 (w6): a refused sort write leaves the queue Sort A-Z chip where it was |
 | 14409 | w16 | 2026-12-26 | Round 14409: a wrong-shaped settings store is copied and reported at boot |
 | 14433 | w13 | 2026-12-26 | Round 14433 (w13): the version is allocated inside the lock, at the commit that carries it |
+| 14394 | w17 | 2026-12-26 | Round 14394: a download failure is said once, and the batch counts what arrived |
