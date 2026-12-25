@@ -1076,6 +1076,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "plays": ["बार", "વાર"],
    "CC on": ["CC चालू", "CC ચાલુ"],
    "CC off": ["CC बंद", "CC બંધ"],
+   "No captions": ["कोई कैप्शन नहीं", "કોઈ કૅપ્શન નથી"],
    "Report copied. Paste it into any message or email to send it.": ["रिपोर्ट कॉपी हो गई. भेजने के लिए किसी भी मैसेज या ईमेल में पेस्ट करें.", "રિપોર્ટ કોપી થઈ. મોકલવા કોઈપણ મેસેજ કે ઈમેલમાં પેસ્ટ કરો."],
    "Copy was blocked - select the text above and copy it yourself.": ["कॉपी रुक गई - ऊपर का टेक्स्ट चुनकर खुद कॉपी करें.", "કોપી અટકી - ઉપરનો ટેક્સ્ટ પસંદ કરી જાતે કોપી કરો."],
    "Opening your email app... If nothing opens, use Copy report instead.": ["आपका ईमेल ऐप खुल रहा है... कुछ न खुले तो \"रिपोर्ट कॉपी\" इस्तेमाल करें.", "તમારું ઈમેલ એપ ખુલી રહ્યું છે... કંઈ ન ખુલે તો \"રિપોર્ટ કોપી કરો\" વાપરો."],
@@ -26596,14 +26597,33 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (typeof window.__vpCcSizeApply307 === "function" && prefs.ccSize307 > 0) { setTimeout(window.__vpCcSizeApply307, 800); setTimeout(window.__vpCcSizeApply307, 1800); }
     } else send("unloadModule", ["captions"]);
   }
+  // Round 14495 (w5): this chip is the YouTube captions module's switch, and a file the person opened themselves has
+  // no module and no tracks - but the chip still said "CC on" after a click, claiming captions that could not appear.
+  // Measured with a local file: zero textTracks, and one click turned the chip from "CC off" to "CC on" with
+  // aria-pressed true. On a local file with no tracks the chip says so and stays off; the YouTube preference it carries
+  // is left untouched for the next linked video.
+  function ccLocalNoTracks() {
+    var v = document.getElementById("lpVideo");
+    if (!v || iframe) return false;
+    if (!v.currentSrc && !v.getAttribute("src")) return false;
+    return !v.textTracks || v.textTracks.length === 0;
+  }
   function ccRender() {
     if (!ccBtn) return;
+    if (ccLocalNoTracks()) {
+      ccBtn.textContent = T("No captions");
+      ccBtn.setAttribute("aria-pressed", "false");
+      ccBtn.setAttribute("aria-disabled", "true");
+      markActive(ccLangChips, prefs.ccLang);
+      return;
+    }
+    ccBtn.removeAttribute("aria-disabled");
     ccBtn.textContent = prefs.cc ? T("CC on") : T("CC off");
     ccBtn.setAttribute("aria-pressed", prefs.cc ? "true" : "false");
     markActive(ccLangChips, prefs.ccLang);
   }
   if (ccBtn) {
-    ccBtn.addEventListener("click", function () { prefs.cc = !prefs.cc; savePrefs(); ccRender(); ccApply(); vmemRec({ cc: prefs.cc, ccLang: prefs.ccLang }); if (typeof ccMuteAuto !== "undefined") ccMuteAuto = false; });
+    ccBtn.addEventListener("click", function () { if (ccLocalNoTracks()) { ccRender(); return; } prefs.cc = !prefs.cc; savePrefs(); ccRender(); ccApply(); vmemRec({ cc: prefs.cc, ccLang: prefs.ccLang }); if (typeof ccMuteAuto !== "undefined") ccMuteAuto = false; });
     CC_LANGS.forEach(function (o) {
       var b = document.createElement("button"); b.className = "chip"; b.type = "button";
       b.textContent = o[1]; b.dataset.value = o[0]; b.setAttribute("aria-pressed", "false");
