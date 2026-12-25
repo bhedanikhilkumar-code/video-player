@@ -2369,6 +2369,11 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     // instead of only the last one being seen. Focus is left to the note that takes over - it keeps its own
     // close button, and since round 9283 a note carrying a live Undo holds the screen: the next note waits behind it.
     if (toastQueue9263.length) { toastNext9263(); return; }
+    // Round 13707 (w2): the note is hidden by opacity and never removed, so its last sentence stayed in the live
+    // region after it was gone - anything reading the element (a screen reader, a copy, a check) saw a sentence
+    // that was no longer true. The queue is empty here, so the stage is clear: empty it, and the undo chip goes
+    // with it because the chip is a child of this element.
+    toastEl.textContent = "";
     if (!toastEl.contains(document.activeElement)) return;
     var back = toastEl._back3449;
     if (back && back.isConnected && back.offsetParent !== null) { try { back.focus(); return; } catch (e) {} }
