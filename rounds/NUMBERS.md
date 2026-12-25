@@ -2534,3 +2534,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14324 | w14 | 2026-12-25 | Round 14324 (w14): the last swallowed waits, and a check with no exceptions |
 | 14313 | downloader | 2026-12-25 | Round 14313 (downloader): a converted download keeps its captions |
 | 14323 | w27 | 2026-12-25 | Round 14323 (tooling): the queue says what it left out |
+| 14328 | w16 | 2026-12-25 | Round 14328: the local-file quality note speaks the page language |

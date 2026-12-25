@@ -4059,11 +4059,13 @@
     var local = !!(vid && vid.currentSrc && /^(blob:|file:)/.test(vid.currentSrc));
     var card = document.getElementById("ctl-quality"), note = document.getElementById("qlLocalNote");
     if (card) card.hidden = local;
-    if (note) note.hidden = !local;
+    if (note) { note.hidden = !local; note.textContent = T("Quality choices are only for YouTube videos."); }
     paintSubNote443();
   }
   vid.addEventListener("loadedmetadata", paintLocalCards13997);
   vid.addEventListener("emptied", paintLocalCards13997);
+  // Round 14328 (w16): the note's sentence is markup, so a language switch while the note is showing has to repaint it.
+  (window.__relang = window.__relang || []).push(function () { try { paintLocalCards13997(); } catch (e) {} });
   function setSubNote443(kind, name, extra) { subNote443 = kind ? { kind: kind, name: name || "", extra: extra || null } : null; paintSubNote443(); }
   (window.__relang = window.__relang || []).push(paintSubNote443);
   // Round 5956 fix (w2): "Subtitles off" does not hide the track, it throws the picked file away -
