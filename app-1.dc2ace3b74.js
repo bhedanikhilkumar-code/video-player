@@ -3417,6 +3417,9 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   TR_MSG["Video format"] = ["वीडियो फ़ॉर्मैट", "વીડિયો ફૉર્મેટ"];
   TR_MSG["Video format of the saved file"] = ["सहेजी गई फ़ाइल का वीडियो फ़ॉर्मैट", "સાચવેલી ફાઇલનું વીડિયો ફૉર્મેટ"];
   TR_MSG["Keep as is"] = ["जैसा है वैसा रखें", "જેમ છે તેમ રાખો"];
+  /* Round 14419 (downloader): the step the work is in, said out loud - a conversion is not a download. */
+  TR_MSG["Converting to {f}..."] = ["{f} में बदला जा रहा है...", "{f} માં બદલાઈ રહ્યું છે..."];
+  TR_MSG["Converting the file..."] = ["फ़ाइल बदली जा रही है...", "ફાઇલ બદલાઈ રહી છે..."];
   TR_MSG["Video format set to {f}."] = ["वीडियो फ़ॉर्मैट {f} सेट हो गया।", "વીડિયો ફૉર્મેટ {f} સેટ થયું."];
   TR_MSG["The file will be kept as the site made it."] = ["फ़ाइल वैसी ही रहेगी जैसी साइट ने बनाई।", "ફાઇલ એવી જ રહેશે જેવી સાઇટે બનાવી."];
   TR_MSG["Converted on the server - it takes longer than the plain download"] = ["सर्वर पर बदला जाता है - सादे डाउनलोड से ज़्यादा समय लगता है", "સર્વર પર બદલાય છે - સાદા ડાઉનલોડ કરતાં વધુ સમય લાગે છે"];
