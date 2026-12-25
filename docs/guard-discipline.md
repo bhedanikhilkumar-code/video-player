@@ -1987,3 +1987,34 @@ unmeasurable because the YouTube stub read no address: the app had been putting 
 stub answered 0 however the page asked. A guard built on the stub's answer would have reported a defect in the app that did
 not exist. Before trusting a harness answer, check the harness was asked the question - the stub reads `start=` now, and
 says so in its own header.
+
+
+## 77. A round that lands as several commits: the plan comes from the landing's own prep run
+
+`--commits <plan file>` builds one commit per entry under one gate, one sample and one merge, and it is only safe when the
+plan names exactly what the landing commits. Three traps, each measured on 2026-12-25:
+
+**The plan must be built from the same prep run whose tree is committed.** The landing runs its own prep after it has read the
+plan, and a prep that relinks a bundle gives the file a new content hash. Round 14192's first plan named `app-1.1e7f31acd6.js`
+while the landing's own prep had just written `app-1.e140...`; the landing refused it - "commit 1 of the plan names
+app-1.<hash>.js, which is not in this landing's file list, so the gate never saw it" - and the same round lost four attempts
+to that shape before it landed with one prep run by hand, a plan built from that run's output, and `--no-prep`.
+
+**package.json does not belong in the patch of a round that waits on a moving main.** A whole-file copy is a claim that nobody
+else changed the file, and on a main where other lanes bump the version every few minutes that claim is false within the same
+minute: the landing aborted with "the copy it carries drops a line no patch script accounts for: '  "version": "84.5.0",'" at
+84.5.0, then again at 84.6.0 and 84.7.0. The lander declares package.json itself when it writes the version, and the gate then
+authorises it; leave the file out of the patch and out of `--files`.
+
+**`--no-prep` skips the version write, so the merge carries its base version and nothing is tagged.** The lander says so
+("this landing does not declare package.json, so the merge carries its base version ... a real round should write the
+version"). A round that must tag therefore needs the version in the patch with base == prep base and no re-apply; a round that
+only has to be right lands without a tag, and the report says which it was.
+
+**The commit subjects are the record.** A plan builder that carries the previous round's sentences puts the wrong history on
+a green merge: round 14230 shipped three commits whose subjects describe round 14192's change. Read the subjects back from
+`commits/<sha>` before reporting, and take them from a file per round rather than from a template.
+
+**When it conflicts, start over.** With `--no-prep` there is no re-apply, so a main that moved after the gate is a fresh prep
+and a fresh plan, not a retry inside the landing. Two landings from one lane stay at least ten minutes apart, and every
+landing holds its claim ref from the moment the number is printed.
