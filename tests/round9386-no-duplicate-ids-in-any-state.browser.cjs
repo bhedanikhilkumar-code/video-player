@@ -41,7 +41,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   await p.waitForTimeout(700);
   states.push(['local file open', (await check('local file open')).ids]);
   await p.goto(p.url().split('?')[0] + '?v=dQw4w9WgXcQ', { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 }).catch(() => {});
+  await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 }).catch((e) => { throw new Error('round9386-no-duplicate-ids-in-any-state: the app never reached its ready flag within its timeout - every state this guard walks is read from the booted app, so a timeout here is the finding, not a slow box: ' + e.message); });
   await p.waitForTimeout(2500);
   states.push(['deep-linked video', (await check('deep-linked video')).ids]);
   // a library with rows, and a burst of notes - the state that produced round 9385's duplicate

@@ -10,7 +10,7 @@ const FILE = path.resolve(__dirname, 'round9218-thirty-seconds.mp4');
 require('./round538-harness.cjs')(async ({ p }) => {
   const seek = async (t) => {
     await p.evaluate((tt) => { const v = document.getElementById('lpVideo'); if (v) { v.pause(); v.currentTime = tt; } }, t);
-    await p.waitForFunction((tt) => { const v = document.getElementById('lpVideo'); return v && Math.abs(v.currentTime - tt) < 0.4; }, t, {timeout: 8000}).catch(() => {});
+    await p.waitForFunction((tt) => { const v = document.getElementById('lpVideo'); return v && Math.abs(v.currentTime - tt) < 0.4; }, t, {timeout: 8000}).catch((e) => { throw new Error('round14062-start-circuit-works-on-a-local-file: the file never reached the circuit start position within its timeout - the run this guard measures begins at that second, so a timeout here is the finding, not a slow box: ' + e.message); });
   };
   const setAB = async (a, b) => {
     await seek(a); await p.locator('#lpSetA').click().catch(() => {}); await p.waitForTimeout(180);
