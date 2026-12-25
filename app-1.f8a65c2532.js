@@ -4405,6 +4405,12 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   }
   function fillList(ul, items, emptyText, actionLabel, onAction, onOpen, extraAction, emptyIcon, emptyActions, showAge) {
     ul.textContent = "";
+    // Round 14035: a list the browser would not let the app read drew its own "nothing here yet" line over a store it was
+    // not allowed to open, so a person who saved videos yesterday was told they had none. Round 13974 answered this on the
+    // local shelf; the library asks the store directly at paint time and says the same thing, in the same words.
+    var blocked14035 = false;
+    try { localStorage.getItem("vp-library.v1"); } catch (e14035) { blocked14035 = true; window.__vpReadBlocked13974 = true; }
+    if (blocked14035) emptyText = T("Could not read this device's storage - the browser is blocking it.");
     if (!items.length) {
       // Round 8983: an empty text means the list has nothing of its own to say - the search line above is
       // already explaining the miss - so no row is drawn at all, rather than a row with no words in it.
@@ -7475,7 +7481,8 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
   // Round 7393 fix: this wiped a pinned queue row without a word, while Drop 30+ min, Remove duplicates, Clear
   // watched and Keep next 10 all leave a pinned row alone. The wipe stays (Clear means clear, Undo restores it) and
   // the toast names the pinned rows that went with it.
-  clearQueueBtn.addEventListener("click", async function () { if (!await vpConfirm(T("Clear the queue? {n} videos will be removed.").replace("{n}", lib.queue.length), T("Clear"))) return; var snap = lib.queue.slice(), sp = qPos, sa = qAfter; var drop9378q = restoreWrite9378("queue", snap, { qPos: sp, qAfter: sa }); var pinQ7393 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.queue = []; qPos = -1; qAfter = -1; showLibErr(""); var okLib7445_2 = saveLib(); renderQueueOnly13458(); if (snap.length) if (okLib7445_2 !== false) toastUndo(T("Queue cleared") + restoreNote9378(drop9378q, snap.length) + (function(){var CLEARED = snap.length; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (pinQ7393 ? " \u00b7 " + pinQ7393 + " " + T(pinQ7393 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () {
+  clearQueueBtn.addEventListener("click", async function () { // Round 14035: with nothing in the queue this row asked "Clear the queue? 0 videos will be removed." and then saved the empty queue - a question about nothing. It answers the way the Clear queue chip already does.
+    if (!lib.queue.length) { toast(T("The queue is already empty.")); return; } if (!await vpConfirm(T("Clear the queue? {n} videos will be removed.").replace("{n}", lib.queue.length), T("Clear"))) return; var snap = lib.queue.slice(), sp = qPos, sa = qAfter; var drop9378q = restoreWrite9378("queue", snap, { qPos: sp, qAfter: sa }); var pinQ7393 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.queue = []; qPos = -1; qAfter = -1; showLibErr(""); var okLib7445_2 = saveLib(); renderQueueOnly13458(); if (snap.length) if (okLib7445_2 !== false) toastUndo(T("Queue cleared") + restoreNote9378(drop9378q, snap.length) + (function(){var CLEARED = snap.length; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (pinQ7393 ? " \u00b7 " + pinQ7393 + " " + T(pinQ7393 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () {
     // Round 11245 (worker 19): the Undo wrote the queue snapshot back, so a row another tab queued between the clear and
     // the undo was dropped while the note said "Queue restored". The rows the clear took go back at the places they held,
     // into the queue the store has then, and the queue is written as the restore placed it - 11212's and 11240's answer
@@ -28734,7 +28741,9 @@ for (var i8728 = 0; i8728 < q8728.length; i8728++) { try { q8728[i8728](); } cat
   });
   function renderContinue() {
     var wrap = $("continueWrap"); if (!wrap) return;
-    var ul = $("continueList"); ul.innerHTML = "";
+    var ul = $("continueList"); ul.innerHTML = ""; // Round 14035: the continue card's empty sentence is a static label, so a blocked store left it telling the person to watch something that could never be saved. It says the storage card's words instead.
+    var blockedC14035 = false; try { localStorage.getItem("vp-library.v1"); } catch (eC14035) { blockedC14035 = true; window.__vpReadBlocked13974 = true; }
+    var ceTx14035 = $("continueEmptyTx"); if (ceTx14035) ceTx14035.textContent = T(blockedC14035 ? "Could not read this device's storage - the browser is blocking it." : "Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here.");
     var items = lib.hist.filter(continueEligible266);
     // Round 253 new 3: the card's sort chip picks the order; Newest keeps the saved order.
     if (prefs.contSort === "left") items = items.slice().sort(function (a, b) { return (b.t / b.dur) - (a.t / a.dur); });
