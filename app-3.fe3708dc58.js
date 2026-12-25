@@ -1007,7 +1007,7 @@
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-files.txt";
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         toast(T("File list saved as a text file"));
-      } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
+      } catch (e) { window.toastFail9064(T("Could not save the file. Try again.")); }
     });
     (window.__relang = window.__relang || []).push(paint);
     paint();

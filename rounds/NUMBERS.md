@@ -2429,3 +2429,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14139 | w3-storage | 2026-12-25 | Round 14139 (w3-storage): a blocked device says so on the first screen |
 | 14130 | downloader | 2026-12-25 | Round 14130 (downloader): every code the server can send is driven through the card, on both paths, in Hindi |
 | 14131 | w16 | 2026-12-25 | Round 14131 (w16): the two straggler bundle readers go through the helper, and the page-reader guard is green |
+| 14137 | w13/14137-failed-save-sentence | 2026-12-25 | Round 14137: a file save that cannot start says the save failed, not the clipboard |
