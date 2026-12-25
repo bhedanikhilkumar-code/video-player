@@ -6114,7 +6114,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
   // in their own key like the other sort modes.
   var azSort5646 = {};
   try { var azRaw5646 = JSON.parse(localStorage.getItem("vp-sortaz5646.v1") || "null"); if (azRaw5646 && typeof azRaw5646 === "object") azSort5646 = azRaw5646; } catch (e) {}
-  function azSortSave5646() { try { var v = JSON.stringify(azSort5646); if (typeof vpSafeSet475 === "function") vpSafeSet475("vp-sortaz5646.v1", v); else localStorage.setItem("vp-sortaz5646.v1", v); } catch (e) {} }
+  function azSortSave5646() { try { var v = JSON.stringify(azSort5646); if (typeof vpSafeSet475 === "function") return vpSafeSet475("vp-sortaz5646.v1", v) !== false; localStorage.setItem("vp-sortaz5646.v1", v); return true; } catch (e) { return false; } }
   var laterSortAzBtn = $("laterSortAzBtn"), laterSortAzNext = true, laterAzMode5646 = azSort5646.later === "az" ? "az" : (azSort5646.later === "za" ? "za" : "");
   function laterSortAzPaint() { if (laterSortAzBtn) { laterSortAzBtn.textContent = laterAzMode5646 === "az" ? T("Sort: A to Z") : laterAzMode5646 === "za" ? T("Sort: Z to A") : T("Sort A to Z"); laterSortAzBtn.setAttribute("aria-label", T("Sort Watch later A to Z")); } }
   if (laterSortAzBtn) laterSortAzBtn.addEventListener("click", function () {
@@ -6137,9 +6137,11 @@ var repl124141 = vpAddedSincePEND(snapA475);
     var prevLenL5646 = laterLenMode5645;
     lib.later = named.concat(unnamed); var okLib7435_3 = saveLib(); renderLaterOnly13375();
     if (okLib7435_3 !== false) toastUndo(dir === 1 ? T("Watch later sorted: A to Z") : T("Watch later sorted: Z to A"), function () { laterRestore11000(snap); renderLaterOnly13375(); laterAzMode5646 = prevAzL5646; if (prevAzL5646) azSort5646.later = prevAzL5646; else delete azSort5646.later; azSortSave5646(); laterSortAzPaint(); laterLenMode5645 = prevLenL5646; if (prevLenL5646) lenSort5645.later = prevLenL5646; else delete lenSort5645.later; lenSortSave5645(); laterSortLenPaint(); }, T("Watch later list restored"));
-    laterAzMode5646 = nextAzL5646 ? "az" : "za"; azSort5646.later = laterAzMode5646; azSortSave5646();
+    var listOk14386 = okLib7435_3 !== false;
+    laterAzMode5646 = nextAzL5646 ? "az" : "za"; azSort5646.later = laterAzMode5646; var modeOk14386 = azSortSave5646();
     laterLenMode5645 = ""; delete lenSort5645.later; lenSortSave5645(); laterSortLenPaint();
     laterSortAzNext = !laterSortAzNext; laterSortAzPaint();
+    if (listOk14386 === false || modeOk14386 === false) { laterAzMode5646 = prevAzL5646; if (prevAzL5646) azSort5646.later = prevAzL5646; else delete azSort5646.later; azSortSave5646(); laterSortAzPaint(); }
   });
   (window.__relang = window.__relang || []).push(laterSortAzPaint);
   laterSortAzPaint();
@@ -6712,8 +6714,10 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     if (typeof favSortMode !== "undefined" && favSortMode !== "new") { favSortMode = "new"; try { vpSafeSet475("vp-favsort.v1", "new"); } catch (e) {} }
     lib.favs = named.concat(unnamed); var okLib7435_4 = saveLib(); renderFavsOnly13336();
     if (okLib7435_4 !== false) toastUndo(dir === 1 ? T("Favourites sorted: A to Z") : T("Favourites sorted: Z to A"), function () { favsRestore11001(snap); renderFavsOnly13336(); favAzMode5646 = prevAz5646; if (prevAz5646) azSort5646.fav = prevAz5646; else delete azSort5646.fav; azSortSave5646(); favSortRestoreOthers8972(others8972); favSortAzPaint(); favSortRepaint8973(); }, T("Favourites restored"));
-    favAzMode5646 = nextAz5646 ? "az" : "za"; azSort5646.fav = favAzMode5646; azSortSave5646();
+    var listOk14386 = okLib7435_4 !== false;
+    favAzMode5646 = nextAz5646 ? "az" : "za"; azSort5646.fav = favAzMode5646; var modeOk14386 = azSortSave5646();
     favSortAzNext = !favSortAzNext; favSortAzPaint(); favSortRepaint8973();
+    if (listOk14386 === false || modeOk14386 === false) { favAzMode5646 = prevAz5646; if (prevAz5646) azSort5646.fav = prevAz5646; else delete azSort5646.fav; azSortSave5646(); favSortAzPaint(); favSortRepaint8973(); }
   });
   (window.__relang = window.__relang || []).push(favSortAzPaint);
   favSortAzPaint();
