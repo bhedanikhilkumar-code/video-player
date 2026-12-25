@@ -19687,9 +19687,9 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
     var base = Array.isArray(baseArr) ? baseArr : [], stored = Array.isArray(storedArr) ? storedArr : [], cur = Array.isArray(curArr) ? curArr : [];
     function byNm(arr) { var m = {}; arr.forEach(function (p) { if (p && typeof p.name === "string" && !(p.name in m)) m[p.name] = p; }); return m; }
     var baseN = byNm(base), storedN = byNm(stored), curN = byNm(cur), alias = {}, taken = {};
-    function pair(sideN) {
+    function pair(sideN, otherN) {
       var fresh = Object.keys(sideN).filter(function (n) { return !(n in baseN); });
-      var gone = Object.keys(baseN).filter(function (n) { return !(n in sideN); });
+      var gone = Object.keys(baseN).filter(function (n) { return !(n in sideN) && !(otherN && (n in otherN)); });
       fresh.forEach(function (n) {
         var mine = {};
         (Array.isArray(sideN[n].items) ? sideN[n].items : []).forEach(function (x) { if (x && typeof x.id === "string") mine[x.id] = 1; });
@@ -19703,7 +19703,12 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
         if (best && bestShared > 0) { alias[best] = n; taken[best] = 1; }
       });
     }
-    pair(curN); pair(storedN);
+    /* Round 14196 (w19): the stored side's pairing now leaves out a name this tab still holds. Two tabs saving a playlist
+       of the same videos in the same instant produce a name that is new in the store and a name that is gone from it, and
+       the pairing read that as a rename - so the tab holding its own playlist saw it renamed into the other tab's and one
+       of the two vanished. A rename means the old name is gone from this tab's copy too; if this tab still has it, the
+       store simply lost it. */
+    pair(curN); pair(storedN, curN);
     if (!Object.keys(alias).length) return { base: base, stored: stored, cur: cur };
     function renamed(arr) {
       return arr.map(function (p) {
@@ -19714,6 +19719,14 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
       });
     }
     return { base: renamed(base), stored: renamed(stored), cur: renamed(cur) };
+  }
+  /* Round 14196 (w19): the playlists this tab itself wrote in the last few seconds. A later save from another tab that
+     does not carry one of them lost it rather than this tab removing it - the merge cannot tell those two apart, and the
+     same rule the library's lists got tonight applies here: a fresh write of this tab is never read as a removal. */
+  var plWrote7473 = {};
+  function plWroteFresh7473(name) {
+    var at = plWrote7473[name];
+    return typeof at === "number" && Date.now() - at < 15000;
   }
   function plMerge7473(storedArr, baseArr, curArr) {
     var stored = Array.isArray(storedArr) ? storedArr.filter(function (p) { return p && typeof p.name === "string" && Array.isArray(p.items); }) : [];
@@ -19727,7 +19740,7 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
     stored.forEach(function (p, i) { if (!(p.name in byName)) { byName[p.name] = p; storedPos[p.name] = i; } });
     cur.forEach(function (p, i) { curPos[p.name] = i; });
     var basePos7473 = {};
-    base.forEach(function (p, i) { baseJson[p.name] = JSON.stringify(p); basePos7473[p.name] = i; if (!(p.name in curPos)) removed[p.name] = 1; });
+    base.forEach(function (p, i) { baseJson[p.name] = JSON.stringify(p); basePos7473[p.name] = i; if (!(p.name in curPos) && !plWroteFresh7473(p.name)) removed[p.name] = 1; });
     var names = Object.keys(curPos).concat(Object.keys(storedPos).filter(function (n) { return !(n in curPos) && !removed[n]; }));
     /* Round 14013 (w12): a playlist deleted in the other tab came back. The rule above - removals come from this tab's
        baseline diff, never from a playlist being absent - was written so a stale copy would not be read as a delete, and it
@@ -19739,7 +19752,7 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
        touches it, and a playlist the store still has is not affected. */
     var deletedElsewhere14013 = {};
     Object.keys(curPos).forEach(function (n) {
-      if ((n in basePos7473) && !(n in storedPos)) deletedElsewhere14013[n] = 1;
+      if ((n in basePos7473) && !(n in storedPos) && !plWroteFresh7473(n)) deletedElsewhere14013[n] = 1;
     });
     if (Object.keys(deletedElsewhere14013).length) {
       names = names.filter(function (n) { return !deletedElsewhere14013[n]; });
@@ -19833,6 +19846,14 @@ function savePlaylistsInner() { try {
       var raw7473 = localStorage.getItem(PL_KEY), stored7473 = null;
       try { stored7473 = raw7473 ? JSON.parse(raw7473) : null; } catch (eS7473) { stored7473 = null; }
       if (Array.isArray(stored7473) && plBase7473) {
+        try {
+          var wasPl7473 = {}, wrotePl7473 = Date.now();
+          /* the store as this save read it, not the baseline: a name this tab is putting into the store right now is the
+             one a same-instant save from the other tab can drop, and the baseline can already hold it */
+          stored7473.forEach(function (p) { if (p && typeof p.name === "string") wasPl7473[p.name] = 1; });
+          playlists.forEach(function (p) { if (p && typeof p.name === "string" && !wasPl7473[p.name]) plWrote7473[p.name] = wrotePl7473; });
+          Object.keys(plWrote7473).forEach(function (nm) { if (wrotePl7473 - plWrote7473[nm] > 60000) delete plWrote7473[nm]; });
+        } catch (eMarkPl7473) {}
         var full7473 = plMerge7473(stored7473, plBase7473, playlists);
         // Round 7644: two tabs adding playlists can together hold more than the 30 this device keeps, and the
         // merge cut the extra off in silence - the tab that added the last one saw it gone at the next open
@@ -46860,6 +46881,41 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       plBase7473 = plSnap7473();
       renderPlaylists();
       if (!agreePl7473) savePlaylists();
+      /* Round 14196 (w19): the moment a copy arrives that does not carry a playlist this tab saved a moment ago, that
+         playlist goes back into the store. The event is when the loss becomes visible, so this does not depend on how far
+         apart the two saves are - the library's version of this defect was green twice and red once on a timer and has
+         been green every run since it moved here. Only the tab that lost its playlist repairs, and the other tab's next
+         copy already holds both, so the two settle after one write. A store that was cleared holds nothing and is left
+         empty: a clear is the newer decision. */
+      try {
+        var missingPl7473 = [];
+        if (next.length) {
+          playlists.forEach(function (p) {
+            if (!p || typeof p.name !== "string" || !plWroteFresh7473(p.name)) return;
+            if (next.some(function (q) { return q && q.name === p.name; })) return;
+            missingPl7473.push(p);
+          });
+        }
+        if (missingPl7473.length) {
+          var rawPlNow7473 = localStorage.getItem(PL_KEY);
+          var arrPlNow7473 = rawPlNow7473 ? JSON.parse(rawPlNow7473) : null;
+          if (Array.isArray(arrPlNow7473)) {
+            missingPl7473.sort(function (a, b) { return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0); });
+            missingPl7473.forEach(function (p) {
+              if (arrPlNow7473.some(function (q) { return q && q.name === p.name; })) return;
+              if (arrPlNow7473.length >= PL_MAX) return;
+              arrPlNow7473.push(JSON.parse(JSON.stringify(p)));
+            });
+            localStorage.setItem(PL_KEY, JSON.stringify(arrPlNow7473));
+            var livePlRepair7473 = {};
+            playlists.forEach(function (p) { if (p && typeof p.name === "string" && !(p.name in livePlRepair7473)) livePlRepair7473[p.name] = p; });
+            var nextPlRepair7473 = arrPlNow7473.map(function (m) { return livePlRepair7473[m.name] || m; });
+            playlists.length = 0; nextPlRepair7473.forEach(function (p) { playlists.push(p); });
+            plBase7473 = plSnap7473();
+            renderPlaylists();
+          }
+        }
+      } catch (ePlRepair7473) {}
     } catch (err) {}
   });
 
