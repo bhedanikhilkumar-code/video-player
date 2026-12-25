@@ -2378,3 +2378,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14101 | w11 | 2026-12-25 | Round 14101: queueing one item says one item |
 | 14035 | queue | 2026-12-25 | Round 14035: a list the browser would not open says so, and a Clear with nothing to clear answers |
 | 14099 | w4 | 2026-12-25 | Round 14099 (w4): a tooling round that only drops a files entry carries its base version |
+| 14103 | w4 | 2026-12-25 | Round 14103 (w4): the landing lock wait has one clock, one line and a clean abort |
+| 14091 | w17 | 2026-12-25 | Round 14091 (w17): the collapse button comes before the content it collapses |
