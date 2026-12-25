@@ -2595,3 +2595,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14414 | w4 | 2026-12-26 | Round 14414 (w4): the collections card reads its store - a guard, and the dock has no pin to lie about |
 | 14317 | w17 | 2026-12-26 | Round 14317: every slider says what its number means |
 | 14415 | w3-storage | 2026-12-26 | Round 14415 (tooling, w3-storage): the last two pending entries go, and rule 78 says what the detached run did |
+| 14378 | w5 | 2026-12-26 | Round 14378 (w5): a capital in the search no longer kills the folded favourites list |
