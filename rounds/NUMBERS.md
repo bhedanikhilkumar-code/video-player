@@ -2646,3 +2646,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14475 | w17 | 2026-12-26 | Round 14475: a removal leaves the keyboard on a safe control |
 | 14480 | w19 | 2026-12-26 | Round 14480: the restore names the ratings it brought back |
 | 14479 | w3-storage | 2026-12-26 | Round 14479 (tooling, w3-storage): the shelf rule names the recent files too |
+| 14476 | w4 | 2026-12-26 | Round 14476 (w4): the search line's count is the number of videos, and the guard recomputes it |
