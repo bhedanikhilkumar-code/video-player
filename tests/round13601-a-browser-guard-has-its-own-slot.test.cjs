@@ -29,7 +29,9 @@ const fixture = (name) => [
   'setTimeout(() => {',
   "  fs.appendFileSync(log, 'end ' + name + ' ' + t() + '\\n');",
   '}, 1200);',
-  "// names index.html so the sampler picks this guard up",
+  // Round w13r: this named index.html in a comment, and round 14408 made a comment stop counting as a mention - correctly.
+  // The fixture names the file the way a real guard does, in its code, so the sampler still picks it up.
+  "const touched = 'index.html';",
 ].join('\n');
 for (const n of ['a', 'b', 'c']) fs.writeFileSync(path.join(tmp, 'tests', 'probe-' + n + '.browser.cjs'), fixture(n));
 for (const n of ['d', 'e']) fs.writeFileSync(path.join(tmp, 'tests', 'probe-' + n + '.test.cjs'), fixture(n));

@@ -265,10 +265,14 @@ def _api_log_say():
         return
     _API_LOG_SAID = True
     total = sum(_API_LOG_COUNTS.values())
+    # Round w13r, from main and w19's four attempts: a measurement is not the program's output. A guard that imports land.py
+    # and parses its stdout as JSON (round11618, round13292, and the harnesses that do the same) died with
+    # "Unexpected token 'l', "land:     "... is not valid JSON" - the tally is a line about the run, so it belongs on stderr,
+    # where a log line cannot break a reader.
     print('land: this landing made %d API call(s) across %d endpoint(s), by phase:' % (total, len(_API_LOG_COUNTS)),
-          flush=True)
+          file=sys.stderr, flush=True)
     for key, n in sorted(_API_LOG_COUNTS.items(), key=lambda kv: (-kv[1], kv[0])):
-        print('land:   %5d  %s' % (n, key), flush=True)
+        print('land:   %5d  %s' % (n, key), file=sys.stderr, flush=True)
 
 
 atexit.register(_api_log_say)
