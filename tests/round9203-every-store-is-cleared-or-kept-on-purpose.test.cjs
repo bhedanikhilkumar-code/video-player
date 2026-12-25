@@ -41,6 +41,8 @@ const KEPT = new Map([
   ['vp-chapters.v1', 'the chapter lists the person made'],
   // Round 9388: the raw copy of a store that could not be read, kept so a reset is never a silent loss.
   ['vp-corrupt-', 'the raw bytes of a store that could not be read, kept before the reset'],
+  // Round 14124 (w3-storage): the damaged archive shelf's copy is written under its full name, so it is a store of its own.
+  ['vp-corrupt-vp-archive388.v1', 'the bytes a damaged archive shelf held before its next save replaced them, kept so the archived rows can be got back'],
   // Round 14108 (w3-storage): the damaged last-restore record's copy is written under its full name, so it is a store of its own.
   ['vp-corrupt-vp-lastrestore.v1', 'the bytes a damaged last-restore record held before the next restore replaced them, kept so the record can be got back'],
   // Round 14094 (w3-storage): the damaged prepared-pictures list's copy is written under its full name, so it is a store of its own.
