@@ -2652,3 +2652,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14487 | downloader | 2026-12-26 | Round 14487 (downloader): a queued download that asked for captions and got none says so |
 | 14486 | w4 | 2026-12-26 | Round 14486 (w4): the search line says when one video is in more than one list |
 | 14489 | w13 | 2026-12-26 | Round 14489 (w13): a re-applied tree that carries the gated bytes skips the second test and the second gate |
+| 14490 | downloader | 2026-12-26 | Round 14490 (downloader): the card and the queue say when the server is trimming |

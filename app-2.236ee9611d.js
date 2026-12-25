@@ -868,6 +868,9 @@ function render() {
       /* Round 14419 (downloader): a conversion is not a download. The server caps progress at 90 while it downloads and
          keeps it there through the trim and the convert, so the card said "Downloading... 90%" for minutes while the file
          was already here and ffmpeg was working. The server now names the step; a server with no phase keeps the old line. */
+      /* Round 14490 (downloader): the trim between the download and the convert is a step of its own, and the card said
+         "Downloading... 90%" through it. The server names the step; a server with no phase keeps the line it had. */
+      if (st && st.phase === "trim") { statusEl.textContent = T("Trimming the clip..."); return; }
       if (st && st.phase === "convert") {
         var want = String(body.vformat || "").toUpperCase();
         statusEl.textContent = want ? T("Converting to {f}...").replace("{f}", want) : T("Converting the file...");
@@ -1821,6 +1824,9 @@ function dlPct11950(p, it) {
   /* Round 14465 (downloader): the queue draws its rows from a number alone, so a batch row said "Downloading 90%" while the
      server was converting - the same lie Round 14419 took off the card, still told on the rows. A row whose task is converting
      says so; a server with no phase keeps its number. */
+  /* Round 14490 (downloader): the row says the trim too - the queue draws its text from this function, so without it a
+     trimmed batch still read "Downloading 90%" while the server was cutting. */
+  if (it && it.phase === "trim") return T("Trimming the clip...");
   if (it && it.phase === "convert") {
     var want = String((it.body && it.body.vformat) || "").toUpperCase();
     return want ? T("Converting to {f}...").replace("{f}", want) : T("Converting the file...");
