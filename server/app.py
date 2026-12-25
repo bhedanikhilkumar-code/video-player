@@ -459,6 +459,15 @@ def do_download(t, p):
         if end is not None: cmd += ["-t", str(end - (start or 0))]
         # Re-encode local cuts so a clip starting between keyframes retains video.
         # Stream copy here can silently produce an audio-only clip.
+        # Round 14282 (downloader): the captions the download embedded travel with the cut. ffmpeg's default mapping for an mp4
+        # output takes the picture and the sound and leaves the subtitle stream behind, so a clip saved with captions came back
+        # without them - measured on a 5 s clip carrying one mov_text track: the trimmed file held video and audio only. The maps
+        # are explicit and the subtitle is copied rather than re-encoded, so a cue inside the range keeps its words and its place:
+        # a clip cut from 1 s shows the cue at 1.5 s as 0.5 s. The question mark makes a file with no such stream a cut, not a
+        # refusal, which is every download saved without captions. Copying rather than re-encoding is what keeps the cues in step:
+        # a re-encoded subtitle keeps the source's own clock and reads late. The price is that a cue straddling the end keeps its
+        # words, so the container can run a moment past the picture - the picture itself is still the range that was asked for.
+        cmd += ["-map", "0:v:0", "-map", "0:a?", "-map", "0:s?", "-c:s", "copy"]
         cmd += [trimmed]
         subprocess.run(cmd, check=True, timeout=120, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         os.replace(trimmed, source)
