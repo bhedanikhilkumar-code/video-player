@@ -221,6 +221,10 @@ function sayQueueLine12435(txt) {
          to anything but a plain object is damage for vp-prefs.v1 too, and it goes down the same path: bytes
          copied, key dropped, defaults in its place, one sentence from announce9388. */
       if (!bad && k === "vp-prefs.v1" && (!parsed9388 || typeof parsed9388 !== "object" || Array.isArray(parsed9388))) bad = true;
+      /* Round 14434 (w16): the library got this rule in 14370; the settings store had the same gap. A value that parses
+         to anything but a plain object is damage for vp-lp.v1 too, and it goes down the same path: bytes
+         copied, key dropped, defaults in its place, one sentence from announce9388. */
+      if (!bad && k === "vp-lp.v1" && (!parsed9388 || typeof parsed9388 !== "object" || Array.isArray(parsed9388))) bad = true;
       if (!bad) return;
       var copied = false;
       if (raw.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + k, raw); copied = true; } catch (e) {} }
