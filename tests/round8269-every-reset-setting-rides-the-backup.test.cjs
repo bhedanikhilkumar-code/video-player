@@ -82,6 +82,8 @@ const EXPORTED_ELSEWHERE = {
   'vp-sleep-end.v1': 'a running sleep timer\'s end time, cleared on reset and deliberately not restored',
   'vp-dl-url': 'the last download link, cleared on reset and deliberately not restored',
   'vp-breakwatch.v1': 'the watching counted since the last break in this sitting, cleared on reset and deliberately not restored - it is a count for this device, not data to carry',
+  'vp-dl-caps': 'whether the download cap is on for this device, cleared on reset and deliberately not restored - a per-device switch, the same way vp-dl-url is',
+  'vp-dl-task.v1': 'the download task in flight, cleared on reset and deliberately not restored - work in progress is not a setting and has nothing to restore',
 };
 
 const reset = resetList();
