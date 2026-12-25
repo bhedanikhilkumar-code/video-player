@@ -22,7 +22,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     setTimeout(() => resolve(seen.join(' | ')), 1800);
   }));
   assert.match(msg, /Not added because the moment lists are full: 2/, 'the result names the moments: ' + msg);
-  await loaded; await p.waitForFunction(() => window.__vpMainOk325).catch(() => {});
+  await loaded; await p.waitForFunction(() => window.__vpMainOk325).catch((e) => { throw new Error('round3326-moments-cap-import: the app never reached its ready flag within its timeout - every state this guard reads after it comes from the booted app, so a timeout here is the finding, not a slow box: ' + e.message); });
   const n = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('vp-marks.v1') || '{}')).length);
   assert.equal(n, 200, 'the device keeps its two hundred: ' + n);
   assert.deepEqual(errors, []);
