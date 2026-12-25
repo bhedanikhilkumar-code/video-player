@@ -9438,6 +9438,49 @@ def box_state_line():
     return 'land: the box: ' + ', '.join(parts)
 
 
+def absent_pairs_from_base(root, base, delete):
+    """The WHOLEFILE lines that authorise this landing's deletions, with the base blob sha read from the base itself.
+
+    Round w13, from main and three lanes' identical abort: the lane's prep writes the pair against the base it prepared on, the
+    lock hands the round a newer base, and the retired bundle's name is derived from content that changed with it - so the module
+    declared a blob this base does not have, and the gate had no pair to authorise the removal.
+    """
+    out = []
+    for path in (delete or []):
+        if not path:
+            continue
+        got = subprocess.run(['git', 'rev-parse', '%s:%s' % (base, path)], cwd=root, capture_output=True, text=True,
+                             timeout=60)
+        if got.returncode != 0:
+            continue
+        sha = (got.stdout or '').strip()
+        if re.match(r'^[0-9a-f]{40}$', sha):
+            out.append((path, sha))
+    return out
+
+
+def write_absent_pairs(module, pairs):
+    """Append the absent pairs to a module, dropping any pair the round already carries for the same path.
+
+    Round w13: a stale pair for the same path is what the gate refuses on, so it is replaced rather than left beside the new one.
+    """
+    if not module or not pairs or not os.path.exists(module):
+        return module
+    text = open(module, encoding='utf-8').read()
+    for path, sha in pairs:
+        text = re.sub(r'^WHOLEFILE_\d+\s*=\s*"%s [^"]*"\s*$' % re.escape(path), '', text, flags=re.M)
+    used = [int(n) for n in re.findall(r'^WHOLEFILE_(\d+)', text, re.M)]
+    nxt = (max(used) + 1) if used else 0
+    lines = []
+    for path, sha in pairs:
+        lines.append('WHOLEFILE_%d = "%s %s absent"' % (nxt, path, sha))
+        nxt += 1
+    text = text.rstrip('\n') + '\n\n# Round w13: the absent pairs for this landing\'s deletions, from its own base.\n'
+    text += '\n'.join(lines) + '\n'
+    open(module, 'w', encoding='utf-8').write(text)
+    return module
+
+
 def refresh_patch_module(root, base, files, delete, module):
     """Rebuild the patch module from the tree it will be gated on, or say why it was left alone.
 
@@ -9468,6 +9511,11 @@ def refresh_patch_module(root, base, files, delete, module):
         return module
     print('land: the patch module was rebuilt from the tree this landing will gate, so its declarations are that tree\'s',
           flush=True)
+    pairs = absent_pairs_from_base(root, base, delete)
+    if pairs:
+        write_absent_pairs(module, pairs)
+        print('land: declared the deletion of %s from this base, so the gate has the hash pair it asks for'
+              % ', '.join(p for p, _sha in pairs), flush=True)
     return module
 
 
