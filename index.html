@@ -3192,7 +3192,14 @@ html.high-contrast #prName262,html.high-contrast #smName262,html.high-contrast #
      2 * 44px + 6px gap + the strip's 12px of padding. The landscape dock grows 40px, from 152 to about 192 against
      its 224px cap. At large text the 200px column fits one chip per row, so that case stays as it is and the lane
      note records it. */
-  #playerDock.is-mini #miniTools { grid-column:2; grid-row:1; flex:none; min-height:44px; max-height:calc(2 * 44px + 6px + 12px); overflow-y:auto; }
+  /* Round 14236 (worker 8): the strip showed two rows, and at 568x320 the transport row is not in them. The 200px
+     column fits three 44px chips per row (4 would need 194 against the 184 the 8px padding leaves), the first row
+     is Back, Close and the grip, so Prev/Rew/Play take row two and Fwd/Next/Mute row three - measured at 568x320:
+     #miniTools [351,101 200x106], miniPrev/Rew/Play at y157, miniFwd/Next/Mute at y207 against a box ending at
+     207, and a tap at miniFwd's centre landed on #miniBar [351,207 200x44] instead of the chip. Three whole rows
+     is 3 * 44 + 2 * 6 + 12 = 156, which shows the transport row without scrolling and keeps the dock at 224 of the
+     304 a 320-tall screen allows. */
+  #playerDock.is-mini #miniTools { grid-column:2; grid-row:1; flex:none; min-height:44px; max-height:calc(3 * 44px + 2 * 6px + 12px); overflow-y:auto; }
   #playerDock.is-mini #miniBar { grid-column:2; grid-row:2; }
   #playerDock.is-mini #miniTime:not([hidden]) { grid-column:2; grid-row:3; }
 }
