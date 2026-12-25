@@ -47,8 +47,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot, errors }) => {
 
   // playing it again from the card puts the state back (waited for, not sampled once: a replay has to start)
   await p.evaluate(() => document.getElementById('playBtn').click());
-  await p.waitForFunction(() => navigator.mediaSession.playbackState === 'playing', null, { timeout: 8000 })
-    .catch(() => {});
+  await p.waitForFunction(() => navigator.mediaSession.playbackState === 'playing', null, { timeout: 8000 }).catch((e) => { throw new Error('round9872: the card never went back to playing, so the state read below is not the replay this guard measures: ' + e.message); });
   assert.equal(await state(), 'playing', 'playing it again says so');
 
   assert.deepEqual(errors, []);

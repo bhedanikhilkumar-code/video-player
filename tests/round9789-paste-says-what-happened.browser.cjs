@@ -50,7 +50,7 @@ test(async ({ p, origin, boot }) => {
   await p.waitForFunction((want) => {
     const el = document.getElementById('vpToast');
     return !!(el && el.classList.contains('show') && el.textContent.includes(want));
-  }, 'not a YouTube link', { timeout: 8000 }).catch(() => {});
+  }, 'not a YouTube link', { timeout: 8000 }).catch((e) => { throw new Error('round9789: the note did not say a vimeo link is not a YouTube link, so the wording read below is not the refusal this guard measures: ' + e.message); });
   seen.push(['vimeo link', await noteText()]);
 
   // 2. the link of the video already on screen: it says the video is already playing.
@@ -59,7 +59,7 @@ test(async ({ p, origin, boot }) => {
   await p.waitForFunction((want) => {
     const el = document.getElementById('vpToast');
     return !!(el && el.classList.contains('show') && el.textContent.includes(want));
-  }, 'already playing', { timeout: 8000 }).catch(() => {});
+  }, 'already playing', { timeout: 8000 }).catch((e) => { throw new Error('round9789: the note did not say the video is already playing, so the wording read below is not the answer this guard measures: ' + e.message); });
   seen.push(['same link', await noteText()]);
 
   // 3. text with no link in it is not a refusal - pasting a paragraph must stay silent.

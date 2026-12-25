@@ -36,7 +36,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
         const t = ref ? ((document.getElementById(ref) || {}).textContent || '') : '';
         return new RegExp(re).test(t);
       });
-    }, script.source, { timeout: 4000 }).catch(() => {});
+    }, script.source, { timeout: 4000 }).catch((e) => { throw new Error('round8405w4: the lines never came back in the saved language, so the wording read below is not the switch this guard measures: ' + e.message); });
     const r = await read();
     console.log('  ' + label + ': ' + CONTROLS.map((id) => r[id] && r[id].said).filter(Boolean).join(' | '));
     assert.ok(r.used >= 4, 'the helper should have written at least four sentences by now, saw ' + r.used);

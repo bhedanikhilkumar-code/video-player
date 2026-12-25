@@ -5,7 +5,7 @@ await boot(390,844);
 await p.locator('#lpFile').setInputFiles(require('./round799-sqrt-fixture.cjs')());await p.waitForFunction(()=>lpVideo.readyState>=2);await p.waitForTimeout(400);
 await p.locator('#lpSubFile').setInputFiles(''+require('path').join(__dirname,'f6-sync.vtt')+'');await p.waitForTimeout(600);
 await p.evaluate(()=>{document.getElementById('controls').hidden=false;document.querySelectorAll('details').forEach(d=>d.open=true);});
-await p.waitForFunction(()=>{const e=document.querySelector('#lpSubMinus5');return !!e&&getComputedStyle(e).fontSize==='12px';},null,{timeout:8000}).catch(()=>{});
+await p.waitForFunction(()=>{const e=document.querySelector('#lpSubMinus5');return !!e&&getComputedStyle(e).fontSize==='12px';},null,{timeout:8000}).catch((e) => { throw new Error('round5937: the sync row never came up at its 12px size, so the boxes measured below are not the ones this guard compares: ' + e.message); });
 await p.waitForTimeout(300);
 const m5=await cy('#lpSubMinus5'), p5=await cy('#lpSubPlus5'), v=await cy('#lpSubSyncVal'), rs=await cy('#lpSubSyncReset');
 assert.ok(m5!==null&&p5!==null&&v!==null&&rs!==null,'the sync row is on the page');

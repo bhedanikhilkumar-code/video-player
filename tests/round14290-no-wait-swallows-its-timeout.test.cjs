@@ -15,19 +15,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 // The backlog as it stood when this check landed. Shrink it as sites convert; never add to it.
-const KNOWN = new Set([
-  "round13207-the-display-name-strips-only-a-known-extension.browser.cjs:44",
-  "round5901-look-reset-appearance.browser.cjs:16",
-  "round5937-sync-row-wraps-in-pairs.browser.cjs:8",
-  "round8185-subtitle-shift-refused-write-warns.browser.cjs:34",
-  "round8405w4-why-translated.browser.cjs:31",
-  "round8678-the-pointer-follows-the-settings.browser.cjs:82",
-  "round8743-a-note-follows-the-language-switch.browser.cjs:67",
-  "round9436-a-damaged-activity-log-keeps-its-bytes.browser.cjs:10",
-  "round9789-paste-says-what-happened.browser.cjs:50",
-  "round9789-paste-says-what-happened.browser.cjs:59",
-  "round9872-lane13-the-card-says-the-same-at-the-end.browser.cjs:50",
-]);
+// Round 14318 converted the last of it: the set is empty on purpose, and it must stay empty - a wait that ends in an
+// empty catch is now a red on the round that adds it, with no list to add it to.
+const KNOWN = new Set([]);
 
 const WAIT = /waitFor(Function|Event|Selector|LoadState)\s*\(/g;
 

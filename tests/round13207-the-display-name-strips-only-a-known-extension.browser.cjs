@@ -44,7 +44,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     await p.waitForFunction((name) => {
       const v = document.getElementById('lpVideo');
       return !!(v && v.dataset && v.dataset.fileName276 === name);
-    }, file, { timeout: 20000 }).catch(() => {});
+    }, file, { timeout: 20000 }).catch((e) => { throw new Error('round13207: the page never showed the display name this step loads, so the name read below is not the one the file carries: ' + e.message); });
     assert.equal(await p.evaluate(() => document.getElementById('lpVideo').dataset.fileName276), file, 'premise: ' + file + ' is the file loaded');
     assert.equal(await settle(), want, what);
   };

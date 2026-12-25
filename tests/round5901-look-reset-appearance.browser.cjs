@@ -13,7 +13,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
  await p.waitForSelector('#vpAskBg');
  await p.evaluate(()=>{const b=document.querySelectorAll('#vpAskBg .vp-ask-row .chip');b[b.length-1].click();});
  await p.waitForTimeout(2500);
- await p.waitForFunction(()=>window.__vpMainOk325).catch(()=>{});
+ await p.waitForFunction(()=>window.__vpMainOk325).catch((e) => { throw new Error('round5901: the page never finished booting after the look reset, so the preferences read below are from a page that had not loaded: ' + e.message); });
  await p.waitForTimeout(500);
  const after=await prefs();
  ['dimWatched481','autoDim285','lyricsBig','theme','reduceMotion'].forEach(k=>assert.equal(after[k],undefined,'the look reset clears '+k));

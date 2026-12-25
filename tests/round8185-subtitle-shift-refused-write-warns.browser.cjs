@@ -34,7 +34,7 @@ require('./round445-harness.cjs')(async ({ p, pick }) => {
   await p.waitForFunction(() => {
     const t = document.getElementById('vpToast');
     return t && /storage is full or blocked/i.test(t.textContent);
-  }, null, { timeout: 8000 }).catch(() => {});
+  }, null, { timeout: 8000 }).catch((e) => { throw new Error('round8185: the note saying storage is full or blocked never appeared, which is the defect this guard exists to catch: ' + e.message); });
   const after = await p.evaluate(() => localStorage.getItem('vp-suboff314.v1'));
   const toast = await p.evaluate(() => ((document.getElementById('vpToast') || {}).textContent) || '');
   await p.evaluate(() => { Storage.prototype.setItem = window.__set314; });
