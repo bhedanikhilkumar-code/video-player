@@ -1072,6 +1072,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Queue all {n}": ["सभी {n} कतार में", "બધા {n} કતારમાં"],
    "Add every item in this link to the download queue": ["इस लिंक का हर आइटम डाउनलोड कतार में डालें", "આ લિંકનું દરેક આઇટમ ડાઉનલોડ કતારમાં નાખો"],
    "Queued {n} items from this link.": ["इस लिंक से {n} आइटम कतार में डाले.", "આ લિંકમાંથી {n} આઇટમ કતારમાં નાખ્યા."],
+    "Queued 1 item from this link.": ["इस लिंक से 1 आइटम कतार में जोड़ा.", "આ લિંકમાંથી 1 આઇટમ કતારમાં ઉમેરાયું."],
    "items could not be checked": ["आइटम जाँचे नहीं जा सके.", "આઇટમ તપાસી શકાઈ નથી."],
    "Check again": ["फिर से जाँचें", "ફરી તપાસો"],
    "Open this link again and look for its items": ["यह लिंक फिर से खोलें और इसके आइटम देखें", "આ લિંક ફરી ખોલો અને તેના આઇટમ જુઓ"],

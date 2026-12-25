@@ -461,7 +461,7 @@
       capWish13943(body); nameWish13204(body); if (dlTags13234) body.tags = true;
       if (qAdd(body, (it && it.title) || "", true)) added++;
     });
-    if (added) { toast(T("Queued {n} items from this link.").replace("{n}", String(added))); if (!qNext()) qRender(); warm(); }
+    if (added) { toast(added===1?T("Queued 1 item from this link."):T("Queued {n} items from this link.").replace("{n}", String(added))); if (!qNext()) qRender(); warm(); }
   }
   function pickItem(k) {
     var u = info.url;
