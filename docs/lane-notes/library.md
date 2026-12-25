@@ -211,3 +211,56 @@ Guard: `tests/round14231-the-queue-filter-leaves-words-out.browser.cjs`. Red on 
 rows that carry it" with `{"rows":[],"msg":"No queue rows match."}`; green with the change, where `-short` leaves 4 of 6,
 `-zzzz` leaves 6, `-alpha` leaves 5, and the search box on the same page agrees on `-long` (4). The controls hold: the plain
 word "short" still shows the two rows that carry it, `is:short` still answers 2 and `-is:short` 4.
+
+## Round w27 - the search headline counts the rows it drew, and the cap note's matches reach the total
+
+Two sentences on the library search card disagreed with the list under them, both measured on the tip at 31 favourites and
+again at 400.
+
+**The headline.** 31 favourites, two of them matching "mango" and thirty matching "video", plus one queue row "Queue mango":
+typing "mango" then "video" left `#libSearchMsg` reading "Showing 1 of 3 · Favourites 30" above the thirty favourite rows
+the list had just drawn, and the same word typed again read "Showing 30 of 32". The favourites painter draws only the rows
+that match the word (round 9882, capped at 150 by round 10910), so the pass that counts them was counting a list painted
+for the previous word. Round 11325's repair notices the list is short of matches and repaints it mid-pass, but it patches
+the local `shown` and the `parts` entry - and round 9872 had since moved the headline's two numbers onto the id maps
+(`shownIds9872`, `totalIds9872`), so the number the person reads was never repaired. Two rounds, each right alone.
+`applyLibSearch` now paints the favourites list for this word before the pass counts it; the second pass sees
+`favCapQuery10014` naming the same word and does not come back.
+
+**The total.** 400 favourites all matching "video": the list draws 150 and says "Showing the first 150 of 400 matches" while
+the headline read "Showing 150 of 150" - the 250 matches past the cap were never drawn, so the walk could not count them.
+They join `totalIds9872` under their own keys, and the headline reads "Showing 150 of 400" beside the note's 400.
+
+A library under the fold (12 favourites) was never affected and keeps its line; that is the guard's control. The Watch
+later list was measured and is not affected: its painter draws every row and the pass hides the ones that do not match.
+
+## Round w27 (tooling) - every search tip does what it says, pinned
+
+The tips line under the search box names twenty-six things: `"exact phrase"`, `-word`, `is:fav`, `is:later`, `is:queued`,
+`is:new`, `is:played`, `is:short`, `is:long`, `has:note`, `has:moment`, `is:rated`, `is:snoozed`, `is:pinned`,
+`has:reason`, `has:loop`, `has:lyrics`, `has:photo`, `has:voice`, `has:timed`, `is:archived`, `channel:name`, `tag:name`,
+`has:tag`, `is:finished`, `is:unfinished`. All of them were measured true on this tree on 2026-12-25 (base 143b6539) with
+one library that carries one of each thing a tip names, and the stores written in the shape the app itself writes:
+
+| row | what it carries |
+| --- | --- |
+| Alpha | favourites, 900 s, 3 plays, a note, tag `exam`, rating 5, channel "BBC Earth" |
+| Bravo | favourites, 60 s, never played, tag `music` |
+| Charlie | Watch later, snoozed, pinned |
+| Delta | queue, 60 s, pinned |
+| Echo | history, finished |
+| Foxtrot | history, 45 s in (unfinished), 600 s |
+| Golf | Watch later, has a reason, 1200 s |
+| Hotel | archived shelf |
+| Moment, Loop, Lyric, Photo, Voice, Timed | one favourites row each, carrying only that one thing |
+
+Each operator returned exactly its rows and nothing else; `"alpha video"` matched nothing while `"video alpha"` matched
+Alpha (the phrase is an order); `video -alpha` returned the thirteen rows that do not carry the word; `-is:fav video`
+returned the six that are not favourites; and a bare word did not match a tag. `is:new` and `is:played` need a stats store
+the app accepts (`videos[id].plays` beside `plays`/`total`/`days`/`hours`), and `has:timed` needs a note shaped `{t, x}` -
+the first two seeds this lane wrote were dropped by the app's own cleaners, which read as "the operator finds nothing" until
+the seed matched the shape the app writes.
+
+Guard: `tests/round14233-every-search-tip-does-what-it-says.browser.cjs`. Nothing in it changes the page. It is proved able
+to fail: with `is:short`'s minute rule moved from `<= 60` to `< 60`, the `is:short` case goes red ("Nothing matches these
+rules." instead of the two 60-second rows) and the other twenty-seven cases stay green.
