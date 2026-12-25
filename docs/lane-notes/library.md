@@ -605,3 +605,17 @@ in place and the landing goes on.
 Guard: tests/round14363-the-module-is-rebuilt-from-the-tree.test.cjs (about a second). It builds a module against a base, changes
 the tree the way a re-apply does, and asserts the module's own declaration afterwards: the result hash is the file as this tree
 holds it and the base hash is still the base's. Red on the base, where nothing is rebuilt.
+
+## Round w13r - the commit the gate is handed carries the round's deletions
+
+Round 14360 gave the gate the commit the landing will make. w8's 14362 showed it wrong for a bundle relink: the round retires
+app-1.14aa991c94.js through --delete, the landing commits that deletion through the API, and the file stays on disk - so
+git add -A saw it present, the commit carried it, and the gate answered "the worktree has changes the commit 158f937f does not
+contain: app-1.14aa991c94.js". Four shapes of that round failed on the same line.
+
+The round's delete list is now removed from the throwaway index before the tree is written, so the commit the gate reads is the
+commit the landing makes.
+
+Guard: tests/round14366-the-gate-commit-carries-the-rounds-deletions.test.cjs (about a second). The retired bundle stays on disk,
+the delete list names it, and the commit is asked three questions: it does not carry the retired file, it carries the deletion,
+and it carries the bundle the round adds. Red on the base, where the commit carries the file.
