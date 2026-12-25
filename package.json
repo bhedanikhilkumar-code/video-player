@@ -27,7 +27,6 @@
     "icon-maskable-512.png",
     "assets/",
     "_headers",
-    "_redirects",
     "BUILD-INFO.json"
   ],
   "scripts": {
