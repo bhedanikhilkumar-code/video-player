@@ -8273,7 +8273,12 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (typeof favSortClearOthers8972 === "function") favSortClearOthers8972("");
     // Round 8987: the cycle gains Oldest as its last step before coming back to Newest, so every mode it
     // reached before is still here in the same order, and a mixed list leaves for Newest on the next press.
-    favSortMode = favSortMode === "new" ? "az" : (favSortMode === "az" ? "rate" : (favSortMode === "rate" ? "short" : (favSortMode === "short" ? "long" : (favSortMode === "long" ? "old" : "new")))); try { localStorage.setItem("vp-favsort.v1", favSortMode); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
+    var prevFavSortMode = favSortMode;
+    favSortMode = favSortMode === "new" ? "az" : (favSortMode === "az" ? "rate" : (favSortMode === "rate" ? "short" : (favSortMode === "short" ? "long" : (favSortMode === "long" ? "old" : "new"))));
+    /* A refused write used to leave the chip naming a mode the store never took: the mode moved in memory, the
+       catch only spoke, and the next paint drew the new label over the old order. The write decides now. */
+    var favSortOk = true; try { localStorage.setItem("vp-favsort.v1", favSortMode); } catch (e) { favSortOk = false; }
+    if (favSortOk === false) { favSortMode = prevFavSortMode; if (typeof storageWarn === "function") storageWarn(); }
     renderLib();
   });
   // Round 479 fix 4: the Favourites sort chip kept its choice in its own key, read once on
