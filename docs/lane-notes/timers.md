@@ -937,3 +937,20 @@ refused instead of dropping them in silence" with the line reading only "Importe
 That is the exact shape of the defect the sentence exists to prevent.
 
 Guard: `tests/round14379-an-import-says-what-it-took.browser.cjs` (about 45 s - two boots, the import and a reload).
+
+## Round 14381 (w12) - a clear in one tab and an import in the other both stand
+
+The clear is a decision about the shared list and the import is a write of its own rows, and both land in the same store in
+the same instant. Measured with two real tabs: tab A clears a 2-row queue while tab B imports a 20-row backup. The queue
+ends up holding the 20 imported rows in both tabs, A says "Queue cleared - Undo", B says "Imported 20 queued", and when the
+person presses that Undo the two cleared rows come back in front of the imported ones - 22 rows, in both tabs, and still
+there after a reload.
+
+Nothing was broken. This is the pin, because the same shape has gone wrong elsewhere in the seam: a snapshot write that
+replaced the list instead of merging into it.
+
+Proved able to fail: with the clear's own undo made to restore nothing, the guard goes red on "the cleared rows come back
+first". A snapshot write at that site did not make it fail - the other tab repairs the list back - which is why the guard
+pins the outcome a person sees rather than the write.
+
+Guard: `tests/round14381-a-clear-and-an-import-both-stand.browser.cjs` (about 35 s - two boots, the clear, the import and a reload).
