@@ -8198,7 +8198,42 @@ def signed_tag_push(tag, merge_sha, tok, root):
         print('land: the signed tag %s could not be pushed (%s), so it is cut unsigned'
               % (tag, (pushed.stderr or '').strip().splitlines()[-1][:160] if pushed.stderr else 'no reason given'))
         return False
+    # Round 14077 (w4), from main and the audit: the tag is pushed and locally signed - now ask the only party whose answer
+    # is the badge. Reporting only, because no box's key is known to be registered yet.
+    tag_verification_line(tok, tag, root)
     return True
+
+
+def tag_verification(tok, tag, root='.'):
+    """(verified, reason) as GitHub sees this tag, or (None, why it could not be read).
+
+    Round 14077 (w4), from main and the audit: a locally signed tag is not a verified one. `git verify-tag` with an
+    allowedSignersFile accepts any local key and prints a good signature; GitHub only shows a badge for a key registered on the
+    account, and v77.3 read unknown_key while the local check said good. This asks the place that decides, and answers in a shape
+    a caller can branch on rather than in a sentence.
+    """
+    out = subprocess.run(['git', '-C', root, 'rev-parse', 'refs/tags/%s' % tag], capture_output=True, text=True)
+    sha = (out.stdout or '').strip()
+    if out.returncode != 0 or not sha:
+        return None, 'the tag object could not be read locally'
+    try:
+        got = api('GET', '/repos/%s/git/tags/%s' % (REPO, sha), tok=tok, quiet=True)
+    except Exception as e:
+        return None, 'the tag could not be read from GitHub (%s)' % e
+    ver = (got or {}).get('verification') or {}
+    if 'verified' not in ver:
+        return None, 'GitHub answered without a verification block'
+    return bool(ver.get('verified')), (ver.get('reason') or 'no reason given')
+
+
+def tag_verification_line(tok, tag, root='.'):
+    """Print what GitHub says about this tag's signature. Reporting only: nothing here changes the landing's verdict."""
+    verified, reason = tag_verification(tok, tag, root)
+    if verified is None:
+        print('land: tag %s - %s, so its signature is not reported here' % (tag, reason))
+    else:
+        print('land: tag %s verified=%s reason=%s' % (tag, str(verified).lower(), reason))
+    return verified
 
 
 def record_needs_tag(tok, version, merge_sha, why):
