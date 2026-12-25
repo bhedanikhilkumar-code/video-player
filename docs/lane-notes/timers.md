@@ -728,3 +728,26 @@ with it.
 
 Guard: `tests/round14119-a-due-reminder-rings-once.browser.cjs` drives four states in four contexts - rings once, does not ring
 after a reload, rings in exactly one of two tabs, and a reminder missed while the tab was closed still rings once and not twice.
+
+## Round 14148 (w12) - a held sleep timer says it is held
+
+"Count down only while playing" is the switch someone turns on so a phone call does not eat their timer. With it on and
+nothing playing, the countdown holds, which is the point. What the screen said while it held did not match: measured on the
+base with a video actually playing, the card read "Pauses in 4:59" when armed, and after a pause it still read
+"Pauses in 4:58" eleven seconds later, with `vp-sleep-end.v1` pushed forward on every tick. A number that is not moving,
+under the words "Pauses in", promises a pause the timer is not counting toward, and a glance cannot tell "waiting for
+playback" from "stuck".
+
+The held line now reads "Held at 4:58", in Hindi and Gujarati in the same row of the translation table. The number keeps its
+own span and the line keeps its width, because the pill mirrors this label as flat text and round 3380 is the guard that says
+whether the pill still fits. The clock time stays dropped while held (round 13650), because the end moves the moment
+playback resumes.
+
+Three states, and the round changes exactly one of them:
+
+- held (the switch on, nothing playing): "Held at 4:58", not moving;
+- running (something playing): "Pauses in 4:58 (11:45 PM)", counting;
+- the default timer, which counts down through a pause on purpose: still "Pauses in", still counting, untouched.
+
+Guard: `tests/round14148-a-held-timer-says-it-is-held.browser.cjs` drives all three with the app's own player, and
+`tests/round14148-a-held-timer-says-it-is-held.test.cjs` holds the words in all three languages and the dropped clock.
