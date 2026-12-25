@@ -2495,3 +2495,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14264 | downloader | 2026-12-25 | Round 14264 (downloader): the recent-downloads card survives a reload, keeps its order, and Clear really clears |
 | 14266 | w17 | 2026-12-25 | Round 14266: a field hears its own help |
 | 14268 | queue | 2026-12-25 | Round 14268 (queue lane): m, f and r act on the file player, and v still waits for a link |
+| 14234 | w6 | 2026-12-25 | Round 14234 (w6): the progress bar's spoken position keeps its hours |
