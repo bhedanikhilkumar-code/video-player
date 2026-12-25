@@ -136,7 +136,7 @@ const state = () => {
     await page.click('#vpToast button.vp-offer', { timeout: 8000 });
     await page.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 60000 });
 
-    await page.waitForFunction(() => { const c = document.getElementById('resumeBox'); return !!(c && !c.hidden && c.getBoundingClientRect().height > 0); }, null, { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => { const c = document.getElementById('resumeBox'); return !!(c && !c.hidden && c.getBoundingClientRect().height > 0); }, null, { timeout: 15000 }).catch((e) => { throw new Error('round12560-the-continue-card-brings-a-library-video-back: the continue card never became visible within its timeout - the card this guard then drives is that element, so a timeout here is the finding, not a slow box: ' + e.message); });
     const after = await page.evaluate(state);
     assert.equal(String(after.running).replace(/^\//, ''), 'app-1.deadbeef00.js', 'the reload must bring the new build: ' + after.running);
     assert.equal(after.card.hidden, false, 'the Continue card must offer the place back: ' + JSON.stringify(after.card));

@@ -106,7 +106,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
   await p.click('#vpSleepOv', { timeout: 6000 });
   await p.waitForTimeout(400);
   await p.click('#vpSleepStop13145', { timeout: 6000 });
-  await p.waitForFunction(() => !document.getElementById('sleepPill').classList.contains('show'), null, { timeout: 6000 }).catch(() => {});
+  await p.waitForFunction(() => !document.getElementById('sleepPill').classList.contains('show'), null, { timeout: 6000 }).catch((e) => { throw new Error('round13145-the-fullscreen-chip-opens-the-timers-two-actions: the sleep pill never cleared within its timeout - the two actions this guard then reads are behind that pill, so a timeout here is the finding, not a slow box: ' + e.message); });
   const stopped = await p.evaluate(() => ({ pillShown: document.getElementById('sleepPill').classList.contains('show'), chipHidden: (() => { const ch = document.getElementById('vpSleepOv'); return ch ? ch.hidden : null; })() }));
   assert.ok(!stopped.pillShown, 'the stop control did not end the timer - the pill is still showing');
   assert.ok(stopped.chipHidden, 'the chip is still showing after the timer stopped - ' + JSON.stringify(stopped));

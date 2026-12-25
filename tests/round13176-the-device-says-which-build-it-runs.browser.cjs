@@ -81,7 +81,7 @@ async function openApp(origin, ctx, lang) {
   await page.addInitScript(prefs, lang || 'en');
   await page.goto(origin + '/', { waitUntil: 'domcontentloaded', timeout: 30000 });
   // A page that never defines the fill is the red case, and the assertions below are what say so in words.
-  await page.waitForFunction(() => typeof window.__vpBuildId13176 === 'function', null, { timeout: 20000 }).catch(() => {});
+  await page.waitForFunction(() => typeof window.__vpBuildId13176 === 'function', null, { timeout: 20000 }).catch((e) => { throw new Error('round13176-the-device-says-which-build-it-runs: the build-id function never appeared on the page within its timeout - the value this guard reads next comes from it, so a timeout here is the finding, not a slow box: ' + e.message); });
   await page.waitForTimeout(600);
   return { page, errors };
 }
