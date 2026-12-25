@@ -56,6 +56,10 @@
     rate_limited: "The free server is asking for a pause. Wait a minute, then try again.",
     no_task: "The free server restarted and no longer has this task. Start the download again.",
     bad_answer: "The free server answered with something that was not a task. Try again in a minute.",
+    // Round 14163 (downloader): the two answers a link that cannot give the shape a person asked for now gets, so
+    // the refusal says which shape is missing and what to ask for instead of handing back the other file.
+    no_audio_only: "This link has no separate audio track, so there is no audio file to keep as it is. Ask for MP3 to get just the sound.",
+    no_video: "This link carries sound only, with no video to save. Ask for Audio to keep it as it is, or MP3 to convert it.",
     // Round 14110 (downloader): the seven codes the server can send that had no sentence of their own, so they
     // landed on "Something went wrong. Please try again." - which is wrong advice for a conversion that failed and
     // says nothing at all about a container or a format this server cannot make.

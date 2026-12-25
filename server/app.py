@@ -413,6 +413,19 @@ def do_download(t, p):
                     except OSError: pass
             if n == len(attempts) - 1: raise
     if (i.get("extractor_key") or "").lower().startswith("youtube"): raise Bad("youtube_blocked", "YouTube blocked.")
+    # Round 14163 (downloader): the kind a person chose is the shape of the file they get. yt-dlp's own fallback is what broke
+    # that promise in both directions: "Audio file (no conversion)" on a link whose only stream carries video downloaded the video
+    # and saved it as .mp4, and "Video" on an audio-only link downloaded the sound and saved it as .m4a - both with the queue row
+    # still naming the kind that was asked for. Measured, real files: flower.mp4 asked for as Audio came back 1,128,375 bytes of
+    # h264+aac; the SoundCloud track asked for as Video came back 4,315,798 bytes of aac only. So the shape is checked against the
+    # stream yt-dlp actually used, and a request that cannot be honoured says so instead of handing back the other thing.
+    if kind == "audio" and str(i.get("vcodec") or "none") != "none":
+        raise Bad("no_audio_only", "This link has no separate audio track, so there is no audio file to keep as it is. "
+                                   "Ask for MP3 to get just the sound.")
+    if kind in ("video", "muted") and str(i.get("vcodec") or "none") == "none":
+        raise Bad("no_video", "This link carries sound only, with no video to save. Ask for Audio to keep it as it is, "
+                              "or MP3 to convert it.")
+
     # Round 13940 (downloader): a caption sidecar is not the download. With captions asked for, the work directory holds
     # out.en.vtt beside out.mp4, and whichever name os.listdir returned first became "the" file - so a video download could
     # hand back a text file. The pick is the media file, and a directory that holds nothing else is still a real failure.
