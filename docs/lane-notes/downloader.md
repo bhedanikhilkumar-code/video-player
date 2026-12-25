@@ -808,3 +808,24 @@ Two behaviours measured the same night and left alone, because both are right:
   and status running - the tombstone answers polls about the old id and does not block a fresh request;
 - duplicates: a second identical request answers with the task already doing it (round 13990), so a queue row and a single download
   of the same request share one task and both save the file when it lands.
+
+## Round 14117 (downloader lane): the shelf guard pinned a sentence another lane had improved
+
+`tests/round10508-the-shelf-count-names-a-real-size-and-twenty-is-the-limit` came out of w14's round 10508, where the twenty-first file
+was refused with "... within the shelf limits". Round 13732 (w11) replaced that sentence on purpose, because a person refused a file
+past the 20-file cap was being told to work out which of three limits they had hit. The refusal now reads "The shelf holds 20 files at
+most and it already holds 20. Remove a copy and try again. Originals are unchanged."
+
+The guard kept looking for the old phrase, so it has been red on main since 13732 landed: not the shelf misbehaving, the guard reading
+a string the app moved on from. Measured on main c145547a - red at "the refusal must say the shelf limits are why", with the status
+line the app really prints in the message.
+
+It reads the cap off the shelf's own intro line now ("Up to 20 files, 100 MB each and 250 MB total.") and requires the refusal to name
+that number, so the assertion still measures what 10508 was about - the count limit refuses and says so - and it follows the sentence
+if the sentence moves again. 13732 covers the 250 MB total and the 100 MB per-file cap; the 20-file count is this guard's, and stays
+covered.
+
+Shown able to fail: with the cap branch answering the generic "within the shelf limits" instead of naming the cap, the guard fails on
+the refusal assertion; restored, it passes.
+
+Tooling round: a guard and a note, no app code, no version.

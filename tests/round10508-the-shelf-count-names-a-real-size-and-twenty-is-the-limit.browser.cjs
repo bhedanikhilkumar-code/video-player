@@ -11,9 +11,11 @@
 // megabytes-only rounding round 10506 fixed in the clear-all ask, in a line that stays on the page rather than a
 // confirm. The twenty-first file was refused correctly.
 //
-// The guards, shown able to fail, by name, both measured: put the megabytes-only rounding back in the count line and
+// The guards, shown able to fail, by name, all measured: put the megabytes-only rounding back in the count line and
 // assertion B fails with "0.0 MB" for a shelf holding kilobytes; raise the shelf's own cap (old.length >= 20 to
-// old.length >= 21) and the twenty-first file is accepted, so the not-saved assertion fails with "Saved: 1".
+// old.length >= 21) and the twenty-first file is accepted, so the not-saved assertion fails with "Saved: 1"; and answer the
+// twenty-first file with the generic "within the shelf limits" instead of naming the cap (round 14117) and the refusal
+// assertion fails with the sentence it actually got.
 const { chromium } = require('playwright');
 const https = require('node:https');
 const fs = require('node:fs');
@@ -98,7 +100,17 @@ const shelf = (page) => page.evaluate(() => ({
     await page.waitForTimeout(1200);
     const refused = await shelf(page);
     assert.equal(refused.status.startsWith('Saved: 0. Already saved: 0. Not saved: 1.'), true, 'the twenty-first file must be reported as not saved: ' + JSON.stringify(refused.status));
-    assert.equal(refused.status.includes('within the shelf limits'), true, 'the refusal must say the shelf limits are why: ' + JSON.stringify(refused.status));
+    // Round 14117 (downloader): the refusal must say why the file was not saved, and since round 13732 the way it says that is
+    // to name the limit it refused for - the file count here - rather than the generic "within the shelf limits". This guard pinned
+    // that phrase, so it went red on main for a sentence that had been made better on purpose. It reads the cap off the shelf's own
+    // intro line now, so the number in the refusal and the number the shelf promises move together.
+    const cap = await page.evaluate(() => {
+      const m = (document.getElementById('offlineShelf432').textContent || '').match(/Up to (\d+) files/);
+      return m ? m[1] : '';
+    });
+    assert.equal(cap !== '', true, 'the shelf must declare its own file cap: ' + JSON.stringify(await shelf(page)));
+    assert.equal(refused.status.includes('holds ' + cap + ' files at most'), true,
+      'the refusal must name the file cap it refused for (the shelf declares ' + cap + '): ' + JSON.stringify(refused.status));
     assert.equal(refused.status.includes('Originals are unchanged'), true, 'the refusal must say the original file was not touched: ' + JSON.stringify(refused.status));
     assert.equal(refused.rows, 20, 'the refusal must not add a row: ' + JSON.stringify(refused));
     assert.equal(refused.count.includes('20'), true, 'the count line must still say twenty: ' + JSON.stringify(refused.count));
