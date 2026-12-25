@@ -11924,9 +11924,20 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
   }
   function set(n) {
     if (!id) { if (typeof window.toast === "function") window.toastFail9064(T("Load a video first, then rate it.")); return; }
-    if (map[id] === n) { delete map[id]; if (typeof window.toast === "function") window.toast(T("Rating removed")); }
-    else { map[id] = n; if (typeof window.toast === "function") window.toast(T("Rating saved: ") + n + "/5"); }
-    try { localStorage.setItem(KEY, JSON.stringify(map)); } catch (e) {}
+    // Round 14375 (w4): the toast was shown before the write and the write sat in a bare catch, so on a full store the page
+    // said "Rating saved: 4/5" over a store that never changed, and the row under the stars said "Rate this video" in the
+    // same breath. The write decides what is said now: vpSafeSet475 answers, and a refused write leaves the map alone and
+    // lets its own storage sentence do the talking.
+    var next = (map[id] === n) ? null : n;
+    var copy = {};
+    for (var k in map) if (Object.prototype.hasOwnProperty.call(map, k)) copy[k] = map[k];
+    if (next === null) delete copy[id]; else copy[id] = next;
+    var ok = true;
+    if (typeof window.vpSafeSet475 === "function") ok = window.vpSafeSet475(KEY, JSON.stringify(copy));
+    else { try { localStorage.setItem(KEY, JSON.stringify(copy)); } catch (e) { ok = false; } }
+    if (!ok) { paint(); return; }
+    map = copy;
+    if (typeof window.toast === "function") window.toast(next === null ? T("Rating removed") : T("Rating saved: ") + next + "/5");
     try { window.dispatchEvent(new Event("vp-rate-changed")); } catch (e) {}
     paint();
   }
