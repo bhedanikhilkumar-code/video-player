@@ -1504,8 +1504,8 @@ Object.assign(TR_MSG, {
 // refusals a person meets when the download queue is full - had no Hindi or Gujarati row, so in those languages
 // the card answered in English. The other four messages that line can show already had rows.
 Object.assign(TR_MSG, {
-  "The queue is full (20 items). Clear finished items first.": ["कतार भर गई है (20 आइटम). पहले पूरे हो चुके आइटम साफ़ करें.", "કતાર ભરાઈ ગઈ છે (20 આઇટમ). પહેલા પૂરા થયેલા આઇટમ સાફ કરો."],
-  "The queue is full (20 items). Remove an item to make room.": ["कतार भर गई है (20 आइटम). जगह बनाने के लिए एक आइटम हटाएं.", "કતાર ભરાઈ ગઈ છે (20 આઇટમ). જગ્યા બનાવવા એક આઇટમ કાઢો."]
+  "The queue is full ({n} items). Clear finished items first.": ["कतार भर गई है ({n} आइटम). पहले पूरे हो चुके आइटम साफ़ करें.", "કતાર ભરાઈ ગઈ છે ({n} આઇટમ). પહેલા પૂરા થયેલા આઇટમ સાફ કરો."],
+  "The queue is full ({n} items). Remove an item to make room.": ["कतार भर गई है ({n} आइटम). जगह बनाने के लिए एक आइटम हटाएं.", "કતાર ભરાઈ ગઈ છે ({n} આઇટમ). જગ્યા બનાવવા એક આઇટમ કાઢો."]
 });
 ;
   Object.assign(TR_MSG, {
