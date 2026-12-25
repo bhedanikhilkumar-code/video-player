@@ -3,7 +3,7 @@
 
     python3 scripts/check-release-trail.py [--count 20] [--releases-json FILE] [--registry-json FILE]
 
-Round NNNN (w22), from main: the rule is his and it is old - a round that changes app code gets a version tag, a GitHub
+Round 14144 (w22), from main: the rule is his and it is old - a round that changes app code gets a version tag, a GitHub
 Release and a package update - and nothing enforced it. The audit on 2026-12-25 that found round 13940 took three lists and
 a person: a tag list, a release list and a workflow-run list. That is the shape this script replaces, so the next hole is
 named the moment a release runs rather than by the next audit.
@@ -18,8 +18,13 @@ A round that fails any of them is named with the sentence that says which one. R
 they publish nothing, so there is nothing to look for.
 
 The two lookups that need the network can be handed in as files (--releases-json, --registry-json) so a guard can drive the
-whole thing offline; without them the script asks GitHub and the registry itself. A registry it cannot read is reported as
-unknown rather than as a hole: a token without packages:read is not evidence that a version is missing.
+whole thing offline, or asked for here with --ask. A registry it cannot read is reported as unknown rather than as a hole: a
+token without packages:read is not evidence that a version is missing.
+
+Round NEXT (w22), from main: the sentence above said "without them the script asks GitHub and the registry itself", and it did
+not - both stayed None and every column printed "not asked", so the one thing the check exists for could never be answered
+from CI. --ask is that promise made true: gh release list for the releases, npm view for each tagged version, and any failure
+that is not a definite 404 is 'unknown' rather than a hole.
 """
 import argparse
 import json
@@ -50,11 +55,63 @@ def is_app_round(merge, cwd):
     return False
 
 
+# Round NEXT (w22): the two binaries --ask shells out to, named so a guard (or a box with a wrapper) can point at its own
+# without a PATH fight. Unset is the plain name, which is what CI and this box both have.
+GH_BIN = os.environ.get('VP_GH_BIN') or 'gh'
+NPM_BIN = os.environ.get('VP_NPM_BIN') or 'npm'
+
+
+def asked_releases(repo):
+    """The releases GitHub holds, as {tag: row}, or None when it cannot be read.
+
+    Round NEXT (w22): --ask. gh is what every workflow runner and this box both have; a failure here is not a hole in the
+    trail, it is a question that could not be asked, and None says exactly that.
+    """
+    out = subprocess.run([GH_BIN, 'release', 'list', '--limit', '200', '--json', 'tagName', '--repo', repo],
+                         capture_output=True, text=True)
+    if out.returncode != 0:
+        print('check-release-trail: the release list could not be read (%s), so the release column stays unasked'
+              % ((out.stderr or '').strip().splitlines() or ['no reason given'])[-1][:160], file=sys.stderr)
+        return None
+    try:
+        return {r.get('tagName'): r for r in json.loads(out.stdout or '[]')}
+    except ValueError:
+        return None
+
+
+def asked_registry(name, tags, registry_url='https://npm.pkg.github.com'):
+    """{tag: True|False|'unknown'} for the versions a tagged release would have published.
+
+    Round NEXT (w22): --ask. One `npm view` per tag, because the registry has no way to ask about a list at once. A version
+    the registry answers with E404 is absent - that is the one answer that is a hole. A refusal (no token, no packages:read,
+    no network) is 'unknown': a question that could not be asked is not a version that is missing.
+    """
+    answers = {}
+    for tag in tags:
+        version = tag[1:] + '.0' if VERSION.match(tag) else None
+        if not version:
+            continue
+        out = subprocess.run([NPM_BIN, 'view', '%s@%s' % (name, version), 'version', '--registry=' + registry_url],
+                             capture_output=True, text=True)
+        if out.returncode == 0:
+            answers[tag] = (out.stdout or '').strip() == version
+        elif 'E404' in (out.stderr or '') or 'E404' in (out.stdout or ''):
+            answers[tag] = False
+        else:
+            answers[tag] = 'unknown'
+    return answers
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument('--count', type=int, default=20)
+    ap.add_argument('--ask', action='store_true',
+                    help='ask GitHub for the releases and the registry for the versions, instead of reading them from files')
+    ap.add_argument('--registry-url', default='https://npm.pkg.github.com')
     ap.add_argument('--ledger', default='rounds/NUMBERS.md')
     ap.add_argument('--repo', default='.')
+    ap.add_argument('--github-repo', default=os.environ.get('GITHUB_REPOSITORY', 'bhedanikhilkumar-code/video-player'),
+                    help='owner/name to ask GitHub about, when --ask is used')
     ap.add_argument('--releases-json', help='a file holding the GitHub releases list, instead of asking')
     ap.add_argument('--registry-json', help='a file holding {"version": "present"|"absent"} answers, instead of asking')
     ap.add_argument('--package', default='package.json')
@@ -103,6 +160,8 @@ def main(argv):
     if args.releases_json:
         with open(args.releases_json, encoding='utf-8') as fh:
             releases = {r.get('tag_name'): r for r in json.load(fh)}
+    elif args.ask:
+        releases = asked_releases(args.github_repo)
     else:
         releases = None
     registry = None
@@ -111,6 +170,9 @@ def main(argv):
             registry = json.load(fh)
     with open(os.path.join(cwd, args.package), encoding='utf-8') as fh:
         package = json.load(fh)
+    if args.ask and registry is None:
+        # Only the tags this run will actually print are asked about: the registry has no list endpoint worth paying for.
+        registry = asked_registry(package.get('name'), list(tag_by_round.values()), args.registry_url)
 
     checked, problems, unknown = 0, [], []
     print('%-7s %-8s %-8s %-9s %s' % ('round', 'tag', 'release', 'registry', 'verdict'))

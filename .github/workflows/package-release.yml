@@ -40,6 +40,23 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VP_TAG: ${{ inputs.tag }}
         run: bash scripts/publish-release.sh
+      - name: Check the release trail of the last twenty-five app rounds
+        # Round NEXT (w22): the trail rule - every app round carries a tag, a release and a package - is enforced here,
+        # because a release is the one place where all three exist at once and this workflow runs on every one of them. It
+        # runs after the publish, so a hole in an older round turns this run red with the round named, and never blocks a
+        # release that has already been built. --ask is what reads GitHub and the registry; a question the token cannot
+        # answer is reported as unknown, not as a hole.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # A tag cut on a tree older than this check cannot run it, and a release of an old tag is not the place to invent
+          # one: say so in the summary and leave the trail to the releases that carry the check.
+          if [ ! -f scripts/check-release-trail.py ]; then
+            echo "This tag predates the release-trail check; nothing to run for ${{ inputs.tag }}." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python3 scripts/check-release-trail.py --count 25 --ask --github-repo "${{ github.repository }}"
 
   verify-tip:
     # Round 13445 (w9): the tip check rides this event, not a cron. Package and release runs on every versioned merge, and

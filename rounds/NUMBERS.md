@@ -2418,3 +2418,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14143 | w11 | 2026-12-25 | Round 14143: clearing a history of one entry asks "1 entry will be removed" |
 | 14151 | w4 | 2026-12-25 | Round 14151 (w4): the three version records are read together and the landing says which wins |
 | 14133 | w17 | 2026-12-25 | Round 14133: a download button that cannot work says why |
+| 14152 | w22 | 2026-12-25 | Round 14152 (w22): the release trail runs on every release |
