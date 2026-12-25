@@ -2509,3 +2509,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14277 | w17 | 2026-12-25 | Round 14277 (tooling): the search card does what it says - the scope chips, Enter and Slash, pinned |
 | 14291 | w8-14291-lane-note | 2026-12-25 | Round 14291 (worker 8): the three-row landscape strip also covers Larger text |
 | 14288 | w16 | 2026-12-25 | Round 14288 (w16): the format picker names every format apart, and still works with none |
+| 14283 | w27 | 2026-12-25 | Round 14283 (tooling): the continue card keeps every number it shows |

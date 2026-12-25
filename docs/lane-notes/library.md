@@ -286,3 +286,26 @@ messages a real player posts at the end (time 300, playerState 0, onStateChange 
 then reads only the two sentences a person reads. Red on the base on "the line under History counts the video that just
 finished, without a reload" with `"0 / 2 finished"` against `"1 / 2 finished"`; green with the change, where the finished
 row has also left Continue watching and the row left is the one still half watched.
+
+## Round w27 (tooling) - the continue card keeps every number it shows
+
+Measured true on the tip (da442ab, 2026-12-25) with five history rows of a 5:00 video at 1:00, 2:30, 4:00, 4:54 and 4:55:
+
+| what the card shows | measured |
+| --- | --- |
+| the row's own line | "1:00 / 5:00 - 4 min left", "2:30 / 5:00 - 2 min left", "4:00 / 5:00 - 1 min left", "4:54 / 5:00 - 6 sec left" - the time it is at, and the time left rounded down |
+| the bar | 20%, 50%, 80%, 98% of its track - exactly t / dur |
+| the five-second edge | 4:54 of 5:00 is in the card, 4:55 is not: the app counts the last five seconds as finished and the row leaves |
+| "Start over" | loads the video at `start=0`, writes the position back as 0, and the row leaves the card at once |
+| watching again | a position report at 3:20 is saved, and after a reload that row is first, reading "3:20 / 5:00 - 1 min left" with the bar at 67% |
+
+Nothing here was broken. The guard exists because these are the numbers a person reads to decide whether to go back to a
+video, and a later round that changes one of them can change it quietly: the round that made the card repaint when a video
+finished (round 14237) touched exactly this list.
+
+Guard: `tests/round14283-the-continue-card-keeps-its-numbers.browser.cjs` (about 25 s). It seeds the five rows, reads the
+four sentences and the four bar widths, checks the fifth row is absent, presses Start over and checks the player starts at 0
+and the row leaves, then reports a position at 3:20, reloads, and checks the row comes back first at 67%.
+
+Shown able to fail: the same guard with the first row's position changed from 1:00 to 1:30 reports
+`"1:30 / 5:00 - 3 min left"` against the expected `"1:00 / 5:00 - 4 min left"` and a bar at 30 against 20.
