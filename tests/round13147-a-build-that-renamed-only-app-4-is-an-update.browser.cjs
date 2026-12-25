@@ -136,7 +136,7 @@ const RELOAD_CHIP = 'Reload now';
     await page.waitForFunction((want) => {
       const t = document.getElementById('vpToast');
       return !!(t && !t.hidden && (t.textContent || '').indexOf(want) >= 0);
-    }, READY, { timeout: 15000 }).catch(() => {});
+    }, READY, { timeout: 15000 }).catch((e) => { throw new Error('round13147: the note telling the page a build that renamed only app-4 is ready never appeared: ' + e.message); });
     const told = await note();
     assert.notEqual(told.text.indexOf(READY), -1, 'a build that renamed only app-4 is a new build the person can take; the page was told ' + JSON.stringify(told));
     assert.deepEqual(told.chips, [RELOAD_CHIP], 'the note must offer exactly the one reload chip: ' + JSON.stringify(told));

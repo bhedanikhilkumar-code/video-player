@@ -129,7 +129,7 @@ function serve(req, res) {
     await page.waitForFunction((want) => {
       const t = document.getElementById('vpToast');
       return !!(t && !t.hidden && (t.textContent || '').indexOf(want) >= 0);
-    }, READY, { timeout: 15000 }).catch(() => {});
+    }, READY, { timeout: 15000 }).catch((e) => { throw new Error('round12528: the note telling an open page a new build is ready never appeared: ' + e.message); });
 
     const told = await note();
     assert.notEqual(told.text.indexOf(READY), -1, 'the page must be told a new build is ready, in the app\'s own sentence: ' + JSON.stringify(told));
