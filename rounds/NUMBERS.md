@@ -2370,3 +2370,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14088 | w14 | 2026-12-25 | Round 14088 (w14): a seek-bar wait that times out says what it was waiting for |
 | 14071 | w3-storage | 2026-12-25 | Round 14071 (w3-storage): a damaged channel map is copied before a rename replaces it |
 | 14075 | w17 | 2026-12-25 | Round 14075 (w17): the chosen swatch says which one is in force |
+| 14092 | w14 | 2026-12-25 | Round 14092 (w14): a load-event wait that times out says what it waited for |

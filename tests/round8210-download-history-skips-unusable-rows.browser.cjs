@@ -70,7 +70,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const c = good('c.mp4', 'Imported one', 30), d = good('d.mp4', 'Imported two', 31);
   const incoming = Object.assign({}, data, { dlHistory: [c, { title: 'No url in the file' }, { url: 7, title: 'Number url' }, d] });
   await p.evaluate(() => { window.vpConfirm = null; });
-  const loaded = p.waitForEvent('load').catch(() => {});
+  const loaded = p.waitForEvent('load').catch((e) => { throw new Error('round8210-download-history-skips-unusable-rows: the page\'s load event never fired within its timeout - the state this guard reads below comes after that load, so a timeout here is the finding, not a slow box: ' + e.message); });
   await p.locator('#libImportFile').setInputFiles({ name: 'dl.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(incoming)) });
   await p.waitForTimeout(2500);
   const line = await p.evaluate(() => (JSON.parse(localStorage.getItem('vp-lastrestore.v1') || 'null') || {}).text || '');

@@ -27,7 +27,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   }
 
   await p.evaluate(() => { window.vpConfirm = function () { return Promise.resolve(true); }; });
-  const loaded = p.waitForEvent('load').catch(() => {});
+  const loaded = p.waitForEvent('load').catch((e) => { throw new Error('round8853-chapters-under-an-impossible-id-are-not-restored: the page\'s load event never fired within its timeout - the state this guard reads below comes after that load, so a timeout here is the finding, not a slow box: ' + e.message); });
   await p.locator('#libImportFile').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
   await p.waitForTimeout(2500);
   const ledger = await p.evaluate(() => (JSON.parse(localStorage.getItem('vp-lastrestore.v1') || 'null') || {}).text || '');

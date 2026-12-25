@@ -15,7 +15,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const data = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
   await p.evaluate(() => { localStorage.removeItem('vp-practice-loops.v1'); });
   await boot();
-  const loaded = p.waitForEvent('load').catch(() => {});
+  const loaded = p.waitForEvent('load').catch((e) => { throw new Error('round3317-practice-loops-restore-count: the page\'s load event never fired within its timeout - the state this guard reads below comes after that load, so a timeout here is the finding, not a slow box: ' + e.message); });
   await p.locator('#libImportFile').setInputFiles({ name: 'loops.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
   // Round 7650: the restore line names what a person would miss and counts the rest, so this store is named
   // in the ledger kept on the device rather than in the line itself.
