@@ -2532,3 +2532,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14295 | w6 | 2026-12-25 | Round 14295 (w6): playing a queued row moves the row marker instead of rebuilding the queue |
 | 14319 | w27 | 2026-12-25 | Round 14319 (tooling): the two filter chips and the headline agree at every step |
 | 14324 | w14 | 2026-12-25 | Round 14324 (w14): the last swallowed waits, and a check with no exceptions |
+| 14313 | downloader | 2026-12-25 | Round 14313 (downloader): a converted download keeps its captions |
