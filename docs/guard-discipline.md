@@ -2075,3 +2075,31 @@ must pin a number, it says which day it was measured and what it means, and the 
 The cost of the other habit is not the red itself but the read: a lane that finds a red like this cannot tell a broken
 promise from a moved line without opening both, and on a busy night that is a round lost. `tests/round14462` holds this
 rule: it fails if either guard pins a minified statement again, and it recomputes the downloader premise from the page.
+
+## 81. A save path or a destructive action is measured in three conditions, and read three ways
+
+A store with room, a store at zero headroom (a 16-byte write refused), and a store that refuses every write - what a browser
+with storage switched off does. Each press is read three ways: what the store holds, what the screen shows, and what the
+sentence says. The conditions are not interchangeable: a removal shrinks the store, so zero headroom never refuses one, and
+the blocked store is the only one that can - which is why it is the condition that separates a real revert path from a
+sentence that merely apologises. The accept case is measured in the same pass, so a fix that silenced every removal would
+fail rather than pass.
+
+Rounds 14375, 14406, 14414 and 14440 paid for this. 14375 was the rating star, which said "Rating saved: 4/5" over a store
+that never changed at zero headroom. 14406 and 14414 turned the measurement into guards for the row Remove, the favourite
+star and the collections card. 14440's collection Remove had no confirm and no revert: at zero headroom the write shrank and
+landed, and only a blocked store showed that the row comes back.
+
+## 82. A destructive chip is pressed twice without moving the pointer, and the second press must take nothing
+
+A removal repaints its list, so the row that slides up puts a different chip under the finger, and a second press a moment
+later takes something nobody aimed at. The guard presses the same spot twice at 60-70 ms and again at 400 ms, asserts that
+the neighbour and the row after it survive in the list and in the store, and then moves the pointer and presses again to
+assert that a deliberate second removal still works - a fix that made every second press inert would fail that half.
+
+Rounds 14416, 14440 and 14450 paid for this. 14416 measured the Recently watched row: three rows, two presses 60 ms apart,
+two gone, and one Undo brought back the neighbour rather than the row the person meant to remove. 14440 found the collections
+card had the same shape with no confirm at all. 14450 moved the arm into fillList, where every list row is built, so the
+queue, favourites, Watch later, the search results and the smart list all take it, and it is taken only when the row really
+left - a refused removal arms nothing. The whole-list chips (Clear, Clear watched, Trim old history) were measured the same
+way and are no-ops on a second press: the first clears, the second opens no confirm and takes nothing.
