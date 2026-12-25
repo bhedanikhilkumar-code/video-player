@@ -2248,6 +2248,11 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   // It answers now.
   function vpSafeSet475(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { storageWarn(); return false; } }
   window.vpStorageWarn475 = storageWarn; // downloader block lives outside this closure
+  /* Round 14458 (w11): the writer that answers was never reachable from the inline scripts. Round 14375 made the rating
+     row call it "when it can" and let its storage sentence do the talking; measured with the store refusing the write,
+     the sentence never came, because only the warning was exposed and the writer stayed inside this closure - so the row
+     took its own bare catch and said nothing at all. The writer is exposed next to the warning it uses. */
+  window.vpSafeSet475 = vpSafeSet475;
   /* Toast feedback: one short note at the bottom for actions that used to be silent or
      only changed a far-away status line. role=status so screen readers announce it. */
   var toastEl = null, toastMsgEl = null, toastTimer = 0, toastClose = null;
