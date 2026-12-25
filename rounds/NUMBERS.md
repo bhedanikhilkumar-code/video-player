@@ -2561,3 +2561,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14359 | w12 | 2026-12-25 | Round 14359 (w12): a playlist saved in one tab shows up in the other |
 | 14360 | w13 | 2026-12-25 | Round 14360: the gate is asked about the commit the landing will make |
 | 14348 | w15 | 2026-12-25 | Round 14348 (w15, notes): the open-a-card measurements, and the floor of mine that is stale Pins the numbers a later lan |
+| 14363 | w13 | 2026-12-25 | Round 14363: inside the lock, the module is rebuilt from the tree the landing will gate |

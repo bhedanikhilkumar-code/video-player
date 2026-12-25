@@ -589,3 +589,19 @@ cannot be built the gate runs exactly as before.
 Guard: tests/round14360-the-gate-is-asked-about-the-commit.test.cjs (about a second). It builds a tree in which a bundle is
 retired and asserts what the gate will read: the commit does not carry the retired file, does carry its deletion, still carries
 a file the round keeps, and the gate command carries the sha.
+
+## Round w13p - inside the lock, the module is rebuilt from the tree the landing will gate
+
+Tonight's refusals are one sentence in different words: "the patch module writes rounds/NUMBERS.md from a base that is not this
+tip", "docs/lane-notes.md declares c954cc88, tip holds ca9e0c54", "the version went back". The lane builds its module against
+the base it started from; the lock hands the round a newer base, the prep re-applies the change onto it, and the module still
+declares the old tree's bytes.
+
+The lander now rebuilds the module where the base moves - after the in-lock re-prep and after --reapply, before the gate - with
+scripts/mkpatch.py, which takes the base hash from the base it is given and the result hash from the worktree as it stands. The
+module then describes exactly the tree that is gated and merged. A module that cannot be rebuilt leaves the round's own module
+in place and the landing goes on.
+
+Guard: tests/round14363-the-module-is-rebuilt-from-the-tree.test.cjs (about a second). It builds a module against a base, changes
+the tree the way a re-apply does, and asserts the module's own declaration afterwards: the result hash is the file as this tree
+holds it and the base hash is still the base's. Red on the base, where nothing is rebuilt.
