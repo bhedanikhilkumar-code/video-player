@@ -396,6 +396,23 @@ def still_present(tree_paths, deleted):
     return [d for d in (deleted or ()) if d in present]
 
 
+BUNDLE_SLOT = re.compile(r'^(app-\d+)\.[0-9a-f]+\.js$')
+
+
+def relinked_away(path, present):
+    """Whether this path is a bundle the relink renamed: the commit carries the same app-N slot under another hash.
+
+    Round 14067 (w4), from main and w12's 14032: a re-apply relinks the bundle, so the name in the plan is not the name in
+    the commit. The round's bundle IS in the commit - it is the hash that changed - and calling that a dropped file aborted a
+    correct landing twice on the same round.
+    """
+    m = BUNDLE_SLOT.match(path or '')
+    if not m:
+        return False
+    slot = m.group(1) + '.'
+    return any(p.startswith(slot) and p != path and BUNDLE_SLOT.match(p) for p in (present or ()))
+
+
 def absent_paths(tree_paths, files, deleted=()):
     """The paths a landing was handed that its own commit does not carry.
 
@@ -409,7 +426,8 @@ def absent_paths(tree_paths, files, deleted=()):
     """
     present = set(tree_paths or ())
     gone = set(deleted or ())
-    return [f for f in (files or ()) if f not in present and f not in gone]
+    return [f for f in (files or ())
+            if f not in present and f not in gone and not relinked_away(f, present)]
 
 
 def commit_tree_paths(tree_sha, tok):
