@@ -1119,3 +1119,28 @@ Guard: `tests/round14391-retry-looks-a-failed-link-up-again.browser.cjs`, a stub
 Retry: after a link failure the next request is a lookup and not another download of the same link, and after a size-gate failure the next
 request is the download again. Shown able to fail by taking the new branch out: the guard fails with "Retry after a link failure looks the
 link up again: [\"download\"]". App round: the chip does what its name says.
+
+## Round 14398 (downloader lane): the download history tells the truth about what finished
+
+The history card is the record of what a person downloaded. 14264 drove it across a reload; what nobody had driven is the line between the
+three outcomes - a download that finished, one that was cancelled and one that failed - and whether the list's cap says anything when it
+drops a row.
+
+Measured on 2026-12-25 in the page against a stubbed API, and it all holds:
+
+  - a download that finished writes one row, `{url, title, kind, codec, t}`, and the row is still there with the same title and kind after
+    the app restarts;
+  - a cancelled download writes no row, and neither does one that failed - the history never claims a file the person does not have. The
+    card's three `histAdd` call sites are all completion paths, which is why;
+  - the list keeps ten. The eleventh download drops the row at the end of the list and says nothing about it: the list is in the order rows
+    were added rather than sorted by the row's own `t`, so the row that goes is the last one stored, not the one with the oldest timestamp.
+    That is what a recent-downloads list means, and it is now pinned so the cap cannot quietly change.
+
+Guard: `tests/round14398-the-history-tells-the-truth-about-what-finished.browser.cjs`. Shown able to fail by making a download that ended in
+an error write a row: the guard fails with "a cancelled download writes no history row" naming the row a person would read as a file they
+own.
+
+Instrument notes, both hit while writing it: a done download clicks a link at the file URL, so a stub that answers with `video/mp4` and no
+`content-disposition` navigates the page away and the measurement reads an empty document - the stub answers `attachment` and the page
+cancels the download. And the downloader card's ids are not stable across trees, so the guard asks for them by the ids the card builds
+today and fails loudly when they are gone rather than measuring nothing.
