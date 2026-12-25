@@ -26915,7 +26915,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       else document.documentElement.setAttribute("data-accent", prefs.accent);
     }
     var row = $("accentRow");
-    if (row) Array.prototype.forEach.call(row.children, function (b) { b.classList.toggle("active", b.dataset.value === prefs.accent); });
+    /* Round 14075 (w17): the chosen swatch said so only in a class, so a screen-reader user heard seven buttons named "App color: X" and nothing said which one was in force. aria-pressed is what the rest of the app already uses for a toggle (classList.toggle("active") next to setAttribute("aria-pressed")) - the swatches were the one place that painted the class alone. */
+    if (row) Array.prototype.forEach.call(row.children, function (b) { var on744 = b.dataset.value === prefs.accent; b.classList.toggle("active", on744); if (b.classList && b.classList.contains("accent-dot")) b.setAttribute("aria-pressed", String(on744)); });
     var ci = $("accentCustom");
     if (ci) { if (ci.value !== prefs.accentCustom) ci.value = prefs.accentCustom; ci.classList.toggle("accent-picked", prefs.accent === "custom"); }
   }
