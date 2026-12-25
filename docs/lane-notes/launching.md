@@ -733,3 +733,11 @@ So read /proc/uptime before launching. Under about two minutes, go now - the slo
 Past twenty minutes, expect the risk and say so when you report it. And after a run stops, read git for what survived
 (the branch sha, any open PR, the version ref) rather than the log alone: a landing can die in its own code and look
 exactly like a cut.
+
+## Round 14035 (queue): a claim ref pushed by hand names no lane
+
+A claim pushed as `git push origin HEAD:refs/claims/<number>` is a ref whose message is somebody else's commit subject, and
+land.py reads the lane out of that message: it reported "number 14035 is claimed by a lane that did not name itself just now"
+and refused the round. The message has to read "number N claimed <stamp> by <lane> - <why>", which is what `land.py --claim N
+--lane <lane>` writes (and what `--number` writes when it takes a number). After a bad claim, run the --claim form again: it
+reports "queue already holds the claim" and leaves the number alone when the lane already matches.

@@ -15,7 +15,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [coverage.md](lane-notes/coverage.md) | 17 | Hindi and Gujarati coverage: what is translated, how it was measured, the mechanism that kept five labels English, and the way to measure it again. |
 | [downloader.md](lane-notes/downloader.md) | 36 | The downloader lane: what the free server answers for a link that holds several items, and which item a download fetches. |
 | [core.md](lane-notes/core.md) | 2 | The core playback lane: the player, the speed and quality controls, loop and A-B, seeking, and the per-video memories those controls write. |
-| [library.md](lane-notes/library.md) | 4 | The library and search lane: the automatic backup's three-video gate, what the card's own line promises, and the reminder that still speaks for a device holding only notes. |
+| [library.md](lane-notes/library.md) | 5 | The library and search lane: the automatic backup's three-video gate, what the card's own line promises, and the reminder that still speaks for a device holding only notes. |
 | [w19.md](lane-notes/w19.md) | 70 | Multi-tab and data integrity: what a store the app could not read is kept as and what clearing it costs, the backup that names what it leaves out, the rollbacks that put both stores back, and the traps this lane paid for. |
 | [ci.md](lane-notes/ci.md) | 6 | The Actions queue and its API: why cancel accepts and does nothing, force-cancel, and why a concurrency group keyed on the ref was one group for every run. |
 | [w2.md](lane-notes/w2.md) | 207 | The captions, settings, shortcut-help and i18n lane. Everything whose branch names w2. |
@@ -39,14 +39,14 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [queue.md](lane-notes/queue.md) | 19 | The queue and the up-next strip: the reorder controls the queue-only painter dropped after a removal and its undo, what the strip promises, what this lane ruled out, and two rules it paid for. |
 | [moments-notes-lyrics.md](lane-notes/moments-notes-lyrics.md) | 125 | The moment list and the markers a person adds, the notes text, and the lyric lines: what each surface promises, the instrument notes for driving these cards, and the clear that claimed a clear over words the store still held. The note's 600 limit and the three instrument lessons that cost rounds before they landed. |
 
-| [launching.md](lane-notes/launching.md) | 33 | Launching a landing and knowing it finished: the 120-second call cap, `VP_CALL_BUDGET`, the detached process question, and how a lane reads what its landing did. |
+| [launching.md](lane-notes/launching.md) | 34 | Launching a landing and knowing it finished: the 120-second call cap, `VP_CALL_BUDGET`, the detached process question, and how a lane reads what its landing did. |
 | [stacks.md](lane-notes/stacks.md) | 7 | Stacks: two rounds in one landing - the shapes that landed, and the three gates that stopped the fleet's first lane stack. |
 | [timers.md](lane-notes/timers.md) | 46 | The timers and reminders: the sleep timer, the break reminder, the Take a break chip, the stall watch and the snooze - what each one does when the time it promises arrives. |
 | [w16.md](lane-notes/w16.md) | 85 | Screen-reader semantics and live regions: roles, labels, announcements and focus order. |
 | [w21.md](lane-notes/w21.md) | 1 | The landing tool's own rounds: the stack clean-check that refused work no commit can carry. |
 | [empty-states.md](lane-notes/empty-states.md) | 2 | Empty states across the app: what each surface says when it holds nothing, and whether it offers the control it asks for. |
 | [w22.md](lane-notes/w22.md) | 4 | The landing path's own bytes: what a patch module carried before this lane, what it costs now, and the rule a round here follows. |
-The rows above sum to 2454 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
+The rows above sum to 2456 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
 `awk -F'|' '/^\| \[/{gsub(/ /,"",$3); s+=$3} END {print s}' docs/lane-notes.md`. A row's number is meant to be the
 number of `## ` headings in its file, `grep -c '^## ' docs/lane-notes/<file>`, and a lane that appends a section
 raises its row and this total with it. Whether each row still matches its file is a separate check, and this line

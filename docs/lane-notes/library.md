@@ -98,3 +98,22 @@ question first.
 The rule: after any action, before reading a store, look for a visible confirm and answer it. A probe that does not
 is measuring the prompt, not the app. The second signal is a second action in the same page saying "cancelled" -
 that is the first prompt still open.
+
+## Round 14035 - a list the browser would not open says so, and a Clear with nothing to clear answers
+
+With the browser refusing storage (private mode, site data blocked), every list in the library drew its own empty line -
+"Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here." - over a store the app was never
+allowed to open. Measured on the real page: `window.__vpReadBlocked13974` was true, the storage card already said "Could not
+read this device's storage - the browser is blocking it.", and the library said nothing of the kind.
+
+`fillList` now asks the store at paint time and, when the read is refused, says the storage card's sentence instead of the
+list's empty one. With storage working every list keeps exactly the line it had.
+
+The row Clear (#clearQueueBtn) also saved the empty queue and said nothing when there was nothing to clear; it now answers
+"The queue is already empty.", the words the Clear queue chip already uses.
+
+A note on the probe that found this: an earlier sweep clicked sixty queue chips in one boot and read every answer after the
+first as silence. The toast queue holds one note at a time, so the sweep measured its own clicks. One chip per boot is the
+measurement; two of the "dead chips" it reported answer perfectly well.
+
+Guard: `tests/round14035-a-list-that-could-not-be-read-says-so.browser.cjs`.

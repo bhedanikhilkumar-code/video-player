@@ -2376,3 +2376,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14078 | w16 | 2026-12-25 | Round 14078 (w16): a language change says the language, and the repaint stays quiet |
 | 14102 | w14 | 2026-12-25 | Round 14102 (w14): three guards assert the refusal sentence the app now says |
 | 14101 | w11 | 2026-12-25 | Round 14101: queueing one item says one item |
+| 14035 | queue | 2026-12-25 | Round 14035: a list the browser would not open says so, and a Clear with nothing to clear answers |
