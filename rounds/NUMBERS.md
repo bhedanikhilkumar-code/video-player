@@ -2467,3 +2467,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14189 | downloader | 2026-12-25 | Round 14189 (downloader): a download running in the queue can be stopped from its own row |
 | 14203 | w16 | 2026-12-25 | Round 14203 (w16): three more fields are named by their labels, not by their options |
 | 14207 | downloader | 2026-12-25 | Round 14207 (downloader): the shape is read from the file, not from yt-dlp's info dict |
+| 14211 | w22 | 2026-12-25 | Round 14211 (w22): the exception list holds up |
