@@ -69564,6 +69564,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       // still says when scanning starts, pauses and stops. The box starts ticked, so a person who never
       // touched it hears what they heard before.
       $("switchLive431").textContent=(lastAction<0||!prefs.switchSpeak431)?"":T("Action chosen: {action}").replace("{action}",actions[lastAction].name());
+      revealMark();
     }
     function clear() { if(timer!==null)clearTimeout(timer);timer=null; }
     function blocked() { return !!document.querySelector('dialog[open],#vpLock288'); }
@@ -69580,6 +69581,21 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
         var video=dock.getBoundingClientRect(), whole=card.getBoundingClientRect(), cells=whole.height<=window.innerHeight-video.bottom-24?whole:grid.getBoundingClientRect();
         if(cells.left<video.right&&cells.right>video.left&&cells.top<video.bottom+16)
           window.scrollBy({top:cells.top-video.bottom-16,behavior:"instant"});
+      });
+    }
+    // Round 14224: revealControls ran once, when scanning began, and paint() only moved the mark. A page scroll
+    // during a scan carried the grid under the mini dock and the scan kept stepping through actions the person could
+    // not see - measured at 390x844 with the dock at 72..274: after a 220px scroll the marked cell sat 55-57px under
+    // it, its whole height, while the scan went on to the next actions. The marked cell is kept clear of the dock on
+    // every step now, which is the one thing the person this card exists for has to be able to see.
+    function revealMark() {
+      requestAnimationFrame(function () {
+        var dock=$("playerDock");if(!dock||!dock.classList.contains("is-mini"))return;
+        var mark=grid.querySelector('.switch-cell431[data-current="true"]');if(!mark)return;
+        var video=dock.getBoundingClientRect(), cell=mark.getBoundingClientRect();
+        if(!(cell.left<video.right&&cell.right>video.left&&cell.bottom>video.top-8&&cell.top<video.bottom+8))return;
+        var need=video.top>window.innerHeight/2?cell.bottom-(video.top-16):cell.top-(video.bottom+16);
+        window.scrollBy({top:need,behavior:"instant"});
       });
     }
     function begin() { if(!hasSource()||blocked())return;running=true;paused=false;index=0;lastAction=-1;lastStatus="";paint();choose.focus({preventScroll:true});revealControls();schedule(); }

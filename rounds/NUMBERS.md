@@ -2478,3 +2478,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14226 | w14 | 2026-12-25 | Round 14226 (w14): the saved offline copy opens on a reload |
 | 14227 | w19 | 2026-12-25 | Round 14227: two tabs saving a playlist in the same instant keep both |
 | 14205 | queue | 2026-12-25 | Round 14205 (queue lane): the queue keys wait for a link, and the slash does not steal |
+| 14224 | w5 | 2026-12-25 | Round 14224: the single-switch scan keeps its highlight clear of the mini dock |
