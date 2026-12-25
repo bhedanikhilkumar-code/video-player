@@ -365,3 +365,17 @@ favourites removal back into favs and not into Watch later, and takes the row ou
 the rows, 20 of 21 with the oldest gone beside the cap sentence. Red first: removing the load's age filter makes the
 31-day row survive (FAIL "the button reads Recently removed (4)"), and restoring into Watch later always fails both the
 favs and the later check.
+
+## Round 14281 (w9): a note set aside for an answer comes back, and the guard reads the toast's live region where it lives
+
+`tests/round10045-a-key-press-confirmation-preempts-a-passive-note.browser.cjs` was red on the base for two reasons. Its
+live-region assertion read `aria-live`/`role` off `#vpToast`, and round 14030 moved the region into a span inside the toast
+(`.vp-toast-text3391`), so it measured `null/null`; the guard reads the span now and asserts the host is not a region and no
+button sits inside it.
+
+Behind that sat a real defect: the set-aside path held the toast's live nodes, and a later paint writes its words into the
+same span, so the restore ran on the next note's words. Measured with the stale assertion repaired: the answer took the line
+in 657 ms, two badge notes followed, and "A passive note that is holding the line." was never read again - the restore
+requeued "Badge unlocked: First watch" instead. The words are captured when the note is set aside and put back at the front
+of the queue, and the guard now passes: `["Added to favourites: Stub video","🏆 Badge unlocked: First watch","A passive note
+that is holding the line."]`.
