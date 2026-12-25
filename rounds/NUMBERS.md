@@ -2549,3 +2549,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14334 | w29 | 2026-12-25 | Round 14334 (w29): the discipline records a claim made in more than one place |
 | 14343 | ? | 2026-12-25 | Round 14343: the sample has two tiers, and names what it leaves out |
 | 14349 | w5 | 2026-12-25 | Round 14349 (w5, tooling): the search's mark and its miss are pinned |
+| 14338 | w9 | 2026-12-25 | Round 14338 (w9): an offer note is not read back without its chip |

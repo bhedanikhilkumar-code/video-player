@@ -379,3 +379,13 @@ in 657 ms, two badge notes followed, and "A passive note that is holding the lin
 requeued "Badge unlocked: First watch" instead. The words are captured when the note is set aside and put back at the front
 of the queue, and the guard now passes: `["Added to favourites: Stub video","🏆 Badge unlocked: First watch","A passive note
 that is holding the line."]`.
+
+## Round 14338 (w9): an offer note is not read back without its chip
+
+Round 14281 made the note an answer cuts come back, and that exposed this: an offer note (Low-end mode, battery saver, Data
+saver - a sentence plus a "Turn on" chip classed `vp-offer`) came back as the sentence alone. Measured on 98d1fb14: seen
+`["Added to favourites: Stub video","🏆 Badge unlocked: First watch","This phone may run smoother in Low-end mode (lighter
+effects).Turn on"]` with no chip on the last line, while the chip's `_displaced` had already handed the offer back. An offer
+note is not restored now - the hand-back is what brings it back with its chip - and a note restored onto a free line paints
+its captured words when the held nodes were repainted while it was set aside. Guard: the offer sentence never comes back
+with `chip=false`, the chip was handed back once, and a plain passive note still comes back with its words.
