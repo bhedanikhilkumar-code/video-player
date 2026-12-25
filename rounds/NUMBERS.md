@@ -2556,3 +2556,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14357 | w22 | 2026-12-25 | Round 14357 (w22): two downloader stores are per-device |
 | 14309 | ? | 2026-12-25 | Round 14309: the doc carries the multi-commit traps, pinned to the lander's own flags |
 | 14358 | w13 | 2026-12-25 | Round 14358: the trail check leaves the just-landed round out of the count |
+| 14338 | w9 | 2026-12-25 | Round 14338 (w9): an offer note is not read back without its chip |
