@@ -18452,7 +18452,12 @@ function decorateQueue() {
        Favourites 30" above the thirty rows it had just drawn, and the same word typed again read "Showing 30 of 32".
        The list is painted for this word first and the pass runs again; favCapQuery10014 names this word by then, so the
        second pass counts the rows the screen holds and does not come back here. */
-    if (qNow && favSearchOpen219 && favCapQuery10014 !== qNow) { paintFavs10014(); applyLibSearch(); return; }
+    // Round 14378: favCapQuery10014 holds the query the favourites paint used, and that paint lowercases it
+    // (libSearch.value.trim().toLowerCase()); this guard compared it against the box's raw text, so any capital in a
+    // query on a folded favourites list never matched, the pass re-entered itself for ever and the page died with
+    // "Maximum call stack size exceeded" - measured at 35 favourites: "Clip 12" left 2 children, no mark and no line,
+    // while "clip 12" drew both rows and "Showing 2 of 35". The comparison lowercases what it compares now.
+    if (qNow && favSearchOpen219 && favCapQuery10014 !== qNow.toLowerCase()) { paintFavs10014(); applyLibSearch(); return; }
     // Round 399 fix 1: the Watch later fold (round 324) caps the rendered list at 30 rows,
     // but only the favourites fold got the round-219 search treatment - with a 31+ row Watch
     // later, typing in the library search filtered just the 30 rendered rows, so matches in
@@ -18631,7 +18636,7 @@ function decorateQueue() {
        total added its matches a second time - measured with five favourites, "video" then Sort A-Z then "video is:short"
        read "Showing 2 of 8" where the base reads "Showing 2 of 5". favCapQuery10014 === q with favCapDrawn10014 below the
        total is exactly the case the cap note is on screen for. */
-    if (q && inScope("favs") && favCapQuery10014 === q && favMatchTotal10014 > favCapDrawn10014 && favMatchTotal10014 > favsShown5651) {
+    if (q && inScope("favs") && favCapQuery10014 === q.toLowerCase() && favMatchTotal10014 > favCapDrawn10014 && favMatchTotal10014 > favsShown5651) {
       for (var fc10014 = favsShown5651; fc10014 < favMatchTotal10014; fc10014++) totalIds9872["cap:" + fc10014] = 1;
     }
     var histShown5651 = filt(histList, histView(), "hist", "History") || 0;
