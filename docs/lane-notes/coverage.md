@@ -297,3 +297,14 @@ helper plus the `typeof window` guard is the shape that keeps both true.
 
 a helper that answers with the stored value rather than throwing is right for the store and wrong for every caller that
 reads a verdict from it.
+
+## Round 14065 (w9): the refused-store sentence is said once
+
+Two counters answer the same file - `rawRefused11288` (round 11290, the raw-key stores) and `impStoreRefused14028` (the
+notes and moments) - and each had its own copy of the same 200-character sentence. Measured on `44ade791` at 390x844,
+importing a backup that carried a note and a raw-key store with `vp-favsort.v1` and `vp-notes.v1` both refusing: the
+sentence printed, then the same sentence again, in one line.
+
+The counters stay separate, because each still says which stores refused; the sentence is said once.
+
+two counters, one sentence: a line that repeats itself reads as two problems, and the person stops reading.

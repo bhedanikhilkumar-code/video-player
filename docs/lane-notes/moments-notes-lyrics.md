@@ -2884,3 +2884,22 @@ Guard: `tests/round14039-the-restore-does-not-count-lyrics-it-could-not-write.br
 the line is in the store, no refusal claimed) and lyrics refused (the store is empty as the premise, the line says the
 browser refused, and the kind is not counted). Red-first: with the helper made to answer true always, the refused phase
 fails both assertions.
+
+## Round 14065 (w9): the refused-store sentence is said once, however many stores refused
+
+Round 11290 gave the raw-key stores a sentence for a refused write and round 14028 gave the notes and moments the same
+sentence. Both clauses fired independently, so a restore where a raw-key store and the notes both refused printed the
+200-character sentence twice. Measured on `44ade791` at 390x844 with `vp-favsort.v1` and `vp-notes.v1` refusing:
+
+- before: "... Could not store the saved rows from that file - the browser refused the save. Free some space or allow
+  storage for this site, then import again. Could not store the saved rows from that file - the browser refused the save.
+  Free some space or allow storage for this site, then import again. Settings restored. Reloading to apply..."
+- after: the sentence once, and the stores that did land are still named
+
+Both counters stay, because each still says which stores refused; one clause now reads both.
+
+Guard: `tests/round14065-the-refused-store-sentence-is-said-once.browser.cjs` - healthy (no sentence, the note named),
+notes only (one sentence, the note not named), raw only (one sentence, the note still named), and notes and raw (one
+sentence, not two). Each phase asserts its premise: the note store empty after the refusal, the raw key absent, and a
+phase whose store still holds data is a named failure. Red-first: with the two clauses restored, the both-refused phase
+fails with "the sentence appears 2 times".
