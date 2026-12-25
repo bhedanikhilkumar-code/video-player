@@ -17789,10 +17789,24 @@ function decorateQueue() {
   // word that explained the row was the one word left plain. The matched run inside that
   // channel line is marked like the title.
   var libChanRaw5564 = null, libChanMap5564 = {};
+      /* Round 14071 (w3-storage): the channel names live in one store, and the reader that serves the cards parsed it inside its own try and answered a store it could not parse with an empty map - the names looked gone, and the next rename replaced the damaged bytes with no copy and no word. This returns the raw value they cache on, and the one thing it adds is the copy and the notice, said once - the caches stay exactly as they are, because a cache keyed on the raw string is not a place to put a write. */
+    window.__vpChanRaw14071 = function () {
+      var raw14071 = null;
+      try { raw14071 = localStorage.getItem("vp-chanmap.v1"); } catch (eR14071) { return ""; }
+      if (!raw14071) return "";
+      try { JSON.parse(raw14071); } catch (eP14071) {
+        try {
+          var copied14071 = false;
+          if (raw14071.length <= 102400) { try { localStorage.setItem("vp-corrupt-vp-chanmap.v1", raw14071); copied14071 = true; } catch (eC14071) {} }
+          if (!window.__vpChanDamaged14071) { window.__vpChanDamaged14071 = true;
+            if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389("vp-chanmap.v1", copied14071); }
+        } catch (eN14071) {}
+      }
+      return raw14071;
+    };
   function libChan5564(id) {
     if (!id) return "";
-    var raw = "";
-    try { raw = localStorage.getItem("vp-chanmap.v1") || ""; } catch (e) {}
+    var raw = window.__vpChanRaw14071();
     if (raw !== libChanRaw5564) {
       libChanRaw5564 = raw;
       try { var m = JSON.parse(raw || "{}"); libChanMap5564 = (m && typeof m === "object" && !Array.isArray(m)) ? m : {}; } catch (e) { libChanMap5564 = {}; }
