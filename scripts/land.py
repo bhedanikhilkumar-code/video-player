@@ -986,6 +986,7 @@ GUARD_COST = int(os.environ.get('VP_GUARD_COST', '30'))  # the sampled guard pas
 # two thousand commits, and four is where the sample can still carry a round honestly - eight executed guards each is
 # thirty-two, which the box runs inside a landing's budget. Ten would need eighty and would undo the per-round rule.
 STACK_MAX = int(os.environ.get('VP_STACK_MAX', '4'))          # Round 8583: what the wait keeps when someone else holds the lock
+COMMIT_PLAN_MAX = int(os.environ.get('VP_COMMIT_PLAN_MAX', '5'))   # a round is one gate, one sample and one merge, so its pieces are capped
 CALL_STARTED = time.monotonic()                              # when this landing began, for the wait's own budget
 
 
@@ -9785,6 +9786,102 @@ def commit_additions(root, files, delete, ledger_text=None):
     return additions
 
 
+def read_commit_plan(path):
+    """The commit plan a round carries, read from JSON, or None when the round carries none.
+
+    Round 14173 (w4), from main: a round that splits a function into pieces should land each piece as its own commit, and the
+    landing is the only place that can do it without spending a second gate, a second sample and a second merge. The plan is a
+    list of {message_file, files}; a plan that does not read is refused here, where the mistake is, rather than at the commit.
+    """
+    if not path:
+        return None
+    try:
+        with open(path, encoding='utf-8') as fh:
+            plan = json.load(fh)
+    except FileNotFoundError:
+        stop(2, 'the --commits file %s does not exist, so nothing was committed' % path)
+    except ValueError as e:
+        stop(2, 'the --commits file %s is not JSON (%s), so nothing was committed' % (path, e))
+    if not isinstance(plan, list) or not plan:
+        stop(2, 'the --commits file %s must be a non-empty JSON list of {message_file, files}, not a %s. Nothing was '
+                'committed.' % (path, type(plan).__name__))
+    if len(plan) > COMMIT_PLAN_MAX:
+        stop(2, 'the --commits file %s names %d commits and a round is capped at %d. Nothing was committed. Each commit is a '
+                'piece of one round under one gate; %d pieces is a stack of rounds, not a round.'
+                % (path, len(plan), COMMIT_PLAN_MAX, len(plan)))
+    return plan
+
+
+def commit_plan_files(plan, files, delete=()):
+    """Check the plan against the landing's own file list and return one file list per commit, in order.
+
+    Round 14173 (w4): every commit is built from the working tree, which holds the final content of every file the round
+    touches. That is what makes a file named in two commits dangerous - the first commit would carry the final content, the second
+    would change nothing, and both would look green. So the plan's file lists must be disjoint, must name only files the landing
+    was given, and must add up to exactly that list apart from the ledger, which the landing writes itself and carries on the last
+    commit. Each refusal names the paths, so the lane can fix the plan without guessing which one it broke.
+    """
+    ledger = LEDGER
+    given = [f for f in (files or []) if f != ledger]
+    seen = {}
+    out = []
+    for i, entry in enumerate(plan, 1):
+        if not isinstance(entry, dict):
+            stop(2, 'commit %d of the plan is a %s, and every commit is an object naming message_file and files. Nothing was '
+                    'committed.' % (i, type(entry).__name__))
+        msg = entry.get('message_file')
+        if not msg or not os.path.exists(msg):
+            stop(2, 'commit %d of the plan names no message file that exists (%r), so nothing was committed. Each commit '
+                    'carries its own message.' % (i, msg))
+        mine = [str(f) for f in (entry.get('files') or [])]
+        if not mine:
+            stop(2, 'commit %d of the plan (%s) names no files, so it would commit nothing. Nothing was committed.'
+                 % (i, msg))
+        for f in mine:
+            if f == ledger:
+                stop(2, 'commit %d of the plan names %s, which the landing writes and carries on the last commit itself. '
+                        'Nothing was committed - drop it from the plan.' % (i, ledger))
+            if f not in given:
+                stop(2, 'commit %d of the plan names %s, which is not in this landing\'s file list, so the gate never saw it. '
+                        'Nothing was committed.' % (i, f))
+            if f in seen:
+                stop(2, 'commit %d of the plan names %s, and commit %d already carries it. Every commit is built from the working '
+                        'tree, which holds the final content of every file, so the first of the two would carry the second one\'s '
+                        'work. Nothing was committed.' % (i, f, seen[f]))
+            seen[f] = i
+        out.append(mine)
+    missing = [f for f in given if f not in seen]
+    if missing:
+        stop(2, 'the plan leaves %d file(s) of this landing in no commit: %s. Every file the landing was given is committed by '
+                'the plan or by the landing itself. Nothing was committed.' % (len(missing), ', '.join(missing[:4])))
+    if ledger in (files or []):
+        out[-1] = out[-1] + [ledger]
+    if delete:
+        out[-1] = out[-1] + [p for p in delete if p not in out[-1]]
+    return out
+
+
+def commit_plan_steps(plan, files, delete, root, ledger_text=None):
+    """One (message lines, additions, deletions) per commit in the plan, in the order the plan names them.
+
+    Round 14173 (w4): this is the same shape round_steps() has always returned, so the commit loop that consumes it does not
+    change: it chains each commit on the one before it through expectedHeadOid, and the branch ends up carrying the plan. The
+    ledger text rides with the last commit, and the delete list goes with the commit that names those paths, or the last one when
+    the plan names none.
+    """
+    per = commit_plan_files(plan, files, delete)
+    steps = []
+    for i, mine in enumerate(per):
+        with open(plan[i]['message_file'], encoding='utf-8') as fh:
+            msg = fh.read().rstrip().split('\n')
+        last = (i == len(per) - 1)
+        drop = [p for p in (delete or []) if p in mine]
+        additions = commit_additions(root, [f for f in mine if f not in drop], drop,
+                                     ledger_text if last else None)
+        steps.append((msg, additions, drop))
+    return steps
+
+
 def carry_ledger_row(root, base, files):
     """Add rounds/NUMBERS.md to the committed list when this tree carries a row the base does not.
 
@@ -9998,6 +10095,8 @@ def main():
                     help='do not run the node guards that name a file this landing touches. They cost a few seconds '
                          'each and catch the rot the gate does not: a guard that names a file you changed and no longer '
                          'passes.')
+    ap.add_argument('--commits', metavar='JSON',
+                    help='a JSON list of {message_file, files}: commit this round as one commit per entry, in order, under one gate, one sample and one merge')
     ap.add_argument('--stack', action='store_true',
                     help='land several rounds as one stack: a separate commit per round on one branch, one gate, one pull '
                          'request and one merge. Opt-in, so a fault in the stack path cannot reach a single-round landing, '
@@ -10209,6 +10308,7 @@ def main():
             release_claim(tok, args.break_claim, lane, args.why)
         return
     args.rounds = []
+    args.commit_plan = read_commit_plan(getattr(args, 'commits', None))
     # Round 11128: --files is not required when --from-gate is given, because the report carries the list the gate
     # approved and this call takes it from there. Requiring it here would have forced the caller to retype the very
     # list the report exists to stop them retyping.
@@ -11334,6 +11434,12 @@ def main():
                 # check only: a stack commits from blobs, so a drift here is refused rather than moved
                 settle_lane_note_total(root, files, commit=False)
                 return round_steps_from(root, args.rounds, getattr(args, 'round_blobs', None))
+            # Round 14173 (w4), from main: a round may name a plan of several commits. The gate and the sample have already
+            # run over the final tree, so the pieces are a commit shape and nothing else - each entry's files, read from that
+            # tree, under that entry's own message, chained on the commit before it.
+            if getattr(args, 'commit_plan', None):
+                settle_lane_note_total(root, files)
+                return commit_plan_steps(args.commit_plan, files, delete, root, globals().get('_LEDGER_TEXT'))
             msg = open(args.message_file, encoding='utf8').read().rstrip().split('\n')
             # Round 13138: the total is settled before a byte is read, so the commit carries the moved number
             settle_lane_note_total(root, files)
