@@ -14900,5 +14900,54 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   window.addEventListener("load", sync);
 })();
 </script>
+<script id="r14133-dl-why">
+/* Round 14133 (w17): a download button that cannot work says why instead of doing nothing.
+   The downloader's buttons are enabled the moment the card is on screen, but its own download() starts with
+   "if (busy || !info) return" - with no formats fetched, a press returns without a word. Measured on the base with three
+   different URLs: the status line unchanged, the error line empty, no toast, focus unmoved. A button that answers a press
+   with nothing is a lie about what it can do, so the press now names the missing step in the card's own error line, in
+   the page's language. Nothing is said when the app answers for itself: formats loaded (#dlBox shown), a sentence in
+   #dlError, or a changed status line all mean the press was heard. */
+(function () {
+  "use strict";
+  var err = document.getElementById("dlError"), box = document.getElementById("dlBox"), status = document.getElementById("dlStatus");
+  if (!err || !box) return;
+  var SAY = {
+    en: "Tap Get formats first - the download needs the file's formats.",
+    hi: "\u092a\u0939\u0932\u0947 \u095e\u0949\u0930\u094d\u092e\u0947\u091f \u0926\u0947\u0916\u0947\u0902 \u0926\u092c\u093e\u090f\u0902 - \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0915\u0947 \u0932\u093f\u090f \u095e\u093e\u0907\u0932 \u0915\u0947 \u095e\u0949\u0930\u094d\u092e\u0947\u091f \u091a\u093e\u0939\u093f\u090f.",
+    gu: "\u0aaa\u0ab9\u0ac7\u0ab2\u0abe \u0aab\u0acb\u0ab0\u0acd\u0aae\u0ac7\u0a9f \u0a9c\u0ac1\u0a93 \u0aa6\u0aac\u0abe\u0ab5\u0acb - \u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0aae\u0abe\u0a9f\u0ac7 \u0aab\u0abe\u0a87\u0ab2\u0aa8\u0abe \u0aab\u0acb\u0ab0\u0acd\u0aae\u0ac7\u0a9f \u0a9c\u0ab0\u0ac2\u0ab0\u0ac0 \u0a9b\u0ac7."
+  };
+  function say() {
+    var lg = (document.documentElement.getAttribute("lang") || "en").toLowerCase().slice(0, 2);
+    err.textContent = SAY[lg] || SAY.en;
+    err.setAttribute("role", "alert");
+    err.hidden = false;
+    err.setAttribute("data-r14133", "1");
+  }
+  // The sentence is ours to keep in the page's language: a language switch repaints the card but not this line, and an
+  // English sentence left standing on the Hindi page is the same defect one level down.
+  function relang() {
+    if (err.getAttribute("data-r14133") !== "1" || err.hidden) return;
+    say();
+  }
+  window.addEventListener("vp-lang-done441", function () { setTimeout(relang, 0); });
+  document.addEventListener("vp-lang-done441", function () { setTimeout(relang, 0); });
+  ["dlVideoBtn", "dlMp3Btn", "dlAudioBtn536", "dlMutedBtn"].forEach(function (id) {
+    var b = document.getElementById(id);
+    if (!b) return;
+    b.addEventListener("click", function () {
+      var before = status ? (status.textContent || "") : "";
+      // After the card's own handler has run: if it answered in any of its three ways, this stays quiet.
+      setTimeout(function () {
+        if (!box.hidden) return;
+        if (err.getAttribute("data-r14133") === "1") { say(); return; }
+        if ((err.textContent || "").trim()) return;
+        if (status && (status.textContent || "") !== before) return;
+        say();
+      }, 0);
+    });
+  });
+})();
+</script>
 </body>
           </html>
