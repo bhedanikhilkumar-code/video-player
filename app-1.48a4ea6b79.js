@@ -52509,7 +52509,11 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     function paintOne(b, items) {
       var n = 0, secs = 0, allKnown = true;
       items.forEach(function (it) {
-        if (isDone(it.id)) return;
+        /* Round 14499 (lane w27): this count asked Recently watched only, while the row beside it badges
+           "Watched" when the item's own done flag is set OR the history row says so. Measured on the tip: a Watch later
+           row carrying its own done drew the badge and the heading under it still said "2 unwatched" over it, and added
+           its minutes to the unwatched time. The two readers of "watched" are one reader here. */
+        if (it.done === true || isDone(it.id)) return;
         n++;
         if (typeof it.dur === "number" && it.dur > 0) secs += it.dur; else allKnown = false;
       });

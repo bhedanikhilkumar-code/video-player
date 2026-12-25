@@ -951,3 +951,13 @@ sha256 of every touched file before the lock and compares the re-applied tree wi
 still stands, so only the push and the merge are left in the window. Any difference keeps the old path - tests and gate again -
 and names the files that differed. Guard:
 `tests/round14489-a-reapplied-tree-that-carries-the-gated-bytes-skips-the-second-gate.test.cjs`, red on the base.
+
+## Round round14499: the unwatched count reads the same two places the row badge does
+
+The Watch later and Favourites headings carry a count and a time: `Watch later2 unwatched · 15 min`. The rows under them badge `Watched` when either the item's own `done` flag is set **or** the video's Recently-watched row says it is finished. The heading asked only the second question. Measured on the tip (2026-12-26, app-1.44a166bc93.js): a Watch later row carrying its own `done` drew the badge and the line above it read `Watch later2 unwatched · 15 min` - two unwatched claimed over two rows, one of them badged watched, with that row's five minutes inside the fifteen.
+
+Reachable state: the row's own Mark-watched chip writes a Recently-watched row, and the heading then follows it (measured: pressing it moved the line from `2 unwatched · 15 min` to `1 unwatched · 10 min`). A row carrying its own flag is the shape the badge already honours - the app's reader asks `item.done || hInfo.done` - so the two readers are one reader here, and the count cannot disagree with the badge beside it whatever wrote the flag.
+
+Measured after the fix, same seed: one row badged watched and the line reads `Watch later1 unwatched · 10 min` - one video, its own ten minutes. The control, the same two videos with no watched row: no badge, and `Watch later2 unwatched · 15 min`.
+
+Test: `tests/round14496-the-unwatched-count-reads-the-row-badge.browser.cjs` - it seeds the store the badge reads, reads the badge and the line on the same screen, and repeats the pair as a control.
