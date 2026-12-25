@@ -56,6 +56,18 @@
     rate_limited: "The free server is asking for a pause. Wait a minute, then try again.",
     no_task: "The free server restarted and no longer has this task. Start the download again.",
     bad_answer: "The free server answered with something that was not a task. Try again in a minute.",
+    // Round 14110 (downloader): the seven codes the server can send that had no sentence of their own, so they
+    // landed on "Something went wrong. Please try again." - which is wrong advice for a conversion that failed and
+    // says nothing at all about a container or a format this server cannot make.
+    bad_body: "The app sent something the server could not read. Reload the page and try again.",
+    bad_subs: "That caption language is not one this app can ask for. Pick a language the site offers.",
+    bad_merge: "That container is not one this app can ask for. Pick MP4, WebM or MKV.",
+    bad_vformat: "That video format is not one this app knows. Pick MP4, MP4 (smaller), WebM or MKV.",
+    vformat_unavailable: "This server cannot make that video format right now. Pick another one, or keep the file as it is.",
+    convert_failed: "The video could not be converted on the server. Try the plain download, or another format.",
+    bad_id: "That playlist or video id does not look right. Open the page it came from and copy the link again.",
+    bad_origin: "This page is not one the server answers for. Open the app from its own address and try again.",
+    unreadable: "The page loaded, but the server could not read the video on it. Try again later, or use the page's own download button.",
     // Round 14017 (downloader): the sentence for a download the person stopped themselves - the server answers this code
     // for a cancelled id, so a poll that arrives after the cancel says why it stopped rather than blaming the server.
     cancelled: "You cancelled this download."
