@@ -398,9 +398,30 @@ while IFS= read -r f; do
       # because the line check then ran over that file's hunks too - GitHub's compare diff for a large deletion shows a
       # partial hunk, so one line of it read as a removal no patch carried. A deletion authorised by its hash pair is
       # authorised wholesale, and the pair is decided here, before any line of the file is looked at.
-      if [ "$wantwork" = "absent" ] && [ ! -e "$f" ]; then
+      if [ "$wantwork" = "absent" ]; then
+        # Round (w27), from main and w12: the question "is this file gone" belongs to the tree the landing produces. The test was `[ ! -e "$f" ]` - the working tree - but a landing commits through --delete and
+        # builds that commit remotely, so the local tree keeps the file the prep removed. The path then arrives from
+        # `git diff "$REFSHA"...HEAD` (the commit side) while the file is still on disk, the absent branch is skipped, and
+        # the commit's own deletion is audited line by line - "unauthored removal" for every line of a file the module
+        # declared absent, with no word about the declaration. With --commit the commit decides; without it the worktree
+        # does, exactly as before. The mirror is refused rather than passed: a pair that says absent while the landing
+        # still carries the file is the orphan round 13155 left on main.
+        if [ -n "$COMMIT" ]; then
+          if git cat-file -e "$COMMIT:$f" 2>/dev/null; then GONEWHERE="commit carries it"; else GONEWHERE=""; fi
+        else
+          if [ -e "$f" ]; then GONEWHERE="the working tree still has it"; else GONEWHERE=""; fi
+        fi
+        if [ -n "$GONEWHERE" ]; then
+          echo "  the deletion of $f is not authorised: the patch declares it absent, but $GONEWHERE - a declaration is not a deletion, so the landing would keep the file" >&2
+          delbad=$((delbad+1))
+          continue
+        fi
         if [ "$gotbase" = "$wantbase" ]; then
-          say "OK - $f is authorised by hash for its removal: wholesale, not line by line - it started at ${gotbase%"${gotbase#????????}"} and the patch removes it"
+          if [ -n "$COMMIT" ]; then
+            say "OK - $f is authorised by hash for its removal: wholesale, not line by line - it started at ${gotbase%"${gotbase#????????}"} and the commit $COMMIT does not carry it (this worktree still has the file: a landing deletes it through --delete)"
+          else
+            say "OK - $f is authorised by hash for its removal: wholesale, not line by line - it started at ${gotbase%"${gotbase#????????}"} and the patch removes it"
+          fi
           checked=$((checked+1))
           continue
         fi

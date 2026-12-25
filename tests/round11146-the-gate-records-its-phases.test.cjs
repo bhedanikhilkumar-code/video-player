@@ -31,6 +31,20 @@ fs.writeFileSync(decl, '# declares docs/guard-discipline.md, the one line this g
 // The worktree is origin/main, which does not carry this round's prepush-check.sh yet - so the guard puts the round's own
 // script in it. Testing the landed script against a tree it did not come from would prove the wrong file.
 fs.copyFileSync(path.join(root, 'scripts', 'prepush-check.sh'), path.join(wt, 'scripts', 'prepush-check.sh'));
+// Round (w27): a round that changes the gate itself - which is how the absent-pair fix lands - copies a script the
+// worktree of origin/main does not have, and the gate then reads that file as a change no patch module declares:
+// "your worktree has changes this patch did not make: scripts/prepush-check.sh". The guard is about the phases, not that
+// diff, so when the copied script differs from the base's the declaration names it as a whole-file pair - the same way a
+// bundle round declares a file it rewrites wholesale - and the guard goes on testing what it says it tests.
+{
+  const crypto = require('node:crypto');
+  const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
+  const baseGate = execFileSync('git', ['cat-file', 'blob', 'origin/main:scripts/prepush-check.sh'], { cwd: root });
+  const roundGate = fs.readFileSync(path.join(wt, 'scripts', 'prepush-check.sh'));
+  if (sha(baseGate) !== sha(roundGate)) {
+    fs.appendFileSync(decl, 'WHOLEFILE_9 = "scripts/prepush-check.sh ' + sha(baseGate) + ' ' + sha(roundGate) + '"\n');
+  }
+}
 const log = path.join(os.tmpdir(), 'phase-guard-' + process.pid + '.log');
 // Round NUMBER (w16): the gate's static check imports acorn from node_modules, and a worktree of origin/main carries no
 // devDependencies - so this guard refused every time on "the stripper needs the acorn parser" and read as a defect on
