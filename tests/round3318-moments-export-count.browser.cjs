@@ -15,7 +15,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.equal(Object.keys(data.moments || {}).length, 1, 'the file really carries the moments');
   await p.evaluate(() => { localStorage.removeItem('vp-marks.v1'); });
   await boot();
-  const loaded = p.waitForEvent('load').catch(() => {});
+  const loaded = p.waitForEvent('load').catch((e) => { throw new Error('round3318-moments-export-count: the page\'s load event never fired within its timeout - the state this guard reads below comes after that load, so a timeout here is the finding, not a slow box: ' + e.message); });
   await p.locator('#libImportFile').setInputFiles({ name: 'moments.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
   const msg = await p.evaluate(() => new Promise(resolve => {
     const el = document.getElementById('libBackupMsg'), seen = [];

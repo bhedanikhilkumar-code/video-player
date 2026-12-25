@@ -21,7 +21,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.match(checked, /Channels 2/, 'the check counts the channels the import can take: ' + JSON.stringify(checked));
 
   await p.evaluate(() => { window.vpConfirm = function () { return Promise.resolve(true); }; });
-  const loaded = p.waitForEvent('load').catch(() => {});
+  const loaded = p.waitForEvent('load').catch((e) => { throw new Error('round8238-the-check-counts-only-channels-an-import-would-take: the page\'s load event never fired within its timeout - the state this guard reads below comes after that load, so a timeout here is the finding, not a slow box: ' + e.message); });
   await p.locator('#libImportFile').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
   await p.waitForTimeout(2500);
   await loaded; await p.waitForFunction(() => window.__vpMainOk325);

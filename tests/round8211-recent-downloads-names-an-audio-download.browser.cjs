@@ -51,7 +51,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   // 5. the restore: an audio row comes back as audio, not as a video
   const incoming = Object.assign({}, data, { dlHistory: [{ url: 'https://example.test/restored.m4a', title: 'Restored audio', kind: 'audio', t: 40 }] });
   await p.evaluate(() => { window.vpConfirm = null; });
-  const loaded = p.waitForEvent('load').catch(() => {});
+  const loaded = p.waitForEvent('load').catch((e) => { throw new Error('round8211-recent-downloads-names-an-audio-download: the page\'s load event never fired within its timeout - the state this guard reads below comes after that load, so a timeout here is the finding, not a slow box: ' + e.message); });
   await p.locator('#libImportFile').setInputFiles({ name: 'dl.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(incoming)) });
   await p.waitForTimeout(2500);
   await loaded; await p.waitForFunction(() => window.__vpMainOk325);

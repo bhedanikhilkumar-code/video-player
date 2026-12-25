@@ -18,7 +18,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     // raw stores ride the backup under settings, not at the top level
     const incoming = Object.assign({}, base, { settings: Object.assign({}, base.settings, { 'vp-chapters.v1': chapters }) });
     await p.evaluate(() => { window.vpConfirm = null; });
-    const loaded = p.waitForEvent('load').catch(() => {});
+    const loaded = p.waitForEvent('load').catch((e) => { throw new Error('round8220-chapters-clean-on-import: the page\'s load event never fired within its timeout - the state this guard reads below comes after that load, so a timeout here is the finding, not a slow box: ' + e.message); });
     await p.locator('#libImportFile').setInputFiles({ name: 'ch.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(incoming)) });
     await p.waitForTimeout(2500);
     const line = await p.evaluate(() => (JSON.parse(localStorage.getItem('vp-lastrestore.v1') || 'null') || {}).text || '');

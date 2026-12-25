@@ -25,7 +25,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
       new MutationObserver(grab).observe(document.body, { subtree: true, childList: true, characterData: true });
     });
     const incoming = Object.assign({}, base, { queue, history: history || [] });
-    const loaded = p.waitForEvent('load').catch(() => {});
+    const loaded = p.waitForEvent('load').catch((e) => { throw new Error('round8223-restore-says-what-it-left-out: the page\'s load event never fired within its timeout - the state this guard reads below comes after that load, so a timeout here is the finding, not a slow box: ' + e.message); });
     await p.locator('#libImportFile').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(incoming)) });
     await p.waitForTimeout(2500);
     const line = await p.evaluate(() => (JSON.parse(localStorage.getItem('vp-lastrestore.v1') || 'null') || {}).text || '');

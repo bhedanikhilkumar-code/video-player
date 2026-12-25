@@ -17,7 +17,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   // newer than every phone row, two are older.
   await p.evaluate(x => { localStorage.setItem('vp-dl-hist', JSON.stringify(x)); }, [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007].map(t => row('p' + t, t)));
   await p.evaluate(() => { window.vpConfirm = null; });
-  const loaded = p.waitForEvent('load').catch(() => {});
+  const loaded = p.waitForEvent('load').catch((e) => { throw new Error('round3321-downloads-restored-count: the page\'s load event never fired within its timeout - the state this guard reads below comes after that load, so a timeout here is the finding, not a slow box: ' + e.message); });
   await p.locator('#libImportFile').setInputFiles({ name: 'dl.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
   // Round 7650: the restore line names what a person would miss and counts the rest, so this store is named
   // in the ledger kept on the device rather than in the line itself.

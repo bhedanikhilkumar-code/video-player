@@ -42,7 +42,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const base = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
   const incoming = Object.assign({}, base, { moments: { aaaaaaaaaaa: [{ t: '150', name: 'restored string' }, { t: 'yesterday' }] } });
   await p.evaluate(() => { localStorage.setItem('vp-marks.v1', '{}'); window.vpConfirm = async () => true; });
-  const loaded = p.waitForEvent('load').catch(() => {});
+  const loaded = p.waitForEvent('load').catch((e) => { throw new Error('round8222-one-rule-for-a-stated-time: the page\'s load event never fired within its timeout - the state this guard reads below comes after that load, so a timeout here is the finding, not a slow box: ' + e.message); });
   await p.locator('#libImportFile').setInputFiles({ name: 'm.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(incoming)) });
   await p.waitForTimeout(2500);
   await loaded; await p.waitForFunction(() => window.__vpMainOk325);

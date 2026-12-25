@@ -34,7 +34,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.ok(longName.length > 40, 'the name is longer than the cap: ' + longName.length);
   const longFile = Object.assign({}, base, { playlists: [{ name: longName, items: rows }] });
   await p.evaluate(() => { window.vpConfirm = function () { return Promise.resolve(true); }; });
-  let loaded = p.waitForEvent('load').catch(() => {});
+  let loaded = p.waitForEvent('load').catch((e) => { throw new Error('round8236-the-question-uses-the-name-the-import-will: the page\'s load event never fired within its timeout - the state this guard reads below comes after that load, so a timeout here is the finding, not a slow box: ' + e.message); });
   await p.locator('#libImportFile').setInputFiles({ name: 'b1.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(longFile)) });
   await p.waitForTimeout(2500); await loaded; await p.waitForFunction(() => window.__vpMainOk325);
   const stored = await p.evaluate(() => {
