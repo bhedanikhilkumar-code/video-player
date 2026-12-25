@@ -1248,3 +1248,19 @@ already coalesces.
 Guard: `tests/round14487-a-queued-download-says-when-the-caption-did-not-come.browser.cjs` - red on the base with
 "the batch says the site had no caption in that language: [\"Added to the queue.\"]", green after, and it holds the other side too:
 a caption that did arrive says nothing.
+
+## Round 14490 (downloader lane): the card and the queue say when the server is trimming
+
+The server names its steps since Round 14419 (`phase`: `download`, `trim`, `convert`) and the card learned to say "Converting" for the
+last one. The trim between them still said "Downloading... 90%": measured on this tree with a task answering `running`, `progress: 90`,
+`phase: "trim"`, the card read "Downloading... 90%" and a queued row read "Video - Fixture clipDownloading 90%".
+
+The trim is its own sentence now, "Trimming the clip...", on the card and on the queue row, with its Hindi and Gujarati rows beside the
+format sentences they belong to. A server that sends no phase keeps the line it had, which the guard holds as its third case.
+
+Guard: `tests/round14490-the-card-says-when-the-server-is-trimming.browser.cjs` - red on the base with
+"the card says it is trimming: \"Downloading... 90%\"", and it also holds the queue row and the no-phase case.
+
+Measured while doing this, for the next round: a cancel during the trim answers "You cancelled this download." in the error line, the
+DELETE reaches the server and the saved task record is cleared - but the poll keeps painting progress under it, so with a server that
+does not act on the cancel the card reads "Downloading... 90%" again one tick later, under the red line that says it stopped.

@@ -3425,6 +3425,9 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   TR_MSG["Keep as is"] = ["जैसा है वैसा रखें", "જેમ છે તેમ રાખો"];
   /* Round 14419 (downloader): the step the work is in, said out loud - a conversion is not a download. */
   TR_MSG["Converting to {f}..."] = ["{f} में बदला जा रहा है...", "{f} માં બદલાઈ રહ્યું છે..."];
+  /* Round 14490 (downloader): the trim is a step of its own, said in its own words - the server names it and the
+     card called it a download at 90% like the convert before Round 14419. */
+  TR_MSG["Trimming the clip..."] = ["क्लिप काटी जा रही है...", "ક્લિપ કાપવામાં આવી રહી છે..."];
   TR_MSG["Converting the file..."] = ["फ़ाइल बदली जा रही है...", "ફાઇલ બદલાઈ રહી છે..."];
   TR_MSG["Video format set to {f}."] = ["वीडियो फ़ॉर्मैट {f} सेट हो गया।", "વીડિયો ફૉર્મેટ {f} સેટ થયું."];
   TR_MSG["The file will be kept as the site made it."] = ["फ़ाइल वैसी ही रहेगी जैसी साइट ने बनाई।", "ફાઇલ એવી જ રહેશે જેવી સાઇટે બનાવી."];
