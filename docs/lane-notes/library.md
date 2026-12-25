@@ -309,3 +309,27 @@ and the row leaves, then reports a position at 3:20, reloads, and checks the row
 
 Shown able to fail: the same guard with the first row's position changed from 1:00 to 1:30 reports
 `"1:30 / 5:00 - 3 min left"` against the expected `"1:00 / 5:00 - 4 min left"` and a bar at 30 against 20.
+
+## Round w27 (tooling) - the numbers that describe a list, pinned
+
+The cards put a number over each list: "2 unwatched · 15 min" on Watch later and Favourites, "4 / 6 finished" on Recently
+watched. All of them were measured true on this tree first (2026-12-25, base b0fa590) with a store built to make each
+number falsifiable: Watch later holds 5 min and 10 min unfinished and 15 min finished, favourites hold 5 min and 15 min
+unfinished and 10 min finished, history holds six rows of which four are finished.
+
+- `#unwLater280` reads "2 unwatched · 15 min" - the two unfinished rows and their lengths, not all three;
+- `#unwFav280` reads "2 unwatched · 20 min" - 5 + 15 min, not the finished 10;
+- `#histFinLine` reads "4 / 6 finished".
+
+A line that describes the list steps aside when the view is narrowed: typing in the search box hides all three (rounds
+5652 and 8951-8953), and a filter chip that empties the favourites list hides its badge with it. "Only unwatched" on Watch
+later leaves the two unfinished rows and the badge still reads "2 unwatched · 15 min", because it is the same list.
+
+One thing worth writing down for the next lane: a row's own `done` flag is not what "watched" means here. The badge and the
+"Only unwatched" chip read the history row (`isDone`), so a Watch later row carrying `done: true` with no history row is
+still counted as unwatched. That was this lane's first seed and it read as a lie - "3 unwatched · 30 min" over two
+unfinished rows - until the history rows were added. The store was wrong, not the badge.
+
+Guard: `tests/round14290-the-list-numbers-step-aside.browser.cjs`. It changes nothing on the page. Proved able to fail: with
+`isDone` made to answer false, the guard goes red on "the Watch later badge counts the unfinished rows and their lengths"
+with "3 unwatched · 30 min" where "2 unwatched · 15 min" belongs.

@@ -2511,3 +2511,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14288 | w16 | 2026-12-25 | Round 14288 (w16): the format picker names every format apart, and still works with none |
 | 14283 | w27 | 2026-12-25 | Round 14283 (tooling): the continue card keeps every number it shows |
 | 14282 | downloader | 2026-12-25 | Round 14282 (downloader): a trimmed clip keeps the captions it was saved with |
+| 14290 | w17 | 2026-12-25 | Round 14290 (tooling): the numbers that describe a list, pinned |
+| 14294 | w14 | 2026-12-25 | Round 14294 (w14): the library tail guards name the row they waited for |
