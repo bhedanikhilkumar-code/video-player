@@ -8215,6 +8215,27 @@ NEEDS_TAG_HEAD = ('# Versions a landing merged without a tag\n\n'
                   '| tag | version | merge | why | day |\n| --- | --- | --- | --- | --- |\n')
 
 
+def signing_key_for(root):
+    """(key, why not) for the key this landing signs with, read from the repository's own config.
+
+    Round 14135 (w4), from w6's pinpoint: this read was `git -C <root> config --get user.signingkey`, which on a directory that
+    is not a repository answers with the GLOBAL value - and the global value on this box was the .pub file. The public key exists,
+    so the existence check passed, `git tag -s` was asked to sign with a key that cannot sign, git refused, and the landing cut an
+    unsigned tag after one line. The repository's own config is the only one that can be right for the repository being landed in.
+    """
+    try:
+        out = subprocess.run(['git', '-C', root, 'config', '--local', '--get', 'user.signingkey'],
+                             capture_output=True, text=True)
+    except OSError as e:
+        return '', 'the git config could not be read here (%s)' % e
+    key = (out.stdout or '').strip()
+    if not key:
+        return '', 'this repository sets no user.signingkey of its own'
+    if key.endswith('.pub'):
+        return '', 'this repository sets user.signingkey to %s, which is a public key and cannot sign' % key
+    return key, ''
+
+
 def signed_tag_push(tag, merge_sha, tok, root):
     """Sign the tag in this clone and push the ref, or return False and leave nothing behind.
 
@@ -8226,12 +8247,13 @@ def signed_tag_push(tag, merge_sha, tok, root):
     if API_STUB:
         # A stubbed landing has no network by design: signing pushes a ref, and a guard must never reach GitHub.
         return False
-    key = subprocess.run(['git', '-C', root, 'config', '--get', 'user.signingkey'],
-                         capture_output=True, text=True).stdout.strip()
+    key, why = signing_key_for(root)
     if not key:
+        print('land: %s, so the tag %s is cut unsigned' % (why, tag))
         return False
     key_path = key if os.path.isabs(key) else os.path.join(root, key)
     if not (os.path.exists(key_path) or os.path.exists(os.path.expanduser(key))):
+        print('land: the signing key %s this repository names is not a file here, so the tag %s is cut unsigned' % (key, tag))
         return False
     made = subprocess.run(['git', '-C', root, 'tag', '-s', tag, merge_sha, '-m',
                            'Round landing %s publishes %s' % (merge_sha[:8], tag)],
