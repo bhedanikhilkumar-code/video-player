@@ -871,3 +871,30 @@ assertion red; and replacing one Hindi row with its English text turns the Hindi
 
 Green on main: "all 29 server codes reach their own sentence on the card - single download, queue row and in Hindi". 97.4 s alone,
 which is why the guard declares 300 s. Tooling round: a guard and a note, no app code, no version.
+
+## Round 14163 (downloader lane): "Queue links as Audio" handed back the video, and "Video" handed back the sound
+
+Four promises the downloader makes, measured with the real yt-dlp and the real ffmpeg on 2026-12-25 - not stubs:
+
+  - **MP3 quality 128k / 192k / 320k** - true. A 5 s CC0 clip (flower.mp4, h264+aac) gave 81,938 bytes at a 128 kbps stream,
+    122,834 at 192 kbps and 204,626 at 320 kbps: three really different files. The chips send `quality` 128/192/320, 192 the default.
+  - **Write title and artist tags** - true where the site has an artist. The SoundCloud track (Forss - Flickermood) with tags on came
+    back with title "Flickermood" and artist "Forss" in the file; with tags off, no tags at all. A direct .mp4 carries a title and no
+    artist, because there is no artist to write - the source, not the app. Both download paths send `tags: true`.
+  - **Filename pattern** - true. `{title} - {site}` gave "flower - Generic.mp3", an empty pattern gave "flower.mp3", and a pattern
+    carrying a path separator is flattened ("{site}/{title}" -> "Fixture Fixture Clip.mp3") with the file's own extension.
+  - **Queue links as Video / Audio** - **false, in both directions.** A direct .mp4 whose only stream carries video, asked for as
+    "Audio file (no conversion)", came back as the video: 1,128,375 bytes, h264+aac, .mp4 - byte for byte the file "Video" gives. The
+    SoundCloud track, asked for as "Video", came back as the sound: 4,315,798 bytes, aac only, .m4a - the file "Audio" gives. In both
+    cases the queue row still named the kind the person chose.
+
+The cause is yt-dlp's own fallback: the server asks for `bestaudio/best` or `bv*+ba/b`, and when the link has no stream of that shape
+yt-dlp quietly gives the other one. Nothing checked the shape of what came back, so the promise was made by the label and broken by
+the download.
+
+The server checks it now, against the stream yt-dlp actually used, and refuses in words: `no_audio_only` ("This link has no separate
+audio track, so there is no audio file to keep as it is. Ask for MP3 to get just the sound.") and `no_video` ("This link carries sound
+only, with no video to save. Ask for Audio to keep it as it is, or MP3 to convert it."), both with their Hindi and Gujarati rows.
+
+Guard: `tests/round14163-the-kind-you-choose-is-the-file-you-get_test.py` - both directions refused with those codes, and both
+directions still downloaded where the link really has the shape asked for. Red with the check removed, green with it.
