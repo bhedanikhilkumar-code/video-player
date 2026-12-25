@@ -2365,3 +2365,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14065 | w9-notes | 2026-12-25 | Round 14065 (w9): the refused-store sentence is said once |
 | 14066 | downloader | 2026-12-25 | Round 14066 (downloader): the link panel's controls are in the feature finder |
 | 14083 | w19 | 2026-12-25 | Round 14083: clearing the download history asks first |
+| 14068 | w4 | 2026-12-25 | Round 14068 (w4): a tooling round may drop a files entry without a version |
