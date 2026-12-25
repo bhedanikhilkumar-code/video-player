@@ -7182,7 +7182,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) restoreAgeTick13740(); });
   }
   window.__vpRestorePaint9378 = paintRestore9378;
-  clearHistBtn.addEventListener("click", async function () { if (!await vpConfirm(T("Clear the history? {n} entries will be removed.").replace("{n}", lib.hist.length), T("Clear"))) return;
+  clearHistBtn.addEventListener("click", async function () { if (!await vpConfirm(lib.hist.length===1?T("Clear the history? 1 entry will be removed."):T("Clear the history? {n} entries will be removed.").replace("{n}", lib.hist.length), T("Clear"))) return;
     var snap = lib.hist.slice(), res = null;
     try { res = localStorage.getItem("vp-resume.v1"); } catch (e) {}
     // Round 7391 fix: this wiped a pinned (kept) history row too, while Clear this day, Remove older and Remove
@@ -17168,6 +17168,7 @@ function decorateQueue() {
    "Clear the favourites? {n} videos will be removed.": ["\u092a\u0938\u0902\u0926\u0940\u0926\u093e \u0916\u093e\u0932\u0940 \u0915\u0930\u0947\u0902? {n} \u0935\u0940\u0921\u093f\u092f\u094b \u0939\u091f \u091c\u093e\u090f\u0902\u0917\u0947.", "\u0aae\u0aa8\u0aaa\u0ab8\u0a82\u0aa6 \u0a96\u0abe\u0ab2\u0ac0 \u0a95\u0ab0\u0ab5\u0abe? {n} \u0ab5\u0abf\u0aa1\u0abf\u0aaf\u0acb \u0aa6\u0ac2\u0ab0 \u0aa5\u0ab6\u0ac7."],
    "Clear Watch later? {n} videos will be removed.": ["\u092c\u093e\u0926 \u092e\u0947\u0902 \u0926\u0947\u0916\u0947\u0902 \u0916\u093e\u0932\u0940 \u0915\u0930\u0947\u0902? {n} \u0935\u0940\u0921\u093f\u092f\u094b \u0939\u091f \u091c\u093e\u090f\u0902\u0917\u0947.", "\u0aaa\u0a9b\u0ac0 \u0a9c\u0ac1\u0a93 \u0a96\u0abe\u0ab2\u0ac0 \u0a95\u0ab0\u0ab5\u0ac1\u0a82? {n} \u0ab5\u0abf\u0aa1\u0abf\u0aaf\u0acb \u0aa6\u0ac2\u0ab0 \u0aa5\u0ab6\u0ac7."],
    "Clear the history? {n} entries will be removed.": ["इतिहास खाली करें? {n} प्रविष्टियां हट जाएंगी.", "ઇતિહાસ ખાલી કરવો? {n} એન્ટ્રીઓ દૂર થશે."],
+    "Clear the history? 1 entry will be removed.": ["इतिहास साफ़ करें? 1 एंट्री हट जाएगी.", "ઇતિહાસ સાફ કરવો? 1 એન્ટ્રી દૂર થશે."],
     // Round 11361 (w2): the four filter-off labels on the library search card named a match two ways in each language -
 // Hindi said मैच in all four, Gujarati said મેલ in two and મેચ in one - while the card's own action chips say मिलान
 // and મેળ, and the majority of the packs does too. One card, one word for a match, in both languages.
