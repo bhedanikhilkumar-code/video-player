@@ -1219,3 +1219,17 @@ already existed from Round 14419 - this round adds none. A server with no phase 
 
 Guard: `tests/round14465-the-queue-says-when-the-server-is-converting.browser.cjs` - red on the base with
 "the running row says it is converting: \"Video - Fixture clipDownloading 90%Cancel\"".
+
+## Round 14472 (downloader lane): a waiting single download is not a waking server
+
+The server takes a fourth concurrent download into a line and answers `status: "queued"` with `ahead` (Round 13956 taught the queue's rows
+to say that). The card's own download never listened to it: the poll skipped progress while the status was `queued`, so the waking line the
+card arms before the start request was never cleared. Measured on this tree with a task answering `queued`, `ahead: 2`, a single download:
+the status line read "Waking up the free server. This can take up to a minute, please wait." - about a server that had already answered.
+
+The card's download passes a waiting handler now: it clears the waking line and says the queue's own two sentences, "Waiting for a free
+slot: 2 ahead." or "Waiting for a free slot." when the server does not say how many. Both strings are Round 13956's - this round adds
+none - and the first progress report takes the line back, which is what it did before.
+
+Guard: `tests/round14472-a-waiting-single-download-is-not-a-waking-server.browser.cjs` - red on the base with
+"a queued download says it is waiting for a slot: \"Waking up the free server. This can take up to a minute, please wait.\"".
