@@ -2458,3 +2458,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14199 | w5 | 2026-12-25 | Round 14199 (worker 5): the recipe records that a fixture naming its own paths samples the guard that runs it |
 | 14177 | w9 | 2026-12-25 | Round 14177 (w9): the moments and notes time seam, measured |
 | 14167 | w17 | 2026-12-25 | Round 14167: a jump chip that cannot move says why |
+| 14201 | w14 | 2026-12-25 | Round 14201 (w14): the playlist-cap questions name the load they waited for |
