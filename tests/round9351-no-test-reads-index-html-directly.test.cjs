@@ -20,7 +20,9 @@ const path = require('node:path');
 // page and not the source page this guard is about - page-source.cjs cannot stand in for it, because what that test
 // asserts is that the packaged copy carries every reference. It is named here with its reason instead of being left as
 // an offender, and every other source reader still has to go through the helper.
-const ALLOWED = ['tests/page-source.cjs', 'scripts/vp-relink.cjs', 'scripts/extract-inline.cjs', 'scripts/check-card-toasts.cjs', 'tests/prepush-check.test.cjs', 'tests/round9170-the-artifact-carries-every-reference.test.cjs',
+const ALLOWED = ['tests/page-source.cjs',
+  // Round w13: round14341 writes its own temp repository, index.html included, and drives the gate against it.
+  'tests/round14341-the-absent-pair-is-decided-against-the-commit-tree.test.cjs',, 'scripts/vp-relink.cjs', 'scripts/extract-inline.cjs', 'scripts/check-card-toasts.cjs', 'tests/prepush-check.test.cjs', 'tests/round9170-the-artifact-carries-every-reference.test.cjs',
   // Round 8514: these two write a two-line fixture page into a temporary directory to test what a tool does with a
   // tree, and never read the app's page - page-source.cjs cannot stand in for a fixture that has to be written.
   'tests/round8471w4-bundle-names.test.cjs', 'tests/round8490-the-harness-serves-the-tree-it-was-launched-from.test.cjs',
