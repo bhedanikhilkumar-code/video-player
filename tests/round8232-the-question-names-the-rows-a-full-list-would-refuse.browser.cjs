@@ -27,7 +27,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForTimeout(2500);
   const question = await p.evaluate(() => window.__pre8232);
   assert.ok(question, 'the question is asked even though no row would fit');
-  assert.match(question, /Not added because the list holds 50 at most: 3\./, 'the question names the three queue rows the full list would refuse: ' + JSON.stringify(question));
+  assert.match(question, /Not added because the queue is full at 50: 3\./, 'the question names the three queue rows the full list would refuse: ' + JSON.stringify(question));
 
   // 2. the same file confirmed: the restore line agrees
   await p.evaluate(() => { localStorage.removeItem('vp-lastrestore.v1'); window.vpConfirm = function () { return Promise.resolve(true); }; });
@@ -37,7 +37,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const line = await p.evaluate(() => (document.getElementById('libBackupMsg') || {}).textContent || '');
   const ledger = await p.evaluate(() => (JSON.parse(localStorage.getItem('vp-lastrestore.v1') || 'null') || {}).text || '');
   const said = line || ledger;
-  assert.match(said, /Not added because the list holds 50 at most: 3\./, 'the restore line agrees with the question: ' + JSON.stringify(said));
+  assert.match(said, /Not added because the queue is full at 50: 3\./, 'the restore line agrees with the question: ' + JSON.stringify(said));
   await loaded; await p.waitForFunction(() => window.__vpMainOk325);
   const qlen = await p.evaluate(() => (JSON.parse(localStorage.getItem('vp-library.v1') || '{}').queue || []).length);
   assert.equal(qlen, 50, 'and the queue is still at its cap, so the claim is true: ' + qlen);
