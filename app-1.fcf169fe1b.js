@@ -7908,7 +7908,8 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
   // remembered in vp-qsort5648.v1 like the cards' own chips.
   var qSort5648 = {};
   try { var qSortRaw5648 = JSON.parse(localStorage.getItem("vp-qsort5648.v1") || "null"); if (qSortRaw5648 && typeof qSortRaw5648 === "object") qSort5648 = qSortRaw5648; } catch (e) {}
-  function qSortSave5648() { try { var v = JSON.stringify(qSort5648); if (typeof vpSafeSet475 === "function") vpSafeSet475("vp-qsort5648.v1", v); else localStorage.setItem("vp-qsort5648.v1", v); } catch (e) {} }
+  /* Round 14385 (w6): the writer swallowed the answer, so every caller of it painted a mode the store never took. */
+  function qSortSave5648() { try { var v = JSON.stringify(qSort5648); if (typeof vpSafeSet475 === "function") return vpSafeSet475("vp-qsort5648.v1", v); localStorage.setItem("vp-qsort5648.v1", v); return true; } catch (e) { return false; } }
   var sortLenQueueBtn = $("sortLenQueueBtn"), sortLenNextShort = true, qLenMode5648 = qSort5648.len === "short" ? "short" : (qSort5648.len === "long" ? "long" : "");
   function sortLenPaint() { if (sortLenQueueBtn) { sortLenQueueBtn.textContent = qLenMode5648 === "short" ? T("Sort: shortest first \u00b7 after current") : qLenMode5648 === "long" ? T("Sort: longest first \u00b7 after current") : T("Sort by length"); sortLenQueueBtn.setAttribute("aria-label", T("Sort queue by length")); } }
   if (sortLenQueueBtn) sortLenQueueBtn.addEventListener("click", function () {
@@ -8006,8 +8007,14 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     // Round 228 fix: one untitled video read "1 videos with no title yet stayed at the end" -
     // the length sort next to it has always had the singular form; this one was missed.
     if (unnamed.length) showLibErr(unnamed.length === 1 ? T("1 video with no title yet stayed at the end") : unnamed.length + " " + T("videos with no title yet stayed at the end"));
-    qAzMode5648 = nextQAz5648 ? "az" : "za"; qSort5648.az = qAzMode5648; qSortSave5648();
+    /* Round 14385 (w6): measured with the stores refusing - every press walked the chip's own label forward ("Sort A to Z"
+       -> "Sort: A to Z . after current" -> "Sort: Z to A . after current") while vp-qsort5648.v1 and vp-sortaz5646.v1 stayed
+       null and the note said "Could not save...", so the chip claimed two modes it never had and a reload put the label back.
+       The write decides now: a refused list write or a refused mode write puts the mode and the label back. */
+    var listOk14385 = okLib7435_10 !== false;
+    qAzMode5648 = nextQAz5648 ? "az" : "za"; qSort5648.az = qAzMode5648; var modeOk14385 = qSortSave5648();
     sortAzNextAz = !sortAzNextAz; sortAzPaint();
+    if (listOk14385 === false || modeOk14385 === false) { qAzMode5648 = prevQAz5648; if (prevQAz5648) qSort5648.az = prevQAz5648; else delete qSort5648.az; qSortSave5648(); sortAzPaint(); }
   });
   (window.__relang = window.__relang || []).push(sortAzPaint);
   sortAzPaint();
