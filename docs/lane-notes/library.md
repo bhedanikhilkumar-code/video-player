@@ -791,3 +791,13 @@ reads it once more, so a page that merely repainted cannot pass.
 
 Shown able to fail: on the base the guard reports
 `and Watch later goes back to 48, not 50 - the row is in one list, not two: {"later":50,"arch":3}`.
+
+## Round w13c - the count-line guard carries its own two clips
+
+`tests/round12521-the-count-line-counts-the-copy-that-works.browser.cjs` read `/tmp/clip.webm` and `/tmp/clip2.webm`, two
+files that existed on one box. On a clean machine it died on ENOENT before measuring anything, and because it names a file
+every bundle round touches, it stopped every bundle round that sampled it.
+
+The guard carries its own two clips now - a 0.2 s black frame and a 0.3 s white frame, VP8 in WebM, 16x16, written into a
+directory of its own at startup - so it has its fixture wherever it runs. Measured with no /tmp/clip.webm present: the
+guard passes and reports the count line it is about ("Offline files: 1 - 0.7 KB of 250 MB" after one copy's bytes are gone).

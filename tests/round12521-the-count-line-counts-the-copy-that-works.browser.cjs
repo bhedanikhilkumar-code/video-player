@@ -18,8 +18,17 @@ const assert = require('node:assert/strict');
 
 const root = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp', '.css': 'text/css', '.webm': 'video/webm' };
-const ONE = fs.readFileSync('/tmp/clip.webm');
-const TWO = fs.readFileSync('/tmp/clip2.webm');
+// Round w13c, from main: these were two files in /tmp, so on a clean box this guard died on ENOENT /tmp/clip.webm - and
+// because it names a file every bundle round touches, it stopped every bundle round that sampled it. The guard carries its
+// own two clips now, written into a directory of its own: a fixture that lives in the machine is a fixture nobody has.
+const CLIP_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'round12521-clips-'));
+const CLIP_ONE = path.join(CLIP_DIR, 'clip.webm');
+const CLIP_TWO = path.join(CLIP_DIR, 'clip2.webm');
+// A 0.2 s black frame and a 0.3 s white frame, VP8 in WebM, 16x16: small enough to carry, real enough to store and reload.
+fs.writeFileSync(CLIP_ONE, Buffer.from('GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAJGEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggElTbuMU6uEHFO7a1OsggIw7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjIuMTIuMTAzV0GNTGF2ZjYyLjEyLjEwM0SJiEBpAAAAAAAAFlSua8iuAQAAAAAAAD/XgQFzxYhwKBVIS8my3pyBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhAJiWgDgkLCBELqBEJqBAlWwhFW5gQESVMNn/HNzoGPAgGfImkWjh0VOQ09ERVJEh41MYXZmNjIuMTIuMTAzc3PWY8CLY8WIcCgVSEvJst5nyKFFo4dFTkNPREVSRIeUTGF2YzYyLjI4LjEwMyBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAwLjIwMDAwMDAwMAAfQ7Z1QITngQCjo4EAAIAQAgCdASoQABAAAEcIhYWIhYSIAgIADA1gAP7/q1CAo5WBACgAsQEAARAQABgAGFgv9AAIAACjlYEAUACxAQABEBAAGAAYWC/0AAgAAKOVgQB4ALEBAAEQEAAYABhYL/QACAAAo5WBAKAAsQEAARAQABgAGFgv9AAIAAAcU7trkbuPs4EAt4r3gQHxggGm8IED', 'base64'));
+fs.writeFileSync(CLIP_TWO, Buffer.from('GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAKLEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggElTbuMU6uEHFO7a1OsggJ17AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjIuMTIuMTAzV0GNTGF2ZjYyLjEyLjEwM0SJiEB0AAAAAAAAFlSua8iuAQAAAAAAAD/XgQFzxYgI4ycr1OWatpyBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhAJiWgDgkLCBELqBEJqBAlWwhFW5gQESVMNn/HNzoGPAgGfImkWjh0VOQ09ERVJEh41MYXZmNjIuMTIuMTAzc3PWY8CLY8WICOMnK9TlmrZnyKFFo4dFTkNPREVSRIeUTGF2YzYyLjI4LjEwMyBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAwLjMyMDAwMDAwMAAfQ7Z1QMnngQCjo4EAAIAQAgCdASoQABAAAEcIhYWIhYSIAgIADA1gAP7/o94Ao5WBACgAsQEAARAQABgAGFgv9AAIAACjlYEAUACxAQABEBAAGAAYWC/0AAgAAKOVgQB4ALEBAAEQEAAYABhYL/QACAAAo5WBAKAAsQEAARAQABgAGFgv9AAIAACjlYEAyACxAQABEBAAGAAYWC/0AAgAAKOVgQDwALEBAAEQEAAYABhYL/QACAAAo5WBARgAsQEAARAQFGAAYWC/0AAgAAAcU7trkbuPs4EAt4r3gQHxggGm8IED', 'base64'));
+const ONE = fs.readFileSync(CLIP_ONE);
+const TWO = fs.readFileSync(CLIP_TWO);
 
 function serve(req, res) {
   const url = new URL(req.url, 'http://localhost');
@@ -101,7 +110,7 @@ function shelfStores() {
     await page.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 120000 });
     await page.evaluate(() => { const d = document.getElementById('offlineShelf432'); if (d) d.open = true; });
 
-    await page.setInputFiles('#offlineFiles432', ['/tmp/clip.webm', '/tmp/clip2.webm']);
+    await page.setInputFiles('#offlineFiles432', [CLIP_ONE, CLIP_TWO]);
     await page.waitForFunction(() => document.querySelectorAll('.offline-open432').length === 2, null, { timeout: 60000, polling: 200 });
     const both = { count: await page.evaluate(() => (document.getElementById('offlineCount432') || {}).textContent), stores: await page.evaluate(shelfStores) };
     assert.equal(both.stores.files, 2, 'two copies must be stored before the measurement: ' + JSON.stringify(both));
