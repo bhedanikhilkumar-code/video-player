@@ -774,3 +774,17 @@ into the task's own thread, so `run()` calls `JOBS.acquire()` and the stub raise
 
 Both red on the base for exactly those reasons, both green with the fix. Tooling round: no app code changes, no version, nothing
 published.
+
+## Round 14106 (downloader lane): the finder's link-panel sentences are translated
+
+Round 14066 put six entries in the finder for the link panel. Two of those sentences ("Add to queue", "Paste a link") already had
+rows in the dictionary; the other four did not, and `tests/round468-tr-names` said so as soon as the sweep reached it: "names without
+a TR_MSG row: Load video, Clear the link, Clean the link, Open in Downloader". A finder entry that answers in English only is half an
+entry for a person reading the app in Hindi or Gujarati.
+
+Four `TR_MSG` rows are added in app-1, where the dictionary lives: Load video, Clear the link, Clean the link and Open in Downloader,
+each with its Hindi and Gujarati sentence.
+
+The guard is `tests/round14106-the-finder-sentences-are-translated.test.cjs`: it reads the six link-panel entries out of `FEATS` in
+the page the app serves, takes each one's sentence, and requires a `TR_MSG` row for it - so it cannot go stale the way a hand-written
+list of names would, and it covers the two sentences that already had rows as well as the four this round adds.

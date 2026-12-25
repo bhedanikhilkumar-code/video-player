@@ -3261,6 +3261,13 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   /* Round 13943 (downloader): the download card can ask for captions inside the saved video, in the three languages the app speaks. */  TR_MSG["Captions in the saved file"] = ["सहेजी गई फ़ाइल में कैप्शन", "સાચવેલી ફાઇલમાં કૅપ્શન"];  TR_MSG["Captions will be added to the video."] = ["कैप्शन वीडियो में जुड़ जाएंगे।", "કૅપ્શન વીડિયોમાં ઉમેરાશે."];  TR_MSG["Captions:"] = ["कैप्शन:", "કૅપ્શન:"];  TR_MSG["Include subtitles"] = ["सबटाइटल शामिल करें", "સબટાઇટલ ઉમેરો"];  TR_MSG["The video will be saved without captions."] = ["वीडियो बिना कैप्शन के सहेजा जाएगा।", "વીડિયો કૅપ્શન વગર સાચવાશે."];  TR_MSG["This site had no caption in that language - the video was saved without captions."] = ["इस साइट पर उस भाषा में कैप्शन नहीं थे - वीडियो बिना कैप्शन के सहेजा गया।", "આ સાઇટ પર એ ભાષામાં કૅપ્શન નહોતા - વીડિયો કૅપ્શન વગર સાચવાયો."];
   /* Round 13954 (downloader): the container a merged download comes out in, in the three languages the app speaks. */
   TR_MSG["Container:"] = ["कंटेनर:", "કન્ટેનર:"];
+  /* Round 14106 (downloader): the sentences round 14066 put in the finder for the link panel, in the three languages
+     the app speaks. A finder entry a person cannot read in their own language is half a finder entry, and round 468
+     says so - measured: it listed Load video, Clear the link, Clean the link and Open in Downloader as names without a row. */
+  TR_MSG["Load video"] = ["वीडियो लोड करें", "વીડિયો લોડ કરો"];
+  TR_MSG["Clear the link"] = ["लिंक साफ़ करें", "લિંક સાફ કરો"];
+  TR_MSG["Clean the link"] = ["लिंक साफ़-सुथरा करें", "લિંક સાફસૂથરી કરો"];
+  TR_MSG["Open in Downloader"] = ["डाउनलोडर में खोलें", "ડાઉનલોડરમાં ખોલો"];
   /* Round 14017 (downloader): the cancel chip, in the three languages the app speaks. */
   TR_MSG["Cancel"] = ["रद्द करें", "રદ કરો"];
   TR_MSG["Cancel the download"] = ["डाउनलोड रद्द करें", "ડાઉનલોડ રદ કરો"];
