@@ -880,3 +880,20 @@ Each guard was shown able to fail:
 - the ten-second floor removed (`t >= 10` -> `t >= 0`) -> "the one saved at position 0 is not: ... Untouched clip 0:00 / 6:40 · 6 min left"
 - the numbers guard seeded at 180 s instead of 120 -> "and it prints 2:00 of 10:00 with 8 min left: Halfway clip 3:00 / 10:00 · 7 min left"
 - the jog guard seeded at 180 s -> "the row says the saved position is 2:00: Halfway clip 3:00 / 10:00 · 7 min left"
+
+## Round 14431: the Undo's second cases, pinned
+
+Round 14401 fixed one Undo of "Restore picked" putting the rows back. The cases around it were measured by hand
+(`/tmp/undoA.cjs`, `/tmp/undoD.cjs`, `/tmp/undoE.cjs`) and all held, so this round pins them instead of changing them.
+
+- The same rows restored and undone twice in a row: 48/3 -> 50/1 -> 48/3 -> 50/1 -> 48/3, no duplicate ids in the
+  store, and after a reload the shelf holds all three and Watch later 48.
+- Two rows move under one Undo and the sentence names the two ("Back in Watch later (2)").
+- When the Undo window closes the app adds the reason if - and only if - a row really stayed. At the cap of 50, three
+  shelf rows move two and leave "Arch Three" behind, so "Some stayed archived - Watch later is full (50 videos)." is
+  true there; with room (40 in Watch later) all three move, the shelf is empty and no extra sentence appears.
+
+`tests/round14431-the-undos-second-cases-hold.browser.cjs` asserts both directions of that sentence, so a fix that
+simply drops it fails here as surely as one that always prints it. Shown able to fail on its own: with the sentence
+forced on (`if (true)`) the run stops at "nothing stayed, so nothing claims it did"; forced off (`if (false)`) it stops
+at "so the sentence names what happened"; the bundle was restored byte for byte after each.
