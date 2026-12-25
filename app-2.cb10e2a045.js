@@ -1776,6 +1776,12 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
     // and a count that drags the wrong plural along in Hindi and Gujarati. Nothing finished is a state, so it is
     // named as one, with a singular sentence of its own because "All 1 downloads failed" is not English. The failed
     // count stays, because that is what the person has to act on.
+    /* Round w30: the card speaks for the batch, the row speaks for its own file. A finished task whose Save link the
+       check found gone is not a file that arrived, so the batch counts what arrived - and the per-file sentence stays
+       with the row that owns it instead of being repeated here. When nothing arrived and nothing failed, the rows have
+       already said why, so the card says nothing rather than claiming a batch that did not land. */
+    var arrivedW30 = done - gone;
+    if (!failed && !arrivedW30) { statusEl.textContent = ""; return; }
     statusEl.textContent = failed
       // Round 10300 (w2): the mixed sentence is a plural in Hindi and Gujarati, so a batch of one finished and one
       // failed read "1 पूरे हुए, 1 नहीं हुआ." - a plural verb on a count of one. English past participles do not
@@ -1789,8 +1795,7 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
       // queued download that finished left the card reading "1 downloads finished.": a plural on a count of one,
       // in all three languages, because the Hindi and Gujarati rows are plurals too. The singular is its own
       // sentence, with its own rows, and it is used when the batch is exactly one.
-      : gone && gone === done ? T("Save link is no longer available. Download again from this row.")
-      : done === 1 ? T("The download finished.") : T("{done} downloads finished.").replace("{done}", done);
+      : arrivedW30 === 1 ? T("The download finished.") : T("{done} downloads finished.").replace("{done}", arrivedW30);
   }
   // Round 11950 (w2): the server counts one stream and then merges, so its progress can pass 100 while the file is still
 // being packed. The card printed that number as it came - measured at 130, a person read "Downloading 130%".
