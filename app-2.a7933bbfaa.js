@@ -1531,7 +1531,7 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
       var qNm8878 = document.createElement("bdi"); qNm8878.dir = "auto"; qNm8878.textContent = it.title || hostOf(it.body.url); l.appendChild(qNm8878);
       var st = document.createElement("span"); st.className = "st";
       if (it.status === "waiting") st.textContent = T("Waiting");
-      else if (it.status === "running") st.textContent = dlPct11950(it.progress);
+      else if (it.status === "running") st.textContent = dlPct11950(it.progress, it);
       else if (it.status === "done") {
         it._saveAge8878 = null;
         if (it.saveState8878 === "gone") st.textContent = T("Save link is no longer available. Download again from this row.");
@@ -1810,7 +1810,14 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
   }
   // Round 11950 (w2): the server counts one stream and then merges, so its progress can pass 100 while the file is still
 // being packed. The card printed that number as it came - measured at 130, a person read "Downloading 130%".
-function dlPct11950(p) {
+function dlPct11950(p, it) {
+  /* Round 14465 (downloader): the queue draws its rows from a number alone, so a batch row said "Downloading 90%" while the
+     server was converting - the same lie Round 14419 took off the card, still told on the rows. A row whose task is converting
+     says so; a server with no phase keeps its number. */
+  if (it && it.phase === "convert") {
+    var want = String((it.body && it.body.vformat) || "").toUpperCase();
+    return want ? T("Converting to {f}...").replace("{f}", want) : T("Converting the file...");
+  }
   var n = Math.floor(Number(p) || 0);
   if (n < 0) n = 0;
   if (n >= 100) return T("Finishing - the server is packing the file.");
@@ -1845,7 +1852,7 @@ function qNext() {
     // Round 204 fix: progress ticks rebuilt the whole queue list many times a second - churning
     // the DOM, dropping keyboard focus and re-reading every row to screen-reader users. Now only
     // the running row's status text updates between full renders (state changes still render fully).
-    runTask(it.body, function (p) { clearWakeQ(); it.progress = p; if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = dlPct11950(p); else qRender();
+    runTask(it.body, function (p, st) { clearWakeQ(); it.progress = p; it.phase = st && st.phase; if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = dlPct11950(p, it); else qRender();
       // Round 12974 (w16): Finishing is a state, not a progress tick - it is said once for this row and never again, and
       // the ticks either side of it stay silent.
       if (p >= 100 && !it.saidFin12974) { it.saidFin12974 = 1; qSr(T("Finishing - the server is packing the file.")); } }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }, function () { it.started8878 = Date.now(); it.saveOk8878 = 0; }, function (ahead) {
@@ -1984,7 +1991,7 @@ qRun = false; qRender();
       var tags = [];
       if (it.body && it.body.kind === "mp3") tags.push("MP3");
       if (it.status === "waiting") tags.push(T("Waiting"));
-      else if (it.status === "running") tags.push(dlPct11950(it.progress));
+      else if (it.status === "running") tags.push(dlPct11950(it.progress, it));
       else if (it.status === "done") tags.push(T("Done"));
       else tags.push(T("Failed"));
       return (i + 1) + ". " + (it.title || hostOf(it.body.url)) + (tags.length ? " (" + tags.join(", ") + ")" : "") + "\n" + it.body.url;
@@ -2009,7 +2016,7 @@ qRun = false; qRender();
       var tags = [];
       if (it.body && it.body.kind === "mp3") tags.push("MP3");
       if (it.status === "waiting") tags.push(T("Waiting"));
-      else if (it.status === "running") tags.push(dlPct11950(it.progress));
+      else if (it.status === "running") tags.push(dlPct11950(it.progress, it));
       else if (it.status === "done") tags.push(T("Done"));
       else tags.push(T("Failed"));
       return (i + 1) + ". " + (it.title || hostOf(it.body.url)) + (tags.length ? " (" + tags.join(", ") + ")" : "") + "\n" + it.body.url;
