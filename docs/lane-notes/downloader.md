@@ -1043,3 +1043,22 @@ produced file back with ffmpeg: the container it came back in, the streams it ho
 sit, and the row's captions list. Shown able to fail by putting the shipped `-c:s copy` back: the webm and the mkv cases raise
 "convert_failed" and the guard fails with "a converted download must keep its caption track". App round: the file a person gets is the file
 the card describes, in the container they asked for.
+
+## Round 14336 (downloader lane): the trim, the conversion and the captions, measured together
+
+14282 made a trimmed clip keep its captions and 14313 made a converted one keep them. The three settings travel in one request, so the
+question left is whether they compose - and nobody had driven a cut, a container change and captions in the same download.
+
+Measured on 2026-12-25 on the landed tree (4047039f) with the real ffmpeg, on a 6 s clip carrying one mov_text track, a cut from 1 s to
+3 s and captions asked for: every container came back with picture, sound and the caption in the codec it takes - webm as vp9 + opus +
+webvtt, mkv as h264 + aac + subrip, mp4 as h264 + aac + mov_text - the row named `en` in all three, and the cues were the ones inside the
+range and in step with the cut: `00:00:00,500 --> 00:00:01,400` and `00:00:01,500 --> 00:00:02,400`, not the source's own 1.5 s. The mkv
+carries them a frame late (0,523) because subrip is written at millisecond precision from the re-encoded stream, and that is a container
+detail rather than a lost cue.
+
+The picture is 2.00 s in every case. The container runs to 2.40 s in the webm and 2.42 s in the mkv, which is the same trade 14282
+recorded: a cue that straddles the end keeps its words, so the subtitle stream is longer than the picture.
+
+All of it holds, so this round adds no guard - the two guards that own these paths (14282 for the cut, 14313 for the container) each drive
+their half against the same fixture, and a third guard would measure the same two functions in the same order. Tooling round: no app
+change, no version.
