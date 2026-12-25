@@ -754,3 +754,14 @@ The row now names both, in English, Hindi and Gujarati, and no key changes.
 Two readings of this came before the right one, both from the toast queue: a toast that is already on screen queues the
 next one, so a probe that presses a key straight after loading a file reads the previous note and calls the key dead. Wait
 for the toast to leave the screen before pressing, then watch the node.
+
+## Tags cut unsigned, and why
+
+Two versions on main are annotated tags that are **unsigned**: v83.1 (round 14138) and v83.9 (round 14172). Both were cut on a
+box that has no signing key, so the landing fell back to the annotated tag through the API - the fallback release-version.mjs
+allows, on a commit that is Verified. They are listed here because a release trail that does not say this reads as if every tag
+had been signed, and the next lane inherits the assumption rather than the fact.
+
+The rule going forward is unchanged: **every new version is cut signed**, by a lane whose box holds the key. A lane with no
+signing key does not declare a version - it lands as tooling, or it leaves the version to a lane that can sign. The landing says
+so out loud when it cannot sign ("the tag X is cut unsigned", with the reason), so this list cannot grow silently.
