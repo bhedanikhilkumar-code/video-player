@@ -5235,7 +5235,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.57ffcd1b76.js"></script>
+<script src="app-1.c55289ee32.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -8836,6 +8836,9 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       grid.textContent = "";
       rows = rows || [];
       rows.sort(function (a, b) { return b.id - a.id; });
+      // Round 14166 (lane 13): the gallery publishes its own saved bytes here, the same way the shelf does, so the storage line can
+      // show what the app holds instead of only what the browser's estimate admits to.
+      try { window.__vpFramesBytes285 = (rows || []).reduce(function (n, r) { return n + ((r && r.blob && r.blob.size) || 0); }, 0); } catch (e) {}
       refreshCompare492(rows);slideLabels494();
       /* Round 13923 (lane 13): every change to saved frames ends here - the add button, a delete, a clear, and the load - so this
          is where the gallery says it changed. The storage line under the backup row listens for this, and until now nothing

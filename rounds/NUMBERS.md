@@ -2449,3 +2449,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14180 | w14 | 2026-12-25 | Round 14180 (w14): the stack notes carry the four refusals the later landings hit |
 | 14179 | w22 | 2026-12-25 | Round 14179 (w22): three more rounds declared, with their real reason |
 | 14163 | downloader | 2026-12-25 | Round 14163 (downloader): the kind you choose is the file you get, or a sentence saying why it cannot be |
+| 14166 | w13 | 2026-12-25 | Round 14166 (w13): the storage line is not lower than the shelf beside it |
