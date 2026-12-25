@@ -55642,6 +55642,11 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       var v = localVid();
       showCarVideo432(!v && !!iframe && !controls.hidden);
       var t = v ? (v.dataset.fileName276 || "") : (infoTitle && infoTitle.textContent) || "";
+      // Round 14362 (worker 8): a video opened from the player's own direct-link row plays from #lpVideo without a
+      // dataset.fileName276, so the stage's title fell through to the empty-stage sentence and told a driver nothing
+      // was playing over a playing picture (measured at 320x568: t 4.99 -> 8.00 -> 12.86, paused false, title still
+      // "Nothing is playing yet - start a video first."). While there is a source at all, its file name is the fallback.
+      if (!t && v && v.currentSrc) { try { t = decodeURIComponent(v.currentSrc.split("?")[0].split("#")[0].split("/").pop() || ""); } catch (e) { t = ""; } }
       if (t && window.__vpName13207) t = window.__vpName13207(t);
       ov.querySelector(".car-title").textContent = t || T("Nothing is playing yet - start a video first.");
       // Round 3514 (worker 4): the title is the dialog's description, so a screen reader hears it once when the
@@ -55674,6 +55679,22 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       ov.querySelector(".car-next").setAttribute("aria-label", T(v ? "Next file" : "Next video in queue"));
       var vol = ov.querySelector(".car-vol"), mv = $("vol");
       if (document.activeElement !== vol) vol.value = v ? String(Math.round((v.muted ? 0 : v.volume) * 100)) : mv ? mv.value : "80";
+    }
+    // Round 14362 (worker 8): with a video playing, another fullscreen element can be on the screen - the local
+    // player's own wrapper #lpFullWrap, which a link-loaded file or the player's full-screen chips put there. A
+    // fullscreen element paints above every z-index and above a fixed dialog, so the car stage stayed in the DOM
+    // (its controls still hit-tested to themselves) while the driver saw only the picture: no transport, no volume,
+    // no Exit. The stage owns the screen while it is open, so any fullscreen element that does not contain it is
+    // closed, at open and again whenever one appears. Where the request is refused nothing happens and the stage
+    // paints as before, which the guard checks as its second run.
+    function dropForeignFs14362() {
+      try {
+        var fe = document.fullscreenElement || document.webkitFullscreenElement;
+        if (!fe || !ov) return;
+        if (fe === document.documentElement || fe === ov || ov.contains(fe) || fe.contains(ov)) return;
+        var ex = document.exitFullscreen || document.webkitExitFullscreen;
+        if (ex) { var pr = ex.call(document); if (pr && pr.catch) pr.catch(function () {}); }
+      } catch (e) {}
     }
     function open() {
       if (on) return; on = true; returnFocus431 = document.activeElement;
@@ -55712,6 +55733,9 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       });
       carScreenOn7574();
+      dropForeignFs14362();
+      document.addEventListener("fullscreenchange", dropForeignFs14362);
+      document.addEventListener("webkitfullscreenchange", dropForeignFs14362);
       wakeWanted754 = true; takeWake754(); document.addEventListener("visibilitychange", onVis754);
       // Round 8702: with nothing loaded the stage's five big controls were silent no-ops - measured, every
       // press left the hint line, the live region and the video untouched. On a car mount a driver cannot tell
@@ -55791,6 +55815,8 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       if (ov) { ov.close(); ov.remove(); ov = null; }
       document.removeEventListener("visibilitychange", onVis754); releaseWake754();
       carScreenOff7574();
+      document.removeEventListener("fullscreenchange", dropForeignFs14362);
+      document.removeEventListener("webkitfullscreenchange", dropForeignFs14362);
       if (returnFocus431 && returnFocus431.isConnected) returnFocus431.focus();
       returnFocus431 = null;
       btn.textContent = T("🚗 Car mode: off"); btn.setAttribute("aria-pressed", "false"); btn.classList.remove("active");

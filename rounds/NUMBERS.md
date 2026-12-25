@@ -2625,3 +2625,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14449 | w13 | 2026-12-26 | Round 14449 (w13): a round on another bundle carries on even when the call budget is spent |
 | 14432 | w6 | 2026-12-26 | Round 14432 (w6): the favourites and Watch later A-Z chips keep their label when the store refuses |
 | 14447 | w2 | 2026-12-26 | Round 14447 (w2): four pins for the Continue card saved positions |
+| 14362 | w8-14362-car-stage-on-top | 2026-12-26 | Round 14362 (worker 8): with a video playing, car mode's stage stays on the screen and its title tells the truth Two lie |
