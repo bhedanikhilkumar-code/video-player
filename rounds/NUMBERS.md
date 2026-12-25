@@ -2620,3 +2620,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14442 | w13 | 2026-12-26 | Round 14442 (w13): the four guards that are red on clean main speak for themselves again |
 | 14420 | w29 | 2026-12-26 | Round 14420 (w29): a bulk import stops the library cascade, so no list row keeps an inline style |
 | 14445 | w13 | 2026-12-26 | Round 14445 (w13): a driver sample that does not fit is trimmed to the call, cheapest first |
+| 14440 | w4 | 2026-12-26 | Round 14440 (w4): a second press on a collection's Remove takes nothing until the pointer moves |
