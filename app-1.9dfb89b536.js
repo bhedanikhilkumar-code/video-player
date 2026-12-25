@@ -20803,6 +20803,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
         // stray tap here still rewrote a locked list - the exact accident the lock exists for.
         if (pl.lock === true) { plSay(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist.")); return; }
+        if (!pl.items.length) { plSay(T("No videos in this playlist yet.")); return; }
         if (pl.items.length < 2) { plSay(T("A playlist with one video has no order to reverse.")); return; }
         var snap = pl.items.slice();
         pl.items = snap.slice().reverse();
