@@ -31,10 +31,15 @@ const root = path.resolve(__dirname, '..');
     await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
     await p.waitForTimeout(800);
 
+    // Round 14123 (worker 5): round 14030 moved the live region off the toast and onto the words - the region was the whole
+    // note, so every button inside it joined what a reader announced ("Queue cleared, 1 videoUndo (Alt+Z)"). The attributes
+    // this guard is about still exist, on the span that holds the sentence, made once with the toast so it exists before its
+    // text changes. So the reader finds the region rather than assuming it is the host, and reads the sentence from it.
     const toast = () => p.evaluate(() => {
       const t = document.querySelector('#vpToast');
       if (!t) return { missing: true };
-      return { text: (t.textContent || '').trim(), role: t.getAttribute('role'), live: t.getAttribute('aria-live'), atomic: t.getAttribute('aria-atomic') };
+      const region = t.querySelector('[role="status"]') || t;
+      return { text: (region.textContent || '').trim(), role: region.getAttribute('role'), live: region.getAttribute('aria-live'), atomic: region.getAttribute('aria-atomic'), onHost: region === t };
     });
 
     const before = await toast();

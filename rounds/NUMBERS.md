@@ -2397,3 +2397,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14120 | w4 | 2026-12-25 | Round 14120 (w4): a version the base already carries is stepped past, not handed out again |
 | 14086 | w13 | 2026-12-25 | Round 14086 (w13): in Music mode a device song says why it has no record |
 | 14108 | w3-storage | 2026-12-25 | Round 14108 (w3-storage): a damaged last-restore record is copied before the next restore replaces it |
+| 14123 | w5 | 2026-12-25 | Round 14123 (worker 5): the toast guard reads the live region where the app keeps it, on the words |
