@@ -1189,3 +1189,18 @@ two-at-once question, and it is written here so the next lane measuring progress
 
 Guard: `tests/round14413-two-downloads-at-once.browser.cjs`. Shown able to fail by pointing the Cancel at a fixed id: the guard fails with
 "the cancel goes to the card own task: [DELETE /tasks/d0, GET /tasks/d1]".
+
+## Round 14419 (downloader lane): the card says when the server is converting
+
+The server reports progress as `min(90, downloaded/total*90)` while it downloads and 100 only when everything is finished, and the trim and
+the convert run after the download with the number sitting at 90. Measured on 2026-12-26 on the live free instance: a webm conversion sat
+at `running 90` for about five minutes while a plain mp4 started afterwards finished in ten seconds - and through all of it the card said
+"Downloading... 90%", true of neither the download nor the work.
+
+The server now says which step it is in (`phase`: `download`, `trim`, `convert`) and reports it with the task; the card turns `convert`
+into "Converting to WEBM..." for the format asked for, and a card talking to a server with no phase keeps the sentence it had. Two strings
+are new, both with hi and gu rows beside the format sentences they belong to.
+
+Guards: `tests/round14419-the-card-says-when-the-server-is-converting.browser.cjs` (a task in `convert` says "Converting" and never
+"Downloading 90%", and a task with no phase keeps the download line) and `tests/round14419-the-server-says-which-step-it-is-in_test.py`
+through its `.test.cjs` entry point (a real conversion reports `download` then `convert`, and the status answer carries the phase).

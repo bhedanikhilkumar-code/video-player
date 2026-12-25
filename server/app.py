@@ -298,6 +298,9 @@ def sec(x):
     return x
 
 def do_download(t, p):
+    # Round 14419 (downloader): the step is named on the task from the first moment of the work, so a caller reading the task
+    # rather than the queue row the run() loop keeps sees the same three steps.
+    t["phase"] = "download"
     url = p["url"]; kind = p.get("kind", "video")  # video | mp3 | audio
     fid = p.get("format")
     if fid is not None and not re.fullmatch(r"[A-Za-z0-9_\-\.\+]{1,60}", str(fid)): raise Bad("bad_format", "Invalid format.")
@@ -457,6 +460,7 @@ def do_download(t, p):
                        check=True, timeout=120, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         os.replace(silent, source)
     if start is not None or end is not None:
+        t["phase"] = "trim"
         source = os.path.join(d, f)
         trimmed = os.path.join(d, "trimmed." + f.rsplit(".", 1)[-1])
         cmd = ["ffmpeg", "-nostdin", "-y", "-protocol_whitelist", "file,crypto,data", "-i", source]
@@ -489,6 +493,7 @@ def do_download(t, p):
     # captions an earlier step embedded are carried through: mov_text inside an mp4, and a straight copy into a container that
     # holds them as they are.
     if vformat:
+        t["phase"] = "convert"
         ext, args, _need = VIDEO_TARGETS[vformat]
         source = os.path.join(d, f)
         converted = os.path.join(d, "conv." + ext)
@@ -543,6 +548,10 @@ def run(t, fn, p):
         # Round 14017 (downloader): a task cancelled while it waited for a slot never starts its work at all.
         if t.get("cancel"): return
         t["status"] = "running"
+        # Round 14419 (downloader): which step the work is in. Progress alone could not say it - it is capped at 90 through
+        # the download and stays there through the trim and the convert - so the card had nothing to say but "Downloading 90%"
+        # while the download had finished and ffmpeg was converting.
+        t["phase"] = "download"
         if t["type"] == "info": t["result"] = do_info(p["url"], p.get("item"))
         else: do_download(t, p)
         t["progress"] = 100; t["status"] = "done"
@@ -952,7 +961,7 @@ def status(tid):
         return {"id": tid, "type": "download", "status": "error",
                 "error": {"code": "cancelled", "message": "You cancelled this download."}}
     t = TASKS.get(tid) or abort(404)
-    out = {k: t.get(k) for k in ("id", "type", "status", "progress", "result", "error", "name", "used", "captions", "container", "vformat")}
+    out = {k: t.get(k) for k in ("id", "type", "status", "progress", "phase", "result", "error", "name", "used", "captions", "container", "vformat")}
     if t.get("status") == "queued":
         # Round 13953 (queue lane): a queued task says how many are queued ahead of it, so the app can say what the wait is.
         mine = created_at(t)
