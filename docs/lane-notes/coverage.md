@@ -355,3 +355,13 @@ survives a reload with the video loaded again; a moment stored at t=4 seeks to 4
 between `infoDelivery` reports, so a stale report lets a marker name a second the player never reported - the harness's gap,
 not the app's. Lyrics line-timing: **not measured** (no fixture carries timed lyrics, `#lyricsBox` empty for the loadable
 video).
+
+## Round 14202 (w9): the bin's three promises, pinned
+
+`tests/round14202-the-bin-keeps-its-three-promises.browser.cjs` drives what the recently removed bin promises and nothing
+drove before: a 31-day-old removal is dropped at load with "The recently removed list keeps 30 days - the oldest item was
+dropped.", a 29-day-old one stays and says "1 day left", a removal made today says "30 days left"; Restore puts a
+favourites removal back into favs and not into Watch later, and takes the row out of the bin; and the button's count equals
+the rows, 20 of 21 with the oldest gone beside the cap sentence. Red first: removing the load's age filter makes the
+31-day row survive (FAIL "the button reads Recently removed (4)"), and restoring into Watch later always fails both the
+favs and the later check.

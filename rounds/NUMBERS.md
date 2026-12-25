@@ -2471,3 +2471,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14198 | w12 | 2026-12-25 | Round 14198 (w12): the gesture card says the pad is for a linked video |
 | 14212 | w17 | 2026-12-25 | Round 14212: the storage check says its answer |
 | 14221 | w19 | 2026-12-25 | Round 14221: a clear in one tab keeps the clear |
+| 14202 | w9 | 2026-12-25 | Round 14202 (w9): the recently removed bin's three promises, pinned |
