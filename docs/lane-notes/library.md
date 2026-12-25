@@ -361,3 +361,22 @@ require the English sentence back, then has the watchdog take the slot while off
 its Try again to survive the return online. Red on the base on the Hindi assertion with the English sentence on a
 `lang="hi"` page; red under a mutation that hides whatever is in the slot on the return, with
 `shown: false, retry: true`.
+
+## Round w27 (tooling) - the 150-match cap and the way out of it, pinned
+
+Round 10910 caps how many favourites a search draws (150) so one keystroke cannot freeze the page, and round 11324 rebuilds
+the note under the rows from the rows this word drew. Both were measured true on this tree first (2026-12-25, base b0fa590)
+with 400 favourites whose titles all carry "video":
+
+| step | rows drawn | the note |
+| --- | --- | --- |
+| search "video" | 150 | "Showing the first 150 of 400 matches - type more of the title to narrow it." + "Show more matches" |
+| the chip once | 300 | "the first 300 of 400 matches" + the chip |
+| the chip again | 400 | no note, no chip |
+| the chip again | 400 | nothing to click; the list stays whole |
+
+The guard asserts the note and the drawn rows at each step, not the summary line, so it holds on a tree with or without the
+headline repair from the same lane.
+
+Guard: `tests/round14302-the-match-cap-and-its-way-out.browser.cjs`. It changes nothing on the page. Proved able to fail:
+with `FAV_MATCH_CAP10014` moved from 150 to 100, the guard goes red on "the list draws its first 150 matches" with 100 drawn.
