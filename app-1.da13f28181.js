@@ -4047,7 +4047,27 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
        open does change is history (a row arrives, and at the cap a row leaves) and the queue (its row marks what is
        playing), so those two are painted and the finished-count line and the day headings are written directly. */
     var okH9409 = saveLib();
+    /* Round 14322 (w6): a row click moves that video to the top of Recently watched and the list is painted again,
+       which is right - the order changed - but the rebuild destroys the button that had focus, so a keyboard user
+       working down the list lands on <body> and has to tab back in from the top. Round 9008 already moves focus to
+       the row that takes the place of a removed row; the open path takes it back to the same video's row, which is
+       the row that moved. */
+    var keepFocus14322 = null;
+    try {
+      var act14322 = document.activeElement;
+      if (act14322 && histList && histList.contains(act14322) && act14322.closest) {
+        var li14322 = act14322.closest("li.lib-item");
+        if (li14322) keepFocus14322 = li14322.getAttribute("data-vid");
+      }
+    } catch (e14322) {}
     paintHist11358(typeof markUpToAction473 === "function" ? markUpToAction473 : null);
+    if (keepFocus14322) {
+      try {
+        var row14322 = histList.querySelector('li.lib-item[data-vid="' + keepFocus14322.replace(/["\\]/g, "") + '"]');
+        var back14322 = row14322 && row14322.querySelector(".lib-open");
+        if (back14322) back14322.focus();
+      } catch (e14322b) {}
+    }
     /* Round 14295 (w6): this painted the whole queue to move one row's marker. Measured on the tip with a 50-row
        queue: one row click added 54 <li> and 54 <span> to #queueList and changed 187-244 attributes, 150-288 ms of
        handler and 382-544 ms to the next painted frame, for a queue whose contents had not changed - and the rebuild
