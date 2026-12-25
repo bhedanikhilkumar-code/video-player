@@ -566,3 +566,22 @@ and both halves are pinned here so neither the copy nor the word search can drif
 Guard: `tests/round14333-the-list-copies-whole-and-a-word-still-finds-its-rows.browser.cjs`. Proved able to fail: making
 the copy note undercount by one turned it red on "the note counts every row the sheet shows" (70 against 71), then
 restored.
+
+## Round 14356 - the queue row's own controls say what they do
+
+Measured on 2026-12-25 on merged main, with a three-row queue and real clicks. Every case was already true; this round
+only pins it.
+
+- Move up on the first row is disabled (there is nothing above it) and enabled on a later row, where it moves that row
+  above the one before it.
+- Remove names its row ("Remove: Queue A"), takes it out, and the toast carries two separate controls: a Dismiss button
+  and an Undo chip reading "Undo (Alt+Z)". Clicking the Undo chip puts the row back in its old place.
+- The lock chip names its row while unlocked ("Lock in the queue: Queue A") and flips to "Locked - clean-up chips keep
+  it: Queue A" once locked, with a toast that says the same.
+
+A measurement note worth keeping: reading `#vpToast button` picks the Dismiss button first, so an Undo test written that
+way reads a dismissal as a failed undo. The Undo chip is `button.vp-undo`; the guard asks for it by that name.
+
+Guard: `tests/round14356-the-queue-rows-own-controls-say-what-they-do.browser.cjs`. Proved able to fail: making the lock
+chip always say "Lock in the queue" turned it red on "the chip says it is locked now, and still names its row"
+(`Lock in the queue: Queue A` against `Locked - clean-up chips keep it: Queue A`), then restored.
