@@ -9385,6 +9385,34 @@ def box_state_line():
     return 'land: the box: ' + ', '.join(parts)
 
 
+def refresh_patch_module(root, base, files, delete, module):
+    """Rebuild the patch module from the tree it will be gated on, or say why it was left alone.
+
+    Round w13, from main and w17's three refusals: the lane builds its module against the base it started from, the lock hands
+    the round a newer base, and the prep re-applies the change onto it - so the module declares bytes the tree does not have
+    ("writes rounds/NUMBERS.md from a base that is not this tip", "docs/lane-notes.md declares c954cc88, tip holds ca9e0c54",
+    "the version went back"). mkpatch.py takes the base hash from the base it is given and the result hash from the worktree,
+    so running it here makes the module describe the tree that is gated and merged. Nothing is regenerated when there is no
+    module or no file list, and a failure leaves the lane's module in place rather than stopping the landing.
+    """
+    if not module or not os.path.exists(module) or not files:
+        return module
+    mkpatch = os.path.join(root, 'scripts', 'mkpatch.py')
+    if not os.path.exists(mkpatch):
+        return module
+    named = [f for f in list(files) + list(delete or []) if f]
+    got = subprocess.run([sys.executable, mkpatch, module, base] + named, cwd=root,
+                         capture_output=True, text=True, timeout=300)
+    if got.returncode != 0:
+        detail = ((got.stderr or got.stdout or '').strip().splitlines() or ['no output'])[-1][:120]
+        print('land: the patch module could not be rebuilt from this tree (%s), so the one the round brought is used'
+              % detail, flush=True)
+        return module
+    print('land: the patch module was rebuilt from the tree this landing will gate, so its declarations are that tree\'s',
+          flush=True)
+    return module
+
+
 def local_tree_commit(root):
     """A local commit of the tree as it stands, so the gate can ask the commit its own questions.
 
@@ -11541,6 +11569,7 @@ def main():
                      out.strip().splitlines()[-12:])
             # Round 8578: the re-prep produced a tree nobody had gated. It is gated here, before the commit, so the tree the
             # gate saw is the tree that gets committed. This is the lock's longest moment and the note says by how much.
+            refresh_patch_module(root, args.base, args.files, args.delete, args.patch)
             gate_tree(root, args.base, flags, gate_patches(args), env, 'the re-prepped tree')
             print('land: re-applied inside the lock in %.1f s onto %s, and the round\'s %d test file(s) passed on that tree '
                   'in %.1f s. The gate ran on that tree too, before the commit.'
@@ -11583,6 +11612,7 @@ def main():
         # Round 8578, from main: this is the hole the hook opened. --reapply rewrites the files that get committed, after the
         # gate has run on the tree that did not have them. So the tree it produced is gated here, inside the lock, before the
         # commit - the lock hold grows by one gate, and a change nobody gated can no longer be committed by accident.
+        refresh_patch_module(root, args.base, args.files, args.delete, args.patch)
         gate_tree(root, args.base, flags, gate_patches(args), env, 'the re-applied tree', declare_version_fix=True)
         print('land: --reapply re-applied the round inside the lock in %.1f s onto %s, and the round\'s %d test file(s) passed '
               'on that tree in %.1f s. The gate ran on that tree too, before the commit.'
