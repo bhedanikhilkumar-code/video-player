@@ -445,6 +445,30 @@ round samples about 24 guards and costs roughly four minutes end to end, while a
 in-process can cost ten minutes before it even reaches the queue. So do not split tooling work into several small rounds -
 each one pays the sample again. Batch it into one, and keep the app rounds coming.
 
+
+### A fixture that names the paths it touches samples the guard that is running it
+
+Measured on 2026-12-24/25 by worker 5, on round 13162's guard: it cost 210 s and almost none of it was the guard's own work.
+The guard drives two whole landings inside a fixture, and the fixture touched `docs/probe-marker.js` and
+`rounds/NUMBERS.md`. The landing's sample selects every guard that NAMES a file the landing touches - and that guard's own
+source spelled both of those paths. So each fixture landing sampled the guard that was running it: 200 of the 210 seconds
+were 13162 inside 13162, cut at its own budget, and raising the fixture's call cap "fixed" it by giving the recursion more
+room.
+
+Asked land.py directly, inside a fixture built exactly as that guard builds it:
+
+```
+RAN=["./tests/round13162-a-finish-cannot-land-unsampled.test.cjs", "./tests/round99-probe-marker.test.cjs"]
+```
+
+The fix is to build the paths rather than spell them - `path.join('docs', 'probe-' + process.pid + ...)` and
+`path.join('rounds', 'NUMBERS' + '.md')` - so the sample finds only the guard the fixture writes on purpose. 73.6 s after,
+against 210 s before.
+
+Two rules follow. A guard that drives a landing should ask what its own text names, not only what it touches. And when a
+fixture-driven guard is slow, read the sample line before raising a budget: a declaration raised to cover a recursion is a
+declaration that hides one.
+
 ### A declaration is for the worst box, and the wall must be named
 
 Two rules from 2026-12-23, the same lesson as the loop status and the starved box: the number you measure under ideal
