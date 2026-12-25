@@ -2626,5 +2626,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14432 | w6 | 2026-12-26 | Round 14432 (w6): the favourites and Watch later A-Z chips keep their label when the store refuses |
 | 14447 | w2 | 2026-12-26 | Round 14447 (w2): four pins for the Continue card saved positions |
 | 14431 | w9-notes | 2026-12-26 | Round 14431: the Undo's second cases, pinned |
-| 14419 | downloader | 2026-12-26 | Round 14419 (downloader): the card says when the server is converting, not that it is still downloading |
+| 14456 | w19 | 2026-12-26 | Round 14456: a restore after a clear keeps the history clear too |
 | 14434 | ? | 2026-12-26 | Round 14434: a wrong-shaped player-controls store is copied and reported at boot |

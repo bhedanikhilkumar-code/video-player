@@ -22754,7 +22754,7 @@ var repl124149 = vpAddedSincePEND(snap415);
             // Round 320 fix 4: a backup's kept rows refused to import once history sat at
             // 20, even though kept rows are exactly the ones allowed past the cap - the
             // pin survived in the file but never came back. Kept rows now always import.
-            if (!validItem(x) || findIn(lib.hist, x.id) >= 0) return;
+            if (impClearedAfter7472("hist") && validItem(x) && findIn(lib.hist, x.id) < 0) { impClearDrop7472++; return; } if (!validItem(x) || findIn(lib.hist, x.id) >= 0) return;
             if (lib.hist.length >= histCapMax395() && x.keep320 !== true) { hcapN3319++; return; }
             // Round 7341 fix: a row with no saved date was imported with a timestamp of 1, which is
             // 1 January 1970 - Group by day grew a "Thu, 1 Jan 1970" heading for a video watched
