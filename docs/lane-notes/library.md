@@ -645,3 +645,17 @@ the module is rebuilt, so the module the gate reads describes the tree and the b
 
 Guard: tests/round14384-the-absent-pair-comes-from-the-landing-own-base.test.cjs (about a second). A module carrying a stale pair,
 a base whose blob differs, and the pair written afterwards - asserted against the blob sha the base really has.
+
+## Round w13v - the absent pair for a retired file comes from the landing's own base
+
+Three lanes hit the same abort - the patch module does not declare the deletion of app-1.<hash>.js, so the gate has no hash pair
+to authorise the removal - and the hash changed with every attempt, because a bundle's name follows its content and the content
+follows the base. The lane's prep writes the pair for the base it prepared on; by the time the landing gates, the base has moved
+and the pair names a blob that is not in it.
+
+The lander writes those pairs itself, from its own base: for every path in --delete it reads git rev-parse <base>:<path> and
+appends WHOLEFILE_<n> = "<path> <sha> absent", replacing a stale pair for the same path when the round brought one. It runs where
+the module is rebuilt, so the module the gate reads describes the tree and the base the landing will use.
+
+Guard: tests/round14392-the-absent-pair-comes-from-the-landing-own-base.test.cjs (about a second). A module carrying a stale pair,
+a base whose blob differs, and the pair written afterwards - asserted against the blob sha the base really has.
