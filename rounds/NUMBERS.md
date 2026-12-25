@@ -2432,3 +2432,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14148 | w12 | 2026-12-25 | Round 14148 (w12): a held sleep timer says it is held, not that it is about to pause |
 | 14138 | w29 | 2026-12-25 | Round 14138 (w29): a refused share sheet falls back to the copy path, and a cancel stays quiet |
 | 14137 | ? | 2026-12-25 | Round 14137: a file save that cannot start says the save failed, not the clipboard |
+| 14162 | w3-storage | 2026-12-25 | Round 14162 (w3-storage): a refused restore says so instead of saying Restored |
