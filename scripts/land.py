@@ -8389,6 +8389,30 @@ def record_needs_tag(tok, version, merge_sha, why):
     print('land: recorded %s (%s) in %s - it merged and nothing names it' % (version, merge_sha[:8], NEEDS_TAG))
 
 
+def release_exists(tok, tag):
+    """Whether GitHub has a Release for `tag`, read from the server rather than inferred from the tag.
+
+    Round w13j, from main's audit of 2026-12-25: round 14285 has tag v87.9 on its merge and no Release at all, and
+    `--resume` said "the tag v87.9 is on this merge, so this landing published it - the tag, its ref and the release
+    dispatch are done" while only the tag existed. A tag is what makes a version real; a Release is what the user's rule
+    asks for beside it, and a workflow makes it asynchronously - so the only honest answer comes from reading the release.
+    """
+    try:
+        api('GET', '/repos/%s/releases/tags/%s' % (REPO, tag), tok=tok, quiet=True)
+        return True
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return False
+        raise
+
+
+def dispatch_release_workflow(tok, tag):
+    """Ask the package-and-release workflow to cut the Release and update the package for `tag`."""
+    api('POST', '/repos/%s/actions/workflows/%s/dispatches' % (REPO, RELEASE_WORKFLOW),
+        {'ref': 'main', 'inputs': {'tag': tag}}, tok=tok)
+    print('land: dispatched %s for %s' % (RELEASE_WORKFLOW, tag))
+
+
 def publish_release(tok, merge_sha):
     """Round 13210 (w12): a landing publishes its tag and its release, or it has not finished.
 
@@ -8428,8 +8452,17 @@ def publish_release(tok, merge_sha):
         # commit, two lines apart, because the check compared nothing but the tag's existence. A tag on this merge is this
         # landing's tag whatever created it, and the untagged sentence is only true when it points somewhere else.
         if commit and merge_sha and commit == merge_sha:
-            print('land: the tag %s is on this merge (%s), so this landing published it - the tag, its ref and the release '
-                  'dispatch are done' % (tag, merge_sha[:8]))
+            # Round w13j: the tag being on the merge is not the release being done. Read it, and say which of the two is
+            # true - a landing that says "published" while the Release is missing is how v87.9 lost its Release without
+            # anyone noticing.
+            if release_exists(tok, tag):
+                print('land: the tag %s is on this merge (%s) and its Release is on origin, so the tag, its ref and the '
+                      'release are all there' % (tag, merge_sha[:8]))
+            else:
+                print('land: the tag %s is on this merge (%s) but there is NO Release for it on origin - the dispatch was '
+                      'never made, or the workflow that makes it failed. Dispatching %s for it now; the tag alone is not '
+                      'the release the rule asks for.' % (tag, merge_sha[:8], RELEASE_WORKFLOW))
+                dispatch_release_workflow(tok, tag)
             return tag
         print('land: MERGED-NOT-TAGGED - the merge is on origin and %s is not this landing\'s to cut: it already points at %s, '
               'whose landing published it. The merge stands and this landing has happened; the version stays untagged and the '
@@ -8477,12 +8510,18 @@ def publish_release(tok, merge_sha):
                   'on' % (tag, e.code, NEEDS_TAG), flush=True)
             return None
     try:
-        api('POST', '/repos/%s/actions/workflows/%s/dispatches' % (REPO, RELEASE_WORKFLOW),
-            {'ref': 'main', 'inputs': {'tag': tag}}, tok=tok)
+        dispatch_release_workflow(tok, tag)
     except urllib.error.HTTPError as e:
         stop(7, 'the tag %s is published but %s could not be dispatched (http %s): %s'
              % (tag, RELEASE_WORKFLOW, e.code, http_detail(e)))
-    print('land: dispatched %s for %s' % (RELEASE_WORKFLOW, tag))
+    # Round w13j: and the Release is read back, so the line a lane reports from is a fact rather than a hope. The workflow
+    # runs asynchronously, so a missing Release here is not a refusal - it is a record: the tag is real, the Release is
+    # owed, and the resume path reads it back before it says otherwise.
+    if release_exists(tok, tag):
+        print('land: the Release for %s is on origin' % tag)
+    else:
+        print('land: the tag %s is published and %s was dispatched, but no Release for it exists yet - the workflow has '
+              'not finished or it failed. This landing reports the tag as published and the Release as owed.' % (tag, RELEASE_WORKFLOW))
     return tag
 
 
