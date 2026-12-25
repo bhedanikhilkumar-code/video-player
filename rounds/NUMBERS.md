@@ -2606,3 +2606,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14430 | w13 | 2026-12-26 | Round 14430 (w13): the count-line guard carries its own two clips instead of reading /tmp |
 | 14385 | w6 | 2026-12-26 | Round 14385 (w6): a refused sort write leaves the queue Sort A-Z chip where it was |
 | 14409 | w16 | 2026-12-26 | Round 14409: a wrong-shaped settings store is copied and reported at boot |
+| 14314 | w29 | 2026-12-26 | Round 14314 (w29): the QR caption names the loop its code carries, in the link's own numbers |
