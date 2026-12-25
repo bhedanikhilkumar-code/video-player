@@ -1,5 +1,5 @@
 // Offline app shell is saved during install, before the first lost connection.
-var CACHE = "vp-shell-v21";
+var CACHE = "vp-shell-v22";
 // Round 13185 (worker 14): when this device took the copy it is running. The moment lives in the shell cache itself, beside
 // the copy, so it survives the worker being restarted by the browser; only a NEW build rewrites it, and every navigation
 // hands the current value to the open pages so a page that was loaded before the record existed learns it too.

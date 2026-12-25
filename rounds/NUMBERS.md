@@ -2364,3 +2364,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14062 | w6 | 2026-12-25 | Round 14062 (w6): Start circuit runs on a device file |
 | 14065 | w9-notes | 2026-12-25 | Round 14065 (w9): the refused-store sentence is said once |
 | 14066 | downloader | 2026-12-25 | Round 14066 (downloader): the link panel's controls are in the feature finder |
+| 14083 | w19 | 2026-12-25 | Round 14083: clearing the download history asks first |
