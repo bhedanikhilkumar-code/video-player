@@ -2362,3 +2362,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 13970 | w4 | 2026-12-25 | Round 13970 (w4): a test file that is not in the tree is refused by name |
 | 14064 | w17 | 2026-12-25 | Round 14064 (w17): the accessible name keeps the words the row shows |
 | 14062 | w6 | 2026-12-25 | Round 14062 (w6): Start circuit runs on a device file |
+| 14065 | w9-notes | 2026-12-25 | Round 14065 (w9): the refused-store sentence is said once |

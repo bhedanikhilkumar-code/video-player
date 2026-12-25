@@ -22550,8 +22550,11 @@ var repl124149 = vpAddedSincePEND(snap415);
            honest test: every list, cap and store writes a clause into it, so nothing in the file was new. */
         /* Round 11290: a refused write for any of those stores takes a line of its own, so the sentence below - which
            reads an empty ledger as proof the file matched - cannot fire over rows the device refused. */
-        if (impStoreRefused14028) add7650(T("Could not store the saved rows from that file - the browser refused the save. Free some space or allow storage for this site, then import again."), true);
-        if (rawRefused11288) add7650(T("Could not store the saved rows from that file - the browser refused the save. Free some space or allow storage for this site, then import again."), true);
+        /* Round 14065 (w9-notes): two counters can refuse the same file, and each had its own copy of this sentence - a
+           restore where a raw-key store and the notes both refused printed the same 200 characters twice. Measured on
+           44ade791 at 390x844: vp-favsort.v1 and vp-notes.v1 refusing gave the sentence, then the same sentence again.
+           The counters stay separate (each still says which stores refused); the sentence is said once. */
+        if (impStoreRefused14028 || rawRefused11288) add7650(T("Could not store the saved rows from that file - the browser refused the save. Free some space or allow storage for this site, then import again."), true);
         /* Round 11296: a refused queue-mode write takes a line of its own, so the sentence below - which reads an
            empty ledger as proof the file matched - cannot fire over modes the device refused. */
         /* Round 11301: a refused write for any of those three takes a line of its own, so the sentence below cannot
