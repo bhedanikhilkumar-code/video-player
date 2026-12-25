@@ -999,3 +999,27 @@ start), that a range past the end does not invent length, and that both streams 
 Shown able to fail by making the cut forget its start (`-ss` dropped, the length kept): the duration stays right, and the guard fails with
 "the first frame of the clip must be the picture at 1.0s (SSIM 0.851904)" - the assertion a duration-only guard cannot make. Tooling round:
 no app change, no version.
+
+## Round 14282 (downloader lane): a trimmed clip keeps the captions it was saved with
+
+13940 made the captions travel with the file, and 14278 made the cut start where the person asked. Nobody had driven the two together,
+and they do not compose: the trim runs after the download, and ffmpeg's default mapping for an mp4 output takes the picture and the sound
+and leaves the subtitle stream behind.
+
+Measured on 2026-12-25 with the real ffmpeg: a 5 s clip carrying one `mov_text` track came out of the shipped trim command (cut from 1 s
+for 2 s) with video and audio only - the captions the download had just embedded were gone, and the queue row still said the file held
+them. With the maps explicit and the subtitle copied, the same cut carries the track and the cue that falls inside the range keeps its
+words and its place: the cue at 1.5 s reads as 0.5 s in a clip cut from 1 s, and the cue before the cut is not in the clip. Copying
+the subtitle rather than re-encoding it is what keeps the cues in step - a re-encoded subtitle keeps the source's own clock and reads
+late - and the price of a copy is that a cue straddling the end keeps its words, so the container can run a moment past the picture.
+The picture is still exactly the range that was asked for, and the guard measures the picture, not the container.
+
+Guard: `tests/round14282-a-trimmed-clip-keeps-its-captions_test.py`, run through its `.test.cjs` entry point because land.py runs a round
+test with node. The fake yt-dlp writes a clip with an embedded caption track and reports the language it fetched, the shape a download
+with captions comes back as, then the guard reads the produced file with ffmpeg: a subtitle stream survives the cut, its first cue is the
+one that falls inside the range and starts where the cut starts, the cue before the range is not there, the duration is the range, and the
+row's `captions` list names the track the file really holds.
+
+Shown able to fail by taking the maps out of the trim (the shipped command): the cut is still 2.00 s and still has picture and sound, and
+the guard fails with "a trimmed clip must keep the caption track the download embedded: ['video', 'audio']" - the assertion a duration or
+a stream count cannot make. App round: the file a person gets is the file the card describes.
