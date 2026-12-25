@@ -26,7 +26,6 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     playlists: [{ name: 'Fresh', items: [{ id: vid(60), title: 'x' }] }]
   };
   await p.evaluate(() => { window.vpConfirm = null; });
-  const loaded = p.waitForEvent('load').catch(() => {});
   await p.locator('#libImportFile').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
   await p.waitForFunction(() => document.getElementById('libBackupMsg').textContent.length > 0, null, { timeout: 15000 });
   await p.waitForTimeout(900);
@@ -57,6 +56,5 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(m, 'the result counts the kinds it did not name: ' + msg);
   assert.equal(m[1] === 'One' ? 1 : Number(m[1]), lesser, 'the number is the kinds the ledger names beyond the lists it spelled out (' + lesser + '): ' + ledger);
   assert.equal(lesser, kinds.length, 'and that is one line per kind this file landed');
-  await loaded;
   console.log('PASS the kind count is the kinds the ledger names: ' + JSON.stringify(msg));
 }).catch(error => { console.error(error); process.exitCode = 1; });
