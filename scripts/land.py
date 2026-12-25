@@ -1802,9 +1802,31 @@ def bump_past(seen):
     return bump_version(max(seen, key=version_key))
 
 
+def package_version_key_at(root, ref):
+    """The version package.json carries at `ref`, as a version key ("v78.9"), or None when it cannot be read.
+
+    Round 14120 (w4), from w13's find on 14099's base: the allocator read the tags on origin and the version claims and never
+    the file, so a base whose package.json already said 78.9.0 was handed v78.9. The landing then wrote the version the file
+    already had, the file did not change, the patch module declared nothing for it, and the landing aborted on "the patch does
+    not declare the base hash of package.json". The file is the third place a version is recorded; a number already in it is taken.
+    """
+    try:
+        said = version_at_base(root, ref)
+    except Exception:
+        return None
+    parts = str(said or '').split('.')[:2]
+    if len(parts) < 2 or not all(p.isdigit() for p in parts):
+        return None
+    return 'v' + '.'.join(parts)
+
+
 def next_version(root, tok):
-    """The next version to hand out: derived from the tags on origin and the version claims, never from package.json."""
-    return bump_past(tags_on_origin(root) | versions_claimed(tok))
+    """The next version to hand out: derived from the tags on origin, the version claims, and the version the base already carries."""
+    seen = tags_on_origin(root) | versions_claimed(tok)
+    _in_file = package_version_key_at(root, 'origin/main')
+    if _in_file:
+        seen = seen | {_in_file}
+    return bump_past(seen)
 
 
 def version_is_taken(root, tok, version):
@@ -2795,10 +2817,17 @@ def put_version_in_tree(root, base):
     # step above the tags at prep time and published before the merge. The tags are read again here, inside the lock, at the
     # moment the tree is written: a version is not a plan, it is what the tags leave free when the commit is built. The claim on
     # the old version stays where it is - a claim is a record of what was asked for, not a reservation on what is published.
-    _fresh = bump_past(tags_on_origin(root))
+    # Round 14120 (w4): the same third place the allocator now reads. A base whose package.json already carries the claimed
+    # version is a version this landing would write to no effect - the file would not change, the module would declare nothing
+    # for it, and the landing would abort on the declaration it never made.
+    _seen = tags_on_origin(root)
+    _in_file = package_version_key_at(root, base)
+    if _in_file:
+        _seen = _seen | {_in_file}
+    _fresh = bump_past(_seen)
     if _fresh and version_key(_fresh) > version_key(claimed):
-        print('land: the version claimed at --number was %s, and the tags on origin have moved past it since - %s is the next '
-              'one that is not published, so this landing writes that' % (claimed, _fresh))
+        print('land: the version claimed at --number was %s, and the tags on origin or the base package.json have moved past it '
+              'since - %s is the next one that is not taken, so this landing writes that' % (claimed, _fresh))
         globals()['_CLAIMED_VERSION'] = _fresh
         claimed = _fresh
     want = claimed[1:] if claimed.startswith('v') else claimed
@@ -4116,6 +4145,9 @@ def acquire_lock(tok, lane, root='.', units=None):
     broke = False
     git_polled = [None]     # the sha git last said is on the lock ref, so a repeat poll needs no request
     wait_said = [False]     # Round 14103 (w4): the wait says it once, whichever path gets there first
+    # Round 14120 (w4): the clock at the top of the loop can fire before the refusal path has read the holder, and the
+    # sentence it stops with names one. Bound here, empty, so an exhausted budget refuses instead of raising.
+    holder = ''
     stamp = [None]          # the holder's stamp, so the fast path can age it without reading the commit again
     while True:
         # Round 14103 (w4): the wait clock is set here, before the branch below, because the branch is not the only way
