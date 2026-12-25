@@ -53,7 +53,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot, errors }) => {
     await p.waitForFunction((prev) => {
       const cells = Array.from(document.querySelectorAll('#switchCard431 .switch-cell431'));
       return cells.findIndex((cell) => cell.getAttribute('data-current') === 'true') !== prev;
-    }, last, { timeout: 6000 }).catch(() => {});
+    }, last, { timeout: 6000 }).catch((e) => { throw new Error('round14224: the scan never moved to another action, so the highlight it measures was never there: ' + e.message); });
     const cleared = await p.waitForFunction(() => {
       const dock = document.getElementById('playerDock').getBoundingClientRect();
       const cell = document.querySelector('#switchCard431 .switch-cell431[data-current="true"]');

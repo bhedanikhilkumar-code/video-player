@@ -116,7 +116,7 @@ const state = () => {
     await page.waitForFunction(() => {
       const all = Array.prototype.slice.call(document.querySelectorAll('[id^="lpLocalGone"]'));
       return all.some((e) => (e.textContent || '').indexOf('cannot be reopened after a reload') >= 0);
-    }, null, { timeout: 20000 }).catch(() => {});
+    }, null, { timeout: 20000 }).catch((e) => { throw new Error('round12557: the row saying the device file cannot be reopened after a reload never painted: ' + e.message); });
     const after = await page.evaluate(state);
     assert.equal(String(after.running).replace(/^\//, ''), 'app-1.deadbeef00.js', 'the reload must bring the new build: ' + after.running);
     assert.equal(after.video.hidden, true, 'the player must not come back looking like it still has the file: ' + JSON.stringify(after.video));

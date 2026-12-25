@@ -127,7 +127,7 @@ const settle = (page, want) => page.waitForFunction((wantLine) => {
   const el = document.getElementById('offlineWhy13206');
   const t = el ? String(el.textContent || '').trim() : '';
   return wantLine ? t.length > 0 : t.length === 0;
-}, want, { timeout: 15000 }).catch(() => {});
+}, want, { timeout: 15000 }).catch((e) => { throw new Error('round13266: the offline line never settled, so the old copy never said it is old: ' + e.message); });
 
 (async () => {
   // ---- 1. a ten-day-old copy says so, and offers the app's own update control ----------------------------------------
