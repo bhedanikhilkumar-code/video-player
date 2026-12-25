@@ -659,3 +659,29 @@ the module is rebuilt, so the module the gate reads describes the tree and the b
 
 Guard: tests/round14392-the-absent-pair-comes-from-the-landing-own-base.test.cjs (about a second). A module carrying a stale pair,
 a base whose blob differs, and the pair written afterwards - asserted against the blob sha the base really has.
+
+## Round w27 (app) - only the sort chip that is in effect names an order
+
+Watch later has two sort chips and one list. Measured on the tip (app-1.d687045895.js) with four videos: Delta 600 s,
+Alpha 60 s, Charlie 1800 s, Bravo 300 s.
+
+| pressed | the list | A to Z chip | length chip |
+| --- | --- | --- | --- |
+| nothing | Delta, Alpha, Charlie, Bravo | "Sort A to Z" | "Sort by length" |
+| Sort A to Z | Alpha, Bravo, Charlie, Delta | "Sort: A to Z" | "Sort by length" |
+| Sort by length | Alpha, Bravo, Delta, Charlie | **"Sort: Z to A"** | "Sort: shortest first" |
+
+The third row is the defect: the list is by length and the A to Z chip is naming an order it is not in. Pressing that
+stale chip then sorts A to Z - the opposite of what its own label says - so the two chips together cannot tell a person
+which order the list is in, and one of them is wrong either way.
+
+After the fix the chip that is not in effect goes back to its action label ("Sort A to Z" / "Sort by length"), the chip
+that applied the order keeps its state label, and both survive a reload. Each chip's undo puts the other chip's state
+back the way it was, so an undo is still a whole undo.
+
+Guard: `tests/round14400-only-the-sort-chip-that-is-in-effect-names-an-order.browser.cjs` (about 20 s). It reads the
+order the rows are drawn in and both chips' own words, presses A to Z, then length, then length again, and reloads.
+
+Shown able to fail: on the base it reports
+`and the A to Z chip does not claim the order the list is not in: Sort: A to Z`.
+With the mirror removed from the length handler alone it fails the same way, which is the half of the fix that matters.
