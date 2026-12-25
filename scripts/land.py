@@ -8122,6 +8122,23 @@ def declares_version(files):
     return 'package.json' in set(files or [])
 
 
+def publishes_version(root, base, files):
+    """Whether this round publishes a version: it declares package.json, and the version it carries is not the base's.
+
+    Round 14132 (w4), from w20's 14127: declares_version() only asks whether package.json is in --files, and a tooling round
+    names the file it touches - so it declared a version, and the check compared the version main carries with the tag main's own
+    landing published. Every tooling round aborted on a published version nobody was publishing. A round publishes a version when
+    the version in its tree is not the version in its base's; one that carries the base's publishes nothing, whatever it declares.
+    """
+    if not declares_version(files):
+        return False
+    have = version_in_tree(root)
+    at_base = version_at_base(root, base) if base else None
+    if have is None or at_base is None:
+        return True  # cannot tell here, so the check keeps its teeth: a refusal is the safe side
+    return str(have) != str(at_base)
+
+
 def check_version_free(tok, root, files=(), base=None):
     """Round 13291 (w19): the version a landing carries must still be free, checked before anything is pushed.
 
@@ -8137,9 +8154,9 @@ def check_version_free(tok, root, files=(), base=None):
 
     Returns the tag the round would publish, and stops with 7 when that tag is already there.
     """
-    if not declares_version(files):
-        print('land: this round declares no version, so it carries the base\'s and publishes nothing - the version check and '
-              'the release are skipped')
+    if not publishes_version(root, base, files):
+        print('land: this round publishes no version - it declares none, or it carries the version its base already has - so the '
+              'version check and the release are skipped')
         return None
     # Round 13782 (w4), from main and w13's 13772: the version a landing ALLOCATED is not the plan's to fix - put_version_in_tree
     # bumps past the tags at the moment of the write, inside the lock. This check runs before that write, so reading the tree here
@@ -8184,9 +8201,10 @@ def maybe_publish_release(tok, merge_sha, files):
     guard could not see it because it drove the check and not the line that calls it. The decision is a function that takes
     the file list, so the caller passes one and the guard drives the same function main() calls.
     """
-    if declares_version(files):
+    if declares_version(files) and merge_introduces_version(tok, merge_sha):
         return publish_release(tok, merge_sha)
-    print('land: this round declares no version, so nothing is tagged and no release is cut for this merge')
+    print('land: this round publishes no version - it declares none, or the merge carries the version its first parent already '
+          'had - so nothing is tagged and no release is cut for this merge')
     return None
 
 
