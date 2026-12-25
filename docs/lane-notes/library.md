@@ -333,3 +333,31 @@ unfinished rows - until the history rows were added. The store was wrong, not th
 Guard: `tests/round14290-the-list-numbers-step-aside.browser.cjs`. It changes nothing on the page. Proved able to fail: with
 `isDone` made to answer false, the guard goes red on "the Watch later badge counts the unfinished rows and their lengths"
 with "3 unwatched · 30 min" where "2 unwatched · 15 min" belongs.
+
+## Round w27b - the offline refusal is the player error slot's own cause
+
+Round w27 dropped the player's offline sentence when the connection returned, by marking the element
+(`data-vp-off12528`) and hiding it in `netState`. Two things came out of writing the sentence straight into the slot:
+
+| the moment | the page | the player's error slot |
+| --- | --- | --- |
+| offline in English, Load with a link | English | "You're offline. Playing videos needs internet - everything works again when you're back online." |
+| the language button tapped (page now `lang="hi"`) | Hindi | the same English sentence, unchanged |
+| offline again after a video that never became ready | English | the watchdog's slow-load line with "Try again" |
+| ... the connection returns | online | the slot hidden, "Try again" still on screen with nothing above it |
+
+The first row is round 525's defect again: a player error frozen in the language of the moment it fired, while every chip
+beside it repainted. The second is round w27's own clear taking a newer line with it, because the attribute it keys on
+outlives the sentence it was set for. Both come from the offline sentence not being the slot's cause.
+
+The offline refusal is now `lastPlayerErr = { kind: "offline" }` painted through `paintPlayerErr`, so it repaints with the
+page language like the embed and slow-load causes, and `netState` clears only that cause when the network returns. No new
+sentence: the same T() row, already translated in Hindi and Gujarati. The offline refusal, the waiting card and the saved
+link's Play are unchanged, and round 14229's guard stays green.
+
+Guard: `tests/round14285-the-offline-refusal-keeps-the-slot-s-own-state.browser.cjs` (about 34 s). Offline it reads the
+refusal in English, switches the page to Hindi and requires the sentence in Devanagari, cycles Gujarati and English to
+require the English sentence back, then has the watchdog take the slot while offline and requires the slow-load line and
+its Try again to survive the return online. Red on the base on the Hindi assertion with the English sentence on a
+`lang="hi"` page; red under a mutation that hides whatever is in the slot on the return, with
+`shown: false, retry: true`.
