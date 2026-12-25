@@ -132,7 +132,7 @@ const openApp = async (origin, ctx, lang) => {
       try { localStorage.setItem('vp-updated13185.v1', String(at)); } catch (e) {}
     }, Date.now() - 3 * 3600 * 1000);
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.waitForFunction(() => window.T && window.T('Offline copy updated {when}') !== 'Offline copy updated {when}', null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => window.T && window.T('Offline copy updated {when}') !== 'Offline copy updated {when}', null, { timeout: 20000 }).catch((e) => { throw new Error('round13185-the-copy-says-how-old-it-is: the page never had the reader\'s-language wording for "Offline copy updated {when}" within its timeout - the state this guard measures below is that wording, so a timeout here is the finding, not a slow box: ' + e.message); });
     await page.waitForTimeout(600);
     const line = await lineOf(page);
     assert.ok(line && line.indexOf('\u0911\u095e\u0932\u093e\u0907\u0928 \u0915\u0949\u092a\u0940') >= 0, 'in Hindi the line uses the app\u2019s word for an offline copy: ' + JSON.stringify(line));

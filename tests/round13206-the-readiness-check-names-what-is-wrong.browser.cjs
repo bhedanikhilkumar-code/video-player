@@ -143,7 +143,7 @@ const press = async (page) => {
         for (const req of await c.keys()) { if (/^\/app-2\.[0-9a-f]+\.js$/.test(new URL(req.url).pathname)) { await c.delete(req); return; } }
       }
     });
-    await page.waitForFunction(() => window.T && window.T('The saved page asks for a file this device does not have: {name}. Use Repair offline app.') !== 'The saved page asks for a file this device does not have: {name}. Use Repair offline app.', null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => window.T && window.T('The saved page asks for a file this device does not have: {name}. Use Repair offline app.') !== 'The saved page asks for a file this device does not have: {name}. Use Repair offline app.', null, { timeout: 20000 }).catch((e) => { throw new Error('round13206-the-readiness-check-names-what-is-wrong: the page never had the reader\'s-language wording for "The saved page asks for a file this device does not have: {name}. Use Repair offline app." within its timeout - the state this guard measures below is that wording, so a timeout here is the finding, not a slow box: ' + e.message); });
     const r = await press(page);
     assert.ok(String(r.why).indexOf('\u0938\u0947\u0935 \u0915\u093f\u092f\u093e \u092a\u0947\u091c') >= 0, 'in Hindi the sentence is the app\u2019s own words: ' + JSON.stringify(r.why));
     console.log('5 hindi     : ' + JSON.stringify(r.why));
