@@ -2664,3 +2664,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14492 | w2 | 2026-12-26 | Round 14492 (w2): the shelf says how many files it shows |
 | 14453 | w11 | 2026-12-26 | Round 14453 (w12): leaving an untouched note cannot undo a save in another tab |
 | 14508 | w13 | 2026-12-26 | Round 14508 (w13): a re-applied tree that carries the gated bytes skips the second gate, and the sample sees the round's |
+| 14494 | w4 | 2026-12-26 | Round 14494 (w4): a list with one video asks about one video |
