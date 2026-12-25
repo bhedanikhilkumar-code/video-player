@@ -149,3 +149,39 @@ And two for a single round: a PR that goes dirty because main moved needs `--pre
 print `base <sha>` and `files <paths>` lines or the landing refuses it; and never overwrite a round's message file with
 its body afterwards - the commit subject is the message's first line, so the round lands with prose for a subject and the
 number only survives on the merge and in the ledger.
+
+## A bundle lane's module is built before the lock, and that is where rounds die (round 13707, w2)
+
+Measured on 2026-12-25 over six attempts at one round: the gate passed every time the tree held still, and every abort came
+from the module and the tree disagreeing about a bundle's name. A bundle's name is the sha1 of its content, so anything that
+declares a bundle name is base-specific, and the module is handed to `land.py` before the lock is taken.
+
+The refusals, in the order a lane meets them:
+
+- `a landing must pass --prep <command> ... or --no-prep` - a round that touches `index.html` has to be re-appliable, and the
+  prep is what re-applies it.
+- `no patch module was given to this landing, so nothing declares a base hash and every file would be refused one by one` -
+  the prep has to print a `patch <path>` line. Building the module inside the prep, on the base the prep is handed, is the
+  only version that survives a moved base.
+- `the manifest this landing would commit does not carry 1 file(s) the patch module ... declares: app-1.<sha1>.js` - the
+  module was built on one base and the prep re-ran on another, so the declared bundle and the manifest's bundle are two
+  names. The landing stops rather than commit a manifest that describes a file it is not carrying.
+- `the patch module declares index.html as a whole file, and the copy it carries drops a line no patch script accounts for` -
+  a whole-file copy claims nobody else changed the file. When another lane has moved the page's script tag since, the copy
+  drops their line, and the landing refuses instead of reverting it. A stale module on a moved base looks exactly like this.
+
+What a bundle lane has to do, from the same attempts:
+
+- Edit the bundle in place, then run `node scripts/vp-relink.cjs app-<n>.<sha1-10>.js`. It renames the file to the hash of its
+  new content, relinks `index.html`, records the bundle in `scripts/bundles.manifest` and prints the `WHOLEFILE_` lines the
+  module needs. A hand-made rename plus a hand-written manifest is refused with "an app bundle's name does not match its
+  content, or the page does not name it".
+- Edit the bundle `index.html` names, not the first bundle that defines the function: a tree carrying a leftover bundle from
+  an earlier attempt will otherwise be fixed in the wrong file, and the guard reads the page, so it goes red.
+- Keep a bundle that already carries the fix when the module has been applied and the prep re-runs. Relinking anything else
+  produces a name the module never declared.
+- A prep's `delete <path>` line does not populate the commit's delete list; `--delete` comes from the base at land time
+  (`git ls-tree --name-only "$BASE" | grep -E '^app-1\.'`).
+- `git clean -fd` removes an untracked kit. Keep the prep, the module and the landing script outside the worktree.
+- `--run-guard FILE` is a standalone mode: it runs one guard and exits 0. It is not a filter for a landing. `--guards-subset`
+  is the flag that narrows the sample to the guards naming this round's files.
