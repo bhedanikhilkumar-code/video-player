@@ -740,3 +740,15 @@ Each guard was shown able to fail on the tip, by taking the behaviour it measure
 - the empty-list sentence replaced by the no-match one -> "a list with nothing in it says that, not that the word
   missed"
 - the filter-empty sentence replaced by the no-match one -> "the empty row names the filter as the reason"
+
+## Round w13q - the absent pair carries the content's sha256, not git's blob id
+
+The gate authorises a deletion with `WHOLEFILE_<n> = "<path> <base sha256> absent"`. land.py wrote that pair from
+`git rev-parse <base>:<path>`, which is git's own blob id - a sha1 - so every pair it wrote was a hash the gate could never
+match, and a landing that declared a deletion was refused for not declaring it. w6 traced the format; w2, w24, w9, w6 and
+w8 all died on that refusal, and it was one root behind most of tonight's aborts.
+
+`absent_pairs_from_base` now reads the base's bytes (`git cat-file blob <base>:<path>`) and hashes them with sha256, exactly
+as scripts/mkpatch.py hashes a file it can see. Guard:
+`tests/round14422-the-absent-pair-carries-the-content-sha256.test.cjs`, driven against a real repository - a stubbed git
+would pass while writing a number no tree has - and red on the base, where the pair is a sha1.

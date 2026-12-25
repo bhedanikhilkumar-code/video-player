@@ -9527,12 +9527,17 @@ def absent_pairs_from_base(root, base, delete):
     for path in (delete or []):
         if not path:
             continue
-        got = subprocess.run(['git', 'rev-parse', '%s:%s' % (base, path)], cwd=root, capture_output=True, text=True,
+        # Round w13q, from main and w6: the gate asks for the CONTENT's sha256 - 'declare WHOLEFILE_<n> = "<path> <base
+        # sha256> absent"' - and this read `git rev-parse <base>:<path>`, which is git's own blob id: a sha1. Every pair
+        # this wrote was a hash the gate could never match, so a landing that declared a deletion was refused for not
+        # declaring it, and that refusal is one root behind w2, w24, w9, w6 and w8's aborts. The bytes come out of the
+        # base and hashlib does the rest, exactly as scripts/mkpatch.py hashes a file it can see.
+        got = subprocess.run(['git', 'cat-file', 'blob', '%s:%s' % (base, path)], cwd=root, capture_output=True,
                              timeout=60)
         if got.returncode != 0:
             continue
-        sha = (got.stdout or '').strip()
-        if re.match(r'^[0-9a-f]{40}$', sha):
+        sha = hashlib.sha256(got.stdout or b'').hexdigest()
+        if re.match(r'^[0-9a-f]{64}$', sha):
             out.append((path, sha))
     return out
 
