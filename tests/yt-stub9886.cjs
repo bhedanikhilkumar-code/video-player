@@ -26,7 +26,10 @@
 // test built on it proves what the app's own controls and lines do, never what YouTube does.
 
 const HTML = `<!doctype html><meta charset="utf-8"><title>stub player</title><script>
-  var t = 0, dur = 600;
+  // Round 14223 (w29): the app puts the moment it should open at in this address (?start=90), the way the real player is
+  // asked. The stub read no address at all, so every "opens at 0:05" claim answered 0 here and looked broken.
+  var startParam = Number(new URLSearchParams(location.search).get('start'));
+  var t = isFinite(startParam) && startParam > 0 ? startParam : 0, dur = 600;
   function post(m) { parent.postMessage(JSON.stringify(m), '*'); }
   window.addEventListener('message', function (e) {
     var d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
