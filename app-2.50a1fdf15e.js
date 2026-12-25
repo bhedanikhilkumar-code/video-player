@@ -923,6 +923,9 @@ function render() {
   // only a cancel the person asked for: a plain reload must leave the download running, because that is what round 13990 exists
   // for, and a pagehide that cancelled every time would undo it.
   var dlCancelAsked14017 = null;
+  // Round 14189 (downloader): the queue rows a person stopped, so a page that closes mid-cancel still tells the server - the same
+  // beacon the single card has carried since 14017.
+  var dlQCancel14189 = {};
   function dlCancel14017() {
     var rec = dlTaskRead13970();
     if (!rec || !rec.id) return;
@@ -945,8 +948,13 @@ function render() {
     host.insertBefore(b, bar.nextSibling);
   }
   window.addEventListener("pagehide", function () {
-    if (!dlCancelAsked14017) return;
-    try { navigator.sendBeacon(API + "/tasks/" + dlCancelAsked14017 + "/cancel", ""); } catch (e) {}
+    if (dlCancelAsked14017) {
+      try { navigator.sendBeacon(API + "/tasks/" + dlCancelAsked14017 + "/cancel", ""); } catch (e) {}
+    }
+    // Round 14189 (downloader): and every queue row the person stopped, not only the card's own download.
+    Object.keys(dlQCancel14189).forEach(function (id) {
+      try { navigator.sendBeacon(API + "/tasks/" + encodeURIComponent(id) + "/cancel", ""); } catch (e) {}
+    });
   });
   // Round 13990 (downloader): a download the page lost. Measured before this round: a refresh during a download threw the
   // card's whole state away - the poll loop stopped, nothing on the device named the task, and the file the server was still
@@ -1558,6 +1566,23 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
         var again = document.createElement("button"); again.className = "chip"; again.type = "button"; again.setAttribute("data-qkind", "again"); again.textContent = T("Download again");
         again.addEventListener("click", function () { it.status = "waiting"; it.file = ""; it.saveState8878 = ""; if (!qNext()) qRender(); /* Round 10190 (w2): a finished row put back joins the list again, so the count is rewritten here too. */ if (qRun) queueLine9061(); }); right.appendChild(again);
       }
+      // Round 14189 (downloader): a row that is running is the one row a person can be stuck with. The single card got its Cancel
+      // in 14017; the queue - the path that runs several downloads and is where a person actually waits - had no control at all on
+      // a running row, only an "x" on the rows that had not started. Measured: with two links queued and started, the running row
+      // carried no buttons and pressing nothing was the only way to stop it. This sends the same DELETE the card sends, and the
+      // row answers with the server's own cancelled code, so it says "You cancelled this download." and offers Retry like any
+      // other failed row.
+      if (it.status === "running" && it.taskId14189) {
+        var cb14189 = document.createElement("button"); cb14189.className = "chip"; cb14189.type = "button";
+        cb14189.setAttribute("data-qkind", "cancel"); cb14189.textContent = T("Cancel");
+        cb14189.setAttribute("aria-label", T("Cancel the download"));
+        cb14189.addEventListener("click", function () {
+          var id = it.taskId14189;
+          dlQCancel14189[id] = true;
+          api("/tasks/" + encodeURIComponent(id), { method: "DELETE" }).catch(function () {});
+        });
+        right.appendChild(cb14189);
+      }
       if (it.status !== "running") { var xb = document.createElement("button"); xb.className = "chip"; xb.type = "button"; xb.textContent = "x"; xb.setAttribute("data-qkind", "remove"); xb.setAttribute("aria-label", T("Remove from queue")); xb.addEventListener("click", function () { var wasRun12974 = qRun; Q = Q.filter(function (q) { return q !== it; }); qRender();
         // Round 12974 (w16): taking a row out of a running batch changed only the denominator in the batch line, so a
         // person who cannot see the list heard a number change and could not tell a row that finished from one that
@@ -1800,7 +1825,7 @@ function qNext() {
       // Round 13956 (queue lane): the row says it is in the server's line, and how many downloads are ahead of it.
       if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = ahead > 0
         ? T("Waiting for a free slot: {n} ahead.").replace("{n}", String(ahead)) : T("Waiting for a free slot.");
-    }).then(function (s) {
+    }, function (id) { it.taskId14189 = id; }).then(function (s) {
       /* Round 13837 (lane 13): "done" with no file is not a download. Measured with the task answering done and file "":
          the card said "The download finished.", the row offered Save, and its address was the server root - the store kept
          that too, so the person had a finished download whose file was an HTML page. A done answer that names no path is

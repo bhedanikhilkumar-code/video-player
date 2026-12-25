@@ -898,3 +898,22 @@ only, with no video to save. Ask for Audio to keep it as it is, or MP3 to conver
 
 Guard: `tests/round14163-the-kind-you-choose-is-the-file-you-get_test.py` - both directions refused with those codes, and both
 directions still downloaded where the link really has the shape asked for. Red with the check removed, green with it.
+
+## Round 14189 (downloader lane): a download running in the queue had no way to be stopped
+
+Round 14017 gave the single card its own Cancel chip: while a download runs it appears, pressing it sends DELETE /tasks/<id>, the card
+says "You cancelled this download." and offers Retry, and a page that closes mid-cancel sends the beacon instead. Measured on
+2026-12-25 with a stubbed server, all of that holds.
+
+The queue - the path that runs several downloads, and the one where a person actually waits - had nothing. Measured with two links
+queued and started: the running row ("Downloading 20%") carried **no buttons at all**, and the waiting row carried only "x", the remove
+control. So once a batch had started a download, there was no way to stop that one download; the only way out was to abandon the page,
+and the server kept working.
+
+Every running row now carries its own Cancel chip, with the same shape as the card's: the id the queue's own start request answered
+with, a DELETE to the server, and the row answering with the server's cancelled code - "You cancelled this download." and its Retry
+chip. A page that closes while a queue row is being cancelled sends the same beacon the card sends, so the server still hears about it.
+The waiting row's "x" is unchanged.
+
+Guard: `tests/round14189-a-running-queue-row-can-be-stopped.test.cjs` - two rows queued and started, the running row's Cancel pressed,
+the DELETE observed, the row's sentence read, and the Retry chip found. Red on the base, where the row has no buttons at all.
