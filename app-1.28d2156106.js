@@ -909,6 +909,8 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
     "{n} saved stores could not be read and are not in this file.": ["{n} \u0938\u0947\u0935 \u0915\u093f\u090f \u0917\u090f \u0938\u094d\u091f\u094b\u0930 \u092a\u0922\u093c\u0947 \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u0947 \u0914\u0930 \u0907\u0938 \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0928\u0939\u0940\u0902 \u0939\u0948\u0902.", "{n} \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0abe\u0a82 \u0ab8\u0acd\u0a9f\u0acb\u0ab0 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0abe\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 \u0a85\u0aa8\u0ac7 \u0aa4\u0ac7 \u0a86 \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0aa8\u0aa5\u0ac0."],
    " queued, ": [" कतार में, ", " કતારમાં, "],
    "Nothing new was added to your lists - this library already held every row in that file.": ["आपकी सूचियों में कुछ नया नहीं जुड़ा - इस लाइब्रेरी के पास पहले से ही उस फ़ाइल की हर पंक्ति थी.", "તમારી યાદીઓમાં કંઈ નવું ઉમેરાયું નહીં - આ લાઇબ્રેરી પાસે પહેલેથી જ એ ફાઇલની દરેક પંક્તિ હતી."],
+    "1 row was cleared after this backup was taken, so it was not added back.": ["इस बैकअप के बाद 1 पंक्ति साफ़ की गई थी, इसलिए वह वापस नहीं जोड़ी गई.", "આ બેકઅપ પછી 1 પંક્તિ સાફ કરવામાં આવી હતી, તેથી તે પાછી ઉમેરવામાં આવી નથી."],
+    "{n} rows were cleared after this backup was taken, so they were not added back.": ["इस बैकअप के बाद {n} पंक्तियाँ साफ़ की गई थीं, इसलिए वे वापस नहीं जोड़ी गईं.", "આ બેકઅપ પછી {n} પંક્તિઓ સાફ કરવામાં આવી હતી, તેથી તે પાછી ઉમેરવામાં આવી નથી."],
    "Some of the lists in that file could not be read.": ["उस फ़ाइल की कुछ सूचियाँ पढ़ी नहीं जा सकीं.", "એ ફાઇલની કેટલીક યાદીઓ વાંચી શકાઈ નહીં."],
    "Your settings could not be read from that file.": ["उस फ़ाइल से आपकी सेटिंग्स पढ़ी नहीं जा सकीं.", "એ ફાઇલમાંથી તમારી સેટિંગ્સ વાંચી શકાઈ નહીં."],
    "Nothing new was added to your lists - the rows it carried could not be read.": ["\u0906\u092a\u0915\u0940 \u0938\u0942\u091a\u093f\u092f\u094b\u0902 \u092e\u0947\u0902 \u0915\u0941\u091b \u0928\u092f\u093e \u0928\u0939\u0940\u0902 \u091c\u0941\u0921\u093c\u093e - \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u091c\u094b \u092a\u0902\u0915\u094d\u0924\u093f\u092f\u093e\u0901 \u0925\u0940\u0902 \u0935\u0947 \u092a\u0922\u093c\u0940 \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u0940\u0902.", "\u0aa4\u0aae\u0abe\u0ab0\u0ac0 \u0aaf\u0abe\u0aa6\u0ac0\u0a93\u0aae\u0abe\u0a82 \u0a95\u0a82\u0a88 \u0aa8\u0ab5\u0ac1\u0a82 \u0a89\u0aae\u0ac7\u0ab0\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0a9c\u0ac7 \u0aaa\u0a82\u0a95\u0acd\u0aa4\u0abf\u0a93 \u0ab9\u0aa4\u0ac0 \u0aa4\u0ac7 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0aa8 \u0ab6\u0a95\u0abe\u0a88."],
@@ -22460,6 +22462,10 @@ var repl124149 = vpAddedSincePEND(snap415);
         // Round 8246: a single-playlist export is not a backup, and importing one here said "Nothing new to import" -
         // as if the file held nothing - while the Check backup chip beside it already names exactly what it is.
         if (d && d.type === "playlist") { libBackupMsg.textContent = T("That file is one exported playlist, not a full backup - import it with Import playlist in Saved playlists."); return; }
+        /* Round 14417 (w19): a clear is a decision, and a backup taken before it still carries the rows the clear removed. The merge put them back and the result line counted them as imported, so a person who cleared a list and then restored an older backup got the cleared rows again with nothing said about the clear. The rows now stay out, and the result line says what the clear took. */
+        var impClearedMap7472 = {}, impBackupAt7472 = (d && typeof d.exportedAt === "number") ? d.exportedAt : 0, impClearDrop7472 = 0;
+        try { var impStored7472 = JSON.parse(localStorage.getItem(LIB_KEY) || "{}"); if (impStored7472 && impStored7472.cleared7472 && typeof impStored7472.cleared7472 === "object") impClearedMap7472 = impStored7472.cleared7472; } catch (eImpClr7472) {}
+        function impClearedAfter7472(k) { return typeof impClearedMap7472[k] === "number" && impClearedMap7472[k] > impBackupAt7472; }
         var q = Array.isArray(d.queue) ? d.queue : [];
         var fv = Array.isArray(d.favourites) ? d.favourites : (Array.isArray(d.favs) ? d.favs : []);
         // Round 3317 fix 1: the export summary names the practice loops ("Practice loops
@@ -22509,14 +22515,14 @@ var repl124149 = vpAddedSincePEND(snap415);
         // Round 3319 fix 1: a backup history rows beyond this device cap were dropped in
         // silence (the queue and Watch later have reported their 50-cap drops for years).
         var hcapN3319 = 0;
-        q.forEach(function (x) { if (validItem(x) && findIn(lib.queue, x.id) < 0 && lib.queue.length >= QUEUE_CAP) capN++; if (validItem(x) && findIn(lib.queue, x.id) < 0 && lib.queue.length < QUEUE_CAP) { var qi297 = { id: x.id, title: typeof x.title === "string" ? x.title : "" }; if (x.pin === true) qi297.pin = true; if (typeof x.why === "string" && x.why.trim()) qi297.why = x.why.slice(0, 200); lib.queue.push(qi297); qn++; } });
+        q.forEach(function (x) { if (impClearedAfter7472("queue") && validItem(x) && findIn(lib.queue, x.id) < 0) { impClearDrop7472++; return; } if (validItem(x) && findIn(lib.queue, x.id) < 0 && lib.queue.length >= QUEUE_CAP) capN++; if (validItem(x) && findIn(lib.queue, x.id) < 0 && lib.queue.length < QUEUE_CAP) { var qi297 = { id: x.id, title: typeof x.title === "string" ? x.title : "" }; if (x.pin === true) qi297.pin = true; if (typeof x.why === "string" && x.why.trim()) qi297.why = x.why.slice(0, 200); lib.queue.push(qi297); qn++; } });
         if (typeof d.queuePos === "string") { var iqPos = findIn(lib.queue, d.queuePos); if (iqPos >= 0) qPos = iqPos; }
         /* Round " + 14382 + " (w31): the merge asked findIn(lib.favs, x.id) for every row it was about to add, over a list
            that grew to the size of the import - a 10,000-row backup examined 50,005,390 rows to merge itself. The ids
            already here go into a set once; after that a row is a membership test. Same rule, same order. */
         var haveFv9847 = new Set();
         lib.favs.forEach(function (r9847) { if (r9847 && typeof r9847.id === "string") haveFv9847.add(r9847.id); });
-        fv.forEach(function (x) { if (validItem(x) && !haveFv9847.has(x.id)) { var fo284 = { id: x.id, title: typeof x.title === "string" ? x.title : "", pin: x.pin === true }; if (typeof x.why === "string" && x.why.trim()) fo284.why = x.why.slice(0, 200); lib.favs.push(fo284); haveFv9847.add(x.id); fn++; } });
+        fv.forEach(function (x) { if (impClearedAfter7472("favs") && validItem(x) && !haveFv9847.has(x.id)) { impClearDrop7472++; return; } if (validItem(x) && !haveFv9847.has(x.id)) { var fo284 = { id: x.id, title: typeof x.title === "string" ? x.title : "", pin: x.pin === true }; if (typeof x.why === "string" && x.why.trim()) fo284.why = x.why.slice(0, 200); lib.favs.push(fo284); haveFv9847.add(x.id); fn++; } });
         var pn = 0;
         // Round 3320 fix 1: playlists beyond the device 30 were dropped in silence.
         var pcapN3320 = 0;
@@ -22544,7 +22550,7 @@ var repl124149 = vpAddedSincePEND(snap415);
           playlists.push({ name: nm, pinned: p.pinned === true ? true : undefined, lock: p.lock === true ? true : undefined, note: typeof p.note === "string" && p.note ? p.note.slice(0, 80) : undefined, group: typeof p.group === "string" && p.group ? p.group.slice(0, 30) : undefined, lastPlay: typeof p.lastPlay === "number" && p.lastPlay > 0 ? p.lastPlay : undefined, speed: typeof p.speed === "number" && p.speed >= 0.25 && p.speed <= 3 ? p.speed : undefined, vol: typeof p.vol === "number" && [25, 50, 75, 100].indexOf(p.vol) >= 0 ? p.vol : undefined, items: items }); pn++;
         });
         var ln = 0;
-        (Array.isArray(d.later) ? d.later : []).forEach(function (x) { if (validItem(x) && findIn(lib.later, x.id) < 0 && lib.later.length >= LATER_CAP) { try { window.__vpLaterDrop9484 = (window.__vpLaterDrop9484 || 0) + 1; } catch (e) {} } if (validItem(x) && findIn(lib.later, x.id) < 0 && lib.later.length < LATER_CAP) { var li2 = { id: x.id, title: typeof x.title === "string" ? x.title : "", ts: typeof x.ts === "number" ? x.ts : 0, pin: x.pin === true }; if (typeof x.snoozeUntil === "number" && x.snoozeUntil > Date.now() && x.snoozeUntil < Date.now() + 30 * 864e5) li2.snoozeUntil = x.snoozeUntil; if (typeof x.why === "string" && x.why.trim()) li2.why = x.why.slice(0, 200); if (typeof x.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x.due)) li2.due = x.due; lib.later.push(li2); ln++; } });
+        (Array.isArray(d.later) ? d.later : []).forEach(function (x) { if (impClearedAfter7472("later") && validItem(x) && findIn(lib.later, x.id) < 0) { impClearDrop7472++; return; } if (validItem(x) && findIn(lib.later, x.id) < 0 && lib.later.length >= LATER_CAP) { try { window.__vpLaterDrop9484 = (window.__vpLaterDrop9484 || 0) + 1; } catch (e) {} } if (validItem(x) && findIn(lib.later, x.id) < 0 && lib.later.length < LATER_CAP) { var li2 = { id: x.id, title: typeof x.title === "string" ? x.title : "", ts: typeof x.ts === "number" ? x.ts : 0, pin: x.pin === true }; if (typeof x.snoozeUntil === "number" && x.snoozeUntil > Date.now() && x.snoozeUntil < Date.now() + 30 * 864e5) li2.snoozeUntil = x.snoozeUntil; if (typeof x.why === "string" && x.why.trim()) li2.why = x.why.slice(0, 200); if (typeof x.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x.due)) li2.due = x.due; lib.later.push(li2); ln++; } });
         var cn = 0;
         // Round 3324 fix 1: channels beyond the device 30 were dropped in silence.
         var ccapN3324 = 0;
@@ -23007,6 +23013,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         bkMark();
         if (typeof window.__vpImportSnap === "function") window.__vpImportSnap(impSnap);
         if (baseLine10112 === null) baseLine10112 = T("Imported ") + qn + T(" queued, ") + fn + " " + (fn === 1 ? T("favourite") : T("favourites")) + T(" and ") + pn + " " + (pn === 1 ? T("playlist") : T("playlists")) + "."; libBackupMsg.textContent = baseLine10112;
+        if (impClearDrop7472) libBackupMsg.textContent += " " + (impClearDrop7472 === 1 ? T("1 row was cleared after this backup was taken, so it was not added back.") : T("{n} rows were cleared after this backup was taken, so they were not added back.").replace("{n}", impClearDrop7472));
         // Round 8228: one sentence for one rule - a list holds 50 rows - now including the videos a playlist
         // had to leave behind, so the number a person reads covers every list the import trimmed.
         var capAll8228 = capN + plItemDrop8228;
