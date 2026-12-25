@@ -39868,12 +39868,22 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
         });
       });
       if (added.length) {
-        added.forEach(function (a) { binItems = binItems.filter(function (b) { return !(b.list === a.list && b.item.id === a.item.id); }); binItems.unshift(a); });
+        /* Round 14496 (w31): the bin holds 20, but this loop grew it to one entry per removal and only cut it at the end -
+           so clearing a 10,000-row list unshifted 10,000 entries and filtered a list that grew with them: about 50
+           million comparisons, measured as a single 1,468 ms long task (1,030 ms of it here) on a clear of 10,000
+           favourites. The cap is kept on every insert now, and what falls off is counted in the same place as before. */
+        var dropped9847 = 0;
+        added.forEach(function (a) {
+          binItems = binItems.filter(function (b) { return !(b.list === a.list && b.item.id === a.item.id); });
+          binItems.unshift(a);
+          if (binItems.length > BIN_CAP) { dropped9847 += binItems.length - BIN_CAP; binItems.length = BIN_CAP; }
+        });
         // Round 8240: the cap pushes the oldest entry out, and nothing said so. It is counted here and said in the
         // bin panel rather than as a toast, because a toast would replace the Undo note for the removal just made.
         var beforeCap8240 = binItems.length;
         binItems = binItems.slice(0, BIN_CAP); binSave();
         if (beforeCap8240 > BIN_CAP) binDropped8240 += beforeCap8240 - 20;
+        if (dropped9847) binDropped8240 += dropped9847;
       }
     }
     // Round 236 fix 2: a video put back by Undo (or added again by hand) stayed in the bin, so the count was
