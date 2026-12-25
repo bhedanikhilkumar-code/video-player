@@ -42,11 +42,18 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     await queue(u);
     await p.waitForTimeout(250);
   }
-  await p.waitForFunction(() => {
+  // The batch is settled when each of the three rows has been given a state and the summary counts both sides - that is
+  // exactly what this guard reads below. It used to look for "finished"/"failed" in a finished row's class or words, which
+  // the app never writes (a finished row is class "st" with no state word), so the predicate never held and the empty
+  // catch hid a 40s timeout on a healthy page. This round waits on the state this guard measures, and names it if it
+  // never comes.
+  const settled = await p.waitForFunction(() => {
     const q = document.getElementById('dlQ');
-    const rows = q ? [...q.querySelectorAll('li .st')] : [];
-    return rows.length === 3 && rows.every((s) => /err|Save/.test(s.className) || /finished|failed/i.test(s.textContent || ''));
-  }, null, { timeout: 40000 }).catch(() => {});
+    const rows = q ? [...q.querySelectorAll('li')] : [];
+    const summary = ((document.getElementById('dlStatus') || {}).textContent || '').replace(/\s+/g, ' ').trim();
+    return rows.length === 3 && rows.every((r) => !!r.querySelector('.st')) && /^\d+ finished, \d+ failed\.$/.test(summary);
+  }, null, { timeout: 40000 }).then(() => true).catch(() => false);
+  assert.ok(settled, 'the mixed batch must settle before this guard reads it: three rows each given a state, and a summary that counts both sides');
   await p.waitForTimeout(1500);
 
   const state = await p.evaluate(() => {
