@@ -2548,3 +2548,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14344 | w8-14344-lane-note | 2026-12-25 | Round 14344 (worker 8): car mode with nothing playing measured at four phone shapes - controls reachable, taps answered, |
 | 14334 | w29 | 2026-12-25 | Round 14334 (w29): the discipline records a claim made in more than one place |
 | 14343 | ? | 2026-12-25 | Round 14343: the sample has two tiers, and names what it leaves out |
+| 14349 | w5 | 2026-12-25 | Round 14349 (w5, tooling): the search's mark and its miss are pinned |

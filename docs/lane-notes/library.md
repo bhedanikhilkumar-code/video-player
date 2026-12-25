@@ -489,3 +489,21 @@ not fit are printed by name with what each would have cost, so the sweep owns th
 Guard: tests/round14343-the-sample-has-two-tiers-and-names-what-it-left-out.test.cjs (instant). It asserts the trimming
 decision itself: with a budget that fits two of five guards, the landing's own guard survives and the others are named.
 Red on the base, where nothing trims and nothing is named.
+
+## Round 14349 (w5, tooling) - the search marks the run it matched, and a miss says so, pinned
+
+Round 5558 marks the run a word matched inside the row's own text, and the empty state names a miss. Both were read on
+the tip through the app's own paths - rows arrive by the backup import (`#libImportFile` after `vpConfirm` answers true,
+which is how a device gets titled rows), and the search is the library's own box. Three favourites, `Zebra Crossing`,
+`Mango Sorbet`, `Apple Tart`:
+
+- `zeb` shows one row, marks exactly `Zeb` in the row's own casing, and the search line counts it: "Showing 1 of 3 · Favourites 1".
+- `man` marks `Man`, and the `Zeb` mark is gone - the mark moves with the word.
+- `zzz` shows no row, leaves no mark, and the search line says "Nothing matches. Try another word."
+- Clearing the box brings all three rows back, leaves no mark, and the search line goes quiet.
+
+The rows themselves stay in the DOM while a query is active and are hidden rather than removed, so a count of `#favList > li`
+is always the whole list - a guard has to count the rows that are visible. The fold chip is separate: 35 imported
+favourites render 30 rows and a "Show all (5 more)" row, and a search inside that folded list still finds its matches.
+
+Guard: `tests/round14349-the-search-marks-what-it-matched-and-says-when-nothing-did.browser.cjs`.
