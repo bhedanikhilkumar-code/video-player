@@ -2563,3 +2563,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14348 | w15 | 2026-12-25 | Round 14348 (w15, notes): the open-a-card measurements, and the floor of mine that is stale Pins the numbers a later lan |
 | 14363 | w13 | 2026-12-25 | Round 14363: inside the lock, the module is rebuilt from the tree the landing will gate |
 | 14364 | w12 | 2026-12-25 | Round 14364 (w12): an import in one tab keeps the save the other tab makes |
+| 14353 | w16 | 2026-12-25 | Round 14353: pin the keyboard contract |
