@@ -56,7 +56,27 @@ jobs:
             echo "This tag predates the release-trail check; nothing to run for ${{ inputs.tag }}." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          python3 scripts/check-release-trail.py --count 25 --ask --github-repo "${{ github.repository }}"
+          set +e
+          trail=$(python3 scripts/check-release-trail.py --count 25 --ask --github-repo "${{ github.repository }}" 2>&1)
+          code=$?
+          set -e
+          printf '%s\n' "$trail"
+          if [ "$code" -ne 0 ]; then
+            {
+              echo "## Release trail: a round landed without a version"
+              echo ""
+              echo "This release's own checks passed, but the trail behind it does not. The round is named below."
+              echo ""
+              echo '```'
+              printf '%s\n' "$trail" | grep -E 'hole|round [0-9]+' || printf '%s\n' "$trail"
+              echo '```'
+              echo ""
+              echo "A round that merged without a version is either declared in rounds/release-trail-exceptions.txt or it is a"
+              echo "hole. This failure is the second kind: nothing here is hidden, and the fix is a line with a reason or a"
+              echo "release that was never cut."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit "$code"
+          fi
 
   verify-tip:
     # Round 13445 (w9): the tip check rides this event, not a cron. Package and release runs on every versioned merge, and
