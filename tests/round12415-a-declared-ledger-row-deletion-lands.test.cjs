@@ -1,3 +1,4 @@
+// GUARD-BUDGET: 5 s - measured 1.1 s in this box's own pool on 2026-12-26, plus margin.
 // Round NUMBER (worker 4), from main and w2: merge_ledger_with_tip treats the tip's rows as the floor, which is right for a
 // stale snapshot and wrong for a row that should not be there - the duplicate 204 row, written under a number the allocator had
 // guessed. There was no way to remove a row through a landing at all: a deletion made in a prep was restored from the tip on the

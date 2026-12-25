@@ -11,7 +11,7 @@
 // "No watching this month yet." and no file at all.
 // After: the report is saved, its total reads "under a minute", the week and day rows say "under a minute" for that
 // watching, and a month of whole seconds still prints its time.
-// GUARD-BUDGET: 90 s
+// GUARD-BUDGET: 45 s - measured 20.2 s in this box's own pool on 2026-12-26, plus margin.
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const harness = require('./round538-harness.cjs');

@@ -1,3 +1,4 @@
+// GUARD-BUDGET: 5 s - measured 0.3 s in this box's own pool on 2026-12-26, plus margin.
 // Round 14127 (w22): the ZIP and the npm tarball carry the same files, and every one of them is allowlisted.
 //
 // Measured on v75.4 before this round: the two archives did agree - 26 files, identical sha256 for every one - but nothing

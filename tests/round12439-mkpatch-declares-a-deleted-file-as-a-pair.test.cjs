@@ -1,3 +1,4 @@
+// GUARD-BUDGET: 5 s - measured 0.1 s in this box's own pool on 2026-12-26, plus margin.
 // Round 12439 (worker 4), from main and w11: mkpatch emitted BASEFILE_* for the old bundle a bundle round deletes, and the gate
 // wants WHOLEFILE_n with "absent" as the result hash for a file that is gone. land.py warns about it on every bundle round that
 // retires its old name - every bundle round - and a warning on a class that always fires is a refusal waiting for a wall.

@@ -1,3 +1,4 @@
+// GUARD-BUDGET: 5 s - measured 0.1 s in this box's own pool on 2026-12-26, plus margin.
 // Run with: node tests/round13192-sites.test.cjs
 //
 // Round 13192 (downloader lane). The server's own test is tests/sites_test.py, a Python unittest. A landing runs its

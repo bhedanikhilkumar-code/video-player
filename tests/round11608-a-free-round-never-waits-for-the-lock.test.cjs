@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 120 s - it fetches, then checks out a worktree of 9,896 files and runs land.py twice against it. That is
+// GUARD-BUDGET: 15 s - measured 6.3 s in this box's own pool on 2026-12-26, plus margin.
 // 7 s on an idle box and it has aborted a landing at the 30 s default under load (w13's 13301, twice: "3 failed, 3 passed
 // only when re-run alone", and the same guard passed alone immediately after). A guard that fails only when the box is busy
 // measures the box, and a batch result nobody can read is how a real red hides.

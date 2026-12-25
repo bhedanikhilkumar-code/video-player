@@ -1,3 +1,4 @@
+// GUARD-BUDGET: 5 s - measured 0.1 s in this box's own pool on 2026-12-26, plus margin.
 // Round w13: the gate is asked about the commit the landing will make, not the worktree it leaves behind.
 //
 // prepush-check.sh decides a declared-absent file on the commit when it is given one and on the worktree otherwise, and the
