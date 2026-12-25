@@ -19905,6 +19905,10 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
     var at = plWrote7473[name];
     return typeof at === "number" && Date.now() - at < 15000;
   }
+  /* Round 14301 (w11): a delete this tab just made is a removal, not a stale store copy. The fresh-write mark
+     above exists so another tab's save cannot read this tab's new playlist as gone; a rename sets the same mark on the
+     new name, and the delete that follows was then read as "the store still has it" and put back. */
+  function plForget7473(name) { try { delete plWrote7473[name]; } catch (e) {} }
   function plMerge7473(storedArr, baseArr, curArr) {
     var stored = Array.isArray(storedArr) ? storedArr.filter(function (p) { return p && typeof p.name === "string" && Array.isArray(p.items); }) : [];
     var base = Array.isArray(baseArr) ? baseArr : [];
@@ -21277,6 +21281,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         // list is full).
         var hadRes9450 = window.__vpPlResumeForget9450 ? window.__vpPlResumeForget9450(pl.name) : null;
         var gone = playlists.splice(idx, 1)[0];
+        plForget7473(gone.name);
         var okQ67469 = savePlaylists(); renderPlaylists();
         /* Round 10106: a refused write only returned, so the playlist was gone from the card while the store still held
            it, and the resume marker the delete took away was not put back either. The row goes back at its own index,
