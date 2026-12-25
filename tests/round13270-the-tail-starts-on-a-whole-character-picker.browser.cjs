@@ -50,7 +50,7 @@ if(SITE==='picker'){
   return;
 }
 if(SITE==='remembered'){
-  await p.waitForFunction(()=>document.querySelectorAll('#vmemList280 button.lib-open').length>0,null,{timeout:60000}).catch(()=>{});
+  await p.waitForFunction(()=>document.querySelectorAll('#vmemList280 button.lib-open').length>0,null,{timeout:60000}).catch((e) => { throw new Error('round13270-the-tail-starts-on-a-whole-character-picker: the library list never showed an openable row within its timeout - the tail this guard measures starts from that row, so a timeout here is the finding, not a slow box: ' + e.message); });
   await p.waitForTimeout(600);
   await p.evaluate(()=>{const ctl=document.getElementById('controls'); if(ctl){ctl.hidden=false;ctl.style.display='block';}});
   await p.waitForTimeout(2500);
@@ -58,7 +58,7 @@ if(SITE==='remembered'){
   await p.waitForTimeout(2000);
 }
 const sel = SITE==='stats' ? '#statsList button.lib-open' : SITE==='remembered' ? '#vmemList280 button.lib-open' : '#continueList button.lib-open';
-await p.waitForFunction((q)=>document.querySelectorAll(q).length>0, sel, {timeout:60000}).catch(()=>{});
+await p.waitForFunction((q)=>document.querySelectorAll(q).length>0, sel, {timeout:60000}).catch((e) => { throw new Error('round13270-the-tail-starts-on-a-whole-character-picker: the rows this step waits for never appeared within its timeout - the tail this guard measures starts from one of them, so a timeout here is the finding, not a slow box: ' + e.message); });
 const rows=await p.evaluate((sel)=>{
   return Array.from(document.querySelectorAll(sel)).map((b)=>{
     const box=b.querySelector('span'); const sp=box&&box.children[0];
