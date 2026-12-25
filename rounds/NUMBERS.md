@@ -2618,3 +2618,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14396 | queue | 2026-12-26 | Round 14396 (w31): the tags select is built once per paint, not once per option |
 | 14424 | w2 | 2026-12-26 | Round 14424 (w2): the note hands focus back before it empties itself |
 | 14442 | w13 | 2026-12-26 | Round 14442 (w13): the four guards that are red on clean main speak for themselves again |
+| 14420 | w29 | 2026-12-26 | Round 14420 (w29): a bulk import stops the library cascade, so no list row keeps an inline style |
