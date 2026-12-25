@@ -14640,6 +14640,20 @@ var repl124144 = vpAddedSincePEND(snap415);
     document.head.appendChild(gzSt);
     var pad = $("gesturePad"), flash = $("gpFlash"), msg = $("gpMsg");
     if (!pad) return;
+    /* Round 14198 (w12): the pad drives a linked video only. With one of the person's own files loaded it says so when it is
+       tapped, and that was the first time the person heard it - the card's own promises ("Double-tap -10s", "swipe up or down:
+       volume") read as unconditional. The card carries that same sentence now, asked for through T() exactly as the refusal
+       does, so the card and the pad cannot say different things. */
+    (function () {
+      var gpCard = $("ctl-gestures"); if (!gpCard || $("gpOwnFileHint")) return;
+      var hint = document.createElement("p"); hint.className = "hint"; hint.id = "gpOwnFileHint";
+      hint.textContent = T("The pad works with a linked video. Your own file uses the player's own controls.");
+      var wheelHint = $("gpWheelHint");
+      if (wheelHint && wheelHint.parentNode === gpCard) gpCard.insertBefore(hint, wheelHint.nextSibling); else gpCard.appendChild(hint);
+      (window.__relang = window.__relang || []).push(function () {
+        hint.textContent = T("The pad works with a linked video. Your own file uses the player's own controls.");
+      });
+    })();
     var lastTap = 0, lastSide = "", sx = 0, sy = 0, tracking = false, flashTimer = 0;
     function padReady() { return !!iframe && !controls.hidden; }
     function say(t) { msg.textContent = t; }

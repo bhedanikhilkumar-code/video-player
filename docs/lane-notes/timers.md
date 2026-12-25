@@ -778,3 +778,24 @@ the command the player received.
 Guards: `tests/round14169-the-pad-says-where-brightness-is.browser.cjs` drives the three states (off, on, and flipped in
 place) and checks that the left third really changes brightness while the rest really changes volume; the node guard holds the
 three languages, the reuse of the card's row, and the repaint on the switch.
+
+## Round 14198 (w12) - the card says the pad is for a linked video
+
+The gesture pad drives a linked video only: with one of the person's own files loaded, a tap on the pad answers "The pad works
+with a linked video. Your own file uses the player's own controls." Measured on the base with one of the tree's own clips
+loaded, that is exactly what it says, and it is the first time the person hears it. The card said nothing about it, while its
+own promises ("Double-tap -10s", "swipe up or down: volume", "swipe left or right: 30s") read as unconditional.
+
+The card now carries that same sentence as a hint, built from the same string the refusal uses, asked for through `T()`, so
+the card and the pad cannot drift apart in a later edit and the line exists in Hindi and Gujarati in the same row of the
+translation table. The hint is added by the pad's own module rather than in the page's markup, which keeps this a bundle
+round, and it repaints when the language changes.
+
+The rest of the pad's promises were measured in the round before this one and were true: the double-tap step, the horizontal
+swipe distance and the rush speed all follow their settings, and the volume and brightness feedback matched the value stored
+and the command the player received.
+
+Guard: `tests/round14198-the-card-says-the-pad-is-for-a-linked-video.browser.cjs` loads a local file, taps the pad, and
+asserts the refusal and the card's line are the same words; then loads a linked video and asserts the pad acts instead of
+refusing; and checks the line is the Hindi sentence after a language switch. The node guard holds the single shared sentence
+and its two translations.
