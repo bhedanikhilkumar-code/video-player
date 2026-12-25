@@ -1264,3 +1264,20 @@ Guard: `tests/round14490-the-card-says-when-the-server-is-trimming.browser.cjs` 
 Measured while doing this, for the next round: a cancel during the trim answers "You cancelled this download." in the error line, the
 DELETE reaches the server and the saved task record is cleared - but the poll keeps painting progress under it, so with a server that
 does not act on the cancel the card reads "Downloading... 90%" again one tick later, under the red line that says it stopped.
+
+## Round 14493 (downloader lane): a cancelled download cannot paint progress over its own cancel
+
+Cancel clears the card, hides the bar and says "You cancelled this download." - and the poll kept running. Measured on this tree with a
+task answering `running`, `progress: 90`, `phase: "trim"` and a DELETE that succeeds: within a second the status line read "Trimming the
+clip..." again, under the red line that says the download stopped. A DELETE that never arrives (the offline case the beacon exists for)
+left the card exactly like that for good, with nothing saying the stop was not confirmed.
+
+The poll now stops for a task the person cancelled - `window.__vpCancelAsked14017` carries the id, and nothing that task answers paints
+again. A DELETE that is refused or dropped says so in the error line, "The cancel did not reach the server, so the download may still
+finish. Tap Retry to start it again.", and shows the Retry chip, because on the server that download really is still running.
+
+Guard: `tests/round14493-a-cancelled-download-cannot-paint-over-its-cancel.browser.cjs` - red on the base with "and no tick writes a
+progress line back over it: \"Trimming the clip...\"", and it holds both cases: a cancel that lands, and one the server never hears.
+
+Not changed, measured: a queue row's cancel has the same shape, but there the row settles from the server's own `cancelled` answer, and a
+lost DELETE leaves the row running because the download really is running - so the row tells the truth and the card did not.

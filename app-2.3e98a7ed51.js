@@ -298,6 +298,10 @@
         if (++polls > 900) return rej({ code: "stalled" });
           api("/tasks/" + r.id).then(function (s) {
             misses = 0;
+            /* Round 14493 (downloader): the person stopped this download, so nothing it says may paint over that - the card
+               said "You cancelled this download." and one tick later wrote "Downloading... 90%" under it again. The poll
+               stops here for a task the person cancelled, whatever the server goes on to answer. */
+            if (r.id && window.__vpCancelAsked14017 === r.id) return;
             if (s.status === "done") return res(s);
             if (s.status === "error") return rej(s.error || { code: "extract_failed" });
             // Round 13956 (queue lane): the server takes a fourth download into a line instead of refusing it, and says how
@@ -964,7 +968,17 @@ function render() {
     var id = rec.id;
     dlCancelAsked14017 = id;
     dlTaskClear13970();
-    try { fetch(API + "/tasks/" + id, { method: "DELETE" }).catch(function () {}); } catch (e) {}
+    // Round 14493 (downloader): a DELETE that never arrives leaves the download running on the server, and the card used to
+    // say nothing about it - so it said the download was cancelled while it was still going. A refused or dropped request
+    // says that out loud, with the Retry chip, which is the only way to start it again from here.
+    window.__vpCancelAsked14017 = id;
+    try {
+      fetch(API + "/tasks/" + id, { method: "DELETE" }).then(function (r) { if (!r.ok) throw new Error("http " + r.status); })
+        .catch(function () {
+          showErr(T("The cancel did not reach the server, so the download may still finish. Tap Retry to start it again."));
+          retryBtn.hidden = false;
+        });
+    } catch (e) {}
     bar.hidden = true; fill.style.width = "0%";
     // "Start it again" is where the Retry chip lives, the same as for a download the server no longer holds.
     retryFn = function () { if (rec.url) { urlIn.value = rec.url; } infoBtn.click(); };
