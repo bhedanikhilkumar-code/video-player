@@ -5868,6 +5868,29 @@ def trim_second_tier(dchosen, chosen, always, left_in_call, budget):
     return kept, dropped, spent
 
 
+def trim_drivers(dchosen, always, left_in_call, budget):
+    """The drivers, priced and trimmed to what this call can prove: the round's own guards first, then the cheapest.
+
+    Round w13b2, from main and w16's 14434: the driver guards were never trimmed. A bundle round that drew ten of them with
+    120 s of declared budgets aborted with "this round's own sample does not fit this call" - while the same guards measured
+    12.4 s, 1.9 s and 7.4 s on the day. A declared budget is a ceiling, not a measurement, and the landing paid a whole call
+    to learn that ten ceilings do not fit. A sample that does not fit is trimmed to what the landing can prove: a guard whose
+    own file this round ships always runs, the rest run in ascending declared cost, and the ones left out are named for the
+    nightly sweep rather than reported as a hole.
+    """
+    priced = [(rel, guard_budget(src, budget, rel), (path, rel, src)) for path, rel, src in dchosen]
+    own = [p for p in priced if p[0] in always]
+    rest = sorted([p for p in priced if p[0] not in always], key=lambda p: (p[1], p[0]))
+    spent, kept, dropped = 0.0, [], []
+    for rel, cost, item in own + rest:
+        if rel in always or spent + cost <= left_in_call:
+            kept.append(item)
+            spent += cost
+        else:
+            dropped.append((rel, cost))
+    return kept, dropped, spent
+
+
 def not_run_sentence(dropped):
     """The guards this landing did not run, by name, with what each would have cost."""
     return ('land: not run here, the sweep owns them: %s'
@@ -6073,6 +6096,17 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, re
             left = [rel for rel, _cost in dropped] + list(left)
             sentence, worst = about_to_run_sentence(dchosen, dleft, chosen, left, budget)
     print(sentence)
+    if worst > left_in_call:
+        # Round w13b2: the drivers are trimmed before the refusal, because a declared budget is a ceiling rather than a
+        # measurement - the same ten guards that declare 120 s measured 21.7 s together on the day w16's 14434 died.
+        kept_d, dropped_d, _spent_d = trim_drivers(dchosen, set(files), left_in_call, budget)
+        if dropped_d and len(kept_d) < len(dchosen):
+            dchosen = kept_d
+            matched = [c for c in matched if c in dchosen or c in chosen]
+            sampled = [c for c in sampled if c in dchosen or c in chosen]
+            print(not_run_sentence(dropped_d))
+            dleft = [rel for rel, _cost in dropped_d] + list(dleft)
+            sentence, worst = about_to_run_sentence(dchosen, dleft, chosen, left, budget)
     if worst > left_in_call:
         stop(4, 'this round\'s own sample does not fit this call: %d guard(s) about to run, up to %d s at the budgets they '
                 'declare, and the call has %d s left once the finish\'s own room is kept'
