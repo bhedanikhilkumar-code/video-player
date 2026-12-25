@@ -9789,7 +9789,9 @@ var repl124144 = vpAddedSincePEND(snap415);
   function paintPlayerErr() {
     if (!lastPlayerErr) return;
     var le = lastPlayerErr;
-    var m = le.kind === "slow"
+    var m = le.kind === "offline"
+      ? T("You're offline. Playing videos needs internet - everything works again when you're back online.")
+      : le.kind === "slow"
       ? T("This video is taking too long to load. Check your internet, or tap Try again.")
       : le.ec === 100
       ? T("This video is private, deleted, or the link is incomplete. It cannot be played.")
@@ -23450,9 +23452,15 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
        online - saved links are waiting." while the player still reads the same offline sentence eleven seconds later. The
        line is dropped the moment the network returns, so the screen never claims a state the page is not in; the waiting
        card's Play is the way on, and it still loads the link. */
-    if (playerError && playerError.getAttribute("data-vp-off12528") === "1") {
-      playerError.removeAttribute("data-vp-off12528");
-      playerError.hidden = true;
+    /* Round w27b: the offline sentence is the slot's own cause now (lastPlayerErr kind "offline"), so the return clears
+       only that line. Measured on the base: a video that never became ready leaves the watchdog's slow-load line in the
+       slot with its Try again chip; go offline and press Load with a link (the offline sentence takes the slot), the
+       watchdog then fires for the earlier video and puts the slow-load line back; come back online and the whole slot
+       went hidden while Try again stayed on screen - a button with nothing above it. And the offline sentence never
+       repainted: the page switched to Hindi around it and it stayed English. */
+    if (lastPlayerErr && lastPlayerErr.kind === "offline") {
+      lastPlayerErr = null;
+      if (playerError) playerError.hidden = true;
     }
     if (offlineBanner.hidden) return;
     if (offlineCalm12528()) { offlineSettle12528(); offlineBanner.hidden = true; return; }
@@ -23475,8 +23483,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   loadVideo = function (startSec, endSec, queueIndex, autoplay, queueId8965) {
     if (navigator.onLine === false) {
       linkError.hidden = true;
-      playerError.textContent = T("You're offline. Playing videos needs internet - everything works again when you're back online.");
-      playerError.setAttribute("data-vp-off12528", "1");
+      lastPlayerErr = { kind: "offline" }; paintPlayerErr();
       playerError.hidden = false;
       return;
     }
