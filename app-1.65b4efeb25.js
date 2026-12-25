@@ -22025,6 +22025,32 @@ var repl124149 = vpAddedSincePEND(snap415);
      recent files left 45 rows in a 40-row list and the result line said "Recent local files restored: 45."; the
      next open then forgot five of them in a message about opening a file. The import keeps the 40 most recently
      opened, the way the writer does, and the result line names the ones that did not fit. */
+    /* Round 14435 (w3-storage): the recent files ride the raw-key path of a backup import, which wrote the store from the
+     file and nothing else - a device holding recent files of its own lost them to the import and was told nothing. The
+     merge keeps the rows the device holds and adds the file's rows while there is room under the store's own cap, and
+     the ones that did not fit are counted so the result line can name them. */
+  function mergeHist14435(fromFile) {
+    var held = {}, out = {}, added = 0, dropped = 0, cap = (typeof window.__vpRecentMax12836 === "number" && window.__vpRecentMax12836 > 0) ? window.__vpRecentMax12836 : 40;
+    try { held = JSON.parse(localStorage.getItem("vp-lphist.v1") || "{}") || {}; } catch (e) { held = {}; }
+    if (!held || typeof held !== "object" || Array.isArray(held)) held = {};
+    Object.keys(held).forEach(function (k) {
+      var e = held[k];
+      if (!k || !e || typeof e !== "object" || Array.isArray(e)) return;
+      out[k] = e;
+    });
+    var keys = Object.keys(fromFile || {});
+    keys.sort(function (a, b) { return ((fromFile[a] && fromFile[a].t) || 0) - ((fromFile[b] && fromFile[b].t) || 0); });
+    keys.forEach(function (k) {
+      var e = fromFile[k];
+      if (!k || !e || typeof e !== "object" || Array.isArray(e)) return;
+      if (out[k]) return;
+      if (Object.keys(out).length >= cap) { dropped++; return; }
+      out[k] = e; added++;
+    });
+    window.__histAdded14435 = added;
+    window.__histDropMerge14435 = dropped;
+    return out;
+  }
   function cleanLpHist505(v) {
     var o = {}, ks, i, k, e;
     cleanLpHist505.lastDropped = 0;
@@ -22892,7 +22918,7 @@ var repl124149 = vpAddedSincePEND(snap415);
             return raw;
           };
           ["vp-lp.v1", "vp-lp-pos.v1", "vp-lphist.v1", "vp-playback-cues.v1", "vp-ytcues.v1", "vp-lpview.v1", "vp-chapters.v1", "vp-suboff.v1", "vp-suboff314.v1", "vp-srtwritten.v1", "vp-lock288.v1", "vp-land-auto.v1", "vp-ctl-use.v1", "vp-search-hist.v1", "vp-chanmap.v1", "vp-focus.v1", "vp-scratch.v1", "vp-flip.v1", "vp-keymap.v1", "vp-tags.v1", "vp-plan.v1", "vp-review.v1", "vp-today.v1", "vp-saved-searches.v1", "vp-media-shelf346.v1", "vp-media-progress347.v1", "vp-media-collections349.v1", "vp-circuit-presets421.v1", "vp-interval-routines440.v1", "vp-offline-sessions435.v1", "vp-plresume.v1", "vp-recall.v1", "vp-activity.v1", "vp-smart.v1", "vp-profiles.v1", "vp-chintro.v1", "vp-abmem.v1", "vp-abmem.v1.o", "vp-speedmem.v1", "vp-speedmem.v1.o", "vp-rotmem.v1", "vp-rotmem.v1.o", "vp-picmem.v1", "vp-picmem.v1.o", "vp-zoommem.v1", "vp-zoommem.v1.o", "vp-sections.v1", "vp-recent-hide.v1", "vp-resume.v1", "vp-lyrics-ui.v1", "vp-vnotes.v1", "vp-vphotos.v1", "vp-tnotes306.v1", "vp-archive388.v1", "vp-restorepoints.v1", "vp-offline-links.v1", "vp-pal-recent.v1", "vp-pal-pins.v1", "vp-remind517.v1", "vp-hsort5654.v1", "vp-lensort5645.v1", "vp-qsort5648.v1", "vp-sortaz5646.v1", "vp-favdir5655.v1", "vp-qdir5655.v1", "vp-ldir5655.v1"].forEach(function (k) {
-            if (s[k] !== undefined) { try { if(k==="vp-playback-cues.v1")s[k]=window.__vpCleanCueSheets509(s[k]); if(k==="vp-hsort5654.v1"||k==="vp-lensort5645.v1"||k==="vp-qsort5648.v1"||k==="vp-sortaz5646.v1"||k==="vp-favdir5655.v1"||k==="vp-qdir5655.v1"||k==="vp-ldir5655.v1")s[k]=cleanSortModes7460(s[k]); if(k==="vp-restorepoints.v1")s[k]=cleanRestorePoints483(s[k]); if(k==="vp-lp-pos.v1")s[k]=cleanPos13086(s[k]); if(k==="vp-offline-links.v1")s[k]=cleanOfflineLinks484(s[k]); if(k==="vp-pal-pins.v1")s[k]=cleanPalKeys486(s[k],8); if(k==="vp-remind517.v1")s[k]=window.__vpCleanRemind517(s[k]); if(k==="vp-pal-recent.v1")s[k]=cleanPalKeys486(s[k],5); if(k==="vp-lphist.v1"){s[k]=cleanLpHist505(s[k]);window.__vpHistDrop505=cleanLpHist505.lastDropped||0;} if(k==="vp-media-shelf346.v1")s[k]=mergeShelf14209(cleanMediaShelf346(s[k])); if(k==="vp-media-progress347.v1")s[k]=mergePos14269(cleanMediaProgress347(s[k])); if(k==="vp-media-collections349.v1")s[k]=mergeColl14269(cleanMediaCollections349(s[k])); if(k==="vp-circuit-presets421.v1")s[k]=cleanCircuitPresets421(s[k]); if(k==="vp-interval-routines440.v1")s[k]=cleanIntervalRoutines440(s[k]); if(k==="vp-offline-sessions435.v1")s[k]=cleanOfflineSessions435(s[k]); if (!impSet3314(k, JSON.stringify(s[k]))) { rawRefused11288++; return; } if(k==="vp-circuit-presets421.v1")document.dispatchEvent(new Event("vp-circuit-presets421-change")); if(k==="vp-interval-routines440.v1")document.dispatchEvent(new Event("vp-interval-routines440-change")); if(k==="vp-offline-sessions435.v1")document.dispatchEvent(new Event("vp-offline-sessions435-change")); if(k==="vp-media-shelf346.v1")document.dispatchEvent(new Event("vp-media-shelf346-change")); if(k==="vp-media-collections349.v1")document.dispatchEvent(new Event("vp-media-collections349-change")); if(k==="vp-playback-cues.v1")document.dispatchEvent(new Event("vp-playback-cues509-change")); if(k==="vp-activity.v1"&&window.__vpActivityReload262)window.__vpActivityReload262(); if(k==="vp-restorepoints.v1")document.dispatchEvent(new Event("vp-restorepoints483-change")); if(k==="vp-offline-links.v1")document.dispatchEvent(new Event("vp-offline-links484-change")); if(k==="vp-remind517.v1")document.dispatchEvent(new Event("vp-remind517-change")); gotSettings = true; } catch (e) {} }
+            if (s[k] !== undefined) { try { if(k==="vp-playback-cues.v1")s[k]=window.__vpCleanCueSheets509(s[k]); if(k==="vp-hsort5654.v1"||k==="vp-lensort5645.v1"||k==="vp-qsort5648.v1"||k==="vp-sortaz5646.v1"||k==="vp-favdir5655.v1"||k==="vp-qdir5655.v1"||k==="vp-ldir5655.v1")s[k]=cleanSortModes7460(s[k]); if(k==="vp-restorepoints.v1")s[k]=cleanRestorePoints483(s[k]); if(k==="vp-lp-pos.v1")s[k]=cleanPos13086(s[k]); if(k==="vp-offline-links.v1")s[k]=cleanOfflineLinks484(s[k]); if(k==="vp-pal-pins.v1")s[k]=cleanPalKeys486(s[k],8); if(k==="vp-remind517.v1")s[k]=window.__vpCleanRemind517(s[k]); if(k==="vp-pal-recent.v1")s[k]=cleanPalKeys486(s[k],5); if(k==="vp-lphist.v1"){s[k]=mergeHist14435(cleanLpHist505(s[k]));window.__vpHistDrop505=cleanLpHist505.lastDropped||0;} if(k==="vp-media-shelf346.v1")s[k]=mergeShelf14209(cleanMediaShelf346(s[k])); if(k==="vp-media-progress347.v1")s[k]=mergePos14269(cleanMediaProgress347(s[k])); if(k==="vp-media-collections349.v1")s[k]=mergeColl14269(cleanMediaCollections349(s[k])); if(k==="vp-circuit-presets421.v1")s[k]=cleanCircuitPresets421(s[k]); if(k==="vp-interval-routines440.v1")s[k]=cleanIntervalRoutines440(s[k]); if(k==="vp-offline-sessions435.v1")s[k]=cleanOfflineSessions435(s[k]); if (!impSet3314(k, JSON.stringify(s[k]))) { rawRefused11288++; return; } if(k==="vp-circuit-presets421.v1")document.dispatchEvent(new Event("vp-circuit-presets421-change")); if(k==="vp-interval-routines440.v1")document.dispatchEvent(new Event("vp-interval-routines440-change")); if(k==="vp-offline-sessions435.v1")document.dispatchEvent(new Event("vp-offline-sessions435-change")); if(k==="vp-media-shelf346.v1")document.dispatchEvent(new Event("vp-media-shelf346-change")); if(k==="vp-media-collections349.v1")document.dispatchEvent(new Event("vp-media-collections349-change")); if(k==="vp-playback-cues.v1")document.dispatchEvent(new Event("vp-playback-cues509-change")); if(k==="vp-activity.v1"&&window.__vpActivityReload262)window.__vpActivityReload262(); if(k==="vp-restorepoints.v1")document.dispatchEvent(new Event("vp-restorepoints483-change")); if(k==="vp-offline-links.v1")document.dispatchEvent(new Event("vp-offline-links484-change")); if(k==="vp-remind517.v1")document.dispatchEvent(new Event("vp-remind517-change")); gotSettings = true; } catch (e) {} }
           });
           // Round 8248: the markers come back with the backup, cleaned the way the app keeps them - a non-empty key
           // that is a file identity, value 1, the newest 200 kept.
@@ -23089,6 +23115,13 @@ var repl124149 = vpAddedSincePEND(snap415);
             var shelfSaid14209 = (typeof window.__shelfAdded14209 === "number") ? window.__shelfAdded14209 : n9460(keys9460.shelf);
             if (shelfSaid14209) add7650(T("Media shelf restored: ") + shelfSaid14209 + ".", true);
             if (window.__shelfDrop14209) add7650(T("Not added because the media shelf is full at {n}: ").replace("{n}", 20) + window.__shelfDrop14209 + ".", true);
+          }
+          if (s && s["vp-lphist.v1"] !== undefined) {
+            /* Round 14435 (w3-storage): the recent files had no line of their own, so an import that merged them said
+               nothing about what it added or what did not fit. */
+            var histSaid14435 = (typeof window.__histAdded14435 === "number") ? window.__histAdded14435 : 0;
+            if (histSaid14435) add7650(T("Local file history restored: ") + histSaid14435 + ".", true);
+            if (window.__histDropMerge14435) add7650(T("Not added because the recent files are full at {n}: ").replace("{n}", 40) + window.__histDropMerge14435 + ".", true);
           }
           if (s && s[keys9460.pos] !== undefined && n9460(keys9460.pos)) {
             /* Round 14269 (w3-storage): the line counted the file's rows, not the ones the merge added, and said
@@ -40586,6 +40619,9 @@ var addedPEND4 = vpAddedSincePEND(snap);
       "Channel list": ["\u091a\u0948\u0928\u0932 \u0938\u0942\u091a\u0940", "\u0a9a\u0ac7\u0aa8\u0ab2 \u0ab8\u0ac2\u0a9a\u0abf"],
       "Channel volumes": ["\u091a\u0948\u0928\u0932 \u0915\u0940 \u0906\u0935\u093e\u091c\u093c\u0947\u0902", "\u0a9a\u0ac7\u0aa8\u0ab2\u0aa8\u0abe \u0a85\u0ab5\u0abe\u0a9c"],
       "Media shelf": ["\u092e\u0940\u0921\u093f\u092f\u093e \u0936\u0947\u0932\u094d\u092b\u093c", "\u0aae\u0ac0\u0aa1\u0abf\u0aaf\u0abe \u0ab6\u0ac7\u0ab2\u0acd\u0aab"],
+    "Recent files": ["हाल की फ़ाइलें", "તાજેતરની ફાઇલો"],
+    "Local file history restored: ": ["लोकल फ़ाइल इतिहास बहाल: ", "લોકલ ફાઇલ ઇતિહાસ પુનઃસ્થાપિત: "],
+    "Not added because the recent files are full at {n}: ": ["जोड़े नहीं गए क्योंकि हाल की फ़ाइलें {n} पर भरी हैं: ", "ઉમેર્યા નથી કારણ કે તાજેતરની ફાઇલો {n} પર ભરાયેલી છે: "],
       "Timestamped notes": ["\u091f\u093e\u0907\u092e \u0935\u093e\u0932\u0947 \u0928\u094b\u091f\u094d\u0938", "\u0ab8\u0aae\u0aaf \u0ab8\u0abe\u0aa5\u0ac7\u0aa8\u0ac0 \u0aa8\u0acb\u0a82\u0aa7\u0acb"],
       // Round 7656: "My wallpaper" is already translated above (round 303); the photo notes needed this entry.
       "Photo notes": ["\u092b\u094b\u091f\u094b \u0928\u094b\u091f\u094d\u0938", "\u0aab\u0acb\u0a9f\u0acb \u0aa8\u0acb\u0a9f\u0acd\u0ab8"],
@@ -41822,7 +41858,16 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
       var collNew14269 = 0;
       collRows14269.forEach(function (x) { if (!x || typeof x.id !== 'string' || !x.id || typeof x.name !== 'string' || !x.name) return; if (collHave14269[x.id] || collNames14269[x.name.toLowerCase()]) return; collHave14269[x.id] = 1; collNames14269[x.name.toLowerCase()] = 1; collNew14269++; });
       var collShown14269 = Math.min(collNew14269, Math.max(0, 8 - collHeld14269));
-      if(archShown10158)parts.push(T('Archived')+' +'+archShown10158);if(shelfShown14209)parts.push(T('Media shelf')+' +'+shelfShown14209);if(posShown14269)parts.push(T('Media positions')+' +'+posShown14269);if(collShown14269)parts.push(T('Media collections')+' +'+collShown14269);
+      /* Round 14435 (w3-storage): the recent files ride the raw-key path and the preview counted them not at all, so a file
+         carrying only recent files imported with no dialog - the sentence that dialog exists to say reads "Nothing
+         changes until you confirm." Counted here the way the import merges them: rows this device does not hold. */
+      var histHave14435 = {}, histHeld14435 = 0;
+      try { var histNow14435 = JSON.parse(localStorage.getItem("vp-lphist.v1") || "{}"); if (histNow14435 && typeof histNow14435 === "object" && !Array.isArray(histNow14435)) { Object.keys(histNow14435).forEach(function (k) { var e = histNow14435[k]; if (!k || !e || typeof e !== "object" || Array.isArray(e)) return; histHave14435[k] = 1; histHeld14435++; }); } } catch (eHist14435) {}
+      var histRows14435 = (d.settings && d.settings["vp-lphist.v1"] && typeof d.settings["vp-lphist.v1"] === "object" && !Array.isArray(d.settings["vp-lphist.v1"])) ? d.settings["vp-lphist.v1"] : {};
+      var histNew14435 = 0;
+      Object.keys(histRows14435).forEach(function (k) { var e = histRows14435[k]; if (!k || !e || typeof e !== "object" || Array.isArray(e) || histHave14435[k]) return; histNew14435++; });
+      var histShown14435 = Math.min(histNew14435, Math.max(0, 40 - histHeld14435));
+      if(archShown10158)parts.push(T('Archived')+' +'+archShown10158);if(shelfShown14209)parts.push(T('Media shelf')+' +'+shelfShown14209);if(posShown14269)parts.push(T('Media positions')+' +'+posShown14269);if(collShown14269)parts.push(T('Media collections')+' +'+collShown14269);if(histShown14435)parts.push(T('Recent files')+' +'+histShown14435);
       // Round 8232: rows this device cannot take because a list is already full. news() trims to the cap, so the
       // difference between the trimmed and the untrimmed count is what the cap would refuse.
       var dropQ8232 = news(lib.queue, d.queue) - news(lib.queue, d.queue, 50);
@@ -41830,7 +41875,7 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
       var dropH8232 = Math.max(0, histPlain8233 - histFits8233);
       /* Round 10158: a file whose parked rows the shelf has no room for still goes straight through - the result card
          names them (round 10149) - but one that fits gets the preview it was missing. */
-      if(!parts.length && !(dropQ8232 + dropL8232 + dropH8232) && !archShown10158 && !shelfShown14209 && !posShown14269 && !collShown14269){go();return;}
+      if(!parts.length && !(dropQ8232 + dropL8232 + dropH8232) && !archShown10158 && !shelfShown14209 && !posShown14269 && !collShown14269 && !histShown14435){go();return;}
       // Round 8224: the sentence that asks for the decision now carries the count the restore line reports after
       // it - what the file would add, and what it would have to leave out.
       var badPre8224 = leftOutRows8225(d);
