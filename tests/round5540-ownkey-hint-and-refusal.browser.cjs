@@ -20,7 +20,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   assert.match(hint, /A key you pick is yours/, 'the hint keeps its promise in the current words: ' + hint);
   assert.match(hint, /takes over/, 'the hint says what happens when the app already uses the key: ' + hint);
   assert.match(hint, /click outside the video first/, 'the hint still says the page has to be focused: ' + hint);
-  const toastText = async () => { await p.waitForSelector('#vpToast', { timeout: 4000 }).catch(() => {}); return p.evaluate(() => { const t = document.getElementById('vpToast'); return t ? t.textContent : ''; }); };
+  const toastText = async () => { await p.waitForSelector('#vpToast', { timeout: 4000 }).catch((e) => { throw new Error('round5540-ownkey-hint-and-refusal: the toast never appeared within its timeout - the text this helper returns is that toast, so a timeout here is the finding, not a slow box: ' + e.message); }); return p.evaluate(() => { const t = document.getElementById('vpToast'); return t ? t.textContent : ''; }); };
   const arm = async () => { await p.evaluate(() => { document.getElementById('scBox').open = true; document.getElementById('xkAct280').value = 'mute'; document.getElementById('xkSet280').click(); }); await p.waitForTimeout(250); };
   const chips = () => p.evaluate(() => document.getElementById('xkList280').textContent);
   const waitFor = async (read, re, what) => {
