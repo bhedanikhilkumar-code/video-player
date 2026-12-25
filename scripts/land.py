@@ -2933,9 +2933,14 @@ def check_version_step(root, base, fix=False):
             # entries OUT of "files" is not cutting a version - the field decides what is published, and a smaller list
             # publishes less. Everything else still stops here.
             if package_json_only_drops_a_files_entry(root, base):
+                # Round 14099 (w4), from w20 and main: this branch printed and then fell through to the check below it, which
+                # asks whether anything in the changed set is a file a player can see - and a tooling round has none by
+                # definition, so the exception refused every round it was written to allow. The version is the base's, whole and
+                # unchanged: say so, and hand it back instead of walking into the refusal.
                 print('land: this round is tooling and declares package.json, but the only change in it is an entry removed '
                       'from "files" - the version line and every other key are the base\'s, so nothing is published for a '
                       'change nobody can see')
+                return have
             else:
                 stop(6, 'this round is declared tooling (--tooling) and it declares package.json anyway, so it would cut a version '
                         'and a tag for a change nobody can see. The two cannot both be true: drop package.json from the round, or '
