@@ -4695,6 +4695,22 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     if (typeof decorateQueue === "function") decorateQueue();
   }
   function fillList(ul, items, emptyText, actionLabel, onAction, onOpen, extraAction, emptyIcon, emptyActions, showAge) {
+  /* Round 14450 (w4): every list row's Remove has the same repaint hazard the history row had - the row that slides up puts
+     a different Remove chip under the finger, so a second press without moving takes a video nobody aimed at (measured on the
+     queue: three rows, two presses 70 ms apart, two gone). The arm is taken here, once for every list this function builds,
+     and only when the row really left: a press inside 900 ms of such a removal, with the pointer not moved since, does
+     nothing. Any pointer movement releases it, so a deliberate second removal still works. */
+  var onActionRaw14450 = onAction, removesRow14450 = /remove|drop/i.test(String(actionLabel || ""));
+  if (removesRow14450 && typeof onActionRaw14450 === "function") {
+    onAction = function (item, idx) {
+      if (Date.now() - (window.__vpRemoveArm14416 || 0) < 900 && !window.__vpRemoveMoved14416) return;
+      var out14450 = onActionRaw14450(item, idx);
+      if (!ul.querySelector('li.lib-item[data-vid="' + item.id + '"]')) {
+        window.__vpRemoveArm14416 = Date.now(); window.__vpRemoveMoved14416 = false;
+      }
+      return out14450;
+    };
+  }
     ul.textContent = "";
     // Round 14035: a list the browser would not let the app read drew its own "nothing here yet" line over a store it was
     // not allowed to open, so a person who saved videos yesterday was told they had none. Round 13974 answered this on the
