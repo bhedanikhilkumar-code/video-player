@@ -455,3 +455,34 @@ be reused.
 
 Guard: `tests/round13928-continue-queue-all-names-which-reason-kept-a-video-out.browser.cjs` drives the real chip in all
 three states and refuses any answer that names a reason that is not true there, or that leaves one of the two counts out.
+
+## Round 14200 - the speed, volume and Escape keys, measured against the sheet
+
+Measured on 2026-12-25 on merged main, in the file player with a 30 s local file and with real key events, against what
+the shortcut sheet promises. Every line below was already true, so this round changes nothing in the page.
+
+- Speed, `<` and `>`: the sheet says "slower / faster playback speed" and states no range. The player's chips are 0.5x,
+  0.75x, 1x, 1.25x, 1.5x, 2x, 2.5x, 3x, and the keys walk exactly that row: from 1x, `>` gave 1.25, 1.5, 2, 2.5, 3 and
+  stopped at 3; `<` walked back to 0.5 and stopped. Both ends are silent, and the lit chip always names the rate the key
+  reached. `\` puts the speed back to 1x. The file player never reaches 0.25x - no chip offers it, so the keys do not
+  either. The YouTube path is a different ladder (0.25x to 2x, and it says "Already at the fastest speed (2x)" at the
+  top); the sheet promises no range, so neither is a false claim, but the same key does not do the same thing in both
+  players.
+- Volume: the sheet promises `+ / - (or = / _)` and `Up / Down`. All six keys moved the volume by 5 and it stopped at 0
+  and at 100.
+- Escape: all four clauses of the sheet's Esc row hold. Ctrl+K opens the command palette (`#vpPal`, focus in
+  `#vpPalIn`) and Escape closes it; Escape leaves cinema mode; Escape unlocks the touch lock; Escape clears the library
+  search while the box has focus.
+- `?` opens the full-size shortcut sheet with no video open and a second `?` closes it, as its row says. With the
+  shortcuts section (`#scBox`, a details element) open and the palette on top of it, Escape closes the palette and
+  leaves the section open, and a second Escape does nothing - the topmost thing is the only thing, and nothing on screen
+  claims otherwise.
+
+One measurement lesson, paid for twice today: a synthetic `KeyboardEvent` dispatched on `document` is not the app's
+path. The first palette test dispatched one and read the palette as unclosable; real key events close it. Every case in
+the guard presses real keys.
+
+Guard: `tests/round14200-the-speed-volume-and-escape-keys-keep-their-promises.browser.cjs`. Each half was proved able to
+fail: dropping 3x from the player's ladder turned the speed walk red on exactly its own assertion
+(`[1.25, 1.5, 2, 2.5, 2.5]` against `[1.25, 1.5, 2, 2.5, 3]`), and killing the cinema Escape handler turned the
+"Escape leaves cinema mode" assertion red. Both were restored before the landing.
