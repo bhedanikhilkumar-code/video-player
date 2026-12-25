@@ -22469,9 +22469,9 @@ var repl124149 = vpAddedSincePEND(snap415);
             // Round 8247: the shelf rode the raw-key path, so a backup row the shelf cannot show landed in the store
             // and sat there until the next archive action rewrote it - the shelf showed fewer entries than the store
             // held, and the storage card counted rows nobody could see. The same cleaner the load uses runs here.
-            var archRaw8247 = localStorage.getItem("vp-archive388.v1");
+            var archRaw8247 = window.__vpArchGuard14124();
             if (archRaw8247 !== null && window.__vpArchClean388) {
-              var archParsed8247 = JSON.parse(archRaw8247);
+              var archParsed8247 = archRaw8247;
               var archClean8247 = window.__vpArchClean388(archParsed8247);
               /* Round 10147: the cleaner keeps the newest 200 and used to drop the rest without a word. Counted here,
                  said in the result line below, the way the queue, Watch later, history and playlists already report a cap. */
@@ -22748,7 +22748,7 @@ var repl124149 = vpAddedSincePEND(snap415);
           var archInFile11283 = 0;
           try { var af11283 = d.settings && d.settings["vp-archive388.v1"]; if (Array.isArray(af11283)) archInFile11283 = af11283.length; } catch (eAf11283) { archInFile11283 = 0; }
           var archHeld11283 = 0;
-          try { var ah11283 = JSON.parse(localStorage.getItem("vp-archive388.v1") || "[]"); archHeld11283 = Array.isArray(ah11283) ? ah11283.length : 0; } catch (eAh11283) { archHeld11283 = 0; }
+          try { var ah11283 = window.__vpArchGuard14124(); archHeld11283 = Array.isArray(ah11283) ? ah11283.length : 0; } catch (eAh11283) { archHeld11283 = 0; }
           if (archInFile11283 && !archHeld11283) add7650(T("Could not store the parked videos - the browser refused the save. Free some space or allow storage for this site, then import again."), true);
         } /* Round 11242: it matters now - the clause was counted as one more unnamed kind, which is the sentence 3317 set out to stop */
         // Round 7662: with exactly one kind left over the line read "1 more kinds of saved data restored."
@@ -63273,7 +63273,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       if (findIn(lib.queue, id) >= 0) names.push(T("Queue"));
       if (findIn(lib.hist, id) >= 0) names.push(T("Recently watched"));
       try {
-        var archList12493 = JSON.parse(localStorage.getItem("vp-archive388.v1") || "[]");
+        var archList12493 = window.__vpArchGuard14124() || [];
         if (Array.isArray(archList12493) && archList12493.some(function (r) { return r && r.id === id; })) names.push(T("Archived"));
       } catch (eArch12493) {}
       return names;
@@ -67038,14 +67038,31 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     "Nothing archived yet. Tap 📥 on a Watch later row to park a video here.": ["अभी कुछ संग्रहीत नहीं. किसी बाद में देखें पंक्ति पर 📥 दबाकर वीडियो यहां रखें.", "હજી કંઈ સંગ્રહિત નથી. પછી જુઓ પંક્તિ પર 📥 દબાવી વીડિયો અહીં મૂકો."],
     "Show or hide the archived shelf": ["संग्रहीत शेल्फ दिखाएं या छिपाएं", "સંગ્રહિત શેલ્ફ બતાવો કે છુપાવો"]
   });
+    /* Round 14124 (w3-storage): the archive shelf lives in one store, and every place that read it parsed it inside its own try - a store it could not parse left the shelf holding nothing, and the next save wrote that empty list straight over the bytes, so the rows a person archived were gone with no copy and no word. This returns the list those places share, and the one thing it adds is the copy and the notice, said once. */
+  window.__vpArchGuard14124 = function () {
+    var raw14124 = null;
+    try { raw14124 = localStorage.getItem("vp-archive388.v1"); } catch (eR14124) { return null; }
+    if (!raw14124) return null;
+    var list14124 = null;
+    try { list14124 = JSON.parse(raw14124); } catch (eP14124) {
+      try {
+        var copied14124 = false;
+        if (raw14124.length <= 102400) { try { localStorage.setItem("vp-corrupt-vp-archive388.v1", raw14124); copied14124 = true; } catch (eC14124) {} }
+        if (!window.__vpArchDamaged14124) { window.__vpArchDamaged14124 = true;
+          if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389("vp-archive388.v1", copied14124); }
+      } catch (eN14124) {}
+      return null;
+    }
+    return Array.isArray(list14124) ? list14124 : null;
+  };
   var archData388 = [];
   // Round 8247: one cleaner for the shelf, so the load and the backup import agree on what an entry is.
   window.__vpArchClean388 = function (v) {
     if (!Array.isArray(v)) return [];
     return v.filter(function (x) { return x && validItem(x); }).slice(0, 200);
   };
-  try { var aRaw388 = JSON.parse(localStorage.getItem("vp-archive388.v1") || "null"); if (Array.isArray(aRaw388)) archData388 = window.__vpArchClean388(aRaw388); } catch (e) {}
-  function saveArch388() { /* Round 7449: the archive write reports itself, so the chips that claim an archive change can wait for it. */ try { localStorage.setItem("vp-archive388.v1", JSON.stringify(archData388)); /* Round 11205: the shelf's write reported itself (7449) and announced nothing, so only the two surfaces told by hand could follow it. The event is dispatched after the write returns, so a refused write announces nothing - the same shape saveLib and savePlaylists have. */ try { window.dispatchEvent(new Event("vp-archive388-change")); } catch (eEv11205) {} return true; } catch (e) { if (typeof storageWarn === "function") storageWarn(); return false; } }
+  try { var aRaw388 = window.__vpArchGuard14124(); if (Array.isArray(aRaw388)) archData388 = window.__vpArchClean388(aRaw388); } catch (e) {}
+  function saveArch388() { /* Round 7449: the archive write reports itself, so the chips that claim an archive change can wait for it. */ try { window.__vpArchGuard14124(); localStorage.setItem("vp-archive388.v1", JSON.stringify(archData388)); /* Round 11205: the shelf's write reported itself (7449) and announced nothing, so only the two surfaces told by hand could follow it. The event is dispatched after the write returns, so a refused write announces nothing - the same shape saveLib and savePlaylists have. */ try { window.dispatchEvent(new Event("vp-archive388-change")); } catch (eEv11205) {} return true; } catch (e) { if (typeof storageWarn === "function") storageWarn(); return false; } }
   function archIdx388(id) { for (var ai = 0; ai < archData388.length; ai++) if (archData388[ai].id === id) return ai; return -1; }
   /* Round 12492 (w3): the shelf is its own store and nothing outside it could drop a shelf row, so a card that
      removes a video everywhere left the shelf copy behind - a video the person had just removed everywhere survived on the
@@ -67172,7 +67189,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     // save cannot loop here.
     window.addEventListener("storage", function (e) {
       if (e && e.key && e.key !== "vp-archive388.v1") return;
-      try { var aSync388 = JSON.parse(localStorage.getItem("vp-archive388.v1") || "null"); if (Array.isArray(aSync388)) archData388 = aSync388.filter(function (x) { return x && validItem(x); }).slice(0, 200); } catch (e2) {}
+      try { var aSync388 = window.__vpArchGuard14124(); if (Array.isArray(aSync388)) archData388 = aSync388.filter(function (x) { return x && validItem(x); }).slice(0, 200); } catch (e2) {}
       renderArch388(); paintArch388();
     });
     paintArch388();
