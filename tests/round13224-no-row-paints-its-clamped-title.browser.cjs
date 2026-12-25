@@ -68,7 +68,7 @@ await p.waitForFunction(()=>document.querySelectorAll('#continueList button.lib-
 // The Remembered list is painted while its panel is closed, so it is the panel that gives it a box: wait for its rows to
 // exist before opening, and open after they do. A panel the app re-hides is named as its own failure below, because a row
 // with no box is a row that cannot split, and that must not read as a row that failed.
-await p.waitForFunction(()=>document.querySelectorAll('#vmemList280 button.lib-open').length>0,null,{timeout:60000}).catch(()=>{});
+await p.waitForFunction(()=>document.querySelectorAll('#vmemList280 button.lib-open').length>0,null,{timeout:60000}).catch((e) => { throw new Error('round13224-no-row-paints-its-clamped-title: the library list never showed an openable row within its timeout - the rows this guard measures are read from that list, so a timeout here is the finding, not a slow box: ' + e.message); });
 await p.waitForTimeout(600);
 await p.evaluate(()=>{const ctl=document.getElementById('controls');if(ctl){ctl.hidden=false;ctl.style.display='block';}});
 await p.waitForTimeout(2500);

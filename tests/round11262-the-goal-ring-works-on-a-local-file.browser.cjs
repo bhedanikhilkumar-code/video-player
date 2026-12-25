@@ -30,7 +30,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.waitForFunction(() => {
     const el = document.getElementById('vpGoalRing');
     return el && el.hidden === false;
-  }, null, { timeout: 12000 }).catch(() => {});
+  }, null, { timeout: 12000 }).catch((e) => { throw new Error('round11262-the-goal-ring-works-on-a-local-file: the goal ring never came up within its timeout - the ring this guard measures is that element, so a timeout here is the finding, not a slow box: ' + e.message); });
   const st = await p.evaluate(() => {
     const el = document.getElementById('vpGoalRing');
     return { exists: !!el, hidden: el ? el.hidden : null, display: el ? getComputedStyle(el).display : null };

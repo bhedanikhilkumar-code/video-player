@@ -66,7 +66,7 @@ const SNAP = (sel) => {
     await page.waitForFunction(() => {
       const c = document.getElementById('picture266');
       return !!(c && c.innerText && c.innerText.trim().length);
-    }, null, { timeout: 15000 }).catch(() => {});
+    }, null, { timeout: 15000 }).catch((e) => { throw new Error('round13395-nothing-jumps-the-first-time-the-page-is-scrolled: the picture card never rendered its text within its timeout - the jump this guard measures is measured from a page that has rendered, so a timeout here is the finding, not a slow box: ' + e.message); });
     // The page also fills its library and history in after load. Wait until the document has stopped growing, so a
     // late render is not read as a jump: a block that moves because content above it appeared is a different thing.
     const stable = await page.evaluate(async () => {
