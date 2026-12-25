@@ -2588,3 +2588,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14406 | w4 | 2026-12-26 | Round 14406 (w4): a removal reads the store - two guards for the destructive actions |
 | 14397 | w13 | 2026-12-26 | Round 14397 (w13): the gate runs outside the lock, and the lock is taken for the serial half alone |
 | 14405 | w12 | 2026-12-26 | Round 14405 (w12): both tabs show the winning rename |
+| 14413 | downloader | 2026-12-26 | Round 14413 (downloader): two downloads at once - the card refuses a second, and a cancel stops only its own |
+| 14407 | downloader | 2026-12-26 | Round 14407 (downloader): when the server hands back another format, the card says so |
