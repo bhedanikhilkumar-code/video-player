@@ -2514,3 +2514,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14290 | w17 | 2026-12-25 | Round 14290 (tooling): the numbers that describe a list, pinned |
 | 14294 | w14 | 2026-12-25 | Round 14294 (w14): the library tail guards name the row they waited for |
 | 14285 | w13 | 2026-12-25 | Round 14285: the offline refusal follows the page's language and keeps the slot to itself |
+| 14299 | w14 | 2026-12-25 | Round 14299 (w14): four more waits name the state they waited for |

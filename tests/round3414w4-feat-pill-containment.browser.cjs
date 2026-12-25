@@ -8,7 +8,7 @@ const assert=require('node:assert/strict');require('./round538-harness.cjs')(asy
 await p.setViewportSize({width:1280,height:720});
 await p.reload({waitUntil:'load'});await p.waitForTimeout(1500);
 try{await open();}catch(e){}
-await p.waitForFunction(()=>document.getElementById('featBand')&&document.getElementById('featBand').classList.contains('nav-float'),null,{timeout:8000}).catch(()=>{});
+await p.waitForFunction(()=>document.getElementById('featBand')&&document.getElementById('featBand').classList.contains('nav-float'),null,{timeout:8000}).catch((e) => { throw new Error('round3414w4-feat-pill-containment: the feature pill never took its floating class within its timeout - the containment this guard measures is that state, so a timeout here is the finding, not a slow box: ' + e.message); });
 // Round 3453: the pill slides to its chip over 480ms (transition: transform .48s, width .48s), and the
 // active chip can move late, so a flat wait caught it mid-slide 5px short of the chip. Wait until the
 // pill has actually stopped moving, then measure; the alignment assertions below are unchanged.
