@@ -21,7 +21,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   // person does before it measures anything. Without this the card's chips lay out at 0x0 and every rect reads zero.
   await p.fill('#linkInput', 'https://www.youtube.com/watch?v=' + VID);
   await p.click('#loadBtn');
-  await p.waitForFunction(() => !!document.querySelector('#frameBox iframe'), null, { timeout: 25000 }).catch(() => {});
+  await p.waitForFunction(() => !!document.querySelector('#frameBox iframe'), null, { timeout: 25000 }).catch((e) => { throw new Error('round13630-a-right-to-left-moment-name-in-the-library-chip-starts-where-a-reader-starts: the page never opened a frame for that video within its timeout - the state this guard measures below is inside that frame, so a timeout here is the finding, not a slow box: ' + e.message); });
   await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); });
   await p.waitForTimeout(1500);
   const problems = [];

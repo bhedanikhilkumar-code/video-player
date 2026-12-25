@@ -19,7 +19,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await boot();
   await p.fill('#linkInput', 'https://www.youtube.com/watch?v=' + VID);
   await p.click('#loadBtn');
-  await p.waitForFunction(() => !!document.querySelector('#frameBox iframe'), null, { timeout: 25000 }).catch(() => {});
+  await p.waitForFunction(() => !!document.querySelector('#frameBox iframe'), null, { timeout: 25000 }).catch((e) => { throw new Error('round13665-the-queue-head-wraps-instead-of-hiding-queued-videos: the page never opened a frame for that video within its timeout - the state this guard measures below is inside that frame, so a timeout here is the finding, not a slow box: ' + e.message); });
   await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); });
   await p.waitForTimeout(1200);
   const problems = [];

@@ -31,7 +31,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     await p.locator('#dlInfoBtn').click();
     await p.locator('#dlBox').waitFor({ state: 'visible', timeout: 20000 });
     await p.locator('#dlVideoBtn').click();
-    await p.waitForFunction(() => !/Done!/.test(document.getElementById('dlStatus').textContent), null, { timeout: 20000 }).catch(() => {});
+    await p.waitForFunction(() => !/Done!/.test(document.getElementById('dlStatus').textContent), null, { timeout: 20000 }).catch((e) => { throw new Error('round921-download-request-map-is-capped: the download status never left Done! within its timeout - the state this guard reads below is the status of the download it just started, so a timeout here is the finding, not a slow box: ' + e.message); });
     await p.waitForFunction(() => /Done!/.test(document.getElementById('dlStatus').textContent), null, { timeout: 30000 });
   };
   const store = () => p.evaluate(() => JSON.parse(localStorage.getItem('vp-dl-req.v1') || '{}'));

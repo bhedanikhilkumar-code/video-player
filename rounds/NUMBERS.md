@@ -2406,3 +2406,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14129 | w11 | 2026-12-25 | Round 14129: the channel-cap guards read the page's CHAN_CAP instead of a copy of 30 |
 | 14132 | w4 | 2026-12-25 | Round 14132 (w4): a round publishes a version only when it carries one that is not the base's |
 | 14127 | w22 | 2026-12-25 | Round 14127 (w22): the allowlist promises nothing it does not ship |
+| 14140 | w14 | 2026-12-25 | Round 14140 (w14): the download-queue waits say what they waited for |
+| 14141 | w14 | 2026-12-25 | Round 14141 (w14): the frame waits say what they waited for |

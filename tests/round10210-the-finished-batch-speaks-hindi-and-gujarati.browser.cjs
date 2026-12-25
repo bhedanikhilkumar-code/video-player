@@ -33,7 +33,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
     await p.locator('#langBtn').click();
     await p.waitForFunction(l => document.documentElement.lang === l && document.querySelector('#langBtn').getAttribute('aria-busy') === 'false', lg, { timeout: 15000 });
     await p.locator('#dlQVideoBtn').click();
-    await p.waitForFunction(() => { const t = document.getElementById('dlStatus').textContent; return /।|\./.test(t) && !/Downloading|डाउनलोड \d/.test(t); }, null, { timeout: 20000 }).catch(() => {});
+    await p.waitForFunction(() => { const t = document.getElementById('dlStatus').textContent; return /।|\./.test(t) && !/Downloading|डाउनलोड \d/.test(t); }, null, { timeout: 20000 }).catch((e) => { throw new Error('round10210-the-finished-batch-speaks-hindi-and-gujarati: the download status never became a sentence in the reader\'s language within its timeout - the state this guard reads below is the status line, so a timeout here is the finding, not a slow box: ' + e.message); });
     await p.waitForTimeout(1200);
     const got = await line();
     assert.equal(got, want[lg], 'a finished batch of one in ' + lg + ' says its own singular, got: ' + got);

@@ -37,7 +37,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     await p.locator('#dlVideoBtn').click();
     // The play button stays visible from the previous download, so the status line is what says this one
     // finished: it leaves "Done!" while the task runs and comes back when the new copy is ready.
-    await p.waitForFunction(() => !/Done!/.test(document.getElementById('dlStatus').textContent), null, { timeout: 20000 }).catch(() => {});
+    await p.waitForFunction(() => !/Done!/.test(document.getElementById('dlStatus').textContent), null, { timeout: 20000 }).catch((e) => { throw new Error('round920-downloading-again-keeps-the-place: the download status never left Done! within its timeout - the state this guard reads below is the status of the download it just started, so a timeout here is the finding, not a slow box: ' + e.message); });
     await p.waitForFunction(() => /Done!/.test(document.getElementById('dlStatus').textContent), null, { timeout: 30000 });
     await p.locator('#dlPlayBtn').waitFor({ state: 'visible', timeout: 25000 });
   };
