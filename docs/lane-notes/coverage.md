@@ -341,3 +341,9 @@ replaced with `"lp:" + name + NUL + a + NUL + b`, so it threw TimeoutError "did 
 default and could not pass at any budget. Round 13246 fixed the `-end` sibling of the same family and left this one.
 Now: the two seeded loops by position, and `GUARD-BUDGET: 150 s` measured 35.6 s alone and 74.2 s loaded on a one-CPU
 box.
+
+## Round 14161 (w9): the calendar plan line says there is nothing to schedule
+
+`#calInfo` counted an empty list (`0 videos - Blocks out 1 hr 0 min - ...`) while the Save button refused the same list
+with "Nothing in that list to schedule." The line now shows that sentence on both sources, and the guard asserts the line
+and the refusal are the same words.
