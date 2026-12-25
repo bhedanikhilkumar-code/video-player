@@ -6103,9 +6103,15 @@ var repl124141 = vpAddedSincePEND(snapA475);
     // physical one, so the sort the toast announced never showed. Reset the view sort to the
     // manual order first; pinned and snoozed rows still float and sink as the card rules say.
     if (typeof laterSort !== "undefined" && laterSort && laterSort.mode() !== "new") laterSort.set("new");
+    /* Round (w27): one list has one order, and Watch later has two sort chips. Applying this one left the length chip
+       still reading its own state ("Sort: longest first") over a list this chip had just sorted A to Z - measured on
+       the tip, and pressing the stale chip then did the opposite of what its label said. The chip that is not in
+       effect goes back to its action label, and the undo puts it back the way it was. */
+    var prevLenL5646 = laterLenMode5645;
     lib.later = named.concat(unnamed); var okLib7435_3 = saveLib(); renderLaterOnly13375();
-    if (okLib7435_3 !== false) toastUndo(dir === 1 ? T("Watch later sorted: A to Z") : T("Watch later sorted: Z to A"), function () { laterRestore11000(snap); renderLaterOnly13375(); laterAzMode5646 = prevAzL5646; if (prevAzL5646) azSort5646.later = prevAzL5646; else delete azSort5646.later; azSortSave5646(); laterSortAzPaint(); }, T("Watch later list restored"));
+    if (okLib7435_3 !== false) toastUndo(dir === 1 ? T("Watch later sorted: A to Z") : T("Watch later sorted: Z to A"), function () { laterRestore11000(snap); renderLaterOnly13375(); laterAzMode5646 = prevAzL5646; if (prevAzL5646) azSort5646.later = prevAzL5646; else delete azSort5646.later; azSortSave5646(); laterSortAzPaint(); laterLenMode5645 = prevLenL5646; if (prevLenL5646) lenSort5645.later = prevLenL5646; else delete lenSort5645.later; lenSortSave5645(); laterSortLenPaint(); }, T("Watch later list restored"));
     laterAzMode5646 = nextAzL5646 ? "az" : "za"; azSort5646.later = laterAzMode5646; azSortSave5646();
+    laterLenMode5645 = ""; delete lenSort5645.later; lenSortSave5645(); laterSortLenPaint();
     laterSortAzNext = !laterSortAzNext; laterSortAzPaint();
   });
   (window.__relang = window.__relang || []).push(laterSortAzPaint);
@@ -6738,9 +6744,12 @@ var repl124143 = vpAddedSincePEND(snapSh412);
   function laterSortLenPaint() { if (laterSortLenBtn) { laterSortLenBtn.textContent = laterLenMode5645 === "short" ? T("Sort: shortest first") : laterLenMode5645 === "long" ? T("Sort: longest first") : T("Sort by length"); laterSortLenBtn.setAttribute("aria-label", T("Sort Watch later by length")); } }
   if (laterSortLenBtn) laterSortLenBtn.addEventListener("click", function () {
     var nextShortL5645 = laterLenMode5645 !== "short"; var wasShortL585 = laterSortLenShort, prevModeL5645 = laterLenMode5645;
-    var ok = sortLen292Do(lib.later, function (a) { lib.later = a; }, function () { if (typeof laterSort !== "undefined" && laterSort && laterSort.mode() !== "new") laterSort.set("new"); }, nextShortL5645, nextShortL5645 ? "Watch later sorted: shortest first" : "Watch later sorted: longest first", "Watch later list restored", function () { laterSortLenShort = wasShortL585; laterLenMode5645 = prevModeL5645; if (prevModeL5645) lenSort5645.later = prevModeL5645; else delete lenSort5645.later; lenSortSave5645(); laterSortLenPaint(); }, "Need at least 2 videos with known lengths in Watch later to sort.", function () { renderLaterOnly13375(); });
+    /* Round (w27): the mirror of the A to Z chip - the chip this one displaces goes back to its action label. */
+    var prevAzL5645 = laterAzMode5646;
+    var ok = sortLen292Do(lib.later, function (a) { lib.later = a; }, function () { if (typeof laterSort !== "undefined" && laterSort && laterSort.mode() !== "new") laterSort.set("new"); }, nextShortL5645, nextShortL5645 ? "Watch later sorted: shortest first" : "Watch later sorted: longest first", "Watch later list restored", function () { laterSortLenShort = wasShortL585; laterLenMode5645 = prevModeL5645; if (prevModeL5645) lenSort5645.later = prevModeL5645; else delete lenSort5645.later; lenSortSave5645(); laterSortLenPaint(); laterAzMode5646 = prevAzL5645; if (prevAzL5645) azSort5646.later = prevAzL5645; else delete azSort5646.later; azSortSave5646(); laterSortAzPaint(); }, "Need at least 2 videos with known lengths in Watch later to sort.", function () { renderLaterOnly13375(); });
     if (!ok) return;
     laterLenMode5645 = nextShortL5645 ? "short" : "long"; lenSort5645.later = laterLenMode5645; lenSortSave5645();
+    laterAzMode5646 = ""; delete azSort5646.later; azSortSave5646(); laterSortAzPaint();
     laterSortLenShort = !laterSortLenShort; laterSortLenPaint();
   });
   (window.__relang = window.__relang || []).push(laterSortLenPaint);
