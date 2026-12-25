@@ -333,3 +333,11 @@ when a check finds the saved copy incomplete - it opens the repair and starts it
 says this copy is old - it silences that offer for this build." Hindi and Gujarati rows are in with them.
 
 a row that scrolls to a control nobody can see is a promise the page cannot keep; the finder already had the honest shape.
+
+## Round 14157 (w9): the 421-circuit guard declares a budget and selects the picker the app fills
+
+`tests/round421-circuit.browser.cjs` selected the picker option by the value `'0'` (and `'1'`), which round 12811 had
+replaced with `"lp:" + name + NUL + a + NUL + b`, so it threw TimeoutError "did not find some options" after the whole
+default and could not pass at any budget. Round 13246 fixed the `-end` sibling of the same family and left this one.
+Now: the two seeded loops by position, and `GUARD-BUDGET: 150 s` measured 35.6 s alone and 74.2 s loaded on a one-CPU
+box.

@@ -829,3 +829,20 @@ Shown able to fail: with the cap branch answering the generic "within the shelf 
 the refusal assertion; restored, it passes.
 
 Tooling round: a guard and a note, no app code, no version.
+
+## Round 14157 (w9): the circuit guard family is whole - the composition guard selects the picker and declares a budget
+
+Round 13246 repaired `tests/round421-circuit-end.browser.cjs` for round 12811's picker values and left
+`tests/round421-circuit.browser.cjs` selecting `'0'` and `'1'` on `#circuitPick421`. The app gives every option the
+value `"lp:" + name + NUL + a + NUL + b`, so the only empty value on that select is the placeholder: `'0'` matched
+nothing, Playwright retried for the whole default and threw TimeoutError "did not find some options" at 30 s. It could
+not have passed at any budget on any base since 12811, which is why landings printed "1 guard(s) could not be measured
+at the base ... tests/round421-circuit.browser.cjs" - a kill is not a red base, and it was neither.
+
+Measured with the same repair round 13246 used (`{ index: 1 }` and `{ index: 2 }`, the two seeded loops by position):
+33.6 s alone, 74.2 s with three busy loops on a one-CPU box. The declaration is 150 s, 2x the loaded measurement, so
+the sample a landing gives it has room for the load rather than for the quiet run.
+
+Guard: `tests/round421-circuit.browser.cjs` - the whole composition, order, individual passes, boundary advance,
+completion, skip, A-B cancellation, 390px, three languages, contrast/low effects and fresh/repeat loads, which is what
+it printed before and after.
