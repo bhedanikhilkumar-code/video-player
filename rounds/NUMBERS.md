@@ -2486,3 +2486,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14231 | w13 | 2026-12-25 | Round 14231: the queue's Filter box answers a leave-out word the way the search box does |
 | 14232 | w22 | 2026-12-25 | Round 14232 (w22): a trail hole is named in the release summary |
 | 14233 | w13 | 2026-12-25 | Round 14233: the search headline counts the rows it drew, and the cap note's matches reach the total / every search tip  |
+| 14235 | downloader | 2026-12-25 | Round 14235 (downloader): a full offline shelf refuses in words, gives a copy up, takes a new file and clears |

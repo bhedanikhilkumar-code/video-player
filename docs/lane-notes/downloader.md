@@ -937,3 +937,27 @@ Guard: `tests/round14207-the-shape-is-read-from-the-file_test.py` drives `do_dow
 the real generic extractor answers (`vcodec` and `acodec` absent) and writes real files, then reads the produced file with ffmpeg: Video
 on a link with video downloads, "Video, no sound" comes back with **no audio stream at all**, Audio on an audio-only link downloads, and
 the two refusals still hold where the link really lacks the shape.
+
+## Round 14235 (downloader lane): a full offline shelf, driven
+
+The shelf promises "Up to 20 files, 100 MB each and 250 MB total", 13732 made the refusal name the limit it refused for, and 10508 measured
+the count line. What nobody had driven is the shelf once it is **full**: the twenty-first file refused, a copy removed from a full shelf, a
+new file taken in the freed place, and clear-all from twenty. Every one of those is a place where a full shelf could leave a person stuck
+with twenty copies and no way to change them.
+
+Measured on 2026-12-25, and it all holds: twenty in one pick reads "Offline files: 20 · 40 KB of 250 MB" with clear-all offered; the
+twenty-first is refused with "The shelf holds 20 files at most and it already holds 20. Remove a copy and try again. Originals are
+unchanged." and nothing is added; removing one copy says "Offline copy removed." and leaves 19 · 38 KB; the next file is taken and the
+shelf reads 20 again; clear-all from twenty says "All offline copies removed. The original files are still on your device.", drops the rows
+and the count line, and hides the clear-all control.
+
+Two instrument traps, both hit while measuring and both avoided in the guard:
+
+  - the shelf asks with the app's **own** confirm (`window.vpConfirm`, a modal in the page), not a browser dialog. A run that clicks the
+    row's Remove and waits for a browser dialog measures a cancelled removal, and that is exactly what two of my runs reported before I
+    read the handler;
+  - the row's delete chip is the third chip in the row (open, export, remove), and the first `button` in a row is not it.
+
+Guard: `tests/round14235-a-full-shelf-removes-and-clears.browser.cjs` - twenty clips, the twenty-first refused in words, one copy removed
+through the app's own confirm, one file taken in its place, then clear-all. Red with the shelf's cap raised from 20 to 21 ("the refused file
+must not be added: ... rows 21"), green on main. Tooling round: no app change, no version.
