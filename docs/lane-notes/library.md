@@ -445,3 +445,19 @@ five links, presses Add to queue, and checks both the queue length and the sente
 
 Shown able to fail: paste seven links instead of five and the same guard reports
 `"4 left out - the queue holds 50 videos."` against the expected `"2 left out ..."`.
+
+## Round w13j - the Release is read back before it is reported
+
+Round 14285 has tag v87.9 on its merge and no Release at all, and `--resume` said "the tag v87.9 is on this merge, so this
+landing published it - the tag, its ref and the release dispatch are done" while only the tag existed. The user's rule is
+tag + GitHub Release + package per app round, and the tool reported all three from the tag alone; v87.9's Release was
+silently missing until an audit looked.
+
+`release_exists(tok, tag)` reads GET /releases/tags/<tag> and answers from the server. Both places that speak about the
+release now ask it first: the resume path says the Release is there or says it is missing and dispatches the workflow, and
+`publish_release` reads it back after the dispatch and says which of the two is true - the tag published and the Release
+owed, never "done" on the tag alone. One place dispatches the workflow, so there is one place to fix when it fails.
+
+Guard: `tests/round14332-the-release-is-read-back-before-it-is-reported.test.cjs` (about 2 s). A stub answers 404 for one
+tag and 200 for another, so a reader that always says true and one that always says false both fail; and both message
+sites are checked to ask it first. Red on the base with AttributeError (no release_exists at all).
