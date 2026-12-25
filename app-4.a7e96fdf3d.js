@@ -326,6 +326,16 @@
       };
     }
     var FEATS = [
+      /* Round 14066 (downloader): the six controls on the link panel. Measured with tests/round9164: the finder's own table
+         has no entry for any of them and the panel is not inside a target, so a person who searches the finder for "queue" or
+         "load video" could not reach them at all. Each row is the sentence a reader would search for, the words they might use,
+         and the control it lands on. */
+      ["Load video", "load video play open a link fetch download start", "#loadBtn"],
+      ["Add to queue", "queue add to queue batch list links", "#queueBtn"],
+      ["Paste a link", "paste link clipboard from the clipboard", "#pasteLinkBtn"],
+      ["Clear the link", "clear link empty the box start again", "#clearLinkBtn"],
+      ["Clean the link", "clean link tidy shorten youtube tracking parameters keep the start time", "#cleanLinkBtn"],
+      ["Open in Downloader", "open in downloader handoff send this link to the downloader", "#dlHandoffBtn"],
       ["Saved cues for this file", "save restore remember playback cue sheet device file after reload backup forget undo", "#pcSaved509"],
       ["Save or restore playback cues", "export import portable playback cue sheet JSON matching device video review speed volume pause", "#pcExchange509"],
       ["Playback cue sheet", "timestamp automation timed speed volume pause device local video cues cue sheet Hindi समय Gujarati સમય", "#playbackCues509"],
