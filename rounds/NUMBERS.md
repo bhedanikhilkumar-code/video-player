@@ -2410,3 +2410,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14141 | w14 | 2026-12-25 | Round 14141 (w14): the frame waits say what they waited for |
 | 14142 | w19 | 2026-12-25 | Round 14142: the download history's undo survives a reload |
 | 14136 | w8-14136-size-chip3 | 2026-12-25 | Round 14136 (worker 8): the mini player size chip tells the truth about what it did |
+| 14144 | w22 | 2026-12-25 | Round 14144 (w22): the release trail checks itself |
