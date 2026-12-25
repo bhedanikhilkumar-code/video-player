@@ -5710,7 +5710,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
     shareMsg.textContent = findIn(lib.later, curId) >= 0 ? T("Saved to Watch later.") : T("Removed from Watch later.");
   });
   // Round 7392 fix: same for Watch later - the Clear wiped a pinned parked row silently; the toast names it now.
-  if (laterClearBtn) laterClearBtn.addEventListener("click", function () { var snap = lib.later.slice(); var drop9378l = restoreWrite9378("later", snap, null); var pinL7392 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.later = []; var okLib7445_1 = saveLib(); renderLib(); if (snap.length) if (okLib7445_1 !== false) toastUndo(T("Watch later list cleared") + restoreNote9378(drop9378l, snap.length) + (function(){var CLEARED = snap.length; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (pinL7392 ? " \u00b7 " + pinL7392 + " " + T(pinL7392 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () { laterRestore11000(snap); renderLib(); }, T("Watch later list restored")); });
+  if (laterClearBtn) laterClearBtn.addEventListener("click", async function () { if (!await vpConfirm(T("Clear Watch later? {n} videos will be removed.").replace("{n}", lib.later.length), T("Clear"))) return; var snap = lib.later.slice(); var drop9378l = restoreWrite9378("later", snap, null); var pinL7392 = snap.filter(function (x) { return x && x.pin === true; }).length; lib.later = []; var okLib7445_1 = saveLib(); renderLib(); if (snap.length) if (okLib7445_1 !== false) toastUndo(T("Watch later list cleared") + restoreNote9378(drop9378l, snap.length) + (function(){var CLEARED = snap.length; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (pinL7392 ? " \u00b7 " + pinL7392 + " " + T(pinL7392 === 1 ? "pinned video was cleared too" : "pinned videos were cleared too") : ""), function () { laterRestore11000(snap); renderLib(); }, T("Watch later list restored")); });
   // Sort Watch later A to Z (round 227 new 5): the backlog parks videos in the order they
   // were saved, which is right for "what did I park first" but wrong for "where is that one
   // lecture" in a forty-video pile; the queue, playlists and favourites can already be
@@ -6244,8 +6244,9 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     "Clear favourites": ["\u092a\u0938\u0902\u0926\u0940\u0926\u093e \u0938\u093e\u092b\u093c \u0915\u0930\u0947\u0902", "\u0aae\u0aa8\u0aaa\u0ab8\u0a82\u0aa6 \u0ab8\u0abe\u0aab \u0a95\u0ab0\u0acb"]
   });
   var favClearBtn = $("favClearBtn");
-  if (favClearBtn) favClearBtn.addEventListener("click", function () {
+  if (favClearBtn) favClearBtn.addEventListener("click", async function () {
     if (!lib.favs.length) { window.toastFail9064(T("No favourites yet. Load a video and tap Add to favourites.")); return; }
+    if (!await vpConfirm(T("Clear the favourites? {n} videos will be removed.").replace("{n}", lib.favs.length), T("Clear"))) return;
     var snapF = lib.favs.slice(); var drop9378f = restoreWrite9378("favs", snapF, null);
     // Round 7392 fix: a pinned favourite went with the Clear too, without a word, while every other bulk clean-up in
     // the app protects a pin. The wipe stays (Clear means clear); the toast names the pinned rows that went.
@@ -17008,6 +17009,8 @@ function decorateQueue() {
     "Turn off the filters": ["फ़िल्टर बंद करें", "ફિલ્ટર બંધ કરો"],
     "Clear the queue filter": ["कतार फ़िल्टर साफ़ करें", "કતાર ફિલ્ટર સાફ કરો"],
    "Clear the queue? {n} videos will be removed.": ["कतार खाली करें? {n} वीडियो हट जाएंगे.", "કતાર ખાલી કરવી? {n} વિડિયો દૂર થશે."],
+   "Clear the favourites? {n} videos will be removed.": ["\u092a\u0938\u0902\u0926\u0940\u0926\u093e \u0916\u093e\u0932\u0940 \u0915\u0930\u0947\u0902? {n} \u0935\u0940\u0921\u093f\u092f\u094b \u0939\u091f \u091c\u093e\u090f\u0902\u0917\u0947.", "\u0aae\u0aa8\u0aaa\u0ab8\u0a82\u0aa6 \u0a96\u0abe\u0ab2\u0ac0 \u0a95\u0ab0\u0ab5\u0abe? {n} \u0ab5\u0abf\u0aa1\u0abf\u0aaf\u0acb \u0aa6\u0ac2\u0ab0 \u0aa5\u0ab6\u0ac7."],
+   "Clear Watch later? {n} videos will be removed.": ["\u092c\u093e\u0926 \u092e\u0947\u0902 \u0926\u0947\u0916\u0947\u0902 \u0916\u093e\u0932\u0940 \u0915\u0930\u0947\u0902? {n} \u0935\u0940\u0921\u093f\u092f\u094b \u0939\u091f \u091c\u093e\u090f\u0902\u0917\u0947.", "\u0aaa\u0a9b\u0ac0 \u0a9c\u0ac1\u0a93 \u0a96\u0abe\u0ab2\u0ac0 \u0a95\u0ab0\u0ab5\u0ac1\u0a82? {n} \u0ab5\u0abf\u0aa1\u0abf\u0aaf\u0acb \u0aa6\u0ac2\u0ab0 \u0aa5\u0ab6\u0ac7."],
    "Clear the history? {n} entries will be removed.": ["इतिहास खाली करें? {n} प्रविष्टियां हट जाएंगी.", "ઇતિહાસ ખાલી કરવો? {n} એન્ટ્રીઓ દૂર થશે."],
     // Round 11361 (w2): the four filter-off labels on the library search card named a match two ways in each language -
 // Hindi said मैच in all four, Gujarati said મેલ in two and મેચ in one - while the card's own action chips say मिलान
