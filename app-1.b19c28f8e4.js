@@ -1407,6 +1407,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Moments included: ": ["पल शामिल: ", "ક્ષણો સામેલ: "],
    " (not added, notes list is full: ": [" (नहीं जोड़े, नोट्स सूची भरी है: ", " (ઉમેર્યા નથી, નોટ્સ યાદી ભરાઈ ગઈ છે: "],
    "Not added because history is full at {n}: ": ["जोड़े नहीं गए क्योंकि हिस्ट्री भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે હિસ્ટ્રી ભરાઈ ગઈ છે ({n} સુધી): "],
+    "Not added because the recent downloads list is full at {n}: ": ["जोड़े नहीं गए क्योंकि हाल के डाउनलोड की सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે તાજેતરના ડાઉનલોડની યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
    "Not added because the playlist list is full at {n}: ": ["जोड़ी नहीं गईं क्योंकि प्लेलिस्ट सूची भरी है ({n} तक): ", "ઉમેરી નથી કારણ કે પ્લેલિસ્ટ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
    "Not added because the notes list is full at {n}: ": ["जोड़े नहीं गए क्योंकि नोट्स सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે નોટ્સ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
    "Not added because the channel list is full at {n}: ": ["जोड़े नहीं गए क्योंकि चैनल सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે ચેનલ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
@@ -22680,7 +22681,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         // Round 231 fix 3: restore the recent-downloads list too - an entry already on
         // this device wins on the same url+kind, newest first, capped at 10 like the
         // downloader keeps it.
-        var dn = 0;
+        var dn = 0, dcapN3321 = 0;
         if (Array.isArray(d.dlHistory)) {
           var curD = []; try { curD = window.__dlHistClean(JSON.parse(localStorage.getItem("vp-dl-hist") || "[]")); } catch (e) { curD = []; }
           var seenD = {}; curD.forEach(function (x) { seenD[x.url + "|" + x.kind] = 1; });
@@ -22695,6 +22696,8 @@ var repl124149 = vpAddedSincePEND(snap415);
           if (dn) {
             curD.sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
             var keptD3321 = curD.slice(0, 10);
+            var keptSet3321 = {}; keptD3321.forEach(function (x) { keptSet3321[x.url + "|" + x.kind] = 1; });
+            Object.keys(impD3321).forEach(function (k) { if (!keptSet3321[k]) dcapN3321++; });
             // Round 3321 fix 1: dn counted every row pushed, but only ten are kept, so a phone
             // that already held eight downloads was told five came back when fewer did. Count
             // what survived the ten-row window.
@@ -23061,6 +23064,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         // had to leave behind, so the number a person reads covers every list the import trimmed.
         var capAll8228 = capN + plItemDrop8228;
         if (hcapN3319) libBackupMsg.textContent += " " + T("Not added because history is full at {n}: ").replace("{n}", histCapMax395()) + hcapN3319 + ".";
+        if (dcapN3321) libBackupMsg.textContent += " " + T("Not added because the recent downloads list is full at {n}: ").replace("{n}", 10) + dcapN3321 + ".";
         if (pcapN3320) libBackupMsg.textContent += " " + T("Not added because the playlist list is full at {n}: ").replace("{n}", PL_MAX) + pcapN3320 + ".";
         if (ncapN3323) libBackupMsg.textContent += " " + T("Not added because the notes list is full at {n}: ").replace("{n}", NOTES_CAP) + ncapN3323 + ".";
         // Round 7661: the recently removed list holds 20, and an import that overflowed it dropped the rest in
@@ -23194,7 +23198,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         if (cvn) add7650(T("Channel volumes restored: ") + cvn + ".", false);
         if (ccc) add7650(T("Channel captions restored: ") + ccc + ".", false);
         if (rtn) add7650(T("Ratings restored: ") + rtn + ".", false);
-        if (dn) add7650(T("Downloads restored: ") + dn + ".", false);
+        if (dn) add7650(T("Downloads restored: ") + dn + ".", true);
         /* Round 13049 (w19): the bin clause was written with matters=false, and add7650 only prints a clause when
            matters is true - so a restore on a new phone put the Recently removed rows back in the panel and then hid
            them behind "One more kind of saved data restored." Rounds 8253 and 10155 fixed this exact shape for the
