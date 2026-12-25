@@ -11567,14 +11567,23 @@ var repl124144 = vpAddedSincePEND(snap415);
   abClearBtn.addEventListener("click", clearAB);
   shareBtn.addEventListener("click", function () {
     if (!curId) { shareMsg.textContent = T("Load a video first, then share it at the current time."); return; }
-    var link = shareLink(), at = fmt(Math.floor(curTime));
+    var link = shareLink();
+    // Round 14185 (w29): with an A-B loop set the link carries the loop, and every sentence was built from the clock -
+    // measured: "Copied. The link opens this video at 0:03." over a link that opens at 0:02 and loops to 0:05. The time
+    // the sentence prints is now the link's own start, and the loop is named, so what a person reads is what the friend
+    // gets. A new sentence carries Hindi and Gujarati rows beside it.
+    Object.assign(TR_MSG, { "It loops {a} to {b}.": ["\u092f\u0939 {a} \u0938\u0947 {b} \u0924\u0915 \u0932\u0942\u092a \u0915\u0930\u0924\u093e \u0939\u0948.", "\u0aa4\u0ac7 {a} \u0aa5\u0ac0 {b} \u0ab8\u0ac1\u0aa7\u0ac0 \u0ab2\u0ac2\u0aaa \u0a95\u0ab0\u0ac7 \u0a9b\u0ac7."] });
+    var loopA = null, loopB = null;
+    if (abA != null && abB != null) { loopA = Math.floor(abA); loopB = Math.ceil(abB); }
+    var at = fmt(loopA != null ? loopA : Math.floor(curTime));
+    var loopSay = loopA != null ? " " + T("It loops {a} to {b}.").replace("{a}", fmt(loopA)).replace("{b}", fmt(loopB)) : "";
     function copyFallback() {
-      function done(ok) { if (ok) toast(T("Link copied")); shareMsg.textContent = ok ? T("Copied. The link opens this video at ") + at + "." : T("Copy this link (opens at ") + at + "): " + link; }
+      function done(ok) { if (ok) toast(T("Link copied")); shareMsg.textContent = ok ? T("Copied. The link opens this video at ") + at + "." + loopSay : T("Copy this link (opens at ") + at + "): " + link + loopSay; }
       vpCopySafe(link, done);
     }
     if (navigator.share) {
       navigator.share({ title: infoTitle.textContent || "Video", text: "Watch from " + at + ": " + link, url: link }).then(function () {
-        shareMsg.textContent = T("Shared. The link opens this video at ") + at + ".";
+        shareMsg.textContent = T("Shared. The link opens this video at ") + at + "." + loopSay;
       }, function (err) {
         if (err && err.name === "AbortError") { shareMsg.textContent = T("Share cancelled - nothing was sent."); return; }
         copyFallback();
@@ -16229,7 +16238,9 @@ var repl124144 = vpAddedSincePEND(snap415);
 
   // ---- Shared share link + QR code (generated on-device, works offline) ----
   function shareLink() {
-    var from = abA != null ? abA : Math.floor(curTime), to = (abA != null && abB != null) ? abB : null;
+    // Round 14185 (w29): the range went into the link as raw seconds, so a sentence printed from whole seconds could not
+    // be checked against it. The link carries whole seconds now, and the sentence prints those same numbers.
+    var from = abA != null ? Math.floor(abA) : Math.floor(curTime), to = (abA != null && abB != null) ? Math.ceil(abB) : null;
     return location.origin + location.pathname + "?v=" + curId + "&from=" + from + (to != null ? "&to=" + to : "");
   }
   var qrBtn = $("qrBtn"), qrBox = $("qrBox"), qrImg = $("qrImg");
