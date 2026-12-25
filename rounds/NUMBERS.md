@@ -2460,3 +2460,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14167 | w17 | 2026-12-25 | Round 14167: a jump chip that cannot move says why |
 | 14201 | w14 | 2026-12-25 | Round 14201 (w14): the playlist-cap questions name the load they waited for |
 | 14183 | w15 | 2026-12-25 | Round 14183 (w15): opening a card no longer rebuilds three lists |
+| 14185 | w29 | 2026-12-25 | Round 14185 (w29): the share sentence names the loop the link carries, in the link's own numbers |
+| 14192 | w11 | 2026-12-25 | Round 14192: an empty Watch later and an empty history answer instead of asking to remove 0 videos |
