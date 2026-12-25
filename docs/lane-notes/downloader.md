@@ -1204,3 +1204,18 @@ are new, both with hi and gu rows beside the format sentences they belong to.
 Guards: `tests/round14419-the-card-says-when-the-server-is-converting.browser.cjs` (a task in `convert` says "Converting" and never
 "Downloading 90%", and a task with no phase keeps the download line) and `tests/round14419-the-server-says-which-step-it-is-in_test.py`
 through its `.test.cjs` entry point (a real conversion reports `download` then `convert`, and the status answer carries the phase).
+
+## Round 14465 (downloader lane): the queue's rows say when the server is converting
+
+Round 14419 gave the server a `phase` and taught the card's status line to say "Converting to WEBM..." while it converts. The queue's rows
+read the progress number alone, so a batch of two said "Downloading 90%" for as long as the conversion took - the same lie, on the surface
+a batch actually uses. Measured on this tree with a task answering `running`, `progress: 90`, `phase: "convert"`: the running row read
+"Video - Fixture clipDownloading 90%Cancel" while the second row waited.
+
+`dlPct11950` takes the row's item as well as its number now, and a row whose task is in `convert` says "Converting to WEBM..." for the
+format it asked for, or "Converting the file..." when it asked for none. The queue's progress callback takes the whole status and records
+the phase on the row, so a re-render keeps the sentence, and the two screen-reader tags read the same sentence as the row. Both strings
+already existed from Round 14419 - this round adds none. A server with no phase keeps its number, and the guard holds that too.
+
+Guard: `tests/round14465-the-queue-says-when-the-server-is-converting.browser.cjs` - red on the base with
+"the running row says it is converting: \"Video - Fixture clipDownloading 90%Cancel\"".
