@@ -22472,6 +22472,13 @@ var repl124149 = vpAddedSincePEND(snap415);
         function impClearedAfter7472(k) { return typeof impClearedMap7472[k] === "number" && impClearedMap7472[k] > impBackupAt7472; }
         var q = Array.isArray(d.queue) ? d.queue : [];
         var fv = Array.isArray(d.favourites) ? d.favourites : (Array.isArray(d.favs) ? d.favs : []);
+        /* Round 14420 (w31): a file this size is a bulk restore, not a fresh little list. The cascade is decoration for the
+           first twelve rows of a list someone just built; on a restore of thousands of rows it wrote a --ci inline style on
+           every list's rows for a ripple nobody sees. It stands down for the length of this import. */
+        try {
+          var bulk9847 = q.length + fv.length + (Array.isArray(d.later) ? d.later.length : 0) + (Array.isArray(d.history) ? d.history.length : 0);
+          if (bulk9847 > 50 && typeof window.__vpBulkFill9847 === "function") { window.__vpBulkFill9847(true); setTimeout(function () { window.__vpBulkFill9847(false); }, 2000); }
+        } catch (e9847) {}
         // Round 3317 fix 1: the export summary names the practice loops ("Practice loops
         // included: N") but the import result never did - a backup whose only saved content
         // was practice loops read "Imported 0 queued, 0 favourites and 0 playlists." with no
@@ -36709,6 +36716,11 @@ var repl1241412 = vpAddedSincePEND(snap415);
   });
   __vpAddStyle("ul.lib-list.vp-cascade > li:nth-child(-n+12){opacity:0;animation:vpCascadeIn .5s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--ci,0)*45ms)}"
     + "@keyframes vpCascadeIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}");
+  /* Round 14420 (w31): a bulk import is not the fresh little list the cascade decorates. The import path raises this
+     flag while it fills, and the cascade below leaves those fills alone - no --ci on the rows, no restart class, no
+     cleanup timer. A small import and every ordinary fill keep the cascade exactly as it was. */
+  var vpBulkFill9847 = false;
+  window.__vpBulkFill9847 = function (v) { vpBulkFill9847 = !!v; };
   fillList = (function (orig) {
     return function (ul, items) {
       var r = orig.apply(this, arguments);
@@ -36718,6 +36730,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
         if (ul.__vpCascSig === sig) return r;
         ul.__vpCascSig = sig;
         if (window.vpReducedMotion() || document.documentElement.classList.contains("low-fx")) return r;
+        if (vpBulkFill9847) return r;
         var now = Date.now();
         if (now - (ul.__vpCascAt || 0) < 900) return r;
         ul.__vpCascAt = now;
