@@ -2648,3 +2648,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14479 | w3-storage | 2026-12-26 | Round 14479 (tooling, w3-storage): the shelf rule names the recent files too |
 | 14476 | w4 | 2026-12-26 | Round 14476 (w4): the search line's count is the number of videos, and the guard recomputes it |
 | 14457 | w6 | 2026-12-26 | Round 14457 (w6): the favourites view-order chip keeps its label when the store refuses |
+| 14485 | w13 | 2026-12-26 | Round 14485 (w13): a publish already in the queue is waited for, not dispatched again |

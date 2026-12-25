@@ -926,3 +926,20 @@ workflow now fetches one commit plus the tags, confirms the tag with ls-remote b
 input (empty by default - the tag's own scripts; main for a repair, where only scripts/ comes from that ref and the package is
 still built from the tag), and reports a release-trail hole as a warning instead of failing a publish that already happened.
 Guard: `tests/round14478-a-release-run-fetches-what-it-needs.test.cjs`, red on the base.
+
+## Round w13d - a publish already in the queue is waited for, not dispatched again
+
+The package-and-release workflow serializes every publish on one concurrency group. A landing that dispatches while a run is
+queued only joins the queue behind it: six runs ended cancelled after 11 to 18 minutes in actions/checkout and four more sat
+pending behind them. The landing now reads the workflow's own runs first - a queued, pending or in-progress run is the Release
+on its way, and it says which one it is waiting for. An unreadable queue is not a dispatch either: the tag is cut and the
+Release is owed.
+
+Two smaller lander defects ride with it, both named by main. A guard that fails now carries its last twenty printed lines into
+the log and into the lane's sentence, so a lane is not left reading "failed (0.0 s, exit 1)" with no reason. And a transient
+server answer - 499, 500, 502, 503, 504, or a connection error - is retried once after three seconds, but only where repeating
+the request cannot double an effect: a GET always, a GraphQL read yes, and a merge, a push or a ref write never, because the
+server may already have acted on the first one.
+
+Guards: `tests/round14485-a-publish-already-queued-is-not-dispatched-again.test.cjs` and
+`tests/round14485-a-failed-guard-says-what-it-printed.test.cjs`, both red on the base.
