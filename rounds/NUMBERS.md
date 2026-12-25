@@ -2433,3 +2433,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14138 | w29 | 2026-12-25 | Round 14138 (w29): a refused share sheet falls back to the copy path, and a cancel stays quiet |
 | 14137 | ? | 2026-12-25 | Round 14137: a file save that cannot start says the save failed, not the clipboard |
 | 14162 | w3-storage | 2026-12-25 | Round 14162 (w3-storage): a refused restore says so instead of saying Restored |
+| 14170 | w4 | 2026-12-25 | Round 14170 (w4, w27): every search tip does what it says |
