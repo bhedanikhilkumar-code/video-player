@@ -2501,3 +2501,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14272 | w22 | 2026-12-25 | Round 14272 (w22): the trail names one more round |
 | 14275 | w19 | 2026-12-25 | Round 14275 (tooling): round 14220 reads the page through page-source, so 9351's rule holds |
 | 14279 | w14 | 2026-12-25 | Round 14279 (w14): three more waits name the state they waited for |
+| 14277 | w17 | 2026-12-25 | Round 14277 (tooling): the search card does what it says - the scope chips, Enter and Slash, pinned |
