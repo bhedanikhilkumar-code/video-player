@@ -58293,7 +58293,14 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       var q = (inp.value || "").trim().toLowerCase();
       // Round 5597: the same parser identifies operators and the positive phrases to mark.
       var parsed = sqParse259(q), useOperators = parsed.ops.length || (parsed.tags && parsed.tags.length) || (parsed.chans && parsed.chans.length);
-      var words = useOperators ? parsed.words : [q];
+      /* Round w27: the box promised the search box's words (round 5579 put the operators here) and answered a leave-out
+         word as text: "-short" and "-alpha" read the row for the string "-short" and hid the whole queue with "No queue
+         rows match.", while the library box on the same page filtered them correctly (measured: 6 queue rows, "-short" ->
+         0 rows here and 4 there, "-zzzz" -> 0 here and 6 there). Any query the raw substring path cannot answer - an
+         operator, a leave-out word, or a quoted phrase - is answered by the library's predicate now; a single plain word
+         keeps reading the row's own text, which is what this box has always done. */
+      var structured = useOperators || parsed.not.length > 0 || parsed.words.length > 1 || (parsed.words.length === 1 && parsed.words[0] !== q);
+      var words = structured ? parsed.words : [q];
       var rows = ul.querySelectorAll("li"), tot = 0, vis = 0, own = 0;
       Array.prototype.forEach.call(rows, function (li) {
         // Round 5541 fix: this pass cleared the display of every row it saw, so it undid the
@@ -58312,7 +58319,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         // Round 5579: an operator in this box is answered by the library's predicate, so
         // is:short and tag:exam work here as they do in the search box. A plain word keeps
         // reading the row's own text, which is what this box has always done.
-        if (useOperators) {
+        if (structured) {
           var verdict5579 = typeof window.__libQueueHit5579 === "function" ? window.__libQueueHit5579(li.dataset ? li.dataset.vid : "", q) : null;
           if (verdict5579 !== null && verdict5579 !== undefined) show = !!verdict5579;
         }

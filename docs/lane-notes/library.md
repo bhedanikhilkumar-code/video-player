@@ -188,3 +188,26 @@ checks the sentence and the waiting card; back online it requires that nothing v
 slot carries no offline sentence, and that the saved link's Play still loads the video. Red on the base on the
 "nothing on the screen claims offline" assertion with `playerError :: You're offline. Playing videos needs internet -
 everything works again when you're back online.`; green with the change.
+
+## Round w27 - the queue's Filter box answers a leave-out word the way the search box does
+
+The queue card carries its own box (`#qFilter297`) beside the library search box, and since round 5579 it answers the search
+box's operators. A leave-out word was not one of them. Measured on the base with six queue rows - "Video Alpha long",
+"Video Bravo short", "Video Charlie long", "Video Delta short", "Video Echo", "Video Foxtrot":
+
+| word | the queue box | the search box on the same page |
+| --- | --- | --- |
+| `-short` | "No queue rows match." and 0 rows | 4 rows |
+| `-alpha` | "No queue rows match." and 0 rows | 5 rows |
+| `-zzzz` | "No queue rows match." and 0 rows | 6 rows (nothing carries "zzzz") |
+| `-long` | "No queue rows match." and 0 rows | 4 rows |
+
+The raw substring path read each row for the string "-short", which no row carries, so a word whose whole job is to leave
+rows out hid the entire queue and said no row matched. Any query that path cannot answer - an operator, a leave-out word, or
+a quoted phrase - is answered by the library's predicate now; a single plain word keeps reading the row's own text, which is
+what this box has always done, and the marking of the matched run is unchanged.
+
+Guard: `tests/round14231-the-queue-filter-leaves-words-out.browser.cjs`. Red on the base on "a leave-out word leaves out the
+rows that carry it" with `{"rows":[],"msg":"No queue rows match."}`; green with the change, where `-short` leaves 4 of 6,
+`-zzzz` leaves 6, `-alpha` leaves 5, and the search box on the same page agrees on `-long` (4). The controls hold: the plain
+word "short" still shows the two rows that carry it, `is:short` still answers 2 and `-is:short` 4.
