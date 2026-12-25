@@ -98,7 +98,18 @@ const srcText = require('node:fs').readFileSync(land, 'utf8');
 const site = srcText.split('\n').filter((l) => l.includes('allocate_version_if_needed(') && !l.includes('def '));
 assert.equal(site.length, 1, 'the allocation has no single call site: ' + JSON.stringify(site));
 assert.match(site[0], /allocate_version_if_needed\((token\(\)|[a-z_]+),/, 'the call site does not pass a token: ' + site[0]);
-assert.doesNotMatch(site[0], /allocate_version_if_needed\(tok,/, 'the call site passes a local that is not assigned yet: ' + site[0]);
+// Round w13r, from main: this used to refuse `tok` outright, because `tok` was assigned BELOW the old call site and using it
+// there was an UnboundLocalError on every landing. Round w13v moved the call site below the lock, where `tok` is assigned -
+// so the fact worth holding is the order, not the name: whatever local the call site passes must be assigned above it.
+const lines = srcText.split('\n');
+const siteLine = lines.findIndex((l) => l.includes('allocate_version_if_needed(') && !l.includes('def '));
+assert.ok(siteLine > 0, 'the allocation has no call site: ' + siteLine);
+const passed = (site[0].match(/allocate_version_if_needed\(([a-z_]+),/) || [])[1];
+if (passed && passed !== 'token') {
+  const assignedAt = lines.findIndex((l) => new RegExp('^\\s+' + passed + ' = ').test(l));
+  assert.ok(assignedAt > 0 && assignedAt < siteLine,
+    'the call site passes ' + passed + ', so ' + passed + ' has to be assigned above it (' + assignedAt + ' vs ' + siteLine + ')');
+}
 
 console.log('PASS an app round with no version ref allocates one and says so, a named round keeps its version and claims '
   + 'nothing, a tooling round gets none, and the app-code test reads the files that actually ship the app');

@@ -826,3 +826,16 @@ The deploy happens AFTER the merge, on main. It cannot be a correctness gate on 
 now: the check still runs and still reports, and the log says the landing did not wait rather than leaving it silent.
 --pages-watch asks the old wait back for a lane that wants to see the preview first. Guard:
 `tests/round14437-the-merge-does-not-wait-for-the-pages-preview.test.cjs`, red on the base.
+
+## Round w13r - the four guards that are red on clean main
+
+round11618, round13292, round13601 and round13757 all name scripts/land.py, all fail on clean main, and every landing that
+samples them shows 5-7 reds that are nobody's change - which is how a real red hides.
+
+- 11618 and 13292 parse land.py's stdout as JSON, and round 14335's API tally printed there at exit ("Unexpected token
+  'l'"). A measurement is not the program's output: the tally goes to stderr now.
+- 13757 refused a call site that passes tok, because tok used to be assigned below it. Round w13v moved the call site
+  below the lock, where tok IS assigned, so the fact it holds is the order: whatever local the call site passes has to be
+  assigned above it.
+- 13601's fixture guards named index.html in a comment, and round 14408 made a comment stop counting as a mention. The
+  fixture names the file in its code now, the way a real guard does.
