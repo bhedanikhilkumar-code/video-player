@@ -475,3 +475,17 @@ phase was written only at the lock and at the merge, so a tally would have said 
 Guard: `tests/round14335-the-landing-counts-its-own-api-calls.test.cjs` (under a second). Three calls in two phases
 through `api()` itself, network stubbed, `VP_API_LOG` deliberately unset: a counter that needs the variable fails, and so
 does one that drops the phase. Red on the base, where nothing is counted without the variable.
+
+## Round w13m - the sample has two tiers, and names what it leaves out
+
+--guards-subset runs every guard that names a touched file, and on an app round that is dozens: every app round touches
+app-1's bundle, so w19's landing ran 38 guards at "up to 1260 s" and took twenty minutes. The subset removed the rotation
+and kept the flood.
+
+The sample has two tiers now. A guard whose own file is in this landing's files - the round's own test, and anything the
+prep declared - always runs. The rest run while their declared budgets fit what is left of the call, and the ones that do
+not fit are printed by name with what each would have cost, so the sweep owns them and the record says what did not run.
+
+Guard: tests/round14343-the-sample-has-two-tiers-and-names-what-it-left-out.test.cjs (instant). It asserts the trimming
+decision itself: with a budget that fits two of five guards, the landing's own guard survives and the others are named.
+Red on the base, where nothing trims and nothing is named.

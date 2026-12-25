@@ -5740,6 +5740,33 @@ def call_seconds_left(reserve=45.0):
     return CALL_BUDGET - (time.monotonic() - CALL_STARTED) - reserve
 
 
+def trim_second_tier(dchosen, chosen, always, left_in_call, budget):
+    """Tier one runs, tier two runs while it fits, and what is left out is named.
+
+    Round w13, from main and w19's 38-guard app landing: a guard whose own file this landing ships is the round's own
+    proof and always runs. The rest name a touched file too, and there are dozens of them on a bundle round, so they run
+    in order until their declared budgets would not fit the call and the remainder is handed to the sweep by name.
+    """
+    spent = 0.0
+    for _path, _rel, _src in dchosen:
+        spent += guard_budget(_src, budget, _rel)
+    kept, dropped = [], []
+    for item in chosen:
+        cost = guard_budget(item[2], budget, item[1])
+        if item[1] in always or spent + cost <= left_in_call:
+            kept.append(item)
+            spent += cost
+        else:
+            dropped.append((item[1], cost))
+    return kept, dropped, spent
+
+
+def not_run_sentence(dropped):
+    """The guards this landing did not run, by name, with what each would have cost."""
+    return ('land: not run here, the sweep owns them: %s'
+            % ', '.join('%s (%d s)' % (rel, int(cost)) for rel, cost in dropped))
+
+
 def about_to_run_sentence(dchosen, dleft, mchosen, mleft, budget):
     """What the sample is about to do, printed BEFORE it does it, with the worst case in seconds.
 
@@ -5899,6 +5926,17 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, re
     # priced at zero - 186 of the 249 guards that name land.py. The default a guard is actually run with is the one the
     # sentence has to price it at.
     sentence, worst = about_to_run_sentence(dchosen, dleft, chosen, left, budget)
+    if worst > left_in_call and subset:
+        # Round w13: a sample that does not fit is trimmed to what this landing can prove, not refused. The round's own
+        # guards stay; the guards that only name a touched file run while they fit and the rest are named for the sweep.
+        kept, dropped, _spent = trim_second_tier(dchosen, chosen, set(files), left_in_call, budget)
+        if dropped and kept != chosen:
+            chosen = kept
+            matched = [c for c in matched if c in chosen]
+            sampled = [c for c in sampled if c in chosen]
+            print(not_run_sentence(dropped))
+            left = [rel for rel, _cost in dropped] + list(left)
+            sentence, worst = about_to_run_sentence(dchosen, dleft, chosen, left, budget)
     print(sentence)
     if worst > left_in_call:
         stop(4, 'this round\'s own sample does not fit this call: %d guard(s) about to run, up to %d s at the budgets they '
