@@ -4655,8 +4655,8 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
           </ul>
           <div class="row" id="scCopyRow" style="margin-top:8px;flex-wrap:wrap;align-items:center;gap:8px"><button class="chip" id="scCopyBtn" type="button">Copy the list</button><span class="hint" id="scCopyMsg" role="status"></span></div>
           <div class="row" id="xkRow280" style="margin-top:8px;flex-wrap:wrap;align-items:center;gap:8px">
-            <span class="label" id="xkLab280">Your own keys</span>
-            <select id="xkAct280" aria-label="Pick an action for your own key"></select>
+            <label class="label" id="xkLab280" for="xkAct280">Your own keys</label>
+            <select id="xkAct280"></select>
             <button class="chip" id="xkSet280" type="button">Set key</button>
           </div>
           <p class="hint" id="xkHint280">Give an action an extra key of your own. A key you pick is yours: if the app already uses it, your action takes over until you remove the binding. Your keys work like the built-in ones: click outside the video first.</p>
@@ -5067,7 +5067,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <div class="row"><button class="chip" id="binEmpty" type="button" hidden>Empty bin</button> <button class="chip" id="binClose" type="button">Close</button></div>
       </div>
       <div class="pl-paste" id="selPanel" hidden>
-        <div class="row"><select class="chip" id="selSrc"><option value="fav">Favourites</option><option value="later">Watch later</option></select> <span class="hint" id="selInfo" role="status"></span></div>
+        <div class="row"><span class="hint" style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px"><label class="hint" for="selSrc" id="selSrcL">Which list</label><select class="chip" id="selSrc"><option value="fav">Favourites</option><option value="later">Watch later</option></select></span> <span class="hint" id="selInfo" role="status"></span></div>
         <div class="row"><button class="chip" id="selAll" type="button">Select all</button> <button class="chip" id="selNone" type="button">Select none</button> <button class="chip" id="selQueue" type="button">Add to queue</button> <button class="chip" id="selMove" type="button">Move to the other list</button> <button class="chip" id="selRemove" type="button">Remove</button> <button class="chip" id="selDone" type="button">Close</button></div>
       </div>
       <p class="hint" id="plMsg" role="status">Add videos to the queue, give it a name, and save it.</p>
@@ -5235,7 +5235,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.eb85e2e1e3.js"></script>
+<script src="app-1.f215e5ae56.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a

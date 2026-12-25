@@ -39569,7 +39569,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
     function paint() {
       btn.textContent = T("Select videos"); allB.textContent = T("Select all"); noneB.textContent = T("Select none"); qB.textContent = T("Add to queue");
       mvB.textContent = T("Move to the other list"); rmB.textContent = T("Remove"); doneB.textContent = T("Close");
-      src.options[0].textContent = T("Favourites"); src.options[1].textContent = T("Watch later"); src.setAttribute("aria-label", T("Favourites") + " / " + T("Watch later"));
+      src.options[0].textContent = T("Favourites"); src.options[1].textContent = T("Watch later"); document.getElementById("selSrcL").textContent = T("Which list");
       count();
     }
     function decorate() {
@@ -63840,7 +63840,7 @@ var addedPEND6 = vpAddedSincePEND(snapQ);
     "Photo note image": ["फ़ोटो नोट की तस्वीर", "ફોટો નોંધની છબી"]
   });
   (function () {
-    var targets = [["#upnext3", "Up next"], ["#rewBackRow279", "Rewind on resume"], ["#shakeCard269 [role=group]", "Shake to control"], ["#xkAct280", "Pick an action for your own key"], ["#vphotoFile298", "Photo note image"]];
+    var targets = [["#upnext3", "Up next"], ["#rewBackRow279", "Rewind on resume"], ["#shakeCard269 [role=group]", "Shake to control"], ["#xkAct280", "Your own keys"], ["#vphotoFile298", "Photo note image"]];
     function paint331() {
       targets.forEach(function (t) {
         var el = document.querySelector(t[0]);
@@ -68486,6 +68486,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     "Practice circuit": ["प्रैक्टिस सर्किट", "પ્રેક્ટિસ સર્કિટ"],
     "Build a session from this video's saved loops. Choose the order and passes for each loop. Uses its own pass counts, with no rests or count-in. Drafts last for this page only unless saved as a preset; changing video or A-B stops the circuit.": ["इस वीडियो के सेव लूप से सेशन बनाएं. हर लूप का क्रम और दोहराव चुनें. इसके अपने दोहराव हैं, बिना आराम या काउंट-इन के. प्रीसेट में सेव न करें तो ड्राफ्ट केवल इस पेज तक रहता है; वीडियो या A-B बदलने पर सर्किट रुकता है.", "આ વીડિયોના સાચવેલા લૂપથી સેશન બનાવો. દરેક લૂપનો ક્રમ અને આવર્તન પસંદ કરો. તેના પોતાના આવર્તન છે, આરામ કે કાઉન્ટ-ઇન વગર. પ્રીસેટમાં ન સાચવો તો ડ્રાફ્ટ ફક્ત આ પેજ સુધી રહે છે; વીડિયો કે A-B બદલતાં સર્કિટ અટકે છે."],
     "Choose a saved loop": ["सेव लूप चुनें", "સાચવેલો લૂપ પસંદ કરો"],
+    "Saved loop": ["सेव लूप", "સાચવેલો લૂપ"],
     "Add loop to circuit": ["सर्किट में लूप जोड़ें", "સર્કિટમાં લૂપ ઉમેરો"],
     "Passes for this loop": ["इस लूप के दोहराव", "આ લૂપના આવર્તન"],
     "Start circuit": ["सर्किट शुरू करें", "સર્કિટ શરૂ કરો"],
@@ -68501,7 +68502,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
   (function () {
     var host = $("savedPractice"); if (!host) return;
     var card = document.createElement("details"); card.id = "circuit421"; card.className = "r239-card";
-    card.innerHTML = '<summary></summary><p class="hint r239-desc"></p><div class="row circuit-add421"><select class="chip" id="circuitPick421"></select><button type="button" class="chip" id="circuitAdd421"></button></div><ol id="circuitRows421"></ol><p class="hint" id="circuitLength421"></p><p class="hint" id="circuitStatus421" role="status"></p><div class="row" style="flex-wrap:wrap;gap:8px"><button type="button" class="chip" id="circuitGo421"></button><button type="button" class="chip" id="circuitNext421" disabled></button><button type="button" class="chip" id="circuitClear421"></button></div>';
+    card.innerHTML = '<summary></summary><p class="hint r239-desc"></p><div class="row circuit-add421"><span class="hint" style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px"><label class="hint" for="circuitPick421" id="circuitPickL421">Saved loop</label><select class="chip" id="circuitPick421"></select></span><button type="button" class="chip" id="circuitAdd421"></button></div><ol id="circuitRows421"></ol><p class="hint" id="circuitLength421"></p><p class="hint" id="circuitStatus421" role="status"></p><div class="row" style="flex-wrap:wrap;gap:8px"><button type="button" class="chip" id="circuitGo421"></button><button type="button" class="chip" id="circuitNext421" disabled></button><button type="button" class="chip" id="circuitClear421"></button></div>';
     host.after(card);
     var style = document.createElement("style"); style.textContent = '#circuit421 .circuit-add421{display:flex;flex-wrap:wrap;gap:8px}#circuitPick421{flex:1;min-width:0;width:100%}#circuitRows421{list-style:none;padding:0;display:grid;gap:10px}#circuitRows421 li{display:grid;grid-template-columns:minmax(0,1fr) 85px;gap:8px;padding:12px;border:1px solid var(--hairline);border-radius:16px;background:var(--soft)}#circuitRows421 .circuit-name421{overflow-wrap:anywhere;font-weight:650}#circuitRows421 .circuit-actions421{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}#circuitRows421 input{width:100%;min-width:0}#circuitRows421 li[aria-current=true]{outline:2px solid var(--teal)}'; document.head.appendChild(style);
     var rows = [], source = null, active = false, index = 0, pass = 1, status = "", expected = null;
@@ -68550,7 +68551,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       // loops reordered them under the open card and the choice moved to a different loop - measured: "Second" chosen, the
       // list reversed, and the picker named "First". A loop is a range, so the choice is keyed to the loop itself.
       (practiceLoops[practiceKey()] || []).forEach(function (lp) { var o = document.createElement("option"); o.value = "lp:" + lp.name + "\u0000" + lp.a + "\u0000" + lp.b; o.textContent = lp.name + " · " + fmt(lp.a) + " - " + fmt(lp.b); picker.appendChild(o); });
-      picker.value = selected; picker.setAttribute("aria-label", T("Choose a saved loop")); picker.disabled = active;
+      picker.value = selected; document.getElementById("circuitPickL421").textContent = T("Saved loop"); picker.disabled = active;
       $("circuitAdd421").textContent = T("Add loop to circuit"); $("circuitAdd421").disabled = active || rows.length >= 12 || !(practiceLoops[practiceKey()] || []).length;
       list.textContent = "";
       rows.forEach(function (row, i) {
