@@ -851,6 +851,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Copy this link (opens at ": ["यह लिंक कॉपी करें (इस समय से खुलेगा ", "આ લિંક કોપી કરો (આ સમયથી ખુલશે "],
    "Load a video first, then make its QR code.": ["पहले वीडियो चलाएं, फिर उसका QR कोड बनाएं.", "પહેલા વીડિયો ચલાવો, પછી તેનો QR કોડ બનાવો."],
    "QR code for this video at ": ["इस वीडियो का QR कोड, समय ", "આ વીડિયોનો QR કોડ, સમય "],
+    "Copied. A Markdown link: the title and the moment it is at.": ["कॉपी हो गया. मार्कडाउन लिंक: वीडियो का नाम और वही समय.", "કૉપી થયું. માર્કડાઉન લિંક: વીડિયોનું નામ અને એ જ સમય."],
    "Could not make the QR code in this browser. Copy link at this time still works.": ["इस ब्राउज़र में QR कोड नहीं बन सका. इसी समय से शेयर फिर भी काम करता है.", "આ બ્રાઉઝરમાં QR કોડ ન બની શક્યો. આ સમયથી શેર કરો છતાં કામ કરે છે."],
    "Reading the playlist...": ["प्लेलिस्ट पढ़ी जा रही है...", "પ્લેલિસ્ટ વાંચાઈ રહી છે..."],
    "Waking up the free server. This can take up to a minute, please wait.": ["फ्री सर्वर जग रहा है. इसमें एक मिनट तक लग सकता है, कृपया रुकें.", "ફ્રી સર્વર જાગી રહ્યો છે. તેમાં એક મિનિટ લાગી શકે, કૃપા કરી રાહ જુઓ."],
@@ -38255,7 +38256,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
       if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
       var title = String(infoTitle.textContent || "YouTube video").replace(/\s+/g, " ").trim().replace(/([\\\[\]])/g, "\\$1") || "YouTube video";
       var text = "[" + title + (curTime >= 1 ? " (" + fmt(curTime) + ")" : "") + "](https://youtu.be/" + curId + (curTime >= 1 ? "?t=" + Math.floor(curTime) : "") + ")";
-      function ok() { toast(T("Markdown link copied")); }
+      function ok() { toast(T("Markdown link copied")); shareMsg.textContent = T("Copied. A Markdown link: the title and the moment it is at."); }
       function fb() {
         try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) ok(); else window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
       }
