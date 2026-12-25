@@ -4071,7 +4071,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         <p>Watch YouTube links and your own video files in one player.</p>
       </div>
     </div>
-    <div class="row head-actions"><button class="chip" id="installBtn" type="button" aria-label="Install app" hidden><span class="install-label">Install app</span></button><button class="chip" id="simpleModeBtn" type="button" aria-pressed="false">Simple mode: off</button><button class="chip" id="carBtn287" type="button" aria-pressed="false">🚗 Car mode: off</button><button class="chip" id="langBtn" type="button" aria-label="Switch language">हिंदी</button><span id="langSaid" class="sr-only" role="status" aria-live="polite"></span><button class="chip" id="themeBtn" type="button" aria-label="Change theme">Theme: Auto</button></div>
+    <div class="row head-actions"><button class="chip" id="installBtn" type="button" aria-label="Install app" hidden><span class="install-label">Install app</span></button><button class="chip" id="simpleModeBtn" type="button" aria-pressed="false">Simple mode: off</button><button class="chip" id="carBtn287" type="button" aria-pressed="false">🚗 Car mode: off</button><button class="chip" id="langBtn" type="button" lang="hi" aria-describedby="langWhy">हिंदी</button><span id="langWhy" class="sr-only" lang="en">Switch language to Hindi</span><span id="langSaid" class="sr-only" role="status" aria-live="polite"></span><button class="chip" id="themeBtn" type="button" aria-label="Change theme">Theme: Auto</button></div>
   </header>
 
   <div class="nav-caption"><span>YOUR WORKSPACE</span><button class="chip sec-all-btn" id="secAllBtn" type="button">Collapse all</button><span>Scroll to explore &rarr;</span></div>
@@ -14791,6 +14791,70 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
     })();
   }
   btn.addEventListener('click', reveal);
+})();
+</script>
+<script id="r14109-lang-word">
+/* Round 14109 (w17): the language button's word is in the language it names, and the page says so.
+   The visible label is the endonym of the language a tap switches to - "\u0939\u093f\u0902\u0926\u0940" on the English page,
+   "\u0a97\u0ac1\u0a9c\u0ab0\u0abe\u0aa4\u0ac0" on the Hindi page, "EN" on the Gujarati page - so the button is a word in a language the
+   page is not. With no lang of its own it inherited the page's, so a reader said a Hindi word with the English voice, a
+   Gujarati word with the Hindi voice and "EN" with the Gujarati one (WCAG 3.1.2 Language of Parts). Its accessible name
+   was that word plus a sentence in the page's language, and one element carries one lang, so no single lang could serve
+   a mixed name. The name is now the word alone - equal to the visible label, so 2.5.3 still holds - the button carries
+   the word's own language, and the sentence is a description in the page's own language, where one lang is enough. */
+(function () {
+  "use strict";
+  var b = document.getElementById("langBtn");
+  if (!b) return;
+  function scriptOf(t) { return /[\u0900-\u097F]/.test(t) ? "hi" : /[\u0A80-\u0AFF]/.test(t) ? "gu" : "en"; }
+  function why() {
+    var w = document.getElementById("langWhy");
+    if (w) return w;
+    w = document.createElement("span");
+    w.id = "langWhy"; w.className = "sr-only";
+    if (b.parentNode) b.parentNode.insertBefore(w, b.nextSibling);
+    return w;
+  }
+  // The app writes the sentence into the name, and the Label in Name pass (round 336) folds the visible word in front
+  // of it, so the name arrives as "\u0939\u093f\u0902\u0926\u0940 - Switch language to Hindi" or as the sentence alone. Both shapes give the same
+  // sentence, which is what the description carries.
+  function sentenceOf(label, word) {
+    if (!label) return "";
+    if (word && label.indexOf(word) === 0) {
+      var rest = label.slice(word.length).replace(/^[\s\-\u2013\u2014:]+/, "").trim();
+      if (rest) return rest;
+    }
+    return label.trim();
+  }
+  var busy = false;
+  function fix() {
+    if (busy) return;
+    var word = (b.textContent || "").trim();
+    if (!word) return;
+    var page = (document.documentElement.getAttribute("lang") || "en").toLowerCase().slice(0, 2);
+    var want = scriptOf(word);
+    var label = b.getAttribute("aria-label") || "";
+    var said = sentenceOf(label, word);
+    // The name is already the word alone once this has run: the description keeps the sentence it has, and the next
+    // paint - which writes the sentence into the name again - is what replaces it.
+    if (said === word) said = "";
+    var w = why();
+    if (said && w.textContent !== said) w.textContent = said;
+    if (w.getAttribute("lang") !== page) w.setAttribute("lang", page);
+    if (b.getAttribute("aria-describedby") !== "langWhy") b.setAttribute("aria-describedby", "langWhy");
+    busy = true;
+    try {
+      if (b.getAttribute("lang") !== want) b.setAttribute("lang", want);
+      if (label !== word) b.setAttribute("aria-label", word);
+    } finally { busy = false; }
+  }
+  fix();
+  // applyLang ends every pass with this event, and the attribute observer catches a paint that arrives by any other
+  // route - a stored language applied at boot, or another pass relabelling the button.
+  window.addEventListener("vp-lang-done441", fix);
+  document.addEventListener("vp-lang-done441", fix);
+  if (window.MutationObserver) new MutationObserver(fix).observe(b, { attributes: true, attributeFilter: ["aria-label"], childList: true, characterData: true, subtree: true });
+  window.addEventListener("load", fix);
 })();
 </script>
 </body>
