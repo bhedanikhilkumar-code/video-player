@@ -846,3 +846,28 @@ the sample a landing gives it has room for the load rather than for the quiet ru
 Guard: `tests/round421-circuit.browser.cjs` - the whole composition, order, individual passes, boundary advance,
 completion, skip, A-B cancellation, 390px, three languages, contrast/low effects and fresh/repeat loads, which is what
 it printed before and after.
+
+## Round 14130 (downloader lane): every server code is driven through the card, on both paths, in Hindi
+
+Round 14110 gave the nine nameless server codes a sentence and every sentence a Hindi and a Gujarati row. That was measured by reading
+two tables: the codes out of `server/app.py`, the sentences out of the `ERR` table in the page. Reading a table is not the same claim as
+the card showing it - `ERR` is read in two separate places, the single download's `showErr` and the queue row's `it.err`, and a code can
+reach the screen through one and not the other. This lane already paid for that lesson once: 14066 put six sentences in the finder, four
+of them had no row, and the guard that read the table stayed green.
+
+So this guard drives the card itself, for all 29 codes the server can name, three times over:
+
+  - the single download: the request answers 400 with that code, and `#dlError` must show the code's own sentence, not
+    "Something went wrong. Please try again." and not another code's sentence;
+  - a queue row: the task answers `status: error` with that code, the row must show the same sentence through `T()`;
+  - and the whole set again with `lang: hi`, where each code must answer in Devanagari and must equal the Hindi row in the dictionary.
+
+The server is a free box that sleeps, so every answer is a stub; the codes are read from `server/app.py`, which is what that server
+runs, so a code added tomorrow is driven the day it is added.
+
+Shown able to fail, three ways, each on the path it names: replacing the single card's `ERR[code]` lookup with the generic sentence
+turns the single assertion red for every code; replacing the queue handler's `ERR[c]` with the generic sentence turns the queue
+assertion red; and replacing one Hindi row with its English text turns the Hindi assertion red, naming `convert_failed`.
+
+Green on main: "all 29 server codes reach their own sentence on the card - single download, queue row and in Hindi". 97.4 s alone,
+which is why the guard declares 300 s. Tooling round: a guard and a note, no app code, no version.
