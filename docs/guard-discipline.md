@@ -2034,3 +2034,23 @@ detached run on this box printed that its detached child was terminated when the
 land round 14269 seven minutes later: the report and the process disagreed, so a lane can rely on neither the death of
 a detached run nor its life. A round that does not fit its call fixes the declared budgets, which is what this rule
 asks for.
+## 79. A sentence built with `+` is not a literal, so a replace proves nothing until a fragment matches
+
+A red proof built by editing the app is only a proof when the edit reaches the code the page runs. On 2026-12-26 a lane
+spent three runs on a false conclusion because of one shape: it replaced the rendered sentence
+`Watch later is full (50 videos). Remove one first.` in the bundle, the guard stayed green, and the note it wrote said the
+harness must be serving another copy. It was not. The harness served the edited file all along - a no-store `fetch` of
+every `script[src]` returned the edited bytes - and the sentence the person reads never appears in the code as a literal:
+it is concatenated, `T("Watch later is full (" + LATER_CAP + " videos). Remove one first.")`, at four sites, with the 50
+arriving from `LATER_CAP` at runtime.
+
+The rule: **before a mutation is allowed to count as a red proof, grep a fragment of the sentence, not the rendered text.**
+`Remove one first`, `is full (`, `takes {size}` - the part that cannot come from a variable - and read what the matches
+are: a translation row, a template, a different sentence that happens to share the words. A green guard after a
+"mutation" means the mutation missed, not that the guard is weak, and the two are told apart by that grep.
+
+Two corollaries, both paid for the same night. A rendered sentence can also be assembled in a place that is dead, so the
+mutation has to hit every site the fragment names - four in this case, and the red arrived only when all four changed.
+And when a mutation is being ruled out, the evidence that the page received the edit is a `fetch` from inside the page
+plus `performance.getEntriesByType('resource')`, not the fact that a file on disk changed: the file changed in the false
+run too.
