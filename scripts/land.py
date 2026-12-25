@@ -9753,6 +9753,41 @@ def module_absent_paths(patches):
     return out
 
 
+def tree_hashes(root, files, delete=()):
+    """sha256 of each file this round touches, as the tree holds it now, with deletions recorded as absent.
+
+    Round w13c2, from main and the fleet's lost attempts: a split landing gates and tests outside the lock, then takes the
+    lock and re-applies onto the tip it now holds - and the code re-ran the round's tests AND the whole gate inside the lock,
+    which is 30 to 90 seconds of it. What the test proved is the BYTES, not the commit: if the re-applied tree carries the
+    same bytes the test passed on, the result still stands and only the push and the merge are left. These hashes are what
+    that comparison is made of.
+    """
+    out = {}
+    for rel in files or ():
+        if rel in (delete or []):
+            out[rel] = 'absent'
+            continue
+        try:
+            with open(os.path.join(root, rel), 'rb') as fh:
+                out[rel] = hashlib.sha256(fh.read()).hexdigest()
+        except OSError:
+            out[rel] = 'missing'
+    return out
+
+
+def same_bytes(gated, now):
+    """Whether the re-applied tree carries exactly the bytes the gate and the tests proved.
+
+    A path in one and not the other is a difference: the round's file list changed with the base, so nothing was proved
+    about it.
+    """
+    if not gated or not now:
+        return False
+    if set(gated) != set(now):
+        return False
+    return all(gated[rel] == now[rel] for rel in gated)
+
+
 def local_tree_commit(root, delete=()):
     """A local commit of the tree as it stands, so the gate can ask the commit its own questions.
 
@@ -10331,7 +10366,17 @@ def commit_additions(root, files, delete, ledger_text=None):
         if path == LEDGER and ledger_text is not None:
             additions.append({'path': path, 'contents': base64.b64encode(ledger_text.encode('utf-8')).decode()})
             continue
-        with open(os.path.join(root, path), 'rb') as fh:
+        full = os.path.join(root, path)
+        if not os.path.exists(full):
+            # Round w13c2, from main and w10's 14466: a re-prep that relinks a bundle writes a NEW app-1.<hash>.js, and the
+            # old name stays in --files - so the commit tried to read a file the tree no longer has and died with
+            # FileNotFoundError inside the commit builder. When a name is not in the tree the landing says which app bundles
+            # it does have instead of crashing.
+            _present = sorted(f for f in (os.listdir(root) or []) if f.startswith('app-') and f.endswith('.js'))
+            stop(2, 'the commit cannot carry %s because the tree does not have it - the prep that ran inside the lock wrote '
+                    'a different set of files (the app bundles in the tree are: %s). Nothing was committed: re-run the landing '
+                    'so the file list and the tree come from the same prep.' % (path, ', '.join(_present[:6]) or 'none'))
+        with open(full, 'rb') as fh:
             additions.append({'path': path, 'contents': base64.b64encode(fh.read()).decode()})
     return additions
 
@@ -11859,6 +11904,7 @@ def main():
     # round carries is decided against the tree it is about to commit on rather than against the base two lanes happened to
     # share. A round that carries app code and has no version ref takes the next one now; the write into package.json happens
     # in _keep_ledger_row below, after any re-apply, which is the only moment that tree exists.
+    globals()['_GATED_BYTES'] = tree_hashes(root, args.files, args.delete)
     if _number:
         _allocated, _how = allocate_version_if_needed(tok, root, _number, _lane, args.files,
                                                       globals().get('_CLAIMED_VERSION'))
@@ -11932,16 +11978,30 @@ def main():
             print('land: moved the tree to %s, the tip the lock holds, before the re-apply - so the prep applies onto that '
                   'base and the gate is asked about the tree that will be committed' % moved_to[:8])
 
+        # Round w13c2: the bytes the gate and the round's own tests proved, taken before the lock so the re-apply can be
+        # compared with them instead of paying for the test and the gate a second time.
+        _gated_bytes = globals().get('_GATED_BYTES') or {}
         _tip_now = main_tip(tok)
         outcome, spent = reprep_if_base_moved(args.base, _tip_now, _run_prep_locked, _adopt_locked, move_tree=_move_locked)
         if outcome == 'behind':
             stop(5, 'the re-apply left the tree on %s and the tip the lock holds is %s, so the round was not applied onto the '
                     'base this landing commits on. Nothing was committed - re-run the landing from the tip.'
                  % (str(args.base)[:8], str(_tip_now)[:8]))
-        if outcome == 're-prepped':
+        if outcome == 're-prepped' and same_bytes(_gated_bytes, tree_hashes(root, args.files, args.delete)):
+            # Round w13c2, from main: the re-apply produced the same bytes the gate and the tests proved, so the result still
+            # stands. Nothing is re-run inside the lock - the push and the merge are all that is left, which is the whole
+            # point of the split and the difference between a five-second hold and a ninety-second one.
+            print('land: the re-applied tree carries the same %d file(s) the gate and the round tests proved, byte for byte, so '
+                  'neither runs again inside the lock - the push and the merge are what is left' % len(_gated_bytes), flush=True)
+        elif outcome == 're-prepped':
+            _now_bytes = tree_hashes(root, args.files, args.delete)
+            _diff = sorted(set(_gated_bytes) ^ set(_now_bytes)) or [rel for rel in _gated_bytes
+                                                                   if _gated_bytes[rel] != _now_bytes.get(rel)]
             # Round 8566, from main: the tree changed under the change, so the round's own tests run again here, inside the
             # lock, and only on the rounds that re-prepped. The gate is not re-run - it is the expensive part and its checks
             # are about the change rather than the base. A test that fails on the re-applied tree stops the landing here.
+            print('land: the re-applied tree does not carry the bytes the gate proved (%s), so the round own tests run again '
+                  'here and the gate is asked again before the commit' % ', '.join(_diff)[:200], flush=True)
             def _run_one(test):
                 run = subprocess.run(['node', test], cwd=root, capture_output=True, text=True, env=env)
                 return run.returncode, (run.stdout + run.stderr)

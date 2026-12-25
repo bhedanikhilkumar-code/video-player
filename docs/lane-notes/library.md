@@ -943,3 +943,11 @@ server may already have acted on the first one.
 
 Guards: `tests/round14485-a-publish-already-queued-is-not-dispatched-again.test.cjs` and
 `tests/round14485-a-failed-guard-says-what-it-printed.test.cjs`, both red on the base.
+
+## Round w13c2 - a re-applied tree that carries the gated bytes skips the second test and the second gate
+
+The split gates and tests outside the lock, then re-applies inside it and used to re-run both. The landing now records the
+sha256 of every touched file before the lock and compares the re-applied tree with it: identical bytes mean the proved result
+still stands, so only the push and the merge are left in the window. Any difference keeps the old path - tests and gate again -
+and names the files that differed. Guard:
+`tests/round14489-a-reapplied-tree-that-carries-the-gated-bytes-skips-the-second-gate.test.cjs`, red on the base.
