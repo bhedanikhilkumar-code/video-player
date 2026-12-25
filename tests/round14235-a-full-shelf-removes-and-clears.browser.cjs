@@ -92,7 +92,7 @@ const confirmInPage = (p, pattern) => p.evaluate((src) => {
     await p.setInputFiles('#offlineFiles432', [clips[20]]);
     // a shelf that wrongly takes the file never answers with "Saved: 0.", so the wait is allowed to run out and the assertion below
     // says what happened instead of a timeout
-    await p.waitForFunction(() => /Saved: 0\./.test(document.getElementById('offlineStatus432').textContent), null, { timeout: 20000 }).catch(() => {});
+    await p.waitForFunction(() => /Saved: 0\./.test(document.getElementById('offlineStatus432').textContent), null, { timeout: 20000 }).catch((e) => { throw new Error('round14235-a-full-shelf-removes-and-clears: the offline line never reached "Saved: 0" within its timeout - the state this guard reads next is that line, so a timeout here is the finding, not a slow box: ' + e.message); });
     await p.waitForTimeout(800);
     const refused = await state(p);
     if (refused.rows !== 20) throw new Error('the refused file must not be added: ' + JSON.stringify(refused));

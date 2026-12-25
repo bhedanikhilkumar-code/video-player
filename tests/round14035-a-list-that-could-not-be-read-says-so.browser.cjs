@@ -32,7 +32,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     try { Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('denied', 'SecurityError'); } }); } catch (e) {}
   });
   await boot();
-  await p.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 60000 }).catch(() => {});
+  await p.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 60000 }).catch((e) => { throw new Error('round14035-a-list-that-could-not-be-read-says-so: the app never reached its ready flag within its timeout - the line this guard reads comes from the booted app, so a timeout here is the finding, not a slow box: ' + e.message); });
   await p.waitForTimeout(1600);
   const blocked = await lists();
   console.log('A storage blocked: ' + JSON.stringify(blocked));
