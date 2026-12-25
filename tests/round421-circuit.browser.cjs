@@ -1,5 +1,16 @@
 const languageTap = require('./language-tap.cjs');
-// Run with Playwright and local Chrome: node tests/round419.browser.cjs
+// Run with Playwright and local Chrome: node tests/round421-circuit.browser.cjs
+//
+// GUARD-BUDGET: 150 s - measured 35.6 s alone and 74.2 s with three busy loops on this one-CPU box (2026-12-25, at
+// 2b7f6099), so the number is 2x the loaded measurement rather than a step above the quiet one. It declared nothing
+// before this round, so land.py's 30 s default killed it and a sample read the default instead of the guard.
+//
+// Round 14157 (w9): this guard selected the picker option by the value "0" and could never pass. Round 12811 gave
+// every option the value "lp:" + name + NUL + a + NUL + b, so the only empty value on the select is the placeholder,
+// and the time it spent was Playwright retrying a selector the app had stopped using. Round 13246 (46d32d59c3)
+// repaired the -end sibling of this family and left this one; the same repair selects the two seeded loops by
+// position here, which is what the guard always meant. Red first: on the base it exits 1 after 36.7 s with
+// TimeoutError "did not find some options"; after the repair it exits 0 in 35.6 s.
 const { chromium } = require('playwright');
 const fs = require('fs'), http = require('http'), assert = require('node:assert/strict'), path = require('path');
 const root = path.resolve(__dirname, '..');
@@ -23,9 +34,9 @@ const server = http.createServer((q, r) => {
     const playerEvent=async(event,info)=>page.evaluate(({event,info})=>window.dispatchEvent(new MessageEvent('message',{source:document.querySelector('#frameBox iframe').contentWindow,origin:'https://www.youtube-nocookie.com',data:{event,info}})),{event,info});
     await playerEvent('onReady');await playerEvent('infoDelivery',{currentTime:0,duration:213});await playerEvent('onStateChange',1);
     await page.locator('#circuit421').evaluate(e=>e.open=true);
-    await page.locator('#circuitPick421').selectOption('0');await page.locator('#circuitAdd421').click();
+    await page.locator('#circuitPick421').selectOption({ index: 1 });await page.locator('#circuitAdd421').click();
     await page.locator('#circuitRows421 input').fill('2');await page.locator('#circuitRows421 input').press('Tab');
-    await page.locator('#circuitPick421').selectOption('1');await page.locator('#circuitAdd421').click();
+    await page.locator('#circuitPick421').selectOption({ index: 2 });await page.locator('#circuitAdd421').click();
     assert.equal(await page.locator('#circuitRows421 li').count(),2);
     assert.match(await page.locator('#circuitLength421').textContent(),/0:20/);
     await page.locator('#circuitRows421 li').nth(1).getByRole('button',{name:'Move up',exact:true}).click();
