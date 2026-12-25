@@ -840,3 +840,25 @@ offer that has been spent (its Undo pressed, or the note it belonged to replaced
 Guard: `tests/round14265-a-second-undo-note-keeps-the-first.browser.cjs` removes a favourite and a Watch later row a quarter of
 a second apart, undoes the newer one, waits for the earlier note to come back with its own Undo, undoes that, and checks both
 rows are home. The node guard holds the offer on the chip, the queue push with the same function, and the cap.
+
+## Round 14298 (w12) - a row another tab saved right after a list was emptied stays saved
+
+Two real tabs on one library, measured on the base: remove the last favourite in tab A, so the list is empty, then press Save
+on the same video in tab B's history. B writes the row and says "Added to favourites: Gamma"; tab A's storage listener takes
+the arriving row for one its clear removed and writes the store back without it. The row is gone in both tabs under a note
+that promised it was saved - the note is honest about the press and wrong about the result.
+
+The cause is that a list a single removal emptied is a clear to the library (round 14221), and the ten-second reassert that
+keeps a clear stuck could not tell the clear's row coming back from a deliberate re-add. It can: the clear is written into the
+store as `cleared7472`, and every later save carries that mark forward, so a copy whose mark is this clear or newer was
+written by a tab that knew the list was empty. The listener now drops a cleared row only out of a copy that never saw the
+clear. A copy that carries the mark and holds the row again is a re-add and is kept, and the store is still told what the
+clear said.
+
+Measured after: the row B saved is in the store, painted in both tabs, still there four seconds later (inside the old window),
+and still there after tab A reloads.
+
+Guard: `tests/round14298-a-save-after-an-empty-list-survives.browser.cjs` drives the two tabs, the removal that empties the
+list, the save in the other tab, the four-second wait and the reload; red on the base with "the row tab B just saved is in the
+library, not wiped by tab A". The node guard holds the order of the check (before the drop) and that a copy from a tab that
+never saw the clear is still filtered.
