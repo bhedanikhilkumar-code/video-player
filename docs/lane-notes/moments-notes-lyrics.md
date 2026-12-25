@@ -2954,3 +2954,16 @@ Guard: `tests/round14104-the-finder-reaches-the-offline-chips.browser.cjs` - rep
 row present, pick answers that chip's own sentence), dismiss chip (the same), and a visible control (its row still runs,
 and is not answered with a when-it-appears line; on its own page, because the app keeps a toast queue). Red-first: with
 both branches removed, each pick falls back to "This one shows up only when it can be used."
+
+## Round 14161 (w9): the calendar plan line says there is nothing to schedule
+
+The calendar card's plan line counted the list it would save: with the queue empty it read
+`0 videos - Blocks out 1 hr 0 min - length not known, one hour is used`. Nothing was scheduled - the Save button refuses an
+empty list with "Nothing in that list to schedule." - so the line promised an hour's block for a list it had already
+decided not to save, and "0 videos" is not how this app says zero anywhere else ("No videos in this list", "Nothing in
+Watch later yet").
+
+The line now says the button's own sentence, which already carries its Hindi and Gujarati rows, on both sources (Queue and
+Watch later). Guard: `tests/round14161-the-calendar-line-says-there-is-nothing-to-schedule.browser.cjs` drives the line on
+an empty queue, the line on an empty Watch later, and the button's refusal on its own page, and asserts all three are the
+same words.

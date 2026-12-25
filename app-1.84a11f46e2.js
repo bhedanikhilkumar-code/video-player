@@ -39129,6 +39129,9 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       src.options[0].textContent = T("Queue"); src.options[1].textContent = T("Watch later");
       src.setAttribute("aria-label", T("Queue") + " / " + T("Watch later")); when.setAttribute("aria-label", T("Starts at"));
       var p = plan(), h = Math.floor(p.mins / 60), m = p.mins % 60;
+      // Round 14161 (w9-notes): an empty list promised "0 videos - Blocks out 1 hr 0 min" and the Save button then
+      // refused with "Nothing in that list to schedule." The line says what the button does, in the same words.
+      if (!p.list.length) { info.textContent = T("Nothing in that list to schedule."); return; }
       info.textContent = (p.list.length === 1 ? "1 " + T("video") : p.list.length + " " + T("videos")) + " - " + T("Blocks out") + " " + (h ? h + " " + T("hr") + " " : "") + m + " " + T("min") + (p.known < p.list.length ? " (" + p.known + "/" + p.list.length + ")" : "") + (p.known ? "" : " - " + T("length not known, one hour is used"));
     }
     (window.__relang = window.__relang || []).push(paint);
