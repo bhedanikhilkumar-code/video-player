@@ -715,3 +715,28 @@ reads each guard with its C-style comments removed, so a path in a comment no lo
 question it was built for - which guards could this change break.
 
 Guard: `tests/round14408-a-comment-or-a-docs-file-does-not-put-a-guard-in-the-sample.test.cjs` (about 1 s), red on the base.
+
+## Round w27 (tooling) - the library's search, sort, filter and empty states, pinned
+
+Four seams in the library lane were measured on the tip (2026-12-26, app-1.cf48fbebe5.js) and found clean. They are
+guards now, one file each, because each one is a sentence a later round can quietly make false.
+
+| seam | what was measured | guard |
+| --- | --- | --- |
+| search + sort | six saved videos, a word matching all six, then Sort A to Z and Sort by length: the order follows the sort inside the search and "Showing 6 of 6" holds through both | `round14423-a-search-and-a-sort-work-together.browser.cjs` |
+| filter + search | the same six with three watched: "clip" plus Only unwatched draws 3 rows in Watch later and 3 in History, and the line reads "Showing 6 of 6 · Watch later 3 · History 3"; narrowed to Watch later it reads "Showing 3 of 3 · Watch later 3" | `round14423-a-search-and-a-filter-together-print-the-numbers-on-the-screen.browser.cjs` |
+| zero results | "zzzz" says "Nothing matches. Try another word."; the same word scoped to an empty Favourites says "Nothing in this list yet. Clear the search to see how to fill it."; the word stays in the box across the scope change and the sentence follows it back | `round14423-a-zero-result-says-which-kind-of-empty-it-is.browser.cjs` |
+| filter emptied the list | two saved videos, both watched, Only unwatched on: the empty row reads "Everything here is watched. Turn the filter off to see the full list." and the chip it names reads "Only unwatched: on" and brings both rows back | `round14423-an-empty-list-names-the-filter-that-emptied-it.browser.cjs` |
+
+Nothing here was broken. The measurements were re-read once before they were written down: the first reading of the
+filter case counted only Watch later's three rows and called "Showing 6 of 6" a lie, and History's three rows are three
+more videos on the same screen - the sentence was true.
+
+Each guard was shown able to fail on the tip, by taking the behaviour it measures out of the bundle and putting it back:
+
+- the A to Z handler made to return early while the search box holds a word -> "Sort A to Z works while the box holds a
+  word: [Foxtrot, Echo, Delta, Charlie, Bravo, Alpha]"
+- the Only-unwatched chip made not to repaint the list -> "the filter leaves three rows in Watch later: {later: 6, ...}"
+- the empty-list sentence replaced by the no-match one -> "a list with nothing in it says that, not that the word
+  missed"
+- the filter-empty sentence replaced by the no-match one -> "the empty row names the filter as the reason"

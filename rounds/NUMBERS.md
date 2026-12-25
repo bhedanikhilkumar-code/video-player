@@ -2597,3 +2597,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14415 | w3-storage | 2026-12-26 | Round 14415 (tooling, w3-storage): the last two pending entries go, and rule 78 says what the detached run did |
 | 14378 | w5 | 2026-12-26 | Round 14378 (w5): a capital in the search no longer kills the folded favourites list |
 | 13707 | w2 | 2026-12-26 | Round 13707 (w2): the note is emptied when it goes, not only hidden |
+| 14423 | w3-storage | 2026-12-26 | Round 14423 (tooling, w3-storage): four pins for the library's search, sort, filter and empty states |
