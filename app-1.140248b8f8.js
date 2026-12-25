@@ -22942,7 +22942,13 @@ function dataSizePaint() {
       var d = (est && est.usageDetails) || {}, parts = [];
       var cached = Number(d.caches);
       if (cached > 0) parts.push(T("offline app and pictures: {size}").replace("{size}", fmt8127(cached)));
-      var idb = Number(d.indexedDB);
+      // Round 14166 (lane 13): this figure was the browser's estimate alone, and on a device holding 181.2 MB of saved copies it read
+      // "saved files and frames: 10.2 MB" two cards away from the shelf's own "Offline files: 2 · 181.2 MB of 250 MB" - one screen,
+      // two numbers for one fact, 170 MB apart. estimate() is what the browser reports and it does not count the blob bytes the app
+      // stores the way the shelf counts them. The app knows its own total (the shelf and the gallery publish theirs), so the line
+      // takes the larger of the two and can never read lower than the files it can see.
+      var own437 = (Number(window.__vpShelfBytes432) || 0) + (Number(window.__vpFramesBytes285) || 0);
+      var idb = Math.max(Number(d.indexedDB) || 0, own437);
       if (idb > 0) parts.push(T("saved files and frames: {size}").replace("{size}", fmt8127(idb)));
       // Round 8128 (w2): the card could show those saved bytes and could not act on them - its Clear
       // chips only ever remove vp- keys from localStorage - so a person reading a two megabyte line had
@@ -69201,7 +69207,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       // are the app's own, from the same key, in every language.
       var hasRows12528 = rows.length > 0;
       $("offlineCount432").hidden = !hasRows12528;
-      $("offlineCount432").textContent=hasRows12528?(function(){var ok10510=rows.filter(function(x){return x.usable437;}),by10510=ok10510.reduce(function(n,x){return n+x.size;},0);return T("Offline files: {n} · {size} of 250 MB").replace('{n}',ok10510.length).replace('{size}',(typeof window.__vpSize9485==="function")?window.__vpSize9485(by10510):((by10510/1048576).toFixed(1)+" MB"));})():"";
+      $("offlineCount432").textContent=hasRows12528?(function(){var ok10510=rows.filter(function(x){return x.usable437;}),by10510=ok10510.reduce(function(n,x){return n+x.size;},0);try{window.__vpShelfBytes432=by10510;}catch(e){}return T("Offline files: {n} · {size} of 250 MB").replace('{n}',ok10510.length).replace('{size}',(typeof window.__vpSize9485==="function")?window.__vpSize9485(by10510):((by10510/1048576).toFixed(1)+" MB"));})():"";
       if (bundleBox437) bundleBox437.hidden = !hasRows12528;
       if (sessionCard) sessionCard.hidden = !hasRows12528;
       if (savedCard435) savedCard435.hidden = !hasRows12528;
