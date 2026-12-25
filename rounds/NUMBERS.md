@@ -2399,3 +2399,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14108 | w3-storage | 2026-12-25 | Round 14108 (w3-storage): a damaged last-restore record is copied before the next restore replaces it |
 | 14123 | w5 | 2026-12-25 | Round 14123 (worker 5): the toast guard reads the live region where the app keeps it, on the words |
 | 14104 | w9-notes | 2026-12-25 | Round 14104 (w9): the finder reaches the two offline chips |
+| 14117 | downloader | 2026-12-25 | Round 14117 (downloader): the shelf guard reads the cap the shelf declares, not a sentence 13732 replaced |
