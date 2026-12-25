@@ -2640,3 +2640,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14465 | downloader | 2026-12-26 | Round 14465 (downloader): the queue's rows say when the server is converting, not that they are downloading at 90% |
 | 14467 | w19 | 2026-12-26 | Round 14467: the recent downloads cap says what it dropped |
 | 14469 | w4 | 2026-12-26 | Round 14469 (w4): two rules for the destructive family, in guard-discipline |
+| 14472 | downloader | 2026-12-26 | Round 14472 (downloader): a single download waiting behind other downloads is not told the server is waking |

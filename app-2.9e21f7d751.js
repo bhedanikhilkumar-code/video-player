@@ -873,7 +873,14 @@ function render() {
         statusEl.textContent = want ? T("Converting to {f}...").replace("{f}", want) : T("Converting the file...");
         return;
       }
-      statusEl.textContent = (kind === "mp3" ? (dlCodec === "mp3" ? T("Making the MP3... ") : T("Making the {f} file...").replace("{f}", CODEC_LABEL[dlCodec]) + " ") : kind === "audio" ? T("Fetching the audio... ") : kind === "muted" ? T("Fetching the video without sound... ") : T("Downloading... ")) + p + "%"; }, function () { dlWakeMsg(statusEl); } , null, null, function (id) {
+      statusEl.textContent = (kind === "mp3" ? (dlCodec === "mp3" ? T("Making the MP3... ") : T("Making the {f} file...").replace("{f}", CODEC_LABEL[dlCodec]) + " ") : kind === "audio" ? T("Fetching the audio... ") : kind === "muted" ? T("Fetching the video without sound... ") : T("Downloading... ")) + p + "%"; }, function () { dlWakeMsg(statusEl); }, null, function (ahead) {
+        /* Round 14472 (downloader): the server takes a fourth download into a line and answers "queued" with how many are ahead.
+           The card armed its waking line before the start request and only progress cleared it, so a download waiting behind three
+           others said the free server was waking up - about a server that had already answered. The queue rows have said this since
+           Round 13956; the card says the same two sentences now, and its waking line goes with them. */
+        clearWake();
+        statusEl.textContent = ahead > 0 ? T("Waiting for a free slot: {n} ahead.").replace("{n}", String(ahead)) : T("Waiting for a free slot.");
+      }, function (id) {
       var rec = dlTaskRead13970() || { body: body, kind: kind, url: body.url || "", title: (info && info.title) || "", started: Date.now() };
       rec.id = id; dlTaskSave13970(rec);
     })
