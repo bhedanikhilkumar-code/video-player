@@ -9148,8 +9148,14 @@ var repl124144 = vpAddedSincePEND(snap415);
       if (!playedOnce && Math.abs(curTime - (window.__vpLoadT || 0)) < 1) return;
       var hi = findIn(lib.hist, curId);
       var finished = duration > 0 && curTime >= (window.vpFinishAt ? window.vpFinishAt(duration) : duration - 5);
-      if (hi >= 0) { lib.hist[hi].t = finished ? 0 : Math.floor(curTime); lib.hist[hi].dur = duration; if (finished) lib.hist[hi].done = true; saveLib(); }
+      var turnedDoneW27 = false;
+      if (hi >= 0) { turnedDoneW27 = finished && !lib.hist[hi].done; lib.hist[hi].t = finished ? 0 : Math.floor(curTime); lib.hist[hi].dur = duration; if (finished) lib.hist[hi].done = true; saveLib(); }
       if (finished && typeof updateWatchedBtn === "function") updateWatchedBtn();
+      /* Round w27: the row that just finished was written done and the card went on showing the state before it - measured
+         with the library open: the finished video stayed in Continue watching at "0:10 / 5:00 . 4 min left" and the line
+         under History still read "0 / 2 finished" while the store said done, and no scope chip or section toggle changed
+         it; only a reload did. The card repaints on the call that turned the row done. */
+      if (turnedDoneW27 && typeof renderLib === "function") renderLib();
       if (finished && typeof laterAuto !== "undefined" && laterAuto) {
         var laIdx = findIn(lib.later, curId);
         if (laIdx >= 0) { var laItem = lib.later.splice(laIdx, 1)[0]; var okLib7445_3 = saveLib(); renderLib(); if (okLib7445_3 !== false) toastUndo(T("Removed from Watch later - you finished it"), function () { lib.later.splice(Math.min(laIdx, lib.later.length), 0, laItem); saveLib(); renderLib(); }, T("Watch later restored")); }
