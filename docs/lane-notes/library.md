@@ -839,3 +839,13 @@ samples them shows 5-7 reds that are nobody's change - which is how a real red h
   assigned above it.
 - 13601's fixture guards named index.html in a comment, and round 14408 made a comment stop counting as a mention. The
   fixture names the file in its code now, the way a real guard does.
+
+## Round round14436: the Recommended shelf says how many files it shows
+
+The shelf keeps up to 40 files in `vp-lphist.v1` and drew eight rows. Measured on the tip (2026-12-26, app-1.fcf169fe1b.js), seeded straight into the store and read off the card: twenty files open, eight rows - file19 down to file12 - and the card carried no line and no control about the other twelve. Twelve files a person had opened sat on their device and no surface said so. The 40-file cap has said which file it forgot since round 9442; the eight it does not draw had said nothing.
+
+The short shelf stays at eight - it is a suggestions card, and eight is the shape it has held since round 505. What changes is the sentence: with more than eight files the card reads `Showing 8 of 20 files` under the list and offers one chip, `Show all (12 more)`, which draws the rest and turns into `Show less` - the words Watch later, favourites and history already use for their own fold, so the shelf folds in the app's voice rather than a new one; open, the line reads `Showing all 20 files`. Eight or fewer files and the card says nothing extra - no line, no chip.
+
+Measured after the fix, same seed: 8 rows + `Showing 8 of 20 files` + `Show 12 more files`; pressed, 20 rows + `Showing all 20 files` + `Show less`; pressed again, back to 8 and `Showing 8 of 20 files`; with 3 files, 3 rows and no line and no chip. Both lists are read to the end now, so the number is the shelf's own count, not the number that fitted: the four saved-place rows still come first, the history rows still sort by opens then by time, and the slice is what the card draws.
+
+Test: `tests/round14499-the-shelf-says-how-many-files-it-shows.browser.cjs` - twenty seeded files, the card's own words, the chip pressed twice, and a three-file control.
