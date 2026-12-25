@@ -59803,10 +59803,15 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       b.setAttribute("aria-label", T("Mini player size") + ": " + T(m === "lg" ? "Large" : m === "cmp" ? "Compact" : "Standard") + ". " + T("Tap to cycle standard, large and compact sizes."));
     }
     b.addEventListener("click", function () {
-      var order = ["std", "lg", "cmp"], nx = order[(order.indexOf(cur()) + 1) % 3];
-      try { localStorage.setItem(KEY, nx); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
-      paint();
-      toast(T("Mini player size") + ": " + T(nx === "lg" ? "Large" : nx === "cmp" ? "Compact" : "Standard"));
+      var order = ["std", "lg", "cmp"], at = order.indexOf(cur()), r0 = dock.getBoundingClientRect(), nx = order[(at + 1) % 3];
+      for (var k = 1; k <= 2; k++) {
+        nx = order[(at + k) % 3];
+        try { localStorage.setItem(KEY, nx); } catch (e) { if (typeof storageWarn === "function") storageWarn(); }
+        paint();
+        var r1 = dock.getBoundingClientRect();
+        if (Math.abs(r1.height - r0.height) > 0.5 || Math.abs(r1.width - r0.width) > 0.5) break;
+      }
+      toast(T("Mini player size") + ": " + T(nx === "lg" ? "Large" : nx === "cmp" ? "Compact" : "Standard"), undefined, { kind: "mini-size" });
     });
     (window.__relang = window.__relang || []).push(paint);
     paint();
