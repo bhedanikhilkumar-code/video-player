@@ -4115,8 +4115,25 @@ def acquire_lock(tok, lane, root='.', units=None):
     abandoned = False
     broke = False
     git_polled = [None]     # the sha git last said is on the lock ref, so a repeat poll needs no request
+    wait_said = [False]     # Round 14103 (w4): the wait says it once, whichever path gets there first
     stamp = [None]          # the holder's stamp, so the fast path can age it without reading the commit again
     while True:
+        # Round 14103 (w4): the wait clock is set here, before the branch below, because the branch is not the only way
+        # round this loop. A holder that beats its heartbeat rewrites the lock ref every few seconds, so git's sha and the
+        # sha REST last read stop agreeing, the git path is skipped, and the loop spins in the refusal path - which is where
+        # 14077's second attempt spent 262 s printing nothing. One clock, set once, checked on every turn.
+        if wait_deadline is None:
+            wait_deadline = time.monotonic() + lock_wait_budget(time.monotonic() - CALL_STARTED)
+            wait_started = wait_started or time.monotonic()
+            wait_line = ('land: the landing lock is still held (%s); waiting on remote claims since %s (up to %d s)'
+                         % (LOCK_REF, time.strftime('%H:%M:%S', time.localtime()), wait_deadline - time.monotonic()))
+            if wait_deadline > time.monotonic() and wait_said[0] is False:
+                print(wait_line, flush=True)
+                wait_said[0] = True
+        if time.monotonic() >= wait_deadline:
+            stop(5, lock_sentence(holder, _lock_age(stamp[0]),
+                                  waited=time.monotonic() - (wait_started or time.monotonic()),
+                                  retook=holder_retook))
         # Round 13741 (w4), from main and w2's measurement: while the same holder stays on the ref, the wait asks git and
         # nothing else. REST is asked when the answer changes - a new holder, or the ref gone - because that is the moment the
         # answer matters. The deadline, the lane offset and the refusal are the ones the REST path uses, so the two agree.
@@ -4124,17 +4141,14 @@ def acquire_lock(tok, lane, root='.', units=None):
             state, seen = lock_ref_via_git(root)
             if state == 'held' and seen == git_polled[0]:
                 now = time.monotonic()
-                if wait_deadline is None:
-                    wait_deadline = now + lock_wait_budget(now - CALL_STARTED)
-                    if wait_deadline > now:
-                        print('land: the landing lock is held (%s, held %s ago by %s); waiting up to %d s for it rather than '
-                              're-rolling this round'
-                              % (LOCK_REF, spell_seconds(_lock_age(stamp[0])), holder or 'a lane that did not name itself',
-                                 wait_deadline - now))
-                if now >= wait_deadline:
-                    stop(5, lock_sentence(holder, _lock_age(stamp[0]),
-                                          waited=now - wait_started if wait_started is not None else 0,
-                                          retook=holder_retook))
+                # Round 14103 (w4): the deadline and the waiting line are set at the top of the loop now, so this path
+                # only adds what it alone knows - who holds the lock, and how old the hold is.
+                if wait_deadline > now and not wait_said[0]:
+                    print('land: the landing lock is held (%s, held %s ago by %s); waiting up to %d s for it rather than '
+                          're-rolling this round'
+                          % (LOCK_REF, spell_seconds(_lock_age(stamp[0])), holder or 'a lane that did not name itself',
+                             wait_deadline - now))
+                    wait_said[0] = True
                 if wait_started is None:
                     wait_started = now
                     offset = lane_offset(lane)
