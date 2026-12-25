@@ -752,3 +752,15 @@ w8 all died on that refusal, and it was one root behind most of tonight's aborts
 as scripts/mkpatch.py hashes a file it can see. Guard:
 `tests/round14422-the-absent-pair-carries-the-content-sha256.test.cjs`, driven against a real repository - a stubbed git
 would pass while writing a number no tree has - and red on the base, where the pair is a sha1.
+
+## Round w13f - a guard that cannot fetch origin skips instead of failing
+
+round11608 failed inside the guard pool at 4.2 s with "Command failed: git fetch -q origin" and passes alone. Under load
+several guards fetch the same repository at once, the fetch exits non-zero, and the guard threw - so a busy box stopped
+landings for a reason that was never about the landing. Its own header already says a guard that fails only when the box is
+busy measures the box.
+
+A fetch this box could not complete is a skip with its reason now, exactly as a fetch that never answered already was. The
+skip is about fetch alone: every other git command still throws, so a real fault is still a red. Guard:
+`tests/round14427-a-guard-that-cannot-fetch-skips-instead-of-failing.test.cjs`, which runs four copies of the guard at once
+and requires every one to end at status 0 - the pool's own condition, not a single quiet run.
