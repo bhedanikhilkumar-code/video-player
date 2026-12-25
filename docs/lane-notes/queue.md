@@ -549,3 +549,20 @@ that mention the volume.
 
 Guard: `tests/round14304-the-sheet-finds-the-key-you-asked-for.browser.cjs`. It was red first on the old matcher
 ("every row shown for \"m\" carries that key" failed with the Home / End row), and it is green with the fix.
+
+## Round 14333 - the list copies whole, and a word still finds its rows
+
+Measured on 2026-12-25 on merged main, both helpers the shortcut sheet carries, with the clipboard read back.
+
+- "Copy the list" copied all 71 rows the sheet shows, its note said "Copied 71 shortcuts.", and every row's text was in
+  the clipboard whole. The header line "Keyboard shortcuts" comes first, so the copied text is 72 lines for 71 rows.
+- The find box: a word still searches the sentence ("volume" returns the rows that mention it, and every row it returns
+  mentions the word), "home" still finds the Home / End row, and the count line agrees with the rows on screen
+  ("Showing N of 71 shortcuts.").
+
+This is the pair that a one-letter query sits on top of - round 14304 fixed that a single character asks about a key -
+and both halves are pinned here so neither the copy nor the word search can drift while that rule is refined.
+
+Guard: `tests/round14333-the-list-copies-whole-and-a-word-still-finds-its-rows.browser.cjs`. Proved able to fail: making
+the copy note undercount by one turned it red on "the note counts every row the sheet shows" (70 against 71), then
+restored.
