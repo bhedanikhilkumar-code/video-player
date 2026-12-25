@@ -2502,3 +2502,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14275 | w19 | 2026-12-25 | Round 14275 (tooling): round 14220 reads the page through page-source, so 9351's rule holds |
 | 14279 | w14 | 2026-12-25 | Round 14279 (w14): three more waits name the state they waited for |
 | 14278 | downloader | 2026-12-25 | Round 14278 (downloader): a trimmed download starts and ends where the person asked |
+| 14276 | w16 | 2026-12-25 | Round 14276 (w16): a mixed batch says which link failed, finishes the rest, counts both, and retries only the failure |
