@@ -17577,7 +17577,8 @@ function decorateQueue() {
   renderQPick(); updateQProg();
 
   // ---- Library search: filters queue, playlists, favourites and recently watched as you type ----
-  var libSearch = $("libSearch"), libSearchMsg = $("libSearchMsg");
+  Object.assign(TR_MSG, { "a video can be in more than one list": ["एक वीडियो एक से ज़्यादा सूची में हो सकता है।", "એક વિડિયો એકથી વધુ યાદીમાં હોઈ શકે છે."] });
+   var libSearch = $("libSearch"), libSearchMsg = $("libSearchMsg");
   var libScope = "all", libScopeBtns = [];
   var LIB_SCOPE_LABELS = { all: "All", queue: "Queue", playlists: "Playlists", favs: "Favourites", later: "Watch later", hist: "History" };
   // An opt-in search expansion, temporary for this visit, not a saved preference.
@@ -18594,7 +18595,7 @@ function decorateQueue() {
     // Archived came last while the shelf sits above Favourites. The counts could not be read
     // against the page top to bottom. Each part now carries its own list element and the line
     // is ordered by where those lists actually sit in the page.
-    function part5555(ul, label, n) { return { el: ul, s: T(label) + " " + n }; }
+    function part5555(ul, label, n) { return { el: ul, s: T(label) + " " + n, n: n }; }
     function pageOrder5555(a, b) {
       if (!a.el || !b.el || a.el === b.el) return 0;
       return (a.el.compareDocumentPosition(b.el) & 4) ? -1 : 1;
@@ -19134,7 +19135,13 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
     var tagMiss8974 = (q && !shown) ? libTagMissHint8974(q) : "";
     var sq5636 = q ? sqParse259(q) : null;
     var wordless5636 = !!(sq5636 && !(sq5636.words && sq5636.words.length));
-    libSearchMsg.textContent = q ? (shown ? T("Showing ") + Object.keys(shownIds9872).length + T(" of ") + Object.keys(totalIds9872).length + (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "") : (libAnySaved5633() ? T((libDanglingOp8764(q) ? "A filter needs a word after the colon - try channel:name." : (deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? ((filterCardSpeaks8994() || plCardSpeaks9003 || qCardSpeaks9007) ? "" : "Nothing matches while these filters are on.") : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : (deadEnd5551 ? "Nothing in this list. Use Search all lists to find the matches." : (libScopeEmpty8443() ? "Nothing in this list yet. Clear the search to see how to fill it." : (wordless5636 ? "Nothing matches these rules." : (tagMiss8974 || "Nothing matches. Try another word."))))))) : T("Nothing saved yet to search. Play or save a video first."))) : (libScopeEmpty8443() ? T("Nothing in {list} yet.").replace("{list}", libScopeName8443()) : "");
+    libSearchMsg.textContent = q ? (shown ? T("Showing ") + Object.keys(shownIds9872).length + T(" of ") + Object.keys(totalIds9872).length + /* Round 14486 (w4): the parts are rows per list and the headline is distinct videos, so with one video in three
+       lists a reader who adds them up gets more than the headline says and the line looks like a bad sum. It says why
+       now, in brackets at the end, and only when the parts really do add up to more than the headline - a scoped search
+       and a query that matches rows in one list only already agree, and get no note. */
+      (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "")
+      + (function () { var rows5555 = 0; for (var i5555 = 0; i5555 < parts.length; i5555++) rows5555 += (parts[i5555].n || 0);
+           return rows5555 > Object.keys(shownIds9872).length ? " (" + T("a video can be in more than one list") + ")" : ""; })() : (libAnySaved5633() ? T((libDanglingOp8764(q) ? "A filter needs a word after the colon - try channel:name." : (deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? ((filterCardSpeaks8994() || plCardSpeaks9003 || qCardSpeaks9007) ? "" : "Nothing matches while these filters are on.") : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : (deadEnd5551 ? "Nothing in this list. Use Search all lists to find the matches." : (libScopeEmpty8443() ? "Nothing in this list yet. Clear the search to see how to fill it." : (wordless5636 ? "Nothing matches these rules." : (tagMiss8974 || "Nothing matches. Try another word."))))))) : T("Nothing saved yet to search. Play or save a video first."))) : (libScopeEmpty8443() ? T("Nothing in {list} yet.").replace("{list}", libScopeName8443()) : "");
     qfHid5634Last = qfHid5634;
     qfHidAny5673Last = qfHidAny5673;
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
