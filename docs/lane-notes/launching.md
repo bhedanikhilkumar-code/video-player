@@ -741,3 +741,16 @@ land.py reads the lane out of that message: it reported "number 14035 is claimed
 and refused the round. The message has to read "number N claimed <stamp> by <lane> - <why>", which is what `land.py --claim N
 --lane <lane>` writes (and what `--number` writes when it takes a number). After a bad claim, run the --claim form again: it
 reports "queue already holds the claim" and leaves the number alone when the lane already matches.
+
+## Round 14122 - the shortcut list says what h does on both players
+
+Measured on 2026-12-25 with a 30 s local file playing and the toast queue empty: pressing h shows "Keys: J/L 10s, O repeat,
+U undo jump, T time, I info" - the file player's own help - while the shortcut list in the help card said "Save to
+favourites". Both are real: with a YouTube video loaded the same key clicks #favBtn, and on a local file it shows the file
+player keys.
+
+The row now names both, in English, Hindi and Gujarati, and no key changes.
+
+Two readings of this came before the right one, both from the toast queue: a toast that is already on screen queues the
+next one, so a probe that presses a key straight after loading a file reads the previous note and calls the key dead. Wait
+for the toast to leave the screen before pressing, then watch the node.

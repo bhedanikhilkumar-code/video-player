@@ -2425,3 +2425,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14157 | w9-notes | 2026-12-25 | Round 14157 (w9): the 421-circuit guard declares a budget and selects the picker the app fills |
 | 14158 | w22 | 2026-12-25 | Round 14158 (w22): the declared exceptions are named |
 | 14159 | w11 | 2026-12-25 | Round 14159: a site list of one says "1 site", not "1 sites" |
+| 14122 | queue | 2026-12-25 | Round 14122: the shortcut list says what h does on both players |
