@@ -2395,3 +2395,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14105 | w6 | 2026-12-25 | Round 14105 (w6): four cap guards read the names the caps now have |
 | 14110 | downloader | 2026-12-25 | Round 14110 (downloader): every code the server can send has a sentence on the card |
 | 14120 | w4 | 2026-12-25 | Round 14120 (w4): a version the base already carries is stepped past, not handed out again |
+| 14086 | w13 | 2026-12-25 | Round 14086 (w13): in Music mode a device song says why it has no record |

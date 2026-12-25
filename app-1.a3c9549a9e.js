@@ -14813,7 +14813,8 @@ var repl124144 = vpAddedSincePEND(snap415);
     "Vinyl look off": ["विनाइल लुक बंद", "વિનાઇલ લુક બંધ"],
     "Vinyl look on - it shows in Music mode.": ["विनाइल लुक चालू - यह म्यूज़िक मोड में दिखता है.", "વિનાઇલ લુક ચાલુ - તે મ્યુઝિક મોડમાં દેખાય છે."],
     "Vinyl look - the record spins while your song plays": ["विनाइल लुक - गाना बजते ही रिकॉर्ड घूमता है", "વિનાઇલ લુક - ગીત વાગતાં રેકોર્ડ ફરે છે"],
-    "Vinyl look": ["विनाइल लुक", "વિનાઇલ લુક"]
+    "Vinyl look": ["विनाइल लुक", "વિનાઇલ લુક"],
+    "Vinyl look shows on YouTube videos - this file from your device has no record.": ["विनाइल लुक YouTube वीडियो पर दिखता है - इस डिवाइस की फ़ाइल का रिकॉर्ड नहीं बनता.", "વિનાઇલ લુક YouTube વિડિયો પર દેખાય છે - આ ડિવાઇસની ફાઇલનો રેકોર્ડ બનતો નથી."]
   });
   __vpAddStyle("#vinylWrap{display:flex;flex-direction:column;align-items:center;gap:6px;margin:12px auto 2px}"
     + "#vinylWrap[hidden]{display:none}"
@@ -14842,9 +14843,17 @@ var repl124144 = vpAddedSincePEND(snap415);
   }
   function vinylApply() {
     vinylMake(); if (!vinylWrap) return;
-    var on = prefs.vinyl === true && document.body.classList.contains("music-mode") && !!curId;
+    // Round 14086 (lane 13): the record needs a YouTube id for the picture in its middle, and that test was folded into whether the
+    // whole wrap shows - so with a file from the device in Music mode the chip said "Vinyl look on" and nothing appeared, and
+    // nothing said why (measured: music mode on, Vinyl on, a local song playing, wrap hidden, line still promising the record).
+    // The wrap stays up in Music mode now; the disc is the part that needs a song, and the line names what it needs.
+    var on = prefs.vinyl === true && document.body.classList.contains("music-mode");
     vinylWrap.hidden = !on;
-    if (on && vinylThumb) {
+    var discN = vinylWrap.querySelector(".vinyl-disc");
+    if (discN) discN.style.display = curId ? "" : "none";
+    var hintN = $("vinylHint");
+    if (hintN) hintN.textContent = curId ? T("Vinyl look - the record spins while your song plays") : T("Vinyl look shows on YouTube videos - this file from your device has no record.");
+    if (on && curId && vinylThumb) {
       var src = "https://i.ytimg.com/vi/" + curId + "/hqdefault.jpg";
       if (vinylThumb.getAttribute("src") !== src) vinylThumb.src = src;
     }
@@ -14857,8 +14866,12 @@ var repl124144 = vpAddedSincePEND(snap415);
   }
   if (vinylBtn) vinylBtn.addEventListener("click", function () {
     prefs.vinyl = !prefs.vinyl; savePrefs(); vinylApply();
-    if (prefs.vinyl && !document.body.classList.contains("music-mode")) toast(T("Vinyl look on - it shows in Music mode."));
-    else toast(prefs.vinyl ? T("Vinyl look on") : T("Vinyl look off"));
+    // Round 14086 (lane 13): in Music mode with a file from the device, the answer was "Vinyl look on" and no record - the same
+    // reason the wrap now carries, said at the press as well.
+    if (!prefs.vinyl) { toast(T("Vinyl look off")); return; }
+    if (!document.body.classList.contains("music-mode")) toast(T("Vinyl look on - it shows in Music mode."));
+    else if (!curId) toast(T("Vinyl look shows on YouTube videos - this file from your device has no record."));
+    else toast(T("Vinyl look on"));
   });
   new MutationObserver(function () { vinylApply(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   (window.__relang = window.__relang || []).push(vinylRender);
