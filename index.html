@@ -5987,7 +5987,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     fill.style.width = (d > 0 && isFinite(d)) ? Math.max(0, Math.min(100, (vid.currentTime / d) * 100)) + "%" : "0%";
     // Round 9886 (lane 13): the bar tells assistive technology it is a slider and then gives it no value at all.
     // It now carries the position, the length and a spoken form of both, and they follow the song.
-    function clock9886(t) { t = Math.max(0, Math.round(t || 0)); var m = Math.floor(t / 60), sec = t % 60; return m + ":" + (sec < 10 ? "0" : "") + sec; }
+    // Round 14239: the bar's spoken position and length built their own minutes, so a file past an hour told a screen reader "75:00" instead of "1:15:00". It asks the player's one hour-aware clock, the way the key toasts, the loop card and the chapter list do. function clock9886(t) { t = Math.max(0, Math.round(t || 0)); return (typeof window.__vpClock8816 === "function") ? window.__vpClock8816(t, false) : (Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0")); }
     if (d > 0 && isFinite(d)) {
       // Round 9887 (lane 13): the position was rounded to the nearest second, so a song at 1.5 s of 2 s told a screen
       // reader "0:02 / 0:02" - the end - while it was still a half second from it. A position floors; only the length
