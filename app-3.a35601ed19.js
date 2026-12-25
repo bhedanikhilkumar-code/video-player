@@ -1293,9 +1293,13 @@
   }
   file.addEventListener("change", function () {
     // An empty/cancelled picker is not a request to discard the active queue.
-    var picked445 = dedupePicked8627(Array.prototype.slice.call(file.files || []));
+    var offered445 = Array.prototype.slice.call(file.files || []);
+    var picked445 = dedupePicked8627(offered445);
     if (!picked445.length) return;
-    replaceQueue8862(picked445);
+    /* Round 14329 (w31): this door dropped copies that repeat inside one pick and said nothing, so a person
+       who picked six files and had two copies was told "4 files chosen" with no word about the two. Round 8867
+       counted repeats for the folder door; this door counts them now and the notice names them. */
+    replaceQueue8862(picked445, 0, offered445.length - picked445.length);
   });
   // Round 274: one door for "open these files" used by the drop zone (and Open with).
   // Round 5577's rule - one implementation since 8644: a file labelled video or audio is accepted, a
@@ -1321,7 +1325,7 @@
   // uses). Round 8861 gave the picker a note with both numbers and an Undo; the drop zone did the same act silently, so
   // a dropped list arrived with no word and no way back. One function now does the act for both doors, because two
   // doors that replace a list must not disagree about whether they say so.
-  function replaceQueue8862(list, skipped) {
+  function replaceQueue8862(list, skipped, repeated) {
     discardClearUndo8839();
     var oldList = localFiles.slice(), oldIndex = localIndex, wasPlaying = !vid.paused && !vid.ended;
     var oldSticky = oldIndex < 0 && failMsg5553 && sessionMsg.textContent === failMsg5553.text ? failMsg5553 : null;
@@ -1333,7 +1337,8 @@
     // Round 8868: one notice owns both the replacement and skipped-file counts. A second toast
     // hid the first one. With nothing to replace, only the skipped-file notice is needed.
     var skipNote = skipped ? T("Skipped files that cannot be played here: {n}.").replace("{n}", skipped) : "";
-    if (!oldList.length) { if (skipNote) toast(skipNote); return; }
+    var repeatedNote = repeated ? (repeated === 1 ? T("1 was already here") : T("{n} were already here").replace("{n}", repeated)) : "";
+    if (!oldList.length) { var firstNote = [repeatedNote, skipNote].filter(Boolean).join(" \u00b7 "); if (firstNote) toast(firstNote); return; }
     // Round 9376: "Added 1 video" is a claim about the files, and at this point the app has only looked at their
     // names. A file that turned out not to be media was still counted as a video, so the notice said "Added 1 video"
     // over a row the app had just marked "Could not play" - the screen claiming something it could not deliver. The
@@ -1344,6 +1349,7 @@
     var said = [];
     if (counted !== false) said.push(list.length === 1 ? T("Added 1 video") : T("Added {n} videos").replace("{n}", String(list.length)));
     said.push(replaced === 0 ? T("nothing replaced") : (replaced === 1 ? T("1 file replaced") : T("{n} files replaced").replace("{n}", String(replaced))));
+    if (repeatedNote) said.push(repeatedNote);
     if (skipNote) said.push(skipNote);
     var note = said.join(" · ");
     if (typeof window.toastUndo !== "function") { toast(note); return; }
