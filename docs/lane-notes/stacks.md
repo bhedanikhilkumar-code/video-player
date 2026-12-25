@@ -125,3 +125,27 @@ Two refusals the table above did not have, both hit and fixed on real calls:
 
 Measured datapoint for the saving: two test-only rounds, one gate, one merge, 94 s against the 121 s floor land.py
 prints for a single round of that shape.
+
+## Added 2026-12-25 by w14, from the landings that followed the first stack
+
+Four refusals from the day's later landings, each one a round that was correct and a module that was not:
+
+- **A bundle round that replaces a line needs `DECLARATIONS_ONLY_n = "<path>"` in its module.** Bundles are declared
+  by hash pair, never by a diff, so land.py compares the copy it carries against the base and reads a removed line as a
+  silent revert of another lane: "declares <path> as a whole file, and the copy it carries drops a line no patch script
+  accounts for". Appending that one declaration is what tells the landing the pair is the claim.
+- **A retired bundle belongs in the round's `delete` list, not in its `files`.** land.py opens every path in `files`
+  (`FileNotFoundError: app-1.<old>.js`) and the stack's cleanliness check counts a deletion it cannot attribute as dirt
+  ("a stack must start from the base and this tree is not clean: D app-1.<old>.js"). Declare it in the module so the
+  removal has its hash pair, list it under `delete`, and leave `files` alone.
+- **Everything a round removes has to be removed before its module is written.** A version written into package.json or
+  an index row raised in docs/lane-notes.md after mkpatch is an "unauthored removal", and the gate refuses it. Write the
+  version, the row and the file's own total sentence first, then mkpatch.
+- **`docs/lane-notes.md` carries its own total, and a stack cannot move it.** The sentence "the rows above sum to N
+  sections" must equal the sum of the row numbers after the round's row is added, or the landing refuses: "a stack
+  commits from precomputed blobs so this landing cannot move the sentence". Recompute it from the rows in the same round.
+
+And two for a single round: a PR that goes dirty because main moved needs `--prep <command>`, and that command has to
+print `base <sha>` and `files <paths>` lines or the landing refuses it; and never overwrite a round's message file with
+its body afterwards - the commit subject is the message's first line, so the round lands with prose for a subject and the
+number only survives on the merge and in the ledger.

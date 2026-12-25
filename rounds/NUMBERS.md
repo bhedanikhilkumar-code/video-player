@@ -2445,3 +2445,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14175 | w14 | 2026-12-25 | Round 14175 (w14): two waits name the row they waited for |
 | 14176 | w14 | 2026-12-25 | Round 14176 (w14): the note and toast waits say which note they waited for |
 | 14179 | w22 | 2026-12-25 | Round 14179 (w22): three more rounds declared, with their real reason |
+| 14180 | w14 | 2026-12-25 | Round 14180 (w14): the stack notes carry the four refusals the later landings hit |
