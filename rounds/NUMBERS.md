@@ -2559,3 +2559,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14338 | w9 | 2026-12-25 | Round 14338 (w9): an offer note is not read back without its chip |
 | 14356 | queue | 2026-12-25 | Round 14356 (queue lane): the queue row's own controls say what they do |
 | 14359 | w12 | 2026-12-25 | Round 14359 (w12): a playlist saved in one tab shows up in the other |
+| 14360 | w13 | 2026-12-25 | Round 14360: the gate is asked about the commit the landing will make |

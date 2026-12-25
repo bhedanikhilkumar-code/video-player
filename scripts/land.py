@@ -9385,6 +9385,42 @@ def box_state_line():
     return 'land: the box: ' + ', '.join(parts)
 
 
+def local_tree_commit(root):
+    """A local commit of the tree as it stands, so the gate can ask the commit its own questions.
+
+    Round w13, from main and w10's two attempts: the gate decides a declared-absent file on the commit when it has one and on
+    the worktree otherwise, and the landing commits through the API - so a retired bundle was judged against a worktree that
+    still held it, and every line of it was "unauthored removal". This builds the commit locally, on a throwaway index, and
+    never moves a ref: nothing is pushed by asking the question.
+    """
+    index = os.path.join(tempfile.gettempdir(), 'land-gate-index-%d' % os.getpid())
+    env = dict(os.environ, GIT_INDEX_FILE=index)
+    try:
+        for step in (['read-tree', 'HEAD'], ['add', '-A', '--', '.']):
+            got = subprocess.run(['git'] + step, cwd=root, env=env, capture_output=True, text=True, timeout=120)
+            if got.returncode != 0:
+                return None
+        got = subprocess.run(['git', 'write-tree'], cwd=root, env=env, capture_output=True, text=True, timeout=120)
+        if got.returncode != 0:
+            return None
+        tree = (got.stdout or '').strip()
+        if not tree:
+            return None
+        made = subprocess.run(['git', 'commit-tree', tree, '-p', 'HEAD', '-m',
+                               'land: the tree this landing is about to commit (built for the gate)'],
+                              cwd=root, env=env, capture_output=True, text=True, timeout=120)
+        if made.returncode != 0:
+            return None
+        return (made.stdout or '').strip() or None
+    except Exception:
+        return None
+    finally:
+        try:
+            os.unlink(index)
+        except OSError:
+            pass
+
+
 def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeout=None, declare_version_fix=False):
     """Run the pre-push gate on the tree at `root`, against `base`, and say which tree met which base.
 
@@ -9445,8 +9481,14 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
                 'honoured only for a fake landing, because a real landing that named one would be skipping the gate. '
                 'Nothing was committed.' % stub_gate)
     started = time.time()
+    # Round w13: the gate is asked about the commit this landing will make. Without it the absent-pair decision reads the
+    # worktree, which still holds a file the commit retires, and the retired file's every line is "unauthored removal".
+    gate_commit = local_tree_commit(root)
+    if gate_commit:
+        print('land: the gate is asked about the commit this landing will make (%s)' % gate_commit[:8], flush=True)
     command = ((['sh', stub_gate] if stub_gate else ['sh', 'scripts/prepush-check.sh'])
-               + ['--repo', root, '--base', base] + (['--ref', ref] if ref else []) + flags)
+               + ['--repo', root, '--base', base] + (['--ref', ref] if ref else [])
+               + (['--commit', gate_commit] if gate_commit else []) + flags)
     modules = list(patches or [])
     try:
         if version_hashes:
