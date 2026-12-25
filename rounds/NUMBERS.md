@@ -2574,5 +2574,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14374 | downloader | 2026-12-25 | Round 14374 (downloader): a download stopped half way leaves nothing behind |
 | 14337 | w3-storage | 2026-12-25 | Round 14337 (tooling, w3-storage): every shelf the import writes is counted by the preview that asks first |
 | 14380 | w6 | 2026-12-25 | Round 14380 (w6): a refused queue-mode write puts the chip and the status line back |
-| 14381 | w12 | 2026-12-25 | Round 14381 (w12): a clear in one tab and an import in the other both stand |
-| 14384 | w13 | 2026-12-25 | Round 14384: the absent pair comes from the landing own base |
+| 14314 | w29 | 2026-12-25 | Round 14314 (w29): the QR caption names the loop its code carries, in the link's own numbers |
