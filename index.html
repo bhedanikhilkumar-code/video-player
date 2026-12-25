@@ -66,6 +66,28 @@
   }
 })();
 </script>
+<script>/* Round 14085 (w19): an Undo offered after a reload is finished here, before any app state is read - the same
+   place round 435 finishes an import's Undo, and for the same reason: the store has to hold the rows before the page
+   reads it, or the page reads the empty list and the undo becomes a render of nothing. The record names the store, the
+   bytes it held before the clear and the four lists the clear left; it is applied only while those lists are still
+   what the clear left, so a row added since is not wiped out to put an older list back. */
+(function(){
+  var key='vp-undo-give.v1',raw;
+  try{
+    raw=sessionStorage.getItem(key);if(!raw)return;
+    sessionStorage.removeItem(key);
+    var rec=JSON.parse(raw);
+    if(!rec||typeof rec!=='object'||typeof rec.pre!=='string'||typeof rec.sig!=='string'||typeof rec.store!=='string')return;
+    if(!/^vp-[A-Za-z0-9._-]+$/.test(rec.store))return;
+    var sig=function(s){try{var v=JSON.parse(s||'null');if(!v||typeof v!=='object')return '';var ids=function(a){return Array.isArray(a)?a.map(function(x){return x&&typeof x.id==='string'?x.id:'';}).join(','):'';};return ids(v.queue)+'|'+ids(v.favs)+'|'+ids(v.later)+'|'+ids(v.hist);}catch(e){return '';}};
+    var cur=null;try{cur=localStorage.getItem(rec.store);}catch(eC){return;}
+    if(sig(cur)!==rec.sig){try{sessionStorage.setItem('vp-undo-left.v1','1');}catch(eL){}return;}
+    localStorage.setItem(rec.store,rec.pre);
+    if(rec.done){try{sessionStorage.setItem('vp-undo-said.v1',rec.done);}catch(eD){}}
+    try{sessionStorage.removeItem('vp-undo-keep.v1');}catch(eK){}
+  }catch(e){}
+})();
+</script>
 <script>
 // Round 8220: one cleaner for the chapters store, defined here so the restore can use it (the region that
 // owns the chapters card runs later in the page). The restore used to write vp-chapters.v1 raw while every
@@ -5211,7 +5233,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.6520b299c0.js"></script>
+<script src="app-1.7f1c9679e9.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
