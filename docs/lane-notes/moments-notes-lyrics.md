@@ -2924,3 +2924,33 @@ Guard: `tests/round14084-the-search-box-opens-on-a-first-visit.browser.cjs` - fi
 fold, aria-modal=true as the premise, and the Search chip opens a focused palette) and dialog open (a real open dialog
 still keeps it shut, with the dialog's own state asserted as the premise). Red-first: with the old check back, the first
 visit fails with "the Search chip did nothing while the language card was on the page".
+
+## Round 14104 (w9): the finder reaches the two offline chips, in their own words
+
+Round 9164 named `#offlineFixNow342` and `#offlineStaleDismiss13266` as controls the finder cannot reach. Both exist at
+load and are hidden: the repair chip is created for an incomplete copy, the dismiss chip appears when the check says the
+copy is old (a week-old copy, or a deployed build newer than the running one - round 13358 asks the worker). A row that
+scrolled to them would land on nothing.
+
+Two palette rows now name them, and the finder's existing hidden-destination answer says when each appears, in that chip's
+words:
+
+- `#offlineFixNow342` - "Repair the offline copy" / "This chip appears when a check finds the saved copy incomplete - it
+  opens the repair and starts it."
+- `#offlineStaleDismiss13266` - "Dismiss the old-copy offer" / "This chip appears when the check says this copy is old -
+  it silences that offer for this build."
+
+Hindi and Gujarati rows ride with the sentences. The palette could not even be opened before round 14084 (the language
+card carried `aria-modal`), which is why this round waited for it.
+
+Landing lesson, recorded here because it cost three refusals on this round: the landing writes its own version into
+`package.json` **after** the prep runs inside the lock, so the lane must not declare that file as a whole-file copy.
+A prep that appends `BASEFILE_99 = "package.json <sha256 of $BASE:package.json>"` pins whatever base the prep happened
+to see; when another round moved the base under the waiting lock (79.8.0 -> 79.9.0 here) the gate aborted with "the copy
+it carries drops a line no patch script accounts for: '"version": "79.9.0"'". Leave `package.json` out of the patch
+module and let the landing write the version bytes itself - the tag and the file then match by construction.
+
+Guard: `tests/round14104-the-finder-reaches-the-offline-chips.browser.cjs` - repair chip (hidden at load as the premise,
+row present, pick answers that chip's own sentence), dismiss chip (the same), and a visible control (its row still runs,
+and is not answered with a when-it-appears line; on its own page, because the app keeps a toast queue). Red-first: with
+both branches removed, each pick falls back to "This one shows up only when it can be used."

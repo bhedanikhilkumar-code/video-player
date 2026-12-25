@@ -268,6 +268,9 @@
               ? T("Picture in picture needs a picture - this file is audio only.")
               : T("This browser does not offer picture in picture.");
             else if (el.id === "greetCard296" || (el.closest && el.closest("#greetCard296"))) whyHidden = T("This card appears once you have something to come back to - a queue, or a half-watched video.");
+            // Round 14100 (w9-notes): the two offline chips exist at load and are hidden until the card has something to say.
+            else if (el.id === "offlineFixNow342") whyHidden = T("This chip appears when a check finds the saved copy incomplete - it opens the repair and starts it.");
+            else if (el.id === "offlineStaleDismiss13266") whyHidden = T("This chip appears when the check says this copy is old - it silences that offer for this build.");
             else if (el.closest && (el.closest("#controls") || el.closest(".info-card") || el.closest("#frameBox"))) whyHidden = T("Load a video first - this one works on the playing video.");
             if (el.closest && el.closest("#lpCtl") && !el.closest("#lpCtl").offsetParent) {
               whyHidden = T("Load one of your own video or audio files first - this one works on device files.");
@@ -1581,6 +1584,10 @@
       ["Repeat this video N times", "repeat this video n times play again 2 3 5 times then stop countdown not endless song drill practice", "#vidRepRow"],
       ["Undo last import", "undo last import backup restore wrong file put back merge revert", "#libUndoImport"],
       ["Check offline readiness", "check offline readiness works without internet app saved cache installed airplane mode service worker", "#offlineCheckBtn"],
+      /* Round 14100 (w9-notes): round 9164 named these two controls as ones the finder cannot reach. Both are chips the
+         offline card shows only when it has something to say, so each row is answered by its own whyHidden sentence. */
+      ["Repair the offline copy", "repair offline copy fix the incomplete saved app missing files repair now chip", "#offlineFixNow342"],
+      ["Dismiss the old-copy offer", "dismiss old copy offer stale notice update reminder hide silence chip", "#offlineStaleDismiss13266"],
       ["Protect my data", "protect my data persistent storage browser clear space low keep saved queue favourites notes backup safe", "#storKeepBtn"],
       ["Tap the record to play or pause", "vinyl record tap play pause music mode turntable spin click disc", "#vinylBtn"],
       ["Open thumbnail", "open thumbnail cover picture album art poster image full size save preview video info", "#infoThumbBtn"],
