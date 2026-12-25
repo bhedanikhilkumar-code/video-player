@@ -979,3 +979,23 @@ card". Green on main. Tooling round: no app change, no version.
 
 Instrument note: the guard seeds the history once, behind a marker key. An `addInitScript` that seeds on every navigation puts the rows
 back after the reload that follows a clear, and then the guard measures its own seed instead of the app.
+
+## Round 14278 (downloader lane): the trim, read back as a picture
+
+The panel lets a person ask for a clip "From" and "To", and the server cuts it with ffmpeg. 13951 measured that the cut is measured after it
+happens and that the source cap and the kept-file cap are different limits. What nobody had driven is the picture itself: a duration can be
+right while the content is wrong, which is exactly what a cut that forgets its start looks like.
+
+Measured on 2026-12-25 with the real yt-dlp and the real ffmpeg on a 5.06 s clip: `from 1 to 3` gave 2.00 s whose first frame matches the
+source at 1.5 s (SSIM 0.9665) and not the source at 0.5 s (0.8258); `from 3` gave 2.06 s; `to 2` gave 2.00 s; `from 4 to 30` gave 1.06 s -
+the rest of the clip, not the twenty-six seconds asked for. All of it holds.
+
+Guard: `tests/round14278-a-trim-starts-where-it-was-asked_test.py`, run through its `.test.cjs` entry point because land.py runs a round
+test with node. The fake yt-dlp writes a clip whose picture changes every frame and keeps an untouched `reference.mp4` beside it - the server
+replaces the downloaded file with the trimmed one in place, so the guard needs the original to compare against. It asserts the duration of
+each range, that the first frame of the cut is the picture at the start the person asked for (SSIM above 0.90, and above the source's own
+start), that a range past the end does not invent length, and that both streams survive.
+
+Shown able to fail by making the cut forget its start (`-ss` dropped, the length kept): the duration stays right, and the guard fails with
+"the first frame of the clip must be the picture at 1.0s (SSIM 0.851904)" - the assertion a duration-only guard cannot make. Tooling round:
+no app change, no version.
