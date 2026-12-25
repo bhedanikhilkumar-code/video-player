@@ -2368,3 +2368,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14068 | w4 | 2026-12-25 | Round 14068 (w4): a tooling round may drop a files entry without a version |
 | 14085 | w19 | 2026-12-25 | Round 14085: the undo a clear offers survives a reload |
 | 14088 | w14 | 2026-12-25 | Round 14088 (w14): a seek-bar wait that times out says what it was waiting for |
+| 14092 | w14 | 2026-12-25 | Round 14092 (w14): a load-event wait that times out says what it waited for |
+| 14075 | w17 | 2026-12-25 | Round 14075 (w17): the chosen swatch says which one is in force |

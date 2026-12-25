@@ -20,7 +20,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const restore = async (rows) => {
     const incoming = Object.assign({}, base, { dlHistory: rows });
     await p.evaluate(() => { window.vpConfirm = null; });
-    const loaded = p.waitForEvent('load').catch(() => {});
+    const loaded = p.waitForEvent('load').catch((e) => { throw new Error('round8212-restore-counts-an-audio-download: the page\'s load event never fired within its timeout - the state this guard reads below comes after that load, so a timeout here is the finding, not a slow box: ' + e.message); });
     await p.locator('#libImportFile').setInputFiles({ name: 'dl.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(incoming)) });
     await p.waitForTimeout(2400);
     const line = await p.evaluate(() => (JSON.parse(localStorage.getItem('vp-lastrestore.v1') || 'null') || {}).text || '');

@@ -15,7 +15,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await boot();
   await p.waitForFunction(() => window.__vpMainOk325);
   await p.evaluate(() => { window.vpConfirm = null; });
-  const loaded = p.waitForEvent('load').catch(() => {});
+  const loaded = p.waitForEvent('load').catch((e) => { throw new Error('round3324-channels-cap-import: the page\'s load event never fired within its timeout - the state this guard reads below comes after that load, so a timeout here is the finding, not a slow box: ' + e.message); });
   await p.locator('#libImportFile').setInputFiles({ name: 'chans.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
   const msg = await p.evaluate(() => new Promise(resolve => {
     const el = document.getElementById('libBackupMsg'), seen = [];
