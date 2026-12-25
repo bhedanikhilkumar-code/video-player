@@ -2527,3 +2527,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14307 | worker 8 | 2026-12-25 | Round 14307 (worker 8): portrait strip, keyboard state and finger drag measured after 14236 |
 | 14315 | w14 | 2026-12-25 | Round 14315 (w14): the mixed batch waits on the state it reads |
 | 14310 | w31 | 2026-12-25 | Round 14310 (w31, tooling): the long session and the list's own actions at 500 are recorded too |
+| 14316 | w13 | 2026-12-25 | Round 14316: a landing runs only the guards that name its files |

@@ -5124,7 +5124,7 @@ def names_the_file(guard_rel, touched):
     return any(len(w) >= 4 and w not in CONVENTION_WORDS and w in base for w in re.split(r'[-_.]', stem))
 
 
-def sample_guards(candidates, touched=(), limit=None, seed=''):
+def sample_guards(candidates, touched=(), limit=None, seed='', subset=False):
     """(chosen, matched, sampled, left) for the guards that name a touched file, when there are more than a landing can run.
 
     Round 8556. Two questions a lane has, answered together: did anything that watches this exact thing break, and did the change
@@ -5147,6 +5147,15 @@ def sample_guards(candidates, touched=(), limit=None, seed=''):
         return list(candidates), list(candidates), [], []
     matched = [c for c in candidates if any(names_the_file(c[1], t) for t in touched)]
     rest = [c for c in candidates if c not in matched]
+    # Round w13e: --guards-subset runs the guards that name a file this landing touches and nothing else. The rotation
+    # exists so a landing also proves something about files it did not touch, which is worth having and is what makes a
+    # bundle landing spend 60 s of guards on top of its gate - w3's app round measured gate 27.6 s + 24 guards 61 s +
+    # tests ~50 s against a 120 s shell, so the merge never came. The rotation belongs to a sweep that runs on its own; a
+    # landing that cannot finish proves nothing at all.
+    if subset:
+        # every candidate here already names a touched file in its source - guards_naming filtered them before this
+        # call - so the only thing this mode drops is the rotation, and nothing that names the file is left out
+        return list(candidates), list(candidates), [], []
     # Round 13158 (w4), from main: a guard whose own name mentions the file is never sampled away, so when more of them
     # name it than there are slots the rotation was handed nothing at all - 72 of 192 candidates at e1e17719 and 40 of 192
     # at 51ba7ec4, and both landings ran ZERO guards from the sha1 half while 152 were never looked at. The cap is split
@@ -5514,7 +5523,7 @@ def split_guard_failures(failed, base_red, edited=()):
     return caused, inherited, fixed
 
 
-def sample_browser(candidates, seed=''):
+def sample_browser(candidates, seed='', subset=False):
     """The browser guards to run for this landing: a capped, stable sample of the ones that name a touched file.
 
     Round 13123 (w4): the candidate glob was *.test.cjs, so the 6,137 *.browser.cjs guards could never be sampled at all -
@@ -5781,7 +5790,13 @@ def sample_env(env=None):
     return out
 
 
-def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, report=None, rounds=None):
+# Round w13e: --guards-subset, set once in main from the flag. It is a module-level switch rather than another argument
+# so the call that runs the sample keeps the shape other guards read it by.
+_GUARDS_SUBSET = False
+
+
+def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, report=None, rounds=None, subset=None):
+    subset = _GUARDS_SUBSET if subset is None else subset
 
     """The node guards that name a file this landing touches, run inside a time budget.
 
@@ -5823,9 +5838,11 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, re
     # made 148 of 172 candidates drivers, at 5785 s of declared budgets, which is why the bound is not optional.
     drives = [c for c in candidates if drives_a_touched_file(c[2], touched)]
     mentions = [c for c in candidates if not drives_a_touched_file(c[2], touched)]
-    dchosen, dmatched, dsampled, dleft = sample_guards(drives, touched, limit=_cap, seed=changed_seed(root, files))
+    dchosen, dmatched, dsampled, dleft = sample_guards(drives, touched, limit=_cap, seed=changed_seed(root, files),
+                                                        subset=subset)
     room = max(0, _cap - len(dchosen))
-    chosen, matched, sampled, left = sample_guards(mentions, touched, limit=room, seed=changed_seed(root, files))
+    chosen, matched, sampled, left = sample_guards(mentions, touched, limit=room, seed=changed_seed(root, files),
+                                                   subset=subset)
     # Round 13158 (w4): sample_guards bounds both halves itself now, so the overfill trim that used to sit here is gone.
     # It was the symptom: the name match could overfill the cap and the trim hid it, while the rotation got nothing.
     # Round 13123 (w4): the browser guards name the same files and were never looked at, because the glob was *.test.cjs.
@@ -5841,7 +5858,7 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, re
         if not any(name in src for name in touched):
             continue
         browser.append((path, rel, src))
-    bchosen, bleft = sample_browser(browser, seed=changed_seed(root, files))
+    bchosen, bleft = sample_browser(browser, seed=changed_seed(root, files), subset=subset)
     left_in_call = call_seconds_left()
     # Round 13209 (w4), from main: the mention tier is bounded by what is left of the call, not by the cap alone. A round
     # touching index.html or package.json named 85 guards - 37 drivers and 48 mentions - at 2640 s of declared budgets, and
@@ -10116,6 +10133,10 @@ def main():
                          'letting the landing write the number it allocated. It is kept only when it is not behind the base and '
                          'not behind the allocated number - the allocated number is the floor, because a number under it is one '
                          'another lane can pick too. A version behind the base is refused.')
+    # Round w13e: the guards that name a file this round touches, and nothing else. The rotation that a landing also
+    # runs lives in the sweep, not in the landing: a landing that cannot finish inside its call proves nothing.
+    ap.add_argument('--guards-subset', dest='guards_subset', action='store_true',
+                    help='run only the guards whose source names a file this landing touches (the full sample belongs to a sweep)')
     ap.add_argument('--no-guards', dest='no_guards', action='store_true',
                     help='do not run the node guards that name a file this landing touches. They cost a few seconds '
                          'each and catch the rot the gate does not: a guard that names a file you changed and no longer '
@@ -10754,6 +10775,7 @@ def main():
     # ls-remote reads, which are free, and a lane that cannot get it inside its budget does no prep at all.
     _held_early = False
     _contends = round_contends(args.files, args.contends)
+    globals()['_GUARDS_SUBSET'] = bool(getattr(args, 'guards_subset', False))
     _units = round_units(args.files, page=getattr(args, 'page', False))
     if _contends and not args.check_only and not args.gate_only and not args.from_gate:
         if FAST_MERGE:

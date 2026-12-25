@@ -380,3 +380,18 @@ headline repair from the same lane.
 
 Guard: `tests/round14302-the-match-cap-and-its-way-out.browser.cjs`. It changes nothing on the page. Proved able to fail:
 with `FAV_MATCH_CAP10014` moved from 150 to 100, the guard goes red on "the list draws its first 150 matches" with 100 drawn.
+
+## Round w13e - a landing runs only the guards that name its files
+
+w3's app round measured 145 s against a 120 s shell - gate 27.6 s, 24 sampled guards 61 s, tests about 50 s - so it never
+reached its merge. w21 ran only the 7 guards that named its own files and landed inside 120 s. The rotation a landing also
+runs (guards chosen by sha1 so a landing proves something about files it did not touch) is worth having and belongs to a
+sweep of its own: a landing that cannot finish proves nothing at all.
+
+`--guards-subset` runs every guard whose source names a file the round touches and rotates none in. The default is
+unchanged, the rotation keeps its own guard, and the budget bound that already decides what fits the call still applies.
+
+Guard: `tests/round14316-a-landing-runs-only-the-guards-that-name-its-files.test.cjs` (about 2 s). It drives
+sample_guards on the landed copy of scripts/land.py: the default path still rotates guards in and leaves some out, the
+subset runs every candidate that names the file with none rotated and none left out, and the landing passes the flag into
+its sample. Red on the base with TypeError (no subset argument).
