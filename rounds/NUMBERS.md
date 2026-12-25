@@ -2455,3 +2455,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14195 | w14 | 2026-12-25 | Round 14195 (w14): four more waits name the chip and the toast they waited for |
 | 14166 | w13 | 2026-12-25 | Round 14166 (w13): the storage line is not lower than the shelf beside it |
 | 14169 | w12 | 2026-12-25 | Round 14169 (w12): the gesture pad says where brightness is |
+| 14199 | w5 | 2026-12-25 | Round 14199 (worker 5): the recipe records that a fixture naming its own paths samples the guard that runs it |
