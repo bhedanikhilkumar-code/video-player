@@ -217,6 +217,10 @@ function sayQueueLine12435(txt) {
         if (!parsed9388 || typeof parsed9388 !== "object" || Array.isArray(parsed9388)) bad = true;
         else { ["queue", "favs", "later", "hist", "pls"].forEach(function (fld9388) { if (fld9388 in parsed9388 && !Array.isArray(parsed9388[fld9388])) bad = true; }); }
       }
+      /* Round 14409 (w16): the library got this rule in 14370; the settings store had the same gap. A value that parses
+         to anything but a plain object is damage for vp-prefs.v1 too, and it goes down the same path: bytes
+         copied, key dropped, defaults in its place, one sentence from announce9388. */
+      if (!bad && k === "vp-prefs.v1" && (!parsed9388 || typeof parsed9388 !== "object" || Array.isArray(parsed9388))) bad = true;
       if (!bad) return;
       var copied = false;
       if (raw.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + k, raw); copied = true; } catch (e) {} }
