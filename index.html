@@ -10015,6 +10015,21 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     if (!el || !el.closest) return;
     var sec = el.closest("section.sec-collapsed");
     if (sec) setState(sec.id, false, false);
+    /* Round 14112 (w16): the section nav scrolled and left focus on the link. A keyboard or screen-reader user who
+       picked "Sound" stayed in the tab order up by the header, so the next Tab went to the control after the nav rather
+       than into the section they asked for - measured: document.activeElement was still the link and the target section
+       carried no tabindex. This is the skip-link pattern the page already uses elsewhere: the target takes focus, so the
+       next Tab continues inside it. Only when the link points at something on this page, and never when it is already
+       focusable. */
+    if (!el.hasAttribute("tabindex") && !el.matches("a[href], button, input, select, textarea, [contenteditable]")) {
+      el.setAttribute("tabindex", "-1");
+    }
+    // After the click has finished, not during it: the music bar's own handler takes focus for the row it opened, and a
+    // focus set in the capture phase was overwritten inside the same dispatch - measured, focus ended on the music bar's
+    // "Make room" button instead of the section the link named.
+    setTimeout(function () {
+      try { el.focus({ preventScroll: true }); } catch (eFocus) { try { el.focus(); } catch (eFocus2) {} }
+    }, 0);
   }, true);
   // Opening the page on a link into a folded section opens it too.
   if (location.hash.length > 1) {
