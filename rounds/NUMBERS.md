@@ -2635,3 +2635,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14450 | w4 | 2026-12-26 | Round 14450 (w4): the arm belongs in fillList, so every list row's Remove has it |
 | 14463 | w13 | 2026-12-26 | Round 14463 (w13): the version the landing allocates is written into its commit, and read back from the merge |
 | 14458 | w11 | 2026-12-26 | Round 14458: a refused rating is said out loud - the writer the row tests for was never on window |
+| 14468 | w5 | 2026-12-26 | Round 14468 (w5, tooling): the single-switch scan steps one action per tick |
