@@ -5527,6 +5527,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
      builder is at module level now, so this helper can paint the one list that changed, with the focus restore a rebuild needs.
      It deliberately does not run renderLib's body: that body repairs state (snooze wake, search apply, the dirty flag) and its
      side effects schedule a full repaint 252 ms later, which is what made the renderLib-narrowing attempt fail its guard. */
+  var laterSearchGuard13375 = false;
   function renderLaterOnly13375() {
     var keep = null;
     try {
@@ -5537,6 +5538,16 @@ var repl124141 = vpAddedSincePEND(snapA475);
     paintLater11358(markUpToAction473);
     markUpLater11359 = markUpToAction473;
     if (typeof renderCounts === "function") renderCounts();
+    /* Round 14598 (lane w27): this narrow repaint rebuilt the Watch later rows and left the search pass unrun, so a
+       search on screen came back as the rows it had hidden - measured: the box held "alpha", the sentence read
+       "Showing 1 of 4", and this card's own Sort A to Z chip drew all four rows under them. Continue watching already
+       re-runs the pass after a repaint (round 5627); the same guard here, so a repaint cannot put a filtered-out row
+       back on screen. */
+    if (!laterSearchGuard13375 && typeof applyLibSearch === "function" && libSearch && String(libSearch.value || "").trim()) {
+      laterSearchGuard13375 = true;
+      try { applyLibSearch(); } catch (e) {}
+      laterSearchGuard13375 = false;
+    }
     if (keep) {
       try {
         var row = document.querySelector('#laterList li.lib-item[data-vid="' + keep.vid + '"]');
