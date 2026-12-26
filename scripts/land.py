@@ -9784,6 +9784,44 @@ def merge_with_405_backoff(merge_once, pull, pr_title, sleep=None, pauses=(3, 8)
             sleep(pause)
 
 
+def refresh_ledger_blob(tok, branch, message, text):
+    """Rebuild a landed branch's head with `text` as rounds/NUMBERS.md, and return the new commit sha.
+
+    Round 14824 (w22), from main: the ledger text is derived before the commit, and a row that lands between the commit and the
+    merge is in neither copy - the last thirty to sixty seconds of a landing, the only window left after 14810. The branch head is
+    rebuilt the way the version blob is: a blob, a tree over the old one, a commit on the old head, and the branch moved to it.
+    The worktree is untouched; this is the commit the merge will carry.
+    """
+    ref = api('GET', '/repos/%s/git/ref/heads/%s' % (REPO, branch), tok=tok)
+    head = ref['object']['sha']
+    commit = api('GET', '/repos/%s/git/commits/%s' % (REPO, head), tok=tok)
+    blob = api('POST', '/repos/%s/git/blobs' % REPO, {'content': text, 'encoding': 'utf-8'}, tok=tok)
+    tree = api('POST', '/repos/%s/git/trees' % REPO,
+               {'base_tree': commit['tree']['sha'],
+                'tree': [{'path': LEDGER, 'mode': '100644', 'type': 'blob', 'sha': blob['sha']}]}, tok=tok)
+    made = api('POST', '/repos/%s/git/commits' % REPO,
+               {'message': message, 'tree': tree['sha'], 'parents': [head]}, tok=tok)
+    api('PATCH', '/repos/%s/git/refs/heads/%s' % (REPO, branch), {'sha': made['sha'], 'force': True}, tok=tok)
+    return made['sha']
+
+
+def merge_with_ledger_refresh(merge_once, pull, pr_title, refresh, sleep=None, pauses=(3, 8)):
+    """Refresh the record once, then ask for the merge - and never refresh again.
+
+    Round 14824 (w22), from main: the refresh is called exactly once, immediately before the first ask. A merge that is refused
+    after a refresh is refused for main's own reasons, and refreshing again on every refusal would loop on a fleet that lands every
+    ninety seconds. A refresh that raises is reported and the merge goes ahead with the text derived before the commit: the
+    post-merge audit names the row rather than the landing dying at the last step.
+    """
+    if refresh is not None:
+        try:
+            refresh()
+        except Exception as e:
+            print('land: the ledger could not be refreshed at merge time (%s), so this merge carries the text derived before '
+                  'the commit' % e)
+    return merge_with_405_backoff(merge_once, pull, pr_title, sleep=sleep, pauses=pauses)
+
+
 def refresh_version_blob(args, root, versioned):
     """Re-read the blob for the file this landing just wrote, in the round of a stack that carries it.
 
@@ -13134,6 +13172,36 @@ def main():
         return api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pull['number']),
                    {'merge_method': 'merge', 'commit_title': 'Merge pull request: ' + pr_title}, tok=tok)
 
+    _LEDGER_REFRESHED = {'done': False}
+
+    def refresh_ledger_at_merge():
+        """Derive the ledger text once more, just before the merge, and rebuild the branch head with it.
+
+        Round 14824 (w22), from main and 14798's row: the text derived before the commit is a snapshot of main from before the
+        pull request and the merge retries, so a row that lands in those seconds is in neither copy and the merge deletes it. This
+        runs once - the flag is set before the work, so a refused merge cannot refresh a second time - and a refresh that would
+        drop a row stops the landing instead of rebuilding.
+        """
+        if _LEDGER_REFRESHED['done'] or not _number:
+            return False
+        _LEDGER_REFRESHED['done'] = True
+        current = globals().get('_LEDGER_TEXT')
+        if not current:
+            return False
+        _now, _changed, _lost = refresh_ledger_text(
+            root, _number, _lane, _title,
+            _declared_deletions | declared_row_deletions(args.patch, root), _declared_replacements, current)
+        if _lost:
+            stop(6, 'the ledger text derived again at merge time would drop the row(s) %s that the committed text carries, so '
+                    'nothing was merged: the record is never refreshed into a loss.' % ', '.join(_lost))
+        if not _changed:
+            return False
+        _made = refresh_ledger_blob(tok, args.branch, open(args.message_file, encoding='utf8').read().strip(), _now)
+        globals()['_LEDGER_TEXT'] = _now
+        print('land: the ledger text is derived again at merge time, and the branch head is rebuilt with it as %s, so the merge '
+              'carries the row(s) that landed between the commit and now' % _made[:8], flush=True)
+        return True
+
     # Round 8610: the number is checked here, inside the lock and immediately before the push, because a number that was free at
     # prep time can be taken by the time the lock is ours - which is how w5 lost 10006 and how w10 landed on top of another lane.
     # Round 12708 (w21): each round of a stack is numbered by its OWN title - see round_title_pairs for why this loop
@@ -13215,7 +13283,7 @@ def main():
     # deploy preview, and the app-code path is unchanged.
     wait_for_merge_check(sha, tok, args.tooling, args.files, bool(getattr(args, 'pages_watch', False)))
     try:
-        merge = merge_with_405_backoff(merge_once, pr, title)
+        merge = merge_with_ledger_refresh(merge_once, pr, title, refresh_ledger_at_merge)
         # Round 8579, from main: two rounds in a row were killed at the sandbox wall after the merge, and the part that got cut was
         # the proof line at the end - so the lane had to reconstruct the merge by hand from git afterwards. The last thing a killed
         # process does is the thing nobody sees, so the proof is printed the moment the merge returns: before the lock goes back,
@@ -13389,7 +13457,7 @@ def main():
                         files2 = list(files2) + [LEDGER]
                 sha, pr, title, _stack_shas = push_and_merge(plan['base'], files2, delete2, patches2)
                 try:
-                    merge = merge_with_405_backoff(merge_once, pr, title)
+                    merge = merge_with_ledger_refresh(merge_once, pr, title, refresh_ledger_at_merge)
                     # Round 11608 (w4), from main and w6: only the lane that took the lock gives it back.
                     if _held_early:
                         release_lock_phased(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
