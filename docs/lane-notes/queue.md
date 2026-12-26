@@ -646,3 +646,11 @@ Measured on the tip (2026-12-27, app-1.app-1.cd4fdbe35a.js): per-video volume on
 The fix is where the gate changes: the chip's own handler redraws the line on both paths, the way the per-video quality chip already does. With the memory off the line names no volume (and hides when it has nothing else to say); with it on again it names the volume in play.
 
 The guard presses the app's own chip twice and reads the line each time: on - names the remembered 40%; off - names no volume, and the toast says what off means; on again - names the volume the slider is on. Red on the base at the first press.
+
+## round14793 - a video load replaced the saved volume with the player's own default
+
+Measured on the tip (2026-12-27, app-1.app-1.2bf2b30da2.js): per-video volume off, so the card promises "one volume for every video". With the slider at 90 (vp-prefs.v1 volume 90), every video load put the slider and its label at 100%: first load 100 (saved 80), after setting 90 the next two loads 100 again, while the saved value stayed 90. The player reports its own level in its first infoDelivery, the handler took that report as the person's choice and wrote it into prefs.volume and the slider, so the number on screen was the player's default rather than the one the person saved.
+
+The fix is in the handler, where the report is adopted: a report is only taken as the person's choice once the player has been initialised and the app has pushed its own level to it, and the push itself marks the moment so the player's echo of it is not mistaken for a change. A player that is still starting up can no longer overwrite the saved volume.
+
+The guard saves 90%, loads two videos, and reads the slider, its label and the saved value on each load: 80 on the first load, then 90 on both switches, label and saved value agreeing. Red on the base at the first switch (100 on the slider).
