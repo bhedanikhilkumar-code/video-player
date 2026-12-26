@@ -41027,7 +41027,14 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
             } catch (eRefR12944) {}
             window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return;
           }
-          renderLib(); paint(); toast(T("Restored"));
+          renderLib(); paint();
+          /* Round 14827 (w5): a row brought back from the bin was repainted into its list and the note beside it still
+             said "Removed from favourites - still undoable after the reload" for the rest of that note's ten seconds, with
+             the Undo chip still offering to put back a row that was already back. Measured: restore, then the toast read the
+             removal and the restore's own "Restored" waited behind it. The removal's offer is dropped here, because this is
+             the person taking it, and the restore speaks now. */
+          try { sessionStorage.removeItem("vp-undo-keep.v1"); } catch (eBinR) {}
+          var binSayRestored = true; toast(T("Restored"), 4000, { now: true });
           // Round 12944 (w19): the row is repainted away with the chip that was pressed, so when that was the last row
           // the browser dropped focus to the document and a keyboard user who restored the final video landed outside
           // the panel with nothing said. Focus goes to the next row's Restore chip; with no row left, to the panel's own
