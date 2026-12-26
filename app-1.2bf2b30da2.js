@@ -31707,6 +31707,8 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     btn.addEventListener("click", function () { setOpen(panel.hidden); });
     $("plPasteCancel").addEventListener("click", function () { setOpen(false); try { btn.focus(); } catch (e) {} });
     Object.assign(TR_MSG, {
+  "1 did not fit - the queue is full at {m}.": ["1 जगह न होने से नहीं जुड़ा - कतार {m} तक भरी है.", "1 જગ્યા ન હોવાથી ઉમેરાયું નહીં - કતાર {m} સુધી ભરેલી છે."],
+  "{n} did not fit - the queue is full at {m}.": ["{n} जगह न होने से नहीं जुड़े - कतार {m} तक भरी है.", "{n} જગ્યા ન હોવાથી ઉમેરાયા નહીં - કતાર {m} સુધી ભરેલી છે."],
   "1 was already in the queue.": ["1 पहले से कतार में था.", "1 પહેલેથી કતારમાં હતું."],
   "{n} were already in the queue.": ["{n} पहले से कतार में थे.", "{n} પહેલેથી કતારમાં હતા."],
   "1 is not a YouTube link.": ["1 YouTube लिंक नहीं है.", "1 YouTube લિંક નથી."],
@@ -31770,7 +31772,7 @@ $("plPasteAdd").addEventListener("click", function () {
         : ((added ? T(added === 1 ? "Added 1 to the queue." : "Added {n} to the queue.").replace("{n}", added) : T("Nothing was added."))
           + (dupR ? " " + T(dupR === 1 ? "1 was already in the queue." : "{n} were already in the queue.").replace("{n}", dupR) : "")
           + (badR ? " " + T(badR === 1 ? "1 is not a YouTube link." : "{n} are not YouTube links.").replace("{n}", badR) : "")
-          + (fullR ? " " + T(fullR === 1 ? "1 did not fit - the queue is full." : "{n} did not fit - the queue is full.").replace("{n}", fullR) : "")
+          + (fullR ? " " + T(fullR === 1 ? "1 did not fit - the queue is full at {m}." : "{n} did not fit - the queue is full at {m}.").replace("{n}", fullR).replace("{m}", String(QUEUE_CAP)) : "")
           + ((skipped - dupR - badR - fullR) > 0 ? " " + T("{n} skipped (not a YouTube link, already queued, or queue full).").replace("{n}", skipped - dupR - badR - fullR) : "")
           + (left.length && added ? " " + T(left.length === 1 ? "1 link kept in the box - make room in the queue and add again." : "{n} links kept in the box - make room in the queue and add again.").replace("{n}", left.length) : "")
           // Round 9464: a paste longer than the box is cut by the browser at the cap with nothing said, so the
@@ -31851,7 +31853,7 @@ $("plPasteAdd").addEventListener("click", function () {
           try { dupF = window.__vpAddDupR || 0; badF = window.__vpAddBadR || 0; fullF = window.__vpAddFullR || 0; } catch (eF) {}
           var saidF = (dupF ? " " + T(dupF === 1 ? "1 was already in the queue." : "{n} were already in the queue.").replace("{n}", dupF) : "")
             + (badF ? " " + T(badF === 1 ? "1 is not a YouTube link." : "{n} are not YouTube links.").replace("{n}", badF) : "")
-            + (fullF ? " " + T(fullF === 1 ? "1 did not fit - the queue is full." : "{n} did not fit - the queue is full.").replace("{n}", fullF) : "")
+            + (fullF ? " " + T(fullF === 1 ? "1 did not fit - the queue is full at {m}." : "{n} did not fit - the queue is full at {m}.").replace("{n}", fullF).replace("{m}", String(QUEUE_CAP)) : "")
             + ((other9481 - dupF - badF - fullF) > 0 ? " " + T("{n} skipped (not a YouTube link, already queued, or queue full).").replace("{n}", other9481 - dupF - badF - fullF) : "");
           if (refused9474) msg.textContent = T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.");
           else if (grew9458) msg.textContent = T(grew9458 === 1 ? "Added 1 to the queue." : "Added {n} to the queue.").replace("{n}", grew9458)
