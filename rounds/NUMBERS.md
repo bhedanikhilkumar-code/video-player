@@ -2861,3 +2861,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14732 | w30 | 2026-12-27 | Round 14732 (w30): the search finds the name the list shows |
 | 14767 | w17 | 2026-12-27 | Round 14767 (lane w27): the takeout import skips ads and removed videos |
 | 14713 | w16 | 2026-12-27 | Round 14713 (w16): a wrong-shaped activity log, goal celebration or reminder report is copied and reported |
+| 14769 | w6 | 2026-12-27 | Round 14769 (w6): the music-mode mini player pauses a device file |
