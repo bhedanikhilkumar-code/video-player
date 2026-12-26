@@ -1149,7 +1149,20 @@ function render() {
   // the server validates it, rejecting anything else with bad_quality.
   var mp3Q536 = "192";
   try { var q0_536 = localStorage.getItem("vp-dl-mp3q"); if (q0_536 === "128" || q0_536 === "192" || q0_536 === "320") mp3Q536 = q0_536; } catch (e) {}
+  /* Round 14706 (downloader): while a range is set, every number above - the length beside the title and the size in each
+     format row - describes the whole file, and the file that comes back is the clip. Measured on this tree (browser, stubbed
+     API, 2026-12-27): a 3:34 source offering "720p mp4 H.264 (~12 MB)" and "360p mp4 H.264 (~4.0 MB)", with From 0 / To 10
+     typed in, still read "SoundCloud - 3:34" with both sizes unchanged and nothing saying the clip is shorter, while the POST
+     was right (from 0, to 10) and a ten-second clip of that pick arrives around 180 KB. */
+  function rangeHintPaint686() {
+    var h = $("dlRangeHint686"); if (!h) return;
+    var a = (($("dlFrom") || {}).value || "").trim(), b = (($("dlTo") || {}).value || "").trim();
+    h.textContent = (a || b) ? T("The duration and sizes above are for the whole file. Your clip comes back shorter.") : "";
+  }
+  ["dlFrom", "dlTo"].forEach(function (id) { var el = $(id); if (el && !el.__ranged686) { el.__ranged686 = 1; el.addEventListener("input", rangeHintPaint686); } });
+  rangeHintPaint686();
   function mp3QPaint536() {
+    rangeHintPaint686();
     var lab = $("dlMp3QLab536"), hint = $("dlMp3QHint536"), c = $("dlMp3QChips536"); if (!c) return;
     if (lab) lab.textContent = T("MP3 quality:");
     // Round 11944 (w2): a range forces 128k - measured today, mp3 320 with from=10 to=20 came back at 128,677 bps

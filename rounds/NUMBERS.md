@@ -2819,3 +2819,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14701 | queue | 2026-12-27 | Round 14701: the Continue watching clear says the positions are restored and they are not |
 | 14702 | w4 | 2026-12-27 | Round 14702 (w4): a replay of the same video is a second play |
 | 14708 | w22 | 2026-12-27 | Round 14708 (w22): the ledger fills a hole with the lane the round itself names |
+| 14706 | downloader | 2026-12-27 | Round 14706 (downloader): the card says its duration and sizes are the whole file's while a range is set |
+| 14692 | ? | 2026-12-27 | Round 14692: the practice loop box says the repeat finished |
