@@ -12,22 +12,19 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const src = require('./page-source.cjs')();
-
-const at = src.indexOf('var NAMES = { "vp-library.v1"');
-assert.ok(at > 0, 'the names map was found');
-const names = new Map([...src.slice(at, src.indexOf('};', at))
-  .matchAll(/"(vp-[A-Za-z0-9._-]+)"\s*:\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]));
+const found = require('./page-source.cjs').storeNames();
+assert.ok(found, 'the names map was found');
+const src = found.source;
 
 const touched = new Set();
 for (const m of src.matchAll(/localStorage\.(?:getItem|setItem|removeItem)\(\s*["'](vp-[A-Za-z0-9._-]+)["']/g)) touched.add(m[1]);
 assert.ok(touched.size > 20, 'the stores the code touches were read (' + touched.size + ')');
 
-const unnamed = [...touched].filter((k) => !names.has(k)).sort();
+const unnamed = [...touched].filter((k) => !found.nameFor(k)).sort();
 assert.deepEqual(unnamed, [], 'every store the code touches has a name on the storage check: ' + unnamed.join(', '));
 
 const SEED = [['vp-backup-last.v1', 'Last backup', 'पिछला बैकअप'],
-  ['vp-chapters-embedded.v1', 'Chapters inside files', 'फ़ाइलों के अंदर के चैप्टर'],
+  ['vp-chapters-embedded.v1', 'Chapters inside files', 'फ़ाइलों के अंदर के अध्याय'],
   ['vp-goal-cheer.v1', 'Goal celebration', 'लक्ष्य का जश्न'],
   ['vp-remind517.v1', 'Reminder report', 'रिमाइंडर रिपोर्ट'],
   ['vp-sleep-clock.v1', 'Sleep timer', 'स्लीप टाइमर']];
