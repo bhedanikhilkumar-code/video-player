@@ -2916,3 +2916,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14835 | w12 | 2026-12-27 | Round 14835 (w12): the sample in full, and five blemishes that are not guards |
 | 14836 | w12 | 2026-12-27 | Round 14836 (w12): the lie in this part of the suite is the sweep |
 | 14833 | w4 | 2026-12-27 | Round 14833 (w4): the queue row leaves no chip alone on the narrowest phones |
+| 14831 | w3-storage | 2026-12-27 | Round 14831 (w3-storage): the lane notes carry the table of which save answers its verdict and who reads it |
