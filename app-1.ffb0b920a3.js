@@ -9906,6 +9906,12 @@ var repl124144 = vpAddedSincePEND(snap415);
     // resuming it re-finished it on the spot. A saved point for a watched video is dropped
     // here instead, whatever path marked it.
     var rhi460 = findIn(lib.hist, r.id);
+    /* Round 14638 (w6): the card offered a resume the row beside it had just stopped offering - measured with a saved point of
+       9:58 on a ten minute video whose record carries no duration (the row said "Ten min", the card said "Continue where you left
+       off: your last video at 9:58") and with 4:32 saved on a file that is now one minute long. The duration the card needs is on
+       the history row when the record has none, and the end rule is the one the row and saveResume already use. */
+    var rdur14638 = Number(r.dur) || (rhi460 >= 0 ? Number(lib.hist[rhi460].dur) || 0 : 0);
+    if (rdur14638 > 0 && r.t >= (typeof window.vpFinishAt === "function" ? window.vpFinishAt(rdur14638) : rdur14638 - 5)) { try { localStorage.removeItem(RK); } catch (e) {} return; }
     if (rhi460 >= 0 && lib.hist[rhi460].done === true) { try { localStorage.removeItem(RK); } catch (e) {} return; }
     resumeRec = r;
     resumeRender();

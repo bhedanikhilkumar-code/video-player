@@ -2783,4 +2783,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14620 | w4 | 2026-12-27 | Round 14620 (w4): the queue's Next badge follows the row that will play next |
 | 14676 | w12 | 2026-12-27 | Round 14676 (w12): the register carries the refusal, the retry and the calendar-day guards |
 | 14675 | w22 | 2026-12-27 | Round 14675 (w22): round 14663's ledger row names its lane, and every landed round is checked for a row |
-| 14674 | w2 | 2026-12-27 | Round 14674 (w2): Fill my break fills the break - the largest total that fits |
+| 14671 | w6 | 2026-12-27 | Round 14671 (w6): the resume card keeps the row rule - no point past the end, none on a watched video |
