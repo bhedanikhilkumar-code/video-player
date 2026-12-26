@@ -3007,11 +3007,32 @@ def record_in_ledger(root, number, lane, title, write=True):
             body = fh.read()
     except OSError:
         body = LEDGER_HEAD
+    # Round 14798 (w22), from main and 14792: this is the writer a landing comes back through after a re-apply, and it rebuilt
+    # the record from the tree the prep made - so a row that landed after that tree's base was not in the text and the write
+    # dropped it. 14792 landed with 14784's fix and still deleted 14784's row this way. The floor is the newest main this landing
+    # can name, and this tree's own rows are kept on top of it, the same shape the other writer uses.
+    _floor_nums = set()
+    _source = 'origin/main'
+    _tip_sha, _tip_note = freshest_tip(root)
+    _source = _tip_sha or 'origin/main'
+    print('land: %s, so %s is read from %s' % (_tip_note, LEDGER, _tip_sha[:8] if _tip_sha else _source))
+    _tip = subprocess.run(['git', 'show', _source + ':' + LEDGER], cwd=root, capture_output=True, text=True)
+    if _tip.returncode == 0 and _tip.stdout:
+        _floor = _tip.stdout if _tip.stdout.endswith('\n') else _tip.stdout + '\n'
+        _floor_nums = set(_l.split('|')[1].strip() for _l in _floor.splitlines()
+                          if _l.startswith('|') and _l.count('|') >= 4 and _l.split('|')[1].strip().isdigit())
+        _extra = [_l for _l in body.splitlines()
+                  if _l.startswith('|') and _l.count('|') >= 4 and _l.split('|')[1].strip().isdigit()
+                  and _l.split('|')[1].strip() not in _floor_nums]
+        if _extra:
+            print('land: this tree carries %d row(s) the newest main does not have, and they are kept: %s'
+                  % (len(_extra), ', '.join(_l.split('|')[1].strip() for _l in _extra)))
+        body = _floor + ''.join(_l + '\n' for _l in _extra)
     # Round 14734 (w22), from main: this is the writer a landing comes back through when its base moved and the round was re-applied
     # onto the new one - the file is rebuilt from the tree the prep made, and the corrections merge_ledger_with_tip printed died
     # with that tree. The same correction runs here, so a "?" row is fixed whichever writer the landing ends on.
     try:
-        _subjects = subprocess.run(['git', 'log', 'origin/main', '--format=%ct %s', '-n', '600'], cwd=root,
+        _subjects = subprocess.run(['git', 'log', _source, '--format=%ct %s', '-n', '600'], cwd=root,
                                    capture_output=True, text=True, timeout=20)
         if _subjects.returncode == 0:
             _fixes = gap_row_fixes(_subjects.stdout, body, lane_for=lambda n: lane_of_round(root, n))
@@ -3033,7 +3054,7 @@ def record_in_ledger(root, number, lane, title, write=True):
     # undone, so the lane reads an ABORT and tries again. Every hole is filled by the same write that adds this round's row,
     # and each one is named in the output so the next hole does not stay quiet.
     try:
-        _gap_log = subprocess.run(['git', 'log', 'origin/main', '--format=%ct %s', '-n', '600'], cwd=root,
+        _gap_log = subprocess.run(['git', 'log', _source, '--format=%ct %s', '-n', '600'], cwd=root,
                                   capture_output=True, text=True, timeout=20)
         if _gap_log.returncode == 0:
             _filled = []
@@ -3061,6 +3082,16 @@ def record_in_ledger(root, number, lane, title, write=True):
             return False
     if not body.endswith('\n'):
         body += '\n'
+    # Round 14798 (w22), from main: the same no-loss check the other writer makes. Every row the floor carried is in the text
+    # this landing writes, or the write is not made - a record with a row missing is worse than a landing that stops.
+    if _floor_nums:
+        _final = set(_l.split('|')[1].strip() for _l in (body + line).splitlines()
+                     if _l.startswith('|') and _l.count('|') >= 4 and _l.split('|')[1].strip().isdigit())
+        _lost = sorted(_n for _n in _floor_nums if _n not in _final)
+        if _lost:
+            print('land: %s was read with a row for %s and this write would drop %s, so %s is not written'
+                  % (_source, ', '.join(_lost), 'it' if len(_lost) == 1 else 'them', LEDGER))
+            return False
     if not write:
         # Round 13378 (w19), from main and my own 13353: this is the FIRST writer - the row goes into the file before the
         # gate - and converting only the second one left the worktree dirty, so the round that was meant to keep the tree
