@@ -3003,3 +3003,18 @@ now reach the helper's done path, which still withholds the sentence when the un
 `tests/round14715-an-undo-says-what-it-did.browser.cjs` asserts both halves: the words and the store come back, the line
 no longer says "cleared", it says "restored", and no Undo chip is left to press again. On the base the run stops at "the
 line no longer says it was cleared: Note clearedUndo (Alt+Z)".
+
+## Round 14751: a .lrc line the offset moves before the start is kept
+
+Measured on the base with a real 12 s file: an .lrc carrying `[offset:2000]` and lines at 0:00, 0:03 and 0:09 loaded as
+"Subtitles loaded: seam-off.lrc (2 lines)". The 0:00 line had been thrown away because the offset moved it to -2 s, and
+nothing said so - while the row beside this loader names its own cut ("Only the first 6000 subtitle lines were loaded.",
+round 9687, and round 12950 for the timing lines it cannot normalise). A line lost in silence is out of line with that.
+
+`lrcToVtt` now keeps such a line at the start (`Math.max(0, t0)`) instead of skipping it, so nothing in the file is lost
+and the count the sentence gives is the count of the file. The offset still moves every other line, which the guard
+asserts separately.
+
+`tests/round14751-a-lrc-line-before-the-start-is-kept.browser.cjs` loads the file, reads the sentence, and checks the
+active cue at 0 s and at 4 s. On the base it stops at "all three lines of the file are loaded: Subtitles loaded:
+seam-off.lrc (2 lines)".
