@@ -1394,3 +1394,18 @@ still says nothing about size.
 Guard: `tests/round14838-the-merge-row-marks-its-size.test.cjs`, which lifts the shipped expression out of the bundle and runs it in node
 without a browser - red on the base with "the size it shows is marked as the video stream's: \"720p mp4 H.264 (~12 MB) + audio merge\"",
 and it holds the other two sides: the whole-file row keeps its plain size, and a row with no size says nothing.
+
+## Round 14873 (downloader lane): MP4 (smaller) says it caps the picture, at the server's own number
+
+The video-format row offers "MP4 (smaller)", and the server's mp4-small target carries `-vf scale=-2:min(720,ih)`: a 1080p pick comes back
+720p. Round 14646 made the card say so after the fact - "It came as 720p, not the 1080p you picked" - but the row a person picks from said
+only "MP4 (smaller)", so the resolution was gone before anything told them, and one download too late.
+
+The hint under the row says the cap now: choosing MP4 (smaller) reads "MP4 (smaller) caps the picture at 720p." with its Hindi and Gujarati
+rows, and any other choice keeps the sentence about the conversion taking longer. The number is the server's own cap: the round's guard
+reads it out of `server/app.py`'s mp4-small scale filter and fails if the card's sentence and the filter ever disagree, so the two cannot
+drift apart without a red guard.
+
+Guard: `tests/round14873-smaller-says-its-cap.test.cjs`, node only, no browser - it lifts the hint function out of the bundle, reads the
+cap from the server, and holds all three sides: the cap named, the plain sentence for other choices, and nothing about a cap when the file
+is kept as the site made it.

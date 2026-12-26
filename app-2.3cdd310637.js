@@ -1258,12 +1258,21 @@ function render() {
   var dlVformat = "";
   try { var v0_13964 = localStorage.getItem("vp-dl-vformat"); if (v0_13964 && VFORMAT_LABEL[v0_13964]) dlVformat = v0_13964; } catch (e) {}
   var vformatList = [];
+  /* Round 14873 (downloader): the hint under the video-format row says what MP4 (smaller) does to the picture, before the file
+     is made. The server's mp4-small target carries -vf scale=-2:min(720,ih), so a 1080p pick comes back 720p and the row said
+     only "MP4 (smaller)" - Round 14646 made the card say it after the fact, which is one download too late. The number here is
+     the server's cap, and the round's guard reads that same cap out of server/app.py so the two cannot drift apart. */
+  function vformatHint13964(k) {
+    return k === "mp4-small"
+      ? T("MP4 (smaller) caps the picture at {h}p.").replace("{h}", "720")
+      : T("Converted on the server - it takes longer than the plain download");
+  }
   function vformatPaint() {
     var c = $("dlVformatChips13964"), row = $("dlVformatRow13964");
     if (!c || !row) return;
     var lab = $("dlVformatLab13964"); if (lab) lab.textContent = T("Video format:");
     var hint = $("dlVformatHint13964");
-    if (hint) hint.textContent = T("Converted on the server - it takes longer than the plain download");
+    if (hint) hint.textContent = vformatHint13964(dlVformat);
     row.setAttribute("aria-label", T("Video format of the saved file"));
     var want = [""].concat(vformatList);
     if (!c.children.length) want.forEach(function (k) {
