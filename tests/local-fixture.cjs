@@ -26,14 +26,24 @@ function toneWav(secs, rate) {
   return b;
 }
 
+// Round 14653 (w12): '/tmp/fixture-30s.mp4' is the file a guard FLOATS - 14205 presses q with it open and expects
+// picture in picture. A tone in a WAV container has no video track, so the app hid the PiP button (round 9805: a file with
+// no picture has nothing to float) and the key did nothing; the guard looked like a broken promise when the fixture was the
+// thing that was wrong. That one is copied from tests/fixtures/video-30s.mp4, a 30 s 160x120 file with a picture and a
+// sound. The tone-only names stay tone-only: 13997 asks what a file with no picture says about its controls.
+const VIDEO30 = require('./fixtures/video-30s.b64.js');
 const FIXTURES = {
   '/tmp/fixture60.mp4': 60,
   '/tmp/fixture30.mp4': 30,
-  '/tmp/fixture-30s.mp4': 30,
   '/tmp/fixture-one-audio.mp4': 30
 };
 
 function ensure() {
+  try {
+    var have = 0;
+    try { have = fs.statSync('/tmp/fixture-30s.mp4').size; } catch (e) {}
+    if (have < 1000) fs.writeFileSync('/tmp/fixture-30s.mp4', Buffer.from(VIDEO30, 'base64'));
+  } catch (e) {}
   Object.keys(FIXTURES).forEach(function (file) {
     try { if (fs.statSync(file).size > 44) return; } catch (e) {}
     try { fs.writeFileSync(file, toneWav(FIXTURES[file])); } catch (e) {}
