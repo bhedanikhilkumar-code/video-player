@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Round 14084 (w9-notes): the Search box opens on a first visit."""
+import base64, hashlib, io, os, re, subprocess
+
+N = '14084'
+GUARD = 'tests/round14084-the-search-box-opens-on-a-first-visit.browser.cjs'
+GUARD_B64 = 'Ly8gUm91bmQgMTQwODQgKHc5LW5vdGVzKTogdGhlIFNlYXJjaCBib3ggb3BlbnMgb24gYSBmaXJzdCB2aXNpdCwgYW5kIGEgcmVhbCBkaWFsb2cgc3RpbGwgYmxvY2tzIGl0LgovLwovLyBUaGUgcGFsZXR0ZSByZWZ1c2VzIHRvIG9wZW4gd2hpbGUgYW55IGVsZW1lbnQgd2l0aCBhcmlhLW1vZGFsPXRydWUgaXMgdmlzaWJsZS4gVGhlIGxhbmd1YWdlIGNhcmQgb24gYSBmaXJzdCB2aXNpdAovLyAoI2xwMzYwKSBpcyBhbiBpbmxpbmUgZGl2IHRoYXQgY2FycmllcyBhcmlhLW1vZGFsLCBzaXRzIGJlbG93IHRoZSBmb2xkLCBhbmQgbmV2ZXIgbGVhdmVzIHRoZSBwYWdlIHVudGlsIGEgbGFuZ3VhZ2UgaXMKLy8gcGlja2VkIC0gc28gb24gYSBmaXJzdCB2aXNpdCB0aGUgU2VhcmNoIGNoaXAgZGlkIG5vdGhpbmcgYXQgYWxsLiBNZWFzdXJlZCBhdCAzOTB4ODQ0OiAjcGFsQnRuIGNsaWNrZWQsIGZvY3VzIHN0YXllZCBvbgovLyB0aGUgYnV0dG9uIGFuZCAjdnBQYWwgbmV2ZXIgYXBwZWFyZWQ7IHVubWFyayB0aGUgY2FyZCdzIGFyaWEtbW9kYWwgYW5kIHRoZSBwYWxldHRlIG9wZW5lZCBhdCBvbmNlLgovLwovLyBUaGUgcnVsZSB0aGlzIGZpbGUga2VlcHMgaXMgdGhlIG9uZSB0aGUgbGluZSBtZWFudDogYSBtb2RhbCBjbGFpbSBvbiBhbiBlbGVtZW50IHRoYXQgaXMgbm90IGEgZGlhbG9nIGlzIG5vdCBhIG1vZGFsLgovLyBUd28gcGhhc2VzLCBlYWNoIHdpdGggaXRzIHByZW1pc2UgYXNzZXJ0ZWQ6Ci8vICAgZmlyc3QgdmlzaXQgICAgICAjbHAzNjAgaXMgb24gdGhlIHBhZ2Ugd2l0aCBhcmlhLW1vZGFsPXRydWUgYW5kIGlzIGJlbG93IHRoZSBmb2xkLCBhbmQgdGhlIFNlYXJjaCBjaGlwIG9wZW5zIHRoZSBwYWxldHRlCi8vICAgZGlhbG9nIG9wZW4gICAgICBhIHJlYWwgb3BlbiBkaWFsb2cgd2l0aCBhcmlhLW1vZGFsIHN0aWxsIHN0b3BzIHRoZSBwYWxldHRlLCB3aGljaCBpcyB3aGF0IHRoZSBjaGVjayB3YXMgZm9yCmNvbnN0IGh0dHAgPSByZXF1aXJlKCdub2RlOmh0dHAnKSwgZnMgPSByZXF1aXJlKCdub2RlOmZzJyksIHBhdGggPSByZXF1aXJlKCdub2RlOnBhdGgnKTsKY29uc3QgeyBjaHJvbWl1bSB9ID0gcmVxdWlyZSgncGxheXdyaWdodCcpOwpjb25zdCByb290ID0gcGF0aC5yZXNvbHZlKF9fZGlybmFtZSwgJy4uJyk7CgpmdW5jdGlvbiBzZXJ2ZSgpIHsKICByZXR1cm4gbmV3IFByb21pc2UoKHJlcywgcmVqKSA9PiB7CiAgICBjb25zdCBzID0gaHR0cC5jcmVhdGVTZXJ2ZXIoKHEsIHIpID0+IHsKICAgICAgdHJ5IHsKICAgICAgICBjb25zdCByZWwgPSBuZXcgVVJMKHEudXJsLCAnaHR0cDovL2wnKS5wYXRobmFtZS5yZXBsYWNlKC9eXC8vLCAnJykgfHwgJ2luZGV4Lmh0bWwnOwogICAgICAgIGNvbnN0IGYgPSBwYXRoLmpvaW4ocm9vdCwgcmVsKTsKICAgICAgICBpZiAoIWZzLmV4aXN0c1N5bmMoZikgfHwgZnMuc3RhdFN5bmMoZikuaXNEaXJlY3RvcnkoKSkgeyByLnN0YXR1c0NvZGUgPSA0MDQ7IHIuZW5kKCdub3BlJyk7IHJldHVybjsgfQogICAgICAgIHIuc2V0SGVhZGVyKCdDb250ZW50LVR5cGUnLCBmLmVuZHNXaXRoKCcuaHRtbCcpID8gJ3RleHQvaHRtbDsgY2hhcnNldD11dGYtOCcgOiBmLmVuZHNXaXRoKCcuanMnKSA/ICd0ZXh0L2phdmFzY3JpcHQnIDogJ2FwcGxpY2F0aW9uL29jdGV0LXN0cmVhbScpOwogICAgICAgIHIuZW5kKGZzLnJlYWRGaWxlU3luYyhmKSk7CiAgICAgIH0gY2F0Y2ggKGUpIHsgci5zdGF0dXNDb2RlID0gNTAwOyByLmVuZCgnZScpOyB9CiAgICB9KTsKICAgIHMub24oJ2Vycm9yJywgcmVqKTsKICAgIHMubGlzdGVuKDAsICcxMjcuMC4wLjEnLCAoKSA9PiByZXMocykpOwogIH0pOwp9CgooYXN5bmMgKCkgPT4gewogIGNvbnN0IHNydiA9IGF3YWl0IHNlcnZlKCk7CiAgY29uc3Qgb3JpZ2luID0gJ2h0dHA6Ly8xMjcuMC4wLjE6JyArIHNydi5hZGRyZXNzKCkucG9ydDsKICBjb25zdCBiID0gYXdhaXQgY2hyb21pdW0ubGF1bmNoKHsgZXhlY3V0YWJsZVBhdGg6ICcvdXNyL2Jpbi9nb29nbGUtY2hyb21lJywgaGVhZGxlc3M6IHRydWUsIGFyZ3M6IFsnLS1uby1zYW5kYm94JywgJy0tZGlzYWJsZS1ncHUnXSB9KTsKICBjb25zdCBwcm9ibGVtcyA9IFtdOwogIHRyeSB7CiAgICBjb25zdCBib290ID0gYXN5bmMgKCkgPT4gewogICAgICBjb25zdCBjID0gYXdhaXQgYi5uZXdDb250ZXh0KHsgdmlld3BvcnQ6IHsgd2lkdGg6IDM5MCwgaGVpZ2h0OiA4NDQgfSwgaXNNb2JpbGU6IHRydWUsIGhhc1RvdWNoOiB0cnVlLCBzZXJ2aWNlV29ya2VyczogJ2Jsb2NrJyB9KTsKICAgICAgY29uc3QgcCA9IGF3YWl0IGMubmV3UGFnZSgpOwogICAgICBjb25zdCBlcnJzID0gW107CiAgICAgIHAub24oJ3BhZ2VlcnJvcicsIGUgPT4gZXJycy5wdXNoKGUubWVzc2FnZSkpOwogICAgICBhd2FpdCBwLmdvdG8ob3JpZ2luICsgJy8/Y2I9cjE0MDg0JyArIE1hdGgucmFuZG9tKCkudG9TdHJpbmcoMzYpLnNsaWNlKDIsIDcpLCB7IHdhaXRVbnRpbDogJ2RvbWNvbnRlbnRsb2FkZWQnIH0pOwogICAgICBhd2FpdCBwLndhaXRGb3JGdW5jdGlvbigoKSA9PiB3aW5kb3cuX192cE1haW5PazMyNSk7CiAgICAgIGF3YWl0IHAud2FpdEZvclRpbWVvdXQoMTIwMCk7CiAgICAgIHJldHVybiB7IGMsIHAsIGVycnMgfTsKICAgIH07CgogICAgLy8gZmlyc3QgdmlzaXQ6IHRoZSBsYW5ndWFnZSBjYXJkIGlzIHRoZXJlLCBiZWxvdyB0aGUgZm9sZCwgY2xhaW1pbmcgYXJpYS1tb2RhbCAtIGFuZCBTZWFyY2ggc3RpbGwgb3BlbnMKICAgIGNvbnN0IEEgPSBhd2FpdCBib290KCk7CiAgICBjb25zdCBjYXJkID0gYXdhaXQgQS5wLmV2YWx1YXRlKCgpID0+IHsKICAgICAgY29uc3QgZSA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdscDM2MCcpOwogICAgICBpZiAoIWUpIHJldHVybiBudWxsOwogICAgICBjb25zdCByID0gZS5nZXRCb3VuZGluZ0NsaWVudFJlY3QoKTsKICAgICAgcmV0dXJuIHsgYXJpYU1vZGFsOiBlLmdldEF0dHJpYnV0ZSgnYXJpYS1tb2RhbCcpLCBiZWxvd0ZvbGQ6IHIudG9wID49IHdpbmRvdy5pbm5lckhlaWdodCwgcmVjdHM6IGUuZ2V0Q2xpZW50UmVjdHMoKS5sZW5ndGgsIHRleHQ6IChlLnRleHRDb250ZW50IHx8ICcnKS50cmltKCkuc2xpY2UoMCwgNDApIH07CiAgICB9KTsKICAgIGNvbnNvbGUubG9nKCdsYW5ndWFnZSBjYXJkOiAnICsgSlNPTi5zdHJpbmdpZnkoY2FyZCkpOwogICAgaWYgKCFjYXJkKSBwcm9ibGVtcy5wdXNoKCdmaXJzdCB2aXNpdDogcHJlbWlzZSBmYWlsZWQgLSAjbHAzNjAgaXMgbm90IG9uIHRoZSBwYWdlLCBzbyB0aGlzIHBoYXNlIGRvZXMgbm90IHJlcHJvZHVjZSB0aGUgZmlyc3QgdmlzaXQnKTsKICAgIGVsc2UgewogICAgICBpZiAoY2FyZC5hcmlhTW9kYWwgIT09ICd0cnVlJykgcHJvYmxlbXMucHVzaCgnZmlyc3QgdmlzaXQ6IHByZW1pc2UgZmFpbGVkIC0gI2xwMzYwIGRvZXMgbm90IGNhcnJ5IGFyaWEtbW9kYWw9dHJ1ZSAoJyArIEpTT04uc3RyaW5naWZ5KGNhcmQuYXJpYU1vZGFsKSArICcpJyk7CiAgICAgIGlmICghY2FyZC5iZWxvd0ZvbGQpIHByb2JsZW1zLnB1c2goJ2ZpcnN0IHZpc2l0OiBwcmVtaXNlIGZhaWxlZCAtICNscDM2MCBpcyBvbiBzY3JlZW4sIHNvIGEgcGVyc29uIHdvdWxkIGhhdmUgc2VlbiB3aGF0IGJsb2NrZWQgU2VhcmNoJyk7CiAgICB9CiAgICBhd2FpdCBBLnAuY2xpY2soJyNwYWxCdG4nKTsKICAgIGF3YWl0IEEucC53YWl0Rm9yVGltZW91dCg2MDApOwogICAgY29uc3Qgb3BlbmVkID0gYXdhaXQgQS5wLmV2YWx1YXRlKCgpID0+IHsKICAgICAgY29uc3QgcGFsID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3ZwUGFsJyk7CiAgICAgIGNvbnN0IGlucCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd2cFBhbEluJyk7CiAgICAgIHJldHVybiB7IHBhbDogISFwYWwsIG9wZW46IHBhbCA/IHBhbC5vcGVuIDogbnVsbCwgZm9jdXNlZDogaW5wID8gZG9jdW1lbnQuYWN0aXZlRWxlbWVudCA9PT0gaW5wIDogZmFsc2UgfTsKICAgIH0pOwogICAgY29uc29sZS5sb2coJ2FmdGVyIHRoZSBTZWFyY2ggY2hpcDogJyArIEpTT04uc3RyaW5naWZ5KG9wZW5lZCkpOwogICAgaWYgKCFvcGVuZWQucGFsIHx8ICFvcGVuZWQub3BlbikgcHJvYmxlbXMucHVzaCgnZmlyc3QgdmlzaXQ6IHRoZSBTZWFyY2ggY2hpcCBkaWQgbm90aGluZyB3aGlsZSB0aGUgbGFuZ3VhZ2UgY2FyZCB3YXMgb24gdGhlIHBhZ2UgKCcgKyBKU09OLnN0cmluZ2lmeShvcGVuZWQpICsgJyknKTsKICAgIGVsc2UgaWYgKCFvcGVuZWQuZm9jdXNlZCkgcHJvYmxlbXMucHVzaCgnZmlyc3QgdmlzaXQ6IHRoZSBwYWxldHRlIG9wZW5lZCBidXQgdGhlIGJveCBpcyBub3QgZm9jdXNlZCAoJyArIEpTT04uc3RyaW5naWZ5KG9wZW5lZCkgKyAnKScpOwogICAgaWYgKEEuZXJycy5sZW5ndGgpIHByb2JsZW1zLnB1c2goJ2ZpcnN0IHZpc2l0OiBwYWdlIGVycm9ycyAnICsgSlNPTi5zdHJpbmdpZnkoQS5lcnJzLnNsaWNlKDAsIDIpKSk7CiAgICBhd2FpdCBBLmMuY2xvc2UoKTsKCiAgICAvLyBhIHJlYWwgb3BlbiBkaWFsb2cgc3RpbGwgc3RvcHMgaXQ6IHRoYXQgaXMgd2hhdCB0aGUgY2hlY2sgd2FzIGZvcgogICAgY29uc3QgQiA9IGF3YWl0IGJvb3QoKTsKICAgIGNvbnN0IG1hZGUgPSBhd2FpdCBCLnAuZXZhbHVhdGUoKCkgPT4gewogICAgICBjb25zdCBkID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGlhbG9nJyk7CiAgICAgIGQuaWQgPSAncjE0MDg0LWRpYWxvZyc7IGQuc2V0QXR0cmlidXRlKCdhcmlhLW1vZGFsJywgJ3RydWUnKTsgZC50ZXh0Q29udGVudCA9ICdhIHJlYWwgZGlhbG9nJzsKICAgICAgZG9jdW1lbnQuYm9keS5hcHBlbmRDaGlsZChkKTsgZC5zaG93TW9kYWwoKTsKICAgICAgcmV0dXJuIHsgb3BlbjogZC5vcGVuLCByZWN0czogZC5nZXRDbGllbnRSZWN0cygpLmxlbmd0aCB9OwogICAgfSk7CiAgICBjb25zb2xlLmxvZygnZGlhbG9nOiAnICsgSlNPTi5zdHJpbmdpZnkobWFkZSkpOwogICAgaWYgKCFtYWRlLm9wZW4gfHwgIW1hZGUucmVjdHMpIHByb2JsZW1zLnB1c2goJ2RpYWxvZyBvcGVuOiBwcmVtaXNlIGZhaWxlZCAtIHRoZSBkaWFsb2cgdGhpcyBwaGFzZSBvcGVucyBpcyBub3Qgb3BlbiBvbiB0aGUgcGFnZScpOwogICAgYXdhaXQgQi5wLmNsaWNrKCcjcGFsQnRuJykuY2F0Y2goKCkgPT4ge30pOwogICAgYXdhaXQgQi5wLndhaXRGb3JUaW1lb3V0KDYwMCk7CiAgICBjb25zdCBibG9ja2VkID0gYXdhaXQgQi5wLmV2YWx1YXRlKCgpID0+ICEhZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3ZwUGFsJykpOwogICAgY29uc29sZS5sb2coJ3BhbGV0dGUgd2l0aCBhIGRpYWxvZyBvcGVuOiAnICsgSlNPTi5zdHJpbmdpZnkoeyBwYWxldHRlOiBibG9ja2VkIH0pKTsKICAgIGlmIChibG9ja2VkKSBwcm9ibGVtcy5wdXNoKCdkaWFsb2cgb3BlbjogdGhlIHBhbGV0dGUgb3BlbmVkIG92ZXIgYW4gb3BlbiBkaWFsb2csIHNvIHRoZSBydWxlIGl0IHdhcyBrZWVwaW5nIGlzIGdvbmUnKTsKICAgIGlmIChCLmVycnMubGVuZ3RoKSBwcm9ibGVtcy5wdXNoKCdkaWFsb2cgb3BlbjogcGFnZSBlcnJvcnMgJyArIEpTT04uc3RyaW5naWZ5KEIuZXJycy5zbGljZSgwLCAyKSkpOwogICAgYXdhaXQgQi5jLmNsb3NlKCk7CiAgfSBmaW5hbGx5IHsKICAgIGF3YWl0IGIuY2xvc2UoKTsKICAgIGF3YWl0IG5ldyBQcm9taXNlKHIgPT4gc3J2LmNsb3NlKHIpKTsKICB9CiAgaWYgKHByb2JsZW1zLmxlbmd0aCkgewogICAgY29uc29sZS5lcnJvcignUm91bmQgMTQwODQ6IEZBSUwgLSB0aGUgU2VhcmNoIGJveCBhbmQgdGhlIGxhbmd1YWdlIGNhcmQ6XG4gICcgKyBwcm9ibGVtcy5qb2luKCdcbiAgJykpOwogICAgcHJvY2Vzcy5leGl0KDEpOwogIH0KICBjb25zb2xlLmxvZygnUEFTUyB0aGUgU2VhcmNoIGNoaXAgb3BlbnMgdGhlIGZpbmRlciBvbiBhIGZpcnN0IHZpc2l0IHdoaWxlIHRoZSBsYW5ndWFnZSBjYXJkIGlzIG9uIHRoZSBwYWdlLCBhbmQgYSByZWFsIG9wZW4gZGlhbG9nIHN0aWxsIGtlZXBzIGl0IHNodXQnKTsKfSkoKS5jYXRjaChlID0+IHsgY29uc29sZS5lcnJvcignRVJSJywgZS5tZXNzYWdlKTsgcHJvY2Vzcy5leGl0KDEpOyB9KTsK'
+COV_B64 = 'CiMjIFJvdW5kIDE0MDg0ICh3OSk6IHRoZSBTZWFyY2ggYm94IG9wZW5zIG9uIGEgZmlyc3QgdmlzaXQKClRoZSBwYWxldHRlIHJlZnVzZXMgdG8gb3BlbiB3aGlsZSBhbnkgZWxlbWVudCB3aXRoIGBhcmlhLW1vZGFsPXRydWVgIGlzIHZpc2libGUsIGEgcnVsZSB3cml0dGVuIGZvciBhIGNsb3NlZCBzYXZlZC1mcmFtZQpkaWFsb2cgbGVmdCBpbiB0aGUgRE9NLiBUaGUgbGFuZ3VhZ2UgY2FyZCBvbiBhIGZpcnN0IHZpc2l0IChgI2xwMzYwYCkgaXMgYW4gaW5saW5lIGRpdiB0aGF0IGNhcnJpZXMgYGFyaWEtbW9kYWxgLCBzaXRzCmJlbG93IHRoZSBmb2xkLCBhbmQgc3RheXMgb24gdGhlIHBhZ2UgdW50aWwgYSBsYW5ndWFnZSBpcyBwaWNrZWQgLSBzbyBvbiBhIGZpcnN0IHZpc2l0IHRoZSBTZWFyY2ggY2hpcCBkaWQgbm90aGluZyBhdAphbGwuIE1lYXN1cmVkIGF0IDM5MHg4NDQ6IGAjcGFsQnRuYCBjbGlja2VkLCBmb2N1cyBzdGF5ZWQgb24gdGhlIGJ1dHRvbiBhbmQgYCN2cFBhbGAgbmV2ZXIgYXBwZWFyZWQ7IHVubWFyayB0aGUgY2FyZCBhbmQKdGhlIHBhbGV0dGUgb3BlbmVkIGF0IG9uY2UuCgpPbmx5IGFuIG9wZW4gYGRpYWxvZ2AgYmxvY2tzIFNlYXJjaCBub3csIHdoaWNoIGlzIHdoYXQgdGhlIGxpbmUgbWVhbnQuIEEgbW9kYWwgY2xhaW0gb24gYW4gZWxlbWVudCB0aGF0IGlzIG5vdCBhIGRpYWxvZwppcyBub3QgYSBtb2RhbC4KCmEgZmluZGVyIG5vYm9keSBjYW4gb3BlbiBpcyBub3QgYSBmaW5kZXIuCg=='
+LANE_B64 = 'CiMjIFJvdW5kIDE0MDg0ICh3OSk6IHRoZSBTZWFyY2ggYm94IG9wZW5zIG9uIGEgZmlyc3QgdmlzaXQsIGFuZCBhIHJlYWwgZGlhbG9nIHN0aWxsIGJsb2NrcyBpdAoKVGhpcyBzdGFydGVkIGFzIHRoZSB0d28gZmluZGVyIHJvd3Mgcm91bmQgOTE2NCBhc2tlZCBmb3IgKGBvZmZsaW5lRml4Tm93MzQyYCwgYG9mZmxpbmVTdGFsZURpc21pc3MxMzI2NmApIGFuZCB0dXJuZWQgaW50bwp0aGUgcmVhc29uIG5vIGZpbmRlciByb3cgY2FuIGJlIHJlYWNoZWQgb24gYSBmcmVzaCBkZXZpY2UuIFRoZSBwYWxldHRlIHJlZnVzZXMgdG8gb3BlbiB3aGlsZSBhbnkgZWxlbWVudCB3aXRoCmBhcmlhLW1vZGFsPXRydWVgIGlzIHZpc2libGUgLSBhIHJ1bGUgd3JpdHRlbiBmb3IgYSBjbG9zZWQgc2F2ZWQtZnJhbWUgZGlhbG9nIGxlZnQgaW4gdGhlIERPTS4gYCNscDM2MGAsIHRoZSBsYW5ndWFnZSBjYXJkCm9uIGEgZmlyc3QgdmlzaXQsIGlzIGFuIGlubGluZSBkaXYgdGhhdCBjYXJyaWVzIGBhcmlhLW1vZGFsYCwgc2l0cyBiZWxvdyB0aGUgZm9sZCwgYW5kIHN0YXlzIHVudGlsIGEgbGFuZ3VhZ2UgaXMgcGlja2VkLgoKTWVhc3VyZWQgYXQgMzkweDg0NCBvbiBgNzI3YjY3NjU4YWA6CgotIGAjcGFsQnRuYCBjbGlja2VkIC0+IGZvY3VzIHN0YXlzIG9uIHRoZSBidXR0b24sIGAjdnBQYWxgIG5ldmVyIGFwcGVhcnMKLSB0aGUgc2FtZSBjbGljayBhZnRlciBgI2xwMzYwYCdzIGBhcmlhLW1vZGFsYCBpcyBjbGVhcmVkIC0+IHRoZSBwYWxldHRlIG9wZW5zIHdpdGggYCN2cFBhbEluYCBmb2N1c2VkCgpUaGUgY2hlY2sgbm93IGFza3MgZm9yIGFuIG9wZW4gYGRpYWxvZ1thcmlhLW1vZGFsPXRydWVdYCwgc28gYSByZWFsIG1vZGFsIHN0aWxsIGtlZXBzIFNlYXJjaCBzaHV0IGFuZCB0aGUgbGFuZ3VhZ2UgY2FyZApubyBsb25nZXIgZG9lcy4gVGhlIHR3byBmaW5kZXIgcm93cyBhcmUgbm90IGluIHRoaXMgcm91bmQ6IHRoZXkgYXJlIHRoZSBuZXh0IG9uZSwgYW5kIHRoZXkgY2FuIGJlIGRyaXZlbiBub3cgdGhhdCB0aGUKcGFsZXR0ZSBvcGVucy4KCkd1YXJkOiBgdGVzdHMvcm91bmQxNDA4NC10aGUtc2VhcmNoLWJveC1vcGVucy1vbi1hLWZpcnN0LXZpc2l0LmJyb3dzZXIuY2pzYCAtIGZpcnN0IHZpc2l0ICh0aGUgY2FyZCBpcyBwcmVzZW50LCBiZWxvdyB0aGUKZm9sZCwgYXJpYS1tb2RhbD10cnVlIGFzIHRoZSBwcmVtaXNlLCBhbmQgdGhlIFNlYXJjaCBjaGlwIG9wZW5zIGEgZm9jdXNlZCBwYWxldHRlKSBhbmQgZGlhbG9nIG9wZW4gKGEgcmVhbCBvcGVuIGRpYWxvZwpzdGlsbCBrZWVwcyBpdCBzaHV0LCB3aXRoIHRoZSBkaWFsb2cncyBvd24gc3RhdGUgYXNzZXJ0ZWQgYXMgdGhlIHByZW1pc2UpLiBSZWQtZmlyc3Q6IHdpdGggdGhlIG9sZCBjaGVjayBiYWNrLCB0aGUgZmlyc3QKdmlzaXQgZmFpbHMgd2l0aCAidGhlIFNlYXJjaCBjaGlwIGRpZCBub3RoaW5nIHdoaWxlIHRoZSBsYW5ndWFnZSBjYXJkIHdhcyBvbiB0aGUgcGFnZSIuCg=='
+EDITS = [['if(Array.prototype.some.call(document.querySelectorAll("[aria-modal=true]"),function(e){return !e.hidden&&(e.tagName!=="DIALOG"||e.open)&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=="hidden";})) return;', '/* Round 14084 (w9-notes): the language card is an inline div that carries aria-modal, sits below the fold, and made\n       this return early - so on a first visit the Search chip did nothing at all (measured at 390x844: #palBtn clicked,\n       focus stays on the button, #vpPal never appears; unmark the card and it opens at once). A modal claim on an element\n       that is not a dialog is not a modal, so only an open dialog blocks Search now, which is what this line meant. */\n    if(Array.prototype.some.call(document.querySelectorAll("dialog[aria-modal=true]"),function(e){return !e.hidden&&e.open&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=="hidden";})) return;']]
+
+
+def read(p):
+    return io.open(p, encoding='utf-8').read()
+
+
+def write(p, t):
+    d = os.path.dirname(p)
+    if d:
+        os.makedirs(d, exist_ok=True)
+    io.open(p, 'w', encoding='utf-8', newline='\n').write(t)
+
+
+def patch_bundles():
+    a, b = EDITS[0]
+    changed = []
+    for old in sorted([p for p in os.listdir('.') if re.match(r'app-\d+\.[0-9a-f]+\.js$', p)]):
+        s = open(old, 'rb').read().decode('utf-8')
+        if s.count(a) != 1:
+            continue
+        s = s.replace(a, b)
+        nb = s.encode('utf-8')
+        name = old.split('.')[0] + '.' + hashlib.sha1(nb).hexdigest()[:10] + '.js'
+        open(name, 'wb').write(nb)
+        os.remove(old)
+        html = read('index.html')
+        if html.count('src="%s"' % old) != 1:
+            raise SystemExit('round 14084: index.html does not name %s once' % old)
+        write('index.html', html.replace('src="%s"' % old, 'src="%s"' % name))
+        changed.append((old, name))
+        break
+    if not changed:
+        raise SystemExit('round 14084: no bundle carries the palette check')
+    man = [l for l in read('scripts/bundles.manifest').splitlines() if l.strip()]
+    out = []
+    for line in man:
+        parts = line.split()
+        hit = [n for o, n in changed if parts and parts[0] == o]
+        out.append('%s %s' % (hit[0], hit[0].split('.')[1]) if hit else line)
+    write('scripts/bundles.manifest', '\n'.join(out) + '\n')
+    return changed
+
+
+if __name__ == '__main__':
+    changed = patch_bundles()
+    write(GUARD, base64.b64decode(GUARD_B64).decode('utf-8'))
+    cov = read('docs/lane-notes/coverage.md')
+    if '## Round %s (w9)' % N not in cov:
+        write('docs/lane-notes/coverage.md', cov + ('' if cov.endswith('\n') else '\n') + base64.b64decode(COV_B64).decode('utf-8'))
+    lane = read('docs/lane-notes/moments-notes-lyrics.md')
+    if '## Round %s (w9)' % N not in lane:
+        write('docs/lane-notes/moments-notes-lyrics.md', lane + ('' if lane.endswith('\n') else '\n') + base64.b64decode(LANE_B64).decode('utf-8'))
+    idx = read('docs/lane-notes.md')
+    for name in ('coverage.md', 'moments-notes-lyrics.md'):
+        n = len(re.findall(r'^## ', read('docs/lane-notes/%s' % name), re.M))
+        pat = r'(\| \[%s\]\(lane-notes/%s\) \| )\d+( \|)' % (re.escape(name), re.escape(name))
+        if not re.search(pat, idx):
+            raise SystemExit('round 14084: no index row for %s' % name)
+        idx = re.sub(pat, lambda m: m.group(1) + str(n) + m.group(2), idx, count=1)
+    total = sum(int(x) for x in re.findall(r'^\| \[[^\]]+\]\(lane-notes/[^)]+\) \| (\d+) \|', idx, re.M))
+    idx = re.sub(r'The rows above sum to \d+ sections', 'The rows above sum to %d sections' % total, idx, count=1)
+    write('docs/lane-notes.md', idx)
+    nums = read('rounds/NUMBERS.md')
+    row = '| %s | w9-notes | 2026-12-25 | Round %s (w9): the Search box opens on a first visit |' % (N, N)
+    if '| %s |' % N not in nums:
+        write('rounds/NUMBERS.md', nums + ('' if nums.endswith('\n') else '\n') + row + '\n')
+    print('applied round %s: %s -> %s, index total %d' % (N, changed[0][0], changed[0][1], total))
