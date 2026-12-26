@@ -306,6 +306,17 @@ function sayQueueLine12435(txt) {
          bytes copied, key dropped, an empty map in its place, one sentence from announce9388. */
       if (!bad && (k === "vp-suboff314.v1" || k === "vp-srtwritten.v1" || k === "vp-lock288.v1")
           && (!parsed9388 || typeof parsed9388 !== "object" || Array.isArray(parsed9388))) bad = true;
+      /* Round 14713 (w16): the same gap the twenty-four stores before this one already got, in the two shapes
+         these three stores have. vp-activity.v1 and vp-remind517.v1 hold a JSON array, and vp-goal-cheer.v1
+         holds a raw key string. A value of any other shape was read as "nothing saved yet" - the log, the
+         celebration and the report gone with no word - while a store that does not parse kept a copy and
+         said so. These go down the same path: bytes copied, key dropped, one sentence from announce9388. A
+         healthy goal-cheer value is a bare key string and never looks like JSON, so reaching this scan at
+         all is damage for it. */
+      if (!bad) {
+        if (k === "vp-goal-cheer.v1") bad = true;
+        else if ((k === "vp-activity.v1" || k === "vp-remind517.v1") && (!parsed9388 || !Array.isArray(parsed9388))) bad = true;
+      }
       if (!bad) return;
       var copied = false;
       if (raw.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + k, raw); copied = true; } catch (e) {} }
