@@ -2507,7 +2507,37 @@ def landing_number(root, sha, subject):
     return None
 
 
-def gap_rows(subjects, ledger):
+LANE_NOTE_FILE = re.compile(r'^docs/lane-notes/([A-Za-z0-9_.-]+)\.md$')
+
+
+def lane_of_round(root, number):
+    """The lane a landed round ran in, from the lane note its own commit touched.
+
+    Round 14708 (w22), from main: a subject written as "Round 14678: the storage card's sentence follows a language switch"
+    carries no lane, so gap_rows filled the hole with "?" - the ledger said a round landed and could not say who landed it.
+    The lane is not missing from the record, only from the subject: every lane writes its own note under docs/lane-notes/, and
+    the round's commit lists the one it touched. A round that touched none still gets "?", which is the honest answer there.
+    """
+    try:
+        out = subprocess.run(['git', 'log', 'origin/main', '--format=%H', '-n', '8',
+                              '--fixed-strings', '--grep=Round ' + str(number)],
+                             cwd=root, capture_output=True, text=True, timeout=20).stdout
+    except Exception:
+        return ''
+    for sha in out.split():
+        try:
+            files = subprocess.run(['git', 'show', '--name-only', '--format=', sha],
+                                   cwd=root, capture_output=True, text=True, timeout=20).stdout
+        except Exception:
+            continue
+        for name in files.splitlines():
+            m = LANE_NOTE_FILE.match(name.strip())
+            if m and m.group(1) != '_index':
+                return m.group(1)
+    return ''
+
+
+def gap_rows(subjects, ledger, lane_for=None):
     """The rows for landed rounds the ledger has none of, one line each.
 
     Round 11334 (w4), from main: a repair that has to be run again whenever the window opens is not a fix. The merge subjects on
@@ -2533,8 +2563,14 @@ def gap_rows(subjects, ledger):
         day = datetime.datetime.fromtimestamp(int(parts[0]), IST).strftime('%Y-%m-%d')
         if day < started:
             continue
-        lane = (_lane_in or '?').strip()
-        text = 'Round %s (%s): %s' % (_num, lane, _title_in.strip()) if _lane_in else \
+        lane = (_lane_in or '').strip()
+        if not lane and lane_for:
+            try:
+                lane = (lane_for(_num) or '').strip()
+            except Exception:
+                lane = ''
+        lane = lane or '?'
+        text = 'Round %s (%s): %s' % (_num, lane, _title_in.strip()) if lane != '?' else \
                'Round %s: %s' % (_num, _title_in.strip())
         out.append(ledger_line(_num, lane, text, today=day))
         have.add(_num)
@@ -2737,7 +2773,7 @@ def merge_ledger_with_tip(root, number, lane, title, deletions=(), replacements=
     log = subprocess.run(['git', 'log', 'origin/main', '--format=%ct %s', '-n', '600'],
                          cwd=root, capture_output=True, text=True)
     if log.returncode == 0:
-        for gap in gap_rows(log.stdout, body):
+        for gap in gap_rows(log.stdout, body, lane_for=lambda n: lane_of_round(root, n)):
             gap_number = gap.split('|')[1].strip()
             if gap_number in seen or gap_number in deletions:
                 continue
