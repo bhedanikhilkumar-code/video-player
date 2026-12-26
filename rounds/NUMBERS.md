@@ -2678,3 +2678,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14494 | w4 | 2026-12-26 | Round 14494 (w4): a list with one video asks about one video |
 | 14530 | w3-storage | 2026-12-26 | Round 14530 (w3-storage): the five stores the reset clears have names on the storage card, and the two guards that ask c |
 | 14488 | w6 | 2026-12-26 | Round 14488 (w6): the two view-order chips keep their label when the store refuses |
+| 14527 | w19 | 2026-12-26 | Round 14527: the restore names the channels and the settings kept for them |
