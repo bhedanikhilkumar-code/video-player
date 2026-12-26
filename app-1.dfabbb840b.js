@@ -3664,6 +3664,8 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   TR_MSG["The duration and sizes above are for the whole file. Your clip comes back shorter."] = ["ऊपर दिया समय और साइज़ पूरी फ़़ाइल के हैं. आपकी क्लिप छोटी आएगी.", "ઉપરનો સમય અને સાઇઝ આખી ફાઇલના છે. તમારી ક્લિપ નાની આવશે."];
   /* Round 14838 (downloader): the size on a row that needs an audio merge is the video stream's, not the file's. */
   TR_MSG["video {s}"] = ["वीडियो {s}", "વિડિયો {s}"];
+  /* Round 14873 (downloader): MP4 (smaller) scales the picture down, so the row says the cap before the file is made. */
+  TR_MSG["MP4 (smaller) caps the picture at {h}p."] = ["MP4 (छोटा) तस्वीर को {h}p तक सीमित कर देता है.", "MP4 (નાનું) ચિત્રને {h}p સુધી નાનું કરે છે."];
   TR_MSG["Trimming the clip..."] = ["क्लिप काटी जा रही है...", "ક્લિપ કાપવામાં આવી રહી છે..."];
   TR_MSG["Converting the file..."] = ["फ़ाइल बदली जा रही है...", "ફાઇલ બદલાઈ રહી છે..."];
   TR_MSG["Video format set to {f}."] = ["वीडियो फ़ॉर्मैट {f} सेट हो गया।", "વીડિયો ફૉર્મેટ {f} સેટ થયું."];
