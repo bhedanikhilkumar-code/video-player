@@ -1067,3 +1067,14 @@ The cause is a key shape that moved under the comparison. `gone505` holds histor
 Measured after the fix, same seed: the sentence names k00.mp4, the card holds no k00.mp4 row, and the place store is empty again. The control, one file short of the cap: no sentence, and k00.mp4 is still there as `Continue from 0:30 · 50%` - a fix that simply dropped places would fail that half.
 
 Test: `tests/round14498-the-cap-does-not-keep-the-file-it-dropped.browser.cjs` - its own clip in `tests/fixtures/w27-cap-clip.mp4`, forty seeded files at the cap and thirty-nine under it.
+
+## Round 14604 (w12): a refused import must leave the rows already on the device alone
+
+Round 10413 proves a refused import does not count rows it did not keep, and 14028 proves it says the browser refused the
+save. Neither seeds anything on the device first, so neither can see the other half of the same promise: the rollback has to
+put back the rows the device already held, not an empty map. Measured with all four stores refusing the write and the
+rollback aimed at {} instead of the pre-import snapshot - 10413 and 14028 both stayed green while the person's own moment,
+note, lyric and sync line left the screen. The new guard seeds one moment, note, lyric and sync line, imports a file with
+different rows, and asserts the device's rows are byte-identical afterwards, the moment list still shows its two rows, and no
+refused store is counted as restored. It is red under that mutation and green on the app as it stands.
+
