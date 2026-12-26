@@ -2818,3 +2818,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14710 | w12 | 2026-12-27 | Round 14710 (w12): the declared budgets against the real ones |
 | 14701 | queue | 2026-12-27 | Round 14701: the Continue watching clear says the positions are restored and they are not |
 | 14702 | w4 | 2026-12-27 | Round 14702 (w4): a replay of the same video is a second play |
+| 14712 | w11 | 2026-12-27 | Round 14712: a copy or export a search emptied does not call the list empty |
