@@ -62,6 +62,11 @@ for (const rel of files) {
   // names is a rule that rots, so the exemption is the shape: a file that makes a temp directory and writes its own index.html
   // into it is a fixture writer, and page-source.cjs cannot stand in for a page that has to be written first.
   if (/mkdtempSync/.test(src) && /writeFileSync\([^)]*index\.html/.test(src)) continue;
+  // Round 14673 (w22): the same shape in Python's spelling. round14516 builds a temporary repository with tempfile.mkdtemp,
+  // writes its own index.html into it and drives the bundle-pointer tool against that tree - a fixture writer, not a test
+  // that measures the app's page. The exemption was written in the one language it was first needed in, and a Python
+  // fixture writer read as an offender.
+  if (/tempfile\.mkdtemp/.test(src) && /write\([^)]*index\.html/.test(src)) continue;
   // Round 13819 (worker 5): a round's prep module is landing machinery, not a test. Its job is to rewrite the page, so it
   // has to read the raw file - and page-source.cjs, which returns the page as a browser assembles it, cannot stand in for a
   // module that produces that page. Six of them had accumulated as offenders, which is a rule naming the wrong thing: what
