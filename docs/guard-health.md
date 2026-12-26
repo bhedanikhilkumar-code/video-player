@@ -226,6 +226,25 @@ guards "failed" with `MODULE_NOT_FOUND` only because their files did not exist i
 numbers if the tree is at `origin/main` first - check `git rev-list --count HEAD..origin/main` is 0 before the first guard
 runs.
 
+## The fifty-three, re-run on a tree that has moved
+
+The 53 red guards from the 03:32 list were all re-run alone at 05:28 on `origin/main` d62c68780, on the same box with no live
+chrome: **9 pass, 44 still fail**. The count moved because the tree moved, not because the guards did.
+
+Of the 44, six fail for a reason that belongs to the box rather than the guard: round13940, round13951, round13953,
+round13964, round13990 and round14017 all stop at `ModuleNotFoundError: No module named 'flask'`, and 13953 says it in words -
+"flask is not loadable on this box (No module named 'flask')". Until flask is installed on the box that runs them, the
+download queue has no guard here at all, only six guards that look red. One more, round13733, printed PASS and then had not
+exited at 50 s - the harness exit hole again, on the node side this time.
+
+The 9 that pass are the part worth keeping: two had their guard fixed since the list (round10809 by round 14818 at 04:07,
+round13959 by round 14830 at 04:19), and seven were green without their own file being touched - they read
+`rounds/NUMBERS.md`, `docs/lane-notes.md` or `scripts/land.py`, and those landed all night. round11321 counts the rows in the
+ledger; round13124 counts the sections in a lane note and reads `land.py`; round13782 reads the version check.
+
+So a red in this family is a verdict about the tree at that minute, not about the guard. Quote the sha beside the count, or
+the number is stale before anyone reads it - which is what happened to my own 53 between 03:32 and 05:28.
+
 ## The sample, in full: twenty-four recent browser guards
 
 The 24 hash-picked guards from the 480 that carry a fixed sleep of a second or more and an assertion are now all measured,
