@@ -1347,3 +1347,18 @@ for.
 
 Guard: `tests/round14636-a-trim-of-a-sound-only-file-keeps-the-cut.test.cjs`, which runs the python beside it on the real ffmpeg - red on
 the base with ffmpeg's exit 234 on `-map 0:v:0`, and it holds the picture side too, so the fix cannot buy the sound by dropping the video.
+
+## Round 14646 (downloader lane): the resolution the card reports is the one that ships
+
+Round 14621 gave the server a height for the file it produced, and the card holds that against the resolution that was picked. The reading
+happened before the container conversion, and one container scales the picture: "MP4 (smaller)" carries `-vf scale=-2:min(720,ih)`. Measured
+on this box with the real ffmpeg and the real `do_download`: a 1080p source converted with `mp4-small` wrote a 720p file while the task
+answered `height: 1080`. The card compared 1080 against 1080, said nothing, and the person kept a 720p file under a 1080p choice. The card's
+own label reads "MP4 (smaller)"; nothing on it says the picture is capped at 720.
+
+The height is read again from the file that ships, after the conversion, so the number the card compares describes the file in the person's
+hands. A conversion that does not scale answers the height it kept.
+
+Guard: `tests/round14646-the-resolution-is-the-one-that-ships.test.cjs`, which runs the python beside it on the real ffmpeg and the real
+`do_download` - red on the base with "1080 != 720", and it holds the plain-mp4 side too, so the answer follows the file rather than being a
+constant.
