@@ -1253,3 +1253,10 @@ Fix: the summary line names the filter it does not know - `is:banana is not a fi
 Measured after the fix, same seed: `is:banana` names the filter and lists the real ones; `channel:alpha` keeps its own path, `alpha` still reads `Showing 1 of 3`, and a real word that matches nothing still reads `Nothing matches. Try another word.`
 
 Test: `tests/round14700-an-unknown-filter-is-named-as-unknown.browser.cjs` - it types the unknown filter, then a real filter, a matching word and a missing word, and reads the sentence the box writes.
+
+## Round 14710 (w12): declared budgets against the real ones
+
+Eight guards that declare 240-300 s, run one at a time on a fresh main: 1 s, 92 s, and four browser guards that were still
+running when the cut came at 95-101 s. Nothing came near what it declares, which is why the sample's trim - priced by the
+declared number - keeps cheap guards out and lets slow ones in. The register has the table; `docs/guard-costs.json` has the
+measured costs the ratchet reads, and the landing still does not consult it.
