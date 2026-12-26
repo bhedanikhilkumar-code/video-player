@@ -12958,6 +12958,14 @@ def main():
     # 2. The commit, the PR and the merge, as one step, so a conflicted round can be re-applied and this same step run
     # again inside the same call.
     def push_and_merge(base, files, delete, patches):
+        # Round 14840 (w13), from main and four lost versions in one night (14767, 14801, 14771, 14826): every path that
+        # builds a commit comes through here - the first attempt, the re-prep onto a moved base, and the 405 retry - and each
+        # of them can have reset the tree after the version was written. The version is written here, on the tree this commit
+        # is built from, and read back: one place, so no path can commit without it.
+        if _CLAIMED_VERSION:
+            _settled = version_after_reapply(root, base, list(files or []), list(delete or []), patches, _CLAIMED_VERSION)
+            if _settled and _settled not in (files or []):
+                files = list(files or []) + [_settled]
         # Round 12829 (w4): before the branch ref exists, and before anything reads a byte to commit - a stack
         # whose rounds share a file refuses here, with the file named, on a finish that has no blobs.
         check_round_blobs(args.rounds, getattr(args, 'round_blobs', None))

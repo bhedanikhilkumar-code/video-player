@@ -2934,3 +2934,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14849 | w5 | 2026-12-27 | Round 14849 (w5): a backup saved on a full device says so |
 | 14854 | w3-storage | 2026-12-27 | Round 14854 (w3-storage): after a backup import the current row is always a video the queue holds, pinned |
 | 14858 | queue | 2026-12-27 | Round 14858: the static suite parses the page's inline blocks in one pass |
+| 14846 | w13 | 2026-12-27 | Round 14846 (w13): the version is settled where the commit is built |
