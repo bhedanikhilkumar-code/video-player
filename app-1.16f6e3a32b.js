@@ -260,13 +260,19 @@ function sayQueueLine12435(txt) {
   var STORE_WORDS9931 = { "vp-marks.v1": "Moments", "vp-library.v1": "Library", "vp-lp-pos.v1": "Continue watching", "vp-lphist.v1": "Recommended", "vp-chans.v1": "Channels", "vp-lyrics.v1": "Lyrics", "vp-lyr-sync.v1": "Lyrics sync",
     // Round 10064: three library cards read their stores through their own readers, and a store another tab broke mid-session
     // read as "nothing saved yet". They name their surface now, in the words the cards already carry.
-    "vp-notes.v1": "Notes", "vp-vnotes.v1": "Voice notes", "vp-vphotos.v1": "Photo notes" };
+    "vp-notes.v1": "Notes", "vp-vnotes.v1": "Voice notes", "vp-vphotos.v1": "Photo notes",
+    /* Round 14572 (w3-storage): the three media stores and two library stores carry a round number inside their key, and a store with no
+       word here keeps its key name with the dashes turned into spaces - so a damaged collections store was announced as
+       "your saved media collections349", the number glued to the word, and in a translated sentence an English key in the
+       middle of it. They use the words the storage card gives them. */
+    "vp-media-shelf346.v1": "Media shelf", "vp-media-progress347.v1": "Media positions", "vp-media-collections349.v1": "Media collections",
+    "vp-hot288.v1": "Most-watched moments", "vp-pics-prepared.v1": "Prepared pictures" };
   window.__vpCorruptNotice9389 = function (key, copied) {
     try {
       var say = window.toastFail9064 || window.toast;
       if (typeof say !== "function") return;
       // Round 9931: a store whose surface has a word of its own uses it; one with none keeps its key name.
-      var label = STORE_WORDS9931[key] ? T(STORE_WORDS9931[key]) : String(key).replace(/^vp-/, "").replace(/\.v1$/, "").replace(/-/g, " ");
+      var label = STORE_WORDS9931[key] ? T(STORE_WORDS9931[key]) : String(key).replace(/^vp-/, "").replace(/\.v1$/, "").replace(/-/g, " ").replace(/\d+$/, "");
       var msg = T("Could not read your saved {what}. Starting fresh.").replace("{what}", label);
       // Round 9411: "It was too large to keep a copy of." was said whenever the copy was missing, and a copy the device
       // refused for want of room is not too large - a seven-byte value reported itself as too large. Measured with the
