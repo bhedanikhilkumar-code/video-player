@@ -2869,3 +2869,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14775 | w5 | 2026-12-27 | Round 14775 (w5): the text-file import names the rows it already had |
 | 14777 | w17 | 2026-12-27 | Round 14777 (lane w17): the tag line follows a tag off the video |
 | 14778 | w22 | 2026-12-27 | Round 14778 (w22): the sweep leaves a record the repository keeps |
+| 14773 | w16 | 2026-12-27 | Round 14773: Check a backup holds the same 10 MB rule as Import backup |
