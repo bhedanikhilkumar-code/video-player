@@ -38,7 +38,13 @@ const read = (page) => page.evaluate(() => {
   const cs = getComputedStyle(b);
   const r = b.getBoundingClientRect();
   const mid = document.elementFromPoint(Math.round(r.x + r.width / 2), Math.round(r.y + Math.min(r.height / 2, 20)));
-  return { hidden: b.hidden, display: cs.display, fontSize: cs.fontSize, lineHeight: cs.lineHeight, h: Math.round(r.height), w: Math.round(r.width), top: Math.round(r.top), covered: mid ? (mid.id || mid.tagName) : 'none', text: b.textContent.trim() };
+  // Round 14536 (w14): the hit test asks whether anything foreign sits on the banner, and until round 12943 the answer was
+  // the banner itself - the banner was one paragraph. That round split it into a lead and a detail, both blocks inside it, so
+  // the point the test samples (the banner's top 20px) now lands on the banner's own lead and the guard called a correct page
+  // covered. A child of the banner is not something covering it: the banner counts as itself when the hit element is it or
+  // sits inside it, and anything else is still named by its id, which is what the assertion below reads.
+  const inside = !!(mid && (mid === b || b.contains(mid)));
+  return { hidden: b.hidden, display: cs.display, fontSize: cs.fontSize, lineHeight: cs.lineHeight, h: Math.round(r.height), w: Math.round(r.width), top: Math.round(r.top), covered: mid ? (inside ? 'offlineBanner' : (mid.id || mid.tagName)) : 'none', text: b.textContent.trim() };
 });
 
 (async () => {
