@@ -31140,7 +31140,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     b.addEventListener("click", function () { inp.value = ""; inp.click(); });
     inp.addEventListener("change", function () {
       var f = inp.files && inp.files[0]; if (!f) return;
-      if (!curId) { msg.textContent = T("Load a video first, then add chapters."); return; }
+      /* Round 14703 (w6): with a device file open and seeked, the chapter paste box and the text-file import said "Load a video first, then add chapters." while the card's own add button said this needs a saved video. Same state, two sentences, one of them false; the helper already knows the difference. */ if (!curId) { msg.textContent = window.__vpNoVideo10490("Load a video first, then add chapters."); return; }
       if (f.size > 102400) { msg.textContent = T("That file is too big (100 KB at most) - pick a smaller text file."); return; }
       var rd = new FileReader();
       rd.onload = function () {
@@ -31216,7 +31216,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     var addB = $("markPasteAdd"), ta = $("markPasteText"), msg = $("markPasteMsg");
     if (!addB || !ta || !msg) return;
     addB.addEventListener("click", function () {
-      if (!curId) { msg.textContent = T("Load a video first, then add chapters."); return; }
+      /* Round 14703 (w6): with a device file open and seeked, the chapter paste box and the text-file import said "Load a video first, then add chapters." while the card's own add button said this needs a saved video. Same state, two sentences, one of them false; the helper already knows the difference. */ if (!curId) { msg.textContent = window.__vpNoVideo10490("Load a video first, then add chapters."); return; }
       var arr = marks[curId] = marks[curId] || [];
       var added = 0, pastEnd = 0, full = 0, dup12924 = 0;
       // Round 205 fix 3: lines copied from a YouTube description often come as "[1:23] Chorus",
