@@ -16,7 +16,26 @@ const dir = path.join(__dirname, '..', 'tests');
 const bad = [];
 let parsed = 0;
 
-for (const name of fs.readdirSync(dir).sort()) {
+// Round 14871 (lane queue): the gate passes the paths it is gating, and only those test files can have changed under
+// it - the rest are main's, proved by CI on the push that carried them. Without the flag this parses the whole tree, which
+// is what CI runs. Measured: 9488 files in about 0.9 s, against a handful in about 10 ms.
+const argAt = process.argv.indexOf('--changed-file');
+const changedFile = argAt > -1 ? process.argv[argAt + 1] : null;
+let names;
+let listed = 0;
+if (changedFile) {
+  const changed = fs.readFileSync(changedFile, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean);
+  names = changed
+    .filter((p) => /^tests\/[^/]+\.(?:cjs|mjs)$/.test(p))
+    .map((p) => p.slice('tests/'.length))
+    .filter((n) => fs.existsSync(path.join(dir, n)))
+    .sort();
+  listed = names.length;
+} else {
+  names = fs.readdirSync(dir).sort();
+}
+
+for (const name of names) {
   if (!name.endsWith('.cjs') && !name.endsWith('.mjs')) continue;
   const file = path.join(dir, name);
   const rel = 'tests/' + name;
@@ -41,4 +60,5 @@ if (bad.length) {
   for (const b of bad) console.error('  ' + b);
   process.exit(1);
 }
-console.log('check-test-syntax: all ' + parsed + ' test files parse');
+if (changedFile) console.log('check-test-syntax: ' + parsed + ' of ' + listed + ' test file(s) in the changed set parse');
+else console.log('check-test-syntax: all ' + parsed + ' test files parse');

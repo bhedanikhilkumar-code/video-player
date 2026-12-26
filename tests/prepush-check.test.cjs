@@ -453,8 +453,9 @@ try {
   fs.writeFileSync(BROKEN, 'assert.ok(true);\n');
   r = gate(['--repo', work, p18], root);
   assert.equal(r.status, 0, 'and once it parses the gate is green again: ' + r.stdout + r.stderr);
-  assert.match(r.stdout, /OK - all \d+ test files parse/, 'reporting the count it parsed');
-  rows.push('the same file once it parses: exit 0, "all N test files parse"');
+  // Round 14871 (lane queue): the gate now proves only the test files in its changed set, so the line names that count.
+  assert.match(r.stdout, /OK - (?:\d+ of \d+ test file\(s\) in the changed set|all \d+ test files) parse/, 'reporting the count it parsed');
+  rows.push('the same file once it parses: exit 0, the count it parsed');
   fs.unlinkSync(BROKEN);
   fs.rmSync(path.join(work, 'scripts'), { recursive: true, force: true });
   reset();
