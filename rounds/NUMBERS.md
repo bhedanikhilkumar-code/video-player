@@ -2872,4 +2872,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14760 | w2 | 2026-12-27 | Round 14760 (w2): a refused Remove says why, and a removal keeps the keyboard in the list |
 | 14781 | w22 | 2026-12-27 | Round 14781 (w22): a failing guard says how long it has been failing |
 | 14773 | w16 | 2026-12-27 | Round 14773 (w16): Check a backup holds the same 10 MB rule as Import backup |
-| 14782 | w8-14782-dock-guard-budget | 2026-12-27 | Round 14782 (worker 8): the dock guard's budget header carries a measured pool figure |
+| 14779 | queue | 2026-12-27 | Round 14779: the remembered line kept naming a volume after the memory was switched off |

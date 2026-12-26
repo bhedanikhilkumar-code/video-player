@@ -10922,6 +10922,12 @@ var repl124144 = vpAddedSincePEND(snap415);
   }
   if (pvVolBtn) pvVolBtn.addEventListener("click", function () {
     prefs.pvVol = !prefs.pvVol; savePrefs(); pvVolRender();
+    /* Round 14779 (lane queue): the line under the player names the values remembered for this video, and the
+       per-video volume switch decides whether one of them is remembered at all - but only the quality chip redrew the
+       line, so switching the volume memory off left the card saying "Remembered for this video: vol 40%" beside a toast
+       saying "one volume for every video", and it stayed wrong through a volume change and two video switches
+       (measured). The line is redrawn here, on both paths, the way the quality chip already does it. */
+    if (typeof vmemNoteRender === "function") vmemNoteRender();
     if (prefs.pvVol && curId) { vmemRec({ vol: prefs.volume }); vmemApply(); }
     toast(prefs.pvVol ? T("Per-video volume on - each video keeps its own volume on this device.") : T("Per-video volume off - one volume for every video."));
   });
