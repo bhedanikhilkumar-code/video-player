@@ -1134,3 +1134,19 @@ The register gained five measured rows (14603, 14611, 14615, and 14268 which cau
 matter more than the rows: nine guards were dead for want of a /tmp fixture nothing in the repo wrote, and 14205 looked like a
 guard that had drifted from the app when the app was right and its fixture had no picture to float.
 
+## Round 14654 (w12): ten more guards were dead for want of a fixture
+
+The same shape round 14633 fixed for the tone fixtures, in the guards that play a real video. Nine of them read
+/tmp/clip.webm - scripts/make-clip.sh makes one with ffmpeg, and nothing in a test run calls that script - one reads
+/tmp/clip2.webm, 14328 reads /tmp/probe.mp4. On a clean box each died before its first assertion; 12410 said it in words
+("this guard needs a real webm clip at /tmp/clip.webm, and nothing in this repository creates one"), the others died with
+ENOENT.
+
+tests/local-fixture.cjs writes those three paths from the base64 files beside it, and the guards require it before they look
+for the file. Measured with the clip paths emptied: 12410 now runs to its own verdict ("a saved copy survives an update"),
+and 14328 passes.
+
+9650 is not in this round: with /tmp/big.vtt written it reaches its own assertion and fails a timing threshold on this
+one-core box (a keystroke measured 315/314/254/272/189 ms against a fraction of 303-417 ms). That is the box, not the
+fixture, and it needs a quiet machine to judge.
+
