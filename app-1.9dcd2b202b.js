@@ -9384,8 +9384,10 @@ var repl124144 = vpAddedSincePEND(snap415);
      started it twice - this comment said a start counts, and that was the one start it missed. */
   function vpCountPlay7539(id, isPlaying) {
     if (!isPlaying || !id || prefs.privateView) return false;
-    if (lastPlayId === id) return false;
-    lastPlayId = id;
+    /* Round 14702 (w4): the mark swallowed every later start of the same video, so a replay read as one play.
+       It is there for the duplicate events a single start sends, which is a moment - so it holds for two seconds. */
+    if (lastPlayId === id && (Date.now() - lastPlayT) < 2000) return false;
+    lastPlayId = id; lastPlayT = Date.now();
     stats.plays += 1; statsRec(id).plays += 1; statsPlayDay9936(id); saveStats(); renderStats();
     paintPlayBadges12900(id); // round 12900: the rows on screen follow the count too
     return true;
@@ -25229,7 +25231,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // Why the day is dropped rather than kept: the card describes what has happened, so a day that has not
   // happened has no watching, and keeping it would leave the totals describing a day the calendar cannot
   // show. The old note argued for keeping it; that argument is history now.
-  var lastStatId = null, lastStatT = -1, lastPlayId = null, lastStatSave = 0, statsDirty = false;
+  var lastStatId = null, lastStatT = -1, lastPlayId = null, lastPlayT = 0, lastStatSave = 0, statsDirty = false;
   // Round 9902 (w18): two tabs each hold their own copy of the stats and write the whole object every ten seconds.
   // Round 272 made a tab adopt the other one's save when it has no unsaved time, which converges the copies - but two
   // tabs each holding unsaved seconds overwrote each other (measured: 30 s accrued in each tab, the saves a moment
