@@ -2802,3 +2802,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14690 | w6 | 2026-12-27 | Round 14690 (w6): the share panel says a device file has no link to share |
 | 14691 | w14 | 2026-12-27 | Round 14691 (w14): a restored backup says which file it was |
 | 14693 | w11 | 2026-12-27 | Round 14693: a copy the filter emptied does not call the queue empty |
+| 14646 | downloader | 2026-12-27 | Round 14646 (downloader): the resolution the card reports is the one that ships |

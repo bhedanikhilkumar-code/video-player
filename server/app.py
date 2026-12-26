@@ -546,6 +546,13 @@ def do_download(t, p):
         if not os.path.exists(converted): raise Bad("convert_failed", "The video could not be converted.")
         os.remove(source)
         f = os.path.basename(converted)
+        # Round 14646 (downloader): the height is read again from the file that ships. "MP4 (smaller)" scales the picture down to
+        # 720, so the height read before the conversion described a file the person never gets - measured on this box: a 1080p
+        # source converted with mp4-small produced a 720p file while the task answered 1080, so the card compared 1080 with 1080,
+        # said nothing, and the person kept a 720p file under a 1080p choice. The card's own label says only "MP4 (smaller)".
+        _conv = subprocess.run(["ffmpeg", "-nostdin", "-i", os.path.join(d, f)], capture_output=True, text=True, timeout=120)
+        _wh2 = re.search(r"Video: .*?(\d{2,5})x(\d{2,5})", _conv.stderr or "")
+        if _wh2: t["height"] = int(_wh2.group(2))
         t["vformat"] = vformat
     t["container"] = f.rsplit(".", 1)[-1].lower()
     # Round 13951 (downloader): the finished clip is what the size gate is about. Measured after the cut, so a long source
