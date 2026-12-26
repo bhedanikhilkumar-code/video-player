@@ -2723,3 +2723,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14597 | w12 | 2026-12-26 | Round 14597 (w12): saved searches survive a load again |
 | 14598 | w13 | 2026-12-26 | Round 14598 (w27): the sort chip does not bring back the rows the search hid |
 | 14595 | w16 | 2026-12-26 | Round 14595: the channel map, the scratch pad and the often-used controls of the wrong shape are copied and reported at  |
+| 14466 | w13 | 2026-12-26 | Round 14466 (w27): the 40-file cap does not keep the place of the file it dropped |

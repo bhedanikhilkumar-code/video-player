@@ -1057,3 +1057,13 @@ Fix: the narrow repaint re-runs the search pass when the box holds a word, behin
 Measured after the fix, same seed: `alpha` leaves one row, the card's sort chip leaves it one (`Showing 1 of 4 · Watch later 1`), a second tap leaves it one, and clearing the box shows all four in the order the chip chose (zebra, mike, bravo, alpha) - the chip still sorts.
 
 Test: `tests/round14598-the-sort-chip-brings-back-the-rows-the-search-hid.browser.cjs` - it seeds the four titles, types the word, presses the card's own chip and reads the rows, the box and the sentence on the same screen.
+
+## Round round14466: the cap does not keep the file it dropped
+
+Measured on the tip (2026-12-26, app-1.ee5bfc39.js): forty files on the Recommended shelf, and a saved place on the oldest of them. Opening one more file made the card say `Recommended holds 40 files - k00.mp4 dropped off it.` and the same card still listed `k00.mp4`, as a `Continue from 0:30` row - its percentage gone, because the length it read was on the row the cap had just dropped. The place itself stayed in `vp-lp-pos.v1`: the store kept a row for a file the shelf no longer listed, which is the leak round 12867 closed and round 13031 re-checked.
+
+The cause is a key shape that moved under the comparison. `gone505` holds history keys, and since round 13391 those are `file:<name>|<size>|<modified>`. The cleanup loop strips the place key down to its bare name and asks `gone505.indexOf(name)` - a bare name against identity keys, so it never matched and `posGone505` stayed 0. Round 13031's note ("the history holds bare names") was true before 13391 and has not been true since. The dropped keys are read for their names now (`gone505.map(histName505)`) and the place goes with the row the cap forgot, which is the rule the shelf's Hide row already follows.
+
+Measured after the fix, same seed: the sentence names k00.mp4, the card holds no k00.mp4 row, and the place store is empty again. The control, one file short of the cap: no sentence, and k00.mp4 is still there as `Continue from 0:30 · 50%` - a fix that simply dropped places would fail that half.
+
+Test: `tests/round14498-the-cap-does-not-keep-the-file-it-dropped.browser.cjs` - its own clip in `tests/fixtures/w27-cap-clip.mp4`, forty seeded files at the cap and thirty-nine under it.

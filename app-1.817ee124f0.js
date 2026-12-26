@@ -83248,7 +83248,15 @@ var repl1241414 = vpAddedSincePEND(snap478);
         /* Round 13031 (w3-storage): a saved place is keyed "file:<name>|<size>|<modified>", so the first bar-segment is "file:<name>"
            and the history holds bare names - the comparison never matched and the place stayed after the cap had
            forgotten the file. Same reader as the shelf's hide row: take the prefix off before comparing. */
-        Object.keys(pmGone505).forEach(function (k) { var knP505 = String(k).split("|")[0].replace(/^file:/, ""); if (gone505.indexOf(knP505) >= 0) { delete pmGone505[k]; posGone505++; } });
+        /* Round 14466 (lane w27): gone505 carries history keys ("file:<name>|<size>|<modified>") since round 13391, and
+           this loop compared them with the bare name it had stripped off the place - so nothing ever matched and round
+           12867's rule never ran. Measured on the tip: with forty files and a saved place on the oldest, opening one more
+           file made the card say "Recommended holds 40 files - k00.mp4 dropped off it" and the same card still listed
+           k00.mp4 as a "Continue from 0:30" row, now without its percentage (the length it read was on the row just
+           dropped), and the place stayed in vp-lp-pos.v1 for good. The dropped keys are read for their names here, so the
+           place goes with the row the cap forgot. */
+        var goneNames505 = gone505.map(histName505);
+        Object.keys(pmGone505).forEach(function (k) { var knP505 = String(k).split("|")[0].replace(/^file:/, ""); if (goneNames505.indexOf(knP505) >= 0) { delete pmGone505[k]; posGone505++; } });
         if (posGone505) { try { localStorage.setItem("vp-lp-pos.v1", JSON.stringify(pmGone505)); } catch (eP505) { if (window.vpStorageWarning276) window.vpStorageWarning276(); } }
         /* Round 13109 (w3-storage): the same rule when the cap forgets a file, one name at a time. */
         gone505.forEach(function (nmF13109) { try { window.__vpForgetObserved13109(histName505(nmF13109)); } catch (eF13109) {} });
