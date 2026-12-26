@@ -12557,6 +12557,18 @@ def main():
         _late_version = reestablish_version_after_prep(root, args.base, args.files)
         if _late_version and _late_version not in args.files:
             args.files = _keep_ledger_row(list(args.files) + [_late_version])
+        if _late_version:
+            # Round 14724 (w13), from w14's 14697 and the same abort in w20's and w17's bundle rounds: the prep builds the
+            # module, and the version is written AFTER it - so the module's declarations are the tree before the version, and
+            # prepush-check reads the version as "a change this patch did not make". The module is rebuilt here, after the
+            # write, so its declarations are the tree this landing commits.
+            try:
+                refresh_patch_module(root, args.base, args.files, args.delete, args.patch)
+                print('land: the module is rebuilt after the version write, so prepush-check reads the version as this '
+                      'landing\'s own change rather than one the patch did not make', flush=True)
+            except Exception as _e:
+                print('land: the module could not be rebuilt after the version write (%s), and the landing goes on'
+                      % type(_e).__name__, flush=True)
 
     # Round 8574, from main: --reapply is the wider door than --prep. The prep re-applies a round whose base moved; this runs a
     # round's own script on the base the lock holds, so a round whose files must all move together - two bundles and index.html -
