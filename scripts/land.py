@@ -10009,6 +10009,33 @@ def module_absent_paths(patches):
     return out
 
 
+def named_files_back_at_base(root, base, files, delete=()):
+    """The named files whose bytes in the tree are exactly the base's - the round carries no change for them.
+
+    Round 14665 (w13), from main and w12's 14659: a prep that only CHECKS a file instead of writing it passes on the tree the
+    lane prepared, and then land.py runs that prep again on the base inside the lock. The check passes again, the base's
+    bytes come back, and the commit carries a file the round never changed. The landing said so in a line - "the re-applied
+    tree does not carry the bytes the gate proved (docs/guard-health.md)" - and committed anyway, so a round that read green
+    landed hollow. This is the comparison that line needed: a file this round names, holding the base's own bytes, after the
+    prep and the patch have both run, is a change that did not arrive.
+    """
+    back = []
+    for rel in files or ():
+        if rel in (delete or []) or str(rel).startswith('rounds/'):
+            continue
+        shown = subprocess.run(['git', '-C', str(root), 'show', '%s:%s' % (base, rel)], capture_output=True)
+        if shown.returncode != 0:
+            continue
+        try:
+            with open(os.path.join(str(root), rel), 'rb') as fh:
+                now = fh.read()
+        except OSError:
+            continue
+        if now == shown.stdout:
+            back.append(rel)
+    return back
+
+
 def tree_hashes(root, files, delete=()):
     """sha256 of each file this round touches, as the tree holds it now, with deletions recorded as absent.
 
@@ -12423,6 +12450,13 @@ def main():
             _now_bytes = tree_hashes(root, args.files, args.delete)
             _diff = sorted(set(_gated_bytes) ^ set(_now_bytes)) or [rel for rel in _gated_bytes
                                                                    if _gated_bytes[rel] != _now_bytes.get(rel)]
+            _back = named_files_back_at_base(root, args.base, args.files, args.delete)
+            if _back:
+                stop(5, 'the re-applied tree carries the base\'s own bytes for %s, so this round would commit a change it '
+                        'does not carry: the prep only checked %s instead of writing it, and running that prep again on the '
+                        'base put the base\'s bytes back. Nothing was committed. A prep has to write the change itself, not '
+                        'leave it to the patch.' % (', '.join(_back)[:200],
+                                                     'those files' if len(_back) > 1 else 'that file'), [])
             # Round 8566, from main: the tree changed under the change, so the round's own tests run again here, inside the
             # lock, and only on the rounds that re-prepped. The gate is not re-run - it is the expensive part and its checks
             # are about the change rather than the base. A test that fails on the re-applied tree stops the landing here.
