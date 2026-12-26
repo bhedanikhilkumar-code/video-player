@@ -3428,7 +3428,7 @@
   })();
   if (subBtn) subBtn.addEventListener("click", function () { subFile.click(); });
   // Round 84: the Reset sound button puts the volume boost, the balance and the equalizer back to normal, like F10.
-  var lpRs84 = $("lpSoundResetBtn"); if (lpRs84) lpRs84.addEventListener("click", function () { var g = $("lpGain"), bl = $("lpBal"), fl = document.querySelectorAll("#lpEqPresets .chip")[0]; if (g) { g.value = "100"; g.dispatchEvent(new Event("input", { bubbles: true })); } if (bl) { bl.value = "0"; bl.dispatchEvent(new Event("input", { bubbles: true })); } if (fl) fl.click(); toast(T("Sound back to normal"), 1200); });
+  var lpRs84 = $("lpSoundResetBtn"); if (lpRs84) lpRs84.addEventListener("click", function () { var g = $("lpGain"), bl = $("lpBal"), fl = document.querySelectorAll("#lpEqPresets .chip")[0]; if (g) { g.value = "100"; g.dispatchEvent(new Event("input", { bubbles: true })); } if (bl) { bl.value = "0"; bl.dispatchEvent(new Event("input", { bubbles: true })); } if (fl) fl.click(); var lv84 = $("lpVideo"); if (lv84) { if (lv84.muted) lv84.muted = false; lv84.volume = 1; } toast(T("Sound back to normal"), 1200); });
   // Round 85: the Restart file button jumps the open file back to its start.
   // Round 8841: an explicit Restart supersedes a saved place still waiting on duration,
   // just as an explicit scrub does (8834). Otherwise the old position can jump back later.
