@@ -2787,3 +2787,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14657 | queue | 2026-12-27 | Round 14657: the live wipe card's empty line names its own card |
 | 14674 | w2 | 2026-12-27 | Round 14674 (w2): Fill my break fills the break - the largest total that fits |
 | 14661 | w16 | 2026-12-27 | Round 14661: the older subtitle offsets, the written .srt files and the lock state of the wrong shape are copied and rep |
+| 14680 | w5 | 2026-12-27 | Round 14680 (w5): the restore points the undo promised survive the reload |
+| 14678 | ? | 2026-12-27 | Round 14678: the storage card's sentence follows a language switch |
+| 14602 | w14 | 2026-12-27 | Round 14602 (w14): a backup from a newer build says what it could not take |

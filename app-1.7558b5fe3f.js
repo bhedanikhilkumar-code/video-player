@@ -278,8 +278,15 @@ function sayQueueLine12435(txt) {
          (14603) already got. A value that parses to anything but a plain object is damage for
          vp-offline-links.v1, vp-restorepoints.v1 and vp-pal-pins.v1 too: bytes copied, key dropped, an empty
          map in its place, one sentence from announce9388. */
-      if (!bad && (k === "vp-offline-links.v1" || k === "vp-restorepoints.v1" || k === "vp-pal-pins.v1")
+      if (!bad && (k === "vp-offline-links.v1" || k === "vp-pal-pins.v1")
           && (!parsed9388 || typeof parsed9388 !== "object" || Array.isArray(parsed9388))) bad = true;
+      /* Round 14680 (w5): the restore points are a list - the card that shows them reads them with
+         load().filter(...) and every writer pushes into an array - but round 14609 put the store in the
+         plain-object group, so the app called its own list damage on the next load: measured, remove a
+         favourite, reload, and the toast said "Could not read your saved restorepoints. Starting fresh."
+         while the store still held the restore point the undo had just promised. A list is what this
+         store holds; anything that is not an array is the damage. */
+      if (!bad && k === "vp-restorepoints.v1" && !Array.isArray(parsed9388)) bad = true;
       /* Round 14642 (w16): the same gap the library (14370), the settings store (14409), the player controls
          (14434), the chapters (14477), the tags/search-history/saved-searches (14510), the plan/review/today
          stores (14576), the channel-map/scratch/control-use stores (14595), the focus/flip/key-map stores
