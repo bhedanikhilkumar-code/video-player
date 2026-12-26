@@ -8382,8 +8382,12 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     // was already saved. Both are counted now, so a full list is named instead of misreported.
     // Round 5650: like Copy list (round 5649), Save all walked the stored queue - with a search on
     // it saved the rows the card was hiding.
-    var qRows5650 = libSearchNarrow5638(lib.queue, queueList);
-    if (!qRows5650.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
+    /* Round 14699 (w11): these two paths followed the library search only, and called the queue empty whenever nothing
+       was left - over a queue that still held rows a filter had hidden. They read the rows the card draws, like the
+       copy path beside them (round 14699), and say which of the two it is. */
+    var qShown5650 = libVisibleRows9457(queueList);
+    var qRows5650 = qShown5650 ? lib.queue.filter(function (x) { return x && qShown5650[x.id]; }) : lib.queue.slice();
+    if (!qRows5650.length) { showLibErr(T(lib.queue.length ? "The filters hide every video - nothing to save." : "Queue is empty. Add links with Add to queue.")); return; }
     var snap = lib.later.slice(), added = 0, full7351 = 0;
     qRows5650.forEach(function (q) {
       if (findIn(lib.later, q.id) >= 0) return;
@@ -8412,8 +8416,12 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
   if (queueToFavBtn) queueToFavBtn.addEventListener("click", function () {
     if (!lib.queue.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
     // Round 5650: same for favourites - the rows on screen, not the stored queue.
-    var qRows5650 = libSearchNarrow5638(lib.queue, queueList);
-    if (!qRows5650.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
+    /* Round 14699 (w11): these two paths followed the library search only, and called the queue empty whenever nothing
+       was left - over a queue that still held rows a filter had hidden. They read the rows the card draws, like the
+       copy path beside them (round 14699), and say which of the two it is. */
+    var qShown5650 = libVisibleRows9457(queueList);
+    var qRows5650 = qShown5650 ? lib.queue.filter(function (x) { return x && qShown5650[x.id]; }) : lib.queue.slice();
+    if (!qRows5650.length) { showLibErr(T(lib.queue.length ? "The filters hide every video - nothing to save." : "Queue is empty. Add links with Add to queue.")); return; }
     var snapF = lib.favs.slice(), fresh = [], seenF = {};
     qRows5650.forEach(function (q) {
       if (findIn(lib.favs, q.id) >= 0 || seenF[q.id]) return;

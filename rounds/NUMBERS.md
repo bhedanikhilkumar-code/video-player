@@ -2805,3 +2805,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14646 | downloader | 2026-12-27 | Round 14646 (downloader): the resolution the card reports is the one that ships |
 | 14594 | w4 | 2026-12-27 | Round 14594 (w4): the activity calendar keeps a 44px day for a finger |
 | 14700 | w17 | 2026-12-27 | Round 14700 (lane w27): a filter the app does not know is named as unknown |
+| 14699 | w11 | 2026-12-27 | Round 14699: the two save-the-queue buttons stop calling a filtered queue empty |
