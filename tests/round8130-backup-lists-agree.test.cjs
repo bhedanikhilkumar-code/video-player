@@ -60,12 +60,18 @@ const NOT_CARRIED = {
   // Round 9405: a copy of a store that could not be read, written as vp-corrupt-<store> by rounds 9388-9405. Not
   // carried on purpose - it is the damaged bytes, and a restore that wrote them back would replace good data with them.
   'vp-corrupt-': 'a copy of a store that could not be read, kept on this device for recovery and never restored',
+  // Round 14536 (w3-storage): the downloader's caption choice and the daily pick are this device's own state - round 14352
+  // decided the caption choice stays here, and the pick is stamped with the day it was chosen on.
+  'vp-dl-caps': 'whether the next download embeds the subtitles, and in which language - a choice about this device',
+  'vp-dp.v1': 'which pick the card shows today, stamped with the day it was chosen on - a restored copy from another day says nothing',
 };
 // Stores carried by a line of their own in the export rather than by the two lists or the raw-key table.
 // Round 8248: vp-chapters-embedded.v1 is one of these - it keeps the markers that stop a deleted embedded chapter
 // coming back, and the export writes it beside the raw-key loop, the way the stores above are written as their own
 // fields. It belongs here for the same reason they do: carried, and carried some other way than a list entry.
-const structural = new Set(['vp-library.v1', 'vp-hot288.v1', 'vp-prefs.v1', 'vp-queue-modes.v1', 'vp-notes.v1', 'vp-rate.v1', 'vp-stats.v1', 'vp-dl-hist', 'vp-tags.v1', 'vp-chapters.v1', 'vp-lploops.v1', 'vp-chapters-embedded.v1']);
+// Round 14536 (w3-storage): the named playlists ride the file as a field of their own (d.playlists), the way the library does,
+// and this set is where a store carried that way is named.
+const structural = new Set(['vp-playlists.v1', 'vp-library.v1', 'vp-hot288.v1', 'vp-prefs.v1', 'vp-queue-modes.v1', 'vp-notes.v1', 'vp-rate.v1', 'vp-stats.v1', 'vp-dl-hist', 'vp-tags.v1', 'vp-chapters.v1', 'vp-lploops.v1', 'vp-chapters-embedded.v1']);
 const rawSet = new Set(rawKeys.map((r) => r.key));
 for (const m of src.matchAll(/VP_RAW_KEYS\["(vp-[^"]+)"\]/g)) rawSet.add(m[1]);
 const carried = new Set([...exported, ...rawSet, ...structural]);
@@ -82,7 +88,13 @@ for (const probe of PROBES) {
 const literalStores = new Set([...src.matchAll(/localStorage\.(?:setItem|getItem|removeItem)\(\s*"(vp-[^"]+)"/g)].map((m) => m[1]));
 assert.ok(literalStores.size > 40, 'the app touches its stores by name: ' + literalStores.size);
 
-const unexplained = [...literalStores].filter((k) => !carried.has(k) && !(k in NOT_CARRIED) && !PROBES.has(k)).sort();
+// Round 14536 (w3-storage): the copies rounds 9388-9405 keep of an unreadable store are named in this list by their prefix
+// ('vp-corrupt-'), because there is one copy per store that broke and the list cannot name every one of them. This
+// check compared whole keys, so all nine copies on a real device read as stores with no line at all and the guard
+// was red on main - the list said what to do and the check never read it.
+const lineFor = (k) => (k in NOT_CARRIED) ? k
+  : (k.indexOf('vp-corrupt-') === 0 && ('vp-corrupt-' in NOT_CARRIED) ? 'vp-corrupt-' : null);
+const unexplained = [...literalStores].filter((k) => !carried.has(k) && !lineFor(k) && !PROBES.has(k)).sort();
 assert.deepEqual(unexplained, [], 'every store is either carried by the backup or listed as deliberately not carried: ' + JSON.stringify(unexplained, null, 1));
 
 // And the reverse: a key the backup names but nothing writes is a promise to carry a store that does
