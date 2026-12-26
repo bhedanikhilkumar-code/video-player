@@ -475,6 +475,9 @@ function sayQueueLine12435(txt) {
   // Round 14605 (w15): the last A-B pair handed to the device-file loop engine, so a repaint does not seek back to A
   // every time updateAB() runs for some other reason.
   var abLocalSent14605 = null;
+  // Round 14681 (w15): the last limit|rest pair handed to the device-file loop engine, so a repaint does not reset a
+  // running count.
+  var abLocalOpts14681 = null;
   // Round 10490 (w2): a video opened from this device is a video, and the cards that hold what a person writes about it
   // were keyed on the library id alone - so they stayed shut while a file played, and the panel itself was hidden. A
   // device file gets an identity of its own from the File the person picked: name, size and lastModified. If the bytes
@@ -11450,6 +11453,12 @@ var repl124144 = vpAddedSincePEND(snap415);
     var paintLocal13680 = function () {
       if (!onScreen13680()) return;
       wire13680();
+      /* Round 14681 (w15): the pass count in the readout is the engine's, read here while the file plays - the panel's
+         own count was only ever bumped by the iframe path, which a device file never reaches. */
+      if (typeof window.__vpLocalLoop8857 === "function" && abEnabled && abA != null && abB != null) {
+        var stTick14681 = window.__vpLocalLoop8857();
+        if (stTick14681 && typeof stTick14681.count === "number" && stTick14681.count !== abLoopCount) { abLoopCount = stTick14681.count; updateAB(); }
+      }
       if (Number.isFinite(lv13680.duration) && lv13680.duration > 0) duration = lv13680.duration;
       var t = lv13680.currentTime || 0;
       curTime = t;
@@ -11850,6 +11859,10 @@ var repl124144 = vpAddedSincePEND(snap415);
     var c = document.createElement("button"); c.type = "button"; c.className = "chip"; c.dataset.rest = n;
     c.addEventListener("click", function () {
       prefs.abRest299 = n; savePrefs(); renderAbRest299();
+      /* Round 14681 (w15): the rest chip saved the preference and repainted its own chips, and nothing told the
+         repeat - measured: the 3s chip pressed, aria-pressed true, and the device file paused 0 ms at B. It
+         repaints the repeat the way the loop-limit chip beside it does. */
+      updateAB();
       toast(T("Rest between loop passes: {n}").replace("{n}", n === 0 ? T("Off") : n + "s"));
     });
     $("abRestChips299").appendChild(c);
@@ -12062,8 +12075,28 @@ var repl124144 = vpAddedSincePEND(snap415);
       } else if (want14605 === null && abLocalSent14605 !== null && typeof window.__vpClearLocalLoop8857 === "function") {
         window.__vpClearLocalLoop8857();
         abLocalSent14605 = null;
+        abLocalOpts14681 = null;
       }
     }
+    /* Round 14681 (w15): the loop-limit chips and the rest breather spoke only to abLoopBack, which sends seekTo to the
+       YouTube iframe. With a file from the device the "3x" chip lit up, the readout said "loop 0/3", and the file wrapped
+       six times in sixteen seconds. The engine the panel already hands the pair to keeps its own count and limit
+       (lpLoopCount, lpLoopLimit) and has a rest path now, so the panel passes its numbers down and reads the count back
+       from the engine: the readout says 0/3 only while the engine is at 0 of 3. */
+    if (onDevice14605 && abA != null && abB != null && typeof window.__vpLocalLoop8857 === "function") {
+      var st14681 = window.__vpLocalLoop8857();
+      if (st14681 && typeof st14681.count === "number" && st14681.count !== abLoopCount) abLoopCount = st14681.count;
+      var wantOpts14681 = (abLoopLimit || 0) + "|" + (prefs.abRest299 || 0);
+      if (wantOpts14681 !== abLocalOpts14681) {
+        if (typeof window.__vpSetLocalLoopLimit8857 === "function") window.__vpSetLocalLoopLimit8857(abLoopLimit || 0);
+        if (typeof window.__vpSetLocalLoopRest8857 === "function") window.__vpSetLocalLoopRest8857(prefs.abRest299 || 0);
+        abLocalOpts14681 = wantOpts14681;
+      }
+    }
+    if (!window.__vpLocalLoopDone8857) window.__vpLocalLoopDone8857 = function (n) {
+      // The engine finished the count it was given: the repeat is over, and the panel says so instead of claiming a loop.
+      abLoopCount = n || abLoopLimit || 0; abEnabled = false; abLocalSent14605 = null; abLocalOpts14681 = null; updateAB();
+    };
     bBtn.classList.toggle("active", abB != null);
     if (abA == null && abB == null) abLabel.textContent = T("Off");
     else if (abB == null) abLabel.textContent = "A " + fmtAB(abA) + T(" - set B to start repeating");

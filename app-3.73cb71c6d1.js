@@ -4877,6 +4877,7 @@
   }
   function lpDrillFinish7579(){
     lpRerun7579={a:loopA,b:loopB,limit:lpLoopLimit,ladder:lpLadder,cap:lpLadderCap,hold:lpLadderHold};
+    if (typeof window.__vpLocalLoopDone8857 === "function") { try { window.__vpLocalLoopDone8857(lpRerun7579.limit); } catch (e) {} }
     lpLadderReset();
     lpLoopCount=0;
     // the drill is over, so the player stops on B rather than looping a passage nobody is drilling
@@ -5487,11 +5488,16 @@
   // not - a MediaRecorder webm, or anything still being written, reports Infinity. The guard that refused it
   // silently is gone: pressing a control and having the card behave as if you had not is the worst of the three
   // ways to say no, and there was nothing to say no to.
-  window.__vpLocalLoop8857 = function () { return { a: loopA, b: loopB }; };
+  // Round 14681 (w15): the A-B panel reads the engine's own count, so its readout cannot claim 0/3 while the file loops.
+  window.__vpLocalLoop8857 = function () { return { a: loopA, b: loopB, count: lpLoopCount, limit: lpLoopLimit }; };
   window.__vpSetLocalLoop8857 = function (a, b) { loopA = a; loopB = b; lpLoopCount = 0; loopText(); try { vid.currentTime = a; } catch (e) {} localPlay(); };
   // Round 14605 (w15): the A-B panel can start a device-file loop now, so it needs the way to stop one - the practice
   // loop's own reset, not a second engine.
   window.__vpClearLocalLoop8857 = function () { resetLocalLoop(); };
+  // Round 14681 (w15): the A-B panel's limit chips and rest breather, handed to the engine that does the looping.
+  var lpRest14681 = 0;
+  window.__vpSetLocalLoopLimit8857 = function (n) { lpLoopLimit = n | 0; lpLoopCount = 0; loopText(); if (typeof lpLoopPaint === "function") lpLoopPaint(); };
+  window.__vpSetLocalLoopRest8857 = function (n) { lpRest14681 = n | 0; };
   $("lpSetA").addEventListener("click",function(){loopUndoClose7568();var la8813=loopLen8813();if(la8813&&la8813<=0)return;loopA=vid.currentTime;loopB=null;lpLoopCount=0;loopText();});
   // Round 8802: B is the end of the passage, so it is placed against the file's length - and while that length
   // is not known the card says so instead of arming a loop it cannot place. The sentence carries the way
@@ -5537,7 +5543,19 @@
     if(lpOnce7567){ lpOnce7567=false; lpOncePaint7567(); try{vid.pause();}catch(e){} loopText(); return; }
     lpLadderTick();
     if(lpLoopLimit>0){lpLoopCount++;if(lpLoopCount>=lpLoopLimit){var n=lpLoopLimit;var msg557=lpDrillDone(n);lpDrillFinish7579();toast(msg557);return;}}
-    if (window.__vpCircuitBoundary421 && window.__vpCircuitBoundary421(false)) return; vid.currentTime=loopA;loopText();
+    if (window.__vpCircuitBoundary421 && window.__vpCircuitBoundary421(false)) return;
+    /* Round 14681 (w15): the rest breather holds the file at B before the next pass, the way the YouTube path does. */
+    if (lpRest14681 > 0) {
+      try{vid.pause();}catch(e){}
+      var rA14681=loopA, rB14681=loopB;
+      setTimeout(function(){
+        if (loopA !== rA14681 || loopB !== rB14681) return;
+        if (vid.currentTime < rB14681 - 1.5) return;
+        vid.currentTime = rA14681; localPlay(); loopText();
+      }, lpRest14681 * 1000);
+      return;
+    }
+    vid.currentTime=loopA;loopText();
   });
   vid.addEventListener("ended",function(){if(loopA!==null&&loopB!==null){
     lpLadderTick();
