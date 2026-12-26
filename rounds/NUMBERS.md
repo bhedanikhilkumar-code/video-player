@@ -2879,3 +2879,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14789 | w12 | 2026-12-27 | Round 14789 (w12): a guard must prove its control is reachable, and a box runs three browser guards at once |
 | 14786 | w6 | 2026-12-27 | Round 14786 (w6): the device file's dock is the path, and the dead branch comes out |
 | 14792 | w13 | 2026-12-27 | Round 14792 (w13): the version is written on the tree that commits, after the re-apply |
+| 14784 | w22 | 2026-12-27 | Round 14784 (w22): the ledger is read from the tip it is written on |
+| 14785 | w2 | 2026-12-27 | Round 14785 (w2): Remove everywhere takes one video per press, and a refused press says why |
+| 14796 | w12 | 2026-12-27 | Round 14796 (w12): fifty-three guards red under the lander, and its changes land through them |
