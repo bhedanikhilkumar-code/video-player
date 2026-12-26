@@ -39932,7 +39932,12 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       if (Date.now() - bE9431.at >= BIN_KEEP_DAYS * 86400000) binExpired9431++;
     });
     try { window.__vpBinExpired9431 = binExpired9431; window.__vpBinUnread9439 = binUnread9439; } catch (eB9431) {}
-    binItems = bin0.filter(function (b) { return b && validItem(b.item) && (b.list === "favs" || b.list === "later") && typeof b.at === "number" && Date.now() - b.at < BIN_KEEP_DAYS * 86400000; }).slice(0, BIN_CAP); if (binItems.length !== bin0.length) { try { localStorage.setItem(BIN_KEY, JSON.stringify(binItems)); } catch (e1) {} } } } catch (e) {}
+    var binKept14506 = bin0.filter(function (b) { return b && validItem(b.item) && (b.list === "favs" || b.list === "later") && typeof b.at === "number" && Date.now() - b.at < BIN_KEEP_DAYS * 86400000; });
+    /* Round 14506 (w11): the add path counts what its cap drops (8240, 14496) and the load did not, so a store with more
+       than 20 rows lost the oldest at load and rewrote itself with no word while the panel spoke for aged and unreadable
+       rows. The same counter carries it now, so the loss is said in the words the panel already has. */
+    if (binKept14506.length > BIN_CAP) { binDropped8240 += binKept14506.length - BIN_CAP; binKept14506 = binKept14506.slice(0, BIN_CAP); }
+    binItems = binKept14506; if (binItems.length !== bin0.length) { try { localStorage.setItem(BIN_KEY, JSON.stringify(binItems)); } catch (e1) {} } } } catch (e) {}
   // Round 407 fix 3: bin changes in another tab never reached this one. The Recently
   // removed bin read vp-bin.v1 once at load, so a video restored or the bin emptied in a
   // second tab left this tab's count and rows stale until a reload - the same cross-tab
