@@ -2738,6 +2738,43 @@ def ledger_row_refusal(number, wrote):
             % (number, LEDGER, LEDGER, wrote))
 
 
+def freshest_tip(root, timeout=45):
+    """The newest sha of origin's main this landing can name, and a line saying how it got it.
+
+    Round 14784 (w22), from main. The ledger is written as the tip's copy plus this round's row, and the tip it read was
+    origin/main as this landing's own fetch left it. A round that merged after that fetch was not in the copy, so the write
+    deleted its row: in the half hour before this round, 14760 deleted 14773's and 14781's rows, and the landing before each
+    of those did the same to the round just before it - seven deletions in thirty minutes. The next landing's gap fill
+    restores most of them, which is why it looked self-healing; the tail of a quiet fleet keeps its holes.
+
+    The name comes from ls-remote and the object from a fetch into refs/vp/ledger-tip, so refs/remotes/origin/main is not
+    moved: the base check reads that ref, and a ledger read must not tell a landing its base has moved. Anything that fails
+    returns None and says so, and the caller reads the ref it already has - the way the post-merge audit does.
+    """
+    def _run(cmd, seconds):
+        try:
+            return subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=seconds)
+        except (subprocess.TimeoutExpired, OSError):
+            return None
+
+    ls = _run(['git', 'ls-remote', 'origin', 'refs/heads/main'], timeout)
+    if ls is None or ls.returncode != 0 or not ls.stdout.strip():
+        why = 'the ask timed out' if ls is None else ((ls.stderr or '').strip()[-160:] or 'no output')
+        return None, 'origin could not be asked for its main (%s)' % why
+    sha = ls.stdout.split()[0].strip()
+    here = _run(['git', 'rev-parse', '--verify', '--quiet', 'refs/remotes/origin/main'], 15)
+    if here is not None and here.returncode == 0 and here.stdout.strip() == sha:
+        return sha, 'origin main is at %s' % sha[:8]
+    got = _run(['git', 'fetch', '-q', '--no-tags', 'origin', '+refs/heads/main:refs/vp/ledger-tip'], timeout)
+    if got is None or got.returncode != 0:
+        why = 'the fetch timed out' if got is None else ((got.stderr or '').strip()[-160:] or 'no output')
+        return None, 'origin main is %s and it could not be fetched (%s)' % (sha[:8], why)
+    back = _run(['git', 'rev-parse', '--verify', '--quiet', 'refs/vp/ledger-tip'], 15)
+    if back is None or back.returncode != 0 or not back.stdout.strip():
+        return None, 'origin main is %s and the fetched ref names no sha' % sha[:8]
+    return back.stdout.strip(), 'origin main is at %s' % back.stdout.strip()[:8]
+
+
 def merge_ledger_with_tip(root, number, lane, title, deletions=(), replacements=None, write=True):
     """Write the ledger as the tip has it plus this round's row, never the worktree copy as it stands.
 
@@ -2753,7 +2790,12 @@ def merge_ledger_with_tip(root, number, lane, title, deletions=(), replacements=
     deletion actually lands. Every other row the tree lost is restored from the tip and named on stdout, because the two cases are
     indistinguishable from the file alone and a stale snapshot is the commoner one.
     """
-    tip = subprocess.run(['git', 'show', 'origin/main:' + LEDGER], cwd=root, capture_output=True, text=True)
+    # Round 14784 (w22), from main: the floor is the newest main this landing can name, not the ref its own fetch left.
+    _tip_sha, _tip_note = freshest_tip(root)
+    source = _tip_sha or 'origin/main'
+    print('land: %s, so %s is read from %s'
+          % (_tip_note, LEDGER, _tip_sha[:8] if _tip_sha else source))
+    tip = subprocess.run(['git', 'show', source + ':' + LEDGER], cwd=root, capture_output=True, text=True)
     if tip.returncode != 0:
         return False
     body = tip.stdout
@@ -2818,7 +2860,7 @@ def merge_ledger_with_tip(root, number, lane, title, deletions=(), replacements=
     # Round 11334 (w4), from main: a repair that has to be run again whenever the window opens is not a fix, so the same
     # write that unions the tip fills every row a landed round has not got. The subjects are the record; the ledger
     # starts at its own first day, so nothing before it is invented here.
-    log = subprocess.run(['git', 'log', 'origin/main', '--format=%ct %s', '-n', '600'],
+    log = subprocess.run(['git', 'log', source, '--format=%ct %s', '-n', '600'],
                          cwd=root, capture_output=True, text=True)
     if log.returncode == 0:
         for gap in gap_rows(log.stdout, body, lane_for=lambda n: lane_of_round(root, n)):
@@ -2861,6 +2903,17 @@ def merge_ledger_with_tip(root, number, lane, title, deletions=(), replacements=
               % (_num, LEDGER, _keep.split('|')[2].strip(), _drop.split('|')[2].strip()))
     if _collapsed:
         body = '\n'.join(_kept).rstrip('\n') + '\n'
+    # Round 14784 (w22), from main: a write is the one moment a row can be lost, so what it would drop is checked against
+    # everything it read - the floor from the tip and the rows this tree already had. Every one of them is either in the text
+    # or declared deleted; anything else is a lossy write, and the landing refuses rather than commit a record with a row
+    # missing. This is the check that would have caught the seven deletions from the other side.
+    _floor = set(tip_nums) | set(l.split('|')[1].strip() for l in rows(mine))
+    _final = set(l.split('|')[1].strip() for l in rows(body))
+    _lost = sorted(_n for _n in _floor if _n not in _final and _n not in deletions)
+    if _lost:
+        print('land: %s was read with a row for %s and this write would drop %s, so %s is not written'
+              % (source, ', '.join(_lost), 'it' if len(_lost) == 1 else 'them', LEDGER))
+        return False
     for _gone in sorted(deletions):
         print('land: row %s is removed from %s, as the patch module declares' % (_gone, LEDGER))
     _had = set(l.split('|')[1].strip() for l in rows(mine))
