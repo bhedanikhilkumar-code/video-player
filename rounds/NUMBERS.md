@@ -2793,3 +2793,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14643 | w13 | 2026-12-27 | Round 14643 (w13): a base that moved during the gate re-applies |
 | 14680 | w5 | 2026-12-27 | Round 14680 (w5): the restore points the undo promised survive the reload |
 | 14681 | w15 | 2026-12-27 | Round 14681: the A-B limit and rest reach a device file |
+| 14679 | w25 | 2026-12-27 | Round 14679 (w25): the undo puts the queue row back where it was |
