@@ -288,6 +288,12 @@ function sayQueueLine12435(txt) {
          vp-ytcues.v1 too: bytes copied, key dropped, an empty map in its place, one sentence from announce9388. */
       if (!bad && (k === "vp-pal-recent.v1" || k === "vp-playback-cues.v1" || k === "vp-ytcues.v1")
           && (!parsed9388 || typeof parsed9388 !== "object" || Array.isArray(parsed9388))) bad = true;
+      /* Round 14645 (w16): the same gap the eighteen stores before this one already got (14370, 14409, 14434,
+         14477, 14510, 14576, 14595, 14603, 14609, 14642). A value that parses to anything but a plain object is
+         damage for vp-lpview.v1, vp-lpspeeds.v1 and vp-suboff.v1 too: bytes copied, key dropped, an empty map in
+         its place, one sentence from announce9388. */
+      if (!bad && (k === "vp-lpview.v1" || k === "vp-lpspeeds.v1" || k === "vp-suboff.v1")
+          && (!parsed9388 || typeof parsed9388 !== "object" || Array.isArray(parsed9388))) bad = true;
       if (!bad) return;
       var copied = false;
       if (raw.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + k, raw); copied = true; } catch (e) {} }
