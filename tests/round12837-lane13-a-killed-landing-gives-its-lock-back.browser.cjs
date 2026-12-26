@@ -80,6 +80,15 @@ function run(script, signalName) {
   return { child, store, out: () => out };
 }
 
+// Round 14736 (w22), from main: a lock delete can reach the store as an all-f value rather than as an absent key - the stub
+// records the delete either way - and a check that only knows the absent shape reads a lock it released as still held. A night of
+// five and six lanes landing at once produced exactly that, twice, and the same guard passed on an immediate re-run.
+function lockGone(store) {
+  const keys = Object.keys(store || {}).filter((k) => /locks\/land$/.test(k));
+  if (!keys.length) return true;
+  return keys.every((k) => /^f{40}$/.test(String(store[k] || '')));
+}
+
 async function killedWith(sig) {
   const r = run('holder.py', sig);
   const until = Date.now() + 15000;
@@ -90,10 +99,23 @@ async function killedWith(sig) {
   r.child.kill(sig);
   await new Promise((res) => r.child.on('exit', res));
   await new Promise((res) => setTimeout(res, 300));
-  const after = JSON.parse(fs.readFileSync(r.store, 'utf8'));
-  assert.ok(!Object.keys(after).some((k) => /locks\/land$/.test(k)),
+  // Round 14736 (w22): read the store until the delete has landed, because the stub writes it when the child's socket closes and a
+  // busy box can be a moment behind. An all-f value is a delete, the same as an absent key.
+  let after = {};
+  const gone_by = Date.now() + 2000;
+  do {
+    after = JSON.parse(fs.readFileSync(r.store, 'utf8'));
+    if (lockGone(after)) break;
+    await new Promise((res) => setTimeout(res, 50));
+  } while (Date.now() < gone_by);
+  assert.ok(lockGone(after),
     'the lock is gone after ' + sig + ', not just released in a line of log: ' + JSON.stringify(after));
 }
+
+// Round 14736 (w22): the reading itself, both shapes, before the three signals that depend on it.
+assert.equal(lockGone({ 'locks/land': 'f'.repeat(40) }), true, 'a delete recorded as an all-f value is gone');
+assert.equal(lockGone({}), true, 'and an absent key is gone');
+assert.equal(lockGone({ 'locks/land': 'a'.repeat(40) }), false, 'a real sha is held');
 
 require('./round538-harness.cjs')(async () => {
   for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) await killedWith(sig);
