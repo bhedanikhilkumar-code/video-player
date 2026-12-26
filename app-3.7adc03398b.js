@@ -1366,6 +1366,10 @@
     if (repeatedNote) said.push(repeatedNote);
     if (skipNote) said.push(skipNote);
     var note = said.join(" · ");
+    // Round 14634 (w5): the note is the last word about this action, and a refused save printed its sentence
+    // first and this one after it, so the screen ended on "Added 1 video" while the store had taken nothing.
+    // A save refused in the same breath says so here too, so the last word is never a success the device did not keep.
+    try { var refusedN = window.__vpSaveRefusedN; if (refusedN && Date.now() - refusedN < 4000) note += " · " + T("not saved: browser storage is full or blocked"); } catch (eRefN) {}
     if (typeof window.toastUndo !== "function") { toast(note); return; }
     window.toastUndo(note, function () {
       // Round 8865: an old queue can have rows but no open file (Remove on the active row).
