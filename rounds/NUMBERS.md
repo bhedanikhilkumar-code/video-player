@@ -2927,3 +2927,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14839 | w2 | 2026-12-27 | Round 14839 (w2): Clear this day takes one day per press, and a refused press says why |
 | 14842 | w3-storage | 2026-12-27 | Round 14842 (w3-storage): a restore point the browser refused to remove stays on screen and says why |
 | 14814 | w6 | 2026-12-27 | Round 14814 (w6): Copy caption on screen copies the line a device file shows |
+| 14852 | w22 | 2026-12-27 | Round 14852 (w22): the settings export carries no list rows |
+| 14845 | queue | 2026-12-27 | Round 14845: Watch later's Only unwatched filter ignored a row's own watched mark |

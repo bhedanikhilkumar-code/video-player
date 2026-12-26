@@ -662,3 +662,11 @@ Measured on the tip (2026-12-27, scripts/prepush-check.sh): the phase log existe
 The key now carries the commit, and the static suite and the card-toast check record themselves in the log and answer from it on a repeat run, saying so in their own line. Nothing else changed: a run without `--phase-log` still does the full check, and a failure is never recorded.
 
 The guard runs the gate twice on one tree (the first must do the static checks, the second must answer from the log and say so), then changes the tree and checks the static checks run again, then plants a bundle the page does not name and checks the gate still refuses it with the log present - a cached ok can never stand in for a check that never ran.
+
+## round14845 - Watch later's Only unwatched filter ignored a row's own watched mark
+
+Measured on the tip (2026-12-27, app-1.app-1.1bbc9d8d42.js): four rows in Watch later, two of them marked watched through the row's own flag, no history entries. The heading read "Watch later2 unwatched ... (4)", and turning Only unwatched on left all four rows on screen. The heading counts a row's own watched mark; the filter looked only for a watched entry in history, so the two numbers on one card disagreed and the filter kept showing videos the card itself called watched.
+
+Favourites has counted both since round 219 ("its own flag or the history's"), and the Queue unwatched chip's own note says it uses "the same rule the Only unwatched filter uses" - so the rule was written down and Watch later's filter was the one place that did not follow it. It reads both now.
+
+The guard seeds four rows with two marked watched, turns the card's own chip on, and compares the rows it shows with the number its heading states. Red on the base (four rows against a heading of two).
