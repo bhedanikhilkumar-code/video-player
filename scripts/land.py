@@ -10418,7 +10418,7 @@ def local_tree_commit(root, delete=()):
 
 
 def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeout=None, declare_version_fix=False,
-              deletes=()):
+              deletes=(), module_files=None):
     """Run the pre-push gate on the tree at `root`, against `base`, and say which tree met which base.
 
     Round 8578, from main through w2's diagnosis. The gate ran once, before the lock, on the tree prepared from an older base -
@@ -10451,7 +10451,33 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
         if base_sha == hashlib.sha256(before).hexdigest():
             version_hashes.extend((base_sha, hashlib.sha256(after).hexdigest()))
 
-    check_version_step(root, base, fix=bool(_FIX_VERSION), on_write=note_version_write if declare_version_fix else None)
+    check_version_step(root, base, fix=bool(_FIX_VERSION), on_write=note_version_write)
+    # Round 14763 (w13), from main and w12's trim round: the write above happens INSIDE the gate, after the module was built
+    # from the prepared tree - so the module declares the tree before the version and prepush-check reads package.json as "a
+    # change this patch did not make" (scripts/prepush-check.sh refuses a changed file the patch never names). The module is
+    # rebuilt here, before the gate reads it, so its declarations are the tree the gate is about to prove.
+    if version_hashes and patches and module_files:
+        for _mod in patches:
+            _before = b''
+            try:
+                with open(_mod, 'rb') as _fh:
+                    _before = _fh.read()
+            except OSError:
+                pass
+            try:
+                refresh_patch_module(root, base, list(module_files), list(deletes or ()), _mod)
+            except Exception as _e:
+                print('land: the module %s could not be rebuilt after the version write (%s), and the gate goes on'
+                      % (os.path.basename(str(_mod)), type(_e).__name__), flush=True)
+                continue
+            try:
+                with open(_mod, 'rb') as _fh:
+                    _after = _fh.read()
+            except OSError:
+                _after = _before
+            if _after != _before:
+                print('land: the module is rebuilt after the gate wrote the version, so prepush-check reads the version '
+                      'as this landing\'s own change rather than one the patch did not make', flush=True)
     # Round 12708 (worker 4), from main and w13's count of 66: the box carries orphan chrome processes whose parent is 1, and
     # every lane's timing is read through them. The cleanup runs before the gate, is best-effort, and never fails a landing.
     try:
@@ -12208,7 +12234,8 @@ def main():
     if not args.from_gate:
         clear_stray_bundles(root)
     if not args.from_gate or gate_report_void:
-        gate, gate_seconds = gate_tree(root, args.base, flags, gate_patches(args), env, 'the prepared tree', ref=args.base, timeout=share)
+        gate, gate_seconds = gate_tree(root, args.base, flags, gate_patches(args), env, 'the prepared tree', ref=args.base, timeout=share,
+                                     module_files=args.files)
     # Round 8584: the gate has just measured itself, so say what the rest of this round needs while there is still time to act on it.
     need = wall_needed(gate_seconds, bool(held))
     print(estimate_line(gate_seconds, need, CALL_BUDGET, bool(held)))
@@ -12692,7 +12719,7 @@ def main():
         # commit - the lock hold grows by one gate, and a change nobody gated can no longer be committed by accident.
         refresh_patch_module(root, args.base, args.files, args.delete, args.patch)
         gate_tree(root, args.base, flags, gate_patches(args), env, 'the re-applied tree', declare_version_fix=True,
-                  deletes=args.delete)
+                  deletes=args.delete, module_files=args.files)
         print('land: --reapply re-applied the round inside the lock in %.1f s onto %s, and the round\'s %d test file(s) passed '
               'on that tree in %.1f s. The gate ran on that tree too, before the commit.'
               % (spent_rp, args.base[:8], len(args.test), test_seconds_rp))
