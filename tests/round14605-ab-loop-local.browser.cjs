@@ -3,6 +3,7 @@
 // played from 8 s, and the element reached 12.21 s in four seconds and never came back to 5.
 // The page already carries a device-file loop engine for the practice loops (round 8857); this round hands it the pair.
 const assert = require('node:assert');
+require('./local-fixture.cjs')();  // round 14633: the /tmp fixture this guard names, written if missing
 const harness = require('./round538-harness.cjs');
 const FIXTURE = '/tmp/fixture60.mp4';
 const SECOND = '/tmp/fixture30.mp4';

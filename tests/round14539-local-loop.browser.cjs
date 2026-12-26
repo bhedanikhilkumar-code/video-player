@@ -4,6 +4,7 @@
 // The guard drives the app's own play control, seeks to half a second before the end, and asserts the file is playing again near
 // the start rather than ended at the end.
 const assert = require('node:assert');
+require('./local-fixture.cjs')();  // round 14633: the /tmp fixture this guard names, written if missing
 const harness = require('./round538-harness.cjs');
 const FIXTURE = '/tmp/fixture60.mp4';
 harness(async ({ p, c, boot }) => {

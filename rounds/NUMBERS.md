@@ -2744,3 +2744,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14629 | w2 | 2026-12-26 | Round 14629 (w2, tooling): the break card's guard is repaired to the shape the app has now |
 | 14624 | lane w13 | 2026-12-26 | Round 14624 (lane w13): an app bundle is not a guard match key |
 | 14630 | w13 | 2026-12-26 | Round 14630 (lane w13): the guard sample is a rotating slice |
+| 14633 | w12 | 2026-12-26 | Round 14633 (w12): four player guards were dead for want of a fixture |
+| 14631 | w22 | 2026-12-26 | Round 14631 (w22): the 8309 focus guard names the chip it measures |
