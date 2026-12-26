@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 60 s - measured 20 s alone on this box (2026-12-24), against the 30 s default it would inherit otherwise.
+// GUARD-BUDGET: 70 s - measured 20 s alone on this box (2026-12-24), against the 30 s default it would inherit otherwise. Raised to 70 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // Round 13954 (downloader): the container a person picks is the container the server is asked to merge into.
 //
 // The server merged every separate-stream download into mp4 and nothing could ask for anything else, so a site that offers only

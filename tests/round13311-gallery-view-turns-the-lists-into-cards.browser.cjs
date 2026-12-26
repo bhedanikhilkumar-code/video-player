@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 45 s - measured 19 s alone on 2026-12-22, plus the reload.
+// GUARD-BUDGET: 70 s - measured 19 s alone on 2026-12-22, plus the reload. Raised to 70 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // Round 13311 (w6): the Gallery view chip, measured rather than assumed.
 //
 // The chip promises that every library list turns into a grid of big picture cards while it is on, that it turns back,

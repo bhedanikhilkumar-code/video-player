@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 120 s - the stub, five downloads and a reload, measured 45 s alone on this box (2026-12-25).
+// GUARD-BUDGET: 160 s - the stub, five downloads and a reload, measured 45 s alone on this box (2026-12-25). Raised to 160 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // Round 14398 (downloader): the download history tells the truth about what finished.
 //
 // The card's history is the record of what a person downloaded. What nobody had driven is the line between the three outcomes: a

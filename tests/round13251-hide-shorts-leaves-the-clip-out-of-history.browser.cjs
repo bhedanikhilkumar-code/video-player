@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 45 s - measured 19.7 s alone on 2026-12-22, plus the reload; the 30 s default leaves no room for a parallel sweep.
+// GUARD-BUDGET: 70 s - measured 19.7 s alone on 2026-12-22, plus the reload; the 30 s default leaves no room for a parallel sweep. Raised to 70 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // Round 13251 (w6): the "Hide shorts" chip on Favourites, measured rather than assumed.
 //
 // The chip promises to leave out the saved videos that are a minute long or less. The setting is off by default and no test in

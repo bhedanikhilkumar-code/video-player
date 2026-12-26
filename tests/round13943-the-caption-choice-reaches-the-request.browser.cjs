@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 60 s - measured 24 s alone on this box (2026-12-24), against the 30 s default it would inherit otherwise.
+// GUARD-BUDGET: 85 s - measured 24 s alone on this box (2026-12-24), against the 30 s default it would inherit otherwise. Raised to 85 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // Round 13943 (downloader): the caption a person asks for is the caption the server is asked to embed.
 //
 // The card has listed a site's subtitle tracks since round 11952 and every one of them was a second file to fetch and keep in

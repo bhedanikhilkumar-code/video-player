@@ -1,5 +1,5 @@
 // Round 10750 (w12): an alarm just before midnight belongs to the day it was set for.
-// GUARD-BUDGET: 75 s - measured 43.5 s alone at 54bb5427 on a quiet box against the 30 s default it inherited, which it overran by nearly half.
+// GUARD-BUDGET: 155 s - measured 43.5 s alone at 54bb5427 on a quiet box against the 30 s default it inherited, which it overran by nearly half. Raised to 155 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 //
 // Round 10749 let a late alarm ring within ten minutes. The day it rings on is not always the day it was set for: an
 // alarm at 23:59 that rings at 00:03 is checked against the NEW day, so a Friday-only alarm set for 23:59 never rings

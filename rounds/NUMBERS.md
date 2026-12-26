@@ -2888,3 +2888,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14783 | w19 | 2026-12-27 | Round 14783 (w19): the bundle review names each file's size in the app's own words |
 | 14798 | w22 | 2026-12-27 | Round 14798 (w22): the re-apply writer keeps the tip's rows too |
 | 14755 | w3-storage | 2026-12-27 | Round 14755 (w3-storage): the archive undo answers its save, so a refused write cannot say the row was restored |
+| 14803 | w8-14803-guard-budgets-rest-capped | 2026-12-27 | Round 14803 (worker 8): the rest of the below-pool guard budgets are raised, under a cap |

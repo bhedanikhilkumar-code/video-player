@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 60 s - measured 21 s alone on this box (2026-12-24), against the 30 s default it would inherit otherwise.
+// GUARD-BUDGET: 75 s - measured 21 s alone on this box (2026-12-24), against the 30 s default it would inherit otherwise. Raised to 75 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // Round 13990 (downloader): a download the page lost is found again, and says what is true.
 //
 // Measured before this round: a refresh during a download threw the card's whole state away - the poll loop stopped, nothing in

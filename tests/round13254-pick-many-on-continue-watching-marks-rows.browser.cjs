@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 45 s - measured 16 s alone on 2026-12-22, plus the reload.
+// GUARD-BUDGET: 60 s - measured 16 s alone on 2026-12-22, plus the reload. Raised to 60 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // Round 13254 (w6): Pick many in Continue watching, measured rather than assumed.
 //
 // The chip promises a pick bar and a tick box on every row while it is on, and that its own on/off choice survives a

@@ -1,5 +1,5 @@
 // Round 8743: a note that is on screen when the language changes keeps the words it was raised with.
-// GUARD-BUDGET: 60 s - measured 30.0 s alone at 54bb5427 on a quiet box, which is the default it inherited to the tenth of a second: any load at all put it over. The declaration is the measurement plus room for the sample.
+// GUARD-BUDGET: 105 s - measured 30.0 s alone at 54bb5427 on a quiet box, which is the default it inherited to the tenth of a second: any load at all put it over. The declaration is the measurement plus room for the sample. Raised to 105 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 //
 // Measured twice, same result: boot in English with a local file playing, wait for the Low-end-mode offer to be on
 // screen in English, switch to Hindi, then sample the note at 500 ms, 1 s, 2 s, 4 s, 7 s and 10 s. It reads English

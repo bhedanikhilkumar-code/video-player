@@ -1,5 +1,5 @@
 // Run with: node tests/round11221-the-broken-copies-clear-in-one-action.browser.cjs
-// GUARD-BUDGET: 65 s - measured 32.5 s alone on this box at d3be6882 through land.py's own run_guard, against the 30 s default it inherited by declaring nothing. A landing's sample killed it at 30 s and then re-ran it alone for another 30 s, so it read as a red on main and cost a bundle landing its window. The room above the measurement is for the loaded run a sample gives a guard.
+// GUARD-BUDGET: 115 s - measured 32.5 s alone on this box at d3be6882 through land.py's own run_guard, against the 30 s default it inherited by declaring nothing. A landing's sample killed it at 30 s and then re-ran it alone for another 30 s, so it read as a red on main and cost a bundle landing its window. The room above the measurement is for the loaded run a sample gives a guard. Raised to 115 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 //
 // Worker 14, round 11221. Once the numbers count only usable copies (round 10510), the rows whose bytes the browser
 // cleaned up are still on the shelf with their health line, and clearing them meant one Remove per row, each behind its

@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 60 s - measured 35.4 s alone on 2026-12-22: it waits nine real seconds of pause, then four three second ticks after the page clock moves past the three minute gate. The 30 s default is shorter than the control itself takes.
+// GUARD-BUDGET: 125 s - measured 35.4 s alone on 2026-12-22: it waits nine real seconds of pause, then four three second ticks after the page clock moves past the three minute gate. The 30 s default is shorter than the control itself takes. Raised to 125 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // Round 13233 (w6): the paused clock, measured rather than assumed.
 //
 // The chip promises a big clock over the video once it has stayed paused for a while, and "a while" is three minutes - the

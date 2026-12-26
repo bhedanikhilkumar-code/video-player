@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 60 s - measured 22 s alone on 2026-12-22; 40 saved rows are painted twice and the page is reloaded.
+// GUARD-BUDGET: 80 s - measured 22 s alone on 2026-12-22; 40 saved rows are painted twice and the page is reloaded. Raised to 80 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // Round 13254 (w6): the Show all / Show less fold on Watch later, measured rather than assumed.
 //
 // The chip promises that the first 30 saved rows are followed by a fold button that opens the rest, and that the choice

@@ -1,5 +1,5 @@
 // Round 10250 (worker 5): the Q shortcut in the state it is documented for.
-// GUARD-BUDGET: 75 s - measured 40.1 s alone at 54bb5427 on a quiet box against the 30 s default it inherited.
+// GUARD-BUDGET: 145 s - measured 40.1 s alone at 54bb5427 on a quiet box against the 30 s default it inherited. Raised to 145 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 //
 // The keyboard list says "Q to find it in the queue", and the feature's own comment says an empty queue answers that and
 // a video that is not in the queue answers "Not playing from the queue - here it is." But Q was wired only inside the

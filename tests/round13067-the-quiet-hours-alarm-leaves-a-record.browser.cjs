@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 100 s - measured 38 s alone on an idle box at 8e1ecc50, twice, exit 0 both times, against the 30 s default it
+// GUARD-BUDGET: 210 s - measured 38 s alone on an idle box at 8e1ecc50, twice, exit 0 both times, against the 30 s default it Raised to 210 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // inherited by declaring nothing. A landing's sample killed it at that default every time a round touched index.html or
 // package.json, which is most rounds, and the 30 s was never this guard's number - it is land.py's guard_budget default for a
 // guard that declares none. One hundred is the alone time with the margin the sample's contention has cost other guards

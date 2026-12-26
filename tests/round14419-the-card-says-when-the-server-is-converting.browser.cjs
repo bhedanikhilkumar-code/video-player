@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 90 s - the stub and two runs of the card, measured 35 s alone on this box (2026-12-26).
+// GUARD-BUDGET: 125 s - the stub and two runs of the card, measured 35 s alone on this box (2026-12-26). Raised to 125 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // Round 14419 (downloader): the card says when the server is converting.
 //
 // Progress is capped at 90 while the server downloads and stays there through the convert, so "Downloading... 90%" was shown for minutes

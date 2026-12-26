@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 65 s - measured 33.8 s alone at 54bb5427 on a quiet box. It declared nothing until round 13239, so it
+// GUARD-BUDGET: 120 s - measured 33.8 s alone at 54bb5427 on a quiet box. It declared nothing until round 13239, so it Raised to 120 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // inherited land.py's 30 s default and overran it inside a landing's sample.
 // Round 10263 (worker 5, queue progress component): the count is announced when it changes.
 //

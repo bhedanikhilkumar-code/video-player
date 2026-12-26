@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 60 s - measured 20.9 s alone on 2026-12-22. It waits for a five second paint tick and then for the goal to be turned off, so the 30 s default left no room for a parallel sweep.
+// GUARD-BUDGET: 75 s - measured 20.9 s alone on 2026-12-22. It waits for a five second paint tick and then for the goal to be turned off, so the 30 s default left no room for a parallel sweep. Raised to 75 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // Round 13233 (w6): the daily goal ring, measured rather than assumed.
 //
 // The chip promises a ring on the video that fills towards today's watch goal. It is off by default and no test in the tree
