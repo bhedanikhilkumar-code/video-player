@@ -7981,8 +7981,8 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
      and the playlist card shows the name the person gave the video, as its three exports now do too (rounds 10093,
      11791, 11800). It takes a name resolver instead of assuming one, so the card that knows the person's name can
      hand it over and the lists that do not are unchanged. */
-  function copyLibList(items, emptyMsg, okMsg, btn, lineExtra, nameOf) {
-    if (!items.length) { showLibErr(T(emptyMsg)); return; }
+  function copyLibList(items, emptyMsg, okMsg, btn, lineExtra, nameOf, cardEl) {
+    if (!items.length) { var cardRows14604 = cardEl && cardEl.querySelectorAll ? cardEl.querySelectorAll("li[data-vid]").length : 0; showLibErr(T(cardRows14604 ? "The filters hide every video - nothing to save." : emptyMsg)); return; }
     var text = items.map(function (x, i) { return (i + 1) + ". " + (nameOf ? nameOf(x) : (x.title || x.id)) + (lineExtra ? lineExtra(x) : "") + "\nhttps://youtu.be/" + x.id; }).join("\n");
     function done(ok) { if (ok) copyTick(btn); toast(ok ? T(okMsg) : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
     function fallback() {
@@ -8014,16 +8014,16 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     "Continue watching list copied": ["जारी देखने की सूची कॉपी हुई", "ચાલુ જોવાની યાદી કોપી થઈ"],
     "Copy the continue watching list": ["जारी देखने की सूची कॉपी करें", "ચાલુ જોવાની યાદી કોપી કરો"]
   });
-  if (contCopyBtn) contCopyBtn.addEventListener("click", function () { copyLibList(libSearchNarrow5638(typeof continueItems !== "undefined" && continueItems ? continueItems : [], $("continueList")), "Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here.", "Continue watching list copied", contCopyBtn, function (x) { return typeof x.t === "number" && x.t >= 10 ? " (" + T("left at ") + fmt(x.t) + ")" : ""; }); });
+  if (contCopyBtn) contCopyBtn.addEventListener("click", function () { copyLibList(libSearchNarrow5638(typeof continueItems !== "undefined" && continueItems ? continueItems : [], $("continueList")), "Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here.", "Continue watching list copied", contCopyBtn, function (x) { return typeof x.t === "number" && x.t >= 10 ? " (" + T("left at ") + fmt(x.t) + ")" : ""; }, null, $("continueList")); });
   // Round 228 fix: Copy list scanned raw lib.later, so with the Only-unwatched or the length
   // filter on, or a view sort picked, the clipboard held videos the card was not showing (and
   // missed the on-screen order) - the same class of bug the Continue watching chips had.
-  if (laterCopyBtn) laterCopyBtn.addEventListener("click", function () { copyLibList(libSearchNarrow5638(laterView(), laterList), "Nothing saved for later yet. Load a video and tap Watch later.", "Watch later list copied", laterCopyBtn, copyLenExtra412); });
+  if (laterCopyBtn) laterCopyBtn.addEventListener("click", function () { copyLibList(libSearchNarrow5638(laterView(), laterList), "Nothing saved for later yet. Load a video and tap Watch later.", "Watch later list copied", laterCopyBtn, copyLenExtra412, null, laterList); });
   // Round 228 fix: favourites and history Copy list scanned the raw lists, so with the
   // Only-unwatched filter or a view sort on, the clipboard held rows the card was hiding and
   // missed the on-screen order. Both now copy the same visible list the card shows.
-  if (favCopyBtn) favCopyBtn.addEventListener("click", function () { copyLibList(libSearchNarrow5638(favView(), favList), "No favourites yet. Load a video and tap Add to favourites.", "Favourites list copied", favCopyBtn, copyLenExtra412); });
-  if (histCopyBtn) histCopyBtn.addEventListener("click", function () { copyLibList(libSearchNarrow5638(histView(), histList), "Videos you play will show up here.", "History list copied", histCopyBtn, copyLenExtra412); });
+  if (favCopyBtn) favCopyBtn.addEventListener("click", function () { copyLibList(libSearchNarrow5638(favView(), favList), "No favourites yet. Load a video and tap Add to favourites.", "Favourites list copied", favCopyBtn, copyLenExtra412, null, favList); });
+  if (histCopyBtn) histCopyBtn.addEventListener("click", function () { copyLibList(libSearchNarrow5638(histView(), histList), "Videos you play will show up here.", "History list copied", histCopyBtn, copyLenExtra412, null, histList); });
   function copyListBtnsPaint() { [laterCopyBtn, favCopyBtn, histCopyBtn, contCopyBtn].forEach(function (bb) { if (bb) bb.textContent = T("Copy list"); }); }
   (window.__relang = window.__relang || []).push(copyListBtnsPaint);
   copyListBtnsPaint();
@@ -22396,8 +22396,8 @@ var repl124149 = vpAddedSincePEND(snap415);
     "Recent searches restored.": ["हाल की खोजें वापस आ गईं.", "તાજેતરની શોધો પાછી આવી."],
     "Playlist removed": ["प्लेलिस्ट हटाई", "પ્લેલિસ્ટ કાઢી"]
   });
-  function libToPlaylist(list, base) {
-    if (!list || !list.length) { window.toastFail9064(T("Nothing to save yet.")); return; }
+  function libToPlaylist(list, base, cardEl) {
+    if (!list || !list.length) { var cardRows14604b = cardEl && cardEl.querySelectorAll ? cardEl.querySelectorAll("li[data-vid]").length : 0; window.toastFail9064(T(cardRows14604b ? "The filters hide every video - nothing to save." : "Nothing to save yet.")); return; }
     if (playlists.length >= PL_MAX) { window.toastFail9064(T("Your saved playlists are full. Delete one first.")); return; }
     var nm = cleanName(base), root = nm, k = 2; while (plFind(nm) >= 0) { nm = root.slice(0, 34) + " (" + k + ")"; k++; }
     var items = list.slice(0, PL_VID_CAP).map(function (x) { return { id: x.id, title: x.title || "" }; });
@@ -22427,7 +22427,7 @@ var repl124149 = vpAddedSincePEND(snap415);
   // (or a sort picked) the playlist held videos the card was hiding. It saves what the card shows, in order.
   // Round 5642: with a search on, the card shows fewer rows than the list holds - Save as playlist
   // saved every favourite, hidden ones included, the way Queue favourites did before round 5638.
-  if (favPlBtn) favPlBtn.addEventListener("click", function () { libToPlaylist(libSearchNarrow5638(favView(), favList), T("Favourites")); });
+  if (favPlBtn) favPlBtn.addEventListener("click", function () { libToPlaylist(libSearchNarrow5638(favView(), favList), T("Favourites"), favList); });
   (window.__relang = window.__relang || []).push(favPlPaint);
   favPlPaint();
   // Watch later as a playlist (round 201): same one-tap save for the Watch later list (all of it, in
@@ -22437,7 +22437,7 @@ var repl124149 = vpAddedSincePEND(snap415);
   // Round 7387 fix: this saved the raw stored list, so with Hide shorts, Only unwatched or a length filter on, the
   // playlist held videos the card was hiding - Favourites was fixed for the same thing in round 238; Watch later now
   // saves the card it shows, in its shown order.
-  if (laterPlBtn) laterPlBtn.addEventListener("click", function () { libToPlaylist(libSearchNarrow5638(laterView(), laterList), T("Watch later")); });
+  if (laterPlBtn) laterPlBtn.addEventListener("click", function () { libToPlaylist(libSearchNarrow5638(laterView(), laterList), T("Watch later"), laterList); });
   (window.__relang = window.__relang || []).push(laterPlPaint);
   laterPlPaint();
 
