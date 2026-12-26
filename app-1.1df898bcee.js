@@ -23241,7 +23241,27 @@ var repl124149 = vpAddedSincePEND(snap415);
         // line reads them whether or not the file has a settings section - a backup with only lists (no
         // settings at all) threw on the first read and said "That file could not be read". They start empty here.
         var pvNew7646 = {}, miscNew7647 = {}, lastNew7648 = {};
-        var s = d.settings && typeof d.settings === "object" ? d.settings : null, gotSettings = false, prefOk7426 = true; /* Round 8220: clean the chapters store once, at the source, so both places that write raw keys below write what the readers can show and the count follows it. */ var chRaw8133 = null; if (s && s["vp-chapters.v1"] !== undefined) { chRaw8133 = s["vp-chapters.v1"]; var chFile8258 = window.__vpCleanChapters3301(s["vp-chapters.v1"]); var chDev8258 = {}; try { chDev8258 = window.__vpCleanChapters3301(JSON.parse(localStorage.getItem("vp-chapters.v1") || "null")) || {}; } catch (eCh8258) { chDev8258 = {}; } s["vp-chapters.v1"] = Object.assign({}, chDev8258, chFile8258); } /* Round 8255: the same for video tags - the restore wrote them raw while every reader cleans them, so a row the reader refuses sat in the store and was counted anyway. */ /* Round 8257: and it merges instead of replacing. Check backup closes with "Import backup above merges it into this device", but this store was written whole from the file, so tags kept on this device for videos the file never mentions were gone and the line said nothing about it. The file wins on a video both know. */ if (s && s["vp-tags.v1"] !== undefined && typeof window.__vpCleanTags472 === "function") { var curT8257 = {}; try { curT8257 = window.__vpCleanTags472(JSON.parse(localStorage.getItem("vp-tags.v1") || "null")) || {}; } catch (eT8257) { curT8257 = {}; } s["vp-tags.v1"] = Object.assign({}, curT8257, window.__vpCleanTags472(s["vp-tags.v1"])); }
+        var s = d.settings && typeof d.settings === "object" ? d.settings : null, gotSettings = false, prefOk7426 = true; /* Round 8220: clean the chapters store once, at the source, so both places that write raw keys below write what the readers can show and the count follows it. */ var chRaw8133 = null; if (s && s["vp-chapters.v1"] !== undefined) { chRaw8133 = s["vp-chapters.v1"]; var chFile8258 = window.__vpCleanChapters3301(s["vp-chapters.v1"]);   /* Round 14652 (w3-storage): the chapters had no reader of the kind the shelf got in 13999 and the media, recent-file and downloads
+     stores got in 14587, 14599 and 14614. The import merge parsed the store inside its own try and answered a damaged value with
+     an empty object, so chapters that went bad while the page was open looked like a device with none and the import wrote the
+     file's sets over them - the bytes never copied, nothing said. Measured with two chapter sets on the device, the store
+     damaged in-session and a file carrying one: after the import the store held the file's set alone, vp-corrupt-vp-chapters.v1
+     did not exist, and the result line said "Chapters restored: 1." One reader now, the same shape as the shelf's. */
+  window.__vpChapRead14652 = function () {
+    var raw = null;
+    try { raw = localStorage.getItem("vp-chapters.v1"); } catch (e) { return null; }
+    if (!raw) return null;
+    try { return window.__vpCleanChapters3301(JSON.parse(raw)); } catch (eP) {
+      try {
+        var copied = false;
+        if (raw.length <= 102400) { try { localStorage.setItem("vp-corrupt-vp-chapters.v1", raw); copied = true; } catch (eC) {} }
+        if (!window.__vpChapDamaged14652) { window.__vpChapDamaged14652 = true;
+          if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389("vp-chapters.v1", copied); }
+      } catch (eN) {}
+      return null;
+    }
+  };
+          var chDev8258 = {}; try { chDev8258 = window.__vpChapRead14652() || {}; } catch (eCh8258) { chDev8258 = {}; } s["vp-chapters.v1"] = Object.assign({}, chDev8258, chFile8258); } /* Round 8255: the same for video tags - the restore wrote them raw while every reader cleans them, so a row the reader refuses sat in the store and was counted anyway. */ /* Round 8257: and it merges instead of replacing. Check backup closes with "Import backup above merges it into this device", but this store was written whole from the file, so tags kept on this device for videos the file never mentions were gone and the line said nothing about it. The file wins on a video both know. */ if (s && s["vp-tags.v1"] !== undefined && typeof window.__vpCleanTags472 === "function") { var curT8257 = {}; try { curT8257 = window.__vpCleanTags472(JSON.parse(localStorage.getItem("vp-tags.v1") || "null")) || {}; } catch (eT8257) { curT8257 = {}; } s["vp-tags.v1"] = Object.assign({}, curT8257, window.__vpCleanTags472(s["vp-tags.v1"])); }
         /* Round 11296: the queue-mode write below ignored its answer and counted the settings as back, so a device
            that refused it read the import as a match. Counted here, declared before the write that sets it. */
         var qmRefused11296 = false;

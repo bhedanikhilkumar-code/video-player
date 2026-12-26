@@ -53,6 +53,7 @@ const KEPT = new Map([
   ['vp-corrupt-vp-notes.v1', 'the bytes a damaged notes store held before a note replaced them, kept so the notes can be got back'],
   ['vp-corrupt-vp-media-progress347.v1', 'the bytes a damaged saved-media-positions store held before an import replaced them, kept so the rows can be got back'],
   ['vp-corrupt-vp-media-collections349.v1', 'the bytes a damaged media-collections store held before an import replaced them, kept so the collections can be got back'],
+  ['vp-corrupt-vp-chapters.v1', 'the bytes a damaged chapters store held before an import replaced them, kept so the chapters can be got back'],
   ['vp-corrupt-vp-lp-pos.v1', 'the bytes a damaged continue-watching store held before an import replaced them, kept so the positions can be got back'],
   ['vp-corrupt-vp-dl-hist', 'the bytes a damaged downloads history held before an import replaced them, kept so the downloads can be got back'],
   ['vp-corrupt-vp-lphist.v1', 'the bytes a damaged recent-files store held before an import replaced them, kept so the recent files can be got back'],
