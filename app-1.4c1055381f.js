@@ -265,6 +265,13 @@ function sayQueueLine12435(txt) {
          place, one sentence from announce9388. */
       if (!bad && (k === "vp-chanmap.v1" || k === "vp-scratch.v1" || k === "vp-ctl-use.v1")
           && (!parsed9388 || typeof parsed9388 !== "object" || Array.isArray(parsed9388))) bad = true;
+      /* Round 14603 (w16): the same gap the library (14370), the settings store (14409), the player controls
+         (14434), the chapters (14477), the tags/search-history/saved-searches (14510), the plan/review/today
+         stores (14576) and the channel-map/scratch/control-use stores (14595) already got. A value that parses
+         to anything but a plain object is damage for vp-focus.v1, vp-flip.v1 and vp-keymap.v1 too: bytes
+         copied, key dropped, an empty map in its place, one sentence from announce9388. */
+      if (!bad && (k === "vp-focus.v1" || k === "vp-flip.v1" || k === "vp-keymap.v1")
+          && (!parsed9388 || typeof parsed9388 !== "object" || Array.isArray(parsed9388))) bad = true;
       if (!bad) return;
       var copied = false;
       if (raw.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + k, raw); copied = true; } catch (e) {} }
