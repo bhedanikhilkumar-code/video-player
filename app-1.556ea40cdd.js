@@ -46688,7 +46688,16 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       card.querySelector("summary").textContent = T("Dust off favourites");
       card.querySelector(".r239-desc").textContent = T("Favourites that are not in your recent history - queue a few to bring them back.");
       var ul = $("dustList"), all = $("dustAll"), list = pick(); ul.textContent = "";
-      all.hidden = list.length < 2; all.textContent = T("Queue these {n}").replace("{n}", list.length);
+      all.hidden = list.length < 2;
+      /* Round 14686 (w11): pick() slices the dusty favourites to five and the card offered "Queue these 5" with no word
+         about the rest, so a person with eight dusty favourites never learned three were there. The card already
+         filters the whole list; that count is named now, in the sentence the Rate backlog card uses. */
+      var dustTotal14686 = (function () {
+        var hb = histRowById11368(), qd = {};
+        for (var qi = 0; qi < lib.queue.length; qi++) { var qq = lib.queue[qi]; if (qq && qq.id) qd[qq.id] = 1; }
+        return lib.favs.filter(function (x) { return x && x.id && !hb[x.id] && !qd[x.id]; }).length;
+      })();
+      all.textContent = T("Queue these {n}").replace("{n}", list.length) + (dustTotal14686 > list.length ? " \u00b7 " + T("Showing 5 of {n}.").replace("{n}", dustTotal14686) : "");
       $("dustMsg").hidden = !dustMsg; $("dustMsg").textContent = dustMsg ? T(dustMsg) : "";
       if (!list.length) { var li0 = document.createElement("li"); li0.className = "hint"; li0.textContent = T("All your favourites were played recently (or are queued)."); ul.appendChild(li0); return; }
       list.forEach(function (x) {
