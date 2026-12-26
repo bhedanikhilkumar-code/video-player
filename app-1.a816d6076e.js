@@ -2795,13 +2795,18 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     // Round 8743 (w6): remember which key these words came from so a language change can write them again.
     try { text3391._key8743 = noteKey8743(msg); } catch (e) {}
     toastMsg9263 = String(msg);
-    Array.prototype.slice.call(toastEl.children).forEach(function (c) { if (c !== text3391) toastEl.removeChild(c); });
+    /* Round 14593 (w2): this cleared every child but the words, the close button among them, and put it back below -
+       a removed button loses the focus it had, so a note that came off the queue dropped a keyboard user to the body
+       even though the note itself stayed on screen. The close button is part of every note, so it stays. */
+    Array.prototype.slice.call(toastEl.children).forEach(function (c) { if (c !== text3391 && c !== toastClose) toastEl.removeChild(c); });
     if (text3391.parentNode !== toastEl) toastEl.appendChild(text3391);
     toastEl._undo = null;
     carry.forEach(function (cb) { toastEl.appendChild(cb); });
     toastHasUndo9263 = false;
     toastEl._undo = carry[0] || null;
-    if (toastClose) toastEl.appendChild(toastClose);
+    // Round 14593 (w2): appending a button that is already in the note would move it, and a move is the same loss of
+    // focus this round is about - so it is only put back when it is not there.
+    if (toastClose && toastClose.parentNode !== toastEl) toastEl.appendChild(toastClose);
     // Round 145 (Toast spring): re-adding .show with a forced reflow restarts the
     // entrance animation when a new toast lands while one is already up. The
     // animation itself is opt-out under Calm/reduced motion, Low-end and High
