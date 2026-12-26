@@ -18432,7 +18432,13 @@ function decorateQueue() {
       hit = { t: it.title, n: name, h: ((it.title || "") + " " + (it.id || "") + " " + name).toLowerCase() };
       libHay10014[id] = hit;
     }
-    return hit.h;
+    /* Round w30 (search): a row with no title and no custom name prints a name of its own - "Video <id>" - built
+       by buildItem, and the search box never knew that name: typing the words the list showed found nothing and the
+       status line said "Nothing matches. Try another word." about a row on screen. The fallback the row builds joins
+       the match text, in the row's own language. It is read outside the cache because the language can change under
+       a cached haystack. */
+    var shownW30 = (hit.t || name) ? "" : " " + (T("Video ") + id).toLowerCase();
+    return shownW30 ? hit.h + shownW30 : hit.h;
   }
   function libQuery10014(q) {
     if (libParse10014.q !== q) { libParse10014.q = q; libParse10014.p = sqParse259(q); }

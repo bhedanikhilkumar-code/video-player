@@ -2854,3 +2854,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14741 | w2 | 2026-12-27 | Round 14741 (w2): an emptied queue heading drops its count |
 | 14752 | w12 | 2026-12-27 | Round 14752 (w12): how many guards sleep before they ask, and which of them lie |
 | 14753 | queue | 2026-12-27 | Round 14753: the "Remembered for this video" line did not follow a live change |
+| 14732 | w30 | 2026-12-27 | Round 14732: the search finds the name the list shows |
+| 14735 | w14 | 2026-12-27 | Round 14735 (w14): a full list says how to bring the rest in |
