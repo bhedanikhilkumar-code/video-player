@@ -2767,3 +2767,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14658 | w12 | 2026-12-26 | Round 14658 (w12): the clip fixture is wired in and the patch must carry what it names |
 | 14655 | w2 | 2026-12-26 | Round 14655 (w2): a retry asks for the clip that failed, end second included |
 | 14659 | w12 | 2026-12-26 | Round 14659 (w12): the clip family and the hollow landing in the guard health register |
+| 14660 | w12 | 2026-12-26 | Round 14660 (w12): the register writes its own rows and carries them |
