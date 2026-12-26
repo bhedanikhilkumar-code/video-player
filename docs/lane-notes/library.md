@@ -1,0 +1,1026 @@
+---
+id: lane-notes-library
+type: notes
+aliases: [library lane notes, search lane notes]
+---
+
+# The library and search lane
+
+The library card and what it claims about its contents, the search box across titles, names and notes, the sort
+controls, and the empty library or a search that matches nothing. Branches land under `library/`.
+
+## Round 12728 (library lane): the automatic backup waits for the videos its line names
+
+The Automatic backup row says: "When the last backup is that old, the app downloads a new backup file by itself. It waits
+until you have saved at least three videos." Measured on the tip, with a weekly schedule set, no backup ever made and no
+lists at all: three notes on three videos downloaded a backup file by itself, and so did three saved moments. The gate
+asked bkCount(), which counts a video for being in a list, for being in a playlist, and again for having a note or a
+moment - so the sentence's "saved at least three videos" was not what the schedule waited for.
+
+The schedule's gate counts the saved rows the sentence names now: queue, favourites, Watch later and the videos inside
+playlists. Three notes and no lists wait; three moments and no lists wait; two saved videos and a note wait; three saved
+videos still download the file by themselves. Round 12705's own rule ("the gate counts what the sentence says it counts")
+is what this round finishes for the two stores it left counting.
+
+The reminder card keeps bkCount(). Its sentence is about this device holding data at all, and a device whose only data is
+notes still needs the nudge, so the guard holds that half too: with three notes and no lists the card is up while no file
+is downloaded. Weakening the reminder to make the schedule's line true would have been the wrong half to fix.
+
+Red first: the guard drives three notes with no lists and reads the download the tip makes ("no file is downloaded by
+itself" is the red), then three moments, then two saved videos and a note, and keeps three saved videos as its control.
+
+## Round 13344 - the favourites card offers the way in
+
+The favourites card answered an empty list with an icon and one sentence - "No favourites yet. Load a video and tap Add to
+favourites." - and nothing to do either half with. Measured on the tip with an empty library: #favList held one
+`<p class="lib-empty">` and no button.
+
+The change is one surface and it uses the mechanism already in the file: fillList draws a `.lib-empty-acts` row when it is
+handed `emptyActions`, and the queue's own empty state has passed it since it was written. The favourites call passes it
+now - the same chip, in the same words ("Paste a link", already translated) and with the same behaviour: it presses the
+paste-link control, scrolls the link box into view and puts the cursor in it. Nothing else on the card moves.
+
+Why it is conditional: the argument is passed only when `lib.favs.length === 0` and `favEmptyMsg5608()` has something to
+say. With a favourite saved there is a row and no empty state; with a filter or a search word hiding every row the
+sentence names the filter or goes quiet, and a new link there would name the wrong fix.
+
+Reading, before and after, on the same empty library: #favList goes from one child (the icon and the sentence) to two (the
+sentence plus a .lib-empty-acts row holding one button reading "Paste a link"), and pressing it leaves
+document.activeElement at #linkInput. With one favourite the card has its row and no action row, and with one favourite and
+a search word that matches nothing there is neither a sentence nor a chip.
+
+Guard: `tests/round13344-the-favourites-card-offers-the-way-in.browser.cjs`. Red on the base on "and offers the way in",
+green with the repair.
+
+Number rule, from tonight: a claimed number is reused when the failed attempt left no trace - nothing committed, no
+branch pushed - and re-claimed only when it left a branch. Round 13338's first attempt died at the wall during its own
+test, left nothing behind, and the retry landed on the same 13338.
+
+## Round 13347 - the Watch later card offers the way in
+
+The Watch later card answered an empty list with an icon and one sentence - "Nothing saved for later yet. Load a video and
+tap Watch later." - and nothing to do either half with. Measured on the tip with an empty library: #laterList held one
+`<p class="lib-empty">` and no button.
+
+The change is one surface and it uses the mechanism already in the file: fillList draws a `.lib-empty-acts` row when it is
+handed `emptyActions`, and the queue's own empty state has passed it since it was written. The Watch later call passed
+`undefined` in that position and passes the queue's own chip now - the same words ("Paste a link", already translated) and
+the same behaviour: press the paste-link control, scroll the link box into view, put the cursor in it. showAge, the argument
+after it, is untouched.
+
+Why it is conditional: the argument is passed only when `lib.later.length === 0` and `laterEmptyMsg()` has something to say.
+With a video saved there is a row and no empty state; with a filter or a search word hiding every row the sentence names the
+filter or goes quiet, and a link chip there would name the wrong fix.
+
+The archive list in the same card is not in this round: it is a different list with its own sentence and its own control
+("Nothing archived yet. Tap 📥 on a Watch later row to park a video here."), and it is filled only when a Watch later
+row is archived, so the action that fixes it is the one on a row. It keeps its state unchanged, and the lane note says so.
+
+Reading, before and after, on the same empty library: #laterList goes from one child (the icon and the sentence) to two (the
+sentence plus a .lib-empty-acts row holding one button reading "Paste a link"), and pressing it leaves
+document.activeElement at #linkInput. With one saved video the card has its row and no action row, and with one saved video
+and a search word that matches nothing there is neither a sentence nor a chip.
+
+Guard: `tests/round13347-the-watch-later-card-offers-the-way-in.browser.cjs`. Red on the base on "and offers the way in",
+green with the repair.
+
+## Answer the prompt before you read the store
+
+Two probes on 2026-12-24 read "nothing was written" and were both wrong for the same reason: the app asked a
+question first.
+
+- Saved moments: the store only writes once the naming prompt is answered. A probe that skipped it read an empty
+  store and called it a defect.
+- Import backup: the import asks before it merges - a dialog with Cancel and Import. A probe that set the file and
+  read the card seconds later saw no message, no rows and no undo, and called that a defect too. Answered, the same
+  file restores: "Imported 0 queued, 1 favourite and 0 playlists. History restored: 1."
+
+The rule: after any action, before reading a store, look for a visible confirm and answer it. A probe that does not
+is measuring the prompt, not the app. The second signal is a second action in the same page saying "cancelled" -
+that is the first prompt still open.
+
+## Round 14035 - a list the browser would not open says so, and a Clear with nothing to clear answers
+
+With the browser refusing storage (private mode, site data blocked), every list in the library drew its own empty line -
+"Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here." - over a store the app was never
+allowed to open. Measured on the real page: `window.__vpReadBlocked13974` was true, the storage card already said "Could not
+read this device's storage - the browser is blocking it.", and the library said nothing of the kind.
+
+`fillList` now asks the store at paint time and, when the read is refused, says the storage card's sentence instead of the
+list's empty one. With storage working every list keeps exactly the line it had.
+
+The row Clear (#clearQueueBtn) also saved the empty queue and said nothing when there was nothing to clear; it now answers
+"The queue is already empty.", the words the Clear queue chip already uses.
+
+A note on the probe that found this: an earlier sweep clicked sixty queue chips in one boot and read every answer after the
+first as silence. The toast queue holds one note at a time, so the sweep measured its own clicks. One chip per boot is the
+measurement; two of the "dead chips" it reported answer perfectly well.
+
+Guard: `tests/round14035-a-list-that-could-not-be-read-says-so.browser.cjs`.
+
+## Round 14107 - the measurements behind the empty states and the playlist import
+
+Measured on 2026-12-25, after round 14035, in three states - genuinely empty, filtered to nothing, and storage blocked -
+and the result was that every one of them was already telling the truth:
+
+- Genuinely empty: "No favourites yet. Load a video and tap Add to favourites.", "Nothing saved for later yet. Load a
+  video and tap Watch later.", "Videos you play will show up here.", "Queue is empty. Add links with Add to queue.",
+  "No saved playlists yet. Fill the queue, type a name above and tap Save.", "Load a video first, then save a moment."
+- Filtered to nothing: `#libSearchMsg` says "Nothing matches. Try another word.", the lists keep their rows (the search
+  hides them rather than emptying them), and the playlists card draws no empty line while a playlist exists.
+- Storage blocked: 14035 covers favourites, watch later, history, queue and the continue label; the moments card already
+  said "Could not read this video's saved items - the browser is blocking this device's storage."
+
+Two findings died on a second look, both from reading the wrong element: the downloader card read as empty because
+innerText of a collapsed section is empty (its textContent is 1,495 characters, with the placeholder and the
+"YouTube links can't be downloaded" sentence), and the playlists card looked as if it lied because the probe saved with
+`#plBtn` (the YouTube import) instead of `#plSaveBtn` (save queue as playlist).
+
+The playlist import itself was measured with the free server stubbed, five cases: a link with no list= never reaches the
+server and says "Paste a YouTube playlist link first (it has list=... in it)."; an empty playlist says "No videos found in
+that playlist."; sixty videos fill the queue to 50 in playlist order and say "Added 50 videos ... The queue is now full
+(50)."; a queue at 48 takes 2 and says the same; an all-duplicate import says "Those videos are already in the queue." and
+the row survives a reload.
+
+All of it is pinned in `tests/round14107-the-import-and-the-empty-lines-keep-their-words.browser.cjs`, and each assertion
+was proved able to fail by mutating the sentence it watches (the empty-playlist line and the cap note were both replaced
+and the guard went red on exactly those two).
+
+## Round w27 (tooling) - the scope chips, Enter and Slash, pinned
+
+The search card says it can be used three ways beyond typing, and all three were measured true on this tree (base b0fa590)
+before anything was written down:
+
+- the seven scope chips read All / Queue / Playlists / Favourites / Watch later / Archived / History, and each shows exactly
+  its own list: with one row in each of the six lists, picking a scope leaves that list's row visible and hides the other
+  five;
+- a scope whose list holds no match says "Nothing in this list. Use Search all lists to find the matches." and shows the
+  "Search all lists" chip, which switches the scope to All and shows the row it promised ("Showing 1 of 5 · Queue 1");
+- Enter on a word that matches opens the first match - the note reads "Opened the first match." and the player holds that
+  video - and Enter on a word that matches nothing says "No match to open." and leaves the player on what it was playing;
+- "/" from the page body puts the cursor in the search box.
+
+Guard: `tests/round14204-the-search-card-does-what-it-says.browser.cjs`. It changes nothing on the page. Proved able to
+fail: with the Enter walk's `hit.click()` removed, the guard goes red on "and the player holds that video" (the player holds
+nothing) and the note still reads "Opened the first match." - which is the lie the assertion exists to catch.
+
+## Round w27 - the player stops claiming offline when the connection returns
+
+With the browser offline, pressing Load with a link answers in the player's error slot with "You're offline. Playing videos
+needs internet - everything works again when you're back online." and keeps the link on the "Waiting for internet" card.
+That sentence is right while it is offline. Measured on the base (65e7e8f), the connection then came back:
+
+| after the online event | the banner | the app's own toast | the player's error slot |
+| --- | --- | --- | --- |
+| 1.5 s | hidden | "Back online - saved links are waiting." | "You're offline. Playing videos needs internet - everything works again when you're back online." |
+| 11 s | hidden | gone | the same offline sentence, unchanged |
+
+So the page said two things about one moment: the banner and the toast knew the connection was back, and the line beside the
+player still said it was offline and that everything would work again when it returned. Round 470 already built the way on -
+the saved link sits on the waiting card with Play, Queue and Remove - so the sentence only had to stop.
+
+The offline sentence is now marked when it is written and dropped when the network returns, before the banner's own early
+return. No new sentence anywhere, and nothing changes while the page is offline: round 10103's guard, which measures that
+tap while offline still refuses in the app's own words, is untouched.
+
+Guard: `tests/round14229-back-online-the-player-stops-claiming-offline.browser.cjs` (about 18 s). Offline it loads a link and
+checks the sentence and the waiting card; back online it requires that nothing visible says "You're offline", that the player
+slot carries no offline sentence, and that the saved link's Play still loads the video. Red on the base on the
+"nothing on the screen claims offline" assertion with `playerError :: You're offline. Playing videos needs internet -
+everything works again when you're back online.`; green with the change.
+
+## Round w27 - the queue's Filter box answers a leave-out word the way the search box does
+
+The queue card carries its own box (`#qFilter297`) beside the library search box, and since round 5579 it answers the search
+box's operators. A leave-out word was not one of them. Measured on the base with six queue rows - "Video Alpha long",
+"Video Bravo short", "Video Charlie long", "Video Delta short", "Video Echo", "Video Foxtrot":
+
+| word | the queue box | the search box on the same page |
+| --- | --- | --- |
+| `-short` | "No queue rows match." and 0 rows | 4 rows |
+| `-alpha` | "No queue rows match." and 0 rows | 5 rows |
+| `-zzzz` | "No queue rows match." and 0 rows | 6 rows (nothing carries "zzzz") |
+| `-long` | "No queue rows match." and 0 rows | 4 rows |
+
+The raw substring path read each row for the string "-short", which no row carries, so a word whose whole job is to leave
+rows out hid the entire queue and said no row matched. Any query that path cannot answer - an operator, a leave-out word, or
+a quoted phrase - is answered by the library's predicate now; a single plain word keeps reading the row's own text, which is
+what this box has always done, and the marking of the matched run is unchanged.
+
+Guard: `tests/round14231-the-queue-filter-leaves-words-out.browser.cjs`. Red on the base on "a leave-out word leaves out the
+rows that carry it" with `{"rows":[],"msg":"No queue rows match."}`; green with the change, where `-short` leaves 4 of 6,
+`-zzzz` leaves 6, `-alpha` leaves 5, and the search box on the same page agrees on `-long` (4). The controls hold: the plain
+word "short" still shows the two rows that carry it, `is:short` still answers 2 and `-is:short` 4.
+
+## Round w27 - the search headline counts the rows it drew, and the cap note's matches reach the total
+
+Two sentences on the library search card disagreed with the list under them, both measured on the tip at 31 favourites and
+again at 400.
+
+**The headline.** 31 favourites, two of them matching "mango" and thirty matching "video", plus one queue row "Queue mango":
+typing "mango" then "video" left `#libSearchMsg` reading "Showing 1 of 3 · Favourites 30" above the thirty favourite rows
+the list had just drawn, and the same word typed again read "Showing 30 of 32". The favourites painter draws only the rows
+that match the word (round 9882, capped at 150 by round 10910), so the pass that counts them was counting a list painted
+for the previous word. Round 11325's repair notices the list is short of matches and repaints it mid-pass, but it patches
+the local `shown` and the `parts` entry - and round 9872 had since moved the headline's two numbers onto the id maps
+(`shownIds9872`, `totalIds9872`), so the number the person reads was never repaired. Two rounds, each right alone.
+`applyLibSearch` now paints the favourites list for this word before the pass counts it; the second pass sees
+`favCapQuery10014` naming the same word and does not come back.
+
+**The total.** 400 favourites all matching "video": the list draws 150 and says "Showing the first 150 of 400 matches" while
+the headline read "Showing 150 of 150" - the 250 matches past the cap were never drawn, so the walk could not count them.
+They join `totalIds9872` under their own keys, and the headline reads "Showing 150 of 400" beside the note's 400.
+
+A library under the fold (12 favourites) was never affected and keeps its line; that is the guard's control. The Watch
+later list was measured and is not affected: its painter draws every row and the pass hides the ones that do not match.
+
+## Round w27 (tooling) - every search tip does what it says, pinned
+
+The tips line under the search box names twenty-six things: `"exact phrase"`, `-word`, `is:fav`, `is:later`, `is:queued`,
+`is:new`, `is:played`, `is:short`, `is:long`, `has:note`, `has:moment`, `is:rated`, `is:snoozed`, `is:pinned`,
+`has:reason`, `has:loop`, `has:lyrics`, `has:photo`, `has:voice`, `has:timed`, `is:archived`, `channel:name`, `tag:name`,
+`has:tag`, `is:finished`, `is:unfinished`. All of them were measured true on this tree on 2026-12-25 (base 143b6539) with
+one library that carries one of each thing a tip names, and the stores written in the shape the app itself writes:
+
+| row | what it carries |
+| --- | --- |
+| Alpha | favourites, 900 s, 3 plays, a note, tag `exam`, rating 5, channel "BBC Earth" |
+| Bravo | favourites, 60 s, never played, tag `music` |
+| Charlie | Watch later, snoozed, pinned |
+| Delta | queue, 60 s, pinned |
+| Echo | history, finished |
+| Foxtrot | history, 45 s in (unfinished), 600 s |
+| Golf | Watch later, has a reason, 1200 s |
+| Hotel | archived shelf |
+| Moment, Loop, Lyric, Photo, Voice, Timed | one favourites row each, carrying only that one thing |
+
+Each operator returned exactly its rows and nothing else; `"alpha video"` matched nothing while `"video alpha"` matched
+Alpha (the phrase is an order); `video -alpha` returned the thirteen rows that do not carry the word; `-is:fav video`
+returned the six that are not favourites; and a bare word did not match a tag. `is:new` and `is:played` need a stats store
+the app accepts (`videos[id].plays` beside `plays`/`total`/`days`/`hours`), and `has:timed` needs a note shaped `{t, x}` -
+the first two seeds this lane wrote were dropped by the app's own cleaners, which read as "the operator finds nothing" until
+the seed matched the shape the app writes.
+
+Guard: `tests/round14233-every-search-tip-does-what-it-says.browser.cjs`. Nothing in it changes the page. It is proved able
+to fail: with `is:short`'s minute rule moved from `<= 60` to `< 60`, the `is:short` case goes red ("Nothing matches these
+rules." instead of the two 60-second rows) and the other twenty-seven cases stay green.
+
+## Round w27 - the card follows the video that just finished
+
+The library card was open with two history rows - "Watched to end" at 0:10 / 5:00 and "Stopped halfway" at 2:30 / 5:00.
+The first was opened and played to its end: the app wrote its own truth into the store (the row became `{t: 0, done: true}`)
+and the card kept showing the state before it.
+
+| what the person reads | before the end | after the end, on the base | after the end, with the change |
+| --- | --- | --- | --- |
+| `#histFinLine` | "0 / 2 finished" | "0 / 2 finished" | "1 / 2 finished" |
+| Continue watching | both rows | "Watched to end 0:10 / 5:00 - 4 min left" still offered | the finished row is gone |
+
+Neither a scope chip (History, then All), nor re-opening the library section, nor three more seconds repainted it; a reload
+showed the truth. `saveResume` writes `done` and calls `updateWatchedBtn`, and the only `renderLib()` in that branch is
+inside the "was it in Watch later" case - so a video that finished and was not in Watch later left the card stale. The
+repaint now runs on the call that turned the row done, once, not on every later save of a video already finished.
+
+Guard: `tests/round14237-a-finished-video-leaves-the-continue-card.browser.cjs` (about 20 s). It drives the same three
+messages a real player posts at the end (time 300, playerState 0, onStateChange 0), checks the store really says done, and
+then reads only the two sentences a person reads. Red on the base on "the line under History counts the video that just
+finished, without a reload" with `"0 / 2 finished"` against `"1 / 2 finished"`; green with the change, where the finished
+row has also left Continue watching and the row left is the one still half watched.
+
+## Round w27 (tooling) - the continue card keeps every number it shows
+
+Measured true on the tip (da442ab, 2026-12-25) with five history rows of a 5:00 video at 1:00, 2:30, 4:00, 4:54 and 4:55:
+
+| what the card shows | measured |
+| --- | --- |
+| the row's own line | "1:00 / 5:00 - 4 min left", "2:30 / 5:00 - 2 min left", "4:00 / 5:00 - 1 min left", "4:54 / 5:00 - 6 sec left" - the time it is at, and the time left rounded down |
+| the bar | 20%, 50%, 80%, 98% of its track - exactly t / dur |
+| the five-second edge | 4:54 of 5:00 is in the card, 4:55 is not: the app counts the last five seconds as finished and the row leaves |
+| "Start over" | loads the video at `start=0`, writes the position back as 0, and the row leaves the card at once |
+| watching again | a position report at 3:20 is saved, and after a reload that row is first, reading "3:20 / 5:00 - 1 min left" with the bar at 67% |
+
+Nothing here was broken. The guard exists because these are the numbers a person reads to decide whether to go back to a
+video, and a later round that changes one of them can change it quietly: the round that made the card repaint when a video
+finished (round 14237) touched exactly this list.
+
+Guard: `tests/round14283-the-continue-card-keeps-its-numbers.browser.cjs` (about 25 s). It seeds the five rows, reads the
+four sentences and the four bar widths, checks the fifth row is absent, presses Start over and checks the player starts at 0
+and the row leaves, then reports a position at 3:20, reloads, and checks the row comes back first at 67%.
+
+Shown able to fail: the same guard with the first row's position changed from 1:00 to 1:30 reports
+`"1:30 / 5:00 - 3 min left"` against the expected `"1:00 / 5:00 - 4 min left"` and a bar at 30 against 20.
+
+## Round w27 (tooling) - the numbers that describe a list, pinned
+
+The cards put a number over each list: "2 unwatched · 15 min" on Watch later and Favourites, "4 / 6 finished" on Recently
+watched. All of them were measured true on this tree first (2026-12-25, base b0fa590) with a store built to make each
+number falsifiable: Watch later holds 5 min and 10 min unfinished and 15 min finished, favourites hold 5 min and 15 min
+unfinished and 10 min finished, history holds six rows of which four are finished.
+
+- `#unwLater280` reads "2 unwatched · 15 min" - the two unfinished rows and their lengths, not all three;
+- `#unwFav280` reads "2 unwatched · 20 min" - 5 + 15 min, not the finished 10;
+- `#histFinLine` reads "4 / 6 finished".
+
+A line that describes the list steps aside when the view is narrowed: typing in the search box hides all three (rounds
+5652 and 8951-8953), and a filter chip that empties the favourites list hides its badge with it. "Only unwatched" on Watch
+later leaves the two unfinished rows and the badge still reads "2 unwatched · 15 min", because it is the same list.
+
+One thing worth writing down for the next lane: a row's own `done` flag is not what "watched" means here. The badge and the
+"Only unwatched" chip read the history row (`isDone`), so a Watch later row carrying `done: true` with no history row is
+still counted as unwatched. That was this lane's first seed and it read as a lie - "3 unwatched · 30 min" over two
+unfinished rows - until the history rows were added. The store was wrong, not the badge.
+
+Guard: `tests/round14290-the-list-numbers-step-aside.browser.cjs`. It changes nothing on the page. Proved able to fail: with
+`isDone` made to answer false, the guard goes red on "the Watch later badge counts the unfinished rows and their lengths"
+with "3 unwatched · 30 min" where "2 unwatched · 15 min" belongs.
+
+## Round w27b - the offline refusal is the player error slot's own cause
+
+Round w27 dropped the player's offline sentence when the connection returned, by marking the element
+(`data-vp-off12528`) and hiding it in `netState`. Two things came out of writing the sentence straight into the slot:
+
+| the moment | the page | the player's error slot |
+| --- | --- | --- |
+| offline in English, Load with a link | English | "You're offline. Playing videos needs internet - everything works again when you're back online." |
+| the language button tapped (page now `lang="hi"`) | Hindi | the same English sentence, unchanged |
+| offline again after a video that never became ready | English | the watchdog's slow-load line with "Try again" |
+| ... the connection returns | online | the slot hidden, "Try again" still on screen with nothing above it |
+
+The first row is round 525's defect again: a player error frozen in the language of the moment it fired, while every chip
+beside it repainted. The second is round w27's own clear taking a newer line with it, because the attribute it keys on
+outlives the sentence it was set for. Both come from the offline sentence not being the slot's cause.
+
+The offline refusal is now `lastPlayerErr = { kind: "offline" }` painted through `paintPlayerErr`, so it repaints with the
+page language like the embed and slow-load causes, and `netState` clears only that cause when the network returns. No new
+sentence: the same T() row, already translated in Hindi and Gujarati. The offline refusal, the waiting card and the saved
+link's Play are unchanged, and round 14229's guard stays green.
+
+Guard: `tests/round14285-the-offline-refusal-keeps-the-slot-s-own-state.browser.cjs` (about 34 s). Offline it reads the
+refusal in English, switches the page to Hindi and requires the sentence in Devanagari, cycles Gujarati and English to
+require the English sentence back, then has the watchdog take the slot while offline and requires the slow-load line and
+its Try again to survive the return online. Red on the base on the Hindi assertion with the English sentence on a
+`lang="hi"` page; red under a mutation that hides whatever is in the slot on the return, with
+`shown: false, retry: true`.
+
+## Round w27 (tooling) - the 150-match cap and the way out of it, pinned
+
+Round 10910 caps how many favourites a search draws (150) so one keystroke cannot freeze the page, and round 11324 rebuilds
+the note under the rows from the rows this word drew. Both were measured true on this tree first (2026-12-25, base b0fa590)
+with 400 favourites whose titles all carry "video":
+
+| step | rows drawn | the note |
+| --- | --- | --- |
+| search "video" | 150 | "Showing the first 150 of 400 matches - type more of the title to narrow it." + "Show more matches" |
+| the chip once | 300 | "the first 300 of 400 matches" + the chip |
+| the chip again | 400 | no note, no chip |
+| the chip again | 400 | nothing to click; the list stays whole |
+
+The guard asserts the note and the drawn rows at each step, not the summary line, so it holds on a tree with or without the
+headline repair from the same lane.
+
+Guard: `tests/round14302-the-match-cap-and-its-way-out.browser.cjs`. It changes nothing on the page. Proved able to fail:
+with `FAV_MATCH_CAP10014` moved from 150 to 100, the guard goes red on "the list draws its first 150 matches" with 100 drawn.
+
+## Round w13e - a landing runs only the guards that name its files
+
+w3's app round measured 145 s against a 120 s shell - gate 27.6 s, 24 sampled guards 61 s, tests about 50 s - so it never
+reached its merge. w21 ran only the 7 guards that named its own files and landed inside 120 s. The rotation a landing also
+runs (guards chosen by sha1 so a landing proves something about files it did not touch) is worth having and belongs to a
+sweep of its own: a landing that cannot finish proves nothing at all.
+
+`--guards-subset` runs every guard whose source names a file the round touches and rotates none in. The default is
+unchanged, the rotation keeps its own guard, and the budget bound that already decides what fits the call still applies.
+
+Guard: `tests/round14316-a-landing-runs-only-the-guards-that-name-its-files.test.cjs` (about 2 s). It drives
+sample_guards on the landed copy of scripts/land.py: the default path still rotates guards in and leaves some out, the
+subset runs every candidate that names the file with none rotated and none left out, and the landing passes the flag into
+its sample. Red on the base with TypeError (no subset argument).
+
+## Round w27 (tooling) - the two filter chips and the headline agree at every step
+
+Measured true on the tip (5996af0, 2026-12-25) with five favourites - A, B, C unwatched, D and E already watched (in history
+with `done`) - and a rating of 4 on B and 5 on D:
+
+| step | what the card shows |
+| --- | --- |
+| base | five rows, both chips "off" and `aria-pressed="false"` |
+| Only unwatched | A, B, C - the two watched rows gone, chip "on", `aria-pressed="true"` |
+| + the word "video" | three favourite rows, headline "Showing 5 of 5 - Favourites 3 - History 2": the watched rows are hidden by the chip, not by the word, and the number counts the rows on the screen across the lists |
+| + Only rated | B alone, "Showing 3 of 3 - Favourites 1 - History 2" |
+| search cleared | B alone |
+| Only unwatched off | B and D, the two rated rows |
+| both off | all five rows back |
+
+Nothing here was broken. The guard exists because a chip that hides rows and a headline that counts rows are two sentences
+about the same list, and the two are written in different places: a later round that changes one can leave the other saying
+something the screen does not show.
+
+Guard: `tests/round14319-the-filter-chips-and-the-headline-agree.browser.cjs` (about 21 s). It seeds the five rows and the
+two ratings, walks the seven steps above, and at the two steps where a word is in the box it checks the headline's first
+number against the rows the screen is showing in both lists.
+
+Shown able to fail: seed only E as watched instead of D and E, and the "Only unwatched" step reports four rows where it
+expects three (`{"favRows":4,"histRows":1,...}`).
+
+## Round w27 (tooling) - the queue says what it left out
+
+Measured true on the tip (5996af0, 2026-12-25): forty-eight videos in the queue, then five links pasted into the link box and
+Add to queue pressed - four new ones and one already in the queue. Afterwards:
+
+| what the person reads | measured |
+| --- | --- |
+| the queue | 50 videos, the cap it names |
+| the line beside the box | "2 left out - the queue holds 50 videos." |
+
+The app has a longer sentence for this ("The queue holds up to 50 videos. Extra links were skipped.") and the card uses the
+shorter one; either way the count and the cap are on the screen, so five links becoming two rows is not a silent drop. The
+duplicate is handled by the queue's own rule - a video already in the queue is moved to play next rather than added twice -
+which is why the arithmetic is 48 + 2 = 50 and not 48 + 4.
+
+Nothing here was broken. The guard exists because a cap that silently drops links is the kind of thing a later round can
+reintroduce without touching any other test.
+
+Guard: `tests/round14323-the-queue-says-what-it-left-out.browser.cjs` (about 20 s). It seeds the forty-eight, pastes the
+five links, presses Add to queue, and checks both the queue length and the sentence.
+
+Shown able to fail: paste seven links instead of five and the same guard reports
+`"4 left out - the queue holds 50 videos."` against the expected `"2 left out ..."`.
+
+## Round w13j - the Release is read back before it is reported
+
+Round 14285 has tag v87.9 on its merge and no Release at all, and `--resume` said "the tag v87.9 is on this merge, so this
+landing published it - the tag, its ref and the release dispatch are done" while only the tag existed. The user's rule is
+tag + GitHub Release + package per app round, and the tool reported all three from the tag alone; v87.9's Release was
+silently missing until an audit looked.
+
+`release_exists(tok, tag)` reads GET /releases/tags/<tag> and answers from the server. Both places that speak about the
+release now ask it first: the resume path says the Release is there or says it is missing and dispatches the workflow, and
+`publish_release` reads it back after the dispatch and says which of the two is true - the tag published and the Release
+owed, never "done" on the tag alone. One place dispatches the workflow, so there is one place to fix when it fails.
+
+Guard: `tests/round14332-the-release-is-read-back-before-it-is-reported.test.cjs` (about 2 s). A stub answers 404 for one
+tag and 200 for another, so a reader that always says true and one that always says false both fail; and both message
+sites are checked to ask it first. Red on the base with AttributeError (no release_exists at all).
+
+## Round w13k - the landing counts its own API calls, by phase
+
+The fleet's ceiling is the shared GitHub API budget (5000 an hour, and w19 and w2 both lost landings to it with their work
+green). The number that decides how many landings fit - how many calls one landing takes, and where - was measurable only
+by a lane that knew to set `VP_API_LOG`, so a counter existed and nobody saw it.
+
+The count now runs on every landing. Each count carries the phase the call was made in, so the tally says where the
+budget went and not only to which endpoint, and `phase()` records the phase it announces - before this, the recorded
+phase was written only at the lock and at the merge, so a tally would have said "start" for most of a landing.
+
+Guard: `tests/round14335-the-landing-counts-its-own-api-calls.test.cjs` (under a second). Three calls in two phases
+through `api()` itself, network stubbed, `VP_API_LOG` deliberately unset: a counter that needs the variable fails, and so
+does one that drops the phase. Red on the base, where nothing is counted without the variable.
+
+## Round w13m - the sample has two tiers, and names what it leaves out
+
+--guards-subset runs every guard that names a touched file, and on an app round that is dozens: every app round touches
+app-1's bundle, so w19's landing ran 38 guards at "up to 1260 s" and took twenty minutes. The subset removed the rotation
+and kept the flood.
+
+The sample has two tiers now. A guard whose own file is in this landing's files - the round's own test, and anything the
+prep declared - always runs. The rest run while their declared budgets fit what is left of the call, and the ones that do
+not fit are printed by name with what each would have cost, so the sweep owns them and the record says what did not run.
+
+Guard: tests/round14343-the-sample-has-two-tiers-and-names-what-it-left-out.test.cjs (instant). It asserts the trimming
+decision itself: with a budget that fits two of five guards, the landing's own guard survives and the others are named.
+Red on the base, where nothing trims and nothing is named.
+
+## Round 14349 (w5, tooling) - the search marks the run it matched, and a miss says so, pinned
+
+Round 5558 marks the run a word matched inside the row's own text, and the empty state names a miss. Both were read on
+the tip through the app's own paths - rows arrive by the backup import (`#libImportFile` after `vpConfirm` answers true,
+which is how a device gets titled rows), and the search is the library's own box. Three favourites, `Zebra Crossing`,
+`Mango Sorbet`, `Apple Tart`:
+
+- `zeb` shows one row, marks exactly `Zeb` in the row's own casing, and the search line counts it: "Showing 1 of 3 · Favourites 1".
+- `man` marks `Man`, and the `Zeb` mark is gone - the mark moves with the word.
+- `zzz` shows no row, leaves no mark, and the search line says "Nothing matches. Try another word."
+- Clearing the box brings all three rows back, leaves no mark, and the search line goes quiet.
+
+The rows themselves stay in the DOM while a query is active and are hidden rather than removed, so a count of `#favList > li`
+is always the whole list - a guard has to count the rows that are visible. The fold chip is separate: 35 imported
+favourites render 30 rows and a "Show all (5 more)" row, and a search inside that folded list still finds its matches.
+
+Guard: `tests/round14349-the-search-marks-what-it-matched-and-says-when-nothing-did.browser.cjs`.
+
+## Round w27 (tooling) - an absent pair is decided against the tree the landing produces
+
+From main and w12: a round that retires an old bundle declares
+
+    WHOLEFILE_7 = "app-1.ea53202361.js e5890283...c8b3 absent"
+
+and the gate answered `unauthored removal in app-1.ea53202361.js` for every line of it. Three things were verified
+before this round: the declaration is a plain top-level literal, the file is really gone from the worktree the lane
+prepared, and the declared base hash is the one `git cat-file blob origin/main:<path>` has. The gate still refused.
+
+Measured here (base b9f74cec, 2026-12-25), on a throwaway repository with the same shape: the base carries the file, the
+commit deletes it, and the worktree still holds it - which is exactly what a landing through `--delete` looks like,
+because the commit is built remotely and the local tree keeps the file the prep removed. The gate printed
+
+    unauthored removal in old-card.js: console.log("the bundle this round retires");
+    NO - a removed line is not authored by any patch script
+
+while the module declared the pair and the commit did not carry the file at all. The absent branch was skipped because
+its test was `[ ! -e "$f" ]` - the working tree - and the path reached the audit from `git diff "$REFSHA"...HEAD`, the
+commit side. The declaration was never mentioned in the output, which is why w12's lane could not see what failed.
+
+| what the gate decides | on | before | now |
+| --- | --- | --- | --- |
+| is the file gone for this landing | `--commit` given | the working tree | that commit's tree |
+| is the file gone for this landing | no `--commit` | the working tree | the working tree (unchanged) |
+| a pair that says absent over a file the landing keeps | either | fell through to the line audit, no word | refused, naming the tree that still carries it |
+
+With `--commit` the gate now says which tree decided it:
+
+    OK - old-card.js is authorised by hash for its removal: wholesale, not line by line - it started at 6fd28f28 and the
+    commit <sha> does not carry it (this worktree still has the file: a landing deletes it through --delete)
+
+and a declaration that contradicts the landing is refused instead of passing quietly:
+
+    the deletion of tests/a.test.cjs is not authorised: the patch declares it absent, but the working tree still has it -
+    a declaration is not a deletion, so the landing would keep the file
+
+Compatibility: `tests/round11146-the-gate-records-its-phases.test.cjs` copies the round's own `scripts/prepush-check.sh`
+into a worktree of origin/main before it gates, so a round that changes the gate hands that tree a changed file no patch
+module declares and the gate answers "your worktree has changes this patch did not make: scripts/prepush-check.sh". The
+guard is about the phases, not that diff, so the prep teaches it to declare the copied script as a whole-file pair when
+the bytes differ from the base's - the way a bundle round declares a file it rewrites wholesale. It is inert on a base
+where the two are equal, and the guard passes either way (measured: exit 0 with the fix and exit 0 without it, 64 s each,
+this box).
+
+Guard: `tests/round14341-the-absent-pair-is-decided-against-the-commit-tree.test.cjs` (about 1 s). It builds a throwaway
+repository - base carries the file, the commit deletes it, the worktree keeps it - and asks for both cases.
+
+Shown able to fail: on the base it reports `unauthored removal in old-card.js` and exits 1 where the guard wants the
+wholesale line; with the commit test put back to `[ -e "$f" ]` it fails the same way; with the new refusal sentence
+removed it fails on the sentence. The existing gate suite (`tests/prepush-check.test.cjs`, 30 s budget) passes with the
+fix, its five whole-file cases included.
+
+## Round w13n - the trail check leaves the just-landed round out of the count
+
+`Check the release trail of the last twenty-five app rounds` runs inside package-release.yml, on the newest merge's own
+release - so the round it counts first is the round whose release this very run is creating. It had not been created yet,
+the check called that a hole, and every merge went red on it in public: v90.2's release was created at 15:25:54Z after two
+runs for it had already failed, and the same check passed locally minutes later.
+
+The newest round is left out by default and the line says which one and why. The rounds behind it are checked exactly as
+before - that is the half that found v87.9's missing release.
+
+Guard: tests/round14358-the-trail-check-leaves-the-just-landed-round-out.test.cjs (about a second). The workflow's own
+setup: a release list where every tag has a release except the newest round's. With it the newest round is a hole when
+nothing skips it, is not one by default, and the skip can be turned off - so a real hole behind it is still reported.
+
+## Round w13o - the gate is asked about the commit the landing will make
+
+scripts/prepush-check.sh decides a declared-absent file on the commit when it is given one (--commit SHA, line 157) and on the
+worktree otherwise. land.py never passed it, and a landing commits through the API - so a round that retires a bundle, with the
+module declaring the file absent, was judged against a worktree that still held it: the absent branch was skipped and every line
+of the retired file came back as "unauthored removal". w10's 14327 stopped twice on exactly this.
+
+The landing now builds the commit it is about to make with local plumbing (git read-tree, git add -A, git write-tree,
+git commit-tree) and passes its sha. The commit is local and unreferenced - asking the question pushes nothing - and if it
+cannot be built the gate runs exactly as before.
+
+Guard: tests/round14360-the-gate-is-asked-about-the-commit.test.cjs (about a second). It builds a tree in which a bundle is
+retired and asserts what the gate will read: the commit does not carry the retired file, does carry its deletion, still carries
+a file the round keeps, and the gate command carries the sha.
+
+## Round w13p - inside the lock, the module is rebuilt from the tree the landing will gate
+
+Tonight's refusals are one sentence in different words: "the patch module writes rounds/NUMBERS.md from a base that is not this
+tip", "docs/lane-notes.md declares c954cc88, tip holds ca9e0c54", "the version went back". The lane builds its module against
+the base it started from; the lock hands the round a newer base, the prep re-applies the change onto it, and the module still
+declares the old tree's bytes.
+
+The lander now rebuilds the module where the base moves - after the in-lock re-prep and after --reapply, before the gate - with
+scripts/mkpatch.py, which takes the base hash from the base it is given and the result hash from the worktree as it stands. The
+module then describes exactly the tree that is gated and merged. A module that cannot be rebuilt leaves the round's own module
+in place and the landing goes on.
+
+Guard: tests/round14363-the-module-is-rebuilt-from-the-tree.test.cjs (about a second). It builds a module against a base, changes
+the tree the way a re-apply does, and asserts the module's own declaration afterwards: the result hash is the file as this tree
+holds it and the base hash is still the base's. Red on the base, where nothing is rebuilt.
+
+## Round w13r - the commit the gate is handed carries the round's deletions
+
+Round 14360 gave the gate the commit the landing will make. w8's 14362 showed it wrong for a bundle relink: the round retires
+app-1.14aa991c94.js through --delete, the landing commits that deletion through the API, and the file stays on disk - so
+git add -A saw it present, the commit carried it, and the gate answered "the worktree has changes the commit 158f937f does not
+contain: app-1.14aa991c94.js". Four shapes of that round failed on the same line.
+
+The round's delete list is now removed from the throwaway index before the tree is written, so the commit the gate reads is the
+commit the landing makes.
+
+Guard: tests/round14366-the-gate-commit-carries-the-rounds-deletions.test.cjs (about a second). The retired bundle stays on disk,
+the delete list names it, and the commit is asked three questions: it does not carry the retired file, it carries the deletion,
+and it carries the bundle the round adds. Red on the base, where the commit carries the file.
+
+## Round w13s - the landing lock is read and given back over the git protocol
+
+Round 14335's own tally: 150 API calls for one landing, 133 of them the lock. The release alone is four - two reads to learn
+whose lock it is, a delete, and a read-back - and every one of those questions is a git question. Git traffic is not charged to
+the shared budget, and that budget is the fleet's ceiling (w19 and w2 both lost landings to it with their work green).
+
+The release now asks git: the ref's sha from ls-remote, its commit message from a fetch of that one commit, the delete as a push
+of a delete, and the read-back as one more ls-remote. A remote that cannot answer falls back to the REST path exactly as before.
+
+Guard: tests/round14373-the-lock-is-given-back-over-git.test.cjs (about a second). It runs both helpers against a real bare
+remote - a lock ref pushed, read, dropped, read again - so a helper that still asked the API could not pass.
+
+## Round w13v - the absent pair for a retired file comes from the landing's own base
+
+Three lanes hit the same abort - the patch module does not declare the deletion of app-1.<hash>.js, so the gate has no hash pair
+to authorise the removal - and the hash changed with every attempt, because a bundle's name follows its content and the content
+follows the base. The lane's prep writes the pair for the base it prepared on; by the time the landing gates, the base has moved
+and the pair names a blob that is not in it.
+
+The lander writes those pairs itself, from its own base: for every path in --delete it reads git rev-parse <base>:<path> and
+appends WHOLEFILE_<n> = "<path> <sha> absent", replacing a stale pair for the same path when the round brought one. It runs where
+the module is rebuilt, so the module the gate reads describes the tree and the base the landing will use.
+
+Guard: tests/round14384-the-absent-pair-comes-from-the-landing-own-base.test.cjs (about a second). A module carrying a stale pair,
+a base whose blob differs, and the pair written afterwards - asserted against the blob sha the base really has.
+
+## Round w13v - the absent pair for a retired file comes from the landing's own base
+
+Three lanes hit the same abort - the patch module does not declare the deletion of app-1.<hash>.js, so the gate has no hash pair
+to authorise the removal - and the hash changed with every attempt, because a bundle's name follows its content and the content
+follows the base. The lane's prep writes the pair for the base it prepared on; by the time the landing gates, the base has moved
+and the pair names a blob that is not in it.
+
+The lander writes those pairs itself, from its own base: for every path in --delete it reads git rev-parse <base>:<path> and
+appends WHOLEFILE_<n> = "<path> <sha> absent", replacing a stale pair for the same path when the round brought one. It runs where
+the module is rebuilt, so the module the gate reads describes the tree and the base the landing will use.
+
+Guard: tests/round14392-the-absent-pair-comes-from-the-landing-own-base.test.cjs (about a second). A module carrying a stale pair,
+a base whose blob differs, and the pair written afterwards - asserted against the blob sha the base really has.
+
+## Round w27 (app) - only the sort chip that is in effect names an order
+
+Watch later has two sort chips and one list. Measured on the tip (app-1.d687045895.js) with four videos: Delta 600 s,
+Alpha 60 s, Charlie 1800 s, Bravo 300 s.
+
+| pressed | the list | A to Z chip | length chip |
+| --- | --- | --- | --- |
+| nothing | Delta, Alpha, Charlie, Bravo | "Sort A to Z" | "Sort by length" |
+| Sort A to Z | Alpha, Bravo, Charlie, Delta | "Sort: A to Z" | "Sort by length" |
+| Sort by length | Alpha, Bravo, Delta, Charlie | **"Sort: Z to A"** | "Sort: shortest first" |
+
+The third row is the defect: the list is by length and the A to Z chip is naming an order it is not in. Pressing that
+stale chip then sorts A to Z - the opposite of what its own label says - so the two chips together cannot tell a person
+which order the list is in, and one of them is wrong either way.
+
+After the fix the chip that is not in effect goes back to its action label ("Sort A to Z" / "Sort by length"), the chip
+that applied the order keeps its state label, and both survive a reload. Each chip's undo puts the other chip's state
+back the way it was, so an undo is still a whole undo.
+
+Guard: `tests/round14400-only-the-sort-chip-that-is-in-effect-names-an-order.browser.cjs` (about 20 s). It reads the
+order the rows are drawn in and both chips' own words, presses A to Z, then length, then length again, and reloads.
+
+Shown able to fail: on the base it reports
+`and the A to Z chip does not claim the order the list is not in: Sort: A to Z`.
+With the mirror removed from the length handler alone it fails the same way, which is the half of the fix that matters.
+
+## Round w13m - the split is the default: the gate runs outside the lock
+
+The landing lock was the fleet's ceiling, not the lanes' work. A landing took it before the prep and held it through the
+prep, the round's tests and the gate - 95 to 120 s measured - while w8's three attempts died waiting for it and w3 counted
+about fifty polls without a free one. None of that half touches anything another lane holds.
+
+`split_plan(args, gate_ran, gate_base, report_base)` decides once: a landing whose own gate ran in this call is split, on
+the base that gate used, exactly as a `--from-gate` call was; a call that never merges, a round with no `--prep` (it cannot
+re-apply itself onto a base that moved) and `VP_FAST_MERGE=0` all keep the one-piece landing. `split_action` answers the
+second question: a base that moved during this call's own gate falls back to the one-piece path - the lock is taken, the
+round is re-applied onto the live tip and gated there - instead of stopping, because stopping spends a whole call to learn
+that main moved. A two-call `--from-gate` landing still stops on a moved base: it spent no prep on that tree.
+
+Guard: `tests/round14397-the-gate-runs-outside-the-lock.test.cjs` (about 2 s). It drives both decisions through the real
+functions, checks the default and the kill switch, and checks the landing asks them. Red on the base with AttributeError
+(there is no split_plan at all).
+
+## Round w13s - a comment or a docs file does not put a guard in the sample
+
+--guards-subset keeps every guard whose source names one of the landing's files, and "names" meant the substring appears
+anywhere: in a comment, in a synthetic module string, in an assertion's expected list. w3 measured a two-file round drawing
+70 guards; w8's bundle round drew 163, so the call ended at 150 s and the landing never finished. A guard that mentions a
+docs file cannot be broken by a change to that docs file.
+
+Two narrow changes: docs/**, rounds/**, *.md, package.json and package-lock.json are not match keys at all, and the match
+reads each guard with its C-style comments removed, so a path in a comment no longer counts. The subset then answers the
+question it was built for - which guards could this change break.
+
+Guard: `tests/round14408-a-comment-or-a-docs-file-does-not-put-a-guard-in-the-sample.test.cjs` (about 1 s), red on the base.
+
+## Round w27 (tooling) - the library's search, sort, filter and empty states, pinned
+
+Four seams in the library lane were measured on the tip (2026-12-26, app-1.cf48fbebe5.js) and found clean. They are
+guards now, one file each, because each one is a sentence a later round can quietly make false.
+
+| seam | what was measured | guard |
+| --- | --- | --- |
+| search + sort | six saved videos, a word matching all six, then Sort A to Z and Sort by length: the order follows the sort inside the search and "Showing 6 of 6" holds through both | `round14423-a-search-and-a-sort-work-together.browser.cjs` |
+| filter + search | the same six with three watched: "clip" plus Only unwatched draws 3 rows in Watch later and 3 in History, and the line reads "Showing 6 of 6 · Watch later 3 · History 3"; narrowed to Watch later it reads "Showing 3 of 3 · Watch later 3" | `round14423-a-search-and-a-filter-together-print-the-numbers-on-the-screen.browser.cjs` |
+| zero results | "zzzz" says "Nothing matches. Try another word."; the same word scoped to an empty Favourites says "Nothing in this list yet. Clear the search to see how to fill it."; the word stays in the box across the scope change and the sentence follows it back | `round14423-a-zero-result-says-which-kind-of-empty-it-is.browser.cjs` |
+| filter emptied the list | two saved videos, both watched, Only unwatched on: the empty row reads "Everything here is watched. Turn the filter off to see the full list." and the chip it names reads "Only unwatched: on" and brings both rows back | `round14423-an-empty-list-names-the-filter-that-emptied-it.browser.cjs` |
+
+Nothing here was broken. The measurements were re-read once before they were written down: the first reading of the
+filter case counted only Watch later's three rows and called "Showing 6 of 6" a lie, and History's three rows are three
+more videos on the same screen - the sentence was true.
+
+Each guard was shown able to fail on the tip, by taking the behaviour it measures out of the bundle and putting it back:
+
+- the A to Z handler made to return early while the search box holds a word -> "Sort A to Z works while the box holds a
+  word: [Foxtrot, Echo, Delta, Charlie, Bravo, Alpha]"
+- the Only-unwatched chip made not to repaint the list -> "the filter leaves three rows in Watch later: {later: 6, ...}"
+- the empty-list sentence replaced by the no-match one -> "a list with nothing in it says that, not that the word
+  missed"
+- the filter-empty sentence replaced by the no-match one -> "the empty row names the filter as the reason"
+
+## Round w13q - the absent pair carries the content's sha256, not git's blob id
+
+The gate authorises a deletion with `WHOLEFILE_<n> = "<path> <base sha256> absent"`. land.py wrote that pair from
+`git rev-parse <base>:<path>`, which is git's own blob id - a sha1 - so every pair it wrote was a hash the gate could never
+match, and a landing that declared a deletion was refused for not declaring it. w6 traced the format; w2, w24, w9, w6 and
+w8 all died on that refusal, and it was one root behind most of tonight's aborts.
+
+`absent_pairs_from_base` now reads the base's bytes (`git cat-file blob <base>:<path>`) and hashes them with sha256, exactly
+as scripts/mkpatch.py hashes a file it can see. Guard:
+`tests/round14422-the-absent-pair-carries-the-content-sha256.test.cjs`, driven against a real repository - a stubbed git
+would pass while writing a number no tree has - and red on the base, where the pair is a sha1.
+
+## Round w13f - a guard that cannot fetch origin skips instead of failing
+
+round11608 failed inside the guard pool at 4.2 s with "Command failed: git fetch -q origin" and passes alone. Under load
+several guards fetch the same repository at once, the fetch exits non-zero, and the guard threw - so a busy box stopped
+landings for a reason that was never about the landing. Its own header already says a guard that fails only when the box is
+busy measures the box.
+
+A fetch this box could not complete is a skip with its reason now, exactly as a fetch that never answered already was. The
+skip is about fetch alone: every other git command still throws, so a real fault is still a red. Guard:
+`tests/round14427-a-guard-that-cannot-fetch-skips-instead-of-failing.test.cjs`, which runs four copies of the guard at once
+and requires every one to end at status 0 - the pool's own condition, not a single quiet run.
+
+## Round w27 (app) - the undo of Restore picked puts Watch later back
+
+Measured on the tip (696ab903, app-1.ea53202361.js): forty-eight videos in Watch later, three on the Archived shelf,
+Pick many -> All -> Restore picked. The screen says "Back in Watch later (2)" and the store holds 50 - correct. Then
+Undo says "Archived rows brought back" and the shelf really does come back to its three rows, but Watch later stays at
+50: the two restored videos sit in both lists and Watch later keeps two rows it should have given up, on its own cap.
+
+| what the person sees | before the fix | after |
+| --- | --- | --- |
+| shelf after Undo | 3 rows | 3 rows |
+| Watch later after Undo | 50 (the cap, with the undone rows still in it) | 48 |
+| the undone row | in Watch later and on the shelf | on the shelf only |
+| after a reload | 50 / 3 | 48 / 3 |
+
+The cause is the library write's own merge (round 14155's fresh-write marker): a row this tab wrote in the last fifteen
+seconds is kept against a store that does not carry it, because that is how a row another tab lost is saved from being
+read as a removal. The undo removes two rows this tab wrote two seconds earlier, so the merge put them straight back.
+The undo now says the removal is deliberate - `libWroteDrop7472(ids)` clears the marker for exactly those rows - before
+it writes. The control is unchanged and pinned: without the undo the same steps still leave 50 in Watch later.
+
+Guard: `tests/round14401-the-undo-of-restore-picked-puts-watch-later-back.browser.cjs` (about 40 s). It runs the restore
+once as a control (50, shelf 1), then again with the Undo, and reads the store rather than the page - then reloads and
+reads it once more, so a page that merely repainted cannot pass.
+
+Shown able to fail: on the base the guard reports
+`and Watch later goes back to 48, not 50 - the row is in one list, not two: {"later":50,"arch":3}`.
+
+## Round w13c - the count-line guard carries its own two clips
+
+`tests/round12521-the-count-line-counts-the-copy-that-works.browser.cjs` read `/tmp/clip.webm` and `/tmp/clip2.webm`, two
+files that existed on one box. On a clean machine it died on ENOENT before measuring anything, and because it names a file
+every bundle round touches, it stopped every bundle round that sampled it.
+
+The guard carries its own two clips now - a 0.2 s black frame and a 0.3 s white frame, VP8 in WebM, 16x16, written into a
+directory of its own at startup - so it has its fixture wherever it runs. Measured with no /tmp/clip.webm present: the
+guard passes and reports the count line it is about ("Offline files: 1 - 0.7 KB of 250 MB" after one copy's bytes are gone).
+
+## Round w13v - the version is allocated inside the lock
+
+A version allocated before the lock is allocated against the base, not against main. Two lanes that prep on one base derive
+the same number, the first claim wins, and the second round refuses and is run again. Main's own history shows the worse
+case: 14405 carried 92.0.0 at 00:46, 14269 carried 91.6.0 at 00:55, 14400 carried 91.9.0 at 01:02 - versions that go
+backwards, because the tag follows package.json.
+
+The allocation moved to where the lock is ours and the commit is about to be built: after take_lock, before
+check_version_free. The write into package.json is unchanged - _keep_ledger_row still does it after any re-apply, which is
+the only moment the tree the commit is built from exists. Guard:
+`tests/round14433-the-version-is-allocated-inside-the-lock.test.cjs` drives the order in the source, checks that the early
+block only reads a version a ref names, and drives the function's three answers; red on the base.
+
+## Round w13p2 - the merge does not wait for the Pages preview
+
+The Cloudflare Pages preview starts on every push and takes about 80 s. The landing waited for it before asking for the
+merge, and in that window the fleet moved main: the pull request's base went stale and the merge came back 405 after a wait
+that bought nothing - and the round was re-applied, which cost a prep, a gate, a test and another lock. w17 lost a round
+twice to it, w14's chain timed out on the lock three times, w4 lost five attempts.
+
+The deploy happens AFTER the merge, on main. It cannot be a correctness gate on the merge itself, so no landing waits for it
+now: the check still runs and still reports, and the log says the landing did not wait rather than leaving it silent.
+--pages-watch asks the old wait back for a lane that wants to see the preview first. Guard:
+`tests/round14437-the-merge-does-not-wait-for-the-pages-preview.test.cjs`, red on the base.
+
+## Round w13r - the four guards that are red on clean main
+
+round11618, round13292, round13601 and round13757 all name scripts/land.py, all fail on clean main, and every landing that
+samples them shows 5-7 reds that are nobody's change - which is how a real red hides.
+
+- 11618 and 13292 parse land.py's stdout as JSON, and round 14335's API tally printed there at exit ("Unexpected token
+  'l'"). A measurement is not the program's output: the tally goes to stderr now.
+- 13757 refused a call site that passes tok, because tok used to be assigned below it. Round w13v moved the call site
+  below the lock, where tok IS assigned, so the fact it holds is the order: whatever local the call site passes has to be
+  assigned above it.
+- 13601's fixture guards named index.html in a comment, and round 14408 made a comment stop counting as a mention. The
+  fixture names the file in its code now, the way a real guard does.
+
+## Round w13b2 - a driver sample that does not fit is trimmed to the call
+
+A declared GUARD-BUDGET is a ceiling, not a measurement. w16's 14434 drew ten driver guards that declare 120 s between them
+(round12602 40 s, round8508 30 s, round11608 15 s) and aborted with "this round's own sample does not fit this call" - while
+the same guards measured 12.4 s, 1.9 s and 7.4 s on the day. Only the second tier was ever trimmed; the drivers ran or the
+landing died.
+
+trim_drivers(dchosen, always, left_in_call, budget) prices every driver and keeps what fits: a guard whose own file this
+round ships always runs, the rest run in ascending declared cost, and the ones left out are named for the nightly sweep. The
+refusal stays for the case where even that cannot fit. Guard:
+`tests/round14445-a-driver-sample-that-does-not-fit-is-trimmed.test.cjs`, red on the base.
+
+## Round w13u - a spent call budget does not skip the decision that the round can carry on
+
+round11618 was red on clean main for a real reason: a round writing app-1, meeting the landing lock held on app-5, stopped
+with the wait-it-could-not-get sentence instead of carrying on beside the holder. The wait clock that 14103 put at the top
+of the acquire loop fires before the refusal path, so a call whose budget was already spent never read who held the lock -
+and the disjoint decision, the mine-self decision and the corpse break all sit one refused create past that point. The
+give-up now needs the holder read once, so the one refusal that decides comes first; a round that must really wait still
+stops with the same sentence. The guard's own registration assertion was also wrong - it counted the take's offset twice -
+and now measures from the function. Guard: `tests/round11618-two-bundles-land-side-by-side.test.cjs`, red on the base.
+
+## Round w27 (tooling) - the Continue card's saved positions, pinned
+
+Four more seams in this lane, measured on the tip (2026-12-26, app-1.cf48fbebe5.js) and found clean. Each is a guard
+now, because the card's numbers and its rules are what a person plans a break around.
+
+| seam | what was measured | guard |
+| --- | --- | --- |
+| the numbers | history at 120 s of 600 and 60 s of 900 draws "2:00 / 10:00 · 8 min left" and "1:00 / 15:00 · 14 min left", and the line above them reads "Total left: 22 min · 2 videos" | `round14447-the-continue-card-prints-the-numbers-its-rows-are-in.browser.cjs` |
+| the five-second line | a row at 297 s of 300 is not on the card; one at 120 s of 600 is. The card's own rule is `t < dur - 5` (with the finished-at preference able to make it earlier), and a video three seconds from its end is finished | `round14447-a-video-three-seconds-from-its-end-is-not-offered.browser.cjs` |
+| the ten-second floor | a row saved at position 0 is not offered; the card's rule is `t >= 10`, so a video saved without being started is not something to continue | `round14447-a-video-saved-at-position-zero-is-not-offered.browser.cjs` |
+| the ten-second jog | pressing the row saved at 2:00 opens the player at `start=110` and raises "Started 10 seconds early to jog your memory" - both halves in one guard, because a jog with no word is a lie and a word with no jog is a promise the player does not keep | `round14447-a-row-saved-at-two-minutes-opens-ten-seconds-early-and-says-so.browser.cjs` |
+
+Each guard was shown able to fail:
+
+- the card's five-second line removed (`t < dur - 5` -> `t < dur`) -> "the video 3 s from its end is not - five seconds is the line: ... Nearly done clip 4:57 / 5:00 · 3 sec left"
+- the ten-second floor removed (`t >= 10` -> `t >= 0`) -> "the one saved at position 0 is not: ... Untouched clip 0:00 / 6:40 · 6 min left"
+- the numbers guard seeded at 180 s instead of 120 -> "and it prints 2:00 of 10:00 with 8 min left: Halfway clip 3:00 / 10:00 · 7 min left"
+- the jog guard seeded at 180 s -> "the row says the saved position is 2:00: Halfway clip 3:00 / 10:00 · 7 min left"
+
+## Round 14431: the Undo's second cases, pinned
+
+Round 14401 fixed one Undo of "Restore picked" putting the rows back. The cases around it were measured by hand
+(`/tmp/undoA.cjs`, `/tmp/undoD.cjs`, `/tmp/undoE.cjs`) and all held, so this round pins them instead of changing them.
+
+- The same rows restored and undone twice in a row: 48/3 -> 50/1 -> 48/3 -> 50/1 -> 48/3, no duplicate ids in the
+  store, and after a reload the shelf holds all three and Watch later 48.
+- Two rows move under one Undo and the sentence names the two ("Back in Watch later (2)").
+- When the Undo window closes the app adds the reason if - and only if - a row really stayed. At the cap of 50, three
+  shelf rows move two and leave "Arch Three" behind, so "Some stayed archived - Watch later is full (50 videos)." is
+  true there; with room (40 in Watch later) all three move, the shelf is empty and no extra sentence appears.
+
+`tests/round14431-the-undos-second-cases-hold.browser.cjs` asserts both directions of that sentence, so a fix that
+simply drops it fails here as surely as one that always prints it. Shown able to fail on its own: with the sentence
+forced on (`if (true)`) the run stops at "nothing stayed, so nothing claims it did"; forced off (`if (false)`) it stops
+at "so the sentence names what happened"; the bundle was restored byte for byte after each.
+
+## Round w13p - the version the landing allocates is written into its commit, and read back from the merge
+
+The version is allocated inside the lock, after the row and the file list were settled outside it, and the fast merge path
+never settled them again - so put_version_in_tree never ran and the commit carried the base's version. 14439 (merge 6b1d1f9eac)
+and 14448 (merge 8ac7038db) both merged that way: app code on main, package.json untouched on both sides, no tag. The row and
+the file list are re-established after the allocation now, and before anything is tagged the merge's own package.json is read
+from GitHub and compared with the version this landing was given. Guard:
+`tests/round14463-a-version-the-landing-wrote-is-in-the-merge.test.cjs`, red on the base.
+
+## Round w13d - a version behind the registry latest publishes under its own dist-tag
+
+v87.9 is tagged, has a Release, and the registry never took 87.9.0: the publish step refused any version below the
+registry's latest, because publishing it as latest would move that tag backwards. The refusal was right about latest and
+wrong about everything else - a round that shipped became a hole in the release trail, every Package-and-release run since
+reports it, and that red skips verify-tip, so the gate is not dispatched after releases.
+
+scripts/release-dist-tag.sh answers one question: the dist-tag this version publishes under, or nothing when it may take
+latest. A version behind latest publishes as legacy-<version>: the registry holds the version, latest does not move, and the
+trail closes. The publish step asks it and passes its answer, and the refusal that lost 87.9.0 is gone. Guard:
+`tests/round14474-a-version-behind-latest-publishes-under-its-own-tag.test.cjs`, red on the base.
+
+## Round w13f - a release run fetches one tag, confirms it, and can borrow main's scripts
+
+Six publish runs ended cancelled after 11 to 18 minutes in actions/checkout fetching 450 MB of history for one tag. The
+workflow now fetches one commit plus the tags, confirms the tag with ls-remote before fetching anything, takes a `scripts_ref`
+input (empty by default - the tag's own scripts; main for a repair, where only scripts/ comes from that ref and the package is
+still built from the tag), and reports a release-trail hole as a warning instead of failing a publish that already happened.
+Guard: `tests/round14478-a-release-run-fetches-what-it-needs.test.cjs`, red on the base.
+
+## Round w13d - a publish already in the queue is waited for, not dispatched again
+
+The package-and-release workflow serializes every publish on one concurrency group. A landing that dispatches while a run is
+queued only joins the queue behind it: six runs ended cancelled after 11 to 18 minutes in actions/checkout and four more sat
+pending behind them. The landing now reads the workflow's own runs first - a queued, pending or in-progress run is the Release
+on its way, and it says which one it is waiting for. An unreadable queue is not a dispatch either: the tag is cut and the
+Release is owed.
+
+Two smaller lander defects ride with it, both named by main. A guard that fails now carries its last twenty printed lines into
+the log and into the lane's sentence, so a lane is not left reading "failed (0.0 s, exit 1)" with no reason. And a transient
+server answer - 499, 500, 502, 503, 504, or a connection error - is retried once after three seconds, but only where repeating
+the request cannot double an effect: a GET always, a GraphQL read yes, and a merge, a push or a ref write never, because the
+server may already have acted on the first one.
+
+Guards: `tests/round14485-a-publish-already-queued-is-not-dispatched-again.test.cjs` and
+`tests/round14485-a-failed-guard-says-what-it-printed.test.cjs`, both red on the base.
+
+## Round w13c2 - a re-applied tree that carries the gated bytes skips the second test and the second gate
+
+The split gates and tests outside the lock, then re-applies inside it and used to re-run both. The landing now records the
+sha256 of every touched file before the lock and compares the re-applied tree with it: identical bytes mean the proved result
+still stands, so only the push and the merge are left in the window. Any difference keeps the old path - tests and gate again -
+and names the files that differed. Guard:
+`tests/round14489-a-reapplied-tree-that-carries-the-gated-bytes-skips-the-second-gate.test.cjs`, red on the base.
+
+## Round w13c2 - a re-applied tree that carries the gated bytes skips the second test and the second gate
+
+The split gates and tests outside the lock, then re-applies inside it and used to re-run both. The landing records the sha256
+of every touched file before the lock and compares the re-applied tree with it: identical bytes mean the proved result still
+stands, so only the push and the merge are left in the window. Any difference keeps the old path - tests and gate again - and
+names the files that differed. Two fleet-blocking defects ride with it: a commit made through the API stub carries what the
+fixture tree carries (the refusal that made round13097 red on clean main), and a round's own new test file is a sample
+candidate by name, which it never was. Guards:
+`tests/round14508-a-reapplied-tree-that-carries-the-gated-bytes-skips-the-second-gate.test.cjs`, and round13097 - red before
+this round - now green.
+
+## Round round14492: the Recommended shelf says how many files it shows
+
+The shelf keeps up to 40 files in `vp-lphist.v1` and drew eight rows. Measured on the tip (2026-12-26, app-1.fcf169fe1b.js), seeded straight into the store and read off the card: twenty files open, eight rows - file19 down to file12 - and the card carried no line and no control about the other twelve. Twelve files a person had opened sat on their device and no surface said so. The 40-file cap has said which file it forgot since round 9442; the eight it does not draw had said nothing.
+
+The short shelf stays at eight - it is a suggestions card, and eight is the shape it has held since round 505. What changes is the sentence: with more than eight files the card reads `Showing 8 of 20 files` under the list and offers one chip, `Show all (12 more)`, which draws the rest and turns into `Show less` - the words Watch later, favourites and history already use for their own fold, so the shelf folds in the app's voice rather than a new one; open, the line reads `Showing all 20 files`. Eight or fewer files and the card says nothing extra - no line, no chip.
+
+Measured after the fix, same seed: 8 rows + `Showing 8 of 20 files` + `Show 12 more files`; pressed, 20 rows + `Showing all 20 files` + `Show less`; pressed again, back to 8 and `Showing 8 of 20 files`; with 3 files, 3 rows and no line and no chip. Both lists are read to the end now, so the number is the shelf's own count, not the number that fitted: the four saved-place rows still come first, the history rows still sort by opens then by time, and the slice is what the card draws.
+
+Test: `tests/round14499-the-shelf-says-how-many-files-it-shows.browser.cjs` - twenty seeded files, the card's own words, the chip pressed twice, and a three-file control.
+
+## Round w13c - a lost version claim takes the next version instead of spending the round
+
+A version lost between the read and the claim aborted the whole landing, and three lanes lost attempts to it tonight. The
+next version is what the abort told the lane to go and get, and the landing already holds the lock that makes the version
+space safe to read again - so claim_version makes up to three tries, re-reading the next free version each time, and says
+which version it lost. Three collisions in a row still stop in the old words. Guard:
+`tests/round14515-a-lost-version-claim-takes-the-next-one.test.cjs`, red on the base.
+
+## Round w13b - the page's bundle pointers are regenerated from the tree, not copied
+
+Every bundle round changes the same one line of index.html, and a round that declares index.html as a whole file carries a
+copy taken before it waited for the landing lock. Another lane's relink lands while it waits, the copy names the bundle the
+tree no longer has, and the landing is refused for a conflict that is not about its own work - w21's kit blocked twice on
+exactly that line. The name is not a thing a round should be copying: it is a fact about the tree the landing commits. So
+`carry_bundle_pointers` reads the app-N bundles the tree carries and rewrites the page's script src lines and
+`scripts/bundles.manifest` from them, after every prep (first run, in-lock re-apply, merge-conflict retry), before the gate
+and the commit, and carries the paths it wrote even when the round's file list does not name them. Two files for one number
+is refused, because a relink deletes the bundle it replaces. Guard:
+`tests/round14516-bundle-pointers-regenerated-from-the-tree.test.cjs`, red on the base.
+
+## Round w13e - the version is written after the last prep, not before the in-lock re-apply
+
+put_version_in_tree runs once, after the first prep and before the gate. When the base moves, the round is re-applied inside
+the lock, and a prep that resets package.json takes that write with it - so the commit carries the base's version, no tag and
+no Release are cut, and the round is reported as landed. 14496, 14453 and 14492 all landed that way, and every one of them
+waited for the lock. Main's order is the fix: re-apply the prep, compare the bytes, write the version, commit, merge.
+`reestablish_version_after_prep` runs after the re-prep decision block and before the commit, writes only when the tree does
+not already carry the claimed version (so the fast path prints nothing), and the landing carries the path it wrote. Guard:
+`tests/round14518-version-written-after-the-last-prep.test.cjs`, red on the base.
+
+## Round w13h - the lock is claimed over git, and a landing does not start below the budget floor
+
+One landing spent 208 API calls tonight, about 130 of them on the lock: 36 creates, 35 reads of the lock ref, 29
+heartbeats. The lock commit is a message and a tree this worktree already has, so `lock_commit_here` builds it with
+`git commit-tree`, and `push_lock_ref` claims the ref with one `git push` - a rejected push is the same fact a refused
+create reported, so the wait and the refusal path are unchanged. The wait already reads the ref over the git protocol.
+
+And the budget: a landing that starts below the floor dies half way, after the guards, the tests and the gate are paid for.
+The first response a landing gets carries the numbers, so `budget_note` reads them and stops before anything is spent -
+"the GitHub API budget is low: N request(s) left and the window resets at HH:MM ... Nothing was claimed, locked, committed
+or merged". Guard: `tests/round14543-the-lock-is-claimed-over-git.test.cjs`, red on the base.
+
+## Round round14548: the unwatched count reads the same two places the row badge does
+
+The Watch later and Favourites headings carry a count and a time: `Watch later2 unwatched · 15 min`. The rows under them badge `Watched` when either the item's own `done` flag is set **or** the video's Recently-watched row says it is finished. The heading asked only the second question. Measured on the tip (2026-12-26, app-1.44a166bc93.js): a Watch later row carrying its own `done` drew the badge and the line above it read `Watch later2 unwatched · 15 min` - two unwatched claimed over two rows, one of them badged watched, with that row's five minutes inside the fifteen.
+
+Reachable state: the row's own Mark-watched chip writes a Recently-watched row, and the heading then follows it (measured: pressing it moved the line from `2 unwatched · 15 min` to `1 unwatched · 10 min`). A row carrying its own flag is the shape the badge already honours - the app's reader asks `item.done || hInfo.done` - so the two readers are one reader here, and the count cannot disagree with the badge beside it whatever wrote the flag.
+
+Measured after the fix, same seed: one row badged watched and the line reads `Watch later1 unwatched · 10 min` - one video, its own ten minutes. The control, the same two videos with no watched row: no badge, and `Watch later2 unwatched · 15 min`.
+
+Test: `tests/round14496-the-unwatched-count-reads-the-row-badge.browser.cjs` - it seeds the store the badge reads, reads the badge and the line on the same screen, and repeats the pair as a control.
