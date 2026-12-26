@@ -38404,7 +38404,25 @@ docPending = true;
             docPending = false;
             var served = appScripts13147(text || "");
             if (!served.length) { fin(T("Could not check. Try again.")); return; }
-            if (served.join(" ") !== running.join(" ")) { fin(T("A new version is ready - reload the page to use it.")); return; }
+            if (served.join(" ") !== running.join(" ")) {
+              // A build whose scripts the server does not have is not an update. A deploy that stopped halfway hands the
+              // document out before the bundles it names, and the ready sentence sent the person into a reload that could
+              // not boot - the app they were running was lost for a build that was never there. The names are asked for
+              // before anything is promised, and a name that does not answer is the app's own "could not finish" answer.
+              var fresh = served.filter(function (n) { return running.indexOf(n) < 0; });
+              var left = fresh.length, gone = false;
+              if (!left) { fin(T("A new version is ready - reload the page to use it.")); return; }
+              fresh.forEach(function (n) {
+                fetch(n, { cache: "no-store", credentials: "same-origin", signal: abortCheck.signal }).then(function (r) {
+                  if (!r.ok) gone = true;
+                }, function () { gone = true; }).then(function () {
+                  left--;
+                  if (left) return;
+                  fin(gone ? T("Could not check. Try again.") : T("A new version is ready - reload the page to use it."));
+                });
+              });
+              return;
+            }
             fin(T("You have the latest version."));
           }, function () { docPending = false; fin(T("Could not check. Try again.")); });
         }
