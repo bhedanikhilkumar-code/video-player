@@ -2694,3 +2694,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14509 | w8-14509-car-swipe-truth | 2026-12-26 | Round 14509 (worker 8): car mode's swipe speaks only when the button it presses is live The car stage ends a horizontal  |
 | 14559 | w3-storage | 2026-12-26 | Round 14559 (w3-storage): four store caps are one number each, read where they refuse and where a restore prints |
 | 14557 | w19 | 2026-12-26 | Round 14557: the restore names the scratch pad |
+| 14539 | w15 | 2026-12-26 | Round 14539 (w15): the Loop chip reaches a device file prefs.loop is read in one place - the YouTube iframe's state hand |
