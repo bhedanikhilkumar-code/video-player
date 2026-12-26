@@ -1,0 +1,62 @@
+// Round 10413: a restore that the device refuses does not print a count of rows it did not keep.
+//
+// Four blocks in the backup import add rows and then print how many came back - moments, notes, lyrics and lyrics sync - and
+// each printed the count whether or not the save took. Measured with every one of those four stores refusing writes: the
+// import said "Moments restored: 1." over a store that still held nothing, and the same for the other three. The channels
+// lane closed five blocks of this shape; these are the four in this lane.
+//
+// The fix is the shape the channels lane used: keep the block's answer, and a refused write puts the map back the way it was
+// and leaves the count at zero, so the line is never printed - the save's own storage warning is the only thing said.
+const assert = require('node:assert/strict');
+require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
+  await p.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem('vp-tour.v1', '1');
+    localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true }));
+    localStorage.setItem('vp-library.v1', JSON.stringify({ queue: [{ id: 'vid00000001', title: 'vid one' }], later: [], favs: [], hist: [], playlists: [] }));
+  });
+  await boot();
+  await p.waitForTimeout(1200);
+  // a backup carrying all four kinds of rows, and every one of the four stores refusing the write
+  const backup = {
+    app: 'hd-video-player', version: 2, exportedAt: new Date().toISOString(),
+    queue: [], favourites: [], later: [], playlists: [],
+    moments: { vid00000009: [{ t: 12, name: 'restored moment' }] },
+    notes: { vid00000009: 'restored note' },
+    lyrics: { vid00000009: 'restored lyric line' },
+    lyricSync: { vid00000009: [0.5, 1.5] }
+  };
+  await p.evaluate(() => {
+    window.__seen = [];
+    const t = document.getElementById('vpToast');
+    if (t) new MutationObserver(() => { const s = t.textContent.trim(); if (s) window.__seen.push(s.slice(0, 120)); }).observe(t, { childList: true, subtree: true, characterData: true });
+    const real = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (['vp-marks.v1', 'vp-notes.v1', 'vp-lyrics.v1', 'vp-lyr-sync.v1'].indexOf(String(k)) >= 0) {
+        const e = new Error('QuotaExceededError'); e.name = 'QuotaExceededError'; throw e;
+      }
+      return real.call(this, k, v);
+    };
+  });
+  await p.setInputFiles('#libImportFile', { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
+  await p.waitForTimeout(2600);
+  const after = await p.evaluate(() => ({
+    msg: (document.getElementById('libBackupMsg') || {}).textContent.replace(/\s+/g, ' '),
+    seen: window.__seen.slice(-6),
+    marks: localStorage.getItem('vp-marks.v1'),
+    notes: localStorage.getItem('vp-notes.v1'),
+    lyrics: localStorage.getItem('vp-lyrics.v1'),
+    sync: localStorage.getItem('vp-lyr-sync.v1')
+  }));
+  ['Moments restored', 'Notes restored', 'Lyrics restored', 'Lyrics sync restored'].forEach((line) => {
+    assert.ok(after.msg.indexOf(line) < 0, 'the import does not claim "' + line + '" over a refused store: ' + JSON.stringify(after.msg.slice(0, 160)));
+  });
+  assert.ok(after.marks === null || after.marks === '{}' || after.marks === '[]', 'nothing was kept in the moments store: ' + JSON.stringify(after.marks));
+  assert.ok(after.notes === null || after.notes === '{}', 'nothing was kept in the notes store: ' + JSON.stringify(after.notes));
+  assert.ok(after.lyrics === null || after.lyrics === '{}', 'nothing was kept in the lyrics store: ' + JSON.stringify(after.lyrics));
+  assert.ok(after.sync === null || after.sync === '{}', 'nothing was kept in the lyrics sync store: ' + JSON.stringify(after.sync));
+  assert.ok(after.seen.some((s) => /storage|full|blocked/i.test(s)), 'the save storage warning is said instead: ' + JSON.stringify(after.seen));
+
+  assert.deepEqual(errors, []);
+  console.log('PASS a refused restore does not count the rows');
+}).catch(e => { console.error(e); process.exitCode = 1; });
