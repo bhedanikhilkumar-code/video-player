@@ -731,7 +731,14 @@
     delete vid.dataset.fileName276; delete vid.dataset.fileModified7544;
     if (curUrl && curUrl.indexOf("blob:") === 0) URL.revokeObjectURL(curUrl);
     var startRate9714 = (typeof window.__vpStoredSpeed9714 === "function") ? window.__vpStoredSpeed9714() : (lp.rate > 0 ? lp.rate : 1);
-     $("lpClose").disabled=false; curUrl = url; vid.src = url; vid.hidden = false; ctl.hidden = false; if (local) { var _vpLocalOnce = function () { vid.removeEventListener("loadedmetadata", _vpLocalOnce); document.dispatchEvent(new Event("vp-local-video-ready")); }; vid.addEventListener("loadedmetadata", _vpLocalOnce); } vid.playbackRate = startRate9714; lp.rate = startRate9714;
+     $("lpClose").disabled=false; curUrl = url; vid.src = url; vid.hidden = false; ctl.hidden = false; if (local) { var _vpLocalOnce = function () { vid.removeEventListener("loadedmetadata", _vpLocalOnce); document.dispatchEvent(new Event("vp-local-video-ready")); }; vid.addEventListener("loadedmetadata", _vpLocalOnce); } // Round 14532 (w5): with the per-file speed memory on, opening a file pushed the Speed setting (1x) over the
+    // rate in play, so a person playing everything at 1.5x opened the next file at 1x - and the ratechange that
+    // push caused was read as a choice, so that file kept a 1x nobody picked. Measured with the memory on: file A at
+    // 1.5x, open file B, and vp-lpspeeds.v1 holds B at 1 while the row drops to 1x; open A again and A is stamped 1x
+    // too. The memory is what wins for a file that has one, and a file without one follows the shared speed (round
+    // 299 and round 9261 both say so), so with the memory on the shared speed is the one to start from.
+    try { var memOn9714 = JSON.parse(localStorage.getItem("vp-prefs.v1") || "null"); if (memOn9714 && memOn9714.lpSpdMem299 === true && lp.rate > 0) startRate9714 = lp.rate; } catch (eMemOn9714) {}
+    vid.playbackRate = startRate9714; lp.rate = startRate9714;
     if (typeof LP_DEF === "string" && sessionMsg) sessionMsg.textContent = T(LP_DEF); // round 303 fix 4: clear any earlier "could not be played" line now that a new file is loading
     if (window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(startRate9714);
   }
