@@ -3206,6 +3206,15 @@ def check_version_step(root, base, fix=False, on_write=None):
               'version cannot be released - its tag is already somebody else\'s. Fine for a probe; a real round should write '
               'the version.' % base_v)
         return have
+    if have != want_file and not fix:
+        # Round 14580 (lane w13), from main and tonight's two rounds (14496, 14558): this refused a round whose prep carried
+        # the base's own version, and both of those rounds shipped with no tag as a result - the merge carried its base's
+        # number and the release could not be cut. The number a merge may publish is the landing's to decide, because it is
+        # derived from the base inside the lock, so the landing writes it and names the number the tree carried instead of
+        # stopping a round that did everything else right.
+        print('land: the tree carries %s and its base (%s) carries %s, so the version this landing may publish is %s. '
+              'The landing writes that number itself: a prep does not have to carry it.' % (have, base[:8], base_v, want_file))
+        fix = True
     if fix:
         # Round 13793 (w4), from w13's 13772: one step above the base is right about the base and wrong about the world. If the
         # number this rule derived is already published or allocated to another round, take the next free one from the tags and
@@ -3227,7 +3236,7 @@ def check_version_step(root, base, fix=False, on_write=None):
             fh.write(new_text)
         if on_write and text != new_text:
             on_write(text.encode('utf-8'), new_text.encode('utf-8'))
-        print('land: --fix-version wrote %s into package.json (the tree carried %s, its base %s, so the rule says one step '
+        print('land: wrote %s into package.json (the tree carried %s, its base %s, so the rule says one step '
               'above the base)' % (want_file, have, base_v))
         return want_file
     stop(6, 'package.json in this tree says %s and its base (%s) carries %s, so the version this landing may publish is %s. '
