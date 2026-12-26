@@ -114,6 +114,14 @@ here.
   Round 13442 keeps the node job installing the server's requirements, so it runs where that job runs. Not dead, and not
   judged here.
 
+## A guard that failed on its own base was flaky, not red
+
+`round8796-the-tip-card-advances-and-stays-away.browser.cjs` failed on w4's base run with `{"shown":false}` on a first
+visit, and passed on a quiet run of the same tree minutes later. It slept 1800 ms after `__vpMainOk325` and then required
+the tip card to be up; on a loaded box the card is painted after that sleep, so the guard was measuring the box. It waits
+for the card now (`waitForFunction` on `#tipCard` not hidden, 20 s) and the reload path waits for the tips paint to have
+run rather than for a fixed sleep. Same guard, same three promises, no fixed 1.8 s in the way.
+
 ## A declared budget is a ceiling, not a measurement
 
 The landing trims its sample by each guard's declared `GUARD-BUDGET`, so a budget far above the real cost makes a cheap
