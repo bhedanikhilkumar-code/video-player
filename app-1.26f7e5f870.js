@@ -4925,6 +4925,10 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
 Object.assign(TR_MSG, {
   "Just removed a row - press again to take the next one.": ["अभी एक पंक्ति हटी है - अगली लेने के लिए फिर दबाएँ।", "હમણાં જ એક પંક્તિ ગઈ છે - આગલી લેવા માટે ફરી દબાવો."]
 });
+/* Round 14785 (w2): the refusal sentence is spoken in the card, so it carries its Hindi and Gujarati rows. */
+Object.assign(TR_MSG, {
+  "Just removed a video everywhere - press again to take the next one.": ["अभी एक वीडियो हर जगह से हटा है - अगला लेने के लिए फिर दबाएँ।", "હમણાં જ એક વીડિયો બધેથી ગયો છે - આગલો લેવા માટે ફરી દબાવો."]
+});
 function paintQueue12471() {
     fillList(queueList, lib.queue, T("Queue is empty. Add links with Add to queue."), T("Remove"), function (item, idx) {
       // Round 3272 fix: the most common queue edit never moved the qAfter removal
@@ -65254,7 +65258,22 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         tx.textContent = (titleFor(id) || (T("Video ") + id)) + " \u00b7 " + names.join(", ");
         var rm = document.createElement("button"); rm.type = "button"; rm.className = "chip";
         rm.textContent = T("Remove everywhere");
-        rm.addEventListener("click", function () { removeEverywhere328(id, li); });
+        /* Round 14785 (w2): this chip sweeps a dead video out of six lists in one press, and the row it sat on goes with it -
+         the next dead row slides up under the same finger. A press inside 900 ms of such a sweep, with the pointer not
+         moved, now does nothing (the arm the list rows have carried since round 14450), and it says why on the card's
+         status line instead of leaving the chip looking broken. The line is cleared by the press that goes through. */
+        rm.addEventListener("click", function () {
+          if (Date.now() - (window.__vpRemoveArm14416 || 0) < 900 && !window.__vpRemoveMoved14416) {
+            if (typeof libSay === "function") libSay(T("Just removed a video everywhere - press again to take the next one."));
+            return;
+          }
+          removeEverywhere328(id, li);
+          if (!li.isConnected) {
+            window.__vpRemoveArm14416 = Date.now(); window.__vpRemoveMoved14416 = false;
+            var line14785 = document.getElementById("libListMsg");
+            if (line14785 && typeof libSay === "function" && line14785.textContent === T("Just removed a video everywhere - press again to take the next one.")) libSay("");
+          }
+        });
         li.appendChild(tx); li.appendChild(rm); list328.appendChild(li);
       });
       msg328.textContent = (last328.stopped ? T("Stopped.") + " " : "") + T("Check done") + ": " + last328.fine + " " + T("still there") + ", " + last328.dead.length + " " + T("not found") + (last328.unk ? ", " + last328.unk + " " + T("could not be checked") : "") + ".";
