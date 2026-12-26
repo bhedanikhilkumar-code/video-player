@@ -7323,6 +7323,17 @@ def prep_env(title_text, message_text, base_env=None):
     """
     env = dict(base_env if base_env is not None else os.environ)
     number = round_number_of_landing(title_text or '', message_text or '')
+    # Round 14688 (w13), from w17 and main: a prep that fetches its own origin/main builds on a base that moves under it,
+    # and the landing then aborts "the base the gate proved ... went behind". The landing is the thing that knows the tip it
+    # will commit on, so it hands the prep that the same way it hands it the number: VP_BASE, and BASE for a prep that reads
+    # the plain name. A prep builds on it instead of fetching one of its own.
+    try:
+        _vp_base = main_tip(token())
+    except Exception:
+        _vp_base = ''
+    if _vp_base:
+        env['VP_BASE'] = _vp_base
+        env.setdefault('BASE', _vp_base)
     # Round 12782 (w4): the hint a prep's patch application reads. scripts/applypatch.py retries with --3way
     # when the plain apply refuses a base that moved, and refuses instead when the patch's pre-image is
     # missing - that mode of git apply writes the post-image over whatever is there.
@@ -11171,8 +11182,13 @@ def main():
                     help='this bundle round will be re-applied by hand, so do not require --prep. A landing that '
                          'touches index.html or any app-<n>.<10 hex>.js bundle, in --files or in --delete, without '
                          '--prep and without this flag is refused before anything is committed.')
+    # Round 14688 (w13), from w17 and main: a prep that fetches its own origin/main builds on a base that moves under
+    # it, and the landing then aborts "the base the gate proved ... went behind". The landing sets VP_BASE to the base the
+    # lock holds; a prep reads BASE="${VP_BASE:-$(git rev-parse origin/main)}" and builds on that.
     ap.add_argument('--prep', default=None,
                     help='a command run in --repo-dir to re-apply this round when the merge conflicts because main '
+                         'moved. VP_BASE is set to the base the lock holds - build on that, not on a base you fetched '
+                         'yourself. '
                          'moved after the gate ran. It must print three lines: "base <40-hex>", "files <paths>" and '
                          '"delete <paths>", plus "patch <paths>" when it regenerated the module. One retry, then it '
                          'stops.')
