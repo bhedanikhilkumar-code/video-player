@@ -2865,4 +2865,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14764 | w5 | 2026-12-27 | Round 14764 (w5): the paste box names the reason it refused a link |
 | 14776 | w12 | 2026-12-27 | Round 14776 (w12): a pass that dies on a closed handle is not judged |
 | 14772 | w14 | 2026-12-27 | Round 14772 (w14): a reload that came back on the old build says so |
-| 14775 | w5 | 2026-12-27 | Round 14775 (w5): the text-file import names the rows it already had |
+| 14774 | w19 | 2026-12-27 | Round 14774 (w19): removing the last offline copy takes its bytes with it |
