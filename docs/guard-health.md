@@ -122,6 +122,31 @@ the tip card to be up; on a loaded box the card is painted after that sleep, so 
 for the card now (`waitForFunction` on `#tipCard` not hidden, 20 s) and the reload path waits for the tips paint to have
 run rather than for a fixed sleep. Same guard, same three promises, no fixed 1.8 s in the way.
 
+### How many guards sleep before they ask
+
+The 8796 shape is a guard that waits a fixed time and then requires something to be on screen. Counted on 2026-12-27 over
+the 6785 browser guards:
+
+| what | count |
+| --- | --- |
+| guards that call `waitForTimeout` at all | 4910 |
+| guards with a fixed sleep of 1000 ms or more | 1976 |
+| ... whose longest sleep is 1000-1999 ms | 1139 |
+| ... 2000-2999 ms | 549 |
+| ... 3000-4999 ms | 169 |
+| ... 5000 ms or more | 119 |
+| guards that sleep 2000-2999 ms and assert within the next 400 characters | 411 |
+| guards that sleep 1000-2999 ms and then assert something is shown, visible or hidden | 103 |
+
+The whole suite spends **201 minutes** in `waitForTimeout` calls, **117 minutes** of it in sleeps of a second or more. A
+guard that waits for the state it needs costs a fraction of that and cannot fail because the box was busy.
+
+Which of them are actually flaky is a different question, and the first sample says most are not: seven guards run twice
+each on a loaded box (186-244 zombie processes at the time) - round10005, round10013, round10500, round10007, round10102,
+round-resume and round-clipnote - passed both times, 8-24 s each. 8796 is the one that failed on a quiet-looking tree and
+passed on the next run, and it is fixed. So the sleep is a cost and a risk, not a verdict: the 103 are the ones worth
+converting first, and only a second run can say which of them lie.
+
 ## A declared budget is a ceiling, not a measurement
 
 The landing trims its sample by each guard's declared `GUARD-BUDGET`, so a budget far above the real cost makes a cheap

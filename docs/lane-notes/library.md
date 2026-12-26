@@ -1277,3 +1277,11 @@ round8796 failed on w4's base run and passed on a quiet one: it slept 1.8 s afte
 required the tip card, so a loaded box made a sound tree look broken. It waits for the card now, and the reload path waits
 for the tips paint rather than a fixed sleep. Nothing about the card's three promises changed - only what the guard waits
 for before it asks.
+
+## Round 14752 (w12): the sleep census
+
+1976 of the 6785 browser guards sleep a second or more before they ask anything, and the suite spends 201 minutes in
+`waitForTimeout` - 117 of them in sleeps of a second or more. The shape that actually lies is narrower: 103 guards sleep
+one to three seconds and then assert that something is shown or hidden, which is what 8796 did. A first sample of seven
+guards run twice each on a loaded box found none of them flaky; 8796 was the exception and it is fixed. The register
+carries the table and says plainly that the sleep is a cost and a risk rather than a verdict.
