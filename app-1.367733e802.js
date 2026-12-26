@@ -10367,6 +10367,14 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (okVolRRR === false) vol.value = prefs.volume;
     paintVolLabel();
     if (fadeActive) fadeStop(false);
+    /* Round 14574 (w15): this handler saved the preference and sent setVolume to the YouTube iframe, so with a file from the
+       device the slider moved, the store recorded the new level, and the element stayed at volume 1 - measured at 40, 0 and
+       25 with the element at 1 every time, while the one-tap volume chips do reach it. The slider asks the element now. */
+    var lpvVol = $("lpVideo");
+    if (lpvVol && !lpvVol.hidden && lpvVol.readyState > 0) {
+      lpvVol.volume = Math.max(0, Math.min(1, v / 100));
+      if (v > 0 && lpvVol.muted) lpvVol.muted = false;
+    }
     send("setVolume", [effVol()]);
     if (v > 0 && muted) send("unMute");
     pvVolRec();
