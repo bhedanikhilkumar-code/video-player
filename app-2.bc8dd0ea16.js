@@ -1869,6 +1869,12 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
     return { at: at, total: total };
   }
   function queueLine9061() {
+    /* Round 14610 (w6): the running row says the free server has not answered yet ("Waking up the free server...") while this line
+       above it said "Downloading 1 / 1" - two surfaces, one state, two claims, and the line is the one that is wrong. The line reads
+       the running row's own waking state now and repeats the row's sentence, and the first progress report gives the line back. */
+    for (var w = 0; w < Q.length; w++) {
+      if (Q[w].status === "running" && Q[w].wake14610) { statusEl.textContent = T(Q[w].wake14610 === "late" ? "Still waking the free server - this is taking longer than a minute." : "Waking up the free server. This can take up to a minute, please wait."); return; }
+    }
     var p = queuePos9061();
     if (!p.at) return;
     statusEl.textContent = T("Downloading ") + p.at + " / " + p.total;
@@ -1949,14 +1955,14 @@ function qNext() {
       // row so a person is not left with "Downloading 0%" for a minute - and they were written only into the row's text, so
       // a person who cannot see the list was left with exactly the silence those lines exist to break. Both are said now,
       // once each, when they appear on the row.
-      var w6 = setTimeout(function () { if (it.status === "running" && el.isConnected) { el.textContent = T("Waking up the free server. This can take up to a minute, please wait."); qSr(T("Waking up the free server. This can take up to a minute, please wait.")); } }, 6000);
-      var w60 = setTimeout(function () { if (it.status === "running" && el.isConnected) { el.textContent = T("Still waking the free server - this is taking longer than a minute."); qSr(T("Still waking the free server - this is taking longer than a minute.")); } }, 60000);
+      var w6 = setTimeout(function () { if (it.status === "running" && el.isConnected) { el.textContent = T("Waking up the free server. This can take up to a minute, please wait."); qSr(T("Waking up the free server. This can take up to a minute, please wait.")); it.wake14610 = "wake"; queueLine9061(); } }, 6000);
+      var w60 = setTimeout(function () { if (it.status === "running" && el.isConnected) { el.textContent = T("Still waking the free server - this is taking longer than a minute."); qSr(T("Still waking the free server - this is taking longer than a minute.")); it.wake14610 = "late"; queueLine9061(); } }, 60000);
       return function () { clearTimeout(w6); clearTimeout(w60); };
     })(it._st);
     // Round 204 fix: progress ticks rebuilt the whole queue list many times a second - churning
     // the DOM, dropping keyboard focus and re-reading every row to screen-reader users. Now only
     // the running row's status text updates between full renders (state changes still render fully).
-    runTask(it.body, function (p, st) { clearWakeQ(); it.progress = p; it.phase = st && st.phase; if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = dlPct11950(p, it); else qRender();
+    runTask(it.body, function (p, st) { clearWakeQ(); if (it.wake14610) { it.wake14610 = ""; queueLine9061(); } it.progress = p; it.phase = st && st.phase; if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = dlPct11950(p, it); else qRender();
       // Round 12974 (w16): Finishing is a state, not a progress tick - it is said once for this row and never again, and
       // the ticks either side of it stay silent.
       if (p >= 100 && !it.saidFin12974) { it.saidFin12974 = 1; qSr(T("Finishing - the server is packing the file.")); } }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }, function () { it.started8878 = Date.now(); it.saveOk8878 = 0; }, function (ahead) {
