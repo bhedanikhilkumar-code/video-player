@@ -2730,3 +2730,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14593 | w2 | 2026-12-26 | Round 14593 (w2): a note that comes off the queue keeps the focus on its close button |
 | 14607 | w8-14607-car-vol-swipe | 2026-12-26 | Round 14607 (worker 8): car mode's volume swipe on a muted file keeps the level the file was at |
 | 14605 | w15 | 2026-12-26 | Round 14605: the A-B repeat loops a device file |
+| 14609 | w16 | 2026-12-26 | Round 14609: the offline links, the restore points and the palette picks of the wrong shape are copied and reported at b |
