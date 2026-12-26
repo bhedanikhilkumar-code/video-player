@@ -15412,7 +15412,15 @@ var repl124144 = vpAddedSincePEND(snap415);
   document.addEventListener("webkitfullscreenchange", paintFsBtn152);
   paintFsBtn152();
   fsBtn.addEventListener("click", function () {
+    /* Round 14650 (w6): with a local file playing this chip asked for #frameBox - the box the file does not live in - and the local
+       player then asked for its own wrapper in the same breath; the browser refuses a second request while the first is still
+       settling, so the press ended with nothing on the full screen and nothing said. Measured with a local video playing:
+       "req frameBox ok, req lpFullWrap rejected (TypeError)", document.fullscreenElement null 300 ms later, no sentence.
+       The chip picks the surface the playing file belongs to, the same choice the auto-full-screen path and the local chip make,
+       so exactly one request goes out. */
     var el = frameBox;
+    var lvp14650 = $("lpVideo");
+    if (lvp14650 && !lvp14650.hidden && (lvp14650.currentSrc || lvp14650.getAttribute("src")) && lvp14650.closest && lvp14650.closest("#lpFullWrap")) el = lvp14650.closest("#lpFullWrap");
     function noFs() { toast(T("Full screen is not available in this browser.")); }
     if (document.fullscreenElement || document.webkitFullscreenElement) {
       try { var ex = document.exitFullscreen ? document.exitFullscreen() : (document.webkitExitFullscreen ? document.webkitExitFullscreen() : null); if (ex && ex.catch) ex.catch(function () {}); } catch (e) {}
