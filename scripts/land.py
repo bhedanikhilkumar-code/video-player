@@ -905,7 +905,12 @@ def split_action(verdict, from_gate):
     """
     if verdict == 'merge':
         return 'merge'
-    if from_gate and verdict in ('behind-during-gate', 'behind-at-prep'):
+    # Round ROUNDNNN (lane w13), from w3's five, w24's three and w17's two aborts tonight: a base that moved during
+    # the gate is not a reason to lose the round. The fallback re-applies onto the live tip and gates that tree, which
+    # is the proof the stop was waiting for, so it costs the call a re-prep and a gate rather than the whole round. A
+    # base that was already behind when the call prepped is the prep's fault and still stops: re-gating would do the
+    # same thing again.
+    if from_gate and verdict == 'behind-at-prep':
         return 'stop'
     return 'fallback'
 
