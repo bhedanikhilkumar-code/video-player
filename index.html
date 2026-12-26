@@ -5276,7 +5276,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.846bfdc483.js"></script>
+<script src="app-1.16fb2b1433.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -6725,7 +6725,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         ? (was.length === now.length && was.every(function (n) { return now.indexOf(n) >= 0; }))
         : (now.indexOf(rec.bundle) >= 0 || now.indexOf("/" + String(rec.bundle).replace(/^\//, "")) >= 0);
       if (!same) return;
-      setTimeout(function () { tellNewer12528("Could not reach the server."); }, 1200);
+      /* Round 14772 (w14): the reload came back on the same build, and the app told the person "Could not reach the server."
+         - a guess about the network it cannot see. The page in front of them was served fine; the new build is simply not
+         what came back (a deploy that has not finished, a saved shell, a rollback). It says what it knows now, and what to
+         do next. */
+      setTimeout(function () { tellNewer12528("This page is still on the old version - the new one did not load. Try Reload now again in a minute."); }, 1200);
     });
     navigator.serviceWorker.addEventListener("controllerchange", function () {
       if (!pendingUpdate) return;

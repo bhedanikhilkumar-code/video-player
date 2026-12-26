@@ -1209,6 +1209,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "That video is too large for the free server. Try a shorter video.": ["यह वीडियो फ्री सर्वर के लिए बहुत बड़ा है. छोटा वीडियो आज़माएं.", "આ વિડિયો ફ્રી સર્વર માટે ઘણો મોટો છે. નાનો વિડિયો અજમાવો."],
    "The server did not understand that download type. Try the video or MP3 button.": ["सर्वर उस डाउनलोड प्रकार को नहीं समझा. वीडियो या MP3 बटन आज़माएं.", "સર્વર એ ડાઉનલોડ પ્રકાર સમજ્યું નહીં. વિડિયો કે MP3 બટન અજમાવો."],
    "Something went wrong. Please try again.": ["कुछ गड़बड़ हुई. फिर कोशिश करें.", "કંઈક ગડબડ થઈ. ફરી પ્રયાસ કરો."],
+    "This page is still on the old version - the new one did not load. Try Reload now again in a minute.": ["यह पेज अभी पुराने संस्करण पर है - नया लोड नहीं हुआ. एक मिनट में फिर से Reload now दबाएं.", "આ પેજ હજી જૂની આવૃત્તિ પર છે - નવી લોડ થઈ નથી. એક મિનિટ પછી ફરી Reload now દબાવો."],
    "Could not reach the server.": ["सर्वर तक नहीं पहुंच सके.", "સર્વર સુધી પહોંચી ન શકાય."],
    "Failed": ["नहीं हो सका", "નિષ્ફળ"],
    "Looking up formats...": ["फॉर्मेट खोजे जा रहे हैं...", "ફોર્મેટ શોધાઈ રહ્યા છે..."],

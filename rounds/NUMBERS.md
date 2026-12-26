@@ -2862,3 +2862,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14767 | w17 | 2026-12-27 | Round 14767 (lane w27): the takeout import skips ads and removed videos |
 | 14713 | w16 | 2026-12-27 | Round 14713 (w16): a wrong-shaped activity log, goal celebration or reminder report is copied and reported |
 | 14769 | w6 | 2026-12-27 | Round 14769 (w6): the music-mode mini player pauses a device file |
+| 14764 | w5 | 2026-12-27 | Round 14764 (w5): the paste box names the reason it refused a link |
+| 14772 | w14 | 2026-12-27 | Round 14772 (w14): a reload that came back on the old build says so |
