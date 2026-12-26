@@ -2786,5 +2786,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14671 | w6 | 2026-12-27 | Round 14671 (w6): the resume card keeps the row rule - no point past the end, none on a watched video |
 | 14657 | queue | 2026-12-27 | Round 14657: the live wipe card's empty line names its own card |
 | 14674 | w2 | 2026-12-27 | Round 14674 (w2): Fill my break fills the break - the largest total that fits |
-| 14602 | w14 | 2026-12-27 | Round 14602 (w14): a backup from a newer build says what it could not take |
-| 14678 | w17 | 2026-12-27 | Round 14678: the storage card's sentence follows a language switch |
+| 14661 | w16 | 2026-12-27 | Round 14661: the older subtitle offsets, the written .srt files and the lock state of the wrong shape are copied and rep |

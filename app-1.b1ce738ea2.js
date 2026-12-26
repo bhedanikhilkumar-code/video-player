@@ -294,6 +294,11 @@ function sayQueueLine12435(txt) {
          its place, one sentence from announce9388. */
       if (!bad && (k === "vp-lpview.v1" || k === "vp-lpspeeds.v1" || k === "vp-suboff.v1")
           && (!parsed9388 || typeof parsed9388 !== "object" || Array.isArray(parsed9388))) bad = true;
+      /* Round 14661 (w16): the same gap the twenty-one stores before this one already got. A value that parses to
+         anything but a plain object is damage for vp-suboff314.v1, vp-srtwritten.v1 and vp-lock288.v1 too:
+         bytes copied, key dropped, an empty map in its place, one sentence from announce9388. */
+      if (!bad && (k === "vp-suboff314.v1" || k === "vp-srtwritten.v1" || k === "vp-lock288.v1")
+          && (!parsed9388 || typeof parsed9388 !== "object" || Array.isArray(parsed9388))) bad = true;
       if (!bad) return;
       var copied = false;
       if (raw.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + k, raw); copied = true; } catch (e) {} }
