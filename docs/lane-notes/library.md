@@ -1352,3 +1352,11 @@ rule lumped that store in with the plain-object ones, so the app's own note was 
 was dropped at boot: measured, a typed note read back as null and the box was empty after a reload, and no
 settings or full backup export could carry it either. A string is that store's shape now; anything else
 that parses is still damage. The writer is untouched, so notes already saved as strings keep working.
+
+## Round 14852 (lane w27): the settings export carries no list rows
+
+The chip "Export settings, without lists" promised a settings-only file, but the settings object it
+wrote carried vp-restorepoints.v1, and a restore point is a snapshot of the lists: measured on the base,
+a Watch later row and a queue row sat in the file with their titles and ids. The export drops the
+restore points now, so the file holds settings and nothing else - they stay on the device that made
+them, and the settings they would have carried are in prefs already.

@@ -57799,9 +57799,22 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
   });
   (function () {
     var btn = $("libExpSet289"); if (!btn || typeof vpBuildBackup282 !== "function") return;
+    /* Round 14852 (lane w27): the chip says "Export settings, without lists" and the line after it says the same,
+       but the settings object carried vp-restorepoints.v1 - and a restore point is a snapshot of the lists. Measured
+       on the base: a Watch later row and a queue row sat in the file with their titles and ids, so a person who shared
+       their settings shared their saved videos. The restore points stay on the device that made them; they are lists,
+       not settings, and the settings they would carry are in prefs already. */
+    function settingsWithoutLists27240(src) {
+      var out = {};
+      Object.keys(src || {}).forEach(function (k) {
+        if (k === "vp-restorepoints.v1") return;
+        out[k] = src[k];
+      });
+      return out;
+    }
     btn.addEventListener("click", function () {
       var full = vpBuildBackup282();
-      var data = { app: full.app, version: full.version, exportedAt: full.exportedAt, settings: full.settings };
+      var data = { app: full.app, version: full.version, exportedAt: full.exportedAt, settings: settingsWithoutLists27240(full.settings) };
       var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
       var n = new Date(), day = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0");
