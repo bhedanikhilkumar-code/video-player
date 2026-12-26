@@ -5037,6 +5037,11 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     /* Round 10910 (w15): the search's own cap note, hooked the way history's cap note is - in the list, where a person
        who has scrolled past the summary still reads it. */
     if (ul === favList && favMatchTotal10014 > items.length) favCapNote10014(items.length, favMatchTotal10014);
+    /* Round 14740 (lane w27): every list repaint comes through here, and the rules builder beside the lists counts
+       them - its "Matches: N" was painted only when the builder's own fields changed, so a row that left a list left
+       the count behind: two favourites, one removed, the builder still said "Matches: 2" and Apply then showed one.
+       The builder repaints with the list that changed. */
+    if (typeof window.__vpBuilderPaint5637 === "function") { try { window.__vpBuilderPaint5637(); } catch (e27437) {} }
   }
   // Round 10059: history is trimmed to the last N rows (HIST_MAX, or the size control), and a row leaving says so at the
   // moment it goes - but a person who comes back later saw twenty rows out of sixty and nothing said the other forty had
@@ -73849,6 +73854,11 @@ var repl1241414 = vpAddedSincePEND(snap478);
       rows5637.slice(0,5).forEach(function(label5637){var li=document.createElement("li");li.dir="auto";li.textContent=label5637;preview.appendChild(li);});
     }
     form.addEventListener("input",paint);form.addEventListener("change",paint);card.addEventListener("toggle",function(){if(card.open)paint();});
+    // Round 14740 (lane w27): the count below is painted only when this builder's own fields change, so a row that
+    // leaves the library leaves the count behind - measured: two favourites under "Saved in list = Favourites", one
+    // removed from the list beside it, and the builder still said "Matches: 2" while Apply showed one row. The painter
+    // is handed out here so the library repaint can ask for it again.
+    window.__vpBuilderPaint5637 = paint;
     reset.addEventListener("click",function(){form.reset();paint();words.focus();});
     form.addEventListener("submit",function(e){e.preventDefault();libSearch.value=build();var all=scope.querySelector('[data-scope="all"]');if(all)all.click();libSearch.dispatchEvent(new Event("input",{bubbles:true}));toast(T("Search rules applied."));});
     scope.parentNode.insertBefore(card,scope);

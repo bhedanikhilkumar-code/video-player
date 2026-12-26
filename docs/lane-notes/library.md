@@ -1260,3 +1260,13 @@ Eight guards that declare 240-300 s, run one at a time on a fresh main: 1 s, 92 
 running when the cut came at 95-101 s. Nothing came near what it declares, which is why the sample's trim - priced by the
 declared number - keeps cheap guards out and lets slow ones in. The register has the table; `docs/guard-costs.json` has the
 measured costs the ratchet reads, and the landing still does not consult it.
+
+## Round round14740: the rules builder's count follows the lists it counts
+
+The search rules builder previews its rules with a line of its own: `Matches: 2`, over the first few matching titles. Measured on the tip (2026-12-27, app-1.7a33bd252f.js): with the builder open on `Saved in list = Favourites` over two favourites it read `Matches: 2`, which was right. Removing one of those favourite rows from the list beside it left the builder still reading `Matches: 2`, and pressing Apply then showed one row under `Favourites 1`. The count is painted when the builder's own fields change, and a row leaving the library is not one of those.
+
+Fix: the builder hands its painter to the page, and the library repaint asks for it again, so a row that leaves a list leaves the count right too.
+
+Measured after the fix, same seed: the builder reads `Matches: 2` with two favourites, `Matches: 1` once one is removed, and Apply shows the one row it promised.
+
+Test: `tests/round14740-the-builder-preview-follows-the-lists.browser.cjs` - it opens the builder, sets the list rule, removes a favourite from the list beside it, and reads the count and then the applied rows.
