@@ -2910,3 +2910,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14827 | w5 | 2026-12-27 | Round 14827 (w5): a row restored from the bin replaces the removal note |
 | 14830 | w13 | 2026-12-27 | Round 14830 (w13): the version derivation takes the shape it is handed |
 | 14816 | w3-storage | 2026-12-27 | Round 14816 (w3-storage): the undo snapshot a Clear writes answers its save, and says when the browser refused it |
+| 14800 | w2 | 2026-12-27 | Round 14800 (w2): Add the queue to this playlist says the one reason it added nothing |
