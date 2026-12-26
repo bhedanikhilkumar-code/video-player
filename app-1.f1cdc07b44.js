@@ -1653,6 +1653,9 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
   }
 // Round 11810 (w2): the two sentences the downloader can say about a Save link, translated in the same edit.
 Object.assign(TR_MSG, {
+  "The backup was saved, but the reminder that one was taken could not be saved.": ["बैकअप सेव हो गया, पर यह याद रखने वाली बात सेव नहीं हो सकी कि बैकअप लिया गया था.", "બ્યાકઅપ સેવ થઈ ગયું, પણ બ્યાકઅપ લેવાયું હતું એ યાદ રાખતી નોંધ સેવ થઈ શકી નહીં."],
+});
+Object.assign(TR_MSG, {
   "Clear finished and failed": ["पूरे हुए और असफल हटाएं", "પૂરા થયેલા અને નિષ્ફળ દૂર કરો"],
   "Cleared {n} finished and failed downloads.": ["{n} पूरे हुए और असफल डाउनलोड हटाए गए।", "{n} પૂરા થયેલા અને નિષ્ફળ ડાઉનલોડ દૂર કર્યા."],
   "This app cannot look at the file on the server from here. Open the link to see whether it is still there.": ["यह ऐप यहां से सर्वर पर फ़ाइल नहीं देख सकता. लिंक खोलकर देखें कि फ़ाइल अभी है या नहीं.", "આ ઍપ અહીંથી સર્વર પરની ફાઇલ જોઈ શકતી નથી. લિંક ખોલીને જુઓ કે ફાઇલ હજી છે કે નહીં."],
@@ -23205,7 +23208,7 @@ var repl124149 = vpAddedSincePEND(snap415);
     if (nRp7649) libBackupMsg.textContent += " " + T("Restore points") + " " + T("included: ") + nRp7649 + ".";
     var nOff7649 = incCount7649("vp-offline-links.v1");
     if (nOff7649) libBackupMsg.textContent += " " + T("Links saved while offline") + " " + T("included: ") + nOff7649 + ".";
-    bkMark();
+    if (bkMark(true) === false) libBackupMsg.textContent += " " + T("The backup was saved, but the reminder that one was taken could not be saved.");
   }
   $("libExport").addEventListener("click", vpSaveBackup282);
   if ($("libCopyBackup")) $("libCopyBackup").addEventListener("click", function () {
@@ -24276,7 +24279,12 @@ var repl124149 = vpAddedSincePEND(snap415);
   // file, said "Backup saved" and then forgot it - the reminder kept asking and nothing said why. It reports the
   // refused write like the other direct writers. The snooze is only cleared once the mark itself landed, which the
   // statement order already gives: a throw leaves it alone.
-  function bkMark() { try { localStorage.setItem(BK_LAST, String(Date.now())); localStorage.removeItem(BK_SNOOZE); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } bkRender(); }
+  /* Round 14849 (w5): a backup saved on a full device said two opposite things at once - the line said "Backup
+   saved (1 favourite)." and a toast said "Could not save - the browser storage is full or blocked." The backup file
+   itself is a download and it did land; what could not be written is the reminder that one was taken. Measured with
+   setItem throwing: both sentences on screen together. bkMark now reports whether the reminder landed, and the export
+   line says which of the two happened instead of leaving the toast to contradict it. */
+  function bkMark(bkMarkQuiet) { try { localStorage.setItem(BK_LAST, String(Date.now())); localStorage.removeItem(BK_SNOOZE); bkRender(); return true; } catch (e) { if (!bkMarkQuiet && typeof storageWarn === "function") storageWarn(); bkRender(); return false; } }
   // Round 12705 (w11): the Automatic backup hint says it waits until "you have saved at least three videos", and this
   // count added the number of playlists instead of the videos inside them - three videos saved in one playlist counted
   // as one, so the backup never came for the case the sentence describes. It counts the saved rows now.
