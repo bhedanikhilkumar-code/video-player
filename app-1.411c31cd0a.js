@@ -4925,7 +4925,12 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
          while the note said it was gone. A deliberate removal says so before the save, the same way a shelf row taken
          back after Restore picked does (libWroteDrop7472). */
       if (typeof libWroteDrop7472 === "function") libWroteDrop7472([item.id]);
-      var okLib7435_1 = saveLib(); paintQueue12471();
+      /* Round 14741 (w2): this repainted the queue rows only. The heading's count is written by renderCounts, which the
+         queue's own repaint (round 12471's renderQueueOnly13458) calls - so removing the last row left "Up next (queue)(3)"
+         over an empty queue until something else repainted the library. The removal and its undo now go through the
+         queue's repaint, which writes the rows, the count and the bar together. */
+      var okLib7435_1 = saveLib();
+      if (typeof renderQueueOnly13458 === "function") renderQueueOnly13458(); else paintQueue12471();
       /* Round 13239 (w4): a queue edit repaints the queue and nothing else since 12471, and the bar's count, its
          aria-label and the sr-only region 10263 added were written only from the renderLib wrapper - so the removal
          left them showing the count from before the edit. The refresh goes here, where the queue changes, and not in
@@ -4954,7 +4959,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       if (lib.queue.map(function (x) { return x.id; }).join(",") !== backW30.map(function (x) { return x.id; }).join(",")) {
         lib.queue = backW30.slice(); saveLib();
       }
-      paintQueue12471();
+      if (typeof renderQueueOnly13458 === "function") renderQueueOnly13458(); else paintQueue12471();
         /* Round 13239 (w4): the undo puts a row back, which changes the count the same way the removal did. */
         if (typeof window.__vpQProgStale === "function" ? window.__vpQProgStale() : true) {
           if (typeof window.__vpQProgTick === "function") window.__vpQProgTick();
