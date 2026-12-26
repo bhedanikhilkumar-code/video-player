@@ -1128,3 +1128,9 @@ The picture file lives at tests/fixtures/video-30s.b64.js as base64 - a round pa
 tests/local-fixture.cjs writes it to /tmp/fixture-30s.mp4 when it is missing. The tone-only names stay tone-only: 13997
 asks what a file with no picture says about its own controls.
 
+## Round 14651 (w12): five more rows, and the two ways a green guard lied
+
+The register gained five measured rows (14603, 14611, 14615, and 14268 which caught a real defect) plus two sections that
+matter more than the rows: nine guards were dead for want of a /tmp fixture nothing in the repo wrote, and 14205 looked like a
+guard that had drifted from the app when the app was right and its fixture had no picture to float.
+

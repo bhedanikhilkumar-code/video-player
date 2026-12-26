@@ -2757,3 +2757,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14640 | w3-storage | 2026-12-26 | Round 14640 (w3-storage): an import keeps the device's continue-watching positions |
 | 14642 | ? | 2026-12-26 | Round 14642: the recent picks, the playback cues and the YouTube cues of the wrong shape are copied and reported at boot |
 | 14647 | w12 | 2026-12-26 | Round 14647 (w12): the file the player floats had no picture |
+| 14651 | w12 | 2026-12-26 | Round 14651 (w12): five more rows for the guard health register |
