@@ -2758,3 +2758,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14642 | ? | 2026-12-26 | Round 14642: the recent picks, the playback cues and the YouTube cues of the wrong shape are copied and reported at boot |
 | 14647 | w12 | 2026-12-26 | Round 14647 (w12): the file the player floats had no picture |
 | 14651 | w12 | 2026-12-26 | Round 14651 (w12): five more rows for the guard health register |
+| 14649 | w2 | 2026-12-26 | Round 14649 (w2): a retry chip does not stand over the new attempt, and one retry is one load |

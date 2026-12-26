@@ -10265,6 +10265,10 @@ var repl124144 = vpAddedSincePEND(snap415);
   }
   if (playerRetryBtn) playerRetryBtn.addEventListener("click", function () {
     if (!curId) return;
+    /* Round 14649 (w2): a fast double tap fired two loads - the chip hides on the first tap, but a second tap in the
+       same task still reached this handler, so two frames were built and two embeds requested for one retry. The chip
+       is only tappable while it is on screen, so a tap that arrives after it has gone is not a second retry. */
+    if (playerRetryBtn.hidden) return;
     playerError.hidden = true; showPlayerRetry(false); showPlayerYt(false);
     linkInput.value = curId;
     var t = curTime >= 5 ? Math.floor(curTime) : null;
@@ -10335,6 +10339,10 @@ var repl124144 = vpAddedSincePEND(snap415);
       return;
     }
     linkError.hidden = true; playerError.hidden = true;
+    /* Round 14649 (w2): this cleared the error line when a new load started but left the failed attempt's "Try again"
+       chip standing over the loading skeleton, so the app offered a control for a failure it had already replaced - and
+       pressing it started the same load again. Every new attempt clears the chip with the line it belongs to. */
+    if (typeof showPlayerRetry === "function") showPlayerRetry(false);
     if (typeof showPlayerYt === "function") showPlayerYt(false);
     showDlHandoff(false);
     saveResume(true);
