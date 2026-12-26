@@ -3182,7 +3182,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   }
   (function () {
     /* Round w17: the keyboard goes back to the row the reload put back. */
-    try { vpUndoFocus13901(); } catch (eF) {}
+    try { vpUndoFocus13901(); } catch (eF) {} /* Round 14729 (lane queue): the undo a reload finishes writes the words to say into vp-undo-said.v1, and nothing read that key - the places came back in silence after the restore. The boot that finishes the undo says them here, once, and clears the key. */ try { var said13900r = sessionStorage.getItem(UNDO_SAID13900); if (said13900r) { sessionStorage.removeItem(UNDO_SAID13900); setTimeout(function () { try { toast(said13900r); } catch (eS13900) {} }, 500); } } catch (eR13900) {}
     var run = function () { setTimeout(function () { try { vpUndoOffer13900(); } catch (e) {} }, 2600); };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
     else run();
@@ -4065,7 +4065,16 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     var pre13900 = null;
     try { pre13900 = localStorage.getItem(LIB_KEY); } catch (e) { pre13900 = null; }
     var ok = saveLibInner();
-    if (ok) { try { libPreRaw13900 = pre13900; libPostRaw13900 = localStorage.getItem(LIB_KEY); } catch (e) { libPreRaw13900 = null; libPostRaw13900 = null; } }
+    if (ok) { try {
+      /* Round 14729 (lane queue): the pair a note carries is "the store before the first write since the last note,
+         and after the latest one". Every save used to rewrite both halves, so a handler that saves and then calls
+         something that saves again left the note describing the later write: Start over zeroes the place, saves, and
+         loadVideo() saves again - the record's "before" already held the place at zero, so the note's reloaded Undo could
+         only put back a store that had lost it (measured: vp-undo-keep.v1 with preT [0], and no write with the place
+         after pressing it). The before is kept until a note consumes it; the after is always the latest write. */
+      if (libPreRaw13900 === null) libPreRaw13900 = pre13900;
+      libPostRaw13900 = localStorage.getItem(LIB_KEY);
+    } catch (e) { libPreRaw13900 = null; libPostRaw13900 = null; } }
     libWriteRefused8851 = (ok === false);
     if (ok) { try { document.dispatchEvent(new Event("vp-lib-change")); } catch (e) {} return ok; }
     /* Round 8773: a refused library write left the lists holding rows the device never took, so a removed row vanished
