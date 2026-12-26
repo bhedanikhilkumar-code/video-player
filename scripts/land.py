@@ -9904,6 +9904,42 @@ def regenerate_bundle_pointers(root, base=None):
     return wrote
 
 
+def reestablish_version_after_prep(root, base, files):
+    """Round w13e, from main and three app merges that landed without a tag: the version is written after the LAST prep.
+
+    put_version_in_tree runs once, after the first prep and before the gate - and the re-apply inside the lock runs the
+    round's prep again, whose own reset of package.json takes that write with it. Every one of 14496, 14453 and 14492
+    waited for the lock, and every one of them merged carrying its base's version: no tag, no Release, and a round nobody
+    could release, reported as landed. The tree the commit is built from exists only after the last prep has run, so the
+    version is written here, after it and before the commit.
+
+    Returns the path it wrote, or None when there was nothing to write - a round that claims no version, or a tree that
+    already carries the one it claims. The caller carries the path, because a write the commit does not carry is the same
+    defect one layer down.
+    """
+    if not _CLAIMED_VERSION:
+        return None
+    if not (_ALLOCATED_VERSION and _ALLOCATED_VERSION == _CLAIMED_VERSION):
+        return None
+    want = _CLAIMED_VERSION[1:] if _CLAIMED_VERSION.startswith('v') else _CLAIMED_VERSION
+    have = version_in_tree(root)
+    if have and have.startswith(want + '.'):
+        # The tree already carries the version this landing claims, so there is nothing to write and nothing to say: the
+        # fast path must not print a step it did not take.
+        return None
+    written = put_version_in_tree(root, base)
+    if not written:
+        return None
+    try:
+        now = (json.load(open(os.path.join(root, written), encoding='utf8')) or {}).get('version')
+    except Exception:
+        now = None
+    print('land: the version is written after the last prep, so the commit this landing makes carries %s rather than the '
+          'base\'s %s - a prep that reset the file took the earlier write with it' % (now, package_version_key_at(root, base)),
+          flush=True)
+    return written
+
+
 def carry_bundle_pointers(root, files, base=None):
     """The round's file list plus whatever the pointer regeneration wrote.
 
@@ -12166,6 +12202,15 @@ def main():
             print('land: re-applied inside the lock in %.1f s onto %s, and the round\'s %d test file(s) passed on that tree '
                   'in %.1f s. The gate ran on that tree too, before the commit.'
                   % (spent, args.base[:8], len(args.test), test_seconds))
+
+        # Round w13e, from main and three app merges that landed without a tag (14496, 14453, 14492): the version is written
+        # after the LAST prep, not before the in-lock re-apply. The order is the fix - re-apply the prep, compare the bytes,
+        # write the version, commit, merge - because the tree the commit is built from only exists after the last prep has
+        # run, and a prep that resets package.json takes an earlier write with it. All three of those merges waited for the
+        # lock, and all three carried their base's version: no tag, no Release, and nothing said so.
+        _late_version = reestablish_version_after_prep(root, args.base, args.files)
+        if _late_version and _late_version not in args.files:
+            args.files = _keep_ledger_row(list(args.files) + [_late_version])
 
     # Round 8574, from main: --reapply is the wider door than --prep. The prep re-applies a round whose base moved; this runs a
     # round's own script on the base the lock holds, so a round whose files must all move together - two bundles and index.html -
