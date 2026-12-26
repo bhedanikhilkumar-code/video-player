@@ -23032,6 +23032,7 @@ var repl124149 = vpAddedSincePEND(snap415);
     // Watch later, for the queue and Watch later together, and for a playlist's own dropped videos, so "the list"
     // was whichever was nearest - and the queue and Watch later both cap at 50, so a person could not tell which.
     "Your lists were restored, but something later in the file could not be read.": ["आपकी सूचियाँ वापस आ गईं, पर फ़ाइल में इसके बाद का कुछ हिस्सा पढ़ा नहीं जा सका.", "તમારી યાદીઓ પાછી આવી, પણ ફાઇલમાં એના પછીનો કંઈક ભાગ વાંચી શકાયો નહીં."],
+    "Remove a row from that list and import the file again to bring the rest in.": ["उस सूची से एक पंक्ति हटाएं और फ़ाइल दोबारा इम्पोर्ट करें, बाकी भी आ जाएंगी.", "એ યાદીમાંથી એક પંક્તિ કાઢો અને ફાઇલ ફરીથી ઇમ્પોર્ટ કરો, બાકીની પણ આવી જશે."],
     "Not added because the queue is full at {n}: ": ["जोड़े नहीं गए क्योंकि कतार भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે કતાર ભરાઈ ગઈ છે ({n} સુધી): "],
     "Not added because Watch later is full at {n}: ": ["जोड़े नहीं गए क्योंकि बाद में देखें सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે પછી જુઓ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
     "Not added because the playlist holds {n} videos at most: ": ["जोड़े नहीं गए क्योंकि एक प्लेलिस्ट में {n} वीडियो तक आते हैं: ", "ઉમેર્યા નથી કારણ કે એક પ્લેલિસ્ટમાં {n} વીડિયો સુધી આવે છે: "],
@@ -23824,6 +23825,12 @@ var repl124149 = vpAddedSincePEND(snap415);
         if (pnLoopsDrop3327) libBackupMsg.textContent += " " + T("Not added because the practice loop lists are full: ") + pnLoopsDrop3327 + ".";
         if (hotDrop13090) libBackupMsg.textContent += " " + T("Not added because the most-watched lists are full: ") + hotDrop13090 + ".";
         if (hotBad13090) libBackupMsg.textContent += " " + T("The most-watched list in this backup could not be read.");
+        /* Round 14735 (w14): every cap sentence says why a row did not come in and how many, and nothing said what to do
+           about it - a person learns "Not added because the queue is full at 50: 13." and is left there. The route is the
+           app's own rule: a full list has to lose a row before an import can bring another in, and the same file can be
+           imported again. One line, once, and only when a cap actually dropped something. The unreadable rows get no
+           route, because there is none to give - they are named and left alone. */
+        if (capAll8228 || hcapN3319 || dcapN3321 || pcapN3320 || ncapN3323 || binDrop7332 || ccapN3324 || lcapN3325 || mcapN3325 || pnLoopsDrop3327 || hotDrop13090) libBackupMsg.textContent += " " + T("Remove a row from that list and import the file again to bring the rest in.");
         // Round 526 fix 1: Watch later items always imported (ln counted them, and the
         // preview dialog named them), but the done message never said so - a backup that
         // only added Watch later entries read "Imported 0 queued, 0 favourites and 0
