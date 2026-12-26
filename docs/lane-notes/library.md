@@ -1045,3 +1045,15 @@ was dropped, and the person was told "Could not read your saved searches. Starti
 showing only its own button. The key is out of that list now; the reader still treats anything that is not an array of
 strings as no saved searches, so nothing else changed.
 
+
+## Round round14598: a list's own sort chip must not put back the rows the search hid
+
+The library search box hides the rows that do not match the word. Measured on the tip (2026-12-26, app-1.7803fe49c8.js): four videos in Watch later, `alpha` in the box, and the card drew one row under the sentence `Showing 1 of 4 · Watch later 1`. One tap on the card's own `Sort A to Z` chip and the card drew all four rows again - alpha, bravo, mike, zebra - while the box still held `alpha` and the sentence still said `Showing 1 of 4`. Three rows the search had hidden came back, and the count over them did not move. The queue's own sort chip does not do this.
+
+Cause: the search pass (`applyLibSearch`) hides painted rows after a list is built; the card's sort chip repaints its list through a narrow helper (`renderLaterOnly13375` -> `paintLater11358`) that rebuilds every row and never re-runs the pass. Continue watching already re-runs the pass after a repaint (round 5627) for exactly this reason.
+
+Fix: the narrow repaint re-runs the search pass when the box holds a word, behind its own re-entry guard, so a repaint cannot put a filtered-out row back on screen.
+
+Measured after the fix, same seed: `alpha` leaves one row, the card's sort chip leaves it one (`Showing 1 of 4 · Watch later 1`), a second tap leaves it one, and clearing the box shows all four in the order the chip chose (zebra, mike, bravo, alpha) - the chip still sorts.
+
+Test: `tests/round14598-the-sort-chip-brings-back-the-rows-the-search-hid.browser.cjs` - it seeds the four titles, types the word, presses the card's own chip and reads the rows, the box and the sentence on the same screen.
