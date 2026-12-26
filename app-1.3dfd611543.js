@@ -343,7 +343,7 @@ function sayQueueLine12435(txt) {
       // Round 9995: the notice said a copy was kept and stopped there. It never said the app can take a backup file
       // back in, which is the one route that returns the data a person has just lost - and the library card carries that
       // button. All three builders of the sentence carry it, so the toast, the boot note and the card line agree.
-      msg += " " + T("Import a backup to bring it back.");
+      msg += " " + T("You can put it back from Manage app storage.");
       say(msg, 7000);
     } catch (e) {}
   };
@@ -373,7 +373,7 @@ function sayQueueLine12435(txt) {
         // Round 9995: the notice said a copy was kept and stopped there. It never said the app can take a backup file
         // back in, which is the one route that returns the data a person has just lost - and the library card carries that
         // button. All three builders of the sentence carry it, so the toast, the boot note and the card line agree.
-        msg += " " + T("Import a backup to bring it back.");
+        msg += " " + T("You can put it back from Manage app storage.");
         say(msg, 7000);
       } catch (e) {}
     };
@@ -388,7 +388,7 @@ function sayQueueLine12435(txt) {
     var copied = false;
     if (raw && raw.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + key, raw); copied = true; } catch (e) {} }
     try { if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389(key, copied); } catch (e) {}
-    return T("Could not read your saved {what}. Starting fresh.").replace("{what}", T(word)) + " " + (copied ? T("A copy was kept.") : T("No copy could be kept.")) + " " + T("Import a backup to bring it back.");
+    return T("Could not read your saved {what}. Starting fresh.").replace("{what}", T(word)) + " " + (copied ? T("A copy was kept.") : T("No copy could be kept.")) + " " + T("You can put it back from Manage app storage.");
   }
   window.__vpDamagedStore10064 = vpDamagedStore10064;
   var YT_ORIGIN = "https://www.youtube-nocookie.com";
@@ -3282,6 +3282,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     "Could not read your saved {what}. Starting fresh.": ["आपका सहेजा {what} पढ़ा नहीं जा सका। नए सिरे से शुरू।", "તમારું સાચવેલું {what} વાંચી શકાયું નહીં. નવેસરથી શરૂ."],
     "Could not read your saved {what}. Starting fresh, along with {n} other stores.": ["आपका सहेजा {what} पढ़ा नहीं जा सका। {n} अन्य स्टोर के साथ नए सिरे से शुरू।", "તમારું સાચવેલું {what} વાંચી શકાયું નહીં. {n} અન્ય સ્ટોર સાથે નવેસરથી શરૂ."],
     "Could not read your saved {what}. Starting fresh, along with 1 other store.": ["आपका सहेजा {what} पढ़ा नहीं जा सका। 1 अन्य स्टोर के साथ नए सिरे से शुरू।", "તમારું સાચવેલું {what} વાંચી શકાયું નહીં. 1 અન્ય સ્ટોર સાથે નવેસરથી શરૂ."],
+    "You can put it back from Manage app storage.": ["\u0907\u0938\u0947 \u0910\u092a \u0938\u094d\u091f\u094b\u0930\u0947\u091c \u0938\u0947 \u0935\u093e\u092a\u0938 \u0930\u0916 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964", "\u0aa4\u0ac7\u0aa8\u0ac7 \u0a8d\u0aaa \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0ac7\u0a9c\u0aae\u0abe\u0a82\u0aa5\u0ac0 \u0aaa\u0abe\u0a9b\u0ac1\u0a82 \u0aae\u0ac2\u0a95\u0ac0 \u0ab6\u0a95\u0abe\u0aaf \u0a9b\u0ac7."],
     "A copy was kept.": ["एक कॉपी रख ली गई है।", "એક કૉપી રાખવામાં આવી છે."],
     "Import a backup to bring it back.": ["\u0907\u0938\u0947 \u0935\u093e\u092a\u0938 \u0932\u093e\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u092c\u0948\u0915\u0905\u092a \u0907\u0902\u092a\u094b\u0930\u094d\u091f \u0915\u0930\u0947\u0902.", "\u0aa4\u0ac7\u0aa8\u0ac7 \u0aaa\u0abe\u0a9b\u0ac1\u0a82 \u0ab2\u0abe\u0ab5\u0ab5\u0abe \u0aac\u0ac7\u0a95\u0a85\u0aaa \u0a87\u0aae\u0acd\u0aaa\u0acb\u0ab0\u0acd\u0a9f \u0a95\u0ab0\u0acb."],
     "No copy could be kept.": ["कोई कॉपी नहीं रखी जा सकी।", "કોઈ કૉપી રાખી શકાઈ નથી."],
