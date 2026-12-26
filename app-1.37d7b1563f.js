@@ -2793,7 +2793,12 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       // Round 14528 (w2): the region is the words now, not the whole note (round 14030), so the cleared frame holds an
       // empty region and nothing else. A repeat is said by the region changing twice, not by an invisible character.
       text3391.textContent = "";
-      setTimeout(function () { if (text3391.parentNode) text3391.textContent = shown11202; }, 0);
+      /* Round 14611 (w2): the delayed rewrite only asked whether the region was in the page, so a note that landed in
+         the same tick as the repeat had its sentence replaced a moment later by the one before it - measured: raise
+         "Queue sorted" twice and then "Saved to your library" in one task, and the line read "Queue sorted" while the
+         last note said the other thing. The write now belongs to the note that scheduled it: if the line has moved on
+         to another sentence, this one stays where it is. */
+      setTimeout(function () { if (text3391.parentNode && toastMsg9263 === String(msg)) text3391.textContent = shown11202; }, 0);
     }
     // Round 8743 (w6): remember which key these words came from so a language change can write them again.
     try { text3391._key8743 = noteKey8743(msg); } catch (e) {}
