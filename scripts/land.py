@@ -2067,6 +2067,11 @@ def allocate_version_if_needed(tok, root, number, lane, files, claimed):
     """
     if claimed:
         return claimed, 'named'
+    # Round 14871 (w13), from main and w10: a tooling round publishes nothing - it declares no package.json and cuts no tag -
+    # so it must not allocate a version either. The ref it created was never used, it filled refs/versions, and it moved the
+    # number past a version nobody published, so the next round that does publish starts higher for no reason.
+    if _TOOLING:
+        return None, 'none'
     if not number or not carries_app_code(files):
         return None, 'none'
     version = claim_version(tok, root, number, lane,
