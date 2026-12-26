@@ -444,6 +444,10 @@ def do_download(t, p):
         probe = subprocess.run(["ffmpeg", "-nostdin", "-i", os.path.join(d, f)], capture_output=True, text=True, timeout=120)
         streams = re.findall(r"Stream #\d+:\d+[^:]*: (Video|Audio):", probe.stderr or "")
         has_video, has_audio = "Video" in streams, "Audio" in streams
+        # Round 14621 (downloader): the resolution the file really came in, read from the same probe. The answer named the
+        # container a fallback produced and never the picture, so a 480p file arrived under a 720p label with nothing said.
+        _wh = re.search(r"Video: .*?(\d{2,5})x(\d{2,5})", probe.stderr or "")
+        if _wh: t["height"] = int(_wh.group(2))
         if kind == "audio" and not (has_audio and not has_video):
             raise Bad("no_audio_only", "This link has no separate audio track, so there is no audio file to keep as it is. "
                                        "Ask for MP3 to get just the sound.")
@@ -985,7 +989,7 @@ def status(tid):
         return {"id": tid, "type": "download", "status": "error",
                 "error": {"code": "cancelled", "message": "You cancelled this download."}}
     t = TASKS.get(tid) or abort(404)
-    out = {k: t.get(k) for k in ("id", "type", "status", "progress", "phase", "result", "error", "name", "used", "captions", "container", "vformat")}
+    out = {k: t.get(k) for k in ("id", "type", "status", "progress", "phase", "result", "error", "name", "used", "captions", "container", "vformat", "height")}
     if t.get("status") == "queued":
         # Round 13953 (queue lane): a queued task says how many are queued ahead of it, so the app can say what the wait is.
         mine = created_at(t)
