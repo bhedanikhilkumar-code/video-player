@@ -459,6 +459,21 @@ def do_download(t, p):
                         "-map", "0:v:0", "-c", "copy", "-an", silent],
                        check=True, timeout=120, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         os.replace(silent, source)
+    # Round 14552 (downloader): a range is checked against the clip, not only against itself. Measured on the live server
+    # (task 99fb2be7): the 30-second flower.mp4 asked for from 600 to 605 answered done with a 261-byte mp4 - a container
+    # header and no frames - so a person was told the download was ready and saved a file no player opens.
+    if start is not None or end is not None:
+        try:
+            dur = float(i.get("duration"))
+        except (TypeError, ValueError):
+            dur = None
+        if dur and dur > 0:
+            if start is not None and start >= dur:
+                raise Bad("range_past_end", "This clip is only %d seconds long, so there is nothing at that time."
+                          % int(round(dur)))
+            # An end past the clip is cut at the end: the part that exists is the part that was asked for.
+            if end is not None and end > dur:
+                end = dur
     if start is not None or end is not None:
         t["phase"] = "trim"
         source = os.path.join(d, f)
@@ -480,6 +495,15 @@ def do_download(t, p):
         cmd += [trimmed]
         subprocess.run(cmd, check=True, timeout=120, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         os.replace(trimmed, source)
+        # Round 14552 (downloader): a cut can leave a container with a stream and no frames - measured on this box, from 2.99
+        # to 3.0 of a 3 s clip answered done with a 1306-byte mp4 that decodes zero pictures. Same code as a range past the end,
+        # because it is the same thing said about a shorter window: there is nothing at that time.
+        if kind in ("video", "muted"):
+            counted = subprocess.run(["ffmpeg", "-nostdin", "-i", source, "-map", "0:v:0", "-c", "copy", "-f", "null", "-"],
+                                     capture_output=True, text=True, timeout=120)
+            m = re.search(r"frame=\s*(\d+)", counted.stderr or "")
+            if not m or int(m.group(1)) == 0:
+                raise Bad("range_past_end", "There is nothing to cut at that time - the range is too short or past the end.")
     # Round 13940 (downloader): what the file carries, not what was asked for. yt-dlp records the caption languages it found and
     # fetched in requested_subtitles, so a site that has no caption in the language picked comes back as an empty list - the
     # panel can say the site had none instead of implying captions the file does not hold.

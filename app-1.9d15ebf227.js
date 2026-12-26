@@ -3442,6 +3442,8 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   /* Round 14493 (downloader): a cancel the server never heard is not a cancel - the download is still running there,
      and the card says so instead of leaving a stopped-looking screen. */
   TR_MSG["The cancel did not reach the server, so the download may still finish. Tap Retry to start it again."] = ["कैंसिल सर्वर तक नहीं पहुँचा, तो डाउनलोड अब भी पूरा हो सकता है. फिर से शुरू करने के लिए Retry दबाएं.", "કૅન્સલ સર્વર સુધી પહોંચ્યું નથી, તેથી ડાઉનલોડ હજી પૂરું થઈ શકે છે. ફરીથી શરૂ કરવા Retry દબાવો."];
+  /* Round 14552 (downloader): the refusal a range past the end gets, in words a person can act on. */
+  TR_MSG["That time is past the end of the clip. Pick a time inside it."] = ["वह समय क्लिप के अंत से आगे है. क्लिप के अंदर का समय चुनें.", "એ સમય ક્લિપના અંતથી આગળ છે. ક્લિપની અંદરનો સમય પસંદ કરો."];
   TR_MSG["Trimming the clip..."] = ["क्लिप काटी जा रही है...", "ક્લિપ કાપવામાં આવી રહી છે..."];
   TR_MSG["Converting the file..."] = ["फ़ाइल बदली जा रही है...", "ફાઇલ બદલાઈ રહી છે..."];
   TR_MSG["Video format set to {f}."] = ["वीडियो फ़ॉर्मैट {f} सेट हो गया।", "વીડિયો ફૉર્મેટ {f} સેટ થયું."];
