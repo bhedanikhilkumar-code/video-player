@@ -2730,3 +2730,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14593 | w2 | 2026-12-26 | Round 14593 (w2): a note that comes off the queue keeps the focus on its close button |
 | 14607 | w8-14607-car-vol-swipe | 2026-12-26 | Round 14607 (worker 8): car mode's volume swipe on a muted file keeps the level the file was at |
 | 14610 | w6 | 2026-12-26 | Round 14610 (w6): the card line says the server has not answered, not "Downloading 1 / 1" |
+| 14608 | w13 | 2026-12-26 | Round 14608 (lane w13): the file list is folded, not refused |
+| 14605 | ? | 2026-12-26 | Round 14605: the A-B repeat loops a device file |

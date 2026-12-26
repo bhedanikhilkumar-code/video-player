@@ -6801,23 +6801,30 @@ def commit_refused(res):
     return bool((res or {}).get('errors'))
 
 
-def refuse_duplicate_paths(files, delete=()):
-    """Refuse a landing whose list names one path twice, before the gate spends a minute on a tree it cannot commit.
+def fold_duplicate_paths(files, delete=()):
+    """One entry per path in both lists, with a line naming what was folded.
 
-    Round 14581 (lane w13), from w11's 14506 and its seven attempts: its prep printed scripts/round-14506-prep.sh twice, the
-    create-commit API refuses a tree that lists one path twice, and the landing answered with a line about the commit rather
-    than about the list - so the same refusal was retried four times. A list a prep prints by hand drifts from itself, so the
-    landing checks it here, before the gate, and names the path.
+    Round 14608 (lane w13), from w2's and w3's measurements: the same path reaches this list from several sources - the
+    prep's printed line, --files, and the bundle pointer step - and none of them is a duplicate entry. Refusing it stopped
+    every landing whose base moved during the gate, which is most of them on a busy tree, and the refusal read as the prep's
+    fault. A path written and deleted at once stays written. Nothing is refused here: a list that names one file twice is
+    one file, and the commit tree that made the API refuse it is now built from the folded list.
     """
-    seen = {}
-    for group, paths in (('--files', files), ('--delete', delete)):
-        for one in (paths or ()):
-            norm = os.path.normpath(str(one))
-            if norm in seen:
-                stop(2, 'duplicate path in %s: %s (named once under %s and again here). A commit tree that lists one path '
-                        'twice is refused by the API, so nothing was committed - print the list once.' % (group, one, seen[norm]))
-            seen[norm] = group
-
+    folded = []
+    out_files = dedupe_paths(files, folded)
+    written = {os.path.normpath(str(f)) for f in out_files}
+    dropped = []
+    out_delete = []
+    for one in dedupe_paths(delete):
+        if os.path.normpath(str(one)) in written:
+            dropped.append(str(one))
+            continue
+        out_delete.append(one)
+    if folded:
+        print('land: the file list named %s more than once, so each path is named once' % ', '.join(folded))
+    if dropped:
+        print('land: %s was named for deletion as well as for writing, so it stays written' % ', '.join(dropped))
+    return out_files, out_delete
 
 def commit_refusal_detail(res):
     """What to print when a commit was refused: the server's own errors, whole enough to act on.
@@ -11620,7 +11627,7 @@ def main():
         return subprocess.run(['git', 'cat-file', '-e', '%s:%s' % (args.base, path)],
                               cwd=root, capture_output=True).returncode == 0
 
-    refuse_duplicate_paths(args.files, args.delete)
+    args.files, args.delete = fold_duplicate_paths(args.files, args.delete)
     _absent = no_such_test(root, args.test)
     if _absent:
         stop(2, 'no such test file: %s %s not in this tree, so the round cannot be proved by it. Nothing was committed - name the '
