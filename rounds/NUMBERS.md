@@ -2840,5 +2840,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14739 | w5 | 2026-12-27 | Round 14739 (w5): an import of rows the library already held says so |
 | 14729 | queue | 2026-12-27 | Round 14729 (queue): the undo a reload finishes restored a store that had already lost the change |
 | 14737 | w13 | 2026-12-27 | Round 14737 (w13): a prep may print one files line per path |
-| 14740 | w17 | 2026-12-27 | Round 14740 (lane w27): the builder's preview follows the lists |
+| 14715 | w9-notes | 2026-12-27 | Round 14715: an Undo says what it did |
 | 14733 | w3-storage | 2026-12-27 | Round 14733 (w3-storage): the rows the recent-files cleaner drops are counted by reason, and the shelf says them once |

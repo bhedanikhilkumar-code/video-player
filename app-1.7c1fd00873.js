@@ -1068,6 +1068,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Open a video, then type the lyrics.": ["वीडियो खोलें, फिर बोल लिखें.", "વિડિયો ખોલો, પછી બોલ લખો."],
    "Lyrics saved": ["बोल सेव हुए", "બોલ સેવ થયા"],
    "Lyrics cleared": ["बोल मिटाए गए", "બોલ ભૂંસાયા"],
+   "Lyrics restored": ["बोल वापस आए", "બોલ પાછા આવ્યા"],
    "These lyrics changed in another tab. Try again.": ["ये बोल दूसरे टैब में बदल गए. फिर कोशिश करें.", "આ બોલ બીજા ટૅબમાં બદલાયા છે. ફરી પ્રયાસ કરો."],
    "Lyrics shown": ["बोल दिख रहे हैं", "બોલ દેખાય છે"],
    "Lyrics hidden": ["बोल छिपे", "બોલ છુપાયા"],
@@ -1470,6 +1471,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Note saved": ["नोट सेव हुआ", "નોંધ સેવ થઈ"],
    "Saving...": ["सेव हो रहा है...", "સેવ થઈ રહ્યું છે..."],
    "Note cleared": ["नोट मिटाया गया", "નોંધ ભૂંસાઈ"],
+   "Note restored": ["नोट वापस आया", "નોંધ પાછી આવી"],
    "This note changed in another tab. Try again.": ["यह नोट दूसरे टैब में बदल गया. फिर कोशिश करें.", "આ નોંધ બીજા ટૅબમાં બદલાઈ છે. ફરી પ્રયાસ કરો."],
    "Note copied": ["नोट कॉपी हुआ", "નોંધ કૉપી થઈ"],
    "Load a video first, then write a note.": ["पहले वीडियो चलाएं, फिर नोट लिखें.", "પહેલા વીડિયો ચલાવો, પછી નોંધ લખો."],
@@ -3030,6 +3032,11 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       var said13057;
       try { said13057 = undoFn(); } catch (e) { threw11213 = true; }
       if (doneMsg && said13057 !== false && !libWriteRefused8851 && !threw11213) toast(doneMsg);
+      /* Round 14715 (w9-notes): an undo that named no done message left the note it undid standing - measured: Clear lyrics,
+         Undo, and the line still read "Lyrics cleared" over words that were back; the Note card did the same. The rule is the
+         helper's: once the undo has run, the line may not keep describing the thing that was undone. A surface with words of
+         its own still gets them; one without says nothing rather than something false. */
+      else if (!doneMsg && !threw11213) { try { var span14715 = toastEl && toastEl.querySelector(".vp-toast-text3391"); if (span14715) span14715.textContent = ""; } catch (e14715) {} }
     });
     lastUndo14220 = { msg: msg, at: Date.now() };
     b._undoOffer14265 = { msg: msg, undoFn: undoFn, doneMsg: doneMsg, spent: false };
@@ -31890,7 +31897,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
            The test is against the note's own key now, and the map is restored before the repaint. */
         var nowKey13904 = (typeof window.__vpNoteKey10490 === "function" ? window.__vpNoteKey10490() : curId);
         if (nowKey13904 === id) { notes[id] = old; b.value = old; noteShown = id; noteFlush(); renderNotes(); } else { notes[id] = old; notesSave(); }
-      });
+      }, T("Note restored"));
     });
   })();
   (window.__relang = window.__relang || []).push(renderNotes);
@@ -33126,7 +33133,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
         var held1019 = live1019 && typeof live1019[id] === "string" ? live1019[id].trim() : "";
         if (held1019) { toast(T("These lyrics changed in another tab. Try again.")); return; }
         if (curId === id) { b.value = old; lyricsShown = id; lyricsFlush(); renderLyrics(); } else { lyrics[id] = old; lyricsSave(); }
-      });
+      }, T("Lyrics restored"));
     });
     if (window.MutationObserver && controls) new MutationObserver(function () { lyricsPaintOv(); }).observe(controls, { attributes: true, attributeFilter: ["hidden"] });
   })();

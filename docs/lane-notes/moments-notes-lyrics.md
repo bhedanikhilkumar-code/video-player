@@ -2986,3 +2986,20 @@ the harness's, not the app's - no round for it, by main's call.
 Not measured: whether the lyrics line-timing follows the song. `#lyricsBox` is empty for the video the harness can load and
 no fixture carries timed lyrics, so there is no state where a line has a time to compare against `currentTime`. That is a
 state that was not reached, not a defect, and it is written here as not measured.
+
+## Round 14715: an Undo says what it did
+
+Measured on the Note and Lyrics cards: Clear, then Undo, and the line still read "Note cleared" / "Lyrics cleared" over
+words that were back on the screen and back in the store. `attachUndo9075` hid the note and removed its chip, then printed
+a done sentence only when the surface passed one - and neither card passed one, so the last thing the line said was the
+clear that had just been undone.
+
+Two parts to the fix. The helper may not leave that sentence standing for a surface that names no done message: once the
+undo has run it empties the line rather than describing the thing undone, so a surface without words of its own says
+nothing instead of something false. The Note and Lyrics cards name theirs - "Note restored", "Lyrics restored" - and both
+now reach the helper's done path, which still withholds the sentence when the undo returned false or threw (rounds 8851,
+11213, 13057).
+
+`tests/round14715-an-undo-says-what-it-did.browser.cjs` asserts both halves: the words and the store come back, the line
+no longer says "cleared", it says "restored", and no Undo chip is left to press again. On the base the run stops at "the
+line no longer says it was cleared: Note clearedUndo (Alt+Z)".
