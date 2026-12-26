@@ -17794,6 +17794,10 @@ function decorateQueue() {
     // rest of the row sat at 8px - measured 44x44 targets, Drag/Move up/Move down 4px apart. A slip there moves a video to
     // the wrong place. The rule is now one spacing for the whole row.
     + ".q-move{gap:8px}"
+    /* Round 14833 (w4): at 320 and 360 the five control chips wrapped as four and one, so a single 44px chip sat on a
+       line of its own above the drag and move pair - a gap in the row rather than a control. The group takes only the
+       width its three chips need and keeps right, so the fifth chip shares that line. 390 and wider are unchanged. */
+    + ".side .lib-item .q-move{flex:0 0 auto;width:auto;margin-left:auto}"
     + ".qprog:focus-visible{outline:2px solid var(--accent,#7c5cff);outline-offset:2px}"
     + ".qprog[hidden]{display:none}"
     + ".qprog-track{flex:1;height:6px;border-radius:999px;background:var(--hairline);overflow:hidden}"

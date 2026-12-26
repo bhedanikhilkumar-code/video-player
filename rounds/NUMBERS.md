@@ -2912,3 +2912,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14816 | w3-storage | 2026-12-27 | Round 14816 (w3-storage): the undo snapshot a Clear writes answers its save, and says when the browser refused it |
 | 14800 | w2 | 2026-12-27 | Round 14800 (w2): Add the queue to this playlist says the one reason it added nothing |
 | 14826 | w16 | 2026-12-27 | Round 14826: a valid backup with no rows says the backup carries no rows |
+| 14834 | w17 | 2026-12-27 | Round 14834 (lane w17): the Undo chip follows the language chosen after it |
+| 14833 | w4 | 2026-12-27 | Round 14833 (w4): the queue row leaves no chip alone on the narrowest phones |
