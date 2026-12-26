@@ -2732,3 +2732,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14610 | w6 | 2026-12-26 | Round 14610 (w6): the card line says the server has not answered, not "Downloading 1 / 1" |
 | 14608 | w13 | 2026-12-26 | Round 14608 (lane w13): the file list is folded, not refused |
 | 14605 | ? | 2026-12-26 | Round 14605: the A-B repeat loops a device file |
+| 14611 | w2 | 2026-12-26 | Round 14611 (w2): a repeated sentence's delayed rewrite does not land on the note that followed it |
