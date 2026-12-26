@@ -42134,7 +42134,8 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
     st.textContent = '#rpRows .row{padding:10px 12px;margin:8px 0;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);align-items:center;transition:background .18s cubic-bezier(.22,.61,.36,1),border-color .18s cubic-bezier(.22,.61,.36,1),transform .18s cubic-bezier(.22,.61,.36,1)}'
       + '#rpRows .row:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}'
       + '#rpRows .row:active{transform:scale(.995)}'
-      + '#rpRows .row .chip{min-height:34px;min-width:34px}'
+      + /* Round 14535 (w4): a chip carries a 44px floor for a finger (round 12307) and the cards beside this one already take it under a coarse pointer - this card kept 34x34, so Restore, Peek, Pin, Rename and Delete were all under the floor on a phone. The mouse keeps the compact row. */
+       '#rpRows .row .chip{min-height:34px;min-width:34px}' + "@media (pointer:coarse){#rpRows .row .chip{min-height:44px;min-width:44px}}"
       ;
     document.head.appendChild(st);
   })();
