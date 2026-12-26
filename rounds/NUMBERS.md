@@ -2706,3 +2706,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14575 | w6 | 2026-12-26 | Round 14575 (w6): the deadline row says the server is still waking, not that the items failed |
 | 14510 | ? | 2026-12-26 | Round 14510: tags, search history and saved searches of the wrong shape are copied and reported at boot |
 | 14572 | w3-storage | 2026-12-26 | Round 14572 (w3-storage): a damaged media store is named with the card's word, not with its key |
+| 14535 | w13 | 2026-12-26 | Round 14535 (w4): the restore-point row chips are a finger target on a phone |
+| 14574 | w15 | 2026-12-26 | Round 14574 (w15): the volume slider reaches a device file |
+| 14506 | ? | 2026-12-26 | Round 14506: the bin's load counts what its cap drops, and the version line moves with it |
