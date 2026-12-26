@@ -9697,6 +9697,10 @@ var repl124144 = vpAddedSincePEND(snap415);
     }
   });
   var RK = "vp-resume.v1", lastResumeSave = 0;
+  /* Round 14758 (w4): the resume record is one key in a shared store, so the tab that saved last owned it -
+     a tab that had only ever reached 10 s wrote its position over the 35 s the tab that watched on had saved.
+     The record names the page that wrote it now, and another page does not move it back. */
+  var TABID_W4 = Math.random().toString(36).slice(2) + Date.now().toString(36);
   function saveResume(force) {
     var now = Date.now(); if (!curId || prefs.privateView || (!force && now - lastResumeSave < 5000)) return; lastResumeSave = now;
     try {
@@ -9718,7 +9722,13 @@ var repl124144 = vpAddedSincePEND(snap415);
         if (laIdx >= 0) { var laItem = lib.later.splice(laIdx, 1)[0]; var okLib7445_3 = saveLib(); renderLib(); if (okLib7445_3 !== false) toastUndo(T("Removed from Watch later - you finished it"), function () { lib.later.splice(Math.min(laIdx, lib.later.length), 0, laItem); saveLib(); renderLib(); }, T("Watch later restored")); }
       }
       if (finished) { localStorage.removeItem(RK); return; }
-      if (curTime >= 5) vpSafeSet475(RK, JSON.stringify({ id: curId, t: Math.floor(curTime), title: infoTitle.textContent || "", ts: now }));
+      var backW4 = null;
+      try { backW4 = JSON.parse(localStorage.getItem(RK) || "null"); } catch (eBackW4) {}
+      /* Round 14758 (w4): another page keeps the further position for half an hour - the window two tabs are open together.
+         A page that owns the record, and any position genuinely further on, writes as before. */
+      if (backW4 && backW4.id === curId && backW4.tid && backW4.tid !== TABID_W4
+          && Number(backW4.t) > Math.floor(curTime) && (now - Number(backW4.ts || 0)) < 30 * 60000) return;
+      if (curTime >= 5) vpSafeSet475(RK, JSON.stringify({ id: curId, t: Math.floor(curTime), tid: TABID_W4, title: infoTitle.textContent || "", ts: now }));
     } catch (e) {}
   }
   window.addEventListener("pagehide", function() { saveResume(true); });
