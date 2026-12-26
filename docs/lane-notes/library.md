@@ -1219,3 +1219,13 @@ Measured: /tmp emptied, round14268 before the fix = HARNESS-FAIL with errors ["c
 13997, 14122 and 14200 pass with the fixture written. 14205 is not wired: with the fixture it reaches its own step and fails
 "q with a file open turns picture-in-picture on", which is this headless box's business, not a fixture's.
 
+## Round 14676 (w12): the retry, the refusal and the calendar day
+
+Five more guards measured the same way, all live: 14634 (the last word after a refused save), 14637 (a bin row removed at
+23:00 yesterday says yesterday on the first paint), 14649 (the failed attempt's chip does not stand over the new attempt),
+14653 (an empty search names what the library holds), 14655 (a retry asks for the clip's end second). Round 14621 was run
+green and not mutated, so it is not in the register - green alone is not a row.
+
+14637 is the useful one: its own comment says the row disagreed with the trim and Watch later rows because it counted elapsed
+24-hour blocks while they compared calendar days. The mutation put that arithmetic back and the guard caught the disagreement
+at 00:30, which is the hour where the two readings differ.
