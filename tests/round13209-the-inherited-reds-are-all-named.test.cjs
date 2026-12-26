@@ -95,8 +95,10 @@ const CHANGED = 'docs/probe.js';
         '// GUARD-BUDGET: 10 s\nconst { spawnSync } = require(\'node:child_process\');\nspawnSync(\'node\', [\'tests/shared.js\']);\n');
     }
     for (let i = 0; i < 30; i += 1) {
+      // the mention has to be a real reference: a guard that only NAMES the file in a comment is not a mention any more,
+      // and a fixture built from comments measures nothing
       fs.writeFileSync(path.join(tmp, 'tests', 'mention-' + i + '.test.cjs'),
-        '// GUARD-BUDGET: 300 s\n// this one mentions shared.js and runs nothing\n');
+        "// GUARD-BUDGET: 300 s\nrequire('./shared.js');\n");
     }
     const script = [
       'import sys, json, os, io',
@@ -140,6 +142,54 @@ const CHANGED = 'docs/probe.js';
     const chosenByCap = 24 - drivers.length;
     assert.equal(leftOut + mentions.length, chosenByCap, 'every mention the cap chose is either run or named as left out: ran '
       + mentions.length + ', named ' + leftOut + ', cap chose ' + chosenByCap);
+  } finally { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* gone */ } }
+}
+
+
+// 4. and the other half of the same sentence: when everything fits, nothing is left out and the line says so
+{
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'r13209f-'));
+  try {
+    fs.mkdirSync(path.join(tmp, 'tests'));
+    fs.writeFileSync(path.join(tmp, 'tests', 'shared.js'), '// the touched file\n');
+    for (let i = 0; i < 3; i += 1) {
+      fs.writeFileSync(path.join(tmp, 'tests', 'drive-' + i + '.test.cjs'),
+        "// GUARD-BUDGET: 10 s\nrequire('./shared.js');\n");
+    }
+    for (let i = 0; i < 5; i += 1) {
+      fs.writeFileSync(path.join(tmp, 'tests', 'mention-' + i + '.test.cjs'),
+        "// GUARD-BUDGET: 5 s\nrequire('./shared.js');\n");
+    }
+    const script = [
+      'import sys, json, os, io',
+      'os.environ["VP_GUARD_SAMPLE"] = "24"',
+      "sys.path.insert(0, 'scripts')",
+      'import land',
+      'ran = []',
+      'class R: returncode = 0',
+      'def runner(p):',
+      '    ran.append(os.path.basename(p))',
+      '    return R()',
+      'buf = io.StringIO()',
+      'old = sys.stdout',
+      'sys.stdout = buf',
+      'code = 0',
+      'try:',
+      '    land.guards_naming(' + JSON.stringify(tmp) + ', ["tests/shared.js"], runner=runner, report={}, jobs=1)',
+      'except SystemExit as e:',
+      '    code = e.code',
+      'finally:',
+      '    sys.stdout = old',
+      'print(json.dumps({"out": buf.getvalue(), "ran": ran, "code": code}))',
+    ].join('\n');
+    const out = JSON.parse(execFileSync('python3', ['-c', script], { cwd: path.resolve(__dirname, '..'), encoding: 'utf8',
+      env: { ...process.env, VP_CALL_BUDGET: '400', PYTHONDONTWRITEBYTECODE: '1' } }).trim().split('\n').pop());
+    assert.equal(out.code, 0, 'the sample completes: ' + String(out.out).slice(-400));
+    assert.equal(out.ran.length, 8, 'every guard that names the file runs when they all fit: ' + JSON.stringify(out.ran));
+    assert.ok(!/left out because the sample would not fit/.test(String(out.out)),
+      'and nothing is named as left out: ' + String(out.out).slice(-400));
+    assert.match(String(out.out), /0 left to the nightly sweep/,
+      'the line says plainly that nothing was left out: ' + String(out.out).slice(-400));
   } finally { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* gone */ } }
 }
 
