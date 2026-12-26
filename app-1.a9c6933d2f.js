@@ -17911,7 +17911,7 @@ function decorateQueue() {
   var libSearchNotes202 = false;
   Object.assign(TR_MSG, {
     "Search all lists": ["सभी सूचियों में खोजें", "બધી યાદીઓમાં શોધો"],
-    "Nothing saved yet to search. Play or save a video first.": ["खोजने के लिए अभी कुछ सेव नहीं. पहले कोई वीडियो चलाएं या सेव करें.", "શોધવા માટે હજી કંઈ સાચવ્યું નથી. પહેલાં કોઈ \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb ચલાવો કે સાચવો."],
+    "Nothing saved yet to search. Save a video link to your library - local files stay on this device.": ["खोजने के लिए अभी कुछ सेव नहीं. लाइब्रेरी में कोई वीडियो लिंक सेव करें - लोकल फाइलें इसी डिवाइस पर रहती हैं.", "શોધવા માટે હજી કંઈ સેવ થયું નથી. લાઇબ્રેરીમાં કોઈ વીડિયો લિન્ક સેવ કરો - લોકલ ફાઇલો આ ડિવાઇસ પર જ રહે છે."],
       "Nothing in {list} yet.": ["{list} में अभी कुछ नहीं है.", "{list} માં હજી કંઈ નથી."],
     "Turn off length filters": ["लंबाई फ़िल्टर बंद करें", "લંબાઈ ફિલ્ટર બંધ કરો"],
     "Turn off the list filters": ["सूची फ़िल्टर बंद करें", "યાદી ફિલ્ટર બંધ કરો"],
@@ -19467,7 +19467,7 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
        and a query that matches rows in one list only already agree, and get no note. */
       (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "")
       + (function () { var rows5555 = 0; for (var i5555 = 0; i5555 < parts.length; i5555++) rows5555 += (parts[i5555].n || 0);
-           return rows5555 > Object.keys(shownIds9872).length ? " (" + T("a video can be in more than one list") + ")" : ""; })() : (libAnySaved5633() ? T((libDanglingOp8764(q) ? "A filter needs a word after the colon - try channel:name." : (deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? ((filterCardSpeaks8994() || plCardSpeaks9003 || qCardSpeaks9007) ? "" : "Nothing matches while these filters are on.") : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : (deadEnd5551 ? "Nothing in this list. Use Search all lists to find the matches." : (libScopeEmpty8443() ? "Nothing in this list yet. Clear the search to see how to fill it." : (wordless5636 ? "Nothing matches these rules." : (tagMiss8974 || "Nothing matches. Try another word."))))))) : T("Nothing saved yet to search. Play or save a video first."))) : (libScopeEmpty8443() ? T("Nothing in {list} yet.").replace("{list}", libScopeName8443()) : "");
+           return rows5555 > Object.keys(shownIds9872).length ? " (" + T("a video can be in more than one list") + ")" : ""; })() : (libAnySaved5633() ? T((libDanglingOp8764(q) ? "A filter needs a word after the colon - try channel:name." : (deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? ((filterCardSpeaks8994() || plCardSpeaks9003 || qCardSpeaks9007) ? "" : "Nothing matches while these filters are on.") : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : (deadEnd5551 ? "Nothing in this list. Use Search all lists to find the matches." : (libScopeEmpty8443() ? "Nothing in this list yet. Clear the search to see how to fill it." : (wordless5636 ? "Nothing matches these rules." : (tagMiss8974 || "Nothing matches. Try another word."))))))) : T("Nothing saved yet to search. Save a video link to your library - local files stay on this device."))) : (libScopeEmpty8443() ? T("Nothing in {list} yet.").replace("{list}", libScopeName8443()) : "");
     qfHid5634Last = qfHid5634;
     qfHidAny5673Last = qfHidAny5673;
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
