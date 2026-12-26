@@ -557,7 +557,7 @@ fi
 # could see in the diff. This compiles each file without running it, so it costs about half a second.
 TEST_SYNTAX=scripts/check-test-syntax.cjs
 if [ -f "$TEST_SYNTAX" ]; then
-  if node "$TEST_SYNTAX" > "$TMPD/syntax.log" 2>&1; then
+  if node "$TEST_SYNTAX" --changed-file "$TMPD/changed" > "$TMPD/syntax.log" 2>&1; then
     say "OK - $(grep -m1 '^check-test-syntax: ' "$TMPD/syntax.log" | sed 's/^check-test-syntax: //')"
   else
     echo "prepush-check: a test file does not parse, so the suite would read red for a reason the diff does not show:" >&2

@@ -2942,3 +2942,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14859 | w2 | 2026-12-27 | Round 14859 (w2): Remove everywhere writes the playlists too, and names a refused save |
 | 14872 | w13 | 2026-12-27 | Round 14872 (w13): a tooling round allocates no version |
 | 14862 | w3-storage | 2026-12-27 | Round 14862 (w3-storage): after an import the Clear snapshot still brings back exactly the rows it named, pinned |
+| 14871 | queue | 2026-12-27 | Round 14871: the gate proves the syntax of the test files the round changed |

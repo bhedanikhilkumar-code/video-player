@@ -686,3 +686,11 @@ Measured on the tip (2026-12-27): `npm run build:package` - the acorn strip of t
 The gate now decides from its own changed set whether any shipped path moved (index.html, an app bundle, a language pack, the worker, the manifest, package.json, the icons and assets) and, when none did, tells the static suite so. The suite skips that one test and prints it as a skip, so the log says what was not run rather than counting it as passed. CI runs the suite without the flag and still builds the package on every push.
 
 The guard runs the suite both ways: with the flag the package test is skipped and named, without it the build runs and passes, and the gate's shipped-path rule is asserted on the script itself.
+
+## round14871 - the gate proves the syntax of the test files the round changed
+
+Measured on the tip (2026-12-27): scripts/check-test-syntax.cjs compiled every test file in the tree - 9488 of them, about 0.9 s of the gate - on every round, and it was the second largest line in the gate's breakdown after the static suite.
+
+A round changes a handful of test files; the rest are main's, and main's CI proved them on the push that carried them. The script now takes `--changed-file` naming the gate's changed set, parses only the test files in it, and says how many it checked. Without the flag it parses the whole tree, which is what CI runs.
+
+The guard runs it both ways: the whole tree parses and the count is reported, a changed list with no test file in it checks none and passes, and a broken test file named in a list still fails and is named. Red on the base (the script ignores the flag and always parses the whole tree, so the "0 of 0" line never appears).
