@@ -1832,11 +1832,15 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
       qRender();
     });
   }
+  /* The queue is full: one sentence for every path that meets the cap, so an add and a batch press cannot say different things. */
+  function qFullMsg() {
+    return Q.some(function (q) { return q.status === "done" || q.status === "error"; }) ? T("The queue is full ({n} items). Clear finished items first.").replace("{n}", DL_CAP) : T("The queue is full ({n} items). Remove an item to make room.").replace("{n}", DL_CAP);
+  }
   function qAdd(body, title, deferPaint) {
     /* Round 8261: this sentence named "Clear finished items first", and that chip is hidden whenever nothing is finished
        (qClearFinRender) - which is the ordinary way a queue of twenty gets there, since twenty pending items are the
        common shape. It names a control that exists in the state it is printed in. */
-    if (Q.length >= DL_CAP) { showErr(Q.some(function (q) { return q.status === "done" || q.status === "error"; }) ? T("The queue is full ({n} items). Clear finished items first.").replace("{n}", DL_CAP) : T("The queue is full ({n} items). Remove an item to make room.").replace("{n}", DL_CAP)); return false; }
+    if (Q.length >= DL_CAP) { showErr(qFullMsg()); return false; }
     Q.push({ id: ++qSeq, body: body, title: title, status: "waiting", progress: 0 });
     if (!deferPaint && !qNext()) qRender();
     // Round 10180 (w2): the card's count is written when a row starts, so a row that joined a running queue left the
@@ -2166,6 +2170,10 @@ qRun = false; qRender();
     // both got "Paste one or more links first", which tells the second person to do what they already did.
     // The empty box keeps that sentence; text that holds no link is told what a link has to look like.
     if (!ls.length) return showErr(urlIn.value.trim() ? "No links in what you pasted. Each link has to start with https:// - separate several with a space." : "Paste one or more links first (separated by spaces).");
+    /* Round 14586 (w6): with the queue at its cap the press spent the whole lookup - thirty seconds of silence - before the add it was
+       always going to refuse said the queue was full. The cap is known when the press happens, so the press says it at once, in the same
+       sentence the add uses, and never asks the free server about a link it has no room for. */
+    if (Q.length >= DL_CAP) return showErr(qFullMsg());
     // Round 13968 (queue lane): the bulk loop queued a link without opening it, so a link that holds twelve items put its
     // first item in the queue and dropped the other eleven without a word - no title, no index, no sentence. Each link is
     // opened first now, one at a time so the free server is not handed twenty lookups at once, and every item it holds takes
