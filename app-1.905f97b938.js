@@ -31655,6 +31655,7 @@ $("plPasteAdd").addEventListener("click", function () {
              and said now, one clause per reason. */
           if (!id) badR++; else if (seen[id]) dupR++; else fullR++;
           skipped++;
+          try { if (!id) window.__vpAddBadR = (window.__vpAddBadR || 0) + 1; else if (seen[id]) window.__vpAddDupR = (window.__vpAddDupR || 0) + 1; else window.__vpAddFullR = (window.__vpAddFullR || 0) + 1; } catch (eR2) {}
           // Round 9481: the file import writes its own line and needs the rows that were not links or were already
           // queued, counted apart from the rows that simply did not fit - the ones it keeps in the box.
           try { if (typeof window.__vpAddOther9481 === "number") window.__vpAddOther9481++; } catch (e) {}
@@ -31725,7 +31726,7 @@ $("plPasteAdd").addEventListener("click", function () {
           var typed9458 = box.value.trim() ? box.value.replace(/\s+$/, "") + "\n" : "";
           var add9458 = $("plPasteAdd"), before9458 = lib.queue.length, rest9458 = typed9458 + full9458, guard9458 = 0;
           var refused9474 = false;
-          try { window.__vpAddOther9481 = 0; } catch (e) {}
+          try { window.__vpAddOther9481 = 0; window.__vpAddDupR = 0; window.__vpAddBadR = 0; window.__vpAddFullR = 0; } catch (e) {}
           while (rest9458.length > 6000 && guard9458++ < 400) {
             /* Round 9470: this cut landed at exactly 6000 characters, so a row that straddled it was split from the
                title line above its link and came back with an empty title while its neighbours kept theirs. The cut
@@ -31765,11 +31766,20 @@ $("plPasteAdd").addEventListener("click", function () {
              20 kept", with two unaccounted for. The skipped rows are named with the sentence the paste panel already
              uses, and only when there are some, so a clean import reads exactly as it did. */
           var other9481 = 0; try { other9481 = window.__vpAddOther9481 || 0; } catch (e) {}
+          /* Round 14775 (w5): this line counted every refused row as "skipped" and named three possible reasons, so a
+             file whose repeat the app had just recognised as already queued was reported as possibly holding something
+             that is not a YouTube link. The reasons are counted across the whole file now and each says its own part. */
+          var dupF = 0, badF = 0, fullF = 0;
+          try { dupF = window.__vpAddDupR || 0; badF = window.__vpAddBadR || 0; fullF = window.__vpAddFullR || 0; } catch (eF) {}
+          var saidF = (dupF ? " " + T(dupF === 1 ? "1 was already in the queue." : "{n} were already in the queue.").replace("{n}", dupF) : "")
+            + (badF ? " " + T(badF === 1 ? "1 is not a YouTube link." : "{n} are not YouTube links.").replace("{n}", badF) : "")
+            + (fullF ? " " + T(fullF === 1 ? "1 did not fit - the queue is full." : "{n} did not fit - the queue is full.").replace("{n}", fullF) : "")
+            + ((other9481 - dupF - badF - fullF) > 0 ? " " + T("{n} skipped (not a YouTube link, already queued, or queue full).").replace("{n}", other9481 - dupF - badF - fullF) : "");
           if (refused9474) msg.textContent = T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.");
           else if (grew9458) msg.textContent = T(grew9458 === 1 ? "Added 1 to the queue." : "Added {n} to the queue.").replace("{n}", grew9458)
             + (leftN9458 ? " " + T(leftN9458 === 1 ? "1 link kept in the box - make room in the queue and add again." : "{n} links kept in the box - make room in the queue and add again.").replace("{n}", leftN9458) : "")
-            + (other9481 ? " " + T("{n} skipped (not a YouTube link, already queued, or queue full).").replace("{n}", other9481) : "");
-          else if (!leftN9458) msg.textContent = T("Nothing was added.");
+            + saidF;
+          else if (!leftN9458) msg.textContent = T("Nothing was added.") + saidF;
         };
         r.readAsText(f);
       });
