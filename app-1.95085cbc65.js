@@ -43410,7 +43410,12 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
     // Round 12460 (worker 19): the confirm says the current lists are saved first, so that save has to land before the
     // point replaces them. add() returns -2 when the store refuses the write; the restore then stops rather than
     // replacing a list whose safety copy does not exist.
-    var okBefore12460 = add('before', false);
+    /* Round 14888 (lane w27): the confirm promises "Your current lists are saved as a restore point first", but
+       add() refuses an empty state unless it is forced - so with the lists cleared the promise was the one thing the
+       restore did not do, and the state the person was looking at was gone for good. Measured on the base: lists
+       emptied, restore pressed, and the card still held only the point that was restored. The save is forced now, so
+       the line is true and every restore can be undone. */
+    var okBefore12460 = add('before', true);
     if (okBefore12460 === -2) { $('rpMsg').textContent = T('Could not save your current lists first, so nothing was restored.'); return; }
     // Round 12499 (worker 19): two stores, two verdicts. A restore that writes the library and then cannot write the
     // playlists used to leave exactly that half in place and report "Lists restored." - measured. Both stores are kept
