@@ -1203,3 +1203,19 @@ base carries; a named file still holding the base's bytes is a change that did n
 prep has to write the change itself rather than leave it to the patch. The round's own test drives the comparison on a temp
 repo: a file at the base's bytes is reported, the same file once written is not.
 
+## Round 14641 (w12): the player bar's clock was swallowed by its own comment
+
+Round 14239 gave the player bar a spoken position and length built by one hour-aware clock, and wrote the function on the same
+line as the comment that explains it - so the whole definition sat inside the line comment. The bar then called a name that
+does not exist: with a device file open, every paint threw "clock9886 is not defined", and the spoken value the round was
+about was never written.
+
+Nobody saw it because four guards that would have: 13997, 14122, 14200 and 14268 each open a device file and each died before
+their assertions for want of the /tmp fixture they name (round 14633 added tests/local-fixture.cjs for the other four). With
+the fixture written, 14268 reached its assertions and reported the seven page errors; with the function on its own line it
+passes.
+
+Measured: /tmp emptied, round14268 before the fix = HARNESS-FAIL with errors ["clock9886 is not defined" x7]; after = passes.
+13997, 14122 and 14200 pass with the fixture written. 14205 is not wired: with the fixture it reaches its own step and fails
+"q with a file open turns picture-in-picture on", which is this headless box's business, not a fixture's.
+

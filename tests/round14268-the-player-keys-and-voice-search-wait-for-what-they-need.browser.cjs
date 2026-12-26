@@ -4,6 +4,7 @@
 //   - with a local FILE playing, m flips mute, f turns full screen on, r turns loop on, and v stays quiet (the sheet gives v
 //     to a link open, not to a file).
 const assert = require('node:assert/strict');
+require('./local-fixture.cjs')();  // round 14641: the /tmp fixture this guard names, written if missing
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.evaluate(() => {
     localStorage.clear();

@@ -2,6 +2,7 @@
 // quality card stayed where none of its choices can work, and the speaker row vanished where the browser has no per-tab
 // output. Each is checked in both directions.
 const assert = require('node:assert/strict');
+require('./local-fixture.cjs')();  // round 14641: the /tmp fixture this guard names, written if missing
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.addInitScript(() => {
     try { window.__realAC = window.AudioContext || window.webkitAudioContext; } catch (e) {}
