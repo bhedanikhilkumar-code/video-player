@@ -4959,6 +4959,10 @@ Object.assign(TR_MSG, {
 Object.assign(TR_MSG, {
   "Just removed a day from history - press again to take the next one.": ["अभी हिस्ट्री से एक दिन हटा है - अगला लेने के लिए फिर दबाएँ।", "હમણાં જ હિસ્ટ્રીમાંથી એક દિવસ ગયો છે - આગલો લેવા માટે ફરી દબાવો."]
 });
+/* Round 14859 (w2): the refusal sentence is spoken in the card, so it carries its Hindi and Gujarati rows. */
+Object.assign(TR_MSG, {
+  "Removed everywhere except the playlists - the browser refused that save.": ["हर जगह से हटा, प्लेलिस्ट को छोड़कर - ब्राउज़र ने वह सेव मना कर दिया।", "બધેથી કાઢ્યું, પ્લેલિસ્ટ સિવાય - બ્રાઉઝરે એ સેવ નકાર્યું."]
+});
 function paintQueue12471() {
     fillList(queueList, lib.queue, T("Queue is empty. Add links with Add to queue."), T("Remove"), function (item, idx) {
       // Round 3272 fix: the most common queue edit never moved the qAfter removal
@@ -65489,9 +65493,20 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       var hi12491 = findIn(lib.hist, id);
       if (hi12491 >= 0) { lib.hist.splice(hi12491, 1); n++; }
       playlists.forEach(function (p) { var pi = findIn(p.items, id); if (pi >= 0) { p.items.splice(pi, 1); n++; } });
+      /* Round 14859 (w2): the playlists were spliced in memory and never written - saveLib writes the library's own lists,
+         and the playlist store is another module's (round 7473's savePlaylists). Measured: a video in favourites, Watch
+         later, the queue, Recently watched, a playlist and the archive shelf came out of five stores while the playlist
+         still held it, under a chip that says "Remove everywhere" and a note that says "Removed everywhere". The playlist
+         write is made here, and a refusal puts the rows back so the screen and the store agree, and says so by name. */
+      var okPl14859 = true;
+      try { if (typeof savePlaylists === "function") okPl14859 = savePlaylists(); } catch (ePl14859) { okPl14859 = false; }
+      if (okPl14859 === false) {
+        playlists.splice.apply(playlists, [0, playlists.length].concat(snapP));
+        if (typeof renderPlaylists === "function") renderPlaylists();
+      }
       var okLib7443_14 = saveLib(); renderLib();
       if (li && li.parentNode) li.remove();
-      if (okLib7443_14 !== false) toastUndo(T("Removed everywhere"), function () {
+      if (okLib7443_14 !== false) toastUndo(okPl14859 === false ? T("Removed everywhere except the playlists - the browser refused that save.") : T("Removed everywhere"), function () {
         lib.favs = snapF; lib.later = snapL; playlists.splice.apply(playlists, [0, playlists.length].concat(snapP));
         /* Round 12519 (w3): this undo wrote the queue and history snapshots back, which is the shape the ratchet in
            round 11239 counts - a snapshot write-back loses a row another tab queued between the removal and the undo. The
