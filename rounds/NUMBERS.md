@@ -2826,3 +2826,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14712 | ? | 2026-12-27 | Round 14712: a copy or export a search emptied does not call the list empty |
 | 14719 | w5 | 2026-12-27 | Round 14719 (w5): re-picking a queued file no longer claims an addition |
 | 14723 | w22 | 2026-12-27 | Round 14723 (w22): round 14692's ledger row names its lane |
+| 14722 | w17 | 2026-12-27 | Round 14722: a note on a device file is named by the file |
