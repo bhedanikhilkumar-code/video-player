@@ -10176,7 +10176,12 @@ def reestablish_version_after_prep(root, base, files):
     """
     if not _CLAIMED_VERSION:
         return None
-    if not (_ALLOCATED_VERSION and _ALLOCATED_VERSION == _CLAIMED_VERSION):
+    # Round 14696 (w13), from main, w17 and 14439, 14639, 14678: this used to run only when the LANDING had allocated the
+    # version, so a version a ref named - the ordinary case - was never written after the re-prep. A prep that resets
+    # package.json then took the write with it, and the merge carried its base's version: no tag, no Release, and a round
+    # nobody could release, reported as landed. A version this landing claimed is the version its tree must carry, whichever
+    # way it was claimed; the write is the same and the caller carries the path the same way.
+    if _ALLOCATED_VERSION and _ALLOCATED_VERSION != _CLAIMED_VERSION:
         return None
     want = _CLAIMED_VERSION[1:] if _CLAIMED_VERSION.startswith('v') else _CLAIMED_VERSION
     have = version_in_tree(root)

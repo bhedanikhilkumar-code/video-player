@@ -2808,3 +2808,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14699 | w11 | 2026-12-27 | Round 14699: the two save-the-queue buttons stop calling a filtered queue empty |
 | 14679 | w25 | 2026-12-27 | Round 14679 (w25): the undo puts the queue row back where it was |
 | 14683 | w3-storage | 2026-12-27 | Round 14683 (w3-storage): the storage lane notes name the recent rounds and what is left alone on purpose |
+| 14696 | w13 | 2026-12-27 | Round 14696 (w13): a claimed version is written after the last prep |
