@@ -17395,6 +17395,10 @@ var repl124144 = vpAddedSincePEND(snap415);
     var st = document.createElement("style"); st.id = "qNextStyle";
     st.textContent = ".lib-item.q-next{box-shadow:inset 3px 0 0 var(--teal);background:color-mix(in srgb, var(--teal) 8%, transparent);transition:background-color .18s ease, box-shadow .18s ease}"
       + ".lib-item.q-next .q-next-pill{flex:none;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:0.625rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color: var(--teal-link);border:1px solid color-mix(in srgb, var(--teal) 45%, transparent);background:color-mix(in srgb, var(--teal) 12%, transparent)}"
+      + "html:not([data-theme=\"dark\"]):not([data-theme=\"midnight\"]) .q-next-pill{color:#1f6b58}"
+      /* Round 14861 (w4): the pill drew its label in --teal-link, #327867 in the light theme, on a 12% teal
+         wash: measured 4.0:1 at 10px bold, under the 4.5 AA asks. The light themes take a darker teal; the
+         dark themes keep theirs, which measures well above AA. */
       + "html.calm-motion .lib-item.q-next,html.low-fx .lib-item.q-next{transition:none}";
     document.head.appendChild(st);
   })();
