@@ -4949,6 +4949,10 @@ Object.assign(TR_MSG, {
   "Those videos are already in this playlist.": ["वे वीडियो पहले से इस प्लेलिस्ट में हैं.", "એ વીડિયો પહેલેથી આ પ્લેલિસ્ટમાં છે."],
   "This playlist is full at 50.": ["यह प्लेलिस्ट 50 पर भरी है.", "આ પ્લેલિસ્ટ 50 પર ભરાઈ ગઈ છે."]
 });
+/* Round 14839 (w2): the refusal sentence is spoken in the card, so it carries its Hindi and Gujarati rows. */
+Object.assign(TR_MSG, {
+  "Just removed a day from history - press again to take the next one.": ["अभी हिस्ट्री से एक दिन हटा है - अगला लेने के लिए फिर दबाएँ।", "હમણાં જ હિસ્ટ્રીમાંથી એક દિવસ ગયો છે - આગલો લેવા માટે ફરી દબાવો."]
+});
 function paintQueue12471() {
     fillList(queueList, lib.queue, T("Queue is empty. Add links with Add to queue."), T("Remove"), function (item, idx) {
       // Round 3272 fix: the most common queue edit never moved the qAfter removal
@@ -17665,10 +17669,22 @@ function decorateQueue() {
   });
   function histDayClear() {
     var ids = this._ids || []; if (!ids.length) return;
+    /* Round 14839 (w2): this chip takes a whole day of history in one press, and the day heading goes with it - so the
+       next day's chip slides up under the same finger. Measured on the base: two days in history, the first press took
+       today's rows, and a second press 150 ms later took the other day too, with the same "Day removed from history."
+       The chip takes the 900 ms arm the list rows have carried since round 14450 now, and it says why on the card's
+       status line instead of leaving the chip looking broken. A pointer movement releases the arm. */
+    if (Date.now() - (window.__vpRemoveArm14416 || 0) < 900 && !window.__vpRemoveMoved14416) {
+      if (typeof libSay === "function") libSay(T("Just removed a day from history - press again to take the next one."));
+      return;
+    }
     var drop = {}; ids.forEach(function (id) { drop[id] = 1; });
     var snapH = lib.hist.slice();
     lib.hist = lib.hist.filter(function (x) { return (x && x.keep320 === true) || !(x && x.id && drop[x.id]); });
     if (lib.hist.length === snapH.length) { window.toastFail9064(T("That day only has kept rows - unpin them first.")); return; }
+    window.__vpRemoveArm14416 = Date.now(); window.__vpRemoveMoved14416 = false;
+    var line14839 = document.getElementById("libListMsg");
+    if (line14839 && typeof libSay === "function" && line14839.textContent === T("Just removed a day from history - press again to take the next one.")) libSay("");
     /* Round 12436 (w3): Clear history, Clear today and a row's own Remove all drop vp-resume.v1 when it points at
        a row they take. This one did not, so clearing a day left the Continue card offering a video that was no longer in
        history, with the note saying "Day removed from history." and the card still on screen. The record goes with the
