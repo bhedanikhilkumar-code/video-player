@@ -3360,6 +3360,23 @@ summary { overflow-wrap: anywhere; }
 @media (max-width: 359px) {
   #actCalCard #acGrid.ac-grid { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
 }
+/* Round 14594 (w4): round 8445 keeps seven columns at every width because that is what makes a calendar, and it pays
+   for the alignment with cells that fall under the app 44px chip line: measured at a 390px viewport the card is
+   324 wide, its content box 290, and seven tracks 3px apart give a 38.8px day. The alignment is right; the cell is
+   not. The room is already inside the card - its 16px padding and the 3px gaps - so the grid spends it instead of
+   the card growing: on a phone the grid bleeds to the card s padding box (-16px inline, exactly the padding, so it
+   never crosses the border) and the column gap tightens to 1px, which gives a 322px grid and a 45.1px day at 390.
+   Seven columns, the weekday header and every neighbouring card stay exactly as they were; above 439 nothing
+   changes at all. Selector carries html body because 8445 s own rule sits later in the file at (2,1,0). */
+@media (max-width: 439px) {
+  html body #actCalCard #acGrid.ac-grid { margin-inline: -16px; column-gap: 1px; }
+}
+/* The width was only half of it: above 440 the day is 44 wide but 34 tall (the desktop shape), and a finger on a
+   tablet at 440 or 768 was pressing a 44x34 cell. The height floor the phone gets from the narrow rules is owed to
+   any coarse pointer, at any width; a mouse keeps the 34px row. */
+@media (pointer: coarse) {
+  html body #actCalCard #acGrid.ac-grid > .ac-d { min-height: 44px; }
+}
 </style>
 <style id="round8320-no-horizontal-overflow">
 /* Round 8320 (worker 4): at a 160px viewport the document was 230px wide against a 160px client, so 70px of content
