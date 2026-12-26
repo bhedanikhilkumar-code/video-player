@@ -925,6 +925,13 @@ function render() {
     })
       .then(function (s) { clearWake();
         fill.style.width = "100%"; setBusy(false, T("Done! Your download will start: ") + (s.name || "file"));
+        /* Round 14621 (downloader): the format list is the info answer, so a fallback to a smaller file kept a 720p label on a
+           480p file and nothing on the card said so. The server reports the height it produced; when it is not the one picked, the
+           line says both. */
+        var wantH14621 = (function () { var fid = body && body.format; if (!fid) return null; var p = ((info && info.formats) || []).filter(function (f) { return String(f.id) === String(fid); })[0]; return p && p.height ? p.height : null; })();
+        if (wantH14621 && s.height && Number(s.height) !== Number(wantH14621)) {
+          statusEl.textContent += " " + T("It came as {n}p, not the {m}p you picked.").replace("{n}", String(s.height)).replace("{m}", String(wantH14621));
+        }
         // Round 13235 (downloader): the file that came back is not always the format that was asked for - the server retries
         // with the next one the site offers rather than failing. Said out loud, with the extension it actually arrived as, so
         // nobody wonders why an MP3 request saved an m4a.

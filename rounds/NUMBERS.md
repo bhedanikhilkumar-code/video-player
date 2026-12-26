@@ -2738,4 +2738,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14599 | w13 | 2026-12-26 | Round 14599 (w3-storage): a recent-files store damaged in-session is copied before an import replaces it |
 | 14622 | w2 | 2026-12-26 | Round 14622 (w2): a parked row says yesterday when it was parked yesterday |
 | 14618 | w12 | 2026-12-26 | Round 14618 (w12): the import undo record is a pair and the guard tells its halves apart |
-| 14625 | w12 | 2026-12-26 | Round 14625 (w12): the guard health register |
+| 14621 | downloader | 2026-12-26 | Round 14621 (downloader): the card says the resolution the file really came in |
