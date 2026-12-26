@@ -3455,7 +3455,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   window.__vpPlayAfterBreak = function () { if (iframe && ready) send("playVideo"); };
 
   // Recent videos and favourites, saved in this browser only.
-  var LIB_KEY = "vp-library.v1", HIST_MAX = 20;
+  var LIB_KEY = "vp-library.v1", HIST_MAX = 20, qcurWrote14534 = null;
   // Round 13072 (w12): "While you were away" - the timers keep their promises at hours nobody is watching, and until now the
   // only trace was a toast at the minute it happened. Each timer writes what it did, with the time it did it, to one small
   // store; the next open shows them on one card and says nothing at all when there is nothing to say. It records only what
@@ -3630,6 +3630,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       // was current when the app was last open, so the ▶ marker, Next, Previous and
       // auto-next continue from there instead of jumping back to the first video.
       if (typeof savedLib.qcur === "string") { var rq = findIn(lib.queue, savedLib.qcur); if (rq >= 0) { qPos = rq; qPlaceRestored = true; } }
+      qcurWrote14534 = (typeof savedLib.qcur === "string") ? savedLib.qcur : null;
     }
   } catch (e) {}
   if (refused9418.length) saveRefused9418();
@@ -3771,9 +3772,17 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   function laterSnoozed(x) { return !!(x && typeof x.snoozeUntil === "number" && x.snoozeUntil > Date.now()); }
   function saveLibInner() {
     try {
-      lib.qcur = (qPos >= 0 && qPos < lib.queue.length && lib.queue[qPos] && typeof lib.queue[qPos].id === "string") ? lib.queue[qPos].id : null;
+      var qcurNow14534 = (qPos >= 0 && qPos < lib.queue.length && lib.queue[qPos] && typeof lib.queue[qPos].id === "string") ? lib.queue[qPos].id : null;
       var raw7472 = null, stored7472 = null;
       try { raw7472 = localStorage.getItem(LIB_KEY); stored7472 = raw7472 ? JSON.parse(raw7472) : null; } catch (eS7472) { stored7472 = null; }
+      /* Round 14534 (w12): the queue's place is one shared field, and every save wrote this tab's row into it - so a
+         favourite in one tab moved the place the other tab was on, and that tab's next open resumed on a video it had not
+         been watching. This tab owns the field only when its own row moved since it last wrote it; a save that changed
+         nothing about the queue keeps the place the store already holds, and a tab with no row of its own never clears it. */
+      var qcurStored14534 = (stored7472 && typeof stored7472.qcur === "string") ? stored7472.qcur : null;
+      var qcurAdopt14534 = qcurNow14534 === null || (qcurNow14534 === qcurWrote14534 && qcurStored14534 !== null);
+      lib.qcur = qcurAdopt14534 ? (qcurStored14534 !== null ? qcurStored14534 : qcurNow14534) : qcurNow14534;
+      qcurWrote14534 = qcurNow14534;
       // Round 9401: a library store this tab cannot read - truncated by a partial write, or valid JSON of the wrong shape
       // (an array, a bare null) - used to be overwritten by the next save with nothing kept and nothing said, which is the
       // one store where the bytes are worth having back: it holds the history, favourites, queue and playlists. Same rule
