@@ -1035,3 +1035,13 @@ three times, because the RETRY take of the lock waited like a first take. The fi
 proved yet - but a retry has already been proved, so it waits LOCK_RETRY_WAIT (90 s) and then says the round goes back to
 the queue. Guards: `tests/round14570-the-lock-push-carries-the-token.test.cjs` and
 `tests/round14570-the-retry-lock-wait-is-bounded.test.cjs`, both red on the base.
+
+## Round 14597 (w12): the saved searches were deleted at every load
+
+The store's reader parses an array of strings, but round 14510 added vp-saved-searches.v1 to the corrupt-store cleaner's
+object-only list. An array was therefore damage: at load the bytes were copied to vp-corrupt-vp-saved-searches.v1, the key
+was dropped, and the person was told "Could not read your saved searches. Starting fresh." Measured on a clean profile with
+["lo fi study", "gujarati bhajan"]: one load left the key null, the copy holding the exact bytes, and the saved-search row
+showing only its own button. The key is out of that list now; the reader still treats anything that is not an array of
+strings as no saved searches, so nothing else changed.
+
