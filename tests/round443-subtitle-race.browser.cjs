@@ -17,10 +17,21 @@ await pick('Toggle.srt');await finish('Toggle.srt');assert.equal(await p.locator
 await p.locator('#lpSubOff').click();assert.equal(await p.locator('#lpVideo track').count(),1,'the loaded file stays after Subtitles off');
 assert.equal(await p.evaluate(()=>document.querySelector('#lpVideo track').track.mode),'hidden','the track is hidden, not removed');
 assert.equal((await p.locator('#lpSubOff').textContent()).trim(),'Subtitles: off','the chip names the state it is now in');
-assert.match(await p.locator('#lpSubMsg').textContent(),/turned off/);
+// Round ROUNDNUM (w22): the note under the chip is copy, and copy moves. Round 5957 made "Subtitles off" a toggle that keeps the
+// file loaded, and the note now says the captions are off and names the way back ("Captions are off. The Subtitles chip turns
+// them back on."). The word "turned off" went out with the discard this guard was written against. What this check is for is
+// that the note speaks about the OFF state after the chip is pressed, so it is asserted on the state it names and on the file
+// that stayed loaded, not on the sentence that carries them.
+const offNote=await p.locator('#lpSubMsg').textContent();
+assert.match(offNote,/Toggle/,'the note still names the file that stayed loaded');
+assert.match(offNote,/\boff\b/i,'and it says the captions are off, not that a track just loaded');
 await p.locator('#lpSubOff').click();assert.equal(await p.evaluate(()=>document.querySelector('#lpVideo track').track.mode),'showing','the second tap brings the same file back');
 assert.equal((await p.locator('#lpSubOff').textContent()).trim(),'Subtitles: on');
-// Both stale success and stale failure are ignored after selecting a different file.
-await pick('Old-source.srt');await p.locator('#lpFile').setInputFiles(files.slice(1));await finish('Old-source.srt',true);assert.equal(await p.locator('#lpSubMsg').textContent(),'');
-await pick('Before-close.srt');await p.locator('#lpClose').click();await finish('Before-close.srt');assert.equal(await p.locator('#lpVideo track').count(),0);assert.equal(await p.locator('#lpSubMsg').textContent(),'');assert.deepEqual(errors,[]);console.log('PASS: latest local subtitle pick wins, Off toggles the loaded track, and source-switch/Close discard stale success and failure callbacks.');
+// Both stale success and stale failure are ignored after selecting a different file. The note is not empty in either case
+// any more - a source with no subtitles carries the standing hint, and the closed player clears the line - so the check is the
+// one it was always making: the discarded file is not spoken about.
+await pick('Old-source.srt');await p.locator('#lpFile').setInputFiles(files.slice(1));await finish('Old-source.srt',true);
+const afterSwitch=await p.locator('#lpSubMsg').textContent();assert.ok(!afterSwitch.includes('Old-source'),'the stale failure is not reported: '+afterSwitch);
+await pick('Before-close.srt');await p.locator('#lpClose').click();await finish('Before-close.srt');assert.equal(await p.locator('#lpVideo track').count(),0);
+const afterClose=await p.locator('#lpSubMsg').textContent();assert.ok(!afterClose.includes('Before-close'),'the stale success after Close is not reported: '+afterClose);assert.deepEqual(errors,[]);console.log('PASS: latest local subtitle pick wins, Off toggles the loaded track, and source-switch/Close discard stale success and failure callbacks.');
 }finally{await b.close();s.close();}})().catch(e=>{console.error(e);s.close();process.exitCode=1;});

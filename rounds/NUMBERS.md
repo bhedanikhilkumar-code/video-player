@@ -2761,3 +2761,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14649 | w2 | 2026-12-26 | Round 14649 (w2): a retry chip does not stand over the new attempt, and one retry is one load |
 | 14650 | w6 | 2026-12-26 | Round 14650 (w6): the Full screen chip puts the playing file on the full screen |
 | 14653 | w5 | 2026-12-26 | Round 14653 (w5): the empty search names what the library holds |
+| 14656 | w22 | 2026-12-26 | Round 14656 (w22): the 443 subtitle-race guard asserts the off state |
+| 14654 | w12 | 2026-12-26 | Round 14654 (w12): ten more guards were dead for want of a fixture |
