@@ -2796,3 +2796,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14686 | w11 | 2026-12-27 | Round 14686: the Dust off favourites card names the rows it does not show |
 | 14687 | w2 | 2026-12-27 | Round 14687 (w2): a bin that just dropped a row does not say nothing was removed |
 | 14689 | w17 | 2026-12-27 | Round 14689 (lane w27): the sentence above the lists counts the rows the repaint drew |
+| 14662 | w3-storage | 2026-12-27 | Round 14662 (w3-storage): an import keeps the device's subtitle timing, view record and lock pick |
