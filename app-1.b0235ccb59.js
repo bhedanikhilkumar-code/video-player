@@ -2759,6 +2759,12 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     // before the sentence - a button's label read out as an answer. A zero-width space after the words makes the
     // text differ with no empty state at all, so the repeat is still spoken and nothing but the sentence is heard.
     var shown11202 = msg9808;
+    /* Round 14583 (w2): the note is emptied when it goes (round 13707), and emptying takes the message span - the live
+       region - out of the page with it. The next note wrote its words into that span while it was still detached and then
+       inserted it already full, and a live region announces a change it was in the page for: a region that arrives with
+       its words says nothing. The span goes back into the note before its words are written; the other children are
+       cleared around it below, so the note still holds one region, its chips and its close button. */
+    if (text3391.parentNode !== toastEl) toastEl.appendChild(text3391);
     text3391.textContent = shown11202;
     if (repeat11100) {
       // Round 14528 (w2): the region is the words now, not the whole note (round 14030), so the cleared frame holds an
