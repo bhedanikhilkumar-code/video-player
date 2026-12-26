@@ -6801,13 +6801,39 @@ def commit_refused(res):
     return bool((res or {}).get('errors'))
 
 
+def refuse_duplicate_paths(files, delete=()):
+    """Refuse a landing whose list names one path twice, before the gate spends a minute on a tree it cannot commit.
+
+    Round 14581 (lane w13), from w11's 14506 and its seven attempts: its prep printed scripts/round-14506-prep.sh twice, the
+    create-commit API refuses a tree that lists one path twice, and the landing answered with a line about the commit rather
+    than about the list - so the same refusal was retried four times. A list a prep prints by hand drifts from itself, so the
+    landing checks it here, before the gate, and names the path.
+    """
+    seen = {}
+    for group, paths in (('--files', files), ('--delete', delete)):
+        for one in (paths or ()):
+            norm = os.path.normpath(str(one))
+            if norm in seen:
+                stop(2, 'duplicate path in %s: %s (named once under %s and again here). A commit tree that lists one path '
+                        'twice is refused by the API, so nothing was committed - print the list once.' % (group, one, seen[norm]))
+            seen[norm] = group
+
+
 def commit_refusal_detail(res):
     """What to print when a commit was refused: the server's own errors, whole enough to act on.
 
     Round 13032 (w2): the detail was cut at 400 characters, which could end a real message before its cause. 2000 holds every
     GitHub error seen in this file with room to spare, and the cut is only there so a runaway answer cannot fill a log.
     """
-    return json.dumps((res or {}).get('errors'))[:2000]
+    detail = json.dumps((res or {}).get('errors'))[:2000]
+    if detail in ('null', '[]', 'None', ''):
+        # Round 14581 (lane w13): the create-commit answer that refused w11's tree carried no errors field, so this
+        # printed "null" and hid the one sentence that named the duplicate path. The answer is the evidence when the
+        # field is absent - GitHub's message, status and documentation_url are all in it.
+        answer = dict(res or {})
+        answer.pop('data', None)
+        detail = json.dumps(answer)[:2000]
+    return detail
 
 
 def declares_in_module(module, relpath=LEDGER):
@@ -11573,6 +11599,7 @@ def main():
         return subprocess.run(['git', 'cat-file', '-e', '%s:%s' % (args.base, path)],
                               cwd=root, capture_output=True).returncode == 0
 
+    refuse_duplicate_paths(args.files, args.delete)
     _absent = no_such_test(root, args.test)
     if _absent:
         stop(2, 'no such test file: %s %s not in this tree, so the round cannot be proved by it. Nothing was committed - name the '

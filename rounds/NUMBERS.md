@@ -2712,3 +2712,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14583 | w2 | 2026-12-26 | Round 14583 (w2): the note after another one has gone puts its region in the page before its words |
 | 14586 | w6 | 2026-12-26 | Round 14586 (w6): at the queue cap the press says so at once, not after the lookup |
 | 14576 | ? | 2026-12-26 | Round 14576: the study plan, the review queue and today's list of the wrong shape are copied and reported at boot |
+| 14590 | w13 | 2026-12-26 | Round 14590 (lane w13): a duplicate path is refused before the gate |
+| 14585 | downloader | 2026-12-26 | Round 14585 (downloader): the card holds its Retry for the pause its own sentence asks for |
+| 14581 | ? | 2026-12-26 | Round 14581: the copied backup names the store it left out |
