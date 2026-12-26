@@ -201,6 +201,31 @@ of the six had not finished at 129-151 s. The guard was not slow; the pool was o
 most three browser guards at the same time, whatever runs them - a sample, a queue, a sweep. A sweep that needs more than
 that waits for a slot rather than starting a fourth.
 
+## A red found three at a time is not a verdict
+
+Measured on 2026-12-27 over the browser guards: 1,514 `*.browser.cjs` files were touched in the repo since 24 December, 480
+of them carry a fixed sleep of a second or more and an assertion, and 24 of those were hash-picked to run alone. The first
+nine are in, on a clean box (no live chrome, load 0.36), and two of the three reds are not the guard's fault:
+
+| guard | beside another guard | alone |
+| --- | --- | --- |
+| round14672 (the unwatched badge counts the list) | red in 14-17 s, `page.goto: Timeout 10000ms exceeded` | PASS in 20 s |
+| round3341 (the gesture pad answers real touch) | red in 44 s | PASS in 21 s |
+| round7647 (the import line names the stores) | red | red, line 22 |
+
+The two that pass alone were reproduced twice as a pair (round14672 with round14689, then with round14652), so the shape is
+the box, not the guard: both sit on a hard ten-second budget for the first paint, and three browsers at once push that paint
+past it. The third is a real red and stays red: the export no longer carries `vp-scratch.v1`, which the app still ships and
+the import line still announces - an app decision, not something a guard should be widened around.
+
+So the three-at-a-time cap protects the box and still manufactures reds. A red from a concurrent sweep is a lead, not a
+verdict: run it alone before it reaches a list, and write "alone" or "not alone" beside every red.
+
+One more thing this sweep taught, at my own expense: the clone I swept from was 370 commits behind `origin/main`, and two
+guards "failed" with `MODULE_NOT_FOUND` only because their files did not exist in that tree. A sweep is only worth its
+numbers if the tree is at `origin/main` first - check `git rev-list --count HEAD..origin/main` is 0 before the first guard
+runs.
+
 ## The lander's own net is red, and its changes land through it
 
 Measured on 2026-12-27 on a full clone (18,974 commits, `is-shallow-repository` false), every guard re-run alone with no live

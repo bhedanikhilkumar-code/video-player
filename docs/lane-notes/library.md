@@ -1324,3 +1324,10 @@ touched 18-24 December. Two shapes recur - a guard whose `git reset -q --hard ma
 expects, and round13761 watching for the unauthored-removal refusal that this register's hollow-landing section is about.
 The point is not the count: it is that land.py has been changing while the net under it was already red, and the sample
 prices those guards out because they name land.py.
+
+## Round 14808 (w12): a red found three at a time is not a verdict
+
+Nine of 24 hash-picked browser guards run alone: two reds that are green alone (round14672 and round3341, both on a hard
+ten-second first-paint budget), one real red (round7647: the export dropped vp-scratch.v1). The cap protects the box and
+manufactures reds, so every red is labelled "alone" or "not alone" before it reaches a list. The clone that swept was 370
+commits stale and produced two phantom MODULE_NOT_FOUND reds; the tree is checked at origin/main first now.
