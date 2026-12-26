@@ -1,0 +1,131 @@
+# Guard health: which guards were measured, and what they caught
+
+A green guard proves nothing until something it names is broken and the guard goes red. This file is the register of that
+measurement: one line per guard that was actually tried, so the next lane does not have to guess which guards carry weight.
+
+Method, the same for every row: run the guard green, break its subject in the bundle (`app-1.*.js`) or in `index.html`,
+run it again, put the bytes back and check the sha. A guard that stays green under a mutation of the thing it names does
+not test that thing.
+
+Verdicts:
+
+- **live** - the mutation turned it red. It catches the shape it names.
+- **blind** - the mutation left it green. It does not catch that shape; the row says what closed the gap, if anything.
+- **dead** - it cannot reach its own subject at all (it throws before asserting, or its premise never holds).
+
+Measured on 2026-12-26 against the bundle main served that day (`app-1.6deaf75708.js`, later `app-1.37d7b1563f.js`), one
+lane, one mutation at a time.
+
+The five rows at the end of the table are the second pass, measured on 2026-12-27 against `app-1.44e87c9791.js` and
+`scripts/land.py` at `0fe7f498f`. Two of them break the lander rather than the app, because those guards read the lander.
+
+| guard | verdict | mutation | what happened |
+| --- | --- | --- | --- |
+| `round14534-a-save-does-not-move-the-other-tabs-place.browser.cjs` | live | `var qcurAdopt14534 = qcurNow14534 === null \|\| ...` -> `= false` | red at the queue-place assertion (`+ 'aaaaaaaaaaa' - 'bbbbbbbbbbb'`) |
+| `round10408-the-import-undo-keeps-a-note-saved-after-it.browser.cjs` | blind (the pair's second half) | `post: post` -> `post: snap` in the undo record | stayed green: with one note in one video the note typed after the import overwrites the imported one, so the record reads the same either way. Closed by round 14618 |
+| `round10413-a-refused-restore-does-not-count-the-rows.browser.cjs` | live; blind to the rollback target | rollback removed -> red (line 52). `marks = mnSnap10013` -> `marks = {}` -> green | the count shape is caught; a refused import that wipes the rows already on the device was caught by nothing. Closed by round 14604 |
+| `round10111-a-reimport-says-the-library-already-held-it.browser.cjs` | live; guard-local gap | `carriedLists10111(d)` -> `(carriedLists10111(d) \|\| true)` | green here, red in `round8904-an-empty-point-is-not-nothing-new`, so the suite covers that shape and this guard does not |
+| `round10153-an-import-merges-the-shelf-instead-of-replacing-it.browser.cjs` | live | the merge loop `archPrev10153.forEach(... push ...)` -> `void 0` | red at line 59: the file replaced the shelf and the device's parked rows were gone |
+| `round14011-a-damaged-library-store-is-copied-before-a-save-replaces-it.test.cjs` | live | `localStorage.setItem("vp-corrupt-vp-library.v1", raw14011)` dropped | red: "the damaged bytes are copied before anything writes over them" |
+| `round14108-a-damaged-last-restore-record-is-copied-before-the-next-restore-replaces-it.test.cjs` | live | the `vp-corrupt-vp-lastrestore.v1` copy dropped | red, same assertion |
+| `round14124-a-damaged-archive-shelf-is-copied-before-its-next-save-replaces-it.test.cjs` | live | the `vp-corrupt-vp-archive388.v1` copy dropped | red, same assertion |
+| `round14162-a-refused-restore-does-not-say-restored.browser.cjs` | live | `if (!okLib14162) { say(refused); return; }` -> `if (false) { }` | red: "it says the save was refused" |
+| `round14209-a-backup-import-keeps-the-shelf-links-the-device-had.browser.cjs` | live | `mergeShelf14209(cleanMediaShelf346(...))` -> `cleanMediaShelf346(...)` | red (exit 1): the import replaced the shelf instead of merging the device's links |
+| `round9195-every-store-the-reset-clears-has-a-name.test.cjs` | live | `"vp-zzunnamed777.v1"` added to the reset list (`var KEYS = [...]` in `index.html`) | red: "missing: vp-zzunnamed777.v1" |
+| `round9196-every-store-name-on-the-storage-check-has-a-translation.browser.cjs` | live | `"vp-chanmap.v1": "Channel names"` -> `"Channel names zz"` | red: "missing: Channel names zz" |
+| `round9202-every-store-the-code-touches-has-a-name.browser.cjs` | live | one `localStorage.getItem("vp-chanmap.v1")` -> `getItem("vp-zzunnamed777.v1")` | red: "vp-zzunnamed777.v1" |
+| `round14484-the-restore-names-the-saved-searches.browser.cjs` | was red on main; cause found | none needed - the guard failed its own premise | the boot cleaner deleted `vp-saved-searches.v1` at every load (round 14510's object-only rule against a store whose reader parses an array), so the two saved searches were never on the device to back up. Green since round 14597 |
+| `round14604-a-refused-import-keeps-the-rows-already-on-the-device.browser.cjs` | live (written to be) | all four rollbacks (`mnSnap10013`, `nnSnap10013`, `nlSnap10013`, `nSynSnap10013`) -> `{}` | red: "the list still shows the two moments the device holds: No moments saved for this video yet." |
+| `round14618-the-import-undo-tells-the-pair-halves-apart.browser.cjs` | live (written to be) | `post: post` -> `post: snap` | red: "the imported moment nobody touched since is undone" |
+
+| `round14603-a-wrong-shaped-focus-flip-and-key-map-store-is-copied-and-reported.browser.cjs` | live | `vp-focus.v1` removed from the object-only rule in the boot scan | red: "the unreadable bytes of vp-focus.v1 are kept under vp-corrupt-vp-focus.v1, got null" |
+| `round14611-a-repeat-rewrite-does-not-land-on-the-note-that-followed.test.cjs` | live | `toastMsg9263 === String(msg)` dropped from the delayed rewrite | red: "the repeat wrote [Queue sorted] after it, so the line reads Queue sorted" |
+| `round14615-the-restore-age-is-rounded-down-and-a-future-stamp-is-not-just-now.test.cjs` | live | `Math.floor` -> `Math.round` in `restoreWhen13740` | red: "half a minute is not a minute: the chip said 1 minute ago 30 seconds after the action" |
+| `round14268-the-player-keys-and-voice-search-wait-for-what-they-need.browser.cjs` | live, and it caught a real defect | none needed: with a fixture in place it failed on the app | seven page errors, "clock9886 is not defined" - round 14239 wrote the function on the same line as its comment, so the definition sat inside the line comment and the bar called a name that did not exist (round 14641) |
+| `round14622-a-parked-row-says-yesterday-when-it-was-parked-yesterday.test.cjs` | live | `Math.round((n0 - d0) / 86400000)` -> `Math.round((n - d) / 86400000)` in `vpDayDiff8777` (a 24-hour difference instead of a calendar day) | red: "a video parked at 23:00 yesterday was called \" \u00b7 today\" at 00:30 today" |
+| `round14624-an-app-bundle-is-not-a-guard-match-key.test.cjs` | live | `and not APP_BUNDLE_RE.match(...)` dropped from `guard_match_keys()` in `scripts/land.py` | red: "the bundle is not a match key ([\"app-1.8383a81f6a.js\",\"index.html\"])" |
+| `round14630-the-guard-sample-is-a-rotating-slice.test.cjs` | live | `k = offset % len(items)` -> `k = 0` in `guard_slice()` | red: "two round numbers take different slices". Breaking `guard_slice_offset()` instead left it green: the guard drives `guard_slice()`, so the mutation has to name the function the guard calls. |
+| `round14640-a-an-import-keeps-the-devices-continue-watching-positions.browser.cjs` | live | the device half of the merge dropped (`out[k] = e` -> `return`) in `mergeLpPos14640` | red: "the device's positions survive and the file's is added: [\"bbbbbbbbbbb\"]" - all three of the device's positions gone |
+| `round14652-a-chapters-store-damaged-in-session-is-copied-before-an-import.browser.cjs` | live | the `vp-corrupt-vp-chapters.v1` copy dropped from `__vpChapRead14652` | red: "the damaged bytes were copied to vp-corrupt-vp-chapters.v1 before the import wrote over them: null" |
+| `round14634-the-last-word-after-a-refused-save-is-not-success.browser.cjs` | live | the refused-save suffix dropped (`note += " \u00b7 " + T("not saved: browser storage is full or blocked")`) | red: "the last line on screen says the save failed ([\"Could not save: browser storage is full or blocked...\",\"Added 1 video \u00b7 1 file replaced\"])" |
+| `round14637-a-bin-row-says-yesterday-for-a-removal-at-2300-yesterday.browser.cjs` | live | `vpDayDiff8777(Number(b.at))` -> `Math.floor((Date.now() - Number(b.at)) / 86400000)` (elapsed blocks again) | red: "a removal at 23:00 yesterday read \"\u00b7 today\" at 00:30, while every other surface for that moment says yesterday" |
+| `round14649-a-retry-chip-does-not-stand-over-the-new-attempt.browser.cjs` | live | `showPlayerRetry(false)` dropped from the new-attempt path | red: "the Try again chip of the failed attempt is gone the moment the new attempt starts, not standing over the loading skeleton: {\"line\":\"\",\"chip\":true}" |
+| `round14653-the-empty-search-names-what-the-library-holds.browser.cjs` | live | the empty-search branch `libAnySaved5633()` -> `true` (a library holding no row gets the saved-library line) | red: "and it names what the library does hold (\"Nothing matches. Try another word.\")" |
+| `round14655-a-retry-asks-for-the-clip-that-failed.browser.cjs` | live | `window.__vpClipEnd14655 = ... ? endSec : null` -> `= null` | red: "the retry keeps the end second that failed, so the clip does not play past its end" |
+
+Green on main but not mutated yet, so not in the register: `round9195-the-loop-box-buttons-do-what-the-panel-says`,
+`round9196-every-whats-new-entry-points-at-something`, `round9202-a-pinned-row-survives-a-language-switch`.
+
+Two shapes worth knowing while reading a green guard:
+
+- A guard can be live for the half it was written for and blind to the other half of the same promise. 10413 counts, 14028
+  speaks, 14604 keeps the rows - three guards, one promise, and only after all three does the promise have a test.
+- A guard can pass because its scenario cannot tell two states apart, not because the code is right. 10408's one note made
+  the import record's two halves identical; the mutation that broke the second half was invisible until a second store the
+  import fills, and that nobody writes to afterwards, was added to the scenario.
+
+
+## Dead for want of a fixture
+
+Nine guards name a file under /tmp that nothing in the repo wrote: `/tmp/fixture60.mp4`, `/tmp/fixture30.mp4`,
+`/tmp/fixture-30s.mp4`, `/tmp/fixture-one-audio.mp4`. On a clean box every one of them died with
+"ENOENT: no such file or directory" before reaching a single assertion - nine guards counted by the suite that could not fail
+for the reason they name. They were found by emptying /tmp and running each one alone; nothing else shows it, because on a
+machine where some other run happened to leave the file behind they pass.
+
+| guard | fixture it names | state |
+| --- | --- | --- |
+| round14539-local-loop, round14566-device-file-mute, round14574-volume-slider-local, round14605-ab-loop-local | /tmp/fixture60.mp4, /tmp/fixture30.mp4 | live again since round 14633 (tests/local-fixture.cjs writes the tone files) |
+| round13997, round14122, round14200, round14268 | /tmp/fixture-30s.mp4, /tmp/fixture-one-audio.mp4 | wired to the same helper in round 14641 |
+| round14205 | /tmp/fixture-30s.mp4 | wired in round 14647, and its fixture needed a picture (below) |
+| round11614, round11814, round12410, round12478, round12508, round12523, round12526, round12557 | /tmp/clip.webm, /tmp/clip2.webm | live again since round 14658 (the clip is written from tests/fixtures/clip-webm.b64.js) |
+| round14328 | /tmp/probe.mp4 | live again since round 14658 |
+
+## The guard was right and the fixture was wrong
+
+14205 presses `q` with a device file open and expects picture in picture. Once it had a fixture it still failed, and the first
+reading was that the app had dropped the key: the main key handler maps `q` to `qFindPlaying()`. That was the wrong reading -
+`qFindPlaying` is the link-open case. The app's own shortcut list says it plainly (`index.html`, `<li id="sc68">Q with a file
+open: picture in picture (with a link open, Q finds the playing video in the queue)</li>`), and the file-player handler clicks
+`#lpPip`. The fixture was the thing that was wrong: a tone in a WAV container has no video track, and a file with no picture
+has nothing to float, so the app hid the PiP button by design (round 9805) and the key fell through.
+
+With a 30 s 160x120 file carrying a picture the button is visible, `q` enters PiP and the guard passes (round 14647). The
+lesson is the cheap one: read what the app says about itself - its help panel, its own comments - before concluding a guard
+and the app disagree.
+
+
+## Not judged on a loaded box
+
+Two guards are not dead and not broken; this box could not judge them, and neither should be "fixed" on the strength of a run
+here.
+
+- **round9650** (offscreen pickers do not tax the page) reaches its own assertion once /tmp/big.vtt exists and then fails a
+  timing threshold: a keystroke measured 315/314/254/272/189 ms against a fraction of a 303-417 ms baseline. On a one-core box
+  with a couple of hundred zombie browsers that is the box talking. It needs a quiet machine.
+- **round12552** (a note in fullscreen can be pressed) failed to launch a browser at all: "Target page, context or browser has
+  been closed". Nothing about its subject was exercised.
+
+## Needs the box to be prepared, not dead
+
+- **round14636** (a trim of a sound-only file keeps the cut) is a python guard: it runs the server's own test file with
+  `VP_PYTHON` when the desk sets one and `python3` otherwise, and the server's requirements include flask. On a bare box it
+  stops at `ModuleNotFoundError: No module named 'flask'` before it reaches an assertion - that is the box, not the guard.
+  Round 13442 keeps the node job installing the server's requirements, so it runs where that job runs. Not dead, and not
+  judged here.
+
+## A patch can name a file and carry no bytes
+
+Round 14654 added three fixture files and said it had wired ten guards to them. The merge carried the fixtures and none of the
+wiring: tests/local-fixture.cjs and all ten guards went in unchanged, so the guards stayed dead and the round read as done.
+Round 14659 then repeated it for a docs file, because its prep only checked that the file was there while the lander re-prepped
+on the base copy.
+
+Two habits catch it, and both are cheap. The prep writes the change itself, so a re-prep on a fresh base reproduces it; and the
+prep refuses to finish when a file it names is not carried in the patch (a body via io.open, or a HUNKS_ diff). After landing,
+read the merged tree - `git show origin/main:<path>` for the files the round claims, and run one of them on a fresh checkout.
+Round 14658 is the same guard work done again with both checks, and 12410 runs green on the merged tree.
+
+Costs are in `docs/guard-costs.json`; the rules a new guard has to pass are in `docs/guard-discipline.md`. The three
+`.test.cjs` guards above run in under a second each, so the copy-before-overwrite family is cheap to re-measure; the
+browser guards cost 20-50 s each on a one-core box.
