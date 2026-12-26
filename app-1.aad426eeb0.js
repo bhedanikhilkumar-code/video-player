@@ -13742,6 +13742,24 @@ var repl124144 = vpAddedSincePEND(snap415);
     }
     mm.addEventListener("click", function () { muteBtn.click(); paint(); });
     if (window.MutationObserver) new MutationObserver(paint).observe(muteBtn, { childList: true, characterData: true, subtree: true });
+
+    /* Round 14855 (w16): the dock's mute chip mirrors the player's own mute button, and the local card's chip was a
+       second, separate state - with a link playing the two showed opposite things on one screen. The player's mute
+       button is the one state: the local chip drives it and follows it, and the local video follows it too. */
+    var lpmuteN = $("lpMuteBtn");
+    function sharedMutedN() { return (muteBtn.textContent || "").indexOf("\ud83d\udd07") >= 0; }
+    function paintLocalMuteN() {
+      var mN = sharedMutedN();
+      if (lpmuteN) lpmuteN.setAttribute("aria-pressed", String(mN));
+      var vN = $("lpVideo"); if (vN) vN.muted = mN;
+    }
+    if (lpmuteN) {
+      lpmuteN.addEventListener("click", function () { try { muteBtn.click(); } catch (eN) {} paintLocalMuteN(); });
+      if (window.MutationObserver) new MutationObserver(paintLocalMuteN).observe(muteBtn, { childList: true, characterData: true, subtree: true });
+      (window.__relang = window.__relang || []).push(paintLocalMuteN);
+      paintLocalMuteN();
+    }
+
     (window.__relang = window.__relang || []).push(paint);
     paint();
   })();

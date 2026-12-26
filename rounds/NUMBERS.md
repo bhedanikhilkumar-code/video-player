@@ -2932,3 +2932,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14850 | w4 | 2026-12-27 | Round 14850 (w4): the Watched pill is readable |
 | 14856 | w17 | 2026-12-27 | Round 14856 (lane w17): correcting round 14847's own note |
 | 14849 | w5 | 2026-12-27 | Round 14849 (w5): a backup saved on a full device says so |
+| 14854 | w3-storage | 2026-12-27 | Round 14854 (w3-storage): after a backup import the current row is always a video the queue holds, pinned |
+| 14855 | w16 | 2026-12-27 | Round 14855: one mute state for the dock chip and the local chip |
