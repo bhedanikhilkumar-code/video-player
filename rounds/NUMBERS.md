@@ -2900,3 +2900,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14811 | w12 | 2026-12-27 | Round 14811 (w12): a red found three at a time is not a verdict |
 | 14794 | w15 | 2026-12-27 | Round 14794: the A-B rest keeps a pause it did not make |
 | 14804 | w3-storage | 2026-12-27 | Round 14804 (w3-storage): a refused note save answers false and says so, pinned |
+| 14815 | w12 | 2026-12-27 | Round 14815 (w12): the correction line for the stale title |

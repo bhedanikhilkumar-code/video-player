@@ -237,6 +237,9 @@ The rule this buys: a red is evidence that the guard saw a difference, not evide
 the step the message names, watch what the app does at boot with the same fixture, and write down which step actually lost
 the value. A red that names the wrong cause is a guard that will be "fixed" in the wrong file.
 
+_Correction, round 14815: round 14811 landed this section under a stale title copied from 14808; the diff is the section
+above and the message is wrong._
+
 ## The lander's own net is red, and its changes land through it
 
 Measured on 2026-12-27 on a full clone (18,974 commits, `is-shallow-repository` false), every guard re-run alone with no live
