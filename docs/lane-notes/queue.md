@@ -606,3 +606,11 @@ Guard: `tests/round14327-the-clear-question-names-the-pinned-video.browser.cjs`.
 question ("and it names the pinned video it is about to take" failed with "Clear the queue? 3 videos will be removed."),
 and it also holds the plain question when nothing is pinned, the cancel path, that confirming still clears the pinned
 row, that the toast still names it, and that the Hindi page gets a Devanagari question rather than the English one.
+
+## round14657 - the live wipe card's empty line named the other card
+
+Measured on the tip (2026-12-26, app-1.514e38c6cc.js), no video open: the live wipe card (#liveWipe448) printed "Open two playable video files to use the paired stage." - the paired viewing stage's sentence, on the card whose own button says "Open live wipe". The prerequisite is the same for both cards, so the wrong name was the only thing off; nothing was broken behind it (with no files the card's whole control block is hidden, so the divider is not reachable either).
+
+The fix: the wipe card's own sentence, "Open two playable video files to use the live wipe.", plus the Hindi and Gujarati entries for it - both built from words the app already uses ("चलते वीडियो का पर्दा" / "ચાલતા વીડિયોનો પડદો" for the wipe, "दो चलने योग्य वीडियो फ़ाइलें खोलें" / "બે ચાલી શકે તેવી વીડિયો ફાઇલો ખોલો" for the prerequisite). The paired stage keeps its own line, and the guard reads both so a rename in one place cannot pass as a fix.
+
+Ruled out while measuring: the divider slider (#wipePosition448) sits inside #wipeControls448, which is hidden until the wipe is opened, and the wipe can only be opened when two files are ready - so it was never a control a person could reach with no files open, and it needs no disabled state.
