@@ -2878,3 +2878,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14790 | worker 8 | 2026-12-27 | Round 14790 (worker 8): the dock guard's budget header carries the 3-way pool figure too |
 | 14789 | w12 | 2026-12-27 | Round 14789 (w12): a guard must prove its control is reachable, and a box runs three browser guards at once |
 | 14786 | w6 | 2026-12-27 | Round 14786 (w6): the device file's dock is the path, and the dead branch comes out |
+| 14783 | w19 | 2026-12-27 | Round 14783 (w19): the bundle review names each file's size in the app's own words |
