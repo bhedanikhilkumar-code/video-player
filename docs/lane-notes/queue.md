@@ -614,3 +614,11 @@ Measured on the tip (2026-12-26, app-1.514e38c6cc.js), no video open: the live w
 The fix: the wipe card's own sentence, "Open two playable video files to use the live wipe.", plus the Hindi and Gujarati entries for it - both built from words the app already uses ("चलते वीडियो का पर्दा" / "ચાલતા વીડિયોનો પડદો" for the wipe, "दो चलने योग्य वीडियो फ़ाइलें खोलें" / "બે ચાલી શકે તેવી વીડિયો ફાઇલો ખોલો" for the prerequisite). The paired stage keeps its own line, and the guard reads both so a rename in one place cannot pass as a fix.
 
 Ruled out while measuring: the divider slider (#wipePosition448) sits inside #wipeControls448, which is hidden until the wipe is opened, and the wipe can only be opened when two files are ready - so it was never a control a person could reach with no files open, and it needs no disabled state.
+
+## round14701 - "All positions restored" over four rows still at zero
+
+Measured on the tip (2026-12-27, app-1.07cd0e0d4f.js): four half-watched rows in Continue watching (t=12 of dur=30). "Clear all" on the card zeroed every t, emptied the card and offered Undo - all correct. Clicking Undo said "All positions restored" while every stored row still read t=0 and the card stayed empty, and it was still empty after a reload. The undo wrote the place back onto the object it had snapshotted; the card and the store read their rows from lib.hist, so the write landed nowhere.
+
+The fix keeps the id in the snapshot and writes the place into the library row with that id before saving and repainting, so the sentence and the store say the same thing. The guard reads the card and the store: after the clear the rows are zero and the card empty, after the undo the same four rows are back with t=12, and they survive a reload.
+
+Also measured while here, and honest: the queue's own "Clear" asks first with the true count ("Clear the queue? 3 videos will be removed."), Cancel and Escape and an outside click all cancel with the data and the toast untouched, and a second click while the ask is open leaves exactly one ask card.

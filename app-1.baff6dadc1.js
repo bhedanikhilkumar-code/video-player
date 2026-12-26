@@ -30409,10 +30409,15 @@ var repl1241410 = vpAddedSincePEND(snapSh412);
       hit.push(h);
     });
     if (!hit.length) { window.toastFail9064(T("No continue watching videos to clear.")); return; }
-    var snap = hit.map(function (h) { return [h, h.t]; });
+    /* Round 14701 (lane queue): the undo wrote the saved place back onto the object it had snapshotted, while the card
+       reads its rows from the library - so "Clear all" followed by Undo said "All positions restored" over four rows still
+       at t=0, and the card was still empty after a reload (measured on the tip). The snapshot carries the id now and the
+       undo writes the place into the library row with that id, then saves and repaints, so the sentence and the store
+       agree. */
+    var snap = hit.map(function (h) { return [h.id, h.t]; });
     hit.forEach(function (h) { h.t = 0; });
     var okLib7437_11 = saveLib(); renderLib();
-    if (okLib7437_11 !== false) toastUndo(T("Continue watching cleared"), function () { snap.forEach(function (p) { p[0].t = p[1]; }); saveLib(); renderLib(); }, T("All positions restored"));
+    if (okLib7437_11 !== false) toastUndo(T("Continue watching cleared"), function () { snap.forEach(function (p) { lib.hist.forEach(function (h) { if (h.id === p[0]) h.t = p[1]; }); }); saveLib(); if (typeof renderContinue === "function") renderContinue(); renderLib(); }, T("All positions restored"));
   });
   (window.__relang = window.__relang || []).push(function () { if (contClearBtn) { contClearBtn.textContent = T("Clear all"); contClearBtn.setAttribute("aria-label", T("Clear every Continue watching video")); } });
   if (contClearBtn) contClearBtn.setAttribute("aria-label", T("Clear every Continue watching video"));
