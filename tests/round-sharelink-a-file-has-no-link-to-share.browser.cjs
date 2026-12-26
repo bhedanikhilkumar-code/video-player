@@ -34,7 +34,8 @@ const root = path.resolve(__dirname, '..');
     const empty = await msg();
     assert.ok(/load a video first/i.test(empty), 'with nothing open it still asks for a video: ' + JSON.stringify(empty));
     // a device file playing
-    await p.setInputFiles('#lpFile', path.resolve(root, '..', 'w6-files', 'long120.mp4'));
+    require('./local-fixture.cjs')();
+    await p.setInputFiles('#lpFile', '/tmp/clip-320x240.mp4');
     await p.waitForTimeout(2200);
     const playing = await p.evaluate(() => { const v = document.getElementById('lpVideo'); return { src: !!(v.currentSrc || v.src), h: v.videoHeight }; });
     assert.ok(playing.src && playing.h > 0, 'a file is open: ' + JSON.stringify(playing));

@@ -58,7 +58,10 @@ function ensure() {
 // /tmp/clip2.webm, 14328 reads /tmp/probe.mp4 and 9650 reads /tmp/big.vtt. None of those paths is written by anything a
 // guard run does, so on a clean box each died before its first assertion. The bytes live beside this file as base64 and are
 // written here, once per process, only when the path is missing.
+// Round 14747 (w12): three guards picked their file out of '../w6-files/', a directory beside w6's clone and in no repo -
+// so on every other box they died with ENOENT before their first assertion. The 320x240 file they need is here now.
 const CLIPS = {
+  '/tmp/clip-320x240.mp4': require('./fixtures/video-320x240.b64.js'),
   '/tmp/clip.webm': require('./fixtures/clip-webm.b64.js'),
   '/tmp/clip2.webm': require('./fixtures/clip2-webm.b64.js'),
   '/tmp/probe.mp4': require('./fixtures/probe-mp4.b64.js')

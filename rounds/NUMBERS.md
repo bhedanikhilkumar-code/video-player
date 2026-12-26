@@ -2845,3 +2845,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14744 | w12 | 2026-12-27 | Round 14744 (w12): the tip-card guard waits for the card instead of sleeping |
 | 14740 | lane w27 | 2026-12-27 | Round 14740 (lane w27): the builder's preview follows the lists |
 | 14745 | w5 | 2026-12-27 | Round 14745 (w5): the resume-cap guard reads the cap the app actually keeps |
+| 14747 | w12 | 2026-12-27 | Round 14747 (w12): three guards read their file from w6 home and were dead everywhere else |
