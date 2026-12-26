@@ -71157,6 +71157,13 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416)r
       // shelf now says what it is where the files would be, and the panels that need files wait until there are files. The words
       // are the app's own, from the same key, in every language.
       var hasRows12528 = rows.length > 0;
+      /* Round NEXT (w19): the shelf published its own total only on the branch that has rows, so removing the
+         last copy left window.__vpShelfBytes432 holding the bytes that were just deleted - and the storage card's
+         "saved files and frames" part read it, so with nothing saved it still claimed 7.5 KB of saved files.
+         Measured: one 7,671-byte copy removed, the shelf empty, the line "saved files and frames: 7.5 KB".
+         The total is published on both branches now, so a removal takes the figure with it. */
+      var byAll432 = 0; try { byAll432 = rows.filter(function (x) { return x.usable437; }).reduce(function (n, x) { return n + x.size; }, 0); } catch (eAll432) { byAll432 = 0; }
+      try { window.__vpShelfBytes432 = byAll432; } catch (ePub432) {}
       $("offlineCount432").hidden = !hasRows12528;
       $("offlineCount432").textContent=hasRows12528?(function(){var ok10510=rows.filter(function(x){return x.usable437;}),by10510=ok10510.reduce(function(n,x){return n+x.size;},0);try{window.__vpShelfBytes432=by10510;}catch(e){}return T("Offline files: {n} · {size} of 250 MB").replace('{n}',ok10510.length).replace('{size}',(typeof window.__vpSize9485==="function")?window.__vpSize9485(by10510):((by10510/1048576).toFixed(1)+" MB"));})():"";
       if (bundleBox437) bundleBox437.hidden = !hasRows12528;
