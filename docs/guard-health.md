@@ -114,6 +114,30 @@ here.
   Round 13442 keeps the node job installing the server's requirements, so it runs where that job runs. Not dead, and not
   judged here.
 
+## A declared budget is a ceiling, not a measurement
+
+The landing trims its sample by each guard's declared `GUARD-BUDGET`, so a budget far above the real cost makes a cheap
+guard look expensive. Measured on 2026-12-27 on a fresh main, one guard at a time, against what each one declares:
+
+| guard | declared | measured alone | verdict |
+| --- | --- | --- | --- |
+| `round13044-the-stack-guard-reads-the-code-that-is-there.test.cjs` | 240 s | 1 s | pass |
+| `round14228-reapply-declares-its-own-version.test.cjs` | 240 s | 92 s | red (its own assertion; not this round's subject) |
+| `round8304-focus-ring-audit.browser.cjs` | 240 s | over 101 s, still running at the cut | not finished |
+| `round13678-a-refused-write-is-not-a-success.browser.cjs` | 240 s | over 95 s, still running at the cut | not finished |
+| `round13697-a-refused-write-is-not-a-success.browser.cjs` | 240 s | over 95 s, still running at the cut | not finished |
+| `round14118-every-code-reaches-the-card.test.cjs` | 300 s | 97.4 s (its own header, 2026-12-25) | pass |
+
+The spread is the point: two guards that declare 240 s finish in 1 s and 92 s, and the browser guards that do run long are
+still under a third of what they declare. A sample trimmed by these numbers is not trimmed by cost.
+
+Two guards of the lander's own family were red on main while this was measured - `round13465` ("a browser guard that
+declares nothing gets 60 s", actual 120) and `round13209` ("the mentions are bounded by the room: 0"). Both are the
+lander's to fix, and they are named here so the register does not read as if every guard in it were sound.
+
+`docs/guard-costs.json` carries measured costs and the ratchet guard reads it; the landing's trim does not, and that is the
+gap this table makes visible. Until it does, the declared number is the only one a landing sees.
+
 ## A patch can name a file and carry no bytes
 
 Round 14654 added three fixture files and said it had wired ten guards to them. The merge carried the fixtures and none of the
