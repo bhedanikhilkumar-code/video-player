@@ -7,6 +7,7 @@
 //   - ? opens the full-size shortcut sheet and closes it again, and Escape closes the palette while the shortcuts section
 //     stays open.
 const assert = require('node:assert/strict');
+require('./local-fixture.cjs')();  // round 14641: the /tmp fixture this guard names, written if missing
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   const bootClean = async () => {
     await p.evaluate(() => {

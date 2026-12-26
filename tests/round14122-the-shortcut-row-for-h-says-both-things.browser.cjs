@@ -1,6 +1,7 @@
 // Round 14122 (queue lane): the shortcut list said "h - Save to favourites", and on a local file h shows the file player's
 // keys instead. Both are true, so the list says both, and the key still does each of them.
 const assert = require('node:assert/strict');
+require('./local-fixture.cjs')();  // round 14641: the /tmp fixture this guard names, written if missing
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true })); });
   await boot();
