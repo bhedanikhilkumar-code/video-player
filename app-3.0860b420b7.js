@@ -3098,7 +3098,7 @@
     text.replace(/<\d+:\d+(?:[.:]\d+)?>/g, "").split("\n").forEach(function (row) {
       var m = /^\s*((?:\[\d+:\d+(?:[.:]\d+)?\]\s*)+)(.*)$/.exec(row);
       if (!m || !m[2].trim()) return;
-      m[1].replace(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g, function (_, mm, ss) { var t0 = (+mm) * 60 + parseFloat(ss.replace(":", ".")) - offMs / 1000; if (t0 >= 0) rows.push({ t: t0, x: m[2].trim() }); return ""; });
+      m[1].replace(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g, function (_, mm, ss) { var t0 = (+mm) * 60 + parseFloat(ss.replace(":", ".")) - offMs / 1000; /* Round 14751 (w9-notes): a line the offset pushed before the start was dropped in silence - measured with [offset:2000] and a line at 0:00, a three-line file loaded as "(2 lines)" and the first line was gone, while the row beside this one names its own cut (round 12950). A line that belongs at or before the start is kept at the start, so nothing in the file is lost and the count the sentence gives is the count of the file. */ rows.push({ t: Math.max(0, t0), x: m[2].trim() }); return ""; });
     });
     rows.sort(function (a, b) { return a.t - b.t; });
     var ts = function (sec) { var ms = Math.round(sec * 1000), h = Math.floor(ms / 3600000), mi = Math.floor(ms / 60000) % 60, s2 = Math.floor(ms / 1000) % 60, r = ms % 1000, p = function (n, w) { return String(n).padStart(w, "0"); }; return p(h, 2) + ":" + p(mi, 2) + ":" + p(s2, 2) + "." + p(r, 3); };
