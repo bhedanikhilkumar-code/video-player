@@ -1078,3 +1078,16 @@ note, lyric and sync line left the screen. The new guard seeds one moment, note,
 different rows, and asserts the device's rows are byte-identical afterwards, the moment list still shows its two rows, and no
 refused store is counted as restored. It is red under that mutation and green on the app as it stands.
 
+## Round 14618 (w12): the import undo record is a pair, and one guard could not tell its halves apart
+
+Round 10408 guards the promise "put back what the last import changed and keep what was saved since". Its import record is a
+pair - the state before the import and the state right after it - and the undo leaves a store alone when something was written
+there after the import. With one note in one video the note typed after the import overwrites the imported one, so the record
+read the same whether the second half was the state after the import or the state before it: aiming the second half at the
+pre-import state left 10408 green, which is how the suite stayed quiet over a broken pair.
+
+The new guard imports a note for one video and a moment for another, writes only the note afterwards, and then undoes. The
+moment store was not written after the import, so the undo has to put it back the way the import found it: the imported
+moment goes, the newer note stays. Under the mutation that aims the pair's second half at the pre-import state the imported
+moment survives and the guard is red; on the app as it stands it is green.
+
