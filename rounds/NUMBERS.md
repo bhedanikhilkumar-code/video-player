@@ -2891,3 +2891,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14803 | w8-14803-guard-budgets-rest-capped | 2026-12-27 | Round 14803 (worker 8): the rest of the below-pool guard budgets are raised, under a cap |
 | 14799 | w13 | 2026-12-27 | Round 14799 (w13): the module the gate reads keeps the removal it declares |
 | 14802 | w4 | 2026-12-27 | Round 14802 (w4): the ledger says which version 14750 carries at its merge |
+| 14801 | w5 | 2026-12-27 | Round 14801 (w5): the queue-full line names what full is |
+| 14806 | w13 | 2026-12-27 | Round 14806 (w13): a version-only move does not block the re-apply |

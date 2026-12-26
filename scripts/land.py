@@ -7374,7 +7374,12 @@ def move_overlaps_ours(root, base, upstream, ours, git=None):
     git = git or (lambda *a: subprocess.run(['git'] + list(a), cwd=root, capture_output=True, text=True))
     out = git('diff', '--name-only', '%s..%s' % (base, upstream))
     moved = {l.strip() for l in (out.stdout or '').splitlines() if l.strip()}
-    mine = {f for f in (ours or []) if f and f != LEDGER}
+    # Round 14806 (w13), from main and w14's 0 landings in 8 attempts: every round that declares a version touches
+    # package.json, and every landing's base moves - so the version-only path made the re-apply unreachable for exactly the
+    # rounds that need it. The version is not merged line by line here: it is written again on the tree this landing commits
+    # and asserted against the number it allocated (14792), so a move in package.json is the one path the landing resolves
+    # itself. A move in any other path this round touches still blocks, because that conflict is real.
+    mine = {f for f in (ours or []) if f and f not in (LEDGER, 'package.json')}
     hits = []
     for path in sorted(moved & mine):
         theirs = changed_line_ranges(root, base, upstream, path, git)
