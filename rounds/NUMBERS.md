@@ -2923,3 +2923,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14841 | w19 | 2026-12-27 | Round 14841 (w19): the readiness count keeps its total when the saved page is gone |
 | 14843 | w4 | 2026-12-27 | Round 14843 (w4): the queue row's 320px layout is pinned by a guard |
 | 14848 | w5 | 2026-12-27 | Round 14848 (w5): the lane note on labels that change with the language |
+| 14847 | w17 | 2026-12-27 | Round 14847 (lane w17): a row's "Added today" follows the clock past midnight |
+| 14842 | w3-storage | 2026-12-27 | Round 14842 (w3-storage): a restore point the browser refused to remove stays on screen and says why |
