@@ -1,0 +1,24 @@
+1
+00:00:01,000 --> 00:00:04,500
+<i>Hello</i> there, this is a long line of dialogue a person would actually see in a subtitle file
+
+2
+00:00:04,000 --> 00:00:06,000
+- Two speakers
+- talking at once
+
+3
+00:00:06,500 --> 00:00:09,000
+{\an8}Positioned line
+
+4
+00:00:29,500 --> 00:00:35,000
+A cue that runs past the end of the video
+
+5
+00:00:03,000 --> 00:00:03,200
+Short cue
+
+6
+00:00:10,000 --> 00:00:12,000
+{laughs} that was funny
