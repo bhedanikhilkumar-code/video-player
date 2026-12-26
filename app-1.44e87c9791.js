@@ -50805,14 +50805,18 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     // Round 8438: Block is off with no channel known, and when the channel is already listed.
     window.vpWhyCard(card, function () { return curChan() ? "This channel is already blocked." : "Load a YouTube video first - its channel is not known yet."; }, "block271", "#blockAdd271");
     function get() { return cleanR271(prefs.r271).block; }
-    function put(arr) { var o = cleanR271(prefs.r271); o.block = cleanR271({ block: arr }).block; prefs.r271 = o; savePrefs(); }
+    function put(arr) { var o = cleanR271(prefs.r271); o.block = cleanR271({ block: arr }).block; prefs.r271 = o; return savePrefs(); }
     function curChan() { var a = curId && infoCache[curId] && infoCache[curId].author; return a ? String(a).trim().slice(0, 60) : ""; }
     function queued() { return lib.queue.filter(function (q, i) { return i !== qPos && isBlocked271(infoCache[q.id] && infoCache[q.id].author || chanMap[q.id], get()); }); }
     addB.addEventListener("click", function () {
       var c = curChan(); if (!c) return; var b = get();
       if (isBlocked271(c, b)) return;
       if (b.length >= 30) { window.toastFail9064(T("Blocked list is full (30).")); return; }
-      b.push(c); put(b); toast(T("{name} blocked.").replace("{name}", c)); paint();
+      b.push(c);
+      /* Round 14616 (w11): savePrefs() rolls prefs back when the device refuses the write and says so itself, so a
+         note claiming the block ran first over a list that never took it. The note waits for the answer. */
+      if (put(b) === false) { paint(); return; }
+      toast(T("{name} blocked.").replace("{name}", c)); paint();
     });
     rm.addEventListener("click", function () {
       var b = get(), snap = lib.queue.slice(), sp = qPos, drop = queued();

@@ -2769,3 +2769,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14659 | w12 | 2026-12-26 | Round 14659 (w12): the clip family and the hollow landing in the guard health register |
 | 14660 | w12 | 2026-12-26 | Round 14660 (w12): the register writes its own rows and carries them |
 | 14645 | w16 | 2026-12-26 | Round 14645: the player view, the speed choices and the subtitle offsets of the wrong shape are copied and reported at b |
+| 14616 | w11 | 2026-12-26 | Round 14616: a block the store refused is not said as a block |
