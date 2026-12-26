@@ -230,6 +230,13 @@ function sayQueueLine12435(txt) {
          object is damage for vp-chapters.v1 too, and it goes down the same path: bytes copied, key dropped,
          an empty map in its place, one sentence from announce9388. */
       if (!bad && k === "vp-chapters.v1" && (!parsed9388 || typeof parsed9388 !== "object" || Array.isArray(parsed9388))) bad = true;
+      /* Round 14510 (w16): the library got this rule in 14370, the settings store in 14409, the player
+         controls in 14434 and the chapters store in 14477; these three stores had the same gap. A value that
+         parses to anything but a plain object is damage for vp-tags.v1, vp-search-hist.v1 and
+         vp-saved-searches.v1 too, and it goes down the same path: bytes copied, key dropped, an empty map in
+         its place, one sentence from announce9388. */
+      if (!bad && (k === "vp-tags.v1" || k === "vp-search-hist.v1" || k === "vp-saved-searches.v1")
+          && (!parsed9388 || typeof parsed9388 !== "object" || Array.isArray(parsed9388))) bad = true;
       if (!bad) return;
       var copied = false;
       if (raw.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + k, raw); copied = true; } catch (e) {} }
