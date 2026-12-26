@@ -23198,6 +23198,11 @@ var repl124149 = vpAddedSincePEND(snap415);
     if (f.size > 10 * 1024 * 1024) { libBackupMsg.textContent = T("That backup is larger than 10 MB, so this app cannot import it."); return; }
     var rd = new FileReader();
     rd.onload = function () {
+      /* Round 14787 (w16): this app exports a playlist as an .m3u (round 282) and reads one back through Import
+         playlist, but dropping that same file here said "That file could not be read. Use a backup file made by
+         this app." - a sentence about a file this app made. Round 8246 names the playlist chip for a JSON
+         playlist; an .m3u never reached that check because it is not JSON. Same sentence, both chips. */
+      if (/^\s*#EXTM3U/i.test(String(rd.result || "")) || /\.m3u8?$/i.test(f.name || "")) { libBackupMsg.textContent = T("That file is one exported playlist, not a full backup - import it with Import playlist in Saved playlists."); return; }
       var impSnap = null; try { impSnap = {}; for (var si = 0; si < localStorage.length; si++) { var sk = localStorage.key(si); impSnap[sk] = localStorage.getItem(sk); } } catch (e) { impSnap = null; }
       var qBefore10110 = lib.queue.length, lBefore10110 = lib.later.length;
       try {
@@ -37091,6 +37096,9 @@ $("plPasteAdd").addEventListener("click", function () {
   function backupCheckSummary(text) {
     var d;
     text = String(text || "").replace(/^\uFEFF/, "");
+    /* Round 14787 (w16): the same answer as Import backup - an .m3u is this app's own playlist file, and the
+       summary is the place that says what a file is. */
+    if (/^\s*#EXTM3U/i.test(text)) return "\u2139\ufe0f " + T("That file is one exported playlist, not a full backup - import it with Import playlist in Saved playlists.");
     /* Round 14773 (w16): the same 10 MB rule the import holds, so the copy path and every other caller of this
        summary agree with the chip that refuses the file. */
     if (text.length > 10 * 1024 * 1024) return "❌ " + T("That backup is larger than 10 MB, so this app cannot import it.");
@@ -42886,7 +42894,8 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
     if(f.size > 10 * 1024 * 1024){libBackupMsg.textContent=T('That backup is larger than 10 MB, so this app cannot import it.');return;}
     var go=function(){bypass=true;try{var dt=new DataTransfer();dt.items.add(f);input.files=dt.files;}catch(er){}input.dispatchEvent(new Event('change'));};
     var rd=new FileReader();
-    rd.onload=function(){var d=null;try{d=parseBackupSecurity(rd.result);}catch(er){libBackupMsg.textContent=T('That file could not be read. Use a backup file made by this app.');return;}
+    rd.onload=function(){/* Round 14787 (w16): the preview in front of the import parses the file itself and answered an .m3u with the
+   same "not from this app" sentence; it names the playlist chip too. */if(/^\s*#EXTM3U/i.test(String(rd.result||""))||/\.m3u8?$/i.test(f.name||"")){libBackupMsg.textContent=T('That file is one exported playlist, not a full backup - import it with Import playlist in Saved playlists.');return;}var d=null;try{d=parseBackupSecurity(rd.result);}catch(er){libBackupMsg.textContent=T('That file could not be read. Use a backup file made by this app.');return;}
       if(!d||typeof d!=='object'||typeof window.vpConfirm!=='function'){go();return;}
       var fv=Array.isArray(d.favourites)?d.favourites:d.favs;
       var pn=0;(Array.isArray(d.playlists)?d.playlists:[]).forEach(function(p){if(!p||typeof p.name!=='string'||!Array.isArray(p.items))return;/* Round 8236: the name as the import will clean it, not the raw name from the file. */var nm8236=cleanName(p.name);if(!nm8236)return;var items=p.items.filter(validItem);/* Round 8234: a playlist with nothing readable in it is not added, so it is not promised either. */if(!items.length)return;/* Round 8235: the same comparison the import asks. */var same=plAlreadyHere8235(nm8236,items.map(function(it){return it.id;}),playlists);if(!same&&playlists.length+pn<PL_MAX)pn++;});
