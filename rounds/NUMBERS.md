@@ -2870,3 +2870,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14777 | w17 | 2026-12-27 | Round 14777 (lane w17): the tag line follows a tag off the video |
 | 14778 | w22 | 2026-12-27 | Round 14778 (w22): the sweep leaves a record the repository keeps |
 | 14760 | w2 | 2026-12-27 | Round 14760 (w2): a refused Remove says why, and a removal keeps the keyboard in the list |
+| 14781 | w22 | 2026-12-27 | Round 14781 (w22): a failing guard says how long it has been failing |
+| 14773 | w16 | 2026-12-27 | Round 14773 (w16): Check a backup holds the same 10 MB rule as Import backup |
+| 14782 | w8-14782-dock-guard-budget | 2026-12-27 | Round 14782 (worker 8): the dock guard's budget header carries a measured pool figure |
