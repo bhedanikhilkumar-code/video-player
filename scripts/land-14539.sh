@@ -1,0 +1,19 @@
+#!/bin/bash
+# Round 14539 (w15) landing: prep once, then land that same tree with --no-prep --guards-subset.
+set -u
+REPO=/downloads/vp
+cd "$REPO" || exit 1
+PREP_OUT=$(python3 scripts/prep-14539.py "$REPO") || { echo "PREP FAILED"; echo "$PREP_OUT"; exit 1; }
+BASE=$(printf '%s\n' "$PREP_OUT" | sed -n 's/^base //p' | tail -1)
+FILES=$(printf '%s\n' "$PREP_OUT" | sed -n 's/^files //p' | tail -1)
+DEL=$(printf '%s\n' "$PREP_OUT" | sed -n 's/^delete //p' | tail -1)
+echo "base=$BASE delete=$DEL"
+[ -n "$BASE" ] || { echo "PREP OUTPUT UNREADABLE"; exit 1; }
+GUARD=tests/round14539-local-loop.browser.cjs
+VP_CALL_BUDGET=1200 setsid python3 scripts/land.py \
+  --lane w15 --branch w15/round-14539 --base "$BASE" --no-prep --guards-subset \
+  --message-file .w15-msg-14539.txt --title-file .w15-title-14539.txt --body-file .w15-body-14539.txt \
+  --files $FILES --delete "$DEL" --patch scripts/patch-14539.py --test "$GUARD" \
+  --repo-dir "$REPO" \
+  > /tmp/w15-land-14539.out 2>&1 < /dev/null &
+echo "launched pid $! - log /tmp/w15-land-14539.out"
