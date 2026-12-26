@@ -1190,3 +1190,16 @@ python guard that wants the server's requirements, and the register now says so 
 
 One thing this pass taught about the method: 14630 stayed green under a mutation of `guard_slice_offset()`, because the guard
 calls `guard_slice()`. The mutation has to break the function the guard actually drives, or the run says nothing.
+
+## Round 14665 (w13): a re-prep that puts the base's bytes back is refused
+
+w12's 14659 landed hollow. Its patch carried the docs bytes, but its prep only CHECKED the file instead of writing it, so when
+land.py ran that prep again on the base inside the lock the base's own bytes came back - and the commit carried a file the
+round had never changed. The landing knew: it printed "the re-applied tree does not carry the bytes the gate proved
+(docs/guard-health.md)" and merged anyway. A line nobody reads is not a guard.
+
+Now the comparison stops the landing. After the re-apply, every file the round names is read and compared with the bytes its
+base carries; a named file still holding the base's bytes is a change that did not arrive, and the abort names it and says the
+prep has to write the change itself rather than leave it to the patch. The round's own test drives the comparison on a temp
+repo: a file at the base's bytes is reported, the same file once written is not.
+
