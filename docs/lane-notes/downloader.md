@@ -1298,3 +1298,20 @@ Guards: `tests/round14552-a-trim-past-the-end-is-refused_test.py` through its `.
 range still decodes real frames rather than a header, an end past the clip is cut at the end - red on the base with "a range past the end
 was answered with 'Range Fixture.mp4' instead of a refusal") and `tests/round14552-a-range-past-the-end-says-why.browser.cjs` (the card
 says the time is past the end and never "did not say why" - red on the base with "Something went wrong. Please try again.").
+
+## Round 14585 (downloader lane): the card's Retry waits the pause its own sentence asks for
+
+A rate-limited answer puts "The free server is asking for a pause. Wait a minute, then try again." on the card, with a Retry chip under
+it. Measured on this tree with the server answering rate_limited: posts ["info","download"] before the tap and ["info","download","download"]
+straight after it - the card asked for a minute and its own control sent the request again at once, at a free server that answers hammering
+with more of the same. The queue has paused itself on this code since Round 11946; the card did not.
+
+The chip is held for the pause and comes back when it is over, so the only control under the sentence agrees with it. A guard cannot wait a
+minute, so the pause is read from window.__vpRateHoldMs when it is set - the same shape the wake lines already use for their timings.
+
+Measured for the record, and clean: the single card's Retry re-sends the download after too_long and after stalled, and re-runs the lookup
+after extract_failed, which is what Round 14391 decided on purpose; the queue row's Retry puts the row back to waiting and starts it again.
+
+Guard: tests/round14585-the-retry-waits-the-pause-it-asks-for.browser.cjs - red on the base with "and it is held while the pause lasts:
+{\"hidden\":false,\"disabled\":false,\"aria\":null}", and it holds both halves: a tap during the pause sends nothing, a tap after it sends
+the download again.
