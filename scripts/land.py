@@ -3447,7 +3447,11 @@ def check_version_step(root, base, fix=False, on_write=None):
                   % (have, base_v), flush=True)
             return have
     if have == want_file:
-        return have
+        # Round 14858 (w13), from main and four duplicate versions in one night (116.3.0, 117.0.0, 117.3.0, 117.5.0): a tree
+        # that already carried the number this rule derived was ACCEPTED and returned with no ref, so the number was never
+        # reserved - and the next lane to derive it got the same one. Accepting a version reserves it, here, before the gate.
+        _reserved = reserve_accepted_version(root, base, have)
+        return _reserved or have
     if not _DECLARES_VERSION and _TOOLING:
         print('land: this round is tooling (--tooling): it declares no package.json, so the merge carries its base version (%s) '
               'and publishes nothing' % base_v)
@@ -10526,6 +10530,62 @@ def version_after_reapply(root, base, files, delete, patches, claimed):
     print('land: the version is written again after the re-apply and read back from the tree, so this commit carries %s '
           "rather than the base's %s" % (have, package_version_key_at(root, base)), flush=True)
     return rewritten
+
+
+def reserve_accepted_version(root, base, version):
+    """Create the ref for a version the tree already carries, or move to the next free one.
+
+    Round 14858 (w13), from main and four duplicate versions in one night. A version is a number the landing publishes, and the
+    only thing that stops two lanes publishing the same one is a ref created when the number is taken. The path that accepted a
+    number the tree already carried never created one, so the reservation only happened on the path that asked for a number -
+    and the two paths met on main as two merges carrying one version. The ref is created here, and a number already published
+    or allocated is skipped for the next free one, written into the tree so the commit and the ref agree.
+    """
+    name = str(version or '').strip().lstrip('v')
+    if not name:
+        return version
+    tok = token()
+    try:
+        taken = version_is_taken(root, tok, name)
+    except Exception:
+        # A read that cannot be made is not a reason to skip the reservation: the ref create below refuses a taken number.
+        taken = False
+    if taken:
+        try:
+            fresh = next_version(root, tok)
+        except Exception:
+            fresh = None
+        if fresh:
+            want_file = (fresh[1:] if str(fresh).startswith('v') else str(fresh)) + '.0'
+            package = os.path.join(root, 'package.json')
+            try:
+                with open(package, encoding='utf-8', newline='') as fh:
+                    text = fh.read()
+                new_text, count = re.subn(r'("version"\s*:\s*")[^"]*(")',
+                                          lambda m: m.group(1) + want_file + m.group(2), text, count=1)
+                if count == 1:
+                    with open(package, 'w', encoding='utf-8', newline='') as fh:
+                        fh.write(new_text)
+                    print('land: the tree carries %s, which is already published or allocated to another round, so this '
+                          'landing takes %s instead and writes it - a version is reserved when it is accepted, not when it '
+                          'is first asked for' % (name, fresh), flush=True)
+                    return fresh
+            except OSError:
+                pass
+        print('land: the tree carries %s, which is already published or allocated to another round, and no free version '
+              'could be taken here - the landing goes on and the gate will say what it thinks of the number' % name, flush=True)
+        return version
+    try:
+        claim_version(tok, root, globals().get('_number') or 0, globals().get('_lane') or 'w13',
+                      why='accepted from the tree')
+        print('land: the tree carries %s and this landing reserved it, so no other lane can be given the same number' % name,
+              flush=True)
+    except SystemExit:
+        raise
+    except Exception as _e:
+        print('land: the version %s could not be reserved (%s), and the landing goes on - the gate and the merge read the '
+              'tree, and a duplicate is still caught before the tag' % (name, type(_e).__name__), flush=True)
+    return version
 
 
 def dedupe_paths(paths, said=None):
