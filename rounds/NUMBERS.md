@@ -2844,3 +2844,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14733 | w3-storage | 2026-12-27 | Round 14733 (w3-storage): the rows the recent-files cleaner drops are counted by reason, and the shelf says them once |
 | 14744 | w12 | 2026-12-27 | Round 14744 (w12): the tip-card guard waits for the card instead of sleeping |
 | 14740 | lane w27 | 2026-12-27 | Round 14740 (lane w27): the builder's preview follows the lists |
+| 14745 | w5 | 2026-12-27 | Round 14745 (w5): the resume-cap guard reads the cap the app actually keeps |
