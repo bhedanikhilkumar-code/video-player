@@ -2902,3 +2902,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14804 | w3-storage | 2026-12-27 | Round 14804 (w3-storage): a refused note save answers false and says so, pinned |
 | 14815 | w12 | 2026-12-27 | Round 14815 (w12): the correction line for the stale title |
 | 14813 | w17 | 2026-12-27 | Round 14813 (lane w17): a keyboard press is not the second press of a double-click |
+| 14807 | w4 | 2026-12-27 | Round 14807 (w4): the version 14750 carries is recorded where it survives |
