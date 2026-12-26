@@ -3023,6 +3023,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     var b = document.createElement("button");
     b.type = "button"; b.className = "chip vp-undo";
     b.textContent = T("Undo (Alt+Z)");
+    b.setAttribute("data-vp-undomsg", msg);
     // A carried Undo can share a toast with another, so each names what it undoes.
     b.title = T("Undo (Alt+Z)") + ": " + msg;
     b.setAttribute("aria-label", T("Undo (Alt+Z)") + ": " + msg);
@@ -30140,6 +30141,18 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
        the previous one. The storage card keeps the facts its sentence was built from; the note's own words are stored
        translated, so they follow on the next note rather than being re-worded here. */
     try { if (typeof window.__vpLangRepaint13902 === "function") window.__vpLangRepaint13902(); } catch (eL13902) {}
+    /* Round 14834 (lane w17): the Undo chip on a note that is still showing is labelled once, when it is made, so a
+       language chosen afterwards left "Undo (Alt+Z)" in the old language under a sentence that had already changed.
+       Measured on the base: clear a note, the note reads "Note clearedUndo (Alt+Z)", choose Hindi, the sentence follows
+       and the chip stays English. */
+    try {
+      Array.prototype.forEach.call(document.querySelectorAll(".vp-undo"), function (u) {
+        var said = u.getAttribute("data-vp-undomsg") || "";
+        u.textContent = T("Undo (Alt+Z)");
+        u.setAttribute("aria-label", T("Undo (Alt+Z)") + (said ? ": " + said : ""));
+        if (u.title) u.title = T("Undo (Alt+Z)") + (said ? ": " + said : "");
+      });
+    } catch (eUndoLang) {}
     var lb = $("langBtn");
     if (lb) { lb.textContent = LANG_BTN[lg]; lb.setAttribute("aria-label", LANG_ARIA[lg]); lb.setAttribute("aria-busy", deferred439 === true ? "true" : "false"); }
     function pick(row, gu) { return lg === "hi" ? row[2] : (lg === "gu" ? (gu[row[0]] || row[1]) : row[1]); }
