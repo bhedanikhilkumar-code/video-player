@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 35 s - measured 35 s alone on 2026-12-22, and it waits for the fixture, the aurora layer to appear, and one
+// GUARD-BUDGET: 125 s - measured 35 s alone on 2026-12-22, and it waits for the fixture, the aurora layer to appear, and one Raised to 125 s on 2026-12-27 (Round 14791, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // reload. Failing-first: with the layer forced hidden the guard stops at "the box is on and the aurora layer is hidden".
 // Round 13335 (w6): the Aurora glow checkbox, measured rather than assumed.
 //

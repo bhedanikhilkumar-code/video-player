@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 28 s - measured 28 s alone on 2026-12-22, and it waits for the fixture, the bars to take their shape and one
+// GUARD-BUDGET: 100 s - measured 28 s alone on 2026-12-22, and it waits for the fixture, the bars to take their shape and one Raised to 100 s on 2026-12-27 (Round 14791, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // reload. Failing-first: with the chip's apply made a no-op the guard stops at "the chip is on and the bars look exactly as
 // they did with it off".
 // Round 13337 (w6): the Film bars chip, measured rather than assumed.

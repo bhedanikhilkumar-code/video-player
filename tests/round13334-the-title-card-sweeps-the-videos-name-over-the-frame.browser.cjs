@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 40 s - measured 40 s alone on 2026-12-22, and it waits for the fixture, three presses inside the card's
+// GUARD-BUDGET: 140 s - measured 40 s alone on 2026-12-22, and it waits for the fixture, three presses inside the card's Raised to 140 s on 2026-12-27 (Round 14791, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // 2.6 s window, a scroll settle before each, and one reload. Failing-first: with tcShow returning at once the guard stops at
 // 'the box is on and the video started with no title card on the frame'.
 // Round 13334 (w6): the Title card checkbox, measured rather than assumed.

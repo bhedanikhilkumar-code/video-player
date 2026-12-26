@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 23 s - measured 23 s alone on 2026-12-22, and it waits for the fixture, a scroll to the player and one skip.
+// GUARD-BUDGET: 85 s - measured 23 s alone on 2026-12-22, and it waits for the fixture, a scroll to the player and one skip. Raised to 85 s on 2026-12-27 (Round 14791, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // Failing-first: with the bubble made a no-op the guard stops at "the chip is on and skipping ahead did not pop the bubble".
 // Round 13354 (w6): the Skip ripple chip, measured rather than assumed., measured rather than assumed.
 //

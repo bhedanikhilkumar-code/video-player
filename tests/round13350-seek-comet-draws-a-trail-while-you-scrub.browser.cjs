@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 33 s - measured 33 s alone on 2026-12-22, and it waits for the fixture, one scroll to the seek bar and two
+// GUARD-BUDGET: 120 s - measured 33 s alone on 2026-12-22, and it waits for the fixture, one scroll to the seek bar and two Raised to 120 s on 2026-12-27 (Round 14791, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // drags. Failing-first: with the box off the same drag must draw nothing, which is the first assertion in the guard.
 // Round 13350 (w6): the Seek comet checkbox, measured rather than assumed.
 //

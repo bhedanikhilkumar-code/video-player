@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 21 s - measured 21 s alone on 2026-12-22, and it waits for the fixture, one Space to play and one to pause.
+// GUARD-BUDGET: 75 s - measured 21 s alone on 2026-12-22, and it waits for the fixture, one Space to play and one to pause. Raised to 75 s on 2026-12-27 (Round 14791, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // Failing-first: without the listener the guard stops at "the file is playing and the page still does not say so".
 // Round 13368 (w6): a device file that is playing is playing.
 //
