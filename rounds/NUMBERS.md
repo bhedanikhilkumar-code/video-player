@@ -2743,3 +2743,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14625 | w12 | 2026-12-26 | Round 14625 (w12): the guard health register |
 | 14629 | w2 | 2026-12-26 | Round 14629 (w2, tooling): the break card's guard is repaired to the shape the app has now |
 | 14624 | lane w13 | 2026-12-26 | Round 14624 (lane w13): an app bundle is not a guard match key |
+| 14630 | w13 | 2026-12-26 | Round 14630 (lane w13): the guard sample is a rotating slice |
