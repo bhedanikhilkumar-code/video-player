@@ -624,7 +624,12 @@ def parse_prep_output(text):
                 stop(2, 'the prep printed "delete -": a dash is a placeholder for an empty list, not a path, and committing it '
                         'would ask GitHub to delete a file literally named "-". Print "delete" with nothing after it when the '
                         'round deletes nothing. Nothing was committed.')
-            plan[parts[0]] = parts[1:]
+            # Round 14737 (w13), from w14's 14735 and every bundle prep that prints one line per path: this REPLACED what
+            # the earlier line said, so a prep that printed "files index.html", "files scripts/bundles.manifest",
+            # "files app-1.<hash>.js", "files tests/..." arrived at the commit with only the last of them - the manifest was
+            # left out, the landing refused with "the tree's scripts/bundles.manifest does not match <base> and this round does
+            # not commit it", and a bundle round could not land. Repeated lines are accumulated, in the order they were printed.
+            plan[parts[0]] = (plan[parts[0]] or []) + parts[1:]
     # Round 13386 (w11): a prep that prints "delete -" as a placeholder for "nothing" used to be parsed as a request to
     # delete a path literally named "-", and that request travelled all the way to createCommitOnBranch, which refused it
     # with "A path was requested for deletion which does not exist as of commit <sha>" - a sentence about the repository
