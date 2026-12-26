@@ -512,6 +512,17 @@ fi
 # names and the head of the first failure, because that is where the offending file is named: the check's own
 # assertion prints the list of files that are named for the wrong job.
 STATIC_SUITE=scripts/ci-static.test.cjs
+# Round 14860 (lane queue): the package build inside the static suite is 3.2 s of acorn strip, and a round that changed
+# no shipped file ships byte for byte the artifact main already builds. One rule decides that, and the suite says it skipped
+# the test rather than passing it. CI never sees this variable and still builds on every push.
+SHIPPED_PATH='^(index\.html|sw\.js|manifest\.webmanifest|package\.json|package-lock\.json|app-[0-9]+\.[0-9a-f]{10}\.js|lang-[a-z]{2}\.[0-9a-f]+\.js|favicon\.svg|icon-[0-9]+\.png|apple-touch-icon\.png|assets/)'
+if grep -qE "$SHIPPED_PATH" "$TMPD/changed"; then
+  : # a shipped file moved: the package is built and proved as before
+else
+  PREPUSH_NO_SHIPPED=1
+  export PREPUSH_NO_SHIPPED
+  say "no shipped file changed, so the package build is skipped: the artifact is the one main ships"
+fi
 if [ "${PREPUSH_SKIP_STATIC:-}" = "1" ]; then
   say "static checks skipped by PREPUSH_SKIP_STATIC=1 - CI will still run them"
 elif [ -f "$STATIC_SUITE" ]; then

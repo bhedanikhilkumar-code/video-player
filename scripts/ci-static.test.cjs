@@ -83,7 +83,11 @@ test('service worker shell verifies responses before activating', () => {
   assert.match(sw, /SHELL\.map\(verifiedShellEntry\)/); assert.match(sw, /not-app/); assert.match(sw,/not-manifest/);
   assert.match(sw, /addEventListener\("install"/); assert.match(sw,/addEventListener\("activate"/); assert.match(sw,/addEventListener\("fetch"/);
 });
-test('package build includes only allowlisted distribution files, byte-for-byte', () => {
+test('package build includes only allowlisted distribution files, byte-for-byte', (t) => {
+  // Round 14860 (lane queue): the gate tells us when the round changed no shipped file. The artifact is then byte for
+  // byte the one main already builds and ships, and the strip costs 3.2 s of every such round. It is a skip, not a pass:
+  // the log says what was not run. CI runs this suite without the flag and still builds on every push.
+  if (process.env.PREPUSH_NO_SHIPPED === '1') { t.skip('no shipped file changed: the artifact is the one main ships'); return; }
   execFileSync('npm',['run','build:package'], {cwd:root,stdio:'pipe'});
   const out = path.join(root,'dist','video-player');
   const info = JSON.parse(fs.readFileSync(path.join(out,'BUILD-INFO.json')));
