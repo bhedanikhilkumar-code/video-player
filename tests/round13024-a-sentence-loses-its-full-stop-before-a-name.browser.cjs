@@ -26,7 +26,7 @@ const API = 'https://vp-downloader.onrender.com';
   const br = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--disable-gpu'] });
   try {
     const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
-    let seq = 0; const polls = {};
+    let seq = 0, dseq = 0; const polls = {};
     // w8's stub, on the CONTEXT and never the page object: a page-level route fails silently in a way that reads as a
     // network block. /files/ answers 204 so the row's own save link does not navigate the page away from the test.
     await ctx.route('**/*', async (route) => {
@@ -35,14 +35,24 @@ const API = 'https://vp-downloader.onrender.com';
       if (!u.startsWith(API)) return route.abort();
       const p = u.slice(API.length).split('?')[0];
       if (p === '/health') return route.fulfill({ status: 200, body: 'ok' });
-      if (p === '/tasks' && route.request().method() === 'POST') { seq++; return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 't' + seq }) }); }
+      // Round 14731 (w5): the bulk "Queue links" press opens each link before it queues it (round 13968), and this stub
+      // answered every POST /tasks with the one slow task below - so three pasted links spent their whole window inside the
+      // first lookup, no row was ever queued, and the guard failed on "the queue said its states at all: []" over an app
+      // that was working exactly as designed. An info lookup now answers at once with a title, and the download tasks keep
+      // the t1 (slow, then done) and t2 (fails) ids this guard's two sentences depend on.
+      if (p === '/tasks' && route.request().method() === 'POST') {
+        let body = {}; try { body = JSON.parse(route.request().postData() || '{}'); } catch (eB) {}
+        if (body.type === 'info') { seq++; return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'i' + seq }) }); }
+        dseq++; return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 't' + dseq }) });
+      }
+      const mi = /^\/tasks\/(i\d+)$/.exec(p);
+      if (mi) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'done', progress: 100, result: { title: 'one' } }) });
       if (p.startsWith('/files/')) return route.fulfill({ status: 204, body: '' });
       const m = /^\/tasks\/(t\d+)$/.exec(p);
       if (m) {
         const id = m[1]; polls[id] = (polls[id] || 0) + 1; const n = polls[id];
         let body;
-        if (id === 't1') body = n <= 4 ? { status: 'running', progress: n * 10 }        // four progress ticks, no state change
-          : n === 5 ? { status: 'running', progress: 100 }                             // Finishing, still running
+        if (id === 't1') body = n <= 1 ? { status: 'running', progress: n * 10 }
             : { status: 'done', progress: 100, file: '/files/t1', name: 'one.mp3' };
         else if (id === 't2') body = n === 1 ? { status: 'running', progress: 10 } : { status: 'error', error: { code: 'extract_failed' } };
         else body = { status: 'running', progress: 5 };
@@ -92,7 +102,7 @@ const API = 'https://vp-downloader.onrender.com';
       if (!x) return 'no remove control on the third row';
       x.click(); return 'removed the third row while the batch ran';
     });
-    await p.waitForTimeout(9000);
+    await p.waitForTimeout(16000);
 
     const said = await p.evaluate(() => window.__said);
     const region = await p.evaluate(() => { const el = document.getElementById('dlQSr'); return el ? { role: el.getAttribute('role'), live: el.getAttribute('aria-live'), atomic: el.getAttribute('aria-atomic'), cls: el.className } : null; });
