@@ -29772,6 +29772,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     if (langTimer439) { clearTimeout(langTimer439); langTimer439 = 0; }
     var lg = LANGS.indexOf(prefs.lang) >= 0 ? prefs.lang : "en";
     document.documentElement.lang = lg;
+    /* Round w17: sentences already on screen are said again in the language now chosen, instead of sitting there in
+       the previous one. The storage card keeps the facts its sentence was built from; the note's own words are stored
+       translated, so they follow on the next note rather than being re-worded here. */
+    try { if (typeof window.__vpLangRepaint13902 === "function") window.__vpLangRepaint13902(); } catch (eL13902) {}
     var lb = $("langBtn");
     if (lb) { lb.textContent = LANG_BTN[lg]; lb.setAttribute("aria-label", LANG_ARIA[lg]); lb.setAttribute("aria-busy", deferred439 === true ? "true" : "false"); }
     function pick(row, gu) { return lg === "hi" ? row[2] : (lg === "gu" ? (gu[row[0]] || row[1]) : row[1]); }
@@ -41080,7 +41084,17 @@ var addedPEND4 = vpAddedSincePEND(snap);
     var host = $("binBtn"); if (!host) return;
     var btn = document.createElement("button"); btn.className = "chip"; btn.type = "button"; btn.id = "storChkBtn"; btn.setAttribute("aria-expanded", "false");
     host.parentNode.insertBefore(btn, host);
-    var panel = document.createElement("div"); panel.className = "pl-paste"; panel.id = "storChkPanel"; panel.hidden = true;     /* Round w30: the panel is a region a person can read, not an answer they hear. The summary sentence goes into a live region of its own beside the chip, so pressing Storage check says what it found. */     var say = document.createElement("span"); say.id = "storChkSay"; say.className = "sr-only"; say.setAttribute("role", "status"); say.setAttribute("aria-live", "polite"); say.setAttribute("aria-atomic", "true"); host.parentNode.insertBefore(say, host);
+    var panel = document.createElement("div"); panel.className = "pl-paste"; panel.id = "storChkPanel"; panel.hidden = true;     /* Round w30: the panel is a region a person can read, not an answer they hear. The summary sentence goes into a live region of its own beside the chip, so pressing Storage check says what it found. */     /* Round w17: the storage sentence is rebuilt from the facts it was first built from, so a language switch does not
+       leave the previous language in the live region beside the chip. */
+    window.__vpLangRepaint13902 = function () {
+      var el = document.getElementById("storChkSay");
+      if (!el || !el._chk13902) return;
+      var f = el._chk13902;
+      var words = f.blocked ? T("Could not read this device's storage - the browser is blocking it.")
+        : T("Used by this app") + ": " + kb(f.tot) + " (" + f.pct + "%) " + T("of about 5 MB");
+      if (el.textContent !== words) el.textContent = words;
+    };
+    var say = document.createElement("span"); say.id = "storChkSay"; say.className = "sr-only"; say.setAttribute("role", "status"); say.setAttribute("aria-live", "polite"); say.setAttribute("aria-atomic", "true"); host.parentNode.insertBefore(say, host);
     host.parentNode.parentNode.insertBefore(panel, host.parentNode.nextSibling);
     var NAMES = { "vp-library.refused.v1": "Refused rows", "vp-library.v1": "Library (lists and history)", "vp-hot288.v1": "Most-watched moments", "vp-pics-prepared.v1": "Prepared pictures", "vp-notes.v1": "Notes", "vp-lyrics.v1": "Lyrics", "vp-stats.v1": "Watch stats", "vp-dl-hist": "Downloads", "vp-prefs.v1": "Settings", "vp-suboff.v1": "Subtitle timing", "vp-suboff314.v1": "Subtitle timing", "vp-srtwritten.v1": "Saved subtitle files", "vp-tour.v1": "First-run tour", "vp-tips.v1": "Tip of the day", "vp-tips-hide.v1": "Tips hidden", "vp-tips-off.v1": "Tips turned off", "vp-lpspeeds.v1": "Speed per file", "vp-lpvols.v1": "Volume per file", "vp-lpeqs.v1": "Equalizer per file", "vp-lploops.v1": "Practice loops per file", "vp-lpview.v1": "Player view", "vp-lp.v1": "Player controls", "vp-lp-pos.v1": "Playback positions", "vp-playback-cues.v1": "Saved cue sheets", "vp-today.v1": "Today's goal", "vp-scratch.v1": "Scratch pad",
       // Round 247 fix 5: playlists (often the biggest item), video tags, the weekly plan and review reminders showed as "Other data (vp-...)".
@@ -41308,7 +41322,13 @@ var addedPEND4 = vpAddedSincePEND(snap);
       if (panel.hidden) { showAll7668 = false; return; }
       var m = measure(), pct = Math.min(100, Math.round(m.tot / (5 * 1048576) * 100));
       panel.innerHTML = "";
-      var h = document.createElement("p"); h.className = "hint"; h.textContent = m.blocked ? T("Could not read this device's storage - the browser is blocking it.") : T("Used by this app") + ": " + kb(m.tot) + " (" + pct + "%) " + T("of about 5 MB"); panel.appendChild(h);       /* Round w30: the same sentence, said once, into the live region beside the chip. */       if (say) { var saidW30 = m.blocked ? T("Could not read this device's storage - the browser is blocking it.") : T("Used by this app") + ": " + kb(m.tot) + " (" + pct + "%) " + T("of about 5 MB"); if (say.textContent !== saidW30) say.textContent = saidW30; }
+      var h = document.createElement("p"); h.className = "hint"; h.textContent = m.blocked ? T("Could not read this device's storage - the browser is blocking it.") : T("Used by this app") + ": " + kb(m.tot) + " (" + pct + "%) " + T("of about 5 MB"); panel.appendChild(h);       /* Round w30: the same sentence, said once, into the live region beside the chip. */       if (say) {
+        /* Round w17: the sentence a language switch left on screen stayed in the old language - a screen reader user
+           changed language and the card kept reading the previous one. The facts the sentence was built from are kept
+           here, so a switch can say the same thing again in the language that is now chosen. */
+        say._chk13902 = { blocked: !!m.blocked, tot: m.tot, pct: pct };
+        var saidW30 = m.blocked ? T("Could not read this device's storage - the browser is blocking it.") : T("Used by this app") + ": " + kb(m.tot) + " (" + pct + "%) " + T("of about 5 MB"); if (say.textContent !== saidW30) say.textContent = saidW30;
+      }
       if (!m.blocked) { var bar = document.createElement("div"); bar.className = "qprog-track"; var fill = document.createElement("i"); fill.className = "qprog-fill"; fill.style.width = Math.max(2, pct) + "%"; bar.appendChild(fill); panel.appendChild(bar); }
       if (!m.blocked) { var s = document.createElement("p"); s.className = "hint"; s.textContent = pct >= 70 ? T("Getting full - export a backup and trim notes, history or downloads.") : T("Plenty of room."); panel.appendChild(s); }
       if (!m.blocked) { var t = document.createElement("p"); t.className = "hint"; t.textContent = T("Biggest items") + ":"; panel.appendChild(t); }
