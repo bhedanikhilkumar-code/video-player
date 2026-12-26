@@ -22769,6 +22769,9 @@ var repl124149 = vpAddedSincePEND(snap415);
     "They are still on this device, not in the lists.": ["वे अभी भी इस डिवाइस पर हैं, सूचियों में नहीं।", "તે હજી પણ આ ડિવાઇસ પર છે, યાદીઓમાં નહીં."],
     "Left out saved rows it could not read: ": ["\u091c\u093f\u0928 \u0938\u0947\u0935 \u092a\u0902\u0915\u094d\u0924\u093f\u092f\u094b\u0902 \u0915\u094b \u092a\u0922\u093c\u093e \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u093e, \u091b\u094b\u0921\u093c\u0940 \u0917\u0908\u0902: ", "\u0a9c\u0ac7 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0ac0 \u0aaa\u0a82\u0a95\u0acd\u0aa4\u0abf\u0a93 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0aa8 \u0ab6\u0a95\u0abe\u0a88, \u0aa4\u0ac7 \u0a9b\u0acb\u0aa1\u0ac0 \u0aa6\u0ac0\u0aa7\u0ac0: "]
   });
+  Object.assign(TR_MSG, {
+    "This file was written by a newer version of the app, so the parts this device does not know were left out.": ["यह फ़़ाइल ऐप के नए संस्करण ने लिखी है, इसलिए जो हिस्से यह डिवाइस नहीं जानता वे सही नहीं लाये जा सके.", "આ ફાઇલ એપના નવા સંસ્કરણે લખી છે, તેથી આ ડિવાઇસ ન જાણતું હોય તે ભાગ છોડી દીધા."],
+  });
   $("libImport").addEventListener("click", function () { $("libImportFile").click(); });
   $("libImportFile").addEventListener("change", function () {
     var f = this.files[0]; this.value = "";
@@ -23346,6 +23349,13 @@ var repl124149 = vpAddedSincePEND(snap415);
         bkMark();
         if (typeof window.__vpImportSnap === "function") window.__vpImportSnap(impSnap);
         if (baseLine10112 === null) baseLine10112 = T("Imported ") + qn + T(" queued, ") + fn + " " + (fn === 1 ? T("favourite") : T("favourites")) + T(" and ") + pn + " " + (pn === 1 ? T("playlist") : T("playlists")) + "."; libBackupMsg.textContent = baseLine10112;
+        /* Round 14602 (w14): a backup written by a newer build carries lists and stores this build has never heard of -
+           a watch party list, a store a later version added - and the merge above takes only the ones it knows. The card
+           then said "Imported 1 queued, 0 favourites and 0 playlists." and nothing else, a sentence that reads as a whole
+           restore while the rest of the file was dropped in silence. The file says which build wrote it (version, written
+           by vpBuildBackup282 as 2), so a file above that is named here. The record vp-lastrestore.v1 keeps this whole
+           line, so the sentence survives the reload the settings restore forces. */
+        if (typeof d.version === "number" && d.version > 2) libBackupMsg.textContent += " " + T("This file was written by a newer version of the app, so the parts this device does not know were left out.");
         if (impClearDrop7472) libBackupMsg.textContent += " " + (impClearDrop7472 === 1 ? T("1 row was cleared after this backup was taken, so it was not added back.") : T("{n} rows were cleared after this backup was taken, so they were not added back.").replace("{n}", impClearDrop7472));
         // Round 8228: one sentence for one rule - a list holds 50 rows - now including the videos a playlist
         // had to leave behind, so the number a person reads covers every list the import trimmed.
