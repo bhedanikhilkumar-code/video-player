@@ -2778,3 +2778,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14673 | w22 | 2026-12-27 | Round 14673 (w22): the 9351 source-reader rule knows the Python fixture writer |
 | 14663 | ? | 2026-12-27 | Round 14663: the Rate backlog card names the rows it does not show |
 | 14665 | w13 | 2026-12-27 | Round 14665 (w13): a re-prep that puts the base bytes back is refused |
+| 14672 | w5 | 2026-12-27 | Round 14672 (w5): the unwatched badge counts the list, not the page |

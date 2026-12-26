@@ -4749,7 +4749,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       { label: T("Paste a link"), fn: function () { var lb = $("pasteLinkBtn"); if (lb) lb.click(); var li2 = $("link"); if (li2) li2.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); var inp = $("linkInput"); if (inp) setTimeout(function () { inp.focus(); }, 350); } }
     ] : undefined);
     if (!window.__vpWnewFavWhy284 && window.__vpWnew283) { window.__vpWnewFavWhy284 = 1; window.__vpWnew283("Reason on a favourite", "#favList"); }
-    if (fvAll206.length > 30 && !fvSearchOn219) {
+    window.__favFoldList280 = fvAll206; if (fvAll206.length > 30 && !fvSearchOn219) {
       var foldLi = document.createElement("li"); foldLi.className = "lib-empty fav-fold-row";
       var foldBtn = document.createElement("button"); foldBtn.className = "chip"; foldBtn.type = "button";
       foldBtn.textContent = favFoldOpen ? T("Show less") : T("Show all") + " (" + (fvAll206.length - 30) + " " + T("more") + ")";
@@ -4789,7 +4789,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     } }, plRowAction(), favRowAction(), queueRowAction(), archRowAction388(), markUpTo("later")], "later", (lib.later.length === 0 && !!laterEmptyMsg()) ? [
       { label: T("Paste a link"), fn: function () { var lb = $("pasteLinkBtn"); if (lb) lb.click(); var li2 = $("link"); if (li2) li2.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); var inp = $("linkInput"); if (inp) setTimeout(function () { inp.focus(); }, 350); } }
     ] : undefined, true);
-    if (latAll324.length > 30 && !latSearchOn324) {
+    window.__laterFoldList280 = latAll324; if (latAll324.length > 30 && !latSearchOn324) {
       var latFoldLi324 = document.createElement("li"); latFoldLi324.className = "lib-empty fav-fold-row";
       var latFoldBtn324 = document.createElement("button"); latFoldBtn324.className = "chip"; latFoldBtn324.type = "button"; latFoldBtn324.id = "laterFoldBtn324";
       latFoldBtn324.textContent = prefs.laterFold324 ? T("Show less") : T("Show all") + " (" + (latAll324.length - 30) + " " + T("more") + ")";
@@ -53115,7 +53115,16 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       // own words name that scope. This one says "in this list", so it follows the rows on screen. The
       // history finished line reads "2 / 4 finished" and names history, so it keeps counting history
       // under a chip (round 7570, 8951), and the search case still steps both badges aside (round 5652).
-      paintOne(laterB, rowsOnScreen280($("laterList"), lib.later)); paintOne(favB, rowsOnScreen280($("favList"), lib.favs));
+      function badgeRows280(ul, items, folded) {
+        // Round 14672 (w5): the fold shows 30 rows of a longer list and the badge counted only those, so 51
+        // unwatched favourites read "30 unwatched" folded and "51 unwatched" once Show all was pressed - the same
+        // list, two numbers, and the folded one claims 21 were watched when none were. The fold is a page of the
+        // list, not a filter on it, so when it is present the badge counts the list it is over.
+        var fold = ul && ul.querySelector ? ul.querySelector(".fav-fold-row") : null;
+        if (fold && folded && folded.length) return folded;
+        return rowsOnScreen280(ul, items);
+      }
+      paintOne(laterB, badgeRows280($("laterList"), lib.later, window.__laterFoldList280)); paintOne(favB, badgeRows280($("favList"), lib.favs, window.__favFoldList280));
     }
     var mo = new MutationObserver(function () { paint(); });
     if ($("laterList")) mo.observe($("laterList"), { childList: true });
