@@ -4932,6 +4932,11 @@ Object.assign(TR_MSG, {
 Object.assign(TR_MSG, {
   "Just removed a video everywhere - press again to take the next one.": ["अभी एक वीडियो हर जगह से हटा है - अगला लेने के लिए फिर दबाएँ।", "હમણાં જ એક વીડિયો બધેથી ગયો છે - આગલો લેવા માટે ફરી દબાવો."]
 });
+/* Round 14800 (w2): the two new sentences are spoken in the playlists card, so they carry their Hindi and Gujarati rows. */
+Object.assign(TR_MSG, {
+  "Those videos are already in this playlist.": ["वे वीडियो पहले से इस प्लेलिस्ट में हैं.", "એ વીડિયો પહેલેથી આ પ્લેલિસ્ટમાં છે."],
+  "This playlist is full at 50.": ["यह प्लेलिस्ट 50 पर भरी है.", "આ પ્લેલિસ્ટ 50 પર ભરાઈ ગઈ છે."]
+});
 function paintQueue12471() {
     fillList(queueList, lib.queue, T("Queue is empty. Add links with Add to queue."), T("Remove"), function (item, idx) {
       // Round 3272 fix: the most common queue edit never moved the qAfter removal
@@ -21715,7 +21720,18 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
            write left them on the card. The rows are only appended, so the list as it was is the exact restore. */
         var snap10092 = pl.items.slice();
         var n = 0, full7352 = 0; lib.queue.forEach(function (x) { if (findIn(pl.items, x.id) >= 0) return; if (pl.items.length >= PL_VID_CAP) { full7352++; return; } pl.items.push({ id: x.id, title: x.title || "" }); n++; });
-        if (!n) { plSay(T("Nothing new to add. The queue is empty, or those videos are already in this playlist, or it is full at 50.")); return; }
+        if (!n) {
+          /* Round 14800 (w2): this sentence named three reasons at once - the queue is empty, the videos are already
+             here, the playlist is full - and the chip knows which one it is, so a person who pressed it on a full
+             playlist was told their queue might be empty. Each case says its own sentence now. The order is the truth
+             order: an empty queue first, then "already here" (which is true even when the list is also full), and only
+             then fullness, because that is the only reason left once something was actually left out. */
+          var allDup14800 = lib.queue.length > 0 && lib.queue.every(function (x) { return findIn(pl.items, x.id) >= 0; });
+          if (!lib.queue.length) plSay(T("The queue is empty."));
+          else if (allDup14800) plSay(T("Those videos are already in this playlist."));
+          else plSay(T("This playlist is full at 50."));
+          return;
+        }
         var okPl9825b = savePlaylists(); renderPlaylists();
         if (okPl9825b === false) { pl.items = snap10092; renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
         plSay(T("Added from the queue to") + " \"" + pl.name + "\": " + window.__vpCountLine("1 video added.", "{n} videos added.", n, { n: n }) + (full7352 ? " " + full7352 + " " + T("left out - a playlist holds 50 videos.") : ""));
