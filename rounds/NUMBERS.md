@@ -2697,3 +2697,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14539 | w15 | 2026-12-26 | Round 14539 (w15): the Loop chip reaches a device file prefs.loop is read in one place - the YouTube iframe's state hand |
 | 14561 | w3-storage | 2026-12-26 | Round 14561 (tooling, w3-storage): the channel-store guard loads CHAN_CAP from the page instead of throwing |
 | 14563 | w19 | 2026-12-26 | Round 14563: the backup names the store it could not read |
+| 14566 | w15 | 2026-12-26 | Round 14566 (w15): the Mute chip reaches a device file muteBtn's click handler is one line - send(muted ? "unMute" : "mu |

@@ -10325,7 +10325,20 @@ var repl124144 = vpAddedSincePEND(snap415);
   linkInput.addEventListener("keydown", function (e) { if (e.key === "Enter") loadBtn.click(); });
 
   playBtn.addEventListener("click", function () { sleepPaused = false; send(playing ? "pauseVideo" : "playVideo"); });
-  muteBtn.addEventListener("click", function () { send(muted ? "unMute" : "mute"); });
+  /* Round 14566 (w15): the Mute chip sent mute/unMute to the YouTube iframe and nothing else, so with a file from the device it
+     did nothing at all - measured: volume 1 and muted false before and after a click, and the label still said "Mute". The
+     keyboard m already mutes a local video, so the chip asks the same element now and paints its own label from it. */
+  muteBtn.addEventListener("click", function () {
+    var lpvMute = $("lpVideo");
+    if (lpvMute && !lpvMute.hidden && lpvMute.readyState > 0) {
+      lpvMute.muted = !lpvMute.muted;
+      muteBtn.textContent = lpvMute.muted ? T("\ud83d\udd07 Unmute") : T("\ud83d\udd0a Mute");
+      muteBtn.setAttribute("aria-pressed", String(lpvMute.muted));
+      if (window.__ccMuteOn) window.__ccMuteOn(lpvMute.muted);
+      return;
+    }
+    send(muted ? "unMute" : "mute");
+  });
   vol.addEventListener("input", function () {
     var v = Number(vol.value);
     prefs.volume = v; var okVolRRR = savePrefs();
