@@ -28,7 +28,8 @@ const root = path.resolve(__dirname, '..');
     await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
     await p.waitForTimeout(1400);
     // a 320x240 file, so a 720p choice can only be a ceiling
-    await p.setInputFiles('#lpFile', path.resolve(root, '..', 'w6-files', 'long120.mp4'));
+    require('./local-fixture.cjs')();
+    await p.setInputFiles('#lpFile', '/tmp/clip-320x240.mp4');
     await p.waitForTimeout(2200);
     const size = await p.evaluate(() => { const v = document.getElementById('lpVideo'); return { w: v.videoWidth, h: v.videoHeight }; });
     assert.equal(size.h, 240, 'the file is 320x240: ' + JSON.stringify(size));

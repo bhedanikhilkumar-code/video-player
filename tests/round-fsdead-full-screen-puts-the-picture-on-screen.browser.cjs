@@ -28,7 +28,8 @@ const root = path.resolve(__dirname, '..');
     await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
     await p.waitForTimeout(1400);
     // a real local video, so the picture the chip promises is on screen
-    await p.setInputFiles('#lpFile', path.resolve(root, '..', 'w6-files', 'clip00.mp4'));
+    require('./local-fixture.cjs')();
+    await p.setInputFiles('#lpFile', '/tmp/clip-320x240.mp4');
     await p.waitForTimeout(2200);
     const played = await p.evaluate(() => {
       const v = document.getElementById('lpVideo');
