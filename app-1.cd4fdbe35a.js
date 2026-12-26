@@ -4869,7 +4869,11 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
          finger, and a second press a moment later took a video nobody aimed at - measured: three rows, two presses 60 ms
          apart, two removals, the neighbour gone. The chip stays inert until the pointer has moved, so a repeat without
          leaving the spot does nothing, while moving away and pressing again still removes the next row. */
-      if (Date.now() - (window.__vpRemoveArm14416 || 0) < 900 && !window.__vpRemoveMoved14416) return;
+      if (Date.now() - (window.__vpRemoveArm14416 || 0) < 900 && !window.__vpRemoveMoved14416) {
+        /* Round 14760 (w2): the history row's arm refuses a press the same way and says nothing - the card says why. */
+        if (typeof libSay === "function") libSay(T("Just removed a row - press again to take the next one."));
+        return;
+      }
 
       var i = findIn(lib.hist, item.id);
       // Round 7457: this row chip said "Removed from history." from the row it had just taken out of
@@ -4917,7 +4921,11 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       }
     }
   }
-  function paintQueue12471() {
+  /* Round 14760 (w2): the refusal sentence is spoken in the card, so it carries its Hindi and Gujarati rows. */
+Object.assign(TR_MSG, {
+  "Just removed a row - press again to take the next one.": ["अभी एक पंक्ति हटी है - अगली लेने के लिए फिर दबाएँ।", "હમણાં જ એક પંક્તિ ગઈ છે - આગલી લેવા માટે ફરી દબાવો."]
+});
+function paintQueue12471() {
     fillList(queueList, lib.queue, T("Queue is empty. Add links with Add to queue."), T("Remove"), function (item, idx) {
       // Round 3272 fix: the most common queue edit never moved the qAfter removal
       // pointer - every clean-up chip had the same hole fixed one by one (rounds 292,
@@ -4999,10 +5007,50 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   var onActionRaw14450 = onAction, removesRow14450 = /remove|drop/i.test(String(actionLabel || ""));
   if (removesRow14450 && typeof onActionRaw14450 === "function") {
     onAction = function (item, idx) {
-      if (Date.now() - (window.__vpRemoveArm14416 || 0) < 900 && !window.__vpRemoveMoved14416) return;
+      if (Date.now() - (window.__vpRemoveArm14416 || 0) < 900 && !window.__vpRemoveMoved14416) {
+        /* Round 14760 (w2): the arm refused this press and returned without a word - the chip did not change, nothing
+           on the card changed, and the only line on screen was the previous removal's own note, so a person pressing
+           twice quickly read the chip as broken. The card's status line says why the press did nothing. */
+        if (typeof libSay === "function") libSay(T("Just removed a row - press again to take the next one."));
+        return;
+      }
+      var el14760 = document.activeElement, hadFocus14760 = false;
+      if (el14760 && ul.contains(el14760) && el14760.tagName === "BUTTON") {
+        hadFocus14760 = /remove|drop/i.test(String(el14760.getAttribute("aria-label") || el14760.textContent || ""));
+      }
       var out14450 = onActionRaw14450(item, idx);
       if (!ul.querySelector('li.lib-item[data-vid="' + item.id + '"]')) {
         window.__vpRemoveArm14416 = Date.now(); window.__vpRemoveMoved14416 = false;
+        var line14760 = document.getElementById("libListMsg");
+        if (line14760 && line14760.textContent === T("Just removed a row - press again to take the next one.") && typeof libSay === "function") libSay("");
+        /* Round 14760 (w2): a removal repaints the list, and the chip that had the focus is replaced. What came back was
+           not the chip but the row's own open button (measured: pressing Enter on "Remove: A" left the focus on
+           "BLength 10:00Next"), so the next Enter played the video instead of removing the next row. The person was on
+           the Remove chip, so the Remove chip of the row now at that place takes the focus, and the list itself takes
+           it when the list empties. */
+        if (hadFocus14760) {
+          var put14760 = function () {
+            if (!ul.isConnected) return;
+            var rows14760 = ul.querySelectorAll("li.lib-item");
+            var next14760 = rows14760.length ? rows14760[Math.min(idx, rows14760.length - 1)] : null;
+            var chip14760 = null;
+            if (next14760) {
+              var all14760 = next14760.querySelectorAll("button");
+              for (var bi14760 = 0; bi14760 < all14760.length; bi14760++) {
+                var b14760 = all14760[bi14760];
+                if (/remove|drop/i.test(String(b14760.getAttribute("aria-label") || b14760.textContent || ""))) { chip14760 = b14760; break; }
+              }
+            }
+            /* preventScroll: a focus that scrolls the card moves the page under a still pointer, which is a pointer move
+               as far as round 14450's arm is concerned - the focus must not release the arm it was set beside. */
+            if (chip14760) chip14760.focus({ preventScroll: true });
+            else { ul.setAttribute("tabindex", "-1"); ul.focus({ preventScroll: true }); }
+          };
+          put14760();
+          /* a paint that lands after this removal rebuilds the row again; the chip is looked up once more so the
+             keyboard does not end up on the row's open button, whose next Enter plays the video. */
+          setTimeout(put14760, 0);
+        }
       }
       return out14450;
     };
@@ -68200,7 +68248,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
            row's Remove sits under the finger and a second press took a collection nobody aimed at (measured: three rows, two
            presses 70 ms apart, two removed). The arm the history row uses covers this chip too: a press without the pointer
            moving does nothing, and moving away and pressing again still removes the next one. */
-if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416)return;if(write(read().filter(function(x){return x.id!==item.id;}))){window.__vpRemoveArm14416=Date.now();window.__vpRemoveMoved14416=false;state="Collection removed.";paint();$("mediaCollectionName349").focus();toastUndo(T(state),function(){var a=read();if(a.length<8&&!a.some(function(x){return x.id===item.id||x.name.toLowerCase()===item.name.toLowerCase();})){a.push(item);if(write(a)){state="";paint();}}else{/* Round 7684: the sibling of round 7683 - this undo promised the collection back and then did nothing when the eight slots had filled up again. */state=a.some(function(x){return x.name.toLowerCase()===item.name.toLowerCase();})?"Use a different collection name.":"Could not undo: 8 collections are saved. Remove one first.";paint();}});}}));li.append(title,info,preview,row);ul.append(li);});}
+if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416){if(typeof libSay==="function")libSay(T("Just removed a row - press again to take the next one."));return;}if(write(read().filter(function(x){return x.id!==item.id;}))){window.__vpRemoveArm14416=Date.now();window.__vpRemoveMoved14416=false;state="Collection removed.";paint();$("mediaCollectionName349").focus();toastUndo(T(state),function(){var a=read();if(a.length<8&&!a.some(function(x){return x.id===item.id||x.name.toLowerCase()===item.name.toLowerCase();})){a.push(item);if(write(a)){state="";paint();}}else{/* Round 7684: the sibling of round 7683 - this undo promised the collection back and then did nothing when the eight slots had filled up again. */state=a.some(function(x){return x.name.toLowerCase()===item.name.toLowerCase();})?"Use a different collection name.":"Could not undo: 8 collections are saved. Remove one first.";paint();}});}}));li.append(title,info,preview,row);ul.append(li);});}
     $("mediaCollectionForm349").onsubmit=function(e){e.preventDefault();var name=$("mediaCollectionName349").value.trim().replace(/[\u0000-\u001f\u007f]/g," ").slice(0,60),a=read(),items=[];if($("mediaCollectionSource349").value==="queue"){if(window.__vpMediaQueue349)items=window.__vpMediaQueue349.read();}else{try{items=window.__vpMediaShelfRead13999();}catch(e){}}items=cleanMediaQueue349(items);state=!name||a.some(function(x){return x.name.toLowerCase()===name.toLowerCase();})?"Use a different collection name.":a.length>=MCOLL_CAP?"8 collections are saved. Remove one before saving another.":!items.length?"Add some media links before saving a collection.":"";if(state){paint();return;}a.push({id:"media-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10),name:name,items:items});if(write(a)){$("mediaCollectionName349").value="";state="Collection saved.";paint();}};
     window.addEventListener("storage",function(e){if(e.key===key||e.key===null)paint();});document.addEventListener("vp-media-collections349-change",paint);(window.__relang=window.__relang||[]).push(paint);paint();window.addEventListener("load",function(){setTimeout(function(){window.__vpWnew283("Media link collections","#mediaCollections349");},1280);});
   })();
