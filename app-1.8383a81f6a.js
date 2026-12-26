@@ -66126,9 +66126,13 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
      the result line read "Media shelf restored: N" as if the file had only added. The shelf merges the way the
      queue and the archive do: the links this device holds stay, the file's are added where there is room, and
      the ones that did not fit are counted so the result line can name them. */
+    /* Round 14567 (w3-storage): the import merge read the shelf with its own parse, so a shelf that could not be parsed looked empty
+     and the import wrote the file's links over it without copying the bytes first - the one thing round 13999
+     asks of every reader of this store. It reads through __vpMediaShelfRead13999 now, the reader that keeps the
+     damaged bytes in vp-corrupt-<store> and says so once. */
   function mergeShelf14209(fromFile) {
     var held = [], out = [], seen = Object.create(null), added = 0, dropped = 0;
-    try { held = cleanMediaShelf346(JSON.parse(localStorage.getItem("vp-media-shelf346.v1") || "[]")); } catch (e) { held = []; }
+    try { held = window.__vpMediaShelfRead13999(); } catch (e) { held = []; }
     held.forEach(function (x) { if (!x || !x.url || seen[x.url]) return; seen[x.url] = 1; out.push(x); });
     (Array.isArray(fromFile) ? fromFile : []).forEach(function (x) {
       if (!x || typeof x.url !== "string" || !x.url || seen[x.url]) return;
