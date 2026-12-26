@@ -2577,6 +2577,49 @@ def gap_rows(subjects, ledger, lane_for=None):
     return out
 
 
+def gap_row_fixes(subjects, ledger, lane_for=None):
+    """The rows the ledger has with no lane, corrected where the round's own commit names one.
+
+    Round 14726 (w22), from main: gap_rows fills a hole and skips a number the ledger already has, so a row the hole-filler wrote as
+    "?" stayed "?" for ever - 14663, 14678, 14692 and 14712 each needed a round with REPLACED_ROWS by hand, and the next hole
+    reopened the chase. The lane is derivable the same way the fill derives it, so the correction belongs in the same write. A
+    round whose commit touched no lane note is left alone: a guess in the ledger is worse than a gap that says so.
+    """
+    if not lane_for:
+        return {}
+    rows = {}
+    for line in ledger.splitlines():
+        if line.startswith('|') and line.count('|') >= 4:
+            _cells = line.split('|')
+            if _cells[1].strip().isdigit():
+                rows[_cells[1].strip()] = _cells
+    out = {}
+    for line in subjects.splitlines():
+        parts = line.split(' ', 1)
+        if len(parts) < 2:
+            continue
+        _p = round_parts(parts[1])
+        if not _p:
+            continue
+        _num, _lane_in, _title_in = _p
+        if (_lane_in or '').strip():
+            continue
+        _cells = rows.get(_num)
+        if not _cells or len(_cells) < 5:
+            continue
+        if _cells[2].strip() not in ('', '?'):
+            continue
+        try:
+            lane = (lane_for(_num) or '').strip()
+        except Exception:
+            lane = ''
+        if not lane or lane == '?':
+            continue
+        _cells[2] = ' ' + lane + ' '
+        out[_num] = '|'.join(_cells)
+    return out
+
+
 def verify_committed_ledger(root, sha, patches):
     """Round 13663 (w4), from main: the ledger the commit carries holds every row the round declared it corrected.
 
@@ -2780,6 +2823,20 @@ def merge_ledger_with_tip(root, number, lane, title, deletions=(), replacements=
             body += gap + '\n'
             seen.add(gap_number)
             added = True
+        # Round 14726 (w22), from main: the fill skips a number the ledger already has, so a row written as "?" was never corrected
+        # by it. Where the round's own commit names a lane, the row is corrected here, in the same write.
+        _fixes = gap_row_fixes(log.stdout, body, lane_for=lambda n: lane_of_round(root, n))
+        if _fixes:
+            _kept = []
+            for _l in body.splitlines():
+                _num = _l.split('|')[1].strip() if (_l.startswith('|') and _l.count('|') >= 4) else ''
+                if _num and _num in _fixes:
+                    print('land: row %s named no lane, and the round itself names %s - the row is corrected here'
+                          % (_num, _fixes[_num].split('|')[2].strip()))
+                    _kept.append(_fixes[_num])
+                else:
+                    _kept.append(_l)
+            body = '\n'.join(_kept).rstrip('\n') + '\n'
     # Round 12945 (w4): one row per number, enforced where the file is written. The tip is where the eight pairs live, so
     # collapsing here repairs them on the first landing that runs this and stops a ninth, and every collapse is printed
     # with both lanes - the number, the lane that is kept and the lane that is dropped - so the repair is in the landing's
