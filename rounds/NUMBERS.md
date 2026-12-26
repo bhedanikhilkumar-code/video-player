@@ -2790,3 +2790,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14682 | w6 | 2026-12-27 | Round 14682 (w6): the clip panel says the size the clip will really be |
 | 14678 | ? | 2026-12-27 | Round 14678: the storage card's sentence follows a language switch |
 | 14602 | w14 | 2026-12-27 | Round 14602 (w14): a backup from a newer build says what it could not take |
+| 14643 | w13 | 2026-12-27 | Round 14643 (w13): a base that moved during the gate re-applies |
+| 14680 | w5 | 2026-12-27 | Round 14680 (w5): the restore points the undo promised survive the reload |
