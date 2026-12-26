@@ -2946,6 +2946,32 @@ def merge_ledger_with_tip(root, number, lane, title, deletions=(), replacements=
     return True
 
 
+def ledger_numbers(text):
+    """The round numbers rounds/NUMBERS.md records, as a set of strings."""
+    return set(l.split('|')[1].strip() for l in (text or '').splitlines()
+               if l.startswith('|') and l.count('|') >= 4 and l.split('|')[1].strip().isdigit())
+
+
+def refresh_ledger_text(root, number, lane, title, deletions=(), replacements=None, current=None):
+    """Derive the ledger text again at the last moment before the commit is built.
+
+    Round 14810 (w22), from main and 14783: the text was derived once, early - before the gate, the sample and the round's own
+    test - and the commit carried it. A row that landed in that stretch was in neither the floor nor the gap fill's subjects, so
+    the merge deleted it; that is how 14798's own row went two minutes after it merged. The derivation here is the same one the
+    landing made before the gate, run against the newest main it can name at this moment.
+
+    Returns (text, changed, lost). `lost` is every number `current` had that the fresh text does not: a refresh must never trade
+    one lost row for another, so a loss returns `current` unchanged and the caller refuses.
+    """
+    fresh = merge_ledger_with_tip(root, number, lane, title, deletions, replacements, write=False)
+    if not fresh:
+        return current, False, []
+    lost = sorted(ledger_numbers(current) - ledger_numbers(fresh))
+    if lost:
+        return current, False, lost
+    return fresh, fresh != (current or ''), []
+
+
 def stack_row_numbers(rounds):
     """(number, title) for every round of a stack, refused when a round's title names none.
 
@@ -12901,6 +12927,24 @@ def main():
             --round file, each committed on the previous commit as its expectedHeadOid, so the rounds stack on the branch
             instead of collapsing into one commit that carries two rounds' files under one message.
             """
+            # Round 14810 (w22), from main and 14783: the ledger text is derived again here, at the last moment before the commit
+            # is built. The text derived before the gate is a snapshot of main from before the gate, the sample and the test, and a
+            # row that landed in that stretch was in neither the floor nor the gap fill's subjects - so the merge deleted it, which
+            # is how 14798's own row went two minutes after it merged. The refresh is checked before it is used: a number the
+            # earlier text had that this one does not is a loss, and the landing stops rather than commit a record with a row gone.
+            _ledger_now, _ledger_changed, _ledger_lost = refresh_ledger_text(
+                root, _number, _lane, _title,
+                _declared_deletions | declared_row_deletions(args.patch, root), _declared_replacements,
+                globals().get('_LEDGER_TEXT'))
+            if _ledger_lost:
+                stop(6, 'the ledger text derived again before the commit would drop the row(s) %s that the text derived before '
+                        'the gate already had, so nothing was committed. A refresh that trades one lost row for another is not a '
+                        'refresh: re-run the landing so both derivations read the same main.'
+                     % ', '.join(_ledger_lost))
+            if _ledger_changed:
+                globals()['_LEDGER_TEXT'] = _ledger_now
+                print('land: the ledger text is derived again just before the commit, and this one carries the row(s) that landed '
+                      'while the gate, the sample and the test were running', flush=True)
             if args.rounds:
                 # check only: a stack commits from blobs, so a drift here is refused rather than moved
                 settle_lane_note_total(root, files, commit=False)
