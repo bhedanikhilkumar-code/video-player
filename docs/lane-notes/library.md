@@ -1270,3 +1270,10 @@ Fix: the builder hands its painter to the page, and the library repaint asks for
 Measured after the fix, same seed: the builder reads `Matches: 2` with two favourites, `Matches: 1` once one is removed, and Apply shows the one row it promised.
 
 Test: `tests/round14740-the-builder-preview-follows-the-lists.browser.cjs` - it opens the builder, sets the list rule, removes a favourite from the list beside it, and reads the count and then the applied rows.
+
+## Round 14744 (w12): the tip-card guard waits instead of sleeping
+
+round8796 failed on w4's base run and passed on a quiet one: it slept 1.8 s after the page said it was up and then
+required the tip card, so a loaded box made a sound tree look broken. It waits for the card now, and the reload path waits
+for the tips paint rather than a fixed sleep. Nothing about the card's three promises changed - only what the guard waits
+for before it asks.

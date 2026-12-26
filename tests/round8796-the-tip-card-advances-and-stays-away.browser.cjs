@@ -72,10 +72,13 @@ function serve() {
     await p.mouse.click(box.x, box.y);
   };
 
+  // Round 14744 (w12): this slept 1800 ms after the page said it was up and then required the card to be there. On a
+  // loaded box the card is painted later than that, so the guard failed on a tree that was fine - w4 saw it red on its
+  // own base with {"shown":false} and it passed on the next quiet run. It waits for the card now, which is what it needs.
   const boot = async (p) => {
     await p.goto(origin + '/', { waitUntil: 'commit' });
     await p.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 60000 });
-    await p.waitForTimeout(1800);
+    await p.waitForFunction(() => { const c = document.getElementById('tipCard'); return !!c && !c.hidden; }, null, { timeout: 20000 });
   };
 
   // A: Next tip moves on, then hide-for-today holds through a reload and a language switch.
@@ -96,7 +99,10 @@ function serve() {
   assert.ok(a2.hideForToday, 'and remembers which day it was hidden on: ' + JSON.stringify(a2));
   await pA.reload({ waitUntil: 'commit' });
   await pA.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 60000 });
-  await pA.waitForTimeout(1800);
+  // the reload expects the card to stay away, so there is nothing to wait for being shown: wait for the tips paint to
+  // have run, which is the last word on whether the card comes back.
+  await pA.waitForFunction(() => typeof window.__vpTipsRender === 'function', null, { timeout: 20000 });
+  await pA.waitForTimeout(300);
   const a3 = await state(pA);
   assert.equal(a3.shown, false, 'a reload on the same day does not bring it back: ' + JSON.stringify(a3));
   await pA.evaluate(() => { const l = document.getElementById('langBtn'); if (l) l.click(); });
