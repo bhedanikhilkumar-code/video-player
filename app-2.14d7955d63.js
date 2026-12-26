@@ -983,6 +983,16 @@ function render() {
     var id = rec.id;
     dlCancelAsked14017 = id;
     dlTaskClear13970();
+    /* Round w17: cancelling hides the Cancel chip, and the chip held the keyboard - focus fell to the page body, so a
+       keyboard user had to tab in from the top again. The card's own error line takes the keyboard once the cancel has
+       been said; if there is no line to land on, the URL field does, because that is the next thing to do from here. */
+    setTimeout(function () {
+      try {
+        var lineC = document.getElementById("dlError"), urlC = document.getElementById("dlUrl");
+        if (lineC && !lineC.hidden && (lineC.textContent || "").trim()) { lineC.setAttribute("tabindex", "-1"); lineC.focus(); return; }
+        if (urlC) urlC.focus();
+      } catch (eC) {}
+    }, 30);
     // Round 14493 (downloader): a DELETE that never arrives leaves the download running on the server, and the card used to
     // say nothing about it - so it said the download was cancelled while it was still going. A refused or dropped request
     // says that out loud, with the Retry chip, which is the only way to start it again from here.
