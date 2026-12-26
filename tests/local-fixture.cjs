@@ -39,6 +39,7 @@ const FIXTURES = {
 };
 
 function ensure() {
+  ensureExtra();
   try {
     var have = 0;
     try { have = fs.statSync('/tmp/fixture-30s.mp4').size; } catch (e) {}
@@ -49,6 +50,25 @@ function ensure() {
     try { fs.writeFileSync(file, toneWav(FIXTURES[file])); } catch (e) {}
   });
   return FIXTURES;
+}
+
+
+// Round 14657 (w12): the same dead-by-fixture shape in the guards that play a real video. Nine of them read
+// /tmp/clip.webm (scripts/make-clip.sh makes one with ffmpeg, and nothing in a test run calls that script), one reads
+// /tmp/clip2.webm, 14328 reads /tmp/probe.mp4 and 9650 reads /tmp/big.vtt. None of those paths is written by anything a
+// guard run does, so on a clean box each died before its first assertion. The bytes live beside this file as base64 and are
+// written here, once per process, only when the path is missing.
+const CLIPS = {
+  '/tmp/clip.webm': require('./fixtures/clip-webm.b64.js'),
+  '/tmp/clip2.webm': require('./fixtures/clip2-webm.b64.js'),
+  '/tmp/probe.mp4': require('./fixtures/probe-mp4.b64.js')
+};
+
+function ensureExtra() {
+  Object.keys(CLIPS).forEach(function (file) {
+    try { if (fs.statSync(file).size > 1000) return; } catch (e) {}
+    try { fs.writeFileSync(file, Buffer.from(CLIPS[file], 'base64')); } catch (e) {}
+  });
 }
 
 module.exports = ensure;

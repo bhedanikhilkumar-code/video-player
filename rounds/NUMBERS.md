@@ -2764,3 +2764,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14656 | w22 | 2026-12-26 | Round 14656 (w22): the 443 subtitle-race guard asserts the off state |
 | 14654 | w12 | 2026-12-26 | Round 14654 (w12): ten more guards were dead for want of a fixture |
 | 14652 | w3-storage | 2026-12-26 | Round 14652 (w3-storage): a chapters store damaged in-session is copied before an import replaces it |
+| 14658 | w12 | 2026-12-26 | Round 14658 (w12): the clip fixture is wired in and the patch must carry what it names |

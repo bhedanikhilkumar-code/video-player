@@ -4,6 +4,7 @@
 // The translation table has had both languages for that sentence all along; nothing ever asked it. This guard loads a real
 // file in each language, requires the note to be visible, and requires it to carry no English sentence.
 const assert = require('node:assert/strict');
+require('./local-fixture.cjs')();  // round 14657: the /tmp fixture this guard names, written if missing
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   const note = () => p.evaluate(() => {
     const n = document.getElementById('qlLocalNote');
