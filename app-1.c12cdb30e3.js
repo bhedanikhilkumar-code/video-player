@@ -56015,8 +56015,13 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         var dx = e.clientX - s.x, dy = e.clientY - s.y;
         if (Math.abs(dx) < 48 && Math.abs(dy) < 48) return;
         if (Math.abs(dx) >= Math.abs(dy)) {
-          if (dx < 0) { ov.querySelector(".car-next").click(); say553(T("Next video")); }
-          else { ov.querySelector(".car-prev").click(); say553(T("Previous video")); }
+          // Round 14509 (worker 8): the swipe said "Next video" or "Previous video" whatever happened - with one file
+          // open the button it clicks is disabled, so the click did nothing and the stage still told a driver on a
+          // mount that the queue moved (measured at 320x568 on 14501: swipe left -> "Next video", swipe right ->
+          // "Previous video", same file still playing, prev/next disabled throughout). The stage speaks only when the
+          // button it would press is live, which is the same rule round 14362 gave the title.
+          var swb553 = ov.querySelector(dx < 0 ? ".car-next" : ".car-prev");
+          if (swb553 && !swb553.disabled) { swb553.click(); say553(T(dx < 0 ? "Next video" : "Previous video")); }
         } else if (dy < 0) bumpVol553(5);
         else bumpVol553(-5);
       }
