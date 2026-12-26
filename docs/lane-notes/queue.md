@@ -670,3 +670,11 @@ Measured on the tip (2026-12-27, app-1.app-1.5be7b8f603.js): four rows in Watch 
 Favourites has counted both since round 219 ("its own flag or the history's"), and the Queue unwatched chip's own note says it uses "the same rule the Only unwatched filter uses" - so the rule was written down and Watch later's filter was the one place that did not follow it. It reads both now.
 
 The guard seeds four rows with two marked watched, turns the card's own chip on, and compares the rows it shows with the number its heading states. Red on the base (four rows against a heading of two).
+
+## round14858 - the static suite parses the page's inline blocks in one pass
+
+Measured on the tip (2026-12-27, scripts/ci-static.test.cjs): 118 inline blocks, each proved by its own `node --check` child - a temp directory, a written file and a process spawn per block. In the suite's own TAP timings the blocks were the bulk of it (about 2.5 s of an 8 s run on an idle box, and the spawn is the part that grows on a contended one, which is where the gate's 60-75 s comes from).
+
+The same proof now runs once, in this process: a classic block is compiled by the engine through vm.Script (the check V8 makes when the browser loads the page) and a module block keeps the child it always had, because vm.Script cannot take one. One test per block stays, so a broken block is still named by its number. The 118 blocks parse in about 40 ms.
+
+The guard parses the real page (all blocks, under two seconds, and it names any that fail), then breaks a block and a module block and checks both are still caught and numbered.
