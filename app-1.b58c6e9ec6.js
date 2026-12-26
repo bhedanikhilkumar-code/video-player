@@ -4853,6 +4853,11 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       /* Round 12471 (w15): removing a queue row changes the queue, and it repainted the whole library - 203 insertions into
          Recently watched, 32 into Watch later and 32 into the favourites list, to take a row out of a 50-row queue. The queue
          is the list that changed, so it is the list painted, on the removal and on the undo. */
+      /* Round w30: a row this tab added moments ago is still in the "written fresh" set, and the save's merge keeps a
+         fresh row even when this tab no longer has it - so Remove put the video straight back at the end of the queue
+         while the note said it was gone. A deliberate removal says so before the save, the same way a shelf row taken
+         back after Restore picked does (libWroteDrop7472). */
+      if (typeof libWroteDrop7472 === "function") libWroteDrop7472([item.id]);
       var okLib7435_1 = saveLib(); paintQueue12471();
       /* Round 13239 (w4): a queue edit repaints the queue and nothing else since 12471, and the bar's count, its
          aria-label and the sr-only region 10263 added were written only from the renderLib wrapper - so the removal
