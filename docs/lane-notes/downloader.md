@@ -1378,3 +1378,19 @@ The MP3 quality hint already worked this way for its own number (Round 11944).
 
 Guard: `tests/round14706-the-card-says-the-clip-is-shorter.browser.cjs` - red on the base with "with a range set the card says the duration
 and sizes above are the whole file: null", and it holds both quiet sides: nothing with no range, and the sentence back when the range returns.
+
+## Round 14838 (downloader lane): the merge row marks its size as the video stream's
+
+A video-only stream cannot be fetched alone: the server merges it with the sound track, so the file that arrives is the video stream plus
+the audio. The row said "720p mp4 H.264 (~12 MB) + audio merge", and that number is the video stream's own size - it read exactly like the
+number on a row that already holds both streams, where the number really is the file's. Measured on this tree (node, the shipped label
+expression, 2026-12-27): both rows formatted their size the same way, so a person comparing rows had no way to see that one of them grows by
+the sound and the other does not.
+
+The row says which number it is now: a video-only row reads "720p mp4 H.264 video ~12 MB + audio merge", with its Hindi and Gujarati rows,
+and a row that already carries both streams keeps its plain "(~4.0 MB)" because that number is the file's. A row the site gives no size for
+still says nothing about size.
+
+Guard: `tests/round14838-the-merge-row-marks-its-size.test.cjs`, which lifts the shipped expression out of the bundle and runs it in node
+without a browser - red on the base with "the size it shows is marked as the video stream's: \"720p mp4 H.264 (~12 MB) + audio merge\"",
+and it holds the other two sides: the whole-file row keeps its plain size, and a row with no size says nothing.
