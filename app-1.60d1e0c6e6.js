@@ -8787,7 +8787,9 @@ var repl124144 = vpAddedSincePEND(snap415);
   function laterView() {
     var v = typeof laterSort !== "undefined" && laterSort ? laterSort.view(lib.later) : lib.later;
     v = v.slice();
-    if (prefs.laterUnwatched) v = v.filter(function (it) { var hi = findIn(lib.hist, it.id); return !(hi >= 0 && lib.hist[hi].done); });
+    /* Round 14845 (lane queue): laterView rule: the same watched mark the heading counts - the row's own flag or a
+       watched history entry - so the list and the number above it cannot disagree. */
+    if (prefs.laterUnwatched) v = v.filter(function (it) { var hi = findIn(lib.hist, it.id); return !(it.done === true || (hi >= 0 && lib.hist[hi].done === true)); });
     // Round 330 new 2: Hide shorts in Watch later - same one-minute rule favourites and
     // history use, lengths from the learned cache first and the history row after.
     // Round 5561 fix: the length lookup stopped at the learned cache and the history row, so a
@@ -8895,7 +8897,11 @@ var repl124144 = vpAddedSincePEND(snap415);
     var a = [];
     if (laterLenActive()) a.push({ id: "laterLenBtn", name: chipName8993("laterLenBtn", "Length"), ok: function (r) { return laterLenOk(r.id); } });
     if (prefs.laterRated333 === true) a.push({ id: "laterRatedBtn333", name: chipName8993("laterRatedBtn333", "Only rated"), ok: function (r) { return vpRateOf(r.id) > 0; } });
-    if (prefs.laterUnwatched) a.push({ id: "laterUnwBtn", name: chipName8993("laterUnwBtn", "Only unwatched"), ok: function (r) { var hi = findIn(lib.hist, r.id); return !(hi >= 0 && lib.hist[hi].done); } });
+    /* Round 14845 (lane queue): the heading above this list counts a row watched by its own mark OR a watched history
+       entry, and Favourites has filtered that way since round 219, but this filter read history alone - so a row marked
+       watched in Watch later still showed under "Only unwatched" while the heading said it was watched (measured: four
+       rows, two marked, heading "2 unwatched", four rows on screen). One rule for the count and the filter. */
+    if (prefs.laterUnwatched) a.push({ id: "laterUnwBtn", name: chipName8993("laterUnwBtn", "Only unwatched"), ok: function (r) { var hi = findIn(lib.hist, r.id); return !(r.done === true || (hi >= 0 && lib.hist[hi].done === true)); } });
     if (prefs.laterHideShorts330 === true) a.push({ id: "laterShortsBtn330", name: chipName8993("laterShortsBtn330", "Hide shorts"), ok: shortsOk8993 });
     return a;
   }
