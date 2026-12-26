@@ -9544,6 +9544,13 @@ var repl124144 = vpAddedSincePEND(snap415);
         return;
       }
       if (data.info === 0 && window.__vpDrillEnded421 && window.__vpDrillEnded421()) return;
+      if (data.info === 0 && !prefs.loop && !(abEnabled && abA != null && abB != null) && vidRepN <= 1) {
+        /* Round 14750 (w4): a finished video was written done by the five second save tick, so the row said nothing
+           for up to five seconds after the end - the row a person is looking at. The end marks it now. The row
+           still parks its position at 0 and the resume record is still cleared; this is the same write, sooner. */
+        if (duration > 0 && curTime < duration) curTime = duration;
+        saveResume(true);
+      }
       if (data.info === 0 && !prefs.loop && !(abEnabled && abA != null && abB != null) && typeof window.__vpFinBurst === "function") window.__vpFinBurst();
       if (data.info === 0 && abEnabled && abA != null && abB != null) abLoopBack(true);
       else if (data.info === 0 && prefs.loop) { send("seekTo", [0, true]); send("playVideo"); if (window.__vpLoopPulse) window.__vpLoopPulse("full", 0, 0); }
