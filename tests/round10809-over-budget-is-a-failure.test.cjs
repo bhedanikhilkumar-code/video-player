@@ -27,7 +27,12 @@ const drive = (runner_body) => {
   fs.mkdirSync(path.join(fixture, 'tests'), { recursive: true });
   for (const name of ['a-one.test.cjs', 'b-two.test.cjs']) {
     fs.writeFileSync(path.join(fixture, 'tests', name),
-      '// GUARD-BUDGET: 2 s - a fixture, so the sample fits the call\n// it reads index.html\n');
+      '// GUARD-BUDGET: 2 s - a fixture, so the sample fits the call\n' +
+      // Round 10809 (w29): the match reads the source with its comments removed (round w13's rule), so a mention that lives
+      // only in a comment is not a match key and this fixture was never a candidate - the guard measured an empty sample
+      // and called it a selection failure. The mention is real code now, which is what a guard that reads a file looks like.
+      'const page = require("node:path").join(__dirname, "..", "index.html");\n' +
+      'module.exports = page;\n');
   }
   const program = [
     'import sys, json',
