@@ -1241,3 +1241,15 @@ Fix: the library repaint itself runs the search pass again when the box holds a 
 Measured after the fix, same seed: after Sort A to Z, Sort by length, Sort by rating and Surprise me the sentence stays `Showing 1 of 5 · Queue 1` over the one row, the queue still says `1 of 5 shown`, the sort chips still change their own labels, and clearing both boxes shows all five.
 
 Test: `tests/round14689-the-sentence-keeps-up-with-every-repaint.browser.cjs` - it fills the queue filter, then the search box, presses the four queue chips in turn and reads the rows, the queue's own line and the library sentence after each.
+
+## Round round14700: a filter the app does not know is named as unknown
+
+The tips line under the library search box lists the filters the box understands (`is:fav` ... `is:unfinished`), so a person who types `is:banana` believes a filter ran. Measured on the tip (2026-12-27, app-1.44e87c9791.js): the box answered `Nothing matches. Try another word.` - true about the text, wrong about the reason. Nothing told the reader the filter does not exist, so the next move it suggests is a better word, not a real filter.
+
+Cause: the spellings list in the search parser accepts only the operators it knows; anything else falls through to a plain word and is matched as text.
+
+Fix: the summary line names the filter it does not know - `is:banana is not a filter. The filters are is:fav, ... is:unfinished.` - before the other empty-state sentences, the way round 8764 already names a filter missing its word after the colon.
+
+Measured after the fix, same seed: `is:banana` names the filter and lists the real ones; `channel:alpha` keeps its own path, `alpha` still reads `Showing 1 of 3`, and a real word that matches nothing still reads `Nothing matches. Try another word.`
+
+Test: `tests/round14700-an-unknown-filter-is-named-as-unknown.browser.cjs` - it types the unknown filter, then a real filter, a matching word and a missing word, and reads the sentence the box writes.
