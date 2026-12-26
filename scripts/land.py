@@ -6826,7 +6826,12 @@ def stop(code, msg, extra=None):
     said = restore_stack_tree()
     # Round 13781 (w4): a landing that does not merge gives its allocated version back, whatever the reason it stopped. It is
     # the last thing before the sentence, because every abort that is not a merge comes through here.
-    if 'release_allocated_version' in globals():
+    # Round 14705 (w13), from main and w12's 14679: the number is given back only when this landing did not merge. The
+    # release step used to stop when the tag was published and the workflow dispatched but no Release object existed yet -
+    # and stop() gave the number back, though the merge and the tag were already on origin. A landed round's number then went
+    # back into the pool for another lane to take, and the ledger got two rounds on one number. A Release that appears late is
+    # a retry and a warning, never a reason to unclaim a number that is already spent.
+    if 'release_allocated_version' in globals() and not _PHASE.get('merged'):
         release_allocated_version(msg[:80])
     print('ABORT: ' + msg)
     for line in (extra or []):
