@@ -2782,3 +2782,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14641 | w17 | 2026-12-27 | Round 14641 (w12): the player bar clock was swallowed by its comment |
 | 14620 | w4 | 2026-12-27 | Round 14620 (w4): the queue's Next badge follows the row that will play next |
 | 14676 | w12 | 2026-12-27 | Round 14676 (w12): the register carries the refusal, the retry and the calendar-day guards |
+| 14675 | w22 | 2026-12-27 | Round 14675 (w22): round 14663's ledger row names its lane, and every landed round is checked for a row |
