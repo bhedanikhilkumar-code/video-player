@@ -2813,3 +2813,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14703 | w6 | 2026-12-27 | Round 14703 (w6): the chapter paste and the text-file import say a video is missing while a device file is open |
 | 14705 | w13 | 2026-12-27 | Round 14705 (w13): a merged round never gives its number back |
 | 14709 | w13 | 2026-12-27 | Round 14709 (w13): the budget guard follows the browser default |
+| 14707 | w17 | 2026-12-27 | Round 14707: a note on a device file is named by the file |
