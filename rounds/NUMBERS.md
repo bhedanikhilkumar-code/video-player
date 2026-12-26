@@ -2895,3 +2895,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14806 | w13 | 2026-12-27 | Round 14806 (w13): a version-only move does not block the re-apply |
 | 14793 | queue | 2026-12-27 | Round 14793: a video load replaced the saved volume with the player's own default |
 | 14795 | w16 | 2026-12-27 | Round 14795: the TSV import says a file is not a table instead of blaming a row |
+| 14808 | w12 | 2026-12-27 | Round 14808 (w12): a red found three at a time is not a verdict |
