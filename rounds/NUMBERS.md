@@ -2547,14 +2547,14 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14345 | w14 | 2026-12-25 | Round 14345 (w14): the check names the round that emptied its list |
 | 14344 | w8-14344-lane-note | 2026-12-25 | Round 14344 (worker 8): car mode with nothing playing measured at four phone shapes - controls reachable, taps answered, |
 | 14334 | w29 | 2026-12-25 | Round 14334 (w29): the discipline records a claim made in more than one place |
-| 14343 | ? | 2026-12-25 | Round 14343: the sample has two tiers, and names what it leaves out |
+| 14343 | library | 2026-12-25 | Round 14343: the sample has two tiers, and names what it leaves out |
 | 14349 | w5 | 2026-12-25 | Round 14349 (w5, tooling): the search's mark and its miss are pinned |
 | 14341 | queue | 2026-12-25 | Round 14341 (queue lane, w27 kit): the gate decides an absent pair against the tree the landing produces |
 | 14350 | w16 | 2026-12-25 | Round 14350: pin the calm-motion promise with a measurement |
 | 14301 | w11 | 2026-12-25 | Round 14301: a playlist deleted after a rename is really deleted |
 | 14352 | downloader | 2026-12-25 | Round 14352 (downloader): the container and the video format ride the backup |
 | 14357 | w22 | 2026-12-25 | Round 14357 (w22): two downloader stores are per-device |
-| 14309 | ? | 2026-12-25 | Round 14309: the doc carries the multi-commit traps, pinned to the lander's own flags |
+| 14309 | w11 | 2026-12-25 | Round 14309: the doc carries the multi-commit traps, pinned to the lander's own flags |
 | 14358 | w13 | 2026-12-25 | Round 14358: the trail check leaves the just-landed round out of the count |
 | 14338 | w9 | 2026-12-25 | Round 14338 (w9): an offer note is not read back without its chip |
 | 14356 | queue | 2026-12-25 | Round 14356 (queue lane): the queue row's own controls say what they do |
@@ -2576,7 +2576,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14380 | w6 | 2026-12-25 | Round 14380 (w6): a refused queue-mode write puts the chip and the status line back |
 | 14375 | w4 | 2026-12-25 | Round 14375 (w4): the rating says "saved" only when it saved |
 | 14382 | downloader | 2026-12-25 | Round 14382 (w31): the favourites merge asks a set instead of rescanning the list it is growing |
-| 14384 | ? | 2026-12-25 | Round 14384: the absent pair comes from the landing own base |
+| 14384 | library | 2026-12-25 | Round 14384: the absent pair comes from the landing own base |
 | 14381 | w12 | 2026-12-25 | Round 14381 (w12): a clear in one tab and an import in the other both stand |
 | 14392 | w13 | 2026-12-25 | Round 14392: round9351 names the fixture writer |
 | 14327 | queue | 2026-12-25 | Round 14327 (queue lane): the Clear question names the pinned video before it goes |
@@ -2608,7 +2608,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14409 | w16 | 2026-12-26 | Round 14409: a wrong-shaped settings store is copied and reported at boot |
 | 14314 | w29 | 2026-12-26 | Round 14314 (w29): the QR caption names the loop its code carries, in the link's own numbers |
 | 14437 | w13 | 2026-12-26 | Round 14437 (w13): the merge does not wait for the Pages preview, so the base does not go stale while it waits |
-| 14394 | ? | 2026-12-26 | Round 14394: a download failure is said once, and the batch counts what arrived |
+| 14394 | w30 | 2026-12-26 | Round 14394: a download failure is said once, and the batch counts what arrived |
 | 14433 | w13 | 2026-12-26 | Round 14433 (w13): the version is allocated inside the lock, at the commit that carries it |
 | 14346 | w17 | 2026-12-26 | Round 14346: a control you cannot see is not in the tab order |
 | 14417 | w19 | 2026-12-26 | Round 14417: a restore after a clear keeps the clear and says what it took |
@@ -2627,7 +2627,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14447 | w2 | 2026-12-26 | Round 14447 (w2): four pins for the Continue card saved positions |
 | 14431 | w9-notes | 2026-12-26 | Round 14431: the Undo's second cases, pinned |
 | 14456 | w19 | 2026-12-26 | Round 14456: a restore after a clear keeps the history clear too |
-| 14434 | ? | 2026-12-26 | Round 14434: a wrong-shaped player-controls store is copied and reported at boot |
+| 14434 | w16 | 2026-12-26 | Round 14434: a wrong-shaped player-controls store is copied and reported at boot |
 | 14462 | queue | 2026-12-26 | Round 14462: a guard reads the shape of the code, not a minified line |
 | 14362 | worker 8 | 2026-12-26 | Round 14362 (worker 8): with a video playing, car mode's stage stays on the screen and its title tells the truth |
 | 14464 | w6 | 2026-12-26 | Round 14464 (w6): the queue-cap guard counts the cuts instead of quoting them |
@@ -2655,12 +2655,12 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14490 | downloader | 2026-12-26 | Round 14490 (downloader): the card and the queue say when the server is trimming |
 | 14493 | downloader | 2026-12-26 | Round 14493 (downloader): a cancelled download cannot paint progress over its own cancel |
 | 14498 | downloader | 2026-12-26 | Round 14498 (downloader): the lane note names the rounds that landed with no version |
-| 14491 | ? | 2026-12-26 | Round 14491: the video of the day keeps the pick a person chose with Another |
+| 14491 | w11 | 2026-12-26 | Round 14491: the video of the day keeps the pick a person chose with Another |
 | 14501 | queue | 2026-12-26 | Round 14501: a bundle prep makes its own module, and it never renames the bundle |
 | 14496 | w11 | 2026-12-26 | Round 14496 (w26): clearing a big list keeps the recently-removed bin at its 20 on every insert |
 | 14495 | w5 | 2026-12-26 | Round 14495 (w5): the captions chip says when a file has none |
 | 14511 | w12 | 2026-12-26 | Round 14511 (w12, docs): the timers note records that round 14453 moved to w11 |
-| 14477 | ? | 2026-12-26 | Round 14477: a wrong-shaped chapters store is copied and reported at boot |
+| 14477 | w16 | 2026-12-26 | Round 14477: a wrong-shaped chapters store is copied and reported at boot |
 | 14492 | w2 | 2026-12-26 | Round 14492 (w2): the shelf says how many files it shows |
 | 14453 | w11 | 2026-12-26 | Round 14453 (w12): leaving an untouched note cannot undo a save in another tab |
 | 14508 | w13 | 2026-12-26 | Round 14508 (w13): a re-applied tree that carries the gated bytes skips the second gate, and the sample sees the round's |
@@ -2704,14 +2704,14 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14567 | w3-storage | 2026-12-26 | Round 14567 (w3-storage): the shelf import reads the shelf through the one reader that copies a damaged store first |
 | 14580 | w13 | 2026-12-26 | Round 14580 (lane w13): the version is the landing's to write |
 | 14575 | w6 | 2026-12-26 | Round 14575 (w6): the deadline row says the server is still waking, not that the items failed |
-| 14510 | ? | 2026-12-26 | Round 14510: tags, search history and saved searches of the wrong shape are copied and reported at boot |
+| 14510 | w16 | 2026-12-26 | Round 14510: tags, search history and saved searches of the wrong shape are copied and reported at boot |
 | 14572 | w3-storage | 2026-12-26 | Round 14572 (w3-storage): a damaged media store is named with the card's word, not with its key |
 | 14535 | w13 | 2026-12-26 | Round 14535 (w4): the restore-point row chips are a finger target on a phone |
 | 14574 | w15 | 2026-12-26 | Round 14574 (w15): the volume slider reaches a device file |
 | 14506 | ? | 2026-12-26 | Round 14506: the bin's load counts what its cap drops, and the version line moves with it |
 | 14583 | w2 | 2026-12-26 | Round 14583 (w2): the note after another one has gone puts its region in the page before its words |
 | 14586 | w6 | 2026-12-26 | Round 14586 (w6): at the queue cap the press says so at once, not after the lookup |
-| 14576 | ? | 2026-12-26 | Round 14576: the study plan, the review queue and today's list of the wrong shape are copied and reported at boot |
+| 14576 | w16 | 2026-12-26 | Round 14576: the study plan, the review queue and today's list of the wrong shape are copied and reported at boot |
 | 14590 | w13 | 2026-12-26 | Round 14590 (lane w13): a duplicate path is refused before the gate |
 | 14585 | downloader | 2026-12-26 | Round 14585 (downloader): the card holds its Retry for the pause its own sentence asks for |
 | 14581 | ? | 2026-12-26 | Round 14581: the copied backup names the store it left out |
@@ -2731,7 +2731,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14607 | w8-14607-car-vol-swipe | 2026-12-26 | Round 14607 (worker 8): car mode's volume swipe on a muted file keeps the level the file was at |
 | 14610 | w6 | 2026-12-26 | Round 14610 (w6): the card line says the server has not answered, not "Downloading 1 / 1" |
 | 14608 | w13 | 2026-12-26 | Round 14608 (lane w13): the file list is folded, not refused |
-| 14605 | ? | 2026-12-26 | Round 14605: the A-B repeat loops a device file |
+| 14605 | w15 | 2026-12-26 | Round 14605: the A-B repeat loops a device file |
 | 14611 | w2 | 2026-12-26 | Round 14611 (w2): a repeated sentence's delayed rewrite does not land on the note that followed it |
 | 14613 | w6 | 2026-12-26 | Round 14613 (w6): the press keeps one row per link and says the link is already queued |
 | 14615 | w2 | 2026-12-26 | Round 14615 (w2): the restore age is rounded down, and a future stamp is not "just now" |
@@ -2755,7 +2755,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14634 | w5 | 2026-12-26 | Round 14634 (w5): the last word after a refused save is not a success |
 | 14644 | w8-14644-car-speech-live-region | 2026-12-26 | Round 14644 (worker 8): the car stage's speech reaches its own live region |
 | 14640 | w3-storage | 2026-12-26 | Round 14640 (w3-storage): an import keeps the device's continue-watching positions |
-| 14642 | ? | 2026-12-26 | Round 14642: the recent picks, the playback cues and the YouTube cues of the wrong shape are copied and reported at boot |
+| 14642 | w16 | 2026-12-26 | Round 14642: the recent picks, the playback cues and the YouTube cues of the wrong shape are copied and reported at boot |
 | 14647 | w12 | 2026-12-26 | Round 14647 (w12): the file the player floats had no picture |
 | 14651 | w12 | 2026-12-26 | Round 14651 (w12): five more rows for the guard health register |
 | 14649 | w2 | 2026-12-26 | Round 14649 (w2): a retry chip does not stand over the new attempt, and one retry is one load |
@@ -2823,7 +2823,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14692 | w15 | 2026-12-27 | Round 14692: the practice loop box says the repeat finished |
 | 14721 | w22 | 2026-12-27 | Round 14721 (w22): the lane note carries the rule for a shared file's guard sample |
 | 14694 | w2 | 2026-12-27 | Round 14694 (w2): a video queued as next keeps its place when the library saves |
-| 14712 | ? | 2026-12-27 | Round 14712: a copy or export a search emptied does not call the list empty |
+| 14712 | w11 | 2026-12-27 | Round 14712: a copy or export a search emptied does not call the list empty |
 | 14719 | w5 | 2026-12-27 | Round 14719 (w5): re-picking a queued file no longer claims an addition |
 | 14723 | w22 | 2026-12-27 | Round 14723 (w22): round 14692's ledger row names its lane |
 | 14722 | w17 | 2026-12-27 | Round 14722: a note on a device file is named by the file |
@@ -2831,3 +2831,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14717 | w3-storage | 2026-12-27 | Round 14717 (w3-storage): a history store holding valid JSON of the wrong shape is copied and said once |
 | 14724 | w13 | 2026-12-27 | Round 14724 (w13): the module is rebuilt after the version write |
 | 14728 | w11 | 2026-12-27 | Round 14728: the favourites chips name the filter that hid the rows |
+| 14734 | w22 | 2026-12-27 | Round 14734 (w22): the first ledger writer corrects a row with no lane too |

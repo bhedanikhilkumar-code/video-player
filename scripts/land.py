@@ -2949,6 +2949,27 @@ def record_in_ledger(root, number, lane, title, write=True):
             body = fh.read()
     except OSError:
         body = LEDGER_HEAD
+    # Round 14734 (w22), from main: this is the writer a landing comes back through when its base moved and the round was re-applied
+    # onto the new one - the file is rebuilt from the tree the prep made, and the corrections merge_ledger_with_tip printed died
+    # with that tree. The same correction runs here, so a "?" row is fixed whichever writer the landing ends on.
+    try:
+        _subjects = subprocess.run(['git', 'log', 'origin/main', '--format=%ct %s', '-n', '600'], cwd=root,
+                                   capture_output=True, text=True, timeout=20)
+        if _subjects.returncode == 0:
+            _fixes = gap_row_fixes(_subjects.stdout, body, lane_for=lambda n: lane_of_round(root, n))
+            if _fixes:
+                _kept = []
+                for _l in body.splitlines():
+                    _num = _l.split('|')[1].strip() if (_l.startswith('|') and _l.count('|') >= 4) else ''
+                    if _num and _num in _fixes:
+                        print('land: row %s named no lane, and the round itself names %s - the row is corrected here'
+                              % (_num, _fixes[_num].split('|')[2].strip()))
+                        _kept.append(_fixes[_num])
+                    else:
+                        _kept.append(_l)
+                body = '\n'.join(_kept).rstrip('\n') + '\n'
+    except Exception:
+        pass
     if line in body:
         return False
     # Round 12945 (w4): a row is the record of a NUMBER, not of a line of text. One landing writes the row twice because its
