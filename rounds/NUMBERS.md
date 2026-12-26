@@ -2780,3 +2780,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14665 | w13 | 2026-12-27 | Round 14665 (w13): a re-prep that puts the base bytes back is refused |
 | 14672 | w5 | 2026-12-27 | Round 14672 (w5): the unwatched badge counts the list, not the page |
 | 14641 | w17 | 2026-12-27 | Round 14641 (w12): the player bar clock was swallowed by its comment |
+| 14620 | w4 | 2026-12-27 | Round 14620 (w4): the queue's Next badge follows the row that will play next |
