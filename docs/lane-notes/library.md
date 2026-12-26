@@ -1024,3 +1024,11 @@ Reachable state: the row's own Mark-watched chip writes a Recently-watched row, 
 Measured after the fix, same seed: one row badged watched and the line reads `Watch later1 unwatched · 10 min` - one video, its own ten minutes. The control, the same two videos with no watched row: no badge, and `Watch later2 unwatched · 15 min`.
 
 Test: `tests/round14496-the-unwatched-count-reads-the-row-badge.browser.cjs` - it seeds the store the badge reads, reads the badge and the line on the same screen, and repeats the pair as a control.
+
+## Round w13h2 - the lock push carries the token
+
+w13h made the lock claim a `git push origin`. The remote in this worktree is the plain https URL, so a lock taken before any
+fetch had put a token in reach died with "fatal: could not read Username for 'https://github.com': No such device or
+address", and 14547 stopped before it could take the lock at all. The tag push already carries the token in its URL; the
+lock push now does the same, and scrubs the token out of anything it reports. Guard:
+`tests/round14556-the-lock-push-carries-the-token.test.cjs`, red on the base.

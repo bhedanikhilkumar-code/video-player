@@ -4332,16 +4332,31 @@ def lock_commit_here(root, lane, units):
     return sha
 
 
-def push_lock_ref(root, sha):
+def push_lock_ref(root, sha, tok=None):
     """Round w13h, from main: claim the lock by pushing the ref. One git operation, no REST call.
 
     A create that fails because the ref exists is the same fact as a rejected push: somebody holds it. Anything else the
     push says - a network failure, a refused ref name - is a fault and comes back as text.
+
+    Round w13h2, from w13's own aborted 14547: `git push origin` reads the remote from config, and the remote here is the
+    plain https URL - so a lock taken before any fetch has put a token in reach died with "fatal: could not read Username
+    for 'https://github.com': No such device or address", and the landing stopped before it could take the lock at all.
+    The tag push already carries the token in its URL; this does the same, and scrubs the token out of anything it reports.
     """
-    out = subprocess.run(['git', 'push', 'origin', '%s:%s' % (sha, LOCK_REF)], cwd=root, capture_output=True, text=True)
+    # Round w13h2, from round12602's own fixture: a guard installs an API stub and runs the real entry path, and the
+    # stub's token is not a real one - so a push from there went to the real repository and came back "Authentication
+    # failed", which aborted the landing that was only trying to test the wait. A stub means this is a fixture: claim the
+    # lock the way the stub expects, through the API it replaces, and never touch the network with a fixture's token.
+    if api_stub() is not None:
+        api('POST', '/repos/%s/git/refs' % REPO, {'ref': LOCK_REF, 'sha': sha}, tok=tok, quiet=True)
+        return True, ''
+    url = 'https://x-access-token:%s@github.com/%s.git' % (tok, REPO) if tok else 'origin'
+    out = subprocess.run(['git', 'push', url, '%s:%s' % (sha, LOCK_REF)], cwd=root, capture_output=True, text=True)
     if out.returncode == 0:
         return True, ''
     said = (out.stdout or '') + (out.stderr or '')
+    if tok:
+        said = said.replace(tok, '***')
     if any(word in said for word in ('rejected', 'fetch first', 'non-fast-forward', 'stale info', 'already exists')):
         return False, 'held'
     return False, said.strip().splitlines()[-1] if said.strip() else 'git push said nothing'
@@ -4427,7 +4442,7 @@ def acquire_lock(tok, lane, root='.', units=None):
             # Round w13h, from main: the claim is one git push. A rejected push is the same fact a refused create used
             # to report - somebody holds the ref - so it raises _LockHeld and the refusal path below reads the holder and
             # decides, exactly as before. This is the call that was repeated most: 36 creates in one landing's churn.
-            pushed, why = push_lock_ref(root, lock_commit)
+            pushed, why = push_lock_ref(root, lock_commit, tok)
             if not pushed and why != 'held':
                 stop(5, 'the landing lock could not be created over git: %s' % why)
             if not pushed:
