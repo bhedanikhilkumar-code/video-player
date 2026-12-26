@@ -43698,6 +43698,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "That video already has 8 tags.": ["इस वीडियो में पहले से 8 टैग हैं.", "આ વીડિયોમાં પહેલેથી 8 ટેગ છે."],
     "You already use 40 different tags. Delete one first.": ["आप पहले से 40 अलग टैग इस्तेमाल करते हैं. पहले एक हटाएँ.", "તમે પહેલેથી 40 અલગ ટેગ વાપરો છો. પહેલા એક કાઢો."],
     "Tagged:": ["टैग लगाया:", "ટેગ લગાવ્યો:"],
+    "Removed tag:": ["टैग हटाया:", "ટેગ કાઝ્યો:"],
     "Already has that tag.": ["यह टैग पहले से है.", "આ ટેગ પહેલેથી છે."],
     "No tags yet.": ["अभी कोई टैग नहीं.", "હજી કોઈ ટેગ નથી."],
     "Play tag": ["टैग चलाएँ", "ટેગ ચલાવો"],
@@ -43800,6 +43801,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
          vpMergeSave467's warning said the refusal. Both are other code's behaviour, so it asks the device itself now: keep the
          list it had, write, and read the store back; if the tag is still there the removal did not land, the list goes back and
          the app-wide sentence is said. */
+      var name12501 = sel;
       var prev12501 = (tags[id] || []).slice();
       tags[id] = tags[id].filter(function(x){return x!==sel;}); if(!tags[id].length) delete tags[id];
       save();
@@ -43810,6 +43812,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
       }
       paint();
+      // Round 14777 (lane w17): this chip took the tag off the video and left the card's line saying the sentence the add
+      // path last put there ("Tagged: math - Other two"), so the card claimed a tag the store no longer held. The line
+      // now names the removal, and a refusal keeps the line to the app's own refusal sentence.
+      if (!still12501) say(T('Removed tag:') + ' ' + name12501 + ' - ' + titleOf(id));
     });d.appendChild(s);d.appendChild(r);L.appendChild(d);});
     function ab(t,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(t);b.addEventListener('click',fn);A.appendChild(b);}
     function items(){return idsOf(sel).map(function(id){return {id:id,title:titleOf(id)===id?'':titleOf(id)};});}
