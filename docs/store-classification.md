@@ -32,14 +32,19 @@ hand-written, and each one carries the round that decided it.
 | `vp-clear-restore.v1` | device only | the restore point for the last bulk clear - a transient undo, not data to carry to another device |
 | `vp-corrupt-` | device only | a copy of a store that could not be read (written as vp-corrupt-<store>) - it is the bytes that broke, kept so a person can recover rows by hand, and restoring one would put the damaged value back over good data |
 | `vp-dl-bulkkind` | the raw-key table | copied whole by the raw-key table |
+| `vp-dl-caps` | device only | whether the next download embeds the subtitles, and in which language - a choice about this device, round 14352 |
 | `vp-dl-codec` | the raw-key table | copied whole by the raw-key table |
+| `vp-dl-done.v1` | device only | which downloads this device finished and when - a record of this device's work, round 14536 |
+| `vp-dl-merge` | the raw-key table | copied whole by the raw-key table |
 | `vp-dl-mp3q` | the raw-key table | copied whole by the raw-key table |
 | `vp-dl-name` | the raw-key table | copied whole by the raw-key table |
 | `vp-dl-names` | device only | the filenames already saved on this device, kept so a second download does not overwrite the first - round 13525 |
 | `vp-dl-queue.v1` | device only | the download queue this device was still working through, kept so a reload can put the rows back as waiting - the tasks behind them belong to this device's session and expire in fifteen minutes |
 | `vp-dl-req.v1` | device only | which server address the last copy of a download request was saved under, so a re-download can start where it was left - the address is the free server's and stops working after fifteen minutes, so it means nothing on another device or after a restore |
 | `vp-dl-tags` | the raw-key table | copied whole by the raw-key table |
+| `vp-dl-task.v1` | device only | the download running right now on this device, overwritten by the next one - round 14352 |
 | `vp-dl-url` | device only | the last download link, offered as a shortcut on this device |
+| `vp-dl-vformat` | the raw-key table | copied whole by the raw-key table |
 | `vp-dlim-grant.v1` | device only | today's daily-limit grant, which is about this day on this device |
 | `vp-dp.v1` | device only | the day and the offset of the video-of-the-day pick this device is showing, measured against this device's clock - round 14491 |
 | `vp-errlog.v1` | device only | diagnostics from this device's sessions |
@@ -62,11 +67,11 @@ hand-written, and each one carries the round that decided it.
 | `vp-laterlen.v1` | the raw-key table | copied whole by the raw-key table |
 | `vp-ldir5655.v1` | the backup's settings list | the list the export and the restore share |
 | `vp-lensort5645.v1` | the backup's settings list | the list the export and the restore share |
-| `vp-library.v1` | the file's queue, favourites, later and history | a field of its own in the file |
 | `vp-library.refused.v1` | device only | the rows the library's own validator refused, kept so the next save cannot delete them; a backup means the lists the app can read, so these stay on this device - round 13530 |
+| `vp-library.v1` | the file's queue, favourites, later and history | a field of its own in the file |
+| `vp-lp-hidden.v1` | device only | the files whose row was hidden on the Recommended shelf, at most forty: a shelf is this device's own list, so it must not travel to another device that has its own - round 13534 |
 | `vp-lp-pos.v1` | the backup's settings list | the list the export and the restore share |
 | `vp-lp.v1` | the backup's settings list | the list the export and the restore share |
-| `vp-lp-hidden.v1` | device only | the files whose row was hidden on the Recommended shelf, at most forty: a shelf is this device's own list, so it must not travel to another device that has its own - round 13534 |
 | `vp-lphist.v1` | the backup's settings list | the list the export and the restore share |
 | `vp-lploops.v1` | settings["vp-lploops.v1"] | written and read back by that one line |
 | `vp-lpview.v1` | the backup's settings list | the list the export and the restore share |
@@ -93,6 +98,7 @@ hand-written, and each one carries the round that decided it.
 | `vp-queue-modes.v1` | settings.queueModes | a field of its own in the file |
 | `vp-rate.v1` | the file's ratings | a field of its own in the file |
 | `vp-recent-hide.v1` | the backup's settings list | the list the export and the restore share |
+| `vp-remind-fired517.v1` | device only | which reminder already rang on this device, so a restore does not ring it again - round 14536 |
 | `vp-remind517.v1` | the backup's settings list | the list the export and the restore share |
 | `vp-remindntf521.v1` | device only | a device choice: this device's notification permission |
 | `vp-remindsnd519.v1` | device only | a device choice: this device's chime |

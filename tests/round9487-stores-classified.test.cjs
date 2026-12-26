@@ -63,10 +63,15 @@ doc.split('\n').forEach((line) => {
 assert.ok(rows.size > 40, 'the document lists a real set of stores (' + rows.size + ')');
 
 // 1. both directions: no store without a line, no line without a store.
-const missing = vpWritten.filter((k) => !rows.has(k));
+// Round 14536 (w3-storage): docs/store-classification.md names the recovered copies with one row, `vp-corrupt-`, because a copy is
+// made per store that breaks. Both checks below compared whole keys, so every copy read as a store with no line and
+// the row itself read as a line for a store the page no longer writes.
+const rowFor = (k) => rows.has(k) ? k
+  : (k.indexOf('vp-corrupt-') === 0 && rows.has('vp-corrupt-') ? 'vp-corrupt-' : null);
+const missing = vpWritten.filter((k) => !rowFor(k));
 assert.deepEqual(missing, [], 'the page writes stores with no line in docs/store-classification.md: ' + missing.join(', ')
   + ' - add a line for each, saying where it rides and why');
-const stale = [...rows.keys()].filter((k) => vpWritten.indexOf(k) < 0);
+const stale = [...rows.keys()].filter((k) => vpWritten.indexOf(k) < 0 && !(k.slice(-1) === '-' && vpWritten.some((w) => w.indexOf(k) === 0)));
 assert.deepEqual(stale, [], 'docs/store-classification.md lists stores the page no longer writes: ' + stale.join(', ')
   + ' - drop those lines, or the document stops being the list of what is there');
 
