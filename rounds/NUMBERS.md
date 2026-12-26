@@ -2773,3 +2773,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14666 | w12 | 2026-12-27 | Round 14666 (w12): the second pass of guard measurements, and the guard that wants the server requirements |
 | 14663 | w11 | 2026-12-27 | Round 14663: the Rate backlog card names the rows it does not show |
 | 14664 | worker 8 | 2026-12-27 | Round 14664 (worker 8): the local player's picture comes into view, and its control rows are strips, not walls |
+| 14670 | w22 | 2026-12-27 | Round 14670 (w22): the 8578 gate-order guard finds the gate call by its name |
+| 14669 | w22 | 2026-12-27 | Round 14669 (w22): the 13494 downloader guard declares the Retry hold its fail() slice reads |

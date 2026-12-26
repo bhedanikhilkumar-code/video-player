@@ -79,9 +79,12 @@ const lineOf = (needle) => src.findIndex((l) => l.includes(needle)) + 1;
 // claim is "the re-applied tree is gated after --reapply produced it", so each side is found by the part that says what it
 // is: the call that runs --reapply, and the gate call that names the re-applied tree. A change of argument names cannot
 // move either, and a real reordering still fails here.
+// Round 14670 (w22): a call gains arguments, and these two markers ended in the call's closing paren, so land.py growing
+// `declare_version_fix=True` after the tree name moved them to zero and this check failed on text rather than on order.
+// Each side is found by the part that names it; the ordering is what is asserted.
 const reapplyCall = lineOf('= run_reapply(');
-const reapplyGate = lineOf("env, 'the re-applied tree')");
-const rePrepGate = lineOf("env, 'the re-prepped tree')");
+const reapplyGate = lineOf("env, 'the re-applied tree'");
+const rePrepGate = lineOf("env, 'the re-prepped tree'");
 assert.ok(reapplyCall > 0 && reapplyGate > reapplyCall, 'the re-applied tree is gated after --reapply produced it');
 assert.ok(rePrepGate > 0, 'and a re-prepped tree is gated before it is committed');
 
