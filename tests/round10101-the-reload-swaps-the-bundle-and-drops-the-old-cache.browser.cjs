@@ -3,7 +3,7 @@
 // Worker 14, round 10101. The update chip tells a person "A new version is ready - reload the page to use it." This
 // measures the whole claim on a real https origin with a real worker: the sentence appears, the page is still running the
 // old bundle when it appears (which is what makes the reload the next step), the reload serves the NEW bundle, and the
-// old shell cache (vp-shell-v16) is gone afterwards, leaving the new one (vp-shell-v17).
+// old shell cache is gone afterwards, leaving the new one (both names read from sw.js).
 //
 // The server serves v1 until the chip is clicked and v2 afterwards, so the update is a real one: /sw.js changes bytes
 // and index.html names a different app-1 bundle.
@@ -29,12 +29,21 @@ const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.png': '
 const html0 = fs.readFileSync(root + '/index.html', 'utf8');
 const bundle0 = (html0.match(/app-1\.[0-9a-f]{10}\.js/) || [])[0];
 const sw0 = fs.readFileSync(root + '/sw.js', 'utf8');
+// Round 14725 (w19): the shell cache's name is sw.js's, not this guard's. The guard pinned "vp-shell-v16" and
+// "vp-shell-v17" while sw.js moved on to v31, so the v2 it served carried v1's own cache name - there was no real
+// update to watch - and the first assertion failed on a fresh main with the cache the browser really had
+// (["vp-shell-v31","vp-thumbs-v1"]). The two names come from sw.js now, the same way round 13159 and 14205 fixed the
+// two other guards that had pinned it.
+const CACHE0 = (sw0.match(/var CACHE = "([^"]+)"/) || [])[1];
+if (!CACHE0) throw new Error('sw.js must declare its shell cache name in `var CACHE`');
+const CACHE1 = CACHE0.replace(/(\d+)$/, (m) => String(Number(m) + 1));
+if (CACHE1 === CACHE0) throw new Error('the shell cache name must end in a number this guard can bump: ' + CACHE0);
 const bundleSrc = fs.readFileSync(root + '/' + bundle0, 'utf8');
 const NEWB = 'app-1.zzzzzzzzzz.js';
 let V = 1;
 function body(p) {
   if (p === '/' || p === '/index.html') return { type: 'text/html', data: V === 1 ? html0 : html0.split(bundle0).join(NEWB) };
-  if (p === '/sw.js') return { type: 'application/javascript', data: V === 1 ? sw0 : sw0.replace('var CACHE = "vp-shell-v16"', 'var CACHE = "vp-shell-v17"') };
+  if (p === '/sw.js') return { type: 'application/javascript', data: V === 1 ? sw0 : sw0.split('var CACHE = "' + CACHE0 + '"').join('var CACHE = "' + CACHE1 + '"') };
   if (p === '/' + NEWB) return { type: 'application/javascript', data: bundleSrc + '\n;window.__vpV2 = true;\n' };
   try { const f = path.join(root, p); return { type: TYPES[path.extname(f)] || 'application/octet-stream', data: fs.readFileSync(f) }; } catch (e) { return null; }
 }
@@ -74,7 +83,7 @@ function serve(req, res) {
     await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30000 });
     const before = { scripts: await scripts(), caches: await cacheNames() };
     assert.equal(before.scripts.includes(bundle0), true, 'v1 must be the bundle on the page before the update: ' + JSON.stringify(before.scripts.filter(Boolean)));
-    assert.equal(before.caches.includes('vp-shell-v16'), true, 'v1 must have its own shell cache: ' + JSON.stringify(before.caches));
+    assert.equal(before.caches.includes(CACHE0), true, 'v1 must have its own shell cache: ' + JSON.stringify(before.caches));
 
     V = 2;
     await page.evaluate(() => document.getElementById('updateCheckBtn').click());
@@ -87,15 +96,15 @@ function serve(req, res) {
     const pending = { scripts: await scripts(), v2Global: await page.evaluate(() => !!window.__vpV2), caches: await cacheNames() };
     assert.equal(pending.scripts.includes(bundle0), true, 'the running page must still be the old bundle before the reload: ' + JSON.stringify(pending));
     assert.equal(pending.v2Global, false, 'the new bundle must not already be running: ' + JSON.stringify(pending));
-    assert.equal(pending.caches.includes('vp-shell-v17'), true, 'the new shell must be saved before the reload: ' + JSON.stringify(pending.caches));
+    assert.equal(pending.caches.includes(CACHE1), true, 'the new shell must be saved before the reload: ' + JSON.stringify(pending.caches));
 
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 60000 });
     const after = { scripts: await scripts(), v2Global: await page.evaluate(() => !!window.__vpV2), caches: await cacheNames() };
     assert.equal(after.scripts.includes(NEWB), true, 'the reload must serve the NEW bundle: ' + JSON.stringify(after.scripts.filter(Boolean)));
     assert.equal(after.v2Global, true, 'the new bundle must be the one running after the reload: ' + JSON.stringify(after));
-    assert.equal(after.caches.includes('vp-shell-v17'), true, 'the new shell cache must survive the reload: ' + JSON.stringify(after.caches));
-    assert.equal(after.caches.includes('vp-shell-v16'), false, 'the old shell cache must be gone after the reload: ' + JSON.stringify(after.caches));
+    assert.equal(after.caches.includes(CACHE1), true, 'the new shell cache must survive the reload: ' + JSON.stringify(after.caches));
+    assert.equal(after.caches.includes(CACHE0), false, 'the old shell cache must be gone after the reload: ' + JSON.stringify(after.caches));
 
     console.log('the reload swaps the bundle and drops the old cache: ' + JSON.stringify({ before: before.scripts.filter(Boolean), prompt, pending: pending.caches, after: after.scripts.filter(Boolean), caches: after.caches }));
   } finally {

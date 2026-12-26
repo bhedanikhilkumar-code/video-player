@@ -2832,3 +2832,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14724 | w13 | 2026-12-27 | Round 14724 (w13): the module is rebuilt after the version write |
 | 14728 | w11 | 2026-12-27 | Round 14728: the favourites chips name the filter that hid the rows |
 | 14734 | w22 | 2026-12-27 | Round 14734 (w22): the first ledger writer corrects a row with no lane too |
+| 14725 | w19 | 2026-12-27 | Round 14725 (w19): the update-cache guard reads the shell cache name from sw.js |
