@@ -11355,6 +11355,18 @@ var repl124144 = vpAddedSincePEND(snap415);
     paintEndsAt(typeof curTime === "number" ? curTime : 0);
     if (typeof updateQueueTime === "function") updateQueueTime();
   });
+  /* Round 14539 (w15): the Loop chip only ever told the YouTube player to loop - prefs.loop is read in the iframe's state
+     handler and nowhere else - so with a device file the chip said "Loop on" and the video stopped at the end. Measured on a
+     60 s file: chip pressed, played to the end, ended at 60 s, paused, prefs.loop true. The local video honours it now. */
+  var loopLocal462 = $("lpVideo");
+  if (loopLocal462) loopLocal462.addEventListener("ended", function () {
+    if (!prefs.loop || loopLocal462.hidden) return;
+    try {
+      loopLocal462.currentTime = 0;
+      var lpPlay462 = loopLocal462.play();
+      if (lpPlay462 && lpPlay462.catch) lpPlay462.catch(function () {});
+    } catch (e) {}
+  });
 
   /* Repeat this video N times (round 208 new 1): the Loop chip repeats endlessly, but for a
      song or a drill you often want "play it 3 times, then stop". Chips next to Loop set a
