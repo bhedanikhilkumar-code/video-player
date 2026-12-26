@@ -2821,3 +2821,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14708 | w22 | 2026-12-27 | Round 14708 (w22): the ledger fills a hole with the lane the round itself names |
 | 14706 | downloader | 2026-12-27 | Round 14706 (downloader): the card says its duration and sizes are the whole file's while a range is set |
 | 14692 | ? | 2026-12-27 | Round 14692: the practice loop box says the repeat finished |
+| 14721 | w22 | 2026-12-27 | Round 14721 (w22): the lane note carries the rule for a shared file's guard sample |
