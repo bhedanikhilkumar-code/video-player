@@ -4457,7 +4457,18 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     // the title's two-line clamp box (the .lib-open span clamp rule would swallow them).
     var rowEq = null;
     if (isCurrent) { rowEq = document.createElement("span"); rowEq.className = "row-eq"; rowEq.setAttribute("aria-hidden", "true"); rowEq.innerHTML = "<i></i><i></i><i></i>"; }
-    span.appendChild(document.createTextNode((customName480(item.id) || item.title || (T("Video ") + item.id)) + (item.t >= 5 ? " · " + T("Resume") + " " + fmt(item.t) : "")));
+    /* Round 14623 (w6): the row printed the stored position whatever else it knew - measured with a video whose file is now one
+       minute long and a stored position of 4:32 (the row read "Short now · Resume 4:32 ... Length 1:00") and with a row marked
+       Watched that still read "Resume 9:58". A resume time is a promise about where playback will start, so the row makes it only
+       when the position is inside the video and the video is not finished; the same end rule saveResume uses decides "finished". */
+    function resumeChip14623(it) {
+      var t = Number(it.t) || 0;
+      if (t < 5 || it.done) return "";
+      var d = Number(it.dur) || 0;
+      if (d > 0 && t >= (typeof window.vpFinishAt === "function" ? window.vpFinishAt(d) : d - 5)) return "";
+      return " · " + T("Resume") + " " + fmt(t);
+    }
+    span.appendChild(document.createTextNode((customName480(item.id) || item.title || (T("Video ") + item.id)) + resumeChip14623(item)));
     // Round 13161 (w17): the two-line clamp showed only the beginning of a long title, and the beginning is where two
     // titles agree - the episode number, the date or the part that tells them apart sits at the end. Once the row has a
     // width, a title that would clamp is split: the first line as it was, then the last stretch of the same name with a
