@@ -2890,3 +2890,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14755 | w3-storage | 2026-12-27 | Round 14755 (w3-storage): the archive undo answers its save, so a refused write cannot say the row was restored |
 | 14803 | w8-14803-guard-budgets-rest-capped | 2026-12-27 | Round 14803 (worker 8): the rest of the below-pool guard budgets are raised, under a cap |
 | 14799 | w13 | 2026-12-27 | Round 14799 (w13): the module the gate reads keeps the removal it declares |
+| 14802 | w4 | 2026-12-27 | Round 14802 (w4): the ledger says which version 14750 carries at its merge |
