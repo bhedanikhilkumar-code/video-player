@@ -678,3 +678,11 @@ Measured on the tip (2026-12-27, scripts/ci-static.test.cjs): 118 inline blocks,
 The same proof now runs once, in this process: a classic block is compiled by the engine through vm.Script (the check V8 makes when the browser loads the page) and a module block keeps the child it always had, because vm.Script cannot take one. One test per block stays, so a broken block is still named by its number. The 118 blocks parse in about 40 ms.
 
 The guard parses the real page (all blocks, under two seconds, and it names any that fail), then breaks a block and a module block and checks both are still caught and numbered.
+
+## round14860 - a round that changes no shipped file does not pay for the package build
+
+Measured on the tip (2026-12-27): `npm run build:package` - the acorn strip of the bundle and the language packs into dist/ - takes 3.2 s cold, and the gate ran it on every round. For a tooling round, which changes only scripts/, tests/ and docs/, the artifact is byte for byte the one main already builds and ships, so that time bought nothing.
+
+The gate now decides from its own changed set whether any shipped path moved (index.html, an app bundle, a language pack, the worker, the manifest, package.json, the icons and assets) and, when none did, tells the static suite so. The suite skips that one test and prints it as a skip, so the log says what was not run rather than counting it as passed. CI runs the suite without the flag and still builds the package on every push.
+
+The guard runs the suite both ways: with the flag the package test is skipped and named, without it the build runs and passes, and the gate's shipped-path rule is asserted on the script itself.
