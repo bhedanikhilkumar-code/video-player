@@ -46175,7 +46175,8 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     // Round 10093 (worker 11): the counter above this list read "1/1 of your favourites are rated" for a person
     // with a single favourite - the plural row driven with one item, the same break rounds 9830 and 10026 fixed for
     // the star buttons in this card. Only English needed the second form; the other two rows carry their own words.
-    "of your favourite is rated": ["आपका पसंदीदा रेटेड है", "તમારો પસંદીદો રેટેડ છે"]
+    "of your favourite is rated": ["आपका पसंदीदा रेटेड है", "તમારો પસંદીદો રેટેડ છે"],
+    "Showing 5 of {n}.": ["{n} में से 5 दिख रहे हैं.", "{n} માંથી 5 દેખાય છે."]
   });
   (function () {
     var host = $("listsCsv"); if (!host || !host.parentNode) return;
@@ -46201,7 +46202,10 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       // the list draws first, and keeps the favourites figure beside it in its own words.
       var rbBack = todo.length ? (todo.length === 1 ? T("1 video has no rating yet") : T("{n} videos have no rating yet").replace("{n}", todo.length)) : "";
       var rbFav = favN ? favR + "/" + favN + " " + T(favN === 1 ? "of your favourite is rated" : "of your favourites are rated") : "";
-      $("rbCount").textContent = rbBack ? (rbFav ? rbBack + " \u00b7 " + rbFav : rbBack) : rbFav;
+      var rbCap14663 = todo.length > 5 ? T("Showing 5 of {n}.").replace("{n}", todo.length) : "";
+      /* Round 14663 (w11): the list draws five rows and the counter counts them all, so the five read as the whole
+         backlog. The line names the rest, in the words the downloads and bin caps already use. */
+      $("rbCount").textContent = (rbBack ? (rbFav ? rbBack + " \u00b7 " + rbFav : rbBack) : rbFav) + (rbCap14663 ? " \u00b7 " + rbCap14663 : "");
       var ul = $("rbList"); ul.textContent = "";
       if (!todo.length) { var li0 = document.createElement("li"); li0.className = "hint"; li0.textContent = T("Everything in your favourites and history is rated."); ul.appendChild(li0); return; }
       todo.slice(0, 5).forEach(function (x) {
