@@ -83,6 +83,8 @@
     try { var h = new URL(u).hostname.toLowerCase(); return /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com|youtubekids\.com|yt\.be)$/.test(h); } catch (e) { return false; }
   }
   var retryFn = null, retryBtn = $("dlRetryBtn"), lastErrMsg = "";
+  // Round 14585 (downloader): the timer that gives the Retry chip back after the pause a rate-limited answer asks for.
+  var rateHold14585 = null;
   var copyBtn = $("dlCopyErr"), lastRaw = "";
   function showErr(m) { lastErrMsg = m || ""; errEl.textContent = T(m); if (m && window.vpExpandSection) window.vpExpandSection("dl"); if (!m) { retryBtn.hidden = true; copyBtn.hidden = true; } }
   copyBtn.addEventListener("click", function () {
@@ -392,6 +394,18 @@
     lastRaw = (e && (e.code || "") + " " + (e.message || "")).slice(0, 200);
     copyBtn.hidden = false;
     if (retryFn && code !== "youtube_blocked" && code !== "bad_url" && code !== "bad_range") retryBtn.hidden = false;
+    /* Round 14585 (downloader): the sentence under a rate-limited failure tells the person to wait a minute, and the chip under
+       it posted the download again on the same tap - measured: posts ["info","download"] before the tap and
+       ["info","download","download"] straight after. The card asks for a pause and its own control ignored it, on a free server
+       that answers hammering with more of the same. The chip is held for the pause it asks for and comes back after; the guard
+       shortens the pause through window.__vpRateHoldMs. */
+    retryBtn.disabled = false; retryBtn.removeAttribute("aria-disabled");
+    if (rateHold14585) { clearTimeout(rateHold14585); rateHold14585 = null; }
+    if (code === "rate_limited") {
+      retryBtn.disabled = true; retryBtn.setAttribute("aria-disabled", "true");
+      var hold14585 = (window.__vpRateHoldMs > 0) ? window.__vpRateHoldMs : 60000;
+      rateHold14585 = setTimeout(function () { retryBtn.disabled = false; retryBtn.removeAttribute("aria-disabled"); }, hold14585);
+    }
   }
 
   infoBtn.addEventListener("click", function () {

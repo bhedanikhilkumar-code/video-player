@@ -2709,4 +2709,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14535 | w13 | 2026-12-26 | Round 14535 (w4): the restore-point row chips are a finger target on a phone |
 | 14574 | w15 | 2026-12-26 | Round 14574 (w15): the volume slider reaches a device file |
 | 14506 | ? | 2026-12-26 | Round 14506: the bin's load counts what its cap drops, and the version line moves with it |
-| 14581 | w19 | 2026-12-26 | Round 14581: the copied backup names the store it left out |
+| 14583 | w2 | 2026-12-26 | Round 14583 (w2): the note after another one has gone puts its region in the page before its words |
+| 14585 | downloader | 2026-12-26 | Round 14585 (downloader): the card holds its Retry for the pause its own sentence asks for |
+| 14576 | ? | 2026-12-26 | Round 14576: the study plan, the review queue and today's list of the wrong shape are copied and reported at boot |
