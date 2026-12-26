@@ -19076,6 +19076,18 @@ function decorateQueue() {
       }
       return false;
     }
+    /* Round 14700 (lane w27): the tips line under this box lists the filters it understands, so a person who types
+       is:banana believes one ran. Everything the spellings list does not know fell through to a plain word, found
+       nothing, and the line said "Nothing matches. Try another word." - true about the text, wrong about the reason.
+       This names the filter it does not know, the way round 8764 names a filter missing its word. */
+    function libUnknownOp27436(q27436) {
+      var m27436 = /(?:^|\s)-?(?:is|has):([a-z]+)/i.exec(String(q27436 || ""));
+      if (!m27436) return "";
+      var known27436 = { fav: 1, later: 1, queue: 1, queued: 1, "new": 1, played: 1, short: 1, "long": 1, note: 1, moment: 1,
+        rated: 1, snoozed: 1, snooze: 1, pinned: 1, pin: 1, reason: 1, reasons: 1, loop: 1, lyric: 1, lyrics: 1, photo: 1,
+        voice: 1, timed: 1, tnote: 1, archived: 1, archive: 1, arch: 1, shelved: 1, shelf: 1, tag: 1, tags: 1, finished: 1, unfinished: 1 };
+      return known27436[m27436[1].toLowerCase()] ? "" : m27436[0].trim();
+    }
     function filt(ul, items, scope, label, byRowId) {
       if (!ul) return;
       // Round 10278 (w5): the favourites list can hold rows this pass did not draw. Its painter draws only the
@@ -19598,7 +19610,7 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
        and a query that matches rows in one list only already agree, and get no note. */
       (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "")
       + (function () { var rows5555 = 0; for (var i5555 = 0; i5555 < parts.length; i5555++) rows5555 += (parts[i5555].n || 0);
-           return rows5555 > Object.keys(shownIds9872).length ? " (" + T("a video can be in more than one list") + ")" : ""; })() : (libAnySaved5633() ? T((libDanglingOp8764(q) ? "A filter needs a word after the colon - try channel:name." : (deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? ((filterCardSpeaks8994() || plCardSpeaks9003 || qCardSpeaks9007) ? "" : "Nothing matches while these filters are on.") : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : (deadEnd5551 ? "Nothing in this list. Use Search all lists to find the matches." : (libScopeEmpty8443() ? "Nothing in this list yet. Clear the search to see how to fill it." : (wordless5636 ? "Nothing matches these rules." : (tagMiss8974 || "Nothing matches. Try another word."))))))) : T("Nothing saved yet to search. Save a video link to your library - local files stay on this device."))) : (libScopeEmpty8443() ? T("Nothing in {list} yet.").replace("{list}", libScopeName8443()) : "");
+           return rows5555 > Object.keys(shownIds9872).length ? " (" + T("a video can be in more than one list") + ")" : ""; })() : (libAnySaved5633() ? T((libUnknownOp27436(q) ? (libUnknownOp27436(q) + " " + T("is not a filter. The filters are is:fav, is:later, is:queued, is:new, is:played, is:short, is:long, has:note, has:moment, is:rated, is:snoozed, is:pinned, has:reason, has:loop, has:lyrics, has:photo, has:voice, has:timed, is:archived, channel:name, tag:name, has:tag, is:finished, is:unfinished.")) : libDanglingOp8764(q) ? "A filter needs a word after the colon - try channel:name." : (deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? ((filterCardSpeaks8994() || plCardSpeaks9003 || qCardSpeaks9007) ? "" : "Nothing matches while these filters are on.") : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : (deadEnd5551 ? "Nothing in this list. Use Search all lists to find the matches." : (libScopeEmpty8443() ? "Nothing in this list yet. Clear the search to see how to fill it." : (wordless5636 ? "Nothing matches these rules." : (tagMiss8974 || "Nothing matches. Try another word."))))))) : T("Nothing saved yet to search. Save a video link to your library - local files stay on this device."))) : (libScopeEmpty8443() ? T("Nothing in {list} yet.").replace("{list}", libScopeName8443()) : "");
     qfHid5634Last = qfHid5634;
     qfHidAny5673Last = qfHidAny5673;
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
