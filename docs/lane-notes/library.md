@@ -1337,3 +1337,10 @@ commits stale and produced two phantom MODULE_NOT_FOUND reds; the tree is checke
 round7647's red reads as an export bug. w22 measured the app: the scratch pad is deleted at boot (the writer stores a JSON
 string, the boot reader calls it damage and clears it), so the export has nothing to carry. The guard was right that a red is
 there and wrong about which step made it - a red is evidence of a difference, not of where it came from.
+
+## Round 14835 (w12): the sample in full
+
+All 24 hash-picked recent browser guards, each alone on a tree at origin/main: 21 pass, 1 red alone (round7647, the boot
+clears the scratch pad - w22's app defect), 2 red beside another guard and green alone (round14672, round3341), 2 pass with a
+process that never exits (round14609, round13270-remembered). No blind guard in this slice; the five blemishes are the box and
+the harness, and the harness's missing exit is the remaining hole.

@@ -226,6 +226,26 @@ guards "failed" with `MODULE_NOT_FOUND` only because their files did not exist i
 numbers if the tree is at `origin/main` first - check `git rev-list --count HEAD..origin/main` is 0 before the first guard
 runs.
 
+## The sample, in full: twenty-four recent browser guards
+
+The 24 hash-picked guards from the 480 that carry a fixed sleep of a second or more and an assertion are now all measured,
+each alone on a tree at `origin/main` (behind 0), with no live chrome and a load under 0.2. The result is not what the
+sweep's own reports would have said:
+
+| outcome | count | guards |
+| --- | --- | --- |
+| pass alone | 21 | the rest of the sample |
+| red alone | 1 | round7647 - the boot clears the scratch pad; an app defect, w22's round, not a guard to widen |
+| red beside another guard, green alone | 2 | round14672 (10 s first-paint budget), round3341 (44 s in a wave, 21 s alone) |
+| pass whose process never exits | 2 | round14609 (asserts passed, then `SKIP ... not judged (harness teardown)`), round13270-remembered |
+
+So in this slice there is no guard that passes while blind. The one red is a real app defect, and the other four blemishes -
+two false reds and two hangs - belong to the box and the harness: a sweep run the way sweeps run would have reported three
+reds and two timeouts per 24 recent browser guards, and every one of those five would have been wrong.
+
+The two hangs are the harness's remaining hole: the run is over, the verdict is printed, and something it opened is still
+alive, so a sweep with a timeout records a timeout instead of a pass. That list goes to whoever owns the harness.
+
 ## A red may name the wrong cause
 
 round7647 reds with "the file carries the three stores" and reads like an export bug. w22 measured the app instead: the
