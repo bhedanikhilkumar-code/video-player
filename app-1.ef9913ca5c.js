@@ -1025,7 +1025,10 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Your settings could not be read from that file.": ["उस फ़ाइल से आपकी सेटिंग्स पढ़ी नहीं जा सकीं.", "એ ફાઇલમાંથી તમારી સેટિંગ્સ વાંચી શકાઈ નહીં."],
    "Nothing new was added to your lists - the rows it carried could not be read.": ["\u0906\u092a\u0915\u0940 \u0938\u0942\u091a\u093f\u092f\u094b\u0902 \u092e\u0947\u0902 \u0915\u0941\u091b \u0928\u092f\u093e \u0928\u0939\u0940\u0902 \u091c\u0941\u0921\u093c\u093e - \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u091c\u094b \u092a\u0902\u0915\u094d\u0924\u093f\u092f\u093e\u0901 \u0925\u0940\u0902 \u0935\u0947 \u092a\u0922\u093c\u0940 \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u0940\u0902.", "\u0aa4\u0aae\u0abe\u0ab0\u0ac0 \u0aaf\u0abe\u0aa6\u0ac0\u0a93\u0aae\u0abe\u0a82 \u0a95\u0a82\u0a88 \u0aa8\u0ab5\u0ac1\u0a82 \u0a89\u0aae\u0ac7\u0ab0\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0a9c\u0ac7 \u0aaa\u0a82\u0a95\u0acd\u0aa4\u0abf\u0a93 \u0ab9\u0aa4\u0ac0 \u0aa4\u0ac7 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0aa8 \u0ab6\u0a95\u0abe\u0a88."],
    "Nothing new was added to your lists - the rows it carried did not fit.": ["आपकी सूचियों में कुछ नया नहीं जुड़ा - फ़ाइल में जो पंक्तियाँ थीं वे जगह न होने से नहीं जुड़ीं.", "તમારી યાદીઓમાં કંઈ નવું ઉમેરાયું નહીં - ફાઇલમાં જે પંક્તિઓ હતી તે જગ્યા ન હોવાથી ઉમેરાઈ નહીં."],
-   "Nothing new to import - use a backup file made by this app.": ["इम्पोर्ट के लिए कुछ नया नहीं - इसी ऐप की बनाई बैकअप फ़ाइल इस्तेमाल करें.", "ઇમ્પોર્ટ કરવા કંઈ નવું નથી - આ જ એપની બનાવેલી બેકઅપ ફાઇલ વાપરો."],
+   /* Round 14826 (w16): the sentence that told a valid backup to use a backup made by this app; a file this app made,
+   carrying no rows, now says so. */
+    "Nothing new to import - this backup carries no rows.": ["इम्पोर्ट के लिए कुछ नया नहीं - इस बैकअप में कोई पंक्ति नहीं है.", "ઇમ્પોર્ટ કરવા કંઈ નવું નથી - આ બેકઅપમાં કોઈ પંક્તિ નથી."],
+    "Nothing new to import - use a backup file made by this app.": ["इम्पोर्ट के लिए कुछ नया नहीं - इसी ऐप की बनाई बैकअप फ़ाइल इस्तेमाल करें.", "ઇમ્પોર્ટ કરવા કંઈ નવું નથી - આ જ એપની બનાવેલી બેકઅપ ફાઇલ વાપરો."],
    "Imported ": ["इम्पोर्ट किए ", "ઇમ્પોર્ટ થયા "],
    "No backup yet.": ["अभी कोई बैकअप नहीं.", "હજી કોઈ બેકઅપ નહીં."],
    "Last backup: ": ["आखिरी बैकअप: ", "છેલ્લું બેકઅપ: "],
@@ -23938,7 +23941,7 @@ var repl124149 = vpAddedSincePEND(snap415);
        said "use a backup file made by this app." over a file the app had written itself. The sentence the app already
        carries for this case - "this library already held every row in that file" - was never reached. */
         var carriedR = 0; try { ["queue", "later", "history", "playlists", "practiceLoops"].forEach(function (kC) { if (Array.isArray(d[kC])) carriedR += d[kC].length; }); var fvC = Array.isArray(d.favourites) ? d.favourites : (Array.isArray(d.favs) ? d.favs : []); carriedR += fvC.length; } catch (eCR) { carriedR = 0; }
-        baseLine10112 = refused10113 ? T("Nothing new was added to your lists - the rows it carried did not fit.") : (badRows8223 ? T("Nothing new was added to your lists - the rows it carried could not be read.") : (carriedR ? T("Nothing new was added to your lists - this library already held every row in that file.") : T("Nothing new to import - use a backup file made by this app."))); libBackupMsg.textContent = baseLine10112; }
+        baseLine10112 = refused10113 ? T("Nothing new was added to your lists - the rows it carried did not fit.") : (badRows8223 ? T("Nothing new was added to your lists - the rows it carried could not be read.") : (carriedR ? T("Nothing new was added to your lists - this library already held every row in that file.") : T("Nothing new to import - this backup carries no rows."))); libBackupMsg.textContent = baseLine10112; }
         // Round 7424: the import counted and announced queue, favourites and playlists even when
         // the device refused to store them. Round 3314 routed every one-word setting through a
         // writer that reports a failed write, but the lists themselves were still written by bare
