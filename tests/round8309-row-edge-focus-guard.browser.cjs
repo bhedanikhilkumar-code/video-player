@@ -69,20 +69,27 @@ require('./round445-harness.cjs')(async ({ p }) => {
   await p.fill('#linkInput', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
   await p.click('#loadBtn');
   await p.waitForTimeout(1600);
-  // the feature strip's chips have no ids of their own, so the first one is named for the measurement
-  await p.evaluate(() => {
-    const chip = document.querySelector('#featNav > .feat');
-    if (chip && !chip.id) chip.id = 'w4featFirst';
+  // The feature strip's chips have no ids of their own, so one is named for the measurement. It used to be "the first
+  // .feat", and that stopped naming a chip at all the moment a control WITH an id was added at the head of the strip: the
+  // guard skipped the rename because the id was already there, then measured the name it never set, and reported the row as
+  // missing. The chip is now chosen by what the measurement needs - a chip the guard can name - and its id is read back, so a
+  // future control with its own id at the head of the strip cannot silence this row again.
+  const featId = await p.evaluate(() => {
+    const chips = Array.prototype.slice.call(document.querySelectorAll('#featNav > .feat'));
+    const chip = chips.find(c => !c.id) || chips[0];
+    if (!chip) return null;
+    if (!chip.id) chip.id = 'w4featFirst';
     document.querySelectorAll('details').forEach(d => { d.open = true; });
+    return chip.id;
   });
   await p.waitForTimeout(900);
 
   await measure('light', 'themeBtn', 'head-actions');
-  await measure('light', 'w4featFirst', 'featNav');
+  await measure('light', featId, 'featNav');
 
   await p.evaluate(() => document.documentElement.classList.add('high-contrast'));
   await p.waitForTimeout(300);
-  for (const [id, row] of [['themeBtn', 'head-actions'], ['w4featFirst', 'featNav']]) await measure('hc', id, row);
+  for (const [id, row] of [['themeBtn', 'head-actions'], [featId, 'featNav']]) await measure('hc', id, row);
   await p.evaluate(() => document.documentElement.classList.remove('high-contrast'));
 
   console.log('ROWS ' + JSON.stringify(out));
