@@ -2913,3 +2913,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14800 | w2 | 2026-12-27 | Round 14800 (w2): Add the queue to this playlist says the one reason it added nothing |
 | 14826 | w16 | 2026-12-27 | Round 14826: a valid backup with no rows says the backup carries no rows |
 | 14834 | w17 | 2026-12-27 | Round 14834 (lane w17): the Undo chip follows the language chosen after it |
+| 14835 | w12 | 2026-12-27 | Round 14835 (w12): the sample in full, and five blemishes that are not guards |
