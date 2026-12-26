@@ -10325,6 +10325,12 @@ var repl124144 = vpAddedSincePEND(snap415);
     }
     if (id) clearUndoSeek();
     if (id) qPos = typeof queueIndex === "number" ? queueIndex : -1;
+    /* Round 14620 (w4): the pointer moves to the row that is loading here, but the Next pill was painted by whichever
+       paint ran before it - Play next on an idle queue adopts the row as current in the same step, and Next sets
+       qPos at this line while the load runs - so the pill stayed on the row that was next a moment ago while the
+       app s own peek already named the row after it. Paint in the same step the pointer moves: no timer, no
+       polling, no second pass to catch up. */
+    if (id) { try { paintQueueNextRow(); } catch (eQN14620) {} }
     if (!id) {
       rwExact = 0;
       var rawLink = linkInput.value.trim();
@@ -17086,7 +17092,12 @@ var repl124144 = vpAddedSincePEND(snap415);
       var on = idx === at;
       li.classList.toggle("q-next", on);
       var pill = li.querySelector ? li.querySelector(".q-next-pill") : null;
-      if (on && !pill) { pill = document.createElement("span"); pill.className = "q-next-pill"; pill.textContent = T("Next"); li.appendChild(pill); }
+      if (on && !pill) { pill = document.createElement("span"); pill.className = "q-next-pill"; pill.textContent = T("Next");
+        /* Round 14620 (w4): the pill belongs on the row s title line. Appended to the li it landed after the action chips,
+           outside the row box (measured: pill box 100px below its own row), so it looked like it hung off the next row. */
+        /* The pill is decoration inside the row s play button now, so it must not join that button s name. */
+        pill.setAttribute("aria-hidden", "true");
+        (li.querySelector(".lib-open") || li).appendChild(pill); }
       else if (!on && pill) pill.remove();
     });
   }
