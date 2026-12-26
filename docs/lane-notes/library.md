@@ -1360,3 +1360,10 @@ wrote carried vp-restorepoints.v1, and a restore point is a snapshot of the list
 a Watch later row and a queue row sat in the file with their titles and ids. The export drops the
 restore points now, so the file holds settings and nothing else - they stay on the device that made
 them, and the settings they would have carried are in prefs already.
+
+## Round 14870 (lane w27): the restore points file is named with today's date
+
+Save all points as file named the file from the UTC date, so a file saved after midnight (before 5:30 am
+in India) carried yesterday's date - measured at 03:18 IST on Dec 27, the file was named
+restore-points-2026-12-26.json while the backup beside it, fixed in round 245 for exactly this reason, was
+named for the 27th. The name reads the local date now, in the same shape the backup name uses.
