@@ -1181,3 +1181,12 @@ judged on a loaded box rather than dead, and records the lesson that cost two ro
 their bytes, and 14659 did the same for a docs file because its prep only checked the file was there. The fix is a prep that
 writes the change itself and refuses to land a file it does not carry, plus reading the merged tree after the merge.
 
+## Round 14666 (w12): the second pass in the register
+
+Five guards from the rounds after the register was written, each measured the same way - green, then the subject broken, then
+the bytes put back and the sha checked. 14622, 14624, 14630, 14640 and 14652 all went red; 14640 and 14652 are the
+copy-and-merge family, so the data-loss guards are the ones this pass spent the browser time on. 14636 is not dead: it is a
+python guard that wants the server's requirements, and the register now says so instead of counting it among the twenty.
+
+One thing this pass taught about the method: 14630 stayed green under a mutation of `guard_slice_offset()`, because the guard
+calls `guard_slice()`. The mutation has to break the function the guard actually drives, or the run says nothing.
