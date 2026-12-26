@@ -1091,3 +1091,11 @@ moment store was not written after the import, so the undo has to put it back th
 moment goes, the newer note stays. Under the mutation that aims the pair's second half at the pre-import state the imported
 moment survives and the guard is red; on the app as it stands it is green.
 
+## Round 14625 (w12): the guard health register
+
+Nine guards were measured tonight by mutation and three more were written to be measured; the results live in
+docs/guard-health.md, one line each: the guard, whether it is live or blind, the exact mutation, and what went red. The
+point is that the next lane does not have to guess which guards carry weight - a green guard proves nothing until something
+it names is broken. The file also carries the two shapes that made a green guard lie: a guard live for one half of a promise
+and blind to the other (10413/14028/14604), and a scenario that cannot tell two states apart (10408, closed by 14618).
+
