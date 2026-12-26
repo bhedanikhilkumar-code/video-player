@@ -1362,3 +1362,19 @@ hands. A conversion that does not scale answers the height it kept.
 Guard: `tests/round14646-the-resolution-is-the-one-that-ships.test.cjs`, which runs the python beside it on the real ffmpeg and the real
 `do_download` - red on the base with "1080 != 720", and it holds the plain-mp4 side too, so the answer follows the file rather than being a
 constant.
+
+## Round 14706 (downloader lane): the card says its duration and sizes are the whole file's
+
+The card describes the file it is about to fetch: the length beside the title and the size in each format row come from the info answer,
+which is the whole source. Set a range - From 0, To 10 - and every one of those numbers still describes the whole file, while the file that
+comes back is the clip. Measured on this tree (browser, stubbed API, 2026-12-27): a 3:34 source offering "720p mp4 H.264 (~12 MB)" and
+"360p mp4 H.264 (~4.0 MB)", with the range typed in, read exactly the same as with no range, and nothing anywhere said the clip was shorter.
+The POST was right (from 0, to 10) and a ten-second clip of that pick arrives around 180 KB - so the card promised a 12 MB, 3:34 file and
+handed over a 180 KB clip.
+
+The trim row carries a hint line now: while either field has a value the card says the duration and sizes above are the whole file's and the
+clip comes back shorter, with its Hindi and Gujarati rows, and it goes away when the range does - because then the numbers are the file again.
+The MP3 quality hint already worked this way for its own number (Round 11944).
+
+Guard: `tests/round14706-the-card-says-the-clip-is-shorter.browser.cjs` - red on the base with "with a range set the card says the duration
+and sizes above are the whole file: null", and it holds both quiet sides: nothing with no range, and the sentence back when the range returns.
