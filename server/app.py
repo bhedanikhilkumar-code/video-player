@@ -495,7 +495,17 @@ def do_download(t, p):
         # refusal, which is every download saved without captions. Copying rather than re-encoding is what keeps the cues in step:
         # a re-encoded subtitle keeps the source's own clock and reads late. The price is that a cue straddling the end keeps its
         # words, so the container can run a moment past the picture - the picture itself is still the range that was asked for.
-        cmd += ["-map", "0:v:0", "-map", "0:a?", "-map", "0:s?", "-c:s", "copy"]
+        # Round 14636 (downloader): the maps are read from the file being cut, not demanded of it. The picture was asked for
+        # with -map 0:v:0, which is a demand: a sound-only file has no such stream and ffmpeg refused the whole cut. Measured on
+        # the live server (2026-12-26): the same SoundCloud track downloaded whole as a 4.3 MB m4a, and the same track asked for
+        # 0 to 10 answered extract_failed "The media request failed. Try another supported link." - a sentence about the link for a
+        # file the server had already fetched, while ffmpeg said "Stream map '0:v:0' matches no streams". A direct .mp4 trimmed
+        # fine in the same minute, which is why nothing caught it. The probe reads what the file carries, and the cut maps what is
+        # there: a picture when there is one, every sound stream, and the captions as before.
+        _cut = subprocess.run(["ffmpeg", "-nostdin", "-i", source], capture_output=True, text=True, timeout=120)
+        _carries = re.findall(r"Stream #\d+:\d+[^:]*: (Video|Audio):", _cut.stderr or "")
+        if "Video" in _carries: cmd += ["-map", "0:v:0"]
+        cmd += ["-map", "0:a?", "-map", "0:s?", "-c:s", "copy"]
         cmd += [trimmed]
         subprocess.run(cmd, check=True, timeout=120, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         os.replace(trimmed, source)

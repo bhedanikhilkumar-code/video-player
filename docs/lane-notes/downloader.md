@@ -1330,3 +1330,20 @@ nothing, and a server that reports no height says nothing.
 
 Guard: `tests/round14621-the-card-says-the-resolution-that-came.browser.cjs` - red on the base with "the card says the file came in 480p:
 \"Done! Your download will start: x.mp4\"", and it holds the quiet side too.
+
+## Round 14636 (downloader lane): a trim of a sound-only file keeps the cut
+
+A trim cuts the file the server has already pulled, and the ffmpeg maps for that cut were written by hand: `-map 0:v:0` for the picture.
+That is a demand, not a preference, so a file with no picture had no such stream and ffmpeg refused the whole cut. Measured on the live
+server on 2026-12-26: the SoundCloud track `forss/flickermood` downloaded whole as a 4.3 MB m4a of 213.9 s, and the same track asked for
+0 to 10 answered `extract_failed` with "The media request failed. Try another supported link." - the server blaming the link for a file it
+had already fetched. ffmpeg's own words were "Stream map '0:v:0' matches no streams", and a direct .mp4 trimmed in the same minute, which
+is why every trim anybody had tried passed: they all had a picture in them. Any audio-only source - SoundCloud, a podcast, an m4a link -
+failed the moment a range was set, on every kind that carries one.
+
+The maps are read from the file being cut now, from a probe of the source: the picture is mapped when the file has one, every sound stream
+is mapped as before, and the captions travel the way Round 14282 left them. Nothing is refused, and the range is the range that was asked
+for.
+
+Guard: `tests/round14636-a-trim-of-a-sound-only-file-keeps-the-cut.test.cjs`, which runs the python beside it on the real ffmpeg - red on
+the base with ffmpeg's exit 234 on `-map 0:v:0`, and it holds the picture side too, so the fix cannot buy the sound by dropping the video.
