@@ -69,6 +69,14 @@ var LATER_CAP = 50;
 // onto their own text rather than through a placeholder, because at the shipped cap the string handed to T() is byte
 // for byte the key the Hindi and Gujarati rows carry.
 var QUEUE_CAP = 50;
+  /* Round 14559 (w3-storage): four stores had their cap typed wherever it was used - the cleaner that reads the store, the writer's own
+     refusal, the import merge, and the two sentences a restore prints - so the sentence could name a number the list no
+     longer refused at, which is the whole of round 13758's rule. One number per store now, declared here because this
+     line runs before every function that reads it, and each of those places names it. */
+  var SHELF_CAP = 20;
+  var MPOS_CAP = 20;
+  var MCOLL_CAP = 8;
+  var DL_HIST_CAP = 10;
 var PL_VID_CAP = 50;   // one number for a playlist's videos: six comparisons and eight sentences read it (round 13784)
 // Round 12465 (w16): 12454 made every control name the panel it opens. A named control pointing at a panel that carries
 // no name of its own is still half the job - the person is told which thing opened, and the thing arrives anonymous. Each
@@ -22289,7 +22297,7 @@ var repl124149 = vpAddedSincePEND(snap415);
       // 228 even added a text-file save because there was no other way to keep it). The
       // export now carries it (validated like the other sections) and the import merges
       // it, an entry already on this device winning on the same url+kind.
-      dlHistory: (function () { try { return window.__dlHistClean(JSON.parse(localStorage.getItem("vp-dl-hist") || "[]")).sort(function (a, b) { return (b.t || 0) - (a.t || 0); }).slice(0, 10); } catch (e) { return []; } })(), /* Round 8213: this took the first ten in stored order while the restore takes the ten newest by t, so a store holding more than ten rows exported a different ten than it would restore - on a twelve-row store the newest row was the one left out. */
+      dlHistory: (function () { try { return window.__dlHistClean(JSON.parse(localStorage.getItem("vp-dl-hist") || "[]")).sort(function (a, b) { return (b.t || 0) - (a.t || 0); }).slice(0, DL_HIST_CAP); } catch (e) { return []; } })(), /* Round 8213: this took the first ten in stored order while the restore takes the ten newest by t, so a store holding more than ten rows exported a different ten than it would restore - on a twelve-row store the newest row was the one left out. */
       // Round 236 fix 1: the Recently removed bin rode no backup - a restore on a new phone started with an empty bin.
       bin: typeof window.__vpBinExport === "function" ? window.__vpBinExport() : [],
       settings: { prefs: prefs, queueModes: queueModes, vmem: (function () { var o = {}; Object.keys(vmem || {}).forEach(function (k) { if (window.__vpVmKeyOk3312(k)) o[k] = vmem[k]; }); return o; })() } };
@@ -23161,7 +23169,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         // had to leave behind, so the number a person reads covers every list the import trimmed.
         var capAll8228 = capN + plItemDrop8228;
         if (hcapN3319) libBackupMsg.textContent += " " + T("Not added because history is full at {n}: ").replace("{n}", histCapMax395()) + hcapN3319 + ".";
-        if (dcapN3321) libBackupMsg.textContent += " " + T("Not added because the recent downloads list is full at {n}: ").replace("{n}", 10) + dcapN3321 + ".";
+        if (dcapN3321) libBackupMsg.textContent += " " + T("Not added because the recent downloads list is full at {n}: ").replace("{n}", DL_HIST_CAP) + dcapN3321 + ".";
         if (pcapN3320) libBackupMsg.textContent += " " + T("Not added because the playlist list is full at {n}: ").replace("{n}", PL_MAX) + pcapN3320 + ".";
         if (ncapN3323) libBackupMsg.textContent += " " + T("Not added because the notes list is full at {n}: ").replace("{n}", NOTES_CAP) + ncapN3323 + ".";
         // Round 7661: the recently removed list holds 20, and an import that overflowed it dropped the rest in
@@ -23213,27 +23221,27 @@ var repl124149 = vpAddedSincePEND(snap415);
                nothing about the links that did not fit - the shelf keeps what the device holds first now. */
             var shelfSaid14209 = (typeof window.__shelfAdded14209 === "number") ? window.__shelfAdded14209 : n9460(keys9460.shelf);
             if (shelfSaid14209) add7650(T("Media shelf restored: ") + shelfSaid14209 + ".", true);
-            if (window.__shelfDrop14209) add7650(T("Not added because the media shelf is full at {n}: ").replace("{n}", 20) + window.__shelfDrop14209 + ".", true);
+            if (window.__shelfDrop14209) add7650(T("Not added because the media shelf is full at {n}: ").replace("{n}", SHELF_CAP) + window.__shelfDrop14209 + ".", true);
           }
           if (s && s["vp-lphist.v1"] !== undefined) {
             /* Round 14435 (w3-storage): the recent files had no line of their own, so an import that merged them said
                nothing about what it added or what did not fit. */
             var histSaid14435 = (typeof window.__histAdded14435 === "number") ? window.__histAdded14435 : 0;
             if (histSaid14435) add7650(T("Local file history restored: ") + histSaid14435 + ".", true);
-            if (window.__histDropMerge14435) add7650(T("Not added because the recent files are full at {n}: ").replace("{n}", 40) + window.__histDropMerge14435 + ".", true);
+            if (window.__histDropMerge14435) add7650(T("Not added because the recent files are full at {n}: ").replace("{n}", window.__vpRecentMax12836) + window.__histDropMerge14435 + ".", true);
           }
           if (s && s[keys9460.pos] !== undefined && n9460(keys9460.pos)) {
             /* Round 14269 (w3-storage): the line counted the file's rows, not the ones the merge added, and said
                nothing about the positions that did not fit - the store keeps what the device holds first now. */
             var posSaid14269 = (typeof window.__posAdded14269 === "number") ? window.__posAdded14269 : n9460(keys9460.pos);
             if (posSaid14269) add7650(T("Saved media positions restored: ") + posSaid14269 + ".", true);
-            if (window.__posDrop14269) add7650(T("Not added because the media positions are full at {n}: ").replace("{n}", 20) + window.__posDrop14269 + ".", true);
+            if (window.__posDrop14269) add7650(T("Not added because the media positions are full at {n}: ").replace("{n}", MPOS_CAP) + window.__posDrop14269 + ".", true);
           }
           if (s && s[keys9460.coll] !== undefined && n9460(keys9460.coll)) {
             /* Round 14269 (w3-storage): same shape for the collections - the merge adds, the line counts what it added. */
             var collSaid14269 = (typeof window.__collAdded14269 === "number") ? window.__collAdded14269 : n9460(keys9460.coll);
             if (collSaid14269) add7650(T("Media collections restored: ") + collSaid14269 + ".", true);
-            if (window.__collDrop14269) add7650(T("Not added because the media collections are full at {n}: ").replace("{n}", 8) + window.__collDrop14269 + ".", true);
+            if (window.__collDrop14269) add7650(T("Not added because the media collections are full at {n}: ").replace("{n}", MCOLL_CAP) + window.__collDrop14269 + ".", true);
           }
         })();
         /* Round 9467: the backup carries the recent local files and the positions saved for them, and this line named
@@ -42061,9 +42069,9 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
       if (dropQ8232) preText8224 += (preText8224 ? ' ' : '') + T("Not added because the queue is full at {n}: ").replace("{n}", QUEUE_CAP) + dropQ8232 + '.';
       if (dropL8232) preText8224 += (preText8224 ? ' ' : '') + T("Not added because Watch later is full at {n}: ").replace("{n}", LATER_CAP) + dropL8232 + '.';
       if (dropH8232) preText8224 += (preText8224 ? ' ' : '') + T("Not added because history is full at {n}: ").replace("{n}", histCapMax395()) + dropH8232 + '.';
-      if (shelfNew14209 > shelfShown14209) preText8224 += (preText8224 ? ' ' : '') + T("Not added because the media shelf is full at {n}: ").replace("{n}", 20) + (shelfNew14209 - shelfShown14209) + '.';
-      if (posNew14269 > posShown14269) preText8224 += (preText8224 ? ' ' : '') + T("Not added because the media positions are full at {n}: ").replace("{n}", 20) + (posNew14269 - posShown14269) + '.';
-      if (collNew14269 > collShown14269) preText8224 += (preText8224 ? ' ' : '') + T("Not added because the media collections are full at {n}: ").replace("{n}", 8) + (collNew14269 - collShown14269) + '.';
+      if (shelfNew14209 > shelfShown14209) preText8224 += (preText8224 ? ' ' : '') + T("Not added because the media shelf is full at {n}: ").replace("{n}", SHELF_CAP) + (shelfNew14209 - shelfShown14209) + '.';
+      if (posNew14269 > posShown14269) preText8224 += (preText8224 ? ' ' : '') + T("Not added because the media positions are full at {n}: ").replace("{n}", MPOS_CAP) + (posNew14269 - posShown14269) + '.';
+      if (collNew14269 > collShown14269) preText8224 += (preText8224 ? ' ' : '') + T("Not added because the media collections are full at {n}: ").replace("{n}", MCOLL_CAP) + (collNew14269 - collShown14269) + '.';
       if (plDrop8230) preText8224 += ' ' + T("Not added because the playlist holds {n} videos at most: ").replace("{n}", PL_VID_CAP) + plDrop8230 + '.';
       if (badPre8224) preText8224 += ' ' + T("Left out saved rows it could not read: ") + badPre8224 + '.';
       window.vpConfirm(preText8224 + ' ' + T('Nothing changes until you confirm.'), T('Import')).then(function(ok){
@@ -66097,7 +66105,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     (Array.isArray(fromFile) ? fromFile : []).forEach(function (x) {
       if (!x || typeof x.url !== "string" || !x.url || seen[x.url]) return;
       seen[x.url] = 1;
-      if (out.length >= 20) { dropped++; return; }
+      if (out.length >= SHELF_CAP) { dropped++; return; }
       out.push(x); added++;
     });
     window.__shelfAdded14209 = added;
@@ -66108,7 +66116,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     var out = [], seen = Object.create(null);
     if (!Array.isArray(raw)) return out;
     raw.forEach(function (item) {
-      if (out.length >= 20 || !item || typeof item.url !== "string" || item.url.length > 2000) return;
+      if (out.length >= SHELF_CAP || !item || typeof item.url !== "string" || item.url.length > 2000) return;
       try {
         var u = new URL(item.url), host = u.hostname.toLowerCase();
         if (!/^https?:$/.test(u.protocol) || u.username || u.password || /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/.test(host) || seen[u.href]) return;
@@ -66713,7 +66721,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     $("mediaImportFileBtn347").onclick=function(){input.click();};
     input.addEventListener("change",async function(){var f=input.files[0],id=++request;input.value="";if(!f)return;rows=[];skipped=0;result=null;text.value="";state="Reading playlist file...";paint();if(f.size>262144){rows=[];skipped=0;state="Choose a file or paste text under 256 KB.";paint();return;}try{var raw=await f.text();if(id!==request)return;text.value=raw;preview(raw);}catch(e){if(id!==request)return;rows=[];skipped=0;state="Could not read this playlist file.";paint();}});
     $("mediaImportQueue349").onclick=function(){if(!window.__vpMediaQueue349)return;var chosen=rows.filter(function(x){return x.picked;}),out=window.__vpMediaQueue349.append(chosen),queued=window.__vpMediaQueue349.read();rows.forEach(function(x){if(queued.some(function(y){return x.url===y.url;}))x.picked=false;});state="";result={queue:true,added:out.added,ignored:out.skipped};paint();};
-    $("mediaImportAdd347").onclick=function(){var a=readShelf(),added=0,ignored=0,full347=0;rows.forEach(function(x){if(!x.picked)return;/* Round 9427: the cap and a duplicate were one number here, so a person importing a playlist into a full shelf was told only that something was skipped. The cap is counted on its own and named with the sentence the shelf itself uses. */if(a.some(function(y){return x.url===y.url;})){ignored++;return;}if(a.length>=20){full347++;ignored++;return;}a.push({url:x.url,name:x.name});added++;});try{localStorage.setItem("vp-media-shelf346.v1",JSON.stringify(a));}catch(e){state="Could not save media links. Free some browser storage and try again.";paint();return;}rows.forEach(function(x){if(a.some(function(y){return x.url===y.url;}))x.picked=false;});state="";result={added:added,ignored:ignored,full:full347};paint();document.dispatchEvent(new Event("vp-media-shelf346-change"));};
+    $("mediaImportAdd347").onclick=function(){var a=readShelf(),added=0,ignored=0,full347=0;rows.forEach(function(x){if(!x.picked)return;/* Round 9427: the cap and a duplicate were one number here, so a person importing a playlist into a full shelf was told only that something was skipped. The cap is counted on its own and named with the sentence the shelf itself uses. */if(a.some(function(y){return x.url===y.url;})){ignored++;return;}if(a.length>=SHELF_CAP){full347++;ignored++;return;}a.push({url:x.url,name:x.name});added++;});try{localStorage.setItem("vp-media-shelf346.v1",JSON.stringify(a));}catch(e){state="Could not save media links. Free some browser storage and try again.";paint();return;}rows.forEach(function(x){if(a.some(function(y){return x.url===y.url;}))x.picked=false;});state="";result={added:added,ignored:ignored,full:full347};paint();document.dispatchEvent(new Event("vp-media-shelf346-change"));};
     (window.__relang=window.__relang||[]).push(paint);paint();
     window.addEventListener("load",function(){setTimeout(function(){window.__vpWnew283("Import direct-media playlists","#mediaImport347");},1230);});
     window.addEventListener("load",function(){setTimeout(function(){window.__vpWnew283("Import media playlists into the queue","#mediaImport347");},1290);});
@@ -66982,7 +66990,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     (Array.isArray(fromFile) ? fromFile : []).forEach(function (x) {
       if (!x || typeof x.url !== "string" || !x.url || seen[x.url]) return;
       seen[x.url] = 1;
-      if (out.length >= 20) { dropped++; return; }
+      if (out.length >= MPOS_CAP) { dropped++; return; }
       out.push(x); added++;
     });
     window.__posAdded14269 = added;
@@ -66998,7 +67006,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
       var fold = x.name.toLowerCase();
       if (ids[x.id] || names[fold]) return;
       ids[x.id] = 1; names[fold] = 1;
-      if (out.length >= 8) { dropped++; return; }
+      if (out.length >= MCOLL_CAP) { dropped++; return; }
       out.push(x); added++;
     });
     window.__collAdded14269 = added;
@@ -67007,7 +67015,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
   }
   function cleanMediaProgress347(raw) {
     var out=[],seen=Object.create(null);if(!Array.isArray(raw))return out;
-    raw.forEach(function(x){if(out.length>=20||!x)return;var a=cleanMediaShelf346([{url:x.url}]);if(!a.length||seen[a[0].url]||!Number.isFinite(x.time)||!Number.isFinite(x.duration)||x.time<5||x.duration<=0||x.time>=x.duration-3)return;seen[a[0].url]=true;out.push({url:a[0].url,time:x.time,duration:x.duration});});return out;
+    raw.forEach(function(x){if(out.length>=MPOS_CAP||!x)return;var a=cleanMediaShelf346([{url:x.url}]);if(!a.length||seen[a[0].url]||!Number.isFinite(x.time)||!Number.isFinite(x.duration)||x.time<5||x.duration<=0||x.time>=x.duration-3)return;seen[a[0].url]=true;out.push({url:a[0].url,time:x.time,duration:x.duration});});return out;
   }
   Object.assign(TR_MSG, {
     "Resume saved media links": ["सेव मीडिया लिंक वहीं से जारी करें", "સાચવેલી મીડિયા લિંક ત્યાંથી ચાલુ કરો"],
@@ -67102,7 +67110,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
 
   function cleanMediaCollections349(raw, cap9438) {
     var out=[],ids=Object.create(null),names=Object.create(null);if(!Array.isArray(raw))return out;
-    raw.forEach(function(x){if(out.length>=(cap9438 || 8)||!x||typeof x.id!=="string"||!/^[a-zA-Z0-9_-]{1,80}$/.test(x.id)||typeof x.name!=="string")return;var name=x.name.trim().replace(/[\u0000-\u001f\u007f]/g," ").slice(0,60),items=cleanMediaQueue349(x.items),fold=name.toLowerCase();if(!name||!items.length||ids[x.id]||names[fold])return;ids[x.id]=names[fold]=true;out.push({id:x.id,name:name,items:items});});return out;
+    raw.forEach(function(x){if(out.length>=(cap9438 || MCOLL_CAP)||!x||typeof x.id!=="string"||!/^[a-zA-Z0-9_-]{1,80}$/.test(x.id)||typeof x.name!=="string")return;var name=x.name.trim().replace(/[\u0000-\u001f\u007f]/g," ").slice(0,60),items=cleanMediaQueue349(x.items),fold=name.toLowerCase();if(!name||!items.length||ids[x.id]||names[fold])return;ids[x.id]=names[fold]=true;out.push({id:x.id,name:name,items:items});});return out;
   }
   Object.assign(TR_MSG, {
     "Preview collection links": ["संग्रह के लिंक जाँचें", "સંગ્રહની લિંક તપાસો"],
@@ -67157,7 +67165,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
            presses 70 ms apart, two removed). The arm the history row uses covers this chip too: a press without the pointer
            moving does nothing, and moving away and pressing again still removes the next one. */
 if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416)return;if(write(read().filter(function(x){return x.id!==item.id;}))){window.__vpRemoveArm14416=Date.now();window.__vpRemoveMoved14416=false;state="Collection removed.";paint();$("mediaCollectionName349").focus();toastUndo(T(state),function(){var a=read();if(a.length<8&&!a.some(function(x){return x.id===item.id||x.name.toLowerCase()===item.name.toLowerCase();})){a.push(item);if(write(a)){state="";paint();}}else{/* Round 7684: the sibling of round 7683 - this undo promised the collection back and then did nothing when the eight slots had filled up again. */state=a.some(function(x){return x.name.toLowerCase()===item.name.toLowerCase();})?"Use a different collection name.":"Could not undo: 8 collections are saved. Remove one first.";paint();}});}}));li.append(title,info,preview,row);ul.append(li);});}
-    $("mediaCollectionForm349").onsubmit=function(e){e.preventDefault();var name=$("mediaCollectionName349").value.trim().replace(/[\u0000-\u001f\u007f]/g," ").slice(0,60),a=read(),items=[];if($("mediaCollectionSource349").value==="queue"){if(window.__vpMediaQueue349)items=window.__vpMediaQueue349.read();}else{try{items=window.__vpMediaShelfRead13999();}catch(e){}}items=cleanMediaQueue349(items);state=!name||a.some(function(x){return x.name.toLowerCase()===name.toLowerCase();})?"Use a different collection name.":a.length>=8?"8 collections are saved. Remove one before saving another.":!items.length?"Add some media links before saving a collection.":"";if(state){paint();return;}a.push({id:"media-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10),name:name,items:items});if(write(a)){$("mediaCollectionName349").value="";state="Collection saved.";paint();}};
+    $("mediaCollectionForm349").onsubmit=function(e){e.preventDefault();var name=$("mediaCollectionName349").value.trim().replace(/[\u0000-\u001f\u007f]/g," ").slice(0,60),a=read(),items=[];if($("mediaCollectionSource349").value==="queue"){if(window.__vpMediaQueue349)items=window.__vpMediaQueue349.read();}else{try{items=window.__vpMediaShelfRead13999();}catch(e){}}items=cleanMediaQueue349(items);state=!name||a.some(function(x){return x.name.toLowerCase()===name.toLowerCase();})?"Use a different collection name.":a.length>=MCOLL_CAP?"8 collections are saved. Remove one before saving another.":!items.length?"Add some media links before saving a collection.":"";if(state){paint();return;}a.push({id:"media-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10),name:name,items:items});if(write(a)){$("mediaCollectionName349").value="";state="Collection saved.";paint();}};
     window.addEventListener("storage",function(e){if(e.key===key||e.key===null)paint();});document.addEventListener("vp-media-collections349-change",paint);(window.__relang=window.__relang||[]).push(paint);paint();window.addEventListener("load",function(){setTimeout(function(){window.__vpWnew283("Media link collections","#mediaCollections349");},1280);});
   })();
 
