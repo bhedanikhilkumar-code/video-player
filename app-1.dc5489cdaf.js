@@ -4916,7 +4916,16 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
         if (typeof window.toastFail9064 === "function") window.toastFail9064(T("The queue is full (" + QUEUE_CAP + " videos)."));
         return;
       }
-      lib.queue = vpRowUndo9912(snapQ, "queue", item, function () { return lib.queue; }); qPos = snapP; qAfter = snapA; saveLib(); paintQueue12471();
+      var backW30 = vpRowUndo9912(snapQ, "queue", item, function () { return lib.queue; });
+      lib.queue = backW30; qPos = snapP; qAfter = snapA; saveLib();
+      /* Round w30: the save's merge compacts positions, so a row put back in the middle came back at the END of the
+         queue while the note said "Queue restored" - the order is the play order, so that is a lie. If the order the
+         undo asked for did not survive the save, it is asked for once more: after that save this tab's baseline is the
+         store it just wrote, and the merge keeps a row this tab moved at this tab's own place. */
+      if (lib.queue.map(function (x) { return x.id; }).join(",") !== backW30.map(function (x) { return x.id; }).join(",")) {
+        lib.queue = backW30.slice(); saveLib();
+      }
+      paintQueue12471();
         /* Round 13239 (w4): the undo puts a row back, which changes the count the same way the removal did. */
         if (typeof window.__vpQProgStale === "function" ? window.__vpQProgStale() : true) {
           if (typeof window.__vpQProgTick === "function") window.__vpQProgTick();
