@@ -81,8 +81,11 @@ const first = runGate();
 assert.match(first.out, /the page also loads: PASS/, 'the first run proves the page load: ' + first.out.slice(-300));
 assert.match(first.out, /the offline shell: PASS/, 'and the offline shell');
 const lines = fs.readFileSync(log, 'utf8').trim().split('\n');
-assert.equal(lines.length, 2, 'and records exactly two phases: ' + JSON.stringify(lines));
-for (const name of ['load', 'shell']) {
+// Round 14817 (lane queue): the static suite and the card-toast check record themselves now too, so the log carries four
+// phases for a --with-load run. The set is named rather than counted, so a phase added later has to be declared here.
+const want = ['load', 'shell', 'static', 'cards'];
+assert.equal(lines.length, want.length, 'and records exactly these phases, ' + want.join(', ') + ': ' + JSON.stringify(lines));
+for (const name of want) {
   assert.ok(lines.some((l) => l.startsWith('phase ' + name + ' ok ') && / [0-9a-f]{64}$/.test(l)),
     'the ' + name + ' phase is recorded with the tree hash on the line: ' + JSON.stringify(lines));
 }

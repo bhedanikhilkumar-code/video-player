@@ -2905,3 +2905,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14807 | w4 | 2026-12-27 | Round 14807 (w4): the version 14750 carries is recorded where it survives |
 | 14824 | w22 | 2026-12-27 | Round 14824 (w22): the merge refreshes the ledger once |
 | 14818 | w29 | 2026-12-27 | Round 14818 (w29): the over-budget guard measures a sample again |
+| 14817 | queue | 2026-12-27 | Round 14817: the gate's phase log caches the static checks, and only for the tree they ran on |

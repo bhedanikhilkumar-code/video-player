@@ -654,3 +654,11 @@ Measured on the tip (2026-12-27, app-1.app-1.2bf2b30da2.js): per-video volume of
 The fix is in the handler, where the report is adopted: a report is only taken as the person's choice once the player has been initialised and the app has pushed its own level to it, and the push itself marks the moment so the player's echo of it is not mistaken for a change. A player that is still starting up can no longer overwrite the saved volume.
 
 The guard saves 90%, loads two videos, and reads the slider, its label and the saved value on each load: 80 on the first load, then 90 on both switches, label and saved value agreeing. Red on the base at the first switch (100 on the slider).
+
+## round14817 - the gate's phase log caches the static checks, and only for the tree they ran on
+
+Measured on the tip (2026-12-27, scripts/prepush-check.sh): the phase log existed (round 11146) but was consulted only for the two `--with-load` browser phases, so every run of the same prepared tree paid for the static suite again - about 4.7 s of a 9.7 s gate on this box, and the biggest single piece of a 60-75 s gate on a contended one, which is what makes a lane run out of call budget. Its key was the working tree's diff and status alone, which is the same value for every clean tree, so one tree's answer could have stood in for another's.
+
+The key now carries the commit, and the static suite and the card-toast check record themselves in the log and answer from it on a repeat run, saying so in their own line. Nothing else changed: a run without `--phase-log` still does the full check, and a failure is never recorded.
+
+The guard runs the gate twice on one tree (the first must do the static checks, the second must answer from the log and say so), then changes the tree and checks the static checks run again, then plants a bundle the page does not name and checks the gate still refuses it with the log present - a cached ok can never stand in for a check that never ran.
