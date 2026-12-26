@@ -5568,6 +5568,11 @@
       setTimeout(function(){
         if (loopA !== rA14681 || loopB !== rB14681) return;
         if (vid.currentTime < rB14681 - 1.5) return;
+        /* Round 14794 (w15): this resume could not tell the rest's own pause from a pause somebody else made, so a sleep
+           timer that fired during a rest had the file started again three seconds later - measured at 5.97 s and playing
+           after the timer had said paused. The timer sets __vpSleepStopped300 for exactly this question, and a pause that
+           stopped playback is not a pause to undo. */
+        if (window.__vpSleepStopped300) return;
         vid.currentTime = rA14681; localPlay(); loopText();
       }, lpRest14681 * 1000);
       return;
