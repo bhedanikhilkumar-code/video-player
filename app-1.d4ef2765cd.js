@@ -13447,8 +13447,11 @@ var repl124144 = vpAddedSincePEND(snap415);
     miniBar.setAttribute("aria-label", T("Seek from the mini player"));
     paint();
   })();
-  /* Round 14769 (w6): with a device file playing, the docked mini player's play/pause chip clicked the YouTube play button, which is disabled for a file, so the chip did nothing. It toggles the file itself, the same check the seek path uses. */ $("miniPlay").addEventListener("click", function () { var miniLv14769 = $("lpVideo"); if (miniLv14769 && !miniLv14769.hidden && miniLv14769.currentSrc) { miniDockLocal14769(miniLv14769); return; } if (!playBtn.disabled) playBtn.click(); });
-  function miniDockLocal14769(lv) { try { if (lv.paused) { var pr = lv.play(); if (pr && pr.catch) pr.catch(function () {}); } else lv.pause(); } catch (e) {} }
+  /* Round 14786 (w6): this dock is the YouTube one - it opens only when the YouTube iframe exists (see updateMini),
+     and a device file has no iframe. Round 14769 gave these two chips a device-file branch that therefore never ran;
+     the file's own dock is lpMini447 (#lpViewWrap, #lpMiniBack447 / #lpMiniClose447) and it pauses the file itself.
+     The chips keep the YouTube behaviour only, so nothing here claims a path a device file cannot reach. */
+  $("miniPlay").addEventListener("click", function () { if (!playBtn.disabled) playBtn.click(); });
   // Mini player mute chip (round 218 new 5): the floating mini player could play, pause, hop
   // and skip, but silencing the video for a moment (a call, someone talking) meant returning
   // to the full player or pressing M. One chip mutes and unmutes through the main mute
@@ -13817,7 +13820,9 @@ var repl124144 = vpAddedSincePEND(snap415);
     });
   })();
   $("miniBack").addEventListener("click", function(e) { miniBackLock = true; setTimeout(function () { miniBackLock = false; updateMini(); }, 2500); setMini(false); if (e && e.detail === 0) dockFocusBack7516(); playerSlot.scrollIntoView({block:"center", behavior:window.vpReducedMotion()?"auto":"smooth"}); });
-  /* Round 14769 (w6): the close chip said "Close mini player and pause" but only paused the YouTube player, so a device file kept playing after the dock went away. */ $("miniClose").addEventListener("click", function(e) { miniDismissed = true; var miniCv14769 = $("lpVideo"); if (miniCv14769 && !miniCv14769.hidden && miniCv14769.currentSrc) { try { miniCv14769.pause(); } catch (err) {} } send("pauseVideo"); setMini(false); if (e && e.detail === 0) dockFocusBack7516(); });
+    /* Round 14786 (w6): same as the play/pause chip above - a device file is never in this dock, so this chip pauses
+     the YouTube player only; the file's dock pauses the file. */
+  $("miniClose").addEventListener("click", function(e) { miniDismissed = true; send("pauseVideo"); setMini(false); if (e && e.detail === 0) dockFocusBack7516(); });
   var miniRaf = 0;
   window.addEventListener("scroll", function() { if (!miniRaf) miniRaf = requestAnimationFrame(function() { miniRaf = 0; updateMini(); }); }, {passive:true});
   /* Round 3353: the docked mini player is a fixed box over the bottom corner, and the browser
