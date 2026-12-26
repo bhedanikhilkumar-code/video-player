@@ -51,7 +51,13 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
     await p.waitForFunction(l => document.documentElement.lang === l && document.querySelector('#langBtn').getAttribute('aria-busy') === 'false', lg, { timeout: 15000 });
     await p.waitForTimeout(800);
     const tr = await grab();
-    for (const s of en) if (tr.includes(s) && /[A-Za-z]{3}/.test(s) && !allowed.has(s)) same.push(lg + ': ' + s.slice(0, 70));
+    /* Round 14837 (w5): the walk reads placeholders and titles too, and the downloader's filename field carries the
+       pattern tokens "{title}", "{site}" and "{date}" as its example. They are syntax, not sentences: no row can carry
+       them, and the same token on both pages was reported as a sentence that did not translate. Measured: the guard failed
+       on 'hi: {title}' and 'gu: {title}' with every sentence on the page translated. A string made only of those tokens is
+       left out of the comparison; a sentence that stays English still fails. */
+    const onlyTokens = (x) => /^(\{[a-zA-Z]+\}[\s,·]*)+$/.test(x);
+    for (const s of en) if (tr.includes(s) && /[A-Za-z]{3}/.test(s) && !allowed.has(s) && !onlyTokens(s)) same.push(lg + ': ' + s.slice(0, 70));
   }
   const sentinel = 'w2 sentinel - no row carries this sentence';
   const got = await p.evaluate(k => window.T(k), sentinel);
