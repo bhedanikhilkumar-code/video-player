@@ -2169,13 +2169,26 @@ qRun = false; qRender();
       var u = ls.shift();
       if (!u) { bulkDone13968(); return; }
       if (isYT(u)) { skipped++; bulkNext13968(); return; }
+      /* Measured with every request unable to leave the phone: the press was silent - the lookup never settled, so this
+         loop never reached its own catch, no row was queued and nothing was said, while the two download buttons beside it
+         explain what is missing. A lookup that has not answered in thirty seconds is treated as one that could not be
+         opened: the row is queued the same way the failure path queues it, and the loop moves on. Thirty seconds is a
+         deadline for a hung request, not a limit on a slow one - the free server may take a minute to wake, and the
+         answer that arrives later still replaces nothing because the row already exists. */
+      var settled13968 = false, deadline13968 = setTimeout(function () {
+        if (settled13968) return; settled13968 = true;
+        if (qAdd(bulkBody13968(u, null), "", true)) { added++; Q[Q.length - 1].itemsUnknown13968 = true; }
+        bulkNext13968();
+      }, 30000);
       runTask({ type: "info", url: u }, null, null).then(function (s) {
+        if (settled13968) return; settled13968 = true; clearTimeout(deadline13968);
         var r = (s && s.result) || {}, items = (r.items || []).slice(0, 20);
         if (items.length > 1) {
           items.forEach(function (it, i) { if (qAdd(bulkBody13968(u, i), (it && it.title) || r.title || "", true)) added++; });
         } else if (qAdd(bulkBody13968(u, null), r.title || "", true)) added++;
         bulkNext13968();
       }).catch(function () {
+        if (settled13968) return; settled13968 = true; clearTimeout(deadline13968);
         if (qAdd(bulkBody13968(u, null), "", true)) { added++; Q[Q.length - 1].itemsUnknown13968 = true; }
         bulkNext13968();
       });
