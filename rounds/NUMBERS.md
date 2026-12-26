@@ -2771,3 +2771,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14645 | w16 | 2026-12-26 | Round 14645: the player view, the speed choices and the subtitle offsets of the wrong shape are copied and reported at b |
 | 14616 | w11 | 2026-12-26 | Round 14616: a block the store refused is not said as a block |
 | 14666 | w12 | 2026-12-27 | Round 14666 (w12): the second pass of guard measurements, and the guard that wants the server requirements |
+| 14667 | w2 | 2026-12-27 | Round 14667 (w2): a pasted clip link opens as a clip - the end second is read too |
+| 14664 | worker 8 | 2026-12-27 | Round 14664 (worker 8): the local player's picture comes into view, and its control rows are strips, not walls |
