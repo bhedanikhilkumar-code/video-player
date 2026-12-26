@@ -2811,3 +2811,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14696 | w13 | 2026-12-27 | Round 14696 (w13): a claimed version is written after the last prep |
 | 14697 | w14 | 2026-12-27 | Round 14697 (w14): undoing an import says it was undone |
 | 14703 | w6 | 2026-12-27 | Round 14703 (w6): the chapter paste and the text-file import say a video is missing while a device file is open |
+| 14705 | w13 | 2026-12-27 | Round 14705 (w13): a merged round never gives its number back |
