@@ -23261,11 +23261,11 @@ var repl124149 = vpAddedSincePEND(snap415);
         if (sn) add7650(T("Watch stats restored."), false);
         if (nl) add7650(vpTotal8260("vp-lyrics.v1") > nl ? T("Lyrics: {n} videos on this device, {m} of them from the backup.").replace("{n}", vpTotal8260("vp-lyrics.v1")).replace("{m}", nl) : T("Lyrics restored: ") + nl + ".", false);
         if (nSyn) add7650(T("Lyrics sync restored: ") + nSyn + ".", false);
-        if (cn) add7650(T("Channels restored: ") + cn + ".", false);
-        if (csn) add7650(T("Channel speeds restored: ") + csn + ".", false);
-        if (cqn) add7650(T("Channel qualities restored: ") + cqn + ".", false);
-        if (cvn) add7650(T("Channel volumes restored: ") + cvn + ".", false);
-        if (ccc) add7650(T("Channel captions restored: ") + ccc + ".", false);
+        if (cn) add7650(T("Channels restored: ") + cn + ".", true);
+        if (csn) add7650(T("Channel speeds restored: ") + csn + ".", true);
+        if (cqn) add7650(T("Channel qualities restored: ") + cqn + ".", true);
+        if (cvn) add7650(T("Channel volumes restored: ") + cvn + ".", true);
+        if (ccc) add7650(T("Channel captions restored: ") + ccc + ".", true);
         if (rtn) add7650(T("Ratings restored: ") + rtn + ".", true);
         if (dn) add7650(T("Downloads restored: ") + dn + ".", true);
         /* Round 13049 (w19): the bin clause was written with matters=false, and add7650 only prints a clause when
