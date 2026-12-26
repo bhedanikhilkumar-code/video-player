@@ -20350,9 +20350,14 @@ function savePlaylistsInner() { try {
   var plSortAZ = plSortMode === "az";
   var plSortBtn = document.createElement("button"); plSortBtn.type = "button"; plSortBtn.className = "chip"; plSortBtn.id = "plSortBtn";
   plSortBtn.addEventListener("click", function () {
+    /* A refused write used to leave this chip naming an order the store never took: the mode moved, the writer's answer
+       was dropped and the next paint drew the new label. The write decides now. */
+    var prevPlSortMode = plSortMode;
     plSortMode = plSortMode === "new" ? "az" : plSortMode === "az" ? "recent" : "new";
     plSortAZ = plSortMode === "az";
-    vpSafeSet475("vp-plsort.v1", plSortMode);
+    var plSortOk = true;
+    try { plSortOk = (typeof vpSafeSet475 === "function") ? vpSafeSet475("vp-plsort.v1", plSortMode) !== false : (localStorage.setItem("vp-plsort.v1", plSortMode), true); } catch (e) { plSortOk = false; }
+    if (plSortOk === false) { plSortMode = prevPlSortMode; plSortAZ = plSortMode === "az"; if (typeof storageWarn === "function") storageWarn(); }
     plSortRefresh(); renderPlaylists();
   });
   function plSortRefresh() {

@@ -315,7 +315,7 @@
   lp.channelRoute543 = "stereo";
   try { var routeSaved543 = JSON.parse(localStorage.getItem(LK) || "{}"); if (routeSaved543 && window.VPChannelRouter543.valid(routeSaved543.channelRoute543)) lp.channelRoute543 = routeSaved543.channelRoute543; } catch (e543) {}
   gain.value = lp.gain;
-  function saveLp() { try { localStorage.setItem(LK, JSON.stringify(lp)); } catch (e) { if(window.vpStorageWarning276)window.vpStorageWarning276(); } }
+  function saveLp() { try { localStorage.setItem(LK, JSON.stringify(lp)); return true; } catch (e) { if(window.vpStorageWarning276)window.vpStorageWarning276(); return false; } }
   function setGain() { var v = Number(gain.value); lp.gain = v; saveLp(); gv.textContent = v + "%"; gain.setAttribute("aria-valuetext", v + "%"); warn.hidden = v <= 200; if (node) node.gain.value = v / 100; }
   gv.textContent = lp.gain + "%"; gain.setAttribute("aria-valuetext", lp.gain + "%"); warn.hidden = lp.gain <= 200;
   gain.addEventListener("input", function () { ensureAudio(); setGain(); });
@@ -955,7 +955,14 @@
   }
   [["lpShuffleBtn", "lshuffle"]].forEach(function (x) {
     var b = $(x[0]); if (!b) return;
-    b.addEventListener("click", function () { lp[x[1]] = !lp[x[1]]; saveLp(); renderLpModes(); updateLocalButtons(); });
+    /* Measured with the store refusing: the chip said "Shuffle: on" while nothing was saved. saveLp answers now, and a
+       refused save puts the flag back before the paint. */
+    b.addEventListener("click", function () {
+      var prevLpVal = lp[x[1]];
+      lp[x[1]] = !lp[x[1]];
+      if (saveLp() === false) lp[x[1]] = prevLpVal;
+      renderLpModes(); updateLocalButtons();
+    });
   });
   (function () { var b = $("lpRepeatBtn"); if (b) b.addEventListener("click", function () { lp.lrepeat = lp.lrepeat >= 2 ? 0 : lp.lrepeat + 1; saveLp(); renderLpModes(); updateLocalButtons(); }); })();
   (window.__relang = window.__relang || []).push(renderLpModes);
