@@ -67076,9 +67076,29 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
      the import and was told nothing, while the result line read as if the file had only added. Both merge the way
      the shelf does since round 14209: the rows this device holds stay, the file's are added while there is room
      under each store's own cap, and the ones that did not fit are counted so the result line can name them. */
+    /* Round 14587 (w3-storage): the saved media positions had no reader of the kind the shelf got in 13999. The import merge parsed the
+     store inside its own try and answered a damaged value with an empty list, so a store that went bad while the page was
+     open looked like a device with nothing saved and the import wrote the file's rows over it - the bytes never copied,
+     nothing said. Measured with two positions on the device, the store damaged in-session and a file carrying three: after
+     the import the store held the file's three rows and vp-corrupt-vp-media-progress347.v1 did not exist. One reader now,
+     the same shape as the shelf's. */
+  window.__vpMediaPosRead14587 = function () {
+    var raw = null;
+    try { raw = localStorage.getItem("vp-media-progress347.v1"); } catch (e) { return []; }
+    if (!raw) return [];
+    try { return cleanMediaProgress347(JSON.parse(raw)); } catch (eP) {
+      try {
+        var copied = false;
+        if (raw.length <= 102400) { try { localStorage.setItem("vp-corrupt-vp-media-progress347.v1", raw); copied = true; } catch (eC) {} }
+        if (!window.__vpMediaPosDamaged14587) { window.__vpMediaPosDamaged14587 = true;
+          if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389("vp-media-progress347.v1", copied); }
+      } catch (eN) {}
+      return [];
+    }
+  };
   function mergePos14269(fromFile) {
     var held = [], out = [], seen = Object.create(null), added = 0, dropped = 0;
-    try { held = cleanMediaProgress347(JSON.parse(localStorage.getItem("vp-media-progress347.v1") || "[]")); } catch (e) { held = []; }
+    try { held = window.__vpMediaPosRead14587(); } catch (e) { held = []; }
     held.forEach(function (x) { if (!x || !x.url || seen[x.url]) return; seen[x.url] = 1; out.push(x); });
     (Array.isArray(fromFile) ? fromFile : []).forEach(function (x) {
       if (!x || typeof x.url !== "string" || !x.url || seen[x.url]) return;
@@ -67090,9 +67110,29 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     window.__posDrop14269 = dropped;
     return out;
   }
+    /* Round 14587 (w3-storage): the saved media collections had no reader of the kind the shelf got in 13999. The import merge parsed the
+     store inside its own try and answered a damaged value with an empty list, so a store that went bad while the page was
+     open looked like a device with nothing saved and the import wrote the file's rows over it - the bytes never copied,
+     nothing said. Measured with one collection on the device, the store damaged in-session and a file carrying two: after
+     the import the store held the file's two rows and vp-corrupt-vp-media-collections349.v1 did not exist. One reader now,
+     the same shape as the shelf's. */
+  window.__vpMediaCollRead14587 = function () {
+    var raw = null;
+    try { raw = localStorage.getItem("vp-media-collections349.v1"); } catch (e) { return []; }
+    if (!raw) return [];
+    try { return cleanMediaCollections349(JSON.parse(raw)); } catch (eP) {
+      try {
+        var copied = false;
+        if (raw.length <= 102400) { try { localStorage.setItem("vp-corrupt-vp-media-collections349.v1", raw); copied = true; } catch (eC) {} }
+        if (!window.__vpMediaCollDamaged14587) { window.__vpMediaCollDamaged14587 = true;
+          if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389("vp-media-collections349.v1", copied); }
+      } catch (eN) {}
+      return [];
+    }
+  };
   function mergeColl14269(fromFile) {
     var held = [], out = [], ids = Object.create(null), names = Object.create(null), added = 0, dropped = 0;
-    try { held = cleanMediaCollections349(JSON.parse(localStorage.getItem("vp-media-collections349.v1") || "[]")); } catch (e) { held = []; }
+    try { held = window.__vpMediaCollRead14587(); } catch (e) { held = []; }
     held.forEach(function (x) { if (!x || !x.id || ids[x.id] || names[String(x.name || "").toLowerCase()]) return; ids[x.id] = 1; names[String(x.name || "").toLowerCase()] = 1; out.push(x); });
     (Array.isArray(fromFile) ? fromFile : []).forEach(function (x) {
       if (!x || typeof x.id !== "string" || !x.id || typeof x.name !== "string" || !x.name) return;
