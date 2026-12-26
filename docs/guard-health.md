@@ -16,6 +16,9 @@ Verdicts:
 Measured on 2026-12-26 against the bundle main served that day (`app-1.6deaf75708.js`, later `app-1.37d7b1563f.js`), one
 lane, one mutation at a time.
 
+The five rows at the end of the table are the second pass, measured on 2026-12-27 against `app-1.44e87c9791.js` and
+`scripts/land.py` at `0fe7f498f`. Two of them break the lander rather than the app, because those guards read the lander.
+
 | guard | verdict | mutation | what happened |
 | --- | --- | --- | --- |
 | `round14534-a-save-does-not-move-the-other-tabs-place.browser.cjs` | live | `var qcurAdopt14534 = qcurNow14534 === null \|\| ...` -> `= false` | red at the queue-place assertion (`+ 'aaaaaaaaaaa' - 'bbbbbbbbbbb'`) |
@@ -39,6 +42,11 @@ lane, one mutation at a time.
 | `round14611-a-repeat-rewrite-does-not-land-on-the-note-that-followed.test.cjs` | live | `toastMsg9263 === String(msg)` dropped from the delayed rewrite | red: "the repeat wrote [Queue sorted] after it, so the line reads Queue sorted" |
 | `round14615-the-restore-age-is-rounded-down-and-a-future-stamp-is-not-just-now.test.cjs` | live | `Math.floor` -> `Math.round` in `restoreWhen13740` | red: "half a minute is not a minute: the chip said 1 minute ago 30 seconds after the action" |
 | `round14268-the-player-keys-and-voice-search-wait-for-what-they-need.browser.cjs` | live, and it caught a real defect | none needed: with a fixture in place it failed on the app | seven page errors, "clock9886 is not defined" - round 14239 wrote the function on the same line as its comment, so the definition sat inside the line comment and the bar called a name that did not exist (round 14641) |
+| `round14622-a-parked-row-says-yesterday-when-it-was-parked-yesterday.test.cjs` | live | `Math.round((n0 - d0) / 86400000)` -> `Math.round((n - d) / 86400000)` in `vpDayDiff8777` (a 24-hour difference instead of a calendar day) | red: "a video parked at 23:00 yesterday was called \" \u00b7 today\" at 00:30 today" |
+| `round14624-an-app-bundle-is-not-a-guard-match-key.test.cjs` | live | `and not APP_BUNDLE_RE.match(...)` dropped from `guard_match_keys()` in `scripts/land.py` | red: "the bundle is not a match key ([\"app-1.8383a81f6a.js\",\"index.html\"])" |
+| `round14630-the-guard-sample-is-a-rotating-slice.test.cjs` | live | `k = offset % len(items)` -> `k = 0` in `guard_slice()` | red: "two round numbers take different slices". Breaking `guard_slice_offset()` instead left it green: the guard drives `guard_slice()`, so the mutation has to name the function the guard calls. |
+| `round14640-a-an-import-keeps-the-devices-continue-watching-positions.browser.cjs` | live | the device half of the merge dropped (`out[k] = e` -> `return`) in `mergeLpPos14640` | red: "the device's positions survive and the file's is added: [\"bbbbbbbbbbb\"]" - all three of the device's positions gone |
+| `round14652-a-chapters-store-damaged-in-session-is-copied-before-an-import.browser.cjs` | live | the `vp-corrupt-vp-chapters.v1` copy dropped from `__vpChapRead14652` | red: "the damaged bytes were copied to vp-corrupt-vp-chapters.v1 before the import wrote over them: null" |
 
 Green on main but not mutated yet, so not in the register: `round9195-the-loop-box-buttons-do-what-the-panel-says`,
 `round9196-every-whats-new-entry-points-at-something`, `round9202-a-pinned-row-survives-a-language-switch`.
@@ -92,6 +100,14 @@ here.
   with a couple of hundred zombie browsers that is the box talking. It needs a quiet machine.
 - **round12552** (a note in fullscreen can be pressed) failed to launch a browser at all: "Target page, context or browser has
   been closed". Nothing about its subject was exercised.
+
+## Needs the box to be prepared, not dead
+
+- **round14636** (a trim of a sound-only file keeps the cut) is a python guard: it runs the server's own test file with
+  `VP_PYTHON` when the desk sets one and `python3` otherwise, and the server's requirements include flask. On a bare box it
+  stops at `ModuleNotFoundError: No module named 'flask'` before it reaches an assertion - that is the box, not the guard.
+  Round 13442 keeps the node job installing the server's requirements, so it runs where that job runs. Not dead, and not
+  judged here.
 
 ## A patch can name a file and carry no bytes
 
