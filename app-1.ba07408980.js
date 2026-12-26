@@ -6678,7 +6678,7 @@ var favQueueUnwBtn = $("favQueueUnwBtn");
       if (lib.queue.length + add.length >= 50) { leftOut++; leftOutItems13393.push(it); return; }
       add.push(qRow7382(it));
     });
-    if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("No unwatched favourites to add to the queue.")); return; }
+    if (!add.length) { var favRows14728b = favList && favList.querySelectorAll ? favList.querySelectorAll("li[data-vid]").length : 0; showLibErr(T(eligible && leftOut ? "The queue is full at " + QUEUE_CAP + " videos." : favRows14728b ? "The filters hide every video - nothing to save." : "No unwatched favourites to add to the queue.")); return; }
     showLibErr("");
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7436_3 = saveLib(); renderLib();
@@ -6720,7 +6720,7 @@ var favQueueUnwBtn = $("favQueueUnwBtn");
         if (lib.queue.length + add.length >= 50) { leftOut++; leftOutItems.push(x.it); return; }
         add.push(qRow7382(x.it));
       });
-    if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("No favourites rated 4 or 5 stars to add.")); return; }
+    if (!add.length) { var favRows14728c = favList && favList.querySelectorAll ? favList.querySelectorAll("li[data-vid]").length : 0; showLibErr(T(eligible && leftOut ? "The queue is full at " + QUEUE_CAP + " videos." : favRows14728c ? "The filters hide every video - nothing to save." : "No favourites rated 4 or 5 stars to add.")); return; }
     showLibErr("");
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7436_4 = saveLib(); renderLib();
@@ -6854,7 +6854,7 @@ var repl124142 = vpAddedSincePEND(snapSh412);
     // Round 5643: with a search on, the card shows fewer rows than the list holds - the shuffle
     // replaced the queue with favourites the search was hiding.
     var pool = libSearchNarrow5638(favView(), favList).filter(function (it) { return it && typeof it.id === "string"; });
-    if (!pool.length) { showLibErr(T("No favourites to shuffle.")); return; }
+    if (!pool.length) { var favRows14728a = favList && favList.querySelectorAll ? favList.querySelectorAll("li[data-vid]").length : 0; showLibErr(T(favRows14728a ? "The filters hide every video - nothing to save." : "No favourites to shuffle.")); return; }
     // Round 412 fix 4: snapshot first and offer Undo, like every other chip that replaces the queue.
     var snapSh412 = lib.queue.slice(), spSh412 = qPos, saSh412 = qAfter;
     queueShuffleFill10144(pool);

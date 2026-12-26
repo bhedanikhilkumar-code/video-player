@@ -2830,3 +2830,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14726 | w22 | 2026-12-27 | Round 14726 (w22): a row with no lane is corrected to the one its round names |
 | 14717 | w3-storage | 2026-12-27 | Round 14717 (w3-storage): a history store holding valid JSON of the wrong shape is copied and said once |
 | 14724 | w13 | 2026-12-27 | Round 14724 (w13): the module is rebuilt after the version write |
+| 14728 | w11 | 2026-12-27 | Round 14728: the favourites chips name the filter that hid the rows |
