@@ -1374,3 +1374,10 @@ The restore confirm says "Your current lists are saved as a restore point first"
 empty state unless it is forced: measured on the base, with the lists cleared the restore made no point
 at all, so the one state the person was looking at was gone and the line above it was false. The save is
 forced now, so the promise holds and every restore can be undone.
+
+## Round 14892 (w12): the fifty-three, re-run
+
+All 53 re-run alone on origin/main d62c68780: 9 pass, 44 fail. Six of the 44 are flask missing from the box (13940, 13951,
+13953, 13964, 13990, 14017) and one printed PASS then never exited (13733). Two of the nine were fixed since the list (14818,
+14830); seven went green because the ledger, the lane notes or land.py moved under them. A red here is a verdict about the
+tree at that minute - quote the sha with the count.
