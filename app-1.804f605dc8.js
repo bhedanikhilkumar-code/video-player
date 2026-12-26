@@ -7209,8 +7209,13 @@ var repl124143 = vpAddedSincePEND(snapSh412);
         var leftD = Math.ceil((keep * 86400000 - (Date.now() - at)) / 86400000);
         t = " \u00b7 " + (leftD <= 0 ? T("less than a day left") : leftD === 1 ? T("1 day left") : leftD + T(" days left"));
       } else {
-        var dd = Math.floor((Date.now() - at) / 86400000);
-        t = " \u00b7 " + (dd <= 0 ? T("today") : dd === 1 ? T("yesterday") : dd + T(" days ago"));
+        /* Round 14622 (w2): this counted elapsed 24-hour blocks and then called them days, so a video parked at 23:00
+           yesterday said "today" when the tab was opened at 00:30 - and the Watch later row for the same moment said
+           "Added yesterday", because that one compares calendar days. The words "today" and "yesterday" belong to the
+           calendar: the same day difference the lists use, and a stamp in the future falls through to its date instead
+           of being called today. */
+        var dd = vpDayDiff8777(at);
+        t = " \u00b7 " + (dd < 0 ? vpDayDate8777(at) : dd === 0 ? T("today") : dd === 1 ? T("yesterday") : dd + T(" days ago"));
       }
       if (els[i].textContent !== t) els[i].textContent = t;
     }
