@@ -2027,23 +2027,39 @@ def claim_version(tok, root, number, lane, why=''):
     letting a lane cut over a published version.
     """
     global _CLAIMED_VERSION
-    version = next_version(root, tok)
-    if version in tags_on_origin(root):
-        stop(2, 'version %s already has a tag on origin, so it is published and cannot be cut again. Nothing was claimed; '
-                'run --number again and the next version is offered.' % version)
-    main = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
-    tree = api('GET', '/repos/%s/commits/%s' % (REPO, main), tok=tok)['commit']['tree']['sha']
-    stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    message = ('version %s claimed %s by %s with round %s - %s%s'
-               % (version, stamp, lane, number, (why or 'no purpose given').strip(), identity_tag()))
-    sha = api('POST', '/repos/%s/git/commits' % REPO, {'message': message, 'tree': tree, 'parents': []}, tok=tok)['sha']
-    try:
-        api('POST', '/repos/%s/git/refs' % REPO, {'ref': version_ref(version), 'sha': sha}, tok=tok)
-    except urllib.error.HTTPError as e:
-        if e.code in (422, 409):
-            stop(2, 'version %s was claimed by another lane between the read and the claim, so this round does not have it. '
-                    'Nothing was committed; run --number again for the next version.' % version)
-        stop(5, 'the claim for version %s could not be created (http %s). GitHub said: %s' % (version, e.code, http_detail(e)))
+    # Round w13c, from main and w17's post-14433 abort: a version lost between the read and the claim is a race, not a
+    # fault, and the lane that loses it is the one that has to re-roll a whole landing to learn that. The next version is
+    # the answer the abort was telling the lane to go and get, so the landing gets it here, inside the lock it already
+    # holds: read the next free version again and claim it, up to three tries. Only a repository that hands out three
+    # collisions in a row - the version space being consumed faster than this call can read it - still stops, and it says
+    # so in the same words the single-try path used.
+    last = None
+    for _try in range(3):
+        version = next_version(root, tok)
+        if version in tags_on_origin(root):
+            stop(2, 'version %s already has a tag on origin, so it is published and cannot be cut again. Nothing was claimed; '
+                    'run --number again and the next version is offered.' % version)
+        main = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
+        tree = api('GET', '/repos/%s/commits/%s' % (REPO, main), tok=tok)['commit']['tree']['sha']
+        stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        message = ('version %s claimed %s by %s with round %s - %s%s'
+                   % (version, stamp, lane, number, (why or 'no purpose given').strip(), identity_tag()))
+        sha = api('POST', '/repos/%s/git/commits' % REPO, {'message': message, 'tree': tree, 'parents': []}, tok=tok)['sha']
+        try:
+            api('POST', '/repos/%s/git/refs' % REPO, {'ref': version_ref(version), 'sha': sha}, tok=tok)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code in (422, 409):
+                last = version
+                print('land: version %s was claimed by another lane between the read and the claim, so this landing takes '
+                      'the next one rather than re-rolling the round (try %d of 3)' % (version, _try + 1), flush=True)
+                continue
+            stop(5, 'the claim for version %s could not be created (http %s). GitHub said: %s'
+                 % (version, e.code, http_detail(e)))
+    else:
+        stop(2, 'version %s was claimed by another lane between the read and the claim, and the next two versions went the '
+                'same way, so this round does not have one. Nothing was committed; run --number again for the next version.'
+                % last)
     print('land: version %s rides with number %s for %s - the ref is %s, and it goes back if this landing does not merge'
           % (version, number, lane, version_ref(version)))
     # Round 12919 (w4), from main: a lane handed a number and not told where it goes will put it nowhere. The release workflow

@@ -972,3 +972,11 @@ The short shelf stays at eight - it is a suggestions card, and eight is the shap
 Measured after the fix, same seed: 8 rows + `Showing 8 of 20 files` + `Show 12 more files`; pressed, 20 rows + `Showing all 20 files` + `Show less`; pressed again, back to 8 and `Showing 8 of 20 files`; with 3 files, 3 rows and no line and no chip. Both lists are read to the end now, so the number is the shelf's own count, not the number that fitted: the four saved-place rows still come first, the history rows still sort by opens then by time, and the slice is what the card draws.
 
 Test: `tests/round14499-the-shelf-says-how-many-files-it-shows.browser.cjs` - twenty seeded files, the card's own words, the chip pressed twice, and a three-file control.
+
+## Round w13c - a lost version claim takes the next version instead of spending the round
+
+A version lost between the read and the claim aborted the whole landing, and three lanes lost attempts to it tonight. The
+next version is what the abort told the lane to go and get, and the landing already holds the lock that makes the version
+space safe to read again - so claim_version makes up to three tries, re-reading the next free version each time, and says
+which version it lost. Three collisions in a row still stop in the old words. Guard:
+`tests/round14515-a-lost-version-claim-takes-the-next-one.test.cjs`, red on the base.
